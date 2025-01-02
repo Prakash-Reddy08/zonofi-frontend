@@ -33,15 +33,31 @@
       white-space: nowrap;
     }
 
-    .caret {
-      transition: transform 0.3s;
-
-      &.open {
-        transform: rotate(180deg);
+    .right-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      .close-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .caret {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: transform 0.3s;
+        &.open {
+          transform: rotate(180deg);
+        }
       }
     }
   }
-
+  .disable-dropdown-input {
+    background-color: #f0f0f0;
+    border: 1px solid #d9d9d9;
+  }
   .dropdown-menu {
     position: absolute;
     top: 100%;
@@ -66,8 +82,9 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 8px 1.5rem;
+        padding: 8px 16px;
         font-size: 14px;
+        min-height: 36px;
         cursor: pointer;
 
         &.expanded {
@@ -80,8 +97,27 @@
           overflow: hidden;
           white-space: nowrap;
         }
-
+        .create-subfolder {
+          width: 20px;
+          height: 20px;
+          background-color: #ebf6fd;
+          border-radius: 2px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          .svg {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+          }
+        }
         .caret {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          rotate: -90deg;
           transition: transform 0.3s;
           &.open {
             transform: rotate(90deg);
@@ -92,12 +128,12 @@
       .child-folders {
         .folder-option {
           padding: 8px 0;
-          padding-left: calc(1.5rem + 12px + 20px);
+          padding-left: calc(16px + 12px + 20px);
           font-size: 14px;
           cursor: pointer;
-          &:hover {
-            background-color: #ebf6fd;
-          }
+          //   &:hover {
+          //     background-color: #ebf6fd;
+          //   }
         }
       }
     }

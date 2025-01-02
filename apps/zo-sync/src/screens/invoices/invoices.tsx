@@ -41,61 +41,13 @@ export const Invoices: React.FC = () => {
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING NOT FOUND
-          </span>
-        );
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING FOUND
-          </span>
-        );
-        case ListErpUploadsStatus.ANALYSED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            ANALYSED
-          </span>
-        );
+      case ListErpUploadsStatus.ANALYSED:
       case ListErpUploadsStatus.PREPARING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PREPARING
-          </span>
-        );
+      case ListErpUploadsStatus.PROCESSING:
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+      case ListErpUploadsStatus.TRANSFORMED:
+      case ListErpUploadsStatus.COMPLETED:
       case ListErpUploadsStatus.CONFIRMED:
         return (
           <span
@@ -107,49 +59,7 @@ export const Invoices: React.FC = () => {
               fontSize: 10,
             }}
           >
-            CONFIRMED
-          </span>
-        );
-      case ListErpUploadsStatus.PROCESSING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
             PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.READY_TO_PROCESS:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            READY TO PROCESS
-          </span>
-        );
-      case ListErpUploadsStatus.COMPLETED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COMPLETED
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -166,24 +76,25 @@ export const Invoices: React.FC = () => {
             FAILED
           </span>
         );
-        case ListErpUploadsStatus.TRANSFORMED:
+      case ListErpUploadsStatus.SUCCESSFUL:
         return (
           <span
             style={{
               padding: '4px 7px',
-              backgroundColor: '#c936311a',
+              backgroundColor: '#4F9E521A',
               borderRadius: 4,
-              color: '#c93631',
+              color: '#4F9E52',
               fontSize: 10,
             }}
-          >    
-            TRANSFORMED        
+          >
+            SUCCESSFUL
           </span>
         );
       default:
         return <>-</>;
     }
   };
+
 
   useEffect(() => {  
     const fetchInvoiceDetails = () => {
@@ -200,10 +111,10 @@ export const Invoices: React.FC = () => {
           const invoices: Invoice[] =
             response?.data?.records?.map((item: any) => ({
               invoiceNumber: item?.docNumber || 'N/A',
-              invoiceDate: moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || 'N/A',
-              customerName: item?.customerName || 'N/A',
-              invoiceAmount: item?.invoiceAmount || 'N/A',
-              status: item?.upload_status || 'Unknown',
+              invoiceDate: moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || '-',
+              customerName: item?.customerName || '-',
+              invoiceAmount: item?.invoiceAmount || '-',
+              status: item?.upload_status || '-',
             })) || [];
           setInvoiceRecords(invoices);
         })
@@ -217,7 +128,7 @@ export const Invoices: React.FC = () => {
     };
   
     fetchInvoiceDetails();
-  }, [selectedId, erpSystemCode, sellerWorkspaceId]); 
+  }, []); 
 
   const listInvoiceCall = () => {
     listErpHistoryAPI({
@@ -267,11 +178,11 @@ export const Invoices: React.FC = () => {
       });
       const invoices: Invoice[] =
         response?.data?.records?.map((item: any) => ({
-          invoiceNumber: item?.docNumber || 'N/A',
-          invoiceDate: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a') || 'N/A',
-          customerName: item?.customerName || 'N/A',
-          invoiceAmount: item?.invoiceAmount || 'N/A',
-          status: item?.upload_status || 'Unknown',
+          invoiceNumber: item?.docNumber || '-',
+          invoiceDate: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a') || '-',
+          customerName: item?.customerName || '-',
+          invoiceAmount: item?.invoiceAmount || '-',
+          status: item?.upload_status || '-',
         })) || [];
       setInvoiceRecords(invoices);
     } catch (error) {
@@ -337,7 +248,7 @@ export const Invoices: React.FC = () => {
       <div className="invoice_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{invoiceRecords.length} invoices found</p>
+            <p>{invoiceRecords.length} Invoices Found</p>
           </div>
           <div className="right">
             <select

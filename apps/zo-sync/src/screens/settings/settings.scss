@@ -259,4 +259,27 @@
       animation: spin 2s linear infinite;
     }
   }
+
+  .setting_top_sec {
+    padding: 0px 24px 24px;
+    margin: 0 0 0;
+    border-bottom: 1px solid #d9d9d9;
+
+    h2 {
+      margin: 0;
+      padding: 0;
+      font-size: 20px;
+      color: #000;
+      font-weight: 600;
+      line-height: 28px;
+    }
+    p {
+      padding: 0;
+      margin: 0;
+      color: #8c8c8c;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 22px;
+    }
+  }
 }

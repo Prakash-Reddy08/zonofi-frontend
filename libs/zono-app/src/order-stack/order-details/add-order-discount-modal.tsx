@@ -58,7 +58,7 @@ export const AddOrderDiscountModal = React.forwardRef(
     const [error, setError] = React.useState('');
     const insets = useSafeAreaInsets();
     const handleClosePress = useCallback(() => {
-      ref.current?.close();
+      ref?.current?.close();
       setDiscountValue('');
       setDiscountType(DiscountType.PERCENT);
     }, []);

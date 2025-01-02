@@ -1,8 +1,12 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  actionToastContent,
+  dispatch,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
+  MultiToastType,
+  updateActionToastData,
   useAddChannelMemberMutation,
   useAppSelector,
   useCreateChannelMutation,
@@ -10,26 +14,27 @@ import {
 import { IChannelDetails } from '../views/tab-navigation';
 
 export const useTabNavigation = ({
+  tabs,
   onCloseActionDrawer,
+  tab,
+  setTab,
+  setChannelDetails,
+  channelDetails,
+  folderId,
 }: {
+  tabs: { tabName: string }[];
   onCloseActionDrawer: () => void;
+  tab: number;
+  setTab: React.Dispatch<React.SetStateAction<number>>;
+  setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
+  channelDetails: IChannelDetails;
+  folderId: string;
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const { inviteId, id: userId } = useAppSelector(getUserData);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
+  const [refreshChannelData, setRefreshChannelData] = useState(false);
   const sellerWorkspaceId = selectedPrincipal.workspaceId;
-  const [tab, setTab] = React.useState(0);
-  const [channelDetails, setChannelDetails] = React.useState<IChannelDetails>({
-    id: '',
-    name: '',
-    folder: {
-      label: '',
-      value: '',
-    },
-    description: '',
-    emojiId: '',
-  });
   const [selectedCustomerIds, setSelectedCustomerIds] = React.useState<
     string[]
   >([]);
@@ -40,11 +45,16 @@ export const useTabNavigation = ({
   const [addChannelMembers, addMembersResponse] = useAddChannelMemberMutation();
 
   const { footerLabel, showIcon } = React.useMemo(() => {
-    return tab === 0
+    return tabs[tab].tabName === 'About'
       ? { showIcon: true, footerLabel: 'Create & Assign Members' }
-      : { showIcon: false, footerLabel: 'Assign To Channel' };
+      : tabs[tab].tabName === 'Members'
+      ? { showIcon: false, footerLabel: 'Assign To Channel' }
+      : {};
   }, [tab]);
-
+  const clearSelectedMembers = () => {
+    setSelectedCustomerIds([]);
+    setSelectedMemberIds([]);
+  };
   const handleFooterBtnClick = () => {
     if (tab === 0) {
       createChannel({
@@ -52,7 +62,7 @@ export const useTabNavigation = ({
         inviteId: inviteId || '',
         channelName: channelDetails.name,
         emojiId: channelDetails.emojiId,
-        folderId: channelDetails.folder.value,
+        folderId: channelDetails.folder.value || folderId,
         sellerWorkspaceId:
           sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       });
@@ -64,7 +74,7 @@ export const useTabNavigation = ({
         customerIds: selectedCustomerIds,
         showToast: true,
         members: selectedMemberIds.map((id) => ({
-          role: 'member',
+          role: 'MEMBER',
           id,
         })),
         inviteId,
@@ -80,12 +90,48 @@ export const useTabNavigation = ({
         id: createChannelResponse.data.id,
       }));
       setTab(1);
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'created',
+        entity: 'channel',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: `"${
+            channelDetails.name
+          }" Channel has been successfully created & added ${
+            channelDetails.folder?.label &&
+            'to ' + channelDetails.folder?.label + ' Folder'
+          }  in the Routes Section`,
+          type: MultiToastType.SUCCESS,
+        })
+      );
     }
   }, [createChannelResponse]);
 
   useEffect(() => {
     if (addMembersResponse.isSuccess) {
-      onCloseActionDrawer();
+      setRefreshChannelData(true);
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'created',
+        entity: 'channel',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: `"${
+            channelDetails.name
+          }" Channel has been successfully created ${
+            channelDetails.folder?.label &&
+            ' & added to ' + channelDetails.folder?.label + ' Folder'
+          }  in the Routes Section`,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      setSelectedCustomerIds([]);
+      setSelectedMemberIds([]);
     }
   }, [addMembersResponse]);
   return {
@@ -100,5 +146,10 @@ export const useTabNavigation = ({
     setSelectedCustomerIds,
     selectedMemberIds,
     setSelectedMemberIds,
+    refreshChannelData,
+    setRefreshChannelData,
+    createChannelResponse,
+    addMembersResponse,
+    clearSelectedMembers,
   };
 };

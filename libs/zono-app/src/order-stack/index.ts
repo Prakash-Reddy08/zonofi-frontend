@@ -10,7 +10,6 @@ export * from './product-promotion-applied';
 export * from './reorder-selection-details';
 export * from './reorder-quantity-button';
 export * from './reordered-success-page';
-export * from './order-details-search-modal';
 export * from './reorder-modal';
 export * from './order-details';
 export * from './tagged-order-view';

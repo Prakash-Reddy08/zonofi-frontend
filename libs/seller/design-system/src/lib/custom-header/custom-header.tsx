@@ -33,6 +33,7 @@ import {
   StringInputItemOptions,
   ColumnKey,
   SiftScreenEnum,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
@@ -44,6 +45,7 @@ import './custom-header.css';
 import { ColumnFilter } from '../column-filter/column-filter';
 import { Hoverable } from 'react-native-web-hover';
 import { StyleProp } from 'react-native';
+import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
 
 export type HeaderFeatures =
   | 'heading'
@@ -98,6 +100,7 @@ export interface CustomHeaderProps {
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
     stringInputItemOptions?: StringInputItemOptions[];
+    treeInputItemOptions?:TreeInputItemOptions[]
     sales?: boolean;
   };
   columnsFilter?: {
@@ -384,16 +387,30 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             paddingHorizontal: 5,
           }}
         >
-          <SmartFilter
-            listInputItemOptions={filter.listInputItemOptions}
-            stringInputItemOptions={filter.stringInputItemOptions}
-            highlight={highlight}
-            setHighlight={setHighlight}
-            salesPage={filter.sales}
-            baseColor={iconViewColor}
-            iconSize={iconSize}
-            SiftScreenType={SiftScreenType}
-          />
+          {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
+            <SmartFilter
+              listInputItemOptions={filter.listInputItemOptions}
+              stringInputItemOptions={filter.stringInputItemOptions}
+              highlight={highlight}
+              setHighlight={setHighlight}
+              salesPage={filter.sales}
+              baseColor={iconViewColor}
+              iconSize={iconSize}
+              SiftScreenType={SiftScreenType}
+            />
+          ) : (
+            <DummySmartFilter
+              listInputItemOptions={filter.listInputItemOptions}
+              stringInputItemOptions={filter.stringInputItemOptions}
+              treeInputItemOptions={filter.treeInputItemOptions}
+              highlight={highlight}
+              setHighlight={setHighlight}
+              salesPage={filter.sales}
+              baseColor={iconViewColor}
+              iconSize={iconSize}
+              SiftScreenType={SiftScreenType}
+            />
+          )}
         </View>
       ) : null,
     },

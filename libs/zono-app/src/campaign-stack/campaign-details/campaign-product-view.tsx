@@ -1,22 +1,22 @@
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
-  ProductVariantStateData,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
+  ProductVariantStateData,
+  getSelectedPrincipalAccount,
   useGetCampaignProductsMutation,
 } from '@zonofi/seller-rtk-store';
-import { getMetricValue, usePagination } from '../../helpers';
-import { useEffect, useState } from 'react';
 import { isEmpty } from 'lodash';
-import { transformCampaignProducts } from './transform-campaign-products';
-import { ActivityIndicator, FlatList, View } from 'react-native';
-import { ProductListItem } from '../../buyer-to-seller-stack';
-import { colors, globalStyles } from '../../styles';
 import { Text } from '../../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { CampaignEmptyView } from './campaign-empty-view';
+import { ProductListItem } from '../../buyer-to-seller-stack';
+import { getMetricValue, usePagination } from '../../helpers';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { transformCampaignProducts } from './transform-campaign-products';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CampaignProductsViewProps {
   campaignId: string;
@@ -115,7 +115,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   }
 
   return (
-    <View>
+    <>
       <View style={[globalStyles.mT16, globalStyles.mL16]}>
         <ShimmerView
           height={ACTUAL_HEIGHT * 0.02}
@@ -126,6 +126,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
           <Text
             style={[
               globalStyles.ttHovesDemiBold14,
+              globalStyles.mB12,
               { color: colors['lightTheme'].black },
             ]}
           >
@@ -147,15 +148,15 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
               item={item}
               index={index}
               isSelected
-              onPriceChange={() => {}}
               needTextInput={false}
+              textContainerStyle={globalStyles.pV12}
             />
           );
         }}
         keyExtractor={(item) => item.id?.toString()}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.5}
-        contentContainerStyle={[globalStyles.pB100, globalStyles.mT12]}
+        contentContainerStyle={[globalStyles.pB50]}
         ListEmptyComponent={() => (
           <CampaignEmptyView
             title={Strings.NO_PRODUCT}
@@ -175,6 +176,6 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
         maxToRenderPerBatch={10}
         windowSize={5}
       />
-    </View>
+    </>
   );
 };

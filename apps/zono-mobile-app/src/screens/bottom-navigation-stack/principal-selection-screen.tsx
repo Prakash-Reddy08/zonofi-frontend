@@ -73,7 +73,10 @@ export const PrincipalSelectionScreen: React.FC<
 
   const onSelectPrincipal = React.useCallback(
     (principal: Principal) => {
-      if (principal.id !== selectedPrincipalAccount?.id) {
+      if (
+        principal?.principalWorkspaceId !==
+        selectedPrincipalAccount?.principalWorkspaceId
+      ) {
         dispatch(
           updateSelectedPrincipal({
             customerName: principal?.spaceName,

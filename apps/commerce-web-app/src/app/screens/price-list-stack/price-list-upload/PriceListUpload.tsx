@@ -18,16 +18,14 @@ import {
   useProductPriceListMutation,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
-import {
-  useNavigate,
-  useSearchParams,
-} from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   CFA_COMMERCE_APP_ROUTES,
   ThemeContext,
   WarningModal,
 } from '@zonofi/shared';
 import moment from 'moment';
+import _ from 'lodash';
 
 const initialState = {
   id: '',
@@ -42,6 +40,8 @@ const initialState = {
   cfaValue: [],
   customerValue: [],
   pincodeValue: [],
+  segmentIds: [],
+  segmentValue: [],
   priceListItems: [],
   priceConditions: [],
   cfaIds: [],
@@ -87,26 +87,15 @@ export const PriceListUpload: React.FC = () => {
   };
 
   const getCriteria = () => {
-    const { pincode, cfaIds, customerIds, customerName } = priceListData;
-    if (
-      pincode?.length !== 0 &&
-      cfaIds?.length !== 0 &&
-      customerIds?.length !== 0
-    ) {
-      return CriteriaEnum.PINCODE_CFA_CUSTOMER;
-    } else if (pincode?.length !== 0 && cfaIds?.length !== 0) {
-      return CriteriaEnum.PINCODE_CFA;
-    } else if (cfaIds?.length !== 0 && customerIds?.length !== 0) {
-      return CriteriaEnum.CFA_CUSTOMER;
-    } else if (pincode?.length !== 0 && customerName?.length !== 0) {
-      return CriteriaEnum.PINCODE_CUSTOMER;
-    } else if (customerIds?.length !== 0) {
-      return CriteriaEnum.CUSTOMER;
-    } else if (pincode?.length !== 0) {
-      return CriteriaEnum.PINCODE;
-    }
+    const { segmentIds, cfaIds, customerIds } = priceListData;
 
-    return CriteriaEnum.CFA;
+    if (customerIds?.length) {
+      return CriteriaEnum.CUSTOMER;
+    } else if (cfaIds?.length) {
+      return CriteriaEnum.CFA;
+    } else if (segmentIds?.length) {
+      return CriteriaEnum.SEGMENT;
+    }
   };
 
   const createPriceList = () => {
@@ -125,9 +114,15 @@ export const PriceListUpload: React.FC = () => {
           ptr: Number(item.ptr),
         })),
         priceConditions: {
-          cfaIds: priceListData?.cfaIds,
-          customerIds: priceListData?.customerIds,
-          pinCodes: priceListData?.pincode,
+          ...(!_.isEmpty(priceListData?.cfaIds)
+            ? { cfaIds: priceListData?.cfaIds }
+            : {}),
+          ...(!_.isEmpty(priceListData?.customerIds)
+            ? { customerIds: priceListData?.customerIds }
+            : {}),
+          ...(!_.isEmpty(priceListData?.segmentIds)
+            ? { segementIds: priceListData?.segmentIds }
+            : {}),
         },
       },
     });
@@ -138,7 +133,9 @@ export const PriceListUpload: React.FC = () => {
       setOpenSuccessModal(true);
     } else if (createPriceListres.isError) {
       setOpenWarningModal(true);
-      setWarningMessage('A price list with the specified conditions already exists');
+      setWarningMessage(
+        'A price list with the specified conditions already exists'
+      );
     }
   }, [createPriceListres]);
 
@@ -149,7 +146,6 @@ export const PriceListUpload: React.FC = () => {
           key: 'priceProductListConfig',
           toggleColumns: [
             { toggleColumn: 'sellingPrice', isVisible: true },
-            { toggleColumn: 'marginPrice', isVisible: true },
             { toggleColumn: 'newBuyingPrice', isVisible: false },
             { toggleColumn: 'newSellingPrice', isVisible: false },
           ],
@@ -164,7 +160,6 @@ export const PriceListUpload: React.FC = () => {
           key: 'priceProductListConfig',
           toggleColumns: [
             { toggleColumn: 'sellingPrice', isVisible: false },
-            { toggleColumn: 'marginPrice', isVisible: false },
             { toggleColumn: 'newBuyingPrice', isVisible: true },
             { toggleColumn: 'newSellingPrice', isVisible: true },
           ],
@@ -248,8 +243,11 @@ export const PriceListUpload: React.FC = () => {
         onClose={() => closeWarningModal()}
         heading={warningMessage}
         cancelButton={{
-          text: 'View Price List', onPress: () => {closeWarningModal(); setWarningMessage('');
-          }
+          text: 'View Price List',
+          onPress: () => {
+            closeWarningModal();
+            setWarningMessage('');
+          },
         }}
       />
     );
@@ -276,6 +274,7 @@ export const PriceListUpload: React.FC = () => {
         return (
           <div className="price-list-upload-page-3">
             <PriceListDetails priceListData={priceListData} />
+
             <PriceProductList
               priceListData={priceListData}
               onChange={onChange}
@@ -305,11 +304,11 @@ export const PriceListUpload: React.FC = () => {
     if (priceListId && updatePriceList) {
       priceListDetails({
         productPriceList: {
-          priceListId: priceListId,
-          isDetails: true,
           sellerWorkspaceId: selectedPrincipal,
         },
         dispatchFilters: false,
+        priceListId: priceListId,
+        includeAllProducts: false,
       });
     }
   }, [priceListId, updatePriceList]);
@@ -318,13 +317,13 @@ export const PriceListUpload: React.FC = () => {
     if (priceListDetailsResponse?.isSuccess) {
       const responseData = priceListDetailsResponse?.data?.priceList?.[0];
       const cfaValue = Array.isArray(responseData?.cfas)
-        ? responseData?.cfas.map((item) => ({
+        ? responseData?.cfas?.map((item) => ({
             id: item.cfaId,
             name: item.cfaName,
           }))
         : [];
       const customerValue = Array.isArray(responseData?.customers)
-        ? responseData?.customers.map((item) => ({
+        ? responseData?.customers?.map((item) => ({
             id: item.customerId,
             name: item.customerName,
           }))
@@ -334,15 +333,21 @@ export const PriceListUpload: React.FC = () => {
         id: responseData?.priceListId,
         name: responseData?.name,
         code: responseData?.code,
-        startDate: moment(responseData?.startDate).format('YYYY-MM-DD') ?? '',
-        endDate: moment(responseData?.endDate).format('YYYY-MM-DD') ?? '',
-
+        startDate: responseData?.startDate
+          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+              'YYYY-MM-DD'
+            )
+          : '-',
+        endDate: responseData?.endDate
+          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
+              'YYYY-MM-DD'
+            )
+          : '-',
         type: 'manual',
         criteria: responseData?.criteria,
         codeErr: false,
         dateSelected: 'activateEndStart',
-        pincode: responseData?.pinCodes,
-        modifiedList: priceListDetailsResponse?.data?.existingProductList
+        modifiedList: priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x?.productVariants)
           ?.map((pvItems, index) => {
             return {
@@ -360,19 +365,20 @@ export const PriceListUpload: React.FC = () => {
               isModified: false,
             };
           }),
-        pincodeValue: responseData?.pinCodes?.map((pincode, index) => {
-          return {
-            id: index?.toString(),
-            name: pincode,
-          };
-        }),
-
+        segmentValue:
+          responseData?.segments?.map((segment, index) => {
+            return {
+              id: index?.toString(),
+              name: segment,
+            };
+          }) ?? [],
+        segmentIds: [],
         cfaValue: cfaValue,
         customerValue: customerValue,
-        cfaIds: cfaValue.map((item) => item.id),
-        customerIds: customerValue.map((item) => item.id),
-        cfaName: cfaValue.map((item) => item.name),
-        customerName: customerValue.map((item) => item.name),
+        cfaIds: cfaValue?.map((item) => item.id),
+        customerIds: customerValue?.map((item) => item.id),
+        cfaName: cfaValue?.map((item) => item.name),
+        customerName: customerValue?.map((item) => item.name),
       });
     }
   }, [priceListDetailsResponse]);

@@ -24,8 +24,16 @@ export const BottomView: React.FC<BottomViewProps> = ({
   const [showUploadFile, setShowUploadFile] = useState(false); // TODO
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
-  const { code, name, codeErr, cfaIds, customerIds, pincode, modifiedList } =
-    priceListData;
+  const {
+    code,
+    name,
+    codeErr,
+    cfaIds,
+    customerIds,
+    pincode,
+    modifiedList,
+    segmentIds,
+  } = priceListData;
 
   function getUpdatePriceListValue() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -38,13 +46,14 @@ export const BottomView: React.FC<BottomViewProps> = ({
         code &&
         !codeErr &&
         name &&
-        (pincode?.length !== 0 ||
+        (segmentIds?.length !== 0 ||
           cfaIds.length !== 0 ||
           customerIds.length !== 0)
       );
+
       setDisableButton(disable);
     }
-  }, [cfaIds, code, name, page, codeErr, pincode, customerIds]);
+  }, [cfaIds, code, name, page, codeErr, segmentIds, customerIds]);
 
   useEffect(() => {
     if (page === 2 && !getUpdatePriceListValue()) {
@@ -57,7 +66,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
 
       const disable = modifiedList.some((item) => {
         // Check if either ptr or pts is missing or empty
-        return !(item.ptr && item.price);
+        return !(item.price);
       });
 
       setDisableButton(disable);

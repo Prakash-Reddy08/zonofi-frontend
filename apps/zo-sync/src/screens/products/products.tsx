@@ -39,61 +39,13 @@ export const Products = () => {
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING NOT FOUND
-          </span>
-        );
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING FOUND
-          </span>
-        );
-        case ListErpUploadsStatus.ANALYSED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            ANALYSED
-          </span>
-        );
+      case ListErpUploadsStatus.ANALYSED:
       case ListErpUploadsStatus.PREPARING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PREPARING
-          </span>
-        );
+      case ListErpUploadsStatus.PROCESSING:
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+      case ListErpUploadsStatus.TRANSFORMED:
+      case ListErpUploadsStatus.COMPLETED:
       case ListErpUploadsStatus.CONFIRMED:
         return (
           <span
@@ -105,49 +57,7 @@ export const Products = () => {
               fontSize: 10,
             }}
           >
-            CONFIRMED
-          </span>
-        );
-      case ListErpUploadsStatus.PROCESSING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
             PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.READY_TO_PROCESS:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            READY TO PROCESS
-          </span>
-        );
-      case ListErpUploadsStatus.COMPLETED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COMPLETED
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -164,20 +74,20 @@ export const Products = () => {
             FAILED
           </span>
         );
-        case ListErpUploadsStatus.TRANSFORMED:
-          return (
-            <span
-              style={{
-                padding: '4px 7px',
-                backgroundColor: '#c936311a',
-                borderRadius: 4,
-                color: '#c93631',
-                fontSize: 10,
-              }}
-            >    
-            TRANSFORMED        
-            </span>
-          );
+      case ListErpUploadsStatus.SUCCESSFUL:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            SUCCESSFUL
+          </span>
+        );
       default:
         return <>-</>;
     }
@@ -191,7 +101,7 @@ export const Products = () => {
         params: {
           ...(erpSystemCode && { erpSystemCode }),
           entity: 'PRODUCT_MASTER',
-          erpSyncBatchId: selectedId,
+          ...(selectedId && { erpSyncBatchId: selectedId }),
           sellerWorkspaceId,
         },
       })
@@ -199,9 +109,9 @@ export const Products = () => {
           if (response?.data?.records?.length) {
             const mappedProducts: Product[] = response.data.records.map(
               (item: any) => ({
-                sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
-                name: item?.name || 'N/A',
-                status: item?.upload_status || 'N/A',
+                sku: item?.parentSku || '-',
+                name: item?.name || '-',
+                status: item?.upload_status || '-',
               })
             );
             setProducts(mappedProducts);
@@ -270,9 +180,9 @@ export const Products = () => {
       if (response?.data?.records?.length) {
         const mappedProducts: Product[] = response.data.records.map(
           (item: any) => ({
-            sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
-            name: item?.name || 'N/A',
-            status: item?.upload_status || 'N/A',
+            sku: item?.parentSku || '-',
+            name: item?.name || '-',
+            status: item?.upload_status || '-',
           })
         );
         setProducts(mappedProducts);
@@ -341,7 +251,7 @@ export const Products = () => {
       <div className="product_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{products.length} products found</p>
+            <p>{products.length} Products Found</p>
           </div>
           <div className="right">
             <select
@@ -356,9 +266,7 @@ export const Products = () => {
               {dropdownOptions.length > 0 ? (
                 dropdownOptions.map((option, index) => (
                   <option key={index} value={option.id}>
-                    {`ID: ${option.id} | Created At: ${new Date(
-                      option.createdAt
-                    ).toLocaleString()}`}
+                    {`ID: ${option.id} | Created At: ${option.createdAt}`}
                   </option>
                 ))
               ) : (

@@ -259,7 +259,8 @@ export enum AdminType {
 
 export enum ProductCardType {
   ORDER = 'Order',
-  PRODUCT = 'Product',
+  CATALOGUE = 'Catalogue',
+  CART = 'Cart',
 }
 
 export enum AddProductToOrderModalType {
@@ -327,4 +328,18 @@ export enum CampaignStatusMap {
   MESSAGE_SEEN = 'Impression',
   engaged = 'Engaged',
   engagedCount = 'Engaged',
+  orderedCount = 'Ordered',
+}
+
+export enum SuccessOrderType {
+  CANCEL = 'cancel',
+  CHECKOUT = 'checkout',
+  SUBMITTED = 'submitted',
+  APPROVED = 'approved',
+}
+
+export enum SearchType {
+  TEXT = 'text',
+  IMAGE = 'image',
+  AUDIO = 'audio',
 }

@@ -1,11 +1,15 @@
-import { TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
-import { GradientButton } from '../../common';
+import { GradientButton, Text } from '../../common';
 import Icon from 'react-native-easy-icon';
 import React, { ForwardedRef } from 'react';
 import { ComOrderDataLine, ProductVariants } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
 import { InputKeyboardType, OrderEditActionType } from '../../types';
+import { isUndefined } from 'lodash';
+import { getFormattedAmount } from '@zonofi/common';
+import { ActivityIndicator } from 'react-native';
+import { SVGS } from '../../assets';
 
 interface Props {
   data: ComOrderDataLine;
@@ -21,8 +25,11 @@ interface Props {
   product?: ProductVariants;
   isLoading?: boolean;
   isRemap?: boolean;
+  isDelete?: boolean;
 }
 const INPUT_WIDTH = 36;
+const EMPTY_CART_LOADER_SIZE = 18;
+const CART_LOADER_SIZE = 20;
 export const AddToOrder = React.forwardRef(
   (
     {
@@ -35,6 +42,7 @@ export const AddToOrder = React.forwardRef(
       product,
       isLoading,
       isRemap,
+      isDelete = false,
     }: Props,
     ref: ForwardedRef<TextInput>
   ) => {
@@ -77,60 +85,92 @@ export const AddToOrder = React.forwardRef(
       setQuantity(data.quantity);
     }, [data.quantity]);
 
+    const DeleteButton = () => {
+      return (
+        <TouchableOpacity
+          onPress={() => onDelete(data)}
+          style={[globalStyles.padding7]}
+        >
+          <SVGS.Delete />
+        </TouchableOpacity>
+      );
+    };
     return data?.quantity ? (
-      <View
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceEve,
-          globalStyles.borderRd16,
-          {
-            borderWidth: 1.5,
-            borderBottomWidth: 3,
-            borderRadius: 50,
-            borderColor: colors['lightTheme'].black,
-          },
-        ]}
-      >
-        <QuantityButton
-          type={'minus'}
-          isMoq={quantity <= productMOQ}
-          isLoading={isLoading}
-          onPress={onDecrease}
-        />
-        <View>
-          <TextInput
-            ref={ref}
-            onChangeText={(value) => {
-              setIsEdit(true);
-              setQuantity(Number(value));
-            }}
-            editable={!isLoading}
-            value={isEdit ? quantity?.toString() : data?.quantity?.toString()}
-            style={[
-              globalStyles.ttHovesDemiBold16,
-              globalStyles.padding0,
-              globalStyles.textAlignCenter,
-              {
-                color: isLoading
-                  ? colors['lightTheme'].grey
-                  : colors['lightTheme'].textPrimary,
-                maxWidth: INPUT_WIDTH,
-              },
-            ]}
-            onFocus={() => onHandleFocus && onHandleFocus?.(true)}
-            onBlur={() => {
-              updateQuantity();
-              setIsEdit(false);
-              onHandleFocus && onHandleFocus?.(false);
-            }}
-            keyboardType={InputKeyboardType.NUMBER}
+      <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
+        {!isUndefined(data?.newPrice) && (
+          <Text style={styles.linePrice}>
+            {getFormattedAmount(
+              (isEdit ? quantity : data.quantity) * data?.newPrice
+            )}
+          </Text>
+        )}
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.borderRd16,
+            {
+              borderWidth: 1.5,
+              borderBottomWidth: 3,
+              borderRadius: 50,
+              borderColor: colors['lightTheme'].black,
+              backgroundColor: colors['lightTheme'].black,
+            },
+          ]}
+        >
+          <QuantityButton
+            type={'minus'}
+            isMoq={quantity <= productMOQ}
+            isLoading={isLoading}
+            onPress={onDecrease}
+          />
+          <View style={[globalStyles.pH2]}>
+            <TextInput
+              ref={ref}
+              onChangeText={(value) => {
+                setIsEdit(true);
+                setQuantity(Number(value));
+              }}
+              editable={!isLoading}
+              value={isEdit ? quantity?.toString() : data?.quantity?.toString()}
+              style={[
+                globalStyles.ttHovesDemiBold16,
+                globalStyles.padding0,
+                globalStyles.textAlignCenter,
+                {
+                  color: isLoading
+                    ? colors['lightTheme'].grey
+                    : colors['lightTheme'].white,
+                  maxWidth: INPUT_WIDTH,
+                },
+              ]}
+              onFocus={() => onHandleFocus && onHandleFocus?.(true)}
+              onBlur={() => {
+                updateQuantity();
+                setIsEdit(false);
+                onHandleFocus && onHandleFocus?.(false);
+              }}
+              keyboardType={InputKeyboardType.NUMBER}
+            />
+            {isLoading && (
+              <ActivityIndicator
+                color={colors['lightTheme'].white}
+                style={[
+                  globalStyles.pT4,
+                  globalStyles.alignItemsCenter,
+                  globalStyles.posAbsolute,
+                ]}
+                size={CART_LOADER_SIZE}
+              />
+            )}
+          </View>
+          <QuantityButton
+            type={'plus'}
+            isMoq={false}
+            isLoading={isLoading}
+            onPress={onIncrease}
           />
         </View>
-        <QuantityButton
-          type={'plus'}
-          isMoq={false}
-          isLoading={isLoading}
-          onPress={onIncrease}
-        />
+        {isDelete && <DeleteButton />}
       </View>
     ) : (
       <GradientButton
@@ -146,6 +186,7 @@ export const AddToOrder = React.forwardRef(
         text={isRemap ? Strings.MAP_PRODUCT : Strings.PLUS_ADD}
         containerStyle={[
           globalStyles.pH12,
+          globalStyles.pV2,
           globalStyles.alignItemsCenter,
           {
             borderWidth: 1.5,
@@ -155,12 +196,16 @@ export const AddToOrder = React.forwardRef(
           },
         ]}
         gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
+        isLoading={isLoading}
+        loaderColor={colors['lightTheme'].black}
+        loaderStyle={[globalStyles.pH30]}
+        loaderSize={EMPTY_CART_LOADER_SIZE}
         textStyle={[
           globalStyles.ttHovesDemiBold14,
           globalStyles.textAlignCenter,
-          globalStyles.mT2,
           { color: colors['lightTheme'].black },
         ]}
+        disabled={isLoading}
       />
     );
   }
@@ -176,7 +221,7 @@ interface QuantityButtonProps {
 const QuantityButton: React.FC<QuantityButtonProps> = ({
   type,
   isMoq,
-  isLoading,
+  isLoading = false,
   onPress,
 }) => {
   return (
@@ -190,23 +235,31 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
           color={
             isLoading || isMoq
               ? colors['lightTheme'].silverSand
-              : colors['lightTheme'].black
+              : colors['lightTheme'].white
           }
-          size={22}
+          size={21}
         />
       }
       containerStyle={[
+        globalStyles.padding7,
         globalStyles.borderRd3,
         globalStyles.alignItemsCenter,
-        globalStyles.borderWidth1,
-        globalStyles.borderRd50,
-        globalStyles.mT2,
+        globalStyles.pV3,
         {
+          borderWidth: 1,
           borderColor: colors['lightTheme'].transparent,
+          borderRadius: 50,
         },
       ]}
-      gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
+      gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
       disabled={isLoading || isMoq}
     />
   );
 };
+
+const styles = StyleSheet.create({
+  linePrice: {
+    ...globalStyles.ttHovesMedium12,
+    color: colors['lightTheme'].primaryTextBlack,
+  },
+});

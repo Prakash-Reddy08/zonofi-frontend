@@ -85,6 +85,19 @@ import SearchBlack from './svgs/search-black.svg';
 import LeftArrowBlack from './svgs/left-arrow-black.svg';
 import PlusPrimaryCyan from './svgs/plus_primary_cyan.svg';
 import MinusPrimaryCyan from './svgs/minus_primary_cyan.svg';
+import Camera from './svgs/camera.svg';
+import Cart from './svgs/cart.svg';
+import Search from './svgs/search.svg';
+import CameraBlue from './svgs/camera_cyan.svg';
+import DeleteRed from './svgs/delete-red.svg';
+import ImageUploadCharacter from './svgs/image-upload-character.svg';
+import ImageScanActive from './svgs/image-scan-active.svg';
+import ImageScanInActive from './svgs/image-scan-inactive.svg';
+import ImageAddActive from './svgs/image-add-active.svg';
+import ImageAddInactive from './svgs/image-add-inactive.svg';
+import PlusIconBlue from './svgs/add-blue.svg';
+import CartBox from './svgs/cart-box.svg';
+import NotesIcon from './svgs/notes.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -168,6 +181,19 @@ export const SVGS = {
   LeftArrowBlack,
   PlusPrimaryCyan,
   MinusPrimaryCyan,
+  Camera,
+  Cart,
+  Search,
+  CameraBlue,
+  DeleteRed,
+  ImageScanActive,
+  ImageScanInActive,
+  ImageAddActive,
+  ImageAddInactive,
+  ImageUploadCharacter,
+  PlusIconBlue,
+  CartBox,
+  NotesIcon,
 };
 
 export const PNGS = {

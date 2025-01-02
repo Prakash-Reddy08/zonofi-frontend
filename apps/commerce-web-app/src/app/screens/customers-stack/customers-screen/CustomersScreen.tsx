@@ -11,6 +11,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   HeaderFeatures,
+  MultiToast,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -54,6 +55,11 @@ import {
   ColumnConfig,
   CustomerActions,
   getUserId,
+  SiftScreenEnum,
+  getActionToastData,
+  updateActionToastDataVisibility,
+  useLazyGetCustomerFilterQuery,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
@@ -104,6 +110,7 @@ const Customers: React.FC = () => {
   const parentPath = location.state && location.state.parentPath;
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
+  const actionToastData = useAppSelector(getActionToastData);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -132,6 +139,8 @@ const Customers: React.FC = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
+  const [customerFilter, customerFilterResponse] =
+    useLazyGetCustomerFilterQuery();
   const [fetchCustomerSearchEnterList, customerSearchEnterListRes] =
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
@@ -296,8 +305,14 @@ const Customers: React.FC = () => {
     }
   }, [response]);
 
+  useEffect(() => {}, []);
+
   useEffect(() => {
     getCustDivisions();
+    const params = {
+      sellerWorkspaceId: workspaceId,
+    };
+    customerFilter(params);
 
     return () => {
       dispatch(clearAppliedFilter());
@@ -353,6 +368,7 @@ const Customers: React.FC = () => {
       appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
         (x) => x.selected
       );
+
     const selectedRoutes: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
@@ -364,6 +380,17 @@ const Customers: React.FC = () => {
         (x) => x.selected
       );
 
+    const selectRoutes: any =
+      appliedFilters?.treeInputItem &&
+      appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes].filter(
+        (x) => x.selected
+      );
+    const selectedSegement: any =
+      appliedFilters?.treeInputItem &&
+      appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments].filter(
+        (x) => x.selected
+      );
+
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };
     }
@@ -372,6 +399,16 @@ const Customers: React.FC = () => {
       payloadObj = {
         ...payloadObj,
         customerGroupIds: selectedRoutes.map((x) => x.id),
+      };
+    }
+    if (selectRoutes?.length > 0 || selectedSegement?.length > 0) {
+      const routesIds = selectRoutes?.map((x) => x.id);
+      const segmentIds = selectedSegement?.map((x) => x.id);
+
+      payloadObj = {
+        ...payloadObj,
+        routes: routesIds,
+        customer_segment: segmentIds,
       };
     }
     if (selectedCustomers?.length > 0) {
@@ -459,7 +496,6 @@ const Customers: React.FC = () => {
   };
 
   const handleKeyEnter = () => {
-    setShowSearchCard(false);
     setPageNo(1);
     getCustomerSearchList('keyEnter');
     // buildData()
@@ -572,7 +608,10 @@ const Customers: React.FC = () => {
         {({ hovered }) => (
           <CustomPopUp
             open={popup}
-            onOpen={() => setPopup(true)}
+            disabled={assignSegments || removeSegments}
+            onOpen={() => {
+              setPopup(true);
+            }}
             onClose={() => setPopup(false)}
             icon={
               <View
@@ -581,14 +620,24 @@ const Customers: React.FC = () => {
                   {
                     width: 140,
                     backgroundColor:
-                      hovered || popup ? '#e8f4fb' : 'transparent',
-                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                      assignSegments || removeSegments
+                        ? 'transparent'
+                        : hovered || popup
+                        ? '#e8f4fb'
+                        : 'transparent',
+                    borderColor:
+                      assignSegments || removeSegments
+                        ? '#D9D9D9'
+                        : hovered || popup
+                        ? '#78c4ef'
+                        : 'transparent',
                   },
                 ]}
               >
                 <View
                   style={{
-                    backgroundColor: '#33A7E8',
+                    backgroundColor:
+                      assignSegments || removeSegments ? '#D9D9D9' : '#33A7E8',
                     borderRadius: 15,
                     flexDirection: 'row',
                     justifyContent: 'center',
@@ -599,11 +648,19 @@ const Customers: React.FC = () => {
                     width: 18,
                   }}
                 >
-                  <span style={{ color: '#fff' }}>+</span>
+                  <span
+                    style={{
+                      color:
+                        assignSegments || removeSegments ? '#454545' : '#fff',
+                    }}
+                  >
+                    +
+                  </span>
                 </View>
                 <Text
                   style={{
-                    color: '#33A7E8',
+                    color:
+                      assignSegments || removeSegments ? '#454545' : '#33A7E8',
                     fontFamily: theme.fontConfig.medium.fontFamily,
                     fontSize: 16,
                     marginBottom: 3,
@@ -905,7 +962,7 @@ const Customers: React.FC = () => {
                             },
                           ]}
                         >
-                          Assign Segments
+                          Assign Segments/Routes
                         </Text>
                       </View>
                     </Pressable>
@@ -942,7 +999,7 @@ const Customers: React.FC = () => {
                           <Icon
                             name="minuscircleo"
                             type="antdesign"
-                            size={20}
+                            size={16}
                             color="#DD360C"
                           />
                         </View>
@@ -956,7 +1013,7 @@ const Customers: React.FC = () => {
                             },
                           ]}
                         >
-                          Remove Segments
+                          Remove Segments/Routes
                         </Text>
                       </View>
                     </Pressable>
@@ -1120,7 +1177,6 @@ const Customers: React.FC = () => {
       </span>
     );
   };
-
   useEffect(() => {
     console.log('useEffect running');
     let ctrl = new AbortController();
@@ -1306,13 +1362,17 @@ const Customers: React.FC = () => {
                 StringInputItemOptions.customerCode,
                 StringInputItemOptions.mobileNumber,
               ],
+              treeInputItemOptions: [
+                TreeInputItemOptions.threadRoutes,
+                TreeInputItemOptions.threadSegments,
+              ],
               sales: editIcon,
             }}
             search={{
               handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
+              renderSearchCard: () => null,
               searchData: customerSearchListRes?.data?.customers ?? [],
-              showSearchCard: showSearchCard,
+              showSearchCard: false,
               isLoading: customerSearchListRes?.isLoading,
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',
@@ -1320,6 +1380,7 @@ const Customers: React.FC = () => {
             download={{
               onClick: () => setIsOpenDownloads(true),
             }}
+            SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
               loggedInUser !== 'distributor' &&
@@ -1441,7 +1502,13 @@ const Customers: React.FC = () => {
               setCreateReturnType={setCreateReturnType}
               onClickEdit={isZonoDigital ? onClickEdit : undefined}
               assignActionHandler={onPressAssignAction}
-              getCustomerList={buildData}
+              refreshCustomerScreen={() => {
+                buildData();
+                setSelectedAction('');
+                setAssignSegments(false);
+                setRemoveSegments(false);
+              }}
+              setSelectedAction={setSelectedAction}
             />
           </View>
         )}
@@ -1505,6 +1572,20 @@ const Customers: React.FC = () => {
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
       />
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </>
   );
 };

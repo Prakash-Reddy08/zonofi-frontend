@@ -28,6 +28,7 @@ import {
   useGetLoggedInUserType,
   LoggedInUserType,
   getUserId,
+  getUserChannelGroups,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -46,12 +47,10 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { usePubNub } from 'pubnub-react';
-import {
-  useHandleLastVisitTime,
-  usePubnubListener,
-} from '@zonofi/chats-common';
+import { usePubnubListener } from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
 import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
+import { useHandleLastVisitTime } from '@zonofi/chats-web';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -64,8 +63,9 @@ const AppNavigator: React.FC = () => {
   const userPermissions = useAppSelector(getUserPermissions);
   const userId = useAppSelector(getUserId);
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
-  useUpdateNavigateMethodsInStore();
+  const channelGroups = useAppSelector(getUserChannelGroups);
 
+  useUpdateNavigateMethodsInStore();
   useEffect(() => {
     if (userId) pubnub.setUUID(userId);
   }, [userId]);
@@ -158,13 +158,11 @@ const AppNavigator: React.FC = () => {
       try {
         pubnub.setUUID(userId);
 
-        const channelGroup = `${userId}_CGD`;
         const inboundChannel = `${userId}_inbound_v1`;
 
         pubnub.subscribe({
           channels: [`${userId}_zonofi_alerts`, inboundChannel],
-          channelGroups: [channelGroup],
-          withPresence: true,
+          channelGroups: channelGroups,
         });
       } catch (e) {
         console.error(e);

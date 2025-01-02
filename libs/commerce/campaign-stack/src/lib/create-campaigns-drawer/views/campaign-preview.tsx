@@ -35,7 +35,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
         src={src}
         width={size || '20px'}
         height={size || '20px'}
-        style={{ marginLeft: marginLeft || '8px' }}
+        style={{ marginLeft: marginLeft || '8px', cursor: 'pointer' }}
       />
     );
   };
@@ -80,7 +80,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                   onChange('startTime', newValue);
                 }}
                 endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-                isRequired
                 error={false}
                 inputFieldProps={{ padding: '8px 10px' }}
               />
@@ -122,7 +121,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
                   onChange('endTime', newValue);
                 }}
                 endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-                isRequired
                 error={false}
                 inputFieldProps={{ padding: '8px 10px' }}
               />
@@ -131,14 +129,19 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
         </div>
 
         <div className="campaign-preview-card">
+
+
           <GetString text="Template Details" fontStyle="semibold" />
           <GetString text={`🏠 ${workspace.spaceName}`} fontStyle="semibold" />
-          <div>{processText(campaignData, theme)}</div>
-          <GetString
-            text="📦 Limited stock, so hurry!"
-            fontStyle="semibold"
-            style={{ ...globalStyles.mT12 }}
-          />
+          <div>
+            {processText(
+              {
+                messages: campaignData?.messages,
+                templateDescription: campaignData?.templateDescription ?? '',
+              },
+              theme
+            )}
+          </div>
 
           <GetString
             text={'Total Products'}

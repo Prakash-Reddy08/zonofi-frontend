@@ -3,6 +3,7 @@ import {
   RecentSearchTypes,
   dispatch,
   getTabsCurrentIndex,
+  updateImageSearchKey,
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -18,6 +19,9 @@ import { SchemesScreenSearchView } from './schemes-screen-search-view';
 interface ProductsScreenSearchFilterModalProps {
   navigation: any;
   route?: any;
+  screen?: string;
+  isShowInitialData?: boolean;
+  onImageSearch?: () => void;
 }
 
 export const ProductsScreenSearchFilterModal = forwardRef(
@@ -25,7 +29,13 @@ export const ProductsScreenSearchFilterModal = forwardRef(
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const { navigation, route } = props;
+    const {
+      navigation,
+      route,
+      screen,
+      isShowInitialData = true,
+      onImageSearch,
+    } = props;
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
 
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
@@ -54,6 +64,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
           <AnimatedSearchBar
             onPress={() => {
               dispatch(updateSearchKey(''));
+              dispatch(updateImageSearchKey({ path: '', type: '' }));
               onClose();
             }}
             recentSearchType={
@@ -62,6 +73,10 @@ export const ProductsScreenSearchFilterModal = forwardRef(
                 : RecentSearchTypes.PRODUCTS
             }
             placeholder={Strings.SEARCH_BY_SKU_OR_PRODUCT}
+            onImageSearch={onImageSearch}
+            hideCancel={true}
+            showBackIcon={true}
+            showImageSearch={true}
           />
         </View>
 
@@ -75,6 +90,8 @@ export const ProductsScreenSearchFilterModal = forwardRef(
             navigation={navigation}
             route={route}
             closeSearch={onClose}
+            screen={screen}
+            isShowInitialData={isShowInitialData}
           />
         )}
       </BottomSheetModalWrapper>

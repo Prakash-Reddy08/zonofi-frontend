@@ -15,7 +15,8 @@ import Bell from './bell.svg';
 import OrdersZono from './orders-zono.svg';
 import ReturnsZono from './returns-zono.svg';
 import MoreOptions from './more-options.svg';
-import FreeItem from './free-item.svg';
+import FreeOffer from './free-offer.svg';
+import DiscountOffer from './discount-offer.svg';
 import NoProduct from './no-product.svg';
 import AcceptTick from './accept_tick.svg';
 import RejectCross from './reject.svg';
@@ -101,6 +102,7 @@ import PlusIcon from './plus_icon.svg';
 import PlusIconBlack from './plus_icon_black.svg';
 import Cross from './cross.svg';
 import CrossBlack from './cross-black.svg';
+import CrossCircle from './cross_circle.svg';
 import Threads from './threads.svg';
 import Buy from './buy.svg';
 import Sell from './sell.svg';
@@ -284,6 +286,7 @@ import OrderActivity from './activity.svg';
 import GreenTickXS from './green_tick_sx.svg';
 import ExternalLinkXS from './external_link_xs.svg';
 import DangerXS from './danger_xs.svg';
+import DangerM from './danger_m.svg';
 import PaymentActivity from './payment_activity.svg';
 import CircleAddingItems from './feeds/circle-add-items.svg';
 import CircleBilled from './feeds/circle-billed.svg';
@@ -319,8 +322,16 @@ import BlueTick from './campaign/blue-tick.svg';
 import ImpressionBlue from './campaign/impression.svg';
 import EngagedPurple from './campaign/engaged.svg';
 import OrderedGreen from './campaign/ordered-green.svg';
+import ArrowRightFilled from './arrow-right-filled.svg';
+import ArrowDownFilled from './arrow-down-filled.svg';
+import InfoWhite from './info_white.svg';
+import ThreadCampaign from './thread-campaign.svg';
+import PlusImage from './plus_image.svg';
 
 export const SVGS = {
+  ThreadCampaign: ThreadCampaign,
+  ArrowDownFilled: ArrowDownFilled,
+  ArrowRightFilled: ArrowRightFilled,
   BlueTick: BlueTick,
   ImpressionBlue: ImpressionBlue,
   EngagedPurple: EngagedPurple,
@@ -364,6 +375,7 @@ export const SVGS = {
   FirmDL: FirmDL,
   FirmGST: FirmGST,
   InfoIcon: InfoIcon,
+  InfoWhite: InfoWhite,
   OrderIcon: OrderIcon,
   MediaThread: MediaThread,
   StarThread: StarThread,
@@ -388,7 +400,8 @@ export const SVGS = {
   Orders: OrdersZono,
   Returns: ReturnsZono,
   MoreOptions: MoreOptions,
-  FreeItem: FreeItem,
+  FreeOffer: FreeOffer,
+  DiscountOffer: DiscountOffer,
   NoProduct: NoProduct,
   AcceptTick: AcceptTick,
   RejectCross: RejectCross,
@@ -489,6 +502,7 @@ export const SVGS = {
   MenuDrawerIcon: MenuDrawerIcon,
   PlusIcon: PlusIcon,
   PlusIconBlack: PlusIconBlack,
+  PlusImage: PlusImage,
   WhatsAppIcon: WhatsAppIcon,
   OfferIcon: OfferIcon,
   Crown: Crown,
@@ -512,6 +526,7 @@ export const SVGS = {
   PlaceOrderLight: PlaceOrderLight,
   Cross: Cross,
   CrossBlack: CrossBlack,
+  CrossCircle: CrossCircle,
   PhoneLight: PhoneLight,
   ThreadsWhite: ThreadsWhite,
   Edit: Edit,
@@ -641,6 +656,7 @@ export const SVGS = {
   GreenTickXS,
   ExternalLinkXS,
   DangerXS,
+  DangerM,
   LocationBlueXS,
   GalleryBlack,
   LinkBlack,

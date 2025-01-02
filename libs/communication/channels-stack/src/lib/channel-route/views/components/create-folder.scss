@@ -1,0 +1,23 @@
+.create-folder {
+  min-width: 254px;
+  padding: 8px 16px 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  &-input {
+    border-radius: 8px;
+  }
+  &-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    &-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+    }
+  }
+}

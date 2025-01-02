@@ -16,68 +16,17 @@ export const useSyncHistory = () => {
   const isPageLoading = useMemo(() => {
     return listErpHistoryAPIResponse?.isLoading;
   }, [listErpHistoryAPIResponse]);
-  
+
   const erpSystemCode = useAppSelector(getSelectedErpType);
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING NOT FOUND
-          </span>
-        );
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING FOUND
-          </span>
-        );
       case ListErpUploadsStatus.PREPARING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PREPARING
-          </span>
-        );
       case ListErpUploadsStatus.CONFIRMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            CONFIRMED
-          </span>
-        );
       case ListErpUploadsStatus.PROCESSING:
+      case ListErpUploadsStatus.READY_TO_PROCESS:
         return (
           <span
             style={{
@@ -91,20 +40,7 @@ export const useSyncHistory = () => {
             PROCESSING
           </span>
         );
-      case ListErpUploadsStatus.READY_TO_PROCESS:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            READY TO PROCESS
-          </span>
-        );
+
       case ListErpUploadsStatus.COMPLETED:
         return (
           <span
@@ -142,10 +78,10 @@ export const useSyncHistory = () => {
     headerLabels: [
       'Date',
       'Company',
-      'No. of records',
-      'Processed',
-      'Not Processed',
-      'Failed',
+      // 'No. of records',
+      // 'Processed',
+      // 'Not Processed',
+      // 'Failed',
       'Products',
       'Customers',
       'Vouchers',
@@ -156,16 +92,25 @@ export const useSyncHistory = () => {
   const tableData = useMemo(() => {
     if (listErpHistoryAPIResponse?.isSuccess) {
       return listErpHistoryAPIResponse?.data?.records?.map((item) => {
+        const customerStats = item?.entityTypeStats?.CUSTOMER_MASTER;
+        const productStats = item?.entityTypeStats?.PRODUCT_MASTER;
+        const voucherStats = item?.entityTypeStats?.INVOICE_INBOUND;
         return {
           date: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
           company: item?.fileName,
-          noOfRecords: '-',
-          processed: '-',
-          notProcessed: '-',
-          failed: '-',
-          products: '-',
-          customers: '-',
-          vouchers: '-',
+          // noOfRecords: item?.processedRecords || '-',
+          // processed: item?.notProcessedRecords || '-',
+          // notProcessed: '-',
+          // failed: '-',
+          products: productStats
+            ? `${productStats.processedRecords}/${productStats.totalRecords}`
+            : '-',
+          customers: customerStats
+            ? `${customerStats.processedRecords}/${customerStats.totalRecords}`
+            : '-',
+          vouchers: voucherStats
+            ? `${voucherStats.processedRecords}/${voucherStats.totalRecords}`
+            : '-',
           status: item?.status ? getStatusTag(item?.status) : '-',
         };
       });

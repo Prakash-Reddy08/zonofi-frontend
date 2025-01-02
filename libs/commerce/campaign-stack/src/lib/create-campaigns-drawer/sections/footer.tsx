@@ -42,7 +42,19 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
   const getLeftContent = () => {
     switch (currentStep) {
       case 'Details':
-        return <div />;
+        return (
+          <div style={{ alignSelf: 'center' }}>
+            {!_.isEmpty(campaignData?.dateError) &&
+              actionType === CampaignActionType.CAMPAIGN_EDIT && (
+                <GetString
+                  text={`${campaignData?.dateError}*`}
+                  fontColor="#d2340a"
+                  style={{ fontStyle: 'italic' }}
+                  fontSize="12px"
+                />
+              )}
+          </div>
+        );
       case 'Products':
         return isEmpty(campaignData.productsIds) ? (
           <div />
@@ -80,6 +92,19 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           />
         );
       case 'Preview':
+        return (
+          <div style={{ alignSelf: 'center' }}>
+            {!_.isEmpty(campaignData?.dateError) && (
+              <GetString
+                text={`${campaignData?.dateError}*`}
+                fontColor="#d2340a"
+                style={{ fontStyle: 'italic' }}
+                fontSize="12px"
+              />
+            )}
+          </div>
+        );
+      default:
         return <div />;
     }
   };
@@ -97,26 +122,37 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                   ? 'Select Customers'
                   : currentStep === 'Customers'
                   ? 'Preview'
+                  : currentStep === 'Preview'
+                  ? _.isEmpty(campaignData.startDate)
+                    ? 'Publish Now'
+                    : 'Schedule Now'
                   : 'Publish Now',
               onClick: () => {
                 if (currentStep === 'Preview') {
-                  onChange('publishNow', true);
-                  onClickPublish(true);
+                  if (_.isEmpty(campaignData.startDate)) {
+                    onChange('publishNow', true);
+                    onClickPublish(true);
+                  } else {
+                    onChange('publishNow', false);
+                    onClickPublish(false);
+                  }
                 } else {
                   onClick();
                 }
               },
+              borderRadius: '4px',
               disabled: !getPrimaryButtonStatus(),
               backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '',
             }}
             secondary={
-              currentStep === 'Preview'
+              currentStep === 'Preview' && _.isEmpty(campaignData.startDate)
                 ? {
                     text: 'Publish Later',
                     onClick: () => {
                       onChange('publishNow', false);
                       onClickPublish(false);
                     },
+                    borderRadius: '4px',
                     disabled: !getPrimaryButtonStatus(),
                     fontColor: '#32A7E8',
                     backgroundColor: 'white',
@@ -128,15 +164,18 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         ) : (
           <DualButton
             primary={{
-              text: 'Save',
+              text: `${
+                !_.isEmpty(campaignData?.startDate)
+                  ? 'Save & Publish Later'
+                  : 'Save'
+              }`,
               onClick: () => {
                 onChange('publishNow', false);
                 onClickPublish(false);
               },
               disabled: isSaveDisabled,
               backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-              width: '62px',
-              height: '44px',
+              borderRadius: '4px',
             }}
           />
         )}

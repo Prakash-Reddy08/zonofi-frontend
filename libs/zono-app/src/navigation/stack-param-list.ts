@@ -1,6 +1,7 @@
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
+  CheckoutOrder,
   FilterInputs,
   ProductVariantStateData,
   RecentSearchTypes,
@@ -334,6 +335,8 @@ export type QuickLinksStackNavProps<T extends keyof QuickLinksStackParamList> =
 export type CartStackParamList = {
   CartScreen: { bottomInsets: number };
   PoDetailsScreen: { bottomInsets: number; id: string };
+  CampaignCartScreen: undefined;
+  CartSuccessScreen: { data: CheckoutOrder };
 };
 
 /**
@@ -544,9 +547,7 @@ export type ThreadsStackParamList = {
   IssueThreadScreen: {
     id: string;
   };
-  ClosedThreadScreen: {
-    isClosedThread: boolean;
-  };
+  ClosedThreadScreen: undefined;
   MediaScreen: undefined;
   ThreadDetails: undefined;
   ThreadSearchScreen: {
@@ -742,8 +743,9 @@ export type BuyerToSellerStackNavProps<
  *
  */
 export type CampaignStackParamList = {
-  CampaignDetailsScreen: { id: string; isUserPermitted?: boolean };
+  CampaignDetailsScreen: { id: string };
   PromotionsSearchScreen: undefined;
+  CampaignOrderScreen: { id: string };
 };
 /**
  * @description

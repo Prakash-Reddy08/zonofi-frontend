@@ -10,99 +10,71 @@ import { colors, globalStyles } from '../../../styles';
 import { ACTUAL_WIDTH, Strings } from '../../../constants';
 import { CampaignItem } from '@zonofi/seller-rtk-store';
 import { MetricTimeCard } from './metric-time-card';
-import { MetricRowCard } from './metric-row-card';
 
 interface CampaignItemProps {
   item: CampaignItem;
   index: number;
   onCampaignItemPress: (item: CampaignItem) => void;
-  showRowMetrics?: boolean;
   showTargetCount?: boolean;
   needHorizontalSpace?: boolean;
-  showFullMetrics?: boolean;
 }
 
 export const CampaignItemView: React.FC<CampaignItemProps> = ({
   item,
   onCampaignItemPress = () => {},
-  showRowMetrics = false,
   showTargetCount = true,
   needHorizontalSpace = true,
-  showFullMetrics = false,
 }) => {
-  const metricsData = showRowMetrics
-    ? [
-        {
-          id: 0,
-          title: Strings.SENT,
-          value: getMetricValue(item?.metric?.sent),
-        },
-        {
-          id: 1,
-          title: Strings.IMPRESSION,
-          value: getMetricValue(item?.metric?.impressions),
-        },
-        {
-          id: 2,
-          title: Strings.ENGAGED,
-          value: getMetricValue(item?.metric?.engaged),
-        },
-        {
-          id: 3,
-          title: Strings.ORDERED,
-          value: getMetricValue(item?.metric?.ordered),
-        },
-      ]
-    : [
-        {
-          id: 0,
-          title: Strings.SENT,
-          value: 'None',
-          icon: (
-            <SVGS.BlueTick
-              //@ts-ignore
-              width={16}
-              height={16}
-            />
-          ),
-        },
-        {
-          id: 1,
-          title: Strings.IMPRESSION,
-          value: 'None',
-          icon: (
-            <SVGS.ImpressionBlue
-              //@ts-ignore
-              width={16}
-              height={16}
-            />
-          ),
-        },
-        {
-          id: 2,
-          title: Strings.ENGAGED,
-          value: 'None',
-          icon: (
-            <SVGS.EngagedPurple
-              //@ts-ignore
-              width={16}
-              height={16}
-            />
-          ),
-        },
-        {
-          id: 3,
-          title: Strings.ORDERED,
-          value: 'None',
-          icon: (
-            <SVGS.OrderedGreen
-              //@ts-ignore
-              width={16}
-              height={16}
-            />
-          ),
-        },
-      ];
+  const metricsData = [
+    {
+      id: 0,
+      title: Strings.SENT,
+      value: getMetricValue(item?.metric?.sent),
+      icon: (
+        <SVGS.BlueTick
+          //@ts-ignore
+          width={16}
+          height={16}
+        />
+      ),
+    },
+    {
+      id: 1,
+      title: Strings.IMPRESSION,
+      value: getMetricValue(item?.metric?.impressions),
+      icon: (
+        <SVGS.ImpressionBlue
+          //@ts-ignore
+          width={16}
+          height={16}
+        />
+      ),
+    },
+    {
+      id: 2,
+      title: Strings.ENGAGED,
+      value: getMetricValue(item?.metric?.engaged),
+      icon: (
+        <SVGS.EngagedPurple
+          //@ts-ignore
+          width={16}
+          height={16}
+        />
+      ),
+    },
+    {
+      id: 3,
+      title: Strings.ORDERED,
+      value: getMetricValue(item?.metric?.ordered),
+      icon: (
+        <SVGS.OrderedGreen
+          //@ts-ignore
+          width={16}
+          height={16}
+        />
+      ),
+    },
+  ];
 
   return (
     <TouchableOpacity
@@ -215,8 +187,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           style={[globalStyles.mR4]}
         />
       </View>
-      {showRowMetrics && <MetricRowCard metricsData={metricsData} />}
-      {showFullMetrics && <MetricTimeCard metricsData={metricsData} />}
+      <MetricTimeCard metricsData={metricsData} />
     </TouchableOpacity>
   );
 };

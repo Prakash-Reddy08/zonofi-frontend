@@ -16,7 +16,7 @@ import './home.scss';
 
 export const Home: React.FC = () => {
   const [currScreen, setCurrScreen] = useState<string>('settings');
-  const erpSystemCode = useAppSelector(getSelectedErpType); // Get the ERP system code
+  const erpSystemCode = useAppSelector(getSelectedErpType);
   const location = useLocation();
   const navigate = useNavigate();
 

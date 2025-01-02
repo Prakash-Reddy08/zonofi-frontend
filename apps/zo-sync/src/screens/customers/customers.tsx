@@ -32,67 +32,19 @@ export const Customers: React.FC = () => {
     const savedProducts = sessionStorage.getItem('customers');
     return savedProducts ? JSON.parse(savedProducts) : [];
   });
-  
+
   const [loading, setLoading] = useState<boolean>(false);
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING NOT FOUND
-          </span>
-        );
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING FOUND
-          </span>
-        );
-        case ListErpUploadsStatus.ANALYSED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            ANALYSED
-          </span>
-        );
+      case ListErpUploadsStatus.ANALYSED:
       case ListErpUploadsStatus.PREPARING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PREPARING
-          </span>
-        );
+      case ListErpUploadsStatus.PROCESSING:
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+      case ListErpUploadsStatus.TRANSFORMED:
+      case ListErpUploadsStatus.COMPLETED:
       case ListErpUploadsStatus.CONFIRMED:
         return (
           <span
@@ -104,49 +56,7 @@ export const Customers: React.FC = () => {
               fontSize: 10,
             }}
           >
-            CONFIRMED
-          </span>
-        );
-      case ListErpUploadsStatus.PROCESSING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
             PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.READY_TO_PROCESS:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            READY TO PROCESS
-          </span>
-        );
-      case ListErpUploadsStatus.COMPLETED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COMPLETED
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -163,20 +73,20 @@ export const Customers: React.FC = () => {
             FAILED
           </span>
         );
-        case ListErpUploadsStatus.TRANSFORMED:
-          return (
-            <span
-              style={{
-                padding: '4px 7px',
-                backgroundColor: '#c936311a',
-                borderRadius: 4,
-                color: '#c93631',
-                fontSize: 10,
-              }}
-            >    
-            TRANSFORMED        
-            </span>
-          );
+      case ListErpUploadsStatus.SUCCESSFUL:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            SUCCESSFUL
+          </span>
+        );
       default:
         return <>-</>;
     }
@@ -196,9 +106,9 @@ export const Customers: React.FC = () => {
         .then((response: any) => {
           const customers: Customer[] =
             response?.data?.records?.map((item: any) => ({
-              customerId: item?.id || 'N/A',
-              name: item?.customerDetails_name || 'N/A',
-              status: item?.upload_status || 'Unknown',
+              customerId: item?.id || '-',
+              name: item?.customerDetails_name || '-',
+              status: item?.upload_status || '-',
             })) || [];
           setCustomerRecords(customers);
         })
@@ -212,7 +122,7 @@ export const Customers: React.FC = () => {
     };
 
     fetchCustomerDetails();
-  }, [selectedId, erpSystemCode, sellerWorkspaceId]);
+  }, []);
 
   const listCustomerCall = () => {
     listErpHistoryAPI({
@@ -236,8 +146,7 @@ export const Customers: React.FC = () => {
         console.error('Error fetching dropdown options:', error);
         setDropdownOptions([]);
       })
-      .finally(() => {
-      });
+      .finally(() => {});
   };
 
   const onDropdownClick = () => {
@@ -262,9 +171,9 @@ export const Customers: React.FC = () => {
       });
       const customers: Customer[] =
         response?.data?.records?.map((item: any) => ({
-          customerId: item?.id || 'N/A',
-          name: item?.customerDetails_name || 'N/A',
-          status: item?.upload_status || 'Unknown',
+          customerId: item?.id || '-',
+          name: item?.customerDetails_name || '-',
+          status: item?.upload_status || '-',
         })) || [];
       setCustomerRecords(customers);
     } catch (error) {
@@ -290,7 +199,8 @@ export const Customers: React.FC = () => {
             <ul>
               <li>
                 <a href="/">
-                  <span className="connecticon">Connect Icon</span>Tally Connected
+                  <span className="connecticon">Connect Icon</span>Tally
+                  Connected
                 </a>
                 <span className="pipeline">|</span>
               </li>
@@ -329,7 +239,7 @@ export const Customers: React.FC = () => {
       <div className="customer_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{customerRecords.length} customers found</p>
+            <p>{customerRecords.length} Customers Found</p>
           </div>
           <div className="right">
             <select

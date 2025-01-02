@@ -7,7 +7,6 @@ import {
 } from '../../types';
 import moment from 'moment';
 import { upperCase } from 'lodash';
-import { getMetricValue } from '../../helpers';
 import { useCreateCampaign } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { CampaignInfoCard } from './campiagn-info-card';
@@ -16,7 +15,6 @@ import { CampaignFunnelCard } from './campaign-funnel-card';
 import { CampaignMoreDataCard } from './campaign-more-data-card';
 import { AddItemsView, GradientButton, Text } from '../../common';
 import { ReturnOnInvestmentsDetails } from '@zonofi/seller-rtk-store';
-import { CampaignReturnOnInvest } from './campaign-return-investment-card';
 
 interface CampaignDetailsViewProps {
   campaignId: string;
@@ -48,78 +46,42 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
     isEdit: false,
   });
   const { isLockedCustomer } = channel || {};
-  const {
-    customersCount,
-    productsCount,
-    campaignAdID,
-    postId,
-    startDate,
-    endDate,
-  } = campaignDetails.ctwaData || {};
-  const CTWAData = isAdmin
-    ? [
-        {
-          id: 0,
-          title: Strings.TARGET_CUSTOMERS,
-          value: getMetricValue(Number(customersCount)),
-        },
-        {
-          id: 1,
-          title: Strings.PRODUCTS,
-          value: getMetricValue(Number(productsCount)),
-        },
-        {
-          id: 2,
-          title: Strings.CAMPAIGN_AD_ID,
-          value: campaignAdID ?? 'N.A.',
-        },
-        {
-          id: 3,
-          title: Strings.POST_ID,
-          value: postId ?? 'N.A.',
-        },
-        {
-          id: 4,
-          title: Strings.SCHEDULE,
-          value:
-            startDate && endDate
-              ? `${moment(startDate).format('DD MMM YYYY')} to ${moment(
-                  endDate
-                ).format('DD MMM YYYY')}`
-              : Strings.NOT_SCHEDULED,
-        },
-      ]
-    : [
-        {
-          id: 0,
-          title: Strings.CAMPAIGN_AD_ID,
-          value: campaignAdID ?? 'N.A.',
-        },
-        {
-          id: 1,
-          title: Strings.POST_ID,
-          value: postId ?? 'N.A.',
-        },
-      ];
+  const { campaignAdID, postId, startDate, endDate } =
+    campaignDetails.ctwaData || {};
 
-  const schedulePeriod = !isAdmin
-    ? [
-        {
-          id: 0,
-          title: Strings.START_PERIOD,
-          value: startDate
-            ? `${moment(startDate).format('DD MMM YYYY')}}`
-            : Strings.NOT_SCHEDULED,
-        },
-        {
-          id: 1,
-          title: Strings.END_PERIOD,
-          value: endDate
-            ? `${moment(endDate).format('DD MMM YYYY')}`
-            : Strings.NOT_SCHEDULED,
-        },
-      ]
-    : [];
+  const CTWAData = [
+    {
+      id: 0,
+      title: Strings.CAMPAIGN_AD_ID,
+      value: campaignAdID ?? 'N.A.',
+    },
+    {
+      id: 1,
+      title: Strings.POST_ID,
+      value: postId ?? 'N.A.',
+    },
+  ];
+
+  const schedulePeriod = [
+    {
+      id: 0,
+      title: Strings.START_PERIOD,
+      value: startDate
+        ? `${moment(startDate, 'DD-MM-YYYY HH:mm:ss').format(
+            'DD MMM YYYY, hh:mm A'
+          )}`
+        : Strings.NOT_SCHEDULED,
+    },
+    {
+      id: 1,
+      title: Strings.END_PERIOD,
+      value: endDate
+        ? `${moment(endDate, 'DD-MM-YYYY HH:mm:ss').format(
+            'DD MMM YYYY, hh:mm A'
+          )}`
+        : Strings.NOT_SCHEDULED,
+    },
+  ];
 
   return (
     <>
@@ -147,10 +109,10 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
               )}
               isLoading={campaignDetails.isLoading}
             />
-            <CampaignReturnOnInvest
+            {/* <CampaignReturnOnInvest
               ROIData={campaignDetails.ROIData}
               isLoading={campaignDetails.isLoading}
-            />
+            /> */}
           </>
         )}
 
@@ -163,88 +125,80 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {Strings.PUBLISHED_CAMPAIGN_DETAILS}
+          {Strings.PUBLISHED_CAMPAIGN_DESIGNS}
         </Text>
-        {isAdmin && (
-          <CampaignMoreDataCard
-            campaignMoreData={CTWAData}
-            isLoading={campaignDetails.isLoading}
-          />
-        )}
         <CampaignInfoCard
           isLoading={campaignDetails.isLoading}
           mediafile={campaignDetails.mediafile}
           campaignData={campaignDetails.data}
         />
-        {!isAdmin && (
-          <>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold10,
-                globalStyles.letterSpaceOneAndtwoTenth,
-                globalStyles.mT24,
-                globalStyles.mB12,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {Strings.CTWA}
-            </Text>
-            <CampaignMoreDataCard
-              campaignMoreData={CTWAData}
-              rowContainerStyle={globalStyles.mB8}
-              isLoading={campaignDetails.isLoading}
-            />
 
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold10,
-                globalStyles.letterSpaceOneAndtwoTenth,
-                globalStyles.mV12,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {Strings.CAMPAIGN_TYPE}
-            </Text>
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold10,
+            globalStyles.letterSpaceOneAndtwoTenth,
+            globalStyles.mT24,
+            globalStyles.mB12,
+            { color: colors['lightTheme'].secondaryBlack },
+          ]}
+        >
+          {Strings.CTWA}
+        </Text>
+        <CampaignMoreDataCard
+          campaignMoreData={CTWAData}
+          rowContainerStyle={globalStyles.mB8}
+          isLoading={campaignDetails.isLoading}
+        />
 
-            <AddItemsView
-              containerStyle={{
-                ...globalStyles.flexRowAlCenterJcSpaceBetn,
-                ...globalStyles.borderRd12,
-                elevation: 2,
-              }}
-              title={
-                campaignDetails.data?.type === upperCase(Strings.ORDER)
-                  ? Strings.BOOK_ORDERS
-                  : Strings.BOOK_ENQUIRES
-              }
-              subHeading={Strings.DISPLAY_PRODUCTS_PRICE}
-              titleStyle={{ color: colors['lightTheme'].secondaryBlack }}
-              subHeadingStyle={{
-                ...globalStyles.mT2,
-                maxWidth: ACTUAL_WIDTH * 0.9,
-              }}
-              isDisable
-              needLeftIcon={false}
-            />
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold10,
+            globalStyles.letterSpaceOneAndtwoTenth,
+            globalStyles.mV12,
+            { color: colors['lightTheme'].secondaryBlack },
+          ]}
+        >
+          {Strings.CAMPAIGN_TYPE}
+        </Text>
 
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold10,
-                globalStyles.letterSpaceOneAndtwoTenth,
-                globalStyles.mT24,
-                globalStyles.mB12,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {Strings.SCHEDULE_PERIOD}
-            </Text>
-            <CampaignMoreDataCard
-              campaignMoreData={schedulePeriod}
-              isLoading={campaignDetails.isLoading}
-              isRowFormat={false}
-            />
-          </>
-        )}
+        <AddItemsView
+          containerStyle={{
+            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.borderRd12,
+            elevation: 2,
+          }}
+          title={
+            campaignDetails.data?.type === upperCase(Strings.ORDER)
+              ? Strings.BOOK_ORDERS
+              : Strings.BOOK_ENQUIRES
+          }
+          subHeading={Strings.DISPLAY_PRODUCTS_PRICE}
+          titleStyle={{ color: colors['lightTheme'].secondaryBlack }}
+          subHeadingStyle={{
+            ...globalStyles.mT2,
+            maxWidth: ACTUAL_WIDTH * 0.9,
+          }}
+          isDisable
+          needLeftIcon={false}
+        />
+
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold10,
+            globalStyles.letterSpaceOneAndtwoTenth,
+            globalStyles.mT24,
+            globalStyles.mB12,
+            { color: colors['lightTheme'].secondaryBlack },
+          ]}
+        >
+          {Strings.SCHEDULE_PERIOD}
+        </Text>
+        <CampaignMoreDataCard
+          campaignMoreData={schedulePeriod}
+          isLoading={campaignDetails.isLoading}
+          isRowFormat={false}
+        />
+
       </ScrollView>
       {campaignPublish && (
         <View
