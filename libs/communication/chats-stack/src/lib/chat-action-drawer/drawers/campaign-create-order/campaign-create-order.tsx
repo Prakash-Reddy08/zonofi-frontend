@@ -9,6 +9,7 @@ import './campaign-create-order.scss';
 import { white } from "react-native-paper/lib/typescript/styles/colors";
 import { FormattedProduct, useCreateOrder } from "./hooks/use-create-order";
 import { CreateOrderWorkbook } from "../../../create-order-workbook/create-order-workbook";
+import { ZoButton } from "@zonofi/zo-components";
 
 const getCategoryStyles = (category: string) => {
     switch (category) {
@@ -468,12 +469,12 @@ export const CampaignCreateOrder: React.FC = () => {
                                 )}
                             </div>
                         </div>
-                        <div className="cart">
+                        {/* <div className="cart">
                             <COMMS_SVGS.Cart
                                 style={{ cursor: 'pointer', width: '24px', height: '24px' }}
                             />
                             <span className="cart_count" style={theme.fontConfig.bold}>{cartItems.length}</span>
-                        </div>
+                        </div> */}
                         <div className="keyboard">
                             <COMMS_SVGS.Keyboard
                                 style={{ cursor: 'pointer', width: '24px', height: '24px' }}
@@ -603,14 +604,20 @@ export const CampaignCreateOrder: React.FC = () => {
                         </div>
                         <div className="hline">|</div>
                     </div>
-                    <div onClick={() => checkout({
+                    <ZoButton 
+                    onClick={() => checkout({
                         sellerWorkspaceId: selectedPrincipal?.sellerId,
                         customerId: currentChannel?.customerId || '',
                         poFileIds: poFileIds.map((id) => id.toString()),
-                      })} className="viewCart" style={theme.fontConfig.semiBold}>
-                        Place Order
-                        {/* <COMMS_SVGS.Rightarrow style={{ width: '20px', height: '20px' }} /> */}
-                    </div>
+                      })}
+                   type="submit"
+                    size="medium"
+                    variant="primary"
+                    label="Place Order"
+                    disabled={poFileIds.length === 0}
+                    />
+                    
+                    
                 </div>
                 </>}
             </div>
