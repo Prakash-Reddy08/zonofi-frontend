@@ -64,7 +64,10 @@ export const PaymentView: React.FC<Props> = ({
       renderItem={renderItem}
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.2}
-      contentContainerStyle={globalStyles.pH16}
+      contentContainerStyle={{
+        paddingTop: 4,
+        paddingHorizontal: 16,
+      }}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
