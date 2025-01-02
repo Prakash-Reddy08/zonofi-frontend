@@ -87,11 +87,12 @@ export interface OrderData {
   poNumber: string;
   userType: string;
   totalQuantity: number;
+  poFileIds?: string[];
 }
 
 export interface OrderDataLine {
   sequence: string | number;
-  orderId?: number;
+  orderId: number;
   orderLineId?: number;
   poFileLineId?: string;
   skuCode: string;

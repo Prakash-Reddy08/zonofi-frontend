@@ -1,5 +1,6 @@
 import React from 'react';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import './catalog-image-search-footer.scss';
 
 interface CatalogImageSearchFooterProps {
   selectedOption: number;

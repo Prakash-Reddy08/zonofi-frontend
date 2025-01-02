@@ -26,13 +26,15 @@ export const OrderDetailsScreenV2: React.FC = () => {
     showImage,
     showPrice,
     showOrderEdit,
+    cartAPIResponse,
   } = useOrderDetailsScreen();
 
   if (
-    orderDetails === undefined &&
+    orderDetails?.lines?.length === 0 &&
     (fetchOrderResponse?.isSuccess ||
       fetchPoFileResponse?.isSuccess ||
-      getPoDetailsWithIdAPIResponse?.isSuccess)
+      getPoDetailsWithIdAPIResponse?.isSuccess ||
+      cartAPIResponse?.isSuccess)
   ) {
     return <OrderDetailsEmptyCart />;
   }

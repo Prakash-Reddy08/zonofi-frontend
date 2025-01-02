@@ -4,13 +4,6 @@
   flex-direction: column;
   background-color: #fff;
   overflow: auto;
-
-  &-loading {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 15px;
-  }
 }
 
 .catalog-list-item-container {

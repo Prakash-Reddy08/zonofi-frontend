@@ -97,8 +97,8 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
             fontSize: '12px',
             fontWeight: '500',
           },
-          filter: disabled  ? 'blur(1px)' : 'none', // Replace "someCondition" with your actual logic
-          pointerEvents: disabled  ? 'none' : 'auto', // Prevent interaction if blurred
+          filter: disabled ? 'blur(1px)' : 'none', // Replace "someCondition" with your actual logic
+          pointerEvents: disabled ? 'none' : 'auto', // Prevent interaction if blurred
         }}
         disabled={disabled}
         ListboxProps={{
@@ -111,11 +111,16 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
         style={{ width: '100%' }}
         clearIcon={null}
         onChange={(event, newValue) => {
+          if (
+            event.nativeEvent instanceof KeyboardEvent &&
+            event.nativeEvent.key === 'Backspace'
+          ) {
+            return;
+          }
           if (newValue.find((option) => option.all))
             return onSelectValue(
               value?.length === options?.length ? [] : options
             );
-
           onSelectValue(newValue);
         }}
         getOptionLabel={(option: any) => option.name}
@@ -127,6 +132,11 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
             // { name: 'Select All', all: true },
             ...filtered,
           ];
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Backspace') {
+            event.stopPropagation();
+          }
         }}
         renderOption={(props, option, { selected }) => {
           return (
@@ -144,7 +154,9 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
                   icon={uncheckedIcon}
                   checkedIcon={checkedIcon}
                   checked={
-                    option.all ? !!(value?.length === options?.length) : selected
+                    option.all
+                      ? !!(value?.length === options?.length)
+                      : selected
                   }
                 />
                 {setAvatar ? (

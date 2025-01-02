@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
   Z_SVGS,
@@ -16,7 +17,11 @@ import { CustomerListDrawer } from '@zonofi/commerce-customers-stack';
 import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
 import { useErpCustomerView } from '../hooks/use-erp-customer-view';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  EpochScreenType,
+  ListInputItemOptions,
+  SiftScreenEnum,
+} from '@zonofi/seller-rtk-store';
 
 interface CustomersProps {
   onContinue: () => any;
@@ -63,7 +68,7 @@ export const Customers: React.FC<CustomersProps> = ({
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={['search', 'break', 'pagination']}
+          right={['search', 'break', 'filter', 'pagination']}
           pagination={{
             startRecord: getCustomersPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getCustomersPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -80,6 +85,7 @@ export const Customers: React.FC<CustomersProps> = ({
           filter={{
             listInputItemOptions: [ListInputItemOptions.erpMappingStatus],
           }}
+          SiftScreenType={SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS}
           search={{}}
           heading={{
             text: 'Customers',
@@ -90,9 +96,12 @@ export const Customers: React.FC<CustomersProps> = ({
           }}
         />
       </div>
-      {/* <div style={{ zIndex: 1, position: 'relative' }}>
-        <AppliedSmartFilterView />
-      </div> */}
+      <div style={{ zIndex: 1, position: 'relative' }}>
+        <AppliedSiftFilterView
+          isSift={true}
+          epochScreenType={EpochScreenType.CUSTOMERS_ERP_SYNC_DETAILS}
+        />
+      </div>
       {getCustomersPreviewAPIResponse?.isFetching ||
       getCustomersPreviewAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />

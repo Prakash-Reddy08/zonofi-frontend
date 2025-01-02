@@ -1,12 +1,10 @@
-import React, { useContext } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import React from 'react';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import './order-details-empty-cart.scss';
 
 export const OrderDetailsEmptyCart: React.FC = () => {
-  const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const fromScreen = params?.get('from');
