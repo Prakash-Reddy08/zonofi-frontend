@@ -36,7 +36,6 @@ interface AnimatedSearchBarProps {
   searchParentViewStyle?: ViewStyle;
   hideVerticalSpace?: boolean;
   showImageSearch?: boolean;
-  onImageSearch?: () => void;
   showBackIcon?: boolean;
 }
 
@@ -61,7 +60,6 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   searchParentViewStyle,
   hideVerticalSpace = false,
   showImageSearch = false,
-  onImageSearch,
   showBackIcon = false,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
@@ -135,7 +133,6 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         addHorizontalPadding={addHorizontalPadding}
         showImageSearch={showImageSearch}
         showBackIcon={showBackIcon}
-        onImageSearch={onImageSearch}
       />
     </Animated.View>
   );

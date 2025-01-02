@@ -36,7 +36,7 @@ const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
 
 export const CheckInsView: React.FC<CheckInsViewProps> = ({
   navigate,
-  paddingTop = 0,
+  paddingTop = 4,
   headerTransparentOnScroll,
   dateRange,
 }) => {

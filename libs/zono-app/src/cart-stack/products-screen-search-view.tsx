@@ -128,7 +128,7 @@ export const ProductsScreenSearchView: React.FC<
           screen={screen}
         />
       )}
-      isShowInitialData={true}
+      isShowInitialData={isShowInitialData}
       isSearchListHeaderPresent={!!imageSearchKey?.path}
       searchListHeader={(item) => {
         // e.g. '2 Result Found For “Chilly Powder”';
