@@ -529,7 +529,7 @@ export const Companies: React.FC = () => {
               <tr>
                 <td className="nocompany_found" colSpan={5}>
                   <span className="icon">
-                    <img src={ZO_SVGS.CompanySidebar} alt="No Company" />
+                    <img src={ZO_SVGS.CompanyDark} alt="No Company" />
                   </span>
                   No Companies Found
                 </td>

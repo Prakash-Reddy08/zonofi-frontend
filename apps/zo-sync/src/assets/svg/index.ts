@@ -32,6 +32,7 @@ import Vector from './Vector.svg';
 import ZotokLogo from './Zotok_logo.svg';
 import  Ledger  from './Ledger.svg';
 import LedgerDark from './LedgerDark.svg';
+import CompanyDark from './company_sidebardark.svg';
 import Disconnected from './Disconnected.svg';
 
 export const ZO_SVGS = {
@@ -69,5 +70,6 @@ export const ZO_SVGS = {
   ZotokLogo: ZotokLogo,
   Ledger : Ledger,
   LedgerDark : LedgerDark,
+  CompanyDark : CompanyDark,
   Disconnected : Disconnected,
 };
