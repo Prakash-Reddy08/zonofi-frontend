@@ -8,6 +8,7 @@ interface gstRegistration {
   GstNumber: string;
   handleNext: () => void;
   errorMsg: string;
+  handleNoGst: () => void;
 }
 
 export const GstRegistration = ({
@@ -15,6 +16,7 @@ export const GstRegistration = ({
   GstNumber,
   handleNext,
   errorMsg,
+  handleNoGst,
 }: gstRegistration) => {
   return (
     <div className="top-container" style={{ ...theme.fontConfig.regular }}>
@@ -30,9 +32,7 @@ export const GstRegistration = ({
             />
           </div>
 
-          <p className="kyc-form-text" >
-            Let’s Get Started with Your KYC!
-          </p>
+          <p className="kyc-form-text">Let’s Get Started with Your KYC!</p>
         </div>
         <div>
           <p className="kyc-form-gst-text">GSTIN</p>
@@ -109,7 +109,9 @@ export const GstRegistration = ({
       </div>
       <div className="gst-form-footer">
         <hr />
-        <p className="gst-footer-text">I don’t have GST</p>
+        <p className="gst-footer-text" onClick={handleNoGst}>
+          I don’t have GST
+        </p>
         <div className="footer-button-container">
           <button className="footer-button" type="button" onClick={handleNext}>
             Verify

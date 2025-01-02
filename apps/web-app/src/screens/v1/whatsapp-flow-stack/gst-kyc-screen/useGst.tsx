@@ -13,8 +13,11 @@ export const useGst = () => {
     AadharCard: '',
     AadharNo: '',
     PanCard: '',
+    phoneNo: '',
+    email: '',
   });
-  
+  const [noGst, setGst] = useState(false);
+
   const [error, setError] = useState('');
   const { theme } = useContext(ThemeContext);
   const [pageNumber, setPageNumber] = useState(0);
@@ -24,6 +27,27 @@ export const useGst = () => {
       ...prevState,
       [text]: value,
     }));
+  };
+
+  const googleSheetApiIn = async () => {
+    console.log("googlesheetApi1")
+    const data = new FormData();
+    data.append('fullName', gstFormData.name);
+    data.append('email', gstFormData.email);
+    data.append('phoneNumber', gstFormData.phoneNo);
+    const Sheet_Url =
+      'https://script.google.com/macros/s/AKfycbwHGFfPOXrHXoJDJzT6D2YVGB833xHEMvyAsfIahCCxPKDVO--ToI6G_sXRvx1mZxFDJg/exec';
+    try {
+      await fetch(Sheet_Url, {
+        method: 'POST',
+        body: data,
+        
+      });
+      console.log("googlesheetApi2")
+    } catch (error) {
+      console.log(error);
+      console.log("googlesheetApi3")
+    }
   };
 
   const handleNext = () => {
@@ -39,7 +63,8 @@ export const useGst = () => {
         gstFormData?.AadharNo?.length > 0 &&
         gstFormData?.PanCard?.length > 0
       ) {
-        setPageNumber(2); // Assuming there’s a next page
+        setPageNumber(2);
+        googleSheetApiIn();
         setError('');
       } else {
         setError('Please Enter Valid Aadhar/Pan Card');
@@ -57,5 +82,8 @@ export const useGst = () => {
     error,
     gstFormData,
     handleInputFiled,
+    noGst,
+    setGst,
+    setPageNumber,
   };
 };

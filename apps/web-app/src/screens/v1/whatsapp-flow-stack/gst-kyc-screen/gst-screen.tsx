@@ -15,7 +15,11 @@ export const GstScreen = () => {
     error,
     gstFormData,
     handleInputFiled,
+    noGst,
+    setGst,
+    setPageNumber,
   } = useGst();
+
   function renderPage() {
     switch (pageNumber) {
       case 0:
@@ -25,6 +29,10 @@ export const GstScreen = () => {
             setGstNumber={setGstNumber}
             handleNext={handleNext}
             errorMsg={error}
+            handleNoGst={() => {
+              setGst(true);
+              setPageNumber(1);
+            }}
           />
         );
 
@@ -35,6 +43,7 @@ export const GstScreen = () => {
             handleInputFiled={handleInputFiled}
             handleNext={handleNext}
             errorMsg={error}
+            noGst={noGst}
           />
         );
 
