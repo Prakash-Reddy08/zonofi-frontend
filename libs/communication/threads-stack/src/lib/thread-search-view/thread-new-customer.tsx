@@ -8,6 +8,7 @@ import {
   updateCurrentChannel,
   upsertChannel,
   useAppSelector,
+  useBulkCustomersUploadMutation,
   useCreateCustomerThreadMutation,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
@@ -29,8 +30,9 @@ interface FormDetails {
 
 export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
   const { isOpen, onClose, setSearchText } = props;
-  const [createCustomerThread, response] = useCreateCustomerThreadMutation();
 
+  const [createCustomerThreadApi, createCustomerThreadApiRes] =
+    useBulkCustomersUploadMutation();
   // Initial state for the form details
   const initialState: FormDetails = React.useMemo(() => {
     return {
@@ -85,17 +87,16 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
       });
       return;
     }
-    createCustomerThread({
-      workspaceId: workSpaceId,
-      body: [
+    createCustomerThreadApi({
+      sellerWorkspaceId: workSpaceId,
+      customers: [
         {
           phone: '091' + newMemberDetails.mobile,
-          isActive: true,
           senderWorkspaceId: workSpaceId,
           customerDetails: {
             name: newMemberDetails.customerName,
             companyName: newMemberDetails.firmName,
-            distributorCode: newMemberDetails.customerCode,
+            customerCode: newMemberDetails.customerCode,
           },
         },
       ],
@@ -103,19 +104,27 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
   };
 
   React.useEffect(() => {
-    if (response?.error) {
+    if (createCustomerThreadApiRes?.error) {
       setErrorModal({
         show: true,
-        message: (response?.error as any)?.data?.message || '',
+        message:
+          (createCustomerThreadApiRes?.error as any)?.data?.message || '',
       });
     }
 
-    if (response.isSuccess) {
-      const data = response?.data?.[0];
+    if (createCustomerThreadApiRes.isSuccess) {
+      const data = createCustomerThreadApiRes?.data;
+      let customerNameRes = ''
+    
+      const customerGroup = data?.createdCustomers || data?.updatedCustomers;
+
+      customerNameRes = customerGroup?.[0]?.customerDetails?.companyName;
+      
+
       onClose();
       triggerToast({
         title: 'New Customer Added',
-        body: `New customer ${data?.customerDetails?.companyName} has been added to the customer and a new thread has been created.`,
+        body: `New customer ${customerNameRes} has been added to the customer and a new thread has been created.`,
         orderId: '',
         inviteId: '',
         notificationType: NotificationTypeEnum.CUSTOMERTHREAD,
@@ -123,22 +132,22 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         poFileId: '',
         orderType: '',
       });
-      const thread = data?.customerThread;
-      const { id: threadId } = thread || {};
-      dispatch(
-        upsertChannel({
-          [threadId]: {
-            ...thread,
-            type: ChannelTypeEnum.CUSTOMERTHREAD,
-            customerId: data?.customerDetails?.inviteId,
-            isActive: true,
-          },
-        })
-      );
-      dispatch(updateCurrentChannel(threadId));
+      // const thread = data?.customerThread;
+      // const { id: threadId } = thread || {};
+      // dispatch(
+      //   upsertChannel({
+      //     [threadId]: {
+      //       ...thread,
+      //       type: ChannelTypeEnum.CUSTOMERTHREAD,
+      //       customerId: inviteIdRes,
+      //       isActive: true,
+      //     },
+      //   })
+      // );
+      // dispatch(updateCurrentChannel(threadId));
       setSearchText();
     }
-  }, [response]);
+  }, [createCustomerThreadApiRes]);
 
   return (
     <>
@@ -163,7 +172,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         formEdited={formEdited}
         setFormEdited={setFormEdited}
         drawerName={Strings.CUSTOMER}
-        isLoading={response?.isLoading}
+        isLoading={createCustomerThreadApiRes?.isLoading}
       />
       <WarningModal
         open={errorModal.show}
