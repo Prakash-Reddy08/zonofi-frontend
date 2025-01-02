@@ -162,7 +162,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
 
   // getting the API response for THREADS and converting the as per the UI props.
   const Threads: ThreadSearchItemProps[] =
-    response?.data?.threads.map((thread) => ({
+    response?.data?.threads?.map((thread) => ({
       icon: <Avatar size={32} title={thread.channelName} />,
       firstDesc: thread.channelName || '-',
       onClick: () => {
