@@ -100,6 +100,16 @@ export const ReportList: React.FC<ReportListProps> = ({
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
+      refOrderNumber: (
+        <TexWithTruncate
+          title={
+            !_.isEmpty(item?.refordernumbers)
+              ? item?.refordernumbers
+              : '-'
+          }
+          truncateValue={25}
+        />
+      ),
       checkInStatus:
         (
           <span
@@ -277,11 +287,14 @@ export const ReportList: React.FC<ReportListProps> = ({
       numberOfOrders: item?.noOfOrders ?? '-',
       totalSKU: item?.totalSku ?? '-',
       orderValue:
-        typeof item?.totalValue === 'string' || item?.orderValue === 'string'
+        typeof item?.totalValue === 'string' ||
+        item?.orderValue === 'string' ||
+        item?.totalvalue === 'string'
           ? getFormattedAmount(
-              Number(item?.orderValue ?? item?.totalValue) / 100
+              Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
+                100
             )
-          : (item?.orderValue || item?.totalValue) ?? '-',
+          : (item?.orderValue || item?.totalValue || item?.totalvalue) ?? '-',
       invoiceOrderValue:
         typeof item?.orderValue === 'string'
           ? getFormattedAmount(Number(item?.orderValue) / 100)

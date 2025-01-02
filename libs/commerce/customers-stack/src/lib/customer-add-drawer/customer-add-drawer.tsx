@@ -471,7 +471,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     }
 
     let newCustomer: CreateCustomerRequest = {
-      senderWorkspaceId:workspaceId,
+      senderWorkspaceId: workspaceId,
       phone: '091' + customerDetails?.mobile,
       phone2: customerDetails?.mobile2
         ? '091' + customerDetails?.mobile2
@@ -522,7 +522,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           ? Number(customerDetails.creditLimitPeriod)
           : undefined,
       },
-       ...(cfa && cfa.length > 0 && { cfa: cfa }),
+      ...(cfa && cfa.length > 0 && { cfa: cfa }),
     };
 
     if (customerDetails?.id !== '') {
@@ -740,9 +740,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         setFormEdited(false);
       }
     } else if (createCustomersAPIResponse?.isError) {
+      console.log(createCustomersAPIResponse?.isError, 'return the error');
       setErrorModal({
         show: true,
-        message: (createCustomersAPIResponse?.error as any)?.data?.message,
+        message: createCustomersAPIResponse?.data?.message,
       });
     }
   }, [createCustomersAPIResponse]);

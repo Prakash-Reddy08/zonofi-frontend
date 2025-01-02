@@ -40,7 +40,6 @@ export const CatalogScreen: React.FC = () => {
     getCampaignDetailsResponse,
     addToCartAPIResponse,
     editOrderResponse,
-    getCartAPIResponse,
     listProductsAPIResponse,
     isCatalogueLoading,
     pricelistDetailsAPIResponse,
@@ -59,6 +58,7 @@ export const CatalogScreen: React.FC = () => {
     onChangeQuantity,
     showImage,
     showPrice,
+    cartAPIResponse,
   } = useCatalogScreen();
 
   return (
@@ -92,7 +92,7 @@ export const CatalogScreen: React.FC = () => {
             onClickCategory={onClickCategory}
           />
           {error?.show && (
-            <div className="catalog-screen-v2-error-section">
+            <div className="catalog-screen-v2-error-section font-primary">
               <h2 className=" font-primary">{error?.code}</h2>
               <span className="font-primary-semibold">{error?.message}</span>
             </div>
@@ -102,20 +102,27 @@ export const CatalogScreen: React.FC = () => {
               <LoadingSpinner />
             </div>
           ) : productsList?.length !== 0 ? (
-            <CatalogList
-              products={productsList}
-              onScroll={onScroll}
-              lastItemRef={lastItemRef}
-              listProductsAPIResponse={listProductsAPIResponse}
-              pageNo={pageNo}
-              onIncrement={onIncrement}
-              onDecrement={onDecrement}
-              onAddToCart={onAddToCart}
-              onDelete={onDelete}
-              onChangeQuantity={onChangeQuantity}
-              showImage={showImage}
-              showPrice={showPrice}
-            />
+            <>
+              <div className="catalog-list" onTouchMove={onScroll}>
+                <CatalogList
+                  products={productsList}
+                  onIncrement={onIncrement}
+                  onDecrement={onDecrement}
+                  onAddToCart={onAddToCart}
+                  onDelete={onDelete}
+                  onChangeQuantity={onChangeQuantity}
+                  showImage={showImage}
+                  showPrice={showPrice}
+                />
+                <div ref={lastItemRef}></div>
+              </div>
+              {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
+                <div className="catalog-screen-v2-list-loading font-primary">
+                  <LoadingSpinner size={'small'} />
+                  Loading...
+                </div>
+              )}
+            </>
           ) : !error?.show ? (
             <div className="catalog-screen-v2-empty-screen font-primary">
               <span>No Products Found</span>
@@ -126,7 +133,7 @@ export const CatalogScreen: React.FC = () => {
           {/* main section end  */}
           {/* footer section start */}
           {showToastError?.show && (
-            <div className="catalog-screen-v2-toast-error">
+            <div className="catalog-screen-v2-toast-error font-primary">
               <span>{showToastError?.message}</span>
               <img
                 src={SVGS.XCircle}
@@ -139,8 +146,8 @@ export const CatalogScreen: React.FC = () => {
               />
             </div>
           )}
-          {!getCartAPIResponse?.isLoading &&
-            getCartAPIResponse?.isSuccess &&
+          {!cartAPIResponse?.isLoading &&
+            cartAPIResponse?.isSuccess &&
             !isCatalogueLoading &&
             !isUndefined(orderSummary?.skuCount) &&
             orderSummary?.skuCount !== 0 &&

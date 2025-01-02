@@ -35,11 +35,13 @@ const imagePickerConfig = {
 interface useCreateCampaignProps {
   campaignId: string;
   isEdit?: boolean;
+  fromScreen?: string;
 }
 
 export const useCreateCampaign = ({
   campaignId,
   isEdit = false,
+  fromScreen = '',
 }: useCreateCampaignProps) => {
   const navigation = useNavigation();
 
@@ -227,10 +229,21 @@ export const useCreateCampaign = ({
   useEffect(() => {
     if (publishCampaignAPIResponse.isSuccess) {
       setSendCampaignLoader(false);
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-      });
+      if (fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Campaign successfully sent',
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+      } else {
+        // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      }
     } else if (publishCampaignAPIResponse.isError) {
       setSendCampaignLoader(false);
       showErrorToast();

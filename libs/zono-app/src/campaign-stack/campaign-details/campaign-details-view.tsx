@@ -28,6 +28,7 @@ interface CampaignDetailsViewProps {
     ctwaData: CTWADetailData | null;
   };
   isAdmin: boolean;
+  fromScreen?: string;
 }
 
 export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
@@ -35,6 +36,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
   campaignPublish,
   campaignDetails,
   isAdmin,
+  fromScreen = '',
 }) => {
   const {
     channel,
@@ -44,6 +46,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
   } = useCreateCampaign({
     campaignId: String(campaignId),
     isEdit: false,
+    fromScreen,
   });
   const { isLockedCustomer } = channel || {};
   const { campaignAdID, postId, startDate, endDate } =
@@ -198,7 +201,6 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
           isLoading={campaignDetails.isLoading}
           isRowFormat={false}
         />
-
       </ScrollView>
       {campaignPublish && (
         <View
