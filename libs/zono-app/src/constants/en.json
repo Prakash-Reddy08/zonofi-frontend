@@ -1157,5 +1157,6 @@
   "SEARCH_WITH_PHOTO": "Search with Photo",
   "SEARCH_WITH_CAMERA": "Search with Camera",
   "FETCHING_PRODUCTS_TXT": "Fetching products for you....",
-  "PRODUCT_NOT_FOUND_2": "Couldn’t find similar products, Try again"
+  "PRODUCT_NOT_FOUND_2": "Couldn’t find similar products, Try again",
+  "DEFAULT_TEMPLATE": "Default Template"
 }
