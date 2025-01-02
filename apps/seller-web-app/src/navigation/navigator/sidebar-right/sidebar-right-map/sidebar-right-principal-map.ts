@@ -48,6 +48,12 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     icon: SVGS.OrdersTabIcon,
   },
   {
+    displayText: 'Order Item',
+    permissions: [],
+    icon: SVGS.OrderItem,
+    path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_LINE_REPORTS,
+  },
+  {
     path: CFA_COMMERCE_APP_ROUTES.INVOICES_LIST,
     displayText: 'Invoices',
     icon: SVGS.InvoiceTabIcon,
@@ -146,6 +152,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
     },
     {
+      displayText: 'Order Item',
+      permissions: [],
+      icon: SVGS.OrderItem,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_LINE_REPORTS,
+    },
+    {
       displayText: 'Invoice Report',
       permissions: [],
       icon: SVGS.InvoiceTabIcon,
@@ -163,6 +175,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SVGS.SupplyTrackerTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
+    
   ],
   settings: [
     {

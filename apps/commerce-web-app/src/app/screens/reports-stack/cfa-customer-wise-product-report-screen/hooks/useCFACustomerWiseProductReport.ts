@@ -12,6 +12,8 @@ import {
   EpochScreenType,
   SiftScreenEnum,
   getAppliedFiltersByScreen,
+  useCfaCustomerWiseProductReportMutation,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -22,7 +24,7 @@ import moment from 'moment';
 import { useContext } from 'react';
 import _ from 'lodash';
 
-export const useOrderByCustomerReport = () => {
+export const useCFACustomerWiseProductReport = () => {
   const { theme } = useContext(ThemeContext);
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
@@ -30,19 +32,20 @@ export const useOrderByCustomerReport = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const reportColumnConfig = useAppSelector(
-    getConfigByTableKey('cfaOrderReport')
+    getConfigByTableKey('cfaCustomerOrderReport')
   );
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key: string) =>
     getSelectedFilterIds(appliedFilters, key);
-  const [reportReq, reportResponse] = useCustomerCfaReportMutation();
+  const [reportReq, reportResponse] = useCfaCustomerWiseProductReportMutation();
   const [reportSearchReq, reportSearchResponse] =
-    useCustomerCfaReportMutation();
-  const [reportEnterhReq, reportEnterResponse] = useCustomerCfaReportMutation();
+    useCfaCustomerWiseProductReportMutation();
+  const [reportEnterhReq, reportEnterResponse] = useCfaCustomerWiseProductReportMutation();
 
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.SUPPLY_TRACKER)
   );
+  const loggedUserType = useGetLoggedInUserType();
 
   const fetchReport = (type?: string) => {
     const payload = {
@@ -50,11 +53,12 @@ export const useOrderByCustomerReport = () => {
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
-      pageNo: pageNo,
+      pageNumber: pageNo,
       isSeller: false,
       salesmenIds: appliedSiftFilters?.salesmenIds,
       checkinIds: appliedSiftFilters?.checkinIds,
-
+      dispatchFilters: true,
+      type: loggedUserType === 'cfa' ? 'CUSTOMER' : 'CFA',
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),
@@ -64,16 +68,10 @@ export const useOrderByCustomerReport = () => {
           order: sortDirection,
         },
       ],
-      filters: {
-        inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
-        slot:
-          getSelectedIds(ListInputItemOptions.tags)[0] === '1'
-            ? '12am to 1pm'
-            : getSelectedIds(ListInputItemOptions.tags)[0] === '2'
-            ? '1pm to 12am'
-            : '',
-      },
+      inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
+
     };
+
     const apiRequest =
       type === 'search'
         ? reportSearchReq
@@ -90,7 +88,6 @@ export const useOrderByCustomerReport = () => {
     pageSize,
     onSelectPage,
     setPageNo,
-
     sortDirection,
     setSortDirection,
     setDrawerOpen,
@@ -120,25 +117,25 @@ export const useOrderByCustomerReport = () => {
     : reportData?.reportsData;
 
   const summaryData = [
-    {
-      title: 'Total CFAs',
-      value: reportResponse?.data?.totalCfas ?? 0,
-      percentage: reportResponse?.data?.percentCfaIncrease ?? 0,
-    },
+    // {
+    //   title: 'Total CFAs',
+    //   value: reportResponse?.data?.totalCfas ?? 0,
+    // },
     {
       title: 'Total SKUs',
       value: reportResponse?.data?.totalSku ?? 0,
-      percentage: reportResponse?.data?.percentSkuIncrease ?? 0,
     },
     {
-      title: 'Total Orders',
+      title: 'total Customers',
+      value: reportResponse?.data?.totalCustomers ?? 0,
+    },
+    {
+      title: 'Total Order Count',
       value: reportResponse?.data?.totalOrderCount ?? 0,
-      percentage: reportResponse?.data?.percentTotalOrderValueIncrease ?? 0,
     },
     {
       title: 'Total Order Quantity',
       value: reportResponse?.data?.totalQuantity ?? 0,
-      percentage: reportResponse?.data?.percentTotalQuantityIncrease ?? 0,
     },
     {
       title: 'Total Orders Amount',
@@ -148,7 +145,6 @@ export const useOrderByCustomerReport = () => {
           : 0,
         'Total Orders Amount'
       ),
-      percentage: reportResponse?.data?.percentTotalOrderValueIncrease ?? 0,
     },
   ];
 
@@ -179,9 +175,8 @@ export const useOrderByCustomerReport = () => {
   };
 
   const filters = [
-    // ListInputItemOptions.cfaCustomers,
-    // ListInputItemOptions.tags,
-    // ListInputItemOptions.salesCfa
+    ListInputItemOptions.cfaReports,
+    ListInputItemOptions.cfaCustomers
   ];
 
   return {
