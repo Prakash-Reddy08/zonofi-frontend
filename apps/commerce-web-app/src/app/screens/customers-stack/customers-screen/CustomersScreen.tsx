@@ -502,10 +502,16 @@ const Customers: React.FC = () => {
   };
 
   React.useEffect(() => {
+    let timeout;
     if (searchText?.length > 2) {
       setShowSearchCard(true);
-      getCustomerSearchList('searchTerm');
+      timeout = setTimeout(() => {
+        getCustomerSearchList('searchTerm');
+      }, 400);
     }
+    return () => {
+      if (timeout) clearTimeout(timeout);
+    };
   }, [searchText]);
 
   const renderSearchCard = (item: CustomerData, searchKey: string) => {
@@ -1370,9 +1376,9 @@ const Customers: React.FC = () => {
             }}
             search={{
               handleKeyEnter: handleKeyEnter,
-              renderSearchCard: () => null,
+              renderSearchCard,
               searchData: customerSearchListRes?.data?.customers ?? [],
-              showSearchCard: false,
+              showSearchCard,
               isLoading: customerSearchListRes?.isLoading,
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',
