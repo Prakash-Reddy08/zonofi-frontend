@@ -467,16 +467,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         );
       }
 
-      const components =
-        campaignData?.template?.components?.map((x) => ({
-          ...x,
-          text: x?.text?.includes('¥')
-            ? decodeURIComponent(escape(x?.text))
-            : x?.text,
-        })) ?? [];
-      const template = { ...campaignData?.template, components };
-
-      formData.append('template', JSON.stringify(template));
+      formData.append('template', JSON.stringify(campaignData?.template));
       formData.append('imagePreview', campaignData?.productView);
     }
 
