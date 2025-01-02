@@ -1,9 +1,10 @@
-import { View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { Divider, Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 
 interface MetricTimeCardInterface {
   metricsData: {
+    onPress: (() => void) | undefined;
     id: number;
     title: string;
     value: string | number;
@@ -27,7 +28,13 @@ export const MetricTimeCard: React.FC<MetricTimeCardInterface> = ({
       />
       <View style={{ gap: 12 }}>
         {metricsData?.map((metric, index) => (
-          <View key={index} style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            key={index}
+            style={[globalStyles.flexRowAlCenterJcSpaceBetn]}
+            hitSlop={globalStyles.hitSlopStyle}
+            onPress={metric.onPress}
+          >
             <View style={[globalStyles.flexRowAlCenter]}>
               {metric?.icon}
               <Text
@@ -49,7 +56,7 @@ export const MetricTimeCard: React.FC<MetricTimeCardInterface> = ({
             >
               {metric?.value}
             </Text>
-          </View>
+          </TouchableOpacity>
         ))}
       </View>
     </View>

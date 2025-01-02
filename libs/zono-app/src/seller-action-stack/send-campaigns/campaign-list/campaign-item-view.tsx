@@ -37,6 +37,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           height={16}
         />
       ),
+      onPress: () => {},
     },
     {
       id: 1,
@@ -49,6 +50,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           height={16}
         />
       ),
+      onPress: () => {},
     },
     {
       id: 2,
@@ -61,6 +63,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           height={16}
         />
       ),
+      onPress: () => {},
     },
     {
       id: 3,
@@ -73,6 +76,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           height={16}
         />
       ),
+      onPress: () => {},
     },
   ];
 
