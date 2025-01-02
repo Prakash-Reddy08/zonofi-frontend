@@ -293,8 +293,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           textOverflowLimit: 30,
           navigate: () => {
             setIsOpen(true);
-            item?.productVariant?.sku &&
-              setSelectedProductId(item?.productVariant?.sku);
+            item?.productVariant?.productVariantId &&
+              setSelectedProductId(item?.productVariant?.productVariantId.toString());
           },
         },
 

@@ -66,7 +66,7 @@ export const CFACustomerWiseProductReportScreen: React.FC<
       <ReportHeader
         lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.ORDER_LINE_REPORT}
-        reportHeadingLabel={'Order Line Report'}
+        reportHeadingLabel={'Order items Report'}
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
