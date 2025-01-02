@@ -30,12 +30,26 @@ export const Synchistory: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const config = useAppSelector(getSettingsPreference);
   const [status, setStatus] = useState('');
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isSyncing, setIsSyncing] = useState(false);
   const selectedErpType = useAppSelector(getSelectedErpType);
   const companyCode = useAppSelector(getWorkspace)?.code;
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
-  console.log('resp', config);  
+
+  useEffect(() => {
+    const updateOnlineStatus = () => {
+      setIsOnline(navigator.onLine);
+    };
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    return () => {
+      window.removeEventListener('online', updateOnlineStatus);
+      window.removeEventListener('offline', updateOnlineStatus);
+    };
+  }, []);
 
   function base64ToBlob(base64, mimeType = 'application/octet-stream') {
     const binaryString = atob(base64); // Decode Base64 string
@@ -107,7 +121,7 @@ export const Synchistory: React.FC = () => {
       setIsSyncing(false);
     }
   }, [erpFileUploadAPIResponse?.isLoading]);
-  
+
   return (
     <div className="masters">
       {ErpSystemCode === 'TALLY' ? (
@@ -126,10 +140,13 @@ export const Synchistory: React.FC = () => {
               </li>
               <li>
                 <a href="/">
-                  <span className="onlineicon">
-                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
+                    <img
+                      src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
+                      alt={isOnline ? 'Online Icon' : 'Offline Icon'}
+                    />
                   </span>
-                  Online
+                  {isOnline ? 'Online' : 'Offline'}
                 </a>
               </li>
             </ul>
@@ -145,10 +162,20 @@ export const Synchistory: React.FC = () => {
             <ul>
               <li>
                 <a href="/">
-                  <span className="onlineicon">
-                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  <span className="connecticon">connect icon</span>Tally
+                  Connected
+                </a>
+                <span className="pipeline">|</span>
+              </li>
+              <li>
+                <a href="/">
+                  <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
+                    <img
+                      src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
+                      alt={isOnline ? 'Online Icon' : 'Offline Icon'}
+                    />
                   </span>
-                  Online
+                  {isOnline ? 'Online' : 'Offline'}
                 </a>
               </li>
             </ul>

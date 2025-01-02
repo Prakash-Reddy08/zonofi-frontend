@@ -49,6 +49,17 @@
               align-items: center;
               box-sizing: border-box;
             }
+            .offlineicon{
+              background: #9b2f0b;
+              padding: 4px;
+              border-radius: 4px;
+              width: 28px;
+              height: 28px;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              box-sizing: border-box;
+            }
           }
           .pipeline {
             color: #8c8c8c;
@@ -67,6 +78,7 @@
     border-radius: 6px;
     max-height: 900px;
     overflow-y: auto;
+    overflow-x: auto;
 
     .heading {
       display: flex;

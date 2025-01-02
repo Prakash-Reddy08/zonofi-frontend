@@ -28,7 +28,7 @@ export const Settings: React.FC = () => {
   const [config, setConfig] = useState({
     ipAddress: '',
     port: '',
-    syncType: 'Manual Sync',
+    syncType: '',
     frequency: 1,
     folderPath: '',
     startDate: '',
@@ -121,60 +121,6 @@ export const Settings: React.FC = () => {
     return new Blob([byteArray], { type: mimeType });
   }
 
-  const syncNow = () => {
-    setIsSyncing(true);
-    // @ts-ignore
-    window.electron
-      .getLocalFiles({
-        folderPath: config?.folderPath,
-      })
-      .then(
-        (response: {
-          success: boolean;
-          message: string;
-          files: {
-            base64Content: string;
-            fileName: string;
-            fileType: string;
-          }[];
-        }) => {
-          console.log('Raw API Response:', response);
-          setStatus(response?.message);
-
-          if (response?.files?.length !== 0) {
-            const formData = new FormData();
-
-            response?.files?.forEach((file) => {
-              const blobFile = base64ToBlob(
-                file?.base64Content,
-                file?.fileType
-              );
-              console.log('blobFile: ', blobFile);
-              formData.append('files', blobFile, `${file?.fileName}`);
-            });
-
-            console.log('formData: ', formData?.getAll('files'));
-
-            erpFileUploadAPI({
-              params: {
-                syncType: 'Manual',
-                erpSystemCode: selectedErpType,
-                companyCode,
-              },
-              workspaceId,
-              body: formData,
-            });
-          } else {
-            setIsSyncing(false);
-          }
-        }
-      )
-      .catch((error) => {
-        console.error('Error fetching companies:', error);
-        setIsSyncing(false);
-      });
-  };
-
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
       console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
@@ -240,7 +186,7 @@ export const Settings: React.FC = () => {
           isConfigChecked ? 'show-form' : ''
         }`}
       >
-        {!isConfigChecked && isFirstTime && !localStorage.getItem('settingsSaved') ? (
+        {!isConfigChecked && selectedErpType === 'CUSTOM' && isFirstTime && !localStorage.getItem('settingsSaved') ? (
           <div className="instructions">
             <div className="setting_top_sec">
               <h2>Settings</h2>
@@ -312,6 +258,7 @@ export const Settings: React.FC = () => {
                     <input
                       type="text"
                       id="ipAddress"
+                      placeholder='Enter the IP address'
                       value={config?.ipAddress}
                       onChange={(e) => onChangeVal('ipAddress', e.target.value)}
                     />
@@ -322,7 +269,7 @@ export const Settings: React.FC = () => {
                     <input
                       type="text"
                       id="port"
-                      placeholder="9000"
+                      placeholder="Enter the port number (Ex : 9000)"
                       value={config?.port}
                       onChange={(e) => onChangeVal('port', e.target.value)}
                     />
