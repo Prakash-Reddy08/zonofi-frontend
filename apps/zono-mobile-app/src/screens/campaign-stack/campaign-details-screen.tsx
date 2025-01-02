@@ -38,7 +38,7 @@ export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
   // Destructuring route params
-  const { id: campaignId } = route?.params ?? {};
+  const { id: campaignId, fromScreen = '' } = route?.params ?? {};
 
   // Redux Selectors
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
@@ -249,6 +249,7 @@ export const CampaignDetailsScreen: React.FC<
           campaignPublish={campaignPublish}
           campaignDetails={campaignDetails}
           isAdmin={isAdmin}
+          fromScreen={fromScreen}
         />
       ) : selectedHeaderOptionId === 1 ? (
         <CampaignCustomerView

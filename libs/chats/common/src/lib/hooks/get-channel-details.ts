@@ -2,13 +2,11 @@ import {
   ChannelDetails,
   dispatch,
   getAllChannelsAndThreads,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
   updateCurrentChannel,
   updateUnreadMessageCount,
   upsertChannel,
-  useAppSelector,
   useLazyGetChannelDetailsQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
