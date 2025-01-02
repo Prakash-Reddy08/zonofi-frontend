@@ -66,15 +66,15 @@ export const CampaignDetailsScreen: React.FC<
 
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
   const [headerSelectionTab, setHeaderOptions] = useState([
+    { id: 0, title: Strings.CUSTOMERS, isSelected: false },
+    { id: 1, title: Strings.PRODUCTS, isSelected: false },
     {
-      id: 0,
+      id: 2,
       title: Strings.DETAILS,
       isSelected: true,
     },
-    { id: 1, title: Strings.CUSTOMERS, isSelected: false },
-    { id: 2, title: Strings.PRODUCTS, isSelected: false },
   ]);
-  const [selectedHeaderOptionId, setSelectedHeaderOptionId] = useState(0);
+  const [selectedHeaderOptionId, setSelectedHeaderOptionId] = useState(2);
 
   // API Query Hook
   const [fetchCampaignById, campaignByIdResponse] =
@@ -90,7 +90,7 @@ export const CampaignDetailsScreen: React.FC<
 
   // Fetch Campaign Details
   useEffect(() => {
-    if (campaignId && selectedHeaderOptionId === 0) {
+    if (campaignId && selectedHeaderOptionId === 2) {
       fetchCampaignById({
         workspaceId,
         sellerWorkspaceId:
@@ -253,24 +253,24 @@ export const CampaignDetailsScreen: React.FC<
       />
 
       {selectedHeaderOptionId === 0 ? (
-        <CampaignDetailsView
-          campaignId={campaignId}
-          campaignPublish={campaignPublish}
-          campaignDetails={campaignDetails}
-          isAdmin={isAdmin}
-          fromScreen={fromScreen}
-        />
-      ) : selectedHeaderOptionId === 1 ? (
         <CampaignCustomerView
           campaignId={campaignId}
           selectedHeaderOptionId={selectedHeaderOptionId}
           isPublished={!isEmpty(campaignDetails?.data?.publishedDate)}
           totalCustomer={campaignDetails?.data?.customerCount}
         />
-      ) : (
+      ) : selectedHeaderOptionId === 1 ? (
         <CampaignProductsView
           campaignId={campaignId}
           selectedHeaderOptionId={selectedHeaderOptionId}
+        />
+      ) : (
+        <CampaignDetailsView
+          campaignId={campaignId}
+          campaignPublish={campaignPublish}
+          campaignDetails={campaignDetails}
+          isAdmin={isAdmin}
+          fromScreen={fromScreen}
         />
       )}
 

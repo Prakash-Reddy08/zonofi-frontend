@@ -57,7 +57,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
   }, [searchKey]);
 
   useEffect(() => {
-    if (campaignId && selectedHeaderOptionId === 1) {
+    if (campaignId && selectedHeaderOptionId === 0) {
       const stats = selectedStatsIds[0];
       fetchCampaignCustomer({
         id: campaignId,
