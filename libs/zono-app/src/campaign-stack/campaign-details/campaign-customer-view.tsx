@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, memo } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   getSearchKey,
@@ -28,7 +28,9 @@ interface CampaignCustomerViewInterface {
   metricValue?: string;
 }
 
-export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
+const CampaignCustomerViewComponent: React.FC<
+  CampaignCustomerViewInterface
+> = ({
   campaignId,
   selectedHeaderOptionId,
   isPublished,
@@ -141,16 +143,16 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
       const updatedFilter = [{ id: '', value: 'All' }, ...customerChipItems];
       setCustomerStatsFilter(updatedFilter);
 
-      if (metricValue && updatedFilter.length > 0) {
-        const matchingChip = updatedFilter.find(
-          (chipItem) => chipItem.value === metricValue
-        );
-        if (matchingChip) {
-          setSelectedStatusIds([matchingChip.id]);
-        } else {
-          setSelectedStatusIds(['']);
-        }
-      }
+      // if (metricValue && updatedFilter.length > 0) {
+      //   const matchingChip = updatedFilter.find(
+      //     (chipItem) => chipItem.value === metricValue
+      //   );
+      //   if (matchingChip) {
+      //     setSelectedStatusIds([matchingChip.id]);
+      //   } else {
+      //     setSelectedStatusIds(['']);
+      //   }
+      // }
       setLastPageNo(currentPageNo);
     }
   }, [campaignCustomersResponse, config]);
@@ -248,3 +250,4 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
     </View>
   );
 };
+export const CampaignCustomerView = memo(CampaignCustomerViewComponent);
