@@ -101,6 +101,7 @@ export const DummySmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
           {
             color: theme.text.primary,
             fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 14,
           },
         ]}
       >
