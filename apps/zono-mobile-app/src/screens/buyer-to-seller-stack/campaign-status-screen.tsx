@@ -33,6 +33,7 @@ export const CampaignStatusScreen: React.FC<
   const [campaignStatusData, setCampaignStatusData] = useState<
     AllContactsData[]
   >([]);
+  const [fetchCount, setFetchCount] = useState(0);
 
   useEffect(() => {
     getCustomerList();
@@ -46,10 +47,10 @@ export const CampaignStatusScreen: React.FC<
       const { customers } = campaignCustomersResponse.data?.data ?? [];
       const hasMetricsData = customers.some((customer) => customer?.metric);
 
-      if (!hasMetricsData) {
+      if (!hasMetricsData && fetchCount < 5) {
         setTimeout(() => {
           getCustomerList();
-        }, 3000);
+        }, 5000);
       }
 
       const campaignCustomerData = customers.map((customer) => {
@@ -80,13 +81,16 @@ export const CampaignStatusScreen: React.FC<
   }, [campaignCustomersResponse]);
 
   const getCustomerList = () => {
-    fetchCampaignCustomer({
-      id: campaignId,
-      workspaceId: workspaceId,
-      pageNo: 1,
-      pageSize: 2000,
-      sellerWorkspaceId: workspaceId,
-    });
+    if (fetchCount < 5) {
+      fetchCampaignCustomer({
+        id: campaignId,
+        workspaceId: workspaceId,
+        pageNo: 1,
+        pageSize: 2000,
+        sellerWorkspaceId: workspaceId,
+      });
+      setFetchCount((prev) => prev + 1);
+    }
   };
 
   const onFullCampaignPress = () => {
