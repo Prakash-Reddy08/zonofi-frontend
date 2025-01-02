@@ -88,6 +88,7 @@ export const WEBROUTES = {
   PRICELIST: '/pricelist',
   FACEBOOK: '/campaign/lp',
   CATALOGUE_IMAGE_SEARCH: '/v2/catalogue/search/image',
+  CART: '/cart',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {
