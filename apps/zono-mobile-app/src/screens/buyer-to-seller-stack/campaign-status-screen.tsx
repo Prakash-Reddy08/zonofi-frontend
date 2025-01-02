@@ -152,7 +152,7 @@ export const CampaignStatusScreen: React.FC<
                 isDisabled={true}
                 datalength={campaignStatusData?.length}
                 showStatus
-                containerStyle={{ elevation: 3, marginHorizontal: 16 }}
+                containerStyle={{ elevation: 2, marginHorizontal: 16 }}
               />
             </View>
           ))}

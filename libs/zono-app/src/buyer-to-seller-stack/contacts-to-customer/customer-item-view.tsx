@@ -115,7 +115,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
     <View>
       <TouchableOpacity
         disabled={isDisabled}
-        activeOpacity={0.7}
+        activeOpacity={0.8}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pT16,
