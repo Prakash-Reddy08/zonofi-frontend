@@ -238,7 +238,6 @@ export const CampaignDetailsScreen: React.FC<
   };
   const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
 
-  console.log('parent -00--=-=-==-=-=<>>>>');
   return (
     <View
       style={[
