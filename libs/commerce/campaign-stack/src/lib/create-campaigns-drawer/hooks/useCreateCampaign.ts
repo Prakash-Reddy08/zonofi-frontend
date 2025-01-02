@@ -330,7 +330,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
               ? campaignData?.startTime?.format('HH:mm:ss')
               : '00:00:00'
           }`,
-          'YYYY-MM-DD HH:mm:ss',
+          'YYYY-MM-DD HH:mm:ss'
         )
       : '';
     const end = !_.isEmpty(campaignData?.endDate)
@@ -467,8 +467,16 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         );
       }
 
-      //@ts-ignore
-      formData.append('template', JSON.stringify(campaignData?.template));
+      const components =
+        campaignData?.template?.components?.map((x) => ({
+          ...x,
+          text: x?.text?.includes('¥')
+            ? decodeURIComponent(escape(x?.text))
+            : x?.text,
+        })) ?? [];
+      const template = { ...campaignData?.template, components };
+
+      formData.append('template', JSON.stringify(template));
       formData.append('imagePreview', campaignData?.productView);
     }
 
