@@ -800,3 +800,25 @@ export interface Asset {
   sequenceNo: number;
   subType: string;
 }
+
+export interface MatchedProductResponse {
+  items: {
+    matches: {
+      originalInput: MatchedProductOriginInput;
+      matchedProducts: MatchedProduct[];
+    }[];
+    totalMatches: number;
+  };
+}
+export interface MatchedProductOriginInput {
+  title: string;
+  quantity: number;
+}
+export interface MatchedProduct {
+  productId: number;
+  variantId: number;
+  title: string;
+  moq: number;
+  price: number;
+  imageUrl: string;
+}

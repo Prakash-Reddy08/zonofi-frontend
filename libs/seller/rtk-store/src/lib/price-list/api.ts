@@ -68,7 +68,7 @@ export const priceListApi = Api.injectEndpoints({
     >({
       query: (args) => ({
         url: `hub/commerce-v2/pricing/details/${
-          args.productPriceList.sellerWorkspaceId
+          args?.productPriceList.sellerWorkspaceId
         }?${
           args.priceListId ? `priceListId=${args.priceListId}` : ''
         }${`&includeAllProducts=${args.includeAllProducts ?? false}`}

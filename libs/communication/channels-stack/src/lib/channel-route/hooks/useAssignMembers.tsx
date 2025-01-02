@@ -598,8 +598,8 @@ export const useAssignMembers = ({
     setAddedMemberIds(addedMembers);
     setTeamMemberIdToRole(teamMemberIdToRole);
   }, [channelDetailsAPIResponse]);
-
   useEffect(() => {
+    if (!channelId) return;
     getChannelDetailsAPI({
       channelId,
       workspaceId,
