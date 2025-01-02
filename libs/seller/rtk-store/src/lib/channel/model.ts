@@ -323,7 +323,6 @@ interface Card {
 export interface TemplateComponent {
   type: string;
   text: string;
-  cards: Card[];
   example?: {
     body_text: string[][];
     header_handle?: string[];
