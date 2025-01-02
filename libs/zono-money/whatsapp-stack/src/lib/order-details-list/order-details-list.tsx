@@ -1,15 +1,29 @@
 import { getFormattedAmount } from '@zonofi/common';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
-import { OrderData } from '@zonofi/zono-money-helpers';
+import {
+  OrderData,
+  OrderDataLine,
+  useAppSelector,
+} from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { useOrderDetailsList } from './useOrderDetailsList';
+import { getCustomerInvite } from '@zonofi/zono-money-store';
 
 interface OrderDetailsListProps {
   orderDetails: OrderData;
-  onIncrement: (val: any) => any;
-  onDecrement: (val: any) => any;
-  onDelete: (val: any) => any;
-  onChangeQuantity: (productVariantId: any, qty: number) => any;
+  onIncrement: (
+    val: OrderDataLine,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
+  onDecrement: (val: any, sellerWorkspaceId: string, customerId: string) => any;
+  onDelete: (val: any, sellerWorkspaceId: string, customerId: string) => any;
+  onChangeQuantity: (
+    productVariantId: any,
+    qty: number,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
   showImage: boolean;
   showPrice: boolean;
   showOrderEdit: boolean;
@@ -25,6 +39,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   showPrice,
   showOrderEdit,
 }) => {
+  const inviteDetails = useAppSelector(getCustomerInvite);
+  const { seller, inviteId } = inviteDetails;
+
   const { getModifiedImageUrl, quantityMap, setQuantityMap } =
     useOrderDetailsList(orderDetails);
 
@@ -91,12 +108,14 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               <div className="order-details-list-item-qty-selector-container">
                 <img
                   src={SVGS.DeleteRed}
-                  onClick={() => onDelete(item?.productVariantId)}
+                  onClick={() => onDelete(item, seller?.workspaceId, inviteId)}
                 />
                 <div className="order-details-list-item-qty-selector font-primary-semibold">
                   <img
                     src={SVGS.MinusPrimaryCyan}
-                    onClick={() => onDecrement(item?.productVariantId)}
+                    onClick={() =>
+                      onDecrement(item, seller?.workspaceId, inviteId)
+                    }
                   />
                   {item?.isLoading ? (
                     <div className="order-details-list-item-qty-selector-loader">
@@ -112,16 +131,22 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                       onKeyDown={(e) => {
                         e.key === 'Enter' &&
                           onChangeQuantity(
-                            item?.productVariantId,
-                            //@ts-ignore
-                            quantityMap[item?.poFileLineId || item?.orderLineId]
+                            item,
+                            quantityMap[
+                              //@ts-ignore
+                              item?.poFileLineId || item?.orderLineId
+                            ],
+                            seller?.workspaceId,
+                            inviteId
                           );
                       }}
                       onBlur={() =>
                         onChangeQuantity(
-                          item?.productVariantId,
+                          item,
                           //@ts-ignore
-                          quantityMap[item?.poFileLineId || item?.orderLineId]
+                          quantityMap[item?.poFileLineId || item?.orderLineId],
+                          seller?.workspaceId,
+                          inviteId
                         )
                       }
                       onChange={(e) => {
@@ -148,7 +173,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   )}
                   <img
                     src={SVGS.PlusPrimaryCyan}
-                    onClick={() => onIncrement(item?.productVariantId)}
+                    onClick={() =>
+                      onIncrement(item, seller?.workspaceId, inviteId)
+                    }
                   />
                 </div>
               </div>
