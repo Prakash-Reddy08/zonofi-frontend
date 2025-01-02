@@ -38,7 +38,7 @@ export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
   // Destructuring route params
-  const { id: campaignId, fromScreen = '' } = route?.params ?? {};
+  const { id: campaignId, fromScreen = '', metric = '' } = route?.params ?? {};
 
   // Redux Selectors
   const workspaceId: string = useAppSelector(getWorkspaceId) ?? '';
@@ -75,6 +75,18 @@ export const CampaignDetailsScreen: React.FC<
     },
   ]);
   const [selectedHeaderOptionId, setSelectedHeaderOptionId] = useState(2);
+
+  useEffect(() => {
+    if (!isEmpty(metric)) {
+      setSelectedHeaderOptionId(0);
+      const updatedOptions = headerSelectionTab.map((option) =>
+        option.id === 0
+          ? { ...option, isSelected: true }
+          : { ...option, isSelected: false }
+      );
+      setHeaderOptions(updatedOptions);
+    }
+  }, [metric]);
 
   // API Query Hook
   const [fetchCampaignById, campaignByIdResponse] =
@@ -244,7 +256,9 @@ export const CampaignDetailsScreen: React.FC<
               )
         }
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        onMenuOptionClick={campaignWrite && handleMenuToggle}
+        onMenuOptionClick={
+          selectedHeaderOptionId === 2 && campaignWrite && handleMenuToggle
+        }
       />
 
       <SelectionTabs
@@ -258,6 +272,7 @@ export const CampaignDetailsScreen: React.FC<
           selectedHeaderOptionId={selectedHeaderOptionId}
           isPublished={!isEmpty(campaignDetails?.data?.publishedDate)}
           totalCustomer={campaignDetails?.data?.customerCount}
+          metricValue={metric}
         />
       ) : selectedHeaderOptionId === 1 ? (
         <CampaignProductsView

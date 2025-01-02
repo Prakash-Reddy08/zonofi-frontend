@@ -34,6 +34,7 @@ export const MetricTimeCard: React.FC<MetricTimeCardInterface> = ({
             style={[globalStyles.flexRowAlCenterJcSpaceBetn]}
             hitSlop={globalStyles.hitSlopStyle}
             onPress={metric.onPress}
+            disabled={metric?.value === '00'}
           >
             <View style={[globalStyles.flexRowAlCenter]}>
               {metric?.icon}

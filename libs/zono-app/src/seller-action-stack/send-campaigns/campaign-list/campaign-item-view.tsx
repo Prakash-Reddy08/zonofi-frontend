@@ -7,9 +7,10 @@ import Icon from 'react-native-easy-icon';
 import { Text } from '../../../common';
 import { getMetricValue } from '../../../helpers';
 import { colors, globalStyles } from '../../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../../constants';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../../constants';
 import { CampaignItem } from '@zonofi/seller-rtk-store';
 import { MetricTimeCard } from './metric-time-card';
+import { useNavigation } from '@react-navigation/native';
 
 interface CampaignItemProps {
   item: CampaignItem;
@@ -25,6 +26,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
   showTargetCount = true,
   needHorizontalSpace = true,
 }) => {
+  const navigation = useNavigation();
   const metricsData = [
     {
       id: 0,
@@ -37,7 +39,16 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           height={16}
         />
       ),
-      onPress: () => {},
+      onPress: () => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+          screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+          params: {
+            id: item?.id,
+            metric: 'Sent',
+          },
+        });
+      },
     },
     {
       id: 1,
@@ -50,7 +61,16 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           height={16}
         />
       ),
-      onPress: () => {},
+      onPress: () => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+          screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+          params: {
+            id: item?.id,
+            metric: 'Impression',
+          },
+        });
+      },
     },
     {
       id: 2,
@@ -63,7 +83,16 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           height={16}
         />
       ),
-      onPress: () => {},
+      onPress: () => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+          screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+          params: {
+            id: item?.id,
+            metric: 'Engaged',
+          },
+        });
+      },
     },
     {
       id: 3,
@@ -76,7 +105,16 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
           height={16}
         />
       ),
-      onPress: () => {},
+      onPress: () => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+          screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+          params: {
+            id: item?.id,
+            metric: 'Ordered',
+          },
+        });
+      },
     },
   ];
 
