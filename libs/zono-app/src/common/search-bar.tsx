@@ -30,7 +30,6 @@ interface SearchBarProps {
   searchParentViewStyle?: ViewStyle;
   crossIcon?: boolean;
   onCrossIconPress?: () => void;
-  onImageSearchPress?: () => void;
   onChangeText?: (text: string) => void;
   value?: string;
   imageSearchValue?: string;
@@ -46,7 +45,6 @@ interface SearchBarProps {
   addHorizontalPadding?: boolean;
   showBackIcon?: boolean;
   showImageSearch?: boolean;
-  onImageSearch?: () => void;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
@@ -71,7 +69,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   addHorizontalPadding = true,
   showBackIcon = false,
   showImageSearch = false,
-  onImageSearch,
 }) => {
   const textInputRef = React.useRef<TextInput>(null);
   React.useEffect(() => {
@@ -213,16 +210,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 color={colors['lightTheme'].black}
                 size={ICON_SIZE}
               />
-            </TouchableOpacity>
-          )}
-          {!imageSearchValue && showImageSearch && (
-            <TouchableOpacity
-              onPress={() => {
-                onImageSearch?.();
-              }}
-              style={[globalStyles.p6]}
-            >
-              <SVGS.PlusImage />
             </TouchableOpacity>
           )}
         </View>

@@ -277,7 +277,7 @@ export const CampaignOrderScreen: React.FC<
       <ProductsScreenSearchFilterModal
         ref={productSearchModalRef}
         navigation={navigation}
-        onImageSearch={handleImageSearch}
+        isShowInitialData={true}
       />
       <ProductSearchWithImageModal
         ref={productSearchWithImageModalRef}
