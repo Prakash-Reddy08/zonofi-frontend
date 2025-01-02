@@ -41,7 +41,7 @@ export const CampaignDetailsScreen: React.FC<
   const { id: campaignId, fromScreen = '' } = route?.params ?? {};
 
   // Redux Selectors
-  const workspaceId = useAppSelector(getWorkspaceId) ?? '';
+  const workspaceId: string = useAppSelector(getWorkspaceId) ?? '';
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userData = useAppSelector(getUserData);
 
