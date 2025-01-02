@@ -746,6 +746,7 @@ export type CampaignStackParamList = {
   CampaignDetailsScreen: { id: string };
   PromotionsSearchScreen: undefined;
   CampaignOrderScreen: { id: string };
+  SelectCampaignTemplateScreen: undefined;
 };
 /**
  * @description

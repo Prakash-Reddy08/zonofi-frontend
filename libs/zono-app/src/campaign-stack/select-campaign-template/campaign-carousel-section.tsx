@@ -1,17 +1,20 @@
 import { FlashList } from '@shopify/flash-list/src';
 import { TemplateComponent } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Image, View } from 'react-native';
-import { colors, globalStyles, PNGS } from '@zonofi/zono-app';
+import { Image, ImageSourcePropType, View } from 'react-native';
 import { Text } from 'react-native';
 import { getFormattedAmount } from '@zonofi/common';
+import { colors, globalStyles } from '../../styles';
+import { PNGS } from '../../assets';
 
-interface CarouselSectionProps {
+interface CampaignCarouselSectionProps {
   cards: { components: TemplateComponent[] }[];
 }
 const IMAGE_WIDTH = 98;
 const IMAGE_HEIGHT = 74;
-export const CarouselSection: React.FC<CarouselSectionProps> = ({ cards }) => {
+export const CampaignCarouselSection: React.FC<
+  CampaignCarouselSectionProps
+> = ({ cards }) => {
   const renderItem = ({
     item,
   }: {
@@ -30,7 +33,7 @@ export const CarouselSection: React.FC<CarouselSectionProps> = ({ cards }) => {
         ]}
       >
         <Image
-          source={PNGS.EmptyCard}
+          source={PNGS.EmptyCard as ImageSourcePropType}
           height={IMAGE_HEIGHT}
           width={IMAGE_WIDTH}
           resizeMode={'cover'}
@@ -52,7 +55,7 @@ export const CarouselSection: React.FC<CarouselSectionProps> = ({ cards }) => {
               },
             ]}
           >
-            {item?.text || 'Product Name'}
+            {'Product Name'}
           </Text>
           <Text
             style={[

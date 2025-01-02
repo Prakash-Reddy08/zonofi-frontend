@@ -1,13 +1,14 @@
-import { MessageBody } from '@zonofi/chats-native';
 import { TemplateComponent } from '@zonofi/seller-rtk-store';
-import { globalStyles } from '@zonofi/zono-app';
-import { Image } from 'react-native';
-import { View } from 'react-native';
+import { globalStyles } from '../../styles';
+import { Image, View } from 'react-native';
+import { CampaignTemplateMessageBody } from './campaign-template-message';
 
-interface HeaderSectionProps {
+interface CampaignHeaderSectionProps {
   header: TemplateComponent;
 }
-export const HeaderSection: React.FC<HeaderSectionProps> = ({ header }) => {
+export const CampaignHeaderSection: React.FC<CampaignHeaderSectionProps> = ({
+  header,
+}) => {
   return (
     <View>
       {!!header?.url && (
@@ -30,7 +31,7 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({ header }) => {
             },
           ]}
         >
-          <MessageBody text={header.text} />
+          <CampaignTemplateMessageBody text={header.text} />
         </View>
       )}
     </View>
