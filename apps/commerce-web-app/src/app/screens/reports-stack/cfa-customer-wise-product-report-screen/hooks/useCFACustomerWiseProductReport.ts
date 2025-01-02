@@ -54,7 +54,6 @@ export const useCFACustomerWiseProductReport = () => {
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
       pageNumber: pageNo,
-      isSeller: false,
       salesmenIds: appliedSiftFilters?.salesmenIds,
       checkinIds: appliedSiftFilters?.checkinIds,
       dispatchFilters: true,
