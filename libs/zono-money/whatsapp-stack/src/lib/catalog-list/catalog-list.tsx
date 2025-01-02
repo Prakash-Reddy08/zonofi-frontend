@@ -1,4 +1,4 @@
-import React, { MutableRefObject, useEffect, useState } from 'react';
+import React from 'react';
 import './catalog-list.scss';
 import { getFormattedAmount } from '@zonofi/common';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
@@ -6,17 +6,36 @@ import {
   CatalogListData,
   LineInOrder,
   SchemeTypes,
+  getCustomerInvite,
 } from '@zonofi/zono-money-store';
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
 
 interface CatalogListProps {
   products: CatalogListData[];
-  onDecrement: (item: LineInOrder) => any;
-  onIncrement: (item: LineInOrder) => any;
+  onDecrement: (
+    item: LineInOrder,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
+  onIncrement: (
+    item: LineInOrder,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
   onAddToCart: (item: CatalogListData) => any;
-  onDelete: (item: LineInOrder) => any;
-  onChangeQuantity: (item: LineInOrder, newQty: number) => any;
+  onDelete: (
+    item: LineInOrder,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
+  onChangeQuantity: (
+    item: LineInOrder,
+    newQty: number,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
   showImage: boolean;
   showPrice: boolean;
 }
@@ -31,6 +50,8 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   showImage,
   showPrice,
 }) => {
+  const inviteDetails = useAppSelector(getCustomerInvite);
+  const { seller, inviteId } = inviteDetails;
   const { quantityMap, setQuantityMap } = useCatalogList(products);
 
   return (
@@ -115,12 +136,20 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 <div className="catalog-list-item-qty-selector-container">
                   <img
                     src={SVGS.DeleteRed}
-                    onClick={() => onDelete(item?.lineInOrder)}
+                    onClick={() =>
+                      onDelete(item?.lineInOrder, seller?.workspaceId, inviteId)
+                    }
                   />
                   <div className="catalog-list-item-qty-selector font-primary-semibold">
                     <img
                       src={SVGS.MinusPrimaryCyan}
-                      onClick={() => onDecrement(item?.lineInOrder)}
+                      onClick={() =>
+                        onDecrement(
+                          item?.lineInOrder,
+                          seller?.workspaceId,
+                          inviteId
+                        )
+                      }
                     />
                     {item?.isLoading ? (
                       <div className="catalog-list-item-qty-selector-loader">
@@ -137,13 +166,17 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                           e.key === 'Enter' &&
                             onChangeQuantity(
                               item?.lineInOrder,
-                              quantityMap[item?.productVariantId]
+                              quantityMap[item?.productVariantId],
+                              seller?.workspaceId,
+                              inviteId
                             );
                         }}
                         onBlur={() => {
                           onChangeQuantity(
                             item?.lineInOrder,
-                            quantityMap[item?.productVariantId]
+                            quantityMap[item?.productVariantId],
+                            seller?.workspaceId,
+                            inviteId
                           );
                         }}
                         onChange={(e) => {
@@ -161,7 +194,13 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     )}
                     <img
                       src={SVGS.PlusPrimaryCyan}
-                      onClick={() => onIncrement(item?.lineInOrder)}
+                      onClick={() =>
+                        onIncrement(
+                          item?.lineInOrder,
+                          seller?.workspaceId,
+                          inviteId
+                        )
+                      }
                     />
                   </div>
                 </div>

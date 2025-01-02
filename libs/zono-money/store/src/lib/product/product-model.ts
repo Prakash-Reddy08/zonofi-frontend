@@ -170,6 +170,8 @@ export interface LineInOrder {
   quantity: number;
   productVariantId: number;
   orderId: number;
+  poFileId?: string;
+  orderLineId?: number;
 }
 
 export interface CatalogListData {
