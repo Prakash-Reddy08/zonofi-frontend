@@ -70,9 +70,9 @@ export interface ThreadMember {
 }
 
 export interface SearchThreadsResponse {
-  members: ThreadMemberItem[];
-  customerThread?: SearchCustomerItem[];
-  threads: ThreadItem[];
+  teamMembers: ThreadMemberItem[];
+  customerThreads?: SearchCustomerItem[];
+  groupsAndIssueThreads: ThreadItem[];
 }
 
 interface SearchCustomerItem {
