@@ -20,7 +20,7 @@ export const useGst = () => {
   const [noGst, setGst] = useState(false);
 
   const [validateGstInApi, validateGstInApiReponse] =
-  useLazyValidateGstInQuery();
+    useLazyValidateGstInQuery();
 
   const [error, setError] = useState('');
   const { theme } = useContext(ThemeContext);
@@ -32,6 +32,20 @@ export const useGst = () => {
       [text]: value,
     }));
   };
+
+  useEffect(() => {
+    if (validateGstInApiReponse?.isSuccess) {
+      const data = validateGstInApiReponse?.data;
+
+      setGstFormData((prev) => ({
+        ...prev,
+        name: data.firm_name,
+        address: data.address.locality,
+        date: data.valid_till,
+        GstInNo: data.gstin_number,
+      }));
+    }
+  }, [validateGstInApiReponse]);
 
   const googleSheetApiIn = async () => {
     console.log('googlesheetApi1');
@@ -48,9 +62,9 @@ export const useGst = () => {
           'Content-Type': 'application/x-www-form-urlencoded',
         },
         body: new URLSearchParams({
-          fullName: 'John Doe',
-          email: 'johndoe@example.com',
-          phoneNumber: '30',
+          fullName: gstFormData.name,
+          email: gstFormData.email,
+          phoneNumber: gstFormData.phoneNo,
         }),
       })
         .then((response) => response.json())
@@ -63,7 +77,24 @@ export const useGst = () => {
     }
   };
 
-  const handleNext = () => {
+  const handleApplication = async () => {
+    await googleSheetApiIn();
+    try {
+      const response = await validateGstInApi({
+        gstNumber: GstNumber,
+        sellerWorkspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+      }).unwrap();
+
+      console.log('Validation Success:', response);
+      setError('');
+    } catch (err) {
+      console.error('Validation Error:', err);
+      setError('Failed to validate GST');
+    }
+    setPageNumber(2);
+  };
+
+  const handleNext = async () => {
     if (pageNumber === 0) {
       if (GstNumber.length > 14) {
         setPageNumber(1);
@@ -76,9 +107,7 @@ export const useGst = () => {
         gstFormData?.AadharNo?.length > 0 &&
         gstFormData?.PanCard?.length > 0
       ) {
-        setPageNumber(2);
-        googleSheetApiIn();
-        setError('');
+        handleApplication();
       } else {
         setError('Please Enter Valid Aadhar/Pan Card');
       }
