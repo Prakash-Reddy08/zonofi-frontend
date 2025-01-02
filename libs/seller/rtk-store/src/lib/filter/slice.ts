@@ -111,6 +111,17 @@ const initialState: FiltersState = {
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
     [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
     [SiftScreenEnum.CUSTOMER_SCREEN]: undefined,
+    [SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS]: {
+      taskStatus: [
+        {
+          id: 'Successful',
+          value: 'Successful',
+          selected: false,
+          eitherOr: true,
+        },
+        { id: 'Failed', value: 'Failed', selected: false, eitherOr: true },
+      ],
+    },
   },
   threadsFilters: {
     transactionStatus: {
