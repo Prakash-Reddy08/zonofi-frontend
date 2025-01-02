@@ -4,7 +4,7 @@ import { closeChatActionDrawer, dispatch, getChatActionDrawer, getPrincipalWorks
 import { Avatar } from '@zonofi/chats-web';
 import { COMMS_SVGS } from '../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
-import { colors, ThemeContext, NewSwitchTabs } from '@zonofi/shared';
+import { colors, ThemeContext, NewSwitchTabs, Theme } from '@zonofi/shared';
 import './campaign-create-order.scss';
 import { white } from "react-native-paper/lib/typescript/styles/colors";
 import { FormattedProduct, useCreateOrder } from "./hooks/use-create-order";
@@ -23,7 +23,79 @@ const getCategoryStyles = (category: string) => {
     }
 };
 
+interface InputFieldProps {
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  theme: Theme;
+  placeholder?: string;
+  inputRef?: React.RefObject<HTMLInputElement>;
+  onKeyDown?: (e: React.KeyboardEvent) => void;
+  onPressEnter?: () => void;
+}
 
+const InputField: React.FC<InputFieldProps> = ({
+  value,
+  onChange,
+  theme,
+  placeholder,
+  inputRef,
+  onKeyDown,
+  onPressEnter
+}) => {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        backgroundColor: '#FFFFFF',
+        borderRadius: 4,
+        borderWidth: 1,
+        borderColor: '#DCDFE4',
+        borderStyle: 'solid',
+        alignItems: 'center',
+        padding: '8px 12px',
+        width: '100%'
+      }}
+    >
+      <COMMS_SVGS.Search
+        style={{ width: "20px", height: "20px", marginRight: "8px" }}
+      />
+      <input
+        ref={inputRef}
+        type="text"
+        value={value}
+        onChange={onChange}
+        onKeyDown={onKeyDown}
+        onKeyUp={(e) => {
+            if(e.key === 'Enter'){
+                onPressEnter && onPressEnter()
+            }
+        }}
+        placeholder={placeholder}
+        style={{
+          border: 'none',
+          width: '100%',
+          background: 'inherit',
+          ...theme.fontConfig.regular
+        }}
+        className="comms-font-size-small"
+      />
+      {value && (
+        <COMMS_SVGS.CloseCross
+          style={{
+            width: "12px",
+            height: "12px",
+            cursor: "pointer",
+            color: '#ffffff',
+            background: '#8c8c8c',
+            padding: '4px',
+            borderRadius: '50px',
+          }}
+          onClick={() => onChange({ target: { value: '' } } as React.ChangeEvent<HTMLInputElement>)}
+        />
+      )}
+    </div>
+  );
+};
 
 export const CampaignCreateOrder: React.FC = () => {
     const { theme } = React.useContext(ThemeContext);
@@ -162,11 +234,11 @@ export const CampaignCreateOrder: React.FC = () => {
           setCartItemInProcess(product)
        
     }
-    const [poFileIds, setPoFileIds] = useState<number[]>([]);
+    const [poFileIds, setPoFileIds] = useState<string[]>([]);
     React.useEffect(() => {
         if (addItemToActiveOrderResponse.isSuccess) {
             cartItemInProcess && setCartItems([...cartItems, cartItemInProcess])
-            setPoFileIds(addItemToActiveOrderResponse.data.orders?.map((order) => Number(order.pofileId)))
+            setPoFileIds(addItemToActiveOrderResponse.data.orders?.map((order) => order.pofileId.toString()))
         }
     }, [addItemToActiveOrderResponse])
 
@@ -188,7 +260,7 @@ export const CampaignCreateOrder: React.FC = () => {
     React.useEffect(() => {
         if (removeItemFromActiveOrderResponse.isSuccess) {
             setCartItems(cartItems.filter((item) => item.id !== cartItemInProcess?.id))
-            setPoFileIds(removeItemFromActiveOrderResponse.data.orders?.map((order) => Number(order.pofileId)))
+                setPoFileIds(removeItemFromActiveOrderResponse.data.orders?.map((order) => order.pofileId.toString()))
         }
     }, [removeItemFromActiveOrderResponse])
 
@@ -201,7 +273,7 @@ export const CampaignCreateOrder: React.FC = () => {
     }, [checkoutResponse.isSuccess])
 
     React.useEffect(() => {
-        if (tab === 1) {
+        if (tab === 2) {
             fetchProducts({
                 workspaceId: selectedPrincipal?.sellerId,
                 params: {
@@ -215,7 +287,7 @@ export const CampaignCreateOrder: React.FC = () => {
                 },
             })
         }
-        if(tab === 0) {
+        if(tab === 1) {
             setFilteredResults(orderList)
         }
     }, [tab])
@@ -233,6 +305,22 @@ export const CampaignCreateOrder: React.FC = () => {
             setFilteredResults(formattedProducts);
         }
     }, [fetchProductsResponse.isSuccess]);
+
+    React.useEffect(() => {
+        if(tab === 2){
+            fetchProducts({
+                workspaceId: selectedPrincipal?.sellerId,
+                params: {
+                    pageNo: 1,
+                    pageSize: 40,
+                    customerId: currentChannel?.customerId,
+                },
+                body: {
+                    searchKey: searchQuery, 
+                },
+            })
+        }
+    }, [searchQuery])
 
 
     return (
@@ -262,38 +350,29 @@ export const CampaignCreateOrder: React.FC = () => {
                             />
                         </div>
                     </div>
-                    <div className="create-order-action-btn" style={theme.fontConfig.regular}>
+                   {tab === 2 && <div className="create-order-action-btn" style={theme.fontConfig.regular}>
                         <div className="search">
                             {isSearchBoxVisible ? (
                                 <div className="search-box" style={theme.fontConfig.regular}>
-                                    <COMMS_SVGS.Search
-                                        style={{ width: "20px", height: "20px", marginRight: "8px", cursor: 'pointer' }}
-                                    />
-                                    <input
-                                        ref={inputRef}
-                                        type="text"
-                                        placeholder="Search with product name"
-                                        className="search-input"
-                                        style={theme.fontConfig.regular}
+                                    <InputField
                                         value={searchQuery}
                                         onChange={handleSearchInputChange}
+                                        theme={theme}
+                                        placeholder="Search with product name"
+                                        inputRef={inputRef}
+                                        onPressEnter={() => {
+                                            setIsSearchBoxVisible(false)
+                                        }}
+                                        onKeyDown={e => {
+                                            if(e.key === 'Enter'){
+                                                setIsSearchBoxVisible(false)
+                                            }
+                                        }}
                                     />
-                                    <span className="enter_search">Enter to search
+                                    <span className="enter_search">
+                                        Enter to search
                                         <COMMS_SVGS.SearchEnterKey />
                                     </span>
-                                    <COMMS_SVGS.CloseCross
-                                        style={{
-                                            width: "12px",
-                                            height: "12px",
-                                            marginLeft: "8px",
-                                            cursor: "pointer",
-                                            color: '#ffffff',
-                                            background: '#8c8c8c',
-                                            padding: '4px',
-                                            borderRadius: '50px',
-                                        }}
-                                        onClick={toggleSearchBox}
-                                    />
                                 </div>
                             ) : (
                                 <span className="searchIcon">
@@ -408,7 +487,7 @@ export const CampaignCreateOrder: React.FC = () => {
                             />
                         </div>
 
-                    </div>
+                    </div>}
 
                 </div>
                 <div className="divider" />

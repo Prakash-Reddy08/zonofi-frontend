@@ -11,4 +11,9 @@ export const MESSAGE_BANNER_DATA: BannerData = {
     icon: 'Engaged',
     color: '#3F1B73',
   },
+  SubmittedByCustomer: {
+    displayText: 'Ordered & Submitted',
+    icon: 'Engaged',
+    color: '#3F1B73',
+  },
 };

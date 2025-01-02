@@ -1,5 +1,8 @@
 import React, { useCallback } from 'react';
-import { QuickLinksStackNavProps } from '@zonofi/zono-app';
+import {
+  ProductSearchWithImageModal,
+  QuickLinksStackNavProps,
+} from '@zonofi/zono-app';
 import { Animated as RNAnimated } from 'react-native';
 import {
   ProductsView,
@@ -38,6 +41,7 @@ export const ProductsScreen: React.FC<
 
   const productsScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
+  const productSearchWithImageModalRef = React.useRef<BottomSheetModal>(null);
   const forceRender = new RNAnimated.Value(0);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
@@ -66,6 +70,10 @@ export const ProductsScreen: React.FC<
 
   const handlePresentSearchModalPress = React.useCallback(() => {
     productsScreenSearchFilterBottomSheetModalRef?.current?.present();
+  }, []);
+
+  const handlePresentSearchWithImagePress = React.useCallback(() => {
+    productSearchWithImageModalRef?.current?.present();
   }, []);
 
   const CategoryComponent = () => {
@@ -123,6 +131,7 @@ export const ProductsScreen: React.FC<
           showSearch: true,
           showCart: isDistributorFlow,
           subHeaderText: selectedPrincipal?.spaceName,
+          onImageSearchClick: handlePresentSearchWithImagePress,
         }}
         initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
@@ -155,6 +164,11 @@ export const ProductsScreen: React.FC<
         ref={productsScreenSearchFilterBottomSheetModalRef}
         navigation={navigation}
         route={route}
+        onImageSearch={handlePresentSearchWithImagePress}
+      />
+      <ProductSearchWithImageModal
+        ref={productSearchWithImageModalRef}
+        onCloseHandler={handlePresentSearchModalPress}
       />
     </React.Fragment>
   );

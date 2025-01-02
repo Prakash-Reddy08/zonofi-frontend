@@ -1,0 +1,91 @@
+import React from 'react';
+import { TouchableOpacity, View, StyleSheet } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { Text } from '../../../common';
+import Icon from 'react-native-easy-icon';
+import { ActivityIndicator } from 'react-native-paper';
+import { colors, globalStyles } from '../../../styles';
+import { ACTUAL_WIDTH, Strings } from '../../../constants';
+
+interface AcceptOrSubmitButtonProps {
+  netOrderValue: string;
+  isSubmitOrder?: boolean;
+  onAcceptOrder: () => void;
+  onSubmitOrder: () => void;
+  isSuccessButtonLoading?: boolean;
+  isShowNetOrderValue?: boolean;
+}
+
+export const AcceptOrSubmitButton: React.FC<AcceptOrSubmitButtonProps> = ({
+  netOrderValue,
+  isSubmitOrder,
+  onAcceptOrder,
+  onSubmitOrder,
+  isSuccessButtonLoading = false,
+  isShowNetOrderValue = false,
+}) => (
+  <LinearGradient
+    colors={Object.values(colors.lightTheme.shadowGreenGradient)}
+    start={{ x: 0, y: 1 }}
+    end={{ x: 1, y: 1 }}
+    style={styles.gradient}
+  >
+    <View style={styles.container}>
+      {isShowNetOrderValue && (
+        <View>
+          <Text style={styles.netValueText}>{netOrderValue}</Text>
+          <Text style={styles.netValueLabel}>{Strings.NET_ORD_VAL}</Text>
+        </View>
+      )}
+      <TouchableOpacity
+        style={[styles.button, isSuccessButtonLoading && globalStyles.flex1]}
+        onPress={isSubmitOrder ? onSubmitOrder : onAcceptOrder}
+        disabled={isSuccessButtonLoading}
+      >
+        {isSuccessButtonLoading ? (
+          <ActivityIndicator color={colors.lightTheme.white} />
+        ) : (
+          <>
+            <Text style={styles.buttonText}>
+              {isSubmitOrder ? Strings.SUBMIT_ORDER : Strings.ACCEPT_ORDER}
+            </Text>
+            <Icon type="antdesign" name="right" size={18} style={styles.icon} />
+          </>
+        )}
+      </TouchableOpacity>
+    </View>
+  </LinearGradient>
+);
+
+const styles = StyleSheet.create({
+  gradient: {
+    maxWidth: ACTUAL_WIDTH * 0.95,
+    ...globalStyles.flex1,
+    ...globalStyles.alignSelfCenter,
+    ...globalStyles.p12,
+    ...globalStyles.borderRd12,
+    ...globalStyles.pV14,
+  },
+  container: {
+    ...globalStyles.flexRowAlCenterJcSpaceBetn,
+  },
+  netValueText: {
+    color: colors.lightTheme.white,
+    ...globalStyles.ttHovesDemiBold16,
+  },
+  netValueLabel: {
+    color: colors.lightTheme.white,
+    ...globalStyles.ttHovesRegular10,
+  },
+  button: {
+    ...globalStyles.flexRowAlCenterJcCenter,
+  },
+  buttonText: {
+    color: colors.lightTheme.white,
+    ...globalStyles.ttHovesDemiBold16,
+  },
+  icon: {
+    color: colors.lightTheme.white,
+    marginLeft: globalStyles.mL8.marginLeft,
+  },
+});

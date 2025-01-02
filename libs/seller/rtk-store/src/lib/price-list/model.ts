@@ -52,7 +52,7 @@ export interface Pricing {
   priceListId: string;
   noOfProducts: number;
   filterBy: string[];
-  pinCodes: string[];
+  segments: string[];
   isActive: boolean;
   isModfied?: boolean;
   cfas: Cfa1[];
@@ -192,9 +192,9 @@ export interface UpdatedVlaue {
 }
 
 export interface PriceConditions {
-  cfaIds: string[];
-  customerIds: string[];
-  segementIds: string[];
+  cfaIds?: string[];
+  customerIds?: string[];
+  segementIds?: string[];
 }
 
 export interface GetPriceListItemsRequest {
@@ -269,7 +269,6 @@ export interface PriceListState {
 
   cfaValue: { name: string; id: string }[];
   customerValue: { name: string; id: string }[];
-  pincodeValue: { name: string; id: string }[];
   segmentValue: { name: string; id: string }[];
   segmentIds: string[];
   cfaIds: string[];

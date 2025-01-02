@@ -130,9 +130,29 @@ export const ConversationScreen: React.FC<
     });
   };
 
+  const onUpdateSelectedPrincipal = React.useCallback(() => {
+    dispatch(
+      updateSelectedPrincipal({
+        customerName: customerName || '',
+        id: customerId || '',
+        inviteId: customerId,
+        principalWorkspaceId: sellerWorkspaceId || workspaceId,
+        spaceName: customerDetails?.spaceName || customerName,
+        workspaceId: sellerWorkspaceId || '',
+      })
+    );
+  }, [
+    customerId,
+    customerName,
+    sellerWorkspaceId,
+    workspaceId,
+    customerDetails?.spaceName,
+  ]);
+
   const handleChatAction = useCallback(() => {
     switch (actionType) {
       case ChatActionType.VIEW_ORDER:
+        onUpdateSelectedPrincipal();
         // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
           screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
@@ -201,37 +221,18 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.CREATE_ORDER:
+        onUpdateSelectedPrincipal();
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
           screen: ZONOAPPROUTES.CAMPAIGN_ORDER_SCREEN,
           params: { id: entityId },
         });
-        dispatch(
-          updateSelectedPrincipal({
-            customerName: customerName || '',
-            id: channelId || '',
-            inviteId: customerId,
-            principalWorkspaceId: sellerWorkspaceId || workspaceId,
-            spaceName: customerDetails?.spaceName || customerName,
-            workspaceId: sellerWorkspaceId || '',
-          })
-        );
         break;
       default:
         break;
     }
     dispatch(closeChatActionDrawer());
-  }, [
-    actionType,
-    customerDetails?.spaceName,
-    customerName,
-    channelId,
-    customerId,
-    entityId,
-    navigation,
-    sellerWorkspaceId,
-    workspaceId,
-  ]);
+  }, [actionType, customerId, entityId, navigation, onUpdateSelectedPrincipal]);
 
   const distributorIssueAction = useCallback(() => {
     dispatch(updateShowLoader(true));
@@ -290,12 +291,18 @@ export const ConversationScreen: React.FC<
   }, [fetchVisits, isCustomerThread, isSales, sellerWorkspaceId, teamMemberId]);
 
   useEffect(() => {
-    getCart();
-    getVisits();
     return () => {
       onGoBack();
     };
-  }, [getCart, getVisits, onGoBack]);
+  }, []);
+
+  useEffect(() => {
+    getCart();
+  }, [getCart]);
+
+  useEffect(() => {
+    getVisits();
+  }, [getVisits]);
 
   return (
     <>

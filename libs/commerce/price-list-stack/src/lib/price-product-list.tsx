@@ -31,6 +31,8 @@ import {
   getWorkspaceId,
   getSelectedFilterValues,
   PriceListState,
+  useGetProductsListMutation,
+  Products,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -76,7 +78,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   priceListId,
   setAllProductNumber,
 }) => {
-  console.log(page, 'return the page', priceListId);
   const [temp, setTemp] = useState<ColumnData[]>([]);
   const [columnData, setColumnData] = useState<ColumnData[]>([]);
   const [modifiedRows, setModifiedRow] = useState<number[]>([]);
@@ -99,6 +100,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   const [sortBy, setSortBy] = useState(
     location?.state?.importSource === 'manual' ? 'price' : ''
   );
+  const [fetchProducts, productsResponse] = useGetProductsListMutation();
+  const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key: string) =>
     getSelectedFilterIds(appliedFilters, key);
@@ -111,6 +114,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   );
   const [productPriceListReq, productPriceListRes] =
     useProductPriceListMutation();
+
   const { cfaIds, customerIds, pincode, segmentIds } = priceListData;
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const columns = useReactTableCell(
@@ -251,7 +255,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   };
 
   function getUpdatePriceListValue() {
-    console.log('updatePriceListValue');
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get('updatePriceList');
   }
@@ -259,58 +262,101 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   useEffect(() => {
     if (page === 2) {
       if (searchKey.length >= 3) {
-        productPriceListReq({
-          productPriceList: {
-            sellerWorkspaceId: selectedPrincipal,
-            searchKey: searchKey,
-          },
-          priceListId: priceListId,
-          dispatchFilters: isFilterEmpty(),
-        });
+        if (!_.isNull(priceListId)) {
+          productPriceListReq({
+            productPriceList: {
+              sellerWorkspaceId: selectedPrincipal,
+              searchKey: searchKey,
+            },
+            priceListId: priceListId,
+            dispatchFilters: isFilterEmpty(),
+          });
+        } else {
+          productSearch({
+            workspaceId: selectedPrincipal,
+            params: { pageSize: pageSize },
+            body: {
+              searchKey: searchKey,
+              includeFacets: true,
+              includeDivisions: true,
+              includeCategoryCodesList: true,
+              includeCollections: true,
+              includeCfas: true,
+            },
+          });
+        }
       }
     }
-  }, [selectedPrincipal, searchKey, productPriceListReq]);
+  }, [searchKey]);
 
   useEffect(() => {
     if (page === 2) {
-      console.log(customerIds, 'rerere');
       if (searchKey?.length === 0) {
-        productPriceListReq({
-          productPriceList: {
-            priceListId: priceListId,
-            sellerWorkspaceId: selectedPrincipal,
-            categoryCodes: getSelevtedVal(ListInputItemOptions.categories),
-            skuCode:
-              appliedFilters?.stringInputItem?.[
-                StringInputItemOptions.skuCode
-              ] || '',
-            cfaIds:
-              getSelectedIds(ListInputItemOptions.cfa).length === 0
-                ? cfaIds
-                : getSelectedIds(ListInputItemOptions.cfa),
-            customerIds: customerIds,
-            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-            channelIds: segmentIds,
-            pincode: pincode,
-            includeDivisions: true,
-            includeCfas: true,
-            pageNo: pageNo,
-            pageSize: pageSize,
-            includeCategoryCodesList: true,
+        if (!_.isNull(priceListId)) {
+          productPriceListReq({
+            productPriceList: {
+              priceListId: priceListId,
+              sellerWorkspaceId: selectedPrincipal,
+              categoryCodes: getSelevtedVal(ListInputItemOptions.categories),
+              skuCode:
+                appliedFilters?.stringInputItem?.[
+                  StringInputItemOptions.skuCode
+                ] || '',
+              cfaIds:
+                getSelectedIds(ListInputItemOptions.cfa).length === 0
+                  ? cfaIds
+                  : getSelectedIds(ListInputItemOptions.cfa),
+              customerIds: customerIds,
+              divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+              channelIds: segmentIds,
+              pincode: pincode,
+              includeDivisions: true,
+              includeCfas: true,
+              pageNo: pageNo,
+              pageSize: pageSize,
+              includeCategoryCodesList: true,
+              statusFilter: selectedStatus
+                ?.filter((x) => x.selected)
+                .map((x) => x.id)
+                .toString(),
+            },
+            dispatchFilters: isFilterEmpty(),
             includeAllProducts: Boolean(getUpdatePriceListValue()),
-            statusFilter: selectedStatus
-              ?.filter((x) => x.selected)
-              .map((x) => x.id)
-              .toString(),
-          },
-          dispatchFilters: isFilterEmpty(),
-        });
+          });
+        } else {
+          fetchProducts({
+            workspaceId: selectedPrincipal,
+            params: {
+              pageNo: pageNo,
+              pageSize: pageSize,
+            },
+            body: {
+              searchKey: searchKey,
+              includeFacets: true,
+              includeDivisions: true,
+              includeCfas: true,
+              includeCategoryCodesList: true,
+              skuCode:
+                appliedFilters?.stringInputItem?.[
+                  StringInputItemOptions.skuCode
+                ] || '',
+              sortDirection: sortDirection,
+              sortBy: sortBy,
+              cfaIds:
+                getSelectedIds(ListInputItemOptions.cfa).length === 0
+                  ? cfaIds
+                  : getSelectedIds(ListInputItemOptions.cfa),
+              customerIds: customerIds,
+              divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            },
+            dispatchFilter: isFilterEmpty(),
+          });
+        }
       }
     }
   }, [
     cfaIds,
     customerIds,
-    productPriceListReq,
     selectedPrincipal,
     page,
     appliedFilters,
@@ -326,7 +372,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         ?.flatMap((x) => x.productVariants)
         .map((pvItems, index) => {
           inputData.push({
-            id: pvItems?.productVariantId.toString(),
+            id: pvItems?.productVariantId?.toString() ?? '',
             price: '',
             ptr: '',
             isModified: false,
@@ -349,7 +395,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       setAllInputData(inputData);
 
       if (getUpdatePriceListValue()) {
-        const previousModifiedData = productPriceListRes.data.modifiedProducts
+        const previousModifiedData = productPriceListRes?.data?.products
           .flatMap((product) => product.productVariants)
           .map((items, index) => ({
             sNo: index + 1,
@@ -376,6 +422,73 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         setAllProductNumber(productPriceListRes.data?.total || 0);
     }
   }, [productPriceListRes]);
+
+  const setProductResponse = (productData: Products) => {
+    const inputData: InputSet[] = [];
+    const data = productData?.products
+      ?.flatMap((x) => x.productVariants)
+      .map((pvItems, index) => {
+        inputData.push({
+          id: pvItems?.productVariantId?.toString() ?? '',
+          price: '',
+          ptr: '',
+          isModified: false,
+        });
+        return {
+          sNo: (pageNo - 1) * pageSize + index + 1,
+          skuCode: pvItems.sku,
+          productTitle: pvItems.name || '-',
+          status: pvItems.enabled ? 'ACTIVE' : 'EXPIRED',
+          categories:
+            pvItems.categories?.map((category) => category.categoryName)[0] ||
+            '-',
+          id: pvItems.productVariantId,
+          sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
+          marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+        };
+      });
+    setColumnData(data);
+    setTemp(data);
+    setAllInputData(inputData);
+
+    if (getUpdatePriceListValue()) {
+      const previousModifiedData = productData?.products
+        .flatMap((product) => product.productVariants)
+        .map((items, index) => ({
+          sNo: index + 1,
+          skuCode: items.sku,
+          productTitle: items.name || '-',
+          status: items.enabled ? 'ACTIVE' : 'EXPIRED',
+          categories:
+            items.categories?.map((category) => category.categoryName)[0] ||
+            '-',
+          id: items.productVariantId,
+          sellingPrice: ((items.price || 0) / 100).toString() || '',
+          marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+          isPreviouslyModified: true,
+        }));
+
+      setModifiedData(previousModifiedData);
+    }
+
+    const modifiedIndices = productData?.products?.flatMap((item, index) =>
+      item.isModified ? [index] : []
+    );
+    setModifiedRow(modifiedIndices);
+    setAllProductNumber && setAllProductNumber(productData?.total || 0);
+  };
+
+  useEffect(() => {
+    if (productSearchResponse?.isSuccess) {
+      setProductResponse(productSearchResponse?.data);
+    }
+  }, [productSearchResponse]);
+
+  useEffect(() => {
+    if (productsResponse?.isSuccess) {
+      setProductResponse(productsResponse?.data);
+    }
+  }, [productsResponse]);
 
   const RupeeSymbol = () => (
     <div
@@ -570,36 +683,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }}
           />
         ),
-        marginPrice: (
-          <InputText
-            key={index}
-            name={'marginPrice'}
-            error={
-              !getUpdatePriceListValue() &&
-              modifiedItem.price !== '' &&
-              modifiedItem.ptr === ''
-            }
-            placeholder={item.marginPrice}
-            onBlur={(value) => {
-              setActiveRow(-1);
-              setActiveInputType(undefined);
-              handleInputChange(item.id.toString(), 'ptr', value, item);
-            }}
-            value={modifiedItem.ptr || ''}
-            startAdornment={<RupeeSymbol />}
-            onKeyDown={(e, value) =>
-              keyboardHandler(index, e, 'ptr', value, item)
-            }
-            focusInput={activeRow === index && activeInputType === 'margin'}
-            onFocus={() => {
-              setActiveRow(index);
-              setActiveInputType('margin');
-            }}
-            inputFieldProps={{
-              autoComplete: 'off',
-            }}
-          />
-        ),
+        marginPrice: item?.marginPrice,
       };
     });
   }, [filteredData, temp, modifiedColumns, activeRow, activeInputType]);
@@ -619,6 +703,16 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       onChange('modifiedList', modifiedData);
     }
   }, [modifiedData, page]);
+
+  const startRecord = !_.isNull(priceListId)
+    ? productPriceListRes?.data?.startRecord
+    : productsResponse?.data?.startRecord;
+  const endRecord = !_.isNull(priceListId)
+    ? productPriceListRes?.data?.startRecord
+    : productsResponse?.data?.endRecord;
+  const totalRecords = !_.isNull(priceListId)
+    ? productPriceListRes.data?.total
+    : productsResponse?.data?.total;
 
   return (
     <div
@@ -649,14 +743,12 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
           placeholderText: 'Search by SKU Code and Product Title ',
         }}
         pagination={{
-          startRecord: productPriceListRes?.data?.startRecord ?? 0,
-          endRecord: productPriceListRes?.data?.endRecord ?? 0,
-          totalRecords: productPriceListRes.data?.total ?? 0,
+          startRecord: startRecord ?? 0,
+          endRecord: endRecord ?? 0,
+          totalRecords: totalRecords ?? 0,
           setPageNo: setPageNo,
           pageNo: pageNo,
-          lastPage: Math.ceil(
-            (productPriceListRes.data?.total || 0) / pageSize
-          ),
+          lastPage: Math.ceil((totalRecords || 0) / pageSize),
           setPageSize: onSelectPage,
           pageSize: pageSize,
         }}

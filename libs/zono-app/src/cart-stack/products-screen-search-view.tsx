@@ -1,20 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { SearchView } from '../common';
+import { SearchView, Text } from '../common';
 import {
   CatalogueView,
   ProductVariants,
   RecentSearchTypes,
   dispatch,
   getCatalogConfig,
+  getImageSearchKey,
   getSearchKey,
   updateAllSelectedItem,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ProductsInfoCard } from '../quick-links-stack';
 import { ZONOAPPROUTES } from '../constants';
-import { useGetProductsList } from '../hooks';
+import { useGetImageSearchProductList, useGetProductsList } from '../hooks';
 import { usePagination } from '../helpers';
 import { isEmpty } from 'lodash';
+import { colors, globalStyles } from '../styles';
+import { View } from 'react-native';
+import { SearchType } from '../types';
 
 interface ProductsScreenSearchViewProps {
   navigation?: any;
@@ -35,6 +39,7 @@ export const ProductsScreenSearchView: React.FC<
   isShowInitialData = true,
 }) => {
   const searchKey = useAppSelector(getSearchKey);
+  const imageSearchKey = useAppSelector(getImageSearchKey);
   const catalogueConfg = useAppSelector(getCatalogConfig);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
@@ -46,6 +51,12 @@ export const ProductsScreenSearchView: React.FC<
     searchKey,
     isSearchPaginated: true,
   });
+
+  const {
+    response: imageSearchRes,
+    isLoading: imageSearchLoading,
+    totalCount: imageSearchCount,
+  } = useGetImageSearchProductList();
 
   useEffect(() => {
     if (
@@ -79,18 +90,19 @@ export const ProductsScreenSearchView: React.FC<
     paginate(productsResponse, productsResponse?.data?.products, () => {});
   }, [productsResponse]);
 
-  // useEffect(() => {
-  //   setProductsList(productsResponse?.data?.products);
-  // }, [productsResponse?.data?.products, screen]);
-
   return (
-    <SearchView<ProductVariants>
+    <SearchView<string | ProductVariants>
       recentSearchType={
         fromCart ? RecentSearchTypes.CART : RecentSearchTypes.PRODUCTS
       }
-      searchedResponseItems={productsList}
-      isLoading={config?.loading}
-      recordsFound={productsResponse?.data?.total}
+      searchedResponseItems={
+        imageSearchKey?.path ? imageSearchRes : productsList
+      }
+      isLoading={imageSearchKey?.path ? imageSearchLoading : config?.loading}
+      recordsFound={
+        imageSearchKey?.path ? imageSearchCount : productsResponse?.data?.total
+      }
+      searchType={imageSearchKey?.path ? SearchType.IMAGE : SearchType.TEXT}
       searchListElement={(item) => (
         <ProductsInfoCard
           onProductCardPress={
@@ -116,7 +128,40 @@ export const ProductsScreenSearchView: React.FC<
           screen={screen}
         />
       )}
-      isShowInitialData={isShowInitialData}
+      isShowInitialData={true}
+      isSearchListHeaderPresent={!!imageSearchKey?.path}
+      searchListHeader={(item) => {
+        // e.g. '2 Result Found For “Chilly Powder”';
+        // Extract parts of the text
+        const normalText = item?.split('“')[0]; // Text before the first quote
+        const italicText = item?.match(/“(.*?)”/)?.[1]; // Text inside quotes
+
+        return (
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold12,
+                {
+                  color: colors['lightTheme'].black,
+                },
+              ]}
+            >
+              {normalText}
+              {!!italicText && (
+                <Text
+                  style={[
+                    {
+                      fontStyle: 'italic',
+                    },
+                  ]}
+                >
+                  “{italicText}”
+                </Text>
+              )}
+            </Text>
+          </View>
+        );
+      }}
       onEndReached={handleEndReached}
     />
   );

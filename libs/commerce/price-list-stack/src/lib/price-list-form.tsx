@@ -111,23 +111,23 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   }, []);
 
   const cfaIds = priceListData?.cfaValue.map((cfa) => cfa.id);
-  const pincodeData = priceListData?.pincodeValue?.map(
-    (pincode) => pincode.name
+  const segment = priceListData?.segmentValue?.map(
+    (segment) => segment.name
   );
 
   // Api call for the customer based on the pincode
   useEffect(() => {
-    cfaRequest({ workspaceId: selectedPrincipal, pinCodes: pincodeData });
-  }, [priceListData?.pincodeValue]);
+    cfaRequest({ workspaceId: selectedPrincipal, pinCodes: segment  });
+  }, [priceListData?.segmentValue]);
 
   // Api call for the customer based on the CFA id
   useEffect(() => {
     customerRequest({
       workspaceId: selectedPrincipal,
       cfaIds: cfaIds || [],
-      pinCodes: pincodeData || [],
+      pinCodes: segment || [],
     });
-  }, [priceListData?.cfaValue, priceListData?.pincodeValue]);
+  }, [priceListData?.cfaValue, priceListData?.segmentValue]);
 
   // seeting the option list for CFA
   useEffect(() => {
@@ -320,7 +320,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
         <MultiInputDropDwon
           title="Segments"
           placeholder={
-            _.isEmpty(priceListData?.pincodeValue) ? 'Search Segment' : ''
+            _.isEmpty(priceListData?.segmentValue) ? 'Search Segment' : ''
           }
           disabled={
             !_.isEmpty(priceListData?.customerValue) ||
@@ -328,7 +328,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               ? true
               : false
           }
-          value={priceListData?.pincodeValue ?? []}
+          value={priceListData?.segmentValue ?? []}
           onSelectValue={(val) => {
             onChange('segmentValue', val);
             onChange('segmentIds', val?.map((item: Option) => item?.id) || []);
