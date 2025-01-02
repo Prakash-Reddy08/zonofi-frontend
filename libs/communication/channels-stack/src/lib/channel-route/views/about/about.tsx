@@ -38,6 +38,7 @@ export const About: React.FC<AboutProps> = ({
         <IconSelector
           emojiId={channelDetails.emojiId}
           onChange={handleIconChange}
+          screen="channel"
         />
         <Form
           selectedFolder={channelDetails.folder}

@@ -85,6 +85,7 @@ const extractDataFromOrder = (
       lineTax,
       linePrice,
       cfaId,
+      assetUrl: productVariant?.assetUrl,
     };
   });
 
@@ -186,6 +187,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
       lineTax,
       linePrice,
       cfaId,
+      assetUrl: productVariant?.assetUrl,
     };
   });
 

@@ -35,7 +35,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
         src={src}
         width={size || '20px'}
         height={size || '20px'}
-        style={{ marginLeft: marginLeft || '8px' }}
+        style={{ marginLeft: marginLeft || '8px', cursor: 'pointer' }}
       />
     );
   };

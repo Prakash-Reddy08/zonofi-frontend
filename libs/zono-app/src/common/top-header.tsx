@@ -54,6 +54,7 @@ export interface TopHeaderProps {
   onAddIconClick?: (() => void) | false;
   onshowCallClick?: (() => void) | false;
   onMarkAsReadClick?: (() => void) | false;
+  onImageSearchClick?: (() => void) | false;
   onShowLoader?: boolean;
   onPlusIconPress?: (() => void) | false;
   onCrossPress?: (() => void) | false;
@@ -90,6 +91,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onCheckIconClick,
   onshowCallClick,
   onMarkAsReadClick,
+  onImageSearchClick,
   onShowLoader,
   onPlusIconPress,
   onCrossPress,
@@ -275,6 +277,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 onPress={() => onSearchClick?.()}
               >
                 <SVGS.SearchIconBold />
+              </TouchableOpacity>
+            )}
+            {onImageSearchClick && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+                onPress={() => onImageSearchClick?.()}
+              >
+                <SVGS.PlusImage />
               </TouchableOpacity>
             )}
             {onAddIconClick && (

@@ -59,16 +59,19 @@ export const priceListApi = Api.injectEndpoints({
     }),
     productPriceList: builder.mutation<
       Products,
-      { productPriceList: ProductsRequestBody; dispatchFilters?: boolean }
+      {
+        productPriceList: ProductsRequestBody;
+        dispatchFilters?: boolean;
+        includeAllProducts?: boolean;
+        priceListId?: string;
+      }
     >({
       query: (args) => ({
         url: `hub/commerce-v2/pricing/details/${
-          args.productPriceList.sellerWorkspaceId
+          args?.productPriceList.sellerWorkspaceId
         }?${
-          args.productPriceList.priceListId
-            ? `priceListId=${args.productPriceList.priceListId}`
-            : ''
-        }${`&includeAllProducts=${args.productPriceList.isDetails ?? true}`}
+          args.priceListId ? `priceListId=${args.priceListId}` : ''
+        }${`&includeAllProducts=${args.includeAllProducts ?? false}`}
         `,
         method: 'POST',
         body: args.productPriceList,

@@ -59,7 +59,7 @@ interface EditColumnData {
 export const EditPriceList = () => {
   const navigate = useNavigate();
   const [cfaNames, setCfaNames] = useState([]);
-  const [pincodes, setPincodes] = useState([]);
+  const [segments, setSegments] = useState([]);
   const [tableData, setTableData] = useState<EditColumnData[]>([]);
   const [disableEdit, setDisableEdit] = useState(true);
   const [filteredData, setFilteredData] = useState(tableData);
@@ -117,19 +117,17 @@ export const EditPriceList = () => {
   useEffect(() => {
     priceListDetails({
       productPriceList: {
-        priceListId: priceListId,
-
         sellerWorkspaceId: selectedPrincipal,
-        isDetails: false,
       },
       dispatchFilters: false,
+      includeAllProducts: false,
+      priceListId: priceListId,
     });
   }, []);
 
   useEffect(() => {
-    if (priceListDetailsResponse.isSuccess) {
-      const details = priceListDetailsResponse?.data?.priceList[0];
-
+    if ((priceListDetailsResponse.isSuccess, priceListDetailsResponse?.data)) {
+      const details = priceListDetailsResponse?.data?.priceList?.[0];
       const allCfalNames = details?.cfas?.map((item) => item?.cfaName);
       const allCustomerNames = details?.customers?.map(
         (item) => item?.customerName
@@ -138,19 +136,24 @@ export const EditPriceList = () => {
         name: details.name,
         code: details.code,
         startDate: details?.startDate
-          ? moment(details?.startDate).utc().format('DD/MM/YYYY')
+          ? moment(details?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+            'YYYY-MM-DD'
+          )
           : '-',
         endDate: details?.endDate
-          ? moment(details?.endDate).utc().format('DD/MM/YYYY')
+          ? moment(details?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
+            'YYYY-MM-DD'
+          )
           : '-',
       });
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
-      setPincodes([]);
-      if (priceListDetailsResponse?.data?.products) {
-        const data: any = priceListDetailsResponse?.data?.products
+
+      setSegments(details?.segments ?? []);
+      const data: any =
+        priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x.productVariants)
-          ?.map((pvItems, index) => {
+          .map((pvItems, index) => {
             return {
               sNo: index + 1,
               skuCode: pvItems?.sku,
@@ -164,16 +167,14 @@ export const EditPriceList = () => {
               newBuyingPrice: pvItems?.price / 100,
               newSellingPrice: pvItems?.PTR / 100,
             };
-          });
+          }) ?? [];
 
-        const modifiedIndices =
-          priceListDetailsResponse?.data?.products?.flatMap((item, index) =>
-            item.isModified ? [index] : []
-          );
-        setModifiedRow(modifiedIndices);
-        setTableData(data);
-        setDisableEdit(false);
-      }
+      const modifiedIndices = priceListDetailsResponse?.data?.products?.flatMap(
+        (item, index) => (item.isModified ? [index] : [])
+      );
+      setModifiedRow(modifiedIndices);
+      setTableData(data);
+      setDisableEdit(false);
     }
   }, [priceListDetailsResponse]);
 
@@ -400,7 +401,7 @@ export const EditPriceList = () => {
           <Criteria
             isLoading={priceListDetailsResponse.isLoading}
             cfaNames={cfaNames}
-            pincodes={pincodes}
+            segments={segments}
             customerNames={customerNames}
           />
         </div>
@@ -411,9 +412,8 @@ export const EditPriceList = () => {
             heading={{ text: 'Price List' }}
             subHeaderRight={true}
             subHeading={{
-              text: `${countModifiedIndices} of ${
-                priceListDetailsResponse?.data?.products?.length || 0
-              } showing modified`,
+              text: `${countModifiedIndices} of ${priceListDetailsResponse?.data?.products?.length || 0
+                } showing modified`,
             }}
             search={{
               placeholderText: 'Search by SKU Code and Product Title',

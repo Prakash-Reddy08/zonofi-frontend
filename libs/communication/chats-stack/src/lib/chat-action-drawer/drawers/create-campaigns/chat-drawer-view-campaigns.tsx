@@ -307,6 +307,7 @@ export const ChatDrawerForViewCampaign: React.FC<
       <ChatDetailsHeader
         onClose={onCloseActionDrawer}
         setActiveScreen={setActiveScreen}
+        showBackIcon={false}
         clearData={() => {
           clearData('create');
         }}

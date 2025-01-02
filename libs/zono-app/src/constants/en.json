@@ -600,6 +600,8 @@
   "ENABLE": "Enable",
   "OK": "OK",
   "CANCEL": "Cancel",
+  "CANCEL_ORDER": "Cancel Order",
+  "FAILED_TO_CANCEL_ORDER": "Failed to cancel order\n Please try again!",
   "MAY_BE_LATER": "May be Later",
   "NOTIFICATION_PERMISSION": "Notification Permission",
   "X_PERMISSION": "X Permission",
@@ -782,6 +784,7 @@
   "CHECKED_IN": "Checked In",
   "COMPLETED_CHECKIN_TXT": "You have completed the check in at",
   "ADD_DISCOUNT": "+ Add Discount",
+  "PLUS_DISCOUNT": "+ Discount",
   "MEMBER_INFO": "Member Info",
   "TEAM_MEMBER": "Team Member",
   "CALL": "Call",
@@ -1149,5 +1152,10 @@
   "SEARCH_CUSTOMER": "Search Customer",
   "SELECT_RANGE": "Select Range",
   "PARTIES": "Parties",
-  "PUBLISHED_CAMPAIGN_DESIGNS": "PUBLISHED CAMPAIGN DESIGNS"
+  "PUBLISHED_CAMPAIGN_DESIGNS": "PUBLISHED CAMPAIGN DESIGNS",
+  "CANCEL_ORDER_TXT": "Are you sure you want to Cancel Order? This action is irreversible",
+  "SEARCH_WITH_PHOTO": "Search with Photo",
+  "SEARCH_WITH_CAMERA": "Search with Camera",
+  "FETCHING_PRODUCTS_TXT": "Fetching products for you....",
+  "PRODUCT_NOT_FOUND_2": "Couldn’t find similar products, Try again"
 }

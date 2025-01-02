@@ -23,6 +23,7 @@ import {
 import { Radio } from '@mui/material';
 import moment from 'moment';
 import { useSearchParams } from 'react-router-dom';
+import _ from 'lodash';
 
 interface Option {
   name: string;
@@ -110,23 +111,23 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   }, []);
 
   const cfaIds = priceListData?.cfaValue.map((cfa) => cfa.id);
-  const pincodeData = priceListData?.pincodeValue?.map(
-    (pincode) => pincode.name
+  const segment = priceListData?.segmentValue?.map(
+    (segment) => segment.name
   );
 
   // Api call for the customer based on the pincode
   useEffect(() => {
-    cfaRequest({ workspaceId: selectedPrincipal, pinCodes: pincodeData });
-  }, [priceListData?.pincodeValue]);
+    cfaRequest({ workspaceId: selectedPrincipal, pinCodes: segment  });
+  }, [priceListData?.segmentValue]);
 
   // Api call for the customer based on the CFA id
   useEffect(() => {
     customerRequest({
       workspaceId: selectedPrincipal,
       cfaIds: cfaIds || [],
-      pinCodes: pincodeData || [],
+      pinCodes: segment || [],
     });
-  }, [priceListData?.cfaValue, priceListData?.pincodeValue]);
+  }, [priceListData?.cfaValue, priceListData?.segmentValue]);
 
   // seeting the option list for CFA
   useEffect(() => {
@@ -319,20 +320,28 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
         <MultiInputDropDwon
           title="Segments"
           placeholder={
-            priceListData?.segmentValue?.length === 0 ? 'Search Segment' : ''
+            _.isEmpty(priceListData?.segmentValue) ? 'Search Segment' : ''
           }
           disabled={
-            priceListData?.customerValue?.length > 0 ||
-            priceListData?.cfaValue?.length > 0
+            !_.isEmpty(priceListData?.customerValue) ||
+            !_.isEmpty(priceListData?.cfaValue)
               ? true
               : false
           }
-          value={priceListData?.segmentValue}
+          value={priceListData?.segmentValue ?? []}
           onSelectValue={(val) => {
             onChange('segmentValue', val);
             onChange('segmentIds', val?.map((item: Option) => item?.id) || []);
           }}
-          options={segmentOptions}
+          options={segmentOptions ?? []}
+          setAvatar={
+            <img
+              alt="location"
+              src={SHARED_SVGS.LocationIcon}
+              width={'24px'}
+              height={'24px'}
+            />
+          }
         />
         <span className="price-list-or-text">OR</span>
         <MultiInputDropDwon

@@ -40,6 +40,7 @@ export interface FiltersState {
   threadsFilters: ThreadsFitlers;
   error: string | null;
   searchKey?: string;
+  imageSearchKey?: { path: string; type: string };
   searchKeyList?: string[];
   searchActive?: boolean;
   searchActiveScreen?: string;
@@ -120,6 +121,12 @@ const initialState: FiltersState = {
       payment: [],
       priceList: [],
     },
+    others: {
+      Type: [],
+      Status: [],
+      Dispatch: [],
+      Whatsapp: [],
+    },
     routes: [],
     customerSegment: [],
     teamMember: [],
@@ -150,6 +157,7 @@ const initialState: FiltersState = {
   },
   error: null,
   searchKey: '',
+  imageSearchKey: { path: '', type: '' },
   searchActive: false,
   searchActiveScreen: '',
   pagination: 20,
@@ -469,6 +477,12 @@ export const filtersSlice = createSlice({
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
     },
+    updateImageSearchKey(
+      state,
+      action: PayloadAction<{ path: string; type: string }>
+    ) {
+      state.imageSearchKey = action.payload;
+    },
     updateSearchKeyList(state, action: PayloadAction<string[]>) {
       state.searchKeyList = action.payload;
     },
@@ -605,6 +619,7 @@ export const {
   addBooleanInputItem,
   updateBooleanInputItem,
   updateSearchKey,
+  updateImageSearchKey,
   updateFiltersActive,
   updateSearchActive,
   clearAppliedFilter,
@@ -642,6 +657,10 @@ export const getAppliedFilters = createSelector(
 export const getSearchKey = createSelector(
   getFiltersSliceState,
   (state) => state?.searchKey
+);
+export const getImageSearchKey = createSelector(
+  getFiltersSliceState,
+  (state) => state.imageSearchKey
 );
 
 export const getSearchActive = createSelector(

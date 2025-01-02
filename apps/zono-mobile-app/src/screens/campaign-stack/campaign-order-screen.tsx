@@ -16,6 +16,7 @@ import {
   EmptyStateView,
   globalStyles,
   ListShimmerLoader,
+  ProductSearchWithImageModal,
   ProductsInfoCard,
   ProductsScreenSearchFilterModal,
   SelectionTabs,
@@ -40,6 +41,8 @@ export const CampaignOrderScreen: React.FC<
   const { id: campaignId } = route?.params || {};
   // Ref
   const productSearchModalRef = React.useRef(null);
+  const productSearchWithImageModalRef = React.useRef<BottomSheetModal>(null);
+
   // Rtk Query
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
@@ -107,8 +110,14 @@ export const CampaignOrderScreen: React.FC<
   };
 
   // Navigation Handlers
-  const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
-  const handleSearch = () => productSearchModalRef.current?.present();
+  const handleGoBack = React.useCallback(
+    () => navigation.canGoBack() && navigation.goBack(),
+    [navigation]
+  );
+  const handleSearch = React.useCallback(
+    () => productSearchModalRef.current?.present(),
+    []
+  );
   const navigateToCart = React.useCallback(() => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
@@ -116,6 +125,7 @@ export const CampaignOrderScreen: React.FC<
     });
   }, []);
 
+  // other handlers
   const handleEndReached = () => {
     if (
       selectedTabId
@@ -124,7 +134,11 @@ export const CampaignOrderScreen: React.FC<
     )
       nextPage();
   };
+  const handleImageSearch = React.useCallback(() => {
+    productSearchWithImageModalRef?.current?.present();
+  }, []);
 
+  // effects
   React.useEffect(() => {
     paginate(
       selectedTabId ? productsResponse : campaignProductsResponse,
@@ -196,6 +210,7 @@ export const CampaignOrderScreen: React.FC<
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onCartClick={navigateToCart}
         onSearchClick={handleSearch}
+        onImageSearchClick={handleImageSearch}
       />
       <SelectionTabs
         selectionTabs={tabList}
@@ -262,6 +277,11 @@ export const CampaignOrderScreen: React.FC<
       <ProductsScreenSearchFilterModal
         ref={productSearchModalRef}
         navigation={navigation}
+        onImageSearch={handleImageSearch}
+      />
+      <ProductSearchWithImageModal
+        ref={productSearchWithImageModalRef}
+        onCloseHandler={handleSearch}
       />
     </View>
   );

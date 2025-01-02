@@ -14,6 +14,7 @@ import {
 import { IChannelDetails } from '../views/tab-navigation';
 
 export const useTabNavigation = ({
+  tabs,
   onCloseActionDrawer,
   tab,
   setTab,
@@ -21,6 +22,7 @@ export const useTabNavigation = ({
   channelDetails,
   folderId,
 }: {
+  tabs: { tabName: string }[];
   onCloseActionDrawer: () => void;
   tab: number;
   setTab: React.Dispatch<React.SetStateAction<number>>;
@@ -43,9 +45,11 @@ export const useTabNavigation = ({
   const [addChannelMembers, addMembersResponse] = useAddChannelMemberMutation();
 
   const { footerLabel, showIcon } = React.useMemo(() => {
-    return tab === 0
+    return tabs[tab].tabName === 'About'
       ? { showIcon: true, footerLabel: 'Create & Assign Members' }
-      : { showIcon: false, footerLabel: 'Assign To Channel' };
+      : tabs[tab].tabName === 'Members'
+      ? { showIcon: false, footerLabel: 'Assign To Channel' }
+      : {};
   }, [tab]);
   const clearSelectedMembers = () => {
     setSelectedCustomerIds([]);

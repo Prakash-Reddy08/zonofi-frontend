@@ -192,7 +192,6 @@ export const InputText: React.FC<InputTextProps> = ({
     padding: '12px',
     fontSize: '14px',
     fontFamily: 'Segoe-UI',
-    fontWeight: '600',
     ...(inputFieldProps?.style || {}),
   };
 
