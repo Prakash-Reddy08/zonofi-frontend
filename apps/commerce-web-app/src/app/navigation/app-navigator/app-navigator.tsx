@@ -36,7 +36,7 @@ import {
   PriceListUpload,
   EditPriceList,
   OrderByCFAReportScreen,
-  OrderByCustomerReportScreen,
+  CFACustomerWiseProductReportScreen,
   OrderDetailsReportScreen,
   CustomerPerformanceReportScreen,
   ProductPerformanceReportScreen,
@@ -121,11 +121,11 @@ export const AppNavigator = () => {
       )}
 
       {useRoutes(
-        [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS].map((path) => ({
+        [PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_LINE_REPORTS].map((path) => ({
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
-            OrderByCustomerReportScreen
+            CFACustomerWiseProductReportScreen
           ),
         }))
       )}
