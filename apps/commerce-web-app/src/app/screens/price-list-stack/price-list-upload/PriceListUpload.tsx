@@ -121,7 +121,7 @@ export const PriceListUpload: React.FC = () => {
             ? { customerIds: priceListData?.customerIds }
             : {}),
           ...(!_.isEmpty(priceListData?.segmentIds)
-            ? { segementIds: priceListData?.segmentIds }
+            ? { channelIds: priceListData?.segmentIds }
             : {}),
         },
       },

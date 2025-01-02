@@ -38,10 +38,10 @@ export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
 > = ({ navigation, route }) => {
   // Destructuring route params
-  const { id: campaignId } = route?.params ?? {};
+  const { id: campaignId, fromScreen = '' } = route?.params ?? {};
 
   // Redux Selectors
-  const workspaceId = useAppSelector(getWorkspaceId) ?? '';
+  const workspaceId: string = useAppSelector(getWorkspaceId) ?? '';
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userData = useAppSelector(getUserData);
 
@@ -214,7 +214,16 @@ export const CampaignDetailsScreen: React.FC<
   };
 
   // Navigation Handlers
-  const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
+  const handleGoBack = () => {
+    if (fromScreen === ZONOAPPROUTES.CAMPAIGN_STATUS_SCREEN) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.HOME_SCREEN,
+      });
+    } else {
+      navigation.canGoBack() && navigation.goBack();
+    }
+  };
   const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
 
   return (
@@ -249,6 +258,7 @@ export const CampaignDetailsScreen: React.FC<
           campaignPublish={campaignPublish}
           campaignDetails={campaignDetails}
           isAdmin={isAdmin}
+          fromScreen={fromScreen}
         />
       ) : selectedHeaderOptionId === 1 ? (
         <CampaignCustomerView

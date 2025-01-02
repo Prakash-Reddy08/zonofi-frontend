@@ -79,7 +79,7 @@ export enum ListInputItemOptions {
   segment = 'segment',
   promotionsbyStatus = 'By Status',
   promotionsbyMode = 'By Mode',
-  promotionsbyType = 'By Type'
+  promotionsbyType = 'By Type',
 }
 
 export enum TreeInputItemOptions {
@@ -211,6 +211,7 @@ export enum EpochScreenType {
   CAMPAIGN_DETAIL = 'CAMPAIGN DETAIL',
   CAMPAIGN_LIST = 'CAMPAIGN_LIST',
   SEND_CAMPAIGN = 'SEND_CAMPAIGN',
+  CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
 }
 
 export interface Epoch {
@@ -233,6 +234,8 @@ export enum SiftScreenEnum {
   CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
   SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN',
   CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
+  ORDER_LINE_SCREEN = 'ORDER_LINE_SCREEN',
+  CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
 }
 
 type SiftScreenValueType = {

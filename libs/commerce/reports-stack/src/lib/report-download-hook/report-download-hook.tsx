@@ -49,6 +49,7 @@ const reportTypeToSiftScreenMap: Record<string, SiftScreenEnum> = {
   [ReportType.INVOICE_REPORT]: SiftScreenEnum.INVOICE_REPORTS,
   [ReportType.PAYMENT_REPORT]: SiftScreenEnum.PAYMENTS_REPORT,
   [ReportType.CFA_ORDER_REPORT]: SiftScreenEnum.SUPPLY_TRACKER,
+  [ReportType.ORDER_LINE_REPORT]: SiftScreenEnum.ORDER_LINE_SCREEN,
 };
 
 export function useReportDownloadHook({
@@ -274,17 +275,13 @@ export function useReportDownloadHook({
           },
         });
         break;
-      case ReportType.CUSTOMER_ORDER_REPORT:
+      case ReportType.ORDER_LINE_REPORT:
         downloadCfaReports({
           ...commomParams,
-          ...(loggedInUserType === 'principal'
-            ? {
-                cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
-              }
-            : {
-                inviteIds:
-                  getSelectedIds(ListInputItemOptions.cfaCustomers) ?? [],
-              }),
+          ...{
+            cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
+            inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) ?? [],
+          },
         });
         break;
       case ReportType.ORDER_REPORT:

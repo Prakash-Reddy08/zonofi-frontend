@@ -115,12 +115,13 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
     <View>
       <TouchableOpacity
         disabled={isDisabled}
-        activeOpacity={0.7}
+        activeOpacity={0.8}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pT16,
           globalStyles.pB10,
           globalStyles.pH6,
+          index === 0 && globalStyles.borderRdTop12,
           index === datalength - 1 && globalStyles.borderRdBottom12,
           { backgroundColor: colors['lightTheme'].white },
           containerStyle,

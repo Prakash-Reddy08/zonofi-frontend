@@ -69,6 +69,7 @@ export const PromotionsListScreen: React.FC<
       screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: item?.id,
+        fromScreen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
       },
     });
   };
