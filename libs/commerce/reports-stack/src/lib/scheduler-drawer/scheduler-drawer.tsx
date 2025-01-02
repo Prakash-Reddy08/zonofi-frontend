@@ -734,7 +734,7 @@ export const SchedulerDrawer: React.FC<SchedulerDrawerProps> = ({
         ) : null}
 
         {(!_.isEmpty(customerNames) &&
-          reportType === ReportType.CUSTOMER_ORDER_REPORT) ||
+          reportType === ReportType.ORDER_LINE_REPORT) ||
         selectedCustomer ? (
           <div
             style={{
