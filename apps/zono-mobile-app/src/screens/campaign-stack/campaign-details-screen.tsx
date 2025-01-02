@@ -214,7 +214,16 @@ export const CampaignDetailsScreen: React.FC<
   };
 
   // Navigation Handlers
-  const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
+  const handleGoBack = () => {
+    if (fromScreen === ZONOAPPROUTES.CAMPAIGN_STATUS_SCREEN) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.HOME_SCREEN,
+      });
+    } else {
+      navigation.canGoBack() && navigation.goBack();
+    }
+  };
   const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
 
   return (
