@@ -17,7 +17,7 @@ import {
 
 interface UseChannelCreationParams {
   setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
-  folderId: string;
+  folderId?: string;
 }
 export const useChannelCreation = ({
   setChannelDetails,
@@ -148,8 +148,17 @@ export const useChannelCreation = ({
   );
   useEffect(() => {
     if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
-      const section = findFolder(folderId, getChannelsAPIResponse.data.folders);
-      setFolderOptions(prepareFolderOptions(section?.subFolders || []));
+      if (folderId) {
+        const section = findFolder(
+          folderId,
+          getChannelsAPIResponse.data.folders
+        );
+        setFolderOptions(prepareFolderOptions(section?.subFolders || []));
+      } else {
+        setFolderOptions(
+          prepareFolderOptions(getChannelsAPIResponse.data.folders || [])
+        );
+      }
     }
   }, [getChannelsAPIResponse, prepareFolderOptions]);
   useEffect(() => {

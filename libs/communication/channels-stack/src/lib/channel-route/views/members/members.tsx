@@ -16,6 +16,7 @@ interface MembersProps {
   setSelectedMemberIds: React.Dispatch<React.SetStateAction<string[]>>;
   refreshChannelData: boolean;
   setRefreshChannelData: React.Dispatch<React.SetStateAction<boolean>>;
+  style?: React.CSSProperties;
 }
 export const Members: React.FC<MembersProps> = ({
   channelId,
@@ -25,6 +26,7 @@ export const Members: React.FC<MembersProps> = ({
   setSelectedMemberIds,
   refreshChannelData,
   setRefreshChannelData,
+  style,
 }) => {
   const [selectedTab, setSelectedTab] = React.useState(0);
   const tabs = ['Customers', 'Your Team Members'];
@@ -47,7 +49,7 @@ export const Members: React.FC<MembersProps> = ({
   });
 
   return (
-    <div className="members-list-container">
+    <div className="members-list-container" style={style}>
       {isLoading ? (
         <TableSkeleton columnCount={5} />
       ) : (
