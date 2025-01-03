@@ -33,9 +33,11 @@ export const useSuccessOrder = ({ onClose }: Params) => {
 
   return {
     primaryText: `Order ${type} Successfully`,
-    secondaryText: `Order ${
-      data?.skuCount ? `${`with ${data.skuCount} SKU’s `}` : ' '
-    }has been ${type === SuccessOrderModalType.CHECKOUT ? 'placed' : type}! 
+    secondaryText: `${
+      data?.customerName ? data.customerName + ' order' : 'Order'
+    } ${data?.skuCount ? `${`with ${data.skuCount} SKU’s `}` : ''}has been ${
+      type === SuccessOrderModalType.CHECKOUT ? 'placed' : type?.toLowerCase()
+    }! 
 \n ${data?.orderNo ? `'Order Number:' ${data?.orderNo}` : ''}`,
     primaryBtn: {
       text: currentChannelId

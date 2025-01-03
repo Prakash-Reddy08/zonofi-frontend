@@ -1153,7 +1153,7 @@
   "SELECT_RANGE": "Select Range",
   "PARTIES": "Parties",
   "PUBLISHED_CAMPAIGN_DESIGNS": "PUBLISHED CAMPAIGN DESIGNS",
-  "CANCEL_ORDER_TXT": "Are you sure you want to Cancel Order? This action is irreversible",
+  "CANCEL_ORDER_TXT_X": "Are you sure you want to cancel the \norder placed by X?",
   "SEARCH_WITH_PHOTO": "Search with Photo",
   "SEARCH_WITH_CAMERA": "Search with Camera",
   "FETCHING_PRODUCTS_TXT": "Fetching products for you....",
