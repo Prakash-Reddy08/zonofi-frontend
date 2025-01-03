@@ -69,6 +69,7 @@ export enum ListInputItemOptions {
   erpCustomerName = 'Customer Firm Name',
   erpMappingStatus = 'Sync Status',
   erpTransactionType = ' Transaction Type',
+  erpTaskStatus = 'Task Status',
   threadCfa = 'CFA',
   threadStatus = 'Status   ',
   threadDivision = 'Division',
@@ -234,6 +235,7 @@ export enum SiftScreenEnum {
   CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
   SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN',
   CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
+  ORDER_LINE_SCREEN = 'ORDER_LINE_SCREEN',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
 }
 

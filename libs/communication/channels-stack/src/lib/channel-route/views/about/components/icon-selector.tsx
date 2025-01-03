@@ -75,6 +75,7 @@ export const IconSelector: React.FC<EditableComponentProps> = ({
           }}
           open={isEditing}
           theme={Theme.LIGHT}
+          skinTonesDisabled={true}
         />
       </div>
     </div>

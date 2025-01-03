@@ -108,6 +108,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.CREATE_ORDER),
       color: colors.azureishWhite,
       disabled: isMember,
+      hideInMobile: true,
     },
     dispatch: {
       title: 'Upload Dispatch Note',

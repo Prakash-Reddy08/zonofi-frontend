@@ -87,10 +87,17 @@ export const useGetPayment = (params: PaymentsParams) => {
   }, [paymentsResponse]);
 
   React.useEffect(() => {
-    if (refreshing || (pageNo !== 1 && searchKey?.length > 2)) {
+    if (pageNo !== 1 && searchKey?.length > 2) {
       resetPageNo();
     }
-  }, [refreshing, searchKey]);
+  }, [searchKey]);
+
+  React.useEffect(() => {
+    if (refreshing) {
+      if (pageNo === 1) getPaymentsData();
+      else resetPageNo();
+    }
+  }, [pageNo, refreshing]);
 
   React.useEffect(() => {
     if (pageNo !== 1) {

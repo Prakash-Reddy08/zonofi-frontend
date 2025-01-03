@@ -65,7 +65,7 @@ export const Footer: React.FC<FooterProps> = ({
           onClick();
         }}
         disabled={disablePrimaryBtn}
-        className={`footer-btn ${
+        className={`footer-btn primary-font-regular ${
           disablePrimaryBtn ? 'footer-btn-disable' : ''
         }`}
       />

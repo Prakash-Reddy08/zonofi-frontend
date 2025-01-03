@@ -164,7 +164,7 @@ export const ProductsScreen: React.FC<
         ref={productsScreenSearchFilterBottomSheetModalRef}
         navigation={navigation}
         route={route}
-        onImageSearch={handlePresentSearchWithImagePress}
+        isShowInitialData={true}
       />
       <ProductSearchWithImageModal
         ref={productSearchWithImageModalRef}

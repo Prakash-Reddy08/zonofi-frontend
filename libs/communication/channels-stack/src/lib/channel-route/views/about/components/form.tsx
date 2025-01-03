@@ -63,6 +63,7 @@ export const Form: React.FC<FormProps> = ({
               });
             },
           }}
+          focusInput={true}
           onBlur={() => {}}
         />
         <CreatableFolderSelect
@@ -81,12 +82,14 @@ export const Form: React.FC<FormProps> = ({
       <div className="form-textarea">
         <ZoInputTextArea
           title="Description"
-          value={description}
           onChange={(e) => {
             handleFormDataChange({
               name: 'description',
               value: e.target.value,
             });
+          }}
+          inputFieldProps={{
+            value: description,
           }}
           inputTextAreaStyle={{
             height: '96px',

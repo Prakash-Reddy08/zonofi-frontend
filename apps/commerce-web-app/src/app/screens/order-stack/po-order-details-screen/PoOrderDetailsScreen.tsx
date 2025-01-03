@@ -1577,7 +1577,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           setIsOpen(false);
           setSelectedProductId(undefined);
         }}
-        selectedSku={selectedProductId?.toString()}
+        selectedId={Number(selectedProductId)}
         includeSku={true}
       />
       <Modal
