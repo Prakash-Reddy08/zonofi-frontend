@@ -185,6 +185,12 @@ export const ordersSlice = createSlice({
               'manual',
             schemeType: '',
             discountedUnitPrice: Number(line.proratedLinePrice) / line.quantity,
+            lineDiscount: {
+              discount: line.adjustments?.[0]?.lineDiscount?.toString() || '0',
+              discountType: 'direct'
+            },
+            freeQuantity: 0,
+            promotionName: line.adjustments?.[0]?.promotionCode || '',
           }));
           const matchingFileIndex = activeOrder?.files?.findIndex(
             (file) => file.id === order.pofileId
