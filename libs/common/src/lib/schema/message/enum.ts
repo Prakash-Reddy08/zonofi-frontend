@@ -19,6 +19,7 @@ export enum MessageType {
   CHANNEL_UPDATE = 'CU',
   INTERACTIVE = 'interactive',
   DISPATCH = 'dispatch',
+  TYPEBOT = 'typeBot',
 }
 
 export const ImageFileExtentions = [

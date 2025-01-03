@@ -70,9 +70,9 @@ export interface ThreadMember {
 }
 
 export interface SearchThreadsResponse {
-  members: ThreadMemberItem[];
-  customerThread?: SearchCustomerItem[];
-  threads: ThreadItem[];
+  teamMembers: ThreadMemberItem[];
+  customerThreads?: SearchCustomerItem[];
+  groupsAndIssueThreads: ThreadItem[];
 }
 
 interface SearchCustomerItem {
@@ -97,18 +97,17 @@ interface ThreadItem {
   channelMembers: ThreadChannelMember[];
 }
 
+
+
 interface ThreadMemberItem {
-  customerId?: string;
-  mobile?: string;
-  firstName?: string;
-  lastName?: string;
-  spaceName?: string;
-  distributorCode?: string;
-  email?: string;
-  companyName: string;
-  customerCompanyName?: string;
-  teamMemberId?: string;
-  id?: string;
+  inviteId: string;
+  inviteStatus: string;
+  inviteType: string;
+  userEmail: string;
+  userFirstName: string;
+  userId: string;
+  userLastName: string;
+  userMobile: string;
 }
 
 interface ThreadChannelMember {

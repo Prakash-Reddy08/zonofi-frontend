@@ -1,5 +1,6 @@
+import React from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { ChatSVGS, useGetChannelDetails } from '@zonofi/chats-common';
+import { ChatSVGS } from '@zonofi/chats-common';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import {
   ChannelDetails,
@@ -12,9 +13,9 @@ import {
   useGetLoggedInUserType,
   useAppSelector,
   getChannelUnreadMesssageCount,
+  updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Avatar, Text } from '../../common';
 import { IssueThreadAvatar } from '../issue-thread-avatar';
 import { colors, globalStyles } from '../../styles';
@@ -27,8 +28,6 @@ interface ThreadItemProps {
 
 const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const navigation = useNavigation();
-
-  const [isloading, setIsloading] = useState(false);
   const isDistributor = useGetLoggedInUserType() === 'distributor';
 
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
@@ -54,7 +53,8 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const channelTitle = channelName || description;
   const unreadCount = useAppSelector(getChannelUnreadMesssageCount(channelId));
 
-  const handleChannelResponse = (data?: ChannelDetails) => {
+  const onPress = () => {
+    dispatch(updateCurrentChannel(channelId));
     if (isDistributor || isCustomerThread) {
       dispatch(
         updateSelectedPrincipal({
@@ -79,18 +79,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
         screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
       });
     }
-    setIsloading(false);
   };
-
-  const { getChannelDetails } = useGetChannelDetails({
-    onSuccess: (data) => handleChannelResponse(data),
-    onError: () => handleChannelResponse(),
-  });
-
-  const onPress = useCallback(() => {
-    setIsloading(true);
-    getChannelDetails(channelId);
-  }, [channelId, getChannelDetails]);
 
   return (
     <Pressable
@@ -102,15 +91,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       ]}
       onPress={onPress}
     >
-      {isloading && (
-        <View style={globalStyles.threadLoader}>
-          <ActivityIndicator
-            size="small"
-            color={colors['lightTheme'].grey75Opacity}
-          />
-        </View>
-      )}
-
       <View style={[globalStyles.flexRow, globalStyles.gap16]}>
         {isIssueThread ? (
           <IssueThreadAvatar type={transactionType} />
