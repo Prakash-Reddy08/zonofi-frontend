@@ -129,7 +129,7 @@ export const Companies: React.FC = () => {
           const updatedCompanies = fetchedCompanies.map((company) => {
             if (activeCompanyNames.includes(company.name)) {
               return {
-                ...company, 
+                ...company,
                 status: 'Connected',
               };
             }
@@ -369,17 +369,16 @@ export const Companies: React.FC = () => {
 
         console.log('Responses from API calls:', responses);
 
-        // Check for <COLLECTION> tags with content
         const hasValidData = responses.some((response) => {
           const collectionContent = response
             .match(/<COLLECTION[^>]*>(.*?)<\/COLLECTION>/s)?.[1]
             .trim();
-          return collectionContent && collectionContent.length > 0; // Return true if <COLLECTION> has content
+          return collectionContent && collectionContent.length > 0;
         });
 
         if (!hasValidData) {
           console.log('All <COLLECTION> tags are empty. Skipping API call.');
-          return; // Skip further processing if all <COLLECTION> tags are empty
+          return;
         }
 
         let combinedXmlData = `<ENVELOPE><BODY>`;
@@ -440,7 +439,12 @@ export const Companies: React.FC = () => {
           <ul>
             <li>
               <a href="/">
-                <span className="connecticon">connect icon</span>Tally Connected
+                <span
+                  className={isOnline ? 'connecticon' : 'offconnection'}
+                ></span>
+                <span>
+                  {isOnline ? 'Tally Connected' : 'Tally Disconnected'}
+                </span>
               </a>
               <span className="pipeline">|</span>
             </li>
@@ -472,7 +476,7 @@ export const Companies: React.FC = () => {
             </ul>
           </div>
         </div>
-      </div>  
+      </div>
 
       <div className="head_left">
         <p>
@@ -483,7 +487,7 @@ export const Companies: React.FC = () => {
 
       {/* Companies List */}
       <div className="companies_list">
-        <ul>  
+        <ul>
           {companiesList.length > 0 ? (
             companiesList.map((company) => (
               <li

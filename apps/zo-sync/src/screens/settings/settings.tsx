@@ -27,7 +27,7 @@ export const Settings: React.FC = () => {
 
   const [config, setConfig] = useState({
     ipAddress: '',
-    port: '',
+    port: '9000',
     syncType: '',
     frequency: 1,
     folderPath: '',

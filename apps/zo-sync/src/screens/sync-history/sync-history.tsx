@@ -25,7 +25,7 @@ interface History {
 export const Synchistory: React.FC = () => {
   const [syncFrequency, setSyncFrequency] = useState<string>('Todays Sync');
   const ErpSystemCode = useAppSelector(getSelectedErpType);
-  const { isPageLoading, listErpHistoryAPIResponse, columns, tableData } =
+  const { isPageLoading, listErpHistoryAPIResponse, columns, tableData, fetchData, Refreshing } =
     useSyncHistory();
   const workspaceId = useAppSelector(getWorkspaceId);
   const config = useAppSelector(getSettingsPreference);
@@ -200,6 +200,11 @@ export const Synchistory: React.FC = () => {
                   {isSyncing ? 'Syncing...' : 'Sync Now'}
                 </button>
               )}
+            <li className="refresh">
+              <button onClick={fetchData}>
+              {Refreshing ? 'Refreshing...' : 'Refresh'}
+              </button>
+            </li>
             <select
               id="syncFrequency"
               value={syncFrequency}

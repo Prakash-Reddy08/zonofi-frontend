@@ -16,6 +16,10 @@ interface Customer {
   customerId: string;
   name: string;
   status: ListErpUploadsStatus;
+  firmName: string;
+  gstNumber: string;
+  mobileNumber: string;
+  customerCode: string;
 }
 
 export const Customers: React.FC = () => {
@@ -85,7 +89,7 @@ export const Customers: React.FC = () => {
               fontSize: 10,
             }}
           >
-            Record Already Processed
+            SKIPPED
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -132,15 +136,22 @@ export const Customers: React.FC = () => {
       };
 
       getUploadBatchDetails({ params })
-        .then((response: any) => {
-          const customers: Customer[] =
-            response?.data?.records?.map((item: any) => ({
+      .then((response: any) => {
+        const customers: Customer[] =
+          response?.data?.records?.map((item: any) => {
+            const suggestedMapping = item?.mapping_suggested?.[0] || {};
+            return {
               customerId: item?.id || '-',
               name: item?.customerDetails_name || '-',
               status: item?.upload_status || '-',
-            })) || [];
-          setCustomerRecords(customers);
-        })
+              firmName: suggestedMapping?.firmName || '-',
+              gstNumber: suggestedMapping?.gstin || '-',
+              mobileNumber: suggestedMapping?.phone || '-',
+              customerCode: suggestedMapping?.distributorCode || '-',
+            };
+          }) || [];
+        setCustomerRecords(customers);
+      })  
         .catch((error) => {
           console.error('Error fetching batch details:', error);
           setCustomerRecords([]);
@@ -203,6 +214,10 @@ export const Customers: React.FC = () => {
           customerId: item?.id || '-',
           name: item?.customerDetails_name || '-',
           status: item?.upload_status || '-',
+          firmName: item?.mapping_suggested?.firmName || '-',
+          gstNumber: item?.mapping_suggested?.gstin || '-',
+          mobileNumber: item?.mapping_suggested?.phone || '-',
+          customerCode: item?.mapping_suggested?.distributorCode || '-',
         })) || [];
       setCustomerRecords(customers);
     } catch (error) {
@@ -306,7 +321,12 @@ export const Customers: React.FC = () => {
                 <th style={{ paddingLeft: '20px' }}>S.No</th>
                 <th>Customer ID</th>
                 <th>Customer Name</th>
+                <th>Firm Name</th>
+                <th>GST Number</th>
+                <th>Mobile Number</th>
+                <th>customer Code</th>
                 <th>Status</th>
+
               </tr>
             </thead>
             {loading && (
@@ -327,6 +347,10 @@ export const Customers: React.FC = () => {
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                     <td>{customer.customerId}</td>
                     <td style={{ fontWeight: 600 }}>{customer.name}</td>
+                    <td>{customer.firmName}</td>
+                    <td>{customer.gstNumber}</td>
+                    <td>{customer.mobileNumber}</td>
+                    <td>{customer.customerCode}</td>
                     <td>{getStatusTag(customer.status)}</td>
                   </tr>
                 ))}

@@ -5,11 +5,12 @@ import {
   useAppSelector,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
 
 export const useSyncHistory = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [Refreshing, setRefreshing] = useState(false);
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
 
@@ -23,10 +24,23 @@ export const useSyncHistory = () => {
     switch (status) {
       case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
-      case ListErpUploadsStatus.PREPARING:
       case ListErpUploadsStatus.CONFIRMED:
       case ListErpUploadsStatus.PROCESSING:
       case ListErpUploadsStatus.READY_TO_PROCESS:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.PREPARING:
         return (
           <span
             style={{
@@ -86,6 +100,7 @@ export const useSyncHistory = () => {
       'Customers',
       'Ledgers',
       'Invoices',
+      'Failed',
       'Status',
     ],
   };
@@ -94,15 +109,16 @@ export const useSyncHistory = () => {
     if (listErpHistoryAPIResponse?.isSuccess) {
       const sortedData = listErpHistoryAPIResponse?.data?.records
         ?.filter((item) => item?.sync_type === 'Automatic')
-        ?.sort((a, b) => moment(b?.createdAt).diff(moment(a?.createdAt))); 
-  
+        ?.sort((a, b) => moment(b?.createdAt).diff(moment(a?.createdAt)));
+
       return sortedData?.map((item, index) => {
         const customerStats = item?.entityTypeStats?.CUSTOMER_MASTER;
         const productStats = item?.entityTypeStats?.PRODUCT_MASTER;
         const ledgerStats = item?.entityTypeStats?.LEDGER_DETAILS;
         const invoiceStats = item?.entityTypeStats?.INVOICE_INBOUND;
+        const failed = item?.failedRecords ?? '-';
         const isNew = index === 0;
-  
+
         return {
           date: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
           fileName: (
@@ -136,6 +152,7 @@ export const useSyncHistory = () => {
           invoices: invoiceStats
             ? `${invoiceStats.processedRecords}/${invoiceStats.totalRecords}`
             : '-',
+          failed,
           status: item?.status ? getStatusTag(item?.status) : '-',
         };
       });
@@ -160,12 +177,27 @@ export const useSyncHistory = () => {
     } else if (listErpHistoryAPIResponse?.isError) {
       console.log(listErpHistoryAPIResponse?.error);
     }
+    setRefreshing(false);
   }, [listErpHistoryAPIResponse]);
+
+  const fetchData = () => {
+    setRefreshing(true);
+    listErpHistoryAPI({
+      workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: 40,
+        ...(erpSystemCode && { erpSystemCode }),
+      },
+    });
+  };
 
   return {
     isPageLoading,
     listErpHistoryAPIResponse,
     columns,
     tableData,
+    fetchData,
+    Refreshing,
   };
 };
