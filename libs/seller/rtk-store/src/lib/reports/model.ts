@@ -1328,6 +1328,27 @@ export interface DashboardFilterResponse {
   endRecord: null;
 }
 
+
+export interface cfaCustomerWiseProductReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+    filters?: {
+        inviteIds?: string[];
+    };
+    type: string;
+  },
+  filterScreen: SiftScreenEnum;
+}
+
+export interface cfaCustomerWiseProductReportFilterResponse {
+  data: AppliedFilterItem[];
+  totalRecords: number;
+  startRecord: null;
+  endRecord: null;
+}
+
 export interface DashboardFilterRequest {
   sellerWorkspaceId: string;
   type: DashboardFilterEnum;
