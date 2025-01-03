@@ -786,13 +786,14 @@ export const OrderDetailsEditScreen: React.FC<
               }
             : isPOFile
             ? {
-                skuCount: approvePoResponse.data?.lines?.length,
-                orderNo: approvePoResponse.data?.orderMetaData?.refOrderNumber,
+                skuCount: approvePoResponse.data?.[0]?.lines?.length,
+                orderNo:
+                  approvePoResponse.data?.[0]?.orderMetaData?.refOrderNumber,
               }
             : {
-                skuCount: approveOrderResponse.data?.lines?.length,
+                skuCount: approveOrderResponse.data?.[0]?.lines?.length,
                 orderNo:
-                  approveOrderResponse.data?.orderMetaData?.refOrderNumber,
+                  approveOrderResponse.data?.[0]?.orderMetaData?.refOrderNumber,
               },
         })
       );

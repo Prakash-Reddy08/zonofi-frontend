@@ -38,7 +38,7 @@ export const useSuccessOrder = ({ onClose }: Params) => {
     } ${data?.skuCount ? `${`with ${data.skuCount} SKU’s `}` : ''}has been ${
       type === SuccessOrderModalType.CHECKOUT ? 'placed' : type?.toLowerCase()
     }! 
-\n ${data?.orderNo ? `'Order Number:' ${data?.orderNo}` : ''}`,
+\n ${data?.orderNo ? `Order Number: ${data?.orderNo}` : ''}`,
     primaryBtn: {
       text: currentChannelId
         ? 'Back to thread'
