@@ -30,6 +30,8 @@ import {
 } from '../types';
 import { CategoryTagList } from './category-tag-list';
 
+const IMAGE_WIDTH = 84,
+  IMAGE_HEIGHT = 96;
 interface ProductsInfoCardProps {
   item: ProductVariants;
   onProductCardPress?: (id: number) => void;
@@ -296,9 +298,13 @@ const styles = StyleSheet.create({
     fontSize: 8,
   },
   img: {
-    width: ACTUAL_WIDTH * 0.25,
-    height: '80%',
+    ...globalStyles.borderRd6,
+    ...globalStyles.borderWidth1,
+    width: IMAGE_WIDTH,
+    height: IMAGE_HEIGHT,
     resizeMode: 'contain',
+    borderColor: colors['lightTheme'].snowColor,
+    ...globalStyles.alignSelfFlexStart,
   },
   promotionTag: {
     paddingHorizontal: 0,

@@ -291,7 +291,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       {totalManualSkuCounts > 0 && (
         <ViewCart
           totalSkuCounts={totalManualSkuCounts}
-          totalOrderValue={totalManualOrderValue}
+          totalOrderValue={totalManualOrderValue?.toFixed(2)}
           schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
           onPress={navigateToCart}
           disabled={totalManualSkuCounts === 0}
