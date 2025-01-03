@@ -102,7 +102,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
             )} */}
             {!isIssueThread && customerCode && (
               <Text style={[chatStyles.fontRegular12Secondary]}>
-                {customerCode}
+                {titleTruncate(customerCode, 30)}
               </Text>
             )}
             {isIssueThread && !!issueThreadData?.companyName && (
