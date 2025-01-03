@@ -41,11 +41,7 @@ const tabsData = [
     value: 'Customer Segments',
     appliedText: 'customerSegment',
   },
-  {
-    label: 'Campaign Status',
-    value: 'Campaign Status',
-    appliedText: 'Campaign',
-  },
+
   { label: "CFA's", value: "CFA's", appliedText: 'cfaList' },
   { label: 'Divisions', value: 'Divisions', appliedText: 'divisionList' },
   { label: 'Others', value: 'Others', appliedText: 'others' },
