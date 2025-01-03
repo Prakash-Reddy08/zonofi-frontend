@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './catalog-screen.scss';
 import {
   CatalogHeader,
@@ -103,7 +103,12 @@ export const CatalogScreen: React.FC = () => {
             </div>
           ) : productsList?.length !== 0 ? (
             <>
-              <div className="catalog-list" onTouchMove={onScroll}>
+              <div
+                className="catalog-list"
+                onTouchMove={onScroll}
+                onTouchEnd={onScroll}
+                onTouchStart={onScroll}
+              >
                 <CatalogList
                   products={productsList}
                   onIncrement={onIncrement}
@@ -123,7 +128,7 @@ export const CatalogScreen: React.FC = () => {
                 </div>
               )}
             </>
-          ) : (
+          ) : error?.show ? null : (
             <div className="catalog-screen-v2-loading">
               <LoadingSpinner />
             </div>
