@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Conversation, ConversationShimmer } from '@zonofi/chats-native';
+import React, { useCallback, useEffect } from 'react';
+import { Conversation } from '@zonofi/chats-native';
 import {
   updateLastVisitTimetoken,
   useCreateIssueThread,
@@ -44,7 +44,6 @@ export const ConversationScreen: React.FC<
 > = ({ navigation, route }) => {
   const ref = React.useRef<ConversationModalRef>(null);
   const pubnub = usePubNub();
-  const [isLoading, setIsLoading] = useState(true);
 
   // Hooks
   const {
@@ -57,10 +56,6 @@ export const ConversationScreen: React.FC<
     customerDetails,
   } = useGetCurrentChannelData();
   const loggedInUser = useGetLoggedInUserType();
-
-  useEffect(() => {
-    getChannelDetails(String(route.params?.channelId));
-  }, [route.params?.channelId]);
 
   const { getChannelDetails } = useGetChannelDetails({
     onSuccess: () => onCloseModal(),
@@ -85,7 +80,6 @@ export const ConversationScreen: React.FC<
   const onCloseModal = () => {
     dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     dispatch(updateShowLoader(false));
-    setIsLoading(false);
   };
 
   const { issueByDistributor } = useCreateIssueThread(
@@ -310,10 +304,6 @@ export const ConversationScreen: React.FC<
   useEffect(() => {
     getVisits();
   }, [getVisits]);
-
-  if (isLoading) {
-    return <ConversationShimmer onGoBack={onGoBack} />;
-  }
 
   return (
     <>

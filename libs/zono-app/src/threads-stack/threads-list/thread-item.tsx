@@ -13,6 +13,7 @@ import {
   useGetLoggedInUserType,
   useAppSelector,
   getChannelUnreadMesssageCount,
+  updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, View } from 'react-native';
 import { Avatar, Text } from '../../common';
@@ -53,6 +54,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const unreadCount = useAppSelector(getChannelUnreadMesssageCount(channelId));
 
   const onPress = () => {
+    dispatch(updateCurrentChannel(channelId));
     if (isDistributor || isCustomerThread) {
       dispatch(
         updateSelectedPrincipal({
@@ -75,9 +77,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
         screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-        params: {
-          channelId: channelId,
-        },
       });
     }
   };

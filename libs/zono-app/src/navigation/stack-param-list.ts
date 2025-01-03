@@ -543,11 +543,9 @@ export type ThreadsStackParamList = {
   ConversationScreen: {
     // to identify issue thread
     id?: string;
-    channelId?: string;
   };
   IssueThreadScreen: {
     id: string;
-    channelId?: string;
   };
   ClosedThreadScreen: undefined;
   MediaScreen: undefined;
