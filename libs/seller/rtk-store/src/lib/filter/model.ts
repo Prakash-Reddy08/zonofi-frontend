@@ -69,6 +69,7 @@ export enum ListInputItemOptions {
   erpCustomerName = 'Customer Firm Name',
   erpMappingStatus = 'Sync Status',
   erpTransactionType = ' Transaction Type',
+  erpTaskStatus = 'Task Status',
   threadCfa = 'CFA',
   threadStatus = 'Status   ',
   threadDivision = 'Division',
