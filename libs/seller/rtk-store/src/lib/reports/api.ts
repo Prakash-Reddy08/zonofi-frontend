@@ -327,7 +327,7 @@ export const reportsApi = Api.injectEndpoints({
           url: `/hub/reports/api/v2/customer-or-cfa-product-wise-order-report/download`,
           method: 'POST',
           body: arg,
-          responseHandler: (response) => response.text(),
+          responseHandler: (response) => response.blob(),
         };
       },
     }),
@@ -352,8 +352,37 @@ export const reportsApi = Api.injectEndpoints({
         return {
           url: `/hub/reports/api/v2/customer-or-cfa-product-wise-order-report/filter`,
           method: 'POST',
-          body: arg,
+          body: arg.body,
         };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.customers,
+              'inviteId',
+              'customerName',
+              ''
+            )?.filter((x: any) => x.value);
+
+            const fulfillmentsInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.cfas,
+              'cfaId',
+              'cfaName',
+              ''
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  customer: customerInputItems,
+                  cfa: fulfillmentsInputItems,
+                },
+              })
+            );
+          });
+        }
       },
     }),
 
@@ -1164,5 +1193,5 @@ export const {
   useGetDashboardFiltersMutation,
   useLazyAppliedDashboardFiltersQuery,
   useCfaCustomerWiseProductReportMutation,
-  useCfaCustomerWiseProductReportFilterMutation
+  useCfaCustomerWiseProductReportFilterMutation,
 } = reportsApi;

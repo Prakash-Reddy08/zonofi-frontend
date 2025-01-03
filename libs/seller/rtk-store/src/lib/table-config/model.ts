@@ -917,7 +917,9 @@ export type CustomerCfaReportColumnKey =
   | 'orderValue'
   | 'cfaName'
   | 'customerName'
-  | 'totalOrders'
+  | 'totalOrderValue'
+  | 'totalSkuCount'
+  // | 'totalOrders'
 
 export type CustomerPerformanceReportColumnKey =
   | 'sNo'
