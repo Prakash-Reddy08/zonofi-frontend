@@ -80,35 +80,23 @@ const getBannerInfo = (
   type: TemplateKeys,
   actions: Record<string, string>
 ): { type: BannerTypeKeys; timetoken: string } | null => {
+
   if (type === 'campaign' && actions?.['SubmittedByCustomer']) {
     return {
       type: 'SubmittedByCustomer',
       timetoken: actions?.['SubmittedByCustomer'],
     };
   }
-  for (const action in actions) {
-    const timetoken = actions[action];
-    switch (type) {
-      case 'campaign':
-        if (action === 'SubmittedByCustomer') {
-          return {
-            type: 'SubmittedByCustomer',
-            timetoken: timetoken,
-          };
-        } else if (action === 'EX_MESSAGE_SEEN') {
-          return {
-            type: 'impression',
-            timetoken: timetoken,
-          };
-        } else if (action === 'EX_MESSAGE_ENGAGED') {
-          return {
-            type: 'engaged',
-            timetoken: timetoken,
-          };
-        }
-        return null;
-      default:
-        return null;
+  if(type === 'campaign' && actions?.['EX_MESSAGE_ENGAGED']){ 
+    return {
+      type: 'engaged',
+      timetoken: actions?.['EX_MESSAGE_ENGAGED']
+    }
+  }
+  if(type === 'campaign' && actions?.['EX_MESSAGE_SEEN']){ 
+    return {
+      type: 'impression',
+      timetoken: actions?.['EX_MESSAGE_SEEN']
     }
   }
   return null;
