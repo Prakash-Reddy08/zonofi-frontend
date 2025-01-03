@@ -13,7 +13,7 @@ export interface BulkImportDataRequest {
     pageNo: number;
     pageSize: number;
     searchKey?: string;
-    uploadStatus?: 'successful' | 'failed';
+    uploadStatus?: string;
   };
   body?: {
     in?: {

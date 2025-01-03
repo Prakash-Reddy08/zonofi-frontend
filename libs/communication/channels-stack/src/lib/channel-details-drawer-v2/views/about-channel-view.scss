@@ -52,5 +52,11 @@
       padding: 4px 8px;
       cursor: pointer;
     }
+    .close-btn {
+      &:hover,
+      &:focus {
+        background-color: #ebf6fd;
+      }
+    }
   }
 }

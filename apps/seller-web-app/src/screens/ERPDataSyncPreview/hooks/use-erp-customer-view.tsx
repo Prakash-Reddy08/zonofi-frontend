@@ -44,9 +44,7 @@ export const useErpCustomerView = (
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS)
-  );
+  const appliedSiftFilters = useAppSelector(getAppliedFilters);
   const [pageSize, setPageSize] = useState(20);
   const [pageNo, setPageNo] = useState(1);
   const [editedRecords, setEditedRecords] = useState<
@@ -588,7 +586,9 @@ export const useErpCustomerView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus = appliedSiftFilters?.taskStatus?.[0];
+      const taskStatus =
+        appliedSiftFilters?.listInputItem?.['Task Status'] || [];
+      const selectedFilter = taskStatus.find((item) => item?.selected);
       getCustomersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -596,7 +596,7 @@ export const useErpCustomerView = (
           pageNo,
           pageSize,
           searchKey,
-          ...(taskStatus ? { uploadStatus: taskStatus } : {}),
+          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
         },
         body: {
           in: {

@@ -5,8 +5,10 @@ import {
   EntityType,
   ListInputItemOptions,
   TreeInputItemOptions,
+  dispatch,
   getWorkspaceId,
   store,
+  updateFilterLoader,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef, useEffect } from 'react';
@@ -28,7 +30,8 @@ export const ThreadsModalGroup = forwardRef(
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<BottomSheetModal>(null);
 
-    const [fetchThreadFilters] = useGetThreadFiltersMutation();
+    const [fetchThreadFilters, threadFiltersResponse] =
+      useGetThreadFiltersMutation();
     const workspaceId = getWorkspaceId(store.getState());
 
     useEffect(() => {
@@ -49,6 +52,14 @@ export const ThreadsModalGroup = forwardRef(
         },
       });
     }, [selectedTab]);
+
+    useEffect(() => {
+      if (threadFiltersResponse.isSuccess && threadFiltersResponse.data) {
+        dispatch(updateFilterLoader(false));
+      } else if (threadFiltersResponse.isError) {
+        dispatch(updateFilterLoader(false));
+      }
+    }, [threadFiltersResponse]);
 
     React.useImperativeHandle(ref, () => ({
       onShowFeedsModal: () => feedsModalRef?.current?.present(),
