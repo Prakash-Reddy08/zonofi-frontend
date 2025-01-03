@@ -66,6 +66,7 @@ export const ThreadsTabNavigator = forwardRef(
           ]}
           contentContainerStyle={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.flex1,
             globalStyles.pH12,
             {
               backgroundColor: colors['lightTheme'].white,
