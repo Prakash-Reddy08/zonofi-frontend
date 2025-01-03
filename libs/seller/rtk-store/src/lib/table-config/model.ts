@@ -910,6 +910,7 @@ export type PrincipalReportsColumnKey =
 export type CustomerCfaReportColumnKey = 
   | 'sNo'
   | 'refOrderNumber'
+  | 'orderDate'
   | 'sku'
   | 'productName'
   | 'orderQty'
