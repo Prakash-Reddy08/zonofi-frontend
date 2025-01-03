@@ -115,6 +115,8 @@ export const EditPriceList = () => {
   const priceListId = useLocation().state.id;
 
   useEffect(() => {
+    if (!selectedPrincipal && !priceListId) return;
+    const abortController = new AbortController();
     priceListDetails({
       productPriceList: {
         sellerWorkspaceId: selectedPrincipal,
@@ -122,9 +124,13 @@ export const EditPriceList = () => {
       dispatchFilters: false,
       includeAllProducts: false,
       priceListId: priceListId,
+      abortController,
     });
-  }, []);
-
+    return () => {
+      abortController.abort();
+    };
+  }, [selectedPrincipal, priceListId, priceListDetails]);
+  console.log(segments, 'segments');
   useEffect(() => {
     if ((priceListDetailsResponse.isSuccess, priceListDetailsResponse?.data)) {
       const details = priceListDetailsResponse?.data?.priceList?.[0];
@@ -137,19 +143,17 @@ export const EditPriceList = () => {
         code: details.code,
         startDate: details?.startDate
           ? moment(details?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-            'YYYY-MM-DD'
-          )
+              'YYYY-MM-DD'
+            )
           : '-',
         endDate: details?.endDate
-          ? moment(details?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-            'YYYY-MM-DD'
-          )
+          ? moment(details?.endDate, 'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD')
           : '-',
       });
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
 
-      setSegments(details?.segments ?? []);
+      setSegments(details?.segments.map((s) => s.channelName) ?? []);
       const data: any =
         priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x.productVariants)
@@ -412,8 +416,9 @@ export const EditPriceList = () => {
             heading={{ text: 'Price List' }}
             subHeaderRight={true}
             subHeading={{
-              text: `${countModifiedIndices} of ${priceListDetailsResponse?.data?.products?.length || 0
-                } showing modified`,
+              text: `${countModifiedIndices} of ${
+                priceListDetailsResponse?.data?.products?.length || 0
+              } showing modified`,
             }}
             search={{
               placeholderText: 'Search by SKU Code and Product Title',

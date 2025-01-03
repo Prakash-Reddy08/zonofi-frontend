@@ -626,11 +626,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       return {
         sNo: item.sNo,
         productTitle: item.productTitle,
-        newBuyingPrice: getFormattedAmount(
-          Number(item.price || item.sellingPrice)
-        ),
         newSellingPrice: getFormattedAmount(
-          Number(item.ptr || item.marginPrice)
+          Number(item.price || item.sellingPrice)
         ),
         skuCode: {
           title: item.skuCode,
@@ -653,11 +650,12 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             fontColor={'#B27800'}
           />
         ),
+        currentPrice: getFormattedAmount(Number(item.sellingPrice)),
         sellingPrice: (
           <InputText
             key={index}
             name={'sellingPrice'}
-            placeholder={item.sellingPrice}
+            placeholder={'Enter'}
             error={
               !getUpdatePriceListValue() &&
               modifiedItem.ptr !== '' &&
