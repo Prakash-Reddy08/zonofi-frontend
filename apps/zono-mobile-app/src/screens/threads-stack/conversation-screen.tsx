@@ -56,6 +56,7 @@ export const ConversationScreen: React.FC<
     customerDetails,
   } = useGetCurrentChannelData();
   const loggedInUser = useGetLoggedInUserType();
+
   const { getChannelDetails } = useGetChannelDetails({
     onSuccess: () => onCloseModal(),
     onError: () => onCloseModal(),
