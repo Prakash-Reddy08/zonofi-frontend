@@ -853,9 +853,7 @@ export const OrderDetailsEditScreen: React.FC<
   const renderFooter = () => {
     return (
       <OrderDetailsFooter
-        netOrderValue={getFormattedAmount(
-          orderDetailsSummary?.totalWithTax || 0
-        )}
+        netOrderValue={orderDetailsSummary?.totalWithTax || '0'}
         onOpenDiscountModal={onOpenDiscountModal}
         isSubmitOrder={isSubmitOrder}
         isCancelOrder={isCancelOrder}
