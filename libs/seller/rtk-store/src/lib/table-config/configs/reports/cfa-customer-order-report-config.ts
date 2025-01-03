@@ -34,13 +34,17 @@ export const cfaCustomerOrderReportConfig: Record<
     name: 'Ref Order Number',
     sortField: 'refordernumbers',
   },
-
+  totalOrderValue: {
+    name: 'totalOrderValue'
+  },
+  totalSkuCount: {
+    name: 'totalSkuCount'
+  },
+  // totalOrders: {
+  //   name: 'Total Orders',
+  //   alignment: 'flex-end',
+  // },
   sku: {
     name: 'SKU',
-  },
-
-  totalOrders: {
-    name: 'Total Orders',
-    alignment: 'flex-end',
   },
 };
