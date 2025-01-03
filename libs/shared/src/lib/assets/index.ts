@@ -306,7 +306,7 @@ import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
 import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
 import DocumentColor from './svgs/document-color.svg';
-import DownloadOutlineIcon from './svgs/Download.svg';
+// import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
@@ -328,7 +328,7 @@ export const SHARED_SVGS = {
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
   DocumentColor,
-  DownloadOutlineIcon,
+  // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   CampaignIcon: CampaignIcon,
   BackArrowLT: BackArrowLT,
