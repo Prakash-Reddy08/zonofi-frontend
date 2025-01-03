@@ -136,6 +136,10 @@ export const useCatalogImageSearchScreen = () => {
   const onTryAgain = () => {
     setUploadedFile(undefined);
     setUploadedImage(undefined);
+    setError({
+      show: false,
+      msg: '',
+    });
     if (selectedOption === 0) {
       openCamera();
     }

@@ -123,12 +123,10 @@ export const CatalogScreen: React.FC = () => {
                 </div>
               )}
             </>
-          ) : !error?.show ? (
-            <div className="catalog-screen-v2-empty-screen font-primary">
-              <span>No Products Found</span>
-            </div>
           ) : (
-            <></>
+            <div className="catalog-screen-v2-loading">
+              <LoadingSpinner />
+            </div>
           )}
           {/* main section end  */}
           {/* footer section start */}
