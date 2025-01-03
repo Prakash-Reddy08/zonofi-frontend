@@ -1,8 +1,9 @@
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import {
   AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
   Z_SVGS,
 } from '@zonofi/seller-design-system';
 import {
@@ -62,13 +63,20 @@ export const Customers: React.FC<CustomersProps> = ({
     onClickFirstButton,
   } = useErpCustomerView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
+  const tableHeaderRightItems = useMemo(() => {
+    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    if (erpBatchStatus === 'COMPLETED') {
+      items.splice(2, 0, 'filter');
+    }
+    return items;
+  }, [erpBatchStatus]);
   return (
     <>
       <div className="erp-sync-preview-custom-header">
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={['search', 'break', 'filter', 'pagination']}
+          right={tableHeaderRightItems}
           pagination={{
             startRecord: getCustomersPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getCustomersPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -83,9 +91,8 @@ export const Customers: React.FC<CustomersProps> = ({
             pageSize: pageSize,
           }}
           filter={{
-            listInputItemOptions: [ListInputItemOptions.erpMappingStatus],
+            listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
-          SiftScreenType={SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS}
           search={{}}
           heading={{
             text: 'Customers',
@@ -97,10 +104,7 @@ export const Customers: React.FC<CustomersProps> = ({
         />
       </div>
       <div style={{ zIndex: 1, position: 'relative' }}>
-        <AppliedSiftFilterView
-          isSift={true}
-          epochScreenType={EpochScreenType.CUSTOMERS_ERP_SYNC_DETAILS}
-        />
+        <AppliedSmartFilterView />
       </div>
       {getCustomersPreviewAPIResponse?.isFetching ||
       getCustomersPreviewAPIResponse?.isLoading ? (

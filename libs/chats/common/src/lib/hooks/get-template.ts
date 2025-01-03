@@ -72,10 +72,9 @@ const onButtonPress = (
   type: string,
   props: MessageEnvelope | ButtonPayload
 ) => {
-  console.log(type, props,  'MY MESSAGE DATA')
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
-    const { customerId, entityId, suggestions, campaignId} = payload;
+    const { customerId, entityId, suggestions, campaignId } = payload;
     dispatch(
       updateChatActionDrawer({
         open: true,
@@ -85,18 +84,17 @@ const onButtonPress = (
         suggestions,
         campaignId,
       })
-    ); 
-    
-  } 
-  // else {
-    const payload = props as MessageEnvelope;
-    dispatch(
-      updateSelectedMessage({
-        action: type as MessageActionType,
-        envelope: payload,
-        isLoading: true,
-      })
     );
+  }
+  // else {
+  const payload = props as MessageEnvelope;
+  dispatch(
+    updateSelectedMessage({
+      action: type as MessageActionType,
+      envelope: payload,
+      isLoading: true,
+    })
+  );
   // }
 };
 
@@ -667,7 +665,6 @@ const getTemplateKey = (
   status: string,
   templateName?: string
 ): TemplateKeys | undefined => {
-  if (templateName?.includes('campaign')) return 'campaign';
   switch (status.toLowerCase()) {
     case 'addingitems':
       return 'new_order_created';
@@ -695,6 +692,8 @@ const getTemplateKey = (
     case MessageType.ISSUE.toLowerCase():
       return 'media';
     default:
+      if (templateName?.includes('campaign')) return 'campaign';
+      if (templateName?.includes('order')) return 'new_order_created';
       return undefined;
   }
 };
@@ -788,7 +787,7 @@ const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message, channel: channelId } = envelope || {};
+  const { message, channel: channelId, timetoken } = envelope || {};
 
   const {
     template: originalTemplate = {},
@@ -798,6 +797,7 @@ export const useGetTemplateFromData = (
     media = [],
     inviteId,
     sType,
+    intent,
   } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
@@ -810,7 +810,12 @@ export const useGetTemplateFromData = (
   const text = textSchema.safeParse(msgText).success ? msgText : '';
   const msgData = data as any;
   const msgCustomerId = msgData?.inviteId || inviteId || customerId || '';
-  const type = mType === MessageType.ISSUE ? sType || mType : mType;
+  const type =
+    (mType === MessageType.TYPEBOT
+      ? intent
+      : mType === MessageType.ISSUE
+      ? sType || mType
+      : mType) || MessageType.TEXT;
 
   const buttonPropsMap: Record<
     TemplateButtonKeys,
@@ -894,15 +899,17 @@ export const useGetTemplateFromData = (
       ? isArray(msgData.invoice)
         ? 'requestWithInvoice'
         : 'requestWithoutInvoice'
-      : [MessageType.PAYMENT, MessageType.ORDER].includes(type)
+      : msgData.status &&
+        [MessageType.PAYMENT, MessageType.ORDER].includes(type)
       ? msgData.status?.toLowerCase()
       : type?.toLowerCase()
-    : undefined;
+    : type?.toLowerCase();
   const tmpName: string | undefined =
     Object.keys(originalTemplate)?.length === 1
       ? Object.keys(originalTemplate)?.[0]
       : originalTemplate?.name || undefined;
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
+  console.log(timetoken, { msgType, type, tmpName, templateName });
 
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };

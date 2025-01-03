@@ -34,6 +34,7 @@ import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
 import CloseCrossIcon from './svgs/closeCrossIcon.svg';
 import CheckIconBlack from './svgs/checkIcon.svg';
+import CheckIconBlue from './svgs/check-blue-icon.svg';
 import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
@@ -306,7 +307,10 @@ import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
 import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
 import DocumentColor from './svgs/document-color.svg';
-import DownloadOutlineIcon from './svgs/Download.svg';
+import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
+import CheckedCheckboxNew from './svgs/checked-checkbox-new.svg';
+import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
+// import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
@@ -328,7 +332,7 @@ export const SHARED_SVGS = {
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
   DocumentColor,
-  DownloadOutlineIcon,
+  // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   CampaignIcon: CampaignIcon,
   BackArrowLT: BackArrowLT,
@@ -419,6 +423,7 @@ export const SHARED_SVGS = {
   CrossIcon,
   CloseCrossIcon,
   CheckIconBlack,
+  CheckIconBlue,
   CheckBoxGreenSVG,
   CheckBoxDefault,
   CheckBoxBlueSVG,
@@ -614,4 +619,7 @@ export const SHARED_SVGS = {
   ArrowDownDark,
   CampaignDefaultTemplate,
   ProductDefaultTemplate,
+  DefaultCheckboxNew,
+  CheckedCheckboxNew,
+  NeutralCheckboxNew,
 };
