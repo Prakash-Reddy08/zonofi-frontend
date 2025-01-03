@@ -106,6 +106,12 @@ export const HomeScreen: React.FC<
     });
   };
 
+  React.useEffect(() => {
+    if (userData?.newUser) {
+      ref.current?.showTeamInviteModal();
+    }
+  }, [userData]);
+
   return (
     <View
       style={[

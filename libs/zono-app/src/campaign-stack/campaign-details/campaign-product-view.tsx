@@ -45,7 +45,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   }, []);
 
   useEffect(() => {
-    if (campaignId && selectedHeaderOptionId === 2) {
+    if (campaignId && selectedHeaderOptionId === 1) {
       fetchCampaignProduct({
         campaignId,
         workspaceId: workspaceId,

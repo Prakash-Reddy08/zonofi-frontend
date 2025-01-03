@@ -498,6 +498,7 @@ const Customers: React.FC = () => {
   const handleKeyEnter = () => {
     setPageNo(1);
     getCustomerSearchList('keyEnter');
+    setShowSearchCard(false);
     // buildData()
   };
 

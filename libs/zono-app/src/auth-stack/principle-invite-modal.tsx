@@ -1,7 +1,6 @@
 import { TouchableOpacity, View, Keyboard, Image } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef, useEffect } from 'react';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import {
   AnimatedTextInput,
   BottomSheetModalWrapper,
@@ -18,7 +17,6 @@ import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { PrincipalInvite } from '@zonofi/seller-rtk-store';
 
 interface PrincipleInviteModalProps {
-  ref: React.ForwardedRef<BottomSheetModalMethods>;
   onBackdropPress: () => void;
   onCrossPress: () => void;
   onChangeText: (text: string) => void;
