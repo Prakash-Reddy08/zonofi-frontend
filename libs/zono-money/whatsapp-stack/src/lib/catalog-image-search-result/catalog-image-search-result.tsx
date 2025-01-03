@@ -1,18 +1,43 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import './catalog-image-search-result.scss';
-import { PIMatch } from '@zonofi/zono-money-store';
+import {
+  PIMatch,
+  PIMatchedProduct,
+  getCustomerInvite,
+  useAddItemToActiveOrderMutation,
+} from '@zonofi/zono-money-store';
 import { getFormattedAmount } from '@zonofi/common';
+import { useAppSelector, useCart } from '@zonofi/zono-money-helpers';
+import { useCatalogImageSearchResult } from './use-catalog-image-search-result';
 
 interface CatalogImageSearchResultProps {
   imagePreview: any;
-  productList: PIMatch[];
+  parseProductResponse: PIMatch[];
   goBackToSearch: () => any;
 }
 
 export const CatalogImageSearchResult: React.FC<
   CatalogImageSearchResultProps
-> = ({ imagePreview, productList, goBackToSearch }) => {
+> = ({ imagePreview, parseProductResponse, goBackToSearch }) => {
+  const { seller, inviteId } = useAppSelector(getCustomerInvite);
+  const {
+    callCartAPI,
+    cartAPIResponse,
+    productsInCart,
+    setProductsInCart,
+    cartSummaryAPIResponse,
+    onIncrement,
+    onDecrement,
+    onDelete,
+    onChangeQuantity,
+    editOrderResponse,
+    quantityMap,
+    parsedProducts,
+    onAddToCart,
+    setQuantityMap,
+  } = useCatalogImageSearchResult(parseProductResponse);
+
   return (
     <div className="catalog-image-result font-primary">
       <div className="catalog-image-result-header">
@@ -32,7 +57,7 @@ export const CatalogImageSearchResult: React.FC<
         </div>
       </div>
       <div className="catalog-image-result-list">
-        {productList?.map((i) => {
+        {parsedProducts?.map((i) => {
           if (i?.matchedProducts?.length === 0) {
             return (
               <span className="catalog-image-result-list-item-error font-primary-semibold">
@@ -47,6 +72,9 @@ export const CatalogImageSearchResult: React.FC<
                 {i?.originalInput?.title}”
               </span>
               {i?.matchedProducts?.map((matchedProduct) => {
+                const isAddedToCart = productsInCart?.find(
+                  (i) => i?.productVariantId === matchedProduct?.variantId
+                );
                 return (
                   <div className="catalog-image-result-list-item-product">
                     <div className="catalog-list-item">
@@ -88,19 +116,27 @@ export const CatalogImageSearchResult: React.FC<
                           )}
                         </div>
                       </div>
-                      {/* {matchedProduct?.isAddedToCart ? (
+                      {isAddedToCart ? (
                         <div className="catalog-list-item-qty-selector-container">
                           <img
                             src={SVGS.DeleteRed}
                             onClick={() =>
-                              onDelete(matchedProduct?.lineInOrder)
+                              onDelete(
+                                isAddedToCart as any,
+                                seller?.workspaceId,
+                                inviteId
+                              )
                             }
                           />
                           <div className="catalog-list-item-qty-selector font-primary-semibold">
                             <img
                               src={SVGS.MinusPrimaryCyan}
                               onClick={() =>
-                                onDecrement(matchedProduct?.lineInOrder)
+                                onDecrement(
+                                  isAddedToCart as any,
+                                  seller?.workspaceId,
+                                  inviteId
+                                )
                               }
                             />
                             {matchedProduct?.isLoading ? (
@@ -113,44 +149,46 @@ export const CatalogImageSearchResult: React.FC<
                                 type="text"
                                 inputMode="numeric"
                                 pattern="[0-9]*[.,]?[0-9]+"
-                                key={matchedProduct?.productVariantId}
+                                key={matchedProduct?.variantId}
                                 onKeyDown={(e) => {
                                   e.key === 'Enter' &&
                                     onChangeQuantity(
-                                      matchedProduct?.lineInOrder,
-                                      quantityMap[
-                                        matchedProduct?.productVariantId
-                                      ]
+                                      isAddedToCart as any,
+                                      quantityMap[matchedProduct?.variantId],
+                                      seller?.workspaceId,
+                                      inviteId
                                     );
                                 }}
                                 onBlur={() => {
                                   onChangeQuantity(
-                                    matchedProduct?.lineInOrder,
-                                    quantityMap[
-                                      matchedProduct?.productVariantId
-                                    ]
+                                    isAddedToCart as any,
+                                    quantityMap[matchedProduct?.variantId],
+                                    seller?.workspaceId,
+                                    inviteId
                                   );
                                 }}
                                 onChange={(e) => {
                                   if (!isNaN(Number(e.target.value))) {
                                     let initialQuantiyMap = quantityMap;
-                                    if (matchedProduct?.productVariantId) {
+                                    if (matchedProduct?.variantId) {
                                       initialQuantiyMap[
-                                        matchedProduct?.productVariantId
+                                        matchedProduct?.variantId
                                       ] = Number(e.target.value);
                                     }
                                     setQuantityMap({ ...initialQuantiyMap });
                                   }
                                 }}
-                                value={
-                                  quantityMap[matchedProduct?.productVariantId]
-                                }
+                                value={quantityMap[matchedProduct?.variantId]}
                               />
                             )}
                             <img
                               src={SVGS.PlusPrimaryCyan}
                               onClick={() =>
-                                onIncrement(matchedProduct?.lineInOrder)
+                                onIncrement(
+                                  isAddedToCart as any,
+                                  seller?.workspaceId,
+                                  inviteId
+                                )
                               }
                             />
                           </div>
@@ -158,10 +196,10 @@ export const CatalogImageSearchResult: React.FC<
                       ) : (
                         <div
                           className="catalog-list-item-add-to-cart font-primary-semibold"
-                          onClick={
+                          onClick={() =>
                             matchedProduct?.isLoading
-                              ? () => {}
-                              : () => onAddToCart(item)
+                              ? {}
+                              : onAddToCart(matchedProduct)
                           }
                         >
                           {matchedProduct?.isLoading ? (
@@ -170,7 +208,7 @@ export const CatalogImageSearchResult: React.FC<
                             <span>Add</span>
                           )}
                         </div>
-                      )} */}
+                      )}
                     </div>
                   </div>
                 );
