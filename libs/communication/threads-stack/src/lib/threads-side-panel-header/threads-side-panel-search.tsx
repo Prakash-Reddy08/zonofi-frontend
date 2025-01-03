@@ -176,10 +176,10 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   // getting the API response for MEMBER THREAD and converting the as per the UI props
   const MemberThread =
     response?.data?.teamMembers?.map((thread) => ({
-      icon: <Avatar size={32} title={thread?.firstName} />,
-      firstDesc: thread?.firstName || '-',
-      secondDesc: thread?.mobile && '+91 ' + thread?.mobile?.substring(3),
-      onClick: () => onCreateThread(thread.teamMemberId || ''),
+      icon: <Avatar size={32} title={thread?.userFirstName} />,
+      firstDesc: thread?.userFirstName   || '-',
+      secondDesc: thread?.userMobile && '+91 ' + thread?.userMobile?.substring(3),
+      onClick: () => onCreateThread(thread.inviteId || ''),
     })) || [];
 
   // getting the reacent search data

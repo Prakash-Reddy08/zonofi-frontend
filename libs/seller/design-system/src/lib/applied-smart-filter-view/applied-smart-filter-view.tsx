@@ -53,17 +53,18 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   const { theme } = currentTheme;
   const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
   const getSelectedListItemFilters = () => {
-    const selectedValues = Object.keys(
-      filterInputs.listInputItem as ListInputItem
-    )
-      ?.map((y) => {
-        const inputs = filterInputs.listInputItem
-          ? filterInputs.listInputItem[y as never]
-          : [];
-        return inputs?.filter((z: InputItem) => z.selected);
-      })
-      ?.filter((x) => x?.length > 0);
-    return selectedValues;
+    let hasSelectedValues = false;
+    loopOuter: for (const key in filterInputs.listInputItem) {
+      const filter =
+        filterInputs.listInputItem[key as ListInputItemOptions] || [];
+      for (const item of filter) {
+        if (item.selected) {
+          hasSelectedValues = true;
+          break loopOuter;
+        }
+      }
+    }
+    return hasSelectedValues;
   };
 
   const handleItemsCancellation = (key: string, value: string) => {
@@ -101,7 +102,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       };
     });
     if (!inputItem) {
-      const TreeInputITem = filterInputs?.treeInputItem[key];
+      const TreeInputITem =
+        filterInputs?.treeInputItem?.[key as keyof TreeInputItem] || [];
       const treeNewValue = TreeInputITem?.map((item) => {
         return {
           ...item,
@@ -118,14 +120,15 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           key: key,
         })
       );
-      
     }
-    dispatch(
-      updateListInputItem({
-        value: newValue,
-        key: key,
-      })
-    );
+    if (inputItem) {
+      dispatch(
+        updateListInputItem({
+          value: newValue,
+          key: key,
+        })
+      );
+    }
     dispatch(updateAppliedFilters());
   };
 
@@ -496,52 +499,53 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   };
 
   const getSelectedStringInputFilters = () => {
-    const selectedValues = Object.keys(
-      (filterInputs.stringInputItem as StringInputItem) || {}
-    )
-      ?.map((y) => {
-        const inputs = filterInputs.stringInputItem
-          ? filterInputs.stringInputItem[y as never]
-          : '';
-        return inputs.length > 0;
-      })
-      ?.filter((x) => x !== false);
-    return selectedValues;
+    let hasSelectedValues = false;
+    loopOuter: for (const key in filterInputs.stringInputItem) {
+      const filter =
+        filterInputs.stringInputItem?.[key as keyof StringInputItem] || [];
+      for (const item of filter) {
+        if (item.trim().length > 0) {
+          hasSelectedValues = true;
+          break loopOuter;
+        }
+      }
+    }
+    return hasSelectedValues;
   };
 
   const getSelectedTreeInputFilters = () => {
-    const selectedValues = Object.keys(
-      (filterInputs.treeInputItem as TreeInputItem) || {}
-    )
-      ?.map((y) => {
-        const inputs = filterInputs.treeInputItem
-          ? filterInputs.treeInputItem[y as never]
-          : '';
-        return inputs.length > 0;
-      })
-      ?.filter((x) => x !== false);
-    return selectedValues;
+    let hasSelectedValues = false;
+    loopOuter: for (const key in filterInputs.treeInputItem) {
+      const filter = filterInputs.treeInputItem[key as keyof TreeInputItem];
+      for (const item of filter) {
+        if (item.selected) {
+          hasSelectedValues = true;
+          break loopOuter;
+        }
+      }
+    }
+    return hasSelectedValues;
   };
-
   const getSelectedCalendarInputFilters = () => {
-    const selectedValues = Object.keys(
-      (filterInputs.calendarInputItem as CalendarInputItem) || {}
-    )
-      ?.map((y) => {
-        const inputs = filterInputs.calendarInputItem
-          ? filterInputs.calendarInputItem[y as never]
-          : '';
-        return inputs.length > 0;
-      })
-      ?.filter((x) => x !== false);
-    return selectedValues;
+    let hasSelectedValues = false;
+    loopOuter: for (const key in filterInputs.calendarInputItem) {
+      const filter =
+        filterInputs.calendarInputItem?.[key as keyof CalendarInputItem] || [];
+      for (const item of filter) {
+        if (item.trim().length > 0) {
+          hasSelectedValues = true;
+          break loopOuter;
+        }
+      }
+    }
+    return hasSelectedValues;
   };
 
   const canDisplayView = () => {
-    let appliedListInputItems = [];
-    let appliedStringInputItems = [];
-    let appliedCalendarInputItems = [];
-    let appliedTreeInputItems = [];
+    let appliedListInputItems = false;
+    let appliedStringInputItems = false;
+    let appliedCalendarInputItems = false;
+    let appliedTreeInputItems = false;
     Object.keys(filterInputs).forEach((input) => {
       if (
         filterInputs.listInputItem &&
@@ -569,10 +573,10 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       }
     });
     const showFilters =
-      appliedListInputItems?.length > 0 ||
-      appliedStringInputItems.length > 0 ||
-      appliedCalendarInputItems.length > 0 ||
-      appliedTreeInputItems.length > 0;
+      appliedListInputItems ||
+      appliedStringInputItems ||
+      appliedCalendarInputItems ||
+      appliedTreeInputItems;
     return showFilters;
   };
 

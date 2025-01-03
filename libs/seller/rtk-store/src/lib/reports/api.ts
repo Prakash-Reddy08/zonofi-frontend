@@ -84,7 +84,9 @@ import {
   AppliedDashboardFiltersResponse,
   AppliedDashboardFiltersRequest,
   cfaCustomerWiseProductReportRequest,
-  cfaCustomerWiseProductReportResponse
+  cfaCustomerWiseProductReportResponse,
+  cfaCustomerWiseProductReportFilterResponse,
+  cfaCustomerWiseProductReportFilterRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -341,6 +343,20 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    cfaCustomerWiseProductReportFilter: builder.mutation<
+      cfaCustomerWiseProductReportFilterResponse,
+      cfaCustomerWiseProductReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/customer-or-cfa-product-wise-order-report/filter`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
     customerCfaReport: builder.mutation<
       CustomerCfaReportResponse,
       CustomerCfaReportRequest
@@ -1148,4 +1164,5 @@ export const {
   useGetDashboardFiltersMutation,
   useLazyAppliedDashboardFiltersQuery,
   useCfaCustomerWiseProductReportMutation,
+  useCfaCustomerWiseProductReportFilterMutation
 } = reportsApi;
