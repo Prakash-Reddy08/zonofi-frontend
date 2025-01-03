@@ -201,6 +201,7 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
                     setIsEditView(false);
                   }}
                   style={{ backgroundColor: 'transparent', color: '#32A7E8' }}
+                  className="close-btn"
                 />
                 <ZoButton
                   isLoading={
