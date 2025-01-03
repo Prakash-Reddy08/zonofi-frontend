@@ -6,7 +6,7 @@ import {
   getSelectedFilterIds,
   getWorkspaceId,
   useAppSelector,
-  useCustomerCfaReportMutation,
+  useCfaCustomerWiseProductReportFilterMutation,
   getAppliedFilters,
   getEpochRangeWithScreen,
   EpochScreenType,
@@ -21,7 +21,7 @@ import {
   useReportCore,
 } from '@zonofi/commerce-reports-stack';
 import moment from 'moment';
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 import _ from 'lodash';
 
 export const useCFACustomerWiseProductReport = () => {
@@ -40,7 +40,9 @@ export const useCFACustomerWiseProductReport = () => {
   const [reportReq, reportResponse] = useCfaCustomerWiseProductReportMutation();
   const [reportSearchReq, reportSearchResponse] =
     useCfaCustomerWiseProductReportMutation();
-  const [reportEnterhReq, reportEnterResponse] = useCfaCustomerWiseProductReportMutation();
+  const [reportEnterhReq, reportEnterResponse] =
+    useCfaCustomerWiseProductReportMutation();
+  const [cfaCustomerProductReportFilterApi] = useCfaCustomerWiseProductReportFilterMutation()  
 
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.SUPPLY_TRACKER)
@@ -54,10 +56,9 @@ export const useCFACustomerWiseProductReport = () => {
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
       pageNumber: pageNo,
-      salesmenIds: appliedSiftFilters?.salesmenIds,
-      checkinIds: appliedSiftFilters?.checkinIds,
+      cfaIds: appliedSiftFilters?.cfaIds,
       dispatchFilters: true,
-      type: loggedUserType === 'cfa' ? 'CUSTOMER' : 'CFA',
+      type: 'CUSTOMER',
       ...(type === 'search' || type === 'enter'
         ? { searchKey: searchText }
         : {}),
@@ -67,8 +68,7 @@ export const useCFACustomerWiseProductReport = () => {
           order: sortDirection,
         },
       ],
-      inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
-
+      inviteIds: appliedSiftFilters?.inviteIds,
     };
 
     const apiRequest =
@@ -103,7 +103,24 @@ export const useCFACustomerWiseProductReport = () => {
     toastMsg,
     isSearchShow,
     handleKeyEnter,
-  } = useReportCore({ fetchReport, initialSortValue: 'orderdate' });
+  } = useReportCore({
+    fetchReport,
+    initialSortValue: 'orderdate',
+    SiftScreenType: SiftScreenEnum.ORDER_LINE_SCREEN,
+  });
+ 
+
+  useEffect(() => {
+    cfaCustomerProductReportFilterApi({
+      body: {
+        startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+        endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+        sellerWorkspaceId: workspaceId,
+        type: 'CUSTOMER',
+      },
+      filterScreen: SiftScreenEnum.ORDER_LINE_SCREEN,
+    });
+  }, [startDate, endDate]);
 
   const reportData = {
     reportSearchData: reportSearchResponse?.data?.data,
@@ -175,7 +192,7 @@ export const useCFACustomerWiseProductReport = () => {
 
   const filters = [
     ListInputItemOptions.cfaReports,
-    ListInputItemOptions.cfaCustomers
+    ListInputItemOptions.cfaCustomers,
   ];
 
   return {

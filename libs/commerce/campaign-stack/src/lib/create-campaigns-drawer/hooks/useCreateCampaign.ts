@@ -467,7 +467,13 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         );
       }
 
-      formData.append('template', JSON.stringify(campaignData?.template));
+      formData.append(
+        'template',
+        new Blob([JSON.stringify(campaignData?.template)], {
+          type: 'text/plain;charset=UTF-8',
+        }),
+        'template.txt'
+      );
       formData.append('imagePreview', campaignData?.productView);
     }
 

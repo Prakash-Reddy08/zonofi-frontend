@@ -4,21 +4,24 @@ export const cfaCustomerOrderReportConfig: Record<
   CustomerCfaReportColumnKey,
   ColumnConfig
 > = {
-
   sNo: {
     name: 'S.No',
   },
-  refOrderNumber: {
-    name: 'Ref Order Number',
-    sortField: 'refOrderNumber',
+  cfaName: {
+    name: 'CFA',
   },
-  sku: {
-    name: 'SKU',
+  orderDate: {
+    name: 'Date',
+    sortField: 'orderdate',
+  },
+  customerName: {
+    name: 'Customer',
   },
   productName: {
     name: 'Product Name',
-    sortField: 'ProductName',
+    sortField: 'productname',
   },
+
   orderQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
@@ -27,12 +30,15 @@ export const cfaCustomerOrderReportConfig: Record<
     name: 'Ordered Value',
     alignment: 'flex-end',
   },
-  cfaName: {
-    name: 'cfaName',
+  refOrderNumber: {
+    name: 'Ref Order Number',
+    sortField: 'refordernumbers',
   },
-  customerName: {
-    name: 'Customer Name',
+
+  sku: {
+    name: 'SKU',
   },
+
   totalOrders: {
     name: 'Total Orders',
     alignment: 'flex-end',
