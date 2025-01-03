@@ -170,7 +170,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
         const isSalesGuy = user.inviteUserType === InviteUserType.SALES;
         if (isSalesGuy) {
           fetchAllAssignedCustomer({
-            teamMemberId: user.inviteId,
+            teamMemberId: String(user.inviteId),
             workspaceId: workspace.id,
             dispatchFilter: true,
           });
