@@ -272,4 +272,5 @@ export interface PIMatchedProduct {
   price: number;
   imageUrl: string;
   adjustedQuantity?: number;
+  isLoading?: boolean;
 }

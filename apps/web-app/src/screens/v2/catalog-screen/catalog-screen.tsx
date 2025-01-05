@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './catalog-screen.scss';
 import {
   CatalogHeader,
@@ -114,7 +114,7 @@ export const CatalogScreen: React.FC = () => {
                   showImage={showImage}
                   showPrice={showPrice}
                 />
-                <div ref={lastItemRef}></div>
+                <div ref={lastItemRef} className="lastItemRef" />
               </div>
               {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
                 <div className="catalog-screen-v2-list-loading font-primary">
@@ -123,12 +123,10 @@ export const CatalogScreen: React.FC = () => {
                 </div>
               )}
             </>
-          ) : !error?.show ? (
-            <div className="catalog-screen-v2-empty-screen font-primary">
-              <span>No Products Found</span>
+          ) : error?.show ? null : (
+            <div className="catalog-screen-v2-loading">
+              <LoadingSpinner />
             </div>
-          ) : (
-            <></>
           )}
           {/* main section end  */}
           {/* footer section start */}

@@ -16,7 +16,10 @@ export const useCatalogImageSearchScreen = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [showResult, setShowResult] = useState(false);
-  const [showError, setShowError] = useState(false);
+  const [error, setError] = useState({
+    show: false,
+    msg: '',
+  });
   const [selectedOption, setSelectedOption] = useState(1);
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [uploadedImage, setUploadedImage] = useState<any>();
@@ -123,7 +126,7 @@ export const useCatalogImageSearchScreen = () => {
   const toggleTab = (newTab: number) => {
     setUploadedFile(undefined);
     setUploadedImage(undefined);
-    setShowError(false);
+    setError({ show: false, msg: '' });
     if (newTab === 1) {
       closeCamera();
     }
@@ -133,6 +136,10 @@ export const useCatalogImageSearchScreen = () => {
   const onTryAgain = () => {
     setUploadedFile(undefined);
     setUploadedImage(undefined);
+    setError({
+      show: false,
+      msg: '',
+    });
     if (selectedOption === 0) {
       openCamera();
     }
@@ -151,11 +158,20 @@ export const useCatalogImageSearchScreen = () => {
   }, [uploadedFile, uploadedImage]);
 
   useEffect(() => {
+    console.log('parseFileAPIResponse: ', parseFileAPIResponse);
     if (parseFileAPIResponse?.isSuccess) {
       console.log('parseFileAPIResponse?.data: ', parseFileAPIResponse?.data);
       setShowResult(true);
-    } else if (parseFileAPIResponse?.isError) {
-      setShowError(true);
+    }
+    if (parseFileAPIResponse?.isError) {
+      setError({
+        show: true,
+        msg:
+          (parseFileAPIResponse?.error as any)?.status +
+            ' ' +
+            (parseFileAPIResponse?.error as any)?.data?.message ||
+          'Something went wrong',
+      });
     }
   }, [parseFileAPIResponse]);
 
@@ -187,8 +203,8 @@ export const useCatalogImageSearchScreen = () => {
     videoRef,
     canvasRef,
     toggleTab,
-    showError,
-    setShowError,
+    error,
+    setError,
     onTryAgain,
   };
 };
