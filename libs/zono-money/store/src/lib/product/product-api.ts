@@ -51,6 +51,7 @@ export const ProductApi = zonoApi.injectEndpoints({
           method: 'POST',
           params: {
             sellerWorkspaceId: arg?.sellerWorkspaceId,
+            random: Math.random(),
           },
           body: arg?.body,
         };

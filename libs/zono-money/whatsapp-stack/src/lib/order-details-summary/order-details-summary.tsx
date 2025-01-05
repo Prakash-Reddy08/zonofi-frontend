@@ -56,7 +56,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       return summary?.splice(0, 2);
     }
     return summary;
-  }, [showOrderEdit]);
+  }, [showOrderEdit, orderDetails]);
 
   return (
     <div className="order-details-summary">
