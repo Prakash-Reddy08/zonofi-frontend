@@ -152,9 +152,9 @@ export function useReportDownloadHook({
 
   useEffect(() => {
     if (downloadCfaReportsResponse?.status === 'fulfilled') {
-      downlaodCsv(
+      downloadXLSX(
         downloadCfaReportsResponse?.data,
-        `${loggedInUserType === 'principal' ? 'cfa' : 'customer'}_sales_order`
+        `cfa_and_customer_sales_order`
       );
     }
   }, [downloadCfaReportsResponse]);
@@ -279,8 +279,8 @@ export function useReportDownloadHook({
         downloadCfaReports({
           ...commomParams,
           ...{
-            cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
-            inviteIds: getSelectedIds(ListInputItemOptions.cfaCustomers) ?? [],
+            cfaIds: appliedSiftFilters?.cfa ?? [],
+            inviteIds: appliedSiftFilters?.customer ?? [],
           },
         });
         break;

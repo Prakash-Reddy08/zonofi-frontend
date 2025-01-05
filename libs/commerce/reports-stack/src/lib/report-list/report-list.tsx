@@ -226,6 +226,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         typeof item?.netordervalue === 'string'
           ? getFormattedAmount(Number(item?.netordervalue) / 100)
           : item?.netordervalue ?? '-',
+      totalSkuCount: item?.skucount ?? '-',    
       salespersonName:
         typeof item?.name === 'string' ? (
           <TexWithTruncate
@@ -507,7 +508,6 @@ export const ReportList: React.FC<ReportListProps> = ({
       state: item?.state ?? '-',
       district: item?.district ?? '-',
       pincode: item?.pincode ?? '-',
-
       sku:
         typeof item?.sku === 'string' ? (
           <TexWithTruncate title={item?.sku} truncateValue={20} />

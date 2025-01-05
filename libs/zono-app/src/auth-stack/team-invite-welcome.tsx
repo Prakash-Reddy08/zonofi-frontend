@@ -1,6 +1,6 @@
 import React, { forwardRef, Ref } from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';

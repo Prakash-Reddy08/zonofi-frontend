@@ -32,7 +32,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomHeaderProps } from '@zonofi/seller-design-system';
-import { CustomSvg } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { MemberActionButton } from '../views/members/components/member-action-button';
 
 const memberRoles: DropdownOption[] = [
@@ -112,10 +112,10 @@ export const useAssignMembers = ({
   const checkboxData = useMemo(() => {
     return {
       checkboxIcon: !checkboxVariable.length
-        ? SVGS.DefaultCheck
+        ? SHARED_SVGS.DefaultCheckboxNew
         : checkboxVariable.length === dataForCheckbox.length
-        ? SVGS.Checked
-        : SVGS.Neutral,
+        ? SHARED_SVGS.CheckedCheckboxNew
+        : SHARED_SVGS.NeutralCheckboxNew,
       handleCheckboxClick: () => {
         if (
           checkboxVariable.length ===
@@ -130,6 +130,8 @@ export const useAssignMembers = ({
           );
         }
       },
+      checkboxWidth: '20px',
+      checkboxHeight: '20px',
     };
   }, [
     addedMemberIds,
@@ -290,15 +292,14 @@ export const useAssignMembers = ({
                   paddingLeft: 5,
                 }}
               >
-                <CustomSvg
-                  svg={
+                <img
+                  src={
                     selectedCustomerIds.includes(customer.id)
-                      ? SVGS.CheckedComponent
-                      : SVGS.DefaultCheckComponent
+                      ? SHARED_SVGS.CheckedCheckboxNew
+                      : SHARED_SVGS.DefaultCheckboxNew
                   }
-                  colors={{}}
-                  height={15}
-                  width={15}
+                  height={'20px'}
+                  width={'20px'}
                 />
               </div>
             ),

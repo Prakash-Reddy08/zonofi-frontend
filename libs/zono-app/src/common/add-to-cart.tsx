@@ -15,6 +15,7 @@ import {
   ActivityIndicator,
   TextInput,
   StyleSheet,
+  Platform,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
@@ -31,6 +32,7 @@ import { GradientButton } from './gradient-button';
 import { SVGS } from '../assets';
 import { Text } from './text';
 import { getFormattedAmount } from '@zonofi/common';
+import { ToastAndroid } from 'react-native';
 
 enum AddToCartVariant {
   CART = 'cart',
@@ -48,7 +50,8 @@ interface AddToCartProps {
 }
 
 const EMPTY_CART_LOADER_SIZE = 18,
-  CART_LOADER_SIZE = 20;
+  CART_LOADER_SIZE = 20,
+  INPUT_WIDTH = 36;
 
 export const AddToCartView: React.FC<AddToCartProps> = ({
   selectedOrder,
@@ -242,7 +245,11 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     (value: number) => {
       setQuantity(value);
       if (value <= 0) deleteRequest();
-      else sendPostRequest(value);
+      else if (value?.toString().length > 3 && Platform.OS === 'android') {
+        ToastAndroid.show(Strings.MAX_QNTY_ALERT, ToastAndroid.SHORT);
+      } else {
+        sendPostRequest(value);
+      }
     },
     [sendPostRequest, deleteRequest]
   );
@@ -293,19 +300,13 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     />
   ) : (
     <View
-      style={
-        variant === AddToCartVariant.CART
-          ? [globalStyles.flexRowAlCenter]
-          : styles(variant).alignment
-      }
+      style={[
+        globalStyles.gap4,
+        variant !== AddToCartVariant.DETAILS
+          ? [globalStyles.flexColumnAlCenter]
+          : styles(variant).alignment,
+      ]}
     >
-      {!isUndefined(product?.price) && isShowTotalAmount && (
-        <Text style={styles(variant).linePrice}>
-          {getFormattedAmount(
-            (isEdit ? quantity : product.quantity) * product?.price
-          )}
-        </Text>
-      )}
       <View
         style={[
           styles(variant).alignment,
@@ -354,6 +355,9 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
                     ? colors['lightTheme'].grey
                     : colors['lightTheme'].white,
                 },
+                variant !== AddToCartVariant.DETAILS && {
+                  maxWidth: INPUT_WIDTH,
+                },
               ]}
               onBlur={() => {
                 updateQuantity(quantity);
@@ -382,6 +386,13 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         </View>
         {productCardType === ProductCardType.CART && <DeleteButton />}
       </View>
+      {!isUndefined(product?.price) && isShowTotalAmount && (
+        <Text style={styles(variant).linePrice}>
+          {getFormattedAmount(
+            (isEdit ? quantity : product.quantity) * product?.price
+          )}
+        </Text>
+      )}
     </View>
   );
 };
@@ -457,9 +468,12 @@ const styles = (variant: AddToCartVariant) =>
         ? globalStyles.flexRowAlCenterJcSpaceBetn
         : globalStyles.flexRowAlCenter,
     linePrice: {
+      color: colors['lightTheme'].primaryTextBlack,
       // ...globalStyles.mR2,
       ...globalStyles.ttHovesMedium12,
-      color: colors['lightTheme'].primaryTextBlack,
+      ...(variant !== AddToCartVariant.DETAILS
+        ? { ...globalStyles.alignSelfFlexEnd, ...globalStyles.mR4 }
+        : {}),
     },
   });
 

@@ -571,7 +571,7 @@ export interface cfaCustomerWiseProductReport {
   totalorders: string;
   sellerworkspaceid: string;
   sellerworkspacename: string;
-  refordernumbers: string[],
+  refordernumbers: string[];
   _airbyte_raw_id: string;
   _airbyte_extracted_at: string;
   _airbyte_meta: {
@@ -587,9 +587,9 @@ export interface cfaCustomerWiseProductReportResponse {
   totalQuantity: number;
   isSeller: boolean;
   sellerDetails: {
-      workspacename: string;
-      gstin: null;
-      phone: string;
+    workspacename: string;
+    gstin: null;
+    phone: string;
   };
   updatedAt: string;
   startRecord: number;
@@ -1328,25 +1328,27 @@ export interface DashboardFilterResponse {
   endRecord: null;
 }
 
-
 export interface cfaCustomerWiseProductReportFilterRequest {
   body: {
     startDate: string;
     endDate: string;
     sellerWorkspaceId: string;
     filters?: {
-        inviteIds?: string[];
+      inviteIds?: string[];
     };
     type: string;
-  },
+  };
   filterScreen: SiftScreenEnum;
 }
-
 export interface cfaCustomerWiseProductReportFilterResponse {
-  data: AppliedFilterItem[];
-  totalRecords: number;
-  startRecord: null;
-  endRecord: null;
+  cfas: {
+    cfaId: string;
+    cfaName: string;
+  }[];
+  customers: {
+    inviteId: string;
+    customerName: string;
+  }[];
 }
 
 export interface DashboardFilterRequest {

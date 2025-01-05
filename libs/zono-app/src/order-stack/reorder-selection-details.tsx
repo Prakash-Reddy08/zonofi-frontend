@@ -123,7 +123,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
         totalWithTax += Number(i?.price) * Number(i?.quantity);
       }
     });
-    return totalWithTax;
+    return totalWithTax.toFixed(2);
   };
 
   return (

@@ -1,5 +1,6 @@
 import ArrowDown from './arrow_down.svg';
 import BackArrow from './custom_setup_backarrow.svg';
+import BackBlackArrow from './custom_setup_backBlackarrow .svg'
 import ChangeSaveIcon from './change_save_icon.svg';
 import CompanySidebar from './company_sidebar.svg';
 import CustomersSidebar from './Customers_sidebar.svg';
@@ -30,11 +31,14 @@ import TickDoneCheck1 from './tick_done_check1.svg';
 import Vector from './Vector.svg';
 import ZotokLogo from './Zotok_logo.svg';
 import  Ledger  from './Ledger.svg';
-import LedgerDark from './LedgerDark.svg'
+import LedgerDark from './LedgerDark.svg';
+import CompanyDark from './company_sidebardark.svg';
+import Disconnected from './Disconnected.svg';
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
   BackArrow: BackArrow,
+  BackBlackArrow: BackBlackArrow,
   ChangeSaveIcon: ChangeSaveIcon,
   CompanySidebar: CompanySidebar,
   CustomersSidebar: CustomersSidebar,
@@ -66,4 +70,6 @@ export const ZO_SVGS = {
   ZotokLogo: ZotokLogo,
   Ledger : Ledger,
   LedgerDark : LedgerDark,
+  CompanyDark : CompanyDark,
+  Disconnected : Disconnected,
 };

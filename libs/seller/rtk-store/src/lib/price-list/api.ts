@@ -64,6 +64,7 @@ export const priceListApi = Api.injectEndpoints({
         dispatchFilters?: boolean;
         includeAllProducts?: boolean;
         priceListId?: string;
+        abortController?: AbortController;
       }
     >({
       query: (args) => ({
@@ -75,47 +76,50 @@ export const priceListApi = Api.injectEndpoints({
         `,
         method: 'POST',
         body: args.productPriceList,
+        signal: args.abortController?.signal,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          if (request.dispatchFilters) {
-            const cfaInputItems = mapDataToInputItems(
-              response.data.cfaSummary,
-              'cfaId',
-              'supplierName'
-            )?.filter((x: any) => x.value);
-            dispatch(
-              addListInputItems({
-                inputItems: cfaInputItems,
-                key: ListInputItemOptions.cfa,
-              })
-            );
+        queryFulfilled
+          .then((response) => {
+            if (request.dispatchFilters) {
+              const cfaInputItems = mapDataToInputItems(
+                response.data.cfaSummary,
+                'cfaId',
+                'supplierName'
+              )?.filter((x: any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.cfa,
+                })
+              );
 
-            const categoriesItem = mapDataToInputItems(
-              response.data.categoryCodes,
-              'categoryId',
-              'categoryCode'
-            );
-            dispatch(
-              addListInputItems({
-                inputItems: categoriesItem,
-                key: ListInputItemOptions.categories,
-              })
-            );
+              const categoriesItem = mapDataToInputItems(
+                response.data.categoryCodes,
+                'categoryId',
+                'categoryCode'
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: categoriesItem,
+                  key: ListInputItemOptions.categories,
+                })
+              );
 
-            const divisionInputItems = mapDataToInputItems(
-              response.data.divisionSummary,
-              'divisionId',
-              'divisionCode'
-            )?.filter((x: any) => x.value);
-            dispatch(
-              addListInputItems({
-                inputItems: divisionInputItems,
-                key: ListInputItemOptions.divisions,
-              })
-            );
-          }
-        });
+              const divisionInputItems = mapDataToInputItems(
+                response.data.divisionSummary,
+                'divisionId',
+                'divisionCode'
+              )?.filter((x: any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: divisionInputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+            }
+          })
+          .catch((err) => console.log(err));
       },
     }),
     priceListFilters: builder.query<

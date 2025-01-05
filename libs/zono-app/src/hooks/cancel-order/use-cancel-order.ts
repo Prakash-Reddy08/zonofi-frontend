@@ -17,6 +17,7 @@ interface ModalButton {
 interface Params {
   customerId: string;
   orderId: number;
+  customerName: string;
   onSuccess: () => void;
   onClose: () => void;
 }
@@ -33,6 +34,7 @@ interface CancelOrderResult {
 export const useCancelOrder = ({
   orderId,
   customerId,
+  customerName,
   onSuccess,
   onClose,
 }: Params): CancelOrderResult => {
@@ -68,7 +70,7 @@ export const useCancelOrder = ({
     headerText: Strings.CANCEL_ORDER,
     bodyText: isError
       ? Strings.FAILED_TO_CANCEL_ORDER
-      : Strings.CANCEL_ORDER_TXT,
+      : Strings.CANCEL_ORDER_TXT_X.replace('X', customerName),
     primaryBtn: {
       text: Strings.CANCEL_ORDER,
       onPress: onCancelOrder,

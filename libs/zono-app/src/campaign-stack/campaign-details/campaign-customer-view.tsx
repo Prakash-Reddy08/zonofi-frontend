@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, memo } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   getSearchKey,
@@ -25,13 +25,17 @@ interface CampaignCustomerViewInterface {
   selectedHeaderOptionId: number;
   isPublished?: boolean;
   totalCustomer?: number;
+  metricValue?: string;
 }
 
-export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
+const CampaignCustomerViewComponent: React.FC<
+  CampaignCustomerViewInterface
+> = ({
   campaignId,
   selectedHeaderOptionId,
   isPublished,
   totalCustomer,
+  metricValue = '',
 }) => {
   const [campaignCustomerData, setCampaignCustomerData] = useState<
     AllContactsData[]
@@ -57,7 +61,7 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
   }, [searchKey]);
 
   useEffect(() => {
-    if (campaignId && selectedHeaderOptionId === 1) {
+    if (campaignId && selectedHeaderOptionId === 0) {
       const stats = selectedStatsIds[0];
       fetchCampaignCustomer({
         id: campaignId,
@@ -77,8 +81,6 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
       !config.loading &&
       !config.paginatedLoading &&
       !campaignCustomersResponse.isFetching &&
-      !campaignCustomersResponse.isLoading &&
-      campaignCustomersResponse.isSuccess &&
       campaignCustomersResponse.data?.data?.customers
     ) {
       const currentPageNo = campaignCustomersResponse?.originalArgs?.pageNo;
@@ -138,7 +140,19 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
         },
         [] as ChipItem[]
       );
-      setCustomerStatsFilter([{ id: '', value: 'All' }, ...customerChipItems]);
+      const updatedFilter = [{ id: '', value: 'All' }, ...customerChipItems];
+      setCustomerStatsFilter(updatedFilter);
+
+      // if (metricValue && updatedFilter.length > 0) {
+      //   const matchingChip = updatedFilter.find(
+      //     (chipItem) => chipItem.value === metricValue
+      //   );
+      //   if (matchingChip) {
+      //     setSelectedStatusIds([matchingChip.id]);
+      //   } else {
+      //     setSelectedStatusIds(['']);
+      //   }
+      // }
       setLastPageNo(currentPageNo);
     }
   }, [campaignCustomersResponse, config]);
@@ -236,3 +250,4 @@ export const CampaignCustomerView: React.FC<CampaignCustomerViewInterface> = ({
     </View>
   );
 };
+export const CampaignCustomerView = memo(CampaignCustomerViewComponent);
