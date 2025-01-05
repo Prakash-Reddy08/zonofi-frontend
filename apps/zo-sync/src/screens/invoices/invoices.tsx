@@ -39,6 +39,28 @@ export const Invoices: React.FC = () => {
 
   const [loading, setLoading] = useState<boolean>(false);
 
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'failed' | 'successful'
+  >('all');
+  const [showFilter, setShowFilter] = useState(false);
+  const [tempStatusFilter, setTempStatusFilter] = useState<
+    'all' | 'failed' | 'successful'
+  >('all');
+
+  const applyFilter = () => {
+    setStatusFilter(tempStatusFilter);
+    setShowFilter(false);
+  };
+
+  const filteredInvoiceRecords = invoiceRecords.filter((ledger) => {
+    if (statusFilter === 'all') return true;
+    if (statusFilter === 'failed')
+      return ledger.status === ListErpUploadsStatus.FAILED;
+    if (statusFilter === 'successful')
+      return ledger.status === ListErpUploadsStatus.SUCCESSFUL;
+    return true;
+  });
+
   useEffect(() => {
     const updateOnlineStatus = () => {
       setIsOnline(navigator.onLine);
@@ -130,6 +152,8 @@ export const Invoices: React.FC = () => {
       setLoading(true);
 
       const params: any = {
+        pageNo: 1,
+        pageSize: 100,
         entity: 'INVOICE_INBOUND',
         erpSystemCode,
         sellerWorkspaceId,
@@ -199,6 +223,8 @@ export const Invoices: React.FC = () => {
     try {
       const response: any = await getUploadBatchDetails({
         params: {
+          pageNo: 1,
+          pageSize: 40,
           ...(erpSystemCode && { erpSystemCode }),
           entity: 'INVOICE_INBOUND',
           erpSyncBatchId: selectedId,
@@ -281,7 +307,63 @@ export const Invoices: React.FC = () => {
       <div className="invoice_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{invoiceRecords.length} Invoices Found</p>
+            <p>{filteredInvoiceRecords.length} Invoices Found</p>
+          </div>
+          <div style={{ position: 'relative' }}>
+            {/* Icon to trigger the popup */}
+            <div
+              className="icons"
+              onClick={() => setShowFilter((prev) => !prev)}
+            >
+              <img
+                width={50}
+                height={30}
+                src={ZO_SVGS.LedgerDark}
+                alt="No Ledgers"
+              />
+            </div>
+
+            {showFilter && (
+              <div className="filter-popup filter-popup">
+                <button
+                  onClick={() => {
+                    setTempStatusFilter('all');
+                    setStatusFilter('all');
+                    setShowFilter(false);
+                  }}
+                  className="clear-filters-button"
+                >
+                  Clear Filters
+                </button>
+                <div className="popup-header popup-header-style">FILTERS</div>
+                <div className="popup-content">
+                  <label className="radio-label">
+                    <input
+                      type="radio"
+                      name="filterOption"
+                      value="successful"
+                      checked={tempStatusFilter === 'successful'}
+                      onChange={() => setTempStatusFilter('successful')}
+                    />
+                    Successful
+                  </label>
+                  <label className="radio-label">
+                    <input
+                      type="radio"
+                      name="filterOption"
+                      value="failed"
+                      checked={tempStatusFilter === 'failed'}
+                      onChange={() => setTempStatusFilter('failed')}
+                    />
+                    Failed
+                  </label>
+                </div>
+
+                <button onClick={applyFilter} className="apply-filter">
+                  Apply Filter
+                </button>
+              </div>
+            )}
           </div>
           <div className="right">
             <select
@@ -330,8 +412,8 @@ export const Invoices: React.FC = () => {
                     </div>
                   </td>
                 </tr>
-              ) : invoiceRecords.length > 0 ? (
-                invoiceRecords.map((invoice, index) => (
+              ) : filteredInvoiceRecords.length > 0 ? (
+                filteredInvoiceRecords.map((invoice, index) => (
                   <tr key={invoice.invoiceNumber}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                     <td>{invoice.invoiceNumber}</td>

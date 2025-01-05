@@ -67,7 +67,7 @@ export const erpApi = Api.injectEndpoints({
       {
         params: {
           sellerWorkspaceId: string;
-          erpSystemCode: string;
+          // erpSystemCode: string;
         };
       }
     >({

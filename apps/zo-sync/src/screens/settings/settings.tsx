@@ -24,6 +24,8 @@ export const Settings: React.FC = () => {
   const [isSyncing, setIsSyncing] = useState(false);
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
+  const [productCustomerAlterId, setProductCustomerAlterId] = useState(null);
+  const [vouchersAlterId, setVouchersAlterId] = useState(null);
 
   const [config, setConfig] = useState({
     ipAddress: '',
@@ -37,7 +39,7 @@ export const Settings: React.FC = () => {
   const [isChanged, setChanged] = useState(false);
   const [isConfigChecked, setConfigChecked] = useState(false);
   const [isFirstTime, setIsFirstTime] = useState(true);
-  
+
   useEffect(() => {
     const changesSaved = localStorage.getItem('settingsSaved');
     if (changesSaved === 'true') {
@@ -47,7 +49,7 @@ export const Settings: React.FC = () => {
 
   const SaveChangesNavigation = () => {
     if (selectedErpType === 'TALLY') {
-      navigate('/home?screen=companies'); 
+      navigate('/home?screen=companies');
     } else {
       navigate('/home?screen=syncHistory');
     }
@@ -109,18 +111,7 @@ export const Settings: React.FC = () => {
         console.error('Error fetching companies:', error);
       });
   };
-
-  function base64ToBlob(base64, mimeType = 'application/octet-stream') {
-    const binaryString = atob(base64); // Decode Base64 string
-    const byteArray = new Uint8Array(binaryString.length);
-
-    for (let i = 0; i < binaryString.length; i++) {
-      byteArray[i] = binaryString.charCodeAt(i);
-    }
-
-    return new Blob([byteArray], { type: mimeType });
-  }
-
+  
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
       console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
@@ -141,7 +132,7 @@ export const Settings: React.FC = () => {
   useEffect(() => {
     setConfig({
       ipAddress: getSettingsConfig?.ipAddress,
-      port: getSettingsConfig?.port,
+      port: getSettingsConfig?.port || '9000',
       startDate: getSettingsConfig?.startDate,
       syncType: getSettingsConfig?.syncType,
       frequency: getSettingsConfig?.frequency,
@@ -150,13 +141,21 @@ export const Settings: React.FC = () => {
   }, [location?.pathname]);
 
   useEffect(() => {
-    //@ts-ignore
+    // @ts-ignore
     window.electron?.getPreferences()?.then((pref) => {
       console.log('Preferences Response:', pref);
+
+      setProductCustomerAlterId(
+        pref?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId] || null
+      );
+      setVouchersAlterId(
+        pref?.VOUCHERS_ALTERID?.[workspaceId] || null
+      );
+
       dispatch(
         updatePreferences({
           ipAddress: pref?.settings?.ipAddress,
-          port: pref?.settings?.port,
+          port: pref?.settings?.port || '9000',
           startDate: pref?.settings?.startDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
@@ -168,7 +167,7 @@ export const Settings: React.FC = () => {
         })
       );
     });
-  }, []);
+  }, [dispatch]);
 
   const handleCheckConfiguration = () => {
     setConfigChecked(true);
@@ -186,7 +185,10 @@ export const Settings: React.FC = () => {
           isConfigChecked ? 'show-form' : ''
         }`}
       >
-        {!isConfigChecked && selectedErpType === 'CUSTOM' && isFirstTime && !localStorage.getItem('settingsSaved') ? (
+        {!isConfigChecked &&
+        selectedErpType === 'CUSTOM' &&
+        isFirstTime &&
+        !localStorage.getItem('settingsSaved') ? (
           <div className="instructions">
             <div className="setting_top_sec">
               <h2>Settings</h2>
@@ -258,7 +260,7 @@ export const Settings: React.FC = () => {
                     <input
                       type="text"
                       id="ipAddress"
-                      placeholder='Enter the IP address'
+                      placeholder="Enter the IP address"
                       value={config?.ipAddress}
                       onChange={(e) => onChangeVal('ipAddress', e.target.value)}
                     />
@@ -274,17 +276,20 @@ export const Settings: React.FC = () => {
                       onChange={(e) => onChangeVal('port', e.target.value)}
                     />
                   </div>
-
-                  <div className="form-group">
-                    <label htmlFor="startDate">Start Date:</label>
-                    <input
-                      type="text"
-                      id="startDate"
-                      placeholder="DD-MM-YYYY"
-                      value={config?.startDate}
-                      onChange={(e) => onChangeVal('startDate', e.target.value)}
-                    />
-                  </div>
+                  {!productCustomerAlterId && !vouchersAlterId && (
+                    <div className="form-group">
+                      <label htmlFor="startDate">Start Date:</label>
+                      <input
+                        type="text"
+                        id="startDate"
+                        placeholder="DD-MM-YYYY"
+                        value={config?.startDate}
+                        onChange={(e) =>
+                          onChangeVal('startDate', e.target.value)
+                        }
+                      />
+                    </div>
+                  )}
                 </>
               ) : (
                 <div>

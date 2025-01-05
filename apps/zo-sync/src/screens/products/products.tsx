@@ -37,6 +37,28 @@ export const Products = () => {
     return savedProducts ? JSON.parse(savedProducts) : [];
   });
 
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'failed' | 'successful'
+  >('all');
+  const [showFilter, setShowFilter] = useState(false);
+  const [tempStatusFilter, setTempStatusFilter] = useState<
+    'all' | 'failed' | 'successful'
+  >('all');
+
+  const applyFilter = () => {
+    setStatusFilter(tempStatusFilter);
+    setShowFilter(false);
+  };
+
+  const filteredProductRecords = products.filter((ledger) => {
+    if (statusFilter === 'all') return true;
+    if (statusFilter === 'failed')
+      return ledger.status === ListErpUploadsStatus.FAILED;
+    if (statusFilter === 'successful')
+      return ledger.status === ListErpUploadsStatus.SUCCESSFUL;
+    return true;
+  });
+
   useEffect(() => {
     const updateOnlineStatus = () => {
       setIsOnline(navigator.onLine);
@@ -129,6 +151,8 @@ export const Products = () => {
 
       getUploadBatchDetails({
         params: {
+          pageNo: 1,
+          pageSize: 100,
           ...(erpSystemCode && { erpSystemCode }),
           entity: 'PRODUCT_MASTER',
           ...(selectedId && { erpSyncBatchId: selectedId }),
@@ -200,6 +224,8 @@ export const Products = () => {
     try {
       const response: any = await getUploadBatchDetails({
         params: {
+          pageNo: 1,
+          pageSize: 40,
           ...(erpSystemCode && { erpSystemCode }),
           entity: 'PRODUCT_MASTER',
           erpSyncBatchId: selectedId,
@@ -284,7 +310,63 @@ export const Products = () => {
       <div className="product_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{products.length} Products Found</p>
+            <p>{filteredProductRecords.length} Products Found</p>
+          </div>
+          <div style={{ position: 'relative' }}>
+            {/* Icon to trigger the popup */}
+            <div
+              className="icons"
+              onClick={() => setShowFilter((prev) => !prev)}
+            >
+              <img
+                width={50}
+                height={30}
+                src={ZO_SVGS.LedgerDark}
+                alt="No Ledgers"
+              />
+            </div>
+
+            {showFilter && (
+              <div className="filter-popup filter-popup">
+                <button
+                  onClick={() => {
+                    setTempStatusFilter('all');
+                    setStatusFilter('all');
+                    setShowFilter(false);
+                  }}
+                  className="clear-filters-button"
+                >
+                  Clear Filters
+                </button>
+                <div className="popup-header popup-header-style">FILTERS</div>
+                <div className="popup-content">
+                  <label className="radio-label">
+                    <input
+                      type="radio"
+                      name="filterOption"
+                      value="successful"
+                      checked={tempStatusFilter === 'successful'}
+                      onChange={() => setTempStatusFilter('successful')}
+                    />
+                    Successful
+                  </label>
+                  <label className="radio-label">
+                    <input
+                      type="radio"
+                      name="filterOption"
+                      value="failed"
+                      checked={tempStatusFilter === 'failed'}
+                      onChange={() => setTempStatusFilter('failed')}
+                    />
+                    Failed
+                  </label>
+                </div>
+
+                <button onClick={applyFilter} className="apply-filter">
+                  Apply Filter
+                </button>
+              </div>
+            )}
           </div>
           <div className="right">
             <select
@@ -332,9 +414,9 @@ export const Products = () => {
               </tbody>
             )}
 
-            {!loading && products.length > 0 && (
+            {!loading && filteredProductRecords.length > 0 && (
               <tbody>
-                {products.map((product, index) => (
+                {filteredProductRecords.map((product, index) => (
                   <tr key={product.sku}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                     <td style={{ fontWeight: 600 }}>{product.name}</td>
@@ -345,7 +427,7 @@ export const Products = () => {
               </tbody>
             )}
 
-            {!loading && products.length === 0 && (
+            {!loading && filteredProductRecords.length === 0 && (
               <tbody>
                 <tr>
                   <td className="noproduct_found" colSpan={5}>

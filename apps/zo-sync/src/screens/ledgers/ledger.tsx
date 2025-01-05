@@ -37,8 +37,29 @@ export const Ledger: React.FC = () => {
     const savedLedgers = sessionStorage.getItem('ledgers');
     return savedLedgers ? JSON.parse(savedLedgers) : [];
   });
-
   const [loading, setLoading] = useState<boolean>(false);
+
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'failed' | 'successful'
+  >('all');
+  const [showFilter, setShowFilter] = useState(false);
+  const [tempStatusFilter, setTempStatusFilter] = useState<
+    'all' | 'failed' | 'successful'
+  >('all');
+
+  const applyFilter = () => {
+    setStatusFilter(tempStatusFilter);
+    setShowFilter(false);
+  };
+
+  const filteredLedgerRecords = ledgerRecords.filter((ledger) => {
+    if (statusFilter === 'all') return true;
+    if (statusFilter === 'failed')
+      return ledger.status === ListErpUploadsStatus.FAILED;
+    if (statusFilter === 'successful')
+      return ledger.status === ListErpUploadsStatus.SUCCESSFUL;
+    return true;
+  });
 
   useEffect(() => {
     const updateOnlineStatus = () => {
@@ -54,7 +75,7 @@ export const Ledger: React.FC = () => {
     };
   }, []);
 
-  const getStatusTag = (status: ListErpUploadsStatus) => {
+ const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
@@ -131,6 +152,8 @@ export const Ledger: React.FC = () => {
       setLoading(true);
 
       const params: any = {
+        pageNo: 1,
+        pageSize: 100,
         entity: 'LEDGER_DETAILS',
         erpSystemCode,
         sellerWorkspaceId,
@@ -163,6 +186,7 @@ export const Ledger: React.FC = () => {
 
     fetchLedgerDetails();
   }, []);
+
 
   const listLedgerCall = () => {
     listErpHistoryAPI({
@@ -203,6 +227,8 @@ export const Ledger: React.FC = () => {
     try {
       const response: any = await getUploadBatchDetails({
         params: {
+          pageNo: 1,
+          pageSize: 100,
           ...(erpSystemCode && { erpSystemCode }),
           entity: 'LEDGER_DETAILS',
           erpSyncBatchId: selectedId,
@@ -287,8 +313,64 @@ export const Ledger: React.FC = () => {
       <div className="ledger_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{ledgerRecords.length} Ledgers Found</p>
+            <p>{filteredLedgerRecords.length} Ledgers Found</p>
           </div>
+           <div style={{ position: 'relative' }}>
+                      {/* Icon to trigger the popup */}
+                      <div
+                        className="icons"
+                        onClick={() => setShowFilter((prev) => !prev)}
+                      >
+                        <img
+                          width={50}
+                          height={30}
+                          src={ZO_SVGS.LedgerDark}
+                          alt="No Ledgers"
+                        />
+                      </div>
+          
+                      {showFilter && (
+                        <div className="filter-popup filter-popup">
+                          <button
+                            onClick={() => {
+                              setTempStatusFilter('all');
+                              setStatusFilter('all');
+                              setShowFilter(false);
+                            }}
+                            className="clear-filters-button"
+                          >
+                            Clear Filters
+                          </button>
+                          <div className="popup-header popup-header-style">FILTERS</div>
+                          <div className="popup-content">
+                            <label className="radio-label">
+                              <input
+                                type="radio"
+                                name="filterOption"
+                                value="successful"
+                                checked={tempStatusFilter === 'successful'}
+                                onChange={() => setTempStatusFilter('successful')}
+                              />
+                              Successful
+                            </label>
+                            <label className="radio-label">
+                              <input
+                                type="radio"
+                                name="filterOption"
+                                value="failed"
+                                checked={tempStatusFilter === 'failed'}
+                                onChange={() => setTempStatusFilter('failed')}
+                              />
+                              Failed
+                            </label>
+                          </div>
+          
+                          <button onClick={applyFilter} className="apply-filter">
+                            Apply Filter
+                          </button>
+                        </div>
+                      )}
+                    </div>
           <div className="right">
             <select
               id="syncFrequency"
@@ -315,6 +397,7 @@ export const Ledger: React.FC = () => {
             </select>
           </div>
         </div>
+
         <div className="ledger_list">
           <table>
             <thead>
@@ -338,8 +421,8 @@ export const Ledger: React.FC = () => {
                     </div>
                   </td>
                 </tr>
-              ) : ledgerRecords.length > 0 ? (
-                ledgerRecords.map((ledger, index) => (
+              ) : filteredLedgerRecords.length > 0 ? (
+                filteredLedgerRecords.map((ledger, index) => (
                   <tr key={ledger.transactionRefNumber}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                     <td>{ledger.transactionRefNumber}</td>
@@ -361,7 +444,7 @@ export const Ledger: React.FC = () => {
                         alt="No Ledgers"
                       />
                     </span>
-                    No ledger found
+                    <p>No Ledger Found</p>
                   </td>
                 </tr>
               )}
