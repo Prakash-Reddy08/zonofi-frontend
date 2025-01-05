@@ -103,12 +103,7 @@ export const CatalogScreen: React.FC = () => {
             </div>
           ) : productsList?.length !== 0 ? (
             <>
-              <div
-                className="catalog-list"
-                onTouchMove={onScroll}
-                onTouchEnd={onScroll}
-                onTouchStart={onScroll}
-              >
+              <div className="catalog-list" onTouchMove={onScroll}>
                 <CatalogList
                   products={productsList}
                   onIncrement={onIncrement}
@@ -119,7 +114,7 @@ export const CatalogScreen: React.FC = () => {
                   showImage={showImage}
                   showPrice={showPrice}
                 />
-                <div ref={lastItemRef}></div>
+                <div ref={lastItemRef} className="lastItemRef" />
               </div>
               {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
                 <div className="catalog-screen-v2-list-loading font-primary">
