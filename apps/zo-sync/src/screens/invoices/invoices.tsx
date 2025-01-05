@@ -30,6 +30,7 @@ export const Invoices: React.FC = () => {
   const [listErpHistoryAPI] = useListErpUploadsMutation();
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [invoiceRecords, setInvoiceRecords] = useState<Invoice[]>(() => {
     const savedInvoices = sessionStorage.getItem('invoices');
@@ -37,6 +38,20 @@ export const Invoices: React.FC = () => {
   });
 
   const [loading, setLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    const updateOnlineStatus = () => {
+      setIsOnline(navigator.onLine);
+    };
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    return () => {
+      window.removeEventListener('online', updateOnlineStatus);
+      window.removeEventListener('offline', updateOnlineStatus);
+    };
+  }, []);
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
@@ -49,6 +64,7 @@ export const Invoices: React.FC = () => {
       case ListErpUploadsStatus.TRANSFORMED:
       case ListErpUploadsStatus.COMPLETED:
       case ListErpUploadsStatus.CONFIRMED:
+      case ListErpUploadsStatus.SENTTOQUEUE:
         return (
           <span
             style={{
@@ -60,6 +76,20 @@ export const Invoices: React.FC = () => {
             }}
           >
             PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.SKIPPED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#8A2BE21A',
+              borderRadius: 4,
+              color: '#8A2BE2',
+              fontSize: 10,
+            }}
+          >
+            Record Already Processed
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -95,23 +125,23 @@ export const Invoices: React.FC = () => {
     }
   };
 
-
-  useEffect(() => {  
+  useEffect(() => {
     const fetchInvoiceDetails = () => {
       setLoading(true);
-  
+
       const params: any = {
         entity: 'INVOICE_INBOUND',
         erpSystemCode,
         sellerWorkspaceId,
       };
-  
+
       getUploadBatchDetails({ params })
         .then((response: any) => {
           const invoices: Invoice[] =
             response?.data?.records?.map((item: any) => ({
               invoiceNumber: item?.docNumber || 'N/A',
-              invoiceDate: moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || '-',
+              invoiceDate:
+                moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || '-',
               customerName: item?.customerName || '-',
               invoiceAmount: item?.invoiceAmount || '-',
               status: item?.upload_status || '-',
@@ -126,9 +156,9 @@ export const Invoices: React.FC = () => {
           setLoading(false);
         });
     };
-  
+
     fetchInvoiceDetails();
-  }, []); 
+  }, []);
 
   const listInvoiceCall = () => {
     listErpHistoryAPI({
@@ -152,8 +182,7 @@ export const Invoices: React.FC = () => {
         console.error('Error fetching dropdown options:', error);
         setDropdownOptions([]);
       })
-      .finally(() => {
-      });
+      .finally(() => {});
   };
 
   const onDropdownClick = () => {
@@ -179,7 +208,8 @@ export const Invoices: React.FC = () => {
       const invoices: Invoice[] =
         response?.data?.records?.map((item: any) => ({
           invoiceNumber: item?.docNumber || '-',
-          invoiceDate: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a') || '-',
+          invoiceDate:
+            moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a') || '-',
           customerName: item?.customerName || '-',
           invoiceAmount: item?.invoiceAmount || '-',
           status: item?.upload_status || '-',
@@ -208,17 +238,20 @@ export const Invoices: React.FC = () => {
             <ul>
               <li>
                 <a href="/">
-                  <span className="connecticon">Connect Icon</span>Tally
+                  <span className="connecticon">connect icon</span>Tally
                   Connected
                 </a>
                 <span className="pipeline">|</span>
               </li>
               <li>
                 <a href="/">
-                  <span className="onlineicon">
-                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
+                    <img
+                      src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
+                      alt={isOnline ? 'Online Icon' : 'Offline Icon'}
+                    />
                   </span>
-                  Online
+                  {isOnline ? 'Online' : 'Offline'}
                 </a>
               </li>
             </ul>

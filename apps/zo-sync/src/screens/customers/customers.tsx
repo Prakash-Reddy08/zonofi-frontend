@@ -16,6 +16,10 @@ interface Customer {
   customerId: string;
   name: string;
   status: ListErpUploadsStatus;
+  firmName: string;
+  gstNumber: string;
+  mobileNumber: string;
+  customerCode: string;
 }
 
 export const Customers: React.FC = () => {
@@ -28,12 +32,26 @@ export const Customers: React.FC = () => {
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const erpSystemCode = useAppSelector(getSelectedErpType);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [loading, setLoading] = useState<boolean>(false);
   const [customerRecords, setCustomerRecords] = useState<Customer[]>(() => {
     const savedProducts = sessionStorage.getItem('customers');
     return savedProducts ? JSON.parse(savedProducts) : [];
   });
 
-  const [loading, setLoading] = useState<boolean>(false);
+  useEffect(() => {
+    const updateOnlineStatus = () => {
+      setIsOnline(navigator.onLine);
+    };
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    return () => {
+      window.removeEventListener('online', updateOnlineStatus);
+      window.removeEventListener('offline', updateOnlineStatus);
+    };
+  }, []);
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
@@ -46,6 +64,7 @@ export const Customers: React.FC = () => {
       case ListErpUploadsStatus.TRANSFORMED:
       case ListErpUploadsStatus.COMPLETED:
       case ListErpUploadsStatus.CONFIRMED:
+      case ListErpUploadsStatus.SENTTOQUEUE:
         return (
           <span
             style={{
@@ -57,6 +76,20 @@ export const Customers: React.FC = () => {
             }}
           >
             PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.SKIPPED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#8A2BE21A',
+              borderRadius: 4,
+              color: '#8A2BE2',
+              fontSize: 10,
+            }}
+          >
+            SKIPPED
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -103,15 +136,22 @@ export const Customers: React.FC = () => {
       };
 
       getUploadBatchDetails({ params })
-        .then((response: any) => {
-          const customers: Customer[] =
-            response?.data?.records?.map((item: any) => ({
+      .then((response: any) => {
+        const customers: Customer[] =
+          response?.data?.records?.map((item: any) => {
+            const suggestedMapping = item?.mapping_suggested?.[0] || {};
+            return {
               customerId: item?.id || '-',
               name: item?.customerDetails_name || '-',
               status: item?.upload_status || '-',
-            })) || [];
-          setCustomerRecords(customers);
-        })
+              firmName: suggestedMapping?.firmName || '-',
+              gstNumber: suggestedMapping?.gstin || '-',
+              mobileNumber: suggestedMapping?.phone || '-',
+              customerCode: suggestedMapping?.distributorCode || '-',
+            };
+          }) || [];
+        setCustomerRecords(customers);
+      })  
         .catch((error) => {
           console.error('Error fetching batch details:', error);
           setCustomerRecords([]);
@@ -174,6 +214,10 @@ export const Customers: React.FC = () => {
           customerId: item?.id || '-',
           name: item?.customerDetails_name || '-',
           status: item?.upload_status || '-',
+          firmName: item?.mapping_suggested?.firmName || '-',
+          gstNumber: item?.mapping_suggested?.gstin || '-',
+          mobileNumber: item?.mapping_suggested?.phone || '-',
+          customerCode: item?.mapping_suggested?.distributorCode || '-',
         })) || [];
       setCustomerRecords(customers);
     } catch (error) {
@@ -199,17 +243,20 @@ export const Customers: React.FC = () => {
             <ul>
               <li>
                 <a href="/">
-                  <span className="connecticon">Connect Icon</span>Tally
+                  <span className="connecticon">connect icon</span>Tally
                   Connected
                 </a>
                 <span className="pipeline">|</span>
               </li>
               <li>
                 <a href="/">
-                  <span className="onlineicon">
-                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
+                    <img
+                      src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
+                      alt={isOnline ? 'Online Icon' : 'Offline Icon'}
+                    />
                   </span>
-                  Online
+                  {isOnline ? 'Online' : 'Offline'}
                 </a>
               </li>
             </ul>
@@ -274,7 +321,12 @@ export const Customers: React.FC = () => {
                 <th style={{ paddingLeft: '20px' }}>S.No</th>
                 <th>Customer ID</th>
                 <th>Customer Name</th>
+                <th>Firm Name</th>
+                <th>GST Number</th>
+                <th>Mobile Number</th>
+                <th>customer Code</th>
                 <th>Status</th>
+
               </tr>
             </thead>
             {loading && (
@@ -295,6 +347,10 @@ export const Customers: React.FC = () => {
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                     <td>{customer.customerId}</td>
                     <td style={{ fontWeight: 600 }}>{customer.name}</td>
+                    <td>{customer.firmName}</td>
+                    <td>{customer.gstNumber}</td>
+                    <td>{customer.mobileNumber}</td>
+                    <td>{customer.customerCode}</td>
                     <td>{getStatusTag(customer.status)}</td>
                   </tr>
                 ))}

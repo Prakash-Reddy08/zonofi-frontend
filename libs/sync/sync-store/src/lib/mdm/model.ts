@@ -362,6 +362,8 @@ export enum ListErpUploadsStatus {
   ANALYSED = 'ANALYSED',
   TRANSFORMED = 'TRANSFORMED',
   SUCCESSFUL = 'SUCCESSFUL',
+  SENTTOQUEUE = 'SENT_TO_QUEUE',
+  SKIPPED = 'SKIPPED',
 }
 
 export interface ErpUploadBatchDetailsResponse {

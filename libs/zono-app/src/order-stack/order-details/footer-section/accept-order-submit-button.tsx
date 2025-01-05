@@ -6,6 +6,7 @@ import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../../../styles';
 import { ACTUAL_WIDTH, Strings } from '../../../constants';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface AcceptOrSubmitButtonProps {
   netOrderValue: string;
@@ -33,7 +34,9 @@ export const AcceptOrSubmitButton: React.FC<AcceptOrSubmitButtonProps> = ({
     <View style={styles.container}>
       {isShowNetOrderValue && (
         <View>
-          <Text style={styles.netValueText}>{netOrderValue}</Text>
+          <Text style={styles.netValueText}>
+            {getFormattedAmount(Number(Number(netOrderValue).toFixed(2)))}
+          </Text>
           <Text style={styles.netValueLabel}>{Strings.NET_ORD_VAL}</Text>
         </View>
       )}

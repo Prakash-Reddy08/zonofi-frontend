@@ -265,7 +265,7 @@ export const CampaignOrderScreen: React.FC<
       )}
       <ViewCart
         totalSkuCounts={totalSkuCounts}
-        totalOrderValue={totalOrderValue}
+        totalOrderValue={totalOrderValue.toFixed(2)}
         schemeSavings={getFormattedAmount(cartSchemeSavings) ?? '0'}
         onPress={navigateToCart}
         disabled={totalSkuCounts === 0}
