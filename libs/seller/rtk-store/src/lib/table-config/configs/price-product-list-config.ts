@@ -29,12 +29,12 @@ export const PriceProductListConfig: Record<
     isVisible: true,
   },
   newBuyingPrice: {
-    name: 'New Buying Price',
+    name: 'Price',
     isVisible: false,
     sortField:'newBuyingPrice'
   },
   newSellingPrice: {
-    name: 'New Selling Price',
+    name: 'Price with Margin',
     isVisible: false,
     sortField:'newSellingPrice'
   },
