@@ -20,8 +20,10 @@ export const useOrderDetailsList = (orderDetails: OrderData) => {
     }
   };
 
-  const openProductDetails = (productVariantId: number) =>
-    navigate(`/product/${productVariantId}`);
+  const openProductDetails = (productVariantId: number) => () => {
+    null;
+    // navigate(`/product/${productVariantId}`);
+  };
 
   useEffect(() => {
     let quantityMapData: any = {};
