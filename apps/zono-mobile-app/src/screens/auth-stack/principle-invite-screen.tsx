@@ -183,10 +183,6 @@ export const PrincipleInviteScreen: React.FC<
     }
   }, [createWorkspaceResponse]);
 
-  console.log(
-    ' acceptPrincipalInviteResponse.isError=--==-=---=<>>>',
-    acceptPrincipalInviteResponse.isError
-  );
   useEffect(() => {
     if (
       createWorkspaceResponse.isError ||
