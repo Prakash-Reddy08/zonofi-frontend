@@ -63,11 +63,6 @@ export const Templates: React.FC<TemplatesProps> = ({
                   className="campaign-template-list-item-header"
                 />
                 <div className="campaign-template-list-item-content">
-                  <GetString
-                    text={`🏠 ${workspace.spaceName}`}
-                    fontStyle="semibold"
-                    fontSize="12px"
-                  />
                   <div>
                     {processText(
                       {
@@ -129,11 +124,6 @@ export const Templates: React.FC<TemplatesProps> = ({
         />
         <div className="campaign-template-list-item-carousel">
           <div className="campaign-template-list-item-header">
-            <GetString
-              text={`🏠 ${workspace.spaceName}`}
-              fontStyle="semibold"
-              fontSize="12px"
-            />
             <div>
               {processText(
                 {
