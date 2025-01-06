@@ -184,6 +184,11 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
             placeholder={placeholder}
             InputProps={{
               ...params.InputProps,
+              onChange: (event) => {
+                if (onSearch) {
+                  onSearch(event.target.value);
+                }
+              },
               endAdornment: null,
               onFocus: () => setBorderColor('#33A7E8'),
               onBlur: () => setBorderColor('#626F86'),
