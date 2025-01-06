@@ -1,8 +1,11 @@
 import {
   ArithmeticOperatorInputOptions,
+  BooleanFilterKeys,
   BooleanInputItemOptions,
+  FiltersData,
   InputItem,
   ListInputItemOptions,
+  MobileSiftScreen,
   Operator,
   StringInputItemOptions,
   TreeInputItemOptions,
@@ -15,9 +18,12 @@ import {
   dispatch,
   getWorkspace,
   updateInitialSortField,
+  updateMobileFiltersByScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SortField } from '../constants';
+import { FilterCommonProps } from './interface';
+import { useCallback } from 'react';
 
 export const useSmartFilter = () => {
   const workspace = useAppSelector(getWorkspace);
