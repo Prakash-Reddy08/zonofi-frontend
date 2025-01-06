@@ -167,6 +167,19 @@ export const useReactTableCell = (
             />
           </div>
         );
+      case 'checkbox':
+        return (
+          <div>
+            <img
+              src={headerIcon}
+              onClick={headerExtra?.onClick}
+              style={{
+                cursor: 'pointer',
+                opacity: headerExtra.disabled ? 0.5 : 1,
+              }}
+            />
+          </div>
+        );
       default:
         return null;
     }

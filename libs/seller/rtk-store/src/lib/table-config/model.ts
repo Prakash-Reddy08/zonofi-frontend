@@ -1373,6 +1373,8 @@ export interface ColumnConfig {
     title?: string;
     details?: string;
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
+    onClick?: any;
+    disabled?: boolean;
   };
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;
