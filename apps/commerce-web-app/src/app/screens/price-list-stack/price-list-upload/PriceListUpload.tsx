@@ -161,7 +161,6 @@ export const PriceListUpload: React.FC = () => {
           key: 'priceProductListConfig',
           toggleColumns: [
             { toggleColumn: 'sellingPrice', isVisible: false },
-            { toggleColumn: 'newBuyingPrice', isVisible: true },
             { toggleColumn: 'newSellingPrice', isVisible: true },
           ],
         })
@@ -254,6 +253,9 @@ export const PriceListUpload: React.FC = () => {
     );
   };
 
+  useEffect(() => {
+    dispatch(updateSearchActive(false));
+  }, [page]);
   // Switch condition for the which page is to be shown
   const getPage = () => {
     switch (page) {
@@ -371,7 +373,7 @@ export const PriceListUpload: React.FC = () => {
           responseData?.segments?.map((segment, index) => {
             return {
               id: index?.toString(),
-              name: segment,
+              name: segment.channelName,
             };
           }) ?? [],
         segmentIds: [],

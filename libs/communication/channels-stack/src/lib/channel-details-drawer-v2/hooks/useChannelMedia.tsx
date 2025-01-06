@@ -88,7 +88,7 @@ export const useChannelMedia = ({ channelId }: UseChannelMediaProps) => {
           text: 'Download',
           icon: (
             <img
-              src={SHARED_SVGS.DownloadOutlineIcon}
+              src={SHARED_SVGS.Download}
               width={'16px'}
               height={'16px'}
               alt="move"

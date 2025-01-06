@@ -45,7 +45,7 @@ export const useCFACustomerWiseProductReport = () => {
   const [cfaCustomerProductReportFilterApi] = useCfaCustomerWiseProductReportFilterMutation()  
 
   const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.SUPPLY_TRACKER)
+    getAppliedFiltersByScreen(SiftScreenEnum.ORDER_LINE_SCREEN)
   );
   const loggedUserType = useGetLoggedInUserType();
 
@@ -56,7 +56,7 @@ export const useCFACustomerWiseProductReport = () => {
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
       pageNumber: pageNo,
-      cfaIds: appliedSiftFilters?.cfaIds,
+      cfaIds: appliedSiftFilters?.cfa,
       dispatchFilters: true,
       type: 'CUSTOMER',
       ...(type === 'search' || type === 'enter'
@@ -68,7 +68,7 @@ export const useCFACustomerWiseProductReport = () => {
           order: sortDirection,
         },
       ],
-      inviteIds: appliedSiftFilters?.inviteIds,
+      inviteIds: appliedSiftFilters?.customer,
     };
 
     const apiRequest =

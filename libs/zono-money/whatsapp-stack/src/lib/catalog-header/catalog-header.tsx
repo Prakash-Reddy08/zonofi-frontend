@@ -76,10 +76,12 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
 
   return (
     <div className="catalog-header font-primary">
-      {fromSource === 'cart' ? (
+      {fromSource ? (
         <div className="catalog-header-back" onClick={backToCart}>
           <img src={SVGS.LeftArrowBlack} />
-          <span className=" font-primary-semibold">Back to Cart</span>
+          <span className=" font-primary-semibold">
+            Back to {fromSource === 'order' ? 'Order' : 'Cart'}
+          </span>
         </div>
       ) : (
         <div className="catalog-header-seller">
@@ -105,7 +107,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
       <div className="catalog-header-options">
         <img src={SVGS.Search} onClick={() => setShowSearch(true)} />
         <img src={SVGS.Camera} onClick={onOpenMediaSearch} />
-        {fromSource !== 'cart' && <img src={SVGS.Cart} onClick={onSuccess} />}
+        {fromSource && <img src={SVGS.Cart} onClick={onSuccess} />}
       </div>
     </div>
   );

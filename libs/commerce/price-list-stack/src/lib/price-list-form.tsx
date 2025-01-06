@@ -48,7 +48,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   const [customerOptions, setCustomerOption] = useState<any>([]);
   const [pinCodeOptions, setPincodeOptions] = useState<Option[]>([]);
   const [segmentOptions, setSegmentOptions] = useState<Option[]>([]);
-
+  const [searchValue, setSearchValue] = useState('');
   //Code Validation
   const [validateCode, setValidateCode] = useState({
     err: false,
@@ -102,22 +102,18 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   // Api call for the CFA and Customer
   useEffect(() => {
     cfaRequest({ workspaceId: selectedPrincipal });
-    customerRequest({ workspaceId: selectedPrincipal });
     getSegementReq({ workspaceId: selectedPrincipal });
 
     if (getUpdatePriceListValue() === 'true') {
       onChange('dateSelected', 'activateEndStart');
     }
   }, []);
-
   const cfaIds = priceListData?.cfaValue.map((cfa) => cfa.id);
-  const segment = priceListData?.segmentValue?.map(
-    (segment) => segment.name
-  );
+  const segment = priceListData?.segmentValue?.map((segment) => segment.name);
 
   // Api call for the customer based on the pincode
   useEffect(() => {
-    cfaRequest({ workspaceId: selectedPrincipal, pinCodes: segment  });
+    cfaRequest({ workspaceId: selectedPrincipal, pinCodes: segment });
   }, [priceListData?.segmentValue]);
 
   // Api call for the customer based on the CFA id
@@ -143,6 +139,26 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     }
   }, [cfaResponse]);
 
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (searchValue.length > 0) {
+      timer = setTimeout(
+        () =>
+          customerRequest({
+            workspaceId: selectedPrincipal,
+            searchKey: searchValue,
+          }),
+        300
+      );
+    } else {
+      customerRequest({
+        workspaceId: selectedPrincipal,
+      });
+    }
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [searchValue]);
   useEffect(() => {
     if (segementRes.isSuccess) {
       console.log(segementRes, 'return the segmetnRes');
@@ -357,6 +373,10 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
               : false
           }
           value={priceListData?.customerValue}
+          onSearch={(val) => {
+            setSearchValue(val);
+          }}
+          searchable={true}
           onSelectValue={(val) => {
             onChange('customerValue', val);
             onChange('customerIds', val?.map((item: Option) => item?.id) || []);

@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import './list.scss';
 import { SHARED_SVGS, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { Skeleton } from '@mui/material';
+import moment from 'moment';
 interface DetailsProps {
   name: string;
   code: string;
@@ -117,7 +118,9 @@ export const Details = (props: DetailsProps) => {
                     color: '#091E42',
                   }}
                 >
-                  {startDate ? startDate : '-'}
+                  {startDate
+                    ? moment(startDate, 'YYYY-MM-DD').format('DD-MM-YYYY')
+                    : '-'}
                 </span>
               </div>
             )}
@@ -149,7 +152,9 @@ export const Details = (props: DetailsProps) => {
                     color: '#091E42',
                   }}
                 >
-                  {endDate ? endDate : '-'}
+                  {endDate
+                    ? moment(endDate, 'YYYY-MM-DD').format('DD-MM-YYYY')
+                    : '-'}
                 </span>
               </div>
             )}

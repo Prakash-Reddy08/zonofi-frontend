@@ -70,6 +70,7 @@ export const formatChannelMetaData = (
     id,
     issueStatus,
     threadTags,
+    customerCode: customer_code,
   };
 };
 

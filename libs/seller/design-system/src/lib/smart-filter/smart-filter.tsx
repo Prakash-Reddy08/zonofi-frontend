@@ -205,6 +205,27 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.erpTaskStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.erpTaskStatus,
+                inputItems: [
+                  {
+                    id: 'Successful',
+                    value: 'Successful',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'Failed',
+                    value: 'Failed',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
           case ListInputItemOptions.modifiedQty:
             dispatch(
               addListInputItems({

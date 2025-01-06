@@ -52,7 +52,7 @@ export interface Pricing {
   priceListId: string;
   noOfProducts: number;
   filterBy: string[];
-  segments: string[];
+  segments: { channelId: string; channelName: string }[];
   isActive: boolean;
   isModfied?: boolean;
   cfas: Cfa1[];

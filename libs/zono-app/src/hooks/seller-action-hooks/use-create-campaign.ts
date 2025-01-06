@@ -36,12 +36,14 @@ interface useCreateCampaignProps {
   campaignId: string;
   isEdit?: boolean;
   fromScreen?: string;
+  publishDate?: string;
 }
 
 export const useCreateCampaign = ({
   campaignId,
   isEdit = false,
   fromScreen = '',
+  publishDate = '',
 }: useCreateCampaignProps) => {
   const navigation = useNavigation();
 
@@ -233,7 +235,9 @@ export const useCreateCampaign = ({
         dispatch(
           showToast({
             canDisplay: true,
-            message: 'Campaign successfully sent',
+            message: publishDate
+              ? Strings.CAMPIGN_REPUBLISHED
+              : Strings.CAMPAIGN_SENT,
             responseStatus: 'Success',
             type: ErrorVariants.SUCCESS,
           })

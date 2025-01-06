@@ -654,11 +654,12 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             fontColor={'#B27800'}
           />
         ),
+        currentPrice: getFormattedAmount(Number(item.sellingPrice)),
         sellingPrice: (
           <InputText
             key={index}
             name={'sellingPrice'}
-            placeholder={item?.sellingPrice}
+            placeholder={'Enter'}
             error={
               !getUpdatePriceListValue() &&
               modifiedItem.ptr !== '' &&
