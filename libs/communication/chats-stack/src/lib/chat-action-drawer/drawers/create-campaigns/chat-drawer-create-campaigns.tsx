@@ -1340,36 +1340,13 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 }}
               >
                 {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW
-                  ? 'Preview'
+                  ? 'Go to Preview'
                   : activeScreen === ActiveCampaignView.PREVIEW_VIEW
                   ? _.isEmpty(timings.startDate)
                     ? 'Publish Now'
-                    : 'Schedule Now'
-                  : ' Continue'}
+                    : 'Save & Schedule'
+                  : 'Proceed to Select Products'}
               </div>
-              {_.isEmpty(timings.startDate) &&
-                activeScreen == ActiveCampaignView.PREVIEW_VIEW && (
-                  <div
-                    className="save-campaign-button"
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                      backgroundColor: isContinueEnable ? '#32A7E8' : '#999',
-                      cursor: isContinueEnable ? 'pointer' : 'default',
-                      width: 'auto',
-                    }}
-                    onClick={() => {
-                      if (!currentChannel?.isLockedCustomer) {
-                        if (isContinueEnable) {
-                          fetchCreateCampaign(false, 'create', '');
-                        }
-                      } else {
-                        setCustomerLockedMsg();
-                      }
-                    }}
-                  >
-                    Publish Later
-                  </div>
-                )}
             </div>
           </>
         )}
