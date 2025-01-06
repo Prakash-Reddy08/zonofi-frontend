@@ -21,6 +21,7 @@ import {
   CatalogScreen,
   CatalogImageSearchScreen,
   OrderDetailsScreenV2,
+  ProductDetailsScreen
 } from '../../screens';
 import { isGuestAuthenticated } from '@zonofi/zono-money-store';
 
@@ -38,6 +39,9 @@ export const AppNavigator = () => {
         <Route path={WEBROUTES.OPPS} element={<Opps />} />
         <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
           <Route path=":id" element={<FacebookScreen />} />
+        </Route>
+        <Route path={WEBROUTES.PRODUCT_DETAILS} element={<ProductDetailsScreen />}>
+          <Route path=":id" element={<ProductDetailsScreen />} />
         </Route>
         <Route element={<RequireGuestAuth />}>
           <Route

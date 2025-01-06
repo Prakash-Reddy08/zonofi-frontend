@@ -67,6 +67,7 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   const getCustomerList = (searchKey?: string) => {
     const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(',');
+    const channelId = getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
     fetchCampaignCustomer({
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
@@ -74,6 +75,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       pageNo: pageNo,
       pageSize,
       ...(stats ? { stats } : {}),
+      ...( !_.isEmpty(channelId) ? {'channelIds[]': channelId} : {}),
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -173,7 +175,7 @@ export const useCustomersList = (props: CustomersListProps) => {
               key: ListInputItemOptions.customerSegments,
               showDropdown: false,
               expanded: true,
-              multiSelection: true,
+              multiSelection: false,
               textWithImage: false,
               options: uniquecustomerSegments,
             },

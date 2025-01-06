@@ -34,15 +34,15 @@ export const OrderSuccessfull: React.FC = () => {
       </div>
       <div className="content">
         <h4 style={{ ...theme.fontConfig.condensedSemiBold }}>
-          {successType === 'order'
-            ? 'Order submitted successfully!'
-            : 'Requirement sent successfully!'}
+          {successType === 'orderUpdated'
+            ? 'Order updated successfully!'
+            : 'Order submitted successfully!'}
         </h4>
         {skuCount !== 0 && (
           <p>
             {successType === 'order'
               ? `Your order for ${skuCount} SKU's has been submitted to ${seller?.name}.`
-              : `Your request for requirement of ${skuCount} SKU's has been sent to ${seller?.name}.`}
+              : ''}
           </p>
         )}
       </div>

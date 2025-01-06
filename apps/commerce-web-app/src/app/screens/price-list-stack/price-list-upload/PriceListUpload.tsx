@@ -291,6 +291,7 @@ export const PriceListUpload: React.FC = () => {
   };
 
   const onClickContinue = () => {
+    dispatch(updateSearchActive(false));
     if (page === 2) {
       setOpenConfirmationModal(true);
       return;
