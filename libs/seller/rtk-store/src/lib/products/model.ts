@@ -27,6 +27,7 @@ export interface Products {
   priceList: Pricing[];
   modifiedProducts: Product[];
   existingProductList: existingProductList[];
+  totalRecords: number;
 }
 
 interface DropdownInputProps {
