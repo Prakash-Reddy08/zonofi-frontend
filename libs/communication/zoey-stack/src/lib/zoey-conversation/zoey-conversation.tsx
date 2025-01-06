@@ -24,7 +24,7 @@ import {
   ChatActionSendPaymentRequest,
 } from '../zoey-pages';
 import moment from 'moment';
-import { MessagePayload, MessageType } from '@zonofi/common';
+import { MessageEnvelope, MessagePayload, MessageType } from '@zonofi/common';
 import { useMessageListCore, usePublishMessage } from '@zonofi/chats-common';
 
 export const ZoeyConversation: React.FC = () => {
@@ -49,16 +49,16 @@ export const ZoeyConversation: React.FC = () => {
 
   const {
     fetchHistory,
-    messages: groupedMessages,
+    groupedMessages,
     prevChannelId,
     scrolledBottom,
     setScrolledBottom,
     initMessagesLoaded,
   } = useMessageListCore({ channelId, isZoey: true });
 
-  const messages = Object.values(groupedMessages)
-    .flatMap((x) => x)
-    .sort((a, b) => (a.timetoken as number) - (b.timetoken as number));
+  const messages = (
+    groupedMessages.filter((x) => typeof x !== 'string') as MessageEnvelope[]
+  ).sort((a, b) => (a.timetoken as number) - (b.timetoken as number));
 
   async function fetchMoreHistory() {
     await fetchHistory();

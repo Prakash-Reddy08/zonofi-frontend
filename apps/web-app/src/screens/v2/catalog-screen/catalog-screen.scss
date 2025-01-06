@@ -9,6 +9,9 @@
     justify-content: center;
     align-items: center;
     gap: 10px;
+    position: sticky;
+    bottom: 0;
+    background-color: #fff;
   }
 
   &-empty-screen {
@@ -79,4 +82,10 @@
     rotate: 180deg;
     width: 8px;
   }
+}
+
+.lastItemRef {
+  height: 30px;
+  width: 30px;
+  padding: 10px 0;
 }
