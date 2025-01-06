@@ -75,7 +75,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       pageNo: pageNo,
       pageSize,
       ...(stats ? { stats } : {}),
-      ...( !_.isEmpty(channelId) ? {channelId} : {}),
+      ...( !_.isEmpty(channelId) ? {'channelIds[]': channelId} : {}),
       sellerWorkspaceId: workspace.id,
     });
   };
