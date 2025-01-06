@@ -73,7 +73,7 @@ export const useCampaignProduct = (
     );
   }, [campaignProductsResponse]);
 
-  const handleEndReached = () => {
+  const handleProductEndReached = () => {
     if (!isEmpty(campaignProductsResponse?.data?.data?.products)) {
       nextPage();
     }
@@ -83,7 +83,7 @@ export const useCampaignProduct = (
     productVariantsData,
     pageNo,
     config,
-    handleEndReached,
+    handleProductEndReached,
     productCount: campaignProductsResponse?.data?.data?.total ?? 0,
   };
 };

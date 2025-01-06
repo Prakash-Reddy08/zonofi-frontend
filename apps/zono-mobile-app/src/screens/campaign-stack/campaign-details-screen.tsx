@@ -17,6 +17,7 @@ import {
   CampaignProductsView,
   CampaignStackNavProps,
   useGetIsUserPermitted,
+  useCampaignCustomer,
 } from '@zonofi/zono-app';
 import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -67,11 +68,27 @@ export const CampaignDetailsScreen: React.FC<
 
   const {
     productVariantsData,
-    pageNo,
-    config,
-    handleEndReached,
+    pageNo: productPageNo,
+    config: productConfig,
+    handleProductEndReached,
     productCount,
   } = useCampaignProduct(campaignId, selectedHeaderOptionId);
+
+  const {
+    campaignCustomerData,
+    handleCustomerEndReached,
+    customerStatsFilter,
+    setSelectedStatusIds,
+    selectedStatsIds,
+    pageNo: customerPageNo,
+    config: customerConfig,
+    resetPageNo,
+  } = useCampaignCustomer(
+    campaignId,
+    selectedHeaderOptionId,
+    !isEmpty(campaignDetails?.data?.publishedDate),
+    metric
+  );
 
   // Permission Check (memoized)
   const { campaignPublish, campaignWrite } = useMemo(() => {
@@ -154,20 +171,25 @@ export const CampaignDetailsScreen: React.FC<
 
       {selectedHeaderOptionId === 0 ? (
         <CampaignCustomerView
-          campaignId={campaignId}
-          selectedHeaderOptionId={selectedHeaderOptionId}
-          isPublished={!isEmpty(campaignDetails?.data?.publishedDate)}
-          totalCustomer={campaignDetails?.data?.customerCount}
-          metricValue={metric}
+          totalCustomer={Number(campaignDetails?.data?.customerCount)}
+          campaignCustomerData={campaignCustomerData}
+          pageNo={customerPageNo}
+          selectedStatsIds={selectedStatsIds}
+          setSelectedStatusIds={setSelectedStatusIds}
+          customerStatsFilter={customerStatsFilter}
+          resetPageNo={resetPageNo}
+          handleEndReached={handleCustomerEndReached}
+          isLoading={customerConfig?.loading}
+          isPaging={customerConfig?.paginatedLoading}
         />
       ) : selectedHeaderOptionId === 1 ? (
         <CampaignProductsView
           productVariantsData={productVariantsData}
-          pageNo={pageNo}
+          pageNo={productPageNo}
           productCount={productCount}
-          isLoading={config?.loading}
-          isPaging={config?.paginatedLoading}
-          handleEndReached={handleEndReached}
+          isLoading={productConfig?.loading}
+          isPaging={productConfig?.paginatedLoading}
+          handleEndReached={handleProductEndReached}
         />
       ) : (
         <CampaignDetailsView
