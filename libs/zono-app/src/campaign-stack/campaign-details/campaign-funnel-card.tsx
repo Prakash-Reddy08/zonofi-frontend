@@ -112,13 +112,16 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
             let itemWidth = ACTUAL_WIDTH * 0.5;
             let itemBackgroundColor = colors['lightTheme'].lightPurple;
 
-            if (item.number < maxNumber) {
+            if (item.number >= maxNumber * 0.75) {
+              itemWidth = ACTUAL_WIDTH * 0.5;
+              itemBackgroundColor = colors['lightTheme'].lightPurple;
+            } else if (item.number >= maxNumber * 0.5) {
               itemWidth = ACTUAL_WIDTH * 0.38;
               itemBackgroundColor = colors['lightTheme'].lavenderPurple;
-            } else if (item.number < maxNumber * 0.75) {
+            } else if (item.number >= maxNumber * 0.25) {
               itemWidth = ACTUAL_WIDTH * 0.28;
               itemBackgroundColor = colors['lightTheme'].paleOrchid;
-            } else if (item.number < maxNumber * 0.5) {
+            } else {
               itemWidth = ACTUAL_WIDTH * 0.18;
               itemBackgroundColor = colors['lightTheme'].purpleOpacity50;
             }

@@ -10,12 +10,13 @@ import {
   ZONOAPPROUTES,
   SelectionTabs,
   CampaignMenuModal,
+  useCampaignDetails,
+  useCampaignProduct,
   CampaignDetailsView,
   CampaignCustomerView,
   CampaignProductsView,
   CampaignStackNavProps,
   useGetIsUserPermitted,
-  useCampaignDetails,
 } from '@zonofi/zono-app';
 import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -63,6 +64,14 @@ export const CampaignDetailsScreen: React.FC<
     campaignId,
     selectedHeaderOptionId
   );
+
+  const {
+    productVariantsData,
+    pageNo,
+    config,
+    handleEndReached,
+    productCount,
+  } = useCampaignProduct(campaignId, selectedHeaderOptionId);
 
   // Permission Check (memoized)
   const { campaignPublish, campaignWrite } = useMemo(() => {
@@ -153,8 +162,12 @@ export const CampaignDetailsScreen: React.FC<
         />
       ) : selectedHeaderOptionId === 1 ? (
         <CampaignProductsView
-          campaignId={campaignId}
-          selectedHeaderOptionId={selectedHeaderOptionId}
+          productVariantsData={productVariantsData}
+          pageNo={pageNo}
+          productCount={productCount}
+          isLoading={config?.loading}
+          isPaging={config?.paginatedLoading}
+          handleEndReached={handleEndReached}
         />
       ) : (
         <CampaignDetailsView
