@@ -132,10 +132,6 @@ import AddMember from './svgs/add-member.svg';
 import Info from './svgs/info.svg';
 import InputInfo from './svgs/InputInfo.svg';
 import InputInfoError from './svgs/InputInfo_error.svg';
-import LockIconNew from './svgs/Lock-Icon.svg';
-import UnLockIconNew from './svgs/Unlock-Icon.svg';
-import WhatsAppDisableIcon from './svgs/WhatsApp_disabled.svg';
-
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
@@ -533,9 +529,6 @@ export const SHARED_SVGS = {
   Info,
   InputInfo,
   InputInfoError,
-  LockIconNew,
-  UnLockIconNew,
-  WhatsAppDisableIcon,
   ArrowRight,
   ArrowLeft,
   LeftArrow,
