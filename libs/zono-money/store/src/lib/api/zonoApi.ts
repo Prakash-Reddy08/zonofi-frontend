@@ -44,9 +44,10 @@ const baseQuery = fetchBaseQuery({
       ? getToken(store.getState())
       : getFCToken(store.getState());
 
-    if (accessToken) {
-      headers.set('authorization', `Bearer ${accessToken}`);
-    }
+    // if (accessToken) {
+      headers.set('authorization', `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNGI5MjE0MzItYjAyNy00ZGMyLWE5YjctNDkzZDIzMmUyZjYzIiwid29ya3NwYWNlSWQiOiI2ZjNjODFmMS0xM2EzLTRlMGYtYmZkZS1hMmI3MWYyNjM2YmYiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTczNjE0MjM5NCwiZXhwIjoxNzM4NTYxNTk0fQ.l7edSH5N1zCq7O6xNvuRB4fxLvtanghD7GpeA5GVbXI`);
+    // }
+
     return headers;
   },
 });
