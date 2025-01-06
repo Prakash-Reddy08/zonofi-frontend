@@ -254,7 +254,7 @@ export const CampaignOrderScreen: React.FC<
           )}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={
-            config.paginatedLoading ? (
+            config.paginatedLoading && pageNo !== 1 ? (
               <ActivityIndicator
                 size={'large'}
                 color={colors['lightTheme'].secondaryBlack}
