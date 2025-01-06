@@ -1,9 +1,8 @@
 import { ColumnConfig, CustomersColumnKey } from '../../model';
 
 export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
-  slNumber: { name: 'S.no' },
   customerSelection: {
-    name: 'Customer',
+    name: 'Firm Name',
     field: 'checkboxText',
     isCheckboxField: false,
   },
@@ -11,10 +10,10 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
     name: 'Customer Name',
     field: 'avatarNameStatus',
   },
-  // status: {
-  //   name: 'Status',
-  //   field: 'customerListStatusTag',
-  // },
+  status: {
+    name: 'Status',
+    field: 'customerListStatusTag',
+  },
   customerCode: { name: 'Customer Code' },
   routes: {
     name: 'Routes',
@@ -26,9 +25,9 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
     field: 'component',
     isComponent: true,
   },
-  // mobileNumber: {
-  //   name: 'Mobile Number',
-  // },
+  mobileNumber: {
+    name: 'Mobile Number',
+  },
   numberOfDivisions: { name: 'No. of divisions', alignment: 'flex-end' },
   // dlNumber: {
   //   name: 'DL Number',
@@ -41,12 +40,11 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   //   field: 'customerGroups',
   // },
   teamMember: {
-    name: 'Team Members',
-    alignment: 'flex-end',
+    name: 'Team Member',
     field: 'addAction',
   },
   action: {
-    name: 'Actions',
+    name: '',
     field: 'customerListActions',
     alignment: 'flex-end',
     permissions: ['order_write'],

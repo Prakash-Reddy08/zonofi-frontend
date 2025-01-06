@@ -114,24 +114,34 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
 
     if (createCustomerThreadApiRes.isSuccess) {
       const data = createCustomerThreadApiRes?.data;
-      let customerNameRes = ''
-    
-      const customerGroup = data?.createdCustomers || data?.updatedCustomers;
+      let customerNameRes = '';
+      if (
+        createCustomerThreadApiRes?.data?.message ===
+        'All operations successful'
+      ) {
+        const customerGroup = data?.createdCustomers || data?.updatedCustomers;
 
-      customerNameRes = customerGroup?.[0]?.customerDetails?.companyName;
-      
+        customerNameRes = customerGroup?.[0]?.customerDetails?.companyName;
+        onClose();
+        triggerToast({
+          title: data?.createdCustomers
+            ? 'New Customer Added'
+            : 'Updated Customer',
+          body: `New customer ${customerNameRes} has been added to the customer and a new thread has been created.`,
+          orderId: '',
+          inviteId: '',
+          notificationType: NotificationTypeEnum.CUSTOMERTHREAD,
+          channelId: '',
+          poFileId: '',
+          orderType: '',
+        });
+      } else if (createCustomerThreadApiRes?.data?.errors[0]?.message) {
+        setErrorModal({
+          show: true,
+          message: createCustomerThreadApiRes?.data?.errors[0]?.message,
+        });
+      }
 
-      onClose();
-      triggerToast({
-        title: 'New Customer Added',
-        body: `New customer ${customerNameRes} has been added to the customer and a new thread has been created.`,
-        orderId: '',
-        inviteId: '',
-        notificationType: NotificationTypeEnum.CUSTOMERTHREAD,
-        channelId: '',
-        poFileId: '',
-        orderType: '',
-      });
       // const thread = data?.customerThread;
       // const { id: threadId } = thread || {};
       // dispatch(

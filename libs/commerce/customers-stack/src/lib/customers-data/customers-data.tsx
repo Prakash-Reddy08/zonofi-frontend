@@ -49,8 +49,6 @@ import _ from 'lodash';
 import { Chips, ChipsListItem } from './components/chips';
 import { SegmentActionsFooter } from './components/segment-actions-footer';
 import { CustomerSegmentDrawer } from '../customer-segments-drawer/customer-segments-drawer';
-import { ZoCustomerDetails } from '@zonofi/zo-components';
-import './customers-data.scss';
 
 interface SortBy {
   sortBy: string;
@@ -95,7 +93,6 @@ interface CustomerListProps {
   removeSegments?: boolean;
   refreshCustomerScreen?: () => void;
   setSelectedAction?: React.Dispatch<React.SetStateAction<string>>;
-  invitationSent?: boolean;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -123,7 +120,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   removeSegments,
   refreshCustomerScreen,
   setSelectedAction,
-  invitationSent,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -401,8 +397,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const getRowCellDataMap = (customersList: CustomerData[]) => {
-    return customersList.map((item: CustomerData, index: number) => {
-      console.log(item, 'each customerStastu');
+    return customersList.map((item: CustomerData) => {
       const notInvited = item?.status === 'N';
       const segmentsChips: ChipsListItem[] =
         item.customer_segment?.map((segment) => {
@@ -421,53 +416,27 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           };
         }) || [];
       return {
-        slNumber: index + 1,
         customerSelection: {
-          slNumber: item?.id,
           title: (
-            // <AvatarNameStatus
-            //   companyName={
-            //     !_.isUndefined(item?.companyName) &&
-            //     !_.isEmpty(item?.companyName) &&
-            //     !_.isNull(item?.companyName)
-            //       ? item?.companyName
-            //       : renderAddFirmName(item?.id)
-            //   }
-            //   profilePic={item.profilePic}
-            //   status={item.status}
-            //   showStatus={false}
-            //   name={item?.name}
-            //   onClick={() => {
-            //     setSelectedId && setSelectedId(item?.id);
-            //     setIsCustomerDetailsDrawerOpen &&
-            //       setIsCustomerDetailsDrawerOpen(true);
-            //   }}
-            //   textOverflowLimit={40}
-            // />
-
-            <ZoCustomerDetails
-              customer={{
-                id: item?.id,
-                companyName:
-                  !_.isUndefined(item?.companyName) &&
-                  !_.isEmpty(item?.companyName) &&
-                  !_.isNull(item?.companyName)
-                    ? item?.companyName
-                    : renderAddFirmName(item?.id),
-                customerName: item?.name || 'N/A',
-                mobileNumber: item?.phone || '+91 XXXXX XXXXX',
-                address: item?.address || 'Address not available',
-                invitationNotSent: item?.status === 'N' ?? false,
-                isLocked: item?.isActive === 0,
-              }}
+            <AvatarNameStatus
+              companyName={
+                !_.isUndefined(item?.companyName) &&
+                !_.isEmpty(item?.companyName) &&
+                !_.isNull(item?.companyName)
+                  ? item?.companyName
+                  : renderAddFirmName(item?.id)
+              }
+              profilePic={item.profilePic}
+              status={item.status}
+              showStatus={false}
+              name={item?.name}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
                 setIsCustomerDetailsDrawerOpen &&
                   setIsCustomerDetailsDrawerOpen(true);
               }}
+              textOverflowLimit={40}
             />
-
-            // <ZoCustomerDetails />
           ),
           image: bulkInvite ? (
             <TouchableOpacity
@@ -570,7 +539,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 memberList: item?.teamCustomers ?? [],
               });
           },
-          alignment: 'flex-end',
         },
         inCart: {
           title:
@@ -987,7 +955,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(customersList ?? []) ?? []}
-        wrapperClassName="fixActionColumn customer-data-table"
+        wrapperClassName="fixActionColumn"
         overrideCellWidth={true}
       />
       {renderModal()}

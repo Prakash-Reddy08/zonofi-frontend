@@ -149,7 +149,7 @@ export const CatalogScreen: React.FC = () => {
             !isCatalogueLoading &&
             !isUndefined(orderSummary?.skuCount) &&
             orderSummary?.skuCount !== 0 &&
-            fromSource !== 'cart' && (
+            !fromSource && (
               <div className="catalog-screen-v2-footer-container font-primary-semibold">
                 <div className="catalog-screen-v2-footer-popup">
                   <div className="catalog-screen-v2-footer-popup-left">
