@@ -87,7 +87,6 @@ export const SendCampaignListScreen: React.FC<
         onCreateCampaign={onCreateNewCampaign}
         onCampaignItemPress={onCampaignItemPress}
         showCreateCampaign={false}
-        datesChanged={false}
         customerId={customerId}
         showTargetCount={false}
       />
