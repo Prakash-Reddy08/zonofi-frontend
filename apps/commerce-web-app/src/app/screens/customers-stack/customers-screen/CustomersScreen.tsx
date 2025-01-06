@@ -412,6 +412,7 @@ const Customers: React.FC = () => {
           return [...topLevelSelection, ...treeDataSelection];
         }
       );
+    console.log(selectRoutes,"return the selectedRoutes")
 
     const selectedSegement: any =
       appliedFilters?.treeInputItem &&

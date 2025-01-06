@@ -105,15 +105,47 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       const TreeInputITem =
         filterInputs?.treeInputItem?.[key as keyof TreeInputItem] || [];
       const treeNewValue = TreeInputITem?.map((item) => {
-        return {
+        const updateTreeDataSelection = (treeData) => {
+          return treeData.map((treeItem) => {
+            const updatedTreeItem = {
+              ...treeItem,
+              ...(treeItem?.selected &&
+                !treeItem?.TreeData && {
+                  selected: false,
+                }),
+
+              ...(treeItem?.TreeData && {
+                TreeData: updateTreeDataSelection(treeItem.TreeData),
+              }),
+            };
+
+            // If the current tree item matches the given ID, remove its selected state
+            // if (updatedTreeItem.id === id) {
+            //   updatedTreeItem.selected = false;
+            // }
+
+            return updatedTreeItem;
+          });
+        };
+
+        // Clone the item to avoid mutation
+        const updatedItem = {
           ...item,
           selected: !_.isUndefined(id)
             ? item.id === id
-              ? false
+              ? false // Set the selected state to false if the id matches
               : item.selected
             : false,
+          // If the item has TreeData, update its selection state recursively
+          TreeData: item?.TreeData
+            ? updateTreeDataSelection(item.TreeData)
+            : item?.TreeData,
         };
+
+        return updatedItem;
       });
+      console.log(treeNewValue, 'return the treeNewValue');
+
       dispatch(
         updateTreeInputItem({
           value: treeNewValue,
@@ -554,13 +586,12 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   const getSelectedTreeInputFilters = () => {
     let hasSelectedValues = false;
 
-    
     const checkSelectedTreeData = (treeData) => {
       for (const treeItem of treeData) {
-        if (treeItem.selected) {
+        if (treeItem?.selected) {
           return true;
         }
-    
+
         if (treeItem?.TreeData && checkSelectedTreeData(treeItem.TreeData)) {
           return true;
         }
@@ -568,15 +599,16 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       return false;
     };
 
-    
     for (const key in filterInputs.treeInputItem) {
       const filter = filterInputs.treeInputItem[key as keyof TreeInputItem];
 
       for (const item of filter) {
-      
         if (item.TreeData && checkSelectedTreeData(item.TreeData)) {
           hasSelectedValues = true;
           return hasSelectedValues; // Return early if a selected value is found
+        } else if (item?.selected) {
+          hasSelectedValues = true;
+          return hasSelectedValues;
         }
       }
     }
