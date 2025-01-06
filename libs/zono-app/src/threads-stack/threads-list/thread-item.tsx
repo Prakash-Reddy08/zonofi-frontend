@@ -15,8 +15,8 @@ import {
   getChannelUnreadMesssageCount,
   updateCurrentChannel,
 } from '@zonofi/seller-rtk-store';
-import { Pressable, View } from 'react-native';
-import { Avatar, Text } from '../../common';
+import { Pressable, TouchableOpacity, View } from 'react-native';
+import { Avatar, Tag, Text } from '../../common';
 import { IssueThreadAvatar } from '../issue-thread-avatar';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
@@ -52,6 +52,15 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const isIssueThread = type === ChannelTypeEnum.ISSUETHREAD;
   const channelTitle = channelName || description;
   const unreadCount = useAppSelector(getChannelUnreadMesssageCount(channelId));
+  const [isTagsExpanded, setIsTagsExpanded] = React.useState<boolean>(false);
+  const remainingTagsCount = React.useMemo(
+    () => threadTags.length - 2,
+    [threadTags.length]
+  );
+
+  const onHandleTagExpanded = React.useCallback(() => {
+    setIsTagsExpanded((prev) => !prev);
+  }, []);
 
   const onPress = () => {
     dispatch(updateCurrentChannel(channelId));
@@ -171,9 +180,17 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
             )}
           </View>
           {threadTags.length > 0 && (
-            <View style={[globalStyles.flexRow, globalStyles.gap4]}>
+            <TouchableOpacity
+              style={[
+                globalStyles.flexRow,
+                globalStyles.flexWrap,
+                globalStyles.gap4,
+              ]}
+              onPress={onHandleTagExpanded}
+              disabled={remainingTagsCount <= 0}
+            >
               {threadTags
-                .slice(0, 3)
+                .slice(0, isTagsExpanded ? remainingTagsCount + 2 : 2)
                 .map(({ backgroundColor, color, text, icon: Icon }, index) => (
                   <View
                     key={index}
@@ -202,7 +219,16 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
                     </Text>
                   </View>
                 ))}
-            </View>
+              {!isTagsExpanded && remainingTagsCount > 0 && (
+                <Tag
+                  key="remaining_count"
+                  text={`+${remainingTagsCount}`}
+                  backgroundColor={colors['lightTheme'].snowColor}
+                  textColor={colors['lightTheme'].black}
+                  font={globalStyles.ttHovesRegular10}
+                />
+              )}
+            </TouchableOpacity>
           )}
         </View>
       </View>

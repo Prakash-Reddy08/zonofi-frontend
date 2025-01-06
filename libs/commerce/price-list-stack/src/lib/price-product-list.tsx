@@ -159,7 +159,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       } else {
         setActiveInputType('price');
       }
-      handleInputChange(item.id.toString(), field, value, item);
+      handleInputChange(item?.id.toString(), field, value, item);
     } else if (event.key === 'Tab') {
       event.preventDefault();
       if (activeInputType === 'margin' && itemIndex !== tableData?.length - 1) {
@@ -169,7 +169,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       } else {
         setActiveInputType('margin');
       }
-      handleInputChange(item.id.toString(), field, value, item);
+      handleInputChange(item?.id.toString(), field, value, item);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       if (itemIndex === 0) {
@@ -186,7 +186,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       setActiveRow(nextIndex);
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      handleInputChange(item.id.toString(), field, value, item);
+      handleInputChange(item?.id.toString(), field, value, item);
     }
   };
 
@@ -234,8 +234,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       if (searchKey.length > 2) {
         const tempData = modifiedColumns.filter(
           (item: ModifiedList) =>
-            item.productTitle.toLowerCase().includes(searchKey.toLowerCase()) ||
-            item.skuCode.toLowerCase().includes(searchKey.toLowerCase())
+            item?.productTitle.toLowerCase().includes(searchKey.toLowerCase()) ||
+            item?.skuCode.toLowerCase().includes(searchKey.toLowerCase())
         );
         setFilteredData(tempData);
       } else {
@@ -377,6 +377,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             ptr: '',
             isModified: false,
           });
+
           return {
             sNo: (pageNo - 1) * pageSize + index + 1,
             skuCode: pvItems.sku,
@@ -415,7 +416,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       }
 
       const modifiedIndices = productPriceListRes.data.products.flatMap(
-        (item, index) => (item.isModified ? [index] : [])
+        (item, index) => (item?.isModified ? [index] : [])
       );
       setModifiedRow(modifiedIndices);
       setAllProductNumber &&
@@ -472,7 +473,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     }
 
     const modifiedIndices = productData?.products?.flatMap((item, index) =>
-      item.isModified ? [index] : []
+      item?.isModified ? [index] : []
     );
     setModifiedRow(modifiedIndices);
     setAllProductNumber && setAllProductNumber(productData?.total || 0);
@@ -559,10 +560,10 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       productItem: ColumnData
     ) => {
       const newData = allInputData.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item
+        item?.id === id ? { ...item, [field]: value } : item
       );
 
-      const updatedItem = newData.find((item) => item.id === id);
+      const updatedItem = newData.find((item) => item?.id === id);
 
       if (updatedItem) {
         updatedItem.isModified = !(
@@ -575,13 +576,13 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       const tempArr =
         newData
           .filter(
-            (item) => item.isModified && item.id === productItem.id.toString()
+            (item) => item?.isModified && item?.id === productItem.id.toString()
           )
           .map((item) => ({
             ...item,
             ...productItem,
-            price: item.price,
-            ptr: item.ptr,
+            price: item?.price,
+            ptr: item?.ptr,
           }))[0] || null;
 
       let modifiedArr = [...modifiedData];
@@ -621,43 +622,44 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     const tableData = page === 3 ? filteredData : temp;
     return tableData?.map((item: ColumnData, index) => {
       const modifiedItem: any =
-        modifiedColumns.find((col) => col.id === item.id) || {};
+        modifiedColumns.find((col) => col.id === item?.id) || {};
 
       return {
-        sNo: item.sNo,
-        productTitle: item.productTitle,
+        sNo: item?.sNo,
+        productTitle: item?.productTitle,
         newBuyingPrice: getFormattedAmount(
-          Number(item.price || item.sellingPrice)
+          Number(item?.price || item?.sellingPrice)
         ),
         newSellingPrice: getFormattedAmount(
-          Number(item.ptr || item.marginPrice)
+          Number(item?.ptr || item?.marginPrice)
         ),
         skuCode: {
-          title: item.skuCode,
+          title: item?.skuCode,
           isHyperLink: true,
           navigate: () => {
-            onOpenDrawer(item.id);
+            onOpenDrawer(item?.id);
           },
         },
         status: (
           <TexitWithBgColor
-            text={item.status.toUpperCase()}
-            bgColor={getColor(item.status).bgColor}
-            fontColor={getColor(item.status).fontColor}
+            text={item?.status.toUpperCase()}
+            bgColor={getColor(item?.status).bgColor}
+            fontColor={getColor(item?.status).fontColor}
           />
         ),
         categories: (
           <TexitWithBgColor
-            text={item.categories}
+            text={item?.categories}
             bgColor={'#FFF3DC'}
             fontColor={'#B27800'}
           />
         ),
+        currentPrice: getFormattedAmount(Number(item.sellingPrice)),
         sellingPrice: (
           <InputText
             key={index}
             name={'sellingPrice'}
-            placeholder={item.sellingPrice}
+            placeholder={'Enter'}
             error={
               !getUpdatePriceListValue() &&
               modifiedItem.ptr !== '' &&
@@ -666,9 +668,9 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             onBlur={(value) => {
               setActiveRow(-1);
               setActiveInputType(undefined);
-              handleInputChange(item.id.toString(), 'price', value, item);
+              handleInputChange(item?.id.toString(), 'price', value, item);
             }}
-            value={modifiedItem.price || ''}
+            value={modifiedItem.price || (Number(item?.sellingPrice) > 0 ? item?.sellingPrice : '') || ''}
             startAdornment={<RupeeSymbol />}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
@@ -708,11 +710,12 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     ? productPriceListRes?.data?.startRecord
     : productsResponse?.data?.startRecord;
   const endRecord = !_.isNull(priceListId)
-    ? productPriceListRes?.data?.startRecord
+    ? productPriceListRes?.data?.endRecord
     : productsResponse?.data?.endRecord;
   const totalRecords = !_.isNull(priceListId)
-    ? productPriceListRes.data?.total
-    : productsResponse?.data?.total;
+    ? productPriceListRes.data?.totalRecords
+    : productsResponse?.data?.totalRecords;
+
 
   return (
     <div

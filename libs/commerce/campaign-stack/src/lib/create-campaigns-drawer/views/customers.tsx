@@ -17,7 +17,9 @@ import {
   clearAppliedFilter,
   dispatch,
   ListInputItemOptions,
+  SiftScreenEnum,
   StringInputItemOptions,
+  TreeInputItemOptions,
   updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 
@@ -140,6 +142,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           setPageSize: setPageSize,
           pageSize: pageSize,
         }}
+        SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
         search={{
           searchActiveScreen: 'campaignAddCustomers',
           placeholderText: 'Search by Firm Name',
@@ -150,6 +153,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             // ListInputItemOptions.groups,
             ListInputItemOptions.customerStatus,
             ListInputItemOptions.onboardingStatus,
+          ],
+          treeInputItemOptions: [
+            TreeInputItemOptions.threadRoutes,
+            TreeInputItemOptions.threadSegments,
           ],
           stringInputItemOptions: [
             StringInputItemOptions.customerCode,

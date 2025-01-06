@@ -23,7 +23,8 @@ export const CatalogImageSearchScreen: React.FC = () => {
     videoRef,
     canvasRef,
     toggleTab,
-    showError,
+    error,
+    setError,
     onTryAgain,
   } = useCatalogImageSearchScreen();
 
@@ -33,7 +34,7 @@ export const CatalogImageSearchScreen: React.FC = () => {
       parseFileAPIResponse?.data?.items?.matches?.length !== 0 ? (
         <CatalogImageSearchResult
           imagePreview={uploadedImage}
-          productList={parseFileAPIResponse?.data?.items?.matches}
+          parseProductResponse={parseFileAPIResponse?.data?.items?.matches}
           goBackToSearch={goBackToSearch}
         />
       ) : (
@@ -57,16 +58,16 @@ export const CatalogImageSearchScreen: React.FC = () => {
                 uploadedFile={uploadedFile}
                 uploadedImage={uploadedImage}
                 isParsing={parseFileAPIResponse?.isLoading}
-                showError={showError}
+                error={error}
                 onTryAgain={onTryAgain}
-              />
-            ) : (
-              <CatalogImageSearchUpload
+                />
+              ) : (
+                <CatalogImageSearchUpload
                 uploadedFile={uploadedFile}
                 uploadedImage={uploadedImage}
                 onOpenUpload={onOpenUpload}
                 isParsing={parseFileAPIResponse?.isLoading}
-                showError={showError}
+                error={error}
                 onTryAgain={onTryAgain}
               />
             )}

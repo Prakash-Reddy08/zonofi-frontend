@@ -150,7 +150,7 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
         >
           {item?.TreeData?.length > 0 ? (
             <>
-              <button className="arrow-icon">
+              <button className="arrow-icon" style={{ marginLeft: '-5px'}}>
                 {openTreeRoute[item?.id] ? '▼' : '▶'}
               </button>
               <span

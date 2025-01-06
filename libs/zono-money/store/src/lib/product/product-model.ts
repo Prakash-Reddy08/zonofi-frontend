@@ -53,6 +53,7 @@ export interface ProductCfa {
   cfaId: string;
   supplierName: string;
   minOrderQty: number;
+  isDefault: boolean;
 }
 
 export interface ProductDivision {
@@ -61,6 +62,7 @@ export interface ProductDivision {
   name: string;
   headDivisionId: string;
   headDivision: ProductHeadDivision;
+  isDefault: boolean;
 }
 
 export interface ProductHeadDivision {
@@ -79,12 +81,14 @@ export interface ProductInput {
 
 export interface Product {
   parentSku: string;
-  productAsset: any;
+  productAsset: Record<string, any>;
   source: string;
   preview: string;
   enabled: boolean;
   id: number;
   productVariants: ProductVariant[];
+  channelId: number;
+  workspaceId: string;
 }
 
 export interface ProductVariant {
@@ -142,6 +146,9 @@ export interface ProductVariant {
     subType: string;
   }[];
   categories: ProductVariantCategory[];
+  quantity: number;
+  popularity: number;
+  isDefault?: boolean;
 }
 
 export interface ProductPromotion {
@@ -272,4 +279,17 @@ export interface PIMatchedProduct {
   price: number;
   imageUrl: string;
   adjustedQuantity?: number;
+  isLoading?: boolean;
+}
+
+export interface getProductDetailsRequest {
+  includeFacets: boolean;
+  includeDivisions: boolean;
+  includeCfas: boolean;
+  productVariantId: number;
+}
+
+export interface getProductDetailsResponse {
+  products: Product[];
+  
 }

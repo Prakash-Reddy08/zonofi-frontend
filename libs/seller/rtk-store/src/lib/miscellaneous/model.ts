@@ -101,5 +101,6 @@ export interface SuccessOrderModal {
   data?: {
     skuCount?: number;
     orderNo?: string;
+    customerName?: string;
   };
 }

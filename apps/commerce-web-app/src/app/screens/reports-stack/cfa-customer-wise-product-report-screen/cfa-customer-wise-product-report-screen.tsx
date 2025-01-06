@@ -76,7 +76,7 @@ export const CFACustomerWiseProductReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="order-by-customer-report-custom-header">
+        <div className="cfa-customer-wise-product-report-custom-header">
           <CustomHeader
             left={[]}
             right={['filter', 'scheduler', 'break', 'pagination']}
@@ -137,10 +137,10 @@ export const CFACustomerWiseProductReportScreen: React.FC<
             ],
           }}
         />
-        <div className="order-by-customer-report-table-view">
+        <div className="cfa-customer-wise-product-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-by-customer-report-table-loading-view">
+            <div className="cfa-customer-wise-product-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -193,10 +193,10 @@ export const CFACustomerWiseProductReportScreen: React.FC<
           }}
           successMessage={
             <>
-              <span className="order-by-customer-report-success-msg-heading">
+              <span className="cfa-customer-wise-product-report-success-msg-heading">
                 {successModal.heading}
               </span>
-              <span className="order-by-customer-report-success-msg-descreption">
+              <span className="cfa-customer-wise-product-report-success-msg-descreption">
                 {successModal.successMsg}
               </span>
             </>
