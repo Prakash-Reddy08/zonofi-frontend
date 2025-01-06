@@ -654,7 +654,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             fontColor={'#B27800'}
           />
         ),
-        currentPrice: getFormattedAmount(Number(item.sellingPrice)),
+        currentPrice: getFormattedAmount(Number(item?.sellingPrice)),
         sellingPrice: (
           <InputText
             key={index}
