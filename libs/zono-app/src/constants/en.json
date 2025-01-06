@@ -1160,5 +1160,6 @@
   "PRODUCT_NOT_FOUND_2": "Couldn’t find similar products, Try again",
   "DEFAULT_TEMPLATE": "Default Template",
   "PAYMENT_AMOUNT": "Payment Amount",
-  "MAX_QNTY_ALERT": "Product quantity should be less than 999"
+  "MAX_QNTY_ALERT": "Product quantity should be less than 999",
+  "PRODUCT_SEARCH": "Product Search"
 }
