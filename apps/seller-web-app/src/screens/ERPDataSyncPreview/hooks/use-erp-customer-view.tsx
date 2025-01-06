@@ -273,7 +273,7 @@ export const useErpCustomerView = (
     let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
       return {
         ...i,
-        toBeProcessed: true,
+        toBeProcessed: isAllChecked ? false : true,
       };
     });
     let tempEditedRecords = {};
