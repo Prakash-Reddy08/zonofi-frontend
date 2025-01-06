@@ -1,34 +1,35 @@
 import React from 'react';
-import './product-details.scss';
+import './product-details-info-section.scss';
 
 interface ProductDetailsProps {
-  title: string;
-  price: number;
-  tags: string[];
-  description: string;
-  details: {
-    ptr: string;
-    margin: string;
+  productDetails: {
+    title: string;
+    price: number;
+    tags: string[];
+    description: string;
+    details: {
+      ptr: string;
+      margin: string;
+    };
   };
 }
 
-export const ProductDetails = ({ 
-  title, 
-  price, 
-  tags, 
-  description,
-  details 
-}: ProductDetailsProps) => {
+export const ProductDetails: React.FC<ProductDetailsProps> = ({
+  productDetails,
+}) => {
+  const { title, price, tags, description, details } = productDetails;
   return (
     <div className="product-details">
       <div className="tags">
         {tags.map((tag, index) => (
-          <span key={index} className="tag font-primary">{tag}</span>
+          <span key={index} className="tag font-primary">
+            {tag}
+          </span>
         ))}
       </div>
 
       <h1 className="title font-primary-bold">{title}</h1>
-      
+
       <div className="price font-primary-bold">
         <span className="currency font-primary-bold">₹</span>
         {price.toFixed(2)}
@@ -38,9 +39,8 @@ export const ProductDetails = ({
         <h2 className=" font-primary-bold">DESCRIPTION</h2>
         <p className="font-primary">{description}</p>
       </div>
-      <h2 className='font-primary-bold other-details'>OTHER DETAILS</h2>
+      <h2 className="font-primary-bold other-details">OTHER DETAILS</h2>
       <div className="section">
-        
         <div className="details-grid">
           <div className="detail-item">
             <span className="label font-primary">PTR</span>
@@ -48,11 +48,15 @@ export const ProductDetails = ({
           </div>
           <div className="detail-item">
             <span className="label font-primary">Margin</span>
-            <span className="value font-primary-semibold">{details.margin}</span>
+            <span className="value font-primary-semibold">
+              {details.margin}
+            </span>
           </div>
           <div className="detail-item">
             <span className="label font-primary">MOQ</span>
-            <span className="value font-primary-semibold">{details.margin}</span>
+            <span className="value font-primary-semibold">
+              {details.margin}
+            </span>
           </div>
         </div>
       </div>
