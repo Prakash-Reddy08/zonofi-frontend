@@ -123,7 +123,7 @@ const TemplateButtonsMap = (
   },
   create_order: {
     text: 'Create Order',
-    onPress: () => onButtonPress(ChatActionType.SEND_ORDERS, props),
+    onPress: () => onButtonPress( isWeb() ? ChatActionType.SEND_ORDERS : ChatActionType.CREATE_ORDER, props),
     condition: !isDistrbutor,
     permissions: [],
   },
