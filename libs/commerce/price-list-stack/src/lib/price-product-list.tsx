@@ -377,8 +377,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             ptr: '',
             isModified: false,
           });
-          console.log(productPriceListRes.data.startRecord, 'startRecord');
-          console.log(productPriceListRes.data.endRecord, 'endRecord');
+
           return {
             sNo: (pageNo - 1) * pageSize + index + 1,
             skuCode: pvItems.sku,
@@ -716,7 +715,6 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     ? productPriceListRes.data?.totalRecords
     : productsResponse?.data?.totalRecords;
 
-    console.log(startRecord, endRecord, totalRecords);
 
   return (
     <div
