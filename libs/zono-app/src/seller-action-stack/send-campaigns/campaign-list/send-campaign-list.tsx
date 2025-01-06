@@ -37,7 +37,6 @@ interface SendCampaignListProps {
   showCreateCampaign?: boolean;
   showTargetCount?: boolean;
   dateRange?: DateRangeInString;
-  setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
   customerId?: string;
 }
@@ -49,8 +48,6 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     showCreateCampaign = false,
     showTargetCount = true,
     dateRange,
-    datesChanged,
-    setDatesChanged,
     customerId = '',
   } = props;
 
@@ -83,7 +80,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
       dispatch(updateCampaignsProductData([]));
       dispatch(removeSelectedIds());
     };
-  }, [datesChanged, appliedFilters]);
+  }, [appliedFilters]);
 
   const sortField = useMemo(() => {
     if (appliedFilters?.sortField?.field === '') {
@@ -103,7 +100,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
           pageSize: 20,
           sort: sortField?.field,
           order: sortField?.direction,
-          ...(datesChanged
+          ...(dateRange?.startDate && dateRange?.endDate
             ? {
                 startDate: `${moment(dateRange?.startDate).format(
                   'YYYY-MM-DD'
@@ -123,14 +120,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
           ...(type ? { type } : {}),
         },
       });
-      setDatesChanged?.(false);
-    }, [
-      pageNo,
-      dateRange?.startDate,
-      dateRange?.endDate,
-      datesChanged,
-      appliedFilters,
-    ])
+    }, [pageNo, dateRange, appliedFilters])
   );
 
   useEffect(() => {

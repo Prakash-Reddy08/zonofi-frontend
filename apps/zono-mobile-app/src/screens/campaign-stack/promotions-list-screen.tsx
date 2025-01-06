@@ -52,7 +52,6 @@ export const PromotionsListScreen: React.FC<
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
   const [openDateRange, setOpenDateRange] = useState(false);
-  const [datesChanged, setDatesChanged] = useState(false);
 
   useEffect(() => {
     getCampaignFilters({
@@ -81,7 +80,6 @@ export const PromotionsListScreen: React.FC<
   const onConfirm = useCallback(
     ({ startDate, endDate }: any) => {
       setOpenDateRange(false);
-      setDatesChanged(true);
       setDateRange({ startDate: startDate, endDate: endDate });
     },
     [setOpenDateRange, setDateRange]
@@ -98,8 +96,6 @@ export const PromotionsListScreen: React.FC<
     <SendCampaignList
       onCampaignItemPress={onCampaignItemPress}
       showTargetCount
-      datesChanged={datesChanged}
-      setDatesChanged={setDatesChanged}
       dateRange={dateRange}
     />
   );

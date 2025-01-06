@@ -35,6 +35,7 @@ export const ThreadsModalGroup = forwardRef(
     const workspaceId = getWorkspaceId(store.getState());
 
     useEffect(() => {
+      dispatch(updateFilterLoader(true));
       const channelType =
         selectedTab === 'customerthread'
           ? 'C'
