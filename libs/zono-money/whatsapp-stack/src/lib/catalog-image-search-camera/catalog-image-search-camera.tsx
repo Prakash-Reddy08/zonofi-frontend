@@ -9,7 +9,10 @@ interface CatalogImageSearchCameraProps {
   uploadedFile: File;
   uploadedImage: any;
   isParsing: boolean;
-  showError: boolean;
+  error: {
+    show: boolean;
+    msg: string;
+  };
   onTryAgain: () => any;
 }
 
@@ -22,7 +25,7 @@ export const CatalogImageSearchCamera: React.FC<
   uploadedFile,
   uploadedImage,
   isParsing,
-  showError,
+  error,
   onTryAgain,
 }) => {
   return uploadedFile && uploadedImage ? (
@@ -39,10 +42,11 @@ export const CatalogImageSearchCamera: React.FC<
           <span>Fetching products for you...</span>
         </div>
       )}
-      {showError && (
+      {error?.show && (
         <div className="catalog-image-search-body-preview-error">
           <img src={SVGS.WarningRed} width={25} />
           <span>Couldn't find similar products, Try again</span>
+          <span>{error?.msg}</span>
           <div
             className="catalog-image-search-body-preview-error-try-again"
             onClick={onTryAgain}

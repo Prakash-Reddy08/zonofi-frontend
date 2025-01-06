@@ -12,6 +12,8 @@ import {
   StringInputItemOptions,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazyGetCustomerFilterQuery,
+  TreeInputItemOptions,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -30,6 +32,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
   const [sortBy, setSortBy] = useState('');
+  const [customerFilter] =
+  useLazyGetCustomerFilterQuery();
   const cfaView =
     useGetLoggedInUserType() === 'cfa' || useGetLoggedInUserType() === 'sales';
   const searchText = useAppSelector(getSearchKey);
@@ -116,6 +120,19 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     }
   });
 
+  const selectedSegement: any =
+  appliedFilters?.treeInputItem &&
+  appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments].filter(
+    (x) => x.selected
+  );
+
+  const selectRoutes: any =
+  appliedFilters?.treeInputItem &&
+  appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes].filter(
+    (x) => x.selected
+  );
+
+
   if (statusArray?.length > 0) {
     const regexPattern = new RegExp('true');
     isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
@@ -170,6 +187,16 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         inviteIds: selectedCustomers.map((x) => x.id),
       };
     }
+    if (selectRoutes?.length > 0 || selectedSegement?.length > 0) {
+      const routesIds = selectRoutes?.map((x) => x.id);
+      const segmentIds = selectedSegement?.map((x) => x.id);
+
+      payloadObj = {
+        ...payloadObj,
+        routes: routesIds,
+        customer_segment: segmentIds,
+      };
+    }
     if (selectedDivisions?.length > 0) {
       payloadObj = {
         ...payloadObj,
@@ -219,6 +246,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     //     sortDirection: sortBy?.sortDirection,
     //   };
     // }
+    customerFilter( {
+      sellerWorkspaceId: workspace?.id,
+    });
     if (cfaView) {
       payloadObj = {
         ...payloadObj,
