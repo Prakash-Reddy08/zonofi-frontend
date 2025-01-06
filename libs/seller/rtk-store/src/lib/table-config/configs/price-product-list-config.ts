@@ -37,7 +37,7 @@ export const PriceProductListConfig: Record<
     sortField: 'newBuyingPrice',
   },
   newSellingPrice: {
-    name: 'New Selling Price',
+    name: 'Selling Price',
     isVisible: false,
     sortField: 'newSellingPrice',
   },

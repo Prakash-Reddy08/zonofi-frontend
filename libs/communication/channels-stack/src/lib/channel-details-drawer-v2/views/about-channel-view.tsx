@@ -70,6 +70,7 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
       emojiId: channelDetails.emojiId,
       folderId: channelDetails.folder.value,
     });
+    setIsEditView(false);
   };
   const {
     handleIconChange,
