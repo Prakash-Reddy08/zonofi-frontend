@@ -42,8 +42,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
 
-  const { getModifiedImageUrl, quantityMap, setQuantityMap } =
-    useOrderDetailsList(orderDetails);
+  const {
+    getModifiedImageUrl,
+    quantityMap,
+    setQuantityMap,
+    openProductDetails,
+  } = useOrderDetailsList(orderDetails);
 
   return orderDetails?.lines?.map((item, index) => {
     let showStrikeThroughPrice = item?.promotionIds?.length !== 0;
@@ -51,7 +55,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     return (
       <div className="order-details-line-item-root" key={index}>
         <div className="order-details-line-item">
-          <div className="order-details-line-item-container">
+          <div
+            className="order-details-line-item-container"
+            onClick={() => openProductDetails(item?.productVariantId)}
+          >
             {showImage ? (
               <img
                 src={
