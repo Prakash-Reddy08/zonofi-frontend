@@ -362,19 +362,13 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                       setData(updatedData ?? []);
                       onChange('messages', updatedData);
                     }}
-                    displayEmpty 
-                    renderValue={
-                      (selected) => {
-                        console.log(selected, 'selected')
-                        return (
-                          !_.isEmpty(item?.id) ? (
-                            convertCamelCaseToRegularCase(selected) // Selected value
-                          ) : (
-                            <span style={{ color: '#8C8C8C' }}>Select</span>
-                          )
-                        )
-                      }
-                        
+                    displayEmpty
+                    renderValue={(selected) =>
+                      !_.isEmpty(item?.id) ? (
+                        convertCamelCaseToRegularCase(selected) // Selected value
+                      ) : (
+                        <span style={{ color: '#8C8C8C' }}>Select</span>
+                      )
                     }
                     input={
                       <OutlinedInput
