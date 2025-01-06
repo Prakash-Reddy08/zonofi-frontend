@@ -5,32 +5,19 @@ import {
   colors,
   Strings,
   TopHeader,
-  UploadFile,
   globalStyles,
   ACTUAL_WIDTH,
   ZONOAPPROUTES,
   SelectionTabs,
-  CTWADetailData,
   CampaignMenuModal,
   CampaignDetailsView,
   CampaignCustomerView,
   CampaignProductsView,
   CampaignStackNavProps,
   useGetIsUserPermitted,
-  CampaignFunnelDataState,
-  CampaignDetailsDataState,
+  useCampaignDetails,
 } from '@zonofi/zono-app';
-import {
-  dispatch,
-  showToast,
-  getUserData,
-  ErrorVariants,
-  useAppSelector,
-  getWorkspaceId,
-  ReturnOnInvestmentsDetails,
-  getSelectedPrincipalAccount,
-  useLazyGetCampaignDetailsQuery,
-} from '@zonofi/seller-rtk-store';
+import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { camelCase, isEmpty, startCase } from 'lodash';
 
@@ -41,28 +28,12 @@ export const CampaignDetailsScreen: React.FC<
   const { id: campaignId, fromScreen = '', metric = '' } = route?.params ?? {};
 
   // Redux Selectors
-  const workspaceId: string = useAppSelector(getWorkspaceId) ?? '';
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userData = useAppSelector(getUserData);
+  const { workspaceRoles } = userData || {};
+  const isAdmin = workspaceRoles?.[0] === 'adm';
 
   const campaignPublishPermitted = useGetIsUserPermitted(['campaign_publish']);
   const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
-
-  // State Management
-  const [campaignDetails, setCampaignDetails] = useState({
-    data: null as CampaignDetailsDataState | null,
-    funnelData: null as CampaignFunnelDataState | null,
-    ROIData: {
-      campaignBudget: 0,
-      totalReturn: 0,
-    } as ReturnOnInvestmentsDetails,
-    mediafile: null as UploadFile | null,
-    isLoading: true,
-    ctwaData: null as CTWADetailData | null,
-  });
-
-  const { workspaceRoles } = userData || {};
-  const isAdmin = workspaceRoles?.[0] === 'adm';
 
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
   const [headerSelectionTab, setHeaderOptions] = useState([
@@ -88,9 +59,10 @@ export const CampaignDetailsScreen: React.FC<
     }
   }, [metric]);
 
-  // API Query Hook
-  const [fetchCampaignById, campaignByIdResponse] =
-    useLazyGetCampaignDetailsQuery();
+  const { campaignDetails } = useCampaignDetails(
+    campaignId,
+    selectedHeaderOptionId
+  );
 
   // Permission Check (memoized)
   const { campaignPublish, campaignWrite } = useMemo(() => {
@@ -99,101 +71,6 @@ export const CampaignDetailsScreen: React.FC<
       campaignWrite: campaignWritePermitted,
     };
   }, [campaignPublishPermitted, campaignWritePermitted]);
-
-  // Fetch Campaign Details
-  useEffect(() => {
-    if (campaignId && selectedHeaderOptionId === 2) {
-      fetchCampaignById({
-        workspaceId,
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-        campaignId,
-      });
-    }
-  }, [campaignId, selectedHeaderOptionId]);
-
-  // Handle API Response
-  useEffect(() => {
-    if (campaignByIdResponse.isSuccess && campaignByIdResponse.data?.data) {
-      const {
-        campaignName,
-        description,
-        source,
-        publishedDate,
-        createdDate,
-        customerCount = 0,
-        productCount = 0,
-        campaignFunnel,
-        returnOnInvestments,
-        adId,
-        postId,
-        startDate,
-        endDate,
-        type,
-      } = campaignByIdResponse.data?.data || {};
-
-      setCampaignDetails({
-        data: {
-          campaignName,
-          description,
-          publishedDate,
-          createdDate,
-          customerCount,
-          productCount,
-          type,
-        },
-        funnelData: campaignFunnel
-          ? {
-              customerCount,
-              funnelMetrics: [
-                {
-                  name: Strings.SENT,
-                  number: campaignFunnel.MESSAGE_SENT?.number ?? 0,
-                  icon: <SVGS.SmallTick />,
-                },
-                {
-                  name: `${Strings.IMPRESSION}s`,
-                  number: campaignFunnel.MESSAGE_SEEN?.number ?? 0,
-                  icon: <SVGS.Impression />,
-                },
-                {
-                  name: Strings.ENGAGED,
-                  number: campaignFunnel.engagedCount?.number ?? 0,
-                  icon: <SVGS.Engaged />,
-                },
-                {
-                  name: Strings.ORDERED,
-                  number: campaignFunnel.orderedCount?.number ?? 0,
-                  icon: <SVGS.Ordered />,
-                  islast: true,
-                },
-              ],
-            }
-          : null,
-        ROIData: returnOnInvestments,
-        mediafile: source ? { path: String(source), type: 'image/jpg' } : null,
-        isLoading: false,
-        ctwaData: {
-          customersCount: customerCount,
-          productsCount: productCount,
-          campaignAdID: adId,
-          postId,
-          startDate,
-          endDate,
-        },
-      });
-    } else if (campaignByIdResponse.isError) {
-      dispatch(
-        showToast({
-          message: Strings.SOMETHING_WENT_WRONG,
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-      setCampaignDetails((prev) => ({ ...prev, isLoading: false }));
-    }
-  }, [campaignByIdResponse]);
 
   // Menu Options Data (memoized)
   const menuOptionsData = useMemo(
