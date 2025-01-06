@@ -12,7 +12,7 @@ import {
   useCheckoutOrdersMutation,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
-  useLazyGetConfigDetailsQuery,
+  useGetConfigDetailsMutation,
   useLazyPoFileDetailsByIdQuery,
   useNotifyToBuyerMutation,
 } from '@zonofi/zono-money-store';
@@ -57,9 +57,13 @@ export const useOrderDetailsScreen = () => {
     getPoDetailsWithIdAPIAfterEdit,
     getPoDetailsWithIdAPIAfterEditResponse,
   ] = useLazyPoFileDetailsByIdQuery();
-  const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
+  const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
 
+  const [error, setError] = useState({
+    show: false,
+    msg: '',
+  });
   const [selectedOrderLineId, setSelectedOrderLineId] = useState('');
   const [orderDetails, setOrderDetails] = useState<OrderData>();
   const {
@@ -242,24 +246,18 @@ export const useOrderDetailsScreen = () => {
         customerId: inviteId,
         poFileIds: [...orderDetails?.poFileIds],
       });
-    } else if (orderDetails?.poFileId) {
-      checkout({
-        sellerWorkspaceId: seller?.workspaceId,
-        customerId: inviteId,
-        poFileIds: [orderDetails?.poFileId],
-      });
     } else {
-      notifyToBuyer({
-        sellerWorkspaceId: seller?.workspaceId,
-        poFileId: orderDetails?.poFileId,
-        customerId: inviteId,
-      });
+      navigate(
+        `${WEBROUTES.ORDER_SUCCESSFULL}?successType=orderUpdated`
+      );
     }
   };
 
   const onAddMore = () => {
     if (fromScreen === 'campaign') {
       navigate(`${WEBROUTES.CATALOGUE}?source=cart&type=campaign`);
+    } else if (orderId) {
+      navigate(`${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}`);
     } else {
       navigate(`${WEBROUTES.CATALOGUE}?source=cart`);
     }
@@ -278,6 +276,14 @@ export const useOrderDetailsScreen = () => {
         setOrderDetails(data);
       }
     }
+    if (fetchOrderResponse?.isError) {
+      setError({
+        show: true,
+        msg: (fetchOrderResponse?.error as any)?.data?.message?.message
+          ? (fetchOrderResponse?.error as any)?.data?.message?.message
+          : 'Something went wrong!',
+      });
+    }
   }, [fetchOrderResponse]);
 
   useEffect(() => {
@@ -288,6 +294,14 @@ export const useOrderDetailsScreen = () => {
         const data = extractDataFromPO(fetchPoFileResponse?.data);
         setOrderDetails(data);
       }
+    }
+    if (fetchPoFileResponse?.isError) {
+      setError({
+        show: true,
+        msg: (fetchPoFileResponse?.error as any)?.data?.message?.message
+          ? (fetchPoFileResponse?.error as any)?.data?.message?.message
+          : 'Something went wrong!',
+      });
     }
   }, [fetchPoFileResponse]);
 
@@ -501,5 +515,7 @@ export const useOrderDetailsScreen = () => {
     getPoDetailsWithIdAPIResponse,
     showOrderEdit,
     cartAPIResponse,
+    error,
+    setError,
   };
 };
