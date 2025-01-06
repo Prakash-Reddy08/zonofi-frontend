@@ -668,7 +668,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               setActiveInputType(undefined);
               handleInputChange(item.id.toString(), 'price', value, item);
             }}
-            value={modifiedItem.price || ''}
+            value={modifiedItem.price || (Number(item.sellingPrice) > 0 ? item.sellingPrice : '') || ''}
             startAdornment={<RupeeSymbol />}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
