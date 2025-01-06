@@ -77,8 +77,8 @@
     border: 1px solid #d9d9d9;
     border-radius: 6px;
     height: 900px;
+    overflow-y: auto;
     overflow-x: auto;
-    overflow-y: hidden;
 
     .heading {
       display: flex;
@@ -109,6 +109,7 @@
       .right {
         position: relative;
         display: inline-block;
+        margin-left: 145px;
         select {
           appearance: none;
           -webkit-appearance: none;
@@ -147,7 +148,7 @@
       padding: 0;
       table {
         width: 100%;
-        min-width: 1200px;
+        // min-width: 900px;
         text-align: left;
         padding: 0;
         margin: 0;
@@ -208,106 +209,83 @@
       }
     }
   }
-  .filter-modal {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: white;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    z-index: 1000;
+  .filter {
+    width: 100px;
+    z-index: 99;
+    .icons {
+      margin-left: 185px;
+    }
   }
-
-  .filter-options {
+  popupfilter {
     display: flex;
     flex-direction: column;
+    gap: 24px;
   }
 
-  .apply-filter-btn {
-    background-color: #5a8594;
-    color: white;
-    padding: 10px;
-    border: none;
-    cursor: pointer;
+  .filter-title {
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  .popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .popup-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-top: 10px;
   }
 
-  .apply-filter-btn:hover {
+  .clear-filters {
+    color: rgb(107, 190, 77);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .clear-filters-btn:hover {
+    background-color: #e0e0e0;
+  }
+
+  .apply-filters-btn {
+    background-color: #007bff;
+    border: none;
+    padding: 5px 90px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    color: #fff;
+  }
+
+  .apply-filters-btn:hover {
     background-color: #0056b3;
   }
 
-  .filter-icon {
-    margin-right: 10px;
-    cursor: pointer;
-  }
-  .clear-filters-button {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: none;
-    color: rgb(107, 190, 77);
-    border: none;
-    border-radius: 0;
-    padding: 0;
-    font-size: 12px;
-    cursor: pointer;
-  }
-  .popup-header-style {
-    font-weight: bold;
-    margin-bottom: 17px;
-    font-size: 14px;
-  }
-  .apply-filter {
-    margin-top: 26px;
-    background: #458787;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    padding: 5px 115px;
-    font-size: 14px;
-    cursor: pointer;
-  }
-  .filter-popup {
-    position: absolute;
-    top: 30px;
-    left: 0;
-    background: white;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    padding: 19px;
-    z-index: 1000;
-    width: 300px;
-    height: 124px;
-  }
-  .popup-content-style {
+  .popup-content {
+    background-color: #fff;
     display: flex;
-    gap: 85px;
-    align-items: center;
-  }
-  .radio-label {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .icons{
-    background-color: transparent;
-    padding: 8px;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    margin-left: 276px;
+    gap: 57px;
+    label{
+      input{
+        margin-right: 5px;
+      }
+    }
   }
 
-  .icon-button span {
-    display: inline-block;
+  .pagination-arrow {
+    cursor: pointer;
+    font-size: 18px;
+    margin: 0 10px;
+    user-select: none;
   }
 
-  .icon-button img {
-    width: 50px;
-    height: 30px;
-    margin-left: 275px;
+  .pagination-arrow.disabled {
+    cursor: not-allowed;
+    color: #ccc;
   }
 }
+
+

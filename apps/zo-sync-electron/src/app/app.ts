@@ -284,6 +284,7 @@ export default class App {
 
         // Find the highest ALTERID
         const latestAlterId = Math.max(...alterIds);
+        console.log('productAlterid',latestAlterId);
 
         const savedPreferences = loadPreferences();
 
