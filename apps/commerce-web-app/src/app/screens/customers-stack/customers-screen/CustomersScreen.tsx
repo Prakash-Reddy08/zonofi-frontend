@@ -139,7 +139,7 @@ const Customers: React.FC = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
-  const [customerFilter, customerFilterResponse] =
+  const [customerFilter] =
     useLazyGetCustomerFilterQuery();
   const [fetchCustomerSearchEnterList, customerSearchEnterListRes] =
     useLazyGetCustomerListSearchQuery();

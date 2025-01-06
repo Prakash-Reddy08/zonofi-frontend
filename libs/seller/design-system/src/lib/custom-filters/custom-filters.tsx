@@ -24,6 +24,7 @@ import {
   updateStringInputItems,
 } from '@zonofi/seller-rtk-store';
 import { CustomSwitchTabs } from '../custom-switch-tabs/custom-switch-tabs';
+import { multiSectionDigitalClockClasses } from '@mui/x-date-pickers';
 
 export interface CustomFilterOption {
   id: string;
@@ -168,13 +169,14 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
   useEffect(() => {
     const listIds = selectedListInputItems?.map((x) => x?.key) ?? [];
     const keys = searchInputs ? Object.keys(searchInputs) : [];
-    setIds([...listIds, ...keys])
+    setIds([...listIds, ...keys]);
   }, [selectedListInputItems, selectedListInputItems]);
 
   const renderListItem = (
     option: CustomFilterOption,
     key: ListInputItemOptions,
-    textWithImage: boolean
+    textWithImage: boolean,
+    multiSelection: boolean
   ) => {
     const isOptionIncludes = selectedListInputItems
       ?.find((x) => x?.key === key)
@@ -188,7 +190,9 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             } else if (valueItem?.id === option?.id) {
               return { ...valueItem, selected: true };
             } else {
-              return valueItem;
+              return multiSelection
+                ? valueItem
+                : { ...valueItem, selected: false };
             }
           });
           return {
@@ -523,7 +527,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                                   renderListItem(
                                     option,
                                     listInputItem.key,
-                                    listInputItem.textWithImage ?? false
+                                    listInputItem.textWithImage ?? false,
+                                    listInputItem?.multiSelection
                                   )
                                 )}
                               </div>
@@ -557,7 +562,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                                         renderListItem(
                                           option,
                                           listInputItem?.key,
-                                          listInputItem.textWithImage ?? false
+                                          listInputItem.textWithImage ?? false,
+                                          listInputItem?.multiSelection
                                         )
                                     )}
                                   </div>
