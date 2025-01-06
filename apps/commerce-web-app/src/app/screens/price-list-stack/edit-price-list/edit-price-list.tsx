@@ -54,6 +54,7 @@ interface EditColumnData {
   marginPrice: string;
   newBuyingPrice?: string;
   newSellingPrice?: string;
+  currentPrice?: string;
 }
 
 export const EditPriceList = () => {
@@ -170,6 +171,7 @@ export const EditPriceList = () => {
               id: pvItems?.productVariantId,
               newBuyingPrice: pvItems?.price / 100,
               newSellingPrice: pvItems?.PTR / 100,
+              currentPrice: pvItems?.MRP / 100,
             };
           }) ?? [];
 
@@ -189,7 +191,6 @@ export const EditPriceList = () => {
         toggleColumns: [
           { toggleColumn: 'sellingPrice', isVisible: false },
           { toggleColumn: 'marginPrice', isVisible: false },
-          { toggleColumn: 'newBuyingPrice', isVisible: true },
           { toggleColumn: 'newSellingPrice', isVisible: true },
         ],
       })
@@ -260,8 +261,8 @@ export const EditPriceList = () => {
     return filteredData?.map((item: EditColumnData, index) => ({
       sNo: item.sNo,
       productTitle: item.productTitle,
-      newBuyingPrice: getFormattedAmount(Number(item.newBuyingPrice)),
-      newSellingPrice: getFormattedAmount(Number(item.newSellingPrice)),
+      newSellingPrice: getFormattedAmount(Number(item.newBuyingPrice)),
+      currentPrice: getFormattedAmount(Number(item.currentPrice)),
       skuCode: {
         title: item.skuCode,
         isHyperLink: true,
