@@ -1,14 +1,14 @@
 import { useMemo, useState, memo } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
+import { ChipItem } from '../../types';
 import { ChipsFilterView } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, Strings } from '../../constants';
-import { ChipItem } from '../../types';
 import { CampaignEmptyView } from './campaign-empty-view';
+import { AllContactsData } from '@zonofi/seller-rtk-store';
 import { SearchOrStatsCard } from './search-or-stats-card';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
-import { AllContactsData } from '@zonofi/seller-rtk-store';
 
 interface CampaignCustomerViewInterface {
   campaignCustomerData: AllContactsData[];

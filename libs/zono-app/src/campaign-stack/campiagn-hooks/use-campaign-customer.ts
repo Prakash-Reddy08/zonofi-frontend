@@ -6,7 +6,7 @@ import {
   useAppSelector,
   useLazyGetCampaignCustomersQuery,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CampaignStatusMap, ChipItem } from '../../types';
 import { isEmpty } from 'lodash';
 import { mapStatusValue } from '../campaign-details';
@@ -18,6 +18,7 @@ export const useCampaignCustomer = (
   isPublished: boolean,
   metricValue: string
 ) => {
+  const metricProcessedRef = useRef(false);
   const workspaceId = useAppSelector(getWorkspaceId) ?? {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const searchKey = useAppSelector(getSearchKey) ?? '';
@@ -42,14 +43,21 @@ export const useCampaignCustomer = (
 
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 0) {
-      const stats = selectedStatsIds[0];
+      let statsToSend = selectedStatsIds[0];
+
+      if (statsToSend === 'engagedCount') {
+        statsToSend = 'ENGAGED';
+      } else if (statsToSend === 'orderedCount') {
+        statsToSend = 'ORDERED';
+      }
+
       fetchCampaignCustomer({
         id: campaignId,
         ...(searchKey ? { searchKey } : {}),
         workspaceId: workspaceId,
         pageNo: pageNo,
         pageSize: 20,
-        ...(stats ? { stats } : {}),
+        ...(statsToSend ? { stats: statsToSend } : {}),
         sellerWorkspaceId:
           selectedPrincipal?.principalWorkspaceId || workspaceId,
       });
@@ -123,16 +131,21 @@ export const useCampaignCustomer = (
       const updatedFilter = [{ id: '', value: 'All' }, ...customerChipItems];
       setCustomerStatsFilter(updatedFilter);
 
-      //   if (metricValue && updatedFilter.length > 0) {
-      //     const matchingChip = updatedFilter.find(
-      //       (chipItem) => chipItem.value === metricValue
-      //     );
-      //     if (matchingChip) {
-      //       setSelectedStatusIds([matchingChip.id]);
-      //     } else {
-      //       setSelectedStatusIds(['']);
-      //     }
-      //   }
+      if (
+        !metricProcessedRef.current &&
+        metricValue &&
+        updatedFilter.length > 0
+      ) {
+        const matchingChip = updatedFilter.find(
+          (chipItem) => chipItem.value === metricValue
+        );
+        if (matchingChip) {
+          setSelectedStatusIds([matchingChip.id]);
+        } else {
+          setSelectedStatusIds(['']);
+        }
+        metricProcessedRef.current = true;
+      }
       setLastPageNo(currentPageNo);
     }
   }, [campaignCustomersResponse, config]);

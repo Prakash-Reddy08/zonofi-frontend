@@ -12,12 +12,12 @@ import {
   CampaignMenuModal,
   useCampaignDetails,
   useCampaignProduct,
+  useCampaignCustomer,
   CampaignDetailsView,
   CampaignCustomerView,
   CampaignProductsView,
   CampaignStackNavProps,
   useGetIsUserPermitted,
-  useCampaignCustomer,
 } from '@zonofi/zono-app';
 import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -159,9 +159,9 @@ export const CampaignDetailsScreen: React.FC<
               )
         }
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        onMenuOptionClick={
-          selectedHeaderOptionId === 2 && campaignWrite && handleMenuToggle
-        }
+        // onMenuOptionClick={
+        //   selectedHeaderOptionId === 2 && campaignWrite && handleMenuToggle
+        // }
       />
 
       <SelectionTabs
