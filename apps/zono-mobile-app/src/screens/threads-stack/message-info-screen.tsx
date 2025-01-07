@@ -62,7 +62,7 @@ export const MessageInfoScreen: React.FC<
         {
           id: 0,
           title: Strings.SEEN,
-          icon: <SVGS.BlueTick />,
+          icon: <SVGS.DoubleTickBlue height={15} width={17} />,
           value: getMetricValue(status?.EX_MESSAGE_SEEN?.length),
           first: true,
           textColor: undefined,
@@ -71,7 +71,7 @@ export const MessageInfoScreen: React.FC<
         {
           id: 1,
           title: Strings.DELIVERED,
-          icon: <SVGS.TickBlack />,
+          icon: <SVGS.DoubleTick height={15} width={17} />,
           value: getMetricValue(status?.EX_MESSAGE_DELIVERED?.length),
           textColor: undefined,
           iconBackgroundColor: undefined,
@@ -79,7 +79,7 @@ export const MessageInfoScreen: React.FC<
         {
           id: 2,
           title: Strings.SENT,
-          icon: <SVGS.TickBlack />,
+          icon: <SVGS.TickBlack height={25} width={25} />,
           value: getMetricValue(status?.EX_MESSAGE_SENT?.length),
           last: true,
           textColor: undefined,
