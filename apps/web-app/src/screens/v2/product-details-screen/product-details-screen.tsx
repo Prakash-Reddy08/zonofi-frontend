@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ProductDetails,
   ProductGallery,
+  ProductFooter,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useProductDetails } from './hooks/useProductDetails';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
@@ -22,6 +23,10 @@ export const ProductDetailsScreen: React.FC = () => {
     <div className="product-details-screen">
       <ProductGallery images={productDetails?.images} />
       <ProductDetails productDetails={productDetails} />
+      <ProductFooter 
+        onCancel={() => {/* handle cancel */}} 
+        onContinue={() => {/* handle continue */}} 
+      />
     </div>
   );
 };
