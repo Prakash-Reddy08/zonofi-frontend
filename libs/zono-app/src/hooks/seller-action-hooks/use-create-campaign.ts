@@ -253,7 +253,7 @@ export const useCreateCampaign = ({
       }
     } else if (publishCampaignAPIResponse.isError) {
       setSendCampaignLoader(false);
-      showErrorToast();
+      showErrorToast(publishCampaignAPIResponse?.error?.data?.message);
     }
   }, [publishCampaignAPIResponse]);
 
