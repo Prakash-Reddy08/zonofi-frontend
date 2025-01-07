@@ -23,7 +23,7 @@ interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
   orderDiscountType: OrderDiscountLevel;
   data: ComOrderDataLine;
-  orderSummary: ComOrderData;
+  orderSummary?: ComOrderData;
   onApply: (
     line: ComOrderDataLine,
     discountType: DiscountType,
@@ -87,7 +87,7 @@ export const AddOrderDiscountModal = React.forwardRef(
       const orderline =
         orderDiscountType === OrderDiscountLevel.ITEM
           ? data
-          : orderSummary.lines.find((line) => line.productVariantId);
+          : orderSummary?.lines.find((line) => line.productVariantId);
 
       onApply(
         orderline,
