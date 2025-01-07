@@ -14,7 +14,8 @@ import { View } from 'react-native';
 export const CartSuccessScreen: React.FC<
   CartStackNavProps<'CartSuccessScreen'>
 > = ({ navigation, route }) => {
-  const { refOrderNumber, id, inviteId } = route.params?.data || {};
+  const { order, skuCount } = route.params?.data || {};
+  const { refOrderNumber, id, inviteId } = order || {};
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const navigateToThread = () => {
     // @ts-ignore
@@ -65,7 +66,7 @@ export const CartSuccessScreen: React.FC<
             },
           ]}
         >
-          {Strings.ORDER_HAS_PLACED}
+          {Strings.ORDER_HAS_PLACED_X.replace('X', skuCount.toString())}
         </Text>
         {refOrderNumber && (
           <Text
