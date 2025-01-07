@@ -243,7 +243,8 @@ export const ProductEditCard: React.FC<Props> = ({
                       textColor={colors['lightTheme'].lightPurple}
                     />
                     {(index !== promotions.length - 1 ||
-                      isPriceOrDiscountEdit) && (
+                      (isPriceOrDiscountEdit &&
+                        !data?.lineDiscount?.discount)) && (
                       <Text
                         style={[
                           globalStyles.ttHovesMedium12,
@@ -258,7 +259,7 @@ export const ProductEditCard: React.FC<Props> = ({
                     )}
                   </View>
                 ))}
-                {isPriceOrDiscountEdit && (
+                {isPriceOrDiscountEdit && !data?.lineDiscount?.discount && (
                   <TouchableOpacity onPress={() => onOpenDiscountModal?.(data)}>
                     <Text
                       style={[

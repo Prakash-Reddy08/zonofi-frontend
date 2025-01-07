@@ -57,7 +57,8 @@ export const AddProductToOrderModal = forwardRef(
         index={0}
         hasBlur={true}
         topInset={statusBarHeight}
-        activeOffsetY={[-300, 300]}
+        activeOffsetY={[-50, 50]}
+        onDismiss={onClose}
       >
         <View
           style={[

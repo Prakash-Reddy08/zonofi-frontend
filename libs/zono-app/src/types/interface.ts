@@ -92,6 +92,7 @@ export interface CartScreenModalGroupRefObject {
   deletePoFileLineIdsInThePoFile: <T>(data: T[], poFileId: string) => void;
   showCheckOutModal: () => void;
   showOrderLineDetailModal: (data: POLines) => void;
+  showAddDiscountModal: (data: POLineData) => void;
 }
 
 export interface ScreenHeaderModalGroupRefObject {
