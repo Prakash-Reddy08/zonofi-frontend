@@ -263,11 +263,12 @@ export const Login: React.FC = () => {
             }}
             onChange={handleChange}
             sx={{
-              width: '360px',
+              width: '100%',
               height: '42px',
               backgroundColor: 'white',
               border: '1px solid #d9d9d9',
               borderRadius: '6px',
+              // marginBottom:'50px',
               transition: 'border-color 0.3s ease',
               '& .MuiOutlinedInput-root': {
                 '&:hover fieldset': {

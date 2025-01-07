@@ -18,6 +18,7 @@ interface Product {
   sku: string;
   name: string;
   company: string;
+  sellerprice: string;
   status: ListErpUploadsStatus;
 }
 
@@ -49,7 +50,7 @@ export const Products = () => {
   >('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const pageSize = 10;
+  const pageSize = 10; 
 
   useEffect(() => {
     fetchBatchDetails(currentPage);
@@ -70,10 +71,13 @@ export const Products = () => {
     })
       .then((response: any) => {
         if (response?.data?.records?.length) {
+          const startIndex = (currentPage - 1) * pageSize; 
           const mappedProducts: Product[] = response.data.records.map(
-            (item: any) => ({
+            (item: any,index: number) => ({
+              sno: startIndex + index + 1,
               sku: item?.parentSku || '-',
               name: item?.name || '-',
+              sellerprice: item?.productVariants_listPrice || '-',
               status: item?.upload_status || '-',
             })
           );
@@ -334,11 +338,14 @@ export const Products = () => {
         },
       })
         .then((response: any) => {
+          const startIndex = (currentPage - 1) * pageSize;
           if (response?.data?.records?.length) {
             const mappedProducts: Product[] = response.data.records.map(
-              (item: any) => ({
+              (item: any,index:number) => ({
+                sno: startIndex + index + 1,
                 sku: item?.parentSku || '-',
                 name: item?.name || '-',
+                sellerprice: item?.productVariants_listPrice || '-',
                 status: item?.upload_status || '-',
               })
             );
@@ -408,10 +415,13 @@ export const Products = () => {
       });
 
       if (response?.data?.records?.length) {
+        const startIndex = (currentPage - 1) * pageSize;
         const mappedProducts: Product[] = response.data.records.map(
-          (item: any) => ({
+          (item: any, index:number) => ({
+            sno: startIndex + index + 1,
             sku: item?.parentSku || '-',
             name: item?.name || '-',
+            sellerprice: item?.productVariants_listPrice || '-',
             status: item?.upload_status || '-',
           })
         );
@@ -580,6 +590,7 @@ export const Products = () => {
                 <th style={{ paddingLeft: '20px' }}>S.No</th>
                 <th>Product Name</th>
                 <th>SKU</th>
+                <th>Seller Price</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -603,6 +614,7 @@ export const Products = () => {
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                     <td style={{ fontWeight: 600 }}>{product.name}</td>
                     <td>{product.sku}</td>
+                    <td>{product.sellerprice}</td>
                     <td>{getStatusTag(product.status)}</td>
                   </tr>
                 ))}

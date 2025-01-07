@@ -235,11 +235,11 @@ export default class App {
 
                 if (
                   !savedPreferences?.VOUCHERS_ALTERID ||
-                  savedPreferences?.VOUCHERS_ALTERID < maxAlterId
+                  savedPreferences?.VOUCHERS_ALTERID[workspaceId] < maxAlterId
                 ) {
                   savePreferences({
                     ...savedPreferences,
-                    VOUCHERS_ALTERID: {
+                    VOUCHERS_ALTERID: { 
                       ...savedPreferences.VOUCHERS_ALTERID,
                       [workspaceId]: maxAlterId,
                     },
@@ -290,7 +290,7 @@ export default class App {
 
         if (
           !savedPreferences?.PRODUCT_CUSTOMER_ALTERID ||
-          savedPreferences?.PRODUCT_CUSTOMER_ALTERID < latestAlterId
+          savedPreferences?.PRODUCT_CUSTOMER_ALTERID[workspaceId] < latestAlterId
         ) {
           savePreferences({
             ...savedPreferences,
@@ -467,7 +467,7 @@ export default class App {
               const blob = await convertToBlob(uploadedFile);
               const base64Content = await blobToBase64(blob); // Convert Blob to Base64
               console.log('Blob: ', blob);
-              console.log('base64Content: ', base64Content);
+              // console.log('base64Content: ', base64Content);
 
               const extension = file.split('.').pop()?.toLowerCase();
               const fileType =
@@ -522,7 +522,7 @@ export default class App {
         // Upload and process files
         for (const file of files) {
           const filePath = path.join(folderPath, file);
-
+          console.log('filepath',filePath);
           // Move file to backup folder
           const backupFolder = path.join(folderPath, 'backup');
           if (!existsSync(backupFolder)) {
