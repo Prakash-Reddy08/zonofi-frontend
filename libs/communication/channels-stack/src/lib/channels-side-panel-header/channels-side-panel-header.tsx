@@ -79,7 +79,7 @@ export const ChannelsSidePanelHeader = () => {
           </InputAdornment>
         }
       />
-      <ZoButton
+      {/* <ZoButton
         startIcon={<SHARED_SVGS.AiStarsIcon />}
         label={''}
         onClick={() => {}}
@@ -108,7 +108,7 @@ export const ChannelsSidePanelHeader = () => {
           width: '24px',
           height: '24px',
         }}
-      />
+      /> */}
     </div>
   );
 };
