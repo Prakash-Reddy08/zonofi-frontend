@@ -79,6 +79,7 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
               setSelectedMemberIds={setSelectedMemberIds}
               setRefreshChannelData={setRefreshChannelData}
               refreshChannelData={refreshChannelData}
+              membersToShow="all"
             />
           ) : null}
         </div>

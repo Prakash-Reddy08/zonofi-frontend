@@ -3,7 +3,6 @@ import { ColumnConfig } from '@zonofi/seller-rtk-store';
 export const channelMediaConfig: Record<any, ColumnConfig> = {
   name: {
     name: 'Name',
-    isCheckboxField: true,
     field: 'component',
   },
   uploadedBy: {

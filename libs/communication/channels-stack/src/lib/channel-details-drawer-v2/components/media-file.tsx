@@ -18,14 +18,6 @@ export const MediaFile: React.FC<MediaFileProps> = ({
 }) => {
   return (
     <div className="media-file-wrapper">
-      <div className="media-file-checkbox">
-        <CustomSvg
-          svg={isChecked ? SVGS.CheckedComponent : SVGS.DefaultCheckComponent}
-          colors={{}}
-          height={15}
-          width={15}
-        />
-      </div>
       <div className="media-file-details">
         <img
           className="media-file-details-image"
@@ -33,6 +25,11 @@ export const MediaFile: React.FC<MediaFileProps> = ({
           alt=""
           height={'36px'}
           width={'36px'}
+          style={{
+            objectFit: 'cover',
+            borderRadius: '4px',
+            border: '0.5px solid #D9D9D9',
+          }}
         />
         <div className="media-file-details-names primary-font-regular">
           <div className="media-file-details-names-filename">{fileName}</div>

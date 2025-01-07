@@ -39,6 +39,8 @@ export const ChannelMembersView: React.FC<ChannelMembersViewProps> = ({
         setRefreshChannelData={setRefreshChannelData}
         refreshChannelData={refreshChannelData}
         style={{ margin: '8px 16px' }}
+        isDetailsView={true}
+        membersToShow="existing"
       />
       {(selectedCustomerIds.length > 0 || selectedMemberIds.length > 0) && (
         <div className={`channel-details-tab-navigation-footer`}>
