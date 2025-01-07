@@ -313,6 +313,7 @@ export const useChatActionCreateCampaign = () => {
       endTime: '',
     });
     setWhatsAddEnabled(false);
+    setScheduleEnable(false);
     setPostId('');
     setAddId('');
     setSelectedCampaignType('ORDER');
@@ -407,6 +408,10 @@ export const useChatActionCreateCampaign = () => {
       (data?.adId && !_.isEmpty(data?.adId))
     ) {
       setWhatsAddEnabled(true);
+    }
+
+    if (!_.isEmpty(data?.startDate) && !_.isEmpty(data?.endDate)) {
+      setScheduleEnable(true)
     }
 
     setFileData({
