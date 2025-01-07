@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './product-details-gallery.scss';
+import { SVGS } from '@zonofi/zono-money-design-system';
 
 interface ProductGalleryProps {
   images: string[];
@@ -21,6 +22,9 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({ images }) => {
 
   return (
     <div className="product-gallery">
+      <div className="back-button">
+        <img src={SVGS.LeftArrowBlack} alt="back" />
+      </div>
       <div className="main-image">
         <img src={getModifiedImageUrl(images[currentImage])} alt="" />
       </div>

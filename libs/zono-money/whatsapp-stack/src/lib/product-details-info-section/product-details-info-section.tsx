@@ -10,6 +10,7 @@ interface ProductDetailsProps {
     details: {
       ptr: string;
       margin: string;
+      moq: number;
     };
   };
 }
@@ -55,7 +56,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           <div className="detail-item">
             <span className="label font-primary">MOQ</span>
             <span className="value font-primary-semibold">
-              {details.margin}
+              {details.moq}
             </span>
           </div>
         </div>
