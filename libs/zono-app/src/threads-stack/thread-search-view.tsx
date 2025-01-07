@@ -72,8 +72,9 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
 
   const customerThreadsCount =
     searchThreadsRes.data?.customerThreads?.length || 0;
-  const threadsCount = searchThreadsRes.data?.groupsAndIssueThreads.length || 0;
-  const membersCount = searchThreadsRes.data?.teamMembers.length || 0;
+  const threadsCount =
+    searchThreadsRes.data?.groupsAndIssueThreads?.length || 0;
+  const membersCount = searchThreadsRes.data?.teamMembers?.length || 0;
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
@@ -179,12 +180,12 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
             marginHorizontal: 0,
             backgroundColor: colors['lightTheme'].cerulean,
           }}
-          title={thread?.firstName}
+          title={thread?.userFirstName}
         />
       ),
-      descText: thread?.firstName || '-',
-      onPress: () => onCreateThread(String(thread?.teamMemberId)),
-      isloading: loader && loadingUserId === thread?.teamMemberId,
+      descText: thread?.userFirstName || '-',
+      onPress: () => onCreateThread(String(thread?.inviteId)),
+      isloading: loader && loadingUserId === thread?.inviteId,
     })) || [];
 
   const searchListData: ThreadSectionProps[] =

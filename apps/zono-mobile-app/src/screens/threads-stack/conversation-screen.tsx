@@ -68,7 +68,7 @@ export const ConversationScreen: React.FC<
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
-  const { open, type: actionType, entityId } = chatActions;
+  const { open, type: actionType, entityId, msgEnvolope } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -229,11 +229,27 @@ export const ConversationScreen: React.FC<
           params: { id: entityId },
         });
         break;
+      case ChatActionType.MESSAGE_INFO:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.MESSAGE_INFO_SCREEN,
+          params: {
+            msgEnvolope,
+          },
+        });
+        break;
       default:
         break;
     }
     dispatch(closeChatActionDrawer());
-  }, [actionType, customerId, entityId, navigation, onUpdateSelectedPrincipal]);
+  }, [
+    actionType,
+    customerId,
+    entityId,
+    navigation,
+    onUpdateSelectedPrincipal,
+    msgEnvolope,
+  ]);
 
   const distributorIssueAction = useCallback(() => {
     dispatch(updateShowLoader(true));

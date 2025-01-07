@@ -8,6 +8,7 @@ import {
   ValidateGstInResponse,
 } from '@zonofi/seller-rtk-store';
 import { AuthErrorState, DateRangeInString, RouteDataType } from '../types';
+import { MessageEnvelope } from '@zonofi/common';
 
 /**
  * Defines the navigation structure for the app's root stack.
@@ -555,6 +556,9 @@ export type ThreadsStackParamList = {
   };
   MmemberViewInfoScreen: {
     data: RouteDataType;
+  };
+  MessageInfoScreen: {
+    msgEnvolope: MessageEnvelope;
   };
 };
 

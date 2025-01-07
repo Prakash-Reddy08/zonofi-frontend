@@ -10,6 +10,7 @@ interface ProductDetails {
   details: {
     ptr: string;
     margin: string;
+    moq: number;
   };
   images: string[];
 }
@@ -26,6 +27,7 @@ export const useProductDetails = () => {
     details: {
       ptr: '',
       margin: '',
+      moq: 0,
     },
     images: [],
   });
@@ -61,6 +63,8 @@ export const useProductDetails = () => {
         details: {
           ptr: `₹${(product?.PTR / 100).toFixed(2)}`,
           margin: `₹${(product?.PTR / 100 - product?.MRP / 100).toFixed(2)}`,
+          moq: product?.minOrderQty,
+
         },
         // images: product?.assets?.map((i) => i?.redirectUrl),
         images: [product?.assets?.[0]?.redirectUrl],

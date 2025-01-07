@@ -19,6 +19,7 @@ export const useCampaignCustomer = (
   metricValue: string
 ) => {
   const metricProcessedRef = useRef(false);
+  const endReachedRef = useRef(false);
   const workspaceId = useAppSelector(getWorkspaceId) ?? {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const searchKey = useAppSelector(getSearchKey) ?? '';
@@ -165,8 +166,13 @@ export const useCampaignCustomer = (
   }, [campaignCustomersResponse]);
 
   const handleCustomerEndReached = () => {
-    if (!isEmpty(campaignCustomersResponse.data?.data?.customers)) {
+    if (
+      !endReachedRef.current &&
+      !isEmpty(campaignCustomersResponse.data?.data?.customers)
+    ) {
       nextPage();
+    } else {
+      endReachedRef.current = true;
     }
   };
 
