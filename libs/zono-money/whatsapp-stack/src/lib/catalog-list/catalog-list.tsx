@@ -211,7 +211,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   </div>
                 </div>
               ) : (
-                <div
+                <button
                   className="catalog-list-item-add-to-cart font-primary-semibold"
                   onClick={item?.isLoading ? () => {} : () => onAddToCart(item)}
                 >
@@ -220,7 +220,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   ) : (
                     <span>Add</span>
                   )}
-                </div>
+                </button>
               )}
             </div>
             {item?.moqError && (
