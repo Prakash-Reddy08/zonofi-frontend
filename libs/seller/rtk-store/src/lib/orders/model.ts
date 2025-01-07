@@ -1698,6 +1698,7 @@ export interface UpdateOrderRequest {
     discount?: number;
     discountType?: DiscountType;
   };
+  isDispatchPOFile?: boolean;
 }
 
 export interface UpdatedLine {
@@ -2149,7 +2150,6 @@ export interface OrderDataLine {
   moqError?: boolean;
   productImage?: string;
   isLoading?: boolean;
-
 }
 
 export interface LineInOrder {

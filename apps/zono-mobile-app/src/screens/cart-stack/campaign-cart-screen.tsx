@@ -44,6 +44,7 @@ export const CampaignCartScreen: React.FC<
   const manualOrderLines: POLineData[] = useAppSelector(
     getActiveManualPOOrderLines
   );
+  const [checkoutSkuCount, setCheckouSkuCount] = React.useState(0);
 
   const productList = React.useMemo(
     () =>
@@ -141,6 +142,12 @@ export const CampaignCartScreen: React.FC<
     }
   }, [updatePriceOrDiscountRes]);
 
+  React.useEffect(() => {
+    if (productList?.length) {
+      setCheckouSkuCount(productList.length);
+    }
+  }, [productList?.length]);
+
   return (
     <View
       style={[
@@ -215,6 +222,7 @@ export const CampaignCartScreen: React.FC<
         navigation={navigation}
         enableOrderDetailsCheckOutModal={false}
         ref={cartScreenModalGroupRef}
+        checkoutSkuCount={checkoutSkuCount}
       />
     </View>
   );

@@ -93,7 +93,7 @@
   "RETURN_X": "Return To X",
   "CREDIT_LIMIT": "Credit Limit",
   "ORDER_PLACED": "Order Placed",
-  "ORDER_HAS_PLACED": "Order has been placed!",
+  "ORDER_HAS_PLACED_X": "Order with X SKU’s has been placed!",
   "PLACE_ORDER_NOW": "Place Order Now",
   "TO_PAY": "To Pay",
   "OUTSTANDING_AMOUNT": "Outstanding Amount",
