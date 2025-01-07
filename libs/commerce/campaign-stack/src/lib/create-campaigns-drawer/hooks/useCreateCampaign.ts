@@ -58,6 +58,7 @@ const campaignInitialState: CampaignDataProps = {
   fileError: false,
   publishNow: false,
   whatsAddEnabled: false,
+  scheduleEnable: false,
   messages: [],
   AddId: '',
   postId: '',
@@ -302,6 +303,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         AddId: data_?.adId,
         postId: data_?.postId,
         whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
+        scheduleEnable:
+          !_.isEmpty(data_.startDate) && !_.isEmpty(data_.endDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
           ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
@@ -381,6 +384,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         postId: '',
         AddId: '',
         whatsAddEnabled: false,
+        scheduleEnable: false,
         startDate: '',
         endDate: '',
         startTime: '',
@@ -445,26 +449,29 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       formData.append('name', campaignData?.campaignName);
       formData.append('description', messages?.[1]);
       formData.append('type', campaignData?.campaignType);
-      if (!_.isEmpty(campaignData?.startDate)) {
-        formData.append(
-          'startDate',
-          `${campaignData?.startDate?.format('YYYY-MM-DD')} ${
-            !_.isEmpty(campaignData?.startTime)
-              ? campaignData?.startTime?.format('HH:mm:ss')
-              : '00:00:00'
-          }` || ''
-        );
-      }
 
-      if (!_.isEmpty(campaignData?.endDate)) {
-        formData.append(
-          'endDate',
-          `${campaignData?.endDate?.format('YYYY-MM-DD')} ${
-            !_.isEmpty(campaignData?.endTime)
-              ? campaignData?.endTime?.format('HH:mm:ss')
-              : '00:00:00'
-          }` || ''
-        );
+      if (campaignData?.scheduleEnable) {
+        if (!_.isEmpty(campaignData?.startDate)) {
+          formData.append(
+            'startDate',
+            `${campaignData?.startDate?.format('YYYY-MM-DD')} ${
+              !_.isEmpty(campaignData?.startTime)
+                ? campaignData?.startTime?.format('HH:mm:ss')
+                : '00:00:00'
+            }` || ''
+          );
+        }
+
+        if (!_.isEmpty(campaignData?.endDate)) {
+          formData.append(
+            'endDate',
+            `${campaignData?.endDate?.format('YYYY-MM-DD')} ${
+              !_.isEmpty(campaignData?.endTime)
+                ? campaignData?.endTime?.format('HH:mm:ss')
+                : '00:00:00'
+            }` || ''
+          );
+        }
       }
 
       formData.append('template', JSON.stringify(campaignData?.template));
@@ -545,7 +552,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       }
       if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
         setSuccessModal(true);
-        cancelUpload()
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
@@ -594,6 +600,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
           })
         );
       }
+      cancelUpload();
     }
   }, [createCampaignResponse]);
 

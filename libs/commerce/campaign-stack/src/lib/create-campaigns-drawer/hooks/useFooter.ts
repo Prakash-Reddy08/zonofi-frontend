@@ -18,10 +18,7 @@ interface FooterProps {
 
 export const useFooter = (props: FooterProps) => {
   const { campaignData, currentStep, fileData, error, actionType } = props;
-  const {
-    customersIds,
-    productsIds,
-  } = campaignData;
+  const { customersIds, productsIds } = campaignData;
   const [openAddProductDrawer, setOpenAddProductDrawer] =
     useState<isOpenDrawerProps>({
       open: false,
@@ -45,7 +42,8 @@ export const useFooter = (props: FooterProps) => {
             !_.isEmpty(campaignData?.postId) &&
             !_.isEmpty(campaignData?.AddId)) ||
             campaignData?.whatsAddEnabled === false) &&
-          !_.isEmpty(campaignData?.campaignName)
+          !_.isEmpty(campaignData?.campaignName) &&
+          campaignData?.messages?.every((x) => !_.isEmpty(x?.value))
         );
       case 'Products':
         return !isEmpty(productsIds);
@@ -53,6 +51,7 @@ export const useFooter = (props: FooterProps) => {
         return !isEmpty(customersIds);
       case 'Preview':
         return (
+          !campaignData?.scheduleEnable &&
           !(
             !_.isEmpty(campaignData?.startDate) &&
             _.isEmpty(campaignData?.endDate)
