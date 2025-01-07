@@ -14,6 +14,19 @@ export interface UserAuthState {
   userPermissions: string[];
   otpPayloadValue: any;
   selectedErpType: string;
+  preference: {
+    ipAddress: string | undefined;
+    port: string | undefined;
+    startDate: string | undefined;
+    folderPath: string | undefined;
+    syncType: string | undefined;
+    frequency: number | undefined;
+    mappingCompleted: boolean;
+    scheduler: {
+      type: string | undefined;
+      frequenncy: string | undefined;
+    };
+  };
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -37,6 +50,19 @@ export const initialUserAuthState: UserAuthState = {
   userPermissions: [],
   otpPayloadValue: {}, // for accept invite cfa case
   selectedErpType: '',
+  preference: {
+    ipAddress: undefined,
+    port: undefined,
+    startDate: undefined,
+    folderPath: undefined,
+    syncType: 'Manual Sync',
+    frequency: 1,
+    mappingCompleted: false,
+    scheduler: {
+      type: undefined,
+      frequenncy: undefined,
+    },
+  },
 };
 
 export const userSlice = createSlice({
@@ -50,13 +76,13 @@ export const userSlice = createSlice({
       state.userData = {
         ...action.payload,
         inviteUserType:
-          action.payload.inviteUserType ||
+          action.payload?.inviteUserType ||
           action.payload?.inviteDetails?.userType, // made a workaround for bug in returnsScreen, need to find rootcause
       };
-      if (action.payload.temptoken) {
+      if (action.payload?.temptoken) {
         state.token = action.payload.temptoken;
       } else {
-        state.token = action.payload.token;
+        state.token = action.payload?.token;
       }
     },
     logOut(state) {
@@ -65,7 +91,7 @@ export const userSlice = createSlice({
       state.token = initialUserAuthState.token;
       state.userData = initialUserAuthState.userData;
     },
-    onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
+      onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       if (action?.payload?.mobile || action?.payload?.email) {
         state.otp = action?.payload?.mobile?.otp?.toString();
         if (action.payload.temptoken) {
@@ -100,6 +126,9 @@ export const userSlice = createSlice({
     updateSelectedErpType(state, action: PayloadAction<{ option: string }>) {
       state.selectedErpType = action.payload.option;
     },
+    updatePreferences(state, action: PayloadAction<any>) {
+      state.preference = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -128,6 +157,7 @@ export const {
   updateUserPermissions,
   updateOtp,
   updateSelectedErpType,
+  updatePreferences,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -150,11 +180,17 @@ export const getIsAuthenticated = createSelector(
   (state) => state.isAuthenticated
 );
 
-export const getWorkspaceId = createSelector(
-  getUserAuthState,
-  (state) => state.userData.workspaceId
-);
+// export const getWorkspaceId = createSelector(
+//   getUserAuthState,
+//   (state) => state.userData.workspaceId
+// );
+
 export const getSelectedErpType = createSelector(
   getUserAuthState,
   (state) => state.selectedErpType
+);
+
+export const getSettingsPreference = createSelector(
+  getUserAuthState,
+  (state) => state.preference
 );

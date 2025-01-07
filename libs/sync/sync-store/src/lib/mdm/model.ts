@@ -303,7 +303,7 @@ export interface ErpFileUploadRequest {
   workspaceId: string;
   params: {
     syncType: string;
-    erpSystemCode: 'CUSTOM' | 'TALLY';
+    erpSystemCode: string;
     companyCode: string;
   };
   body: FormData;
@@ -337,6 +337,12 @@ export interface ListErpUploadsResponseRecord {
   status: ListErpUploadsStatus;
   columnMappingDetails: ColumnMappingDetails;
   erpSystemCode: string;
+  entityTypeStats: {
+    [key: string]: {
+      totalRecords: string;
+      processedRecords: string;
+    };
+  };
 }
 
 export interface ColumnMappingDetails {
@@ -353,6 +359,11 @@ export enum ListErpUploadsStatus {
   COLUMN_MAPPING_FOUND = 'COLUMN_MAPPING_FOUND',
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
   FAILED = 'FAILED',
+  ANALYSED = 'ANALYSED',
+  TRANSFORMED = 'TRANSFORMED',
+  SUCCESSFUL = 'SUCCESSFUL',
+  SENTTOQUEUE = 'SENT_TO_QUEUE',
+  SKIPPED = 'SKIPPED',
 }
 
 export interface ErpUploadBatchDetailsResponse {
@@ -800,4 +811,61 @@ export interface ListData {
   type: string;
   required: boolean;
   error: boolean;
+}
+
+export interface BulkImportDataRequestUpload{
+  params : {
+  entity: string,
+  erpSystemCode : string,
+  sellerWorkspaceId : string,
+  erpSyncBatchId: string,
+  }
+  body?: {
+    in?: {
+      customerFirmName?: string[];
+      mapping_status?: string[];
+      upload_status?: string[];
+      transactionType?: string[];
+    };
+    date?: {
+      transactionDate?: TransactionDate;
+      dueDate?: TransactionDate;
+    };
+  };
+}
+
+
+export interface BulkImportDataResponseUpload {
+  records: BulkImportDataRecord[];
+  mappingStatusAndCounts?: {
+    EXISTING: number;
+    MAPPING_FOUND: number;
+    MAPPED_PARTIALLY: number;
+    MAPPING_NOT_FOUND: number;
+    null: number;
+  };
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  totalRecords: number;
+  processedRecords: number;
+  notProcessedRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  status: BulkImportStatus;
+  entity: string;
+  companyCode: string;
+  workspaceId: string;
+  reprocessCount: number;
+  fileName: string;
+  parentUploadBatches: any;
+  erpSyncBatchId: string;
+  startRecord: number;
+  endRecord: number;
+
+  mapping_status?: BulkRecordMappingStatus[];
+  upload_status?: string[];
+  customerFirmName?: string[];
+  transactionType?: string[];
+  dateFilter?: string[];
 }

@@ -7,12 +7,18 @@ import {
   useResendOTPMutation,
   useSendOTPMutation,
   useVerifyOTPMutation,
+  useLazyGetWorkspaceQuery,
+  useAppSelector,
+  getIsAuthenticated,
+  dispatch,
+  onAuthSuccess,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [inputValue, setInputValue] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [otpStep, setOtpStep] = useState<boolean>(false);
@@ -24,8 +30,10 @@ export const Login: React.FC = () => {
   const [post, response] = useSendOTPMutation();
   const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
   const [resendotp, resendOtpResponse] = useResendOTPMutation();
+  const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
+  const [userPref, setUserPref] = useState({});
+  console.log('auth', isAuthenticated);
 
-  const [channel, setChannel] = useState<string>('');
   const onSubmit = () => {
     isMobile
       ? post({ authChannel: 'mobile', mobile: `091${value}` })
@@ -56,13 +64,12 @@ export const Login: React.FC = () => {
     }
   };
 
-  const handleVerifyAndLogin = async () => {
+  const handleVerifyAndLogin = () => {
     if (!otp || otp.length !== 4 || isNaN(Number(otp))) {
       setOtpError('Please enter a valid 4-digit OTP.');
       return;
     }
 
-    const mfaStatus = false;
     const payload = {
       otp: otp,
     };
@@ -81,6 +88,20 @@ export const Login: React.FC = () => {
       });
     }
   };
+
+  useEffect(() => {
+    if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
+      fetchWorkspaces();
+      // @ts-ignore
+      window.electron
+        .setPreferences({
+          ...userPref,
+          userData: { ...verifyOtpResponse?.data },
+        })
+        .then((res) => console.log(res));
+    }
+  }, [verifyOtpResponse]);
+
   const mobileNumberRegex = /^[0-9]{10}$/;
   const handleChange = (e: any) => {
     const text = e.target.value;
@@ -106,16 +127,12 @@ export const Login: React.FC = () => {
   }, [inputValue]);
 
   useEffect(() => {
-    const otp = response?.isSuccess && (response?.data?.mobile?.otp || response?.data?.email?.otp);
+    const otp =
+      response?.isSuccess &&
+      (response?.data?.mobile?.otp || response?.data?.email?.otp);
     if (otp) {
       setOtp(otp.toString());
       setOtpStep(true);
-      // eslint-disable-next-line no-unsafe-optional-chaining
-      const sendMobileVerifyOtp = response?.data?.mobile?.otp?.toString();
-      const sendVerifyOtp = sendMobileVerifyOtp
-        ? sendMobileVerifyOtp
-        : response?.data?.email?.otp?.toString();
-      setOtp(sendVerifyOtp);
     }
   }, [response]);
 
@@ -125,6 +142,41 @@ export const Login: React.FC = () => {
     }
   }, [verifyOtpResponse]);
 
+  useEffect(() => {
+    const submitOnEnter = (event: any) => {
+      if (event.key === 'Enter') {
+        if (!otpStep) {
+          onSubmit();
+        } else {
+          handleVerifyAndLogin();
+        }
+      }
+    };
+    document.addEventListener('keydown', submitOnEnter);
+    return () => {
+      document.removeEventListener('keydown', submitOnEnter);
+    };
+  }, [
+    otpStep,
+    workspacesResponse,
+    verifyOtpResponse,
+    value,
+    isMobile,
+    inputValue,
+  ]);
+
+  useEffect(() => {
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
+      setUserPref(pref);
+      if (pref?.userData?.workspaceId) {
+        dispatch(onAuthSuccess(pref?.userData));
+        navigate('/home');
+      }
+    });
+  }, []);
+
   return (
     <div className="loginpage_sec">
       <div className="login_left">
@@ -132,7 +184,7 @@ export const Login: React.FC = () => {
           <img src={ZO_SYNC_JPGS.LoginBanner} alt="Banner" />
           <h3>Distributor Order Sets</h3>
           <p>
-            ZöTok can do wonders to help your distributors collect orders from
+            ZöTok can do wonders to help your distributors to collect orders from
             retailers through Whatsapp. Retailers can stay on Whatsapp for
             ordering, invoices, payments, etc., while distributors use the ZöTok
             app.
@@ -148,13 +200,14 @@ export const Login: React.FC = () => {
           </div>
           <h2>Welcome to ZöTok!</h2>
           <div className="content">
-            Transforming Conversations into Commerce! Let's get started!
+            Transforming Conversations into Commerce! <br /> Let's get started!
           </div>
+
           <p className="label">
             Mobile Number / Email Id <span style={{ color: '#ff0000' }}>*</span>
           </p>
           <TextField
-            placeholder=" Enter Number / Email Id"
+            placeholder=" Enter Mobile Number / Email Id"
             value={inputValue}
             prefix={'91'}
             inputProps={{
@@ -232,7 +285,6 @@ export const Login: React.FC = () => {
               </button>
             </div>
           )}
-
           <div className="policy_sec">
             <p>
               <a href="#">Privacy Policy</a> and{' '}

@@ -54,6 +54,7 @@ export interface TopHeaderProps {
   onAddIconClick?: (() => void) | false;
   onshowCallClick?: (() => void) | false;
   onMarkAsReadClick?: (() => void) | false;
+  onImageSearchClick?: (() => void) | false;
   onShowLoader?: boolean;
   onPlusIconPress?: (() => void) | false;
   onCrossPress?: (() => void) | false;
@@ -90,6 +91,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onCheckIconClick,
   onshowCallClick,
   onMarkAsReadClick,
+  onImageSearchClick,
   onShowLoader,
   onPlusIconPress,
   onCrossPress,
@@ -277,6 +279,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <SVGS.SearchIconBold />
               </TouchableOpacity>
             )}
+            {onImageSearchClick && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+                onPress={() => onImageSearchClick?.()}
+              >
+                <SVGS.PlusImage />
+              </TouchableOpacity>
+            )}
             {onAddIconClick && (
               <TouchableOpacity
                 activeOpacity={0.7}
@@ -294,19 +305,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 >
                   {Strings.ADD}
                 </Text>
-              </TouchableOpacity>
-            )}
-            {onCalendarClick && (
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => onCalendarClick?.()}
-              >
-                <Icon
-                  name="calendar"
-                  type="antdesign"
-                  size={22}
-                  color={colors['lightTheme'].black}
-                />
               </TouchableOpacity>
             )}
             {onFilterClick && (
@@ -327,6 +325,19 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   />
                 )}
                 <SVGS.FilterIconBold />
+              </TouchableOpacity>
+            )}
+            {onCalendarClick && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => onCalendarClick?.()}
+              >
+                <Icon
+                  name="calendar"
+                  type="antdesign"
+                  size={22}
+                  color={colors['lightTheme'].black}
+                />
               </TouchableOpacity>
             )}
             {onReorderClick && (

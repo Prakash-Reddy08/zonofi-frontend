@@ -32,8 +32,6 @@ import {
   PaymentInvoiceData,
   invoiceArraySchema,
   ImageFileExtentions,
-  transformSchema,
-  templateSchemaV2,
   isWeb,
   noIntentTemplateSchema,
   NoIntentTemplate,
@@ -48,6 +46,11 @@ import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
 import { TemplateButtonKeys, TemplateKeys } from '../types';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
+import {
+  getCampaignStatus,
+  getMessageActionsData,
+  getValidTemplate,
+} from '../functions';
 
 interface TemplateButtons {
   text: string;
@@ -81,22 +84,24 @@ const onButtonPress = (
         suggestions,
       })
     );
-  } else {
-    const payload = props as MessageEnvelope;
-    dispatch(
-      updateSelectedMessage({
-        action: type as MessageActionType,
-        envelope: payload,
-        isLoading: true,
-      })
-    );
   }
+  // else {
+  const payload = props as MessageEnvelope;
+  dispatch(
+    updateSelectedMessage({
+      action: type as MessageActionType,
+      envelope: payload,
+      isLoading: true,
+    })
+  );
+  // }
 };
 
 const TemplateButtonsMap = (
   isDistrbutor: boolean,
   props: MessageEnvelope | ButtonPayload,
-  isLoading?: boolean
+  isLoading?: boolean,
+  buttonText?: string
 ): Record<TemplateButtonKeys, TemplateButtons> => ({
   view_order: {
     text: 'View Order',
@@ -107,6 +112,22 @@ const TemplateButtonsMap = (
   upload_invoice: {
     text: 'Upload Invoice',
     onPress: () => onButtonPress(ChatActionType.CREATE_INVOICE, props),
+    condition: !isDistrbutor,
+    permissions: [],
+  },
+  view_campaign: {
+    text: 'View Campaign',
+    onPress: () => onButtonPress(ChatActionType.VIEW_CAMPAIGN, props),
+    condition: !isDistrbutor,
+    permissions: [],
+  },
+  create_order: {
+    text: buttonText || 'Create Order',
+    onPress: () =>
+      onButtonPress(
+        isWeb() ? ChatActionType.SEND_ORDERS : ChatActionType.CREATE_ORDER,
+        props
+      ),
     condition: !isDistrbutor,
     permissions: [],
   },
@@ -644,7 +665,10 @@ const getCampaignParams = (
   };
 };
 
-const getTemplateKey = (status: string): TemplateKeys | undefined => {
+const getTemplateKey = (
+  status: string,
+  templateName?: string
+): TemplateKeys | undefined => {
   switch (status.toLowerCase()) {
     case 'addingitems':
       return 'new_order_created';
@@ -672,61 +696,10 @@ const getTemplateKey = (status: string): TemplateKeys | undefined => {
     case MessageType.ISSUE.toLowerCase():
       return 'media';
     default:
+      if (templateName?.includes('campaign')) return 'campaign';
+      if (templateName?.includes('order')) return 'new_order_created';
       return undefined;
   }
-};
-
-const replaceLinkInTemplate = (
-  template: MsgTemplate,
-  link?: string
-): MsgTemplate => {
-  // Create a new template object by mapping over its values
-  const newTemplate = Object.fromEntries(
-    Object.entries(template).map(([key, templateItem]) => {
-      const newParams = templateItem.params.map((param) => {
-        const newParameters = param.parameters.map((parameter) => {
-          if (parameter.type === 'image' && parameter.image) {
-            const currentLink = parameter.image.link;
-            return {
-              ...parameter,
-              image: { ...parameter.image, link: link || currentLink },
-            };
-          }
-          if (parameter.type === 'document' && parameter.document) {
-            const currentLink = parameter.document.link;
-            return {
-              ...parameter,
-              document: { ...parameter.document, link: link || currentLink },
-            };
-          }
-          return parameter;
-        });
-
-        return {
-          ...param,
-          parameters: newParameters,
-        };
-      });
-
-      return [key, { ...templateItem, params: newParams }];
-    })
-  );
-
-  return newTemplate;
-};
-
-const getValidTemplate = (
-  template: MsgTemplate,
-  mediaLink?: string
-): MsgTemplate => {
-  let result: MsgTemplate = template;
-  if (messageTemplateSchema.safeParse(template).success) {
-    result = template;
-  } else if (templateSchemaV2.safeParse(template).success) {
-    result = transformSchema.parse(template) as MsgTemplate;
-  }
-  if (mediaLink) result = replaceLinkInTemplate(result, mediaLink);
-  return result;
 };
 
 const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
@@ -757,7 +730,7 @@ const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message, channel: channelId } = envelope || {};
+  const { message, channel: channelId, timetoken, actions } = envelope || {};
 
   const {
     template: originalTemplate = {},
@@ -767,6 +740,7 @@ export const useGetTemplateFromData = (
     media = [],
     inviteId,
     sType,
+    intent,
   } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
@@ -779,7 +753,16 @@ export const useGetTemplateFromData = (
   const text = textSchema.safeParse(msgText).success ? msgText : '';
   const msgData = data as any;
   const msgCustomerId = msgData?.inviteId || inviteId || customerId || '';
-  const type = mType === MessageType.ISSUE ? sType || mType : mType;
+  const type =
+    (mType === MessageType.TYPEBOT
+      ? intent
+      : mType === MessageType.ISSUE
+      ? sType || mType
+      : mType) || MessageType.TEXT;
+
+  const userStatusMap = getMessageActionsData(actions, 'status');
+  const orderStatusMap = getMessageActionsData(actions, 'orderStatus');
+  const statusMap = { ...orderStatusMap, ...userStatusMap };
 
   const buttonPropsMap: Record<
     TemplateButtonKeys,
@@ -799,6 +782,14 @@ export const useGetTemplateFromData = (
     view_invoice: {
       customerId: msgCustomerId,
       entityId: msgData?.invoiceId,
+    },
+    view_campaign: {
+      customerId: msgCustomerId,
+      entityId: msgData?.id,
+    },
+    create_order: {
+      customerId: msgCustomerId,
+      entityId: msgData?.id,
     },
     download_invoice: envelope,
     confirm_payment: envelope,
@@ -829,12 +820,14 @@ export const useGetTemplateFromData = (
 
   const getButtons = (templateName: string) => {
     if (templateName in TemplateTypeButtonsMap) {
-      const buttons = TemplateTypeButtonsMap[templateName as TemplateKeys].map(
+      const tmpName = templateName as TemplateKeys;
+      const buttons = TemplateTypeButtonsMap[tmpName].map(
         (x) =>
           TemplateButtonsMap(
             loggedInUserType === 'distributor',
             buttonPropsMap[x],
-            action === x && isLoading
+            action === x && isLoading,
+            getCampaignStatus(tmpName, statusMap)?.text
           )[x]
       );
       return buttons.filter(
@@ -854,12 +847,17 @@ export const useGetTemplateFromData = (
       ? isArray(msgData.invoice)
         ? 'requestWithInvoice'
         : 'requestWithoutInvoice'
-      : [MessageType.PAYMENT, MessageType.ORDER].includes(type)
+      : msgData.status &&
+        [MessageType.PAYMENT, MessageType.ORDER].includes(type)
       ? msgData.status?.toLowerCase()
       : type?.toLowerCase()
-    : undefined;
-
-  const templateName = msgType ? getTemplateKey(msgType) : undefined;
+    : type?.toLowerCase();
+  const tmpName: string | undefined =
+    Object.keys(originalTemplate)?.length === 1
+      ? Object.keys(originalTemplate)?.[0]
+      : originalTemplate?.name || undefined;
+  const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
+  console.log(timetoken, { msgType, type, tmpName, templateName });
 
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
@@ -885,7 +883,8 @@ export const useGetTemplateFromData = (
     const mediaLink = media?.[0]?.cUrl;
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
-      mediaLink
+      mediaLink,
+      templateName
     );
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = templateName ?? Object.keys(template)?.[0];

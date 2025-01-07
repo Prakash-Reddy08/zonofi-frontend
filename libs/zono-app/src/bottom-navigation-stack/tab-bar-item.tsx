@@ -23,6 +23,7 @@ const RouteIcons: Record<string, string> = {
   [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]: SVGS.Buy,
   [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS.Daybook,
   [ZONOAPPROUTES.OFFERS_SCREEN]: SVGS.OfferIcon,
+  [ZONOAPPROUTES.PROMOTION_LIST_SCREEN]: SVGS.Promotion,
 };
 
 export const TabBarItem: React.FC<TabBarItemProps> = ({
@@ -42,7 +43,8 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
     [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]:
       loggedInUserType === 'distributor',
     [ZONOAPPROUTES.DAYBOOK_SCREEN]: loggedInUserType !== 'distributor',
-    [ZONOAPPROUTES.OFFERS_SCREEN]: loggedInUserType !== 'sales',
+    [ZONOAPPROUTES.OFFERS_SCREEN]: loggedInUserType === 'distributor',
+    [ZONOAPPROUTES.PROMOTION_LIST_SCREEN]: loggedInUserType !== 'distributor',
   };
   if (!RoutesToRender[routeName]) return null;
   const SVG = RouteIcons[routeName] as any;

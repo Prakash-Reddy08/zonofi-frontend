@@ -78,7 +78,7 @@ export const OnboardingScreen: React.FC = () => {
           getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
         phoneNumber: getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone,
       });
-    } else {
+    } else if (inviteDetails?.inviteDetails?.gstin) {
       getWorkspaceByGST({
         gstNumber: inviteDetails?.inviteDetails?.gstin,
       });
@@ -175,7 +175,7 @@ export const OnboardingScreen: React.FC = () => {
     }
   };
 
-  const onError = (errMsg) => {
+  const onError = (errMsg: string) => {
     setErrorMessage(errMsg);
     setScreen('error');
   };

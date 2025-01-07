@@ -6,7 +6,7 @@ import {
   getAllFolders,
   getSelectedPrincipalAccount,
   getUserData,
-  getWorkspace,
+  getWorkspaceId,
   useAppSelector,
   useMoveFolderMutation,
 } from '@zonofi/seller-rtk-store';
@@ -32,7 +32,7 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
   const [moveFolder, moveFolderResponse] = useMoveFolderMutation();
   const inviteId = useAppSelector(getUserData).inviteId || '';
 
-  const workspaceId = useAppSelector(getWorkspace).id;
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const validationError = !folderName && createClicked;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);

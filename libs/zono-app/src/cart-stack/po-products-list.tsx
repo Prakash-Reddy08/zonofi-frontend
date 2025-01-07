@@ -9,7 +9,7 @@ import { PoFileTemplateStatus } from '../types';
 interface PoProductsListProps {
   data: POLines[];
   poFileId: string;
-  freshDeskTicketId?: number;
+  freshDeskTicketId?: number | string;
   onDeletePress: (val: POLines[]) => void;
   importSource: string;
   onInfoModalOpenPress?: (val: any) => void;
@@ -50,6 +50,7 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
                 ? item?.quantity
                 : 0,
             modeOfOrder: importSource,
+            productVariantId: item?.productVariantId,
           };
           return (
             <PoDetailsProductListItem

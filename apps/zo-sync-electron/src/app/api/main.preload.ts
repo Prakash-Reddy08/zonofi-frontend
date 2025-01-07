@@ -3,4 +3,16 @@ import { contextBridge, ipcRenderer } from 'electron';
 contextBridge.exposeInMainWorld('electron', {
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),
   platform: process.platform,
+  getStockItems: async (payload) =>
+    ipcRenderer.invoke('getStockItems', payload),
+  getCustomers: async (payload) => ipcRenderer.invoke('getCustomers', payload),
+  getVouchers: async (payload) => ipcRenderer.invoke('getVouchers', payload),
+  getCompanies: async (payload) => ipcRenderer.invoke('getCompanies', payload),
+  selectFolder: async () => ipcRenderer.invoke('selectFolder'),
+  getLocalFiles: async (payload) => ipcRenderer.invoke('getLocalFiles', payload),
+  moveLocalFiles: async (payload) => ipcRenderer.invoke('moveLocalFiles', payload),
+  getActiveCompanies: async (payload) => ipcRenderer.invoke('getActiveCompanies', payload),
+  getPreferences: async () => ipcRenderer.invoke('getPreferences'),
+  setPreferences: async (payload) =>
+    ipcRenderer.invoke('setPreferences', payload),
 });

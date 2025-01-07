@@ -127,7 +127,9 @@ export const ChatDrawerForViewCampaign: React.FC<
       },
       body: {
         ...(status ? { status } : {}),
-        ...(imagePreview ? { imagePreview } : {}),
+        ...(imagePreview
+          ? { imagePreview }
+          : { imagePreview: ['LIST', 'GALLERY'] }),
         ...(type ? { type } : {}),
       },
     });
@@ -305,6 +307,7 @@ export const ChatDrawerForViewCampaign: React.FC<
       <ChatDetailsHeader
         onClose={onCloseActionDrawer}
         setActiveScreen={setActiveScreen}
+        showBackIcon={false}
         clearData={() => {
           clearData('create');
         }}

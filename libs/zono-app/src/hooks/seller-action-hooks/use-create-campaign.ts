@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  store,
   dispatch,
-  getToken,
   showToast,
   CampaignType,
   ErrorVariants,
@@ -12,21 +10,20 @@ import {
   getCurrentChannel,
   removeSelectedIds,
   updateSelectedIds,
+  updatedBuyerSelectedIds,
   useUpdateCampaignMutation,
   updateCampaignsProductData,
   usePublishCampaignMutation,
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsV2Query,
-  updatedBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase } from 'lodash';
 import { MediaFile } from '../../types';
-import { getConfigValue } from '@zonofi/common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { transformProductVariants } from './transform-products-variants';
+import { useNewCreateCampaignApi } from './use-create-new-campaign-api';
 
 const imagePickerConfig = {
   cropping: true,
@@ -37,17 +34,24 @@ const imagePickerConfig = {
 
 interface useCreateCampaignProps {
   campaignId: string;
+  isEdit?: boolean;
+  fromScreen?: string;
+  publishDate?: string;
 }
 
-export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
+export const useCreateCampaign = ({
+  campaignId,
+  isEdit = false,
+  fromScreen = '',
+  publishDate = '',
+}: useCreateCampaignProps) => {
   const navigation = useNavigation();
 
   // Redux Selectors
-  const accessToken = getToken(store.getState());
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedIds = useAppSelector(getSelectedIds);
+  const productIds = useAppSelector(getSelectedIds);
   const sendNow = true;
   const imagePreview = 'LIST';
   const { customerId, channelName } = channel || {};
@@ -58,6 +62,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
   const [publishCampaignAPI, publishCampaignAPIResponse] =
     usePublishCampaignMutation();
+  const { createCampaign, isLoading } = useNewCreateCampaignApi();
 
   // Local state management
   const [sendCampaignLoader, setSendCampaignLoader] = useState(false);
@@ -100,7 +105,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
 
   // Fetch Campaign Details
   useEffect(() => {
-    if (!campaignId) return;
+    if (!isEdit || !campaignId) return;
     setEditCampaignLoader(true);
     getCampaignDetails({
       workspaceId,
@@ -139,7 +144,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       })
       .catch(() => showErrorToast())
       .finally(() => setEditCampaignLoader(false));
-  }, [campaignId]);
+  }, [campaignId, isEdit]);
 
   // Clean up selected data on unmount
   useEffect(() => {
@@ -151,63 +156,30 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   }, []);
 
   const onCreateNewCampaign = async () => {
-    setSendCampaignLoader(true);
     const selectedCampaignType = campaignTypeData.find(
       (item) => item.selected
     )?.value;
 
-    const apiUrl = `${getConfigValue(
-      'API_ENDPOINT'
-    )}hub/commerce-v2/campaigns/${workspaceId}?sellerWorkspaceId=${
-      selectedPrincipal?.principalWorkspaceId || workspaceId
-    }`;
-
-    const cntType = mediafile?.type;
-    const filePath = mediafile?.path?.replace('file://', '');
-
-    try {
-      await ReactNativeBlobUtil.fetch(
-        'POST',
-        apiUrl,
-        {
-          Accept: '*/*',
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'multipart/form-data',
-        },
-        [
-          { name: 'name', data: String(inputs.title) },
-          { name: 'description', data: String(inputs.description) },
-          { name: 'type', data: String(selectedCampaignType) },
-          { name: 'sendNow', data: String(sendNow) },
-          { name: 'imagePreview', data: String(imagePreview) },
-          ...selectedIds.map((id) => ({
-            name: 'productVariants[]',
-            data: String(id),
-          })),
-          { name: 'customerIds[]', data: String(customerId) },
-          {
-            name: 'files',
-            filename: `temp.${cntType?.split('/')[1]}`,
-            type: cntType,
-            data: ReactNativeBlobUtil.wrap(String(filePath)),
-          },
-        ]
-      )
-        .then((response) => response.json())
-        .then((result) => {
-          if (!isEmpty(result)) {
-            // @ts-ignore
-            navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-          }
-        })
-        .catch((error) => {
-          showErrorToast();
-        });
-      setSendCampaignLoader(false);
-    } catch (error) {
-      showErrorToast();
-      setSendCampaignLoader(false);
-    }
+    createCampaign(
+      {
+        mediafile: mediafile,
+        inputs: inputs,
+        campaignType: String(selectedCampaignType),
+        productIds: productIds,
+        customerIds: [String(customerId)],
+        sendNow: sendNow,
+        imagePreview: imagePreview,
+      },
+      (response) => {
+        if (!isEmpty(response)) {
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+        }
+      },
+      (error) => {
+        showErrorToast();
+      }
+    );
   };
 
   const onUpdateCampaign = () => {
@@ -223,7 +195,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
         name: inputs.title,
         description: inputs.description,
         type: selectedCampaignType,
-        productVariants: selectedIds,
+        productVariants: productIds,
       },
     })
       .unwrap()
@@ -251,7 +223,10 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
         campaignId: campaignId,
-        customerIds: [customerId ?? ''],
+        ...(customerId ? { customerIds: [customerId] } : {}),
+        ...(fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN
+          ? { sendAll: true }
+          : {}),
       },
     });
   };
@@ -259,11 +234,26 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   useEffect(() => {
     if (publishCampaignAPIResponse.isSuccess) {
       setSendCampaignLoader(false);
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      if (fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: publishDate
+              ? Strings.CAMPIGN_REPUBLISHED
+              : Strings.CAMPAIGN_SENT,
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+      } else {
+        // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      }
     } else if (publishCampaignAPIResponse.isError) {
       setSendCampaignLoader(false);
-      showErrorToast();
+      showErrorToast(publishCampaignAPIResponse?.error?.data?.message);
     }
   }, [publishCampaignAPIResponse]);
 
@@ -306,30 +296,32 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
     return (
       sendCampaignLoader ||
       publishCampaignAPIResponse.isLoading ||
-      getCampaignDetailsResponse.isLoading
+      getCampaignDetailsResponse.isLoading ||
+      isLoading
     );
   }, [
     sendCampaignLoader,
     publishCampaignAPIResponse.isLoading,
     getCampaignDetailsResponse.isLoading,
+    isLoading,
   ]);
 
   return {
-    channel,
-    handleGoBack,
     inputs,
+    channel,
     setInputs,
-    onUploadImagePress,
     mediafile,
+    handleGoBack,
     onRemoveFile,
-    editCampaignLoader,
+    onSendCampaign,
     campaignTypeData,
+    onUpdateCampaign,
+    onUploadImagePress,
+    editCampaignLoader,
     onCampaignTypePress,
     onCreateNewCampaign,
-    onUpdateCampaign,
-    onSendCampaign,
-    allSendCampaignApiLoading,
-    updateCampaignResponse,
     showLockedCustomerMsg,
+    updateCampaignResponse,
+    allSendCampaignApiLoading,
   };
 };

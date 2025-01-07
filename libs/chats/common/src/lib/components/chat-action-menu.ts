@@ -15,6 +15,7 @@ export type ChatActions =
   | 'file'
   | 'media'
   | 'createOrder'
+  | 'createOrderNew'
   | 'uploadInvoice'
   | 'invoice'
   | 'paymentRequest'
@@ -101,6 +102,14 @@ export const useGetChatActions = (
       color: colors.azureishWhite,
       disabled: isMember,
     },
+    createOrderNew: {
+      title: 'Create Order New',
+      icon: 'CreateOrder',
+      onPress: () => actionPress(ChatActionType.CREATE_ORDER),
+      color: colors.azureishWhite,
+      disabled: isMember,
+      hideInMobile: true,
+    },
     dispatch: {
       title: 'Upload Dispatch Note',
       icon: 'Dispatch',
@@ -123,7 +132,7 @@ export const useGetChatActions = (
       color: colors.lavender,
       disabled: isMember,
       hideInMobile: true,
-      hideInWeb: true,
+      hideInWeb: false,
     },
     invoice: {
       title: 'Send Invoices',

@@ -22,7 +22,7 @@ import {
   updateAllSelectedItem,
   updateCategoriesChipList,
   useAppSelector,
-  useLazyListCartQuery,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _, { isUndefined } from 'lodash';
 import { usePagination } from '../helpers';
@@ -74,7 +74,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     }, 2000);
   }, []);
 
-  const [fetchCart] = useLazyListCartQuery();
+  const [fetchCart] = useLazyGetCartQuery();
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
@@ -146,8 +146,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     ) {
       fetchCart({
         workspaceId: String(selectedPrincipal?.principalWorkspaceId),
-        body: {
-          customerId: selectedPrincipal?.inviteId,
+        params: {
+          sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || '',
+          customerId: selectedPrincipal?.inviteId || '',
           includeActiveOrders: true,
           includeSummary: true,
         },
@@ -291,7 +292,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       {totalManualSkuCounts > 0 && (
         <ViewCart
           totalSkuCounts={totalManualSkuCounts}
-          totalOrderValue={totalManualOrderValue}
+          totalOrderValue={totalManualOrderValue?.toFixed(2)}
           schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
           onPress={navigateToCart}
           disabled={totalManualSkuCounts === 0}

@@ -154,8 +154,9 @@ export const AddMembersTable: React.FC<AddMembersTableProps> = ({
   ];
 
   const workspaceId = useAppSelector(getWorkspaceId);
-  const userId = useAppSelector(getUser).id;
-  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const user = useAppSelector(getUserData);
+  const userId = user?.id;
+  const inviteId = user?.inviteId;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const handleChangeMemberRole = (roleSlug: string, memberId: string) => {

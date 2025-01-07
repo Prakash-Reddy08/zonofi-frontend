@@ -43,27 +43,27 @@ export const useApplyThreadsFilter = ({ selectedThread }: Params) => {
     React.useState<boolean>(false);
   const [isAnyCustomerFilter, setIsAnyCustomerFilter] =
     React.useState<boolean>(false);
-  const customerThreads = Object.values(useAppSelector(getCustomerThreads))
+
+  const customerThreads = useAppSelector(getCustomerThreads)
     .filter((thread) =>
       isAnyCustomerFilter
-        ? customerFilterIds.find((id) => id === thread.id)
+        ? customerFilterIds?.find((id) => id === thread.id)
         : true
     )
     .filter((thread) =>
       unreadFilter ? unReadMessagesCount?.[thread?.id]?.count > 0 : true
     );
 
-  const issueThreads = Object.values(useAppSelector(getIssueThreads))
+  const issueThreads = useAppSelector(getIssueThreads)
     .filter((thread) =>
-      isAnyIssueFilter ? issueFilterIds.find((id) => id === thread.id) : true
+      isAnyIssueFilter ? issueFilterIds?.find((id) => id === thread.id) : true
     )
     .filter((thread) =>
       unreadFilter ? unReadMessagesCount?.[thread?.id]?.count > 0 : true
     );
 
-  const groupThreads = Object.values(useAppSelector(getGroupThreads)).filter(
-    (thread) =>
-      unreadFilter ? unReadMessagesCount?.[thread?.id]?.count > 0 : true
+  const groupThreads = useAppSelector(getGroupThreads).filter((thread) =>
+    unreadFilter ? unReadMessagesCount?.[thread?.id]?.count > 0 : true
   );
 
   const handlePost = (payload: ApplyThreadsFilterBodyRequest) => {

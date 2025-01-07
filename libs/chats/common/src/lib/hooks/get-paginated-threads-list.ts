@@ -1,11 +1,10 @@
 import {
   ChannelDetails,
   dispatch,
-  getUserData,
+  getUserId,
   store,
   updateUnreadMessageCount,
   upsertChannel,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useMemo, useRef } from 'react';
 import { ChannelCustomType, ChannelMetaData } from '../types';
@@ -30,18 +29,24 @@ interface UnreadMessageCount {
 }
 type UnreadMessageCountEntry = Record<string, UnreadMessageCount>;
 type NextPageToken = Record<ChannelCustomType, string | undefined>;
+type HasNextPage = Record<ChannelCustomType, boolean>;
 
 export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   const pubnub = usePubNub();
-  const uuid = getUserData(store.getState())?.id;
-  const loggedInUserType = useGetLoggedInUserType();
-  const isDistributor = loggedInUserType === 'distributor';
+  const uuid = getUserId(store.getState());
+
   const nextPageTokenRef = useRef<NextPageToken>({
     customerthread: undefined,
     issuethread: undefined,
     groupthread: undefined,
+    all: undefined,
   });
-  const hasNextPageRef = useRef<boolean>(true);
+  const hasNextPageRef = useRef<HasNextPage>({
+    customerthread: true,
+    issuethread: true,
+    groupthread: true,
+    all: true,
+  });
   const channelDataRef = useRef<ChannelDataEntry>({});
   const unreadCountInputDataRef = useRef<ChannelUnreadCountEntry>({
     channels: [],
@@ -52,7 +57,10 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   const filter = useMemo(() => {
     const constantFilter = `channel.custom.title != "" || channel.custom.title == "zo.ai"`;
     const exceptInbound = `channel.id != "${uuid}_inbound_v1"`;
-    const filterType = `channel.custom.type == "${type}"`;
+    const filterType =
+      type === 'all'
+        ? `channel.custom.type LIKE "*thread"`
+        : `channel.custom.type == "${type}"`;
     return `(${filterType}) && ${constantFilter} && (${exceptInbound})`;
   }, [type, uuid]);
 
@@ -70,10 +78,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
       } as ChannelMetaData;
 
       const channelId = channel.id;
-      const channelMetadata = formatChannelMetaData(
-        channelCustom,
-        isDistributor
-      );
+      const channelMetadata = formatChannelMetaData(channelCustom);
       channelDataRef.current[channelId] = channelMetadata;
       if (!unreadCountInputDataRef.current.channels.includes(channelId)) {
         const { type, title } = channelCustom;
@@ -86,7 +91,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
         unreadCountInputDataRef.current.metadata[channelId] = metadata;
       }
     },
-    [isDistributor]
+    []
   );
 
   const fetchUnreadMessageCount = useCallback(async () => {
@@ -141,7 +146,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
     });
 
     if (response.status !== 200 || !response?.data?.length) {
-      hasNextPageRef.current = false;
+      hasNextPageRef.current[type] = false;
       return;
     }
 
@@ -163,5 +168,5 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
     }
   }, [fetchUnreadMessageCount, filter, processChannelData, pubnub, type, uuid]);
 
-  return { fetchChannelMetadata, hasNextPage: hasNextPageRef.current };
+  return { fetchChannelMetadata, hasNextPage: hasNextPageRef.current[type] };
 };

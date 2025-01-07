@@ -1,3 +1,5 @@
+import { BannerProps } from './interface';
+
 export type ThreadInfo =
   | undefined
   | { threadId: string; timetoken: string; latestMessageTimeToken: string };
@@ -21,6 +23,8 @@ export type TemplateKeys =
 export type TemplateButtonKeys =
   | 'view_order'
   | 'upload_invoice'
+  | 'view_campaign'
+  | 'create_order'
   | 'view_invoice'
   | 'download_invoice'
   | 'confirm_payment'
@@ -31,4 +35,13 @@ export type TemplateButtonKeys =
 export type ChannelCustomType =
   | 'customerthread'
   | 'groupthread'
-  | 'issuethread';
+  | 'issuethread'
+  | 'all';
+
+export type BannerTypeKeys =
+  | 'impression'
+  | 'engaged'
+  | 'order_draft'
+  | 'order_submitted';
+
+export type BannerData = Record<BannerTypeKeys, BannerProps>;

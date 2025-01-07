@@ -133,7 +133,7 @@ export const campaginsApi = Api.injectEndpoints({
         return {
           url: `/hub/commerce-v2/campaigns/customers/${workspaceId}`,
           method: 'GET',
-          params: params,
+          params: { ...params, random: Math.random() },
         };
       },
     }),
@@ -246,6 +246,12 @@ export const campaginsApi = Api.injectEndpoints({
             'name',
             'false'
           ).filter((x: any) => x.value);
+          dispatch(
+            addListInputItems({
+              inputItems: statusList,
+              key: ListInputItemOptions.promotionsbyStatus,
+            })
+          );
 
           const imagePreviewList = mapDataToInputItems(
             imagePreviewArray,
@@ -253,6 +259,12 @@ export const campaginsApi = Api.injectEndpoints({
             'name',
             'false'
           ).filter((x: any) => x.value);
+          dispatch(
+            addListInputItems({
+              inputItems: imagePreviewList,
+              key: ListInputItemOptions.promotionsbyMode,
+            })
+          );
 
           const typeList = mapDataToInputItems(
             typeArray,
@@ -260,6 +272,12 @@ export const campaginsApi = Api.injectEndpoints({
             'name',
             'false'
           ).filter((x: any) => x.value);
+          dispatch(
+            addListInputItems({
+              inputItems: typeList,
+              key: ListInputItemOptions.promotionsbyType,
+            })
+          );
 
           dispatch(
             updateSiftByScreen({

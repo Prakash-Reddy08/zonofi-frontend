@@ -13,7 +13,7 @@ import {
   dispatch,
   getAllFolders,
   getUserData,
-  getWorkspace,
+  getWorkspaceId,
   updateCurrentChannel,
   useAppSelector,
   useCreateChannelMutation,
@@ -45,7 +45,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
 
   const [createChannel, createChannelResponse] = useCreateChannelMutation();
   const inviteId = useAppSelector(getUserData).inviteId;
-  const workspaceId = useAppSelector(getWorkspace).id;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const sellerWorkspaceId = selectedPrincipal.workspaceId;
@@ -163,9 +163,6 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
     folderList,
     props?.selectedFolderIdForCreateChannel || ''
   );
-
-  console.log('channelPathMetaData: ', channelPathMetaData);
-  console.log('props: ', props);
 
   const renderPath = () => {
     return (

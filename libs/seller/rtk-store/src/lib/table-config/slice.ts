@@ -102,6 +102,7 @@ import {
   customerReportsConfig,
   cfaReportsConfig,
   cfaOrderReportConfig,
+  cfaCustomerOrderReportConfig,
   customerOrderReportConfig,
   schedulerConfig,
   orderDetailsReportConfig,
@@ -111,14 +112,10 @@ import {
   InvoiceReportConfig,
   salesTeamCheckInReportConfig,
   paymentReportConfig,
-  chatActionCreateOrderConfig
+  chatActionCreateOrderConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
-
-
-
-
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
 interface TableConfig {
@@ -181,7 +178,7 @@ export const initialTableConfigState: TableConfig = {
     cfaTeamInvites: cfaTeamInvitesConfig,
     principalTeamInvites: principalTeamInvitesConfig,
     ledger: ledgerConfig,
-    
+
     returnsDraft: returnsDraftConfig,
     principalInvoice: principalInvoiceConfig,
     customerInvoice: customerInvoiceConfig,
@@ -213,7 +210,7 @@ export const initialTableConfigState: TableConfig = {
     bulkProductUpload: bulkProductUploadConfig,
     bulkInvoiceUpload: bulkInvoiceUploadConfig,
     principalUser: principalUserConfig,
-    mappingReport:mappingReportConfig,
+    mappingReport: mappingReportConfig,
     chatActionCreateInvoice: chatActionCreateInvoiceConfig,
     chatActionSendPrices: chatActionSendPricesConfig,
     chatActionSendPricesEdit: chatActionSendPricesEditConfig,
@@ -242,13 +239,14 @@ export const initialTableConfigState: TableConfig = {
     customerReports: customerReportsConfig,
     customerOrderReport: customerOrderReportConfig,
     cfaOrderReport: cfaOrderReportConfig,
+    cfaCustomerOrderReport: cfaCustomerOrderReportConfig,
     scheduler: schedulerConfig,
     orderDetailsReport: orderDetailsReportConfig,
     customerPerformanceReport: CustomerPerformanceReportConfig,
     productPerformanceReport: ProductPerformanceReportConfig,
     salesLeaderboardReport: salesLeaderboardReportConfig,
     invoiceReport: InvoiceReportConfig,
-    salesTeamCheckInReport:  salesTeamCheckInReportConfig,
+    salesTeamCheckInReport: salesTeamCheckInReportConfig,
     paymentReport: paymentReportConfig,
   },
 };

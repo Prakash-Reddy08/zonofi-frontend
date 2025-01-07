@@ -65,7 +65,7 @@ export const ContactToCustomerListComponent: React.FC<
       dispatch(updatedBuyerSelectedIds(null));
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
-        screen: ZONOAPPROUTES.CREATE_CAMPAIGN__SCREEN,
+        screen: ZONOAPPROUTES.CREATE_CAMPAIGN_SCREEN,
         params: {
           isNewCampaign: true,
         },
@@ -119,6 +119,7 @@ export const ContactToCustomerListComponent: React.FC<
               datalength={sectionLength}
               onCustomerPress={onCustomerPress}
               showSelection
+              containerStyle={{ elevation: 2, marginHorizontal: 16 }}
             />
           );
         }}
@@ -131,7 +132,7 @@ export const ContactToCustomerListComponent: React.FC<
                 ? selectedCustomerIds?.length
                 : `0${selectedCustomerIds?.length}`
             } ${
-              selectedCustomerIds?.length > 9
+              selectedCustomerIds?.length > 1
                 ? Strings.CUSTOMERS
                 : Strings.CUSTOMER
             }`}

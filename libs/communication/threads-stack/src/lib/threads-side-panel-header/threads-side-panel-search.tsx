@@ -25,8 +25,6 @@ import {
   ThreadSearchView,
 } from '../thread-search-view';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { color } from '@mui/system';
-import { black } from 'react-native-paper/lib/typescript/styles/colors';
 
 export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -50,18 +48,30 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
     };
   }, []);
 
+  // calling the search query api
+  React.useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      searchThreads({
+        searchKey: searchText,
+        sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+      });
+    }, 300);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchText, searchThreads, sellerWorkSpaceId, workSpaceId]);
+
   const onCreateThread = (inviteId: string) => {
     createThread({ sellerWorkspaceId: workSpaceId, inviteIds: [inviteId] });
   };
 
   // calling the search query api
-  React.useEffect(() => {
-    searchText.length >= 2 &&
-      searchThreads({
-        searchKey: searchText,
-        sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
-      });
-  }, [searchThreads, sellerWorkSpaceId, searchText, workSpaceId]);
+  // React.useEffect(() => {
+  //   searchText.length >= 2 &&
+  //     searchThreads({
+  //       searchKey: searchText,
+  //       sellerWorkspaceId: sellerWorkSpaceId || workSpaceId,
+  //     });
+  // }, [searchThreads, sellerWorkSpaceId, searchText, workSpaceId]);
 
   // For Add Member UI in the search list
   const AddMemberObj: ThreadSearchItemProps = {
@@ -114,7 +124,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
 
   // getting the API response for CUSTOMER THREAD and converting the as per the UI props
   const customerThread: ThreadSearchItemProps[] =
-    response?.data?.customerThread?.map((thread) => ({
+    response?.data?.customerThreads?.map((thread) => ({
       icon: (
         <Avatar size={32} title={thread.channelName || thread.companyName} />
       ),
@@ -152,7 +162,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
 
   // getting the API response for THREADS and converting the as per the UI props.
   const Threads: ThreadSearchItemProps[] =
-    response?.data?.threads.map((thread) => ({
+    response?.data?.groupsAndIssueThreads?.map((thread) => ({
       icon: <Avatar size={32} title={thread.channelName} />,
       firstDesc: thread.channelName || '-',
       onClick: () => {
@@ -165,11 +175,11 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
 
   // getting the API response for MEMBER THREAD and converting the as per the UI props
   const MemberThread =
-    response?.data?.members?.map((thread) => ({
-      icon: <Avatar size={32} title={thread?.firstName} />,
-      firstDesc: thread?.firstName || '-',
-      secondDesc: thread?.mobile && '+91 ' + thread?.mobile?.substring(3),
-      onClick: () => onCreateThread(thread.teamMemberId || ''),
+    response?.data?.teamMembers?.map((thread) => ({
+      icon: <Avatar size={32} title={thread?.userFirstName} />,
+      firstDesc: thread?.userFirstName   || '-',
+      secondDesc: thread?.userMobile && '+91 ' + thread?.userMobile?.substring(3),
+      onClick: () => onCreateThread(thread.inviteId || ''),
     })) || [];
 
   // getting the reacent search data
@@ -250,7 +260,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
           display: 'flex',
           justifyContent: 'center',
           flex: 1,
-          margin: '10px 12px 10px 16px', 
+          margin: '10px 12px 10px 16px',
           width: 'auto',
           border: '1px solid #5281B0',
           borderRadius: 6,
@@ -261,7 +271,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
         onChange={(e) => {
           setSearchText(e.target.value);
         }}
-        sx={{ ...theme.fontConfig.semiBold, color: '#rgb(36, 43, 53)'}}
+        sx={{ ...theme.fontConfig.semiBold, color: '#rgb(36, 43, 53)' }}
         placeholder="Search"
         startAdornment={
           <InputAdornment
@@ -286,7 +296,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
         }
         onFocus={() => setShowSearchBar(true)}
         onBlur={() => setShowSearchBar(false)}
-        inputProps={{ style: { height: '32px', padding: 0} }}
+        inputProps={{ style: { height: '32px', padding: 0 } }}
       />
       {searchText && <ThreadSearchView searchViewObj={AllThreadDetails} />}
 

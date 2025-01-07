@@ -19,6 +19,7 @@ export enum MessageType {
   CHANNEL_UPDATE = 'CU',
   INTERACTIVE = 'interactive',
   DISPATCH = 'dispatch',
+  TYPEBOT = 'typeBot',
 }
 
 export const ImageFileExtentions = [
@@ -72,6 +73,8 @@ export enum ChatActionType {
   ACCEPT_CUSTOMER = 'Accept and create Customer',
   SEND_TEMPLATE = 'Send Template',
   SEND_CAMPAIGNS = 'Send Campaigns',
+  VIEW_CAMPAIGN = 'View Campaign',
+  CREATE_ORDER = 'Create Order',
   VIEW_ISSUE_THREAD = 'View Issue Thread',
   VIEW_DISPATCH_NOTE = 'View Dispatch Note',
   COLLECT_PAYMENT = 'Collect Payment',

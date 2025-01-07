@@ -2,7 +2,12 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { CartStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
-import { CartScreen, PoDetailsScreen } from '../screens';
+import {
+  CampaignCartScreen,
+  CartScreen,
+  CartSuccessScreen,
+  PoDetailsScreen,
+} from '../screens';
 import {
   getBottomTabBarHeight,
   useAppSelector,
@@ -22,8 +27,18 @@ export const CartStack: React.FC<CartStackProps> = () => {
     <Stack.Navigator>
       <Stack.Screen
         name={ZONOAPPROUTES.CART_SCREEN}
-        component={CartScreen}
+        component={CampaignCartScreen}
         initialParams={{ bottomInsets: bottomInsets }}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CAMPAIGN_CART_SCREEN}
+        component={CampaignCartScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CART_SUCCESS_SCREEN}
+        component={CartSuccessScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen

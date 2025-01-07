@@ -1,5 +1,5 @@
 import React from 'react';
-import { PoFileTemplateStatus } from '../types';
+import { AddToCartVariant, PoFileTemplateStatus } from '../types';
 import { AddToCart, Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { View } from 'react-native';
@@ -23,7 +23,11 @@ export const CartActionButton: React.FC<CartActionButtonProps> = ({
       PoFileTemplateStatus.ORDER_CREATED,
     ] as string[]
   ).includes(status) ? (
-    <AddToCart selectedOrder={selectedOrder} variant="cart" />
+    <AddToCart
+      selectedOrder={selectedOrder}
+      variant={AddToCartVariant.CART}
+      isShowTotalAmount={false}
+    />
   ) : freshDeskTicketId ? (
     <View style={[globalStyles.flexRowAlCenter]}>
       <Text

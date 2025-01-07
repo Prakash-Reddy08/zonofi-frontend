@@ -1,11 +1,13 @@
 import { View } from 'react-native';
-import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
+import {
+  BottomNavigationStackNavProps,
+  THREADS_TABS_ARRAY,
+} from '@zonofi/zono-app';
 import {
   InviteUserType,
   Strings,
   ThreadScreenModalRef,
   ThreadsModalGroup,
-  ThreadsTab,
   ThreadsView,
   TopHeader,
   ZONOAPPROUTES,
@@ -13,9 +15,13 @@ import {
   globalStyles,
   useGetHeaderText,
 } from '@zonofi/zono-app';
-import { DrawerActions } from '@react-navigation/native';
+import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import React from 'react';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import {
+  clearAppliedFilter,
+  dispatch,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 
 export const ThreadsScreen: React.FC<
   BottomNavigationStackNavProps<'ThreadsScreen'>
@@ -24,9 +30,7 @@ export const ThreadsScreen: React.FC<
   const { subHeaderText } = useGetHeaderText();
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
-  const [selectedTab, setSelectedTab] = React.useState<ThreadsTab>(
-    ThreadsTab.CUSTOMER
-  );
+  const [selectedTab, setSelectedTab] = React.useState(0);
 
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
@@ -37,12 +41,14 @@ export const ThreadsScreen: React.FC<
       screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
     });
   };
-  const onNavigateClosedThreads = React.useCallback(() => {
-    // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-      screen: ZONOAPPROUTES.CLOSED_THREAD_SCREEN,
-    });
-  }, []);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
 
   return (
     <>
@@ -71,16 +77,13 @@ export const ThreadsScreen: React.FC<
           onFilterClick={!isDistributor && showFilter}
         />
         <ThreadsView
-          onNavigateClosedThreads={onNavigateClosedThreads}
           selectedTab={selectedTab}
           setSelectedTab={setSelectedTab}
         />
       </View>
       <ThreadsModalGroup
         ref={ref}
-        isSales={!isDistributor}
-        navigation={navigation}
-        selectedTab={selectedTab}
+        selectedTab={THREADS_TABS_ARRAY[selectedTab]}
       />
     </>
   );

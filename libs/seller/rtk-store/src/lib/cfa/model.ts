@@ -71,6 +71,7 @@ export interface CfaRequest {
 }
 
 export interface CfaResponse {
+  totalCount: number;
   startRecord: number;
   endRecord: number;
   totalRecords: number;

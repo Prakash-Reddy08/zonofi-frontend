@@ -20,6 +20,7 @@ import { ProductAssetSubTypeEnum } from '../../types';
 import {
   AddProductCategory,
   AddProductScreenEnum,
+  IAddProduct,
   useAddProductContext,
 } from './add-product-context';
 import {
@@ -109,6 +110,14 @@ export const useAddProductAction = () => {
   const { params } =
     useRoute<RouteProp<SellerActionStackParamList, 'AddProductScreen'>>();
   const isProductDetail = React.useMemo(() => Boolean(params?.id), [params]);
+  const isPriceListFlow = React.useMemo(
+    () => !!params?.isForCurrentCustomer,
+    [params]
+  );
+  const isCampaignFlow = React.useMemo(
+    () => !!params?.isCampaignFlow,
+    [params]
+  );
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -124,14 +133,11 @@ export const useAddProductAction = () => {
     setIsLoading,
     resetFormData,
     selectedCfaWithMOQ,
-    selectedDivisionId,
-    divisionList,
+    selectedDivision,
     setIsRefetchProductDetail,
   } = useAddProductContext();
   const imagesToUpload = images.filter((img) => img.isNew);
-  const selectedDivision = divisionList.find(
-    (item) => item.id === selectedDivisionId
-  );
+
   //api
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
   const [createProduct, createProductResponse] =
@@ -307,7 +313,17 @@ export const useAddProductAction = () => {
           setIsRefetchProductDetail(true);
         } else {
           resetFormData();
-          navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+          if (isCampaignFlow) {
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+              screen: ZONOAPPROUTES.SELECT_PRODUCT_SCREEN,
+              params: {
+                doReload: true,
+              },
+            });
+          } else {
+            navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+          }
         }
       }, 2000);
     }
@@ -318,7 +334,17 @@ export const useAddProductAction = () => {
         } else {
           setIsLoading(false);
           resetFormData();
-          navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+          if (isCampaignFlow) {
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+              screen: ZONOAPPROUTES.SELECT_PRODUCT_SCREEN,
+              params: {
+                doReload: true,
+              },
+            });
+          } else {
+            navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+          }
         }
       }, 2000);
       dispatch(
@@ -333,7 +359,7 @@ export const useAddProductAction = () => {
         })
       );
     }
-  }, [isProductDetail, createProductResponse]);
+  }, [isCampaignFlow, isProductDetail, createProductResponse]);
 
   const uploadScreenButtonPress = () => {
     if (!images.length) {
@@ -346,14 +372,19 @@ export const useAddProductAction = () => {
     }
     if (isProductDetail) {
       addProductCreateHandle();
-    } else {
+    } else if (isPriceListFlow) {
       parseImage();
+    } else {
+      onPushScreen(AddProductScreenEnum.PRODUCT_INFO);
     }
   };
 
   const productInfoScreenButtonPress = () => {
     // validate product form input errors
-    const validationErrors = getValidateProductPayload(product);
+    const validationErrors = getValidateProductPayload(product, [
+      ...(isPriceListFlow ? ['category' as keyof IAddProduct] : []),
+    ]);
+
     if (validationErrors.length) {
       showErrorToast(validationErrors);
     } else {

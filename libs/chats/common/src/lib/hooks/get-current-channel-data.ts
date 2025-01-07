@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import {
   getCurrentChannel,
-  getUserData,
+  getUserId,
   useAppSelector,
   ChannelTypeEnum,
   store,
@@ -21,7 +21,7 @@ export const useGetCurrentChannelData = () => {
   const channel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
-  const uuid = getUserData(store.getState()).id;
+  const uuid = getUserId(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
   const {
     id: channelId = '',
@@ -40,6 +40,9 @@ export const useGetCurrentChannelData = () => {
     transactionType,
     optedOut,
     marketingMessageLimitExhausted,
+    customerInfo,
+    customerName,
+    customerCode
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -113,5 +116,8 @@ export const useGetCurrentChannelData = () => {
     transactionType,
     optedOut,
     marketingMessageLimitExhausted,
+    customerDetails: customerInfo,
+    customerName,
+    customerCode
   };
 };

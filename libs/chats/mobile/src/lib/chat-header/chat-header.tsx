@@ -43,11 +43,11 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
 }) => {
   const {
     channelName,
-    channelMembersCount,
     locked,
     type,
     customerId,
     optedOut = false,
+    customerCode,
   } = useGetCurrentChannelData();
 
   const isSales = useGetLoggedInUserType() === 'sales';
@@ -64,9 +64,8 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
 
   const visitedCustomers = useAppSelector(getTodayVisitCustomerIds);
-  const isAreadyCheckedIn = !!visitedCustomers.find(
-    (visitedCustomerId) => visitedCustomerId === customerId
-  );
+  const isAreadyCheckedIn = !!visitedCustomers[customerId || ''];
+
   return (
     <>
       <View
@@ -96,9 +95,14 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
               {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
               {!isIssueThread && locked && <ChatSVGS.Lock />}
             </View>
-            {!isIssueThread && channelMembersCount && (
+            {/* {!isIssueThread && channelMembersCount && (
               <Text style={[chatStyles.fontRegular12Secondary]}>
                 {channelMembersCount}
+              </Text>
+            )} */}
+            {!isIssueThread && customerCode && (
+              <Text style={[chatStyles.fontRegular12Secondary]}>
+                {titleTruncate(customerCode, 30)}
               </Text>
             )}
             {isIssueThread && !!issueThreadData?.companyName && (

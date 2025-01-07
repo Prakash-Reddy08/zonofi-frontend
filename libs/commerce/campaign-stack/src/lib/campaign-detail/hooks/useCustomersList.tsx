@@ -33,6 +33,7 @@ import { CustomSvg, SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
 import { GetString } from '@zonofi/zo-components';
+import _ from 'lodash';
 
 interface CustomersListProps {
   setWarningModal: React.Dispatch<
@@ -66,6 +67,7 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   const getCustomerList = (searchKey?: string) => {
     const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(',');
+    const channelId = getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
     fetchCampaignCustomer({
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
@@ -73,6 +75,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       pageNo: pageNo,
       pageSize,
       ...(stats ? { stats } : {}),
+      ...( !_.isEmpty(channelId) ? {'channelIds[]': channelId} : {}),
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -90,12 +93,19 @@ export const useCustomersList = (props: CustomersListProps) => {
   };
 
   const listInputItems = useMemo(() => {
+    const statusArray = campaignCustomersResponse?.data?.data?.filter?.find(
+      (x) => x?.type === 'status'
+    );
+    const customerSegmentArray =
+      campaignCustomersResponse?.data?.data?.filter?.find(
+        (x) => x?.type === 'segments'
+      );
     let messages =
-      campaignCustomersResponse?.data?.data?.filter?.[0]?.options
+      statusArray?.options
         ?.map((x) => {
           return {
             id: x?.name,
-            text: normalizeString(x?.name),
+            text: normalizeString(x?.name ?? ''),
             imgUrl: SHARED_SVGS.ErrorIcon,
           };
         })
@@ -106,7 +116,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             !(x?.id === CampaignMessageEnum.MESSAGE_SENT)
         ) ?? [];
     if (
-      campaignCustomersResponse?.data?.data?.filter?.[0]?.options?.some(
+      statusArray?.options?.some(
         (x) =>
           x?.name === CampaignMessageEnum.MESSAGE_SEEN ||
           x?.name === CampaignMessageEnum.MESSAGE_DELIVERED ||
@@ -116,12 +126,21 @@ export const useCustomersList = (props: CustomersListProps) => {
       messages = [
         ...messages,
         {
-          id: CampaignMessageEnum.MESSAGE_DELIVERED,
+          id: CampaignMessageEnum.MESSAGE_SENT,
           text: 'Success',
           imgUrl: SHARED_SVGS.RightBlue,
         },
       ];
     }
+
+    const customerSegments =
+      customerSegmentArray?.options?.map((x) => ({
+        id: x?.channelId ?? '',
+        text: x?.channelName ?? '',
+      })) ?? [];
+    const uniquecustomerSegments = Array.from(
+      new Map(customerSegments.map((obj) => [obj.id, obj])).values()
+    );
 
     return [
       {
@@ -137,12 +156,12 @@ export const useCustomersList = (props: CustomersListProps) => {
             imgUrl: SHARED_SVGS.ViewIcon,
           },
           {
-            id: CampaignMessageEnum.engaged,
+            id: CampaignMessageEnum.ENGAGED,
             text: 'Engaged',
             imgUrl: SHARED_SVGS.Click,
           },
           {
-            id: CampaignMessageEnum.ordered,
+            id: CampaignMessageEnum.ORDERED,
             text: 'Ordered',
             imgUrl: SHARED_SVGS.OrderIcon_,
           },
@@ -150,6 +169,18 @@ export const useCustomersList = (props: CustomersListProps) => {
         secondaryOptionsHeader: 'SENT',
         secondaryOptions: messages,
       },
+      ...(!_.isEmpty(customerSegments)
+        ? [
+            {
+              key: ListInputItemOptions.customerSegments,
+              showDropdown: false,
+              expanded: true,
+              multiSelection: false,
+              textWithImage: false,
+              options: uniquecustomerSegments,
+            },
+          ]
+        : []),
     ];
   }, [campaignCustomersResponse]);
 
@@ -316,114 +347,22 @@ export const useCustomersList = (props: CustomersListProps) => {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {renderErrorIcon()}
-            <TexWithTruncate
-              title={
-                (item?.metric?.NUMBER_ERROR &&
-                  normalizeString(CampaignMessageEnum.NUMBER_ERROR)) ||
-                (item?.metric?.SETUP_ERROR &&
-                  normalizeString(CampaignMessageEnum.SETUP_ERROR)) ||
-                (item?.metric?.RATE_LIMIT_HIT &&
-                  normalizeString(CampaignMessageEnum.RATE_LIMIT_HIT)) ||
-                (item?.metric?.SYSTEM_ERROR &&
-                  normalizeString(CampaignMessageEnum.SYSTEM_ERROR)) ||
-                (item?.metric?.SPAM_RATE_LIMIT_HIT &&
-                  normalizeString(CampaignMessageEnum.SPAM_RATE_LIMIT_HIT)) ||
-                (item?.metric?.TOO_MANY_REQUEST &&
-                  normalizeString(CampaignMessageEnum.TOO_MANY_REQUEST)) ||
-                (item?.metric?.CATALOGUE_NOT_FOUND &&
-                  normalizeString(CampaignMessageEnum.CATALOGUE_NOT_FOUND)) ||
-                (item?.metric?.CATALOGUE_NOT_LINKED &&
-                  normalizeString(CampaignMessageEnum.CATALOGUE_NOT_LINKED)) ||
-                (item?.metric?.INVALID_HEADER &&
-                  normalizeString(CampaignMessageEnum.INVALID_HEADER)) ||
-                (item?.metric?.INVALID_PARAM &&
-                  normalizeString(CampaignMessageEnum.INVALID_PARAM)) ||
-                (item?.metric?.UNKNOWN_ERROR &&
-                  normalizeString(CampaignMessageEnum.UNKNOWN_ERROR)) ||
-                (item?.metric?.MISSING_PARAM &&
-                  normalizeString(CampaignMessageEnum.MISSING_PARAM)) ||
-                (item?.metric?.INVALID_PARAM_VALUE &&
-                  normalizeString(CampaignMessageEnum.INVALID_PARAM_VALUE)) ||
-                (item?.metric?.TEMPLATE_ERROR &&
-                  normalizeString(CampaignMessageEnum.TEMPLATE_ERROR)) ||
-                (item?.metric?.TEMPLATE_PARAM_ERROR &&
-                  normalizeString(CampaignMessageEnum.TEMPLATE_PARAM_ERROR)) ||
-                (item?.metric?.TEMPLATE_NOT_FOUND &&
-                  normalizeString(CampaignMessageEnum.TEMPLATE_NOT_FOUND)) ||
-                (item?.metric?.TEMPLATE_TEXT_TOO_LONG &&
-                  normalizeString(
-                    CampaignMessageEnum.TEMPLATE_TEXT_TOO_LONG
-                  )) ||
-                (item?.metric?.INCAPABLE_RECIPIENT &&
-                  normalizeString(CampaignMessageEnum.INCAPABLE_RECIPIENT)) ||
-                (item?.metric?.INVALID_RECIPIENT &&
-                  normalizeString(CampaignMessageEnum.INVALID_RECIPIENT)) ||
-                (item?.metric?.RECIPIENT_BLOCKED &&
-                  normalizeString(CampaignMessageEnum.RECIPIENT_BLOCKED)) ||
-                (item?.metric?.UNSUPPORTED_MESSAGE &&
-                  normalizeString(CampaignMessageEnum.UNSUPPORTED_MESSAGE)) ||
-                (item?.metric?.INVALID_REQUEST &&
-                  normalizeString(CampaignMessageEnum.INVALID_REQUEST)) ||
-                (item?.metric?.INVALID_TEMPLATE_NAMESPACE &&
-                  normalizeString(
-                    CampaignMessageEnum.INVALID_TEMPLATE_NAMESPACE
-                  )) ||
-                (item?.metric?.MEDIA_DOWNLOAD_ERROR &&
-                  normalizeString(CampaignMessageEnum.MEDIA_DOWNLOAD_ERROR)) ||
-                (item?.metric?.MEDIA_UPLOAD_ERROR &&
-                  normalizeString(CampaignMessageEnum.MEDIA_UPLOAD_ERROR)) ||
-                (item?.metric?.MEDIA_UPLOAD_ERROR &&
-                  normalizeString(CampaignMessageEnum.MEDIA_UPLOAD_ERROR)) ||
-                (item?.metric?.MESSAGE_EXPIRED &&
-                  normalizeString(CampaignMessageEnum.MESSAGE_EXPIRED)) ||
-                (item?.metric?.MESSAGE_PENDING_TOO_LONG &&
-                  normalizeString(
-                    CampaignMessageEnum.MESSAGE_PENDING_TOO_LONG
-                  )) ||
-                (item?.metric?.MESSAGE_TOO_LONG &&
-                  normalizeString(CampaignMessageEnum.MESSAGE_TOO_LONG)) ||
-                (item?.metric?.WEBHOOK_ERROR &&
-                  normalizeString(CampaignMessageEnum.WEBHOOK_ERROR)) ||
-                (item?.metric?.SECTION_COUNT_ERROR &&
-                  normalizeString(CampaignMessageEnum.SECTION_COUNT_ERROR)) ||
-                (item?.metric?.ROWS_COUNT_ERROR &&
-                  normalizeString(CampaignMessageEnum.ROWS_COUNT_ERROR)) ||
-                (item?.metric?.PRODUCT_COUNT_ERROR &&
-                  normalizeString(CampaignMessageEnum.PRODUCT_COUNT_ERROR)) ||
-                (item?.metric?.CATALOGUE_NOT_FOUND &&
-                  normalizeString(CampaignMessageEnum.CATALOGUE_NOT_FOUND)) ||
-                (item?.metric?.CATALOGUE_NOT_LINKED &&
-                  normalizeString(CampaignMessageEnum.CATALOGUE_NOT_LINKED)) ||
-                (item?.metric?.MISSING_PRODUCT &&
-                  normalizeString(CampaignMessageEnum.MISSING_PRODUCT)) ||
-                (item?.metric?.PRODUCT_NOT_FOUND &&
-                  normalizeString(CampaignMessageEnum.PRODUCT_NOT_FOUND)) ||
-                (item?.metric?.PRODUCT_COMPLIANCE_ERROR &&
-                  normalizeString(
-                    CampaignMessageEnum.PRODUCT_COMPLIANCE_ERROR
-                  )) ||
-                (item?.metric?.MISSING_COMPLIANCE &&
-                  normalizeString(CampaignMessageEnum.MISSING_COMPLIANCE)) ||
-                (item?.metric?.CHAR_POLICY_VIOLATION &&
-                  normalizeString(CampaignMessageEnum.CHAR_POLICY_VIOLATION)) ||
-                (item?.metric?.RESTRICTED_BY_META &&
-                  normalizeString(CampaignMessageEnum.RESTRICTED_BY_META)) ||
-                (item?.metric?.CHAR_POLICY_VIOLATION &&
-                  normalizeString(CampaignMessageEnum.CHAR_POLICY_VIOLATION)) ||
-                (item?.metric?.REENGAGEMENT_ERROR &&
-                  normalizeString(CampaignMessageEnum.REENGAGEMENT_ERROR)) ||
-                ''
-              }
-              truncateValue={36}
-              color="#DD360C"
-              fontSize={10}
-            />
+            {item?.metric && (
+              <TexWithTruncate
+                title={Object.keys(item?.metric)
+                  ?.map((key) => normalizeString(key ?? ''))
+                  ?.join(',')}
+                truncateValue={36}
+                color="#DD360C"
+                fontSize={10}
+              />
+            )}
           </div>
         ),
       impressions: item?.metric?.MESSAGE_SEEN ? renderTickIcon() : '-',
       engaged: item?.metric?.engaged ? renderTickIcon() : '-',
       ordered: item?.metric?.ordered ? renderTickIcon() : '-',
-      roi:  '-',
+      roi: '-',
       actions: (
         <div
           style={{ cursor: 'pointer' }}
@@ -431,7 +370,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             setWarningModal({
               open: true,
               heading: `Delete Customer`,
-              description: `${item?.firmName} customer will be removed from the campaign`,
+              description: `${item?.firmName} will be removed from the campaign`,
               onClick: () => {
                 removeCustomer([item?.inviteId]);
               },

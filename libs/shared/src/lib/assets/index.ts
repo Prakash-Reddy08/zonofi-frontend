@@ -32,6 +32,9 @@ import { ReactComponent as sidebarHomeActiveIcon } from './svgs/sidebar-home-act
 import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
+import CloseCrossIcon from './svgs/closeCrossIcon.svg';
+import CheckIconBlack from './svgs/checkIcon.svg';
+import CheckIconBlue from './svgs/check-blue-icon.svg';
 import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
@@ -48,6 +51,8 @@ import {
   brandLogoWhite,
   brandLogoPoweredBy,
 } from './svgs/brand-logos';
+import PlusIconBlack from './svgs/plusIconBlack.svg';
+import CaretDownIcon from './svgs/carretDownIcon.svg';
 import DocIcon from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
@@ -138,6 +143,7 @@ import { ReactComponent as WarningIconComponent } from './svgs/warning-icon.svg'
 import Warning from './svgs/warning-icon.svg';
 import AddCircle from './svgs/add-circle.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
+import CheckedBox from './svgs/Checked_Checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
@@ -291,9 +297,23 @@ import Image from './svgs/image.svg';
 import Loader from './svgs/loader.svg';
 import CampaignDefaultImg from './svgs/campaign-default.svg';
 import Campaign from './pngs/campaign.png';
+import DefaultPicture from './svgs/default-picture.svg';
+import TimeIcon from './svgs/time-icon.svg';
+import ArrowLeftIcon from './svgs/arrowLeft.svg';
+import View from './svgs/view-icon.svg';
+import CloseRed from './svgs/closeRed.svg';
+import ArrowDownDark from './svgs/arrowDownBlack.svg';
+import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
+import ProductDefaultTemplate from './svgs/product-default-template.svg';
+import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
+import DocumentColor from './svgs/document-color.svg';
+import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
+import CheckedCheckboxNew from './svgs/checked-checkbox-new.svg';
+import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
+// import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
-  CampaignIcon: Campaign
+  CampaignIcon: Campaign,
 };
 
 export const SHARED_SVGS = {
@@ -310,6 +330,9 @@ export const SHARED_SVGS = {
   Copy: Copy,
   CheckIcon: CheckIcon,
   EditPencilIcon: EditPencilIcon,
+  EditPencilIconWhite: EditPencilIconWhite,
+  DocumentColor,
+  // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   CampaignIcon: CampaignIcon,
   BackArrowLT: BackArrowLT,
@@ -357,6 +380,7 @@ export const SHARED_SVGS = {
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
   UncheckedBox: UncheckedBox,
+  CheckedBox: CheckedBox,
   AddCircle: AddCircle,
   Warning: Warning,
   CustomColumns,
@@ -397,6 +421,9 @@ export const SHARED_SVGS = {
   TickIcon,
   KebabMenuIcon,
   CrossIcon,
+  CloseCrossIcon,
+  CheckIconBlack,
+  CheckIconBlue,
   CheckBoxGreenSVG,
   CheckBoxDefault,
   CheckBoxBlueSVG,
@@ -581,5 +608,18 @@ export const SHARED_SVGS = {
   NeutralGrey,
   Image,
   Loader,
-  CampaignDefaultImg
+  CampaignDefaultImg,
+  DefaultPicture,
+  TimeIcon,
+  ArrowLeftIcon,
+  View,
+  PlusIconBlack,
+  CaretDownIcon,
+  CloseRed,
+  ArrowDownDark,
+  CampaignDefaultTemplate,
+  ProductDefaultTemplate,
+  DefaultCheckboxNew,
+  CheckedCheckboxNew,
+  NeutralCheckboxNew,
 };

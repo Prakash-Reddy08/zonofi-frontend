@@ -9,7 +9,7 @@ export enum ListInputItemOptions {
   routes = 'Routes',
   products = 'products',
   teamMembers = 'teamMembers',
-  threadTeamMembers = 'Team Member',
+  threadTeamMembers = 'Team Members',
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
@@ -41,7 +41,7 @@ export enum ListInputItemOptions {
   collections = 'Category',
   cfaInventory = 'CFA Inventory',
   stockLevel = 'Stock Level',
-  cfa = 'CFAs',
+  cfa = "CFA's",
   salesCfa = 'CFAs ',
   orderStatus = 'Order Status',
   invoice = 'Invoice',
@@ -69,12 +69,23 @@ export enum ListInputItemOptions {
   erpCustomerName = 'Customer Firm Name',
   erpMappingStatus = 'Sync Status',
   erpTransactionType = ' Transaction Type',
-  threadCfa = 'CFA',
+  erpTaskStatus = 'Task Status',
+  threadCfa = "CFA's",
   threadStatus = 'Status   ',
-  threadDivision = 'Division',
+  threadDivision = 'Divisions ',
   dueDate = 'Due Date',
   dispatchDate = 'Dispatch Date',
   messageStatus = ' Status',
+  customerSegments = 'Customer Segments',
+  segment = 'segment',
+  promotionsbyStatus = 'By Status',
+  promotionsbyMode = 'By Mode',
+  promotionsbyType = 'By Type',
+}
+
+export enum TreeInputItemOptions {
+  threadRoutes = 'Routes',
+  threadSegments = 'Segments',
 }
 
 export enum StringInputItemOptions {
@@ -111,11 +122,17 @@ export interface FilterInputs {
   stringInputItem?: StringInputItem;
   calendarInputItem?: CalendarInputItem;
   sortField: SortField;
+  treeInputItem?: TreeInputItem;
 }
 
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
 };
+
+export type TreeInputItem = {
+  [key in TreeInputItemOptions]: TreeInput[];
+};
+
 export type SearchListInputItem = {
   [key in ListInputItemOptions]: {
     listInputItem: InputItem[];
@@ -139,6 +156,7 @@ export type CalendarInputItem = {
 };
 
 export interface InputItem {
+  TreeData?: any;
   id: string | number;
   value: string;
   selected: boolean;
@@ -146,6 +164,14 @@ export interface InputItem {
   parentId?: string | number;
   eitherOr?: boolean;
 }
+
+export interface TreeInput {
+  TreeData: TreeInput[];
+  id: string;
+  selected: boolean;
+  value: string;
+}
+
 export interface ArithmeticOperator {
   operator: Operator;
   value: number;
@@ -176,6 +202,7 @@ export enum RecentSearchTypes {
   TAGS = 'tags',
   PAYMENT = 'payment',
   MEMBERS = 'members',
+  CAMPAIGNS = 'campaigns',
 }
 
 export enum EpochScreenType {
@@ -185,7 +212,8 @@ export enum EpochScreenType {
   SALES_TEAM_ACTIVITY = 'SALES TEAM ACTIVITY',
   CAMPAIGN_DETAIL = 'CAMPAIGN DETAIL',
   CAMPAIGN_LIST = 'CAMPAIGN_LIST',
-  SEND_CAMPAIGN = 'SEND_CAMPAIGN'
+  SEND_CAMPAIGN = 'SEND_CAMPAIGN',
+  CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
 }
 
 export interface Epoch {
@@ -206,7 +234,10 @@ export enum SiftScreenEnum {
   SUPPLY_TRACKER = 'SUPPLY_TRACKER',
   SALES_LEADERBOARD_REPORT = 'SALES_LEADERBOARD_REPORT',
   CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
-  SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN'
+  SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN',
+  CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
+  ORDER_LINE_SCREEN = 'ORDER_LINE_SCREEN',
+  CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
 }
 
 type SiftScreenValueType = {

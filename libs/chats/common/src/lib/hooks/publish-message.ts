@@ -3,7 +3,7 @@ import {
   ChannelTypeEnum,
   dispatch,
   getAllChannelsAndThreads,
-  getUserData,
+  getUserId,
   getWorkspaceId,
   PublishMessagePayload,
   PublishToBotRes,
@@ -20,8 +20,7 @@ export const usePublishMessage = () => {
   const pubnub = usePubNub();
   const [publish] = usePublishMessageMutation();
   const [publishToBot] = usePublishToBotMutation();
-  const user = getUserData(store.getState());
-  const uuid = user.id;
+  const uuid = getUserId(store.getState());
   const allChannels = getAllChannelsAndThreads(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
 

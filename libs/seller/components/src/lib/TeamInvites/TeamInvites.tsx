@@ -10,7 +10,7 @@ import {
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
   getWorkspaceId,
-  getUserData,
+  getUserId,
   getTeamMembers,
   dispatch,
   updateSearchKey,
@@ -48,7 +48,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     msg: '',
   });
 
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
   const teamMembers = useAppSelector(getTeamMembers);
 
   const fetchTeams = () => {

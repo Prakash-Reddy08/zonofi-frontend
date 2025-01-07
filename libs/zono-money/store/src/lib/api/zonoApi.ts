@@ -47,6 +47,7 @@ const baseQuery = fetchBaseQuery({
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
+
     return headers;
   },
 });

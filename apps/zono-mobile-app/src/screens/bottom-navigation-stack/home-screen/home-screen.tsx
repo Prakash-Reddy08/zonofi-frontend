@@ -1,10 +1,12 @@
 import React from 'react';
 import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
 import {
+  getUserData,
   ConfigModule,
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazyClockInHistoryQuery,
   useLazyGetConfigDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -17,8 +19,8 @@ import {
   useGetHeaderText,
   HomeModalGroupRef,
   DateRangeInString,
-  useBackPressExitApp,
   DistributorAction,
+  useBackPressExitApp,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { SalesHome } from './sales-home';
@@ -41,8 +43,14 @@ export const HomeScreen: React.FC<
   const ref = React.useRef<HomeModalGroupRef>(null);
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
+  const { workspaceRoles } = userData || {};
+  const isAdmin = workspaceRoles?.[0] === 'adm';
+
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
+  const [fetchHistory] = useLazyClockInHistoryQuery();
   const isBuyer = loggedInUserType === 'distributor';
+  const isSales = loggedInUserType === 'sales';
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
   const [dateRange, setDateRange] =
@@ -80,12 +88,29 @@ export const HomeScreen: React.FC<
     });
   }, []);
 
+  React.useEffect(() => {
+    if (isSales) {
+      fetchHistory({
+        sellerWorkspaceId: workspaceId,
+        teamMemberId: userData?.inviteId || '',
+        startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
+        endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      });
+    }
+  }, [isSales]);
+
   const onBeSellerPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
-      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
+      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN_SCREEN,
     });
   };
+
+  React.useEffect(() => {
+    if (userData?.newUser) {
+      ref.current?.showTeamInviteModal();
+    }
+  }, [userData]);
 
   return (
     <View
@@ -101,7 +126,9 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
-        // extraAction={isBuyer && <DistributorAction onPress={onBeSellerPress} />}
+        // extraAction={
+        //   isBuyer && isAdmin && <DistributorAction onPress={onBeSellerPress} />
+        // }
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

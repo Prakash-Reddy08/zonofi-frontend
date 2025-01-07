@@ -1,0 +1,149 @@
+import { useMemo, useState, memo } from 'react';
+import { ActivityIndicator, FlatList, View } from 'react-native';
+import { ChipItem, ErrorVariants } from '../../types';
+import { ChipsFilterView } from '../../common';
+import { colors, globalStyles } from '../../styles';
+import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
+import { CampaignEmptyView } from './campaign-empty-view';
+import { AllContactsData, dispatch, showToast } from '@zonofi/seller-rtk-store';
+import { SearchOrStatsCard } from './search-or-stats-card';
+import { CustomerItemView } from '../../buyer-to-seller-stack';
+import { CampaignCustomerLoader } from './campiagn-customer-loader';
+import { useGetChannelDetails } from '@zonofi/chats-common';
+import { useNavigation } from '@react-navigation/native';
+
+interface CampaignCustomerViewInterface {
+  campaignCustomerData: AllContactsData[];
+  totalCustomer: number;
+  isPaging?: boolean;
+  isLoading?: boolean;
+  pageNo: number;
+  selectedStatsIds: string[];
+  setSelectedStatusIds: React.Dispatch<React.SetStateAction<string[]>>;
+  customerStatsFilter: ChipItem[];
+  resetPageNo: () => void;
+  handleEndReached: () => void;
+}
+
+const CampaignCustomerViewComponent: React.FC<
+  CampaignCustomerViewInterface
+> = ({
+  campaignCustomerData,
+  totalCustomer,
+  isPaging = false,
+  isLoading = false,
+  pageNo,
+  selectedStatsIds,
+  setSelectedStatusIds,
+  customerStatsFilter,
+  resetPageNo,
+  handleEndReached,
+}) => {
+  const navigation = useNavigation();
+  const { channelDetailsIsLoading, getChannelDetailsByCustomer } =
+    useGetChannelDetails({
+      onSuccess: () => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      },
+      onError: () => {
+        dispatch(
+          showToast({
+            message: Strings.SOMETHING_WENT_WRONG,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      },
+    });
+
+  const [selectedCustomer, setSelectedCustomer] = useState('');
+  const [showSearch, setShowSearch] = useState<boolean>(false);
+  const handleChipPress = (item: ChipItem) => {
+    setSelectedStatusIds(Array.isArray(item.id) ? item.id : [item.id]);
+    setShowSearch(false);
+    resetPageNo();
+  };
+
+  const chiptItemValue = useMemo(() => {
+    return customerStatsFilter?.filter((chipItem) => {
+      if (Array.isArray(chipItem.id)) {
+        return chipItem.id.some((id) => selectedStatsIds[0].includes(id));
+      }
+      return selectedStatsIds[0] === chipItem?.id;
+    })[0]?.value;
+  }, [selectedStatsIds, customerStatsFilter]);
+
+  const onSearchPress = () => setShowSearch(!showSearch);
+
+  const onCustomerPress = (id: string) => {
+    setSelectedCustomer(id);
+    getChannelDetailsByCustomer(id, 'C');
+  };
+
+  return (
+    <View style={[globalStyles.flex1]}>
+      <ChipsFilterView
+        selectedIds={selectedStatsIds}
+        onPress={handleChipPress}
+        chipsList={customerStatsFilter}
+      />
+      <View style={[globalStyles.mH16, globalStyles.flex1, { elevation: 3 }]}>
+        <SearchOrStatsCard
+          showSearch={showSearch}
+          onSearchPress={onSearchPress}
+          campaignCustomerDataLength={campaignCustomerData?.length}
+          selectedStatsIds={selectedStatsIds}
+          totalCustomer={totalCustomer}
+          chiptItemValue={chiptItemValue}
+          isloading={isLoading}
+        />
+        {pageNo === 1 && isLoading ? (
+          <CampaignCustomerLoader />
+        ) : (
+          <FlatList
+            data={campaignCustomerData}
+            keyExtractor={(item, index) => index.toString()}
+            renderItem={({ item, index }) => (
+              <CustomerItemView
+                key={index}
+                item={item}
+                index={index}
+                datalength={campaignCustomerData?.length}
+                showStatus
+                onCustomerPress={onCustomerPress}
+                loading={channelDetailsIsLoading}
+                selectedCustomer={selectedCustomer}
+              />
+            )}
+            keyboardShouldPersistTaps={'handled'}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[globalStyles.pB50]}
+            onEndReachedThreshold={0.5}
+            onEndReached={handleEndReached}
+            ListFooterComponent={
+              isPaging ? (
+                <ActivityIndicator
+                  size={'large'}
+                  color={colors['lightTheme'].black}
+                />
+              ) : null
+            }
+            ListEmptyComponent={() => (
+              <CampaignEmptyView
+                emptyViewHeight={ACTUAL_HEIGHT * 0.6}
+                needTopRadius={false}
+                title={Strings.NO_CUSTOMERS_FOUND}
+              />
+            )}
+          />
+        )}
+      </View>
+    </View>
+  );
+};
+
+export const CampaignCustomerView = memo(CampaignCustomerViewComponent);

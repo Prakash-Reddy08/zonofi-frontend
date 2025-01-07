@@ -392,6 +392,7 @@ export const globalStyles = StyleSheet.create({
     marginRight: 30,
   },
   m2: { margin: 2 },
+  m3: { margin: 3 },
   m4: { margin: 4 },
   mV12: {
     marginVertical: 12,
@@ -588,6 +589,9 @@ export const globalStyles = StyleSheet.create({
   },
   pR20: {
     paddingRight: 20,
+  },
+  pR25: {
+    paddingRight: 25,
   },
   pL10: {
     paddingLeft: 10,
@@ -954,6 +958,9 @@ export const globalStyles = StyleSheet.create({
   borderRd4: {
     borderRadius: 4,
   },
+  borderRd5: {
+    borderRadius: 5,
+  },
   borderRd6: {
     borderRadius: 6,
   },
@@ -1310,6 +1317,9 @@ export const globalStyles = StyleSheet.create({
   posLeft16: {
     left: 16,
   },
+  posLeft60: {
+    left: 60,
+  },
   posLeft200: {
     left: 200,
   },
@@ -1348,6 +1358,9 @@ export const globalStyles = StyleSheet.create({
   },
   posRight20: {
     right: 20,
+  },
+  posRight60: {
+    right: 60,
   },
   posRightMin20: {
     right: -20,
@@ -1400,9 +1413,21 @@ export const globalStyles = StyleSheet.create({
     width: 16,
     height: 16,
   },
+  WH8: {
+    width: 8,
+    height: 8,
+  },
   WH20: {
     width: 20,
     height: 20,
+  },
+  WH24: {
+    width: 24,
+    height: 24,
+  },
+  WH26: {
+    width: 26,
+    height: 26,
   },
   WH32: {
     width: 32,
@@ -1648,5 +1673,11 @@ export const globalStyles = StyleSheet.create({
     marginBottom: 12,
     backgroundColor: colors['lightTheme'].silverSand,
     width: ACTUAL_WIDTH * 0.28,
+  },
+  threadFilterRoutes: {
+    width: 16,
+    height: 22,
+    marginLeft: 1.5,
+    marginTop: 1,
   },
 });

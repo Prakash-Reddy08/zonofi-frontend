@@ -19,3 +19,4 @@ export * from './utils/file-share-service';
 export * from './utils/hash';
 export * from './assits/get-order-card-variant';
 export * from './assits/extract-common-order-data';
+export * from './hooks/useCart';

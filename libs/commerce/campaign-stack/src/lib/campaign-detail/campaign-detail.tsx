@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './campaign-detail.scss';
 import { CampaignDetailHeader } from './section/header';
 import { CampaignInformation } from './views/campaign-details-info';
@@ -94,10 +94,11 @@ export const CampaignDetail = () => {
   };
 
   const actionToastData = useAppSelector(getActionToastData);
+
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
   }, [selectedTab]);
-  
+
   return (
     <div className="campaign-detail">
       <CampaignDetailHeader
