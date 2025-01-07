@@ -1164,5 +1164,6 @@
   "CAMPIGN_REPUBLISHED": "This campaign was republished to the previously selected customers.",
   "CAMPAIGN_SENT": "This Campaign is successfully sent.",
   "SEEN": "Seen",
-  "DELIVERED": "Delivered"
+  "DELIVERED": "Delivered",
+  "MESSAGE_INFO": "Message Info"
 }

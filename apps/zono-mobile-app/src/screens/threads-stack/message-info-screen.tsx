@@ -3,6 +3,7 @@ import {
   Text,
   SVGS,
   colors,
+  Strings,
   Divider,
   TopHeader,
   globalStyles,
@@ -60,7 +61,7 @@ export const MessageInfoScreen: React.FC<
     : [
         {
           id: 0,
-          title: 'Seen',
+          title: Strings.SEEN,
           icon: <SVGS.BlueTick />,
           value: getMetricValue(status?.EX_MESSAGE_SEEN?.length),
           first: true,
@@ -69,7 +70,7 @@ export const MessageInfoScreen: React.FC<
         },
         {
           id: 1,
-          title: 'Delivered',
+          title: Strings.DELIVERED,
           icon: <SVGS.TickBlack />,
           value: getMetricValue(status?.EX_MESSAGE_DELIVERED?.length),
           textColor: undefined,
@@ -77,7 +78,7 @@ export const MessageInfoScreen: React.FC<
         },
         {
           id: 2,
-          title: 'Sent',
+          title: Strings.SENT,
           icon: <SVGS.TickBlack />,
           value: getMetricValue(status?.EX_MESSAGE_SENT?.length),
           last: true,
@@ -94,14 +95,12 @@ export const MessageInfoScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={'Message Info'}
+        headerText={Strings.MESSAGE_INFO}
         subHeaderText={msgTime}
-        onGoBack={() => {
-          navigation?.canGoBack() && navigation?.goBack();
-        }}
+        onGoBack={() => navigation?.canGoBack() && navigation?.goBack()}
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].grayishblue }} />
-
+      {/* Message template */}
       <View
         style={[
           globalStyles.p10,
@@ -112,12 +111,14 @@ export const MessageInfoScreen: React.FC<
           <MessageTemplate onLongPress={() => {}} envelope={msgEnvolope} />
         </ScrollView>
       </View>
+
       <Divider style={{ backgroundColor: colors['lightTheme'].midGrey }} />
+      {/* Message Status */}
       <View
-        style={{
-          flex: 1,
-          backgroundColor: colors['lightTheme'].grayishblue,
-        }}
+        style={[
+          globalStyles.flex1,
+          { backgroundColor: colors['lightTheme'].grayishblue },
+        ]}
       >
         <View style={[globalStyles.m16]}>
           {messageStatus.map((item, index) => (
