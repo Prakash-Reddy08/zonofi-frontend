@@ -7,7 +7,7 @@ import {
   useLazyGetCampaignCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useRef, useState } from 'react';
-import { CampaignStatusMap, ChipItem } from '../../types';
+import { CampaignStatusDataMap, ChipItem } from '../../types';
 import { isEmpty } from 'lodash';
 import { mapStatusValue } from '../campaign-details';
 import { usePagination } from '../../helpers';
@@ -44,7 +44,7 @@ export const useCampaignCustomer = (
 
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 0) {
-      let statsToSend = selectedStatsIds[0];
+      let statsToSend = selectedStatsIds.join(',');
 
       if (statsToSend === 'engagedCount') {
         statsToSend = 'ENGAGED';
@@ -112,25 +112,38 @@ export const useCampaignCustomer = (
 
       const customerChipItems: ChipItem[] = filterData?.reduce(
         (acc, filterItem) => {
-          if (filterItem.type === 'status') {
-            filterItem.options.forEach((option) => {
+          if (filterItem?.type === 'status') {
+            const failedIds: string[] = [];
+
+            filterItem?.options.forEach((option) => {
               if (option.name !== 'MESSAGE_DELIVERED') {
                 const mappedStatus =
-                  CampaignStatusMap[
-                    option.name as keyof typeof CampaignStatusMap
+                  CampaignStatusDataMap[
+                    option.name as keyof typeof CampaignStatusDataMap
                   ];
-
-                acc.push({
-                  id: option.name,
-                  value: mappedStatus ?? 'Failed',
-                });
+                if (mappedStatus) {
+                  acc.push({
+                    id: option.name,
+                    value: mappedStatus,
+                  });
+                } else {
+                  failedIds.push(option.name);
+                }
               }
             });
+
+            if (failedIds?.length > 0) {
+              acc.push({
+                id: failedIds,
+                value: 'Failed',
+              });
+            }
           }
           return acc;
         },
         [] as ChipItem[]
       );
+
       const updatedFilter = [{ id: '', value: 'All' }, ...customerChipItems];
       setCustomerStatsFilter(updatedFilter);
 
@@ -143,7 +156,9 @@ export const useCampaignCustomer = (
           (chipItem) => chipItem.value === metricValue
         );
         if (matchingChip) {
-          setSelectedStatusIds([matchingChip.id]);
+          setSelectedStatusIds(
+            Array.isArray(matchingChip.id) ? matchingChip.id : [matchingChip.id]
+          );
         } else {
           setSelectedStatusIds(['']);
         }
