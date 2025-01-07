@@ -67,6 +67,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   const handleDropdownClose = (index: number) => {
     setAnchorEls((prev) => ({ ...prev, [index]: null }));
   };
+
   const [openStates, setOpenStates] = useState<boolean[]>(
     campaignData?.messages?.map(() => false) || []
   );
@@ -299,7 +300,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           {campaignData.productView === 'LIST' && (
             <>
               <GetString
-                text="Upload relevant campaign image"
+                text="Upload relevant campaign image*"
                 fontStyle="regular"
               />
               {renderUploadButton()}
@@ -317,6 +318,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           />
           {campaignData?.messages?.map((item, index) => {
             const selectedItem = item;
+      
             return (
               <>
                 <div
@@ -358,7 +360,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                         }
                         return x;
                       });
-
                       setData(updatedData ?? []);
                       onChange('messages', updatedData);
                     }}
@@ -430,6 +431,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                     }}
                   >
                     <TextField
+                      autoFocus
                       value={item?.value}
                       InputLabelProps={{
                         style: { fontSize: 14, lineHeight: '17px' },
