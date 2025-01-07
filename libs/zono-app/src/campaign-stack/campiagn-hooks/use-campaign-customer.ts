@@ -7,7 +7,7 @@ import {
   useLazyGetCampaignCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useRef, useState } from 'react';
-import { CampaignStatusMap, ChipItem } from '../../types';
+import { CampaignStatusDataMap, ChipItem } from '../../types';
 import { isEmpty } from 'lodash';
 import { mapStatusValue } from '../campaign-details';
 import { usePagination } from '../../helpers';
@@ -85,8 +85,6 @@ export const useCampaignCustomer = (
           phoneNumber,
           metric,
         } = customer;
-        console.log('metric=--==-=-=-=-<>>>', metric);
-
         return {
           id: inviteId,
           phone: phoneNumber || '',
@@ -120,8 +118,8 @@ export const useCampaignCustomer = (
             filterItem?.options.forEach((option) => {
               if (option.name !== 'MESSAGE_DELIVERED') {
                 const mappedStatus =
-                  CampaignStatusMap[
-                    option.name as keyof typeof CampaignStatusMap
+                  CampaignStatusDataMap[
+                    option.name as keyof typeof CampaignStatusDataMap
                   ];
                 if (mappedStatus) {
                   acc.push({
