@@ -349,7 +349,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           text="Schedule Campaign"
           fontSize="14px"
           fontStyle="semibold"
-          style={{globalStyles.mT4}}
+          style={{...globalStyles.mT4}}
         />
         <Switch
           value={scheduleEnable}
