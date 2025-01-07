@@ -320,6 +320,7 @@ export enum ProductAssetSubTypeEnum {
 }
 
 export enum CampaignStatusMap {
+  engaged = 'Engaged',
   MESSAGE_SENT = 'Sent',
   MESSAGE_SEEN = 'Impression',
   engagedCount = 'Engaged',
