@@ -25,6 +25,7 @@ import {
   useLazyGetVisitsQuery,
   getUserData,
   updateIsDistributorFlow,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -63,12 +64,12 @@ export const ConversationScreen: React.FC<
   });
 
   // Apis
-  const [fetchCartSummary] = useCartSummaryMutation();
+  const [fetchCart] = useLazyGetCartQuery();
   const [fetchVisits] = useLazyGetVisitsQuery();
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
-  const { open, type: actionType, entityId } = chatActions;
+  const { open, type: actionType, entityId, msgEnvolope } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -125,6 +126,7 @@ export const ConversationScreen: React.FC<
   };
 
   const onCartPress = () => {
+    onUpdateSelectedPrincipal();
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
       screen: ZONOAPPROUTES.CART_SCREEN,
@@ -229,11 +231,27 @@ export const ConversationScreen: React.FC<
           params: { id: entityId },
         });
         break;
+      case ChatActionType.MESSAGE_INFO:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.MESSAGE_INFO_SCREEN,
+          params: {
+            msgEnvolope,
+          },
+        });
+        break;
       default:
         break;
     }
     dispatch(closeChatActionDrawer());
-  }, [actionType, customerId, entityId, navigation, onUpdateSelectedPrincipal]);
+  }, [
+    actionType,
+    customerId,
+    entityId,
+    navigation,
+    onUpdateSelectedPrincipal,
+    msgEnvolope,
+  ]);
 
   const distributorIssueAction = useCallback(() => {
     dispatch(updateShowLoader(true));
@@ -272,12 +290,17 @@ export const ConversationScreen: React.FC<
 
   const getCart = useCallback(() => {
     if (isCustomerThread) {
-      fetchCartSummary({
-        sellerWorkspaceId,
-        customerId: customerId || '',
+      fetchCart({
+        workspaceId: sellerWorkspaceId,
+        params: {
+          customerId: customerId || '',
+          sellerWorkspaceId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
       });
     }
-  }, [customerId, fetchCartSummary, isCustomerThread, sellerWorkspaceId]);
+  }, [customerId, fetchCart, isCustomerThread, sellerWorkspaceId]);
 
   const getVisits = useCallback(() => {
     if (isCustomerThread && isSales) {

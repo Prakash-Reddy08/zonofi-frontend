@@ -47,7 +47,6 @@ export const useCFACustomerWiseProductReport = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.ORDER_LINE_SCREEN)
   );
-  const loggedUserType = useGetLoggedInUserType();
 
   const fetchReport = (type?: string) => {
     const payload = {

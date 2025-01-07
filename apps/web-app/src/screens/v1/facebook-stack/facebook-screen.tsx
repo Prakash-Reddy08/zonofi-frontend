@@ -16,11 +16,15 @@ export const FacebookScreen: React.FC = () => {
   const description = 'Description about Campaign';
   const location = useLocation();
   const campaignId = location.pathname.split('/')[3];
+  const queryParams = new URLSearchParams(location.search);
+  const name = queryParams.get('name');
+  
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
+  
   React.useEffect(() => {
     window.location.href = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
       wapp_platform_number || ''
-    )}&text=Hi`;
+    )}&text=Hi I would like to know more about the campaign ${name}`;
   }, [campaignId]);
   return (
     <div>

@@ -41,7 +41,7 @@ export const AppNavigator = () => {
           <Route path=":id" element={<FacebookScreen />} />
         </Route>
         <Route path={WEBROUTES.PRODUCT_DETAILS} element={<ProductDetailsScreen />}>
-          <Route path=":id" element={<ProductDetailsScreen />} />
+          <Route path=":productVariantId" element={<ProductDetailsScreen />} />
         </Route>
         <Route element={<RequireGuestAuth />}>
           <Route

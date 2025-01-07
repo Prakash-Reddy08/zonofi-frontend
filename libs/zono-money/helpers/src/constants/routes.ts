@@ -89,7 +89,7 @@ export const WEBROUTES = {
   FACEBOOK: '/campaign/lp',
   CATALOGUE_IMAGE_SEARCH: '/v2/catalogue/search/image',
   CART: '/cart',
-  PRODUCT_DETAILS: '/product-details',
+  PRODUCT_DETAILS: '/product',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {

@@ -1,0 +1,67 @@
+.product-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  background-color: white;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+
+  button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    cursor: pointer;
+
+    &.primary-button {
+      background-color: black;
+      color: white;
+      border: 1px solid black;
+      font-weight: 600;
+      font-size: 16px;
+      font-family: 'Segoe-UI';
+    }
+
+    &.secondary-button {
+      background-color: white;
+      color: black;
+      border: 1px solid black;
+      font-weight: 600;
+      font-size: 16px;
+      visibility: hidden;
+      font-family: 'Segoe-UI';
+    }
+
+    &.quantity-input {
+      input {
+        border: none;
+        outline: none;
+        background: transparent;
+        width: 100%;
+        text-align: center;
+        -moz-appearance: textfield;
+      }
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-radius: 12px;
+      border-top: 1px solid #32a7e8;
+      border-right: 1px solid #32a7e8;
+      border-bottom: 2px solid #32a7e8;
+      border-left: 1px solid #32a7e8;
+      background: #ebf6fd;
+    }
+  }
+}
+
+.quantity-input-loader {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  div {
+    padding: 0 !important;
+  }
+}

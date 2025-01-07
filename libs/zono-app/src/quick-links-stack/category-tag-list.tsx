@@ -19,7 +19,7 @@ export const CategoryTagList: React.FC<CategoryProps> = ({
   const onPress = () => setIsExpanded((prev) => !prev);
   return (
     <TouchableOpacity
-      disabled={!isExpandable}
+      disabled={remaining <= 0}
       onPress={onPress}
       style={[
         globalStyles.flexRowAlCenter,

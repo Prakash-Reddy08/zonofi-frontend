@@ -93,7 +93,7 @@
   "RETURN_X": "Return To X",
   "CREDIT_LIMIT": "Credit Limit",
   "ORDER_PLACED": "Order Placed",
-  "ORDER_HAS_PLACED": "Order has been placed!",
+  "ORDER_HAS_PLACED_X": "Order with X SKU’s has been placed!",
   "PLACE_ORDER_NOW": "Place Order Now",
   "TO_PAY": "To Pay",
   "OUTSTANDING_AMOUNT": "Outstanding Amount",
@@ -397,7 +397,7 @@
   "NO_OF_INVOICES_CLEARED": "No. Of Invoices Cleared",
   "HIDE_DETS": "Hide Details",
   "CHECK_OUT": "Check Out",
-  "CHECKOUT_SUCCESS": "Checkout Successfull!",
+  "CHECKOUT_SUCCESS": "Checkout Successful!",
   "DAY_AND_TIME_DATE_FORMAT": "DD/MM/YYYY, hh:mm A",
   "TIME_FORMAT": "hh:mm A",
   "CONFIRMATION": "Confirmation!",
@@ -1161,6 +1161,10 @@
   "DEFAULT_TEMPLATE": "Default Template",
   "PAYMENT_AMOUNT": "Payment Amount",
   "MAX_QNTY_ALERT": "Product quantity should be less than 999",
+  "PRODUCT_SEARCH": "Product Search",
   "CAMPIGN_REPUBLISHED": "This campaign was republished to the previously selected customers.",
-  "CAMPAIGN_SENT": "This Campaign is successfully sent."
+  "CAMPAIGN_SENT": "This Campaign is successfully sent.",
+  "SEEN": "Seen",
+  "DELIVERED": "Delivered",
+  "MESSAGE_INFO": "Message Info"
 }

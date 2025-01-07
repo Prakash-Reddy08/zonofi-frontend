@@ -66,9 +66,9 @@ export const FilterSideViewTextSelectedDot: React.FC<
   const filterSelected = isFilterSelected(
     stringInputItemOptions?.includes?.(item)
       ? 'string'
-      : item in treeInputOptions
-      ? 'tree'
-      : 'list',
+      : item in (listInputOptions ?? {})
+      ? 'list'
+      : 'tree',
     item
   );
 
