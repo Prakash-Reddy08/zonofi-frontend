@@ -1,31 +1,127 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './product-details-footer.scss';
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { getCustomerInvite } from '@zonofi/zono-money-store';
 
 interface ProductFooterProps {
-  onCancel: () => void;
-  onContinue: () => void;
+  onDecrement: (
+    selectedLine: any,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
+  onIncrement: (
+    selectedLine: any,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
+  onAddToCart: (val: { productVariantId: number; minOrderQty: number }) => any;
+  productDetails: {
+    title: string;
+    price: number;
+    tags: string[];
+    description: string;
+    details: {
+      ptr: string;
+      margin: string;
+      moq: number;
+    };
+    images: string[];
+    itemInCart?: {
+      quantity: number;
+      orderId: number;
+    };
+    productVariantId: number;
+  };
+  isLoading: boolean;
 }
 
-export const ProductFooter: React.FC<ProductFooterProps> = ({ onCancel, onContinue }) => {
-  const [enabled, setEnabled] = React.useState(false);
-    return (
+export const ProductFooter: React.FC<ProductFooterProps> = ({
+  onAddToCart,
+  onDecrement,
+  onIncrement,
+  productDetails,
+  isLoading,
+}) => {
+  const inviteData = useAppSelector(getCustomerInvite);
+  const workspaceId = inviteData?.seller?.workspaceId;
+  const customerId = inviteData?.inviteId;
+
+  const [qty, setQty] = useState<string>('0');
+
+  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log(e?.target?.value);
+    setQty(e?.target?.value);
+  };
+
+  useEffect(() => {
+    setQty(productDetails?.itemInCart?.quantity?.toString() || '0');
+  }, [productDetails]);
+
+  console.log('productDetails: ', productDetails);
+
+  return (
     <footer className="product-footer">
-      <button className="secondary-button" onClick={onCancel}>
+      <button className="secondary-button" onClick={() => {}}>
         Raise Request
       </button>
-      {!enabled && <button className="primary-button" onClick={ () => {
-        setEnabled(true)
-        onContinue()}}>
-        Add
-      </button>}
-       { enabled &&<button className="quantity-input" onClick={ () => {
-        setEnabled(true)
-        onContinue()}}>
-        <img src={SVGS.MinusPrimaryCyan} />
-        <input type="number" />
-        <img src={SVGS.PlusPrimaryCyan} />
-      </button> }
+      {productDetails?.itemInCart?.quantity ? (
+        <button className="quantity-input">
+          <img
+            src={SVGS.MinusPrimaryCyan}
+            onClick={() =>
+              onDecrement(
+                {
+                  productVariantId: productDetails?.productVariantId,
+                  quantity: productDetails?.itemInCart?.quantity,
+                  orderId: productDetails?.itemInCart?.orderId,
+                },
+                workspaceId,
+                customerId
+              )
+            }
+          />
+          {isLoading ? (
+            <div className="quantity-input-loader">
+              <LoadingSpinner size={15} />
+            </div>
+          ) : (
+            <input type="number" value={qty} onChange={(e) => onChange(e)} />
+          )}
+          <img
+            src={SVGS.PlusPrimaryCyan}
+            onClick={() =>
+              onIncrement(
+                {
+                  productVariantId: productDetails?.productVariantId,
+                  quantity: productDetails?.itemInCart?.quantity,
+                  orderId: productDetails?.itemInCart?.orderId,
+                },
+                workspaceId,
+                customerId
+              )
+            }
+          />
+        </button>
+      ) : (
+        <button
+          className="primary-button"
+          onClick={() =>
+            onAddToCart({
+              productVariantId: productDetails?.productVariantId,
+              minOrderQty: productDetails?.details?.moq,
+            })
+          }
+        >
+          {isLoading ? (
+            <div className="quantity-input-loader">
+              <LoadingSpinner size={15} />
+            </div>
+          ) : (
+            'Add'
+          )}
+        </button>
+      )}
     </footer>
   );
 };
