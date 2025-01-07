@@ -44,7 +44,7 @@ export const useCampaignCustomer = (
 
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 0) {
-      let statsToSend = selectedStatsIds[0];
+      let statsToSend = selectedStatsIds.join(',');
 
       if (statsToSend === 'engagedCount') {
         statsToSend = 'ENGAGED';
@@ -85,6 +85,8 @@ export const useCampaignCustomer = (
           phoneNumber,
           metric,
         } = customer;
+        console.log('metric=--==-=-=-=-<>>>', metric);
+
         return {
           id: inviteId,
           phone: phoneNumber || '',
@@ -112,25 +114,38 @@ export const useCampaignCustomer = (
 
       const customerChipItems: ChipItem[] = filterData?.reduce(
         (acc, filterItem) => {
-          if (filterItem.type === 'status') {
-            filterItem.options.forEach((option) => {
+          if (filterItem?.type === 'status') {
+            const failedIds: string[] = [];
+
+            filterItem?.options.forEach((option) => {
               if (option.name !== 'MESSAGE_DELIVERED') {
                 const mappedStatus =
                   CampaignStatusMap[
                     option.name as keyof typeof CampaignStatusMap
                   ];
-
-                acc.push({
-                  id: option.name,
-                  value: mappedStatus ?? 'Failed',
-                });
+                if (mappedStatus) {
+                  acc.push({
+                    id: option.name,
+                    value: mappedStatus,
+                  });
+                } else {
+                  failedIds.push(option.name);
+                }
               }
             });
+
+            if (failedIds?.length > 0) {
+              acc.push({
+                id: failedIds,
+                value: 'Failed',
+              });
+            }
           }
           return acc;
         },
         [] as ChipItem[]
       );
+
       const updatedFilter = [{ id: '', value: 'All' }, ...customerChipItems];
       setCustomerStatsFilter(updatedFilter);
 
@@ -143,7 +158,9 @@ export const useCampaignCustomer = (
           (chipItem) => chipItem.value === metricValue
         );
         if (matchingChip) {
-          setSelectedStatusIds([matchingChip.id]);
+          setSelectedStatusIds(
+            Array.isArray(matchingChip.id) ? matchingChip.id : [matchingChip.id]
+          );
         } else {
           setSelectedStatusIds(['']);
         }

@@ -39,16 +39,19 @@ const CampaignCustomerViewComponent: React.FC<
 }) => {
   const [showSearch, setShowSearch] = useState<boolean>(false);
   const handleChipPress = (item: ChipItem) => {
-    setSelectedStatusIds([item.id]);
+    setSelectedStatusIds(Array.isArray(item.id) ? item.id : [item.id]);
     setShowSearch(false);
     resetPageNo();
   };
 
   const chiptItemValue = useMemo(() => {
-    return customerStatsFilter?.filter(
-      (chipItem) => selectedStatsIds[0] === chipItem?.id
-    )[0]?.value;
-  }, [selectedStatsIds]);
+    return customerStatsFilter?.filter((chipItem) => {
+      if (Array.isArray(chipItem.id)) {
+        return chipItem.id.some((id) => selectedStatsIds[0].includes(id));
+      }
+      return selectedStatsIds[0] === chipItem?.id;
+    })[0]?.value;
+  }, [selectedStatsIds, customerStatsFilter]);
 
   const onSearchPress = () => setShowSearch(!showSearch);
 
@@ -59,7 +62,7 @@ const CampaignCustomerViewComponent: React.FC<
         onPress={handleChipPress}
         chipsList={customerStatsFilter}
       />
-      <View style={[globalStyles.mH16,globalStyles.flex1, { elevation: 3 }]}>
+      <View style={[globalStyles.mH16, globalStyles.flex1, { elevation: 3 }]}>
         <SearchOrStatsCard
           showSearch={showSearch}
           onSearchPress={onSearchPress}

@@ -155,7 +155,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
         )}
         {showStatus && (
           <View style={[globalStyles.mR10]}>
-            {messageSentStatus(String(item?.customerDetails?.status))}
+            {messageSentStatus(String(customerDetails?.status))}
           </View>
         )}
       </TouchableOpacity>
