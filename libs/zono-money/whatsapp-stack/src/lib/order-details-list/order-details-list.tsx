@@ -55,10 +55,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     return (
       <div className="order-details-line-item-root" key={index}>
         <div className="order-details-line-item">
-          <div
-            className="order-details-line-item-container"
-            onClick={() => openProductDetails(item?.productVariantId)}
-          >
+          <div className="order-details-line-item-container">
             {showImage ? (
               <img
                 src={
@@ -72,6 +69,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   height: 65,
                 }}
                 alt=""
+                onClick={() => openProductDetails(item?.productVariantId)}
                 onError={(e) => {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = SVGS.DefaultProduct;
