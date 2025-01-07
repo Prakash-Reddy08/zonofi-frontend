@@ -223,7 +223,10 @@ export const useCreateCampaign = ({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
         campaignId: campaignId,
-        customerIds: [customerId ?? ''],
+        ...(customerId ? { customerIds: [customerId] } : {}),
+        ...(fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN
+          ? { sendAll: true }
+          : {}),
       },
     });
   };

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import {
   SVGS,
@@ -39,27 +39,15 @@ export const CampaignDetailsScreen: React.FC<
 
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
   const [headerSelectionTab, setHeaderOptions] = useState([
-    { id: 0, title: Strings.CUSTOMERS, isSelected: false },
+    { id: 0, title: Strings.CUSTOMERS, isSelected: true },
     { id: 1, title: Strings.PRODUCTS, isSelected: false },
     {
       id: 2,
       title: Strings.DETAILS,
-      isSelected: true,
+      isSelected: false,
     },
   ]);
-  const [selectedHeaderOptionId, setSelectedHeaderOptionId] = useState(2);
-
-  useEffect(() => {
-    if (!isEmpty(metric)) {
-      setSelectedHeaderOptionId(0);
-      const updatedOptions = headerSelectionTab.map((option) =>
-        option.id === 0
-          ? { ...option, isSelected: true }
-          : { ...option, isSelected: false }
-      );
-      setHeaderOptions(updatedOptions);
-    }
-  }, [metric]);
+  const [selectedHeaderOptionId, setSelectedHeaderOptionId] = useState(0);
 
   const { campaignDetails } = useCampaignDetails(
     campaignId,
