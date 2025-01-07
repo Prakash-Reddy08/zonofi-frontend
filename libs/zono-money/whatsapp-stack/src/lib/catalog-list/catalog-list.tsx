@@ -76,12 +76,10 @@ export const CatalogList: React.FC<CatalogListProps> = ({
         return (
           <div className="catalog-list-item-container" key={index}>
             <div className="catalog-list-item">
-              <div
-                className="catalog-list-item-info-container"
-                onClick={() => openProductDetails(item?.productVariantId)}
-              >
+              <div className="catalog-list-item-info-container">
                 {showImage && (
                   <img
+                    onClick={() => openProductDetails(item?.productVariantId)}
                     src={
                       item?.productImage
                         ? item?.productImage
