@@ -2,7 +2,7 @@ import * as React from 'react';
 import {
   ChannelsSidePanelHeader,
   ChannelsSidePanelList,
-  ChannelsSidePanelSearch,
+  ChannelsSidePanelSwitch,
   CreateChannelModal,
   CreateFolderModal,
   CreateRoutesChannel,
@@ -84,7 +84,7 @@ export const ChannelsListLeftContainer = (
       className="comms-channels-list-container"
     >
       <ChannelsSidePanelHeader />
-      <ChannelsSidePanelSearch />
+      <ChannelsSidePanelSwitch />
       <ChannelsSidePanelList
         setSelectedFolderIdForCreateChannel={
           setSelectedFolderIdForCreateChannel

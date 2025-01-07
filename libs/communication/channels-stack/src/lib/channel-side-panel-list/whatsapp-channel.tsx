@@ -26,8 +26,8 @@ export const WhatsAppChannel: React.FC<WhatsAppChannelProps> = (props) => {
       <COMMS_SVGS.AddButton
         className={`options-icon`}
         style={{ cursor: 'pointer', color: theme.secondary }}
-        width={20}
-        height={20}
+        width={24}
+        height={24}
       />
     ),
   };

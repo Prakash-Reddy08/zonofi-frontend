@@ -264,10 +264,19 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           </ListItemButton>
         )}
         {loggedInUser === 'principal' || loggedInUser === 'cfa' ? (
-          <WhatsAppChannel
-            {...channelItemProps}
-            onSyncWhatsAppGroups={props?.onSyncWhatsAppGroups}
-          />
+          <>
+            <WhatsAppChannel
+              {...channelItemProps}
+              onSyncWhatsAppGroups={props?.onSyncWhatsAppGroups}
+            />
+            <div
+              style={{
+                height: '1px',
+                width: '100%',
+                backgroundColor: '#F0F0F0',
+              }}
+            />
+          </>
         ) : null}
         <Collapse
           in={!collapseChannel}
@@ -289,13 +298,22 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               })
             : nestedChannelsList?.map((chnl) => {
                 return (
-                  <ChannelItem
-                    {...channelItemProps}
-                    listItem={chnl}
-                    key={chnl.id}
-                    parentSectionName={formatToTitleCase(chnl.name)}
-                    parentSectionId={chnl.id}
-                  />
+                  <>
+                    <ChannelItem
+                      {...channelItemProps}
+                      listItem={chnl}
+                      key={chnl.id}
+                      parentSectionName={formatToTitleCase(chnl.name)}
+                      parentSectionId={chnl.id}
+                    />
+                    <div
+                      style={{
+                        height: '1px',
+                        width: '100%',
+                        backgroundColor: '#F0F0F0',
+                      }}
+                    />
+                  </>
                 );
               })}
         </Collapse>

@@ -203,6 +203,7 @@ import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
 import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
 import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 import searchIcon from './svgs/search-icon.svg';
+import { ReactComponent as SearchIcon } from './svgs/search-icon.svg';
 import { ReactComponent as detailsBlue } from './svgs/detailsBlue.svg';
 import { ReactComponent as otherInfoBlue } from './svgs/otherInfoBlue.svg';
 import DefaultSize from './pngs/default-size.png';
@@ -310,6 +311,9 @@ import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
 import CheckedCheckboxNew from './svgs/checked-checkbox-new.svg';
 import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
+import { ReactComponent as AiStarsIcon } from './svgs/ai-stars.svg';
+import CaretIconSmall from './svgs/caret-small.svg';
+import SyncIcon from './svgs/synchronize.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -622,4 +626,8 @@ export const SHARED_SVGS = {
   DefaultCheckboxNew,
   CheckedCheckboxNew,
   NeutralCheckboxNew,
+  SearchIcon,
+  AiStarsIcon,
+  CaretIconSmall,
+  SyncIcon,
 };

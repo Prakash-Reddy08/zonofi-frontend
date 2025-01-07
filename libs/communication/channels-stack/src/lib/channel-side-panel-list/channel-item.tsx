@@ -36,7 +36,7 @@ import { ChannelListItem } from '@zonofi/comms-helpers';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { CreateFolder } from '../channel-route/views/components/create-folder';
 import { IFolderOption } from '../channel-route/views/about/components/creatable-folder-select';
-
+import './styles.css';
 interface StringBooleanObject {
   [key: string]: boolean;
 }
@@ -163,6 +163,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     itemStyle = {
       ...itemStyle,
       background: '#E0F1FF',
+      borderRight: '2px solid #32A7E8',
     };
   }
   if (
@@ -681,6 +682,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     <div>
       <ListItemButton
         key={listItem.id}
+        className="channel-item"
         onClick={() => {
           if (isChannel && isWhatsapp && onWhatsappSync) onWhatsappSync();
           else {
@@ -692,7 +694,15 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
           }
           setSelectedFolderId(undefined);
         }}
-        sx={itemStyle}
+        sx={{
+          ...itemStyle,
+          '&:hover': {
+            backgroundColor: '#e0f1ff',
+          },
+          '&:focus': {
+            backgroundColor: '#e0f1ff',
+          },
+        }}
         onContextMenu={(e) => {
           if (
             isUserPermittedToCreateChannel &&
@@ -732,26 +742,55 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       >
         <ListItemIcon style={listItemIconStyle}>
           {listItem?.isFolder && (
-            <Icon
-              name={isFolderOpen ? 'caretdown' : 'caretright'}
-              style={{ marginRight: 8 }}
-              size={8}
-              color="#BFC0C2"
-              type="antdesign"
+            // <Icon
+            //   name={isFolderOpen ? 'caretdown' : 'caretright'}
+            //   style={{ marginRight: 8 }}
+            //   size={8}
+            //   color="#BFC0C2"
+            //   type="antdesign"
+            //           />
+            <img
+              src={SHARED_SVGS.CaretIconSmall}
+              width={'24px'}
+              height={'24px'}
+              style={{
+                transform: isFolderOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
+                transition: 'transform 0.3s',
+              }}
             />
           )}
-          {listItem.icon ||
-            (listItem?.isFolder && !isParentFolder ? (
-              <Icon name="folder" size={20} color={shadeColor} type="ionicon" />
-            ) : isParentFolder ? (
-              <Icon
-                name="megaphone"
-                size={20}
-                color={listItem.colorCode ? listItem.colorCode : '#5995C7'}
-                type="foundation"
+          {!listItem.isFolder &&
+            (listItem.parentId === 'whatsapp' ? (
+              <img
+                src={
+                  listItem.id === 'syncWhatsapp'
+                    ? SHARED_SVGS.SyncIcon
+                    : SHARED_SVGS.WhatsAppIcon
+                }
+                width={'24px'}
+                height={'24px'}
+                style={{
+                  borderRadius: '50%',
+                }}
               />
             ) : (
-              <Emoji unified={listItem.iconId || 'U+1F310'} size={16} />
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#F0F0F0',
+                  width: 24,
+                  height: 24,
+                  borderRadius: '50%',
+                }}
+              >
+                {listItem.iconId ? (
+                  <Emoji unified={listItem.iconId} size={16} />
+                ) : (
+                  '#'
+                )}
+              </div>
             ))}
         </ListItemIcon>
         <ListItemText

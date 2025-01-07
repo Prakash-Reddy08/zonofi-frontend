@@ -1,70 +1,68 @@
-import { FormControl, Input, InputAdornment } from '@mui/material';
-import { ThemeContext, globalStyles } from '@zonofi/shared';
 import * as React from 'react';
 import './styles.css';
-import Icon from 'react-native-easy-icon';
 import {
   dispatch,
-  getChannelListSearchQuery,
+  getIsUnreadSwitchEnabled,
+  getUnreadMesssageCount,
   resetUpdateChannelListForUnread,
-  updateChannelListSearchQuery,
+  updateChannelListForUnread,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { SwitchTabs } from '@zonofi/seller-design-system';
 
-interface IChannelsSidePanelSearchProps {
+interface IChannelsSidePanelSwitchProps {
   test?: any;
 }
 
-export const ChannelsSidePanelSearch: React.FunctionComponent<
-  IChannelsSidePanelSearchProps
+export const ChannelsSidePanelSwitch: React.FunctionComponent<
+  IChannelsSidePanelSwitchProps
 > = (props) => {
-  const { theme } = React.useContext(ThemeContext);
-  const channelListSearchQuery = useAppSelector(getChannelListSearchQuery);
-
-  React.useEffect(() => {
-    return () => {
-      dispatch(updateChannelListSearchQuery(''));
-      dispatch(resetUpdateChannelListForUnread());
-    };
-  }, []);
+  const tabs = ['All', 'Unread'];
+  const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  const [selectedTab, setSelectedTab] = React.useState(
+    isUnreadSwitchEnabled ? 1 : 0
+  );
+  React.useEffect(() => {}, [selectedTab]);
   return (
-    <FormControl
+    <div
       style={{
-        borderBottom: '1px solid #BFC0C2',
-        height: 60,
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: '8px',
+        marginTop: '9px',
+        paddingLeft: '16px',
       }}
     >
-      <Input
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          flex: 1,
-          margin: '10px 5px 10px 5px', 
-          width: 'auto',
-          border: '1px solid #5281B0',
-          borderRadius: 6,
+      <SwitchTabs
+        tabs={tabs}
+        selectedTab={selectedTab}
+        setSelectedTab={(id) => {
+          setSelectedTab(id);
+          if (id === 1) {
+            dispatch(
+              updateChannelListForUnread({
+                switchValue: true,
+                unReadMessagesCount,
+              })
+            );
+          } else {
+            dispatch(resetUpdateChannelListForUnread());
+          }
         }}
-        className="comms-font-size-regular"
-        disableUnderline={true}
-        value={channelListSearchQuery}
-        onChange={(e) => {
-          dispatch(updateChannelListSearchQuery(e.target.value));
+        dropDownTabs={[]}
+        tabStyles={{
+          borderTopLeftRadius: 50,
+          borderBottomLeftRadius: 50,
+          borderTopRightRadius: 50,
+          borderBottomRightRadius: 50,
+          marginLeft: 0,
+          minWidth: '34px',
+          padding: '4px',
+          height: '28px',
         }}
-        sx={{ ...theme.fontConfig.semiBold, color: '#rgb(36, 43, 53)'}}
-        placeholder="Search channel or folder"
-        startAdornment={
-          <InputAdornment
-            onClick={() => {
-              dispatch(updateChannelListSearchQuery(''));
-            }}
-            position="end"
-            style={{ marginRight: 10, cursor: 'pointer' }}
-          >
-            <COMMS_SVGS.Search color="#808285" />
-          </InputAdornment>
-        }
       />
-    </FormControl>
+    </div>
   );
 };
