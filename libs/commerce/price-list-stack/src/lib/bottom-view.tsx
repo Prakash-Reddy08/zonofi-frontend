@@ -42,7 +42,6 @@ export const BottomView: React.FC<BottomViewProps> = ({
   }
 
   useEffect(() => {
-    console.log(code, codeErr, name, cfaIds, customerIds, segmentIds);
     if (page === 1) {
       const disable = !(
         code &&
@@ -78,7 +77,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
   useEffect(() => {
     const count = modifiedList.filter((item) => item.isModified).length;
     setModifiedCount(count);
-  }, modifiedList)
+  }, priceListData.modifiedList);
 
   return (
     <div className="price-list-upload-footer">
