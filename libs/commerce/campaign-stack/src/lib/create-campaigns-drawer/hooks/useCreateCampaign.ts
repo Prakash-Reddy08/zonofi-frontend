@@ -545,6 +545,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       }
       if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
         setSuccessModal(true);
+        cancelUpload()
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
