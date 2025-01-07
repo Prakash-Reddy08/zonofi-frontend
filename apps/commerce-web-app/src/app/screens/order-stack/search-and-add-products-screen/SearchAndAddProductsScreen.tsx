@@ -433,7 +433,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               ...theme.fontConfig.regular,
             }}
           >
-            {[selectedCustomer.name, 'Search & Add Products to Cart']
+            {[selectedCustomer.name, 'Search & Add Products to Cart123']
               .filter(Boolean)
               .join(' / ')}
           </Text>
@@ -590,6 +590,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         open={isOpen}
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
+        getForSpecificCustomer={true}
       />
     </>
   );
