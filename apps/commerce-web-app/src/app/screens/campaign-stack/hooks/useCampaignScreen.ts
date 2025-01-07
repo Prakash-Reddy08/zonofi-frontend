@@ -79,14 +79,14 @@ export const useCampaingScreen = () => {
   // });
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const navigate = useNavigate();
-  const shareUrll = (campaignId: string) => {
+  const shareUrll = (campaignId: string, name: string) => {
     const shareUrl = encodeURIComponent(
-      `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`
+      `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`
     );
     if (navigator.share) {
       navigator
         .share({
-          url: `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`,
+          url: `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`,
           title: 'Sharing Cool things',
           text: 'Check out my really cool website.',
         })
@@ -129,7 +129,7 @@ export const useCampaingScreen = () => {
         ? [
             {
               text: 'Resend ',
-              onClick: (campaignId) => {
+              onClick: (campaignId, name) => {
                 setCampaignId(campaignId);
                 onClickPublish(campaignId);
               },
@@ -139,8 +139,8 @@ export const useCampaingScreen = () => {
         : []),
       {
         text: 'Share',
-        onClick: (campaignId: string) => {
-          shareUrll(campaignId);
+        onClick: (campaignId: string, name: string) => {
+          shareUrll(campaignId, name);
         },
         icon: SHARED_SVGS.ShareIcon,
       },
@@ -150,7 +150,7 @@ export const useCampaingScreen = () => {
         ? [
             {
               text: 'Publish ',
-              onClick: (campaignId) => {
+              onClick: (campaignId, name) => {
                 setCampaignId(campaignId);
                 onClickPublish(campaignId);
               },
@@ -161,8 +161,8 @@ export const useCampaingScreen = () => {
         : []),
       {
         text: 'Share',
-        onClick: (campaignId: string) => {
-          shareUrll(campaignId);
+        onClick: (campaignId: string, name: string) => {
+          shareUrll(campaignId, name);
         },
         icon: SHARED_SVGS.ShareIcon,
       },
@@ -291,7 +291,7 @@ export const useCampaingScreen = () => {
     successModal,
     setSuccessModal,
     campaignId,
-    actionType, 
-    setActionType
+    actionType,
+    setActionType,
   };
 };

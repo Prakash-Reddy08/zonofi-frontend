@@ -45,6 +45,7 @@ interface CartScreenModalGroupProps {
   navigation: any;
   enableOrderDetailsCheckOutModal?: boolean;
   isFromCampaign?: boolean;
+  checkoutSkuCount?: number;
 }
 
 export const CartScreenModalGroup = forwardRef(
@@ -56,6 +57,7 @@ export const CartScreenModalGroup = forwardRef(
       navigation,
       isFromCampaign,
       enableOrderDetailsCheckOutModal = true,
+      checkoutSkuCount = 0,
     } = props;
 
     // Local state
@@ -171,7 +173,7 @@ export const CartScreenModalGroup = forwardRef(
         navigation.navigate(ZONOAPPROUTES.CART_STACK, {
           screen: ZONOAPPROUTES.CART_SUCCESS_SCREEN,
           params: {
-            data: successOrderData,
+            data: { order: successOrderData, skuCount: checkoutSkuCount },
           },
         });
       } else {

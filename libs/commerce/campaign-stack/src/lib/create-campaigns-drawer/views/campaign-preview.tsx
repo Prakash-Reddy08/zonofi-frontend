@@ -44,95 +44,112 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
     <div className="campaign-preview-wrapper">
       <div className="campaign-preview">
         <div className="campaign-preview-card">
-          <GetString text="Schedule Campaign" fontStyle="semibold" />
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.alignItemsCenter,
-              ...globalStyles.mT8,
-            }}
-          >
-            <div style={{ ...globalStyles.mR16 }}>
-              <ZoDatePicker
-                label={'Start Date'}
-                disablePast
-                error={false}
-                onChange={(val) => {
-                  onChange('startDate', val);
-                }}
-                value={campaignData?.startDate ?? ''}
-                placeholder="Select"
-                endAdornment={getImageIcon(
-                  SHARED_SVGS.CalendarIcon,
-                  '0px',
-                  '15px'
-                )}
-                inputFieldProps={{ padding: '8px 10px' }}
-                dateFeildStyleProps={{ padding: '8px 10px' }}
-              />
-            </div>
-            <div>
-              <ZoTimePicker
-                label="Start Time"
-                placeholder="HH:MM AM/PM"
-                value={campaignData?.startTime ?? ''}
-                onChange={(newValue) => {
-                  onChange('startTime', newValue);
-                }}
-                endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-                error={false}
-                inputFieldProps={{ padding: '8px 10px' }}
-              />
-            </div>
+          {}
+          <div className="campaign-form-card-content">
+            <GetString
+              text="Schedule Campaign"
+              fontSize="14px"
+              fontStyle="semibold"
+            />
+            <Switch
+              value={campaignData?.scheduleEnable}
+              backgroundColor={{ off: '#BFC0C2', on: '#3498db' }}
+              borderColor={{ off: '#BFC0C2', on: '#3498db' }}
+              size={30}
+              onChange={() => {
+                onChange('scheduleEnable', !campaignData?.scheduleEnable);
+              }}
+            />
           </div>
+          {campaignData?.scheduleEnable && (
+            <>
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.alignItemsCenter,
+                  ...globalStyles.mT8,
+                }}
+              >
+                <div style={{ ...globalStyles.mR16, width: '50%' }}>
+                  <ZoDatePicker
+                    label={'Start Date'}
+                    disablePast
+                    error={false}
+                    onChange={(val) => {
+                      onChange('startDate', val);
+                    }}
+                    value={campaignData?.startDate ?? ''}
+                    placeholder="Select"
+                    endAdornment={getImageIcon(
+                      SHARED_SVGS.CalendarIcon,
+                      '0px',
+                      '15px'
+                    )}
+                    inputFieldProps={{ padding: '8px 10px' }}
+                    dateFeildStyleProps={{ padding: '8px 10px' }}
+                  />
+                </div>
+                <div>
+                  <ZoTimePicker
+                    label="Start Time"
+                    placeholder="HH:MM AM/PM"
+                    value={campaignData?.startTime ?? ''}
+                    onChange={(newValue) => {
+                      onChange('startTime', newValue);
+                    }}
+                    endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                    error={false}
+                    inputFieldProps={{ padding: '8px 10px' }}
+                  />
+                </div>
+              </div>
 
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.alignItemsCenter,
-              ...globalStyles.mT8,
-            }}
-          >
-            <div style={{ ...globalStyles.mR16 }}>
-              <ZoDatePicker
-                label={'End Date'}
-                disablePast
-                error={false}
-                onChange={(val) => {
-                  onChange('endDate', val);
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.alignItemsCenter,
+                  ...globalStyles.mT8,
                 }}
-                value={campaignData?.endDate ?? ''}
-                placeholder="Select"
-                endAdornment={getImageIcon(
-                  SHARED_SVGS.CalendarIcon,
-                  '0px',
-                  '15px'
-                )}
-                inputFieldProps={{ padding: '8px 10px' }}
-                dateFeildStyleProps={{ padding: '8px 10px' }}
-              />
-            </div>
-            <div>
-              <ZoTimePicker
-                label="End Time"
-                placeholder="HH:MM AM/PM"
-                value={campaignData?.endTime ?? ''}
-                onChange={(newValue) => {
-                  onChange('endTime', newValue);
-                }}
-                endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-                error={false}
-                inputFieldProps={{ padding: '8px 10px' }}
-              />
-            </div>
-          </div>
+              >
+                <div style={{ ...globalStyles.mR16, width: '50%' }}>
+                  <ZoDatePicker
+                    label={'End Date'}
+                    disablePast
+                    error={false}
+                    onChange={(val) => {
+                      onChange('endDate', val);
+                    }}
+                    value={campaignData?.endDate ?? ''}
+                    placeholder="Select"
+                    endAdornment={getImageIcon(
+                      SHARED_SVGS.CalendarIcon,
+                      '0px',
+                      '15px'
+                    )}
+                    inputFieldProps={{ padding: '8px 10px' }}
+                    dateFeildStyleProps={{ padding: '8px 10px' }}
+                  />
+                </div>
+                <div>
+                  <ZoTimePicker
+                    label="End Time"
+                    placeholder="HH:MM AM/PM"
+                    value={campaignData?.endTime ?? ''}
+                    onChange={(newValue) => {
+                      onChange('endTime', newValue);
+                    }}
+                    endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                    error={false}
+                    inputFieldProps={{ padding: '8px 10px' }}
+                  />
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="campaign-preview-card">
-
-
           <GetString text="Template Details" fontStyle="semibold" />
-          <GetString text={`🏠 ${workspace.spaceName}`} fontStyle="semibold" />
           <div>
             {processText(
               {

@@ -491,6 +491,10 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     }
   }, [productsResponse]);
 
+  const getModifiedData = (data: ModifiedList[]): ModifiedList[] => {
+    return data?.filter((item) => item?.isModified === true);
+  };
+
   const RupeeSymbol = () => (
     <div
       style={{
@@ -516,7 +520,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         isEnable={modified}
         onChange={() => {
           setModified(!modified);
-          setTemp(modified ? columnData : modifiedColumns);
+          setTemp(modified ? columnData : getModifiedData(modifiedColumns ));
         }}
       />
       <span
@@ -631,7 +635,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
           Number(item?.price || item?.sellingPrice)
         ),
         newSellingPrice: getFormattedAmount(
-          Number(item?.ptr || item?.marginPrice)
+          Number(item?.price || item?.marginPrice)
         ),
         skuCode: {
           title: item?.skuCode,
@@ -654,7 +658,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             fontColor={'#B27800'}
           />
         ),
-        currentPrice: getFormattedAmount(Number(item.sellingPrice)),
+        currentPrice: getFormattedAmount(Number(item?.sellingPrice)),
         sellingPrice: (
           <InputText
             key={index}
@@ -670,7 +674,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               setActiveInputType(undefined);
               handleInputChange(item?.id.toString(), 'price', value, item);
             }}
-            value={modifiedItem.price || (Number(item?.sellingPrice) > 0 ? item?.sellingPrice : '') || ''}
+            value={modifiedItem.price || (Number(modifiedItem?.sellingPrice && modifiedItem?.isModified) > 0 ? modifiedItem?.sellingPrice : '') || ''}
             startAdornment={<RupeeSymbol />}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
@@ -713,8 +717,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     ? productPriceListRes?.data?.endRecord
     : productsResponse?.data?.endRecord;
   const totalRecords = !_.isNull(priceListId)
-    ? productPriceListRes.data?.totalRecords
-    : productsResponse?.data?.totalRecords;
+    ? productPriceListRes.data?.totalRecords || productPriceListRes.data?.total
+    : productsResponse?.data?.totalRecords || productsResponse?.data?.total;
 
 
   return (

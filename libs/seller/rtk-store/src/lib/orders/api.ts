@@ -128,7 +128,7 @@ export const ordersApi = Api.injectEndpoints({
                 key: ListInputItemOptions.cfa,
               })
             );
-            
+
             const tagInputItems = mapDataToInputItems(
               response?.data?.tags?.map((tag) => {
                 return { ...tag, tagId: tag?.tagId?.toString() };
@@ -992,6 +992,29 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args.body,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            if (request?.isDispatchPOFile) {
+              dispatch(
+                ordersApi.endpoints.listCart.initiate(
+                  {
+                    body: {
+                      customerId: request.body.customerId,
+                      includeActiveOrders: true,
+                      includeSummary: true,
+                    },
+                    workspaceId: request?.workspaceId,
+                  },
+                  { forceRefetch: true }
+                )
+              );
+            }
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     editOrder: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>({
       query: (args) => ({
@@ -1231,5 +1254,5 @@ export const {
   useCreateTagMutation,
   useApplyTagMutation,
   useCancelOrderMutation,
-  useLazyGetCartQuery
+  useLazyGetCartQuery,
 } = ordersApi;
