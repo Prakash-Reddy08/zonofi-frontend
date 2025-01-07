@@ -15,6 +15,12 @@ interface ProductFooterProps {
     sellerWorkspaceId: string,
     customerId: string
   ) => any;
+  onChangeQuantity: (
+    selectedLine: any,
+    qty: number,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
   onAddToCart: (val: { productVariantId: number; minOrderQty: number }) => any;
   productDetails: {
     title: string;
@@ -38,6 +44,7 @@ interface ProductFooterProps {
 
 export const ProductFooter: React.FC<ProductFooterProps> = ({
   onAddToCart,
+  onChangeQuantity,
   onDecrement,
   onIncrement,
   productDetails,
@@ -86,7 +93,23 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
               <LoadingSpinner size={15} />
             </div>
           ) : (
-            <input type="number" value={qty} onChange={(e) => onChange(e)} />
+            <input
+              type="number"
+              value={qty}
+              onChange={(e) => onChange(e)}
+              onBlur={() => {
+                onChangeQuantity(
+                  {
+                    productVariantId: productDetails?.productVariantId,
+                    quantity: productDetails?.itemInCart?.quantity,
+                    orderId: productDetails?.itemInCart?.orderId,
+                  },
+                  Number(qty),
+                  workspaceId,
+                  customerId
+                );
+              }}
+            />
           )}
           <img
             src={SVGS.PlusPrimaryCyan}
