@@ -41,6 +41,7 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
             <Text
               style={[
                 globalStyles.ttHovesDemiBold16,
+                globalStyles.textAlignCenter,
                 globalStyles.mT24,
                 globalStyles.mB8,
                 {
@@ -54,6 +55,7 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
               style={[
                 globalStyles.ttHovesMedium14,
                 globalStyles.lineHeight16,
+                globalStyles.textAlignCenter,
                 {
                   color: colors['lightTheme'].deepIndigo,
                 },
@@ -81,6 +83,7 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold16,
+                    globalStyles.textAlignCenter,
                     {
                       color: colors['lightTheme'].white,
                     },
@@ -100,6 +103,7 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold16,
+                    globalStyles.textAlignCenter,
                     {
                       color: colors['lightTheme'].black,
                     },

@@ -132,7 +132,10 @@ export const useGetProductsList = (props: GetProductsRequest) => {
             }),
       },
       dispatchFilter:
-        !categories && Object.values(filters).flatMap((x) => x).length === 0,
+        !categories &&
+        Object.values(filters)
+          .flatMap((x) => x)
+          .filter((x) => x).length === 0,
     });
   };
 
@@ -164,7 +167,6 @@ export const useGetProductsList = (props: GetProductsRequest) => {
           orderCfaId?.[0] || loggedInUserType === 'cfa'
             ? cfas?.[0]?.cfaId
             : undefined;
-            
         const isLocked = cfaId
           ? !isActiveForOrderCfaIds?.includes?.(cfaId)
           : false;

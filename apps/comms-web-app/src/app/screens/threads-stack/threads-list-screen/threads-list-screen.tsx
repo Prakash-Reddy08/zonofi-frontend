@@ -171,7 +171,7 @@ const ThreadsRight: React.FC<{
         tab: 0,
       })
     );
-  }, [currentChannel]);
+  }, [currentChannel?.customerId]);
 
   return (
     <React.Fragment>

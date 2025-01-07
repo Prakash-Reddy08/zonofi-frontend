@@ -50,6 +50,7 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
                 ? item?.quantity
                 : 0,
             modeOfOrder: importSource,
+            productVariantId: item?.productVariantId,
           };
           return (
             <PoDetailsProductListItem

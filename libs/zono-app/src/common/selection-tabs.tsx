@@ -1,10 +1,10 @@
 import React from 'react';
 import {
+  View,
   StyleProp,
   TextStyle,
-  TouchableOpacity,
-  View,
   ViewStyle,
+  TouchableOpacity,
 } from 'react-native';
 import { Text } from '../common';
 import { colors, globalStyles } from '../styles';
@@ -49,7 +49,7 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
             activeOpacity={0.7}
             onPress={() => onSelectedTabPress(item)}
             style={[
-              globalStyles.pH30,
+              globalStyles.pH24,
               globalStyles.pV8,
               item.isSelected && globalStyles.m3,
               item.isSelected && globalStyles.borderRd6,
@@ -57,6 +57,7 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
                 backgroundColor: item.isSelected
                   ? colors['lightTheme'].black
                   : undefined,
+                flexShrink: 1,
               },
               tabStyle,
             ]}

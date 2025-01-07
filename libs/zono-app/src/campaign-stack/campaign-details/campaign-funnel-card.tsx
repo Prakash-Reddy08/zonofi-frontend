@@ -1,12 +1,13 @@
 import React from 'react';
 import { View, ViewStyle } from 'react-native';
+import { SVGS } from '../../assets';
 import { Text } from '../../common';
+import { FunnelMetrics } from '../../types';
+import { getMetricValue } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { FunnelMetrics } from '../../types';
-import { getMetricValue } from 'libs/zono-app/src/helpers';
 
 interface CampaignFunnelCardProps {
   campaignFunnelData: {
@@ -36,6 +37,21 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
       shimmerStyle={shimmerStyle}
     />
   );
+
+  const getFunnelIcon = (type: string) => {
+    switch (type) {
+      case Strings.SENT:
+        return <SVGS.SmallTick />;
+      case `${Strings.IMPRESSION}s`:
+        return <SVGS.Impression />;
+      case Strings.ENGAGED:
+        return <SVGS.Engaged />;
+      case Strings.ORDERED:
+        return <SVGS.Ordered />;
+      default:
+        return null;
+    }
+  };
 
   return (
     <View
@@ -93,17 +109,20 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
               )
             )
         : campaignFunnelData?.funnelMetrics.map((item, index) => {
-            let itemWidth = ACTUAL_WIDTH * 0.5;
+            let itemWidth = ACTUAL_WIDTH * 0.4;
             let itemBackgroundColor = colors['lightTheme'].lightPurple;
 
-            if (item.number < maxNumber && item.number >= maxNumber * 0.75) {
-              itemWidth = ACTUAL_WIDTH * 0.38;
+            if (item.number >= maxNumber * 0.75) {
+              itemWidth = ACTUAL_WIDTH * 0.4;
+              itemBackgroundColor = colors['lightTheme'].lightPurple;
+            } else if (item.number >= maxNumber * 0.5) {
+              itemWidth = ACTUAL_WIDTH * 0.3;
               itemBackgroundColor = colors['lightTheme'].lavenderPurple;
-            } else if (item.number < maxNumber * 0.75) {
-              itemWidth = ACTUAL_WIDTH * 0.28;
+            } else if (item.number >= maxNumber * 0.25) {
+              itemWidth = ACTUAL_WIDTH * 0.2;
               itemBackgroundColor = colors['lightTheme'].paleOrchid;
-            } else if (item.number < maxNumber * 0.75) {
-              itemWidth = ACTUAL_WIDTH * 0.18;
+            } else {
+              itemWidth = ACTUAL_WIDTH * 0.1;
               itemBackgroundColor = colors['lightTheme'].purpleOpacity50;
             }
 
@@ -121,7 +140,7 @@ export const CampaignFunnelCard: React.FC<CampaignFunnelCardProps> = ({
                     { width: ACTUAL_WIDTH * 0.175 },
                   ]}
                 >
-                  {item?.icon}
+                  {getFunnelIcon(item?.name)}
                   <Text
                     style={[
                       globalStyles.ttHovesRegular12,

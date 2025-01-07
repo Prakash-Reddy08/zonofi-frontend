@@ -125,7 +125,7 @@ export const ProductsScreen: React.FC<
         renderScene={renderScene}
         headerTransparentOnScroll={forceRender}
         headerProps={{
-          headerText: Strings.CATALOGUE,
+          headerText: Strings.PRODUCTS,
           showNavigator: true,
           showFilter: true,
           showSearch: true,
@@ -164,7 +164,7 @@ export const ProductsScreen: React.FC<
         ref={productsScreenSearchFilterBottomSheetModalRef}
         navigation={navigation}
         route={route}
-        onImageSearch={handlePresentSearchWithImagePress}
+        isShowInitialData={true}
       />
       <ProductSearchWithImageModal
         ref={productSearchWithImageModalRef}

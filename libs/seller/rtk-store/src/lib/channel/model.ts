@@ -213,6 +213,7 @@ export interface ChannelDetails {
   threadTags?: ThreadTagListItem[];
   marketingMessageLimitExhausted?: boolean;
   optedOut?: boolean;
+  customerCode?: string;
 }
 
 export interface ThreadTagListItem {

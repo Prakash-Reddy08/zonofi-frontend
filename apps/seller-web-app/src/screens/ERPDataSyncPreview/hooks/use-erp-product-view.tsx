@@ -606,7 +606,8 @@ export const useErpProductView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-
+      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      const selectedFilter = taskStatus.find((item) => item?.selected);
       getProductsPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -614,6 +615,7 @@ export const useErpProductView = (
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
+          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
         },
         body: {
           in: {

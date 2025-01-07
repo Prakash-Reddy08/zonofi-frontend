@@ -9,7 +9,7 @@ export enum ListInputItemOptions {
   routes = 'Routes',
   products = 'products',
   teamMembers = 'teamMembers',
-  threadTeamMembers = 'Team Member',
+  threadTeamMembers = 'Team Members',
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
@@ -41,7 +41,7 @@ export enum ListInputItemOptions {
   collections = 'Category',
   cfaInventory = 'CFA Inventory',
   stockLevel = 'Stock Level',
-  cfa = 'CFAs',
+  cfa = "CFA's",
   salesCfa = 'CFAs ',
   orderStatus = 'Order Status',
   invoice = 'Invoice',
@@ -69,9 +69,10 @@ export enum ListInputItemOptions {
   erpCustomerName = 'Customer Firm Name',
   erpMappingStatus = 'Sync Status',
   erpTransactionType = ' Transaction Type',
-  threadCfa = 'CFA',
+  erpTaskStatus = 'Task Status',
+  threadCfa = "CFA's",
   threadStatus = 'Status   ',
-  threadDivision = 'Division',
+  threadDivision = 'Divisions ',
   dueDate = 'Due Date',
   dispatchDate = 'Dispatch Date',
   messageStatus = ' Status',
@@ -155,6 +156,7 @@ export type CalendarInputItem = {
 };
 
 export interface InputItem {
+  TreeData?: any;
   id: string | number;
   value: string;
   selected: boolean;

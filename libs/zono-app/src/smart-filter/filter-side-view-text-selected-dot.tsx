@@ -1,3 +1,4 @@
+import { StyleSheet, View } from 'react-native';
 import {
   getFilters,
   useAppSelector,
@@ -5,9 +6,8 @@ import {
   StringInputItemOptions,
   TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import { StyleSheet, View } from 'react-native';
-import { colors, globalStyles } from '../styles';
 import { Text } from '../common';
+import { colors, globalStyles } from '../styles';
 import { checkIfAnyItemSelected } from './recursive-tree-helper-functions';
 
 interface FilterSideViewTextSelectedDotProps {
@@ -66,7 +66,7 @@ export const FilterSideViewTextSelectedDot: React.FC<
   const filterSelected = isFilterSelected(
     stringInputItemOptions?.includes?.(item)
       ? 'string'
-      : listInputOptions?.includes?.(item)
+      : item in (listInputOptions ?? {})
       ? 'list'
       : 'tree',
     item

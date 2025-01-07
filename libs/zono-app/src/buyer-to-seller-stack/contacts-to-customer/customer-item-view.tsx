@@ -121,7 +121,6 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           globalStyles.pT16,
           globalStyles.pB10,
           globalStyles.pH6,
-          index === 0 && globalStyles.borderRdTop12,
           index === datalength - 1 && globalStyles.borderRdBottom12,
           { backgroundColor: colors['lightTheme'].white },
           containerStyle,

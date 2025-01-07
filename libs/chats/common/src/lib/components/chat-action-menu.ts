@@ -108,6 +108,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.CREATE_ORDER),
       color: colors.azureishWhite,
       disabled: isMember,
+      hideInMobile: true,
     },
     dispatch: {
       title: 'Upload Dispatch Note',
@@ -130,7 +131,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
       color: colors.lavender,
       disabled: isMember,
-      hideInMobile: false,
+      hideInMobile: true,
       hideInWeb: false,
     },
     invoice: {

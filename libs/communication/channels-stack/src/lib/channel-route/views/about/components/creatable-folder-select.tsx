@@ -3,6 +3,7 @@ import './creatable-folder-select.scss';
 import { useOuterClick } from '@zonofi/communication-chats-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { CreateFolder } from '../../components/create-folder';
+import { Tooltip } from '@mui/material';
 
 export interface IFolderOption {
   label: string;
@@ -91,21 +92,24 @@ const RenderFolder: React.FC<{
           {folder.label}
         </span>
         {isHovered && (
-          <span
-            className="create-subfolder"
-            style={{
-              visibility: folder.level < 5 && isHovered ? 'visible' : 'hidden',
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (!isExpanded) toggleFolder(folder.value);
-              setCreateFolderUnderId(folder.value);
-            }}
-          >
-            <div className="svg">
-              <img src={SHARED_SVGS.PlusIconBlack} alt="" />
-            </div>
-          </span>
+          <Tooltip title="Create New Sub Folder">
+            <span
+              className="create-subfolder"
+              style={{
+                visibility:
+                  folder.level < 5 && isHovered ? 'visible' : 'hidden',
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isExpanded) toggleFolder(folder.value);
+                setCreateFolderUnderId(folder.value);
+              }}
+            >
+              <div className="svg">
+                <img src={SHARED_SVGS.PlusIconBlack} alt="" />
+              </div>
+            </span>
+          </Tooltip>
         )}
       </div>
 

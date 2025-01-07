@@ -7,6 +7,7 @@ import {
   useAppSelector,
   useDeleteFromActiveOrderMutation,
   useUpdateActiveOrderItemMutation,
+  useUpdateQtyOrRemapOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -15,6 +16,7 @@ import {
   ActivityIndicator,
   TextInput,
   StyleSheet,
+  Platform,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
@@ -31,6 +33,7 @@ import { GradientButton } from './gradient-button';
 import { SVGS } from '../assets';
 import { Text } from './text';
 import { getFormattedAmount } from '@zonofi/common';
+import { ToastAndroid } from 'react-native';
 
 enum AddToCartVariant {
   CART = 'cart',
@@ -48,7 +51,8 @@ interface AddToCartProps {
 }
 
 const EMPTY_CART_LOADER_SIZE = 18,
-  CART_LOADER_SIZE = 20;
+  CART_LOADER_SIZE = 20,
+  INPUT_WIDTH = 36;
 
 export const AddToCartView: React.FC<AddToCartProps> = ({
   selectedOrder,
@@ -59,6 +63,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   productCardType,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
+  const [editOrder, editOrderRes] = useUpdateQtyOrRemapOrderMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
   let orderLines = useAppSelector(getActivePOOrderLines);
   const [type, setType] = useState('');
@@ -79,23 +84,32 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
       return isMatching;
     });
     if (variant === AddToCartVariant.CART) {
-      const { quantity, modeOfOrder, orderId, orderLineId, price } =
-        selectedOrder;
+      const {
+        quantity,
+        modeOfOrder,
+        orderId,
+        orderLineId,
+        price,
+        productVariantId,
+      } = selectedOrder;
       return {
         quantity,
         importSource: modeOfOrder,
         orderId,
         orderLineId,
         price: price / 100,
+        productVariantId,
       };
     } else if (filteredProduct) {
-      const { quantity, orderId, orderLineId, unitPrice } = filteredProduct;
+      const { quantity, orderId, orderLineId, unitPrice, productVariantId } =
+        filteredProduct;
       return {
         quantity,
         importSource: ImportSourceEnum.MANUAL,
         orderId,
         orderLineId,
         price: unitPrice,
+        productVariantId,
       };
     } else {
       return {
@@ -108,11 +122,12 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
 
   const isLoading = useMemo(
-    () => response.isLoading || deleteResponse?.isLoading,
-    [response, deleteResponse]
+    () =>
+      response.isLoading || deleteResponse?.isLoading || editOrderRes.isLoading,
+    [response, deleteResponse, editOrderRes]
   );
 
-  const sendPostRequest = useCallback(
+  const addToCartRequest = useCallback(
     (quantity: number) => {
       if (!isLoading) {
         post({
@@ -138,6 +153,29 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
       }
     },
     [isLoading, post, selectedPrincipal, selectedOrder, product]
+  );
+
+  const updateOrderRequest = useCallback(
+    (quantity: number) => {
+      if (isLoading) return;
+
+      editOrder({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || '',
+        isDispatchPOFile: true,
+        body: {
+          customerId: selectedPrincipal?.inviteId || '',
+          lines: [
+            {
+              productVariantId: product?.productVariantId,
+              quantity: quantity,
+              operator: quantity > product.quantity ? 'add' : 'minus',
+            },
+          ],
+          orderId: product?.orderId?.toString(),
+        },
+      });
+    },
+    [isLoading, selectedPrincipal, product, editOrder]
   );
 
   const deleteRequest = useCallback(() => {
@@ -195,10 +233,10 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         deleteRequest();
       } else {
         setType(quantity > product.quantity ? 'add' : 'minus');
-        sendPostRequest(quantity);
+        updateOrderRequest(quantity);
       }
     },
-    [deleteRequest, getQuantity, minOrderQty, sendPostRequest]
+    [deleteRequest, getQuantity, minOrderQty, updateOrderRequest]
   );
 
   const displayToast = (message: string, variant: ErrorVariants) => {
@@ -242,9 +280,13 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     (value: number) => {
       setQuantity(value);
       if (value <= 0) deleteRequest();
-      else sendPostRequest(value);
+      else if (value?.toString().length > 3 && Platform.OS === 'android') {
+        ToastAndroid.show(Strings.MAX_QNTY_ALERT, ToastAndroid.SHORT);
+      } else {
+        updateOrderRequest(value);
+      }
     },
-    [sendPostRequest, deleteRequest]
+    [updateOrderRequest, deleteRequest]
   );
 
   const DeleteButton = () => {
@@ -264,7 +306,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
 
   return product.quantity === 0 ? (
     <GradientButton
-      onPress={() => sendPostRequest(minOrderQty)}
+      onPress={() => addToCartRequest(minOrderQty)}
       text={Strings.ADD_TO_CART}
       loaderColor={colors['lightTheme'].black}
       isLoading={isLoading}
@@ -293,19 +335,13 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     />
   ) : (
     <View
-      style={
-        variant === AddToCartVariant.CART
-          ? [globalStyles.flexRowAlCenter]
-          : styles(variant).alignment
-      }
+      style={[
+        globalStyles.gap4,
+        variant !== AddToCartVariant.DETAILS
+          ? [globalStyles.flexColumnAlCenter]
+          : styles(variant).alignment,
+      ]}
     >
-      {!isUndefined(product?.price) && isShowTotalAmount && (
-        <Text style={styles(variant).linePrice}>
-          {getFormattedAmount(
-            (isEdit ? quantity : product.quantity) * product?.price
-          )}
-        </Text>
-      )}
       <View
         style={[
           styles(variant).alignment,
@@ -354,6 +390,9 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
                     ? colors['lightTheme'].grey
                     : colors['lightTheme'].white,
                 },
+                variant !== AddToCartVariant.DETAILS && {
+                  maxWidth: INPUT_WIDTH,
+                },
               ]}
               onBlur={() => {
                 updateQuantity(quantity);
@@ -382,6 +421,13 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         </View>
         {productCardType === ProductCardType.CART && <DeleteButton />}
       </View>
+      {!isUndefined(product?.price) && isShowTotalAmount && (
+        <Text style={styles(variant).linePrice}>
+          {getFormattedAmount(
+            (isEdit ? quantity : product.quantity) * product?.price
+          )}
+        </Text>
+      )}
     </View>
   );
 };
@@ -457,9 +503,12 @@ const styles = (variant: AddToCartVariant) =>
         ? globalStyles.flexRowAlCenterJcSpaceBetn
         : globalStyles.flexRowAlCenter,
     linePrice: {
+      color: colors['lightTheme'].primaryTextBlack,
       // ...globalStyles.mR2,
       ...globalStyles.ttHovesMedium12,
-      color: colors['lightTheme'].primaryTextBlack,
+      ...(variant !== AddToCartVariant.DETAILS
+        ? { ...globalStyles.alignSelfFlexEnd, ...globalStyles.mR4 }
+        : {}),
     },
   });
 

@@ -52,6 +52,7 @@ import {
   TagListRes,
   CancelOrderResponse,
   CancelOrderRequest,
+  GetCartRequest,
 } from './model';
 import {
   addListInputItems,
@@ -127,7 +128,7 @@ export const ordersApi = Api.injectEndpoints({
                 key: ListInputItemOptions.cfa,
               })
             );
-            
+
             const tagInputItems = mapDataToInputItems(
               response?.data?.tags?.map((tag) => {
                 return { ...tag, tagId: tag?.tagId?.toString() };
@@ -953,8 +954,12 @@ export const ordersApi = Api.injectEndpoints({
       { sellerWorkspaceId: string; customerId: string }
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}&sellerWorkspaceId=${args.sellerWorkspaceId}`,
+        url: `hub/commerce-v2/poFiles/summary/${args.sellerWorkspaceId}`,
         method: 'GET',
+        params: {
+          sellerWorkspaceId: args.sellerWorkspaceId,
+          customerId: args.customerId,
+        },
       }),
     }),
 
@@ -987,6 +992,29 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args.body,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            if (request?.isDispatchPOFile) {
+              dispatch(
+                ordersApi.endpoints.listCart.initiate(
+                  {
+                    body: {
+                      customerId: request.body.customerId,
+                      includeActiveOrders: true,
+                      includeSummary: true,
+                    },
+                    workspaceId: request?.workspaceId,
+                  },
+                  { forceRefetch: true }
+                )
+              );
+            }
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     editOrder: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>({
       query: (args) => ({
@@ -1169,6 +1197,15 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    getCart: builder.query<PoListOrderResponse, GetCartRequest>({
+      query(arg) {
+        return {
+          url: `/hub/commerce-v2/${arg?.workspaceId}/cart`,
+          method: 'GET',
+          params: { ...arg?.params, random: Math.random() },
+        };
+      },
+    }),
   }),
 });
 
@@ -1217,4 +1254,5 @@ export const {
   useCreateTagMutation,
   useApplyTagMutation,
   useCancelOrderMutation,
+  useLazyGetCartQuery,
 } = ordersApi;

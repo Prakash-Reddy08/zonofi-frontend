@@ -32,11 +32,15 @@ export const useSuccessOrder = ({ onClose }: Params) => {
   }, [navigation, currentChannelId, isOnlyNavigateToThreads]);
 
   return {
-    primaryText: `Order ${type} Successfully`,
-    secondaryText: `Order ${
-      data?.skuCount ? `${`with ${data.skuCount} SKU’s `}` : ' '
-    }has been ${type === SuccessOrderModalType.CHECKOUT ? 'placed' : type}! 
-\n ${data?.orderNo ? `'Order Number:' ${data?.orderNo}` : ''}`,
+    primaryText: `Order ${type} ${
+      type !== SuccessOrderModalType.CANCELLED ? 'Successfully!' : ''
+    }`,
+    secondaryText: `${
+      data?.customerName ? data.customerName + ' order' : 'Order'
+    } ${data?.skuCount ? `${`with ${data.skuCount} SKU’s `}` : ''}has been ${
+      type === SuccessOrderModalType.CHECKOUT ? 'placed' : type?.toLowerCase()
+    }. 
+\n ${data?.orderNo ? `Order Number: ${data?.orderNo}` : ''}`,
     primaryBtn: {
       text: currentChannelId
         ? 'Back to thread'

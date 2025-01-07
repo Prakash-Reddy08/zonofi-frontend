@@ -254,7 +254,7 @@ export const CampaignOrderScreen: React.FC<
           )}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={
-            config.paginatedLoading ? (
+            config.paginatedLoading && pageNo !== 1 ? (
               <ActivityIndicator
                 size={'large'}
                 color={colors['lightTheme'].secondaryBlack}
@@ -265,7 +265,7 @@ export const CampaignOrderScreen: React.FC<
       )}
       <ViewCart
         totalSkuCounts={totalSkuCounts}
-        totalOrderValue={totalOrderValue}
+        totalOrderValue={totalOrderValue.toFixed(2)}
         schemeSavings={getFormattedAmount(cartSchemeSavings) ?? '0'}
         onPress={navigateToCart}
         disabled={totalSkuCounts === 0}
@@ -277,7 +277,7 @@ export const CampaignOrderScreen: React.FC<
       <ProductsScreenSearchFilterModal
         ref={productSearchModalRef}
         navigation={navigation}
-        onImageSearch={handleImageSearch}
+        isShowInitialData={true}
       />
       <ProductSearchWithImageModal
         ref={productSearchWithImageModalRef}

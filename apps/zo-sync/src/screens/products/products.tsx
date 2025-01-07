@@ -29,12 +29,27 @@ export const Products = () => {
   const [selectedId, setSelectedId] = useState<string>('');
   const workspaceId = useAppSelector(getWorkspaceId);
   const erpSystemCode = useAppSelector(getSelectedErpType);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
   const [products, setProducts] = useState<Product[]>(() => {
     const savedProducts = sessionStorage.getItem('products');
     return savedProducts ? JSON.parse(savedProducts) : [];
   });
+
+  useEffect(() => {
+    const updateOnlineStatus = () => {
+      setIsOnline(navigator.onLine);
+    };
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    return () => {
+      window.removeEventListener('online', updateOnlineStatus);
+      window.removeEventListener('offline', updateOnlineStatus);
+    };
+  }, []);
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
@@ -47,6 +62,7 @@ export const Products = () => {
       case ListErpUploadsStatus.TRANSFORMED:
       case ListErpUploadsStatus.COMPLETED:
       case ListErpUploadsStatus.CONFIRMED:
+      case ListErpUploadsStatus.SENTTOQUEUE:
         return (
           <span
             style={{
@@ -58,6 +74,20 @@ export const Products = () => {
             }}
           >
             PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.SKIPPED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#8A2BE21A',
+              borderRadius: 4,
+              color: '#8A2BE2',
+              fontSize: 10,
+            }}
+          >
+            Record Already Processed
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -218,10 +248,13 @@ export const Products = () => {
               </li>
               <li>
                 <a href="/">
-                  <span className="onlineicon">
-                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
+                    <img
+                      src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
+                      alt={isOnline ? 'Online Icon' : 'Offline Icon'}
+                    />
                   </span>
-                  Online
+                  {isOnline ? 'Online' : 'Offline'}
                 </a>
               </li>
             </ul>

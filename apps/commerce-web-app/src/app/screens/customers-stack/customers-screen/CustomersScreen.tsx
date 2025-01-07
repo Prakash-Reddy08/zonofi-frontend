@@ -266,6 +266,25 @@ const Customers: React.FC = () => {
       dispatchFilter: true,
     });
   };
+  const flattenSelectedTreeData = (treeData, parentId = null) => {
+    const selectedItems = [];
+
+    for (const item of treeData) {
+      if (item.selected) {
+        selectedItems.push({
+          ...item,
+          parentId,
+        });
+      }
+
+      // If the item has nested TreeData, recurse into it
+      if (item.TreeData) {
+        selectedItems.push(...flattenSelectedTreeData(item.TreeData, item.id));
+      }
+    }
+
+    return selectedItems;
+  };
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -382,14 +401,35 @@ const Customers: React.FC = () => {
 
     const selectRoutes: any =
       appliedFilters?.treeInputItem &&
-      appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes].filter(
-        (x) => x.selected
+      appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes].flatMap(
+        (route) => {
+          const topLevelSelection = route.selected ? [route] : [];
+
+          const treeDataSelection = route?.TreeData
+            ? flattenSelectedTreeData(route.TreeData, route.id)
+            : [];
+
+          return [...topLevelSelection, ...treeDataSelection];
+        }
       );
+    console.log(selectRoutes,"return the selectedRoutes")
+
     const selectedSegement: any =
       appliedFilters?.treeInputItem &&
-      appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments].filter(
-        (x) => x.selected
-      );
+      appliedFilters?.treeInputItem[
+        TreeInputItemOptions.threadSegments
+      ].flatMap((segment) => {
+        // Check if the segment itself is selected at the top level
+        const topLevelSelection = segment.selected ? [segment] : [];
+
+        // Check if TreeData exists and flatten selected items recursively
+        const treeDataSelection = segment.TreeData
+          ? flattenSelectedTreeData(segment.TreeData, segment.id)
+          : [];
+
+        // Combine top-level selections and flattened TreeData selections
+        return [...topLevelSelection, ...treeDataSelection];
+      });
 
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };
@@ -498,6 +538,7 @@ const Customers: React.FC = () => {
   const handleKeyEnter = () => {
     setPageNo(1);
     getCustomerSearchList('keyEnter');
+    setShowSearchCard(false);
     // buildData()
   };
 

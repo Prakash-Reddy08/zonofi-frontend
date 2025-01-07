@@ -18,6 +18,31 @@
       width: 30px;
       height: 30px;
       cursor: pointer;
+      border-radius: 2px;
+      &.create {
+        &:hover {
+          background-color: #ebf6fd;
+          .check-icon {
+            fill: #32a7e8;
+          }
+        }
+        &:focus {
+          background-color: #ebf6fd;
+          box-shadow: 0px 0px 0px 2px #a7d9f5;
+          .check-icon {
+            fill: #32a7e8;
+          }
+        }
+      }
+      &.cancel {
+        &:hover {
+          background-color: #fcebe7;
+        }
+        &:focus {
+          background-color: #fcebe7;
+          box-shadow: 0px 0px 0px 2px #f5a7a7;
+        }
+      }
     }
   }
 }

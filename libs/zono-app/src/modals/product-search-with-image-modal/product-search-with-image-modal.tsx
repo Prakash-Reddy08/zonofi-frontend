@@ -95,7 +95,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
       >
         <BottomSheetModalHeader
           onClose={onClose}
-          headerText={'Product image'}
+          headerText={Strings.PRODUCT_SEARCH}
           headerStyle={{ minWidth: ACTUAL_WIDTH * 0.5 }}
           containerStyle={[
             {
