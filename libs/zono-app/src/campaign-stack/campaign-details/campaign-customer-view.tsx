@@ -1,14 +1,16 @@
 import { useMemo, useState, memo } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
-import { ChipItem } from '../../types';
+import { ChipItem, ErrorVariants } from '../../types';
 import { ChipsFilterView } from '../../common';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_HEIGHT, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
 import { CampaignEmptyView } from './campaign-empty-view';
-import { AllContactsData } from '@zonofi/seller-rtk-store';
+import { AllContactsData, dispatch, showToast } from '@zonofi/seller-rtk-store';
 import { SearchOrStatsCard } from './search-or-stats-card';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
+import { useGetChannelDetails } from '@zonofi/chats-common';
+import { useNavigation } from '@react-navigation/native';
 
 interface CampaignCustomerViewInterface {
   campaignCustomerData: AllContactsData[];
@@ -37,6 +39,28 @@ const CampaignCustomerViewComponent: React.FC<
   resetPageNo,
   handleEndReached,
 }) => {
+  const navigation = useNavigation();
+  const { channelDetailsIsLoading, getChannelDetailsByCustomer } =
+    useGetChannelDetails({
+      onSuccess: () => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      },
+      onError: () => {
+        dispatch(
+          showToast({
+            message: Strings.SOMETHING_WENT_WRONG,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      },
+    });
+
+  const [selectedCustomer, setSelectedCustomer] = useState('');
   const [showSearch, setShowSearch] = useState<boolean>(false);
   const handleChipPress = (item: ChipItem) => {
     setSelectedStatusIds(Array.isArray(item.id) ? item.id : [item.id]);
@@ -54,6 +78,11 @@ const CampaignCustomerViewComponent: React.FC<
   }, [selectedStatsIds, customerStatsFilter]);
 
   const onSearchPress = () => setShowSearch(!showSearch);
+
+  const onCustomerPress = (id: string) => {
+    setSelectedCustomer(id);
+    getChannelDetailsByCustomer(id, 'C');
+  };
 
   return (
     <View style={[globalStyles.flex1]}>
@@ -83,9 +112,11 @@ const CampaignCustomerViewComponent: React.FC<
                 key={index}
                 item={item}
                 index={index}
-                isDisabled={true}
                 datalength={campaignCustomerData?.length}
                 showStatus
+                onCustomerPress={onCustomerPress}
+                loading={channelDetailsIsLoading}
+                selectedCustomer={selectedCustomer}
               />
             )}
             keyboardShouldPersistTaps={'handled'}

@@ -1,4 +1,9 @@
-import { TouchableOpacity, View, ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import {
   AllContactsData,
   getBuyerSelectedIds,
@@ -20,6 +25,8 @@ interface CustomerItemView {
   showSelection?: boolean;
   showStatus?: boolean;
   containerStyle?: ViewStyle;
+  loading?: boolean;
+  selectedCustomer?: string;
 }
 
 export const CustomerItemView: React.FC<CustomerItemView> = ({
@@ -31,6 +38,8 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   showSelection = false,
   showStatus = false,
   containerStyle,
+  loading = false,
+  selectedCustomer,
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
@@ -128,7 +137,15 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
         onPress={() => onCustomerPress?.(item?.id)}
       >
         <View style={[globalStyles.flexRowAlCenter]}>
-          <Avatar profileUrl="" title={customerDetails?.name} size={38} />
+          {loading && item?.id === selectedCustomer ? (
+            <ActivityIndicator
+              size={'large'}
+              color={colors['lightTheme'].grayishblue}
+              style={[globalStyles.mH12]}
+            />
+          ) : (
+            <Avatar profileUrl="" title={customerDetails?.name} size={38} />
+          )}
           <View>
             <Text
               style={[
