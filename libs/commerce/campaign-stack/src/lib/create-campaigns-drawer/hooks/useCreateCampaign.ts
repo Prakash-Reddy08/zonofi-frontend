@@ -440,6 +440,16 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const onClickPublish = async (publishedNow: boolean) => {
     const formData = new FormData();
 
+    const campaignBody = campaignData?.template?.components?.find(
+      (x) => x?.type === 'BODY'
+    );
+    const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
+    const campaignDescription =
+    campaignBody?.text.replace(
+      /\*?\{\{(\d)\}\}\*?/g,
+      (_, index) => bodyTextValues[index - 1]
+    ) ?? '';
+
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
       actionType === CampaignActionType.CREATE_CAMPAIGN
@@ -447,7 +457,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
       formData.append('name', campaignData?.campaignName);
-      formData.append('description', messages?.[1]);
+      formData.append('description', campaignDescription);
       formData.append('type', campaignData?.campaignType);
 
       if (campaignData?.scheduleEnable) {
