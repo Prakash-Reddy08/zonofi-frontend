@@ -15,6 +15,7 @@ import { ReactComponent as ShareIcon } from './share.svg';
 import { ReactComponent as EmojiIcon } from './emoji.svg';
 import { ReactComponent as AddButton } from './add-button.svg';
 import { ReactComponent as AddIcon } from './Add.svg';
+import AddIconSvg from './Add.svg';
 import { ReactComponent as MsgImage } from './msgImage.svg';
 import { ReactComponent as MsgDoc } from './msgDoc.svg';
 import { ReactComponent as MsgCatalog } from './msgCatalog.svg';
@@ -250,4 +251,5 @@ export const COMMS_SVGS = {
   ImageUploadIcon,
   ImageFileIcon,
   OrderNotepad,
+  AddIconSvg,
 };

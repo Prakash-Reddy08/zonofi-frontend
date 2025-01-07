@@ -29,6 +29,8 @@ import {
   useLazyGetCustomerListQuery,
   ListInputItemOptions,
   StringInputItemOptions,
+  ChannelCustomer,
+  ChannelTeamMember,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomHeaderProps } from '@zonofi/seller-design-system';
@@ -49,6 +51,7 @@ interface UseAssignMembersProps {
   setSelectedMemberIds: React.Dispatch<React.SetStateAction<string[]>>;
   refreshChannelData: boolean;
   setRefreshChannelData: React.Dispatch<React.SetStateAction<boolean>>;
+  membersToShow: 'all' | 'existing' | 'not-existing';
 }
 export const useAssignMembers = ({
   channelId,
@@ -59,6 +62,7 @@ export const useAssignMembers = ({
   setSelectedMemberIds,
   refreshChannelData,
   setRefreshChannelData,
+  membersToShow,
 }: UseAssignMembersProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
@@ -66,7 +70,9 @@ export const useAssignMembers = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [addedMemberIds, setAddedMemberIds] = useState<string[]>([]);
 
-  const [isCustomPagination, setIsCustomPagination] = React.useState(false);
+  const [isCustomPagination, setIsCustomPagination] = React.useState(
+    ['existing', 'not-existing'].includes(membersToShow)
+  );
   const [pageNo, setPageNo] = useState(1);
   const [filteredCustomersList, setFilteredCustomersList] = React.useState<
     CustomerData[]
@@ -189,7 +195,7 @@ export const useAssignMembers = ({
     checkboxData
   );
   const handleToggleAddMember = useCallback(
-    (id: string, add: boolean, type: 'customer' | 'member') => {
+    async (id: string, add: boolean, type: 'customer' | 'member') => {
       if (add) {
         const payload: AddChannelMemberRequest = {
           channelId: channelDetailsAPIResponse.data?.id || '',
@@ -231,12 +237,12 @@ export const useAssignMembers = ({
             selectedPrincipal?.principalWorkspaceId || workspaceId,
         };
         if (type === 'customer') {
-          removeChannelMember({
+          await removeChannelMember({
             ...removePayload,
             customerIds: [id],
           });
         } else {
-          removeChannelMember({
+          await removeChannelMember({
             ...removePayload,
             memberIds: [id],
           });
@@ -246,6 +252,14 @@ export const useAssignMembers = ({
           });
         }
         setAddedMemberIds((prev) => prev.filter((i) => i !== id));
+      }
+      if (membersToShow === 'existing' || membersToShow === 'not-existing') {
+        getChannelDetailsAPI({
+          channelId,
+          workspaceId,
+          sellerWorkspaceId:
+            selectedPrincipal?.principalWorkspaceId || workspaceId,
+        });
       }
     },
     [
@@ -259,16 +273,20 @@ export const useAssignMembers = ({
     ]
   );
   const getCustomerRowCellDataMap = useCallback(
-    (data: CustomerData[]) => {
+    (data: CustomerData[] | ChannelCustomer[]) => {
       return data?.map((customer) => {
-        const isChecked = selectedCustomerIds.includes(customer.id);
-        const location = Object.values(
-          JSON.parse(customer.shippingAddress || '{}') || []
-        ).join(' ');
-        const isAlreadyAdded = addedMemberIds.includes(customer.id);
+        const id = 'id' in customer ? customer.id : customer.inviteId;
+        const isChecked = selectedCustomerIds.includes(id);
+        const location =
+          'shippingAddress' in customer
+            ? Object.values(
+                JSON.parse(customer.shippingAddress || '{}') || []
+              ).join(' ')
+            : customer.cityName || '';
+        const isAlreadyAdded = addedMemberIds.includes(id);
         return {
           customerName: {
-            companyName: customer.companyName,
+            companyName: customer.companyName || customer.name,
             name: `${customer.name} • ${customer.phone}`,
             status: '',
             textOverflowLimit: 100,
@@ -278,13 +296,15 @@ export const useAssignMembers = ({
             checkbox: (
               <div
                 onClick={() => {
-                  if (isAlreadyAdded) return;
+                  if (isAlreadyAdded && membersToShow !== 'existing') return;
                   if (isChecked) {
-                    setSelectedCustomerIds((prev) =>
-                      prev.filter((id) => id !== customer.id)
+                    setSelectedCustomerIds(
+                      selectedCustomerIds.filter(
+                        (customerId) => customerId !== id
+                      )
                     );
                   } else {
-                    setSelectedCustomerIds((prev) => [...prev, customer.id]);
+                    setSelectedCustomerIds([...selectedCustomerIds, id]);
                   }
                 }}
                 style={{
@@ -294,7 +314,7 @@ export const useAssignMembers = ({
               >
                 <img
                   src={
-                    selectedCustomerIds.includes(customer.id)
+                    selectedCustomerIds.includes(id)
                       ? SHARED_SVGS.CheckedCheckboxNew
                       : SHARED_SVGS.DefaultCheckboxNew
                   }
@@ -309,20 +329,13 @@ export const useAssignMembers = ({
             <MemberActionButton
               isAdded={isAlreadyAdded}
               disable={isChecked}
-              onToggle={(add) =>
-                handleToggleAddMember(customer.id, add, 'customer')
-              }
+              onToggle={(add) => handleToggleAddMember(id, add, 'customer')}
             />
           ),
         };
       });
     },
-    [
-      addedMemberIds,
-      handleToggleAddMember,
-      selectedCustomerIds,
-      setSelectedCustomerIds,
-    ]
+    [addedMemberIds, handleToggleAddMember, selectedCustomerIds]
   );
   const handleChangeMemberRole = useCallback(
     (roleSlug: TeamMember['role'], memberId: string) => {
@@ -354,14 +367,16 @@ export const useAssignMembers = ({
     ]
   );
   const getMemberRowCellDataMap = useCallback(
-    (data: TeamMember[]) => {
+    (data: TeamMember[] | ChannelTeamMember[]) => {
       return data.map((member) => {
-        const isChecked = selectedMemberIds.includes(member.id);
-        const isAlreadyAdded = addedMemberIds.includes(member.id);
-        const role = teamMemberIdToRole[member.id];
+        const id = 'id' in member ? member.id : member.inviteId;
+        const name = 'name' in member ? member.name : member.employeeName;
+        const isChecked = selectedMemberIds.includes(id);
+        const isAlreadyAdded = addedMemberIds.includes(id);
+        const role = teamMemberIdToRole[id];
         return {
           name: {
-            companyName: member.name,
+            companyName: name,
             name: `${member.role} • ${member.mobile}`,
             status: '',
             textOverflowLimit: 100,
@@ -371,13 +386,14 @@ export const useAssignMembers = ({
             checkbox: (
               <div
                 onClick={() => {
-                  if (isAlreadyAdded || role) return;
+                  if ((isAlreadyAdded || role) && membersToShow !== 'existing')
+                    return;
                   if (isChecked) {
                     setSelectedMemberIds((prev) =>
-                      prev.filter((id) => id !== member.id)
+                      prev.filter((selectedMemberId) => selectedMemberId !== id)
                     );
                   } else {
-                    setSelectedMemberIds((prev) => [...prev, member.id]);
+                    setSelectedMemberIds((prev) => [...prev, id]);
                   }
                 }}
                 style={{
@@ -403,7 +419,7 @@ export const useAssignMembers = ({
             <MemberRolesDropdown
               options={memberRoles}
               onChange={(option) => {
-                handleChangeMemberRole(option.value, member.id);
+                handleChangeMemberRole(option.value, id);
               }}
               selectedOption={{
                 label: role || null,
@@ -414,11 +430,9 @@ export const useAssignMembers = ({
           ),
           action: (
             <MemberActionButton
-              isAdded={
-                isAlreadyAdded || teamMemberIdToRole[member.id] !== undefined
-              }
+              isAdded={isAlreadyAdded || teamMemberIdToRole[id] !== undefined}
               onToggle={(add) => {
-                handleToggleAddMember(member.id, add, 'member');
+                handleToggleAddMember(id, add, 'member');
               }}
               disable={isChecked}
             />
@@ -437,8 +451,16 @@ export const useAssignMembers = ({
   );
   const columnsData =
     selectedTab === 0
-      ? getCustomerRowCellDataMap(customerSearchListRes.data?.customers || [])
-      : getMemberRowCellDataMap(filteredTeamMembers || []);
+      ? getCustomerRowCellDataMap(
+          (membersToShow === 'existing'
+            ? channelDetailsAPIResponse.data?.customers
+            : customerSearchListRes.data?.customers) || []
+        )
+      : getMemberRowCellDataMap(
+          (membersToShow === 'existing'
+            ? channelDetailsAPIResponse.data?.teamMembers
+            : filteredTeamMembers) || []
+        );
 
   const getCustomerData = async (eventType?: string) => {
     let payloadObj: any = {
@@ -548,6 +570,7 @@ export const useAssignMembers = ({
     fetchCustomerSearchList(payloadObj);
   };
   useEffect(() => {
+    if (membersToShow === 'existing') return;
     if (!searchTerm && selectedTab === 1)
       setFilteredTeamMembers(getTeamMembersAPIResponse.data || []);
     if (!searchTerm) return;
@@ -619,6 +642,7 @@ export const useAssignMembers = ({
     }
   }, [refreshChannelData]);
   useEffect(() => {
+    if (membersToShow === 'existing') return;
     if (selectedTab === 0 && !searchTerm) {
       getCustomerData();
     } else if (selectedTab === 1) {

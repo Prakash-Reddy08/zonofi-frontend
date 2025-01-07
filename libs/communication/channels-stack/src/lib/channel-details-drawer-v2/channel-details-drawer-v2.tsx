@@ -26,9 +26,9 @@ interface IChannelDetailsDrawerV2Props {
 }
 
 const tabs = [
-  { tabName: 'About' },
-  { tabName: 'Files' },
   { tabName: 'Members' },
+  { tabName: 'Files' },
+  { tabName: 'About' },
 ];
 
 export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
@@ -101,9 +101,13 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
       <div className="channel-details-drawer">
         <div className="channel-details-drawer-header">
           <div className="channel-details-drawer-header-text ">
-            <div className="channel-details-drawer-header-text-main primary-font-semibold">
-              {currentChannel?.channelName || ''}{' '}
-              {screen === 'channel' && 'channel details'}
+            <div className="channel-details-drawer-header-text-main">
+              <span className="primary-font-semibold">
+                {currentChannel?.channelName || ''}
+              </span>{' '}
+              <span className="primary-font-regular">
+                {screen === 'channel' && 'channel details'}
+              </span>
             </div>
           </div>
           <COMMS_SVGS.CloseCross
@@ -114,7 +118,6 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
             style={{ cursor: 'pointer' }}
           />
         </div>
-        <div className="divider" />
         <ChannelDetailsTabNavigator
           onFooterPrimaryBtnClick={() => {}}
           selectedTab={tab}

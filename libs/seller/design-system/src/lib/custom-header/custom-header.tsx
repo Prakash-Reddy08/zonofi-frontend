@@ -100,7 +100,7 @@ export interface CustomHeaderProps {
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
     stringInputItemOptions?: StringInputItemOptions[];
-    treeInputItemOptions?:TreeInputItemOptions[]
+    treeInputItemOptions?: TreeInputItemOptions[];
     sales?: boolean;
   };
   columnsFilter?: {
@@ -161,6 +161,7 @@ export interface CustomHeaderProps {
   onScheduleOpen?: () => void;
   SiftScreenType?: SiftScreenEnum;
   onAddAction?: () => void;
+  containerStyle?: Record<string, any>;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -194,6 +195,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   SiftScreenType,
   customHeading,
   onAddAction,
+  containerStyle,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -644,6 +646,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ...{
           height: containerHeight,
         },
+        ...(containerStyle || {}),
       }}
     >
       <View
