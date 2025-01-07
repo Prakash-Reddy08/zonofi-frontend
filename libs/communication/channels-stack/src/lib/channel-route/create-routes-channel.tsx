@@ -12,6 +12,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { IFolderOption } from './views/about/components/creatable-folder-select';
+import { AddNewMembersDrawer } from './views/members/components/add-new-members-drawer';
 export interface ICreateRoutesChannelProps {
   createDrawerOpen: boolean;
   setCreateDrawerOpen: (val: boolean) => void;
@@ -44,6 +45,7 @@ export const CreateRoutesChannel: React.FC<ICreateRoutesChannelProps> = ({
     description: '',
     emojiId: '',
   });
+  const [showAddCustomerModal, setShowAddCustomerModal] = React.useState(false);
   return (
     <DrawerWrapper
       open={createDrawerOpen}
@@ -76,6 +78,7 @@ export const CreateRoutesChannel: React.FC<ICreateRoutesChannelProps> = ({
           setTab={setTab}
           setChannelDetails={setChannelDetails}
           channelDetails={channelDetails}
+          setShowAddCustomerModal={setShowAddCustomerModal}
         />
       </div>
       {actionToastData.visibility && (
@@ -90,6 +93,14 @@ export const CreateRoutesChannel: React.FC<ICreateRoutesChannelProps> = ({
               showButton: false,
             },
           ]}
+        />
+      )}
+      {showAddCustomerModal && (
+        <AddNewMembersDrawer
+          channelDetails={channelDetails}
+          memberType="customer"
+          onCloseActionDrawer={() => setShowAddCustomerModal(false)}
+          isOpen={showAddCustomerModal}
         />
       )}
     </DrawerWrapper>

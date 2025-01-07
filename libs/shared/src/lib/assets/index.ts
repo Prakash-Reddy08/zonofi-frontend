@@ -310,6 +310,7 @@ import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
 import CheckedCheckboxNew from './svgs/checked-checkbox-new.svg';
 import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
+import AddCircleIconBlue from './svgs/Add.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -622,4 +623,5 @@ export const SHARED_SVGS = {
   DefaultCheckboxNew,
   CheckedCheckboxNew,
   NeutralCheckboxNew,
+  AddCircleIconBlue,
 };

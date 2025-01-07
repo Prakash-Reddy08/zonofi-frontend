@@ -1,6 +1,8 @@
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import './member-action-button.scss';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 interface MemberActionButtonProps {
   isAdded: boolean;
   disable?: boolean;
@@ -25,13 +27,9 @@ export const MemberActionButton: React.FC<MemberActionButtonProps> = ({
       >
         <span>
           {!isAdded ? (
-            <Icon
-              type="antdesign"
-              name="plus"
-              color={disable ? '#BFBFBF' : '#32A7E8'}
-            />
+            <img src={SHARED_SVGS.AddCircleIconBlue} />
           ) : (
-            <Icon type="antdesign" name="minuscircleo" color={'#DD360C'} />
+            <COMMS_SVGS.RedCircleMinus height={20} width={20} />
           )}
         </span>
         <span>{isAdded ? 'Remove' : 'Add'}</span>

@@ -44,13 +44,12 @@ const memberRoles: DropdownOption[] = [
 
 interface UseAssignMembersProps {
   channelId: string;
-  selectedTab: number;
+  selectedTab?: number;
   selectedCustomerIds: string[];
   setSelectedCustomerIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedMemberIds: string[];
   setSelectedMemberIds: React.Dispatch<React.SetStateAction<string[]>>;
-  refreshChannelData: boolean;
-  setRefreshChannelData: React.Dispatch<React.SetStateAction<boolean>>;
+  refreshChannelData?: boolean;
   membersToShow: 'all' | 'existing' | 'not-existing';
 }
 export const useAssignMembers = ({
@@ -61,7 +60,6 @@ export const useAssignMembers = ({
   selectedMemberIds,
   setSelectedMemberIds,
   refreshChannelData,
-  setRefreshChannelData,
   membersToShow,
 }: UseAssignMembersProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -123,17 +121,14 @@ export const useAssignMembers = ({
         ? SHARED_SVGS.CheckedCheckboxNew
         : SHARED_SVGS.NeutralCheckboxNew,
       handleCheckboxClick: () => {
-        if (
-          checkboxVariable.length ===
-          dataForCheckbox.filter((d) => !addedMemberIds.includes(d.id)).length
-        ) {
+        const checkedMembers = dataForCheckbox.filter(
+          (d) => !addedMemberIds.includes(d.id)
+        );
+
+        if (checkboxVariable.length === checkedMembers.length) {
           checkboxSetter([]);
         } else {
-          checkboxSetter(
-            dataForCheckbox
-              .filter((d) => !addedMemberIds.includes(d.id))
-              .map((d) => d.id)
-          );
+          checkboxSetter(checkedMembers.map((d) => d.id));
         }
       },
       checkboxWidth: '20px',
@@ -223,6 +218,7 @@ export const useAssignMembers = ({
             [id]: 'MEMBER',
           }));
         }
+        //add toaster when assigned
         setAddedMemberIds((prev) => [...prev, id]);
       } else {
         const removePayload: RemoveChannelMemberRequest = {
@@ -251,6 +247,7 @@ export const useAssignMembers = ({
             return { ...rest };
           });
         }
+        //add toaster when removed
         setAddedMemberIds((prev) => prev.filter((i) => i !== id));
       }
       if (membersToShow === 'existing' || membersToShow === 'not-existing') {

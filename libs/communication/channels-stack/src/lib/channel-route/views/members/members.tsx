@@ -20,6 +20,7 @@ interface MembersProps {
   style?: React.CSSProperties;
   isDetailsView?: boolean;
   membersToShow: 'all' | 'existing' | 'not-existing';
+  setShowAddCustomerModal?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const Members: React.FC<MembersProps> = ({
   channelId,
@@ -32,9 +33,10 @@ export const Members: React.FC<MembersProps> = ({
   style,
   isDetailsView,
   membersToShow,
+  setShowAddCustomerModal,
 }) => {
   const [selectedTab, setSelectedTab] = React.useState(0);
-  const tabs = ['Customers', 'Your Team Members'];
+  const tabs = ['Customers', 'Team Members'];
   const {
     columns,
     columnsData,
@@ -50,7 +52,6 @@ export const Members: React.FC<MembersProps> = ({
     selectedMemberIds,
     setSelectedMemberIds,
     refreshChannelData,
-    setRefreshChannelData,
     membersToShow,
   });
   const headerLeftItems: HeaderFeatures[] = useMemo(
@@ -70,7 +71,9 @@ export const Members: React.FC<MembersProps> = ({
                 selectedTab={selectedTab}
                 setSelectedTab={setSelectedTab}
                 buttonLabel="Add Customers"
-                onButtonClick={() => {}}
+                onButtonClick={() => {
+                  setShowAddCustomerModal?.(true);
+                }}
               />
             )}
             <CustomHeader
