@@ -57,15 +57,12 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   const [qty, setQty] = useState<string>('0');
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log(e?.target?.value);
     setQty(e?.target?.value);
   };
 
   useEffect(() => {
     setQty(productDetails?.itemInCart?.quantity?.toString() || '0');
   }, [productDetails]);
-
-  console.log('productDetails: ', productDetails);
 
   return (
     <footer className="product-footer">
