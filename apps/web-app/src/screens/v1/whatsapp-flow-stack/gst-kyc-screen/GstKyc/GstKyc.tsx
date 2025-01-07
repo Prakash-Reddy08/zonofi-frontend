@@ -23,6 +23,7 @@ interface gstKycProps {
   handleNext: () => void;
   errorMsg: string;
   noGst: boolean;
+  verifyValidGst: boolean;
 }
 
 export const GstKyc = ({
@@ -30,9 +31,10 @@ export const GstKyc = ({
   handleInputFiled,
   handleNext,
   errorMsg,
+  verifyValidGst,
   noGst,
 }: gstKycProps) => {
-  const gstRes = false;
+  const gstRes = verifyValidGst;
 
   const getImageIcon = (src: string, marginRight?: string, size?: string) => {
     return (

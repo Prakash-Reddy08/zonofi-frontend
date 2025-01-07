@@ -1,7 +1,6 @@
 import { useLazyValidateGstInQuery } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import { err } from 'react-native-svg/lib/typescript/xml';
 
 export const useGst = () => {
   const [GstNumber, setGstNumber] = useState('');
@@ -18,6 +17,7 @@ export const useGst = () => {
     email: '',
   });
   const [noGst, setGst] = useState(false);
+  const [verifyValidGst, setVerifyValidGst] = useState(false);
 
   const [validateGstInApi, validateGstInApiReponse] =
     useLazyValidateGstInQuery();
@@ -36,7 +36,7 @@ export const useGst = () => {
   useEffect(() => {
     if (validateGstInApiReponse?.isSuccess) {
       const data = validateGstInApiReponse?.data;
-
+      setVerifyValidGst(true);
       setGstFormData((prev) => ({
         ...prev,
         name: data.firm_name,
@@ -44,6 +44,8 @@ export const useGst = () => {
         date: data.valid_till,
         GstInNo: data.gstin_number,
       }));
+    } else {
+      setVerifyValidGst(false);
     }
   }, [validateGstInApiReponse]);
 
@@ -97,6 +99,18 @@ export const useGst = () => {
   const handleNext = async () => {
     if (pageNumber === 0) {
       if (GstNumber.length > 14) {
+        try {
+          const response = await validateGstInApi({
+            gstNumber: GstNumber,
+            sellerWorkspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+          }).unwrap();
+
+          console.log('Validation Success:', response);
+          setError('');
+        } catch (err) {
+          console.error('Validation Error:', err);
+          setError('Failed to validate GST');
+        }
         setPageNumber(1);
         setError('');
       } else {
@@ -127,5 +141,6 @@ export const useGst = () => {
     noGst,
     setGst,
     setPageNumber,
+    verifyValidGst,
   };
 };

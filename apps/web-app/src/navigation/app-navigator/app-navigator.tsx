@@ -31,12 +31,12 @@ export const AppNavigator = () => {
     <BrowserRouter>
       <Routes>
         <Route path="*" element={<ErrorScreen />} />
-        {/* <Route
+        <Route
           path={WEBROUTES.CUSTOMER_INVITE_LOADING_SCREEN}
           element={<InviteLoadingScreen />}
         >
           <Route path=":inviteId" element={<InviteLoadingScreen />} />
-        </Route> */}
+        </Route>
         <Route path={WEBROUTES.GST_SCREEN} element={<GstScreen />} />
         <Route path={WEBROUTES.OPPS} element={<Opps />} />
         <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
