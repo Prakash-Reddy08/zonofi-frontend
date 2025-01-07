@@ -25,6 +25,7 @@ import {
   useLazyGetVisitsQuery,
   getUserData,
   updateIsDistributorFlow,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -63,7 +64,7 @@ export const ConversationScreen: React.FC<
   });
 
   // Apis
-  const [fetchCartSummary] = useCartSummaryMutation();
+  const [fetchCart] = useLazyGetCartQuery();
   const [fetchVisits] = useLazyGetVisitsQuery();
 
   // Selectors
@@ -125,6 +126,7 @@ export const ConversationScreen: React.FC<
   };
 
   const onCartPress = () => {
+    onUpdateSelectedPrincipal();
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
       screen: ZONOAPPROUTES.CART_SCREEN,
@@ -288,12 +290,17 @@ export const ConversationScreen: React.FC<
 
   const getCart = useCallback(() => {
     if (isCustomerThread) {
-      fetchCartSummary({
-        sellerWorkspaceId,
-        customerId: customerId || '',
+      fetchCart({
+        workspaceId: sellerWorkspaceId,
+        params: {
+          customerId: customerId || '',
+          sellerWorkspaceId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
       });
     }
-  }, [customerId, fetchCartSummary, isCustomerThread, sellerWorkspaceId]);
+  }, [customerId, fetchCart, isCustomerThread, sellerWorkspaceId]);
 
   const getVisits = useCallback(() => {
     if (isCustomerThread && isSales) {

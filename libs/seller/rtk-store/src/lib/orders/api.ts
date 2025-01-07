@@ -64,6 +64,7 @@ import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
 import _ from 'lodash';
 import { store } from '../root/store';
+import { Platform } from 'react-native';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -568,7 +569,11 @@ export const ordersApi = Api.injectEndpoints({
             // )
 
             //  for orders other than manual
-            if (request.body.source && request.body.source !== 'manual') {
+            if (
+              Platform.OS === 'web' &&
+              request.body.source &&
+              request.body.source !== 'manual'
+            ) {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({
                   workspaceId: request.sellerWorkspaceId ?? '',
@@ -593,19 +598,35 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
             } else if (request?.isDispatchPOFile) {
-              dispatch(
-                ordersApi.endpoints.listCart.initiate(
-                  {
-                    workspaceId: request.sellerWorkspaceId ?? '',
-                    body: {
-                      customerId: request?.body.customerId ?? '',
-                      includeActiveOrders: true,
-                      includeSummary: true,
+              if (Platform.OS !== 'web') {
+                dispatch(
+                  ordersApi.endpoints.getCart.initiate(
+                    {
+                      workspaceId: request.sellerWorkspaceId ?? '',
+                      params: {
+                        sellerWorkspaceId: request.sellerWorkspaceId ?? '',
+                        customerId: request?.body.customerId ?? '',
+                        includeActiveOrders: true,
+                        includeSummary: true,
+                      },
                     },
-                  },
-                  { forceRefetch: true }
-                )
-              );
+                    { forceRefetch: true }
+                  )
+                );
+              } else
+                dispatch(
+                  ordersApi.endpoints.listCart.initiate(
+                    {
+                      workspaceId: request.sellerWorkspaceId ?? '',
+                      body: {
+                        customerId: request?.body.customerId ?? '',
+                        includeActiveOrders: true,
+                        includeSummary: true,
+                      },
+                    },
+                    { forceRefetch: true }
+                  )
+                );
             } else {
               dispatch(
                 updatePOFileLine({
@@ -642,37 +663,51 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response.data) {
-            dispatch(
-              ordersApi.endpoints.listCart.initiate({
-                body: {
-                  customerId: request.customerId,
-                  includeActiveOrders: true,
-                  includeSummary: true,
-                },
-                workspaceId: request?.sellerWorkspaceId,
-              })
-            );
-            if (request.importSource && request.importSource !== 'manual') {
+            if (Platform.OS === 'web') {
               dispatch(
-                ordersApi.endpoints.getTrackPODetails.initiate({
-                  workspaceId: request.sellerWorkspaceId ?? '',
+                ordersApi.endpoints.listCart.initiate({
                   body: {
-                    pofileId: request.poFileId ?? '',
-                    includeInCartItemsOnly: true,
-                    includePromotion: true,
+                    customerId: request.customerId,
+                    includeActiveOrders: true,
+                    includeSummary: true,
                   },
+                  workspaceId: request?.sellerWorkspaceId,
                 })
-              )
-                .unwrap()
-                .then((response) => {
-                  if (response) {
-                    dispatch(
-                      updatePOFile({
-                        response: response,
-                      })
-                    );
-                  }
-                });
+              );
+              if (request.importSource && request.importSource !== 'manual') {
+                dispatch(
+                  ordersApi.endpoints.getTrackPODetails.initiate({
+                    workspaceId: request.sellerWorkspaceId ?? '',
+                    body: {
+                      pofileId: request.poFileId ?? '',
+                      includeInCartItemsOnly: true,
+                      includePromotion: true,
+                    },
+                  })
+                )
+                  .unwrap()
+                  .then((response) => {
+                    if (response) {
+                      dispatch(
+                        updatePOFile({
+                          response: response,
+                        })
+                      );
+                    }
+                  });
+              }
+            } else {
+              dispatch(
+                ordersApi.endpoints.getCart.initiate({
+                  params: {
+                    sellerWorkspaceId: request?.sellerWorkspaceId,
+                    customerId: request.customerId,
+                    includeActiveOrders: true,
+                    includeSummary: true,
+                  },
+                  workspaceId: request?.sellerWorkspaceId,
+                })
+              );
             }
           }
         });
@@ -997,9 +1032,10 @@ export const ordersApi = Api.injectEndpoints({
           .then(() => {
             if (request?.isDispatchPOFile) {
               dispatch(
-                ordersApi.endpoints.listCart.initiate(
+                ordersApi.endpoints.getCart.initiate(
                   {
-                    body: {
+                    params: {
+                      sellerWorkspaceId: request?.workspaceId,
                       customerId: request.body.customerId,
                       includeActiveOrders: true,
                       includeSummary: true,
@@ -1204,6 +1240,22 @@ export const ordersApi = Api.injectEndpoints({
           method: 'GET',
           params: { ...arg?.params, random: Math.random() },
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            if (Platform.OS !== 'web') {
+              dispatch(
+                ordersApi.endpoints.cartSummary.initiate({
+                  sellerWorkspaceId: request.workspaceId,
+                  customerId: request.params.customerId || '',
+                })
+              );
+            }
+          })
+          .catch((x) => {
+            console.error(x);
+          });
       },
     }),
   }),

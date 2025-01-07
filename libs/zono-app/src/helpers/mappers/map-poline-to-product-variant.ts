@@ -7,24 +7,26 @@ export const mapPOLineToProductVariant = (
   // Extract the filename from the UR
   const filename = getQueryParam(line?.assetUrl || '', 'fileName');
   return {
-    price: line.unitPrice * 100,
-    sku: line.product?.sku,
-    id: line.product?.productVariantId,
-    name: line.product?.name || line?.product?.description,
-    productVariantId: line.product?.productVariantId,
-    assets: line.assetUrl
-      ? [
-          {
-            filename: filename || 'N/A',
-            redirectUrl: line.assetUrl,
-            sequenceNo: 1,
-            subType: 'IMAGE',
-          },
-        ]
-      : [],
-    minOrderQty: line.product?.MOQ,
+    price: line?.unitPrice * 100,
+    sku: line?.product?.sku,
+    id: line?.product?.productVariantId,
+    name: line?.product?.name || line?.product?.description,
+    productVariantId: line?.product?.productVariantId,
+    assets:
+      line?.assetUrls ||
+      (line?.assetUrl
+        ? [
+            {
+              filename: filename || 'N/A',
+              redirectUrl: line?.assetUrl,
+              sequenceNo: 1,
+              subType: 'IMAGE',
+            },
+          ]
+        : []),
+    minOrderQty: line?.product?.MOQ,
     // need to check
-    promotions: line.promotions?.map((promotion) => ({
+    promotions: line?.promotions?.map((promotion) => ({
       id: promotion.id,
       name: promotion.name,
       promotionType: '',
@@ -39,6 +41,6 @@ export const mapPOLineToProductVariant = (
       freeQtyASC: 0,
       promotion: '',
     })),
-    quantity: line.quantity,
+    quantity: line?.quantity,
   };
 };

@@ -19,7 +19,7 @@ import {
   getIsfromSellerAction,
   CheckoutOrder,
   useUpdateDiscountAndPriceOrderMutation,
-  useLazyListCartQuery,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import {
@@ -77,7 +77,7 @@ export const CartScreenModalGroup = forwardRef(
       React.useState<CheckoutOrder | null>(null);
     // API hooks
     const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
-    const [fetchCart] = useLazyListCartQuery();
+    const [fetchCart] = useLazyGetCartQuery();
     const [deleteManualOrder, manualOrderDeleteResponse] =
       useDeleteFromActiveOrderMutation();
     const [deletePo, deletePoResponse] = useDeletePoFileMutation();
@@ -373,7 +373,8 @@ export const CartScreenModalGroup = forwardRef(
       if (updatePriceOrDiscountRes.isSuccess) {
         fetchCart({
           workspaceId: selectedPrincipal?.principalWorkspaceId || '',
-          body: {
+          params: {
+            sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || '',
             customerId: selectedPrincipal?.inviteId || '',
             includeActiveOrders: true,
             includeSummary: true,

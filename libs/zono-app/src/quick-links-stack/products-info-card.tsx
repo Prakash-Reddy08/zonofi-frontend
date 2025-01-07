@@ -274,8 +274,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}
                 >
                   <AddToCart
-                    selectedOrder={item}
-                    variant={AddToCartVariant.LIST}
+                    selectedOrder={lineData || item}
+                    variant={
+                      lineData ? AddToCartVariant.CART : AddToCartVariant.LIST
+                    }
                     productCardType={type}
                   />
                 </View>

@@ -1158,6 +1158,7 @@ export interface POLineData {
   errorMessage?: string;
   poFileId?: string;
   assetUrl?: string;
+  assetUrls?: { redirectUrl: string; filename: string }[];
 }
 
 export interface PoProduct {
