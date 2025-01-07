@@ -136,7 +136,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             customerId: selectedPrincipal?.inviteId,
             sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
             poFileId: selectedOrder.poFileId,
-            source: product.importSource,
+            source: ImportSourceEnum.WHATSAPP,
             lines: [
               {
                 productVariantId: selectedOrder?.id,
@@ -148,7 +148,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               },
             ],
           },
-          isDispatchPOFile: product.importSource === ImportSourceEnum.MANUAL,
+          isDispatchPOFile: true,
         });
       }
     },

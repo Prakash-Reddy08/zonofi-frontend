@@ -7,7 +7,7 @@ import {
   ProductVariants,
   useAppSelector,
   useGetCampaignProductsMutation,
-  useLazyListCartQuery,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -46,7 +46,7 @@ export const CampaignOrderScreen: React.FC<
   // Rtk Query
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
-  const [fetchCart] = useLazyListCartQuery();
+  const [fetchCart] = useLazyGetCartQuery();
   // Redux state
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -188,8 +188,9 @@ export const CampaignOrderScreen: React.FC<
   React.useEffect(() => {
     fetchCart({
       workspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
-      body: {
-        customerId: currentChannel?.customerId,
+      params: {
+        sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+        customerId: currentChannel?.customerId || '',
         includeActiveOrders: true,
         includeSummary: true,
       },
@@ -263,17 +264,21 @@ export const CampaignOrderScreen: React.FC<
           }
         />
       )}
-      <ViewCart
-        totalSkuCounts={totalSkuCounts}
-        totalOrderValue={totalOrderValue.toFixed(2)}
-        schemeSavings={getFormattedAmount(cartSchemeSavings) ?? '0'}
-        onPress={navigateToCart}
-        disabled={totalSkuCounts === 0}
-        buttonText={Strings.VIEW_CART}
-        gradientColors={Object.values(colors['lightTheme'].shadowGreenGradient)}
-        topGradientStyles={{ position: 'relative' }}
-        gradientStyles={[{ bottom: 4 + bottomInsets }]}
-      />
+      {!!totalSkuCounts && (
+        <ViewCart
+          totalSkuCounts={totalSkuCounts}
+          totalOrderValue={totalOrderValue.toFixed(2)}
+          schemeSavings={getFormattedAmount(cartSchemeSavings) ?? '0'}
+          onPress={navigateToCart}
+          disabled={totalSkuCounts === 0}
+          buttonText={Strings.VIEW_CART}
+          gradientColors={Object.values(
+            colors['lightTheme'].shadowGreenGradient
+          )}
+          topGradientStyles={{ position: 'relative' }}
+          gradientStyles={[{ bottom: 4 + bottomInsets }]}
+        />
+      )}
       <ProductsScreenSearchFilterModal
         ref={productSearchModalRef}
         navigation={navigation}

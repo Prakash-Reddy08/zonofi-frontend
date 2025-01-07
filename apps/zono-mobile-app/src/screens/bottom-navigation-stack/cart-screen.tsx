@@ -23,7 +23,7 @@ import {
   getUserData,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyListCartQuery,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import _ from 'lodash';
@@ -32,7 +32,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   navigation,
   route,
 }) => {
-  const [fetchCart] = useLazyListCartQuery();
+  const [fetchCart] = useLazyGetCartQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userData = useAppSelector(getUserData);
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
@@ -44,9 +44,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
       !_.isEmpty(selectedPrincipal?.inviteId)
     ) {
       fetchCart({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
-        body: {
-          customerId: selectedPrincipal?.inviteId,
+        workspaceId: selectedPrincipal?.principalWorkspaceId || '',
+        params: {
+          sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || '',
+          customerId: selectedPrincipal?.inviteId || '',
           includeActiveOrders: true,
           includeSummary: true,
         },
