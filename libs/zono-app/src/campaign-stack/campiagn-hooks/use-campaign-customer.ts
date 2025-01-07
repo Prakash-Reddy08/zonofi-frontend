@@ -114,15 +114,17 @@ export const useCampaignCustomer = (
         (acc, filterItem) => {
           if (filterItem.type === 'status') {
             filterItem.options.forEach((option) => {
-              const mappedStatus =
-                CampaignStatusMap[
-                  option.name as keyof typeof CampaignStatusMap
-                ];
+              if (option.name !== 'MESSAGE_DELIVERED') {
+                const mappedStatus =
+                  CampaignStatusMap[
+                    option.name as keyof typeof CampaignStatusMap
+                  ];
 
-              acc.push({
-                id: option.name,
-                value: mappedStatus ?? 'Failed',
-              });
+                acc.push({
+                  id: option.name,
+                  value: mappedStatus ?? 'Failed',
+                });
+              }
             });
           }
           return acc;
