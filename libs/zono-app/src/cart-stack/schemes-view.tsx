@@ -230,7 +230,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
       {totalManualSkuCounts > 0 && (
         <ViewCart
           totalSkuCounts={totalManualSkuCounts}
-          totalOrderValue={totalManualOrderValue}
+          totalOrderValue={totalManualOrderValue.toFixed(2)}
           onPress={navigateToCart}
           schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
           disabled={totalManualSkuCounts === 0}

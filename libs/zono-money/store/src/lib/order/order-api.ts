@@ -235,7 +235,7 @@ export const OrderApi = zonoApi.injectEndpoints({
     getCart: builder.query<PoListOrderResponse, GetCartRequest>({
       query(arg) {
         return {
-          url: '/hub/commerce-v2/6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf/cart',
+          url: `/hub/commerce-v2/${arg?.params?.sellerWorkspaceId}/cart`,
           method: 'GET',
           params: { ...arg?.params, random: Math.random() },
         };

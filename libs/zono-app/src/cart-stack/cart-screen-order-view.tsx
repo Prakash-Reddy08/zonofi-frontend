@@ -127,7 +127,7 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
   const getTotal = () => {
     let total = 0;
     selectedUploads?.map((i) => (total += i?.totalWithTax));
-    return getFormattedAmount(total);
+    return getFormattedAmount(total.toFixed(2));
   };
 
   return (

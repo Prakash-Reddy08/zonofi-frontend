@@ -113,11 +113,15 @@ export const OrderDetailsEditModalGroup = forwardRef(
     } = useCancelOrder({
       customerId: orderSummary?.customerId,
       orderId: Number(orderId),
+      customerName: orderSummary?.customerName,
       onSuccess: () => {
         dispatch(
           updateSuccesOrderModal({
             isOpen: true,
             type: SuccessOrderModalType.CANCELLED,
+            data: {
+              customerName: orderSummary?.customerName,
+            },
           })
         );
       },
@@ -134,7 +138,6 @@ export const OrderDetailsEditModalGroup = forwardRef(
           updateSuccesOrderModal({
             isOpen: false,
             type: null,
-            data: {},
           })
         ),
     });

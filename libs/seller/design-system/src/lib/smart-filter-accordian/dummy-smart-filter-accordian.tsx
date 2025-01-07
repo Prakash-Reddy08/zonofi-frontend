@@ -22,7 +22,7 @@ export const DummySmartFilterAccordian: React.FC<AccordionProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <div style={{ flexDirection: 'column', height: 'auto', padding: 4 }}>
+    <div style={{ flexDirection: 'column', height: 'auto'}}>
       <div
         style={{
           flexDirection: 'column',

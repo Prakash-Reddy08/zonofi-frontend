@@ -1,8 +1,8 @@
+import React, { useEffect, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import React from 'react';
-import { colors, globalStyles } from '../styles';
 import { ChipItem } from '../types';
 import { IconTextChip } from './icon-text-chip';
+import { colors, globalStyles } from '../styles';
 
 interface ChipsFilterView {
   selectedIds: string[];
@@ -15,6 +15,23 @@ export const ChipsFilterView: React.FC<ChipsFilterView> = ({
   chipsList,
   onPress,
 }) => {
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    const selectedItem = chipsList.find((item) =>
+      selectedIds.includes(item.id)
+    );
+
+    if (selectedItem && scrollViewRef.current) {
+      const index = chipsList.indexOf(selectedItem);
+
+      scrollViewRef.current.scrollTo({
+        x: index * 100,
+        animated: true,
+      });
+    }
+  }, [selectedIds, chipsList]);
+
   return (
     <View
       style={[
@@ -25,6 +42,7 @@ export const ChipsFilterView: React.FC<ChipsFilterView> = ({
       ]}
     >
       <ScrollView
+        ref={scrollViewRef}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={[globalStyles.flexRow]}

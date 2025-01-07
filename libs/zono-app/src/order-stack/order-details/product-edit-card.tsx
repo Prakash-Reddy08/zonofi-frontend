@@ -321,6 +321,7 @@ export const ProductEditCard: React.FC<Props> = ({
                       color: colors['lightTheme'].textPrimary,
                       maxWidth: 50,
                       minWidth: 50,
+                      maxHeight: 35,
                     },
                   ]}
                   value={`₹${isEdit ? price : data.newPrice}`}
@@ -346,10 +347,10 @@ export const ProductEditCard: React.FC<Props> = ({
             </View>
             <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>
               {isEditable && data?.productVariantId ? (
-                <View style={[globalStyles.mH8]}>
+                <View style={[globalStyles.mL8]}>
                   <AddToOrder
                     ref={addToOrderRef}
-                    isDelete={isEditable}
+                    isDelete={false}
                     data={data}
                     onSave={onSave}
                     onDelete={onDelete}

@@ -3,14 +3,14 @@ import { ConfigDetailsRequest, ConfigDetailsResponse } from './config-model';
 
 export const configApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
-    getConfigDetails: builder.query<
+    getConfigDetails: builder.mutation<
       ConfigDetailsResponse,
       ConfigDetailsRequest
     >({
       query(arg) {
         return {
           url: `configsettings/config`,
-          params: arg,
+          params: { ...arg, random: Math.random() },
           method: 'GET',
         };
       },
@@ -18,4 +18,4 @@ export const configApi = zonoApi.injectEndpoints({
   }),
 });
 
-export const { useLazyGetConfigDetailsQuery } = configApi;
+export const { useGetConfigDetailsMutation } = configApi;

@@ -738,6 +738,11 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         }
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
+      }else if (createCustomersAPIResponse?.data?.errors[0]?.message){
+        setErrorModal({
+          show: true,
+          message: createCustomersAPIResponse?.data?.errors[0]?.message,
+        });
       }
     } else if (createCustomersAPIResponse?.isError) {
       console.log(createCustomersAPIResponse?.isError, 'return the error');
