@@ -1,13 +1,14 @@
-import { CampaignStatusMap } from '../../types';
+import { CampaignStatusDataMap } from '../../types';
 
 export const mapStatusValue = (metric?: Record<string, any>): string => {
   if (!metric) {
     return 'Sending';
   }
-  // const keys = Object.keys(metric);
-  for (const key in metric) {
-    if (CampaignStatusMap[key as keyof typeof CampaignStatusMap]) {
-      return CampaignStatusMap[key as keyof typeof CampaignStatusMap];
+  const keys = Object.keys(metric) as (keyof typeof CampaignStatusDataMap)[];
+
+  for (const key of keys) {
+    if (key in CampaignStatusDataMap) {
+      return CampaignStatusDataMap[key];
     }
   }
 
