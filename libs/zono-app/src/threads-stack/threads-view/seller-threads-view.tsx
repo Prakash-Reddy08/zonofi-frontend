@@ -56,9 +56,9 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
   const threadsData = useMemo(() => {
     if (!isBuyerAndSeller)
       return {
-        customerthread: customerThreads,
-        issuethread: issueThreads,
-        groupthread: groupThreads,
+        customerthread: sortThreads(customerThreads),
+        issuethread: sortThreads(issueThreads),
+        groupthread: sortThreads(groupThreads),
       };
 
     const principals = customerThreads.filter(

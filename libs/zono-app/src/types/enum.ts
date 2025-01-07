@@ -324,10 +324,6 @@ export enum CampaignStatusMap {
   MESSAGE_SEEN = 'Impression',
   engagedCount = 'Engaged',
   orderedCount = 'Ordered',
-  // IMPRESSIONS = 'Impression',
-  // ORDERED = 'Ordered',
-  // ENGAGED = 'Engaged',
-  // engaged = 'Engaged',
   // MESSAGE_DELIVERED = 'Impression',
 }
 
