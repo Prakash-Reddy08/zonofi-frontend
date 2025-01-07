@@ -61,7 +61,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   actionType,
 }) => {
   const { theme } = useContext(ThemeContext);
-
+  const textFieldWrapperRef = useRef<HTMLDivElement | null>(null); 
   const [anchorEls, setAnchorEls] = useState<DropdownOptions>({});
 
   const handleDropdownClose = (index: number) => {
@@ -83,6 +83,16 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     updatedStates[index] = false;
     setOpenStates(updatedStates);
   };
+
+
+  React.useEffect(() => {
+    if (textFieldWrapperRef.current) {
+      const input = textFieldWrapperRef.current.querySelector("input"); // Find the input element
+      if (input) {
+        input.focus(); // Focus the input element directly
+      }
+    }
+  }, [campaignData?.messages]);
 
   const handleMenuItemClick = (
     index: number,
@@ -318,7 +328,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           />
           {campaignData?.messages?.map((item, index) => {
             const selectedItem = item;
-      
+    
             return (
               <>
                 <div
@@ -429,6 +439,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                       maxWidth: '90.2%',
                       marginLeft: '40px',
                     }}
+                    ref={textFieldWrapperRef}
                   >
                     <TextField
                       autoFocus
