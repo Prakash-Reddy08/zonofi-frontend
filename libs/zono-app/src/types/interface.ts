@@ -92,6 +92,7 @@ export interface CartScreenModalGroupRefObject {
   deletePoFileLineIdsInThePoFile: <T>(data: T[], poFileId: string) => void;
   showCheckOutModal: () => void;
   showOrderLineDetailModal: (data: POLines) => void;
+  showAddDiscountModal: (data: POLineData) => void;
 }
 
 export interface ScreenHeaderModalGroupRefObject {
@@ -305,7 +306,7 @@ export interface IDivisionCFA {
 export interface FunnelMetrics {
   name: string;
   number: number;
-  icon: JSX.Element;
+  // icon: JSX.Element;
   islast?: boolean;
 }
 

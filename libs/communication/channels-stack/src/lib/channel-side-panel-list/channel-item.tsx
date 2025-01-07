@@ -564,7 +564,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       },
     },
     {
-      name: 'Create New Sub-folder',
+      name: 'Create Sub-folder',
       icon: <COMMS_SVGS.SubFolder />,
       onClick: () => {
         setRightClickPopoverOpen(false);
@@ -573,7 +573,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       },
     },
     {
-      name: 'Edit Sub-folder',
+      name: 'Rename',
       icon: <Icon name="edit-2" size={12} color="#808285" type="feather" />,
       onClick: () => {
         setRightClickPopoverOpen(false);
@@ -583,7 +583,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     },
 
     {
-      name: 'Delete Sub-folder',
+      name: 'Delete',
       icon: <Icon name="delete" size={12} color="#808285" type="antdesign" />,
       onClick: () => {
         setRightClickPopoverOpen(false);
@@ -690,6 +690,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
               [listItem.id]: !isFolderOpen,
             });
           }
+          setSelectedFolderId(undefined);
         }}
         sx={itemStyle}
         onContextMenu={(e) => {

@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 import {
   CatalogueView,
   ConfigModule,
   getCustomerInvite,
-  useAddItemToActiveOrderMutation,
   useCheckoutOrdersMutation,
-  useEditOrderMutation,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
-  useLazyGetConfigDetailsQuery,
+  useGetConfigDetailsMutation,
   useLazyPoFileDetailsByIdQuery,
   useNotifyToBuyerMutation,
 } from '@zonofi/zono-money-store';
@@ -17,18 +20,22 @@ import {
   OrderData,
   OrderStatusEnum,
   WEBROUTES,
+  extractDataFromCart,
   extractDataFromOrder,
   extractDataFromPO,
   extractDataFromPOForManual,
   useAppSelector,
+  useCart,
 } from '@zonofi/zono-money-helpers';
 import { isEmpty } from 'lodash';
 
 export const useOrderDetailsScreen = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const params = useParams();
   const [searchParams] = useSearchParams();
 
+  const isCart = location.pathname?.includes('cart');
   const fromScreen = searchParams?.get('from');
   const campaignType = searchParams?.get('campaignType');
   const { orderId } = params;
@@ -50,14 +57,27 @@ export const useOrderDetailsScreen = () => {
     getPoDetailsWithIdAPIAfterEdit,
     getPoDetailsWithIdAPIAfterEditResponse,
   ] = useLazyPoFileDetailsByIdQuery();
-  const [addToCartAPI, addToCartAPIResponse] =
-    useAddItemToActiveOrderMutation();
-  const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
+  const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
-  const [editOrder, editOrderResponse] = useEditOrderMutation();
 
+  const [error, setError] = useState({
+    show: false,
+    msg: '',
+  });
   const [selectedOrderLineId, setSelectedOrderLineId] = useState('');
   const [orderDetails, setOrderDetails] = useState<OrderData>();
+  const {
+    callCartAPI,
+    cartAPIResponse,
+    productsInCart,
+    setProductsInCart,
+    cartSummaryAPIResponse,
+    onIncrement,
+    onDecrement,
+    onDelete,
+    onChangeQuantity,
+    editOrderResponse,
+  } = useCart();
 
   const isPoFile = useMemo(() => {
     return isNaN(Number(orderId));
@@ -117,106 +137,14 @@ export const useOrderDetailsScreen = () => {
     );
   }, [orderDetails]);
 
-  const onValueChange = (productVariantId, value) => {
-    const selectedLine = orderDetails?.lines.find(
-      (item) => item?.productVariantId === productVariantId
-    );
-
-    editOrder({
-      workspaceId: seller?.workspaceId,
-      body: {
-        customerId: inviteId,
-        lines: [
-          {
-            quantity: value,
-            productVariantId: productVariantId,
-            operator: 'add',
-          },
-        ],
-        orderId: selectedLine?.orderId?.toString(),
-      },
-    });
-  };
-
-  const onIncrement = (productVariantId) => {
-    const selectedLine = orderDetails?.lines.find(
-      (item) => item?.productVariantId === productVariantId
-    );
-
-    editOrder({
-      workspaceId: seller?.workspaceId,
-      body: {
-        customerId: inviteId,
-        lines: [
-          {
-            quantity: (selectedLine.quantity + 1)?.toString(),
-            productVariantId: productVariantId,
-            operator: 'add',
-          },
-        ],
-        orderId: selectedLine?.orderId?.toString(),
-      },
-    });
-  };
-
-  const onDecrement = (productVariantId) => {
-    const selectedLine = orderDetails?.lines.find(
-      (item) => item?.productVariantId === productVariantId
-    );
-
-    editOrder({
-      workspaceId: seller?.workspaceId,
-      body: {
-        customerId: inviteId,
-        lines: [
-          {
-            quantity: (selectedLine.quantity - 1).toString(),
-            productVariantId: productVariantId,
-            operator: 'minus',
-          },
-        ],
-        orderId: selectedLine?.orderId?.toString(),
-      },
-    });
-  };
-
-  const onDelete = (productVariantId) => {
-    onChangeQuantity(productVariantId, 0);
-  };
-
-  const onChangeQuantity = (productVariantId, qty: number) => {
-    const selectedLine = orderDetails?.lines.find(
-      (item) => item?.productVariantId === productVariantId
-    );
-
-    if (qty === selectedLine?.quantity) {
-      return;
-    }
-
-    let operator = 'add';
-
-    if (qty < selectedLine?.quantity) {
-      operator = 'minus';
-    }
-
-    editOrder({
-      workspaceId: seller?.workspaceId,
-      body: {
-        customerId: inviteId,
-        lines: [
-          {
-            quantity: qty?.toString(),
-            productVariantId: productVariantId,
-            ...(qty !== 0 && { operator: operator }),
-          },
-        ],
-        orderId: selectedLine?.orderId?.toString(),
-      },
-    });
-  };
-
   const getOrder = () => {
-    if (isPoFile) {
+    if (isCart) {
+      callCartAPI({
+        customerId: inviteId,
+        workspaceId: seller?.workspaceId,
+        sellerWorkspaceId: seller?.workspaceId,
+      });
+    } else if (isPoFile) {
       if (fromScreen && fromScreen !== 'campaign') {
         // API used for manual orders
         getPoDetailsWithIdAPI({
@@ -261,11 +189,14 @@ export const useOrderDetailsScreen = () => {
   };
 
   const getOrderAfterEdit = () => {
-    console.log('calling order after edit');
-    if (isPoFile) {
-      console.log('isPoFile calling order after edit');
+    if (isCart) {
+      callCartAPI({
+        customerId: inviteId,
+        workspaceId: seller?.workspaceId,
+        sellerWorkspaceId: seller?.workspaceId,
+      });
+    } else if (isPoFile) {
       if (fromScreen && fromScreen !== 'campaign') {
-        console.log('fromscreen calling order ');
         // API used for manual orders
         getPoDetailsWithIdAPIAfterEdit({
           poFileId: orderId,
@@ -309,24 +240,24 @@ export const useOrderDetailsScreen = () => {
   };
 
   const onConfirm = () => {
-    if (orderDetails?.poFileId && orderDetails?.importSource === 'manual') {
+    if (isCart) {
       checkout({
         sellerWorkspaceId: seller?.workspaceId,
         customerId: inviteId,
-        poFileIds: [orderDetails?.poFileId],
+        poFileIds: [...orderDetails?.poFileIds],
       });
     } else {
-      notifyToBuyer({
-        sellerWorkspaceId: seller?.workspaceId,
-        poFileId: orderDetails?.poFileId,
-        customerId: inviteId,
-      });
+      navigate(
+        `${WEBROUTES.ORDER_SUCCESSFULL}?successType=orderUpdated`
+      );
     }
   };
 
   const onAddMore = () => {
     if (fromScreen === 'campaign') {
       navigate(`${WEBROUTES.CATALOGUE}?source=cart&type=campaign`);
+    } else if (orderId) {
+      navigate(`${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}`);
     } else {
       navigate(`${WEBROUTES.CATALOGUE}?source=cart`);
     }
@@ -337,12 +268,6 @@ export const useOrderDetailsScreen = () => {
   }, [orderId]);
 
   useEffect(() => {
-    if (addToCartAPIResponse?.isSuccess) {
-      getOrderAfterEdit();
-    }
-  }, [addToCartAPIResponse]);
-
-  useEffect(() => {
     if (fetchOrderResponse?.isSuccess && fetchOrderResponse?.data) {
       if (isEmpty(fetchOrderResponse?.data)) {
         setOrderDetails(undefined);
@@ -350,6 +275,14 @@ export const useOrderDetailsScreen = () => {
         const data = extractDataFromOrder(fetchOrderResponse?.data);
         setOrderDetails(data);
       }
+    }
+    if (fetchOrderResponse?.isError) {
+      setError({
+        show: true,
+        msg: (fetchOrderResponse?.error as any)?.data?.message?.message
+          ? (fetchOrderResponse?.error as any)?.data?.message?.message
+          : 'Something went wrong!',
+      });
     }
   }, [fetchOrderResponse]);
 
@@ -361,6 +294,14 @@ export const useOrderDetailsScreen = () => {
         const data = extractDataFromPO(fetchPoFileResponse?.data);
         setOrderDetails(data);
       }
+    }
+    if (fetchPoFileResponse?.isError) {
+      setError({
+        show: true,
+        msg: (fetchPoFileResponse?.error as any)?.data?.message?.message
+          ? (fetchPoFileResponse?.error as any)?.data?.message?.message
+          : 'Something went wrong!',
+      });
     }
   }, [fetchPoFileResponse]);
 
@@ -428,12 +369,16 @@ export const useOrderDetailsScreen = () => {
     if (editOrderResponse?.isLoading) {
       const pvid =
         editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
-      if (pvid) {
+      const orderId = editOrderResponse?.originalArgs?.body?.orderId;
+      if (pvid && orderId) {
         setOrderDetails((prevState) => {
           return {
             ...prevState,
             lines: prevState?.lines?.map((i) => {
-              if (i?.productVariantId === pvid) {
+              if (
+                i?.productVariantId === pvid &&
+                i?.orderId === Number(orderId)
+              ) {
                 return {
                   ...i,
                   isLoading: true,
@@ -536,13 +481,25 @@ export const useOrderDetailsScreen = () => {
     });
   }, []);
 
+  useEffect(() => {
+    if (cartAPIResponse?.isSuccess) {
+      const data = extractDataFromCart(
+        cartAPIResponse?.data?.files,
+        cartSummaryAPIResponse?.data
+      );
+      setOrderDetails(data);
+    }
+  }, [cartAPIResponse, cartSummaryAPIResponse]);
+
+  console.log('orderDetails: ', orderDetails);
+
   return {
     selectedOrderLineId,
     setSelectedOrderLineId,
     orderDetails,
     setOrderDetails,
     onChangeQuantity,
-    onValueChange,
+    // onValueChange,
     onIncrement,
     onDecrement,
     onDelete,
@@ -557,5 +514,8 @@ export const useOrderDetailsScreen = () => {
     fetchPoFileResponse,
     getPoDetailsWithIdAPIResponse,
     showOrderEdit,
+    cartAPIResponse,
+    error,
+    setError,
   };
 };

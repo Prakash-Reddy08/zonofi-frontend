@@ -14,6 +14,7 @@ import { Avatar, SHARED_SVGS } from '@zonofi/shared';
 
 interface RecursiveTreeListProps {
   treeInputKey: TreeInputItemOptions;
+  localSearchKey: string;
 }
 
 const updateTreeData = (items: TreeInput[], targetId: string): TreeInput[] => {
@@ -70,8 +71,40 @@ function TreeFilterIcons({ treeInputKey, value }: any) {
   return null;
 }
 
+function filterTreeBySearchKey(treeList, searchKey) {
+  const lowerSearchKey = searchKey.toLowerCase();
+
+  function filterTree(tree) {
+    // Check if the value matches the searchKey
+    const isMatch = tree.value.toLowerCase().includes(lowerSearchKey);
+
+    // If TreeData exists, recursively check its children
+    let filteredChildren = [];
+    if (tree.TreeData) {
+      filteredChildren = tree.TreeData.map(filterTree) // Recursively filter children
+        .filter(Boolean); // Remove null values
+    }
+
+    // Include this node if it's a match or has matching children
+    if (isMatch || filteredChildren.length > 0) {
+      return {
+        ...tree,
+        TreeData: filteredChildren.length > 0 ? filteredChildren : undefined, // Include children only if they exist
+      };
+    }
+
+    return null; // Exclude this node if no match
+  }
+
+  // Start filtering the tree list
+  return treeList
+    .map(filterTree) // Recursively apply filter
+    .filter(Boolean); // Remove null values
+}
+
 export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   treeInputKey,
+  localSearchKey,
 }) => {
   const [openTreeRoute, setOpenTreeRoute] = useState<{
     [key: string]: boolean;
@@ -80,7 +113,12 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   const dispatch = useDispatch();
   const filterInputs = useSelector(getFilters);
   const treeInputItem = filterInputs.treeInputItem as TreeInputItem;
-  const dataToRender = treeInputItem?.[treeInputKey];
+  let dataToRender = treeInputItem?.[treeInputKey];
+
+  if (localSearchKey) {
+    dataToRender = filterTreeBySearchKey(dataToRender, localSearchKey);
+  }
+  console.log(dataToRender, 'return the dataToRender');
 
   const onTreeItemPress = (id: string) => {
     setOpenTreeRoute((prev) => ({
@@ -112,14 +150,22 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
         >
           {item?.TreeData?.length > 0 ? (
             <>
-              <button className="arrow-icon">
+              <button className="arrow-icon" style={{ marginLeft: '-5px'}}>
                 {openTreeRoute[item?.id] ? '▼' : '▶'}
               </button>
-              <span className="tree-item-text" style={{fontFamily:'Segoe-UI'}}>{item?.value}</span>
+              <span
+                className="tree-item-text"
+                style={{ fontFamily: 'Segoe-UI' }}
+              >
+                {item?.value}
+              </span>
             </>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <div className="checkbox-icon" style={{ marginTop: 6 ,paddingRight:6}}>
+              <div
+                className="checkbox-icon"
+                style={{ marginTop: 6, paddingRight: 6 }}
+              >
                 {item?.selected ? (
                   <span className="checkbox-selected">
                     <img

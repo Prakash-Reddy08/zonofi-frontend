@@ -1,5 +1,6 @@
 import {
   ColorValue,
+  Image,
   TextInput,
   TouchableOpacity,
   View,
@@ -7,7 +8,11 @@ import {
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateImageSearchKey,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 import _, { debounce } from 'lodash';
 import React, { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
@@ -15,7 +20,9 @@ import { Strings } from '../constants';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { Tag } from './tag';
 import { Text } from './text';
+import { SVGS } from '../assets';
 
+const IMAGE_SIZE = 22;
 interface SearchBarProps {
   placeholder: string;
   placeHolderStyle?: Object[];
@@ -25,6 +32,7 @@ interface SearchBarProps {
   onCrossIconPress?: () => void;
   onChangeText?: (text: string) => void;
   value?: string;
+  imageSearchValue?: string;
   onCancel?: () => void;
   hideCancel?: boolean;
   showSearchIcon?: boolean;
@@ -35,6 +43,8 @@ interface SearchBarProps {
   ICON_SIZE?: number;
   autoFocus?: boolean;
   addHorizontalPadding?: boolean;
+  showBackIcon?: boolean;
+  showImageSearch?: boolean;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
@@ -46,6 +56,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   onCrossIconPress,
   onChangeText,
   value,
+  imageSearchValue,
   onCancel,
   hideCancel = false,
   showSearchIcon = false,
@@ -56,6 +67,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   ICON_SIZE = 18,
   autoFocus = true,
   addHorizontalPadding = true,
+  showBackIcon = false,
+  showImageSearch = false,
 }) => {
   const textInputRef = React.useRef<TextInput>(null);
   React.useEffect(() => {
@@ -69,6 +82,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       return () => {
         textInputRef?.current?.clear();
         dispatch(updateSearchKey(''));
+        dispatch(updateImageSearchKey({ path: '', type: '' }));
       };
     }, [])
   );
@@ -80,6 +94,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     }
   }, 500);
 
+  const onClearImageSearch = React.useCallback(
+    () => dispatch(updateImageSearchKey({ path: '', type: '' })),
+    []
+  );
+
   return (
     <View
       style={[
@@ -90,6 +109,15 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         searchParentViewStyle,
       ]}
     >
+      {showBackIcon && (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={onCancel}
+          hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+        >
+          <SVGS.BackIcon />
+        </TouchableOpacity>
+      )}
       <View
         style={[
           globalStyles.flex1,
@@ -126,6 +154,32 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 { color: iconColor || colors['lightTheme'].textSecondaryGRey },
               ]}
             />
+          )}
+          {showImageSearch && !!imageSearchValue && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={onClearImageSearch}
+              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+              style={[
+                globalStyles.flexRowAlCenter,
+                globalStyles.p4,
+                globalStyles.borderRd4,
+                globalStyles.gap4,
+                globalStyles.alignItemsCenter,
+                { backgroundColor: colors['lightTheme'].cyanLight },
+              ]}
+            >
+              <Image
+                source={{ uri: imageSearchValue }}
+                style={{
+                  width: IMAGE_SIZE,
+                  height: IMAGE_SIZE,
+                  borderRadius: 4,
+                  resizeMode: 'contain',
+                }}
+              />
+              <SVGS.CrossCircle />
+            </TouchableOpacity>
           )}
           <TextInput
             numberOfLines={1}

@@ -45,6 +45,7 @@ import {
   TreeInputItemOptions,
   store,
   TreeInputItem,
+  Folder,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import {
@@ -62,11 +63,12 @@ import { Z_SVGS } from '../assets';
 import { getConfigValue, textInputValidate } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
 import './dummy-smart-filter.scss';
-import { Box, Divider, Tabs } from '@mui/material';
+import { Box, Divider, Input, InputAdornment, Tabs } from '@mui/material';
 import { useDummySmartFilter } from './use-dummy-smart-filter';
 import { DummySmartFilterAccordian } from '../smart-filter-accordian/dummy-smart-filter-accordian';
 import { DummySmartFilterCheckListItem } from '../smart-filter-check-list-item/dummy-smart-filter-check-list';
 import { DummyRecursiveTreeList } from './DummyRecursiveTreeList';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -114,6 +116,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   const scrollViewRef = useRef() as any;
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const [localSearchKey, setLocalSearchkey] = useState('');
 
   let filtersToRenderFromSift: any;
   if (SiftScreenType) {
@@ -942,10 +945,10 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     data={inputitem}
                     // horizontal={true}
                     extraData={inputitem}
-                    numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
+                    numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 1}
                     // style={styles.listStyle}
                     renderItem={({ item }) => (
-                      <SmartFilterCheckListItem
+                      <DummySmartFilterCheckListItem
                         key={listKey}
                         eitherOr={item?.eitherOr || false}
                         setSelectedValue={(id, value, isSelected) => {
@@ -1094,7 +1097,9 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
         }) || []
     );
   };
-
+  useEffect(() => {
+    setLocalSearchkey('');
+  }, [selectedFilterTab]);
   const getTreeInputItem = () => {
     // eslint-disable-next-line react-hooks/rules-of-hooks
 
@@ -1102,13 +1107,65 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
       treeInputItemOptions
         ?.filter((key) => key === selectedFilterTab)
         .map((key) => {
-          console.log(key, 'return the key');
           return {
             title: key,
             type: 'treeInput',
             contents: (
               <div>
-                <DummyRecursiveTreeList key={key} treeInputKey={key} />
+                <Input
+                  value={localSearchKey}
+                  onChange={(e) => {
+                    setLocalSearchkey(e.target.value);
+                  }}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    flex: 1,
+                    margin: '10px 12px 10px 4px',
+                    width: '230px',
+                    border: '1px solid #5281B0',
+                    borderRadius: 6,
+                  }}
+                  disableUnderline={true}
+                  startAdornment={
+                    <InputAdornment
+                      position="end"
+                      style={{
+                        marginLeft: 10,
+                        marginRight: 10,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <COMMS_SVGS.Search color="#808285" />
+                    </InputAdornment>
+                  }
+                  endAdornment={
+                    <InputAdornment
+                      onClick={() => {
+                        setLocalSearchkey('');
+                      }}
+                      position="end"
+                      style={{
+                        marginLeft: 10,
+                        marginRight: 15,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {localSearchKey?.length !== 0 ? (
+                        <COMMS_SVGS.CloseCross
+                          color="#808285"
+                          width={13}
+                          height={13}
+                        />
+                      ) : null}
+                    </InputAdornment>
+                  }
+                />
+                <DummyRecursiveTreeList
+                  key={key}
+                  treeInputKey={key}
+                  localSearchKey={localSearchKey}
+                />
               </div>
             ),
             icon: (
@@ -1189,7 +1246,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           </div>
         }
         on={['click']}
-        position="bottom left"
+        position={['bottom left', 'bottom right']}
         closeOnDocumentClick
         arrowStyle={{ color: theme.filter.header }}
         onOpen={() => {
@@ -1241,9 +1298,6 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               sx={{
                 width: '2px',
                 backgroundColor: '#ddd',
-                height: '425px',
-                margin: '8px 0',
-                alignSelf: 'center',
               }}
             />
             {tabs?.length === 0 ? (
@@ -1287,8 +1341,9 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 }
                 ref?.current?.close();
               }}
+              style={{ ...theme.fontConfig.regular }}
             >
-              clear Filter
+              Clear Filters
             </span>
             <button>
               <div

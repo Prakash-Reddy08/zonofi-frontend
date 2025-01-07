@@ -277,7 +277,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         (typeof end !== 'string' && end.isBefore(now))
       ) {
         dateError =
-          'Both Start Date and End Date must be earlier than the current date and time';
+          'Both Start Date and End Date must be future than the current date and time';
       } else if (
         typeof start !== 'string' &&
         typeof end !== 'string' &&
@@ -330,7 +330,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
               ? campaignData?.startTime?.format('HH:mm:ss')
               : '00:00:00'
           }`,
-          'YYYY-MM-DD HH:mm:ss',
+          'YYYY-MM-DD HH:mm:ss'
         )
       : '';
     const end = !_.isEmpty(campaignData?.endDate)
@@ -467,7 +467,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         );
       }
 
-      //@ts-ignore
       formData.append('template', JSON.stringify(campaignData?.template));
       formData.append('imagePreview', campaignData?.productView);
     }
@@ -546,6 +545,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       }
       if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
         setSuccessModal(true);
+        cancelUpload()
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);

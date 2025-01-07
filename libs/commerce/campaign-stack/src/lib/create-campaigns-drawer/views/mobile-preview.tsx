@@ -252,11 +252,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             </div>
 
             <div style={{ ...globalStyles.mL16, ...globalStyles.mR16 }}>
-              <GetString
-                text={`🏠 ${workspace.spaceName}`}
-                fontStyle="semibold"
-                style={{...globalStyles.mB2}}
-              />
               <div>
                 {processText(
                   {
@@ -298,11 +293,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
         ) : (
           <div>
             <div className="campaign-mobile-preview-carousel-name">
-              <GetString
-                text={`🏠 ${workspace.spaceName}`}
-                fontStyle="semibold"
-                style={{...globalStyles.mB2}}
-              />
               <div>
                 {processText(
                   {

@@ -3,6 +3,7 @@ import {
   RecentSearchTypes,
   dispatch,
   getTabsCurrentIndex,
+  updateImageSearchKey,
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -27,7 +28,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const { navigation, route, screen, isShowInitialData = true,} = props;
+    const { navigation, route, screen, isShowInitialData = true } = props;
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
 
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
@@ -56,6 +57,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
           <AnimatedSearchBar
             onPress={() => {
               dispatch(updateSearchKey(''));
+              dispatch(updateImageSearchKey({ path: '', type: '' }));
               onClose();
             }}
             recentSearchType={
@@ -64,6 +66,9 @@ export const ProductsScreenSearchFilterModal = forwardRef(
                 : RecentSearchTypes.PRODUCTS
             }
             placeholder={Strings.SEARCH_BY_SKU_OR_PRODUCT}
+            hideCancel={true}
+            showBackIcon={true}
+            showImageSearch={true}
           />
         </View>
 

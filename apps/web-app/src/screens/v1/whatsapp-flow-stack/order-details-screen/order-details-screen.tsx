@@ -11,7 +11,7 @@ import {
   useGetOrderDetailsMutation,
   useGetProductsMutation,
   useGetTrackPODetailsMutation,
-  useLazyGetConfigDetailsQuery,
+  useGetConfigDetailsMutation,
   useLazyPoFileDetailsByIdQuery,
   useNotifyToBuyerMutation,
 } from '@zonofi/zono-money-store';
@@ -60,7 +60,7 @@ export const OrderDetailsScreen: React.FC = () => {
   ] = useLazyPoFileDetailsByIdQuery();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
-  const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
+  const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
   const [selectedOrderLineId, setSelectedOrderLineId] = useState('');
@@ -578,7 +578,6 @@ export const OrderDetailsScreen: React.FC = () => {
     fetchOrderResponse?.isLoading ||
     fetchPoFileResponse?.isLoading ||
     getPoDetailsWithIdAPIResponse?.isLoading ||
-    getConfigAPIResponse?.isFetching ||
     getConfigAPIResponse?.isLoading
   ) {
     return (

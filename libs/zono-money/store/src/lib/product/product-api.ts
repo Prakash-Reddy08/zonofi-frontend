@@ -1,5 +1,9 @@
 import { zonoApi } from '../api';
 import {
+  getProductDetailsRequest,
+  getProductDetailsResponse,
+  ParseImageToProductsRequest,
+  ParseImageToProductsResponse,
   ProductListResponse,
   ProductsRequestBody,
   ProductsRequestParams,
@@ -16,7 +20,7 @@ export const ProductApi = zonoApi.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `hub/commerce-v2/products/search/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/commerce-v2/products/search/customer/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
         method: 'POST',
         body: args.body,
         params: args.params,
@@ -39,7 +43,46 @@ export const ProductApi = zonoApi.injectEndpoints({
         return response.parsedText;
       },
     }),
+    parseImageToProducts: builder.mutation<
+      ParseImageToProductsResponse,
+      ParseImageToProductsRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/parse-products/${arg?.workspaceId}`,
+          method: 'POST',
+          params: {
+            sellerWorkspaceId: arg?.sellerWorkspaceId,
+            random: Math.random(),
+          },
+          body: arg?.body,
+        };
+      },
+    }),
+    getProductDetails: builder.mutation<
+      getProductDetailsResponse,
+      { sellerWorkspaceId: string; customerId: string; body: getProductDetailsRequest }
+    >({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/products/search/${arg?.sellerWorkspaceId}`,
+          method: 'POST',
+          params: {
+            sellerWorkspaceId: arg?.sellerWorkspaceId,
+            customerId: arg?.customerId,
+            pageNo: 1,
+            pageSize: 10,
+          },
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
-export const { useGetProductsMutation, useParseFileMutation } = ProductApi;
+export const {
+  useGetProductsMutation,
+  useParseFileMutation,
+  useParseImageToProductsMutation,
+  useGetProductDetailsMutation,
+} = ProductApi;

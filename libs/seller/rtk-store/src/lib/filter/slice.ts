@@ -40,6 +40,7 @@ export interface FiltersState {
   threadsFilters: ThreadsFitlers;
   error: string | null;
   searchKey?: string;
+  imageSearchKey?: { path: string; type: string };
   searchKeyList?: string[];
   searchActive?: boolean;
   searchActiveScreen?: string;
@@ -110,6 +111,18 @@ const initialState: FiltersState = {
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
     [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
     [SiftScreenEnum.CUSTOMER_SCREEN]: undefined,
+    [SiftScreenEnum.ORDER_LINE_SCREEN]: undefined,
+    [SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS]: {
+      taskStatus: [
+        {
+          id: 'Successful',
+          value: 'Successful',
+          selected: false,
+          eitherOr: true,
+        },
+        { id: 'Failed', value: 'Failed', selected: false, eitherOr: true },
+      ],
+    },
   },
   threadsFilters: {
     transactionStatus: {
@@ -119,6 +132,12 @@ const initialState: FiltersState = {
       order: [],
       payment: [],
       priceList: [],
+    },
+    others: {
+      Type: [],
+      Status: [],
+      Dispatch: [],
+      Whatsapp: [],
     },
     routes: [],
     customerSegment: [],
@@ -150,6 +169,7 @@ const initialState: FiltersState = {
   },
   error: null,
   searchKey: '',
+  imageSearchKey: { path: '', type: '' },
   searchActive: false,
   searchActiveScreen: '',
   pagination: 20,
@@ -469,6 +489,12 @@ export const filtersSlice = createSlice({
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
     },
+    updateImageSearchKey(
+      state,
+      action: PayloadAction<{ path: string; type: string }>
+    ) {
+      state.imageSearchKey = action.payload;
+    },
     updateSearchKeyList(state, action: PayloadAction<string[]>) {
       state.searchKeyList = action.payload;
     },
@@ -605,6 +631,7 @@ export const {
   addBooleanInputItem,
   updateBooleanInputItem,
   updateSearchKey,
+  updateImageSearchKey,
   updateFiltersActive,
   updateSearchActive,
   clearAppliedFilter,
@@ -642,6 +669,10 @@ export const getAppliedFilters = createSelector(
 export const getSearchKey = createSelector(
   getFiltersSliceState,
   (state) => state?.searchKey
+);
+export const getImageSearchKey = createSelector(
+  getFiltersSliceState,
+  (state) => state.imageSearchKey
 );
 
 export const getSearchActive = createSelector(

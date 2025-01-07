@@ -320,15 +320,15 @@ export enum ProductAssetSubTypeEnum {
 }
 
 export enum CampaignStatusMap {
-  IMPRESSIONS = 'Impression',
-  ORDERED = 'Ordered',
-  ENGAGED = 'Engaged',
   MESSAGE_SENT = 'Sent',
-  MESSAGE_DELIVERED = 'Impression',
   MESSAGE_SEEN = 'Impression',
-  engaged = 'Engaged',
   engagedCount = 'Engaged',
   orderedCount = 'Ordered',
+  // IMPRESSIONS = 'Impression',
+  // ORDERED = 'Ordered',
+  // ENGAGED = 'Engaged',
+  // engaged = 'Engaged',
+  // MESSAGE_DELIVERED = 'Impression',
 }
 
 export enum SuccessOrderType {
@@ -336,4 +336,10 @@ export enum SuccessOrderType {
   CHECKOUT = 'checkout',
   SUBMITTED = 'submitted',
   APPROVED = 'approved',
+}
+
+export enum SearchType {
+  TEXT = 'text',
+  IMAGE = 'image',
+  AUDIO = 'audio',
 }

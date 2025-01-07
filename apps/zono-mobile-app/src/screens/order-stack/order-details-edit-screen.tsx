@@ -8,6 +8,7 @@ import {
   OrderStatusEnum,
   OrderedUserType,
   ProductVariants,
+  SuccessOrderModalType,
   UpdatedLine,
   closeChatActionDrawer,
   dispatch,
@@ -18,6 +19,7 @@ import {
   showToast,
   updateReOrderProductList,
   updateReorderCustomerId,
+  updateSuccesOrderModal,
   useAppSelector,
   useCheckoutOrdersMutation,
   useGetLoggedInUserType,
@@ -29,7 +31,6 @@ import {
   useUpdateQtyOrRemapOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  AcceptOrder,
   AddProductToOrderModalType,
   DiscountType,
   ListShimmerLoader,
@@ -37,6 +38,7 @@ import {
   OrderDetailSummaryCard,
   OrderDetailsEditModalGroup,
   OrderDetailsEditModalGroupRefObject,
+  OrderDetailsFooter,
   OrderDiscountLevel,
   OrderEditActionType,
   ProductEditCard,
@@ -51,7 +53,7 @@ import {
   globalStyles,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
-import { isNull, isUndefined } from 'lodash';
+import { isEmpty, isNull, isUndefined } from 'lodash';
 import moment from 'moment';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, BackHandler, View } from 'react-native';
@@ -67,7 +69,7 @@ export const OrderDetailsEditScreen: React.FC<
     customerId: routeCustomerId,
     fromCreateOrder: isCreateOrderFlow,
   } = route.params || {};
-  const isPOFile = isNaN(Number(orderId));
+  const isPOFile = React.useMemo(() => isNaN(Number(orderId)), [orderId]);
 
   // apis
   const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
@@ -193,6 +195,14 @@ export const OrderDetailsEditScreen: React.FC<
         data?.status as OrderStatusEnum
       ),
     [data?.status, isUserAllowedToAcceptOrder]
+  );
+
+  const isSuccessButtonLoading = React.useMemo(
+    () =>
+      checkoutResponse.isLoading ||
+      approvePoResponse.isLoading ||
+      approveOrderResponse.isLoading,
+    [checkoutResponse, approvePoResponse, approveOrderResponse]
   );
 
   const isCancelOrder = React.useMemo(() => {
@@ -763,24 +773,29 @@ export const OrderDetailsEditScreen: React.FC<
       checkoutResponse.isSuccess
     ) {
       dispatch(
-        showToast({
-          type: ErrorVariants.SUCCESS,
-          message: `Order ${
-            isSubmitOrder ? 'Submitted' : 'Approved'
-          } Successsfully`,
-          canDisplay: true,
-          responseStatus: '',
+        updateSuccesOrderModal({
+          isOpen: true,
+          isOnlyNavigateToThreads: isCreateOrderFlow,
+          type: isSubmitOrder
+            ? SuccessOrderModalType.SUBMITTED
+            : SuccessOrderModalType.APPROVED,
+          data: isSubmitOrder
+            ? {
+                orderNo: checkoutResponse.data?.orders?.[0].refOrderNumber,
+                skuCount: checkoutResponse.data?.orders?.[0].orderLine.length,
+              }
+            : isPOFile
+            ? {
+                skuCount: approvePoResponse.data?.[0]?.lines?.length,
+                orderNo:
+                  approvePoResponse.data?.[0]?.orderMetaData?.refOrderNumber,
+              }
+            : {
+                skuCount: approveOrderResponse.data?.[0]?.lines?.length,
+                orderNo:
+                  approveOrderResponse.data?.[0]?.orderMetaData?.refOrderNumber,
+              },
         })
-      );
-      setTimeout(
-        () =>
-          isCreateOrderFlow
-            ? // @ts-ignore
-              navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-                screen: ZONOAPPROUTES.THREAD_SCREEN,
-              })
-            : navigation.goBack(),
-        200
       );
     } else if (
       approveOrderResponse.isError ||
@@ -798,7 +813,7 @@ export const OrderDetailsEditScreen: React.FC<
         })
       );
     }
-  }, [checkoutResponse, approvePoResponse, approveOrderResponse]);
+  }, [isPOFile, checkoutResponse, approvePoResponse, approveOrderResponse]);
 
   const renderHeader = () => (
     <View>
@@ -838,10 +853,8 @@ export const OrderDetailsEditScreen: React.FC<
   );
   const renderFooter = () => {
     return (
-      <AcceptOrder
-        netOrderValue={getFormattedAmount(
-          orderDetailsSummary?.totalWithTax || 0
-        )}
+      <OrderDetailsFooter
+        netOrderValue={orderDetailsSummary?.totalWithTax || '0'}
         onOpenDiscountModal={onOpenDiscountModal}
         isSubmitOrder={isSubmitOrder}
         isCancelOrder={isCancelOrder}
@@ -849,6 +862,7 @@ export const OrderDetailsEditScreen: React.FC<
         onSubmitOrder={onSubmitOrder}
         onShowOrderSummary={showOrderSummaryModal}
         onShowCancelOrder={showCancelOrderModal}
+        isSuccessButtonLoading={isSuccessButtonLoading}
       />
     );
   };

@@ -13,6 +13,7 @@ import {
   dispatch,
   getWorkspaceId,
   updateMultipleColumnsState,
+  updateSearchActive,
   useAppSelector,
   useCreatePriceListMutation,
   useProductPriceListMutation,
@@ -25,6 +26,7 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 import moment from 'moment';
+import _ from 'lodash';
 
 const initialState = {
   id: '',
@@ -113,9 +115,15 @@ export const PriceListUpload: React.FC = () => {
           ptr: Number(item.ptr),
         })),
         priceConditions: {
-          cfaIds: priceListData?.cfaIds,
-          customerIds: priceListData?.customerIds,
-          segementIds: priceListData?.segmentIds,
+          ...(!_.isEmpty(priceListData?.cfaIds)
+            ? { cfaIds: priceListData?.cfaIds }
+            : {}),
+          ...(!_.isEmpty(priceListData?.customerIds)
+            ? { customerIds: priceListData?.customerIds }
+            : {}),
+          ...(!_.isEmpty(priceListData?.segmentIds)
+            ? { channelIds: priceListData?.segmentIds }
+            : {}),
         },
       },
     });
@@ -139,7 +147,6 @@ export const PriceListUpload: React.FC = () => {
           key: 'priceProductListConfig',
           toggleColumns: [
             { toggleColumn: 'sellingPrice', isVisible: true },
-            { toggleColumn: 'marginPrice', isVisible: true },
             { toggleColumn: 'newBuyingPrice', isVisible: false },
             { toggleColumn: 'newSellingPrice', isVisible: false },
           ],
@@ -154,8 +161,6 @@ export const PriceListUpload: React.FC = () => {
           key: 'priceProductListConfig',
           toggleColumns: [
             { toggleColumn: 'sellingPrice', isVisible: false },
-            { toggleColumn: 'marginPrice', isVisible: false },
-            { toggleColumn: 'newBuyingPrice', isVisible: true },
             { toggleColumn: 'newSellingPrice', isVisible: true },
           ],
         })
@@ -248,6 +253,9 @@ export const PriceListUpload: React.FC = () => {
     );
   };
 
+  useEffect(() => {
+    dispatch(updateSearchActive(false));
+  }, [page]);
   // Switch condition for the which page is to be shown
   const getPage = () => {
     switch (page) {
@@ -283,6 +291,7 @@ export const PriceListUpload: React.FC = () => {
   };
 
   const onClickContinue = () => {
+    dispatch(updateSearchActive(false));
     if (page === 2) {
       setOpenConfirmationModal(true);
       return;
@@ -299,11 +308,11 @@ export const PriceListUpload: React.FC = () => {
     if (priceListId && updatePriceList) {
       priceListDetails({
         productPriceList: {
-          priceListId: priceListId,
-          isDetails: true,
           sellerWorkspaceId: selectedPrincipal,
         },
         dispatchFilters: false,
+        priceListId: priceListId,
+        includeAllProducts: false,
       });
     }
   }, [priceListId, updatePriceList]);
@@ -328,14 +337,20 @@ export const PriceListUpload: React.FC = () => {
         id: responseData?.priceListId,
         name: responseData?.name,
         code: responseData?.code,
-        startDate: moment(responseData?.startDate).format('YYYY-MM-DD') ?? '',
-        endDate: moment(responseData?.endDate).format('YYYY-MM-DD') ?? '',
-
+        startDate: responseData?.startDate
+          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+              'YYYY-MM-DD'
+            )
+          : '-',
+        endDate: responseData?.endDate
+          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
+              'YYYY-MM-DD'
+            )
+          : '-',
         type: 'manual',
         criteria: responseData?.criteria,
         codeErr: false,
         dateSelected: 'activateEndStart',
-        pincode: responseData?.pinCodes,
         modifiedList: priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x?.productVariants)
           ?.map((pvItems, index) => {
@@ -354,15 +369,14 @@ export const PriceListUpload: React.FC = () => {
               isModified: false,
             };
           }),
-        pincodeValue: responseData?.pinCodes?.map((pincode, index) => {
-          return {
-            id: index?.toString(),
-            name: pincode,
-          };
-        }),
+        segmentValue:
+          responseData?.segments?.map((segment, index) => {
+            return {
+              id: index?.toString(),
+              name: segment.channelName,
+            };
+          }) ?? [],
         segmentIds: [],
-        segmentValue: [],
-
         cfaValue: cfaValue,
         customerValue: customerValue,
         cfaIds: cfaValue?.map((item) => item.id),

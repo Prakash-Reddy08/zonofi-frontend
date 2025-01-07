@@ -5,6 +5,7 @@ import { Members } from './members/members';
 import { Footer } from './footer';
 import { useTabNavigation } from '../hooks/useTabNavigation';
 import { IFolderOption } from './about/components/creatable-folder-select';
+import { ChannelDetails } from '@zonofi/seller-rtk-store';
 
 export type IChannelDetails = {
   id: string;
@@ -12,6 +13,7 @@ export type IChannelDetails = {
   folder: IFolderOption;
   description: string;
   emojiId: string;
+  transactionType?: ChannelDetails['transactionType'];
 };
 interface TabNavigationProps {
   onCloseActionDrawer: () => void;
@@ -53,6 +55,7 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
     tab,
     onCloseActionDrawer,
     folderId,
+    tabs: [{ tabName: 'About' }, { tabName: 'Members' }],
   });
 
   return (
@@ -85,7 +88,7 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
         selectedMemberIds.length > 0) && (
         <div className={`tab-navigation-footer ${tab === 0 && 'text-end'}`}>
           <Footer
-            label={footerLabel}
+            label={footerLabel || ''}
             onClick={handleFooterBtnClick}
             showIcon={showIcon}
             showText={tab === 1}

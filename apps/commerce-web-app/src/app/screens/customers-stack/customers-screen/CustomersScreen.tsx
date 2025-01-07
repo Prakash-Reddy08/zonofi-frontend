@@ -139,7 +139,7 @@ const Customers: React.FC = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
-  const [customerFilter, customerFilterResponse] =
+  const [customerFilter] =
     useLazyGetCustomerFilterQuery();
   const [fetchCustomerSearchEnterList, customerSearchEnterListRes] =
     useLazyGetCustomerListSearchQuery();
@@ -266,6 +266,25 @@ const Customers: React.FC = () => {
       dispatchFilter: true,
     });
   };
+  const flattenSelectedTreeData = (treeData, parentId = null) => {
+    const selectedItems = [];
+
+    for (const item of treeData) {
+      if (item.selected) {
+        selectedItems.push({
+          ...item,
+          parentId,
+        });
+      }
+
+      // If the item has nested TreeData, recurse into it
+      if (item.TreeData) {
+        selectedItems.push(...flattenSelectedTreeData(item.TreeData, item.id));
+      }
+    }
+
+    return selectedItems;
+  };
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -369,7 +388,6 @@ const Customers: React.FC = () => {
         (x) => x.selected
       );
 
-    
     const selectedRoutes: InputItem[] =
       appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
@@ -381,6 +399,38 @@ const Customers: React.FC = () => {
         (x) => x.selected
       );
 
+    const selectRoutes: any =
+      appliedFilters?.treeInputItem &&
+      appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes].flatMap(
+        (route) => {
+          const topLevelSelection = route.selected ? [route] : [];
+
+          const treeDataSelection = route?.TreeData
+            ? flattenSelectedTreeData(route.TreeData, route.id)
+            : [];
+
+          return [...topLevelSelection, ...treeDataSelection];
+        }
+      );
+    console.log(selectRoutes,"return the selectedRoutes")
+
+    const selectedSegement: any =
+      appliedFilters?.treeInputItem &&
+      appliedFilters?.treeInputItem[
+        TreeInputItemOptions.threadSegments
+      ].flatMap((segment) => {
+        // Check if the segment itself is selected at the top level
+        const topLevelSelection = segment.selected ? [segment] : [];
+
+        // Check if TreeData exists and flatten selected items recursively
+        const treeDataSelection = segment.TreeData
+          ? flattenSelectedTreeData(segment.TreeData, segment.id)
+          : [];
+
+        // Combine top-level selections and flattened TreeData selections
+        return [...topLevelSelection, ...treeDataSelection];
+      });
+
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };
     }
@@ -389,6 +439,16 @@ const Customers: React.FC = () => {
       payloadObj = {
         ...payloadObj,
         customerGroupIds: selectedRoutes.map((x) => x.id),
+      };
+    }
+    if (selectRoutes?.length > 0 || selectedSegement?.length > 0) {
+      const routesIds = selectRoutes?.map((x) => x.id);
+      const segmentIds = selectedSegement?.map((x) => x.id);
+
+      payloadObj = {
+        ...payloadObj,
+        routes: routesIds,
+        customer_segment: segmentIds,
       };
     }
     if (selectedCustomers?.length > 0) {
@@ -403,7 +463,6 @@ const Customers: React.FC = () => {
         divisionIds: selectedDivisions.map((x) => x.id),
       };
     }
-    
 
     if (mobileNumber?.length > 0) {
       payloadObj = { ...payloadObj, searchKey: mobileNumber };
@@ -479,14 +538,21 @@ const Customers: React.FC = () => {
   const handleKeyEnter = () => {
     setPageNo(1);
     getCustomerSearchList('keyEnter');
+    setShowSearchCard(false);
     // buildData()
   };
 
   React.useEffect(() => {
+    let timeout;
     if (searchText?.length > 2) {
       setShowSearchCard(true);
-      getCustomerSearchList('searchTerm');
+      timeout = setTimeout(() => {
+        getCustomerSearchList('searchTerm');
+      }, 400);
     }
+    return () => {
+      if (timeout) clearTimeout(timeout);
+    };
   }, [searchText]);
 
   const renderSearchCard = (item: CustomerData, searchKey: string) => {
@@ -1351,9 +1417,9 @@ const Customers: React.FC = () => {
             }}
             search={{
               handleKeyEnter: handleKeyEnter,
-              renderSearchCard: () => null,
+              renderSearchCard,
               searchData: customerSearchListRes?.data?.customers ?? [],
-              showSearchCard: false,
+              showSearchCard,
               isLoading: customerSearchListRes?.isLoading,
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',

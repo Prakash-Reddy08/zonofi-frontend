@@ -1,4 +1,5 @@
 import {
+  CreateOrderDropdown,
   OrderSearchCard,
   OrdersList,
   OrderTag,
@@ -10,6 +11,7 @@ import {
   highlight,
   useComponentDidUpdate,
   TableSkeleton,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 
 import React, { useContext, useState, useEffect } from 'react';
@@ -39,7 +41,7 @@ import {
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted, UseTableConfigSelector } from '@zonofi/seller-utilities';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -503,6 +505,10 @@ export const PrincipalOrderScreen: React.FC = () => {
     },
   ];
 
+  const isUserPermittedToCreateOrder = useGetIsUserPermitted(
+    CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
+  );
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader heading={'Orders'} cards={cards} />
@@ -597,9 +603,9 @@ export const PrincipalOrderScreen: React.FC = () => {
                 );
               },
             }}
-            // extraJSXElements={
-            //   isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
-            // }
+            extraJSXElements={
+              isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
+            }
           />
           <AppliedSmartFilterView />
         </View>

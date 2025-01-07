@@ -10,6 +10,7 @@ import {
 import './order-details-screen.scss';
 
 export const OrderDetailsScreenV2: React.FC = () => {
+  const isCart = location.pathname?.includes('cart');
   const {
     orderDetails,
     onChangeQuantity,
@@ -26,13 +27,24 @@ export const OrderDetailsScreenV2: React.FC = () => {
     showImage,
     showPrice,
     showOrderEdit,
+    cartAPIResponse,
+    error,
   } = useOrderDetailsScreen();
 
+  if (error?.show) {
+    return (
+      <div className="order-details-screen-v2-error-screen font-primary">
+        <span>{error?.msg}</span>
+      </div>
+    );
+  }
+
   if (
-    orderDetails === undefined &&
+    orderDetails?.lines?.length === 0 &&
     (fetchOrderResponse?.isSuccess ||
       fetchPoFileResponse?.isSuccess ||
-      getPoDetailsWithIdAPIResponse?.isSuccess)
+      getPoDetailsWithIdAPIResponse?.isSuccess ||
+      cartAPIResponse?.isSuccess)
   ) {
     return <OrderDetailsEmptyCart />;
   }
@@ -40,21 +52,25 @@ export const OrderDetailsScreenV2: React.FC = () => {
   return (
     <div className="order-details-screen-v2 font-primary">
       <div className="order-details-header">
-        <div className="order-details-header-title">
-          <span className=" font-primary-semibold">
-            {showOrderEdit ? 'Cart' : 'Order Details'}
-          </span>
-          <div>
-            <OrderStatusTag status={orderDetails?.status} />
-          </div>
-        </div>
-        {showOrderEdit && (
-          <div
-            className="order-details-header-add-more font-primary-semibold"
-            onClick={onAddMore}
-          >
-            Add More <img src={SVGS.PlusIconBlue} />
-          </div>
+        {!isLoading && (
+          <>
+            <div className="order-details-header-title">
+              <span className=" font-primary-semibold">
+                {isCart ? 'Cart' : 'Order Details'}
+              </span>
+              <div>
+                <OrderStatusTag status={orderDetails?.status} />
+              </div>
+            </div>
+            {showOrderEdit && (
+              <div
+                className="order-details-header-add-more font-primary-semibold"
+                onClick={onAddMore}
+              >
+                Add More <img src={SVGS.PlusIconBlue} />
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -107,7 +123,11 @@ export const OrderDetailsScreenV2: React.FC = () => {
             onClick={isSubmitting ? () => {} : onConfirm}
           >
             <span>
-              {isSubmitting ? 'Please wait...' : 'Get Updated Estimate'}
+              {isSubmitting
+                ? 'Please wait...'
+                : isCart
+                ? 'Checkout'
+                : 'Save Changes'}
             </span>
           </div>
         </div>

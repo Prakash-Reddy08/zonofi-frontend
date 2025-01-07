@@ -15,16 +15,16 @@ import {
   ViewScheduler,
   ReportType,
 } from '@zonofi/commerce-reports-stack';
-import { useOrderByCustomerReport } from './hooks/useOrderByCustomerReport';
+import { useCFACustomerWiseProductReport } from './hooks/useCFACustomerWiseProductReport';
 
 import React from 'react';
 import { SuccessModal } from '@zonofi/commerce-common';
-import './order-by-customer-report-screen.scss';
+import './cfa-customer-wise-product-report.scss';
 
-interface OrderByCustomerReportScreenProps {}
+interface CFACustomerWiseProductReportScreenProps {}
 
-export const OrderByCustomerReportScreen: React.FC<
-  OrderByCustomerReportScreenProps
+export const CFACustomerWiseProductReportScreen: React.FC<
+  CFACustomerWiseProductReportScreenProps
 > = () => {
   const {
     lastUpdatedAt,
@@ -59,14 +59,14 @@ export const OrderByCustomerReportScreen: React.FC<
     setToastMsg,
     toastMsg,
     reportColumnConfig,
-  } = useOrderByCustomerReport();
+  } = useCFACustomerWiseProductReport();
 
   return (
     <ReportsBaseLayout>
       <ReportHeader
         lastUpdateAt={lastUpdatedAt}
-        reportType={ReportType.CUSTOMER_ORDER_REPORT}
-        reportHeadingLabel={'Customer Order Report'}
+        reportType={ReportType.ORDER_LINE_REPORT}
+        reportHeadingLabel={'Order items Report'}
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -76,7 +76,7 @@ export const OrderByCustomerReportScreen: React.FC<
         ))}
       </div>
       <ReportsTableLayout>
-        <div className="order-by-customer-report-custom-header">
+        <div className="cfa-customer-wise-product-report-custom-header">
           <CustomHeader
             left={[]}
             right={['filter', 'scheduler', 'break', 'pagination']}
@@ -137,10 +137,10 @@ export const OrderByCustomerReportScreen: React.FC<
             ],
           }}
         />
-        <div className="order-by-customer-report-table-view">
+        <div className="cfa-customer-wise-product-report-table-view">
           {isReportFetching?.isDataLoading ||
           isReportFetching?.isEnterLoading ? (
-            <div className="order-by-customer-report-table-loading-view">
+            <div className="cfa-customer-wise-product-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : (
@@ -157,7 +157,7 @@ export const OrderByCustomerReportScreen: React.FC<
         <SchedulerDrawer
           setDrawerOpen={setDrawerOpen}
           drawerOpen={drawerOpen}
-          reportType={ReportType.CUSTOMER_ORDER_REPORT}
+          reportType={ReportType.ORDER_LINE_REPORT}
           reportId={reportId}
           selectedSchedule={selectedSchedule}
           setViewSchedulersDrawerOpen={setViewSchedulersDrawerOpen}
@@ -168,7 +168,7 @@ export const OrderByCustomerReportScreen: React.FC<
         <ViewScheduler
           setDrawerOpen={setViewSchedulersDrawerOpen}
           drawerOpen={viewSchedulersDrawerOpen}
-          reportType={ReportType.CUSTOMER_ORDER_REPORT}
+          reportType={ReportType.ORDER_LINE_REPORT}
           reportId={reportId}
           setCreateScheduleDrawerOpen={setDrawerOpen}
           setSelectedSchedule={setSelectedSchedule}
@@ -193,10 +193,10 @@ export const OrderByCustomerReportScreen: React.FC<
           }}
           successMessage={
             <>
-              <span className="order-by-customer-report-success-msg-heading">
+              <span className="cfa-customer-wise-product-report-success-msg-heading">
                 {successModal.heading}
               </span>
-              <span className="order-by-customer-report-success-msg-descreption">
+              <span className="cfa-customer-wise-product-report-success-msg-descreption">
                 {successModal.successMsg}
               </span>
             </>

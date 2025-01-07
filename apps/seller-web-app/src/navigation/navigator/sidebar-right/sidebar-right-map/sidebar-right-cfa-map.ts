@@ -138,6 +138,12 @@ export const sidebarRightCFAMap: SidebarRightMap = {
       path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
     },
     {
+      displayText: 'Order Items Report',
+      permissions: [],
+      icon: SVGS.OrderItem,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_LINE_REPORTS,
+    },
+    {
       displayText: 'Invoice Report',
       permissions: [],
       icon: SVGS.InvoiceTabIcon,

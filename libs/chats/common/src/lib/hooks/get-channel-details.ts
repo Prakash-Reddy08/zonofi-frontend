@@ -2,13 +2,11 @@ import {
   ChannelDetails,
   dispatch,
   getAllChannelsAndThreads,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
   updateCurrentChannel,
   updateUnreadMessageCount,
   upsertChannel,
-  useAppSelector,
   useLazyGetChannelDetailsQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
@@ -25,17 +23,18 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
   const pubnub = usePubNub();
   const { onSuccess, onError } = props;
   const workspaceId = getWorkspaceId(store.getState());
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetch, response] = useLazyGetChannelDetailsQuery();
   const [fetchCustomer, customerResponse] = useLazyGetCustomerListSearchQuery();
   const allChannels = getAllChannelsAndThreads(store.getState());
-  const sellerWorkspaceId =
-    selectedPrincipal?.principalWorkspaceId || workspaceId;
+
   const [isLoading, setIsLoading] = useState(false);
   const [channelId, setChannelId] = useState('');
 
   const getChannelDetails = (channelId: string, isSubChannel?: boolean) => {
     setChannelId(channelId);
+    console.log('currentChannel => ', allChannels?.[channelId]);
+    const sellerWorkspaceId =
+      allChannels?.[channelId]?.sellerWorkspaceId || workspaceId;
     try {
       setIsLoading(true);
       if (!isSubChannel) {

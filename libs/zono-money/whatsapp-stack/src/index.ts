@@ -17,3 +17,8 @@ export * from './lib/order-details-empty-cart/order-details-empty-cart';
 export * from './lib/order-status-tag/order-status-tag';
 export * from './lib/catalog-recent-search/catalog-recent-search';
 export * from './lib/catalog-recent-purchase/catalog-recent-purchase';
+export * from './lib/catalog-image-search-result/catalog-image-search-result';
+export * from './lib/catalog-image-search-camera/catalog-image-search-camera';
+export * from './lib/product-details-gallery/product-details-gallery';
+export * from './lib/product-details-info-section/product-details-info-section';
+export * from './lib/product-details-footer/product-details-footer';

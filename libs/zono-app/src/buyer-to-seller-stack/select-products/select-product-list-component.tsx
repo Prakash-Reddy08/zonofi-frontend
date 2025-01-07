@@ -61,7 +61,7 @@ export const SelectProductListComponent: React.FC<
   useEffect(() => {
     resetPageNo();
     return () => {
-      dispatch(updatedBuyerSelectedIds(null));
+      // dispatch(updatedBuyerSelectedIds(null));
       dispatch(updateHasFetchedEmptyProducts(false));
       dispatch(updateNeedToReloadApi(false));
     };

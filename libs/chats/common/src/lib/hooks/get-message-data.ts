@@ -80,24 +80,23 @@ const getBannerInfo = (
   type: TemplateKeys,
   actions: Record<string, string>
 ): { type: BannerTypeKeys; timetoken: string } | null => {
-  for (const action in actions) {
-    const timetoken = actions[action];
-    switch (type) {
-      case 'campaign':
-        if (action === 'EX_MESSAGE_SEEN') {
-          return {
-            type: 'impression',
-            timetoken: timetoken,
-          };
-        } else if (action === 'EX_MESSAGE_ENGAGED') {
-          return {
-            type: 'engaged',
-            timetoken: timetoken,
-          };
-        }
-        return null;
-      default:
-        return null;
+
+  if (type === 'campaign' && actions?.['SubmittedByCustomer']) {
+    return {
+      type: 'SubmittedByCustomer',
+      timetoken: actions?.['SubmittedByCustomer'],
+    };
+  }
+  if(type === 'campaign' && actions?.['EX_MESSAGE_ENGAGED']){ 
+    return {
+      type: 'engaged',
+      timetoken: actions?.['EX_MESSAGE_ENGAGED']
+    }
+  }
+  if(type === 'campaign' && actions?.['EX_MESSAGE_SEEN']){ 
+    return {
+      type: 'impression',
+      timetoken: actions?.['EX_MESSAGE_SEEN']
     }
   }
   return null;
@@ -134,12 +133,16 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     rFor,
     user,
     source,
-    type = MessageType.TEXT,
+    type: msgType,
     text,
     userDetails,
     data,
     sId,
+    intent,
   } = message || {};
+
+  const type =
+    (msgType === MessageType.TYPEBOT ? intent : msgType) || MessageType.TEXT;
 
   const { customerId, channelId } = useGetCurrentChannelData();
   const channelMessagesSelector = getChannelMessages(channel);
@@ -170,11 +173,13 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
 
   const statusActions = actions?.['status'] || {};
+  const orderStatusActions = actions?.['orderStatus'] || {};
   const delivered =
     statusActions?.['delivered']?.map((val) => val.uuid).length || 0;
   const seen = statusActions?.['seen']?.map((val) => val.uuid).length || 0;
 
   const userStatusMap = getUserStatusActions(statusActions);
+  const userOrderStatusMap = getUserStatusActions(orderStatusActions);
 
   let failedToSend = null;
   if (isPlainObject(actions?.['failure'])) {
@@ -245,7 +250,10 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   const isTextMessage = Object.keys(template)?.[0] === 'text';
   const templateName = Object.keys(template)?.[0] as TemplateKeys;
-  const bannerData = getBannerInfo(templateName, userStatusMap);
+  const bannerData = getBannerInfo(templateName, {
+    ...userStatusMap,
+    ...userOrderStatusMap,
+  });
 
   return {
     deleted,

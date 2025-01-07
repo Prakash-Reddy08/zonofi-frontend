@@ -35,11 +35,15 @@ const imagePickerConfig = {
 interface useCreateCampaignProps {
   campaignId: string;
   isEdit?: boolean;
+  fromScreen?: string;
+  publishDate?: string;
 }
 
 export const useCreateCampaign = ({
   campaignId,
   isEdit = false,
+  fromScreen = '',
+  publishDate = '',
 }: useCreateCampaignProps) => {
   const navigation = useNavigation();
 
@@ -219,7 +223,10 @@ export const useCreateCampaign = ({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
         campaignId: campaignId,
-        customerIds: [customerId ?? ''],
+        ...(customerId ? { customerIds: [customerId] } : {}),
+        ...(fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN
+          ? { sendAll: true }
+          : {}),
       },
     });
   };
@@ -227,13 +234,26 @@ export const useCreateCampaign = ({
   useEffect(() => {
     if (publishCampaignAPIResponse.isSuccess) {
       setSendCampaignLoader(false);
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-      });
+      if (fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: publishDate
+              ? Strings.CAMPIGN_REPUBLISHED
+              : Strings.CAMPAIGN_SENT,
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+      } else {
+        // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      }
     } else if (publishCampaignAPIResponse.isError) {
       setSendCampaignLoader(false);
-      showErrorToast();
+      showErrorToast(publishCampaignAPIResponse?.error?.data?.message);
     }
   }, [publishCampaignAPIResponse]);
 

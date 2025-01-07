@@ -105,6 +105,7 @@ import BlueInfo from './svgs/blueInfo.svg';
 import ActiveIcon from './svgs/activeTick.svg';
 import InactiveIcon from './svgs/InactiveTick.svg';
 import SuccessfulKycMsgIcon from './svgs/successfulKycIcon.svg';
+import WarningRed from './svgs/warning-red.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -207,6 +208,7 @@ export const SVGS = {
   InactiveIcon,
   ActiveIcon,
   SuccessfulKycMsgIcon,
+  WarningRed,
 };
 
 export const PNGS = {

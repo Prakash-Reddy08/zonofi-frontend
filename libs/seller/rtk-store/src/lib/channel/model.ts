@@ -213,6 +213,7 @@ export interface ChannelDetails {
   threadTags?: ThreadTagListItem[];
   marketingMessageLimitExhausted?: boolean;
   optedOut?: boolean;
+  customerCode?: string;
 }
 
 export interface ThreadTagListItem {
@@ -320,14 +321,16 @@ interface Card {
   }[];
 }
 
-interface Component {
+export interface TemplateComponent {
   type: string;
   text: string;
-  cards: Card[];
   example?: {
     body_text: string[][];
     header_handle?: string[];
   };
+  url?: string;
+  cards?: { components: TemplateComponent[] }[];
+  buttons?: TemplateComponent[];
 }
 
 export interface GetWhatsappTemplateResponse {
@@ -339,7 +342,7 @@ export interface GetWhatsappTemplateResponse {
 
 export interface WhatsappTemplateData {
   name: string;
-  components: Component[];
+  components: TemplateComponent[];
   language: string;
   status: string;
   category: string;

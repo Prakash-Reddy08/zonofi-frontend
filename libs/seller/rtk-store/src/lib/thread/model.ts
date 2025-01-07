@@ -70,9 +70,9 @@ export interface ThreadMember {
 }
 
 export interface SearchThreadsResponse {
-  members: ThreadMemberItem[];
-  customerThread?: SearchCustomerItem[];
-  threads: ThreadItem[];
+  teamMembers: ThreadMemberItem[];
+  customerThreads?: SearchCustomerItem[];
+  groupsAndIssueThreads: ThreadItem[];
 }
 
 interface SearchCustomerItem {
@@ -98,17 +98,14 @@ interface ThreadItem {
 }
 
 interface ThreadMemberItem {
-  customerId?: string;
-  mobile?: string;
-  firstName?: string;
-  lastName?: string;
-  spaceName?: string;
-  distributorCode?: string;
-  email?: string;
-  companyName: string;
-  customerCompanyName?: string;
-  teamMemberId?: string;
-  id?: string;
+  inviteId: string;
+  inviteStatus: string;
+  inviteType: string;
+  userEmail: string;
+  userFirstName: string;
+  userId: string;
+  userLastName: string;
+  userMobile: string;
 }
 
 interface ThreadChannelMember {
@@ -332,6 +329,12 @@ export interface ThreadsFitlers {
   filteredChannels: string[];
   routes: string[];
   customerSegment: string[];
+  others: {
+    Type: string[];
+    Status: string[];
+    Dispatch: string[];
+    Whatsapp: string[];
+  };
 }
 
 export interface CustomerThreadTreeTypeFilter {
@@ -366,4 +369,10 @@ export const threadsFiltersInitialState = {
   routes: [],
   issueThreadTransaction: [],
   filteredChannels: [],
+  others: {
+    Type: [],
+    Status: [],
+    Dispatch: [],
+    Whatsapp: [],
+  },
 };

@@ -13,7 +13,7 @@ import {
   useGetCampaignProductsMutation,
   useGetProductsMutation,
   useLazyGetCampaignDetailsV2Query,
-  useLazyGetConfigDetailsQuery,
+  useGetConfigDetailsMutation,
   useLazyListCartQuery,
   useLazyPriceListDetailsQuery,
 } from '@zonofi/zono-money-store';
@@ -61,7 +61,7 @@ export const useCatalogueScreen = () => {
   const [searchKey, setSearchKey] = useState('');
   const [showSearchBar, setShowSearchBar] = useState(false);
 
-  const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
+  const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
   const [getCampaignDetails, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsV2Query();
   const [getCampaignProductsAPI, getCampaignProductsAPIResponse] =
@@ -755,7 +755,7 @@ export const useCatalogueScreen = () => {
     }
   }, [pricelistDetailsAPIResponse]);
 
-  // Function to clear errors every 2 seconds
+  // Function to clear errors every 800 milli seconds
   useEffect(() => {
     const interval = setInterval(() => {
       if (listData?.some((item) => item?.moqError === true)) {
@@ -768,7 +768,7 @@ export const useCatalogueScreen = () => {
           });
         });
       }
-    }, 2000);
+    }, 1000);
 
     return () => clearInterval(interval);
   }, [listData]);

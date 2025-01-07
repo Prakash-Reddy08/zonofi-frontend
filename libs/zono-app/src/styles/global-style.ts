@@ -590,6 +590,9 @@ export const globalStyles = StyleSheet.create({
   pR20: {
     paddingRight: 20,
   },
+  pR25: {
+    paddingRight: 25,
+  },
   pL10: {
     paddingLeft: 10,
   },
@@ -954,6 +957,9 @@ export const globalStyles = StyleSheet.create({
   },
   borderRd4: {
     borderRadius: 4,
+  },
+  borderRd5: {
+    borderRadius: 5,
   },
   borderRd6: {
     borderRadius: 6,

@@ -13,6 +13,7 @@ import { PaymentCard } from './payment-card';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ZONOAPPROUTES } from '../constants';
 import { useCallback } from 'react';
+import { globalStyles } from '../styles';
 
 interface Props {
   dateRange: DateRangeInString;
@@ -50,7 +51,7 @@ export const PaymentView: React.FC<Props> = ({
       };
     }, [])
   );
-  
+
   const renderItem = ({ item }: { item: PaymentList }) => {
     return <PaymentCard item={item} onPress={onPress} />;
   };
@@ -63,6 +64,10 @@ export const PaymentView: React.FC<Props> = ({
       renderItem={renderItem}
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.2}
+      contentContainerStyle={{
+        paddingTop: 4,
+        paddingHorizontal: 16,
+      }}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }

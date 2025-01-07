@@ -28,6 +28,7 @@ interface CampaignDetailsViewProps {
     ctwaData: CTWADetailData | null;
   };
   isAdmin: boolean;
+  fromScreen?: string;
 }
 
 export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
@@ -35,6 +36,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
   campaignPublish,
   campaignDetails,
   isAdmin,
+  fromScreen = '',
 }) => {
   const {
     channel,
@@ -44,7 +46,10 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
   } = useCreateCampaign({
     campaignId: String(campaignId),
     isEdit: false,
+    fromScreen,
+    publishDate: campaignDetails.data?.publishedDate,
   });
+  
   const { isLockedCustomer } = channel || {};
   const { campaignAdID, postId, startDate, endDate } =
     campaignDetails.ctwaData || {};
@@ -198,7 +203,6 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
           isLoading={campaignDetails.isLoading}
           isRowFormat={false}
         />
-
       </ScrollView>
       {campaignPublish && (
         <View
@@ -211,7 +215,11 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
         >
           <GradientButton
             onPress={isLockedCustomer ? showLockedCustomerMsg : onSendCampaign}
-            text={Strings.PUBLISH_CAMPAIGN}
+            text={
+              campaignDetails.data?.publishedDate
+                ? `Re-${Strings.PUBLISH_CAMPAIGN}`
+                : Strings.PUBLISH_CAMPAIGN
+            }
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
             disabled={false}
             isLoading={allSendCampaignApiLoading}

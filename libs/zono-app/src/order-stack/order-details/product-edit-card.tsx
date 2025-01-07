@@ -24,6 +24,7 @@ import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
 import { AddToOrder } from './add-to-order';
 import { LineDiscountDetails } from './line-discount-details';
+import { getFormattedAmount } from '@zonofi/common';
 
 const IMAGE_WIDTH = 84;
 const IMAGE_HEIGHT = 96;
@@ -221,7 +222,13 @@ export const ProductEditCard: React.FC<Props> = ({
                   {`Parsed: ${startCase(camelCase(data.uploadedProductName))}`}
                 </Text>
               )}
-              <View style={[globalStyles.flexRow, globalStyles.flexWrap]}>
+              <View
+                style={[
+                  globalStyles.flexRow,
+                  globalStyles.mT2,
+                  globalStyles.flexWrap,
+                ]}
+              >
                 {promotions?.map((promotionName, index) => (
                   <View style={globalStyles.flexRow}>
                     <Tag
@@ -235,23 +242,24 @@ export const ProductEditCard: React.FC<Props> = ({
                       text={promotionName}
                       textColor={colors['lightTheme'].lightPurple}
                     />
-                    {index !== promotions.length - 1 ||
-                      (isPriceOrDiscountEdit && (
-                        <Text
-                          style={[
-                            globalStyles.ttHovesMedium12,
-                            globalStyles.mH2,
-                            {
-                              color: colors['lightTheme'].black,
-                            },
-                          ]}
-                        >
-                          {Strings.DOT_SEPERATOR_M}
-                        </Text>
-                      ))}
+                    {(index !== promotions.length - 1 ||
+                      (isPriceOrDiscountEdit &&
+                        !data?.lineDiscount?.discount)) && (
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium12,
+                          globalStyles.mH2,
+                          {
+                            color: colors['lightTheme'].black,
+                          },
+                        ]}
+                      >
+                        {Strings.DOT_SEPERATOR_M}
+                      </Text>
+                    )}
                   </View>
                 ))}
-                {isPriceOrDiscountEdit && (
+                {isPriceOrDiscountEdit && !data?.lineDiscount?.discount && (
                   <TouchableOpacity onPress={() => onOpenDiscountModal?.(data)}>
                     <Text
                       style={[
@@ -312,6 +320,9 @@ export const ProductEditCard: React.FC<Props> = ({
                       paddingVertical: 0,
                       borderColor: colors['lightTheme'].textSecondary,
                       color: colors['lightTheme'].textPrimary,
+                      maxWidth: 50,
+                      minWidth: 50,
+                      maxHeight: 35,
                     },
                   ]}
                   value={`₹${isEdit ? price : data.newPrice}`}
@@ -331,16 +342,16 @@ export const ProductEditCard: React.FC<Props> = ({
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >
-                  {`₹${data.newPrice || '0'}`}
+                  {getFormattedAmount(data.newPrice)}
                 </Text>
               )}
             </View>
             <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>
               {isEditable && data?.productVariantId ? (
-                <View style={[globalStyles.mH8]}>
+                <View style={[globalStyles.mL8]}>
                   <AddToOrder
                     ref={addToOrderRef}
-                    isDelete={isEditable}
+                    isDelete={false}
                     data={data}
                     onSave={onSave}
                     onDelete={onDelete}
@@ -348,15 +359,26 @@ export const ProductEditCard: React.FC<Props> = ({
                   />
                 </View>
               ) : (
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    globalStyles.mL8,
-                    { color: colors['lightTheme'].textPrimary },
-                  ]}
-                >
-                  {data.quantity || '0'}
-                </Text>
+                <View style={globalStyles.flexRowAlCenter}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      globalStyles.mL8,
+                      { color: colors['lightTheme'].textPrimary },
+                    ]}
+                  >
+                    {getFormattedAmount(data?.quantity * data?.newPrice || 0)}
+                  </Text>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      globalStyles.mL8,
+                      { color: colors['lightTheme'].textPrimary },
+                    ]}
+                  >
+                    {data.quantity || '0'}
+                  </Text>
+                </View>
               )}
             </View>
           </View>

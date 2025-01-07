@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import './creatable-folder-select.scss';
 import { useOuterClick } from '@zonofi/communication-chats-stack';
-import Icon from 'react-native-easy-icon';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { CreateFolder } from '../../components/create-folder';
+import { Tooltip } from '@mui/material';
 
 export interface IFolderOption {
   label: string;
@@ -49,7 +49,18 @@ const RenderFolder: React.FC<{
   setCreateFolderUnderId,
 }) => {
   const isExpanded = expandedFolders.has(folder.value);
+  const [isHovered, setIsHovered] = useState(false);
+  const handleMouseOver = (e: React.MouseEvent) => {
+    const target = e.currentTarget as HTMLElement;
+    if (target.contains(e.relatedTarget as Node)) return;
+    setIsHovered(true);
+  };
 
+  const handleMouseOut = (e: React.MouseEvent) => {
+    const target = e.currentTarget as HTMLElement;
+    if (target.contains(e.relatedTarget as Node)) return;
+    setIsHovered(false);
+  };
   return (
     <div key={folder.value} className="folder-option primary-font-regular">
       <div
@@ -58,6 +69,8 @@ const RenderFolder: React.FC<{
           e.stopPropagation();
           toggleFolder(folder.value);
         }}
+        onMouseOver={handleMouseOver}
+        onMouseOut={handleMouseOut}
       >
         {folder.children && folder.children.length > 0 && (
           <span className={`caret ${isExpanded ? 'open' : ''}`}>
@@ -78,19 +91,26 @@ const RenderFolder: React.FC<{
         >
           {folder.label}
         </span>
-        <span
-          className="create-subfolder"
-          style={{ visibility: folder.level < 5 ? 'visible' : 'hidden' }}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (!isExpanded) toggleFolder(folder.value);
-            setCreateFolderUnderId(folder.value);
-          }}
-        >
-          <div className="svg">
-            <img src={SHARED_SVGS.PlusIconBlack} alt="" />
-          </div>
-        </span>
+        {isHovered && (
+          <Tooltip title="Create New Sub Folder">
+            <span
+              className="create-subfolder"
+              style={{
+                visibility:
+                  folder.level < 5 && isHovered ? 'visible' : 'hidden',
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isExpanded) toggleFolder(folder.value);
+                setCreateFolderUnderId(folder.value);
+              }}
+            >
+              <div className="svg">
+                <img src={SHARED_SVGS.PlusIconBlack} alt="" />
+              </div>
+            </span>
+          </Tooltip>
+        )}
       </div>
 
       {isExpanded && (
@@ -143,7 +163,7 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(
     new Set()
   );
-  const [searchInput, setSearchInput] = useState('');
+  const [searchInput, setSearchInput] = useState(selectedOption?.label || '');
   const [createFolderUnderId, setCreateFolderUnderId] = useState('');
   const dropdownRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.folder-dropdown')) return;
@@ -228,7 +248,7 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
           type="text"
           disabled={disableFolderOption}
           className="dropdown-input primary-font-regular"
-          value={disableFolderOption ? selectedOption?.label : searchInput}
+          value={searchInput}
           onChange={(e) => {
             setSearchInput(e.target.value);
             setIsOpen(true);

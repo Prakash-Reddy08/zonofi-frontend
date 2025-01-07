@@ -25,6 +25,9 @@ import {
   PoListOrderResponse,
   POFileDetailsByIdResponse,
   POFileDetailsByIdRequest,
+  GetCartRequest,
+  GetCartSummaryResponse,
+  GetCartSummaryRequest,
 } from './order-model';
 
 export interface NotifyToBuyerRequest {
@@ -224,9 +227,33 @@ export const OrderApi = zonoApi.injectEndpoints({
         return {
           url: `/hub/commerce-v2/poFile/${arg?.poFileId}/${arg?.workspaceId}`,
           method: 'GET',
-          params: arg?.params
+          params: arg?.params,
         };
       },
+    }),
+
+    getCart: builder.query<PoListOrderResponse, GetCartRequest>({
+      query(arg) {
+        return {
+          url: `/hub/commerce-v2/${arg?.params?.sellerWorkspaceId}/cart`,
+          method: 'GET',
+          params: { ...arg?.params, random: Math.random() },
+        };
+      },
+    }),
+
+    getCartSummary: builder.query<
+      GetCartSummaryResponse,
+      GetCartSummaryRequest
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/poFiles/summary/${args.sellerWorkspaceId}`,
+        method: 'GET',
+        params: {
+          customerId: args.customerId,
+          sellerWorkspaceId: args.sellerWorkspaceId,
+        },
+      }),
     }),
   }),
 });
@@ -244,4 +271,6 @@ export const {
   useNotifyToBuyerMutation,
   useLazyListCartQuery,
   useLazyPoFileDetailsByIdQuery,
+  useLazyGetCartQuery,
+  useLazyGetCartSummaryQuery,
 } = OrderApi;

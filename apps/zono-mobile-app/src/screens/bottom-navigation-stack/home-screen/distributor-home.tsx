@@ -114,9 +114,9 @@ export const DistributorHome: React.FC = () => {
 
   return (
     <React.Fragment>
-      {isAdmin && (
+      {/* {isAdmin && (
         <CreateCampaignCard onCreateCampaignPress={onCreateCampaignPress} />
-      )}
+      )} */}
       <CampaignCarouselWidget
         isLoading={campaignsRes.isError || campaignsRes.isFetching}
         isShowCampaign={isShowCampaign}

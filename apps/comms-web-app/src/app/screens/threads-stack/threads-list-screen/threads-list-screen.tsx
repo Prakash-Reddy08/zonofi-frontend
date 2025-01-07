@@ -28,6 +28,7 @@ import { ChatActionType } from '@zonofi/common';
 import {
   AddChannelMembers,
   ChannelDetailsDrawer,
+  ChannelDetailsDrawerV2,
 } from '@zonofi/comms-channels-stack';
 import _ from 'lodash';
 import { SelectedTabEnum } from '@zonofi/shared';
@@ -170,7 +171,7 @@ const ThreadsRight: React.FC<{
         tab: 0,
       })
     );
-  }, [currentChannel]);
+  }, [currentChannel?.customerId]);
 
   return (
     <React.Fragment>
@@ -242,13 +243,14 @@ const ThreadsRight: React.FC<{
               tabSelection={tabSelection}
               variant="thread"
             />
-            <ChannelDetailsDrawer
-              open={detailsDrawerState && !openModal}
-              onClose={() => setDetailsDrawer(false)}
-              onOpenAddChannelMembers={(val: string) => {
-                setTabSelection(val);
-                setOpenModal(true);
-              }}
+            <ChannelDetailsDrawerV2
+              openChannelDetails={detailsDrawerState && !openModal}
+              setOpenChannelDetails={() => setDetailsDrawer(false)}
+              //   onOpenAddChannelMembers={(val: string) => {
+              //     setTabSelection(val);
+              //     setOpenModal(true);
+              //   }}
+              screen="thread-issues"
             />
           </>
         )}

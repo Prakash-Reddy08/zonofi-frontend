@@ -1,16 +1,29 @@
 import React from 'react';
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
+import './catalog-image-search-upload.scss';
 
 interface CatalogImageSearchUploadProps {
   uploadedFile: File;
   uploadedImage: any;
   onOpenUpload: () => any;
   isParsing: boolean;
+  error: {
+    show: boolean;
+    msg: string;
+  };
+  onTryAgain: () => any;
 }
 
 export const CatalogImageSearchUpload: React.FC<
   CatalogImageSearchUploadProps
-> = ({ uploadedFile, uploadedImage, onOpenUpload, isParsing }) => {
+> = ({
+  uploadedFile,
+  uploadedImage,
+  onOpenUpload,
+  isParsing,
+  error,
+  onTryAgain,
+}) => {
   return uploadedFile && uploadedImage ? (
     <>
       <div className="catalog-image-search-body-preview-container">
@@ -21,7 +34,21 @@ export const CatalogImageSearchUpload: React.FC<
       </div>
       {isParsing && (
         <div className="catalog-image-search-body-preview-loader">
-          Fetching products for you...
+          <LoadingSpinner size={'small'} />
+          <span>Fetching products for you...</span>
+        </div>
+      )}
+      {error?.show && (
+        <div className="catalog-image-search-body-preview-error">
+          <img src={SVGS.WarningRed} width={25} />
+          <span>Couldn't find similar products, Try again</span>
+          <span>{error?.msg}</span>
+          <div
+            className="catalog-image-search-body-preview-error-try-again"
+            onClick={onTryAgain}
+          >
+            Try Again
+          </div>
         </div>
       )}
     </>

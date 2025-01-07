@@ -9,7 +9,7 @@ type Props = {
   statusesObj: any;
   localAppliedFilters: ThreadsFitlers;
   text: string;
-  onClickCheckboxTransaction:  (item: string, key: string) => void;
+  onClickCheckboxTransaction:  (item: string, key: string,text:string) => void;
 };
 const keyToTitleMap: Record<string, string> = {
   campaign: 'Campaign',
@@ -40,7 +40,7 @@ export const DropDownFilter: FC<Props> = ({
           <div
             key={item} // Provide a unique key for each item
             className="thread-filter-item"
-            onClick={() => onClickCheckboxTransaction(item, key)}
+            onClick={() => onClickCheckboxTransaction(item, key,text)}
           >
             <img
               alt="checkbox"
