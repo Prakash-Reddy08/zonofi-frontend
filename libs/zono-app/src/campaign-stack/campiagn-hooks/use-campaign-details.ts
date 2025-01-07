@@ -41,7 +41,10 @@ export const useCampaignDetails = (
   });
 
   useEffect(() => {
-    if (campaignId && selectedHeaderOptionId === 2) {
+    if (
+      (campaignId && selectedHeaderOptionId === 2) ||
+      selectedHeaderOptionId === 0
+    ) {
       fetchCampaignById({
         workspaceId,
         sellerWorkspaceId:

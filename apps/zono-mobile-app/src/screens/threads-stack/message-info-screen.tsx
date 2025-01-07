@@ -1,44 +1,91 @@
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
-  Divider,
-  Strings,
-  ThreadsStackNavProps,
-  TopHeader,
-  colors,
-  globalStyles,
   Text,
-  ACTUAL_WIDTH,
   SVGS,
+  colors,
+  Strings,
+  Divider,
+  TopHeader,
+  globalStyles,
+  ACTUAL_WIDTH,
   ACTUAL_HEIGHT,
+  getMetricValue,
+  ThreadsStackNavProps,
 } from '@zonofi/zono-app';
 import { MessageTemplate } from '@zonofi/chats-native';
+
+const messageDate = (timetoken: string) => {
+  const dateTime = new Date(parseInt(timetoken) / 10000);
+  const dt = dateTime.toISOString();
+  const date = new Date(dt);
+  return date
+    .toLocaleString('en-US', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })
+    .replace(/(\w+)\s(\d+),/, '$2 $1');
+};
+
+const getErrorMessage = (
+  errorObj: Record<string, { uuid: string; actionTimetoken: string | number }[]>
+) => {
+  const key = Object.keys(errorObj)[0];
+  const errorMessage = key.split('|')[1].trim();
+  return errorMessage.slice(0, -1);
+};
 
 export const MessageInfoScreen: React.FC<
   ThreadsStackNavProps<'MessageInfoScreen'>
 > = ({ navigation, route }) => {
   const { msgEnvolope } = route?.params ?? {};
-  const messageStatus = [
-    {
-      id: 0,
-      title: 'Seen',
-      icon: <SVGS.BlueTick />,
-      value: 25,
-      first: true,
-    },
-    {
-      id: 1,
-      title: 'Delivered',
-      icon: <SVGS.TickBlack />,
-      value: 80,
-    },
-    {
-      id: 2,
-      title: 'Sent',
-      icon: <SVGS.TickBlack />,
-      value: 100,
-      last: true,
-    },
-  ];
+  const {
+    actions: { failure, status },
+    timetoken,
+  } = msgEnvolope;
+  const msgTime = messageDate(String(timetoken));
+
+  const messageStatus = failure
+    ? [
+        {
+          id: 0,
+          title: getErrorMessage(failure),
+          icon: <SVGS.ThreadWarning />,
+          value: '',
+          first: true,
+          last: true,
+          textColor: colors['lightTheme'].red70Opacity,
+          iconBackgroundColor: 'transparent',
+        },
+      ]
+    : [
+        {
+          id: 0,
+          title: Strings.SEEN,
+          icon: <SVGS.DoubleTickBlue height={15} width={17} />,
+          value: getMetricValue(status?.EX_MESSAGE_SEEN?.length),
+          first: true,
+          textColor: undefined,
+          iconBackgroundColor: undefined,
+        },
+        {
+          id: 1,
+          title: Strings.DELIVERED,
+          icon: <SVGS.DoubleTick height={15} width={17} />,
+          value: getMetricValue(status?.EX_MESSAGE_DELIVERED?.length),
+          textColor: undefined,
+          iconBackgroundColor: undefined,
+        },
+        {
+          id: 2,
+          title: Strings.SENT,
+          icon: <SVGS.TickBlack height={25} width={25} />,
+          value: getMetricValue(status?.EX_MESSAGE_SENT?.length),
+          last: true,
+          textColor: undefined,
+          iconBackgroundColor: undefined,
+        },
+      ];
 
   return (
     <View
@@ -48,14 +95,12 @@ export const MessageInfoScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={'Message Info'}
-        subHeaderText={''}
-        onGoBack={() => {
-          navigation?.canGoBack() && navigation?.goBack();
-        }}
+        headerText={Strings.MESSAGE_INFO}
+        subHeaderText={msgTime}
+        onGoBack={() => navigation?.canGoBack() && navigation?.goBack()}
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].grayishblue }} />
-
+      {/* Message template */}
       <View
         style={[
           globalStyles.p10,
@@ -66,18 +111,20 @@ export const MessageInfoScreen: React.FC<
           <MessageTemplate onLongPress={() => {}} envelope={msgEnvolope} />
         </ScrollView>
       </View>
+
       <Divider style={{ backgroundColor: colors['lightTheme'].midGrey }} />
+      {/* Message Status */}
       <View
-        style={{
-          flex: 1,
-          backgroundColor: colors['lightTheme'].grayishblue,
-        }}
+        style={[
+          globalStyles.flex1,
+          { backgroundColor: colors['lightTheme'].grayishblue },
+        ]}
       >
         <View style={[globalStyles.m16]}>
           {messageStatus.map((item, index) => (
             <View key={index}>
               <TouchableOpacity
-                activeOpacity={0.7}
+                activeOpacity={1}
                 style={[
                   globalStyles.flexRowAlCenterJcSpaceBetn,
                   globalStyles.pV10,
@@ -96,16 +143,24 @@ export const MessageInfoScreen: React.FC<
                       globalStyles.WH36,
                       globalStyles.borderRd100,
                       globalStyles.alCentJcCenter,
-                      { backgroundColor: colors['lightTheme'].grayishblue },
+                      {
+                        backgroundColor:
+                          item?.iconBackgroundColor ||
+                          colors['lightTheme'].grayishblue,
+                      },
                     ]}
                   >
-                    {item.icon}
+                    {item?.icon}
                   </View>
                   <Text
                     style={[
                       globalStyles.ttHovesMedium16,
-                      globalStyles.mL12,
-                      { color: colors['lightTheme'].secondaryBlack },
+                      item?.textColor ? globalStyles.mL8 : globalStyles.mL12,
+                      {
+                        color:
+                          item?.textColor ||
+                          colors['lightTheme'].secondaryBlack,
+                      },
                     ]}
                   >
                     {item.title}
@@ -115,13 +170,14 @@ export const MessageInfoScreen: React.FC<
                   <Text
                     style={[
                       globalStyles.ttHovesMedium16,
-                      globalStyles.mR20,
+                      // globalStyles.mR20,
+                      globalStyles.mR10,
                       { color: colors['lightTheme'].tertiaryTextBlack },
                     ]}
                   >
                     {item.value}
                   </Text>
-                  <SVGS.GreyLeftArrow />
+                  {/* <SVGS.GreyLeftArrow /> */}
                 </View>
               </TouchableOpacity>
               {index !== messageStatus.length - 1 && (
@@ -135,7 +191,7 @@ export const MessageInfoScreen: React.FC<
                   />
                   <Divider
                     style={{
-                      width: ACTUAL_WIDTH * 0.75,
+                      width: ACTUAL_WIDTH * 0.77,
                       alignSelf: 'flex-end',
                       backgroundColor: colors['lightTheme'].cloudedPearl,
                     }}
