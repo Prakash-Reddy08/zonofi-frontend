@@ -129,7 +129,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       <CustomHeader
         left={['heading']}
         right={['search', 'filter', 'break', 'pagination']}
-        heading={{ text: 'Customers', fontSize: 14 }}
+        heading={{ text: 'Select Customers', fontSize: 14 }}
         pagination={{
           startRecord: customersListResponse?.data?.startRecord || 0,
           endRecord: customersListResponse?.data?.endRecord || 0,
