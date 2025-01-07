@@ -111,6 +111,8 @@ export const useChatActionCreateCampaign = () => {
   const [postId, setPostId] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
   const [dateError, setDateError] = useState<string>('');
+  const textFieldWrapperRef = useRef<HTMLDivElement | null>(null);
+  const [scheduleEnable, setScheduleEnable] = useState(false);
   const [timings, setTimings] = useState<{
     startDate: any;
     startTime: any;
@@ -617,9 +619,20 @@ export const useChatActionCreateCampaign = () => {
     varient: string
   ) => {
     const formData = new FormData();
+
+    const campaignBody = selectedTemplate?.template?.components?.find(
+      (x) => x?.type === 'BODY'
+    );
+    const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
+    const campaignDescription =
+      campaignBody?.text.replace(
+        /\*?\{\{(\d)\}\}\*?/g,
+        (_, index) => bodyTextValues[index - 1]
+      ) ?? '';
+
     const messages = selectedTemplate?.messages?.map((x) => x?.value) ?? [];
     formData.append('name', campaignName);
-    formData.append('description', messages?.[1]);
+    formData.append('description', campaignDescription);
     formData.append('template', JSON.stringify(selectedTemplate?.template));
     if (varient === 'product' || type === 'create') {
       const productIds = selectedProductIds?.filter(
@@ -939,9 +952,10 @@ export const useChatActionCreateCampaign = () => {
       (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
         selectedProductIds?.length > 0) ||
       (activeScreen === ActiveCampaignView.PREVIEW_VIEW &&
-        !(!_.isEmpty(timings.startDate) && _.isEmpty(timings.endDate)) &&
-        !(!_.isEmpty(timings.endDate) && _.isEmpty(timings.startDate)) &&
-        _.isEmpty(dateError))
+        ((!(!_.isEmpty(timings.startDate) && _.isEmpty(timings.endDate)) &&
+          !(!_.isEmpty(timings.endDate) && _.isEmpty(timings.startDate)) &&
+          _.isEmpty(dateError)) ||
+          !scheduleEnable))
     );
   }, [
     fileData,
@@ -1122,5 +1136,8 @@ export const useChatActionCreateCampaign = () => {
     timings,
     workspace,
     dateError,
+    textFieldWrapperRef,
+    scheduleEnable,
+    setScheduleEnable,
   };
 };
