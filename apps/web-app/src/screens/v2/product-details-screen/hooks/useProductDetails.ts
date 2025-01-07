@@ -62,7 +62,7 @@ export const useProductDetails = () => {
         description: product?.shortDescription,
         details: {
           ptr: `₹${(product?.PTR / 100).toFixed(2)}`,
-          margin: `₹${(product?.PTR / 100 - product?.MRP / 100).toFixed(2)}`,
+          margin: `₹${(product?.PTR / 100 - product?.price / 100).toFixed(2)}`,
           moq: product?.minOrderQty,
 
         },
