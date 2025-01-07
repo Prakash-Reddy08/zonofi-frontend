@@ -23,6 +23,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
   const [disableButton, setDisableButton] = useState(true);
   const [showUploadFile, setShowUploadFile] = useState(false); // TODO
   const currentTheme = useContext(ThemeContext); // theme context
+  const [modifiedCount, setModifiedCount] = useState(0);
   const { theme } = currentTheme;
   const {
     code,
@@ -41,6 +42,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
   }
 
   useEffect(() => {
+    console.log(code, codeErr, name, cfaIds, customerIds, segmentIds);
     if (page === 1) {
       const disable = !(
         code &&
@@ -63,7 +65,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
       //   setDisableButton(true);
       //   return;
       // }
-
+      
       const disable = modifiedList.some((item) => {
         // Check if either ptr or pts is missing or empty
         return !(item.price);
@@ -72,6 +74,11 @@ export const BottomView: React.FC<BottomViewProps> = ({
       setDisableButton(disable);
     }
   }, [modifiedList, page]);
+
+  useEffect(() => {
+    const count = modifiedList.filter((item) => item.isModified).length;
+    setModifiedCount(count);
+  }, modifiedList)
 
   return (
     <div className="price-list-upload-footer">
@@ -102,7 +109,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              {modifiedList.length} Modified
+              {modifiedCount} Modified
             </span>
           </div>
         </div>
