@@ -53,13 +53,13 @@ const CampaignCustomerViewComponent: React.FC<
   const onSearchPress = () => setShowSearch(!showSearch);
 
   return (
-    <View>
+    <View style={[globalStyles.flex1]}>
       <ChipsFilterView
         selectedIds={selectedStatsIds}
         onPress={handleChipPress}
         chipsList={customerStatsFilter}
       />
-      <View style={[globalStyles.mH16, { elevation: 3 }]}>
+      <View style={[globalStyles.mH16,globalStyles.flex1, { elevation: 3 }]}>
         <SearchOrStatsCard
           showSearch={showSearch}
           onSearchPress={onSearchPress}

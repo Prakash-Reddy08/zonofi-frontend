@@ -67,6 +67,33 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
     }
   };
 
+  const getChannelDetailsByCustomer = (
+    customerId: string,
+    channelType: string
+  ) => {
+    try {
+      setIsLoading(true);
+      fetch({
+        customerId,
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        channelType,
+      })
+        .unwrap()
+        .then((data) => {
+          dispatch(updateCurrentChannel(data?.id));
+          onSuccess && onSuccess(data);
+        })
+        .catch((error) => {
+          onError && onError();
+        });
+    } catch (error) {
+      onError && onError();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (customerResponse?.isSuccess && customerResponse?.data) {
       const customer = customerResponse?.data?.customers?.[0];
@@ -95,6 +122,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
 
   return {
     getChannelDetails,
+    getChannelDetailsByCustomer,
     channelDetails: response.data,
     channelDetailsIsLoading:
       response?.isLoading || response?.isFetching || isLoading,

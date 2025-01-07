@@ -111,8 +111,10 @@ export interface StoredFolder {
 
 export interface ChannelDetailsRequest {
   workspaceId: string;
-  channelId: string;
+  channelId?: string;
   sellerWorkspaceId: string;
+  customerId?: string;
+  channelType?: string;
   random?: number;
 }
 
