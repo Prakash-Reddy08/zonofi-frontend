@@ -61,7 +61,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   actionType,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const textFieldWrapperRef = useRef<HTMLDivElement | null>(null); 
+  const textFieldWrapperRef = useRef<HTMLDivElement | null>(null);
   const [anchorEls, setAnchorEls] = useState<DropdownOptions>({});
 
   const handleDropdownClose = (index: number) => {
@@ -84,10 +84,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     setOpenStates(updatedStates);
   };
 
-
   React.useEffect(() => {
     if (textFieldWrapperRef.current) {
-      const input = textFieldWrapperRef.current.querySelector("input"); // Find the input element
+      const input = textFieldWrapperRef.current.querySelector('input'); // Find the input element
       if (input) {
         input.focus(); // Focus the input element directly
       }
@@ -328,7 +327,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           />
           {campaignData?.messages?.map((item, index) => {
             const selectedItem = item;
-    
+
             return (
               <>
                 <div
@@ -422,11 +421,23 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                       height: '42px',
                     }}
                   >
-                    {Object.values(CampaignMessage)?.map((option) => (
-                      <MenuItem key={option} value={option}>
-                        {convertCamelCaseToRegularCase(option)}
-                      </MenuItem>
-                    ))}
+                    {Object.values(CampaignMessage)
+                      ?.filter(
+                        (x) =>
+                          !campaignData?.messages
+                            ?.filter(
+                              (y) =>
+                                (y?.value as CampaignMessage.CUSTOM_MESSAGE) !==
+                                CampaignMessage.CUSTOM_MESSAGE
+                            )
+                            ?.map((z) => z?.value)
+                            ?.includes(x)
+                      )
+                      ?.map((option) => (
+                        <MenuItem key={option} value={option}>
+                          {convertCamelCaseToRegularCase(option)}
+                        </MenuItem>
+                      ))}
                   </Select>
                 </div>
 
@@ -468,7 +479,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                           height: '42px',
                         },
                       }}
-                      placeholder={`Enter {{${index + 1}}}`}
+                      placeholder={`Enter Text`}
                       variant="outlined"
                       fullWidth
                       className="text-input"

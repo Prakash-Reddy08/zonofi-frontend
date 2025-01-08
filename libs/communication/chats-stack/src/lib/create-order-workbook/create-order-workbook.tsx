@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import './create-order-workbook.scss';
 import { TailSpin } from 'react-loader-spinner';
 import { getFormattedAmount } from '@zonofi/common';
-import { highlight } from '@zonofi/shared';
+import { TableSkeleton, highlight } from '@zonofi/shared';
 import Parser from 'html-react-parser';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
@@ -15,7 +15,7 @@ export const CreateOrderWorkbook: React.FC = () => {
     activeCell,
     activeRow,
     onChangeValue,
-    onDelete,
+    onDeleteProduct,
     onSelectProduct,
     searchKey,
     setActiveCell,
@@ -27,9 +27,14 @@ export const CreateOrderWorkbook: React.FC = () => {
     handleKeyPress,
     onProductTitleChange,
     onQtyChange,
+    cartAPIResponse,
   } = useCreateOrderWorkbook();
 
   console.log('dataRows: ', dataRows);
+
+  if (cartAPIResponse?.isLoading) {
+    return <TableSkeleton columnCount={3} />;
+  }
 
   return (
     <div className="create-order-workbook">
@@ -116,8 +121,12 @@ export const CreateOrderWorkbook: React.FC = () => {
                     {row?.total ? getFormattedAmount(row?.total) : ''}
                   </td>
                   <td className="create-order-workbook-table-delete">
-                    {row?.productVariantId ? (
-                      <ChatSVGS.Delete onClick={() => onDelete(rowIndex)} />
+                    {row?.isLoading ? (
+                      <TailSpin height={20} width={20} />
+                    ) : row?.productVariantId ? (
+                      <ChatSVGS.Delete
+                        onClick={() => onDeleteProduct(rowIndex)}
+                      />
                     ) : (
                       ''
                     )}

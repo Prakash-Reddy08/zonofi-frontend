@@ -8,7 +8,7 @@ import {
   CampaignMessage,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-
+import { convertKebabToRegular } from '@zonofi/common';
 export const useTemplates = () => {
   const [getTemplatesAPI, getTemplatesResponse] =
     useGetWhatsappTemplatesMutation();
@@ -65,17 +65,15 @@ export const useTemplates = () => {
             );
             const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
             const productDescription =
-              x?.components
-                ?.find((y) => y?.type === 'BODY')
-                ?.text ?? '';
+              x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
 
             return {
               imgUrl,
               productDescription: productDescription,
               messages: bodyTextValues?.map((x, index) => ({
                 id: `message${index}`,
-                value: x 
-              }))
+                value: x,
+              })),
             };
           }) ?? [];
 
@@ -92,9 +90,13 @@ export const useTemplates = () => {
           : [];
         const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
         return {
-          campaignTitle: campaign?.name
-            ?.replace('_2_zono_digital_prod_v1', '')
-            ?.replace('_zono_digital_qa_v1', ''),
+          campaignTitle: convertKebabToRegular(
+            campaign?.name
+              ?.replace('_2_zono_digital_prod_v1', '')
+              ?.replace('_zono_digital_qa_v1', '')
+              ?.replace('zono_digital_qa', '')
+              ?.replace('zono_digital_prod', '')
+          ),
           environment: campaign?.name?.includes('prod') ? 'prod' : 'qa',
           campaignName: '',
           campaignDescription,

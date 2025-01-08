@@ -15,6 +15,12 @@ interface ProductFooterProps {
     sellerWorkspaceId: string,
     customerId: string
   ) => any;
+  onChangeQuantity: (
+    selectedLine: any,
+    qty: number,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
   onAddToCart: (val: { productVariantId: number; minOrderQty: number }) => any;
   productDetails: {
     title: string;
@@ -38,6 +44,7 @@ interface ProductFooterProps {
 
 export const ProductFooter: React.FC<ProductFooterProps> = ({
   onAddToCart,
+  onChangeQuantity,
   onDecrement,
   onIncrement,
   productDetails,
@@ -50,15 +57,12 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   const [qty, setQty] = useState<string>('0');
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log(e?.target?.value);
     setQty(e?.target?.value);
   };
 
   useEffect(() => {
     setQty(productDetails?.itemInCart?.quantity?.toString() || '0');
   }, [productDetails]);
-
-  console.log('productDetails: ', productDetails);
 
   return (
     <footer className="product-footer">
@@ -86,7 +90,23 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
               <LoadingSpinner size={15} />
             </div>
           ) : (
-            <input type="number" value={qty} onChange={(e) => onChange(e)} />
+            <input
+              type="number"
+              value={qty}
+              onChange={(e) => onChange(e)}
+              onBlur={() => {
+                onChangeQuantity(
+                  {
+                    productVariantId: productDetails?.productVariantId,
+                    quantity: productDetails?.itemInCart?.quantity,
+                    orderId: productDetails?.itemInCart?.orderId,
+                  },
+                  Number(qty),
+                  workspaceId,
+                  customerId
+                );
+              }}
+            />
           )}
           <img
             src={SVGS.PlusPrimaryCyan}

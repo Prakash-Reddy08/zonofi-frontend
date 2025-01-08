@@ -320,9 +320,11 @@ export enum ProductAssetSubTypeEnum {
 }
 
 export const CampaignStatusDataMap = {
+  ordered: 'Ordered',
   engaged: 'Engaged',
   MESSAGE_SENT: 'Sent',
   MESSAGE_SEEN: 'Impression',
+  MESSAGE_DELIVERED: 'Impression',
   engagedCount: 'Engaged',
   orderedCount: 'Ordered',
 };
