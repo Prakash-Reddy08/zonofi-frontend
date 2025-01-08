@@ -1,35 +1,45 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import {
+  Route,
   colors,
   Strings,
+  TabView,
+  SceneMap,
   TopHeader,
+  SortFilters,
   globalStyles,
   ZONOAPPROUTES,
+  RNSmartFilter,
   SendCampaignList,
+  OfferSchemesView,
   useGetHeaderText,
   DateRangeInString,
-  BottomNavigationStackNavProps,
-  RNSmartFilter,
-  SortFilters,
   InitialSortValues,
+  BottomNavigationStackNavProps,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import {
   CampaignItem,
-  ListInputItemOptions,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
+  ListInputItemOptions,
+  useGetLoggedInUserType,
+  getSelectedPrincipalAccount,
   useLazyGetCampaignFiltersQuery,
 } from '@zonofi/seller-rtk-store';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+
+const SLIDER_MARGIN = 25;
+const SLIDER_HEIGHT = 36;
+const SAFE_MARGINS = SLIDER_MARGIN * 2;
 
 export const PromotionsListScreen: React.FC<
   BottomNavigationStackNavProps<'PromotionsListScreen'>
 > = ({ navigation, route }) => {
+  const loggedInUserType = useGetLoggedInUserType();
   const { subHeaderText } = useGetHeaderText();
   const filterModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -42,7 +52,6 @@ export const PromotionsListScreen: React.FC<
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
   const [openDateRange, setOpenDateRange] = useState(false);
-  const [datesChanged, setDatesChanged] = useState(false);
 
   useEffect(() => {
     getCampaignFilters({
@@ -59,7 +68,7 @@ export const PromotionsListScreen: React.FC<
       screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: item?.id,
-        isUserPermitted: false,
+        fromScreen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
       },
     });
   };
@@ -71,11 +80,51 @@ export const PromotionsListScreen: React.FC<
   const onConfirm = useCallback(
     ({ startDate, endDate }: any) => {
       setOpenDateRange(false);
-      setDatesChanged(true);
       setDateRange({ startDate: startDate, endDate: endDate });
     },
     [setOpenDateRange, setDateRange]
   );
+
+  const salesSceneList: Route[] = React.useMemo(() => {
+    return [
+      { key: 'first', title: Strings.CAMPAIGNS },
+      { key: 'second', title: Strings.OFFERS },
+    ];
+  }, []);
+
+  const FirstRoute = () => (
+    <SendCampaignList
+      onCampaignItemPress={onCampaignItemPress}
+      showTargetCount
+      dateRange={dateRange}
+    />
+  );
+
+  const SecondRoute = () => <OfferSchemesView />;
+
+  const renderScene = SceneMap({
+    first: FirstRoute,
+    second: SecondRoute,
+  });
+
+  const handlePresentModalPress = () => {
+    filterModalRef.current?.present();
+  };
+
+  const handlePresentSearchModalPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: ZONOAPPROUTES.PROMOTION_SEARCH_SCREEN,
+    });
+  };
+
+  const onMenuOptionClick = () => {
+    navigation?.dispatch(DrawerActions?.toggleDrawer());
+  };
+
+  const onCalendarClick = () => {
+    setOpenDateRange(true);
+  };
 
   return (
     <View
@@ -87,29 +136,58 @@ export const PromotionsListScreen: React.FC<
         },
       ]}
     >
-      <TopHeader
-        onOpenMenuDrawer={() => {
-          navigation?.dispatch(DrawerActions?.toggleDrawer());
-        }}
-        headerText={Strings.PROMOTIONS}
-        subHeaderText={subHeaderText}
-        onSearchClick={() =>
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-            screen: ZONOAPPROUTES.PROMOTION_SEARCH_SCREEN,
-          })
-        }
-        onFilterClick={() => filterModalRef.current?.present()}
-        onCalendarClick={() => setOpenDateRange(true)}
-      />
-      <SendCampaignList
-        onCampaignItemPress={onCampaignItemPress}
-        showRowMetrics
-        showTargetCount
-        datesChanged={datesChanged}
-        setDatesChanged={setDatesChanged}
-        dateRange={dateRange}
-      />
+      {loggedInUserType === 'sales' ? (
+        <TopHeader
+          onOpenMenuDrawer={onMenuOptionClick}
+          headerText={Strings.PROMOTIONS}
+          subHeaderText={subHeaderText}
+          onSearchClick={handlePresentSearchModalPress}
+          onFilterClick={handlePresentModalPress}
+          onCalendarClick={onCalendarClick}
+        />
+      ) : (
+        <TabView
+          currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
+          SceneList={salesSceneList}
+          renderScene={renderScene}
+          initialPagePosition={0}
+          routedPagePositon={0}
+          tabBarConfig={{
+            height: SLIDER_HEIGHT,
+            safeMargins: SAFE_MARGINS,
+            tabContainerStyle: { marginTop: 20 },
+            tabsTextColor:
+              colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
+            tabSliderTextColor:
+              colors['lightTheme'].screenTabHeaderColors.tabSliderTextColor,
+            tabViewBackgroundColor:
+              colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
+            tabSliderBackgroundColor:
+              colors['lightTheme'].screenTabHeaderColors
+                .tabSliderBackgroundColor,
+            tabViewTextColor:
+              colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
+            internalItemPaddingHorizontal: 20,
+            showHeader: true,
+            handlePresentModalPress,
+            handlePresentSearchModalPress,
+            onCalendarClick,
+            onMenuOptionClick,
+            dateRange,
+          }}
+          headerProps={{
+            headerText: Strings.PROMOTIONS,
+            showFilter: true,
+            showSearch: true,
+            showCalender: true,
+            showMenuDrawer: true,
+            subHeaderText: subHeaderText,
+          }}
+          viewBackgroundColor={colors['lightTheme'].background}
+        />
+      )}
+      {loggedInUserType === 'sales' && FirstRoute()}
+
       <RNSmartFilter
         ref={filterModalRef}
         listInputItemOptions={[

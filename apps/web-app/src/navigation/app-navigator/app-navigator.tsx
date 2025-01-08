@@ -18,8 +18,13 @@ import {
   FacebookScreen,
   OrderSuccessfull,
   Opps,
+  CatalogScreen,
+  CatalogImageSearchScreen,
+  OrderDetailsScreenV2,
+  ProductDetailsScreen
 } from '../../screens';
 import { isGuestAuthenticated } from '@zonofi/zono-money-store';
+import {GstScreen} from '../../screens/v1/whatsapp-flow-stack/gst-kyc-screen/gst-screen';
 
 export const AppNavigator = () => {
   return (
@@ -32,9 +37,13 @@ export const AppNavigator = () => {
         >
           <Route path=":inviteId" element={<InviteLoadingScreen />} />
         </Route>
+        <Route path={WEBROUTES.GST_SCREEN} element={<GstScreen />} />
         <Route path={WEBROUTES.OPPS} element={<Opps />} />
         <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
           <Route path=":id" element={<FacebookScreen />} />
+        </Route>
+        <Route path={WEBROUTES.PRODUCT_DETAILS} element={<ProductDetailsScreen />}>
+          <Route path=":productVariantId" element={<ProductDetailsScreen />} />
         </Route>
         <Route element={<RequireGuestAuth />}>
           <Route
@@ -47,20 +56,32 @@ export const AppNavigator = () => {
           >
             <Route path=":invoiceId" element={<ViewInvoiceScreen />} />
           </Route>
-          <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreen />}>
+          {/* <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreen />}>
             <Route path=":orderId" element={<OrderDetailsScreen />} />
+          </Route> */}
+          <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreenV2 />}>
+            <Route path=":orderId" element={<OrderDetailsScreenV2 />} />
           </Route>
+          <Route path={WEBROUTES.CART} element={<OrderDetailsScreenV2 />} />
           <Route
             path={WEBROUTES.REVIEW_INVOICES}
             element={<ReviewInvoicesScreen />}
           />
-          <Route path={WEBROUTES.CAMPAIGN} element={<CatalogueScreen />}>
-            <Route path=":campaignId" element={<CatalogueScreen />} />
+          <Route path={WEBROUTES.CAMPAIGN} element={<CatalogScreen />}>
+            <Route path=":campaignId" element={<CatalogScreen />} />
           </Route>
-          <Route path={WEBROUTES.PRICELIST} element={<CatalogueScreen />}>
-            <Route path=":pricelistId" element={<CatalogueScreen />} />
+          <Route path={WEBROUTES.PRICELIST} element={<CatalogScreen />}>
+            <Route path=":pricelistId" element={<CatalogScreen />} />
           </Route>
-          <Route path={WEBROUTES.CATALOGUE} element={<CatalogueScreen />} />
+          <Route
+            path={WEBROUTES.CATALOGUE + '/old'}
+            element={<CatalogueScreen />}
+          />
+          <Route path={WEBROUTES.CATALOGUE} element={<CatalogScreen />} />
+          <Route
+            path={WEBROUTES.CATALOGUE_IMAGE_SEARCH}
+            element={<CatalogImageSearchScreen />}
+          />
           <Route
             path={WEBROUTES.ORDER_SUCCESSFULL}
             element={<OrderSuccessfull />}

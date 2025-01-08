@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './sidebar.scss';
 import { ZO_SVGS } from '../../assets/svg';
@@ -40,8 +40,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
 
   const onLogout = () => {
     dispatch(logOut());
-    navigate('/');
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
+      // @ts-ignore
+      window.electron
+        .setPreferences({
+          ...pref,
+          userData: undefined,
+        })
+        .then((res) => {
+          console.log('Preferences updated on logout:', res);
+          navigate('/');
+        })
+        .catch((err) => {
+          console.error('Error updating preferences on logout:', err);
+        });
+    });
   };
+
+  useEffect(() => {}, []);
 
   return (
     <div className="sidebar_section">
@@ -90,7 +108,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 </a>
               </li>
             )}
-
+  
             <li
               className={`sync ${
                 isActive('/home?screen=syncHistory') ? 'active' : ''
@@ -104,19 +122,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Sync History
               </a>
             </li>
-            <li
-              className={`products ${
-                isActive('/home?screen=products') ? 'active' : ''
-              }`}
-            >
-              <a
-                onClick={() =>
-                  handleNavigation('products', '/home?screen=products')
-                }
-              >
-                Products
-              </a>
-            </li>
+  
+            {/* Reordered list items */}
             <li
               className={`customers ${
                 isActive('/home?screen=customers') ? 'active' : ''
@@ -130,19 +137,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Customers
               </a>
             </li>
+  
             <li
-              className={`ledgers ${
-                isActive('/home?screen=ledgers') ? 'active' : ''
+              className={`products ${
+                isActive('/home?screen=products') ? 'active' : ''
               }`}
             >
               <a
                 onClick={() =>
-                  handleNavigation('ledgers', '/home?screen=ledgers')
+                  handleNavigation('products', '/home?screen=products')
                 }
               >
-                Ledgers
+                Products
               </a>
             </li>
+  
             <li
               className={`invoices ${
                 isActive('/home?screen=invoices') ? 'active' : ''
@@ -156,19 +165,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Invoices
               </a>
             </li>
-            {/* <li
-              className={`vouchers ${
-                isActive('/home?screen=vouchers') ? 'active' : ''
+  
+            <li
+              className={`ledgers ${
+                isActive('/home?screen=ledgers') ? 'active' : ''
               }`}
             >
               <a
                 onClick={() =>
-                  handleNavigation('vouchers', '/home?screen=vouchers')
+                  handleNavigation('ledgers', '/home?screen=ledgers')
                 }
               >
-                Vouchers
+                Ledgers
               </a>
-            </li> */}
+            </li>
           </ul>
         </div>
         <div className="sidebar_last_sec">
@@ -198,4 +208,5 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
       </div>
     </div>
   );
+  
 };

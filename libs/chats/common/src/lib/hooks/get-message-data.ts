@@ -21,13 +21,17 @@ import {
 } from '@zonofi/common';
 import { isPlainObject, isUndefined, startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
-import { isOwnMessage } from '../functions';
+import {
+  getCampaignStatus,
+  getMessageActionsData,
+  isOwnMessage,
+} from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect } from 'react';
 import { useSetMessageStatus } from './set-message-status';
-import { ThreadInfo } from '../types';
+import { BannerTypeKeys, TemplateKeys, ThreadInfo } from '../types';
 
 const getMessageVariant = (
   uuid: string,
@@ -76,6 +80,31 @@ interface TextActionButtons {
   color: 'default' | 'green';
 }
 
+const getBannerInfo = (
+  type: TemplateKeys,
+  actions: Record<string, string>
+): { type: BannerTypeKeys; timetoken: string } | null => {
+  if (type === 'campaign' && actions?.['SubmittedByCustomer']) {
+    return {
+      type: 'order_submitted',
+      timetoken: actions?.['SubmittedByCustomer'],
+    };
+  }
+  if (type === 'campaign' && actions?.['EX_MESSAGE_ENGAGED']) {
+    return {
+      type: 'engaged',
+      timetoken: actions?.['EX_MESSAGE_ENGAGED'],
+    };
+  }
+  if (type === 'campaign' && actions?.['EX_MESSAGE_SEEN']) {
+    return {
+      type: 'impression',
+      timetoken: actions?.['EX_MESSAGE_SEEN'],
+    };
+  }
+  return null;
+};
+
 export const useGetMessageData = (envelope: MessageEnvelope) => {
   const {
     channel,
@@ -90,11 +119,16 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     rFor,
     user,
     source,
-    type = MessageType.TEXT,
+    type: msgType,
     text,
     userDetails,
     data,
+    sId,
+    intent,
   } = message || {};
+
+  const type =
+    (msgType === MessageType.TYPEBOT ? intent : msgType) || MessageType.TEXT;
 
   const { customerId, channelId } = useGetCurrentChannelData();
   const channelMessagesSelector = getChannelMessages(channel);
@@ -124,10 +158,15 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   // console.log(timetoken, template, buttons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
 
+  const statusActions = actions?.['status'] || {};
   const delivered =
-    actions?.['status']?.['delivered']?.map((val) => val.uuid).length || 0;
-  const seen =
-    actions?.['status']?.['seen']?.map((val) => val.uuid).length || 0;
+    statusActions?.['delivered']?.map((val) => val.uuid).length || 0;
+  const seen = statusActions?.['seen']?.map((val) => val.uuid).length || 0;
+
+  const userStatusMap = getMessageActionsData(actions, 'status');
+  const orderStatusMap = getMessageActionsData(actions, 'orderStatus');
+  const statusMap = { ...orderStatusMap, ...userStatusMap };
+
   let failedToSend = null;
   if (isPlainObject(actions?.['failure'])) {
     const errorKey = Object.keys(actions?.['failure'])?.[0];
@@ -145,7 +184,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isIssue = type === MessageType.ISSUE;
   const variant = isIssue
     ? 'receiver'
-    : getMessageVariant(uuid || publisher, channel);
+    : getMessageVariant(sId || uuid || publisher, channel);
 
   let tag = '';
 
@@ -196,6 +235,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   };
 
   const isTextMessage = Object.keys(template)?.[0] === 'text';
+  const templateName = Object.keys(template)?.[0] as TemplateKeys;
+  const bannerData = getCampaignStatus(templateName, statusMap);
 
   return {
     deleted,
@@ -226,5 +267,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     msgType: type,
     text,
     timetoken: String(timetoken),
+    bannerData,
   };
 };

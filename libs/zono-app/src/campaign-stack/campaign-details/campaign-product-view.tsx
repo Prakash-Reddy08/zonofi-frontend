@@ -1,100 +1,35 @@
-import {
-  ProductVariantStateData,
-  getSelectedPrincipalAccount,
-  getWorkspaceId,
-  useAppSelector,
-  useGetCampaignProductsMutation,
-} from '@zonofi/seller-rtk-store';
-import { getMetricValue, usePagination } from '../../helpers';
-import { useEffect, useState } from 'react';
-import { isEmpty } from 'lodash';
-import { transformCampaignProducts } from './transform-campaign-products';
 import { ActivityIndicator, FlatList, View } from 'react-native';
-import { ProductListItem } from '../../buyer-to-seller-stack';
-import { colors, globalStyles } from '../../styles';
+import { isEmpty } from 'lodash';
 import { Text } from '../../common';
+import { getMetricValue } from '../../helpers';
+import { colors, globalStyles } from '../../styles';
+import { CampaignEmptyView } from './campaign-empty-view';
+import LinearGradient from 'react-native-linear-gradient';
+import { ProductListItem } from '../../buyer-to-seller-stack';
+import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import LinearGradient from 'react-native-linear-gradient';
-import { CampaignEmptyView } from './campaign-empty-view';
 
 interface CampaignProductsViewProps {
-  campaignId: string;
-  selectedHeaderOptionId: number;
+  productVariantsData: ProductVariantStateData[];
+  pageNo: number;
+  isLoading?: boolean;
+  isPaging?: boolean;
+  productCount: number;
+  handleEndReached: () => void;
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
-  campaignId,
-  selectedHeaderOptionId,
+  productVariantsData,
+  pageNo,
+  isLoading = false,
+  isPaging = false,
+  productCount = 0,
+  handleEndReached,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
-  const [fetchCampaignProduct, campaignProductsResponse] =
-    useGetCampaignProductsMutation();
-  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-
-  const [productVariantsData, setProductVariantsData] = useState<
-    ProductVariantStateData[]
-  >([]);
-
-  useEffect(() => {
-    resetPageNo();
-  }, []);
-
-  useEffect(() => {
-    if (campaignId && selectedHeaderOptionId === 2) {
-      fetchCampaignProduct({
-        campaignId,
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: 20,
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-      });
-    }
-  }, [campaignId, selectedHeaderOptionId]);
-
-  useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      campaignProductsResponse?.data?.data?.products
-    ) {
-      const transformedData = transformCampaignProducts(
-        campaignProductsResponse?.data?.data?.products || []
-      );
-      const newVariants = transformedData.flatMap(
-        (product) => product.productVariants
-      );
-
-      setProductVariantsData((prevData) => {
-        if (pageNo === 1) {
-          return newVariants ?? [];
-        } else {
-          return [...prevData, ...(newVariants ?? [])];
-        }
-      });
-    }
-  }, [campaignProductsResponse, config]);
-
-  useEffect(() => {
-    paginate(
-      campaignProductsResponse,
-      campaignProductsResponse?.data?.data?.products,
-      () => {}
-    );
-  }, [campaignProductsResponse]);
-
-  const handleEndReached = () => {
-    if (!isEmpty(campaignProductsResponse?.data?.data?.products)) {
-      nextPage();
-    }
-  };
-
-  if (pageNo === 1 && config.loading) {
+  if (pageNo === 1 && isLoading) {
     return (
       <View style={[globalStyles.mT6]}>
         {Array.from({ length: 6 }).map((_, index) => (
@@ -115,26 +50,23 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   }
 
   return (
-    <View>
+    <>
       <View style={[globalStyles.mT16, globalStyles.mL16]}>
         <ShimmerView
           height={ACTUAL_HEIGHT * 0.02}
           width={ACTUAL_WIDTH * 0.25}
-          visible={!config.loading}
+          visible={!isLoading}
           shimmerStyle={[globalStyles.borderRd8]}
         >
           <Text
             style={[
               globalStyles.ttHovesDemiBold14,
+              globalStyles.mB12,
               { color: colors['lightTheme'].black },
             ]}
           >
-            {`${getMetricValue(
-              Number(campaignProductsResponse?.data?.data?.total ?? 0)
-            )} ${
-              Number(campaignProductsResponse?.data?.data?.total) > 9
-                ? Strings.PRODUCTS
-                : Strings.PRODUCT
+            {`${getMetricValue(Number(productCount))} ${
+              Number(productCount) > 9 ? Strings.PRODUCTS : Strings.PRODUCT
             }`}
           </Text>
         </ShimmerView>
@@ -147,15 +79,15 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
               item={item}
               index={index}
               isSelected
-              onPriceChange={() => {}}
               needTextInput={false}
+              textContainerStyle={globalStyles.pV12}
             />
           );
         }}
         keyExtractor={(item) => item.id?.toString()}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.5}
-        contentContainerStyle={[globalStyles.pB100, globalStyles.mT12]}
+        contentContainerStyle={[globalStyles.pB50]}
         ListEmptyComponent={() => (
           <CampaignEmptyView
             title={Strings.NO_PRODUCT}
@@ -164,7 +96,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
         )}
         showsVerticalScrollIndicator={false}
         ListFooterComponent={
-          !isEmpty(productVariantsData) && config.paginatedLoading ? (
+          !isEmpty(productVariantsData) && isPaging ? (
             <ActivityIndicator
               size={'large'}
               color={colors['lightTheme'].secondaryBlack}
@@ -175,6 +107,6 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
         maxToRenderPerBatch={10}
         windowSize={5}
       />
-    </View>
+    </>
   );
 };

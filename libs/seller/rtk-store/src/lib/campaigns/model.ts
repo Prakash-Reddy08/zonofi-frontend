@@ -1,5 +1,6 @@
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
 import { Product, Promotion } from '../products';
+import { WhatsappTemplateData } from '../channel';
 
 export enum PublishStatus {
   PUBLISHED = 'Published',
@@ -77,6 +78,8 @@ export enum CampaignMessageEnum {
   RESTRICTED_BY_META = 'RESTRICTED_BY_META',
   ENGAGED = 'ENGAGED',
   ORDERED = 'ORDERED',
+  engaged = 'engaged',
+  ordered = 'ordered'
 }
 
 export interface CreateCampaignRequest {
@@ -123,6 +126,7 @@ export enum CampaignMessage {
   CUSTOMER_FIRM_NAME  = 'customer_firm_name',
   SELLER_FIRM_NAME = 'seller_firm_name',
   SELLER_WABA_NUMBER = 'seller_waba_number',
+  SELLER_WABA_NUMBER_WA_ME_LINK = 'seller_waba_number_wa.me_link',
   CUSTOM_MESSAGE = 'custom_message'
 }
 
@@ -306,6 +310,7 @@ export interface CampaignDetails {
   description: string;
   type: string;
   productView: string;
+  template: string;
   source: string;
   imagePreview: string;
   productVariants: Product[];
@@ -375,6 +380,8 @@ export interface CampaignCustomersData {
     options: {
       name: CampaignMessageEnum;
       count: number;
+      channelId?: string;
+      channelName?: string;
     }[];
   }[];
 }
@@ -632,4 +639,25 @@ export interface PublishCampaignRequest {
     sendAll?: boolean;
     customerIds?: string[];
   };
+}
+
+
+export interface CampaignTemplate {
+  campaignName: string;
+  campaignDescription: string;
+  productView: string;
+  imageUri: string;
+  productList: {
+    imgUrl: string;
+    productDescription: string;
+    messages: { id: string; value: string }[];
+  }[];
+  messages: {
+    id: string;
+    value: string;
+    msgId: string;
+  }[];
+  template: WhatsappTemplateData;
+  templateDescription: string;
+  campaignTitle: string;
 }

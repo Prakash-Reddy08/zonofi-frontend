@@ -33,6 +33,7 @@ import { CustomSvg, SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
 import { GetString } from '@zonofi/zo-components';
+import _ from 'lodash';
 
 interface CustomersListProps {
   setWarningModal: React.Dispatch<
@@ -66,6 +67,7 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   const getCustomerList = (searchKey?: string) => {
     const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(',');
+    const channelId = getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
     fetchCampaignCustomer({
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
@@ -73,6 +75,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       pageNo: pageNo,
       pageSize,
       ...(stats ? { stats } : {}),
+      ...( !_.isEmpty(channelId) ? {'channelIds[]': channelId} : {}),
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -90,8 +93,15 @@ export const useCustomersList = (props: CustomersListProps) => {
   };
 
   const listInputItems = useMemo(() => {
+    const statusArray = campaignCustomersResponse?.data?.data?.filter?.find(
+      (x) => x?.type === 'status'
+    );
+    const customerSegmentArray =
+      campaignCustomersResponse?.data?.data?.filter?.find(
+        (x) => x?.type === 'segments'
+      );
     let messages =
-      campaignCustomersResponse?.data?.data?.filter?.[0]?.options
+      statusArray?.options
         ?.map((x) => {
           return {
             id: x?.name,
@@ -106,7 +116,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             !(x?.id === CampaignMessageEnum.MESSAGE_SENT)
         ) ?? [];
     if (
-      campaignCustomersResponse?.data?.data?.filter?.[0]?.options?.some(
+      statusArray?.options?.some(
         (x) =>
           x?.name === CampaignMessageEnum.MESSAGE_SEEN ||
           x?.name === CampaignMessageEnum.MESSAGE_DELIVERED ||
@@ -122,6 +132,15 @@ export const useCustomersList = (props: CustomersListProps) => {
         },
       ];
     }
+
+    const customerSegments =
+      customerSegmentArray?.options?.map((x) => ({
+        id: x?.channelId ?? '',
+        text: x?.channelName ?? '',
+      })) ?? [];
+    const uniquecustomerSegments = Array.from(
+      new Map(customerSegments.map((obj) => [obj.id, obj])).values()
+    );
 
     return [
       {
@@ -150,6 +169,18 @@ export const useCustomersList = (props: CustomersListProps) => {
         secondaryOptionsHeader: 'SENT',
         secondaryOptions: messages,
       },
+      ...(!_.isEmpty(customerSegments)
+        ? [
+            {
+              key: ListInputItemOptions.customerSegments,
+              showDropdown: false,
+              expanded: true,
+              multiSelection: false,
+              textWithImage: false,
+              options: uniquecustomerSegments,
+            },
+          ]
+        : []),
     ];
   }, [campaignCustomersResponse]);
 
@@ -329,8 +360,8 @@ export const useCustomersList = (props: CustomersListProps) => {
           </div>
         ),
       impressions: item?.metric?.MESSAGE_SEEN ? renderTickIcon() : '-',
-      engaged: item?.metric?.ENGAGED ? renderTickIcon() : '-',
-      ordered: item?.metric?.ORDERED? renderTickIcon() : '-',
+      engaged: item?.metric?.engaged ? renderTickIcon() : '-',
+      ordered: item?.metric?.ordered ? renderTickIcon() : '-',
       roi: '-',
       actions: (
         <div

@@ -11,11 +11,15 @@
     margin: 0;
     border-bottom: 1px solid #d9d9d9;
     display: flex;
-    justify-content: space-between;
+    // justify-content: space-between;
     align-items: center;
     .tallyconnect_online {
-      padding: 0;
+      padding: 25px;
       margin: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
       ul {
         padding: 0;
         margin: 0;
@@ -43,8 +47,27 @@
               font-size: 0;
               border-radius: 20px;
             }
+            .offconnection{
+              width: 12px;
+              height: 12px;
+              display: inline-block;
+              background: #da705b;
+              font-size: 0;
+              border-radius: 20px;
+            }
             .onlineicon {
               background: #2abb7f;
+              padding: 4px;
+              border-radius: 4px;
+              width: 28px;
+              height: 28px;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              box-sizing: border-box;
+            }
+            .offlineicon{
+              background: #9b2f0b;
               padding: 4px;
               border-radius: 4px;
               width: 28px;
@@ -161,28 +184,55 @@
             opacity: 0.8;
           }
         }
-
-        .syncnow button {
-          border-radius: 4px;
-          background: #32a7e8;
-          height: 32px;
-          border: 0;
-          padding: 0 16px 0 42px;
-          color: #fff;
-          font-size: 12px;
-          line-height: 32px;
-          font-weight: 600;
-          cursor: pointer;
-          background-image: url(../../assets/svg/synchronize_btn.svg);
-          background-repeat: no-repeat;
-          background-position: 16px 54%;
-        }
       }
     }
   }
+
+  .syncnow button {
+    border-radius: 4px;
+    background: #32a7e8;
+    height: 32px;
+    border: 0;
+    padding: 0 16px 0 42px;
+    color: #fff;
+    font-size: 12px;
+    line-height: 32px;
+    font-weight: 600;
+    cursor: pointer;
+    background-image: url(../../assets/svg/synchronize_btn.svg);
+    background-repeat: no-repeat;
+    background-position: 16px 54%;
+  }
+
+  .refresh button {
+    border-radius: 4px;
+    background: #32a7e8;
+    height: 32px;
+    border: 0;
+    padding: 0 16px 0 42px;
+    color: #fff;
+    font-size: 12px;
+    line-height: 32px;
+    font-weight: 600;
+    cursor: pointer;
+    background-image: url(../../assets/svg/synchronize_btn.svg);
+    background-repeat: no-repeat;
+    background-position: 16px 54%;
+  }
+
+  .head_left{
+    text-align: left;
+    font-size: 14px;
+    padding-left: 20px;
+    border-bottom: 1px solid #d9d9d9;
+  }
+  
+
   .companies_list {
     padding: 16px 24px;
     margin: 0;
+    max-height: 600px;
+    overflow-y: auto;
     ul {
       padding: 0;
       margin: 0;
@@ -191,7 +241,7 @@
       flex-direction: column;
       gap: 16px;
       li {
-        padding: 20px;
+        padding: 12px;
         border: 1px solid #d9d9d9;
         display: flex;
         border-radius: 8px;
@@ -259,8 +309,8 @@
             display: flex;
             flex-direction: column;
             margin: 0;
-            width: 86px;
-            height: 84px;
+            width: 66px;
+            height: 64px;
             align-items: center;
             justify-content: center;
             position: relative;
@@ -285,8 +335,8 @@
             .custom-label::before {
               content: '';
               position: absolute;
-              left: 6%;
-              top: 18%;
+              left: 15%;
+              top: 27%;
               transform: translateY(-50%);
               width: 24px;
               height: 24px;
@@ -365,14 +415,13 @@
     margin-top: 10px;
     font-size: 16px;
   }
-
-  // /* Add spinner animation */
-  // @keyframes spin {
-  //   0% {
-  //     transform: rotate(0deg);
-  //   }
-  //   100% {
-  //     transform: rotate(360deg);
-  //   }
-  // }
+  td.nocompany_found {
+    text-align: center;
+    padding: 190px 0;
+    .icon {
+    display: block;
+    width: 30px;
+    margin: 0 auto;
+    }
+  }
 }

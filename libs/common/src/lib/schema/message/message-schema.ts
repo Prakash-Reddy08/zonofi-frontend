@@ -113,38 +113,60 @@ const messagePayloadSchema = (
     sType: messageTypeSchema.optional(),
     inviteId: z.string().optional(),
     conversation: z.object({ id: z.string() }).optional(),
+    campaignId: z.string().optional(),
   });
 
 export const messagePayload = z.union([
   messagePayloadSchema(orderMessageSchema.partial()).extend({
-    type: z.literal(MessageType.ORDER),
+    type: z.union([
+      z.literal(MessageType.ORDER),
+      z.literal(MessageType.TYPEBOT),
+    ]),
+    intent: z.literal(MessageType.ORDER).optional(),
   }),
   messagePayloadSchema(invoiceMessageSchema.partial()).extend({
-    type: z.literal(MessageType.INVOICE),
+    type: z.union([
+      z.literal(MessageType.INVOICE),
+      z.literal(MessageType.TYPEBOT),
+    ]),
+    intent: z.literal(MessageType.INVOICE).optional(),
   }),
   messagePayloadSchema(paymentMessageSchema.partial()).extend({
-    type: z.literal(MessageType.PAYMENT),
+    type: z.union([
+      z.literal(MessageType.PAYMENT),
+      z.literal(MessageType.TYPEBOT),
+    ]),
+    intent: z.literal(MessageType.PAYMENT).optional(),
   }),
   messagePayloadSchema(priceListMessageSchema).extend({
     type: z.literal(MessageType.PRICE_LIST),
+    intent: messageTypeSchema.optional(),
   }),
   messagePayloadSchema(invoiceListMessageSchema).extend({
     type: z.literal(MessageType.INVOICE_LIST),
+    intent: messageTypeSchema.optional(),
   }),
   messagePayloadSchema(campaignSchema).extend({
-    type: z.literal(MessageType.CAMPAIGN),
+    type: z.union([
+      z.literal(MessageType.CAMPAIGN),
+      z.literal(MessageType.TYPEBOT),
+    ]),
+    intent: z.literal(MessageType.CAMPAIGN).optional(),
   }),
   messagePayloadSchema(msgReferenceSchema).extend({
     type: z.union([
       z.literal(MessageType.FORWARD),
       z.literal(MessageType.ISSUE),
     ]),
+    intent: messageTypeSchema.optional(),
   }),
   messagePayloadSchema(z.undefined(), interactiveSchema).extend({
     type: z.literal(MessageType.INTERACTIVE),
+    intent: messageTypeSchema.optional(),
   }),
   messagePayloadSchema(z.undefined()).extend({
     type: messageTypeSchema,
+    intent: messageTypeSchema.optional(),
   }),
 ]);
 

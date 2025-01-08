@@ -5,6 +5,7 @@ import { Members } from './members/members';
 import { Footer } from './footer';
 import { useTabNavigation } from '../hooks/useTabNavigation';
 import { IFolderOption } from './about/components/creatable-folder-select';
+import { ChannelDetails } from '@zonofi/seller-rtk-store';
 
 export type IChannelDetails = {
   id: string;
@@ -12,25 +13,50 @@ export type IChannelDetails = {
   folder: IFolderOption;
   description: string;
   emojiId: string;
+  transactionType?: ChannelDetails['transactionType'];
 };
 interface TabNavigationProps {
   onCloseActionDrawer: () => void;
+  folderId: string;
+  selectedFolderOption: IFolderOption;
+  disableFolderOption: boolean;
+  tab: number;
+  setTab: React.Dispatch<React.SetStateAction<number>>;
+  setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
+  channelDetails: IChannelDetails;
 }
 export const TabNavigation: React.FC<TabNavigationProps> = ({
   onCloseActionDrawer,
+  folderId,
+  disableFolderOption,
+  selectedFolderOption,
+  channelDetails,
+  setChannelDetails,
+  setTab,
+  tab,
 }) => {
   const {
-    channelDetails,
-    setChannelDetails,
     footerLabel,
     showIcon,
     handleFooterBtnClick,
-    tab,
     selectedCustomerIds,
     setSelectedCustomerIds,
     selectedMemberIds,
     setSelectedMemberIds,
-  } = useTabNavigation({ onCloseActionDrawer });
+    refreshChannelData,
+    setRefreshChannelData,
+    addMembersResponse,
+    createChannelResponse,
+    clearSelectedMembers,
+  } = useTabNavigation({
+    channelDetails,
+    setChannelDetails,
+    setTab,
+    tab,
+    onCloseActionDrawer,
+    folderId,
+    tabs: [{ tabName: 'About' }, { tabName: 'Members' }],
+  });
 
   return (
     <>
@@ -38,8 +64,11 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
         <div className="tab-navigation-tabs">
           {tab === 0 ? (
             <About
+              folderId={selectedFolderOption.value.trim() || folderId}
               channelDetails={channelDetails}
               setChannelDetails={setChannelDetails}
+              disableFolderOption={disableFolderOption}
+              selectedFolderOption={selectedFolderOption}
             />
           ) : tab === 1 && channelDetails.id ? (
             <Members
@@ -48,6 +77,8 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
               setSelectedCustomerIds={setSelectedCustomerIds}
               selectedMemberIds={selectedMemberIds}
               setSelectedMemberIds={setSelectedMemberIds}
+              setRefreshChannelData={setRefreshChannelData}
+              refreshChannelData={refreshChannelData}
             />
           ) : null}
         </div>
@@ -57,12 +88,19 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
         selectedMemberIds.length > 0) && (
         <div className={`tab-navigation-footer ${tab === 0 && 'text-end'}`}>
           <Footer
-            label={footerLabel}
+            label={footerLabel || ''}
             onClick={handleFooterBtnClick}
             showIcon={showIcon}
             showText={tab === 1}
             selectedMemberIds={selectedMemberIds}
             selectedCustomerIds={selectedCustomerIds}
+            disablePrimaryBtn={!channelDetails.name.trim()}
+            isLoading={
+              tab === 0
+                ? createChannelResponse.isLoading
+                : addMembersResponse.isLoading
+            }
+            clearAction={clearSelectedMembers}
           />
         </div>
       )}

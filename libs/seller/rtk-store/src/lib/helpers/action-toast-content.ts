@@ -14,7 +14,9 @@ export type toastDataType = {
     | 'uploaded'
     | 'notified'
     | 'parsed'
-    | 'customers';
+    | 'customers'
+    | 'assigned'
+    | 'removed';
   entity:
     | 'folder'
     | 'channel'
@@ -28,7 +30,8 @@ export type toastDataType = {
     | 'price list'
     | 'campaign'
     | 'customers'
-    | 'products';
+    | 'products'
+    | 'segments';
   status?: MultiToastType;
 };
 

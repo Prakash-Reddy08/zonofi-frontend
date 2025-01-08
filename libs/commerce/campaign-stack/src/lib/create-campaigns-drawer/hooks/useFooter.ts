@@ -18,19 +18,7 @@ interface FooterProps {
 
 export const useFooter = (props: FooterProps) => {
   const { campaignData, currentStep, fileData, error, actionType } = props;
-  const {
-    campaignName,
-    campaignDescription,
-    fileError,
-    customersIds,
-    productsIds,
-    productView,
-    uploadFile,
-    startDate,
-    endDate,
-    startTime,
-    endTime,
-  } = campaignData;
+  const { customersIds, productsIds } = campaignData;
   const [openAddProductDrawer, setOpenAddProductDrawer] =
     useState<isOpenDrawerProps>({
       open: false,
@@ -45,18 +33,37 @@ export const useFooter = (props: FooterProps) => {
   const getPrimaryButtonStatus = () => {
     switch (currentStep) {
       case 'Details':
-        return _.isEmpty(error);
+        return (
+          _.isEmpty(error) &&
+          ((!_.isEmpty(fileData?.uri) &&
+            campaignData?.productView === 'LIST') ||
+            campaignData?.productView === 'GALLERY') &&
+          ((campaignData?.whatsAddEnabled &&
+            !_.isEmpty(campaignData?.postId) &&
+            !_.isEmpty(campaignData?.AddId)) ||
+            campaignData?.whatsAddEnabled === false) &&
+          !_.isEmpty(campaignData?.campaignName) &&
+          campaignData?.messages?.every((x) => !_.isEmpty(x?.value))
+        );
       case 'Products':
         return !isEmpty(productsIds);
       case 'Customers':
         return !isEmpty(customersIds);
       case 'Preview':
         return (
-          !isEmpty(startDate) &&
-          !isEmpty(endDate) &&
-          !isEmpty(startTime) &&
-          !isEmpty(endTime)
+          !campaignData?.scheduleEnable ||
+          (!(
+            !_.isEmpty(campaignData?.startDate) &&
+            _.isEmpty(campaignData?.endDate)
+          ) &&
+            !(
+              !_.isEmpty(campaignData?.endDate) &&
+              _.isEmpty(campaignData?.startDate)
+            ) &&
+            _.isEmpty(campaignData?.dateError))
         );
+      default:
+        return true;
     }
   };
 
@@ -64,6 +71,11 @@ export const useFooter = (props: FooterProps) => {
     actionType === CampaignActionType.CAMPAIGN_EDIT
       ? _.isEmpty(campaignData?.campaignName) ||
         _.isEmpty(campaignData?.campaignDescription) ||
+        !_.isEmpty(campaignData?.dateError) ||
+        campaignData?.messages?.some((x) => _.isEmpty(x?.value)) ||
+        (campaignData?.whatsAddEnabled
+          ? _.isEmpty(campaignData?.postId) || _.isEmpty(campaignData?.AddId)
+          : false) ||
         (_.isEmpty(fileData?.uri) &&
           _.isEmpty(campaignData.imageUri) &&
           campaignData.productView === 'LIST')

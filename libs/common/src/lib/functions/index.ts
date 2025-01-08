@@ -11,3 +11,4 @@ export * from './copy-text';
 export * from './get-name-initials';
 export * from './element-in-view-port';
 export * from './validation-rules';
+export * from './format-string';

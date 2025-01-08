@@ -7,6 +7,7 @@ import _ from 'lodash';
 import {
   RecentSearchTypes,
   dispatch,
+  getImageSearchKey,
   getSearchKey,
   updateRecentSearches,
   updateSearchKey,
@@ -34,6 +35,8 @@ interface AnimatedSearchBarProps {
   addHorizontalPadding?: boolean;
   searchParentViewStyle?: ViewStyle;
   hideVerticalSpace?: boolean;
+  showImageSearch?: boolean;
+  showBackIcon?: boolean;
 }
 
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -56,6 +59,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   addHorizontalPadding = true,
   searchParentViewStyle,
   hideVerticalSpace = false,
+  showImageSearch = false,
+  showBackIcon = false,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -70,6 +75,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
     }
   }, [search]);
   const searchedKey = useAppSelector(getSearchKey);
+  const imageSearchKey = useAppSelector(getImageSearchKey);
 
   return (
     <Animated.View
@@ -87,6 +93,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         onCancel={onPress}
         placeholder={placeholder}
         value={searchedKey ? searchedKey : ''}
+        imageSearchValue={imageSearchKey?.path}
         onCrossIconPress={() => {
           dispatch(updateSearchKey(''));
           onCrossIconPress?.();
@@ -124,6 +131,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         placeholderTextColor={placeholderTextColor}
         autoFocus={autoFocus}
         addHorizontalPadding={addHorizontalPadding}
+        showImageSearch={showImageSearch}
+        showBackIcon={showBackIcon}
       />
     </Animated.View>
   );

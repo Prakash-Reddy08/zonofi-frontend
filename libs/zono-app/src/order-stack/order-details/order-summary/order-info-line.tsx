@@ -3,6 +3,7 @@ import { colors, globalStyles } from '../../../styles';
 import { TouchableOpacity } from 'react-native';
 import { Text, View } from 'react-native';
 import { OrderTagChip } from './order-tag-chip';
+import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 interface OrderInfoLineProps {
   icon: JSX.Element;
@@ -23,6 +24,7 @@ export const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
   onPressTags,
 }) => {
   const extraTagsCount = tags?.length - TAGS_SHOW_COUNT;
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   return (
     <View style={[globalStyles.flexRow, globalStyles.gap8]}>
       {icon}
@@ -44,6 +46,7 @@ export const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
               globalStyles.flexWrap,
             ]}
             onPress={onPressTags}
+            disabled={isDistributor}
           >
             {tags
               .slice(

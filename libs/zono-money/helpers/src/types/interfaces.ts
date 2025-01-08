@@ -87,11 +87,12 @@ export interface OrderData {
   poNumber: string;
   userType: string;
   totalQuantity: number;
+  poFileIds?: string[];
 }
 
 export interface OrderDataLine {
   sequence: string | number;
-  orderId?: number;
+  orderId: number;
   orderLineId?: number;
   poFileLineId?: string;
   skuCode: string;
@@ -119,6 +120,7 @@ export interface OrderDataLine {
   taxCategory?: string;
   moqError?: boolean;
   productImage?: string;
+  isLoading?: boolean;
 }
 
 export type DiscountType = 'percent' | 'direct';

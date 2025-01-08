@@ -46,7 +46,7 @@
   &-footer {
     display: flex;
     justify-content: space-between;
-    padding: 8px;
+    padding: 14px;
     padding-right: 24px;
     background-color: white;
   }
@@ -174,12 +174,12 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  background-color: #d9d9d9;
+  background-color: #ECF0F4;
   .campaign-template-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 16px;
+    padding: 12px 16px;
     .campaign-template-header-right {
       display: flex;
       align-items: center;
@@ -205,80 +205,91 @@
       background-color: #ceeaf9;
     }
   }
-  .campaign-template-list {
-    display: flex;
-    flex-wrap: wrap;
+  .campaign-template-list-container {
     overflow-y: scroll;
     margin: 16px;
+    margin-top: 0px;
+    display: flex;
+    flex-direction: row;
     justify-content: space-between;
-    height: 85vh;
-    .campaign-template-list-item {
-      border-radius: 12px;
-      border: 1px solid #d9d9d9;
-      background: #fff;
-      padding: 12px 8px;
+    .campaign-template-list {
+      display: flex;
+      flex-direction: column;
+      height: 85vh;
+      flex: 1 1 calc(30.5% - 20px);
       width: 30.5%;
-      height: 240px;
-      max-height: 240px;
-      margin-bottom: 12px;
-      overflow: hidden;
-      transition: max-height 0.9s ease, height 0.9s ease;
-      cursor: pointer;
-      .campaign-template-list-item-card {
-        background: #dbfbbd;
-        border: 1px solid #dbe2cb;
-        border-radius: 8px;
-        .campaign-template-list-item-header {
-          margin: 4px;
-          height: 89px;
-          background-size: cover;
-          background-repeat: no-repeat;
-        }
-        .campaign-template-list-item-content {
-          padding: 8px;
-        }
-      }
-      .campaign-template-list-item-carousel {
-        background: #f0f0f0;
-        padding: 4px;
-        border-radius: 8px;
-        border: 1px solid #dbe2cb;
-
-        .campaign-template-list-item-header {
-          background: #dbfbbd;
-          border: 1px solid #dbe2cb;
-          border-radius: 12px;
-          padding: 8px;
-          border-bottom-left-radius: 0px;
-          margin-bottom: 4px;
-        }
-        .campaign-template-list-item-product-list {
-          display: flex;
-          overflow: scroll;
-
-          .campaign-template-list-item-product {
-            width: 136px;
-            border: 1px solid #d9d9d9;
-            background: #fff;
-            height: auto;
-            margin-right: 8px;
-            .campaign-template-list-item-product-img {
+      max-width: 32.5%;
+      .campaign-template-list-item {
+        border-radius: 12px;
+        box-shadow: 1px 1px 1px 0px rgba(0, 0, 0, 0.16);
+        background: #fff;
+        padding: 12px 8px;
+        margin-bottom: 16px;
+        height: max-content;
+        box-sizing: border-box;
+        white-space: pre-wrap;
+        cursor: pointer;
+        .campaign-template-list-item-card {
+          background: #E6F0FF;
+          box-shadow: 1px 1px 1px 0px rgba(0, 0, 0, 0.16);
+          border-radius: 8px;
+          .campaign-template-list-item-normal {
+            .campaign-template-list-item-header {
               margin: 4px;
-              width: 118px;
-              height: 105px;
+              height: 100px;
+              width: 97%;
+              object-position: center;
+              object-fit: cover;
             }
-            .campaign-template-list-item-product-content {
-              padding: 8px;
+            .campaign-template-list-item-normal-content {
+              .campaign-template-list-item-content {
+                padding: 8px;
+              }
+            }
+          }  
+        }
+        .campaign-template-list-item-carousel {
+  
+          .campaign-template-list-item-header {
+            background: #E6F0FF;
+            border-radius: 12px;
+            padding: 8px;
+            border-bottom-left-radius: 0px;
+            margin-bottom: 6px;
+            box-shadow: 1px 1px 1px 0px rgba(0, 0, 0, 0.16);
+          }
+          .campaign-template-list-item-product-list {
+            display: flex;
+            overflow: scroll;
+  
+            .campaign-template-list-item-product {
+              min-width: 160px;
+              border: 1px solid #d9d9d9;
+              background: #fff;
+              height: auto;
+              margin-right: 8px;
+              display: flex;
+              flex-direction: column;
+              border-radius: 8px;
+              .campaign-template-list-item-product-img {
+                margin: 4px;
+                width: 118px;
+                height: 89px;
+                align-self: center;
+              }
+              .campaign-template-list-item-product-content {
+                padding: 8px;
+              }
             }
           }
         }
       }
-    }
-    .campaign-template-list-item:hover {
-      height: auto;
-      max-height: 500px;
+      .campaign-template-list-item:hover {
+        border: 2px solid #32A7E8;
+      }
     }
   }
+
 }
 
 .campaign-customer-list {
@@ -307,7 +318,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: 80%;
+    width: 92%;
     margin-left: 10px;
     overflow-wrap: anywhere;
     height: max-content;

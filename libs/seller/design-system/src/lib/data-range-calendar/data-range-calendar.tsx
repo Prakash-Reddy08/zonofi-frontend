@@ -282,6 +282,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
               });
             }}
           >
+            
             <Text
               style={{
                 paddingLeft: 25,

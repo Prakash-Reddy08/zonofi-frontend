@@ -14,6 +14,7 @@ import {
   writeFileSync,
 } from 'fs';
 import * as path from 'path';
+import * as xml2js from 'xml2js';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -168,7 +169,7 @@ export default class App {
       App.mainWindow.loadURL(
         format({
           pathname: join(__dirname, '..', rendererAppName, 'index.html'),
-          protocol: 'file:',
+          protocol: 'file:',  
           slashes: true,
         })
       );
@@ -181,6 +182,8 @@ export default class App {
     // so this class has no dependencies. This
     // makes the code easier to write tests for
 
+    const parser = new xml2js.Parser();
+
     App.BrowserWindow = browserWindow;
     App.application = app;
 
@@ -188,71 +191,172 @@ export default class App {
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
 
-    ipcMain.handle('getVouchers', async (event, { hostname, xmlReqData }) => {
-      if (!xmlReqData) {
-        return;
-      }
-      try {
-        const response = await axios.post(hostname, xmlReqData, {
-          headers: {
-            'Content-Type': 'application/xml',
-          },
-        });
+    ipcMain.handle(
+      'getVouchers',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
 
-        if (response?.data) {
-          return response?.data;
+          console.log('hostname: ', hostname);
+          if (response?.data) {
+            parser.parseString(response?.data, (err, result) => {
+              if (err) {
+                console.error('Error parsing XML:', err);
+                return;
+              }
+
+              // Navigate to the VOUCHER nodes
+              const vouchers =
+                result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]
+                  ?.VOUCHER;
+
+              // console.log('vouchers: ', vouchers);
+
+              if (vouchers) {
+                // Extract all ALTERID values
+                const alterIds = vouchers.map((voucher) => {
+                  return parseInt(voucher?.ALTERID?.[0]?._, 10);
+                });
+
+                console.log('Voucher ALTERID Values:', alterIds);
+
+                // Find the maximum ALTERID
+                const maxAlterId = Math.max(...alterIds);
+                console.log('Highest ALTERID:', maxAlterId);
+
+                const savedPreferences = loadPreferences();
+
+                if (
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
+                  savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] <
+                    maxAlterId
+                ) {
+                  savePreferences({
+                    ...savedPreferences,
+                    TEMP_VOUCHERS_ALTERID: {
+                      ...savedPreferences.TEMP_VOUCHERS_ALTERID,
+                      [workspaceId]: maxAlterId,
+                    },
+                  });
+                }
+              }
+            });
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching vouchers data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    const getLatestAlterIdAndUpdate = (
+      type: string,
+      data: any,
+      workspaceId: string
+    ) => {
+      parser.parseString(data, (err, result) => {
+        if (err) {
+          console.error('Error parsing XML:', err);
+          return;
         }
 
-        return null;
-      } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
-        return error;
-      }
-    });
+        // console.log('result: ', result);
 
-    ipcMain.handle('getCustomers', async (event, { hostname, xmlReqData }) => {
-      if (!xmlReqData) {
-        return;
-      }
-      try {
-        const response = await axios.post(hostname, xmlReqData, {
-          headers: {
-            'Content-Type': 'application/xml',
-          },
-        });
+        const ledgerItems =
+          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
 
-        if (response?.data) {
-          return response?.data;
+        if (ledgerItems) {
+          // Extract all ALTERID values and convert to numbers
+          const alterIds = ledgerItems?.map((item) => {
+            return parseInt(item?.ALTERID?.[0]?._, 10);
+          });
+
+          console.log('Product - Customer ALTERID Values:', alterIds);
+
+          // Find the highest ALTERID
+          const latestAlterId = Math.max(...alterIds);
+          console.log('productAlterid', latestAlterId);
+
+          const savedPreferences = loadPreferences();
+
+          if (
+            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID ||
+            savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] <
+              latestAlterId
+          ) {
+            savePreferences({
+              ...savedPreferences,
+              TEMP_PRODUCT_CUSTOMER_ALTERID: {
+                ...savedPreferences.TEMP_PRODUCT_CUSTOMER_ALTERID,
+                [workspaceId]: latestAlterId,
+              },
+            });
+          }
         }
+      });
+    };
 
-        return null;
-      } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
-        return error;
-      }
-    });
-
-    ipcMain.handle('getStockItems', async (event, { hostname, xmlReqData }) => {
-      if (!xmlReqData) {
-        return;
-      }
-      try {
-        const response = await axios.post(hostname, xmlReqData, {
-          headers: {
-            'Content-Type': 'application/xml',
-          },
-        });
-
-        if (response?.data) {
-          return response?.data;
+    ipcMain.handle(
+      'getCustomers',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
         }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
 
-        return null;
-      } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
-        return error;
+          if (response?.data) {
+            getLatestAlterIdAndUpdate('LEDGER', response?.data, workspaceId);
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching ledger data from Tally:', error);
+          return error;
+        }
       }
-    });
+    );
+
+    ipcMain.handle(
+      'getStockItems',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            getLatestAlterIdAndUpdate('STOCKITEM', response?.data, workspaceId);
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching stockitem data from Tally:', error);
+          return error;
+        }
+      }
+    );
 
     ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
@@ -265,20 +369,49 @@ export default class App {
           },
         });
 
-        console.log('response: ', response);
-
         if (response?.data) {
-          return response?.data;
+          return {
+            data: response?.data,
+            preferencesFilePath: preferencesFile,
+          };
         }
 
         return null;
       } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
+        console.error('Error fetching companies data from Tally:', error);
         return error;
       }
     });
 
-    ipcMain.handle('getActiveCompanies', async (event, { hostname, xmlReqData }) => {
+    ipcMain.handle(
+      'getActiveCompanies',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error(
+            'Error fetching Active Companies data from Tally:',
+            error
+          );
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle('getInvoices', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
         return;
       }
@@ -289,18 +422,44 @@ export default class App {
           },
         });
 
-        console.log('response: ', response);
-
         if (response?.data) {
           return response?.data;
         }
 
         return null;
       } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
+        console.error(
+          'Error fetching Active Companies data from Tally:',
+          error
+        );
         return error;
       }
     });
+
+    ipcMain.handle(
+      'getCustomerGroups',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching Active Companies data from Tally:', error);
+          return error;
+        }
+      }
+    );
 
     // Handler for folder selection
     ipcMain.handle('selectFolder', async () => {
@@ -335,18 +494,18 @@ export default class App {
       return Buffer.from(arrayBuffer).toString('base64');
     }
 
-    // Handler for processing files
     ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
       console.log('folderPath: ', folderPath);
       try {
         const files = readdirSync(folderPath).filter((file) =>
-          file.endsWith('.csv')
+          ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
         );
         console.log('files: ', files);
         if (files.length === 0) {
           return {
             success: false,
-            message: 'No CSV files found in the selected folder.',
+            message:
+              'No supported files (CSV, XLS, XLSX) found in the selected folder.',
             files: null,
           };
         }
@@ -363,13 +522,21 @@ export default class App {
               const blob = await convertToBlob(uploadedFile);
               const base64Content = await blobToBase64(blob); // Convert Blob to Base64
               console.log('Blob: ', blob);
-              console.log('base64Content: ', base64Content);
+              // console.log('base64Content: ', base64Content);
+
+              const extension = file.split('.').pop()?.toLowerCase();
+              const fileType =
+                extension === 'csv'
+                  ? 'text/csv'
+                  : extension === 'xls' || extension === 'xlsx'
+                  ? 'application/vnd.ms-excel'
+                  : 'unknown';
+
               return {
                 fileName: file,
                 base64Content,
-                fileType: 'text/csv',
+                fileType,
               };
-              // return blob; // Return blob to be added to temp
             } catch (error) {
               console.error('Error creating blob:', error);
               return null; // Handle or ignore individual file errors
@@ -377,31 +544,10 @@ export default class App {
           })
         );
 
-        // // Upload and process files
-        // for (const file of files) {
-        //   const filePath = path.join(folderPath, file);
-        //   const fileContent = createReadStream(filePath, 'utf-8');
-
-        //   // Upload file content to API
-        //   // await axios.post(apiUrl, { fileName: file, content: fileContent });
-        //   console.log('file: ', file);
-        //   console.log('fileContent: ', fileContent);
-
-        //   // Move file to backup folder
-        //   const backupFolder = path.join(folderPath, 'backup');
-        //   if (!existsSync(backupFolder)) {
-        //     mkdirSync(backupFolder);
-        //   }
-        //   const newPath = path.join(backupFolder, file);
-        //   renameSync(filePath, newPath);
-        // }
-
-        console.log('temp: ', temp);
-
         return {
           success: true,
           message: 'Files processed and uploaded successfully.',
-          files: temp,
+          files: temp.filter((file) => file !== null),
         };
       } catch (error) {
         console.error('Error processing files:', error);
@@ -415,28 +561,35 @@ export default class App {
 
     ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
+        // Filter for supported file types: .csv, .xls, .xlsx
         const files = readdirSync(folderPath).filter((file) =>
-          file.endsWith('.csv')
+          ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
         );
         console.log('files: ', files);
         if (files.length === 0) {
           return {
             success: false,
-            message: 'No CSV files found in the selected folder.',
+            message:
+              'No supported files (CSV, XLS, XLSX) found in the selected folder.',
           };
         }
 
         // Upload and process files
         for (const file of files) {
           const filePath = path.join(folderPath, file);
-
+          console.log('filepath', filePath);
           // Move file to backup folder
           const backupFolder = path.join(folderPath, 'backup');
           if (!existsSync(backupFolder)) {
             mkdirSync(backupFolder);
           }
           const newPath = path.join(backupFolder, file);
-          renameSync(filePath, newPath);
+          try {
+            renameSync(filePath, newPath);
+            console.log(`Moved file: ${file} to ${newPath}`);
+          } catch (error) {
+            console.error(`Error moving file ${file}:`, error);
+          }
         }
 
         return {
@@ -476,6 +629,51 @@ export default class App {
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
       return true;
+    });
+
+    ipcMain.handle('setAlterId1', (event, { workspaceId }) => {
+      console.log('called setAlterId');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      if (
+        savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID &&
+        savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId]
+      ) {
+        console.log(
+          'savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID: ',
+          savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID
+        );
+        savePreferences({
+          ...savedPreferences,
+          PRODUCT_CUSTOMER_ALTERID: {
+            ...savedPreferences.PRODUCT_CUSTOMER_ALTERID,
+            [workspaceId]:
+              savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId],
+          },
+        });
+      }
+    });
+    ipcMain.handle('setAlterId2', (event, { workspaceId }) => {
+      console.log('called setAlterId');
+      const savedPreferences = loadPreferences();
+      if (
+        savedPreferences?.TEMP_VOUCHERS_ALTERID &&
+        savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId]
+      ) {
+        console.log(
+          'savedPreferences?.TEMP_VOUCHERS_ALTERID: ',
+          savedPreferences?.TEMP_VOUCHERS_ALTERID
+        );
+        savePreferences({
+          ...savedPreferences,
+          VOUCHERS_ALTERID: {
+            ...savedPreferences.VOUCHERS_ALTERID,
+            [workspaceId]: savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId],
+          },
+        });
+      }
     });
   }
 }

@@ -11,9 +11,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { FetchMessagesResponse } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getPresignedUrl, groupMessagesByDay } from '../functions';
 import { usePrevious, useSetMessageStatus } from '../hooks';
+import { isEmpty } from 'lodash';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;
@@ -69,6 +70,22 @@ export const useMessageListCore = ({
     Record<string, boolean>
   >({});
   const [fetchingMessages, setFetchingMessages] = useState(false);
+
+  const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
+    const gMsgs = groupMessagesByDay(messages);
+    const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
+      .filter(([_, msgList]) =>
+        msgList.some(({ actions }) =>
+          isEmpty(Object.keys(actions?.['deleted'] || {}))
+        )
+      )
+      .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
+        acc.push(...v);
+        acc.push(k);
+        return acc;
+      }, []);
+    return msgs;
+  }, [messages]);
 
   const toBottom = () => {
     setUnreadMessages(0);
@@ -171,7 +188,7 @@ export const useMessageListCore = ({
     setScrolledBottom,
     unreadMessages,
     setUnreadMessages,
-    messages: groupMessagesByDay(messages),
+    groupedMessages,
     initMessagesLoaded,
     fetchHistory,
     fetchingMessages,

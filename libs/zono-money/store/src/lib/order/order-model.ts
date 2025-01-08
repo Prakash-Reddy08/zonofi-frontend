@@ -185,6 +185,15 @@ export interface POLineData {
   taxCategory?: string;
   errorMessage?: string;
   poFileId?: string;
+
+  lineDiscount: LineDiscount;
+  promotions: any[];
+  assetUrls: {
+    filename: string;
+    redirectUrl: string;
+  }[];
+  freeQuantity: number;
+  promotionName: string;
 }
 
 export interface PoFile {
@@ -786,4 +795,34 @@ export interface POFileDetailsByIdResponse {
     taxCategory: string;
   }[];
   freeQuantity: number;
+}
+
+export interface GetCartRequest {
+  workspaceId: string;
+  params: {
+    sellerWorkspaceId: string;
+    customerId: string;
+    includeActiveOrders?: boolean;
+    includeInvoice?: boolean;
+    includeInvoiceLines?: boolean;
+    includeOrderInvoices?: boolean;
+    includeSummary?: boolean;
+    importSource?: 'manual' | 'upload' | 'whatsapp';
+  };
+}
+
+export interface GetCartSummaryRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+}
+
+export interface GetCartSummaryResponse {
+  totalFreeQuantity: number;
+  totalSKUCount: number;
+  grossOrderValue: number;
+  totalDiscount: number;
+  totalTax: number;
+  totalItemsCount: number;
+  totalOrderValue: number;
+  grossOrderNumber: number;
 }

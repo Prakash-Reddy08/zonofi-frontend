@@ -4,50 +4,63 @@ import {
   ChannelTypeEnum,
   EntityType,
   ListInputItemOptions,
+  TreeInputItemOptions,
+  dispatch,
   getWorkspaceId,
   store,
+  updateFilterLoader,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef, useEffect } from 'react';
 import { FeedsModal } from '../bottom-navigation-stack';
 import { RNSmartFilter } from '../smart-filter';
-import { ThreadScreenModalRef, ThreadsTab } from '../types';
+import { ThreadScreenModalRef } from '../types';
+import { useNavigation } from '@react-navigation/native';
+import { ChannelCustomType } from '@zonofi/chats-common';
 
 interface ThreadsModalGroupProps {
-  isSales: boolean;
-  navigation: any;
-  selectedTab: number;
+  selectedTab: ChannelCustomType;
 }
 
 export const ThreadsModalGroup = forwardRef(
   (props: ThreadsModalGroupProps, ref: Ref<ThreadScreenModalRef>) => {
-    const { isSales, navigation, selectedTab } = props;
+    const { selectedTab } = props;
 
+    const navigation = useNavigation();
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<BottomSheetModal>(null);
 
-    const [fetchThreadFilters] = useGetThreadFiltersMutation();
+    const [fetchThreadFilters, threadFiltersResponse] =
+      useGetThreadFiltersMutation();
     const workspaceId = getWorkspaceId(store.getState());
 
     useEffect(() => {
+      dispatch(updateFilterLoader(true));
       const channelType =
-        selectedTab === ThreadsTab.CUSTOMER
+        selectedTab === 'customerthread'
           ? 'C'
-          : selectedTab === ThreadsTab.ISSUE
+          : selectedTab === 'issuethread'
           ? ChannelTypeEnum.ISSUETHREAD
           : ChannelTypeEnum.GROUPTHREAD;
-      if (selectedTab !== ThreadsTab.CHANNEL) {
-        fetchThreadFilters({
-          workspaceId,
-          body: {
-            channelType,
-          },
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-        });
-      }
+
+      fetchThreadFilters({
+        workspaceId,
+        body: {
+          channelType,
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
     }, [selectedTab]);
+
+    useEffect(() => {
+      if (threadFiltersResponse.isSuccess && threadFiltersResponse.data) {
+        dispatch(updateFilterLoader(false));
+      } else if (threadFiltersResponse.isError) {
+        dispatch(updateFilterLoader(false));
+      }
+    }, [threadFiltersResponse]);
 
     React.useImperativeHandle(ref, () => ({
       onShowFeedsModal: () => feedsModalRef?.current?.present(),
@@ -56,18 +69,29 @@ export const ThreadsModalGroup = forwardRef(
 
     const listInputItemOptions = React.useMemo(
       () =>
-        selectedTab === ThreadsTab.CUSTOMER
+        selectedTab === 'customerthread'
           ? [
               ListInputItemOptions.threadCfa,
               ListInputItemOptions.threadTeamMembers,
               ListInputItemOptions.threadStatus,
               ListInputItemOptions.threadDivision,
             ]
-          : selectedTab === ThreadsTab.ISSUE
+          : selectedTab === 'issuethread'
           ? [
               ListInputItemOptions.issueType,
               ListInputItemOptions.customers,
               ListInputItemOptions.threadTeamMembers,
+            ]
+          : [],
+      [selectedTab]
+    );
+
+    const treeInputItemOptions = React.useMemo(
+      () =>
+        selectedTab === 'customerthread'
+          ? [
+              TreeInputItemOptions.threadRoutes,
+              TreeInputItemOptions.threadSegments,
             ]
           : [],
       [selectedTab]
@@ -84,6 +108,7 @@ export const ThreadsModalGroup = forwardRef(
           ref={filterRef}
           booleanInputItemOptions={[BooleanInputItemOptions.UnreadMessages]}
           listInputItemOptions={listInputItemOptions}
+          treeInputItemOptions={treeInputItemOptions}
         />
       </>
     );

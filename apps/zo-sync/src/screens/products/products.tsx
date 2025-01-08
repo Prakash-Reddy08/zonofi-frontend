@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './products.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
+import Pagination from '../pagination/pagination';
 import {
   getSelectedErpType,
   getUserData,
@@ -11,11 +12,13 @@ import {
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
+import Popup from 'reactjs-popup';
 
 interface Product {
   sku: string;
   name: string;
   company: string;
+  sellerprice: string;
   status: ListErpUploadsStatus;
 }
 
@@ -29,12 +32,107 @@ export const Products = () => {
   const [selectedId, setSelectedId] = useState<string>('');
   const workspaceId = useAppSelector(getWorkspaceId);
   const erpSystemCode = useAppSelector(getSelectedErpType);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
   const [products, setProducts] = useState<Product[]>(() => {
     const savedProducts = sessionStorage.getItem('products');
     return savedProducts ? JSON.parse(savedProducts) : [];
   });
+  const popupRef = useRef<any>(null);
+
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'failed' | 'successful'
+  >('all');
+  const [showFilter, setShowFilter] = useState(false);
+  const [tempStatusFilter, setTempStatusFilter] = useState<
+    'all' | 'failed' | 'successful'
+  >('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const pageSize = 10; 
+
+  useEffect(() => {
+    fetchBatchDetails(currentPage);
+  }, [currentPage, selectedId, erpSystemCode, sellerWorkspaceId]);
+
+  const fetchBatchDetails = (page: number) => {
+    setLoading(true);
+
+    getUploadBatchDetails({
+      params: {
+        pageNo: page,
+        pageSize: 10,
+        ...(erpSystemCode && { erpSystemCode }),
+        entity: 'PRODUCT_MASTER',
+        ...(selectedId && { erpSyncBatchId: selectedId }),
+        sellerWorkspaceId,
+      },
+    })
+      .then((response: any) => {
+        if (response?.data?.records?.length) {
+          const startIndex = (currentPage - 1) * pageSize; 
+          const mappedProducts: Product[] = response.data.records.map(
+            (item: any,index: number) => ({
+              sno: startIndex + index + 1,
+              sku: item?.parentSku || '-',
+              name: item?.name || '-',
+              sellerprice: item?.productVariants_listPrice || '-',
+              status: item?.upload_status || '-',
+            })
+          );
+          setProducts(mappedProducts);
+          setTotalPages(Math.ceil(response.data.totalRecords / 10));
+        } else {
+          setProducts([]);
+        }
+      })
+      .catch(() => {
+        setProducts([]);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+
+  const applyFilter = () => {
+    setStatusFilter(tempStatusFilter);
+    setShowFilter(false);
+    if (popupRef.current) {
+      popupRef.current.close();
+    }
+  };
+
+  const clearFilter = () => {
+    setTempStatusFilter('all');
+    setStatusFilter('all');
+    if (popupRef.current) {
+      popupRef.current.close();
+    }
+  };
+
+  const filteredProductRecords = products.filter((ledger) => {
+    if (statusFilter === 'all') return true;
+    if (statusFilter === 'failed')
+      return ledger.status === ListErpUploadsStatus.FAILED;
+    if (statusFilter === 'successful')
+      return ledger.status === ListErpUploadsStatus.SUCCESSFUL;
+    return true;
+  });
+
+  useEffect(() => {
+    const updateOnlineStatus = () => {
+      setIsOnline(navigator.onLine);
+    };
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    return () => {
+      window.removeEventListener('online', updateOnlineStatus);
+      window.removeEventListener('offline', updateOnlineStatus);
+    };
+  }, []);
 
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
@@ -66,7 +164,7 @@ export const Products = () => {
             COLUMN MAPPING FOUND
           </span>
         );
-        case ListErpUploadsStatus.ANALYSED:
+      case ListErpUploadsStatus.ANALYSED:
         return (
           <span
             style={{
@@ -92,20 +190,6 @@ export const Products = () => {
             }}
           >
             PREPARING
-          </span>
-        );
-      case ListErpUploadsStatus.CONFIRMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            CONFIRMED
           </span>
         );
       case ListErpUploadsStatus.PROCESSING:
@@ -136,6 +220,20 @@ export const Products = () => {
             READY TO PROCESS
           </span>
         );
+      case ListErpUploadsStatus.TRANSFORMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            TRANSFORMED
+          </span>
+        );
       case ListErpUploadsStatus.COMPLETED:
         return (
           <span
@@ -148,6 +246,48 @@ export const Products = () => {
             }}
           >
             COMPLETED
+          </span>
+        );
+      case ListErpUploadsStatus.CONFIRMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            CONFIRMED
+          </span>
+        );
+      case ListErpUploadsStatus.SENTTOQUEUE:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.SKIPPED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#8A2BE21A',
+              borderRadius: 4,
+              color: '#8A2BE2',
+              fontSize: 10,
+            }}
+          >
+            SKIPPED
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -164,20 +304,20 @@ export const Products = () => {
             FAILED
           </span>
         );
-        case ListErpUploadsStatus.TRANSFORMED:
-          return (
-            <span
-              style={{
-                padding: '4px 7px',
-                backgroundColor: '#c936311a',
-                borderRadius: 4,
-                color: '#c93631',
-                fontSize: 10,
-              }}
-            >    
-            TRANSFORMED        
-            </span>
-          );
+      case ListErpUploadsStatus.SUCCESSFUL:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            SUCCESSFUL
+          </span>
+        );
       default:
         return <>-</>;
     }
@@ -189,19 +329,24 @@ export const Products = () => {
 
       getUploadBatchDetails({
         params: {
+          pageNo: currentPage,
+          pageSize: 10,
           ...(erpSystemCode && { erpSystemCode }),
           entity: 'PRODUCT_MASTER',
-          erpSyncBatchId: selectedId,
+          ...(selectedId && { erpSyncBatchId: selectedId }),
           sellerWorkspaceId,
         },
       })
         .then((response: any) => {
+          const startIndex = (currentPage - 1) * pageSize;
           if (response?.data?.records?.length) {
             const mappedProducts: Product[] = response.data.records.map(
-              (item: any) => ({
-                sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
-                name: item?.name || 'N/A',
-                status: item?.upload_status || 'N/A',
+              (item: any,index:number) => ({
+                sno: startIndex + index + 1,
+                sku: item?.parentSku || '-',
+                name: item?.name || '-',
+                sellerprice: item?.productVariants_listPrice || '-',
+                status: item?.upload_status || '-',
               })
             );
             setProducts(mappedProducts);
@@ -260,6 +405,8 @@ export const Products = () => {
     try {
       const response: any = await getUploadBatchDetails({
         params: {
+          pageNo: 1,
+          pageSize: 40,
           ...(erpSystemCode && { erpSystemCode }),
           entity: 'PRODUCT_MASTER',
           erpSyncBatchId: selectedId,
@@ -268,11 +415,14 @@ export const Products = () => {
       });
 
       if (response?.data?.records?.length) {
+        const startIndex = (currentPage - 1) * pageSize;
         const mappedProducts: Product[] = response.data.records.map(
-          (item: any) => ({
-            sku: item?.mapping_suggested?.[0]?.sku || 'N/A',
-            name: item?.name || 'N/A',
-            status: item?.upload_status || 'N/A',
+          (item: any, index:number) => ({
+            sno: startIndex + index + 1,
+            sku: item?.parentSku || '-',
+            name: item?.name || '-',
+            sellerprice: item?.productVariants_listPrice || '-',
+            status: item?.upload_status || '-',
           })
         );
         setProducts(mappedProducts);
@@ -308,10 +458,13 @@ export const Products = () => {
               </li>
               <li>
                 <a href="/">
-                  <span className="onlineicon">
-                    <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                  <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
+                    <img
+                      src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
+                      alt={isOnline ? 'Online Icon' : 'Offline Icon'}
+                    />
                   </span>
-                  Online
+                  {isOnline ? 'Online' : 'Offline'}
                 </a>
               </li>
             </ul>
@@ -341,7 +494,67 @@ export const Products = () => {
       <div className="product_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{products.length} products found</p>
+            <p>{filteredProductRecords.length} Products Found</p>
+          </div>
+          <div className='filter'>
+            <Popup
+              ref={popupRef}
+              trigger={
+                <div className="icons">
+                  <img
+                    width={50}
+                    height={30}
+                    src={ZO_SVGS.FilterNew}
+                    alt="Filter Icon"
+                  />
+                </div>
+              }
+              position="bottom right"
+              closeOnDocumentClick
+              on="click"
+              arrow={false}
+              contentStyle={{
+                borderRadius: '10px',
+                padding: '15px',
+                width: '250px',
+                boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
+              }}
+            >
+              <div className="popupfilter">
+                <div className="popup-header">
+                  <span className="filter-title">FILTERS</span>
+                  <span className="clear-filters" onClick={clearFilter}>
+                    Clear Filter
+                  </span>
+                </div>
+
+                <div className="popup-content">
+                  <label>
+                    <input
+                      type="radio"
+                      value="successful"
+                      checked={tempStatusFilter === 'successful'}
+                      onChange={() => setTempStatusFilter('successful')}
+                    />
+                    Successful
+                  </label>
+                  <label>
+                    <input
+                      type="radio"
+                      value="failed"
+                      checked={tempStatusFilter === 'failed'}
+                      onChange={() => setTempStatusFilter('failed')}
+                    />
+                    Failed
+                  </label>
+                </div>
+                <div className="popup-footer">
+                  <button className="apply-filters-btn" onClick={applyFilter}>
+                    Apply Filter
+                  </button>
+                </div>
+              </div>
+            </Popup>
           </div>
           <div className="right">
             <select
@@ -356,9 +569,7 @@ export const Products = () => {
               {dropdownOptions.length > 0 ? (
                 dropdownOptions.map((option, index) => (
                   <option key={index} value={option.id}>
-                    {`ID: ${option.id} | Created At: ${new Date(
-                      option.createdAt
-                    ).toLocaleString()}`}
+                    {`ID: ${option.id} | Created At: ${option.createdAt}`}
                   </option>
                 ))
               ) : (
@@ -366,8 +577,12 @@ export const Products = () => {
               )}
             </select>
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(page) => setCurrentPage(page)}
+          />
         </div>
-
         <div className="product_list">
           <table>
             <thead>
@@ -375,6 +590,7 @@ export const Products = () => {
                 <th style={{ paddingLeft: '20px' }}>S.No</th>
                 <th>Product Name</th>
                 <th>SKU</th>
+                <th>Seller Price</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -391,20 +607,21 @@ export const Products = () => {
               </tbody>
             )}
 
-            {!loading && products.length > 0 && (
+            {!loading && filteredProductRecords.length > 0 && (
               <tbody>
-                {products.map((product, index) => (
+                {filteredProductRecords.map((product, index) => (
                   <tr key={product.sku}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                     <td style={{ fontWeight: 600 }}>{product.name}</td>
                     <td>{product.sku}</td>
+                    <td>{product.sellerprice}</td>
                     <td>{getStatusTag(product.status)}</td>
                   </tr>
                 ))}
               </tbody>
             )}
 
-            {!loading && products.length === 0 && (
+            {!loading && filteredProductRecords.length === 0 && (
               <tbody>
                 <tr>
                   <td className="noproduct_found" colSpan={5}>

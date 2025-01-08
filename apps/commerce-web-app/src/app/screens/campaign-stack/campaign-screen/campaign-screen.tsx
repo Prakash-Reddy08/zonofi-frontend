@@ -56,8 +56,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     successModal,
     setSuccessModal,
     campaignId,
-    actionType, 
-    setActionType
+    actionType,
+    setActionType,
   } = useCampaingScreen();
 
   const getColumnData = () => {
@@ -112,11 +112,15 @@ export const CampaignScreen: React.FC<{}> = () => {
               <GetString
                 text={`${
                   item?.startDate && !_.isEmpty(item?.startDate)
-                    ? moment(item?.startDate).format('DD MMM, hh:mm A')
+                    ? moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+                        'DD MMM, hh:mm A'
+                      )
                     : '-'
                 } to ${
                   item?.endDate && !_.isEmpty(item?.endDate)
-                    ? moment(item?.endDate)?.format('DD MMM YYYY hh:mm A')
+                    ? moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss')?.format(
+                        'DD MMM YYYY hh:mm A'
+                      )
                     : '-'
                 } `}
                 fontSize="12px"
@@ -187,11 +191,11 @@ export const CampaignScreen: React.FC<{}> = () => {
               item?.status === PublishStatus.PUBLISHED
                 ? kebabMenuOptions.options.map((option) => ({
                     ...option,
-                    onClick: () => option.onClick(item.id),
+                    onClick: () => option.onClick(item.id, item?.name),
                   }))
                 : kebabMenuOptions.optionsForNotPublished.map((option) => ({
                     ...option,
-                    onClick: () => option.onClick(item.id),
+                    onClick: () => option.onClick(item.id, item?.name),
                   }))
             }
             CamId={item?.id}

@@ -53,6 +53,7 @@ export const BottomSheetModalHeader: React.FC<Props> = ({
           {Strings.CLOSE}
         </Text>
       </TouchableOpacity>
+
       <Text
         style={[
           globalStyles.flex1,

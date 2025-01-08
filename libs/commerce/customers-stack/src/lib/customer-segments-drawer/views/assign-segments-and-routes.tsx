@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { CustomerData } from '@zonofi/seller-rtk-store';
+import { addToken, CustomerData } from '@zonofi/seller-rtk-store';
 import { useAssignSegmentsAndRoutes } from '../hooks/useAssignSegmentsAndRoutes';
 import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routes';
 import { SearchOrAddSegment } from '../components/search-or-add-segment/search-or-add-segment';
@@ -8,11 +8,11 @@ import { SegmentGroup } from '../components/segment-group/segment-group';
 
 interface AssignSegmentsAndRoutesProps {
   selectedCustomers: CustomerData[];
-  getCustomersList?: any;
+  refreshCustomerScreen?: () => void;
 }
 export const AssignSegmentsAndRoutes: React.FC<
   AssignSegmentsAndRoutesProps
-> = ({ selectedCustomers, getCustomersList }) => {
+> = ({ selectedCustomers, refreshCustomerScreen }) => {
   const {
     clearAllSelected,
     routes,
@@ -20,16 +20,18 @@ export const AssignSegmentsAndRoutes: React.FC<
     selectedTab,
     setSelectedTab,
     tabs,
-    onSearch,
     searchText,
+    setSearchText,
+    setAddText,
+    addText,
     selectedRouteSegments,
     selectedCustomerSegments,
     toggleSelectedSegments,
     addCustomersToChannels,
     isAssigningCustomers,
     createNewChannel,
-    createChannelResponse,
-  } = useAssignSegmentsAndRoutes({ selectedCustomers, getCustomersList });
+    creatingNewChannel,
+  } = useAssignSegmentsAndRoutes({ selectedCustomers, refreshCustomerScreen });
   return (
     <SegmentsAndRoutes
       tabs={tabs}
@@ -43,9 +45,11 @@ export const AssignSegmentsAndRoutes: React.FC<
       primaryBtnAction={addCustomersToChannels}
     >
       <SearchOrAddSegment
-        onSearch={onSearch}
+        setSearchText={setSearchText}
+        setAddText={setAddText}
+        addText={addText}
         onAddRoute={createNewChannel}
-        isAdding={createChannelResponse.isLoading}
+        isAdding={creatingNewChannel}
         searchText={searchText}
         selectedTab={selectedTab}
       />

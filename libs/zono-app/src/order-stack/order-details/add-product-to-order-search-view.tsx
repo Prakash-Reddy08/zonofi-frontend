@@ -110,6 +110,7 @@ export const AddProductToOrderSearchView: React.FC<
       recordsFound={productsResponse?.data?.total}
       searchListElement={renderItem}
       extraData={orderLines}
+      isShowInitialData={true}
     />
   );
 };

@@ -57,7 +57,8 @@ export type PriceProductListColumnKey =
   | 'sellingPrice'
   | 'marginPrice'
   | 'newBuyingPrice'
-  | 'newSellingPrice';
+  | 'newSellingPrice'
+  | 'currentPrice';
 
 export type ZoeyPendingInvoiceColumnKey =
   | 'invoice'
@@ -907,6 +908,20 @@ export type PrincipalReportsColumnKey =
   | 'orders'
   | 'orderAmt';
 
+export type CustomerCfaReportColumnKey =
+  | 'sNo'
+  | 'refOrderNumber'
+  | 'orderDate'
+  | 'sku'
+  | 'productName'
+  | 'orderQty'
+  | 'orderValue'
+  | 'cfaName'
+  | 'customerName'
+  | 'totalOrderValue'
+  | 'totalSkuCount';
+// | 'totalOrders'
+
 export type CustomerPerformanceReportColumnKey =
   | 'sNo'
   | 'customerName'
@@ -1231,6 +1246,7 @@ export type TableKey =
   | 'principalReports'
   | 'customerOrderReport'
   | 'cfaOrderReport'
+  | 'cfaCustomerOrderReport'
   | 'scheduler'
   | 'orderDetailsReport'
   | 'salesLeaderboardReport'

@@ -1,4 +1,4 @@
-import _, { camelCase, startCase } from 'lodash';
+import _ from 'lodash';
 import { Api } from '../api';
 import {
   CreateIssueThread,
@@ -16,6 +16,7 @@ import {
   ApplyThreadsFilterRequest,
   ApplyThreadsFilterResponse,
   CustomerThreadStatusFilter,
+  CustomerThreadTreeTypeFilter,
 } from './model';
 import {
   updateCurrentChannel,
@@ -25,11 +26,15 @@ import {
 } from '../channel';
 import { isWeb } from '@zonofi/common';
 import {
+  TreeInput,
+  TreeInputItemOptions,
   addListInputItems,
+  addTreeInputItems,
   mapDataToInputItemsFromAppliedFilter,
 } from '../filter';
 import {
   getCommonThreadFilterItems,
+  handleConvertToTreeInput,
   handleCustomerStatusFilters,
   handleIssueStatusFilters,
 } from './helper';
@@ -220,6 +225,26 @@ export const threadApi = Api.injectEndpoints({
               handleCustomerStatusFilters(
                 dispatch,
                 data?.status as CustomerThreadStatusFilter
+              );
+
+              const routesData = handleConvertToTreeInput(
+                data?.routes as CustomerThreadTreeTypeFilter
+              );
+              dispatch(
+                addTreeInputItems({
+                  inputItems: routesData?.TreeData as TreeInput[],
+                  key: TreeInputItemOptions.threadRoutes,
+                })
+              );
+
+              const segmentData = handleConvertToTreeInput(
+                data?.customerSegment as CustomerThreadTreeTypeFilter
+              );
+              dispatch(
+                addTreeInputItems({
+                  inputItems: segmentData?.TreeData as TreeInput[],
+                  key: TreeInputItemOptions.threadSegments,
+                })
               );
             } else if (
               request?.body?.channelType === ChannelTypeEnum.ISSUETHREAD

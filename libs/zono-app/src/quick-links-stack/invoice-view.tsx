@@ -60,7 +60,7 @@ interface InvoiceViewProps {
 }
 
 export const InvoiceView: React.FC<InvoiceViewProps> = ({
-  paddingTop = 0,
+  paddingTop = 4,
   dateRange,
   screen = '',
 }) => {
@@ -94,7 +94,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     dispatch(updateSelectedInvoiceStatus({ id: item.id, value: item.value }));
   };
 
-  useEffect(() => {
+  const fetchInvoiceList = React.useCallback(() => {
     setLoading(true);
     const inviteIdFilter = getSelectedFilterIds(
       appliedFilters,
@@ -104,17 +104,8 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       appliedFilters,
       ListInputItemOptions.invoiceStatus
     )?.[0];
-
-    fetchInvoiceList(
-      selectedInvoiceStatus.id || invoiceStatusFilterId,
-      inviteIdFilter
-    );
-  }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
-
-  const fetchInvoiceList = (
-    invoiceStatusFilter: string,
-    inviteIdFilter: string | any[]
-  ) => {
+    const invoiceStatusFilter =
+      selectedInvoiceStatus.id || invoiceStatusFilterId;
     fetchInvoice({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       invoiceStatus: invoiceStatusFilter ? invoiceStatusFilter : '',
@@ -130,11 +121,22 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     }).then(() => {
       setLoading(false);
     });
-  };
+  }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
+
+  useEffect(() => {
+    fetchInvoiceList();
+  }, [fetchInvoiceList]);
 
   useEffect(() => {
     resetPageNo();
   }, [dateRange, appliedFilters]);
+
+  useEffect(() => {
+    if (refreshing) {
+      if (pageNo === 1) fetchInvoiceList();
+      else resetPageNo();
+    }
+  }, [refreshing, pageNo, fetchInvoiceList]);
 
   useEffect(() => {
     paginate(

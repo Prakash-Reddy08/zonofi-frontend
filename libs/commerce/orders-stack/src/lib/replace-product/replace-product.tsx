@@ -306,6 +306,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
           },
           body: {
             searchKey: searchedValue,
+            customerId: customerId,
           },
         });
       } else {
