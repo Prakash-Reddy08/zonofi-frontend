@@ -55,7 +55,6 @@ export const useCFACustomerWiseProductReport = () => {
       sellerWorkspaceId: workspaceId,
       pageSize: pageSize,
       pageNumber: pageNo,
-      cfaIds: appliedSiftFilters?.cfa,
       dispatchFilters: true,
       type: 'CUSTOMER',
       ...(type === 'search' || type === 'enter'
@@ -67,7 +66,10 @@ export const useCFACustomerWiseProductReport = () => {
           order: sortDirection,
         },
       ],
-      inviteIds: appliedSiftFilters?.customer,
+      filters: {
+        inviteIds: appliedSiftFilters?.customer,
+        cfaIds: appliedSiftFilters?.cfa,
+      },
     };
 
     const apiRequest =
