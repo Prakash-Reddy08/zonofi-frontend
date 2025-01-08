@@ -406,6 +406,31 @@ export default class App {
       }
     );
 
+    ipcMain.handle(
+      'getInvoices',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching Active Companies data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
     // Handler for folder selection
     ipcMain.handle('selectFolder', async () => {
       const result = await dialog.showOpenDialog({

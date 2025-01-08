@@ -19,6 +19,7 @@ import {
   getCustomVoucherDataPayload,
   getCustomerDataPayload,
   getCustomStockItemPayload,
+  tallyInvoicesRequestPayload,
 } from '@zonofi/sync-components';
 import { useNavigate } from 'react-router-dom';
 
@@ -280,8 +281,8 @@ export const Companies: React.FC = () => {
       // @ts-ignore
       const preferences = await window.electron.getPreferences();
       const PRODUCT_CUSTOMER_ALTERID =
-        preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
-      const VOUCHERS_ALTERID = preferences?.VOUCHERS_ALTERID?.[workspaceId];
+        ''
+      const VOUCHERS_ALTERID = ''
 
       if (config?.port) {
         const hostname = config?.ipAddress
@@ -298,6 +299,10 @@ export const Companies: React.FC = () => {
         ) {
           console.log(
             'request payload: ',
+            tallyInvoicesRequestPayload
+          );
+          console.log(
+            'request payload: ',
             getTallyVoucherRequestPayload(VOUCHERS_ALTERID)
           );
           console.log(
@@ -309,6 +314,11 @@ export const Companies: React.FC = () => {
             getTallyStockitemRequestPayload(PRODUCT_CUSTOMER_ALTERID)
           );
           responses = await Promise.all([
+            // @ts-ignore
+            window.electron.getInvoices({
+              hostname,
+              xmlReqData: tallyInvoicesRequestPayload,
+            }),
             // @ts-ignore
             window.electron.getVouchers({
               hostname,
@@ -335,6 +345,10 @@ export const Companies: React.FC = () => {
         } else {
           console.log(
             'request payload: ',
+            tallyInvoicesRequestPayload
+          );
+          console.log(
+            'request payload: ',
             getCustomVoucherDataPayload(fromDate, toDate)
           );
           console.log(
@@ -346,6 +360,11 @@ export const Companies: React.FC = () => {
             getCustomStockItemPayload(fromDate, toDate)
           );
           responses = await Promise.all([
+            // @ts-ignore
+            window.electron.getInvoices({
+              hostname,
+              xmlReqData: tallyInvoicesRequestPayload,
+            }),
             // @ts-ignore
             window.electron.getVouchers({
               hostname,
