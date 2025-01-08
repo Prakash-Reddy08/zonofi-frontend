@@ -629,11 +629,9 @@ export const useChatActionCreateCampaign = () => {
       (x) => x?.type === 'BODY'
     );
     const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
-    const campaignDescription =
-      campaignBody?.text.replace(
-        /\*?\{\{(\d)\}\}\*?/g,
-        (_, index) => bodyTextValues[index - 1]
-      ) ?? '';
+    const campaignDescription = bodyTextValues?.find(
+      (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
+    ) ?? '--';;
 
     const messages = selectedTemplate?.messages?.map((x) => x?.value) ?? [];
     formData.append('name', campaignName);
