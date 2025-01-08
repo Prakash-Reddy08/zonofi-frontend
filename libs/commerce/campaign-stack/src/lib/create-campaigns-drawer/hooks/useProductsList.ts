@@ -27,10 +27,11 @@ interface ProductListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   assignedProductIds?: string[];
+  showActive?: boolean;
 }
 
 export const useProductsList = (props: ProductListHookProps) => {
-  const { campaignData, onChange, assignedProductIds } = props;
+  const { campaignData, onChange, assignedProductIds, showActive } = props;
   const [skuCode, setSkuCode] = useState('');
 
   const [compositionKey, setCompositionKey] = useState('');
@@ -250,7 +251,7 @@ export const useProductsList = (props: ProductListHookProps) => {
           divisionIds: [],
           cfaIds: [],
           categoryCodes: [],
-          statusFilter: '',
+          statusFilter: showActive ? 'ACTIVE' : '',
           collectionIds: [],
         },
         composition
