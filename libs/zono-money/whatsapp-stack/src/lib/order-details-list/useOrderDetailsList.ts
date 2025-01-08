@@ -1,4 +1,4 @@
-import { OrderData } from '@zonofi/zono-money-helpers';
+import { OrderData, WEBROUTES } from '@zonofi/zono-money-helpers';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -20,9 +20,8 @@ export const useOrderDetailsList = (orderDetails: OrderData) => {
     }
   };
 
-  const openProductDetails = (productVariantId: number) => () => {
-    null;
-    // navigate(`/product/${productVariantId}`);
+  const openProductDetails = (productVariantId: number) => {
+    navigate(`${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`);
   };
 
   useEffect(() => {

@@ -98,6 +98,8 @@ import ImpressionNative from './impression.svg';
 import { ReactComponent as ImpressionWeb } from './impression.svg';
 import EngagedNative from './engaged.svg';
 import { ReactComponent as EngagedWeb } from './engaged.svg';
+import OrderedNative from './ordered.svg';
+import { ReactComponent as OrderedWeb } from './ordered.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -164,4 +166,5 @@ export const ChatSVGS = {
   TickCircleGreen,
   Impression: isWeb() ? ImpressionWeb : ImpressionNative,
   Engaged: isWeb() ? EngagedWeb : EngagedNative,
+  Ordered: isWeb() ? OrderedWeb : OrderedNative,
 };

@@ -525,7 +525,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 {campaignEdit ? (
                   <div>
                     <GetString
-                      text="Campaign Name"
+                      text="Campaign Name*"
                       fontStyle="semibold"
                       style={{ ...globalStyles.mT20, ...globalStyles.mB8 }}
                     />

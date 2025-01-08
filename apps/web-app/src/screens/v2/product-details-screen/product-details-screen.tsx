@@ -40,6 +40,7 @@ export const ProductDetailsScreen: React.FC = () => {
         onIncrement={onIncrement}
         onDecrement={onDecrement}
         isLoading={isLoading}
+        onChangeQuantity={onChangeQuantity}
       />
     </div>
   );
