@@ -507,6 +507,11 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
         setSelectedFolderId(listItem.id);
         setSectionName(parentSectionName);
         setSelectedPopupAction('create-channel');
+        setSelectedFolderOption({
+          value: listItem.id,
+          label: listItem.name,
+          level,
+        });
         setRightClickPopoverOpen(false);
       },
     },
@@ -545,21 +550,11 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
         setSelectedSectionId(parentSectionId);
         setSelectedFolderId(listItem.id);
         setSectionName(parentSectionName);
-        if (level > 1) {
-          setSelectedFolderOption({
-            value: listItem.id,
-            label: listItem.name,
-            level,
-          });
-          setDisableFolderOption(true);
-        } else {
-          setSelectedFolderOption({
-            value: '',
-            label: '',
-            level,
-          });
-          setDisableFolderOption(false);
-        }
+        setSelectedFolderOption({
+          value: listItem.id,
+          label: listItem.name,
+          level,
+        });
         setSelectedPopupAction('create-channel');
         setRightClickPopoverOpen(false);
       },
