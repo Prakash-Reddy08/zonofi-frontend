@@ -12,8 +12,14 @@ import { View } from 'react-native';
 import { TouchableOpacity } from 'react-native';
 import { useGetMediaActions } from '@zonofi/chats-native';
 import { Image as CropRectImage } from 'react-native-image-crop-picker';
-import { dispatch, updateImageSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  ErrorVariants,
+  showToast,
+  updateImageSearchKey,
+} from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../assets';
+import { getFileSize } from '../../helpers';
 
 interface Props {
   onCloseHandler: () => void;
@@ -39,9 +45,28 @@ export const ProductSearchWithImageModal = React.forwardRef<
   };
 
   const onUploadPic = async (media: CropRectImage) => {
-    dispatch(updateImageSearchKey({ path: media.path, type: media.mime }));
     onClose();
-    setTimeout(onCloseHandler, 100);
+    const imageSize = getFileSize(media.size);
+    if (imageSize.unit === 'mb' && imageSize.size > 2) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Image size should be less than 2MB!',
+          responseStatus: '',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    } else {
+      dispatch(
+        updateImageSearchKey({
+          path: media.path,
+          type: media.mime,
+          width: media.width,
+          height: media.height,
+        })
+      );
+      setTimeout(onCloseHandler, 100);
+    }
   };
 
   const { onGalleryOpen, onCameraOpen } = useGetMediaActions({

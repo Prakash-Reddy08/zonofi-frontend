@@ -14,9 +14,8 @@ import { BottomSheetModalWrapper, Text } from '../common';
 
 interface CongratulationsCartModalProps {
   ordersCount?: number;
-  navigateToOrders?: () => void;
+  navigationHandler?: () => void;
   isRecommended?: boolean;
-  isFromCampaign?: boolean;
 }
 
 export const CongratulationsCartModal = forwardRef(
@@ -31,8 +30,7 @@ export const CongratulationsCartModal = forwardRef(
     } = useBottomSheetDynamicSnapPoints(snapPoints);
     const {
       ordersCount = 0,
-      navigateToOrders,
-      isFromCampaign = false,
+      navigationHandler,
       isRecommended = false,
     } = props;
 
@@ -44,7 +42,7 @@ export const CongratulationsCartModal = forwardRef(
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
-        onDismiss={navigateToOrders}
+        onDismiss={navigationHandler}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
@@ -97,7 +95,7 @@ export const CongratulationsCartModal = forwardRef(
           <View>
             <Divider style={[globalStyles.divider, globalStyles.mT10]} />
             <TouchableOpacity
-              onPress={navigateToOrders}
+              onPress={navigationHandler}
               style={[globalStyles.pV12, globalStyles.alignItemsCenter]}
             >
               <Text

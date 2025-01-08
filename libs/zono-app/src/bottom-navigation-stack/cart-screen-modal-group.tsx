@@ -77,12 +77,10 @@ export const CartScreenModalGroup = forwardRef(
       React.useState<CheckoutOrder | null>(null);
     // API hooks
     const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
-    const [fetchCart] = useLazyGetCartQuery();
     const [deleteManualOrder, manualOrderDeleteResponse] =
       useDeleteFromActiveOrderMutation();
     const [deletePo, deletePoResponse] = useDeletePoFileMutation();
-    const [updatePriceOrDiscount, updatePriceOrDiscountRes] =
-      useUpdateDiscountAndPriceOrderMutation();
+    const [updatePriceOrDiscount] = useUpdateDiscountAndPriceOrderMutation();
     const [fetchEvents] = useLazyGetEventsQuery();
 
     // Redux selectors
@@ -90,7 +88,6 @@ export const CartScreenModalGroup = forwardRef(
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
     const workspaceId = useAppSelector(getWorkspaceId);
     const selectedPos = useAppSelector(getSelectedPos);
-    const fromSellerAction = useAppSelector(getIsfromSellerAction);
 
     // Current tab index
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
@@ -163,24 +160,14 @@ export const CartScreenModalGroup = forwardRef(
       orderLineDetailModalRef?.current?.present();
     };
 
-    const navigateToOrders = () => {
+    const checkoutSuccessNavigation = () => {
       hideCongratulationsCartModal();
-      if (fromSellerAction) {
-        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-        });
-      } else if (isFromCampaign) {
-        navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-          screen: ZONOAPPROUTES.CART_SUCCESS_SCREEN,
-          params: {
-            data: { order: successOrderData, skuCount: checkoutSkuCount },
-          },
-        });
-      } else {
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-          screen: ZONOAPPROUTES.ORDERS_SCREEN,
-        });
-      }
+      navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+        screen: ZONOAPPROUTES.CART_SUCCESS_SCREEN,
+        params: {
+          data: { order: successOrderData, skuCount: checkoutSkuCount },
+        },
+      });
     };
 
     const showAddDiscountModal = (data: POLineData) => {
@@ -278,6 +265,7 @@ export const CartScreenModalGroup = forwardRef(
       updatePriceOrDiscount({
         workspaceId: selectedPrincipal?.principalWorkspaceId || '',
         body,
+        isDispatchPOFile: true,
       });
     };
 
@@ -370,20 +358,6 @@ export const CartScreenModalGroup = forwardRef(
     }, [deletePoResponse]);
 
     React.useEffect(() => {
-      if (updatePriceOrDiscountRes.isSuccess) {
-        fetchCart({
-          workspaceId: selectedPrincipal?.principalWorkspaceId || '',
-          params: {
-            sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || '',
-            customerId: selectedPrincipal?.inviteId || '',
-            includeActiveOrders: true,
-            includeSummary: true,
-          },
-        });
-      }
-    }, [updatePriceOrDiscountRes]);
-
-    React.useEffect(() => {
       if (currentTabIndex !== 0) {
         hideOrderDetailsCheckOutModal();
       } else {
@@ -414,8 +388,7 @@ export const CartScreenModalGroup = forwardRef(
         <CongratulationsCartModal
           ordersCount={checkoutResponse?.data?.orders?.length}
           ref={congratulationsCartModalRef}
-          navigateToOrders={navigateToOrders}
-          isFromCampaign={isFromCampaign}
+          navigationHandler={checkoutSuccessNavigation}
         />
 
         {enableOrderDetailsCheckOutModal && (
