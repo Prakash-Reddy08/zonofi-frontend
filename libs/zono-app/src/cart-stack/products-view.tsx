@@ -22,7 +22,7 @@ import {
   updateAllSelectedItem,
   updateCategoriesChipList,
   useAppSelector,
-  useLazyListCartQuery,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _, { isUndefined } from 'lodash';
 import { usePagination } from '../helpers';
@@ -74,7 +74,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     }, 2000);
   }, []);
 
-  const [fetchCart] = useLazyListCartQuery();
+  const [fetchCart] = useLazyGetCartQuery();
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
@@ -83,14 +83,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
 
-  const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
-    (file) => file.importSource === ImportSourceEnum.MANUAL
-  );
+  const cartData = useAppSelector(getActivePoOrderFiles);
 
   const CategoryList = useAppSelector(getCategoriesList);
-  const totalManualSkuCounts = cartData?.[0]?.skuCount;
+  const totalSkuCounts = cartData?.reduce(
+    (curSkuCount, order) => curSkuCount + (order?.lines?.length || 0),
+    0
+  );
 
-  const totalManualOrderValue = cartData?.reduce(
+  const totalOrderValue = cartData?.reduce(
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
     0
   );
@@ -146,8 +147,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     ) {
       fetchCart({
         workspaceId: String(selectedPrincipal?.principalWorkspaceId),
-        body: {
-          customerId: selectedPrincipal?.inviteId,
+        params: {
+          sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || '',
+          customerId: selectedPrincipal?.inviteId || '',
           includeActiveOrders: true,
           includeSummary: true,
         },
@@ -265,7 +267,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           paddingBottom:
             paddingbottom !== undefined
               ? paddingbottom
-              : totalManualSkuCounts > 0
+              : totalSkuCounts > 0
               ? globalStyles.pB70.paddingBottom
               : globalStyles.pB20.paddingBottom,
           backgroundColor: colors['lightTheme'].background,
@@ -288,13 +290,13 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         }
       />
 
-      {totalManualSkuCounts > 0 && (
+      {totalSkuCounts > 0 && (
         <ViewCart
-          totalSkuCounts={totalManualSkuCounts}
-          totalOrderValue={totalManualOrderValue}
+          totalSkuCounts={totalSkuCounts}
+          totalOrderValue={totalOrderValue?.toFixed(2)}
           schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
           onPress={navigateToCart}
-          disabled={totalManualSkuCounts === 0}
+          disabled={totalSkuCounts === 0}
           buttonText={Strings.VIEW_CART}
           gradientColors={Object.values(
             colors['lightTheme'].shadowGreenGradient

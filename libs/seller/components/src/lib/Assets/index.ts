@@ -177,6 +177,7 @@ import { ReactComponent as PriceListIcon } from './svgs/price_list_icon.svg';
 import { ReactComponent as CheckinTabIcon } from './svgs/Checkins.svg';
 import { ReactComponent as SupplyTrackerTabIcon } from './svgs/SupplyTracker.svg';
 import { ReactComponent as SalesTeamActivityTabIcon } from './svgs/SalesTeamActivity.svg';
+import { ReactComponent as  OrderItem} from './svgs/order_item.svg';
 
 import ReportIcon1 from './pngs/report-icon-1.png';
 import ReportIcon2 from './pngs/report-icon-2.png';
@@ -402,6 +403,7 @@ export const SVGS = {
   CheckinTabIcon,
   SupplyTrackerTabIcon,
   SalesTeamActivityTabIcon,
+  OrderItem,
   InputInfo,
   InputPlaceHolder,
   ERPConfigTabIcon1,

@@ -1,0 +1,218 @@
+import { getFormattedAmount } from '@zonofi/common';
+import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
+import {
+  OrderData,
+  OrderDataLine,
+  useAppSelector,
+} from '@zonofi/zono-money-helpers';
+import React from 'react';
+import { useOrderDetailsList } from './useOrderDetailsList';
+import { getCustomerInvite } from '@zonofi/zono-money-store';
+
+interface OrderDetailsListProps {
+  orderDetails: OrderData;
+  onIncrement: (
+    val: OrderDataLine,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
+  onDecrement: (val: any, sellerWorkspaceId: string, customerId: string) => any;
+  onDelete: (val: any, sellerWorkspaceId: string, customerId: string) => any;
+  onChangeQuantity: (
+    productVariantId: any,
+    qty: number,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
+  showImage: boolean;
+  showPrice: boolean;
+  showOrderEdit: boolean;
+}
+
+export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
+  orderDetails,
+  onIncrement,
+  onDecrement,
+  onDelete,
+  onChangeQuantity,
+  showImage,
+  showPrice,
+  showOrderEdit,
+}) => {
+  const inviteDetails = useAppSelector(getCustomerInvite);
+  const { seller, inviteId } = inviteDetails;
+
+  const {
+    getModifiedImageUrl,
+    quantityMap,
+    setQuantityMap,
+    openProductDetails,
+  } = useOrderDetailsList(orderDetails);
+
+  return orderDetails?.lines?.map((item, index) => {
+    let showStrikeThroughPrice = item?.promotionIds?.length !== 0;
+
+    return (
+      <div className="order-details-line-item-root" key={index}>
+        <div className="order-details-line-item">
+          <div className="order-details-line-item-container">
+            {showImage ? (
+              <img
+                src={
+                  item?.productImage
+                    ? getModifiedImageUrl(item?.productImage)
+                    : SVGS.DefaultProduct
+                }
+                className="line-item-default-img"
+                style={{
+                  width: 65,
+                  height: 65,
+                }}
+                alt=""
+                onClick={() => openProductDetails(item?.productVariantId)}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = SVGS.DefaultProduct;
+                }}
+              />
+            ) : (
+              <></>
+            )}
+            <div className="order-details-line-item-container-info">
+              <span className=" font-primary-semibold">{item?.title}</span>
+              {showPrice && (
+                <span className=" font-primary-semibold">
+                  {showStrikeThroughPrice ? (
+                    <div className="order-details-list-item-info-price-container">
+                      <span className="order-details-list-item-info-price-container-striked">
+                        {getFormattedAmount(item?.price ?? 0) ?? 0}
+                      </span>
+                      {getFormattedAmount(item?.newPrice ?? 0) ?? 0}
+                    </div>
+                  ) : (
+                    getFormattedAmount(item?.price ?? 0) ?? 0
+                  )}
+                </span>
+              )}
+              {!showOrderEdit ? (
+                <div className="order-details-list-item-qty-details">
+                  <span className="order-details-list-item-qty-details-label font-primary">
+                    Qty -{' '}
+                  </span>
+                  <span className="font-primary-semibold">
+                    {item?.quantity}
+                  </span>
+                </div>
+              ) : (
+                <></>
+              )}
+              {item?.promotionIds?.length !== 0 && (
+                <div className="catalog-list-item-promotion">
+                  <img src={SVGS.DiscountIcon} />
+                  <span className="catalog-list-item-promotion-text font-primary-semibold">
+                    Offer Applied
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="order-details-list-item-qty-root">
+            {showOrderEdit ? (
+              <div className="order-details-list-item-qty-selector-container">
+                <img
+                  src={SVGS.DeleteRed}
+                  onClick={() => onDelete(item, seller?.workspaceId, inviteId)}
+                />
+                <div className="order-details-list-item-qty-selector font-primary-semibold">
+                  <img
+                    src={SVGS.MinusPrimaryCyan}
+                    onClick={() =>
+                      onDecrement(item, seller?.workspaceId, inviteId)
+                    }
+                  />
+                  {item?.isLoading ? (
+                    <div className="order-details-list-item-qty-selector-loader">
+                      <LoadingSpinner size={15} />
+                    </div>
+                  ) : (
+                    <input
+                      className="order-details-list-item-qty-selector-input"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*[.,]?[0-9]+"
+                      key={item?.productVariantId}
+                      onKeyDown={(e) => {
+                        e.key === 'Enter' &&
+                          onChangeQuantity(
+                            item,
+                            quantityMap[
+                              //@ts-ignore
+                              item?.poFileLineId || item?.orderLineId
+                            ],
+                            seller?.workspaceId,
+                            inviteId
+                          );
+                      }}
+                      onBlur={() =>
+                        onChangeQuantity(
+                          item,
+                          //@ts-ignore
+                          quantityMap[item?.poFileLineId || item?.orderLineId],
+                          seller?.workspaceId,
+                          inviteId
+                        )
+                      }
+                      onChange={(e) => {
+                        if (!isNaN(Number(e.target.value))) {
+                          let initialQuantiyMap = quantityMap;
+                          if (item?.poFileLineId) {
+                            initialQuantiyMap[item?.poFileLineId] = Number(
+                              e.target.value
+                            );
+                          } else {
+                            //@ts-ignore
+                            initialQuantiyMap[item?.orderLineId] = Number(
+                              e.target.value
+                            );
+                          }
+                          setQuantityMap({ ...initialQuantiyMap });
+                        }
+                      }}
+                      value={
+                        //@ts-ignore
+                        quantityMap[item?.poFileLineId || item?.orderLineId]
+                      }
+                    />
+                  )}
+                  <img
+                    src={SVGS.PlusPrimaryCyan}
+                    onClick={() =>
+                      onIncrement(item, seller?.workspaceId, inviteId)
+                    }
+                  />
+                </div>
+              </div>
+            ) : (
+              <></>
+            )}
+            <span className="order-details-list-item-qty-total font-primary-semibold">
+              {!showOrderEdit ? (
+                <span className="order-details-list-item-qty-total-label font-primary">
+                  {`Total Amount: `}
+                </span>
+              ) : (
+                <></>
+              )}
+              {getFormattedAmount(item?.discountedTotal)}
+            </span>
+          </div>
+        </div>
+        {item?.moqError && (
+          <span className="order-details-list-item-container-moq-error font-primary">
+            Qty cannot be less than MOQ
+          </span>
+        )}
+      </div>
+    );
+  });
+};

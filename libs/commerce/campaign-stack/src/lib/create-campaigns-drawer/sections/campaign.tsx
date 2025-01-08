@@ -6,6 +6,7 @@ import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
+import { CampaignActionType } from '@zonofi/seller-rtk-store';
 
 interface CampaignProps {
   currentStep: string;
@@ -23,6 +24,7 @@ interface CampaignProps {
   error: string;
   openFileSelector: () => void;
   cancelUpload: () => void;
+  actionType: CampaignActionType;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -37,6 +39,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   error,
   openFileSelector,
   cancelUpload,
+  actionType
 }) => {
   return (
     <div className="create-campaign-drawer-campaign-page">
@@ -55,6 +58,7 @@ export const Campaign: React.FC<CampaignProps> = ({
               cancelUpload={cancelUpload}
               openFileSelector={openFileSelector}
               currentStep={currentStep}
+              actionType={actionType}
             />
           )}
 

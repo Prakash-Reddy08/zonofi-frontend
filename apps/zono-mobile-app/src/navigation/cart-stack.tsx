@@ -27,7 +27,7 @@ export const CartStack: React.FC<CartStackProps> = () => {
     <Stack.Navigator>
       <Stack.Screen
         name={ZONOAPPROUTES.CART_SCREEN}
-        component={CartScreen}
+        component={CampaignCartScreen}
         initialParams={{ bottomInsets: bottomInsets }}
         options={{ headerShown: false }}
       />

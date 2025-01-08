@@ -249,6 +249,7 @@ export interface ActionDrawer {
   onClickNavigation?: () => void;
   channelId?: string;
   msgEnvolope?: MessageEnvelope;
+  campaignId?: string;
 }
 
 export interface BotMessage {

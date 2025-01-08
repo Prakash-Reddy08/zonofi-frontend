@@ -9,7 +9,7 @@ export enum ListInputItemOptions {
   routes = 'Routes',
   products = 'products',
   teamMembers = 'teamMembers',
-  threadTeamMembers = 'Team Member',
+  threadTeamMembers = 'Team Members',
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
@@ -41,7 +41,7 @@ export enum ListInputItemOptions {
   collections = 'Category',
   cfaInventory = 'CFA Inventory',
   stockLevel = 'Stock Level',
-  cfa = 'CFAs',
+  cfa = "CFA's",
   salesCfa = 'CFAs ',
   orderStatus = 'Order Status',
   invoice = 'Invoice',
@@ -69,13 +69,15 @@ export enum ListInputItemOptions {
   erpCustomerName = 'Customer Firm Name',
   erpMappingStatus = 'Sync Status',
   erpTransactionType = ' Transaction Type',
-  threadCfa = 'CFA',
+  erpTaskStatus = 'Task Status',
+  threadCfa = "CFA's",
   threadStatus = 'Status   ',
-  threadDivision = 'Division',
+  threadDivision = 'Divisions ',
   dueDate = 'Due Date',
   dispatchDate = 'Dispatch Date',
   messageStatus = ' Status',
-
+  customerSegments = 'Customer Segments',
+  segment = 'segment',
   promotionsbyStatus = 'By Status',
   promotionsbyMode = 'By Mode',
   promotionsbyType = 'By Type',
@@ -154,6 +156,7 @@ export type CalendarInputItem = {
 };
 
 export interface InputItem {
+  TreeData?: any;
   id: string | number;
   value: string;
   selected: boolean;
@@ -184,6 +187,13 @@ export interface SortField {
   direction: SortDirection;
 }
 
+export interface ImageSearchKey {
+  path: string;
+  type: string;
+  width?: number;
+  height?: number;
+}
+
 export enum RecentSearchTypes {
   PRODUCTS = 'products',
   SCHEMES = 'schemes',
@@ -210,6 +220,7 @@ export enum EpochScreenType {
   CAMPAIGN_DETAIL = 'CAMPAIGN DETAIL',
   CAMPAIGN_LIST = 'CAMPAIGN_LIST',
   SEND_CAMPAIGN = 'SEND_CAMPAIGN',
+  CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
 }
 
 export interface Epoch {
@@ -231,7 +242,9 @@ export enum SiftScreenEnum {
   SALES_LEADERBOARD_REPORT = 'SALES_LEADERBOARD_REPORT',
   CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
   SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN',
-  CUSTOMER_SCREEN='CUSTOMER_SCREEN'
+  CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
+  ORDER_LINE_SCREEN = 'ORDER_LINE_SCREEN',
+  CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
 }
 
 type SiftScreenValueType = {

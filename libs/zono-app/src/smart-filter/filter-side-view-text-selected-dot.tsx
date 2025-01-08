@@ -1,16 +1,18 @@
+import { StyleSheet, View } from 'react-native';
 import {
   getFilters,
   useAppSelector,
   ListInputItemOptions,
   StringInputItemOptions,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import { StyleSheet, View } from 'react-native';
-import { colors, globalStyles } from '../styles';
 import { Text } from '../common';
+import { colors, globalStyles } from '../styles';
+import { checkIfAnyItemSelected } from './recursive-tree-helper-functions';
 
 interface FilterSideViewTextSelectedDotProps {
   stringInputItemOptions: StringInputItemOptions[];
-  item: ListInputItemOptions | StringInputItemOptions;
+  item: ListInputItemOptions | StringInputItemOptions | TreeInputItemOptions;
 }
 
 export const FilterSideViewTextSelectedDot: React.FC<
@@ -26,10 +28,24 @@ export const FilterSideViewTextSelectedDot: React.FC<
   const stringOptions = filterState['stringInputItem'];
   const listInputOptions = filterState['listInputItem'];
   const searchListInputOptions = filterState['searchListInputItem'];
+  const treeInputOptions = filterState['treeInputItem'];
+
+  const getTreeSelectionData = (
+    item: TreeInputItemOptions
+  ): { totalSelectedCount: number; isSelected: boolean } => {
+    const treeData = treeInputOptions?.[item];
+    const { totalSelectedCount = 0, isSelected = false } = treeData
+      ? checkIfAnyItemSelected(treeData)
+      : {};
+    return { totalSelectedCount, isSelected };
+  };
 
   const isFilterSelected = (
     isFilterType: string,
-    filterName: ListInputItemOptions | StringInputItemOptions
+    filterName:
+      | ListInputItemOptions
+      | StringInputItemOptions
+      | TreeInputItemOptions
   ) => {
     if (isFilterType === 'list') {
       return (
@@ -41,12 +57,23 @@ export const FilterSideViewTextSelectedDot: React.FC<
       );
     } else if (isFilterType === 'string') {
       return Boolean(filterState.stringInputItem?.[filterName]);
+    } else if (isFilterType === 'tree') {
+      const { isSelected } = getTreeSelectionData(item as TreeInputItemOptions);
+      return isSelected;
     }
   };
 
   const filterSelected = isFilterSelected(
-    stringInputItemOptions?.includes(item) ? 'string' : 'list',
+    stringInputItemOptions?.includes?.(item)
+      ? 'string'
+      : item in (listInputOptions ?? {})
+      ? 'list'
+      : 'tree',
     item
+  );
+
+  const { totalSelectedCount } = getTreeSelectionData(
+    item as TreeInputItemOptions
   );
 
   const filteredOptionsLength = () => {
@@ -61,6 +88,8 @@ export const FilterSideViewTextSelectedDot: React.FC<
         listInputOptions?.[item] ||
         searchListInputOptions?.[item as ListInputItemOptions]?.listInputItem
       )?.filter((i) => i?.selected)?.length;
+    } else if (treeInputOptions?.[item]) {
+      return totalSelectedCount;
     }
   };
 

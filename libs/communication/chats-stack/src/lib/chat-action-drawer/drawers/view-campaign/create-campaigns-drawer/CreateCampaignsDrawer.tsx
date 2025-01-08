@@ -62,7 +62,6 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   campaginDetails,
   campaignId,
   isWindowComponent = true,
-
 }) => {
   const {
     currentStep,
@@ -100,7 +99,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
     setIsDetailsUpdated,
-    campaignId
+    campaignId,
   });
 
   const drawerComponent = (mainComponent: any) => {
@@ -136,7 +135,6 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         />
         <Campaign
           currentStep={currentStep ?? ''}
-
           campaignData={campaignData}
           onChange={onChange}
           fileUploaded={fileUploaded}

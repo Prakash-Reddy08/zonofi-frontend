@@ -124,7 +124,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
 
   // getting the API response for CUSTOMER THREAD and converting the as per the UI props
   const customerThread: ThreadSearchItemProps[] =
-    response?.data?.customerThread?.map((thread) => ({
+    response?.data?.customerThreads?.map((thread) => ({
       icon: (
         <Avatar size={32} title={thread.channelName || thread.companyName} />
       ),
@@ -162,7 +162,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
 
   // getting the API response for THREADS and converting the as per the UI props.
   const Threads: ThreadSearchItemProps[] =
-    response?.data?.threads.map((thread) => ({
+    response?.data?.groupsAndIssueThreads?.map((thread) => ({
       icon: <Avatar size={32} title={thread.channelName} />,
       firstDesc: thread.channelName || '-',
       onClick: () => {
@@ -175,11 +175,11 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
 
   // getting the API response for MEMBER THREAD and converting the as per the UI props
   const MemberThread =
-    response?.data?.members?.map((thread) => ({
-      icon: <Avatar size={32} title={thread?.firstName} />,
-      firstDesc: thread?.firstName || '-',
-      secondDesc: thread?.mobile && '+91 ' + thread?.mobile?.substring(3),
-      onClick: () => onCreateThread(thread.teamMemberId || ''),
+    response?.data?.teamMembers?.map((thread) => ({
+      icon: <Avatar size={32} title={thread?.userFirstName} />,
+      firstDesc: thread?.userFirstName   || '-',
+      secondDesc: thread?.userMobile && '+91 ' + thread?.userMobile?.substring(3),
+      onClick: () => onCreateThread(thread.inviteId || ''),
     })) || [];
 
   // getting the reacent search data

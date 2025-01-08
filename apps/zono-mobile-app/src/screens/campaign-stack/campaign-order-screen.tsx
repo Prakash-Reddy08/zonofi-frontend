@@ -7,7 +7,7 @@ import {
   ProductVariants,
   useAppSelector,
   useGetCampaignProductsMutation,
-  useLazyListCartQuery,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -16,7 +16,9 @@ import {
   EmptyStateView,
   globalStyles,
   ListShimmerLoader,
+  ProductSearchWithImageModal,
   ProductsInfoCard,
+  ProductsScreenSearchFilterModal,
   SelectionTabs,
   Strings,
   SVGS,
@@ -30,17 +32,21 @@ import {
 import { camelCase, isEmpty, startCase } from 'lodash';
 import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CampaignOrderScreen: React.FC<
   CampaignStackNavProps<'CampaignOrderScreen'>
 > = ({ navigation, route }) => {
   // Destructuring route params
   const { id: campaignId } = route?.params || {};
+  // Ref
+  const productSearchModalRef = React.useRef(null);
+  const productSearchWithImageModalRef = React.useRef<BottomSheetModal>(null);
 
   // Rtk Query
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
-  const [fetchCart] = useLazyListCartQuery();
+  const [fetchCart] = useLazyGetCartQuery();
   // Redux state
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -50,7 +56,7 @@ export const CampaignOrderScreen: React.FC<
   const [tabList, setTabList] = React.useState([
     {
       id: 0,
-      title: Strings.RECOMMEND,
+      title: Strings.RECOMMENDED,
       isSelected: true,
     },
     { id: 1, title: Strings.ALL_PRODUCTS, isSelected: false },
@@ -61,7 +67,9 @@ export const CampaignOrderScreen: React.FC<
   const { productsResponse } = useGetProductsList({
     pageNo: pageNo,
     resetPageNo: resetPageNo,
+    customerId: currentChannel?.customerId,
   });
+  const bottomInsets = useSafeAreaInsets().bottom;
 
   // data manipulation
   const totalSkuCounts = cartData?.[0]?.skuCount;
@@ -84,7 +92,7 @@ export const CampaignOrderScreen: React.FC<
   const subHeaderText = React.useMemo(
     () =>
       `for ${
-        currentChannel?.customerName ||
+        currentChannel?.channelName ||
         currentChannel?.customerInfo?.name ||
         '....'
       }`,
@@ -103,7 +111,14 @@ export const CampaignOrderScreen: React.FC<
   };
 
   // Navigation Handlers
-  const handleGoBack = () => navigation.canGoBack() && navigation.goBack();
+  const handleGoBack = React.useCallback(
+    () => navigation.canGoBack() && navigation.goBack(),
+    [navigation]
+  );
+  const handleSearch = React.useCallback(
+    () => productSearchModalRef.current?.present(),
+    []
+  );
   const navigateToCart = React.useCallback(() => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
@@ -111,6 +126,7 @@ export const CampaignOrderScreen: React.FC<
     });
   }, []);
 
+  // other handlers
   const handleEndReached = () => {
     if (
       selectedTabId
@@ -119,7 +135,11 @@ export const CampaignOrderScreen: React.FC<
     )
       nextPage();
   };
+  const handleImageSearch = React.useCallback(() => {
+    productSearchWithImageModalRef?.current?.present();
+  }, []);
 
+  // effects
   React.useEffect(() => {
     paginate(
       selectedTabId ? productsResponse : campaignProductsResponse,
@@ -169,8 +189,9 @@ export const CampaignOrderScreen: React.FC<
   React.useEffect(() => {
     fetchCart({
       workspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
-      body: {
-        customerId: currentChannel?.customerId,
+      params: {
+        sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+        customerId: currentChannel?.customerId || '',
         includeActiveOrders: true,
         includeSummary: true,
       },
@@ -190,6 +211,8 @@ export const CampaignOrderScreen: React.FC<
         subHeaderText={subHeaderText}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onCartClick={navigateToCart}
+        onSearchClick={handleSearch}
+        onImageSearchClick={handleImageSearch}
       />
       <SelectionTabs
         selectionTabs={tabList}
@@ -227,11 +250,13 @@ export const CampaignOrderScreen: React.FC<
                 globalStyles.pB10,
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}
-            >{`${productList.length} ${Strings.PRODUCTS.toUpperCase()}`}</Text>
+            >{`${productList.length
+              ?.toString()
+              .padStart(2, '0')} ${Strings.PRODUCTS.toUpperCase()}`}</Text>
           )}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={
-            config.paginatedLoading ? (
+            config.paginatedLoading && pageNo !== 1 ? (
               <ActivityIndicator
                 size={'large'}
                 color={colors['lightTheme'].secondaryBlack}
@@ -240,16 +265,29 @@ export const CampaignOrderScreen: React.FC<
           }
         />
       )}
-      <ViewCart
-        totalSkuCounts={totalSkuCounts}
-        totalOrderValue={totalOrderValue}
-        schemeSavings={getFormattedAmount(cartSchemeSavings) ?? '0'}
-        onPress={navigateToCart}
-        disabled={totalSkuCounts === 0}
-        buttonText={Strings.VIEW_CART}
-        gradientColors={Object.values(colors['lightTheme'].shadowGreenGradient)}
-        topGradientStyles={{ position: 'relative' }}
-        gradientStyles={[{ bottom: 2 }]}
+      {!!totalSkuCounts && (
+        <ViewCart
+          totalSkuCounts={totalSkuCounts}
+          totalOrderValue={totalOrderValue.toFixed(2)}
+          schemeSavings={getFormattedAmount(cartSchemeSavings) ?? '0'}
+          onPress={navigateToCart}
+          disabled={totalSkuCounts === 0}
+          buttonText={Strings.VIEW_CART}
+          gradientColors={Object.values(
+            colors['lightTheme'].shadowGreenGradient
+          )}
+          topGradientStyles={{ position: 'relative' }}
+          gradientStyles={[{ bottom: 4 + bottomInsets }]}
+        />
+      )}
+      <ProductsScreenSearchFilterModal
+        ref={productSearchModalRef}
+        navigation={navigation}
+        isShowInitialData={true}
+      />
+      <ProductSearchWithImageModal
+        ref={productSearchWithImageModalRef}
+        onCloseHandler={handleSearch}
       />
     </View>
   );

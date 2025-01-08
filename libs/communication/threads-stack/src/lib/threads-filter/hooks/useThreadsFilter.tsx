@@ -1,5 +1,6 @@
 import {
   ChannelTypeEnum,
+  Folder,
   ThreadsFitlers,
   dispatch,
   getAppliedThreadsFilter,
@@ -12,7 +13,7 @@ import {
   useApplyThreadsFilterMutation,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, Avatar } from '@zonofi/shared';
 import React, {
   MouseEvent,
   SyntheticEvent,
@@ -25,17 +26,25 @@ import Tab from '@mui/material/Tab';
 import { ThreadFilterAccordian } from '../components/accordian';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { isArray, isNull, isPlainObject } from 'lodash';
-import { Avatar } from '@zonofi/chats-web';
+
 import { DropDownFilter } from '../components/DropDownFilters';
 import { theme } from '@zonofi/common';
+import { SegmentGroup } from '../components/segment-Group/SegmentGroup';
+import { Input, InputAdornment } from '@mui/material';
 
 const tabsData = [
   { label: 'Transaction Status', value: '' },
-  { label: 'Team Members', value: 'Team Members' },
-  { label: 'Routes', value: 'Routes' },
-  { label: 'Customer Segments', value: 'Customer Segments' },
-  { label: "CFA's", value: "CFA's" },
-  { label: 'Divisions', value: 'Divisions' },
+  { label: 'Team Members', value: 'Team Members', appliedText: 'teamMember' },
+  { label: 'Routes', value: 'Routes', appliedText: 'routes' },
+  {
+    label: 'Customer Segments',
+    value: 'Customer Segments',
+    appliedText: 'customerSegment',
+  },
+
+  { label: "CFA's", value: "CFA's", appliedText: 'cfaList' },
+  { label: 'Divisions', value: 'Divisions', appliedText: 'divisionList' },
+  { label: 'Others', value: 'Others', appliedText: 'others' },
 ];
 
 const commonStyles = {
@@ -60,13 +69,50 @@ const keyToTitleMap: Record<string, string> = {
   priceList: 'Price List',
 };
 
+const otherFilter = {
+  Type: ['New Customers'],
+  Status: ['Locked', 'UnLocked'],
+  Dispatch: ['Sent'],
+  Whatsapp: ['Active', 'Disabled'],
+};
+
+const filterFolderByName = (
+  folder: any,
+  searchString: string
+): Folder | undefined => {
+  const filteredChannels =
+    folder.channels?.filter((channel) =>
+      channel.channelName.toLowerCase().includes(searchString.toLowerCase())
+    ) || [];
+
+  const filteredSubFolders =
+    folder.subFolders
+      ?.map((subFolder) => filterFolderByName(subFolder, searchString))
+      .filter((subFolder): subFolder is any => subFolder !== undefined) || [];
+
+  if (
+    folder.name.toLowerCase().includes(searchString.toLowerCase()) ||
+    filteredChannels.length > 0 ||
+    filteredSubFolders.length > 0
+  ) {
+    return {
+      ...folder,
+      channels: filteredChannels,
+      subFolders: filteredSubFolders,
+    };
+  }
+
+  return undefined;
+};
+
 export const useThreadsFilter = () => {
   const { theme } = useContext(ThemeContext);
+  const [localSearchKey, setLocalSearchkey] = useState('');
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const appliedFilters = useAppSelector(getAppliedThreadsFilter);
-
+  const inputRef = React.useRef(null);
   const [selectedFilterTab, setSelectedFilterTab] = useState('');
   const [localAppliedFilters, setLocalAppliedFilters] =
     useState<ThreadsFitlers>(threadsFiltersInitialState);
@@ -101,7 +147,29 @@ export const useThreadsFilter = () => {
           return tabsData.map((tab) => (
             <Tab
               key={tab.value}
-              label={tab.label}
+              label={
+                <span className="tab-label">
+                  {tab.label}
+                  {tab.appliedText
+                    ? localAppliedFilters[tab.appliedText]?.length > 0 && (
+                        <span className="tab-label-badge">
+                          {localAppliedFilters[tab.appliedText]?.length || 0}{' '}
+                        </span>
+                      )
+                    : // Calculate the total and render only if greater than 0
+                      (() => {
+                        const totalCount = Object.values(
+                          localAppliedFilters?.transactionStatus || {}
+                        ).reduce(
+                          (sum, eachArray) => sum + (eachArray?.length || 0),
+                          0
+                        );
+                        return totalCount > 0 ? (
+                          <span className="tab-label-badge">{totalCount}</span>
+                        ) : null;
+                      })()}
+                </span>
+              }
               value={tab.value}
               {...commonStyles}
             />
@@ -110,6 +178,7 @@ export const useThreadsFilter = () => {
           return [
             <Tab
               label="Transaction Type"
+              value=""
               className="threads-filter-tab comms-font-size-regular"
               style={{ ...theme.fontConfig.semiBold, alignItems: 'start' }}
               sx={{
@@ -142,13 +211,19 @@ export const useThreadsFilter = () => {
       }
     }
     return [];
-  }, [listThreadFiltersResponse, threadTabNavigationValue]);
+  }, [
+    listThreadFiltersResponse,
+    threadTabNavigationValue,
+    localAppliedFilters,
+  ]);
 
-  const onClickCheckboxTransaction = (item: string, key: string) => {
+  const onClickCheckboxTransaction = (
+    item: string,
+    key: string,
+    text: string
+  ) => {
     setLocalAppliedFilters((prevState) => {
-      let selectedTransactionStatuses: string[] = [
-        ...prevState?.transactionStatus?.[key],
-      ];
+      let selectedTransactionStatuses: string[] = [...prevState?.[text]?.[key]];
       if (selectedTransactionStatuses?.find((i) => i === item)) {
         selectedTransactionStatuses = selectedTransactionStatuses?.filter(
           (i) => i !== item
@@ -158,8 +233,8 @@ export const useThreadsFilter = () => {
       }
       return {
         ...prevState,
-        transactionStatus: {
-          ...prevState?.transactionStatus,
+        [text]: {
+          ...prevState?.[text],
           [key]: selectedTransactionStatuses,
         },
       };
@@ -200,6 +275,22 @@ export const useThreadsFilter = () => {
         ...prevState,
         teamMember,
       };
+    });
+  };
+
+  const toggleSelectedSegments = (
+    type: 'routes' | 'customerSegment',
+    id: string,
+    select: boolean
+  ) => {
+    setLocalAppliedFilters((prev) => {
+      const currentIds = prev[type] || [];
+
+      const updatedIds = select
+        ? [...currentIds, id]
+        : currentIds.filter((currentId) => currentId !== id);
+
+      return { ...prev, [type]: updatedIds };
     });
   };
 
@@ -268,11 +359,7 @@ export const useThreadsFilter = () => {
                     : COMMS_SVGS.CheckboxUncheckedSVG
                 }
               />
-              <Avatar
-                id={eachCfa?.id}
-                size={'mini'}
-                title={eachCfa?.name || ''}
-              />
+              <Avatar size={24} title={eachCfa?.name || ''} />
               <span
                 style={theme.fontConfig.regular}
                 className="comms-font-size-regular"
@@ -317,11 +404,7 @@ export const useThreadsFilter = () => {
                     : COMMS_SVGS.CheckboxUncheckedSVG
                 }
               />
-              <Avatar
-                id={eachDivision?.id}
-                size={'mini'}
-                title={eachDivision?.name || ''}
-              />
+              <Avatar size={24} title={eachDivision?.name || ''} />
               <span
                 style={theme.fontConfig.regular}
                 className="comms-font-size-regular"
@@ -366,11 +449,7 @@ export const useThreadsFilter = () => {
                     : COMMS_SVGS.CheckboxUncheckedSVG
                 }
               />
-              <Avatar
-                id={member?.employeeCode}
-                size={'mini'}
-                title={member?.employeeName || ''}
-              />
+              <Avatar size={24} title={member?.employeeName || ''} />
               <span
                 style={theme.fontConfig.regular}
                 className="comms-font-size-regular"
@@ -415,11 +494,7 @@ export const useThreadsFilter = () => {
                     : COMMS_SVGS.CheckboxUncheckedSVG
                 }
               />
-              <Avatar
-                id={customer?.inviteId}
-                size={'mini'}
-                title={customer?.name || ''}
-              />
+              <Avatar size={24} title={customer?.name || ''} />
               <span
                 style={theme.fontConfig.regular}
                 className="comms-font-size-regular"
@@ -436,6 +511,10 @@ export const useThreadsFilter = () => {
     localAppliedFilters?.customer,
     appliedFilters?.customer,
   ]);
+
+  useEffect(() => {
+    setLocalSearchkey('');
+  }, [selectedFilterTab]);
 
   const getTransactionTypeFilters = useMemo(() => {
     let result: any[] = [];
@@ -507,6 +586,20 @@ export const useThreadsFilter = () => {
             );
           }
           return <></>;
+        case 'Others':
+          return (
+            <div>
+              <div className="thread-filter-teamMember-dropdown">
+                <DropDownFilter
+                  statusesObj={otherFilter}
+                  localAppliedFilters={localAppliedFilters}
+                  text="others"
+                  onClickCheckboxTransaction={onClickCheckboxTransaction}
+                />
+              </div>
+            </div>
+          );
+          return <></>;
         case 'Team Members':
           if (listThreadFiltersResponse?.data?.members) {
             return (
@@ -534,6 +627,172 @@ export const useThreadsFilter = () => {
               </div>
             </div>
           );
+        case 'Routes':
+          if (listThreadFiltersResponse?.data?.routes) {
+            let routesData: any =
+              listThreadFiltersResponse?.data?.routes?.folders[0];
+            if (localSearchKey) {
+              routesData = filterFolderByName(
+                listThreadFiltersResponse?.data?.routes?.folders[0],
+                localSearchKey
+              );
+            }
+            return (
+              <div>
+                <Input
+                  value={localSearchKey}
+                  onChange={(e) => {
+                    setLocalSearchkey(e.target.value);
+                  }}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    flex: 1,
+                    margin: '10px 12px 10px 16px',
+                    width: 'auto',
+                    border: '1px solid #5281B0',
+                    borderRadius: 6,
+                  }}
+                  disableUnderline={true}
+                  inputRef={inputRef}
+                  startAdornment={
+                    <InputAdornment
+                      position="end"
+                      style={{
+                        marginLeft: 10,
+                        marginRight: 10,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <COMMS_SVGS.Search color="#808285" />
+                    </InputAdornment>
+                  }
+                  endAdornment={
+                    <InputAdornment
+                      onClick={() => {
+                        setLocalSearchkey('');
+                      }}
+                      position="end"
+                      style={{
+                        marginLeft: 10,
+                        marginRight: 15,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {localSearchKey?.length !== 0 ? (
+                        <COMMS_SVGS.CloseCross
+                          color="#808285"
+                          width={13}
+                          height={13}
+                        />
+                      ) : null}
+                    </InputAdornment>
+                  }
+                />
+                {routesData && (
+                  <div className="thread-filter-teamMember-dropdown ">
+                    <div className="routes-segment">
+                      <SegmentGroup
+                        folders={routesData.subFolders}
+                        channels={routesData.channels}
+                        selectedChannelIds={localAppliedFilters?.routes}
+                        toggleChecked={(id, select) =>
+                          toggleSelectedSegments('routes', id, select)
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          }
+
+          return <></>;
+        case 'Customer Segments':
+          if (listThreadFiltersResponse?.data?.customerSegment) {
+            const routesData =
+              listThreadFiltersResponse?.data?.customerSegment?.folders;
+            return (
+              <div>
+                <Input
+                  value={localSearchKey}
+                  onChange={(e) => {
+                    setLocalSearchkey(e.target.value);
+                  }}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    flex: 1,
+                    margin: '10px 12px 10px 16px',
+                    width: 'auto',
+                    border: '1px solid #5281B0',
+                    borderRadius: 6,
+                  }}
+                  disableUnderline={true}
+                  inputRef={inputRef}
+                  startAdornment={
+                    <InputAdornment
+                      position="end"
+                      style={{
+                        marginLeft: 10,
+                        marginRight: 10,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <COMMS_SVGS.Search color="#808285" />
+                    </InputAdornment>
+                  }
+                  endAdornment={
+                    <InputAdornment
+                      onClick={() => {
+                        setLocalSearchkey('');
+                      }}
+                      position="end"
+                      style={{
+                        marginLeft: 10,
+                        marginRight: 15,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {localSearchKey?.length !== 0 ? (
+                        <COMMS_SVGS.CloseCross
+                          color="#808285"
+                          width={13}
+                          height={13}
+                        />
+                      ) : null}
+                    </InputAdornment>
+                  }
+                />
+
+                <div className="thread-filter-teamMember-dropdown ">
+                  <div className="routes-segment">
+                    {routesData?.map((eachRoute) => {
+                      return (
+                        <SegmentGroup
+                          folders={eachRoute.subFolders}
+                          channels={eachRoute.channels}
+                          selectedChannelIds={
+                            localAppliedFilters?.customerSegment
+                          }
+                          toggleChecked={(id, select) =>
+                            toggleSelectedSegments(
+                              'customerSegment',
+                              id,
+                              select
+                            )
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          return <></>;
+
         default:
           return (
             <div className="threads-filter-empty-popup">
@@ -617,6 +876,9 @@ export const useThreadsFilter = () => {
           ...localAppliedFilters?.transactionStatus,
           transactionType: localAppliedFilters?.issueThreadTransaction,
         },
+
+        routes: localAppliedFilters?.routes,
+        customerSegment: localAppliedFilters?.customerSegment,
         customers: localAppliedFilters?.customer,
       },
       params: {

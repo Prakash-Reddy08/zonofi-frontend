@@ -35,8 +35,13 @@ export type TemplateButtonKeys =
 export type ChannelCustomType =
   | 'customerthread'
   | 'groupthread'
-  | 'issuethread';
+  | 'issuethread'
+  | 'all';
 
-export type BannerTypeKeys = 'impression' | 'engaged';
+export type BannerTypeKeys =
+  | 'impression'
+  | 'engaged'
+  | 'order_draft'
+  | 'order_submitted';
 
 export type BannerData = Record<BannerTypeKeys, BannerProps>;

@@ -19,7 +19,10 @@ import {
   getCustomVoucherDataPayload,
   getCustomerDataPayload,
   getCustomStockItemPayload,
+  tallyInvoicesRequestPayload,
+  tallyCustomersGroupRequestPayload,
 } from '@zonofi/sync-components';
+import { useNavigate } from 'react-router-dom';
 
 export const Companies: React.FC = () => {
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
@@ -32,10 +35,26 @@ export const Companies: React.FC = () => {
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const workspace = useAppSelector(getWorkspaces);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
   const config = useAppSelector(getSettingsPreference);
   const companyCode = workspace[0]?.code;
   const [Syncing, setIsSyncing] = useState(false);
   const [Refreshing, setRefreshing] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const updateOnlineStatus = () => {
+      setIsOnline(navigator.onLine);
+    };
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    return () => {
+      window.removeEventListener('online', updateOnlineStatus);
+      window.removeEventListener('offline', updateOnlineStatus);
+    };
+  }, []);
 
   useEffect(() => {
     if (config?.port) {
@@ -57,7 +76,14 @@ export const Companies: React.FC = () => {
         }),
       ])
         .then(([companiesResponse, activeCompaniesResponse]) => {
-          console.log('Raw API Response for getCompanies:', companiesResponse);
+          console.log(
+            'Raw API Response for getCompanies:',
+            companiesResponse.data
+          );
+          console.log(
+            'Preferences FilePath:',
+            companiesResponse?.preferencesFilePath
+          );
           console.log(
             'Raw API Response for getActiveCompanies:',
             activeCompaniesResponse
@@ -65,7 +91,7 @@ export const Companies: React.FC = () => {
 
           const parser = new DOMParser();
           const companiesXml = parser.parseFromString(
-            companiesResponse,
+            companiesResponse.data,
             'application/xml'
           );
           const activeCompaniesXml = parser.parseFromString(
@@ -233,12 +259,19 @@ export const Companies: React.FC = () => {
   const getTallyFinancialYearRange = () => {
     const today = new Date(),
       currentYear = today.getFullYear();
+
+    const parseDate = (dateStr) => {
+      const [day, month, year] = dateStr.split('-').map(Number);
+      return new Date(year, month - 1, day);
+    };
+
     const startDate = config.startDate
-      ? new Date(config.startDate)
+      ? parseDate(config.startDate)
       : today.getMonth() < 3
       ? new Date(currentYear - 1, 3, 1)
       : new Date(currentYear, 3, 1);
-    const formatDate = (d: Date) =>
+
+    const formatDate = (d) =>
       `${String(d.getDate()).padStart(2, '0')}-${String(
         d.getMonth() + 1
       ).padStart(2, '0')}-${d.getFullYear()}`;
@@ -250,12 +283,11 @@ export const Companies: React.FC = () => {
     setIsSyncing(true);
     try {
       const { fromDate, toDate } = getTallyFinancialYearRange();
-
       // @ts-ignore
       const preferences = await window.electron.getPreferences();
       const PRODUCT_CUSTOMER_ALTERID =
-        preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
-      const VOUCHERS_ALTERID = preferences?.VOUCHERS_ALTERID?.[workspaceId];
+      preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
+    const VOUCHERS_ALTERID = preferences?.VOUCHERS_ALTERID?.[workspaceId];
 
       if (config?.port) {
         const hostname = config?.ipAddress
@@ -270,6 +302,8 @@ export const Companies: React.FC = () => {
           VOUCHERS_ALTERID &&
           VOUCHERS_ALTERID !== undefined
         ) {
+          console.log('request payload: ', tallyInvoicesRequestPayload);
+          console.log('request payload: ', tallyCustomersGroupRequestPayload);
           console.log(
             'request payload: ',
             getTallyVoucherRequestPayload(VOUCHERS_ALTERID)
@@ -283,6 +317,16 @@ export const Companies: React.FC = () => {
             getTallyStockitemRequestPayload(PRODUCT_CUSTOMER_ALTERID)
           );
           responses = await Promise.all([
+            // @ts-ignore
+            window.electron.getInvoices({
+              hostname,
+              xmlReqData: tallyInvoicesRequestPayload,
+            }),
+            // @ts-ignore
+            window.electron.getCustomerGroups({
+              hostname,
+              xmlReqData: tallyCustomersGroupRequestPayload,
+            }),
             // @ts-ignore
             window.electron.getVouchers({
               hostname,
@@ -307,6 +351,8 @@ export const Companies: React.FC = () => {
             }),
           ]);
         } else {
+          console.log('request payload: ', tallyInvoicesRequestPayload);
+          console.log('request payload: ', tallyCustomersGroupRequestPayload);
           console.log(
             'request payload: ',
             getCustomVoucherDataPayload(fromDate, toDate)
@@ -320,6 +366,16 @@ export const Companies: React.FC = () => {
             getCustomStockItemPayload(fromDate, toDate)
           );
           responses = await Promise.all([
+            // @ts-ignore
+            window.electron.getInvoices({
+              hostname,
+              xmlReqData: tallyInvoicesRequestPayload,
+            }),
+            // @ts-ignore
+            window.electron.getCustomerGroups({
+              hostname,
+              xmlReqData: tallyCustomersGroupRequestPayload,
+            }),
             // @ts-ignore
             window.electron.getVouchers({
               hostname,
@@ -339,24 +395,43 @@ export const Companies: React.FC = () => {
               workspaceId,
             }),
           ]);
-          console.log('PRODUCT_CUSTOMER_ALTERID: ', PRODUCT_CUSTOMER_ALTERID);
-          console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
-          console.log('Responses from API calls:', responses);
+        }
+
+        console.log('Responses from API calls:', responses);
+
+        const hasValidData = responses.some((response) => {
+          const collectionContent = response
+            .match(/<COLLECTION[^>]*>(.*?)<\/COLLECTION>/s)?.[1]
+            .trim();
+          return collectionContent && collectionContent.length > 0;
+        });
+
+        if (!hasValidData) {
+          console.log('All <COLLECTION> tags are empty. Skipping API call.');
+          return;
         }
 
         let combinedXmlData = `<ENVELOPE><BODY>`;
 
         responses.forEach((response, index) => {
-          combinedXmlData += `<DATA_${index + 1}>${
-            response ?? 'No data available'
-          }</DATA_${index + 1}>`;
+          if (response) {
+            const dataContent = response
+              .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
+              .trim();
+            if (dataContent && dataContent.length > 0) {
+              combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
+                index + 1
+              }>`;
+            }
+          }
         });
 
         combinedXmlData += `</BODY></ENVELOPE>`;
-        const blob = new Blob([combinedXmlData], { type: 'application/xml' });
+
+        const blob = new Blob([combinedXmlData], { type: 'application/xml' });  
         const formData = new FormData();
         formData.append('files', blob, 'tally.xml');
-        erpFileUploadAPI({
+        await erpFileUploadAPI({
           params: {
             syncType: 'Automatic',
             erpSystemCode,
@@ -364,11 +439,21 @@ export const Companies: React.FC = () => {
           },
           workspaceId: SellerworkspaceId,
           body: formData,
-        });
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            // @ts-ignore
+            window.electron.setAlterId1({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setAlterId2({ workspaceId: workspaceId });
+          });
       }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
     } finally {
+      if (erpSystemCode === 'TALLY') {
+        navigate('/home?screen=syncHistory');
+      }
       setIsSyncing(false);
     }
   };
@@ -391,58 +476,50 @@ export const Companies: React.FC = () => {
           <ul>
             <li>
               <a href="/">
-                <span className="connecticon">connect icon</span>Tally Connected
+                <span
+                  className={isOnline ? 'connecticon' : 'offconnection'}
+                ></span>
+                <span>
+                  {isOnline ? 'Tally Connected' : 'Tally Disconnected'}
+                </span>
               </a>
               <span className="pipeline">|</span>
             </li>
             <li>
               <a href="/">
-                <span className="onlineicon">
-                  <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
+                  <img
+                    src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
+                    alt={isOnline ? 'Online Icon' : 'Offline Icon'}
+                  />
                 </span>
-                Online
+                {isOnline ? 'Online' : 'Offline'}
               </a>
             </li>
           </ul>
+          <div className="head_right">
+            <ul>
+              <li className="syncnow">
+                <button onClick={SyncData} disabled={Syncing}>
+                  {Syncing ? 'Syncing...' : 'Sync Now'}
+                </button>
+              </li>
+              <span className="Refreshpipeline">|</span>
+              <li className="refresh">
+                <button onClick={fetchCompaniesData}>
+                  {Refreshing ? 'Refreshing...' : 'Refresh'}
+                </button>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
 
-      {/* Header Section */}
-      <div className="companies-head">
-        <div className="head_left">
-          {/* <h2>{selectedCompanies.length} Companies Selected</h2>
-          <p>
-            The following accounts are fetched from Tally. You can sync them to
-            keep updated.
-          </p> */}
-        </div>
-        <div className="head_right">
-          <ul>
-            <li className="selectall">
-              <input
-                type="checkbox"
-                id="selectAll"
-                className="custom-checkbox"
-                checked={isSelectAll}
-                onChange={handleSelectAll}
-              />
-              {/* <label htmlFor="selectAll" style={{ cursor: 'pointer' }}>
-                Select All
-              </label> */}
-            </li>
-            <li className="syncnow">
-              <button onClick={SyncData} disabled={Syncing}>
-                {Syncing ? 'Syncing...' : 'Sync Now'}
-              </button>
-            </li>
-            <span className="Refreshpipeline">|</span>
-            <li className="refresh">
-              <button onClick={fetchCompaniesData}>
-                {Refreshing ? 'Refreshing...' : 'Refresh'}
-              </button>
-            </li>
-          </ul>
-        </div>
+      <div className="head_left">
+        <p>
+          The following accounts are fetched from Tally. You can sync them to
+          keep updated.
+        </p>
       </div>
 
       {/* Companies List */}
@@ -489,7 +566,16 @@ export const Companies: React.FC = () => {
               </li>
             ))
           ) : (
-            <li>No companies found</li>
+            <table>
+              <tr>
+                <td className="nocompany_found" colSpan={5}>
+                  <span className="icon">
+                    <img src={ZO_SVGS.CompanyDark} alt="No Company" />
+                  </span>
+                  No Companies Found
+                </td>
+              </tr>
+            </table>
           )}
         </ul>
       </div>

@@ -54,12 +54,13 @@ interface EditColumnData {
   marginPrice: string;
   newBuyingPrice?: string;
   newSellingPrice?: string;
+  currentPrice?: string;
 }
 
 export const EditPriceList = () => {
   const navigate = useNavigate();
   const [cfaNames, setCfaNames] = useState([]);
-  const [pincodes, setPincodes] = useState([]);
+  const [segments, setSegments] = useState([]);
   const [tableData, setTableData] = useState<EditColumnData[]>([]);
   const [disableEdit, setDisableEdit] = useState(true);
   const [filteredData, setFilteredData] = useState(tableData);
@@ -100,7 +101,7 @@ export const EditPriceList = () => {
   );
 
   useEffect(() => {
-    if (searchKey.length > 2) {
+    if (searchKey?.length > 2) {
       const tempData = tableData.filter(
         (item) =>
           item.productTitle.toLowerCase().includes(searchKey.toLowerCase()) ||
@@ -115,20 +116,25 @@ export const EditPriceList = () => {
   const priceListId = useLocation().state.id;
 
   useEffect(() => {
+    if (!selectedPrincipal && !priceListId) return;
+    const abortController = new AbortController();
     priceListDetails({
       productPriceList: {
-        priceListId: priceListId,
-        isDetails: true,
         sellerWorkspaceId: selectedPrincipal,
-        includeModifiedProducts: true
       },
       dispatchFilters: false,
+      includeAllProducts: false,
+      priceListId: priceListId,
+      abortController,
     });
-  }, []);
-
+    return () => {
+      abortController.abort();
+    };
+  }, [selectedPrincipal, priceListId, priceListDetails]);
+  console.log(segments, 'segments');
   useEffect(() => {
-    if (priceListDetailsResponse.isSuccess) {
-      const details = priceListDetailsResponse?.data?.priceList[0];
+    if ((priceListDetailsResponse.isSuccess, priceListDetailsResponse?.data)) {
+      const details = priceListDetailsResponse?.data?.priceList?.[0];
       const allCfalNames = details?.cfas?.map((item) => item?.cfaName);
       const allCustomerNames = details?.customers?.map(
         (item) => item?.customerName
@@ -137,38 +143,41 @@ export const EditPriceList = () => {
         name: details.name,
         code: details.code,
         startDate: details?.startDate
-          ? moment(details?.startDate).utc().format('DD/MM/YYYY')
+          ? moment(details?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+              'YYYY-MM-DD'
+            )
           : '-',
         endDate: details?.endDate
-          ? moment(details?.endDate).utc().format('DD/MM/YYYY')
+          ? moment(details?.endDate, 'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD')
           : '-',
       });
       setCfaNames(allCfalNames);
       setCustomerNames(allCustomerNames);
-      setPincodes(details?.pinCodes);
 
-      const data: any = priceListDetailsResponse?.data?.existingProductList
-        ?.flatMap((x) => x.productVariants)
-        .map((pvItems, index) => {
-          return {
-            sNo: index + 1,
-            skuCode: pvItems?.sku,
-            productTitle: pvItems?.name || '-',
-            status: pvItems?.enabled ? 'ACTIVE' : 'EXPIRED',
-            categories:
-              pvItems?.categories?.map(
-                (category) => category.categoryName
-              )[0] || '-',
-            id: pvItems?.productVariantId,
-            newBuyingPrice: pvItems?.price / 100,
-            newSellingPrice: pvItems?.PTR / 100,
-          };
-        });
+      setSegments(details?.segments.map((s) => s.channelName) ?? []);
+      const data: any =
+        priceListDetailsResponse?.data?.products
+          ?.flatMap((x) => x.productVariants)
+          .map((pvItems, index) => {
+            return {
+              sNo: index + 1,
+              skuCode: pvItems?.sku,
+              productTitle: pvItems?.name || '-',
+              status: pvItems?.enabled ? 'ACTIVE' : 'EXPIRED',
+              categories:
+                pvItems?.categories?.map(
+                  (category) => category.categoryName
+                )[0] || '-',
+              id: pvItems?.productVariantId,
+              newBuyingPrice: pvItems?.price / 100,
+              newSellingPrice: pvItems?.PTR / 100,
+              currentPrice: pvItems?.MRP / 100,
+            };
+          }) ?? [];
 
-      const modifiedIndices =
-        priceListDetailsResponse?.data?.existingProductList?.flatMap(
-          (item, index) => (item.isModified ? [index] : [])
-        );
+      const modifiedIndices = priceListDetailsResponse?.data?.products?.flatMap(
+        (item, index) => (item.isModified ? [index] : [])
+      );
       setModifiedRow(modifiedIndices);
       setTableData(data);
       setDisableEdit(false);
@@ -182,7 +191,6 @@ export const EditPriceList = () => {
         toggleColumns: [
           { toggleColumn: 'sellingPrice', isVisible: false },
           { toggleColumn: 'marginPrice', isVisible: false },
-          { toggleColumn: 'newBuyingPrice', isVisible: true },
           { toggleColumn: 'newSellingPrice', isVisible: true },
         ],
       })
@@ -214,7 +222,7 @@ export const EditPriceList = () => {
         );
       }
     }
-    tempData = tempData.map((item, index) => ({ ...item, sNo: index + 1 }));
+    tempData = tempData?.map((item, index) => ({ ...item, sNo: index + 1 }));
     setTableData(tempData);
   }, [sortBy, sortDirection]);
 
@@ -250,11 +258,11 @@ export const EditPriceList = () => {
   };
 
   const getRowData = useCallback(() => {
-    return filteredData.map((item: EditColumnData, index) => ({
+    return filteredData?.map((item: EditColumnData, index) => ({
       sNo: item.sNo,
       productTitle: item.productTitle,
-      newBuyingPrice: getFormattedAmount(Number(item.newBuyingPrice)),
-      newSellingPrice: getFormattedAmount(Number(item.newSellingPrice)),
+      newSellingPrice: getFormattedAmount(Number(item.newBuyingPrice)),
+      currentPrice: getFormattedAmount(Number(item.currentPrice)),
       skuCode: {
         title: item.skuCode,
         isHyperLink: true,
@@ -288,13 +296,11 @@ export const EditPriceList = () => {
     let res = 0;
 
     if (priceListDetailsResponse?.isSuccess) {
-      priceListDetailsResponse?.data?.existingProductList?.forEach(
-        (product) => {
-          if (product?.isModified) {
-            res++;
-          }
+      priceListDetailsResponse?.data?.products?.forEach((product) => {
+        if (product?.isModified) {
+          res++;
         }
-      );
+      });
     }
     return res;
   }, [priceListDetailsResponse]);
@@ -400,7 +406,7 @@ export const EditPriceList = () => {
           <Criteria
             isLoading={priceListDetailsResponse.isLoading}
             cfaNames={cfaNames}
-            pincodes={pincodes}
+            segments={segments}
             customerNames={customerNames}
           />
         </div>
@@ -412,8 +418,7 @@ export const EditPriceList = () => {
             subHeaderRight={true}
             subHeading={{
               text: `${countModifiedIndices} of ${
-                priceListDetailsResponse?.data?.existingProductList?.length ||
-                0
+                priceListDetailsResponse?.data?.products?.length || 0
               } showing modified`,
             }}
             search={{

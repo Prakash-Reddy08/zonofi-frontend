@@ -109,7 +109,11 @@ export const PaymentCard: React.FC<Props> = ({
               sub={item?.paymentType || 'N/A'}
             />
             <HeaderWithSub
-              header={Strings.AMOUNT_PAID}
+              header={
+                item?.status === PaymentStatusCode.SENT
+                  ? Strings.PAYMENT_AMOUNT
+                  : Strings.AMOUNT_PAID
+              }
               sub={
                 item?.amountPaid
                   ? getCalculatedAmount(item?.amountPaid?.toString())

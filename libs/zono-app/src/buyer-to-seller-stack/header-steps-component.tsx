@@ -63,7 +63,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   return (
     <View
       style={[
-        globalStyles.mT27,
+        globalStyles.mT30,
         {
           backgroundColor: colors['lightTheme'].white,
           elevation: 5,
@@ -74,7 +74,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH12,
-          globalStyles.mT12,
+          globalStyles.mT20,
         ]}
       >
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>

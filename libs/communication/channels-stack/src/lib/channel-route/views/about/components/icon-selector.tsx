@@ -3,15 +3,24 @@ import './icon-selector.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import Picker, { Emoji, Theme } from 'emoji-picker-react';
 import { useOuterClick } from '@zonofi/communication-chats-stack';
+import { IssueAvatarMap } from '@zonofi/chats-web';
+import { ChannelDetails, IssueTransactionType } from '@zonofi/seller-rtk-store';
+import { ScreenType } from '../../../../channel-details-drawer-v2/channel-details-drawer-v2';
 
 interface EditableComponentProps {
   emojiId?: string;
   onChange: (id: string) => void;
+  disable?: boolean;
+  transactionType?: ChannelDetails['transactionType'];
+  screen: ScreenType;
 }
 
 export const IconSelector: React.FC<EditableComponentProps> = ({
   emojiId,
   onChange,
+  disable,
+  transactionType,
+  screen,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
 
@@ -20,18 +29,33 @@ export const IconSelector: React.FC<EditableComponentProps> = ({
     setIsEditing(false);
   });
   const handleEditClick = () => {
+    if (disable) return;
     setIsEditing((prev) => !prev);
   };
 
   return (
     <div className="icon-selector-main">
       <div className="icon-selector">
-        <span className="icon-selector-selected-icon primary-font-bold">
-          {emojiId ? <Emoji unified={emojiId} /> : '#'}
-        </span>
-        <div className="icon-selector-edit" onClick={handleEditClick}>
-          <Z_SVGS.PencilIcon width={12} height={12} />
-        </div>
+        {screen === 'channel' ? (
+          <>
+            <span className="icon-selector-selected-icon primary-font-bold">
+              {emojiId ? <Emoji unified={emojiId} /> : '#'}
+            </span>
+            <div className="icon-selector-edit" onClick={handleEditClick}>
+              <Z_SVGS.PencilIcon width={12} height={12} />
+            </div>
+          </>
+        ) : (
+          <img
+            src={
+              IssueAvatarMap?.[transactionType || IssueTransactionType.UNKNOWN]
+            }
+            alt={`${
+              transactionType || transactionType || IssueTransactionType.UNKNOWN
+            } avatar`}
+            width={'44px'}
+          />
+        )}
       </div>
       <div ref={pickerRef}>
         <Picker
@@ -51,6 +75,7 @@ export const IconSelector: React.FC<EditableComponentProps> = ({
           }}
           open={isEditing}
           theme={Theme.LIGHT}
+          skinTonesDisabled={true}
         />
       </div>
     </div>

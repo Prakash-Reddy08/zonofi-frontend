@@ -54,15 +54,17 @@ export interface CampaignDataProps {
   AddId?: string;
   postId?: string;
   templateDescription?: string;
+  scheduleEnable?: boolean;
   startDate?: any;
   endDate?: any;
   startTime?: any;
   endTime?: any;
   productList?: {
     imgUrl: string;
-    messages: {id: string, value: string}[];
+    messages: { id: string; value: string }[];
     productDescription: string;
   }[];
+  dateError: string;
 }
 
 export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
@@ -143,7 +145,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           {actionType === CampaignActionType.TEMPLATE_VIEW ? (
             <Templates
               setSelectedTemplate_={setSelectedTemplate}
-              setActionType={setActionType}
+              goBack={() => {
+                setActionType &&
+                  setActionType(CampaignActionType.CREATE_CAMPAIGN);
+              }}
             />
           ) : (
             <>
@@ -160,6 +165,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 cancelUpload={cancelUpload}
                 fileSize={fileSize}
                 error={error}
+                actionType={actionType}
               />
               <CampaignFooter
                 campaignData={campaignData}

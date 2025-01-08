@@ -2,26 +2,32 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { IFolderOption } from '../views/about/components/creatable-folder-select';
 import { IChannelDetails } from '../views/tab-navigation';
 import {
+  actionToastContent,
+  dispatch,
   Folder,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
+  MultiToastType,
+  updateActionToastData,
   useAppSelector,
   useCreateFolderMutation,
-  useLazyGetFoldersQuery,
+  useLazyGetChannelsQuery,
 } from '@zonofi/seller-rtk-store';
 
 interface UseChannelCreationParams {
   setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
+  folderId?: string;
 }
 export const useChannelCreation = ({
   setChannelDetails,
+  folderId,
 }: UseChannelCreationParams) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const inviteId = useAppSelector(getUserData).inviteId;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
-  const [getFoldersAPI, getFoldersAPIResponse] = useLazyGetFoldersQuery();
+  const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
   const [createFolderAPI, createFolderAPIResponse] = useCreateFolderMutation();
   const [folderOptions, setFolderOptions] = useState<IFolderOption[]>([]);
   const handleFormDataChange = ({
@@ -52,20 +58,24 @@ export const useChannelCreation = ({
   };
 
   const prepareFolderOptions = useCallback(
-    (data: Folder[] | undefined): IFolderOption[] => {
+    (
+      data: Folder[] | undefined,
+      isParent = true,
+      level = 1
+    ): IFolderOption[] => {
       if (!data || !data.length) return [];
       return data.map((folder) => {
         const folderData: IFolderOption = {
           label: folder.name,
           value: folder.id,
+          isParent,
+          level,
         };
-        if (
-          !folder.parentId &&
-          folder.subFolders &&
-          folder.subFolders.length > 0
-        ) {
+        if (folder.subFolders && folder.subFolders.length > 0) {
           folderData['children'] = prepareFolderOptions(
-            folder?.subFolders || []
+            folder?.subFolders || [],
+            false,
+            ++level
           );
         }
         return folderData;
@@ -73,68 +83,123 @@ export const useChannelCreation = ({
     },
     []
   );
-  const organizeFolders = useCallback((folders: Folder[]): Folder[] => {
-    const folderMap = new Map<string, Folder>();
-    folders.forEach((folder) => {
-      folderMap.set(folder.id, { ...folder, subFolders: [] });
+  const handleClearFolderSelection = () => {
+    setChannelDetails((prev) => {
+      return {
+        ...prev,
+        folder: { label: '', value: '', level: 0 },
+      };
     });
-    const result: Folder[] = [];
-
-    folders.forEach((folder) => {
-      if (folder.parentId) {
-        const parent = folderMap.get(folder.parentId);
-        if (parent) {
-          parent.subFolders?.push(folderMap.get(folder.id)!);
-        }
-      } else {
-        result.push(folderMap.get(folder.id)!);
-      }
-    });
-
-    return result;
-  }, []);
-  const handleCreateFolder = (name: string) => {
-    createFolderAPI({
+  };
+  const handleCreateFolder = async (name: string, parentId: string) => {
+    await createFolderAPI({
       workspaceId: workspaceId,
       inviteId,
       body: {
         name,
-        parentId: '',
+        parentId: parentId,
         sellerWorkspaceId:
           selectedPrincipal?.workspaceId === ''
             ? workspaceId
             : selectedPrincipal?.workspaceId,
       },
     });
+    const actionToastContentData = actionToastContent({
+      actionPerformed: 'created',
+      entity: 'folder',
+    });
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title: actionToastContentData.title,
+        description: `Folder "${name}" has been successfully created`,
+        type: MultiToastType.SUCCESS,
+      })
+    );
   };
   useEffect(() => {
     if (workspaceId) {
-      getFoldersAPI({
+      getChannelsAPI({
         sellerWorkspaceId: workspaceId,
         principalWorkspaceId: workspaceId,
         workspaceId,
         inviteId,
       });
     }
-  }, [getFoldersAPI, inviteId, workspaceId]);
+  }, [inviteId, workspaceId]);
+
+  const findTopmostParent = useCallback(
+    (folderId: string, folders: Folder[]): Folder | undefined => {
+      const findDirectParent = (
+        targetId: string,
+        currentFolders: Folder[]
+      ): Folder | undefined => {
+        for (const folder of currentFolders) {
+          if (folder.subFolders) {
+            const found = folder.subFolders.find((x) => x.id === targetId);
+            if (found) {
+              return folder;
+            }
+            const foundInChildren = findDirectParent(
+              targetId,
+              folder.subFolders
+            );
+            if (foundInChildren) {
+              return foundInChildren;
+            }
+          }
+        }
+        return undefined;
+      };
+
+      const findTopmost = (currentId: string): Folder | undefined => {
+        const parent = findDirectParent(currentId, folders);
+        if (!parent) {
+          return folders.find((f) => f.id === currentId);
+        }
+        if (parent.parentId === null) {
+          return parent;
+        }
+        return findTopmost(parent.id);
+      };
+
+      return findTopmost(folderId);
+    },
+    []
+  );
 
   useEffect(() => {
-    if (getFoldersAPIResponse.isSuccess && getFoldersAPIResponse.data) {
-      const folders = organizeFolders(getFoldersAPIResponse.data);
-      setFolderOptions(prepareFolderOptions(folders));
+    if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
+      if (folderId) {
+        const parentFolder = findTopmostParent(
+          folderId,
+          getChannelsAPIResponse.data.folders || []
+        );
+        if (parentFolder) {
+          setFolderOptions(prepareFolderOptions([parentFolder]));
+        }
+      } else {
+        setFolderOptions(
+          prepareFolderOptions(getChannelsAPIResponse.data.folders || [])
+        );
+      }
     }
-  }, [getFoldersAPIResponse, organizeFolders, prepareFolderOptions]);
-
+  }, [
+    findTopmostParent,
+    folderId,
+    getChannelsAPIResponse,
+    prepareFolderOptions,
+  ]);
   useEffect(() => {
     if (createFolderAPIResponse.isSuccess) {
-      getFoldersAPI({
+      getChannelsAPI({
         sellerWorkspaceId: workspaceId,
         principalWorkspaceId: workspaceId,
         workspaceId,
         inviteId,
       });
     }
-  }, [createFolderAPIResponse, getFoldersAPI, inviteId, workspaceId]);
+  }, [createFolderAPIResponse, getChannelsAPI, inviteId, workspaceId]);
 
   return {
     handleFolderChange,
@@ -142,5 +207,7 @@ export const useChannelCreation = ({
     handleFormDataChange,
     folderOptions,
     handleCreateFolder,
+    handleClearFolderSelection,
+    isCreatingFolder: createFolderAPIResponse.isLoading,
   };
 };

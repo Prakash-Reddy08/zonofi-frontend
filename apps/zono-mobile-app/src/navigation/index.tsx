@@ -42,9 +42,11 @@ import {
   dispatch,
   getIsAuthenticated,
   getUserId,
-  getWorkspace,
+  getWorkspaceId,
+  getWorkspaceTimezone,
   updateChannelMemberInvite,
   useAppSelector,
+  useLazyGetUserChannelGroupsQuery,
 } from '@zonofi/seller-rtk-store';
 
 // NewRelic and Common Utility
@@ -119,17 +121,23 @@ export const RootNavigator = () => {
   };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserId);
-  const workspace = useAppSelector(getWorkspace);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
   const shareFileRef = React.useRef<BottomSheetModal>(null);
   const showShareFileModal = () => {
     shareFileRef.current?.present();
   };
+  const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
 
   useEffect(() => {
-    if (workspace?.timeZone) {
-      moment.tz.setDefault(workspace.timeZone);
+    if (workspaceTimezone) {
+      moment.tz.setDefault(workspaceTimezone);
     }
-  }, [workspace?.id]);
+  }, [workspaceTimezone]);
+
+  useEffect(() => {
+    getUserChannelGroups({ sellerWorkspaceId: workspaceId });
+  }, [workspaceId]);
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),

@@ -447,7 +447,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/place-order/manual`,
-    permissions: ['order_write'],
+    permissions: ['order_write', 'sales_order_write'],
   },
   UPLOAD_ORDER: {
     path: '/admin/principal/:principal/place-order/upload',

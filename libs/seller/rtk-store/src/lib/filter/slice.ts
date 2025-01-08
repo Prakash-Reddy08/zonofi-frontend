@@ -7,6 +7,7 @@ import {
   Epoch,
   EpochScreenType,
   FilterInputs,
+  ImageSearchKey,
   InputItem,
   ListInputItem,
   ListInputItemOptions,
@@ -31,7 +32,6 @@ interface ClearFilter {
   defaultSortfield?: SortField;
   resetAllFilters?: boolean;
 }
-
 export interface FiltersState {
   filters: FilterInputs;
   epoch: Epoch;
@@ -40,6 +40,7 @@ export interface FiltersState {
   threadsFilters: ThreadsFitlers;
   error: string | null;
   searchKey?: string;
+  imageSearchKey?: ImageSearchKey;
   searchKeyList?: string[];
   searchActive?: boolean;
   searchActiveScreen?: string;
@@ -110,7 +111,18 @@ const initialState: FiltersState = {
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
     [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
     [SiftScreenEnum.CUSTOMER_SCREEN]: undefined,
-
+    [SiftScreenEnum.ORDER_LINE_SCREEN]: undefined,
+    [SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS]: {
+      taskStatus: [
+        {
+          id: 'Successful',
+          value: 'Successful',
+          selected: false,
+          eitherOr: true,
+        },
+        { id: 'Failed', value: 'Failed', selected: false, eitherOr: true },
+      ],
+    },
   },
   threadsFilters: {
     transactionStatus: {
@@ -121,14 +133,20 @@ const initialState: FiltersState = {
       payment: [],
       priceList: [],
     },
+    others: {
+      Type: [],
+      Status: [],
+      Dispatch: [],
+      Whatsapp: [],
+    },
+    routes: [],
+    customerSegment: [],
     teamMember: [],
     customer: [],
-    cfaList:[],
-    divisionList:[],
+    cfaList: [],
+    divisionList: [],
     issueThreadTransaction: [],
     filteredChannels: [],
-
-
   },
   recentSearches: {
     products: [],
@@ -151,6 +169,7 @@ const initialState: FiltersState = {
   },
   error: null,
   searchKey: '',
+  imageSearchKey: { path: '', type: '' },
   searchActive: false,
   searchActiveScreen: '',
   pagination: 20,
@@ -244,6 +263,16 @@ export const filtersSlice = createSlice({
       if (state.filters.listInputItem) {
         state.filters.listInputItem[
           action.payload.key as ListInputItemOptions
+        ] = action.payload.value;
+      }
+    },
+    updateTreeInputItem(
+      state,
+      action: PayloadAction<{ value: TreeInput[]; key: string }>
+    ) {
+      if (state.filters.treeInputItem) {
+        state.filters.treeInputItem[
+          action.payload.key as TreeInputItemOptions
         ] = action.payload.value;
       }
     },
@@ -376,7 +405,12 @@ export const filtersSlice = createSlice({
         field: '',
         direction: SortDirection.ASCENDING,
       };
-      const { listInputItem, stringInputItem, booleanInputItem } = filters;
+      const {
+        listInputItem,
+        stringInputItem,
+        booleanInputItem,
+        treeInputItem,
+      } = filters;
       if (!isUndefined(listInputItem) && !isEmpty(listInputItem)) {
         const listInput = { ...listInputItem };
         filters.listInputItem = Object.fromEntries(
@@ -401,6 +435,29 @@ export const filtersSlice = createSlice({
         filters.booleanInputItem = Object.fromEntries(
           Object.entries(booleanInput)?.map(([k, _v]) => [k, false])
         ) as BooleanInputItem;
+      }
+
+      if (!isUndefined(treeInputItem) && !isEmpty(treeInputItem)) {
+        const clearSelectedTreeFilters = (treeData: any[]) => {
+          return treeData.map((node) => {
+            if ('selected' in node) {
+              node.selected = false;
+            }
+            if (node?.TreeData && Array.isArray(node?.TreeData)) {
+              node.TreeData = clearSelectedTreeFilters(node?.TreeData);
+            }
+            return node;
+          });
+        };
+
+        const treeInput = { ...treeInputItem };
+        if (treeInput.Routes) {
+          treeInput.Routes = clearSelectedTreeFilters(treeInput?.Routes);
+        }
+        if (treeInput.Segments) {
+          treeInput.Segments = clearSelectedTreeFilters(treeInput?.Segments);
+        }
+        filters.treeInputItem = treeInput;
       }
       state.filters = filters;
     },
@@ -431,6 +488,9 @@ export const filtersSlice = createSlice({
     },
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
+    },
+    updateImageSearchKey(state, action: PayloadAction<ImageSearchKey>) {
+      state.imageSearchKey = action.payload;
     },
     updateSearchKeyList(state, action: PayloadAction<string[]>) {
       state.searchKeyList = action.payload;
@@ -554,6 +614,7 @@ export const filtersSlice = createSlice({
 });
 
 export const {
+  updateTreeInputItem,
   updateListInputItem,
   addListInputItems,
   addTreeInputItems,
@@ -567,6 +628,7 @@ export const {
   addBooleanInputItem,
   updateBooleanInputItem,
   updateSearchKey,
+  updateImageSearchKey,
   updateFiltersActive,
   updateSearchActive,
   clearAppliedFilter,
@@ -604,6 +666,10 @@ export const getAppliedFilters = createSelector(
 export const getSearchKey = createSelector(
   getFiltersSliceState,
   (state) => state?.searchKey
+);
+export const getImageSearchKey = createSelector(
+  getFiltersSliceState,
+  (state) => state.imageSearchKey
 );
 
 export const getSearchActive = createSelector(

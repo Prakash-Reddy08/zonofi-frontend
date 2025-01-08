@@ -76,7 +76,7 @@ interface TabViewProps {
   scrollEnabled?: boolean;
 }
 
-interface headerProp {
+interface headerProp extends TopHeaderProps {
   truncateText?: boolean;
   headerText?: string;
   showMenuDrawer?: boolean;
@@ -87,6 +87,7 @@ interface headerProp {
   showCart?: boolean;
   showFeeds?: boolean;
   showCalender?: boolean;
+  showImageSearch?: boolean;
   showMenuOption?: boolean;
   subHeaderText?: string;
   headerTextWidth?: number;
@@ -223,6 +224,7 @@ export const TabView: React.FC<TabViewProps> = ({
     onMenuOptionClick: headerProps?.showMenuOption
       ? tabBarConfig?.onMenuOptionClick
       : false,
+    onImageSearchClick: headerProps?.onImageSearchClick,
   };
 
   return (

@@ -1,20 +1,20 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
-  SendCampaignList,
+  Text,
+  colors,
   Strings,
   TopHeader,
-  ZONOAPPROUTES,
-  colors,
+  ACTUAL_WIDTH,
   globalStyles,
-  Text,
+  ZONOAPPROUTES,
+  SendCampaignList,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import {
+  store,
   CampaignItem,
   getCurrentChannel,
-  store,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
@@ -37,10 +37,9 @@ export const SendCampaignListScreen: React.FC<
   const onCampaignItemPress = (item: CampaignItem) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-      screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+    screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: item?.id,
-        isUserPermitted: true,
       },
     });
   };
@@ -59,39 +58,37 @@ export const SendCampaignListScreen: React.FC<
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
-        extraAction={
-          campaignWrite && (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={onCreateNewCampaign}
-              style={[
-                globalStyles.pH12,
-                globalStyles.pV8,
-                globalStyles.borderRd24,
-                globalStyles.borderWidth1,
-                { borderColor: colors['lightTheme'].black },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold14,
-                  { color: colors['lightTheme'].black },
-                ]}
-              >
-                {Strings.CREATE_NEW}
-              </Text>
-            </TouchableOpacity>
-          )
-        }
+        // extraAction={
+        //   campaignWrite && (
+        //     <TouchableOpacity
+        //       activeOpacity={0.7}
+        //       onPress={onCreateNewCampaign}
+        //       style={[
+        //         globalStyles.pH12,
+        //         globalStyles.pV8,
+        //         globalStyles.borderRd24,
+        //         globalStyles.borderWidth1,
+        //         { borderColor: colors['lightTheme'].black },
+        //       ]}
+        //     >
+        //       <Text
+        //         style={[
+        //           globalStyles.ttHovesDemiBold14,
+        //           { color: colors['lightTheme'].black },
+        //         ]}
+        //       >
+        //         {Strings.CREATE_NEW}
+        //       </Text>
+        //     </TouchableOpacity>
+        //   )
+        // }
       />
       <SendCampaignList
         onCreateCampaign={onCreateNewCampaign}
         onCampaignItemPress={onCampaignItemPress}
-        showCreateCampaign
-        datesChanged={false}
+        showCreateCampaign={false}
         customerId={customerId}
         showTargetCount={false}
-        showFullMetrics
       />
     </View>
   );

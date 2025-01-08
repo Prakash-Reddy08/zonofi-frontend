@@ -7,9 +7,11 @@ import {
   getIsSessionStarted,
   getLogInTracked,
   getUserId,
+  getWorkspaceId,
   getWorkspaceTimezone,
   updateIsSessionStarted,
   useAppSelector,
+  useLazyGetUserChannelGroupsQuery,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
@@ -18,6 +20,7 @@ import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
 
 function Routes() {
+  const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
   const userId = useAppSelector(getUserId);
 
@@ -32,6 +35,7 @@ function Routes() {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   const [trackEventAPI] = useTrackEventMutation();
+  const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
 
   const trackSessionStart = useCallback(() => {
     trackEventAPI({ eventType: TrackEventType.SESSION_START });
@@ -59,6 +63,11 @@ function Routes() {
       window.removeEventListener('pagehide', handleBeforeUnload);
     };
   }, []);
+
+  useEffect(() => {
+    if (isAuthenticated)
+      getUserChannelGroups({ sellerWorkspaceId: workspaceId });
+  }, [workspaceId, isAuthenticated]);
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),

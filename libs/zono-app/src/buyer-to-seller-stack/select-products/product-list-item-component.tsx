@@ -1,4 +1,4 @@
-import { TextInput, TouchableOpacity, View } from 'react-native';
+import { TextInput, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { InputKeyboardType } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ProductImageCard, Text } from '../../common';
@@ -14,6 +14,7 @@ interface ProductListItemProps {
   needSelection?: boolean;
   isSelected: boolean;
   needTextInput?: boolean;
+  textContainerStyle?: ViewStyle;
 }
 
 export const ProductListItem: React.FC<ProductListItemProps> = ({
@@ -24,6 +25,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
   needSelection = false,
   isSelected,
   needTextInput = true,
+  textContainerStyle,
 }) => {
   const handlePriceChange = (newPrice: string) => {
     const price = parseFloat(newPrice);
@@ -49,7 +51,13 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
           iconRequire={needSelection}
           source={item?.assets?.[0]?.redirectUrl}
         />
-        <View style={[globalStyles.mL12, globalStyles.flexColumnJcSpaceBtwn]}>
+        <View
+          style={[
+            textContainerStyle,
+            globalStyles.mL12,
+            globalStyles.flexColumnJcSpaceBtwn,
+          ]}
+        >
           <View>
             <Text
               style={[
@@ -89,7 +97,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
             </View>
           </View>
 
-          <View style={[globalStyles.mB4]}>
+          <View>
             <Text
               style={[
                 globalStyles.ttHovesMedium12,

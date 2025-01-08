@@ -8,6 +8,7 @@ import {
   ValidateGstInResponse,
 } from '@zonofi/seller-rtk-store';
 import { AuthErrorState, DateRangeInString, RouteDataType } from '../types';
+import { MessageEnvelope } from '@zonofi/common';
 
 /**
  * Defines the navigation structure for the app's root stack.
@@ -336,7 +337,7 @@ export type CartStackParamList = {
   CartScreen: { bottomInsets: number };
   PoDetailsScreen: { bottomInsets: number; id: string };
   CampaignCartScreen: undefined;
-  CartSuccessScreen: { data: CheckoutOrder };
+  CartSuccessScreen: { data: { order: CheckoutOrder; skuCount: number } };
 };
 
 /**
@@ -547,9 +548,7 @@ export type ThreadsStackParamList = {
   IssueThreadScreen: {
     id: string;
   };
-  ClosedThreadScreen: {
-    isClosedThread: boolean;
-  };
+  ClosedThreadScreen: undefined;
   MediaScreen: undefined;
   ThreadDetails: undefined;
   ThreadSearchScreen: {
@@ -557,6 +556,9 @@ export type ThreadsStackParamList = {
   };
   MmemberViewInfoScreen: {
     data: RouteDataType;
+  };
+  MessageInfoScreen: {
+    msgEnvolope: MessageEnvelope;
   };
 };
 
@@ -745,9 +747,10 @@ export type BuyerToSellerStackNavProps<
  *
  */
 export type CampaignStackParamList = {
-  CampaignDetailsScreen: { id: string; isUserPermitted?: boolean };
+  CampaignDetailsScreen: { id: string; fromScreen?: string; metric?: string };
   PromotionsSearchScreen: undefined;
   CampaignOrderScreen: { id: string };
+  SelectCampaignTemplateScreen: undefined;
 };
 /**
  * @description

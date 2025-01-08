@@ -18,12 +18,15 @@ import {
   extractOrderLineFromPO,
   getIsfromSellerAction,
   CheckoutOrder,
+  useUpdateDiscountAndPriceOrderMutation,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import {
   CartScreenModalGroupRefObject,
   DiscountType,
   ErrorVariants,
+  OrderDiscountLevel,
 } from '../types';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ZONOAPPROUTES } from '../constants';
@@ -35,12 +38,14 @@ import {
 import { SearchBottomSheetModal } from './search-modal';
 import _ from 'lodash';
 import moment from 'moment';
-import { OrderLineDetailModal } from '../order-stack';
+import { AddOrderDiscountModal, OrderLineDetailModal } from '../order-stack';
+import { mapPoLineDataToComOrderDataLine } from '../helpers';
 
 interface CartScreenModalGroupProps {
   navigation: any;
   enableOrderDetailsCheckOutModal?: boolean;
   isFromCampaign?: boolean;
+  checkoutSkuCount?: number;
 }
 
 export const CartScreenModalGroup = forwardRef(
@@ -52,6 +57,7 @@ export const CartScreenModalGroup = forwardRef(
       navigation,
       isFromCampaign,
       enableOrderDetailsCheckOutModal = true,
+      checkoutSkuCount = 0,
     } = props;
 
     // Local state
@@ -66,6 +72,7 @@ export const CartScreenModalGroup = forwardRef(
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
     const searchModalRef = React.useRef<BottomSheetModal>(null);
     const orderLineDetailModalRef = React.useRef<BottomSheetModal>(null);
+    const orderDiscountModalRef = React.useRef<BottomSheetModal>(null);
     const [successOrderData, setSuccessOrderData] =
       React.useState<CheckoutOrder | null>(null);
     // API hooks
@@ -73,6 +80,7 @@ export const CartScreenModalGroup = forwardRef(
     const [deleteManualOrder, manualOrderDeleteResponse] =
       useDeleteFromActiveOrderMutation();
     const [deletePo, deletePoResponse] = useDeletePoFileMutation();
+    const [updatePriceOrDiscount] = useUpdateDiscountAndPriceOrderMutation();
     const [fetchEvents] = useLazyGetEventsQuery();
 
     // Redux selectors
@@ -80,7 +88,6 @@ export const CartScreenModalGroup = forwardRef(
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
     const workspaceId = useAppSelector(getWorkspaceId);
     const selectedPos = useAppSelector(getSelectedPos);
-    const fromSellerAction = useAppSelector(getIsfromSellerAction);
 
     // Current tab index
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
@@ -153,24 +160,19 @@ export const CartScreenModalGroup = forwardRef(
       orderLineDetailModalRef?.current?.present();
     };
 
-    const navigateToOrders = () => {
+    const checkoutSuccessNavigation = () => {
       hideCongratulationsCartModal();
-      if (fromSellerAction) {
-        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-        });
-      } else if (isFromCampaign) {
-        navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-          screen: ZONOAPPROUTES.CART_SUCCESS_SCREEN,
-          params: {
-            data: successOrderData,
-          },
-        });
-      } else {
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-          screen: ZONOAPPROUTES.ORDERS_SCREEN,
-        });
-      }
+      navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+        screen: ZONOAPPROUTES.CART_SUCCESS_SCREEN,
+        params: {
+          data: { order: successOrderData, skuCount: checkoutSkuCount },
+        },
+      });
+    };
+
+    const showAddDiscountModal = (data: POLineData) => {
+      setselectedLine(mapPoLineDataToComOrderDataLine(data));
+      orderDiscountModalRef.current?.present();
     };
 
     React.useImperativeHandle(ref, () => ({
@@ -181,6 +183,7 @@ export const CartScreenModalGroup = forwardRef(
       deletePoFileLineIdsInThePoFile,
       showCheckOutModal,
       showOrderLineDetailModal,
+      showAddDiscountModal,
     }));
 
     const onManualDelete = () => {
@@ -238,6 +241,32 @@ export const CartScreenModalGroup = forwardRef(
           poFileIds: selectedPos,
         });
       }
+    };
+
+    const onApplyDiscount = (
+      line: ComOrderDataLine,
+      discountType: DiscountType,
+      discount: number,
+      orderDiscountType: OrderDiscountLevel
+    ) => {
+      const body = {
+        customerId: selectedPrincipal?.inviteId || '',
+        lines: [
+          {
+            quantity: line?.newQty,
+            productVariantId: line?.productVariantId,
+            discount,
+            discountType,
+          },
+        ],
+        orderId: line?.orderId?.toString(),
+      };
+
+      updatePriceOrDiscount({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || '',
+        body,
+        isDispatchPOFile: true,
+      });
     };
 
     React.useEffect(() => {
@@ -359,8 +388,7 @@ export const CartScreenModalGroup = forwardRef(
         <CongratulationsCartModal
           ordersCount={checkoutResponse?.data?.orders?.length}
           ref={congratulationsCartModalRef}
-          navigateToOrders={navigateToOrders}
-          isFromCampaign={isFromCampaign}
+          navigationHandler={checkoutSuccessNavigation}
         />
 
         {enableOrderDetailsCheckOutModal && (
@@ -377,6 +405,12 @@ export const CartScreenModalGroup = forwardRef(
         <OrderLineDetailModal
           ref={orderLineDetailModalRef}
           orderLine={selectedLine}
+        />
+        <AddOrderDiscountModal
+          ref={orderDiscountModalRef}
+          onApply={onApplyDiscount}
+          orderDiscountType={OrderDiscountLevel.ITEM}
+          data={selectedLine!}
         />
       </React.Fragment>
     );

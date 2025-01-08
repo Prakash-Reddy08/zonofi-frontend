@@ -1,7 +1,9 @@
 import {
   FilterInputs,
   getSelectedFilterIds,
+  getSelectedTreeFilterValues,
   ListInputItemOptions,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 
 const getStatusFilterKeys = (status: string[], key: string): string[] =>
@@ -25,6 +27,16 @@ const buildCustomerThreadPayload = (appliedFilters: FilterInputs) => {
     ListInputItemOptions.divisions
   );
 
+  const routesIds = getSelectedTreeFilterValues(
+    appliedFilters,
+    TreeInputItemOptions.threadRoutes
+  );
+
+  const segmentsIds = getSelectedTreeFilterValues(
+    appliedFilters,
+    TreeInputItemOptions.threadSegments
+  );
+
   return {
     channelType: 'C',
     teamMemberIds: teamMember,
@@ -38,6 +50,8 @@ const buildCustomerThreadPayload = (appliedFilters: FilterInputs) => {
       payment: getStatusFilterKeys(status, 'payment'),
       priceList: getStatusFilterKeys(status, 'priceList'),
     },
+    routes: routesIds,
+    customerSegment: segmentsIds,
     customers: [],
   };
 };
@@ -104,7 +118,23 @@ const checkIfAnyCustomerFilterApplied = (appliedFilters: FilterInputs) => {
     ListInputItemOptions.divisions
   );
 
-  if (teamMember?.length || cfas?.length || status?.length || divisions?.length)
+  const routesIds = getSelectedTreeFilterValues(
+    appliedFilters,
+    TreeInputItemOptions.threadRoutes
+  );
+  const segmentsIds = getSelectedTreeFilterValues(
+    appliedFilters,
+    TreeInputItemOptions.threadSegments
+  );
+
+  if (
+    teamMember?.length ||
+    cfas?.length ||
+    status?.length ||
+    divisions?.length ||
+    routesIds?.length ||
+    segmentsIds?.length
+  )
     return true;
   return false;
 };

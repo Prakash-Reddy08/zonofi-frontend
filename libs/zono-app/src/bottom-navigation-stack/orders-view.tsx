@@ -101,6 +101,49 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     [routes, selectedPrincipal, workspaceId]
   );
 
+  const getOrders = React.useCallback(() => {
+    fetchOrders({
+      params: {
+        workspaceId: sellerWorkspaceId,
+      },
+      body: {
+        workspaceId: sellerWorkspaceId,
+        customerId: customerId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        skip: pageNo,
+        sortBy: sortField.field,
+        sortDirection: sortField.direction,
+        includeSummary: true,
+        includeInvoice: true,
+        includeProductInfo: true,
+        includeCFA: true,
+        includeDivision: true,
+        includeStatus: true,
+        startDate: moment(dateRange?.startDate?.toString())
+          .startOf('day')
+          .format(),
+        endDate: dateRange?.endDate
+          ? moment(dateRange?.endDate?.toString())
+              .add(1, 'days')
+              .startOf('day')
+              .format()
+          : moment(dateRange?.startDate?.toString())
+              .add(1, 'days')
+              .startOf('day')
+              .format(),
+        filterModel: {
+          cfaIds,
+          status,
+          divisionIds,
+          customerIds,
+          importSource,
+          tagIds,
+        },
+      },
+    });
+    setDatesChanged?.(false);
+  }, [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]);
   useEffect(() => {
     if (!config.loading && !config.paginatedLoading && ordersResponse?.data) {
       if (pageNo === 1) {
@@ -126,9 +169,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   useEffect(() => {
     if (refreshing) {
+      if (pageNo === 1) getOrders();
       resetPageNo();
     }
-  }, [refreshing]);
+  }, [pageNo, refreshing, getOrders]);
 
   useEffect(() => {
     if (pageNo !== 1) {
@@ -178,48 +222,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   }, []);
 
   React.useEffect(() => {
-    fetchOrders({
-      params: {
-        workspaceId: sellerWorkspaceId,
-      },
-      body: {
-        workspaceId: sellerWorkspaceId,
-        customerId: customerId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        skip: pageNo,
-        sortBy: sortField.field,
-        sortDirection: sortField.direction,
-        includeSummary: true,
-        includeInvoice: true,
-        includeProductInfo: true,
-        includeCFA: true,
-        includeDivision: true,
-        includeStatus: true,
-        startDate: moment(dateRange?.startDate?.toString())
-          .startOf('day')
-          .format(),
-        endDate: dateRange?.endDate
-          ? moment(dateRange?.endDate?.toString())
-              .add(1, 'days')
-              .startOf('day')
-              .format()
-          : moment(dateRange?.startDate?.toString())
-              .add(1, 'days')
-              .startOf('day')
-              .format(),
-        filterModel: {
-          cfaIds,
-          status,
-          divisionIds,
-          customerIds,
-          importSource,
-          tagIds,
-        },
-      },
-    });
-    setDatesChanged?.(false);
-  }, [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]);
+    getOrders();
+  }, [getOrders]);
 
   useFocusEffect(
     useCallback(() => {
@@ -315,7 +319,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           estimatedItemSize={200}
           contentContainerStyle={{
             paddingHorizontal: 12,
-            paddingTop: paddingTop || 10,
+            paddingTop: paddingTop || 4,
             paddingBottom: globalStyles.pB20.paddingBottom,
             backgroundColor: colors['lightTheme'].background,
           }}

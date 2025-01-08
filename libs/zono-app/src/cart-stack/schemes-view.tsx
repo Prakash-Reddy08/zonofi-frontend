@@ -24,7 +24,7 @@ import {
   useAppSelector,
   useGetAllSchemesMutation,
   useGetSchemesList,
-  useLazyListCartQuery,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
@@ -58,7 +58,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   }, []);
 
   const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
-  const [fetchCart] = useLazyListCartQuery();
+  const [fetchCart] = useLazyGetCartQuery();
   const [schemesList, setSchemesList] = useState<Scheme[]>([]);
 
   const selectedPrincipalAccount = getSelectedPrincipalAccount(
@@ -71,8 +71,12 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
-  const totalManualSkuCounts = cartData?.[0]?.skuCount;
-  const totalManualOrderValue = cartData?.reduce(
+  const totalSkuCounts = cartData?.reduce(
+    (curSkuCount, order) => curSkuCount + (order?.lines?.length || 0),
+    0
+  );
+
+  const totalOrderValue = cartData?.reduce(
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
     0
   );
@@ -96,9 +100,11 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
       !_.isEmpty(selectedPrincipalAccount?.inviteId)
     ) {
       fetchCart({
-        workspaceId: selectedPrincipalAccount?.principalWorkspaceId,
-        body: {
-          customerId: selectedPrincipalAccount?.inviteId,
+        workspaceId: selectedPrincipalAccount?.principalWorkspaceId || '',
+        params: {
+          sellerWorkspaceId:
+            selectedPrincipalAccount?.principalWorkspaceId || '',
+          customerId: selectedPrincipalAccount?.inviteId || '',
           includeActiveOrders: true,
           includeSummary: true,
         },
@@ -188,7 +194,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
         )}
         contentContainerStyle={{
           paddingBottom:
-            totalManualSkuCounts > 0
+            totalSkuCounts > 0
               ? globalStyles.pB70.paddingBottom
               : globalStyles.pB20.paddingBottom,
           paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
@@ -227,13 +233,13 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       />
-      {totalManualSkuCounts > 0 && (
+      {totalSkuCounts > 0 && (
         <ViewCart
-          totalSkuCounts={totalManualSkuCounts}
-          totalOrderValue={totalManualOrderValue}
+          totalSkuCounts={totalSkuCounts}
+          totalOrderValue={totalOrderValue.toFixed(2)}
           onPress={navigateToCart}
           schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
-          disabled={totalManualSkuCounts === 0}
+          disabled={totalSkuCounts === 0}
           buttonText={Strings.VIEW_CART}
           gradientColors={Object.values(
             colors['lightTheme'].shadowGreenGradient

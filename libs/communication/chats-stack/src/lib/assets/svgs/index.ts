@@ -114,8 +114,14 @@ import { ReactComponent as LeftArrow } from './left-arrow.svg';
 import { ReactComponent as GreyArrowRight } from './grey-arrow-right.svg';
 import { ReactComponent as FreeOffer } from './free.svg';
 import { ReactComponent as DiscountOffer } from './Discount_offer.svg';
-import AccordionImage from './accordion.svg'
-import AccordionDownImage from './accordionActive.svg'
+import { ReactComponent as CampaignSaleIcon } from './CampaignSale.svg';
+import { ReactComponent as SearchEnterKey } from './search_enter_key.svg';
+import { ReactComponent as MicrophoneIcon } from './microphone_icon.svg';
+import { ReactComponent as ImageUploadIcon } from './image.svg';
+import { ReactComponent as ImageFileIcon } from './CSV.svg';
+import AccordionImage from './accordion.svg';
+import AccordionDownImage from './accordionActive.svg';
+import { ReactComponent as OrderNotepad } from './order-notepad.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -238,4 +244,10 @@ export const COMMS_SVGS = {
   ProductImage,
   FreeOffer,
   DiscountOffer,
+  CampaignSaleIcon,
+  SearchEnterKey,
+  MicrophoneIcon,
+  ImageUploadIcon,
+  ImageFileIcon,
+  OrderNotepad,
 };
