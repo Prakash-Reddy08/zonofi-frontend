@@ -38,7 +38,6 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const customerId = selectedCustomerDetails?.id;
-  console.log(selectedCustomerDetails, 'customerId');
   const fetchProductDetails = () => {
     if (getForSpecificCustomer) {
       getCustomerProduct({
@@ -80,9 +79,17 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     }
   }, [selectedId, workspaceId, customerId, getProducts, open]);
 
-  const productDetails = getForSpecificCustomer
-    ? getCustomerProductResponse.data?.products?.[0].productVariants?.[0]
-    : data?.products?.[0]?.productVariants?.[0] ?? null;
+  const productDetails = React.useMemo(
+    () =>
+      getForSpecificCustomer
+        ? getCustomerProductResponse.data?.products?.[0].productVariants?.[0]
+        : data?.products?.[0]?.productVariants?.[0] ?? null,
+    [
+      getForSpecificCustomer,
+      getCustomerProductResponse.data?.products,
+      data?.products,
+    ]
+  );
 
   if (isLoading) {
     return <div>Loading...</div>;
