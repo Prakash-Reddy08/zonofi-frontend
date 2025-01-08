@@ -590,6 +590,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         open={isOpen}
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
+        getForSpecificCustomer={true}
       />
     </>
   );
