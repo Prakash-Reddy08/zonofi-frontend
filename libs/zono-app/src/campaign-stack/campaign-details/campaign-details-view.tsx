@@ -7,7 +7,6 @@ import {
 } from '../../types';
 import moment from 'moment';
 import { upperCase } from 'lodash';
-import { useCreateCampaign } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { CampaignInfoCard } from './campiagn-info-card';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
@@ -17,7 +16,6 @@ import { AddItemsView, GradientButton, Text } from '../../common';
 import { ReturnOnInvestmentsDetails } from '@zonofi/seller-rtk-store';
 
 interface CampaignDetailsViewProps {
-  campaignId: string;
   campaignPublish: boolean;
   campaignDetails: {
     isLoading: boolean;
@@ -28,29 +26,17 @@ interface CampaignDetailsViewProps {
     ctwaData: CTWADetailData | null;
   };
   isAdmin: boolean;
-  fromScreen?: string;
+  onCampaignPublishPress: () => void;
+  showLoader?: boolean;
 }
 
 export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
-  campaignId,
   campaignPublish,
   campaignDetails,
   isAdmin,
-  fromScreen = '',
+  onCampaignPublishPress,
+  showLoader = false,
 }) => {
-  const {
-    channel,
-    onSendCampaign,
-    showLockedCustomerMsg,
-    allSendCampaignApiLoading,
-  } = useCreateCampaign({
-    campaignId: String(campaignId),
-    isEdit: false,
-    fromScreen,
-    publishDate: campaignDetails.data?.publishedDate,
-  });
-  
-  const { isLockedCustomer } = channel || {};
   const { campaignAdID, postId, startDate, endDate } =
     campaignDetails.ctwaData || {};
 
@@ -214,7 +200,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
           ]}
         >
           <GradientButton
-            onPress={isLockedCustomer ? showLockedCustomerMsg : onSendCampaign}
+            onPress={onCampaignPublishPress}
             text={
               campaignDetails.data?.publishedDate
                 ? `Re-${Strings.PUBLISH_CAMPAIGN}`
@@ -222,7 +208,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
             }
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
             disabled={false}
-            isLoading={allSendCampaignApiLoading}
+            isLoading={showLoader}
           />
         </View>
       )}

@@ -24,6 +24,7 @@ import {
   ProductDetailsScreen
 } from '../../screens';
 import { isGuestAuthenticated } from '@zonofi/zono-money-store';
+import {GstScreen} from '../../screens/v1/whatsapp-flow-stack/gst-kyc-screen/gst-screen';
 
 export const AppNavigator = () => {
   return (
@@ -36,6 +37,7 @@ export const AppNavigator = () => {
         >
           <Route path=":inviteId" element={<InviteLoadingScreen />} />
         </Route>
+        <Route path={WEBROUTES.GST_SCREEN} element={<GstScreen />} />
         <Route path={WEBROUTES.OPPS} element={<Opps />} />
         <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
           <Route path=":id" element={<FacebookScreen />} />

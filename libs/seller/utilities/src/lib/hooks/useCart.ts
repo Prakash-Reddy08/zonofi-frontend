@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import {  LineInOrder, OrderDataLine, POLineData, useCartSummaryMutation, useEditOrderMutation, useLazyGetCartQuery } from '@zonofi/seller-rtk-store';
+import {
+  LineInOrder,
+  OrderDataLine,
+  POLineData,
+  useCartSummaryMutation,
+  useEditOrderMutation,
+  useLazyGetCartQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface callCartAPIProps {
   workspaceId: string;
@@ -14,8 +21,7 @@ interface SelectedLine extends OrderDataLine, LineInOrder {}
 
 export const useCart = () => {
   const [getCartAPI, cartAPIResponse] = useLazyGetCartQuery();
-  const [getCartSummaryAPI, cartSummaryAPIResponse] =
-    useCartSummaryMutation();
+  const [getCartSummaryAPI, cartSummaryAPIResponse] = useCartSummaryMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
 
   const [productsInCart, setProductsInCart] = useState<POLineData[]>([]);
@@ -57,7 +63,7 @@ export const useCart = () => {
         customerId: customerId,
         lines: [
           {
-            quantity: (selectedLine.quantity + 1),
+            quantity: selectedLine.quantity + 1,
             productVariantId: selectedLine?.productVariantId,
             operator: 'add',
           },
@@ -78,7 +84,7 @@ export const useCart = () => {
         customerId: customerId,
         lines: [
           {
-            quantity: (selectedLine.quantity - 1),
+            quantity: selectedLine.quantity - 1,
             productVariantId: selectedLine?.productVariantId,
             operator: 'minus',
           },

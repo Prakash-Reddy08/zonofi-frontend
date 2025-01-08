@@ -17,6 +17,7 @@ import {
   useLazyPriceListDetailsQuery,
   useGetOrderDetailsMutation,
   useEditOrderMutation,
+  useGetTrackPODetailsMutation,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -93,8 +94,14 @@ export const useCatalogScreen = () => {
     useLazyPriceListDetailsQuery();
   const [fetchOrderDetailsAPI, fetchOrderDetailAPIResponse] =
     useGetOrderDetailsMutation();
+  const [fetchPoFileDetailsAPI, fetchPoFileDetailsAPIResponse] =
+    useGetTrackPODetailsMutation();
   const [addItemToSubmittedOrderAPI, addItemToSubmittedOrderAPIResponse] =
     useEditOrderMutation();
+
+  const isPoFile = useMemo(() => {
+    return isNaN(Number(sourceOrderId));
+  }, [sourceOrderId]);
 
   const isCatalogueLoading = useMemo(() => {
     return (
@@ -289,6 +296,12 @@ export const useCatalogScreen = () => {
 
   const onAddToCart = (item: CatalogListData) => {
     if (fromSource === 'order' && sourceOrderId) {
+      let orderId = sourceOrderId;
+      if (isPoFile) {
+        orderId = fetchPoFileDetailsAPIResponse?.data?.lines
+          ?.find((i) => i?.orderId)
+          ?.orderId?.toString();
+      }
       addItemToSubmittedOrderAPI({
         workspaceId,
         body: {
@@ -300,7 +313,7 @@ export const useCatalogScreen = () => {
               operator: 'add',
             },
           ],
-          orderId: sourceOrderId,
+          orderId: orderId,
         },
       });
     } else {
@@ -397,18 +410,29 @@ export const useCatalogScreen = () => {
         });
 
       if (fromSource === 'order') {
-        fetchOrderDetailsAPI({
-          workspaceId: workspaceId,
-          orderId: Number(sourceOrderId),
-          body: {
-            includeInvoice: false,
-            includeTax: false,
-            includeCustomer: false,
-            includePromotions: false,
-            customerId,
-            includePromotionData: false,
-          },
-        });
+        if (isPoFile) {
+          fetchPoFileDetailsAPI({
+            workspaceId,
+            body: {
+              pofileId: sourceOrderId,
+              customerId,
+              includePromotionData: true,
+            },
+          });
+        } else {
+          fetchOrderDetailsAPI({
+            workspaceId: workspaceId,
+            orderId: Number(sourceOrderId),
+            body: {
+              includeInvoice: false,
+              includeTax: false,
+              includeCustomer: false,
+              includePromotions: false,
+              customerId,
+              includePromotionData: false,
+            },
+          });
+        }
       } else {
         callCartAPI({
           customerId,
@@ -531,18 +555,29 @@ export const useCatalogScreen = () => {
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
       if (fromSource === 'order') {
-        fetchOrderDetailsAPI({
-          workspaceId: workspaceId,
-          orderId: Number(sourceOrderId),
-          body: {
-            includeInvoice: false,
-            includeTax: false,
-            includeCustomer: false,
-            includePromotions: false,
-            customerId,
-            includePromotionData: false,
-          },
-        });
+        if (isPoFile) {
+          fetchPoFileDetailsAPI({
+            workspaceId,
+            body: {
+              pofileId: sourceOrderId,
+              customerId,
+              includePromotionData: true,
+            },
+          });
+        } else {
+          fetchOrderDetailsAPI({
+            workspaceId: workspaceId,
+            orderId: Number(sourceOrderId),
+            body: {
+              includeInvoice: false,
+              includeTax: false,
+              includeCustomer: false,
+              includePromotions: false,
+              customerId,
+              includePromotionData: false,
+            },
+          });
+        }
       } else {
         callCartAPI({
           customerId,
@@ -610,18 +645,29 @@ export const useCatalogScreen = () => {
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess) {
       if (fromSource === 'order') {
-        fetchOrderDetailsAPI({
-          workspaceId: workspaceId,
-          orderId: Number(sourceOrderId),
-          body: {
-            includeInvoice: false,
-            includeTax: false,
-            includeCustomer: false,
-            includePromotions: false,
-            customerId,
-            includePromotionData: false,
-          },
-        });
+        if (isPoFile) {
+          fetchPoFileDetailsAPI({
+            workspaceId,
+            body: {
+              pofileId: sourceOrderId,
+              customerId,
+              includePromotionData: true,
+            },
+          });
+        } else {
+          fetchOrderDetailsAPI({
+            workspaceId: workspaceId,
+            orderId: Number(sourceOrderId),
+            body: {
+              includeInvoice: false,
+              includeTax: false,
+              includeCustomer: false,
+              includePromotions: false,
+              customerId,
+              includePromotionData: false,
+            },
+          });
+        }
       } else {
         callCartAPI({
           customerId,
@@ -859,29 +905,70 @@ export const useCatalogScreen = () => {
   }, [fetchOrderDetailAPIResponse]);
 
   useEffect(() => {
-    if (addItemToSubmittedOrderAPIResponse?.isSuccess) {
-      fetchOrderDetailsAPI({
-        workspaceId: workspaceId,
-        orderId: Number(sourceOrderId),
-        body: {
-          includeInvoice: false,
-          includeTax: false,
-          includeCustomer: false,
-          includePromotions: false,
-          customerId,
-          includePromotionData: false,
-        },
+    if (fetchPoFileDetailsAPIResponse?.isSuccess) {
+      setProductsList((prevState) => {
+        return prevState?.map((item) => {
+          let isAddedToCart = false;
+          let addedQty = 0;
+          let lineInOrder: LineInOrder = null;
+          let selectedOrder =
+            fetchPoFileDetailsAPIResponse?.data?.lines?.filter(
+              (line) => item?.productVariantId === line?.productVariantId
+            )?.[0];
+          if (selectedOrder) {
+            isAddedToCart = true;
+            addedQty = selectedOrder?.quantity;
+            lineInOrder = {
+              quantity: selectedOrder?.quantity,
+              orderId: selectedOrder?.orderId,
+              productVariantId: selectedOrder?.productVariantId,
+            };
+          }
+          return {
+            ...item,
+            isAddedToCart: isAddedToCart,
+            addedQty: addedQty,
+            lineInOrder: lineInOrder,
+          };
+        });
       });
+    }
+  }, [fetchPoFileDetailsAPIResponse]);
+
+  useEffect(() => {
+    if (addItemToSubmittedOrderAPIResponse?.isSuccess) {
+      if (isPoFile) {
+        fetchPoFileDetailsAPI({
+          workspaceId,
+          body: {
+            pofileId: sourceOrderId,
+            customerId,
+            includePromotionData: true,
+          },
+        });
+      } else {
+        fetchOrderDetailsAPI({
+          workspaceId: workspaceId,
+          orderId: Number(sourceOrderId),
+          body: {
+            includeInvoice: false,
+            includeTax: false,
+            includeCustomer: false,
+            includePromotions: false,
+            customerId,
+            includePromotionData: false,
+          },
+        });
+      }
     }
   }, [addItemToSubmittedOrderAPIResponse]);
 
   useEffect(() => {
     if (addItemToSubmittedOrderAPIResponse?.isLoading) {
       const pvid =
-        addItemToSubmittedOrderAPIResponse?.originalArgs?.lines?.[0]
+        addItemToSubmittedOrderAPIResponse?.originalArgs?.body?.lines?.[0]
           ?.productVariantId;
       if (pvid) {
-        console.log('setting loading true');
         setProductsList((prevState) => {
           return prevState?.map((i) => {
             if (i?.productVariantId === pvid) {

@@ -31,6 +31,7 @@ import Offer2 from './pngs/offer2.png';
 import Offer3 from './pngs/offer3.png';
 import Offer4 from './pngs/offer4.png';
 import Gpay from './pngs/Gpay_icon.png';
+import Kyc from './pngs/kycImage.png';
 import UserLogin from './svgs/login_user.svg';
 import ZCoinBackground from './svgs/Zcoins.svg';
 import Promo from './svgs/promo.svg';
@@ -98,6 +99,12 @@ import ImageAddInactive from './svgs/image-add-inactive.svg';
 import PlusIconBlue from './svgs/add-blue.svg';
 import CartBox from './svgs/cart-box.svg';
 import NotesIcon from './svgs/notes.svg';
+import BellIcon from './svgs/bellImage.svg';
+import greenTick from './svgs/greenTick.svg';
+import BlueInfo from './svgs/blueInfo.svg';
+import ActiveIcon from './svgs/activeTick.svg';
+import InactiveIcon from './svgs/InactiveTick.svg';
+import SuccessfulKycMsgIcon from './svgs/successfulKycIcon.svg';
 import WarningRed from './svgs/warning-red.svg';
 
 export const SVGS = {
@@ -195,6 +202,12 @@ export const SVGS = {
   PlusIconBlue,
   CartBox,
   NotesIcon,
+  BellIcon,
+  greenTick,
+  BlueInfo,
+  InactiveIcon,
+  ActiveIcon,
+  SuccessfulKycMsgIcon,
   WarningRed,
 };
 
@@ -204,6 +217,7 @@ export const PNGS = {
   Offer3: Offer3,
   Offer4: Offer4,
   Gpay: Gpay,
+  Kyc: Kyc,
 };
 
 export const ICONS = {
