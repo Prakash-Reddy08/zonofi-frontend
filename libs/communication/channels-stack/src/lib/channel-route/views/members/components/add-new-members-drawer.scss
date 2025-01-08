@@ -1,0 +1,25 @@
+.channel-details-add-members {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+  background-color: #ecf0f4;
+  &-content {
+    flex: 1;
+    display: flex;
+    margin: 12px 16px;
+    overflow: hidden;
+    flex-direction: column;
+  }
+}
+
+.channel-details-add-members-footer {
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  &.text-end {
+    justify-content: end;
+  }
+}

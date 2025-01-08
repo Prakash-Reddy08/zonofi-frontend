@@ -17,6 +17,7 @@ import { IChannelDetails } from '../channel-route/views/tab-navigation';
 import { ChannelMembersView } from './views/channel-members-view';
 import { AboutChannelView } from './views/about-channel-view';
 import { ChannelMediaView } from './views/channel-media-view';
+import { AddNewMembersDrawer } from '../channel-route/views/members/components/add-new-members-drawer';
 
 export type ScreenType = 'channel' | 'thread-issues';
 interface IChannelDetailsDrawerV2Props {
@@ -72,7 +73,6 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
   }, [currentChannel]);
   const {
     footerLabel,
-    showIcon,
     handleFooterBtnClick,
     selectedCustomerIds,
     setSelectedCustomerIds,
@@ -81,7 +81,6 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
     refreshChannelData,
     setRefreshChannelData,
     addMembersResponse,
-    createChannelResponse,
     clearSelectedMembers,
   } = useTabNavigation({
     channelDetails,
@@ -92,81 +91,102 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
     folderId: '',
     tabs,
   });
+  const [addMembersModalDetails, setAddMembersModalDetails] = React.useState<{
+    isOpen: boolean;
+    membersType: 'customers' | 'teamMembers' | undefined;
+  }>({
+    isOpen: false,
+    membersType: 'customers',
+  });
   return (
-    <DrawerWrapper
-      open={openChannelDetails}
-      onClose={() => setOpenChannelDetails(false)}
-      width={'70%'}
-    >
-      <div className="channel-details-drawer">
-        <div className="channel-details-drawer-header">
-          <div className="channel-details-drawer-header-text ">
-            <div className="channel-details-drawer-header-text-main">
-              <span className="primary-font-semibold">
-                {currentChannel?.channelName || ''}
-              </span>{' '}
-              <span className="primary-font-regular">
-                {screen === 'channel' && 'channel details'}
-              </span>
+    <>
+      <DrawerWrapper
+        open={openChannelDetails}
+        onClose={() => setOpenChannelDetails(false)}
+        width={'70%'}
+      >
+        <div className="channel-details-drawer">
+          <div className="channel-details-drawer-header">
+            <div className="channel-details-drawer-header-text ">
+              <div className="channel-details-drawer-header-text-main">
+                <span className="primary-font-semibold">
+                  {currentChannel?.channelName || ''}
+                </span>{' '}
+                <span className="primary-font-regular">
+                  {screen === 'channel' && 'channel details'}
+                </span>
+              </div>
             </div>
+            <COMMS_SVGS.CloseCross
+              height={16}
+              width={16}
+              color={colors.black.color}
+              onClick={() => setOpenChannelDetails(false)}
+              style={{ cursor: 'pointer' }}
+            />
           </div>
-          <COMMS_SVGS.CloseCross
-            height={16}
-            width={16}
-            color={colors.black.color}
-            onClick={() => setOpenChannelDetails(false)}
-            style={{ cursor: 'pointer' }}
-          />
+          <ChannelDetailsTabNavigator
+            onFooterPrimaryBtnClick={() => {}}
+            selectedTab={tab}
+            setSelectedTab={setTab}
+            tabs={tabs}
+          >
+            {tabs[tab].tabName === 'Members' && currentChannel?.id && (
+              <ChannelMembersView
+                channelId={currentChannel.id}
+                clearSelectedMembers={clearSelectedMembers}
+                footerLabel={footerLabel || ''}
+                handleFooterBtnClick={handleFooterBtnClick}
+                isLoading={addMembersResponse.isLoading}
+                refreshChannelData={refreshChannelData}
+                selectedCustomerIds={selectedCustomerIds}
+                selectedMemberIds={selectedMemberIds}
+                setRefreshChannelData={setRefreshChannelData}
+                setSelectedCustomerIds={setSelectedCustomerIds}
+                setSelectedMemberIds={setSelectedMemberIds}
+                setAddMembersModalDetails={setAddMembersModalDetails}
+              />
+            )}
+            {tabs[tab].tabName === 'About' && (
+              <AboutChannelView
+                showEditView={false}
+                channelDetails={channelDetails}
+                setChannelDetails={setChannelDetails}
+                currentChannelFolderId={currentChannel?.folderId || ''}
+                screen={screen}
+              />
+            )}
+            {tabs[tab].tabName === 'Files' && (
+              <ChannelMediaView channelId={channelDetails.id} />
+            )}
+          </ChannelDetailsTabNavigator>
         </div>
-        <ChannelDetailsTabNavigator
-          onFooterPrimaryBtnClick={() => {}}
-          selectedTab={tab}
-          setSelectedTab={setTab}
-          tabs={tabs}
-        >
-          {tabs[tab].tabName === 'Members' && currentChannel?.id && (
-            <ChannelMembersView
-              channelId={currentChannel.id}
-              clearSelectedMembers={clearSelectedMembers}
-              footerLabel={footerLabel || ''}
-              handleFooterBtnClick={handleFooterBtnClick}
-              isLoading={addMembersResponse.isLoading}
-              refreshChannelData={refreshChannelData}
-              selectedCustomerIds={selectedCustomerIds}
-              selectedMemberIds={selectedMemberIds}
-              setRefreshChannelData={setRefreshChannelData}
-              setSelectedCustomerIds={setSelectedCustomerIds}
-              setSelectedMemberIds={setSelectedMemberIds}
-            />
-          )}
-          {tabs[tab].tabName === 'About' && (
-            <AboutChannelView
-              showEditView={false}
-              channelDetails={channelDetails}
-              setChannelDetails={setChannelDetails}
-              currentChannelFolderId={currentChannel?.folderId || ''}
-              screen={screen}
-            />
-          )}
-          {tabs[tab].tabName === 'Files' && (
-            <ChannelMediaView channelId={channelDetails.id} />
-          )}
-        </ChannelDetailsTabNavigator>
-      </div>
-      {actionToastData.visibility && (
-        <MultiToast
-          toastsInfoList={[
-            {
-              open: actionToastData.visibility,
-              onClose: () => dispatch(updateActionToastDataVisibility(false)),
-              toastType: actionToastData.type,
-              title: actionToastData.title,
-              description: actionToastData.description,
-              showButton: false,
-            },
-          ]}
+        {actionToastData.visibility && (
+          <MultiToast
+            toastsInfoList={[
+              {
+                open: actionToastData.visibility,
+                onClose: () => dispatch(updateActionToastDataVisibility(false)),
+                toastType: actionToastData.type,
+                title: actionToastData.title,
+                description: actionToastData.description,
+                showButton: false,
+              },
+            ]}
+          />
+        )}
+      </DrawerWrapper>
+      {addMembersModalDetails.isOpen && addMembersModalDetails.membersType && (
+        <AddNewMembersDrawer
+          channelDetails={channelDetails}
+          memberType={addMembersModalDetails.membersType}
+          onCloseActionDrawer={() =>
+            setAddMembersModalDetails({ isOpen: false, membersType: undefined })
+          }
+          isOpen={addMembersModalDetails.isOpen}
+          refreshChannelData={refreshChannelData}
         />
       )}
-    </DrawerWrapper>
+    </>
   );
 };

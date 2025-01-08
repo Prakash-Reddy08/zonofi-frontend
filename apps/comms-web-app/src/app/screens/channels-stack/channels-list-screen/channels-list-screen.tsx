@@ -87,11 +87,13 @@ export const ChannelsListScreen: React.FC = () => {
           setOpenModal(true);
         }}
           /> */}
-      <ChannelDetailsDrawerV2
-        openChannelDetails={detailsDrawerState && !openModal}
-        setOpenChannelDetails={setDetailsDrawerState}
-        screen="channel"
-      />
+      {detailsDrawerState && !openModal && (
+        <ChannelDetailsDrawerV2
+          openChannelDetails={detailsDrawerState && !openModal}
+          setOpenChannelDetails={setDetailsDrawerState}
+          screen="channel"
+        />
+      )}
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

@@ -31,6 +31,8 @@ import {
   StringInputItemOptions,
   ChannelCustomer,
   ChannelTeamMember,
+  getAppliedFiltersByScreen,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomHeaderProps } from '@zonofi/seller-design-system';
@@ -66,6 +68,9 @@ export const useAssignMembers = ({
   const user = useAppSelector(getUserData);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_SCREEN)
+  );
   const [addedMemberIds, setAddedMemberIds] = useState<string[]>([]);
 
   const [isCustomPagination, setIsCustomPagination] = React.useState(

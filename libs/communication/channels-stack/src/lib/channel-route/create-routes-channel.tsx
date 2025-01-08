@@ -45,7 +45,6 @@ export const CreateRoutesChannel: React.FC<ICreateRoutesChannelProps> = ({
     description: '',
     emojiId: '',
   });
-  const [showAddCustomerModal, setShowAddCustomerModal] = React.useState(false);
   return (
     <DrawerWrapper
       open={createDrawerOpen}
@@ -78,7 +77,6 @@ export const CreateRoutesChannel: React.FC<ICreateRoutesChannelProps> = ({
           setTab={setTab}
           setChannelDetails={setChannelDetails}
           channelDetails={channelDetails}
-          setShowAddCustomerModal={setShowAddCustomerModal}
         />
       </div>
       {actionToastData.visibility && (
@@ -93,14 +91,6 @@ export const CreateRoutesChannel: React.FC<ICreateRoutesChannelProps> = ({
               showButton: false,
             },
           ]}
-        />
-      )}
-      {showAddCustomerModal && (
-        <AddNewMembersDrawer
-          channelDetails={channelDetails}
-          memberType="customer"
-          onCloseActionDrawer={() => setShowAddCustomerModal(false)}
-          isOpen={showAddCustomerModal}
         />
       )}
     </DrawerWrapper>

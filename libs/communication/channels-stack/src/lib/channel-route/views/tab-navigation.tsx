@@ -24,7 +24,6 @@ interface TabNavigationProps {
   setTab: React.Dispatch<React.SetStateAction<number>>;
   setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
   channelDetails: IChannelDetails;
-  setShowAddCustomerModal?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const TabNavigation: React.FC<TabNavigationProps> = ({
   onCloseActionDrawer,
@@ -35,7 +34,6 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
   setChannelDetails,
   setTab,
   tab,
-  setShowAddCustomerModal,
 }) => {
   const {
     footerLabel,
@@ -46,7 +44,6 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
     selectedMemberIds,
     setSelectedMemberIds,
     refreshChannelData,
-    setRefreshChannelData,
     addMembersResponse,
     createChannelResponse,
     clearSelectedMembers,
@@ -79,10 +76,8 @@ export const TabNavigation: React.FC<TabNavigationProps> = ({
               setSelectedCustomerIds={setSelectedCustomerIds}
               selectedMemberIds={selectedMemberIds}
               setSelectedMemberIds={setSelectedMemberIds}
-              setRefreshChannelData={setRefreshChannelData}
               refreshChannelData={refreshChannelData}
               membersToShow="all"
-              setShowAddCustomerModal={setShowAddCustomerModal}
             />
           ) : null}
         </div>

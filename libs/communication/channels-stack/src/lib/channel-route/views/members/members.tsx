@@ -16,11 +16,17 @@ interface MembersProps {
   selectedMemberIds: string[];
   setSelectedMemberIds: React.Dispatch<React.SetStateAction<string[]>>;
   refreshChannelData: boolean;
-  setRefreshChannelData: React.Dispatch<React.SetStateAction<boolean>>;
   style?: React.CSSProperties;
   isDetailsView?: boolean;
   membersToShow: 'all' | 'existing' | 'not-existing';
-  setShowAddCustomerModal?: React.Dispatch<React.SetStateAction<boolean>>;
+  setAddMembersModalDetails?: React.Dispatch<
+    React.SetStateAction<{
+      isOpen: boolean;
+      membersType: 'customers' | 'teamMembers' | undefined;
+    }>
+  >;
+  currentTab?: number;
+  hideTabs?: boolean;
 }
 export const Members: React.FC<MembersProps> = ({
   channelId,
@@ -29,13 +35,14 @@ export const Members: React.FC<MembersProps> = ({
   selectedMemberIds,
   setSelectedMemberIds,
   refreshChannelData,
-  setRefreshChannelData,
   style,
   isDetailsView,
   membersToShow,
-  setShowAddCustomerModal,
+  setAddMembersModalDetails,
+  currentTab,
+  hideTabs,
 }) => {
-  const [selectedTab, setSelectedTab] = React.useState(0);
+  const [selectedTab, setSelectedTab] = React.useState(currentTab || 0);
   const tabs = ['Customers', 'Team Members'];
   const {
     columns,
@@ -55,7 +62,7 @@ export const Members: React.FC<MembersProps> = ({
     membersToShow,
   });
   const headerLeftItems: HeaderFeatures[] = useMemo(
-    () => (isDetailsView ? ['heading'] : ['tabs']),
+    () => (isDetailsView || hideTabs ? ['heading'] : ['tabs']),
     [isDetailsView]
   );
   return (
@@ -70,9 +77,19 @@ export const Members: React.FC<MembersProps> = ({
                 tabs={tabs}
                 selectedTab={selectedTab}
                 setSelectedTab={setSelectedTab}
-                buttonLabel="Add Customers"
+                buttonLabel={
+                  tabs[selectedTab] === 'Customers'
+                    ? 'Add Customers'
+                    : 'Add Team Members'
+                }
                 onButtonClick={() => {
-                  setShowAddCustomerModal?.(true);
+                  setAddMembersModalDetails?.({
+                    isOpen: true,
+                    membersType:
+                      tabs[selectedTab] === 'Customers'
+                        ? 'customers'
+                        : 'teamMembers',
+                  });
                 }}
               />
             )}
@@ -120,7 +137,7 @@ export const Members: React.FC<MembersProps> = ({
               }
               containerStyle={{ paddingHorizontal: 16 }}
               heading={
-                isDetailsView
+                isDetailsView || hideTabs
                   ? {
                       text: selectedTab === 0 ? 'Customers' : 'Members',
                       fontSize: 16,
