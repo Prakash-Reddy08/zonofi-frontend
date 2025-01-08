@@ -1,26 +1,30 @@
-import { useNavigation } from '@react-navigation/native';
-import { FlashList } from '@shopify/flash-list/src';
+import React from 'react';
+import { View } from 'react-native';
 import {
+  dispatch,
   getWorkspaceId,
   useAppSelector,
-  useGetWhatsappTemplatesMutation,
+  updateHeaderSteps,
+  getCurrentChannel,
   WhatsappTemplateData,
+  useGetWhatsappTemplatesMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  CampaignCarouselSection,
-  CampaignHeaderSection,
-  CampaignStackNavProps,
-  CampaignTemplateMessageBody,
-  ChipItem,
-  ChipsFilterView,
   colors,
-  globalStyles,
+  ChipItem,
   Strings,
+  globalStyles,
+  TemplateView,
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  ChipsFilterView,
+  HeaderWithSteps,
+  CampaignStackNavProps,
   TemplateComponentTypeEnum,
-  TopHeader,
 } from '@zonofi/zono-app';
-import React from 'react';
-import { Text, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list/src';
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 enum TemplateTypeEnum {
   ALL = 'All',
@@ -28,14 +32,23 @@ enum TemplateTypeEnum {
   CAROUSAL = 'Carousal',
 }
 
-const TEMPLATE_WIDTH = 175;
+const steps = [
+  { id: 1, label: 'Select Template' },
+  { id: 2, label: 'Campaign' },
+  { id: 3, label: 'Products' },
+  { id: 4, label: 'Customers' },
+  { id: 5, label: 'Review' },
+];
 
 export const SelectCampaignTemplateScreen: React.FC<
   CampaignStackNavProps<'SelectCampaignTemplateScreen'>
-> = () => {
-  // redux state and navigation
-  const navigation = useNavigation();
+> = ({ navigation }) => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
+  // redux state
   const workspaceId = useAppSelector(getWorkspaceId);
+  const channel = useAppSelector(getCurrentChannel);
+  const { channelName } = channel || {};
   // api
   const [getTemplatesAPI, templatesResponse] =
     useGetWhatsappTemplatesMutation();
@@ -90,6 +103,7 @@ export const SelectCampaignTemplateScreen: React.FC<
 
   //effects
   React.useEffect(() => {
+    dispatch(updateHeaderSteps(steps));
     getTemplatesAPI({ sellerWorkspaceId: workspaceId, name: 'campaign' });
   }, []);
 
@@ -113,83 +127,57 @@ export const SelectCampaignTemplateScreen: React.FC<
     }
   }, [templatesResponse]);
 
+  const onTemplatePress = (template: WhatsappTemplateData) => {};
+
   return (
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.mB12,
-        {
-          backgroundColor: colors['lightTheme'].cloudedPearl,
-          marginBottom: 80,
-        },
+        { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
-      <TopHeader headerText="Select Template" onGoBack={onGoBack} />
+      <HeaderWithSteps
+        headerText={Strings.CREATE_CAMPAIGN}
+        currentStep={1}
+        onGoBack={onGoBack}
+        subHeaderText={`${Strings.THREADS} / ${channelName}`}
+      />
       <ChipsFilterView
         selectedIds={templateType}
         onPress={onChipItemPress}
         chipsList={chipsFilterList}
       />
-      <FlashList
-        data={filteredTemplates}
-        numColumns={2}
-        contentContainerStyle={{
-          paddingHorizontal: 8,
-        }}
-        renderItem={({ item }) => <TemplateView template={item} />}
-      />
-    </View>
-  );
-};
-
-interface TemplateViewProps {
-  template: WhatsappTemplateData;
-}
-
-const TemplateView: React.FC<TemplateViewProps> = ({ template }) => {
-  const bodyPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.body
-  );
-
-  const carouselPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.carousel
-  );
-
-  const headerPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.header
-  );
-  return (
-    <View
-      style={[
-        globalStyles.gap12,
-        globalStyles.borderRd8,
-        globalStyles.mV12,
-        globalStyles.pV12,
-        globalStyles.pH6,
-        {
-          backgroundColor: colors['lightTheme'].white,
-          width: TEMPLATE_WIDTH,
-        },
-      ]}
-    >
-      <Text
-        style={[
-          globalStyles.ttHovesMedium12,
-          {
-            color: colors['lightTheme'].black,
-          },
-        ]}
-      >
-        {Strings.DEFAULT_TEMPLATE}
-      </Text>
-      {!!headerPart && <CampaignHeaderSection header={headerPart} />}
-      {!!bodyPart && (
-        <View>
-          <CampaignTemplateMessageBody text={bodyPart.text} />
+      {templatesResponse.isLoading ? (
+        <View
+          style={[
+            globalStyles.flexRow,
+            globalStyles.justifyContentSpcbtwn,
+            globalStyles.pH16,
+            { flexWrap: 'wrap' },
+          ]}
+        >
+          {Array.from({ length: 6 }, (_, index) => (
+            <ShimmerView
+              key={index}
+              height={ACTUAL_HEIGHT * 0.3}
+              width={(ACTUAL_WIDTH - 44) / 2}
+              visible={false}
+              shimmerStyle={[globalStyles.mB12, globalStyles.borderRd8]}
+            />
+          ))}
         </View>
-      )}
-      {!!carouselPart?.cards?.length && (
-        <CampaignCarouselSection cards={carouselPart.cards} />
+      ) : (
+        <FlashList
+          data={filteredTemplates}
+          numColumns={2}
+          contentContainerStyle={{
+            paddingLeft: 14,
+          }}
+          renderItem={({ item }) => (
+            <TemplateView template={item} onTemplatePress={onTemplatePress} />
+          )}
+          showsVerticalScrollIndicator={false}
+        />
       )}
     </View>
   );
