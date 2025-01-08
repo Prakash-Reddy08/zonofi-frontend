@@ -26,9 +26,7 @@ export const CampaignHeaderSection: React.FC<CampaignHeaderSectionProps> = ({
           style={[
             globalStyles.p8,
             globalStyles.borderRd5,
-            {
-              backgroundColor: '#DBFBBD',
-            },
+            { backgroundColor: '#DBFBBD' },
           ]}
         >
           <CampaignTemplateMessageBody text={header.text} />
