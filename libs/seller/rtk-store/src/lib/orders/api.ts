@@ -1017,6 +1017,30 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args.body,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            if (request?.isDispatchPOFile) {
+              dispatch(
+                ordersApi.endpoints.getCart.initiate(
+                  {
+                    params: {
+                      sellerWorkspaceId: request?.workspaceId,
+                      customerId: request.body.customerId,
+                      includeActiveOrders: true,
+                      includeSummary: true,
+                    },
+                    workspaceId: request?.workspaceId,
+                  },
+                  { forceRefetch: true }
+                )
+              );
+            }
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     updateQtyOrRemapOrder: builder.mutation<
       UpdateOrderResponse,
