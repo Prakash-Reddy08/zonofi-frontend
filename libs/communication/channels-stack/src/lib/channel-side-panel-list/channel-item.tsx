@@ -47,6 +47,7 @@ interface PopupItem {
   onClick: (() => void) | null;
   onListItemMoveHover?: () => void;
   onListItemMoveLeave?: () => void;
+  sectionEnd?: boolean;
 }
 
 export interface ChannelItemProps {
@@ -139,7 +140,9 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     'channel_write',
   ]);
   const loggedInUser = useGetLoggedInUserType();
-
+  const [contextMenuOpenId, setContextMenuOpenId] = React.useState<
+    string | null
+  >(null);
   const [collapseOpenState, setCollapseOpenState] =
     React.useState<StringBooleanObject>({});
   const [anchor, setAnchor] = React.useState<null | HTMLElement>(null);
@@ -152,11 +155,14 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       ? true
       : collapseOpenState[listItem.id];
   const isParentFolder = listItem.isRoot && listItem.isFolder;
-
+  const padding = React.useMemo(() => {
+    return level === 1 || level === 0 ? (isChannel ? 16 : 0) : level * 16;
+  }, [level, isChannel]);
   let itemStyle: React.CSSProperties = {
     // paddingRight: '8px',
     // borderRadius: '4px',
-    paddingLeft: loggedInUser === 'distributor' ? 4 : 2,
+    paddingLeft:
+      loggedInUser === 'distributor' ? padding + 4 + 'px' : padding + 2 + 'px',
   };
 
   if (listItem?.id === currentChannelId) {
@@ -357,14 +363,25 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
           )
         : popupItemContentForFolder
       ).map((item) => (
-        <PopupItem
-          name={item.name}
-          icon={item.icon}
-          onClick={item.onClick}
-          onListItemMoveHover={item.onListItemMoveHover}
-          onListItemMoveLeave={item.onListItemMoveLeave}
-          menuItemsData={menuItemsData}
-        />
+        <>
+          <PopupItem
+            name={item.name}
+            icon={item.icon}
+            onClick={item.onClick}
+            onListItemMoveHover={item.onListItemMoveHover}
+            onListItemMoveLeave={item.onListItemMoveLeave}
+            menuItemsData={menuItemsData}
+          />
+          {item.sectionEnd && (
+            <div
+              style={{
+                height: 1,
+                width: '100%',
+                backgroundColor: '#0000000a',
+              }}
+            />
+          )}
+        </>
       ))}
     </Popover>
   );
@@ -392,14 +409,25 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
           )
         : popupItemContentForSubFolder
       ).map((item) => (
-        <PopupItem
-          name={item.name}
-          icon={item.icon}
-          onClick={item.onClick}
-          onListItemMoveHover={item.onListItemMoveHover}
-          onListItemMoveLeave={item.onListItemMoveLeave}
-          menuItemsData={menuItemsData}
-        />
+        <>
+          <PopupItem
+            name={item.name}
+            icon={item.icon}
+            onClick={item.onClick}
+            onListItemMoveHover={item.onListItemMoveHover}
+            onListItemMoveLeave={item.onListItemMoveLeave}
+            menuItemsData={menuItemsData}
+          />
+          {item.sectionEnd && (
+            <div
+              style={{
+                height: 1,
+                width: '100%',
+                backgroundColor: '#0000000a',
+              }}
+            />
+          )}
+        </>
       ))}
     </Popover>
   );
@@ -418,14 +446,25 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       }}
     >
       {popupItemContentForChannel.map((item) => (
-        <PopupItem
-          name={item.name}
-          icon={item.icon}
-          onClick={item.onClick}
-          onListItemMoveHover={item.onListItemMoveHover}
-          onListItemMoveLeave={item.onListItemMoveLeave}
-          menuItemsData={menuItemsData}
-        />
+        <>
+          <PopupItem
+            name={item.name}
+            icon={item.icon}
+            onClick={item.onClick}
+            onListItemMoveHover={item.onListItemMoveHover}
+            onListItemMoveLeave={item.onListItemMoveLeave}
+            menuItemsData={menuItemsData}
+          />
+          {item.sectionEnd && (
+            <div
+              style={{
+                height: 1,
+                width: '100%',
+                backgroundColor: '#0000000a',
+              }}
+            />
+          )}
+        </>
       ))}
     </Popover>
   );
@@ -567,6 +606,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
         setSelectedFolderId(listItem.id);
         setSelectedPopupAction('create-folder');
       },
+      sectionEnd: true,
     },
     {
       name: 'Rename',
@@ -575,15 +615,6 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
         setRightClickPopoverOpen(false);
         setRenameFolderModalOpen(true);
         setRenameSubfolderOpen(true);
-      },
-    },
-
-    {
-      name: 'Delete',
-      icon: <Icon name="delete" size={12} color="#808285" type="antdesign" />,
-      onClick: () => {
-        setRightClickPopoverOpen(false);
-        setWarningModalOpen(true);
       },
     },
     {
@@ -595,6 +626,15 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       },
       onListItemMoveHover: () => {},
       onListItemMoveLeave: () => {},
+      sectionEnd: true,
+    },
+    {
+      name: 'Delete',
+      icon: <Icon name="delete" size={12} color="#808285" type="antdesign" />,
+      onClick: () => {
+        setRightClickPopoverOpen(false);
+        setWarningModalOpen(true);
+      },
     },
   ];
 
@@ -737,17 +777,11 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       >
         <ListItemIcon style={listItemIconStyle}>
           {listItem?.isFolder && (
-            // <Icon
-            //   name={isFolderOpen ? 'caretdown' : 'caretright'}
-            //   style={{ marginRight: 8 }}
-            //   size={8}
-            //   color="#BFC0C2"
-            //   type="antdesign"
-            //           />
             <img
               src={SHARED_SVGS.CaretIconSmall}
               width={'24px'}
               height={'24px'}
+              alt=""
               style={{
                 transform: isFolderOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
                 transition: 'transform 0.3s',
@@ -762,6 +796,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                     ? SHARED_SVGS.SyncIcon
                     : SHARED_SVGS.WhatsAppIcon
                 }
+                alt=""
                 width={'24px'}
                 height={'24px'}
                 style={{
@@ -810,36 +845,38 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
           primary={
             <>
               {listItem?.name}
-              {listItem?.unReadMessagesCount ? (
+              {listItem?.unReadMessagesCount && (
                 <div
                   style={{
                     ...theme.fontConfig.semiBold,
                     color: '#FFFFFF',
                     fontSize: 10,
-                    backgroundColor: '#4481b4',
-                    borderRadius: 12,
+                    backgroundColor: '#DD360C',
+                    borderRadius: '2px',
                     paddingLeft: 4,
                     paddingRight: 4,
-                    paddingTop: 1,
-                    paddingBottom: 1,
-                    marginLeft: 4,
-                    width: 16,
+                    width: 14,
                     height: 14,
                     textAlign: 'center',
                   }}
                 >
                   {listItem?.unReadMessagesCount}
                 </div>
-              ) : null}
+              )}
             </>
           }
         />
         {true && (
           <ListItemIcon
             sx={{
+              opacity: contextMenuOpenId === listItem.id ? 1 : 0,
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-end',
+              transition: 'opacity 0.3s',
+              '.channel-item:hover &': {
+                opacity: 1,
+              },
             }}
             className="addMembersIcon"
           >
@@ -864,6 +901,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
                   onPress={(e) => {
                     handleItemClickForAnchor(e);
                     setRightClickPopoverOpen(true);
+                    setContextMenuOpenId(listItem.id);
                     if (listItem.isFolder) {
                       setSelectedFolderData({
                         id: listItem.id,
@@ -905,12 +943,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
           </ListItemIcon>
         )}
       </ListItemButton>
-      <Collapse
-        in={isFolderOpen}
-        timeout="auto"
-        unmountOnExit
-        sx={{ marginLeft: '16px' }}
-      >
+      <Collapse in={isFolderOpen} timeout="auto" unmountOnExit>
         {listItem.id === selectedFolderId &&
           selectedPopupAction === 'create-folder' && (
             <CreateFolder
@@ -953,12 +986,15 @@ const listItemTextStyle: React.CSSProperties = {
   marginTop: 4,
   display: 'flex',
   alignItems: 'center',
+  justifyContent: 'space-between',
+
   color: '#1D1D22',
 };
 
 const listItemTextStyleForChildFolder: React.CSSProperties = {
   marginTop: 4,
   display: 'flex',
+  justifyContent: 'space-between',
   alignItems: 'center',
   color: '#1D1D22',
 };
@@ -966,6 +1002,7 @@ const listItemTextStyleForChildFolder: React.CSSProperties = {
 const listItemTextStyleForParentFolder: React.CSSProperties = {
   marginTop: 4,
   display: 'flex',
+  justifyContent: 'space-between',
   alignItems: 'center',
   color: '#1D1D22',
 };

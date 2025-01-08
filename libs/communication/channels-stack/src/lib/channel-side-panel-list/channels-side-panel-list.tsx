@@ -265,10 +265,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         )}
         {loggedInUser === 'principal' || loggedInUser === 'cfa' ? (
           <>
-            <WhatsAppChannel
-              {...channelItemProps}
-              onSyncWhatsAppGroups={props?.onSyncWhatsAppGroups}
-            />
+            <div style={{ margin: '8px 0' }}>
+              <WhatsAppChannel
+                {...channelItemProps}
+                onSyncWhatsAppGroups={props?.onSyncWhatsAppGroups}
+              />
+            </div>
             <div
               style={{
                 height: '1px',
@@ -299,13 +301,15 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             : nestedChannelsList?.map((chnl) => {
                 return (
                   <>
-                    <ChannelItem
-                      {...channelItemProps}
-                      listItem={chnl}
-                      key={chnl.id}
-                      parentSectionName={formatToTitleCase(chnl.name)}
-                      parentSectionId={chnl.id}
-                    />
+                    <div style={{ margin: '8px 0' }}>
+                      <ChannelItem
+                        {...channelItemProps}
+                        listItem={chnl}
+                        key={chnl.id}
+                        parentSectionName={formatToTitleCase(chnl.name)}
+                        parentSectionId={chnl.id}
+                      />
+                    </div>
                     <div
                       style={{
                         height: '1px',

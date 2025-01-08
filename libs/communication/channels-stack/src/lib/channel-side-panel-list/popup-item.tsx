@@ -9,6 +9,7 @@ export interface IPopupItemProps {
   onListItemMoveHover?: () => void;
   onListItemMoveLeave?: () => void;
   menuItemsData: Record<any, any>;
+  sectionEnd?: boolean;
 }
 export default function PopupItem(props: IPopupItemProps) {
   const { theme } = React.useContext(ThemeContext);
@@ -19,6 +20,7 @@ export default function PopupItem(props: IPopupItemProps) {
     onListItemMoveHover,
     onListItemMoveLeave,
     menuItemsData,
+    sectionEnd,
   } = props;
 
   return (
