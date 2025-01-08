@@ -264,8 +264,7 @@ export const useDrawer = ({
               disabled={
                 (disabledInputs &&
                 disabledInputs[drawerInput?.name] )||
-                (drawerInput?.label === 'Customer Code' &&
-                formDetails?.code)
+                (drawerInput?.label === 'Customer Code' && formDetails?.id)
               }
               style={{
                 flex: 1,
