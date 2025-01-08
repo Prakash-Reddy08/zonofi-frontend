@@ -39,6 +39,7 @@ import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
 import { BackHandler } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
@@ -102,9 +103,10 @@ export const ConversationScreen: React.FC<
     }
     dispatch(closeChatActionDrawer());
     updateLastVisitTimetoken(pubnub, channelId);
-    if (route.name !== ZONOAPPROUTES.ISSUE_THREAD_SCREEN) {
+    if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
       dispatch(updateCurrentChannel(''));
     }
+    navigation.canGoBack() && navigation.goBack();
     return true;
   }, [
     isDistributor,
@@ -315,14 +317,14 @@ export const ConversationScreen: React.FC<
     }
   }, [fetchVisits, isCustomerThread, isSales, sellerWorkspaceId, teamMemberId]);
 
-  React.useEffect(() => {
+  useFocusEffect(useCallback(() => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
       onGoBack
     );
 
     return () => backHandler.remove();
-  }, [onGoBack]);
+  }, [onGoBack]));
 
   useEffect(() => {
     getCart();
@@ -335,10 +337,9 @@ export const ConversationScreen: React.FC<
   return (
     <>
       <Conversation
-        onGoBack={() => {
-          navigation.canGoBack() && navigation.goBack();
-          onGoBack();
-        }}
+        onGoBack={
+          onGoBack
+        }
         onOpenDetails={() => {
           dispatch(closeChatActionDrawer());
           navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
