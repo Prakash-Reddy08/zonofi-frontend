@@ -10,8 +10,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
-import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
-import { useNavigate } from 'react-router-dom';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
 
 interface CatalogListProps {
   products: CatalogListData[];
@@ -51,13 +50,10 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   showImage,
   showPrice,
 }) => {
-  const navigate = useNavigate();
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
-  const { quantityMap, setQuantityMap } = useCatalogList(products);
-
-  const openProductDetails = (productVariantId: number) =>
-    navigate(`${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`);
+  const { quantityMap, setQuantityMap, openProductDetails } =
+    useCatalogList(products);
 
   return (
     <>
