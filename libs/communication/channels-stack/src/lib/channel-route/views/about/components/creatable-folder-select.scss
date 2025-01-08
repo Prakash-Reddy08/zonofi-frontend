@@ -75,18 +75,22 @@
     border: 1px solid #ccc;
     border-radius: 4px;
     box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-
+    max-height: 450px;
+    overflow-y: auto;
     .folder-option {
       .folder-toggle {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 8px 16px;
+        padding: 4px 16px;
         font-size: 14px;
         min-height: 36px;
         cursor: pointer;
 
+        &.selected {
+          background-color: #ebf6fd;
+        }
         &.expanded {
           background-color: #f8f9fa;
         }
@@ -131,9 +135,6 @@
           padding-left: calc(16px + 12px + 20px);
           font-size: 14px;
           cursor: pointer;
-          //   &:hover {
-          //     background-color: #ebf6fd;
-          //   }
         }
       }
     }
