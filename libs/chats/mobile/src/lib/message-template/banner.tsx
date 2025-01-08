@@ -20,7 +20,7 @@ export const Banner: React.FC<BannerProps> = ({ type, timetoken }) => {
     icon = '',
     color = 'transparent',
   } = MESSAGE_BANNER_DATA[type] || {};
-  const Icon = ChatSVGS[icon];
+  const Icon = ChatSVGS[icon as keyof typeof ChatSVGS];
   return (
     <View style={[styles.banner, { backgroundColor: color }]}>
       <Icon />
@@ -37,10 +37,12 @@ export const Banner: React.FC<BannerProps> = ({ type, timetoken }) => {
 const styles = StyleSheet.create({
   banner: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     borderRadius: 4,
     paddingVertical: 2,
     paddingHorizontal: 8,
+    marginTop: 6,
     gap: 4,
   },
 });
