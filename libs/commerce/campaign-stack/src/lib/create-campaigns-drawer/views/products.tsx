@@ -19,17 +19,17 @@ import {
   StringInputItemOptions,
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import {
-  ProductTitleWithImage,
-} from '@zonofi/commerce-common';
+import { ProductTitleWithImage } from '@zonofi/commerce-common';
 
 interface ProductsListProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
+  showActive?: boolean;
 }
 export const ProductsList: React.FC<ProductsListProps> = ({
   campaignData,
   onChange,
+  showActive,
 }) => {
   const { productsIds, assignedProductIds } = campaignData;
   const {
@@ -41,7 +41,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setPageSize,
     selectedCategoryId,
     setSelectedCategoryId,
-  } = useProductsList({ campaignData, onChange, assignedProductIds });
+  } = useProductsList({
+    campaignData,
+    onChange,
+    assignedProductIds,
+    showActive,
+  });
 
   const getProductData = () => {
     if (productsResponse.isSuccess) {
