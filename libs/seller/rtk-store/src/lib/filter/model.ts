@@ -187,6 +187,13 @@ export interface SortField {
   direction: SortDirection;
 }
 
+export interface ImageSearchKey {
+  path: string;
+  type: string;
+  width?: number;
+  height?: number;
+}
+
 export enum RecentSearchTypes {
   PRODUCTS = 'products',
   SCHEMES = 'schemes',

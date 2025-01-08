@@ -5,6 +5,7 @@ declare global {
       getCustomers: ({ hostname, xmlReqData, workspaceId }) => Promise<any>;
       getVouchers: ({ hostname, xmlReqData, workspaceId }) => Promise<any>;
       getCompanies: ({ hostname, xmlReqData }) => Promise<any>;
+      getInvoices:({hostname, xmlReqData}) => Promise<any>;
       selectFolder: () => Promise<any>;
       getLocalFiles: ({ folderPath }) => Promise<any>;
       moveLocalFiles: ({ folderPath }) => Promise<any>;

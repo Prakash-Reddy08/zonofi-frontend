@@ -235,11 +235,11 @@ export default class App {
 
                 if (
                   !savedPreferences?.VOUCHERS_ALTERID ||
-                  savedPreferences?.VOUCHERS_ALTERID < maxAlterId
+                  savedPreferences?.VOUCHERS_ALTERID[workspaceId] < maxAlterId
                 ) {
                   savePreferences({
                     ...savedPreferences,
-                    VOUCHERS_ALTERID: {
+                    VOUCHERS_ALTERID: { 
                       ...savedPreferences.VOUCHERS_ALTERID,
                       [workspaceId]: maxAlterId,
                     },
@@ -284,12 +284,13 @@ export default class App {
 
         // Find the highest ALTERID
         const latestAlterId = Math.max(...alterIds);
+        console.log('productAlterid',latestAlterId);
 
         const savedPreferences = loadPreferences();
 
         if (
           !savedPreferences?.PRODUCT_CUSTOMER_ALTERID ||
-          savedPreferences?.PRODUCT_CUSTOMER_ALTERID < latestAlterId
+          savedPreferences?.PRODUCT_CUSTOMER_ALTERID[workspaceId] < latestAlterId
         ) {
           savePreferences({
             ...savedPreferences,
@@ -405,6 +406,31 @@ export default class App {
       }
     );
 
+    ipcMain.handle(
+      'getInvoices',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching Active Companies data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
     // Handler for folder selection
     ipcMain.handle('selectFolder', async () => {
       const result = await dialog.showOpenDialog({
@@ -466,7 +492,7 @@ export default class App {
               const blob = await convertToBlob(uploadedFile);
               const base64Content = await blobToBase64(blob); // Convert Blob to Base64
               console.log('Blob: ', blob);
-              console.log('base64Content: ', base64Content);
+              // console.log('base64Content: ', base64Content);
 
               const extension = file.split('.').pop()?.toLowerCase();
               const fileType =
@@ -521,7 +547,7 @@ export default class App {
         // Upload and process files
         for (const file of files) {
           const filePath = path.join(folderPath, file);
-
+          console.log('filepath',filePath);
           // Move file to backup folder
           const backupFolder = path.join(folderPath, 'backup');
           if (!existsSync(backupFolder)) {

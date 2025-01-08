@@ -89,26 +89,33 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         modeOfOrder,
         orderId,
         orderLineId,
-        price,
+        unitPrice,
         productVariantId,
+        discountedUnitPrice,
       } = selectedOrder;
       return {
         quantity,
         importSource: modeOfOrder,
         orderId,
         orderLineId,
-        price: price / 100,
+        price: discountedUnitPrice || unitPrice,
         productVariantId,
       };
     } else if (filteredProduct) {
-      const { quantity, orderId, orderLineId, unitPrice, productVariantId } =
-        filteredProduct;
+      const {
+        quantity,
+        orderId,
+        orderLineId,
+        unitPrice,
+        productVariantId,
+        discountedUnitPrice,
+      } = filteredProduct;
       return {
         quantity,
         importSource: ImportSourceEnum.MANUAL,
         orderId,
         orderLineId,
-        price: unitPrice,
+        price: discountedUnitPrice || unitPrice,
         productVariantId,
       };
     } else {

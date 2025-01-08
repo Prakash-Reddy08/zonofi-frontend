@@ -2,6 +2,7 @@ import {
   getImageSearchKey,
   getSelectedPrincipal,
   getWorkspaceId,
+  ImageSearchKey,
   MatchedProductResponse,
   ProductVariants,
   useAppSelector,
@@ -9,6 +10,7 @@ import {
 import React from 'react';
 import { UploadProductImageToBotApi } from '../../helpers/upload-product-image-to-bot';
 import { mapMatchProductToProductVariant } from '../../helpers';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 
 export const useGetImageSearchProductList = () => {
   const imageSearchKey = useAppSelector(getImageSearchKey);
@@ -29,14 +31,16 @@ export const useGetImageSearchProductList = () => {
   );
 
   const fetchData = React.useCallback(
-    async (imageUrl: string, imageType: string) => {
+    async (image: ImageSearchKey) => {
       setIsLoading(true);
       setIsError(false);
       try {
         UploadProductImageToBotApi(
           sellerWorkspaceId,
-          imageUrl,
-          imageType,
+          image.path,
+          image.type,
+          image.width || ACTUAL_WIDTH,
+          image.height || ACTUAL_HEIGHT,
           (response: MatchedProductResponse) => {
             const modifiedResponse =
               response?.items?.matches
@@ -67,7 +71,7 @@ export const useGetImageSearchProductList = () => {
 
   React.useEffect(() => {
     if (imageSearchKey?.path) {
-      fetchData(imageSearchKey.path, imageSearchKey.type);
+      fetchData(imageSearchKey);
     } else {
       setIsError(false);
       setIsLoading(false);
