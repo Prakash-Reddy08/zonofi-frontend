@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
 import {
   dispatch,
   CampaignItem,
@@ -13,6 +13,12 @@ import {
   useGetAllCampaignsMutation,
   getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
+import {
+  Strings,
+  ACTUAL_WIDTH,
+  ACTUAL_HEIGHT,
+  InitialSortValues,
+} from '../../../constants';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../../assets';
@@ -23,12 +29,6 @@ import { colors, globalStyles } from '../../../styles';
 import { CampaignItemView } from './campaign-item-view';
 import { useFocusEffect } from '@react-navigation/native';
 import { EmptyStateView, ListShimmerLoader } from '../../../common';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  InitialSortValues,
-  Strings,
-} from '../../../constants';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
 
 interface SendCampaignListProps {
@@ -50,6 +50,8 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     dateRange,
     customerId = '',
   } = props;
+
+  const [refreshing, setRefreshing] = useState(false);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
@@ -74,6 +76,14 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     ListInputItemOptions.promotionsbyType
   );
 
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    fetchCampaignsApiCall();
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
   useEffect(() => {
     resetPageNo();
     return () => {
@@ -89,37 +99,40 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     return appliedFilters?.sortField;
   }, [appliedFilters?.sortField]);
 
+  const fetchCampaignsApiCall = () => {
+    fetchCampaigns({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      params: {
+        pageNo: pageNo,
+        pageSize: 20,
+        sort: sortField?.field,
+        order: sortField?.direction,
+        ...(dateRange?.startDate && dateRange?.endDate
+          ? {
+              startDate: `${moment(dateRange?.startDate).format(
+                'YYYY-MM-DD'
+              )} 00:00:00`,
+              endDate: `${moment(dateRange?.endDate).format(
+                'YYYY-MM-DD'
+              )} 23:59:59`,
+            }
+          : {}),
+        ...(customerId ? { customerId } : {}),
+      },
+      body: {
+        ...(status ? { status } : {}),
+        ...(imagePreview
+          ? { imagePreview }
+          : { imagePreview: ['LIST', 'GALLERY'] }),
+        ...(type ? { type } : {}),
+      },
+    });
+  };
+
   useFocusEffect(
     useCallback(() => {
-      fetchCampaigns({
-        workspaceId,
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-        params: {
-          pageNo: pageNo,
-          pageSize: 20,
-          sort: sortField?.field,
-          order: sortField?.direction,
-          ...(dateRange?.startDate && dateRange?.endDate
-            ? {
-                startDate: `${moment(dateRange?.startDate).format(
-                  'YYYY-MM-DD'
-                )} 00:00:00`,
-                endDate: `${moment(dateRange?.endDate).format(
-                  'YYYY-MM-DD'
-                )} 23:59:59`,
-              }
-            : {}),
-          ...(customerId ? { customerId } : {}),
-        },
-        body: {
-          ...(status ? { status } : {}),
-          ...(imagePreview
-            ? { imagePreview }
-            : { imagePreview: ['LIST', 'GALLERY'] }),
-          ...(type ? { type } : {}),
-        },
-      });
+      fetchCampaignsApiCall();
     }, [pageNo, dateRange, appliedFilters])
   );
 
@@ -203,6 +216,9 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
             color={colors['lightTheme'].black}
           />
         ) : null
+      }
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     />
   );
