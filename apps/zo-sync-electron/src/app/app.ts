@@ -169,7 +169,7 @@ export default class App {
       App.mainWindow.loadURL(
         format({
           pathname: join(__dirname, '..', rendererAppName, 'index.html'),
-          protocol: 'file:',
+          protocol: 'file:',  
           slashes: true,
         })
       );
@@ -408,6 +408,31 @@ export default class App {
 
     ipcMain.handle(
       'getInvoices',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching Active Companies data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle(
+      'getCustomerGroups',
       async (event, { hostname, xmlReqData }) => {
         if (!xmlReqData) {
           return;

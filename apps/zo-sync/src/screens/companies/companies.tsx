@@ -20,6 +20,7 @@ import {
   getCustomerDataPayload,
   getCustomStockItemPayload,
   tallyInvoicesRequestPayload,
+  tallyCustomersGroupRequestPayload,
 } from '@zonofi/sync-components';
 import { useNavigate } from 'react-router-dom';
 
@@ -281,8 +282,8 @@ export const Companies: React.FC = () => {
       // @ts-ignore
       const preferences = await window.electron.getPreferences();
       const PRODUCT_CUSTOMER_ALTERID =
-        preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
-      const VOUCHERS_ALTERID = preferences?.VOUCHERS_ALTERID?.[workspaceId];
+      preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
+    const VOUCHERS_ALTERID = preferences?.VOUCHERS_ALTERID?.[workspaceId];
 
       if (config?.port) {
         const hostname = config?.ipAddress
@@ -297,10 +298,8 @@ export const Companies: React.FC = () => {
           VOUCHERS_ALTERID &&
           VOUCHERS_ALTERID !== undefined
         ) {
-          console.log(
-            'request payload: ',
-            tallyInvoicesRequestPayload
-          );
+          console.log('request payload: ', tallyInvoicesRequestPayload);
+          console.log('request payload: ', tallyCustomersGroupRequestPayload);
           console.log(
             'request payload: ',
             getTallyVoucherRequestPayload(VOUCHERS_ALTERID)
@@ -318,6 +317,11 @@ export const Companies: React.FC = () => {
             window.electron.getInvoices({
               hostname,
               xmlReqData: tallyInvoicesRequestPayload,
+            }),
+            // @ts-ignore
+            window.electron.getCustomerGroups({
+              hostname,
+              xmlReqData: tallyCustomersGroupRequestPayload,
             }),
             // @ts-ignore
             window.electron.getVouchers({
@@ -343,10 +347,8 @@ export const Companies: React.FC = () => {
             }),
           ]);
         } else {
-          console.log(
-            'request payload: ',
-            tallyInvoicesRequestPayload
-          );
+          console.log('request payload: ', tallyInvoicesRequestPayload);
+          console.log('request payload: ', tallyCustomersGroupRequestPayload);
           console.log(
             'request payload: ',
             getCustomVoucherDataPayload(fromDate, toDate)
@@ -364,6 +366,11 @@ export const Companies: React.FC = () => {
             window.electron.getInvoices({
               hostname,
               xmlReqData: tallyInvoicesRequestPayload,
+            }),
+            // @ts-ignore
+            window.electron.getCustomerGroups({
+              hostname,
+              xmlReqData: tallyCustomersGroupRequestPayload,
             }),
             // @ts-ignore
             window.electron.getVouchers({
@@ -417,7 +424,7 @@ export const Companies: React.FC = () => {
 
         combinedXmlData += `</BODY></ENVELOPE>`;
 
-        const blob = new Blob([combinedXmlData], { type: 'application/xml' });
+        const blob = new Blob([combinedXmlData], { type: 'application/xml' });  
         const formData = new FormData();
         formData.append('files', blob, 'tally.xml');
         await erpFileUploadAPI({
