@@ -6,11 +6,15 @@ export const mapStatusValue = (metric?: Record<string, any>): string => {
   }
   const keys = Object.keys(metric) as (keyof typeof CampaignStatusDataMap)[];
 
-  for (const key of keys) {
-    if (key in CampaignStatusDataMap) {
-      return CampaignStatusDataMap[key];
-    }
+  if (keys.includes('ordered')) {
+    return CampaignStatusDataMap['ordered'];
+  } else if (keys.includes('engaged')) {
+    return CampaignStatusDataMap['engaged'];
+  } else if (keys.includes('MESSAGE_SEEN')) {
+    return CampaignStatusDataMap['MESSAGE_SEEN'];
+  } else if (keys.includes('MESSAGE_SENT')) {
+    return CampaignStatusDataMap['MESSAGE_SENT'];
+  } else {
+    return 'Failed';
   }
-
-  return 'Failed';
 };
