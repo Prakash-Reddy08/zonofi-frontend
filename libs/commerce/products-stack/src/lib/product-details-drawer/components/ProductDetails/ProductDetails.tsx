@@ -48,6 +48,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
           includeDivisions: true,
           includeCfas: true,
           productVariantId: Number(selectedId),
+          customerId,
         },
         params: {
           pageNo: 1,
