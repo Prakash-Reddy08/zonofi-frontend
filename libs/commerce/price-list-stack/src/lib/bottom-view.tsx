@@ -64,7 +64,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
       //   setDisableButton(true);
       //   return;
       // }
-      
+
       const disable = modifiedList.some((item) => {
         // Check if either ptr or pts is missing or empty
         return !(item.price);
@@ -77,7 +77,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
   useEffect(() => {
     const count = modifiedList.filter((item) => item.isModified).length;
     setModifiedCount(count);
-  }, priceListData.modifiedList);
+  }, [priceListData.modifiedList]);
 
   return (
     <div className="price-list-upload-footer">
