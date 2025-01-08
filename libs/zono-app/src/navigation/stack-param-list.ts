@@ -337,7 +337,7 @@ export type CartStackParamList = {
   CartScreen: { bottomInsets: number };
   PoDetailsScreen: { bottomInsets: number; id: string };
   CampaignCartScreen: undefined;
-  CartSuccessScreen: { data: CheckoutOrder };
+  CartSuccessScreen: { data: { order: CheckoutOrder; skuCount: number } };
 };
 
 /**

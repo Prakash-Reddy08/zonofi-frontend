@@ -35,6 +35,7 @@ import { useChatActionCreateCampaign } from './hooks/chat-action-create-campaign
 import Switch from 'react-js-switch';
 import { Templates } from '@zonofi/commerce-campaign-stack';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
 
 interface ChatDrawerForCreateCampaign {}
 
@@ -128,6 +129,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
     timings,
     workspace,
     dateError,
+    textFieldWrapperRef,
+    scheduleEnable,
+    setScheduleEnable,
   } = useChatActionCreateCampaign();
 
   const CustomTextFieldProps = {
@@ -340,83 +344,108 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
   const renderScheduler = () => (
     <>
-      <GetString
-        text="Schedule Campaign"
-        fontStyle="semibold"
-        style={globalStyles.mT20}
-      />
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.alignItemsCenter,
-          ...globalStyles.mT16,
-        }}
-      >
-        <div style={{ ...globalStyles.mR16 }}>
-          <ZoDatePicker
-            label={'Start Date'}
-            disablePast
-            error={false}
-            onChange={(val) => {
-              setTimings({ ...timings, startDate: val });
-            }}
-            value={timings.startDate ?? ''}
-            placeholder="Select"
-            endAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px', '15px')}
-            inputFieldProps={{ padding: '8px 10px' }}
-            dateFeildStyleProps={{ padding: '8px 10px' }}
-          />
-        </div>
-        <div>
-          <ZoTimePicker
-            label="Start Time"
-            placeholder="HH:MM AM/PM"
-            value={timings.startTime ?? ''}
-            onChange={(newValue) => {
-              setTimings({ ...timings, startTime: newValue });
-            }}
-            endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-            error={false}
-            inputFieldProps={{ padding: '8px 10px' }}
-          />
-        </div>
+      <div className="campaign-form-card-content">
+        <GetString
+          text="Schedule Campaign"
+          fontSize="14px"
+          fontStyle="semibold"
+          style={{...globalStyles.mT4}}
+        />
+        <Switch
+          value={scheduleEnable}
+          backgroundColor={{ off: '#BFC0C2', on: '#3498db' }}
+          borderColor={{ off: '#BFC0C2', on: '#3498db' }}
+          size={30}
+          onChange={() => {
+            setScheduleEnable(!scheduleEnable);
+          }}
+        />
       </div>
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.alignItemsCenter,
-          ...globalStyles.mT14,
-        }}
-      >
-        <div style={{ ...globalStyles.mR16 }}>
-          <ZoDatePicker
-            label={'End Date'}
-            disablePast
-            error={false}
-            onChange={(val) => {
-              setTimings({ ...timings, endDate: val });
+
+      {scheduleEnable && (
+        <>
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignItemsCenter,
+              ...globalStyles.mT16,
             }}
-            value={timings.endDate ?? ''}
-            placeholder="Select"
-            endAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px', '15px')}
-            inputFieldProps={{ padding: '8px 10px' }}
-            dateFeildStyleProps={{ padding: '8px 10px' }}
-          />
-        </div>
-        <div>
-          <ZoTimePicker
-            label="End Time"
-            placeholder="HH:MM AM/PM"
-            value={timings.endTime ?? ''}
-            onChange={(newValue) => {
-              setTimings({ ...timings, endTime: newValue });
+          >
+            <div style={{ ...globalStyles.mR16 }}>
+              <ZoDatePicker
+                label={'Start Date'}
+                disablePast
+                error={false}
+                onChange={(val) => {
+                  setTimings({ ...timings, startDate: val });
+                }}
+                value={timings.startDate ?? ''}
+                placeholder="Select"
+                endAdornment={getImageIcon(
+                  SHARED_SVGS.CalendarIcon,
+                  '0px',
+                  '15px'
+                )}
+                inputFieldProps={{ padding: '8px 10px' }}
+                dateFeildStyleProps={{ padding: '8px 10px' }}
+              />
+            </div>
+            <div>
+              <ZoTimePicker
+                label="Start Time"
+                placeholder="HH:MM AM/PM"
+                value={timings.startTime ?? ''}
+                onChange={(newValue) => {
+                  setTimings({ ...timings, startTime: newValue });
+                }}
+                endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                error={false}
+                inputFieldProps={{ padding: '8px 10px' }}
+              />
+            </div>
+          </div>
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignItemsCenter,
+              ...globalStyles.mT14,
             }}
-            endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-            error={false}
-            inputFieldProps={{ padding: '8px 10px' }}
-          />
-        </div>
-      </div>
+          >
+            <div style={{ ...globalStyles.mR16 }}>
+              <ZoDatePicker
+                label={'End Date'}
+                disablePast
+                error={false}
+                onChange={(val) => {
+                  setTimings({ ...timings, endDate: val });
+                }}
+                value={timings.endDate ?? ''}
+                placeholder="Select"
+                endAdornment={getImageIcon(
+                  SHARED_SVGS.CalendarIcon,
+                  '0px',
+                  '15px'
+                )}
+                inputFieldProps={{ padding: '8px 10px' }}
+                dateFeildStyleProps={{ padding: '8px 10px' }}
+              />
+            </div>
+            <div>
+              <ZoTimePicker
+                label="End Time"
+                placeholder="HH:MM AM/PM"
+                value={timings.endTime ?? ''}
+                onChange={(newValue) => {
+                  setTimings({ ...timings, endTime: newValue });
+                }}
+                endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                error={false}
+                inputFieldProps={{ padding: '8px 10px' }}
+              />
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 
@@ -432,6 +461,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
       )}
     </div>
   );
+
+  React.useEffect(() => {
+    if (textFieldWrapperRef.current) {
+      const input = textFieldWrapperRef.current.querySelector('input'); // Find the input element
+      if (input) {
+        input.focus(); // Focus the input element directly
+      }
+    }
+  }, [selectedTemplate?.messages]);
 
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
@@ -487,7 +525,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 {campaignEdit ? (
                   <div>
                     <GetString
-                      text="Campaign Name"
+                      text="Campaign Name*"
                       fontStyle="semibold"
                       style={{ ...globalStyles.mT20, ...globalStyles.mB8 }}
                     />
@@ -512,7 +550,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     />
                     <GetString
                       text={
-                        campaignByIdResponse?.data?.data?.campaignName ??
+                        campaignName ??
                         'Campaign name appears here'
                       }
                       fontStyle="regular"
@@ -688,6 +726,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                 marginLeft: '40px',
                                 marginTop: '12px',
                               }}
+                              ref={textFieldWrapperRef}
                             >
                               <TextField
                                 value={item?.value}
@@ -1317,7 +1356,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   ? _.isEmpty(timings.startDate)
                     ? 'Publish Now'
                     : 'Save & Schedule'
-                  : 'Proceed to Select Products'}
+                  : 'Proceed to Products'}
+
+                {activeScreen !== ActiveCampaignView.PREVIEW_VIEW && (
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 4, marginTop: 3 }}
+                  />
+                )}
               </div>
             </div>
           </>

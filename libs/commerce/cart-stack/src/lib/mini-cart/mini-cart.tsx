@@ -122,15 +122,12 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
-        ...(cfaView
-          ? { customerId: selectedCustomer?.id || selectedChannel?.customerId }
-          : {}),
+        customerId: selectedCustomer?.id || selectedChannel?.customerId,
       },
       dispatchFilter: true,
     };
     if (eventType === 'searchTerm') {
-      const productSearchFunc = cfaView ? cfaProductSearch : productSearch;
-      productSearchFunc(params);
+      cfaProductSearch(params);
     }
   };
 
@@ -331,11 +328,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
             <CartFilters
               filterRef={filterRef}
               key={'miniCart'}
-              data={
-                cfaView
-                  ? cfaProductSearchResponse?.data?.products
-                  : productSearchResponse?.data?.products
-              }
+              data={cfaProductSearchResponse?.data?.products}
               renderSearchCard={renderSearchCard}
               getSearch={(text) => setSearchKey(text)}
             />

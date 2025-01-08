@@ -12,6 +12,11 @@ interface ProductDetailsProps {
       margin: string;
       moq: number;
     };
+    images: string[];
+    itemInCart?: {
+      quantity: number;
+      orderId: number;
+    };
   };
 }
 
@@ -55,9 +60,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           </div>
           <div className="detail-item">
             <span className="label font-primary">MOQ</span>
-            <span className="value font-primary-semibold">
-              {details.moq}
-            </span>
+            <span className="value font-primary-semibold">{details.moq}</span>
           </div>
         </div>
       </div>

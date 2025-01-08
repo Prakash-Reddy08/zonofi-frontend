@@ -24,7 +24,7 @@ import {
   useAppSelector,
   useGetAllSchemesMutation,
   useGetSchemesList,
-  useLazyListCartQuery,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
@@ -58,7 +58,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   }, []);
 
   const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
-  const [fetchCart] = useLazyListCartQuery();
+  const [fetchCart] = useLazyGetCartQuery();
   const [schemesList, setSchemesList] = useState<Scheme[]>([]);
 
   const selectedPrincipalAccount = getSelectedPrincipalAccount(
@@ -96,9 +96,11 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
       !_.isEmpty(selectedPrincipalAccount?.inviteId)
     ) {
       fetchCart({
-        workspaceId: selectedPrincipalAccount?.principalWorkspaceId,
-        body: {
-          customerId: selectedPrincipalAccount?.inviteId,
+        workspaceId: selectedPrincipalAccount?.principalWorkspaceId || '',
+        params: {
+          sellerWorkspaceId:
+            selectedPrincipalAccount?.principalWorkspaceId || '',
+          customerId: selectedPrincipalAccount?.inviteId || '',
           includeActiveOrders: true,
           includeSummary: true,
         },

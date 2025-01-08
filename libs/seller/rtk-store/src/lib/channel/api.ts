@@ -375,11 +375,24 @@ export const communicationApi = Api.injectEndpoints({
     }),
     getChannelDetails: builder.query<ChannelDetails, ChannelDetailsRequest>({
       query: (payload) => {
-        const { workspaceId, channelId: id, sellerWorkspaceId } = payload;
+        const {
+          workspaceId,
+          customerId,
+          channelType,
+          channelId: id,
+          sellerWorkspaceId,
+        } = payload;
         return {
           url: `hub/communication-v2/api/channel/member`,
           method: 'GET',
-          params: { workspaceId, id, sellerWorkspaceId, random: Math.random() },
+          params: {
+            workspaceId,
+            id,
+            sellerWorkspaceId,
+            customerId,
+            channelType,
+            random: Math.random(),
+          },
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {

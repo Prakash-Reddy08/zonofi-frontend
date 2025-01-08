@@ -3,7 +3,7 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import { dispatch, SiftScreenEnum, updateSearchKey } from '@zonofi/seller-rtk-store';
 import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
@@ -114,7 +114,8 @@ export const CFACustomerWiseProductReportScreen: React.FC<
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Product Title, SKU Code',
             }}
-            filter={{ listInputItemOptions: filters }}
+            filter={{}}
+            SiftScreenType={SiftScreenEnum.ORDER_LINE_SCREEN}
           />
         </div>
         <AppliedSmartFilterView

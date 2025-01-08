@@ -19,7 +19,7 @@ import {
   getIsfromSellerAction,
   CheckoutOrder,
   useUpdateDiscountAndPriceOrderMutation,
-  useLazyListCartQuery,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import {
@@ -45,6 +45,7 @@ interface CartScreenModalGroupProps {
   navigation: any;
   enableOrderDetailsCheckOutModal?: boolean;
   isFromCampaign?: boolean;
+  checkoutSkuCount?: number;
 }
 
 export const CartScreenModalGroup = forwardRef(
@@ -56,6 +57,7 @@ export const CartScreenModalGroup = forwardRef(
       navigation,
       isFromCampaign,
       enableOrderDetailsCheckOutModal = true,
+      checkoutSkuCount = 0,
     } = props;
 
     // Local state
@@ -75,7 +77,7 @@ export const CartScreenModalGroup = forwardRef(
       React.useState<CheckoutOrder | null>(null);
     // API hooks
     const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
-    const [fetchCart] = useLazyListCartQuery();
+    const [fetchCart] = useLazyGetCartQuery();
     const [deleteManualOrder, manualOrderDeleteResponse] =
       useDeleteFromActiveOrderMutation();
     const [deletePo, deletePoResponse] = useDeletePoFileMutation();
@@ -171,7 +173,7 @@ export const CartScreenModalGroup = forwardRef(
         navigation.navigate(ZONOAPPROUTES.CART_STACK, {
           screen: ZONOAPPROUTES.CART_SUCCESS_SCREEN,
           params: {
-            data: successOrderData,
+            data: { order: successOrderData, skuCount: checkoutSkuCount },
           },
         });
       } else {
@@ -371,7 +373,8 @@ export const CartScreenModalGroup = forwardRef(
       if (updatePriceOrDiscountRes.isSuccess) {
         fetchCart({
           workspaceId: selectedPrincipal?.principalWorkspaceId || '',
-          body: {
+          params: {
+            sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || '',
             customerId: selectedPrincipal?.inviteId || '',
             includeActiveOrders: true,
             includeSummary: true,
