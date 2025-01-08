@@ -444,11 +444,9 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       (x) => x?.type === 'BODY'
     );
     const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
-    const campaignDescription =
-    campaignBody?.text.replace(
-      /\*?\{\{(\d)\}\}\*?/g,
-      (_, index) => bodyTextValues[index - 1]
-    ) ?? '';
+    const campaignDescription = bodyTextValues?.find(
+      (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
+    ) ?? '--';
 
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||

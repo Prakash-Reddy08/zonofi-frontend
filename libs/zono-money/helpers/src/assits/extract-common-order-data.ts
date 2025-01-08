@@ -372,7 +372,7 @@ export const extractDataFromCart = (
         uploadedQty: 0,
         discountedPrice: Number(discountedUnitPrice),
         discountedTotal: Number(discountedLinePriceWithTax),
-        promotionIds: [],
+        promotionIds: promotions?.map((i) => i?.id),
         packSize: product?.packSize,
         uploadedQuantity: 0,
         taxCategory: taxCategory,

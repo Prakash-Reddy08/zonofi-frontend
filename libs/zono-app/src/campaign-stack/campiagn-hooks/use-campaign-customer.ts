@@ -12,12 +12,19 @@ import { isEmpty } from 'lodash';
 import { mapStatusValue } from '../campaign-details';
 import { usePagination } from '../../helpers';
 
-export const useCampaignCustomer = (
-  campaignId: string,
-  selectedHeaderOptionId: number,
-  isPublished: boolean,
-  metricValue: string
-) => {
+interface useCampaignCustomerProps {
+  campaignId: string;
+  selectedHeaderOptionId: number;
+  isPublished: boolean;
+  metricValue: string;
+}
+
+export const useCampaignCustomer = ({
+  campaignId = '',
+  selectedHeaderOptionId,
+  isPublished = false,
+  metricValue = '',
+}: useCampaignCustomerProps) => {
   const metricProcessedRef = useRef(false);
   const endReachedRef = useRef(false);
   const workspaceId = useAppSelector(getWorkspaceId) ?? {};

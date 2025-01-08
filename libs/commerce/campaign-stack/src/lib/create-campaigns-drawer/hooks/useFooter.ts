@@ -72,6 +72,10 @@ export const useFooter = (props: FooterProps) => {
       ? _.isEmpty(campaignData?.campaignName) ||
         _.isEmpty(campaignData?.campaignDescription) ||
         !_.isEmpty(campaignData?.dateError) ||
+        campaignData?.messages?.some((x) => _.isEmpty(x?.value)) ||
+        (campaignData?.whatsAddEnabled
+          ? _.isEmpty(campaignData?.postId) || _.isEmpty(campaignData?.AddId)
+          : false) ||
         (_.isEmpty(fileData?.uri) &&
           _.isEmpty(campaignData.imageUri) &&
           campaignData.productView === 'LIST')
