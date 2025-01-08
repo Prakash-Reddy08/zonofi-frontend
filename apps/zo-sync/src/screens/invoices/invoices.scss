@@ -116,6 +116,7 @@
       .right {
         position: relative;
         display: inline-block;
+        margin-left: 145px;
         select {
           appearance: none;
           -webkit-appearance: none;
@@ -221,4 +222,61 @@
       }
     }
   }
+}
+
+.icons{
+  margin-left: 279px;
+}
+
+.popupfilter {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.filter-title {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.popup-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.clear-filters {
+  color: rgb(107, 190, 77);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.clear-filters-btn:hover {
+  background-color: #e0e0e0;
+}
+
+.apply-filters-btn {
+  background-color: #007bff;
+  border: none;
+  padding: 5px 90px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.apply-filters-btn:hover {
+  background-color: #0056b3;
+}
+
+.popup-content {
+  background-color: #fff;
+  display: flex;
+  gap: 57px;
 }

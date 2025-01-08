@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './ledger.scss'; // Update the stylesheet accordingly
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
@@ -12,6 +12,8 @@ import {
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 import moment from 'moment';
+import Popup from 'reactjs-popup';
+import Pagination from '../pagination/pagination';
 
 interface Ledger {
   transactionRefNumber: string;
@@ -37,8 +39,43 @@ export const Ledger: React.FC = () => {
     const savedLedgers = sessionStorage.getItem('ledgers');
     return savedLedgers ? JSON.parse(savedLedgers) : [];
   });
-
   const [loading, setLoading] = useState<boolean>(false);
+  const popupRef = useRef<any>(null);
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'failed' | 'successful'
+  >('all');
+  const [showFilter, setShowFilter] = useState(false);
+  const [tempStatusFilter, setTempStatusFilter] = useState<
+    'all' | 'failed' | 'successful'
+  >('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [products, setProducts] = useState([]);
+
+  const applyFilter = () => {
+    setStatusFilter(tempStatusFilter);
+    setShowFilter(false);
+    if (popupRef.current) {
+      popupRef.current.close();
+    }
+  };
+
+  const clearFilter = () => {
+    setTempStatusFilter('all');
+    setStatusFilter('all');
+    if (popupRef.current) {
+      popupRef.current.close();
+    }
+  };
+
+  const filteredLedgerRecords = ledgerRecords.filter((ledger) => {
+    if (statusFilter === 'all') return true;
+    if (statusFilter === 'failed')
+      return ledger.status === ListErpUploadsStatus.FAILED;
+    if (statusFilter === 'successful')
+      return ledger.status === ListErpUploadsStatus.SUCCESSFUL;
+    return true;
+  });
 
   useEffect(() => {
     const updateOnlineStatus = () => {
@@ -57,14 +94,131 @@ export const Ledger: React.FC = () => {
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            COLUMN MAPPING NOT FOUND
+          </span>
+        );
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            COLUMN MAPPING FOUND
+          </span>
+        );
       case ListErpUploadsStatus.ANALYSED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            ANALYSED
+          </span>
+        );
       case ListErpUploadsStatus.PREPARING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PREPARING
+          </span>
+        );
       case ListErpUploadsStatus.PROCESSING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
       case ListErpUploadsStatus.READY_TO_PROCESS:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            READY TO PROCESS
+          </span>
+        );
       case ListErpUploadsStatus.TRANSFORMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            TRANSFORMED
+          </span>
+        );
       case ListErpUploadsStatus.COMPLETED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            COMPLETED
+          </span>
+        );
       case ListErpUploadsStatus.CONFIRMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            CONFIRMED
+          </span>
+        );
       case ListErpUploadsStatus.SENTTOQUEUE:
         return (
           <span
@@ -90,7 +244,7 @@ export const Ledger: React.FC = () => {
               fontSize: 10,
             }}
           >
-            Record Already Processed
+            SKIPPED
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -126,11 +280,53 @@ export const Ledger: React.FC = () => {
     }
   };
 
+  const fetchLedgerDetails = async () => {
+    setLoading(true);
+  
+    try {
+      const params: any = {
+        pageNo: currentPage,
+        pageSize: 10,
+        entity: 'LEDGER_DETAILS',
+        erpSystemCode,
+        sellerWorkspaceId,
+      };
+  
+      const response = await getUploadBatchDetails({ params });
+  
+      const ledgers: Ledger[] =
+        response?.data?.records?.map((item: any) => ({
+          transactionRefNumber: item?.transactionReferenceCode || '-',
+          customerName: item?.customerFirmName || '-',
+          paymentDate:
+            moment(item?.transactionDate).format('DD/MM/YYYY, hh:mm a') || '-',
+          paymentId: item?.docNumber || '-',
+          amountPaid: item?.transactionAmount || '-',
+          transactionType: item?.transactionType || '-',
+          status: item?.upload_status || '-',
+        })) || [];
+  
+      setLedgerRecords(ledgers);
+      setTotalPages(Math.ceil(response.data.totalRecords / 10)); 
+    } catch (error) {
+      console.error('Error fetching batch details:', error);
+      setLedgerRecords([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLedgerDetails();
+  }, [currentPage]); 
+  
   useEffect(() => {
     const fetchLedgerDetails = () => {
       setLoading(true);
 
       const params: any = {
+        pageNo: currentPage,
+        pageSize: 10,
         entity: 'LEDGER_DETAILS',
         erpSystemCode,
         sellerWorkspaceId,
@@ -168,8 +364,8 @@ export const Ledger: React.FC = () => {
     listErpHistoryAPI({
       workspaceId,
       params: {
-        pageNo: 1,
-        pageSize: 40,
+        pageNo: currentPage,
+        pageSize: 10,
         ...(erpSystemCode && { erpSystemCode }),
       },
     })
@@ -203,6 +399,8 @@ export const Ledger: React.FC = () => {
     try {
       const response: any = await getUploadBatchDetails({
         params: {
+          pageNo: currentPage,
+          pageSize: 10,
           ...(erpSystemCode && { erpSystemCode }),
           entity: 'LEDGER_DETAILS',
           erpSyncBatchId: selectedId,
@@ -221,6 +419,7 @@ export const Ledger: React.FC = () => {
           status: item?.upload_status || '-',
         })) || [];
       setLedgerRecords(ledgers);
+      setTotalPages(Math.ceil(response.data.totalRecords / 10))
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setLedgerRecords([]);
@@ -287,7 +486,67 @@ export const Ledger: React.FC = () => {
       <div className="ledger_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{ledgerRecords.length} Ledgers Found</p>
+            <p>{filteredLedgerRecords.length} Ledgers Found</p>
+          </div>
+          <div className='filter'>
+            <Popup
+              ref={popupRef}
+              trigger={
+                <div className="icons">
+                  <img
+                    width={50}
+                    height={30}
+                    src={ZO_SVGS.FilterNew}
+                    alt="Filter Icon"
+                  />
+                </div>
+              }
+              position="bottom right"
+              closeOnDocumentClick
+              on="click"
+              arrow={false}
+              contentStyle={{
+                borderRadius: '10px',
+                padding: '15px',
+                width: '250px',
+                boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
+              }}
+            >
+              <div className="popupfilter">
+                <div className="popup-header">
+                  <span className="filter-title">FILTERS</span>
+                  <span className="clear-filters" onClick={clearFilter}>
+                    Clear Filter
+                  </span>
+                </div>
+
+                <div className="popup-content">
+                  <label>
+                    <input
+                      type="radio"
+                      value="successful"
+                      checked={tempStatusFilter === 'successful'}
+                      onChange={() => setTempStatusFilter('successful')}
+                    />
+                    Successful
+                  </label>
+                  <label>
+                    <input
+                      type="radio"
+                      value="failed"
+                      checked={tempStatusFilter === 'failed'}
+                      onChange={() => setTempStatusFilter('failed')}
+                    />
+                    Failed
+                  </label>
+                </div>
+                <div className="popup-footer">
+                  <button className="apply-filters-btn" onClick={applyFilter}>
+                    Apply Filter
+                  </button>
+                </div>
+              </div>
+            </Popup>
           </div>
           <div className="right">
             <select
@@ -314,7 +573,13 @@ export const Ledger: React.FC = () => {
               )}
             </select>
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(page) => setCurrentPage(page)}
+          />
         </div>
+
         <div className="ledger_list">
           <table>
             <thead>
@@ -338,8 +603,8 @@ export const Ledger: React.FC = () => {
                     </div>
                   </td>
                 </tr>
-              ) : ledgerRecords.length > 0 ? (
-                ledgerRecords.map((ledger, index) => (
+              ) : filteredLedgerRecords.length > 0 ? (
+                filteredLedgerRecords.map((ledger, index) => (
                   <tr key={ledger.transactionRefNumber}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                     <td>{ledger.transactionRefNumber}</td>
@@ -361,7 +626,7 @@ export const Ledger: React.FC = () => {
                         alt="No Ledgers"
                       />
                     </span>
-                    No ledger found
+                    <p>No Ledger Found</p>
                   </td>
                 </tr>
               )}

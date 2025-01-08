@@ -122,6 +122,25 @@ export const Synchistory: React.FC = () => {
     }
   }, [erpFileUploadAPIResponse?.isLoading]);
 
+
+    useEffect(() => {
+      if (erpFileUploadAPIResponse?.isSuccess) {
+        console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
+        //@ts-ignore
+        window.electron
+          .moveLocalFiles({
+            folderPath: config?.folderPath,
+          })
+          .then((response: { success: boolean; message: string }) => {
+            setIsSyncing(false);
+          })
+          .catch((err) => {
+            setIsSyncing(false);
+          });
+      }
+      console.log('folderpathss');
+    }, [erpFileUploadAPIResponse]);
+
   return (
     <div className="masters">
       {ErpSystemCode === 'TALLY' ? (
