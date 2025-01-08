@@ -296,6 +296,12 @@ export const useCatalogScreen = () => {
 
   const onAddToCart = (item: CatalogListData) => {
     if (fromSource === 'order' && sourceOrderId) {
+      let orderId = sourceOrderId;
+      if (isPoFile) {
+        orderId = fetchPoFileDetailsAPIResponse?.data?.lines
+          ?.find((i) => i?.orderId)
+          ?.orderId?.toString();
+      }
       addItemToSubmittedOrderAPI({
         workspaceId,
         body: {
@@ -307,10 +313,7 @@ export const useCatalogScreen = () => {
               operator: 'add',
             },
           ],
-          orderId: isPoFile
-            ? item?.lineInOrder?.orderId?.toString()
-            : sourceOrderId,
-          ...(isPoFile ? { poFileId: sourceOrderId } : {}),
+          orderId: orderId,
         },
       });
     } else {
