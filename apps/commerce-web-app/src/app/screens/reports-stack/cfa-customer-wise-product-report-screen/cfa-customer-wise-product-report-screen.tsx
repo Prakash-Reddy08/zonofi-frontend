@@ -1,4 +1,5 @@
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
@@ -118,7 +119,7 @@ export const CFACustomerWiseProductReportScreen: React.FC<
             SiftScreenType={SiftScreenEnum.ORDER_LINE_SCREEN}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
           extraJSXElements={{
             left: [
               // <div
