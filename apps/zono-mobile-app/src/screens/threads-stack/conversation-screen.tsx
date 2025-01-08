@@ -21,7 +21,6 @@ import {
   updateShowLoader,
   getWorkspaceId,
   updateCheckinCustomer,
-  useCartSummaryMutation,
   useLazyGetVisitsQuery,
   getUserData,
   updateIsDistributorFlow,
@@ -39,6 +38,7 @@ import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
+import { BackHandler } from 'react-native';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
@@ -105,6 +105,7 @@ export const ConversationScreen: React.FC<
     if (route.name !== ZONOAPPROUTES.ISSUE_THREAD_SCREEN) {
       dispatch(updateCurrentChannel(''));
     }
+    return true;
   }, [
     isDistributor,
     isCustomerThread,
@@ -136,7 +137,7 @@ export const ConversationScreen: React.FC<
   const onUpdateSelectedPrincipal = React.useCallback(() => {
     dispatch(
       updateSelectedPrincipal({
-        customerName: customerName || '',
+        customerName: customerName || channelName || '',
         id: customerId || '',
         inviteId: customerId,
         principalWorkspaceId: sellerWorkspaceId || workspaceId,
@@ -314,11 +315,14 @@ export const ConversationScreen: React.FC<
     }
   }, [fetchVisits, isCustomerThread, isSales, sellerWorkspaceId, teamMemberId]);
 
-  useEffect(() => {
-    return () => {
-      onGoBack();
-    };
-  }, []);
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onGoBack
+    );
+
+    return () => backHandler.remove();
+  }, [onGoBack]);
 
   useEffect(() => {
     getCart();
@@ -331,7 +335,10 @@ export const ConversationScreen: React.FC<
   return (
     <>
       <Conversation
-        onGoBack={() => navigation.canGoBack() && navigation.goBack()}
+        onGoBack={() => {
+          navigation.canGoBack() && navigation.goBack();
+          onGoBack();
+        }}
         onOpenDetails={() => {
           dispatch(closeChatActionDrawer());
           navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
