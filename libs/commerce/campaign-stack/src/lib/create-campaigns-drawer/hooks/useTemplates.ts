@@ -92,9 +92,7 @@ export const useTemplates = () => {
           : [];
         const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
         return {
-          campaignTitle: campaign?.name
-            ?.replace('_2_zono_digital_prod_v1', '')
-            ?.replace('_zono_digital_qa_v1', ''),
+          campaignTitle: campaign?.name,
           environment: campaign?.name?.includes('prod') ? 'prod' : 'qa',
           campaignName: '',
           campaignDescription,

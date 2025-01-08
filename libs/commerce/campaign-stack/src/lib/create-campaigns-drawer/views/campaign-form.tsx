@@ -468,7 +468,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                           height: '42px',
                         },
                       }}
-                      placeholder={`Enter {{${index + 1}}}`}
+                      placeholder={`Enter Text`}
                       variant="outlined"
                       fullWidth
                       className="text-input"
