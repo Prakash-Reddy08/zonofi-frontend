@@ -91,7 +91,7 @@ export const CampaignOrderScreen: React.FC<
   const subHeaderText = React.useMemo(
     () =>
       `for ${
-        currentChannel?.customerName ||
+        currentChannel?.channelName ||
         currentChannel?.customerInfo?.name ||
         '....'
       }`,

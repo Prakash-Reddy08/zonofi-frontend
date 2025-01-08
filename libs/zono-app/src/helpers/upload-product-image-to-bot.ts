@@ -1,19 +1,20 @@
 import { getConfigValue } from '@zonofi/common';
 import { getToken, store } from '@zonofi/seller-rtk-store';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import { Encoding } from '../constants';
 
 export const UploadProductImageToBotApi = async (
   sellerWorkspaceId: string,
   filePath: string,
   fileType: string,
+  fileWidth: number,
+  fileHeight: number,
   onSuccess: (value?: any) => void,
   onError?: (value?: any) => void
 ) => {
   const accessToken = getToken(store.getState());
   const apiUrl = `${getConfigValue(
     'API_ENDPOINT'
-  )}hub/bot/api/v1/parse-products/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`;
+  )}hub/bot/api/v1/parse-products/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}&width=${fileWidth}&height=${fileHeight}`;
 
   try {
     const fileInfo = await ReactNativeBlobUtil.fs.lstat(filePath);

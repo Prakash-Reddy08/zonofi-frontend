@@ -538,8 +538,6 @@ const Customers: React.FC = () => {
   const handleKeyEnter = () => {
     setPageNo(1);
     getCustomerSearchList('keyEnter');
-    setShowSearchCard(false);
-    // buildData()
   };
 
   React.useEffect(() => {
@@ -1417,10 +1415,11 @@ const Customers: React.FC = () => {
             }}
             search={{
               handleKeyEnter: handleKeyEnter,
-              renderSearchCard,
+              renderSearchCard: () => null,
               searchData: customerSearchListRes?.data?.customers ?? [],
-              showSearchCard,
+              showSearchCard: false,
               isLoading: customerSearchListRes?.isLoading,
+              showEnterIcon: true,
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',
             }}
