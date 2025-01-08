@@ -67,6 +67,7 @@ export const CampaignOrderScreen: React.FC<
   const { productsResponse } = useGetProductsList({
     pageNo: pageNo,
     resetPageNo: resetPageNo,
+    customerId: currentChannel?.customerId,
   });
   const bottomInsets = useSafeAreaInsets().bottom;
 
