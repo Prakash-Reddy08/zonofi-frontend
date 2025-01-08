@@ -282,8 +282,8 @@ export const Companies: React.FC = () => {
       // @ts-ignore
       const preferences = await window.electron.getPreferences();
       const PRODUCT_CUSTOMER_ALTERID =
-        '';
-      const VOUCHERS_ALTERID = '';
+      preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
+    const VOUCHERS_ALTERID = preferences?.VOUCHERS_ALTERID?.[workspaceId];
 
       if (config?.port) {
         const hostname = config?.ipAddress
