@@ -28,6 +28,7 @@ import {
   GetCartRequest,
   GetCartSummaryResponse,
   GetCartSummaryRequest,
+  DeleteLinesRequest,
 } from './order-model';
 
 export interface NotifyToBuyerRequest {
@@ -255,6 +256,20 @@ export const OrderApi = zonoApi.injectEndpoints({
         },
       }),
     }),
+
+    deleteFromActiveOrder: builder.mutation<
+      { error: string[]; msg: string },
+      DeleteLinesRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/orders/deleteLines/${arg?.body?.sellerWorkspaceId}`,
+          method: 'POST',
+          body: arg?.body,
+          params: arg?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -273,4 +288,5 @@ export const {
   useLazyPoFileDetailsByIdQuery,
   useLazyGetCartQuery,
   useLazyGetCartSummaryQuery,
+  useDeleteFromActiveOrderMutation,
 } = OrderApi;
