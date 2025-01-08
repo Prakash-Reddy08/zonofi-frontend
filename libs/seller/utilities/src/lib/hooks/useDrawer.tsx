@@ -261,7 +261,12 @@ export const useDrawer = ({
               required={drawerInput?.required}
               onChange={(e) => onChange(e, drawerInput?.name)}
               value={formDetails[drawerInput?.name]}
-              disabled={disabledInputs && disabledInputs[drawerInput?.name]}
+              disabled={
+                (disabledInputs &&
+                disabledInputs[drawerInput?.name] )||
+                (drawerInput?.label === 'Customer Code' &&
+                formDetails?.code)
+              }
               style={{
                 flex: 1,
                 marginLeft: 5,
