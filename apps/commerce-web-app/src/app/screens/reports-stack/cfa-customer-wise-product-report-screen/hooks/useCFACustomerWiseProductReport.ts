@@ -141,7 +141,7 @@ export const useCFACustomerWiseProductReport = () => {
       value: reportResponse?.data?.totalSku ?? 0,
     },
     {
-      title: 'total Customers',
+      title: 'Total Customers',
       value: reportResponse?.data?.totalCustomers ?? 0,
     },
     {
