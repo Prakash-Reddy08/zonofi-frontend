@@ -67,6 +67,7 @@ export const SelectCampaignTemplateScreen: React.FC<
     carousalTemplates,
     templatesResponse.data,
   ]);
+
   const chipsFilterList = React.useMemo(
     () => [
       { id: TemplateTypeEnum.ALL, value: TemplateTypeEnum.ALL },
@@ -82,6 +83,7 @@ export const SelectCampaignTemplateScreen: React.FC<
       prev[0] === item.id ? prev : [item.id as TemplateTypeEnum]
     );
   }, []);
+
   const onGoBack = () => {
     navigation.goBack();
   };
