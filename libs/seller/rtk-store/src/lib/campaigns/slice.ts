@@ -6,11 +6,13 @@ import { ProductVariants } from '../products';
 export interface campaignState {
   selectedIds: number[];
   campaignProducts: ProductVariants[];
+  headerSteps: { id: number; label: string }[];
 }
 
 export const initialcampaignState: campaignState = {
   selectedIds: [],
   campaignProducts: [],
+  headerSteps: [],
 };
 
 const CAMPAIGN_FEATURE_KEY = 'campaign';
@@ -44,6 +46,16 @@ export const campaignSlice = createSlice({
     removeSelectedIds(state) {
       state.selectedIds = [];
     },
+    updateHeaderSteps(
+      state,
+      action: PayloadAction<{ id: number; label: string }[]>
+    ) {
+      if (!isEmpty(action.payload)) {
+        state.headerSteps = action.payload;
+      } else {
+        state.headerSteps = [];
+      }
+    },
   },
 });
 
@@ -53,6 +65,7 @@ export const {
   updateSelectedIds,
   removeSelectedIds,
   updateCampaignsProductData,
+  updateHeaderSteps,
 } = campaignSlice.actions;
 
 const getcampaignState = (rootState: RootState): campaignState =>
@@ -66,4 +79,9 @@ export const getSelectedIds = createSelector(
 export const getCampaignsProduct = createSelector(
   getcampaignState,
   (state) => state.campaignProducts
+);
+
+export const getHeaderSteps = createSelector(
+  getcampaignState,
+  (state) => state.headerSteps
 );

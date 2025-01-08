@@ -6,6 +6,7 @@ import { getFormattedName } from '../helpers';
 import { titleTruncate } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar, Divider, Text, Toast } from '../common';
+import { getHeaderSteps, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface HeaderWithStepsProps {
   onCrossPress?: (() => void) | false;
@@ -26,14 +27,6 @@ interface HeaderWithStepsProps {
   onPlusIconPress?: (() => void) | false;
 }
 
-const steps = [
-  { id: 1, label: 'Seller Account' },
-  { id: 2, label: 'Add Customers' },
-  { id: 3, label: 'Campaign' },
-  { id: 4, label: 'Add Products' },
-  { id: 5, label: 'Review' },
-];
-
 export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   headerText = '',
   currentStep = 1,
@@ -53,6 +46,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   onPlusIconPress,
 }) => {
   const scrollViewRef = useRef<ScrollView>(null);
+  const steps = useAppSelector(getHeaderSteps) ?? [];
 
   useEffect(() => {
     if (currentStep >= 4) {
@@ -63,7 +57,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   return (
     <View
       style={[
-        globalStyles.mT30,
+        globalStyles.mT28,
         {
           backgroundColor: colors['lightTheme'].white,
           elevation: 5,

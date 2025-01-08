@@ -452,6 +452,8 @@ export const globalStyles = StyleSheet.create({
   mT24: { marginTop: 24 },
   mT26: { marginTop: 26 },
   mT27: { marginTop: 27 },
+  mT28: { marginTop: 28 },
+  mT29: { marginTop: 29 },
   mT40: { marginTop: 40 },
   mT46: { marginTop: 46 },
   mT50: { marginTop: 50 },
