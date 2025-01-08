@@ -3,6 +3,7 @@ import { CampaignStackParamList, ZONOAPPROUTES } from '@zonofi/zono-app';
 import {
   CampaignDetailsScreen,
   CampaignOrderScreen,
+  CreateCampaignViaTemplate,
   PromotionsSearchScreen,
   SelectCampaignTemplateScreen,
 } from '../screens/campaign-stack';
@@ -27,7 +28,10 @@ export const CampaignStack: React.FC = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.SELECT_CAMPAIGN_TEMPLATE_SCREEN}
         component={SelectCampaignTemplateScreen}
-        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE}
+        component={CreateCampaignViaTemplate}
       />
     </Stack.Navigator>
   );

@@ -21,6 +21,7 @@ import {
   HeaderWithSteps,
   CampaignStackNavProps,
   TemplateComponentTypeEnum,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { FlashList } from '@shopify/flash-list/src';
 import LinearGradient from 'react-native-linear-gradient';
@@ -127,7 +128,11 @@ export const SelectCampaignTemplateScreen: React.FC<
     }
   }, [templatesResponse]);
 
-  const onTemplatePress = (template: WhatsappTemplateData) => {};
+  const onTemplatePress = (template: WhatsappTemplateData) => {
+    navigation.navigate(ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE, {
+      template,
+    });
+  };
 
   return (
     <View
