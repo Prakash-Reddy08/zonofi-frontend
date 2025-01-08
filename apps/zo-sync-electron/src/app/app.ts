@@ -234,13 +234,14 @@ export default class App {
                 const savedPreferences = loadPreferences();
 
                 if (
-                  !savedPreferences?.VOUCHERS_ALTERID ||
-                  savedPreferences?.VOUCHERS_ALTERID[workspaceId] < maxAlterId
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
+                  savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] <
+                    maxAlterId
                 ) {
                   savePreferences({
                     ...savedPreferences,
-                    VOUCHERS_ALTERID: { 
-                      ...savedPreferences.VOUCHERS_ALTERID,
+                    TEMP_VOUCHERS_ALTERID: {
+                      ...savedPreferences.TEMP_VOUCHERS_ALTERID,
                       [workspaceId]: maxAlterId,
                     },
                   });
@@ -274,33 +275,34 @@ export default class App {
         const ledgerItems =
           result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
 
-          if(ledgerItems){
-        // Extract all ALTERID values and convert to numbers
-        const alterIds = ledgerItems?.map((item) => {
-          return parseInt(item?.ALTERID?.[0]?._, 10);
-        });
-
-        console.log('Product - Customer ALTERID Values:', alterIds);
-
-        // Find the highest ALTERID
-        const latestAlterId = Math.max(...alterIds);
-        console.log('productAlterid',latestAlterId);
-
-        const savedPreferences = loadPreferences();
-
-        if (
-          !savedPreferences?.PRODUCT_CUSTOMER_ALTERID ||
-          savedPreferences?.PRODUCT_CUSTOMER_ALTERID[workspaceId] < latestAlterId
-        ) {
-          savePreferences({
-            ...savedPreferences,
-            PRODUCT_CUSTOMER_ALTERID: {
-              ...savedPreferences.PRODUCT_CUSTOMER_ALTERID,
-              [workspaceId]: latestAlterId,
-            },
+        if (ledgerItems) {
+          // Extract all ALTERID values and convert to numbers
+          const alterIds = ledgerItems?.map((item) => {
+            return parseInt(item?.ALTERID?.[0]?._, 10);
           });
+
+          console.log('Product - Customer ALTERID Values:', alterIds);
+
+          // Find the highest ALTERID
+          const latestAlterId = Math.max(...alterIds);
+          console.log('productAlterid', latestAlterId);
+
+          const savedPreferences = loadPreferences();
+
+          if (
+            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID ||
+            savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] <
+              latestAlterId
+          ) {
+            savePreferences({
+              ...savedPreferences,
+              TEMP_PRODUCT_CUSTOMER_ALTERID: {
+                ...savedPreferences.TEMP_PRODUCT_CUSTOMER_ALTERID,
+                [workspaceId]: latestAlterId,
+              },
+            });
+          }
         }
-      }
       });
     };
 
@@ -400,36 +402,39 @@ export default class App {
 
           return null;
         } catch (error) {
-          console.error('Error fetching Active Companies data from Tally:', error);
+          console.error(
+            'Error fetching Active Companies data from Tally:',
+            error
+          );
           return error;
         }
       }
     );
 
-    ipcMain.handle(
-      'getInvoices',
-      async (event, { hostname, xmlReqData }) => {
-        if (!xmlReqData) {
-          return;
-        }
-        try {
-          const response = await axios.post(hostname, xmlReqData, {
-            headers: {
-              'Content-Type': 'application/xml',
-            },
-          });
-
-          if (response?.data) {
-            return response?.data;
-          }
-
-          return null;
-        } catch (error) {
-          console.error('Error fetching Active Companies data from Tally:', error);
-          return error;
-        }
+    ipcMain.handle('getInvoices', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
       }
-    );
+      try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        if (response?.data) {
+          return response?.data;
+        }
+
+        return null;
+      } catch (error) {
+        console.error(
+          'Error fetching Active Companies data from Tally:',
+          error
+        );
+        return error;
+      }
+    });
 
     ipcMain.handle(
       'getCustomerGroups',
@@ -572,7 +577,7 @@ export default class App {
         // Upload and process files
         for (const file of files) {
           const filePath = path.join(folderPath, file);
-          console.log('filepath',filePath);
+          console.log('filepath', filePath);
           // Move file to backup folder
           const backupFolder = path.join(folderPath, 'backup');
           if (!existsSync(backupFolder)) {
@@ -624,6 +629,51 @@ export default class App {
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
       return true;
+    });
+
+    ipcMain.handle('setAlterId1', (event, { workspaceId }) => {
+      console.log('called setAlterId');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      if (
+        savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID &&
+        savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId]
+      ) {
+        console.log(
+          'savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID: ',
+          savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID
+        );
+        savePreferences({
+          ...savedPreferences,
+          PRODUCT_CUSTOMER_ALTERID: {
+            ...savedPreferences.PRODUCT_CUSTOMER_ALTERID,
+            [workspaceId]:
+              savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId],
+          },
+        });
+      }
+    });
+    ipcMain.handle('setAlterId2', (event, { workspaceId }) => {
+      console.log('called setAlterId');
+      const savedPreferences = loadPreferences();
+      if (
+        savedPreferences?.TEMP_VOUCHERS_ALTERID &&
+        savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId]
+      ) {
+        console.log(
+          'savedPreferences?.TEMP_VOUCHERS_ALTERID: ',
+          savedPreferences?.TEMP_VOUCHERS_ALTERID
+        );
+        savePreferences({
+          ...savedPreferences,
+          VOUCHERS_ALTERID: {
+            ...savedPreferences.VOUCHERS_ALTERID,
+            [workspaceId]: savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId],
+          },
+        });
+      }
     });
   }
 }

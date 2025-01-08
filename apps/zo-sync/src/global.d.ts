@@ -13,6 +13,8 @@ declare global {
       getActiveCompanies: ({ hostname, xmlReqData }) => Promise<any>;
       getPreferences: () => Promise<any>;
       setPreferences: ({ preferences }) => Promise<any>;
+      setAlterId1: ({ workspaceId }) => Promise<any>;
+      setAlterId2: ({ workspaceId }) => Promise<any>;
     };
   }
 }

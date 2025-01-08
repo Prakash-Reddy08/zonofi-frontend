@@ -81,6 +81,10 @@ export const Companies: React.FC = () => {
             companiesResponse.data
           );
           console.log(
+            'Preferences FilePath:',
+            companiesResponse?.preferencesFilePath
+          );
+          console.log(
             'Raw API Response for getActiveCompanies:',
             activeCompaniesResponse
           );
@@ -435,7 +439,14 @@ export const Companies: React.FC = () => {
           },
           workspaceId: SellerworkspaceId,
           body: formData,
-        });
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            // @ts-ignore
+            window.electron.setAlterId1({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setAlterId2({ workspaceId: workspaceId });
+          });
       }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
