@@ -1,5 +1,7 @@
 import { zonoApi } from '../api';
 import {
+  getProductDetailsRequest,
+  getProductDetailsResponse,
   ParseImageToProductsRequest,
   ParseImageToProductsResponse,
   ProductListResponse,
@@ -57,6 +59,24 @@ export const ProductApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getProductDetails: builder.mutation<
+      getProductDetailsResponse,
+      { sellerWorkspaceId: string; customerId: string; body: getProductDetailsRequest }
+    >({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/products/search/${arg?.sellerWorkspaceId}`,
+          method: 'POST',
+          params: {
+            sellerWorkspaceId: arg?.sellerWorkspaceId,
+            customerId: arg?.customerId,
+            pageNo: 1,
+            pageSize: 10,
+          },
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -64,4 +84,5 @@ export const {
   useGetProductsMutation,
   useParseFileMutation,
   useParseImageToProductsMutation,
+  useGetProductDetailsMutation,
 } = ProductApi;

@@ -130,7 +130,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <CustomHeader
         left={['heading']}
         right={['search', 'filter', 'break', 'pagination']}
-        heading={{ text: 'Products List', fontSize: 14 }}
+        heading={{ text: 'Select Products', fontSize: 14 }}
         pagination={{
           startRecord: productsResponse?.data?.startRecord || 0,
           endRecord: productsResponse?.data?.endRecord || 0,

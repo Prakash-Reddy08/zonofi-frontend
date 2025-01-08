@@ -42,8 +42,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
 
-  const { getModifiedImageUrl, quantityMap, setQuantityMap } =
-    useOrderDetailsList(orderDetails);
+  const {
+    getModifiedImageUrl,
+    quantityMap,
+    setQuantityMap,
+    openProductDetails,
+  } = useOrderDetailsList(orderDetails);
 
   return orderDetails?.lines?.map((item, index) => {
     let showStrikeThroughPrice = item?.promotionIds?.length !== 0;
@@ -65,6 +69,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   height: 65,
                 }}
                 alt=""
+                onClick={() => openProductDetails(item?.productVariantId)}
                 onError={(e) => {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = SVGS.DefaultProduct;

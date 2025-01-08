@@ -13,7 +13,7 @@ export const initialThreadState: threadState = {
   allSelectedMemberItem: [],
   leaveType: '',
   modalNumber: 0,
-  filterLoader: true,
+  filterLoader: false,
 };
 
 const SELLER_ACTION_FEATURE_KEY = 'threadSlice';

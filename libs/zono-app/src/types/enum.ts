@@ -319,17 +319,13 @@ export enum ProductAssetSubTypeEnum {
   PROMOTION = 'promotion',
 }
 
-export enum CampaignStatusMap {
-  IMPRESSIONS = 'Impression',
-  ORDERED = 'Ordered',
-  ENGAGED = 'Engaged',
-  MESSAGE_SENT = 'Sent',
-  MESSAGE_DELIVERED = 'Impression',
-  MESSAGE_SEEN = 'Impression',
-  engaged = 'Engaged',
-  engagedCount = 'Engaged',
-  orderedCount = 'Ordered',
-}
+export const CampaignStatusDataMap = {
+  engaged: 'Engaged',
+  MESSAGE_SENT: 'Sent',
+  MESSAGE_SEEN: 'Impression',
+  engagedCount: 'Engaged',
+  orderedCount: 'Ordered',
+};
 
 export enum SuccessOrderType {
   CANCEL = 'cancel',

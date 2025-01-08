@@ -97,8 +97,6 @@ interface ThreadItem {
   channelMembers: ThreadChannelMember[];
 }
 
-
-
 interface ThreadMemberItem {
   inviteId: string;
   inviteStatus: string;

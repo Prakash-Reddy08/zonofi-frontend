@@ -3,12 +3,17 @@ import { z } from 'zod';
 
 const formatTypeSchema = z.union([z.literal('IMAGE'), z.literal('DOCUMENT')]);
 
-export const parameterTypeSchema = z.union([
-  z.literal('image'),
-  z.literal('text'),
-  z.literal('payload'),
-  z.literal('document'),
+export const parameterTypeSchema = z.enum([
+  'image',
+  'text',
+  'payload',
+  'document',
 ]);
+
+const normalizedParameterTypeSchema = z
+  .string()
+  .transform((val) => val.toLowerCase())
+  .pipe(parameterTypeSchema);
 
 const exampleSchema = z.object({
   header_handle: z.array(z.string()).optional(),
@@ -37,7 +42,7 @@ export const componentSchema = z.object({
 
 export const parameterSchema = z.object({
   text: z.coerce.string().optional(),
-  type: parameterTypeSchema,
+  type: normalizedParameterTypeSchema,
   payload: z.string().optional(),
   image: fileSchema.optional(),
   document: fileSchema.optional(),

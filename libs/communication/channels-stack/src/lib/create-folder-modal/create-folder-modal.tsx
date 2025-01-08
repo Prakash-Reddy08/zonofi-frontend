@@ -219,7 +219,8 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           {colors?.map((clor, index) => {
             return (
               <>
-                {clor === folderColor || index === subfolderColorVariationIndex ? (
+                {clor === folderColor ||
+                index === subfolderColorVariationIndex ? (
                   <View style={{ position: 'relative' }}>
                     <Icon
                       type="octicon"
@@ -250,7 +251,8 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
                     borderRadius: '50%',
                     cursor: 'pointer',
                     display: 'inline-block',
-                    ...(clor === folderColor || index === subfolderColorVariationIndex
+                    ...(clor === folderColor ||
+                    index === subfolderColorVariationIndex
                       ? selectedColorBorderStyle
                       : {}),
                   }}
@@ -260,7 +262,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           })}
         </div>
       </div>
-    );    
+    );
   };
 
   const createButton = () => {
@@ -351,7 +353,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           }}
         >
           {props.isRenameFolder ? 'Rename ' : 'Add '}
-          {props.isSubFolder ? 'Sub-folder' : 'Folder '}
+          Folder
         </div>
       </div>
       <div

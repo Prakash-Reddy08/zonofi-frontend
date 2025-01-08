@@ -1246,7 +1246,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           </div>
         }
         on={['click']}
-        position="bottom left"
+        position={['bottom left', 'bottom right']}
         closeOnDocumentClick
         arrowStyle={{ color: theme.filter.header }}
         onOpen={() => {
@@ -1298,9 +1298,6 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               sx={{
                 width: '2px',
                 backgroundColor: '#ddd',
-                height: '425px',
-                margin: '8px 0',
-                alignSelf: 'center',
               }}
             />
             {tabs?.length === 0 ? (
@@ -1344,8 +1341,9 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 }
                 ref?.current?.close();
               }}
+              style={{ ...theme.fontConfig.regular }}
             >
-              clear Filter
+              Clear Filters
             </span>
             <button>
               <div

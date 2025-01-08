@@ -32,7 +32,7 @@ export const getCommonThreadFilterItems = (
     {
       data: data?.cfas || [],
       idKey: 'id',
-      valueKey: 'cfaCode',
+      valueKey: 'name',
       optionKey: ListInputItemOptions.threadCfa,
     },
     {
@@ -44,7 +44,7 @@ export const getCommonThreadFilterItems = (
     {
       data: data?.divisions || [],
       idKey: 'id',
-      valueKey: 'code',
+      valueKey: 'name',
       optionKey: ListInputItemOptions.threadDivision,
     },
   ];

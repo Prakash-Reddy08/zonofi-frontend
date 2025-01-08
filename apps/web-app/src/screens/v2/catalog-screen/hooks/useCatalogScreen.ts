@@ -13,8 +13,11 @@ import {
   useGetCampaignProductsMutation,
   useGetProductsMutation,
   useLazyGetCampaignDetailsV2Query,
-  useLazyGetConfigDetailsQuery,
+  useGetConfigDetailsMutation,
   useLazyPriceListDetailsQuery,
+  useGetOrderDetailsMutation,
+  useEditOrderMutation,
+  useGetTrackPODetailsMutation,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -35,7 +38,7 @@ export const useCatalogScreen = () => {
   const isPriceList = location?.pathname?.includes('pricelist');
   const isCampaign = location?.pathname?.includes('campaign');
   const fromSource = searchParams.get('source');
-  const cartType = searchParams.get('type');
+  const sourceOrderId = searchParams.get('orderId');
 
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
@@ -79,7 +82,7 @@ export const useCatalogScreen = () => {
     editOrderResponse,
   } = useCart();
 
-  const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
+  const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
   const [getCampaignDetails, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsV2Query();
   const [getCampaignProductsAPI, getCampaignProductsAPIResponse] =
@@ -89,6 +92,16 @@ export const useCatalogScreen = () => {
   const [listProductsAPI, listProductsAPIResponse] = useGetProductsMutation();
   const [pricelistDetailsAPI, pricelistDetailsAPIResponse] =
     useLazyPriceListDetailsQuery();
+  const [fetchOrderDetailsAPI, fetchOrderDetailAPIResponse] =
+    useGetOrderDetailsMutation();
+  const [fetchPoFileDetailsAPI, fetchPoFileDetailsAPIResponse] =
+    useGetTrackPODetailsMutation();
+  const [addItemToSubmittedOrderAPI, addItemToSubmittedOrderAPIResponse] =
+    useEditOrderMutation();
+
+  const isPoFile = useMemo(() => {
+    return isNaN(Number(sourceOrderId));
+  }, [sourceOrderId]);
 
   const isCatalogueLoading = useMemo(() => {
     return (
@@ -282,20 +295,41 @@ export const useCatalogScreen = () => {
   };
 
   const onAddToCart = (item: CatalogListData) => {
-    addToCartAPI({
-      sellerWorkspaceId: workspaceId,
-      customerId,
-      source: 'whatsapp',
-      // source: isCampaign || cartType === 'campaign' ? 'whatsapp' : 'manual',
-      ...(campaignId ? { campaignId: campaignId } : {}),
-      lines: [
-        {
-          productVariantId: item?.productVariantId,
-          quantity: item?.minOrderQty,
-          operator: 'add',
+    if (fromSource === 'order' && sourceOrderId) {
+      addItemToSubmittedOrderAPI({
+        workspaceId,
+        body: {
+          customerId,
+          lines: [
+            {
+              quantity: '1',
+              productVariantId: item?.productVariantId,
+              operator: 'add',
+            },
+          ],
+          orderId: isPoFile
+            ? item?.lineInOrder?.orderId?.toString()
+            : sourceOrderId,
+          ...(isPoFile ? { poFileId: sourceOrderId } : {}),
         },
-      ],
-    });
+      });
+    } else {
+      addToCartAPI({
+        sellerWorkspaceId: workspaceId,
+        customerId,
+        source: 'whatsapp',
+        // source: isCampaign || cartType === 'campaign' ? 'whatsapp' : 'manual',
+        ...(campaignId ? { campaignId: campaignId } : {}),
+        ...(sourceOrderId ? { orderId: sourceOrderId } : {}),
+        lines: [
+          {
+            productVariantId: item?.productVariantId,
+            quantity: item?.minOrderQty,
+            operator: 'add',
+          },
+        ],
+      });
+    }
   };
 
   const backToCart = () => {
@@ -372,11 +406,37 @@ export const useCatalogScreen = () => {
           };
         });
 
-      callCartAPI({
-        customerId,
-        workspaceId,
-        sellerWorkspaceId: workspaceId,
-      });
+      if (fromSource === 'order') {
+        if (isPoFile) {
+          fetchPoFileDetailsAPI({
+            workspaceId,
+            body: {
+              pofileId: sourceOrderId,
+              customerId,
+              includePromotionData: true,
+            },
+          });
+        } else {
+          fetchOrderDetailsAPI({
+            workspaceId: workspaceId,
+            orderId: Number(sourceOrderId),
+            body: {
+              includeInvoice: false,
+              includeTax: false,
+              includeCustomer: false,
+              includePromotions: false,
+              customerId,
+              includePromotionData: false,
+            },
+          });
+        }
+      } else {
+        callCartAPI({
+          customerId,
+          workspaceId,
+          sellerWorkspaceId: workspaceId,
+        });
+      }
 
       if (searchKey?.length !== 0) {
         setProductsList((prevState) => {
@@ -491,11 +551,37 @@ export const useCatalogScreen = () => {
 
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
-      callCartAPI({
-        customerId,
-        workspaceId,
-        sellerWorkspaceId: workspaceId,
-      });
+      if (fromSource === 'order') {
+        if (isPoFile) {
+          fetchPoFileDetailsAPI({
+            workspaceId,
+            body: {
+              pofileId: sourceOrderId,
+              customerId,
+              includePromotionData: true,
+            },
+          });
+        } else {
+          fetchOrderDetailsAPI({
+            workspaceId: workspaceId,
+            orderId: Number(sourceOrderId),
+            body: {
+              includeInvoice: false,
+              includeTax: false,
+              includeCustomer: false,
+              includePromotions: false,
+              customerId,
+              includePromotionData: false,
+            },
+          });
+        }
+      } else {
+        callCartAPI({
+          customerId,
+          workspaceId,
+          sellerWorkspaceId: workspaceId,
+        });
+      }
     } else if (editOrderResponse?.isError) {
       if (
         (editOrderResponse?.error as any)?.data?.message?.message ===
@@ -555,11 +641,37 @@ export const useCatalogScreen = () => {
 
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess) {
-      callCartAPI({
-        customerId,
-        workspaceId,
-        sellerWorkspaceId: workspaceId,
-      });
+      if (fromSource === 'order') {
+        if (isPoFile) {
+          fetchPoFileDetailsAPI({
+            workspaceId,
+            body: {
+              pofileId: sourceOrderId,
+              customerId,
+              includePromotionData: true,
+            },
+          });
+        } else {
+          fetchOrderDetailsAPI({
+            workspaceId: workspaceId,
+            orderId: Number(sourceOrderId),
+            body: {
+              includeInvoice: false,
+              includeTax: false,
+              includeCustomer: false,
+              includePromotions: false,
+              customerId,
+              includePromotionData: false,
+            },
+          });
+        }
+      } else {
+        callCartAPI({
+          customerId,
+          workspaceId,
+          sellerWorkspaceId: workspaceId,
+        });
+      }
     }
   }, [addToCartAPIResponse]);
 
@@ -758,6 +870,125 @@ export const useCatalogScreen = () => {
       });
     }
   }, [cartAPIResponse, productsInCart, cartSummaryAPIResponse]);
+
+  useEffect(() => {
+    if (fetchOrderDetailAPIResponse?.isSuccess) {
+      setProductsList((prevState) => {
+        return prevState?.map((item) => {
+          let isAddedToCart = false;
+          let addedQty = 0;
+          let lineInOrder: LineInOrder = null;
+          let selectedOrder = fetchOrderDetailAPIResponse?.data?.lines?.filter(
+            (line) => item?.productVariantId === line?.productVariant?.id
+          )?.[0];
+          if (selectedOrder) {
+            isAddedToCart = true;
+            addedQty = selectedOrder?.quantity;
+            lineInOrder = {
+              quantity: selectedOrder?.quantity,
+              orderId: selectedOrder?.orderId,
+              productVariantId: selectedOrder?.productVariant?.id,
+            };
+          }
+          return {
+            ...item,
+            isAddedToCart: isAddedToCart,
+            addedQty: addedQty,
+            lineInOrder: lineInOrder,
+          };
+        });
+      });
+    }
+  }, [fetchOrderDetailAPIResponse]);
+
+  useEffect(() => {
+    if (fetchPoFileDetailsAPIResponse?.isSuccess) {
+      setProductsList((prevState) => {
+        return prevState?.map((item) => {
+          let isAddedToCart = false;
+          let addedQty = 0;
+          let lineInOrder: LineInOrder = null;
+          let selectedOrder =
+            fetchPoFileDetailsAPIResponse?.data?.lines?.filter(
+              (line) => item?.productVariantId === line?.productVariantId
+            )?.[0];
+          if (selectedOrder) {
+            isAddedToCart = true;
+            addedQty = selectedOrder?.quantity;
+            lineInOrder = {
+              quantity: selectedOrder?.quantity,
+              orderId: selectedOrder?.orderId,
+              productVariantId: selectedOrder?.productVariantId,
+            };
+          }
+          return {
+            ...item,
+            isAddedToCart: isAddedToCart,
+            addedQty: addedQty,
+            lineInOrder: lineInOrder,
+          };
+        });
+      });
+    }
+  }, [fetchPoFileDetailsAPIResponse]);
+
+  useEffect(() => {
+    if (addItemToSubmittedOrderAPIResponse?.isSuccess) {
+      if (isPoFile) {
+        fetchPoFileDetailsAPI({
+          workspaceId,
+          body: {
+            pofileId: sourceOrderId,
+            customerId,
+            includePromotionData: true,
+          },
+        });
+      } else {
+        fetchOrderDetailsAPI({
+          workspaceId: workspaceId,
+          orderId: Number(sourceOrderId),
+          body: {
+            includeInvoice: false,
+            includeTax: false,
+            includeCustomer: false,
+            includePromotions: false,
+            customerId,
+            includePromotionData: false,
+          },
+        });
+      }
+    }
+  }, [addItemToSubmittedOrderAPIResponse]);
+
+  useEffect(() => {
+    if (addItemToSubmittedOrderAPIResponse?.isLoading) {
+      const pvid =
+        addItemToSubmittedOrderAPIResponse?.originalArgs?.body?.lines?.[0]
+          ?.productVariantId;
+      if (pvid) {
+        setProductsList((prevState) => {
+          return prevState?.map((i) => {
+            if (i?.productVariantId === pvid) {
+              return {
+                ...i,
+                isLoading: true,
+              };
+            }
+            return i;
+          });
+        });
+      }
+    } else {
+      setProductsList((prevState) => {
+        return prevState?.map((i) => {
+          return {
+            ...i,
+            isLoading: false,
+          };
+        });
+      });
+    }
+  }, [addItemToSubmittedOrderAPIResponse]);
 
   return {
     showSearch,

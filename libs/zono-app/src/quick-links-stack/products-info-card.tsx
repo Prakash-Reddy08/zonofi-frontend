@@ -1,10 +1,12 @@
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import {
   ComOrderDataLine,
+  POLineData,
   ProductVariants,
   getAllSelectedItems,
   getCategoriesList,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, cloneDeep, startCase } from 'lodash';
 import React, { useMemo } from 'react';
@@ -21,7 +23,7 @@ import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { PromotionTag } from '../cart-stack';
 import { AddToCart, NewTag, Text } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
-import { AddToOrder } from '../order-stack';
+import { AddToOrder, LineDiscountDetails } from '../order-stack';
 import { colors, globalStyles } from '../styles';
 import {
   AddToCartVariant,
@@ -29,6 +31,7 @@ import {
   ProductCardType,
 } from '../types';
 import { CategoryTagList } from './category-tag-list';
+import { useGetIsUserPermitted } from '../hooks';
 
 const IMAGE_WIDTH = 84,
   IMAGE_HEIGHT = 96;
@@ -53,6 +56,9 @@ interface ProductsInfoCardProps {
   requiredSecondSection?: React.ReactNode;
   cfaId?: string;
   isShowImg?: boolean;
+  lineData?: POLineData;
+  onAddDiscount?: (data: POLineData) => void;
+  onRemoveDiscount?: (data: POLineData) => void;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -71,9 +77,16 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   requiredSecondSection,
   cfaId: currentCfaId,
   isShowImg = true,
+  lineData,
+  onAddDiscount,
+  onRemoveDiscount,
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const isUserPermittedToEditPrice = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   const sortedAssets = React.useMemo(
     () =>
       cloneDeep(item?.assets)?.sort((a, b) => a?.sequenceNo - b?.sequenceNo),
@@ -111,6 +124,26 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
       type === ProductCardType.ORDER,
     [isHideAddToCartOrOrder, item?.isLocked, type]
   );
+
+  const isPriceOrDiscountEdit = React.useMemo(
+    () =>
+      !isDistributor &&
+      isUserPermittedToEditPrice &&
+      Boolean(item?.productVariantId) &&
+      type === ProductCardType.CART &&
+      !!lineData,
+    // &&
+    // (isAddToCart || isAddToOrder),
+    [
+      isDistributor,
+      isUserPermittedToEditPrice,
+      item?.productVariantId,
+      isAddToCart,
+      isAddToOrder,
+      lineData,
+    ]
+  );
+
   const ProductsInfoCardData = () => {
     return (
       <ThreeVerticalSectionsCard
@@ -176,7 +209,50 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   ]}
                 >{`+${Number(item?.promotions?.length) - 2}`}</Text>
               )}
+              {!!item?.promotions?.length &&
+                isPriceOrDiscountEdit &&
+                !lineData?.lineDiscount?.discount && (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      {
+                        color: colors['lightTheme'].primaryTextBlack,
+                      },
+                    ]}
+                  >
+                    {Strings.DOT_SEPERATOR_M}
+                  </Text>
+                )}
+              {isPriceOrDiscountEdit && !lineData?.lineDiscount?.discount && (
+                <TouchableOpacity
+                  onPress={() => {
+                    lineData && onAddDiscount?.(lineData);
+                  }}
+                >
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      {
+                        color: colors['lightTheme'].brandiesBlue,
+                      },
+                    ]}
+                  >
+                    {Strings.PLUS_DISCOUNT}
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
+            {!!lineData?.lineDiscount?.discount && (
+              <LineDiscountDetails
+                discount={lineData?.lineDiscount}
+                price={lineData?.unitPrice}
+                qnty={lineData?.quantity}
+                isEdit={isPriceOrDiscountEdit}
+                onRemoveDiscount={() => {
+                  onRemoveDiscount?.(lineData);
+                }}
+              />
+            )}
           </View>
         }
         secondSection={
@@ -198,8 +274,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}
                 >
                   <AddToCart
-                    selectedOrder={item}
-                    variant={AddToCartVariant.LIST}
+                    selectedOrder={lineData || item}
+                    variant={
+                      lineData ? AddToCartVariant.CART : AddToCartVariant.LIST
+                    }
                     productCardType={type}
                   />
                 </View>

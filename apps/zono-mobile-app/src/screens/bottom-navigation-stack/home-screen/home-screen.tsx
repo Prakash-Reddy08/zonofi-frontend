@@ -126,9 +126,9 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
-        extraAction={
-          isBuyer && isAdmin && <DistributorAction onPress={onBeSellerPress} />
-        }
+        // extraAction={
+        //   isBuyer && isAdmin && <DistributorAction onPress={onBeSellerPress} />
+        // }
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

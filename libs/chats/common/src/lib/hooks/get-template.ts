@@ -32,7 +32,6 @@ import {
   PaymentInvoiceData,
   invoiceArraySchema,
   ImageFileExtentions,
-  templateSchemaV2,
   isWeb,
   noIntentTemplateSchema,
   NoIntentTemplate,
@@ -42,14 +41,16 @@ import {
   WhatsAppInteractive,
   TemplateComponent,
   TemplateParameters,
-  transformSchemaV2toV1,
-  templateSchemaV3,
-  transformSchemaV3toV1,
 } from '@zonofi/common';
 import moment from 'moment';
 import { isArray, isEmpty, isUndefined } from 'lodash';
 import { TemplateButtonKeys, TemplateKeys } from '../types';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
+import {
+  getCampaignStatus,
+  getMessageActionsData,
+  getValidTemplate,
+} from '../functions';
 
 interface TemplateButtons {
   text: string;
@@ -65,7 +66,6 @@ interface ButtonPayload {
   customerId: string;
   entityId?: string;
   suggestions?: string[];
-  campaignId?: string;
 }
 
 const onButtonPress = (
@@ -74,7 +74,7 @@ const onButtonPress = (
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
-    const { customerId, entityId, suggestions, campaignId } = payload;
+    const { customerId, entityId, suggestions } = payload;
     dispatch(
       updateChatActionDrawer({
         open: true,
@@ -82,7 +82,6 @@ const onButtonPress = (
         customerId,
         entityId,
         suggestions,
-        campaignId,
       })
     );
   }
@@ -101,7 +100,8 @@ const onButtonPress = (
 const TemplateButtonsMap = (
   isDistrbutor: boolean,
   props: MessageEnvelope | ButtonPayload,
-  isLoading?: boolean
+  isLoading?: boolean,
+  buttonText?: string
 ): Record<TemplateButtonKeys, TemplateButtons> => ({
   view_order: {
     text: 'View Order',
@@ -122,8 +122,12 @@ const TemplateButtonsMap = (
     permissions: [],
   },
   create_order: {
-    text: 'Create Order',
-    onPress: () => onButtonPress(ChatActionType.SEND_ORDERS, props),
+    text: buttonText || 'Create Order',
+    onPress: () =>
+      onButtonPress(
+        isWeb() ? ChatActionType.SEND_ORDERS : ChatActionType.CREATE_ORDER,
+        props
+      ),
     condition: !isDistrbutor,
     permissions: [],
   },
@@ -698,67 +702,6 @@ const getTemplateKey = (
   }
 };
 
-const replaceLinkInTemplate = (
-  template: MsgTemplate,
-  link?: string
-): MsgTemplate => {
-  // Create a new template object by mapping over its values
-  const newTemplate = Object.fromEntries(
-    Object.entries(template).map(([key, templateItem]) => {
-      const newParams = templateItem.params.map((param) => {
-        const newParameters = param.parameters.map((parameter) => {
-          if (parameter.type === 'image' && parameter.image) {
-            const currentLink = parameter.image.link;
-            return {
-              ...parameter,
-              image: { ...parameter.image, link: link || currentLink },
-            };
-          }
-          if (parameter.type === 'document' && parameter.document) {
-            const currentLink = parameter.document.link;
-            return {
-              ...parameter,
-              document: { ...parameter.document, link: link || currentLink },
-            };
-          }
-          return parameter;
-        });
-
-        return {
-          ...param,
-          parameters: newParameters,
-        };
-      });
-
-      return [key, { ...templateItem, params: newParams }];
-    })
-  );
-
-  return newTemplate;
-};
-
-const getValidTemplate = (
-  template: MsgTemplate,
-  mediaLink?: string,
-  templateName?: TemplateKeys
-): MsgTemplate => {
-  let result: MsgTemplate = template;
-  if (messageTemplateSchema.safeParse(template).success) {
-    result = template;
-  } else if (templateSchemaV2.safeParse(template).success) {
-    result = transformSchemaV2toV1.parse(template) as MsgTemplate;
-  } else if (templateSchemaV3.safeParse(template).success) {
-    result = transformSchemaV3toV1.parse(template) as MsgTemplate;
-  }
-  if (mediaLink) result = replaceLinkInTemplate(result, mediaLink);
-  if (templateName) {
-    result = Object.fromEntries(
-      Object.entries(result).map(([k, v]) => [templateName ?? k, v])
-    );
-  }
-  return result;
-};
-
 const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
   const { body, header, footer } = template || {};
   const { text = '' } = body || {};
@@ -787,7 +730,7 @@ const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message, channel: channelId, timetoken } = envelope || {};
+  const { message, channel: channelId, timetoken, actions } = envelope || {};
 
   const {
     template: originalTemplate = {},
@@ -817,6 +760,10 @@ export const useGetTemplateFromData = (
       ? sType || mType
       : mType) || MessageType.TEXT;
 
+  const userStatusMap = getMessageActionsData(actions, 'status');
+  const orderStatusMap = getMessageActionsData(actions, 'orderStatus');
+  const statusMap = { ...orderStatusMap, ...userStatusMap };
+
   const buttonPropsMap: Record<
     TemplateButtonKeys,
     MessageEnvelope | ButtonPayload
@@ -843,7 +790,6 @@ export const useGetTemplateFromData = (
     create_order: {
       customerId: msgCustomerId,
       entityId: msgData?.id,
-      campaignId: message?.campaignId,
     },
     download_invoice: envelope,
     confirm_payment: envelope,
@@ -874,12 +820,14 @@ export const useGetTemplateFromData = (
 
   const getButtons = (templateName: string) => {
     if (templateName in TemplateTypeButtonsMap) {
-      const buttons = TemplateTypeButtonsMap[templateName as TemplateKeys].map(
+      const tmpName = templateName as TemplateKeys;
+      const buttons = TemplateTypeButtonsMap[tmpName].map(
         (x) =>
           TemplateButtonsMap(
             loggedInUserType === 'distributor',
             buttonPropsMap[x],
-            action === x && isLoading
+            action === x && isLoading,
+            getCampaignStatus(tmpName, statusMap)?.text
           )[x]
       );
       return buttons.filter(

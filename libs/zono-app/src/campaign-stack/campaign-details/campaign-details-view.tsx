@@ -47,7 +47,9 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
     campaignId: String(campaignId),
     isEdit: false,
     fromScreen,
+    publishDate: campaignDetails.data?.publishedDate,
   });
+  
   const { isLockedCustomer } = channel || {};
   const { campaignAdID, postId, startDate, endDate } =
     campaignDetails.ctwaData || {};
@@ -213,7 +215,11 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
         >
           <GradientButton
             onPress={isLockedCustomer ? showLockedCustomerMsg : onSendCampaign}
-            text={Strings.PUBLISH_CAMPAIGN}
+            text={
+              campaignDetails.data?.publishedDate
+                ? `Re-${Strings.PUBLISH_CAMPAIGN}`
+                : Strings.PUBLISH_CAMPAIGN
+            }
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
             disabled={false}
             isLoading={allSendCampaignApiLoading}
