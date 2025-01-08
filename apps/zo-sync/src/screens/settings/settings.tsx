@@ -22,6 +22,7 @@ export const Settings: React.FC = () => {
   const getSettingsConfig = useAppSelector(getSettingsPreference);
   const selectedErpType = useAppSelector(getSelectedErpType);
   const workspaceId = useAppSelector(getWorkspaceId);
+  console.log('work',workspaceId);
   const companyCode = useAppSelector(getWorkspace)?.code;
   const [loading, setLoading] = useState<boolean>(false);
   const [status, setStatus] = useState('');
@@ -190,8 +191,7 @@ export const Settings: React.FC = () => {
   //       console.error('Error fetching batch details:', error);
   //     });
   // };`
-  const handleCheckConfiguration = (workspaceId) => {
-    if (!workspaceId) return;
+  const handleCheckConfiguration = () => {
   
     const masters = ['CUSTOMER_MASTER', 'PRODUCT_MASTER', 'LEDGER_DETAILS', 'INVOICE_INBOUND'];
   
@@ -213,8 +213,6 @@ export const Settings: React.FC = () => {
         console.error('Error fetching column mappings:', error);
       });
   };
-  
-
   const handleGoToWebApp = () => {
     window.open('https://app-prod.zono.digital/', '_blank');
   };
@@ -252,7 +250,7 @@ export const Settings: React.FC = () => {
     };
 
     if (workspaceId) fetchMappings();
-  }, []);
+  }, [workspaceId]);
 
   useEffect(() => {
     if (isAllMapped) {

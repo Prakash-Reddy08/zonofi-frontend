@@ -66,13 +66,13 @@ export const CFACustomerWiseProductReportScreen: React.FC<
       <ReportHeader
         lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.ORDER_LINE_REPORT}
-        reportHeadingLabel={'Order items Report'}
+        reportHeadingLabel={'Order Items Report'}
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         {summaryData?.map((data) => (
-          <ReportSummaryCard summaryData={data} />
+          <ReportSummaryCard summaryData={data} isShowPercentage={false} />
         ))}
       </div>
       <ReportsTableLayout>
