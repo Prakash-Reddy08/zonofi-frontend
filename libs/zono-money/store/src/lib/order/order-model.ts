@@ -188,7 +188,10 @@ export interface POLineData {
 
   lineDiscount: LineDiscount;
   promotions: any[];
-  assetUrl: string;
+  assetUrls: {
+    filename: string;
+    redirectUrl: string;
+  }[];
   freeQuantity: number;
   promotionName: string;
 }

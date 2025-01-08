@@ -45,6 +45,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         return (
           <div style={{ alignSelf: 'center' }}>
             {!_.isEmpty(campaignData?.dateError) &&
+              campaignData?.scheduleEnable &&
               actionType === CampaignActionType.CAMPAIGN_EDIT && (
                 <GetString
                   text={`${campaignData?.dateError}*`}
@@ -94,14 +95,15 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
       case 'Preview':
         return (
           <div style={{ alignSelf: 'center' }}>
-            {!_.isEmpty(campaignData?.dateError) && (
-              <GetString
-                text={`${campaignData?.dateError}*`}
-                fontColor="#d2340a"
-                style={{ fontStyle: 'italic' }}
-                fontSize="12px"
-              />
-            )}
+            {!_.isEmpty(campaignData?.dateError) &&
+              campaignData?.scheduleEnable && (
+                <GetString
+                  text={`${campaignData?.dateError}*`}
+                  fontColor="#d2340a"
+                  style={{ fontStyle: 'italic' }}
+                  fontSize="12px"
+                />
+              )}
           </div>
         );
       default:
@@ -119,13 +121,13 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                 currentStep === 'Details'
                   ? 'Select Products'
                   : currentStep === 'Products'
-                  ? 'Select Customers'
+                  ? 'Proceed to Customers'
                   : currentStep === 'Customers'
-                  ? 'Preview'
+                  ? 'Go to Preview'
                   : currentStep === 'Preview'
                   ? _.isEmpty(campaignData.startDate)
                     ? 'Publish Now'
-                    : 'Schedule Now'
+                    : 'Save & Schedule'
                   : 'Publish Now',
               onClick: () => {
                 if (currentStep === 'Preview') {
@@ -140,26 +142,13 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                   onClick();
                 }
               },
+              font: 'semibold',
               borderRadius: '4px',
               disabled: !getPrimaryButtonStatus(),
               backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '',
             }}
-            secondary={
-              currentStep === 'Preview' && _.isEmpty(campaignData.startDate)
-                ? {
-                    text: 'Publish Later',
-                    onClick: () => {
-                      onChange('publishNow', false);
-                      onClickPublish(false);
-                    },
-                    borderRadius: '4px',
-                    disabled: !getPrimaryButtonStatus(),
-                    fontColor: '#32A7E8',
-                    backgroundColor: 'white',
-                    border: '1px solid #32A7E8',
-                  }
-                : undefined
-            }
+            showArrow={currentStep === 'Preview' ? false : true}
+            secondary={undefined}
           />
         ) : (
           <DualButton

@@ -40,14 +40,20 @@ export const useCampaignDetails = (
     ctwaData: null as CTWADetailData | null,
   });
 
+  const fetchCampaignByIdApiCall = () => {
+    fetchCampaignById({
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      campaignId,
+    });
+  };
+
   useEffect(() => {
-    if (campaignId && selectedHeaderOptionId === 2) {
-      fetchCampaignById({
-        workspaceId,
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-        campaignId,
-      });
+    if (
+      (campaignId && selectedHeaderOptionId === 2) ||
+      selectedHeaderOptionId === 0
+    ) {
+      fetchCampaignByIdApiCall();
     }
   }, [campaignId, selectedHeaderOptionId]);
 
@@ -129,5 +135,5 @@ export const useCampaignDetails = (
       setCampaignDetails((prev) => ({ ...prev, isLoading: false }));
     }
   }, [campaignByIdResponse]);
-  return { campaignDetails };
+  return { fetchCampaignByIdApiCall, campaignDetails };
 };

@@ -21,7 +21,11 @@ import {
 } from '@zonofi/common';
 import { isPlainObject, isUndefined, startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
-import { isOwnMessage } from '../functions';
+import {
+  getCampaignStatus,
+  getMessageActionsData,
+  isOwnMessage,
+} from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
@@ -80,43 +84,25 @@ const getBannerInfo = (
   type: TemplateKeys,
   actions: Record<string, string>
 ): { type: BannerTypeKeys; timetoken: string } | null => {
-
   if (type === 'campaign' && actions?.['SubmittedByCustomer']) {
     return {
-      type: 'SubmittedByCustomer',
+      type: 'order_submitted',
       timetoken: actions?.['SubmittedByCustomer'],
     };
   }
-  if(type === 'campaign' && actions?.['EX_MESSAGE_ENGAGED']){ 
+  if (type === 'campaign' && actions?.['EX_MESSAGE_ENGAGED']) {
     return {
       type: 'engaged',
-      timetoken: actions?.['EX_MESSAGE_ENGAGED']
-    }
+      timetoken: actions?.['EX_MESSAGE_ENGAGED'],
+    };
   }
-  if(type === 'campaign' && actions?.['EX_MESSAGE_SEEN']){ 
+  if (type === 'campaign' && actions?.['EX_MESSAGE_SEEN']) {
     return {
       type: 'impression',
-      timetoken: actions?.['EX_MESSAGE_SEEN']
-    }
+      timetoken: actions?.['EX_MESSAGE_SEEN'],
+    };
   }
   return null;
-};
-
-const getUserStatusActions = (
-  actions: Record<
-    string,
-    {
-      uuid?: string;
-      actionTimetoken?: string | number;
-    }[]
-  >
-): Record<string, string> => {
-  const data = Object.entries(actions).map(([key, value]) => {
-    const timetoken = value?.[0]?.actionTimetoken as string;
-    return [key, timetoken];
-  });
-  const sortedData = data.sort((a, b) => Number(b[1]) - Number(a[1]));
-  return Object.fromEntries(sortedData);
 };
 
 export const useGetMessageData = (envelope: MessageEnvelope) => {
@@ -173,13 +159,13 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
 
   const statusActions = actions?.['status'] || {};
-  const orderStatusActions = actions?.['orderStatus'] || {};
   const delivered =
     statusActions?.['delivered']?.map((val) => val.uuid).length || 0;
   const seen = statusActions?.['seen']?.map((val) => val.uuid).length || 0;
 
-  const userStatusMap = getUserStatusActions(statusActions);
-  const userOrderStatusMap = getUserStatusActions(orderStatusActions);
+  const userStatusMap = getMessageActionsData(actions, 'status');
+  const orderStatusMap = getMessageActionsData(actions, 'orderStatus');
+  const statusMap = { ...orderStatusMap, ...userStatusMap };
 
   let failedToSend = null;
   if (isPlainObject(actions?.['failure'])) {
@@ -250,10 +236,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   const isTextMessage = Object.keys(template)?.[0] === 'text';
   const templateName = Object.keys(template)?.[0] as TemplateKeys;
-  const bannerData = getBannerInfo(templateName, {
-    ...userStatusMap,
-    ...userOrderStatusMap,
-  });
+  const bannerData = getCampaignStatus(templateName, statusMap);
 
   return {
     deleted,

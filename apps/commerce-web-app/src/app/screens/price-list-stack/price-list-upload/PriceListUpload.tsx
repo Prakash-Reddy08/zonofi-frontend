@@ -279,7 +279,10 @@ export const PriceListUpload: React.FC = () => {
             <PriceListDetails priceListData={priceListData} />
 
             <PriceProductList
-              priceListData={priceListData}
+              priceListData={{
+                ...priceListData,
+                modifiedList: priceListData.modifiedList.filter((item) => item.isModified),
+              }}
               onChange={onChange}
               page={page}
             />
@@ -291,6 +294,7 @@ export const PriceListUpload: React.FC = () => {
   };
 
   const onClickContinue = () => {
+    dispatch(updateSearchActive(false));
     if (page === 2) {
       setOpenConfirmationModal(true);
       return;
@@ -331,6 +335,12 @@ export const PriceListUpload: React.FC = () => {
             name: item.customerName,
           }))
         : [];
+      const segmentValue = responseData?.segments?.map((segment, index) => {
+        return {
+          id: index?.toString(),
+          name: segment.channelName,
+        };
+      }) ?? [];
 
       setPriceListData({
         id: responseData?.priceListId,
@@ -368,14 +378,8 @@ export const PriceListUpload: React.FC = () => {
               isModified: false,
             };
           }),
-        segmentValue:
-          responseData?.segments?.map((segment, index) => {
-            return {
-              id: index?.toString(),
-              name: segment.channelName,
-            };
-          }) ?? [],
-        segmentIds: [],
+        segmentValue: segmentValue,
+        segmentIds: segmentValue?.map((item) => item.id),
         cfaValue: cfaValue,
         customerValue: customerValue,
         cfaIds: cfaValue?.map((item) => item.id),
@@ -395,7 +399,10 @@ export const PriceListUpload: React.FC = () => {
       />
       {getPage()}
       <BottomView
-        priceListData={priceListData}
+        priceListData={{
+          ...priceListData,
+          modifiedList: priceListData.modifiedList.filter((item) => item.isModified),
+        }}
         page={page}
         onContinue={() => onClickContinue()}
         bottomData={totalProduct}

@@ -3,14 +3,14 @@ import { View, Image, TouchableOpacity } from 'react-native';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../../assets';
-import Icon from 'react-native-easy-icon';
 import { Text } from '../../../common';
+import Icon from 'react-native-easy-icon';
 import { getMetricValue } from '../../../helpers';
-import { colors, globalStyles } from '../../../styles';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../../constants';
-import { CampaignItem } from '@zonofi/seller-rtk-store';
 import { MetricTimeCard } from './metric-time-card';
+import { colors, globalStyles } from '../../../styles';
+import { CampaignItem } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../../constants';
 
 interface CampaignItemProps {
   item: CampaignItem;
@@ -119,117 +119,124 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
   ];
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
-      onPress={() => onCampaignItemPress(item)}
+    <View
       style={[
         globalStyles.flex1,
         needHorizontalSpace && globalStyles.mH16,
         globalStyles.mB8,
-        globalStyles.pH12,
         globalStyles.pV16,
+        globalStyles.pH12,
         globalStyles.borderRd12,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-        <View style={[globalStyles.flexRow]}>
-          {!isEmpty(item?.assets) && item?.assets?.[0]?.source ? (
-            <Image
-              source={{ uri: item?.assets?.[0].source }}
-              style={[globalStyles.campaignImage]}
-              resizeMode="cover"
-            />
-          ) : (
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={() => onCampaignItemPress(item)}
+        style={[{ backgroundColor: colors['lightTheme'].white }]}
+      >
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <View style={[globalStyles.flexRow]}>
+            {!isEmpty(item?.assets) && item?.assets?.[0]?.source ? (
+              <Image
+                source={{ uri: item?.assets?.[0].source }}
+                style={[globalStyles.campaignImage]}
+                resizeMode="cover"
+              />
+            ) : (
+              <View
+                style={[
+                  globalStyles.campaignImage,
+                  globalStyles.alCentJcCenter,
+                  { backgroundColor: colors['lightTheme'].grey25Opacity },
+                ]}
+              >
+                <SVGS.Photos />
+              </View>
+            )}
+
             <View
               style={[
-                globalStyles.campaignImage,
-                globalStyles.alCentJcCenter,
-                { backgroundColor: colors['lightTheme'].grey25Opacity },
+                globalStyles.flexColAlCenterJcSpaceBetn,
+                globalStyles.pH12,
               ]}
             >
-              <SVGS.Photos />
-            </View>
-          )}
-
-          <View
-            style={[globalStyles.flexColAlCenterJcSpaceBetn, globalStyles.pH12]}
-          >
-            <View style={[{ maxWidth: ACTUAL_WIDTH * 0.55 }]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium16,
-                  globalStyles.mB4,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-                numberOfLines={2}
-              >
-                {item?.name ?? '-'}
-              </Text>
-
-              <View style={[globalStyles.flexRowAlCenter]}>
+              <View style={[{ maxWidth: ACTUAL_WIDTH * 0.55 }]}>
                 <Text
                   style={[
-                    globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].textSecondary },
+                    globalStyles.ttHovesMedium16,
+                    globalStyles.mB4,
+                    { color: colors['lightTheme'].secondaryBlack },
                   ]}
+                  numberOfLines={2}
                 >
-                  {moment(item?.createdDate).format('MMMM DD, YYYY')}
+                  {item?.name ?? '-'}
                 </Text>
-                {showTargetCount && (
+
+                <View style={[globalStyles.flexRowAlCenter]}>
                   <Text
                     style={[
                       globalStyles.ttHovesMedium12,
                       { color: colors['lightTheme'].textSecondary },
                     ]}
-                    numberOfLines={2}
                   >
-                    {` ${Strings.DOT_SEPERATOR_M} ${`${
-                      Strings.TARGETS
-                    }: ${getMetricValue(item?.customersCount)}`}`}
+                    {moment(item?.createdDate).format('MMMM DD, YYYY')}
                   </Text>
-                )}
+                  {showTargetCount && (
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        { color: colors['lightTheme'].textSecondary },
+                      ]}
+                      numberOfLines={2}
+                    >
+                      {` ${Strings.DOT_SEPERATOR_M} ${`${
+                        Strings.TARGETS
+                      }: ${getMetricValue(item?.customersCount)}`}`}
+                    </Text>
+                  )}
+                </View>
               </View>
-            </View>
 
-            <View
-              style={[
-                globalStyles.alignSelfFlexStart,
-                globalStyles.pH4,
-                globalStyles.pV2,
-                globalStyles.borderRd4,
-                {
-                  backgroundColor: item?.publishedDate
-                    ? colors['lightTheme'].honeyDew
-                    : colors['lightTheme'].lightCream,
-                },
-              ]}
-            >
-              <Text
+              <View
                 style={[
-                  globalStyles.ttHovesMedium12,
+                  globalStyles.alignSelfFlexStart,
+                  globalStyles.pH4,
+                  globalStyles.pV2,
+                  globalStyles.borderRd4,
                   {
-                    color: item?.publishedDate
-                      ? colors['lightTheme'].checkGreen
-                      : colors['lightTheme'].goldenYellow,
+                    backgroundColor: item?.publishedDate
+                      ? colors['lightTheme'].honeyDew
+                      : colors['lightTheme'].lightCream,
                   },
                 ]}
               >
-                {item?.status}
-              </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    {
+                      color: item?.publishedDate
+                        ? colors['lightTheme'].checkGreen
+                        : colors['lightTheme'].goldenYellow,
+                    },
+                  ]}
+                >
+                  {item?.status}
+                </Text>
+              </View>
             </View>
           </View>
-        </View>
 
-        <Icon
-          type="entypo"
-          name="chevron-thin-right"
-          size={18}
-          color={colors['lightTheme'].dimGray}
-          style={[globalStyles.mR4]}
-        />
-      </View>
+          <Icon
+            type="entypo"
+            name="chevron-thin-right"
+            size={18}
+            color={colors['lightTheme'].dimGray}
+            style={[globalStyles.mR4]}
+          />
+        </View>
+      </TouchableOpacity>
       <MetricTimeCard metricsData={metricsData} />
-    </TouchableOpacity>
+    </View>
   );
 };

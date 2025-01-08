@@ -79,12 +79,17 @@ export const InviteLoadingScreen: React.FC = () => {
                 .map((docNumber) => `docNumbers=${docNumber}`)
                 .join('&')}`
             );
-          else if (campaignId) navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
+          else if (target === 'kyc') {
+            navigate(`${WEBROUTES.GST_SCREEN}`);
+          } else if (campaignId)
+            navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
           else if (pricelistId)
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
           else if (target) {
             if (target === 'catalog') {
               navigate(`${WEBROUTES.CATALOGUE}`);
+            } else if (target === 'kyc') {
+              navigate(`${WEBROUTES.GST_SCREEN}`);
             } else {
               navigate(WEBROUTES.ERROR_SCREEN);
             }

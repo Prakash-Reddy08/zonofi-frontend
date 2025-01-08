@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { ChatSVGS } from '@zonofi/chats-common';
+import { ChatSVGS, updateLastVisitTimetoken } from '@zonofi/chats-common';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import {
   ChannelDetails,
@@ -14,6 +14,7 @@ import {
   useAppSelector,
   getChannelUnreadMesssageCount,
   updateCurrentChannel,
+  updateUnreadMessageCount,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, TouchableOpacity, View } from 'react-native';
 import { Avatar, Tag, Text } from '../../common';
@@ -21,12 +22,14 @@ import { IssueThreadAvatar } from '../issue-thread-avatar';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
 import { MessageCounter } from '../show-message-counter';
+import { usePubNub } from 'pubnub-react';
 
 interface ThreadItemProps {
   data: ChannelDetails;
 }
 
 const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
+  const pubnub = usePubNub();
   const navigation = useNavigation();
   const isDistributor = useGetLoggedInUserType() === 'distributor';
 
@@ -64,6 +67,8 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
 
   const onPress = () => {
     dispatch(updateCurrentChannel(channelId));
+    dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
+    updateLastVisitTimetoken(pubnub, channelId);
     if (isDistributor || isCustomerThread) {
       dispatch(
         updateSelectedPrincipal({

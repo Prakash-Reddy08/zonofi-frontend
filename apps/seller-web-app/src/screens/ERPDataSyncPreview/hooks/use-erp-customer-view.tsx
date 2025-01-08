@@ -629,8 +629,7 @@ export const useErpCustomerView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-      const taskStatus =
-        appliedSiftFilters?.listInputItem?.['Task Status'] || [];
+      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
       const selectedFilter = taskStatus.find((item) => item?.selected);
       getCustomersPreviewAPI({
         uploadBatchId: uploadBatchId,

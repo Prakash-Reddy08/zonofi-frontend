@@ -19,7 +19,9 @@ export const ChipsFilterView: React.FC<ChipsFilterView> = ({
 
   useEffect(() => {
     const selectedItem = chipsList.find((item) =>
-      selectedIds.includes(item.id)
+      Array.isArray(item.id)
+        ? item.id.some((id) => selectedIds.includes(id))
+        : selectedIds.includes(item.id)
     );
 
     if (selectedItem && scrollViewRef.current) {
@@ -49,9 +51,13 @@ export const ChipsFilterView: React.FC<ChipsFilterView> = ({
       >
         {chipsList.map((item) => (
           <IconTextChip
-            key={item.id}
+            key={item.value}
             item={item}
-            isSelected={selectedIds.includes(item.id)}
+            isSelected={
+              Array.isArray(item.id)
+                ? item.id.some((id) => selectedIds.includes(id))
+                : selectedIds.includes(item.id)
+            }
             containerStyle={[globalStyles.mH4]}
             onPress={onPress}
           />

@@ -1,7 +1,10 @@
-import { OrderData } from '@zonofi/zono-money-helpers';
+import { OrderData, WEBROUTES } from '@zonofi/zono-money-helpers';
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export const useOrderDetailsList = (orderDetails: OrderData) => {
+  const navigate = useNavigate();
+
   const [quantityMap, setQuantityMap] = useState<Record<number | string, any>>(
     {}
   );
@@ -17,6 +20,10 @@ export const useOrderDetailsList = (orderDetails: OrderData) => {
     }
   };
 
+  const openProductDetails = (productVariantId: number) => {
+    navigate(`${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`);
+  };
+
   useEffect(() => {
     let quantityMapData: any = {};
     orderDetails?.lines?.forEach((item) => {
@@ -30,5 +37,10 @@ export const useOrderDetailsList = (orderDetails: OrderData) => {
     setQuantityMap({ ...quantityMapData });
   }, [orderDetails]);
 
-  return { quantityMap, setQuantityMap, getModifiedImageUrl };
+  return {
+    quantityMap,
+    setQuantityMap,
+    getModifiedImageUrl,
+    openProductDetails,
+  };
 };
