@@ -13,6 +13,7 @@ import {
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import './ProductDetails.scss';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 interface ProductDetailsProps {
   onClose?: () => void;
@@ -35,9 +36,12 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const [getProducts, { data, isLoading }] = useGetProductsListMutation();
   const [getCustomerProduct, getCustomerProductResponse] =
     useGetCfaProductsListMutation();
+  const location = useLocation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
-  const customerId = selectedCustomerDetails?.id;
+  const customerId =
+    selectedCustomerDetails?.id || location.state.customerId || '';
+  console.log(customerId, 'getForSpecificCustomer');
   const fetchProductDetails = () => {
     if (getForSpecificCustomer) {
       getCustomerProduct({
