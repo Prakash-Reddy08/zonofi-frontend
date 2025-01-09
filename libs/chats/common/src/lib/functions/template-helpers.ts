@@ -110,17 +110,17 @@ export const getCampaignStatus = (
         text: 'Checkout Order',
       };
     }
-    if ('EX_MESSAGE_ENGAGED' in actions) {
+    if ('EX_MESSAGE_ENGAGED' in actions || 'MESSAGE_ENGAGED' in actions) {
       return {
         type: 'engaged',
-        timetoken: actions['EX_MESSAGE_ENGAGED'],
+        timetoken: actions['EX_MESSAGE_ENGAGED'] || actions['MESSAGE_ENGAGED'],
         text: 'Convert & Create Order',
       };
     }
-    if ('EX_MESSAGE_SEEN' in actions) {
+    if ('EX_MESSAGE_SEEN' in actions || 'MESSAGE_SEEN' in actions) {
       return {
         type: 'impression',
-        timetoken: actions['EX_MESSAGE_SEEN'],
+        timetoken: actions['EX_MESSAGE_SEEN'] || actions['MESSAGE_SEEN'],
         text: 'Engage & Create Order',
       };
     }
