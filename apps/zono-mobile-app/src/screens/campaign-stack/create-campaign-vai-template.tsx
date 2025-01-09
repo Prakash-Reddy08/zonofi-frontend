@@ -238,6 +238,9 @@ export const CreateCampaignViaTemplate: React.FC<
                         highlight: { ...globalStyles.ttHovesRegular16 },
                       }}
                       needInstruction
+                      onMessagePartPress={(key) => {
+                        console.log('key pressed---<>>', key);
+                      }}
                     />
                   )}
                   {!!carouselPart?.cards?.length && (

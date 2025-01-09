@@ -11,11 +11,12 @@ interface CampaignTemplateMessageBodyProps {
     highlight: TextStyle;
   };
   needInstruction?: boolean;
+  onMessagePartPress?: (key: string) => void;
 }
 
 export const CampaignTemplateMessageBody: React.FC<
   CampaignTemplateMessageBodyProps
-> = ({ text, customStyles, needInstruction = false }) => {
+> = ({ text, customStyles, needInstruction = false, onMessagePartPress }) => {
   if (text.length === 0) return null;
 
   // Remove asterisks
@@ -32,7 +33,7 @@ export const CampaignTemplateMessageBody: React.FC<
             <Text
               key={index}
               style={[styles.highlight, customStyles?.highlight]}
-              onPress={() => {}}
+              onPress={() => onMessagePartPress?.(part)}
             >
               {renderTextWithLinks(part)}
               {needInstruction && ` ${Strings.CLICK_ADD_TEXT} `}
