@@ -800,7 +800,7 @@ export const useGetTemplateFromData = (
     },
     create_order: {
       customerId: msgCustomerId,
-      entityId: msgData?.id,
+      entityId: msgData?.id || message?.campaignId,
     },
     download_invoice: envelope,
     confirm_payment: envelope,
