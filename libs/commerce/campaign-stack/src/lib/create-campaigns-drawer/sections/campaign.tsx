@@ -79,7 +79,6 @@ export const Campaign: React.FC<CampaignProps> = ({
         <ProductsList
           campaignData={campaignData}
           onChange={onChange}
-          showActive={true}
         />
       )}
       {currentStep === 'Customers' && (
