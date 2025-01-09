@@ -24,7 +24,6 @@ import { ProductTitleWithImage } from '@zonofi/commerce-common';
 interface ProductsListProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
-  showActive?: boolean;
 }
 export const ProductsList: React.FC<ProductsListProps> = ({
   campaignData,
@@ -43,7 +42,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   } = useProductsList({
     campaignData,
     onChange,
-    assignedProductIds,
+    assignedProductIds
   });
 
   const getProductData = () => {
@@ -61,7 +60,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               src={
                 assignedProductIds?.includes(
                   item.productVariants?.[0]?.id.toString()
-                )
+                ) || !item?.productVariants?.[0]?.enabled
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : productsIds?.includes(
                       item.productVariants[0]?.id?.toString()
@@ -74,17 +73,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               style={{
                 paddingLeft: '4px',
                 paddingRight: '12px',
-                cursor: assignedProductIds?.includes(
-                  item.productVariants?.[0]?.id.toString()
-                )
-                  ? 'default'
-                  : 'pointer',
+                cursor:
+                  assignedProductIds?.includes(
+                    item.productVariants?.[0]?.id.toString()
+                  ) || !item?.productVariants?.[0]?.enabled
+                    ? 'default'
+                    : 'pointer',
               }}
               onClick={() => {
                 if (
                   !assignedProductIds?.includes(
                     item.productVariants?.[0]?.id.toString()
-                  )
+                  ) &&
+                  item?.productVariants?.[0]?.enabled
                 ) {
                   productsIds?.some(
                     (id) => item.productVariants?.[0]?.id.toString() === id

@@ -76,7 +76,10 @@ export const Campaign: React.FC<CampaignProps> = ({
         </div>
       )}
       {currentStep === 'Products' && (
-        <ProductsList campaignData={campaignData} onChange={onChange} />
+        <ProductsList
+          campaignData={campaignData}
+          onChange={onChange}
+        />
       )}
       {currentStep === 'Customers' && (
         <CustomersList campaignData={campaignData} onChange={onChange} />

@@ -455,7 +455,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
       formData.append('name', campaignData?.campaignName);
-      formData.append('description', campaignDescription);
+
       formData.append('type', campaignData?.campaignType);
 
       if (campaignData?.scheduleEnable) {
