@@ -4,8 +4,11 @@ import {
   dispatch,
   getActionToastData,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
   updateActionToastDataVisibility,
   useAppSelector,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { DrawerWrapper } from '@zonofi/commerce-common';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
@@ -17,6 +20,7 @@ import { IChannelDetails } from '../channel-route/views/tab-navigation';
 import { ChannelMembersView } from './views/channel-members-view';
 import { AboutChannelView } from './views/about-channel-view';
 import { ChannelMediaView } from './views/channel-media-view';
+import { useSearchParams } from 'react-router-dom';
 
 export type ScreenType = 'channel' | 'thread-issues';
 interface IChannelDetailsDrawerV2Props {
@@ -36,16 +40,25 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
   setOpenChannelDetails,
   screen,
 }) => {
+  const [params] = useSearchParams();
+  const channelId = params.get('channelId');
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const sellerWorkspaceId = selectedPrincipal.workspaceId;
+
   const onCloseActionDrawer = () => {
     setOpenChannelDetails(false);
   };
+  const [getChannelDetailsAPI, getChannelDetailsAPIResponse] =
+    useLazyGetChannelDetailsQuery();
   const currentChannel = useAppSelector(getCurrentChannel);
 
   const [tab, setTab] = React.useState(0);
   const actionToastData = useAppSelector(getActionToastData);
   const [channelDetails, setChannelDetails] = React.useState<IChannelDetails>({
-    id: currentChannel?.id || '',
-    name: currentChannel?.channelName || '',
+    id: '',
+    name: '',
     folder: {
       label: '',
       value: '',
@@ -55,7 +68,7 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
     emojiId: '',
   });
   useEffect(() => {
-    if (!currentChannel) return;
+    if (!currentChannel || channelId) return;
     setChannelDetails((prev) => {
       return {
         ...prev,
@@ -69,7 +82,33 @@ export const ChannelDetailsDrawerV2: React.FC<IChannelDetailsDrawerV2Props> = ({
         transactionType: currentChannel.transactionType,
       };
     });
-  }, [currentChannel]);
+  }, [channelId, currentChannel]);
+  useEffect(() => {
+    if (channelId) {
+      getChannelDetailsAPI({
+        channelId,
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
+        workspaceId,
+      });
+    }
+  }, [channelId, getChannelDetailsAPI, sellerWorkspaceId, workspaceId]);
+
+  useEffect(() => {
+    if (getChannelDetailsAPIResponse.isSuccess) {
+      setChannelDetails((prev) => ({
+        ...prev,
+        id: getChannelDetailsAPIResponse.data.id,
+        name: getChannelDetailsAPIResponse.data.channelName,
+        emojiId: getChannelDetailsAPIResponse.data.emojiId,
+        folder: {
+          ...prev.folder,
+          value: getChannelDetailsAPIResponse.data.folderId || '',
+        },
+        transactionType: getChannelDetailsAPIResponse.data.transactionType,
+      }));
+    }
+  }, [getChannelDetailsAPIResponse]);
   const {
     footerLabel,
     showIcon,

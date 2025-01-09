@@ -520,7 +520,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
       return renderWarningModal({
         type: 'warning',
         title: 'Cancel Order?',
-        description: 'Are you sure you want to Cancel Order? This action is irreversible',
+        description:
+          'Are you sure you want to Cancel Order? This action is irreversible',
         singleBtn: false,
         btnLeftText: 'No',
         btnLeftOnClick: () => {
@@ -1579,6 +1580,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         }}
         selectedId={Number(selectedProductId)}
         includeSku={true}
+        getForSpecificCustomer={true}
       />
       <Modal
         open={showWarningModal}

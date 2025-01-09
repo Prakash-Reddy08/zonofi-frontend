@@ -39,7 +39,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   error,
   openFileSelector,
   cancelUpload,
-  actionType
+  actionType,
 }) => {
   return (
     <div className="create-campaign-drawer-campaign-page">
@@ -76,7 +76,11 @@ export const Campaign: React.FC<CampaignProps> = ({
         </div>
       )}
       {currentStep === 'Products' && (
-        <ProductsList campaignData={campaignData} onChange={onChange} />
+        <ProductsList
+          campaignData={campaignData}
+          onChange={onChange}
+          showActive={true}
+        />
       )}
       {currentStep === 'Customers' && (
         <CustomersList campaignData={campaignData} onChange={onChange} />
