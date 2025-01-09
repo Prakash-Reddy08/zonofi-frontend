@@ -3,6 +3,7 @@ import './product-details-footer.scss';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
+import { useSearchParams } from 'react-router-dom';
 
 interface ProductFooterProps {
   onDecrement: (
@@ -50,6 +51,8 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   productDetails,
   isLoading,
 }) => {
+  const [searchParams] = useSearchParams();
+  const hideAddToCart = searchParams?.get('hideAddToCart');
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
@@ -63,6 +66,10 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   useEffect(() => {
     setQty(productDetails?.itemInCart?.quantity?.toString() || '0');
   }, [productDetails]);
+
+  if (hideAddToCart) {
+    return null;
+  }
 
   return (
     <footer className="product-footer">
