@@ -11,27 +11,22 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
-  ChipItem,
   Strings,
+  ChipItem,
   globalStyles,
   TemplateView,
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  ZONOAPPROUTES,
   ChipsFilterView,
   HeaderWithSteps,
+  TemplateTypeEnum,
   CampaignStackNavProps,
   TemplateComponentTypeEnum,
-  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { FlashList } from '@shopify/flash-list/src';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-
-enum TemplateTypeEnum {
-  ALL = 'All',
-  ONE_FORM = 'One Form',
-  CAROUSAL = 'Carousal',
-}
 
 const steps = [
   { id: 1, label: 'Select Template' },
@@ -129,8 +124,17 @@ export const SelectCampaignTemplateScreen: React.FC<
   }, [templatesResponse]);
 
   const onTemplatePress = (template: WhatsappTemplateData) => {
+    const isTemplateCrousal = template?.components.some(
+      (item) => item.type === TemplateComponentTypeEnum.carousel
+    );
+
+    const templateCampaignType = isTemplateCrousal
+      ? TemplateTypeEnum.CAROUSAL
+      : TemplateTypeEnum.ONE_FORM;
+
     navigation.navigate(ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE, {
       template,
+      templateType: templateCampaignType,
     });
   };
 

@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import {  View } from 'react-native';
+import { View } from 'react-native';
 import {
   dispatch,
   showToast,
@@ -37,7 +37,7 @@ const imagePickerConfig = {
 export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
 > = ({ navigation, route }) => {
-  const { template } = route?.params ?? {};
+  const { template, templateType } = route?.params ?? {};
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
 
@@ -49,10 +49,6 @@ export const CreateCampaignViaTemplate: React.FC<
 
   const bodyPart = template.components.find(
     (item) => item.type === TemplateComponentTypeEnum.body
-  );
-
-  const carouselPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.carousel
   );
 
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
@@ -199,8 +195,8 @@ export const CreateCampaignViaTemplate: React.FC<
             onCrossPress={() => setMediafile(null)}
             onUploadImagePress={onUploadImagePress}
             bodyPart={bodyPart}
-            carouselPart={carouselPart}
             onMessagePartPress={() => {}}
+            templateType={templateType}
           />
 
           {/* Campaign ctwa */}

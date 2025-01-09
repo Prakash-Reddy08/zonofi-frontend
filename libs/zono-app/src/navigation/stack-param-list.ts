@@ -752,7 +752,10 @@ export type CampaignStackParamList = {
   PromotionsSearchScreen: undefined;
   CampaignOrderScreen: { id: string };
   SelectCampaignTemplateScreen: undefined;
-  CreateCampaignViaTemplate: { template: WhatsappTemplateData };
+  CreateCampaignViaTemplate: {
+    template: WhatsappTemplateData;
+    templateType: string;
+  };
 };
 /**
  * @description
