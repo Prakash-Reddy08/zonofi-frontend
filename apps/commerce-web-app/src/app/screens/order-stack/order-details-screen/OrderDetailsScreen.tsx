@@ -1137,7 +1137,8 @@ export const OrderDetailsScreen: React.FC = () => {
       return renderWarningModal({
         type: 'warning',
         title: 'Cancel Order?',
-        description: 'Are you sure you want to Cancel Order? This action is irreversible',
+        description:
+          'Are you sure you want to Cancel Order? This action is irreversible',
         singleBtn: false,
         btnLeftText: 'No',
         btnLeftOnClick: () => {
@@ -1623,6 +1624,7 @@ export const OrderDetailsScreen: React.FC = () => {
         }}
         selectedId={selectedId}
         includeSku={false}
+        getForSpecificCustomer={true}
       />
       <OrderLogs
         open={openAuditLogs}

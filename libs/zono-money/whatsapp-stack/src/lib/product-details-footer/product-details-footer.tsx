@@ -73,9 +73,9 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
 
   return (
     <footer className="product-footer">
-      <button className="secondary-button" onClick={() => {}}>
+      {/* <button className="secondary-button" onClick={() => {}}>
         Raise Request
-      </button>
+      </button> */}
       {productDetails?.itemInCart?.quantity ? (
         <button className="quantity-input">
           <img
