@@ -31,7 +31,7 @@ interface ProductListHookProps {
 }
 
 export const useProductsList = (props: ProductListHookProps) => {
-  const { campaignData, onChange, assignedProductIds, showActive } = props;
+  const { campaignData, onChange, assignedProductIds } = props;
   const [skuCode, setSkuCode] = useState('');
 
   const [compositionKey, setCompositionKey] = useState('');
@@ -251,7 +251,7 @@ export const useProductsList = (props: ProductListHookProps) => {
           divisionIds: [],
           cfaIds: [],
           categoryCodes: [],
-          statusFilter: showActive ? 'ACTIVE' : '',
+          statusFilter: '',
           collectionIds: [],
         },
         composition
