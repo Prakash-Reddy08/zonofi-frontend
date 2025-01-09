@@ -42,6 +42,7 @@ export type BannerTypeKeys =
   | 'impression'
   | 'engaged'
   | 'order_draft'
-  | 'order_submitted';
+  | 'order_submitted'
+  | 'order_approved';
 
 export type BannerData = Record<BannerTypeKeys, BannerProps>;

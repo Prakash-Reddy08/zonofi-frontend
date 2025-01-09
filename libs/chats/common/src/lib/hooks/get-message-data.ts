@@ -31,7 +31,7 @@ import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect } from 'react';
 import { useSetMessageStatus } from './set-message-status';
-import { BannerTypeKeys, TemplateKeys, ThreadInfo } from '../types';
+import { TemplateKeys, ThreadInfo } from '../types';
 
 const getMessageVariant = (
   uuid: string,
@@ -79,31 +79,6 @@ interface TextActionButtons {
   onPress: () => void;
   color: 'default' | 'green';
 }
-
-const getBannerInfo = (
-  type: TemplateKeys,
-  actions: Record<string, string>
-): { type: BannerTypeKeys; timetoken: string } | null => {
-  if (type === 'campaign' && actions?.['SubmittedByCustomer']) {
-    return {
-      type: 'order_submitted',
-      timetoken: actions?.['SubmittedByCustomer'],
-    };
-  }
-  if (type === 'campaign' && actions?.['EX_MESSAGE_ENGAGED']) {
-    return {
-      type: 'engaged',
-      timetoken: actions?.['EX_MESSAGE_ENGAGED'],
-    };
-  }
-  if (type === 'campaign' && actions?.['EX_MESSAGE_SEEN']) {
-    return {
-      type: 'impression',
-      timetoken: actions?.['EX_MESSAGE_SEEN'],
-    };
-  }
-  return null;
-};
 
 export const useGetMessageData = (envelope: MessageEnvelope) => {
   const {

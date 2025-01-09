@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { X } from 'lucide-react';
 import TabHeader from './Tabs/TabHeader';
 import DetailsTab from './Details/DetailsTab';
@@ -13,6 +13,7 @@ import {
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import './ProductDetails.scss';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 interface ProductDetailsProps {
   onClose?: () => void;
@@ -35,10 +36,16 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const [getProducts, { data, isLoading }] = useGetProductsListMutation();
   const [getCustomerProduct, getCustomerProductResponse] =
     useGetCfaProductsListMutation();
+  const location = useLocation();
+  const [params] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
-  const customerId = selectedCustomerDetails?.id;
-  const fetchProductDetails = () => {
+  const customerId =
+    selectedCustomerDetails?.id ||
+    location.state?.customerId ||
+    params.get('customerId') ||
+    '';
+  const fetchProductDetails = useCallback(() => {
     if (getForSpecificCustomer) {
       getCustomerProduct({
         workspaceId,
@@ -72,12 +79,19 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
         },
       });
     }
-  };
+  }, [
+    customerId,
+    getCustomerProduct,
+    getForSpecificCustomer,
+    getProducts,
+    selectedId,
+    workspaceId,
+  ]);
   useEffect(() => {
     if (selectedId) {
       fetchProductDetails();
     }
-  }, [selectedId, workspaceId, customerId, getProducts, open]);
+  }, [fetchProductDetails, selectedId]);
 
   const productDetails = React.useMemo(
     () =>

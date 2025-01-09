@@ -127,6 +127,7 @@ export enum CampaignMessage {
   SELLER_FIRM_NAME = 'seller_firm_name',
   SELLER_WABA_NUMBER = 'seller_waba_number',
   SELLER_WABA_NUMBER_WA_ME_LINK = 'seller_waba_number_wa.me_link',
+  CAMPAIGN_NAME = 'campaign_name',
   CUSTOM_MESSAGE = 'custom_message'
 }
 

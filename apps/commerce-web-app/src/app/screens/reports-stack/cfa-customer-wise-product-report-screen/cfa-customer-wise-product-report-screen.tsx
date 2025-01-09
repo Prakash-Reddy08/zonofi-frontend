@@ -80,7 +80,7 @@ export const CFACustomerWiseProductReportScreen: React.FC<
         <div className="cfa-customer-wise-product-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord

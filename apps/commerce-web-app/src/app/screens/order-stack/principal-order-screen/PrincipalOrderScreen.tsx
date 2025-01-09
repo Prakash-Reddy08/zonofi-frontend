@@ -41,7 +41,10 @@ import {
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useGetIsUserPermitted, UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  UseTableConfigSelector,
+} from '@zonofi/seller-utilities';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -611,9 +614,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {response?.isLoading ? (
-            <div style={{ height: '83vh' }}>
-              <TableSkeleton columnCount={5} />
-            </div>
+            <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(response?.data?.order) ? (
             <OrdersList
               data={response?.data?.order}

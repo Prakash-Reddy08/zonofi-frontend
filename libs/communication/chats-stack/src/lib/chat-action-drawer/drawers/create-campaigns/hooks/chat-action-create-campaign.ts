@@ -635,7 +635,6 @@ export const useChatActionCreateCampaign = () => {
 
     const messages = selectedTemplate?.messages?.map((x) => x?.value) ?? [];
     formData.append('name', campaignName);
-    formData.append('description', campaignDescription);
     formData.append('template', JSON.stringify(selectedTemplate?.template));
     if (varient === 'product' || type === 'create') {
       const productIds = selectedProductIds?.filter(

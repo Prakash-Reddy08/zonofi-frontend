@@ -219,12 +219,11 @@ export const ReportList: React.FC<ReportListProps> = ({
         ) : (
           item?.salesteammembername
         ),
-      totalSku: item?.skucount ?? '-',
+      totalSku: item?.skucount ? Math.trunc(item?.skucount) : '-',
       totalOrderValue:
         typeof item?.netordervalue === 'string'
           ? getFormattedAmount(Number(item?.netordervalue) / 100)
           : item?.netordervalue ?? '-',
-      totalSkuCount: item?.skucount ?? '-',
       salespersonName:
         typeof item?.name === 'string' ? (
           <TexWithTruncate
