@@ -1,5 +1,5 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import React, { forwardRef, useCallback } from 'react';
+import React, { forwardRef, Ref, useCallback, useEffect } from 'react';
 import { InitialSortValues, SortField, SortFilter } from '../constants';
 import {
   ListInputItemOptions,
@@ -7,12 +7,14 @@ import {
   BooleanInputItemOptions,
   ArithmeticOperatorInputOptions,
   TreeInputItemOptions,
+  BooleanFilterKeys,
 } from '@zonofi/seller-rtk-store';
-import { useSmartFilter } from './use-smart-filter';
-import { FilterContainer } from './filter-container';
+import { useFilter, useSmartFilter } from './use-smart-filter';
+import { Container, FilterContainer } from './filter-container';
 import { useFocusEffect } from '@react-navigation/native';
 import { BottomSheetModalWrapper } from '../common';
 import { globalStyles } from '../styles';
+import { FilterCommonProps } from './interface';
 
 interface RNSmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -27,10 +29,7 @@ interface RNSmartFilterProps {
 }
 
 export const RNSmartFilter = forwardRef(
-  (
-    props: RNSmartFilterProps,
-    ref: React.MutableRefObject<BottomSheetModal>
-  ) => {
+  (props: RNSmartFilterProps, ref: Ref<BottomSheetModal>) => {
     const {
       listInputItemOptions,
       searchListInputItemOptions,
@@ -49,7 +48,7 @@ export const RNSmartFilter = forwardRef(
     const snapPoints = React.useMemo(() => ['50%', '90%'], []);
 
     const handleCloseModalPress = React.useCallback(() => {
-      ref.current?.close();
+      ref?.current?.close();
     }, []);
 
     const { initalizeAllFilterOptions } = useSmartFilter();
@@ -88,6 +87,50 @@ export const RNSmartFilter = forwardRef(
           sortFilters={sortFilters}
           initialSortField={initialSortField}
           onSearch={onSearch}
+        />
+      </BottomSheetModalWrapper>
+    );
+  }
+);
+
+interface SmartFilterProps extends FilterCommonProps {
+  booleanFilterFields?: BooleanFilterKeys[];
+  initialSortField?: SortField;
+}
+
+export const SmartFilter = forwardRef(
+  (
+    {
+      screen,
+      initialSortField = InitialSortValues.defaultInitialSort,
+      booleanFilterFields = [],
+    }: SmartFilterProps,
+    ref: Ref<BottomSheetModal>
+  ) => {
+    const snapPoints = React.useMemo(() => ['50%', '90%'], []);
+    const handleCloseModalPress = React.useCallback(() => {
+      ref?.current?.close();
+    }, []);
+
+    const { initializeFilters } = useFilter(screen);
+
+    useEffect(() => {
+      initializeFilters({ booleanFilterFields });
+    }, [booleanFilterFields, initializeFilters, screen]);
+
+    return (
+      <BottomSheetModalWrapper
+        ref={ref}
+        index={1}
+        snapPoints={snapPoints}
+        handleIndicatorStyle={[globalStyles.bottomSheetIndicator]}
+        onBackdropPress={() => ref?.current?.close()}
+        activeOffsetY={[-100, 100]}
+      >
+        <Container
+          screen={screen}
+          handleCloseModalPress={handleCloseModalPress}
+          initialSortField={initialSortField}
         />
       </BottomSheetModalWrapper>
     );

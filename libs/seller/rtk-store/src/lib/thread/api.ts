@@ -26,14 +26,18 @@ import {
 } from '../channel';
 import { isWeb } from '@zonofi/common';
 import {
+  ListInputItemOptions,
+  MobileSiftScreen,
   TreeInput,
   TreeInputItemOptions,
   addListInputItems,
   addTreeInputItems,
   mapDataToInputItemsFromAppliedFilter,
+  updateMobileFiltersByScreen,
 } from '../filter';
 import {
   getCommonThreadFilterItems,
+  getThreadFilterItems,
   handleConvertToTreeInput,
   handleCustomerStatusFilters,
   handleIssueStatusFilters,
@@ -222,9 +226,14 @@ export const threadApi = Api.injectEndpoints({
             });
 
             if (request?.body?.channelType === 'C') {
-              handleCustomerStatusFilters(
-                dispatch,
+              const customerStatusInputItems = handleCustomerStatusFilters(
                 data?.status as CustomerThreadStatusFilter
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: customerStatusInputItems,
+                  key: ListInputItemOptions.threadStatus,
+                })
               );
 
               const routesData = handleConvertToTreeInput(
@@ -251,6 +260,21 @@ export const threadApi = Api.injectEndpoints({
             ) {
               handleIssueStatusFilters(dispatch, data);
             }
+            const channelType = request?.body?.channelType;
+            const filterScreen =
+              channelType === ChannelTypeEnum.ISSUETHREAD
+                ? MobileSiftScreen.ISSUE_THREADS
+                : MobileSiftScreen.CUSTOMER_THREADS;
+            const filter = getThreadFilterItems(data, filterScreen);
+            console.log('filter', filterScreen, JSON.stringify(filter));
+
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: filterScreen,
+                dataLoading: false,
+                filter,
+              })
+            );
           })
           .catch((error) => console.log('thread filter error', error));
       },

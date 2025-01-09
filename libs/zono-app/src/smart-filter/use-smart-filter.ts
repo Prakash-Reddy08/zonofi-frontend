@@ -340,3 +340,34 @@ export const useSmartFilter = () => {
     initializeSelectedSort,
   };
 };
+
+interface InitializeFiltersInput {
+  booleanFilterFields: BooleanFilterKeys[];
+}
+
+export const useFilter = (screen: MobileSiftScreen) => {
+  const initializeFilters = useCallback(
+    ({ booleanFilterFields }: InitializeFiltersInput) => {
+      try {
+        const initialFilterState: FiltersData = {};
+        if (booleanFilterFields.length) {
+          const booleanFilter = Object.fromEntries(
+            booleanFilterFields.map((x) => [x, false])
+          );
+          initialFilterState.booleanFilter = booleanFilter;
+        }
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen,
+            filter: initialFilterState,
+          })
+        );
+      } catch (error) {
+        console.log(error);
+      }
+    },
+    [screen]
+  );
+
+  return { initializeFilters };
+};

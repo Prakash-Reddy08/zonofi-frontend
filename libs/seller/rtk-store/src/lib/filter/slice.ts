@@ -8,10 +8,14 @@ import {
   EpochScreenType,
   FilterInputs,
   ImageSearchKey,
+  FiltersData,
   InputItem,
   ListInputItem,
   ListInputItemOptions,
+  MobileSift,
+  MobileSiftScreen,
   Operator,
+  RecentSearchData,
   RecentSearchTypes,
   Sift,
   SiftScreenEnum,
@@ -28,10 +32,6 @@ import { ThreadsFitlers } from '../thread';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
-interface ClearFilter {
-  defaultSortfield?: SortField;
-  resetAllFilters?: boolean;
-}
 export interface FiltersState {
   filters: FilterInputs;
   epoch: Epoch;
@@ -46,22 +46,8 @@ export interface FiltersState {
   searchActiveScreen?: string;
   pagination: number;
   filtersActive?: boolean;
-  recentSearches: {
-    products: string[];
-    schemes: string[];
-    orders: string[];
-    trackPos: string[];
-    cart: string[];
-    returns: string[];
-    ledger: string[];
-    invoice: string[];
-    threads: string[];
-    customers: string[];
-    tags: string[];
-    payment: string[];
-    members: string[];
-    campaigns: string[];
-  };
+  recentSearches: RecentSearchData;
+  mobileFilters: MobileSift;
 }
 
 const initialState: FiltersState = {
@@ -174,6 +160,7 @@ const initialState: FiltersState = {
   searchActiveScreen: '',
   pagination: 20,
   filtersActive: false,
+  mobileFilters: {},
 };
 
 export const filtersSlice = createSlice({
@@ -610,6 +597,25 @@ export const filtersSlice = createSlice({
     ) {
       state.threadsFilters = action?.payload?.threadsFilters;
     },
+    updateMobileFiltersByScreen(
+      state,
+      action: PayloadAction<{
+        screen: MobileSiftScreen;
+        filter: FiltersData;
+        dataLoading?: boolean;
+      }>
+    ) {
+      const { screen, filter, dataLoading } = action.payload;
+      const existingFilters = { ...state.mobileFilters[screen]?.filters };
+      const updatedFilter = {
+        ...(existingFilters || {}),
+        ...filter,
+      };
+      state.mobileFilters[screen] = {
+        loading: dataLoading || false,
+        filters: updatedFilter,
+      };
+    },
   },
 });
 
@@ -649,6 +655,7 @@ export const {
   updateAppliedFiltersByScreenAndValue,
   clearAppliedFiltersByScreen,
   updateAppliedThreadsFitler,
+  updateMobileFiltersByScreen,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -730,3 +737,6 @@ export const getAppliedThreadsFilter = createSelector(
   getFiltersSliceState,
   (state) => state?.threadsFilters
 );
+
+export const getMobileFilterByScreen = (screen: MobileSiftScreen) =>
+  createSelector(getFiltersSliceState, (state) => state.mobileFilters[screen]);

@@ -13,17 +13,22 @@ import {
   StringInputItemOptions,
   TreeInputItemOptions,
   getFilterLoader,
+  getMobileFilterByScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
-import { FilterSelectionSideView } from './filter-selection-side-view';
-import { FilterView } from './filter-view';
+import {
+  FilterSelectionSideView,
+  FilterSideView,
+} from './filter-selection-side-view';
+import { FilterDataView, FilterView } from './filter-view';
 import PagerView from 'react-native-pager-view';
 import { ApplyFilterButton } from './apply-filter-button';
 import { FilterContainerHeader } from './filter-container-header';
-import { BooleanFilterView } from './boolean-filter-view';
+import { BooleanFilter, BooleanFilterView } from './boolean-filter-view';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { FilterCommonProps } from './interface';
 
 interface FilterContainerProps {
   handleCloseModalPress: () => void;
@@ -137,6 +142,51 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
         handleCloseModalPress={handleCloseModalPress}
         initialSortField={initialSortField}
         hideSort={hideSort}
+      />
+    </View>
+  );
+};
+
+interface ContainerProps extends FilterCommonProps {
+  handleCloseModalPress: () => void;
+  initialSortField?: SortField;
+}
+
+export const Container: React.FC<ContainerProps> = ({
+  screen,
+  handleCloseModalPress,
+  initialSortField,
+}) => {
+  const { filters } = useAppSelector(getMobileFilterByScreen(screen)) || {};
+  const booleanFilterFields = filters?.booleanFilter;
+
+  const [currentPageIndex, setCurrentPageIndex] = React.useState(0);
+  const onUpdateCurrentPageIndex = (index: number) => {
+    setCurrentPageIndex(index);
+  };
+
+  return (
+    <View style={[globalStyles.flexColumn, globalStyles.flex1]}>
+      <FilterContainerHeader
+        handleCloseModalPress={handleCloseModalPress}
+        hideSort={false}
+        initialSortField={initialSortField}
+      />
+      <Divider style={[globalStyles.divider]} />
+      {booleanFilterFields && <BooleanFilter screen={screen} />}
+      <View style={[globalStyles.flexRow, globalStyles.flex1]}>
+        <FilterSideView
+          screen={screen}
+          onPressOption={onUpdateCurrentPageIndex}
+          selectedFilter={currentPageIndex}
+        />
+        <Divider style={[{ height: ACTUAL_HEIGHT * 0.63, width: 1 }]} />
+        <FilterDataView screen={screen} currentPageIndex={currentPageIndex} />
+      </View>
+      <ApplyFilterButton
+        handleCloseModalPress={handleCloseModalPress}
+        initialSortField={initialSortField}
+        hideSort={false}
       />
     </View>
   );

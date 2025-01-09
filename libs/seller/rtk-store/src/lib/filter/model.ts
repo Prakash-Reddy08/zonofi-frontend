@@ -160,8 +160,6 @@ export interface InputItem {
   id: string | number;
   value: string;
   selected: boolean;
-  icon?: string;
-  parentId?: string | number;
   eitherOr?: boolean;
 }
 
@@ -255,4 +253,101 @@ export type Sift = {
   [K in SiftScreenEnum]: SiftScreenValueType | undefined;
 } & {
   [SiftScreenEnum.APPLIED_FILTERS]: SiftScreenValueType;
+};
+
+export interface RecentSearchData {
+  products: string[];
+  schemes: string[];
+  orders: string[];
+  trackPos: string[];
+  cart: string[];
+  returns: string[];
+  ledger: string[];
+  invoice: string[];
+  threads: string[];
+  customers: string[];
+  tags: string[];
+  payment: string[];
+  members: string[];
+  campaigns: string[];
+}
+
+// Mobile Filters
+export enum MobileSiftScreen {
+  CUSTOMER_THREADS = 'CustomerThreads',
+  ISSUE_THREADS = 'IssueThreads',
+}
+
+export enum BooleanFilterKeys {
+  UnreadMessages = 'Unread',
+}
+
+export enum ListFilterKeys {
+  Cfa = 'CFAs',
+  TeamMembers = 'Team Members',
+  Divisions = 'Divisions',
+  Customers = 'Customers',
+  IssueType = 'Issue Type',
+}
+
+export enum SectionFilterKeys {
+  Status = 'Status',
+}
+
+export enum TreeFilterKeys {
+  Routes = 'Routes',
+  Segments = 'Segments',
+}
+
+export type BooleanFilterInput = {
+  [k in BooleanFilterKeys]: boolean;
+};
+
+export interface ListFilterItem {
+  multiSelect: boolean;
+  value: InputItem[];
+}
+
+export type ListFilterInput = {
+  [k in ListFilterKeys]: ListFilterItem;
+};
+
+export interface SectionInputItem {
+  title: string;
+  data: InputItem[];
+}
+
+export interface SectionFilterInputItem {
+  multiSelect: boolean;
+  value: SectionInputItem[];
+}
+
+export type SectionFilterInput = {
+  [k in SectionFilterKeys]: SectionFilterInputItem;
+};
+
+export interface TreeInputData extends InputItem {
+  data?: TreeInputData[];
+}
+
+export interface TreeFilterInputItem {
+  multiSelect: boolean;
+  value: TreeInputData[];
+}
+
+export type TreeFilterInput = {
+  [k in TreeFilterKeys]: TreeFilterInputItem;
+};
+export interface FiltersData {
+  booleanFilter?: Partial<BooleanFilterInput>;
+  listFilter?: Partial<ListFilterInput>;
+  sectionFilter?: Partial<SectionFilterInput>;
+  treeFilter?: Partial<TreeFilterInput>;
+}
+
+export type MobileSift = {
+  [k in MobileSiftScreen]?: {
+    loading: boolean;
+    filters: FiltersData;
+  };
 };

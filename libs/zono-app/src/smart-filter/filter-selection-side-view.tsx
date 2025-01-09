@@ -3,17 +3,24 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import {
+  ListFilterKeys,
   ListInputItemOptions,
+  SectionFilterKeys,
   StringInputItemOptions,
+  TreeFilterKeys,
   TreeInputItemOptions,
   getFilters,
+  getMobileFilterByScreen,
   store,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { Strings } from '../constants';
 import { FilterSelectionSortItem } from './filter-selection-sort-item';
-import { FilterSelectionItem } from './filter-selection-item';
+import { FilterSelectionItem, SelectFilterItem } from './filter-selection-item';
 import { Text } from '../common';
+import { FilterCommonProps } from './interface';
+import { FiltersLoader } from './filter-loader';
 
 interface FilterSelectionSideViewProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -110,6 +117,95 @@ export const FilterSelectionSideView: React.FC<
       )}
 
       <BottomSheetFlatList data={totalFilterOptions} renderItem={renderItem} />
+    </View>
+  );
+};
+
+interface FilterSideViewProps extends FilterCommonProps {
+  onPressOption: (index: number) => void;
+  selectedFilter: number;
+}
+
+export const FilterSideView: React.FC<FilterSideViewProps> = ({
+  screen,
+  onPressOption,
+  selectedFilter,
+}) => {
+  const { loading, filters } =
+    useAppSelector(getMobileFilterByScreen(screen)) || {};
+
+  const { listFilter, sectionFilter, treeFilter } = filters || {};
+
+  const allFilters = [
+    ...Object.keys(listFilter || {}),
+    ...Object.keys(sectionFilter || {}),
+    ...Object.keys(treeFilter || {}),
+  ] as (ListFilterKeys | SectionFilterKeys | TreeFilterKeys)[];
+
+  const onSelectFilter = (index: number) => {
+    onPressOption(index);
+  };
+
+  const renderItem = React.useCallback(
+    ({
+      item,
+      index,
+    }: {
+      item: ListFilterKeys | SectionFilterKeys | TreeFilterKeys;
+      index: number;
+    }) => {
+      return (
+        <SelectFilterItem
+          // hideSort={false}
+          key={index}
+          index={index}
+          screen={screen}
+          item={item}
+          onPress={() => {
+            onSelectFilter(index);
+            // if (hideSort) {
+            //   onPressOption(index);
+            //   if (selectedFilter !== index) {
+            //     setSelectedFilter(index);
+            //   }
+            // } else {
+            //   onPressOption(index + 1);
+            //   if (selectedFilter !== index + 1) {
+            //     setSelectedFilter(index + 1);
+            //   }
+            // }
+          }}
+          selectedFilter={selectedFilter}
+        />
+      );
+    },
+    [selectedFilter]
+  );
+
+  return (
+    <View style={[globalStyles.flexColumn, globalStyles.flex45Percent]}>
+      {loading ? (
+        <View style={[globalStyles.mV12]}>
+          <FiltersLoader count={5} width={0.35} />
+        </View>
+      ) : (
+        Boolean(allFilters?.length) && (
+          <>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold12,
+                globalStyles.mV16,
+                globalStyles.pH18,
+                globalStyles.letterSpaceOneAndtwoTenth,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {Strings.FILTERS.toUpperCase()}
+            </Text>
+            <BottomSheetFlatList data={allFilters} renderItem={renderItem} />
+          </>
+        )
+      )}
     </View>
   );
 };

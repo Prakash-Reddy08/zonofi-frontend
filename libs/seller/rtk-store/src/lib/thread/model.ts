@@ -274,7 +274,7 @@ export interface CustomerThreadStatusFilter {
   dispatch: string[];
   campaign: string[];
   priceList: string[];
-  orderStatus: string[];
+  order: string[];
 }
 
 export interface ApplyThreadsFilterRequest {

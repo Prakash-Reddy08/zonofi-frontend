@@ -1,19 +1,21 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  BooleanInputItemOptions,
+  BooleanFilterKeys,
   ChannelTypeEnum,
   EntityType,
   ListInputItemOptions,
+  MobileSiftScreen,
   TreeInputItemOptions,
   dispatch,
   getWorkspaceId,
   store,
   updateFilterLoader,
+  updateMobileFiltersByScreen,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef, useEffect } from 'react';
+import React, { Ref, forwardRef, useEffect, useMemo } from 'react';
 import { FeedsModal } from '../bottom-navigation-stack';
-import { RNSmartFilter } from '../smart-filter';
+import { SmartFilter } from '../smart-filter';
 import { ThreadScreenModalRef } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import { ChannelCustomType } from '@zonofi/chats-common';
@@ -33,9 +35,24 @@ export const ThreadsModalGroup = forwardRef(
     const [fetchThreadFilters, threadFiltersResponse] =
       useGetThreadFiltersMutation();
     const workspaceId = getWorkspaceId(store.getState());
+    const filterScreen = useMemo(
+      () =>
+        selectedTab === 'customerthread'
+          ? MobileSiftScreen.CUSTOMER_THREADS
+          : MobileSiftScreen.ISSUE_THREADS,
+
+      [selectedTab]
+    );
 
     useEffect(() => {
       dispatch(updateFilterLoader(true));
+      dispatch(
+        updateMobileFiltersByScreen({
+          screen: filterScreen,
+          dataLoading: true,
+          filter: {},
+        })
+      );
       const channelType =
         selectedTab === 'customerthread'
           ? 'C'
@@ -104,11 +121,10 @@ export const ThreadsModalGroup = forwardRef(
           entityTypes={[EntityType.Order, EntityType.Claim]}
           navigation={navigation}
         />
-        <RNSmartFilter
+        <SmartFilter
           ref={filterRef}
-          booleanInputItemOptions={[BooleanInputItemOptions.UnreadMessages]}
-          listInputItemOptions={listInputItemOptions}
-          treeInputItemOptions={treeInputItemOptions}
+          screen={filterScreen}
+          booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
         />
       </>
     );

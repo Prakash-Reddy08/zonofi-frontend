@@ -5,10 +5,17 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   TreeInputItemOptions,
+  getMobileFilterByScreen,
+  ListFilterKeys,
+  SectionFilterKeys,
+  TreeFilterKeys,
+  TreeInputData,
 } from '@zonofi/seller-rtk-store';
 import { Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { checkIfAnyItemSelected } from './recursive-tree-helper-functions';
+import React, { useMemo } from 'react';
+import { FilterSelectionOptionProps } from './interface';
 
 interface FilterSideViewTextSelectedDotProps {
   stringInputItemOptions: StringInputItemOptions[];
@@ -103,6 +110,72 @@ export const FilterSideViewTextSelectedDot: React.FC<
           ]}
         >
           {filteredOptionsLength()}
+        </Text>
+      </View>
+    )
+  );
+};
+
+function isListFilterKey(item: string): item is ListFilterKeys {
+  return Object.values(ListFilterKeys).includes(item as ListFilterKeys);
+}
+
+function isSectionFilterKey(item: string): item is SectionFilterKeys {
+  return Object.values(SectionFilterKeys).includes(item as SectionFilterKeys);
+}
+
+function isTreeFilterKey(item: string): item is TreeFilterKeys {
+  return Object.values(TreeFilterKeys).includes(item as TreeFilterKeys);
+}
+
+const getTreeSelectedItemsCount = (inputData: TreeInputData[]): number => {
+  let count = 0;
+  inputData.forEach(({ selected, data }) => {
+    if (data) {
+      count += getTreeSelectedItemsCount(data);
+    } else if (selected) {
+      count += 1;
+    }
+  });
+  return count;
+};
+
+export const FilterSelectionDot: React.FC<FilterSelectionOptionProps> = ({
+  screen,
+  item,
+}) => {
+  const { filters } = useAppSelector(getMobileFilterByScreen(screen)) || {};
+  const { listFilter, sectionFilter, treeFilter } = filters || {};
+
+  const count = useMemo(() => {
+    let selectedCount = 0;
+    if (isListFilterKey(item)) {
+      const listFilterItems = listFilter?.[item]?.value || [];
+      selectedCount = listFilterItems.filter((x) => x.selected).length;
+    }
+    if (isSectionFilterKey(item)) {
+      const sectionFilterItems = (sectionFilter?.[item]?.value || [])?.flatMap(
+        (x) => x.data
+      );
+      selectedCount = sectionFilterItems.filter((x) => x.selected).length;
+    }
+    if (isTreeFilterKey(item)) {
+      const treeFilterItem = treeFilter?.[item]?.value || [];
+      selectedCount = getTreeSelectedItemsCount(treeFilterItem);
+    }
+    return selectedCount;
+  }, [item, listFilter, sectionFilter, treeFilter]);
+
+  return (
+    count > 0 && (
+      <View style={[styles.dot, globalStyles.flexRowAlCenterJcCenter]}>
+        <Text
+          style={[
+            { color: colors['lightTheme'].white },
+            globalStyles.ttHovesDemiBold10,
+          ]}
+        >
+          {count}
         </Text>
       </View>
     )
