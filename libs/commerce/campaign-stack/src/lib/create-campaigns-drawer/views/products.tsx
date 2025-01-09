@@ -24,12 +24,10 @@ import { ProductTitleWithImage } from '@zonofi/commerce-common';
 interface ProductsListProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
-  showActive?: boolean;
 }
 export const ProductsList: React.FC<ProductsListProps> = ({
   campaignData,
   onChange,
-  showActive,
 }) => {
   const { productsIds, assignedProductIds } = campaignData;
   const {
@@ -44,8 +42,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   } = useProductsList({
     campaignData,
     onChange,
-    assignedProductIds,
-    showActive,
+    assignedProductIds
   });
 
   const getProductData = () => {

@@ -14,7 +14,6 @@ import {
   useGetTrackPODetailsMutation,
   useGetConfigDetailsMutation,
   useLazyPoFileDetailsByIdQuery,
-  useNotifyToBuyerMutation,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -49,7 +48,6 @@ export const useOrderDetailsScreen = () => {
     useGetOrderDetailsMutation();
   const [fetchPoFileAfterEdit, fetchPoFileAfterEditResponse] =
     useGetTrackPODetailsMutation();
-  const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
 
   const [getPoDetailsWithIdAPI, getPoDetailsWithIdAPIResponse] =
     useLazyPoFileDetailsByIdQuery();
@@ -64,7 +62,6 @@ export const useOrderDetailsScreen = () => {
     show: false,
     msg: '',
   });
-  const [selectedOrderLineId, setSelectedOrderLineId] = useState('');
   const [orderDetails, setOrderDetails] = useState<OrderData>();
   const {
     callCartAPI,
@@ -77,6 +74,7 @@ export const useOrderDetailsScreen = () => {
     onDelete,
     onChangeQuantity,
     editOrderResponse,
+    deleteLinesAPIResponse,
   } = useCart();
 
   const isPoFile = useMemo(() => {
@@ -123,8 +121,8 @@ export const useOrderDetailsScreen = () => {
   ]);
 
   const isSubmitting = useMemo(() => {
-    return notifyToBuyerResponse?.isLoading || checkoutResponse?.isLoading;
-  }, [notifyToBuyerResponse, checkoutResponse]);
+    return checkoutResponse?.isLoading;
+  }, [checkoutResponse]);
 
   const showOrderEdit = useMemo(() => {
     if (orderDetails?.status === OrderStatusEnum.ADDING_ITEMS) {
@@ -240,17 +238,11 @@ export const useOrderDetailsScreen = () => {
   };
 
   const onConfirm = () => {
-    if (isCart) {
-      checkout({
-        sellerWorkspaceId: seller?.workspaceId,
-        customerId: inviteId,
-        poFileIds: [...orderDetails?.poFileIds],
-      });
-    } else {
-      navigate(
-        `${WEBROUTES.ORDER_SUCCESSFULL}?successType=orderUpdated`
-      );
-    }
+    checkout({
+      sellerWorkspaceId: seller?.workspaceId,
+      customerId: inviteId,
+      poFileIds: [...(orderDetails?.poFileIds || orderDetails?.poFileId)],
+    });
   };
 
   const onAddMore = () => {
@@ -437,19 +429,13 @@ export const useOrderDetailsScreen = () => {
   }, [editOrderResponse]);
 
   useEffect(() => {
-    if (notifyToBuyerResponse?.isSuccess) {
-      let skuCount = orderDetails?.lines?.length;
-      navigate(
-        `${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}&successType=requirement`
-      );
-    }
     if (checkoutResponse?.isSuccess) {
       let skuCount = orderDetails?.lines?.length;
       navigate(
         `${WEBROUTES.ORDER_SUCCESSFULL}?skuCount=${skuCount}&successType=order`
       );
     }
-  }, [notifyToBuyerResponse, checkoutResponse]);
+  }, [checkoutResponse]);
 
   // Function to clear errors every 2 seconds
   useEffect(() => {
@@ -494,8 +480,6 @@ export const useOrderDetailsScreen = () => {
   console.log('orderDetails: ', orderDetails);
 
   return {
-    selectedOrderLineId,
-    setSelectedOrderLineId,
     orderDetails,
     setOrderDetails,
     onChangeQuantity,
