@@ -19,10 +19,9 @@ import {
   ACTUAL_HEIGHT,
   DocumentView,
   UploadFileView,
-  TemplateComponentTypeEnum,
-  CampaignHeaderSection,
   CampaignTemplateMessageBody,
   CampaignCarouselSection,
+  TemplateComponentTypeEnum,
 } from '@zonofi/zono-app';
 import { isEmpty, isNull } from 'lodash';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
@@ -84,10 +83,6 @@ export const CreateCampaignViaTemplate: React.FC<
 
   const carouselPart = template.components.find(
     (item) => item.type === TemplateComponentTypeEnum.carousel
-  );
-
-  const headerPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.header
   );
 
   return (
@@ -153,7 +148,6 @@ export const CreateCampaignViaTemplate: React.FC<
                 />
               )}
               <View style={[globalStyles.mT16]}>
-                {!!headerPart && <CampaignHeaderSection header={headerPart} />}
                 {!!bodyPart && (
                   <CampaignTemplateMessageBody text={bodyPart.text} />
                 )}
