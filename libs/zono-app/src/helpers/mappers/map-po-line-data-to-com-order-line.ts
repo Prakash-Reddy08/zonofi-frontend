@@ -27,7 +27,9 @@ export const mapPoLineDataToComOrderDataLine = (
     uploadedProductName: line.product?.name || line.product?.description || '',
     uploadedQuantity: line.uploadedQty,
     lineDiscount: line.lineDiscount,
-    lineTax: line.linePriceWithTax,
+    lineTax: (
+      Number(line?.linePriceWithTax) - Number(line?.linePrice)
+    ).toString(),
     linePrice: line.linePrice,
     cfaId: line.CFAId,
     assetUrl: line?.assetUrl,
