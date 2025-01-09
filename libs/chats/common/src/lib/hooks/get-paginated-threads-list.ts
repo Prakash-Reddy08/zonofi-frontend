@@ -123,50 +123,53 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
     }
   }, [pubnub]);
 
-  const fetchChannelMetadata = useCallback(async () => {
-    if (!pubnub) return;
+  const fetchChannelMetadata = useCallback(
+    async (isRefresh?: boolean) => {
+      if (!pubnub) return;
+      if (isRefresh) nextPageTokenRef.current[type] = undefined;
+      const nextPageToken = nextPageTokenRef.current[type];
 
-    const nextPageToken = nextPageTokenRef.current[type];
+      const response: Pubnub.ManageMembershipsResponse<
+        Pubnub.ObjectCustom,
+        Pubnub.ObjectCustom
+      > = await pubnub.objects.getMemberships({
+        uuid,
+        include: {
+          customFields: true,
+          channelFields: true,
+          customChannelFields: true,
+          totalCount: true,
+        },
+        limit: BATCH_SIZE,
+        page: { next: nextPageToken },
+        sort: { 'channel.updated': 'desc' },
+        filter,
+      });
 
-    const response: Pubnub.ManageMembershipsResponse<
-      Pubnub.ObjectCustom,
-      Pubnub.ObjectCustom
-    > = await pubnub.objects.getMemberships({
-      uuid,
-      include: {
-        customFields: true,
-        channelFields: true,
-        customChannelFields: true,
-        totalCount: true,
-      },
-      limit: BATCH_SIZE,
-      page: { next: nextPageToken },
-      sort: { 'channel.updated': 'desc' },
-      filter,
-    });
+      if (response.status !== 200 || !response?.data?.length) {
+        hasNextPageRef.current[type] = false;
+        return;
+      }
 
-    if (response.status !== 200 || !response?.data?.length) {
-      hasNextPageRef.current[type] = false;
-      return;
-    }
+      response.data.forEach((item) => {
+        const sellerId = item?.custom?.['sid'] as string;
+        const lastTimeToken =
+          (item?.custom?.['last_message_time_token'] as string) || '0';
+        processChannelData(item.channel, sellerId, lastTimeToken);
+      });
 
-    response.data.forEach((item) => {
-      const sellerId = item?.custom?.['sid'] as string;
-      const lastTimeToken =
-        (item?.custom?.['last_message_time_token'] as string) || '0';
-      processChannelData(item.channel, sellerId, lastTimeToken);
-    });
+      if (Object.keys(channelDataRef.current).length !== 0) {
+        dispatch(upsertChannel(channelDataRef.current));
+        channelDataRef.current = {};
+      }
+      await fetchUnreadMessageCount();
 
-    if (Object.keys(channelDataRef.current).length !== 0) {
-      dispatch(upsertChannel(channelDataRef.current));
-      channelDataRef.current = {};
-    }
-    await fetchUnreadMessageCount();
-
-    if (response.next !== nextPageToken) {
-      nextPageTokenRef.current[type] = response.next;
-    }
-  }, [fetchUnreadMessageCount, filter, processChannelData, pubnub, type, uuid]);
+      if (response.next !== nextPageToken) {
+        nextPageTokenRef.current[type] = response.next;
+      }
+    },
+    [fetchUnreadMessageCount, filter, processChannelData, pubnub, type, uuid]
+  );
 
   return { fetchChannelMetadata, hasNextPage: hasNextPageRef.current[type] };
 };

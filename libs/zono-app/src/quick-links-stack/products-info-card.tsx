@@ -130,18 +130,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
       !isDistributor &&
       isUserPermittedToEditPrice &&
       Boolean(item?.productVariantId) &&
-      type === ProductCardType.CART &&
-      !!lineData,
-    // &&
-    // (isAddToCart || isAddToOrder),
-    [
-      isDistributor,
-      isUserPermittedToEditPrice,
-      item?.productVariantId,
-      isAddToCart,
-      isAddToOrder,
-      lineData,
-    ]
+      type === ProductCardType.CART,
+    [isDistributor, isUserPermittedToEditPrice, item?.productVariantId, type]
   );
 
   const ProductsInfoCardData = () => {
@@ -263,7 +253,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               style={[
                 globalStyles.flexRowAlCenterJcSpaceBetn,
                 globalStyles.mT12,
-                globalStyles.flexWrap,
                 globalStyles.gap8,
               ]}
             >

@@ -225,7 +225,6 @@ export const CampaignCartScreen: React.FC<
         />
       )}
       <CartScreenModalGroup
-        isFromCampaign={true}
         navigation={navigation}
         enableOrderDetailsCheckOutModal={false}
         ref={cartScreenModalGroupRef}

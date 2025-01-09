@@ -24,13 +24,23 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({ images }) => {
 
   return (
     <div className="product-gallery">
-      <div onClick={() => {
-        navigate(-1);
-      }} className="back-button">
+      <div
+        onClick={() => {
+          navigate(-1);
+        }}
+        className="back-button"
+      >
         <img src={SVGS.LeftArrowBlack} alt="back" />
       </div>
       <div className="main-image">
-        <img src={getModifiedImageUrl(images[currentImage])} alt="" />
+        <img
+          src={getModifiedImageUrl(images[currentImage]) || SVGS.DefaultProduct}
+          alt=""
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = SVGS.DefaultProduct;
+          }}
+        />
       </div>
 
       <div className="image-dots">

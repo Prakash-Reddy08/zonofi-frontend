@@ -188,10 +188,7 @@ export interface POLineData {
 
   lineDiscount: LineDiscount;
   promotions: any[];
-  assetUrls: {
-    filename: string;
-    redirectUrl: string;
-  }[];
+  assetUrl: string;
   freeQuantity: number;
   promotionName: string;
 }
@@ -825,4 +822,22 @@ export interface GetCartSummaryResponse {
   totalItemsCount: number;
   totalOrderValue: number;
   grossOrderNumber: number;
+}
+
+export interface DeleteLinesRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    customerId: string;
+    sellerWorkspaceId: string;
+    lines: DeletedLine[];
+    importSource?: string;
+    poFileId?: string;
+  };
+}
+
+export interface DeletedLine {
+  orderId: number;
+  orderLineId?: number;
 }

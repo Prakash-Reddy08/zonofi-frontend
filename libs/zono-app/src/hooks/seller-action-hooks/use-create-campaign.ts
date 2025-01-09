@@ -37,6 +37,7 @@ interface useCreateCampaignProps {
   isEdit?: boolean;
   fromScreen?: string;
   publishDate?: string;
+  publishCampaignSuccess?: () => void;
 }
 
 export const useCreateCampaign = ({
@@ -44,6 +45,7 @@ export const useCreateCampaign = ({
   isEdit = false,
   fromScreen = '',
   publishDate = '',
+  publishCampaignSuccess = () => {},
 }: useCreateCampaignProps) => {
   const navigation = useNavigation();
 
@@ -245,6 +247,7 @@ export const useCreateCampaign = ({
             type: ErrorVariants.SUCCESS,
           })
         );
+        publishCampaignSuccess?.();
       } else {
         // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {

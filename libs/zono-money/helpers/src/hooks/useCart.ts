@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   LineInOrder,
   POLineData,
+  useDeleteFromActiveOrderMutation,
   useEditOrderMutation,
   useLazyGetCartQuery,
   useLazyGetCartSummaryQuery,
@@ -24,6 +25,8 @@ export const useCart = () => {
   const [getCartSummaryAPI, cartSummaryAPIResponse] =
     useLazyGetCartSummaryQuery();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [deleteLineAPI, deleteLinesAPIResponse] =
+    useDeleteFromActiveOrderMutation();
 
   const [productsInCart, setProductsInCart] = useState<POLineData[]>([]);
 
@@ -101,6 +104,26 @@ export const useCart = () => {
     customerId: string
   ) => {
     onChangeQuantity(selectedLine, 0, sellerWorkspaceId, customerId);
+
+    // if (selectedLine?.orderLineId) {
+    //   deleteLineAPI({
+    //     params: {
+    //       sellerWorkspaceId: sellerWorkspaceId,
+    //     },
+    //     body: {
+    //       customerId,
+    //       lines: [
+    //         {
+    //           orderId: selectedLine?.orderId,
+    //           orderLineId: selectedLine?.orderLineId,
+    //         },
+    //       ],
+    //       sellerWorkspaceId,
+    //     },
+    //   });
+    // } else {
+    //   onChangeQuantity(selectedLine, 0, sellerWorkspaceId, customerId);
+    // }
   };
 
   const onChangeQuantity = (
@@ -167,5 +190,6 @@ export const useCart = () => {
     onDelete,
     onChangeQuantity,
     editOrderResponse,
+    deleteLinesAPIResponse,
   };
 };

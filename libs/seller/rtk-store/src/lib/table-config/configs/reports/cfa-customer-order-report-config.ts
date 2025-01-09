@@ -35,10 +35,10 @@ export const cfaCustomerOrderReportConfig: Record<
     sortField: 'refordernumbers',
   },
   totalOrderValue: {
-    name: 'totalOrderValue'
+    name: 'Total Order Value'
   },
   totalSkuCount: {
-    name: 'totalSkuCount'
+    name: 'Total Sku Count'
   },
   // totalOrders: {
   //   name: 'Total Orders',

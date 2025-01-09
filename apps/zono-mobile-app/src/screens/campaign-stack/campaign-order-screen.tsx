@@ -67,6 +67,7 @@ export const CampaignOrderScreen: React.FC<
   const { productsResponse } = useGetProductsList({
     pageNo: pageNo,
     resetPageNo: resetPageNo,
+    customerId: currentChannel?.customerId,
   });
   const bottomInsets = useSafeAreaInsets().bottom;
 
@@ -91,7 +92,7 @@ export const CampaignOrderScreen: React.FC<
   const subHeaderText = React.useMemo(
     () =>
       `for ${
-        currentChannel?.customerName ||
+        currentChannel?.channelName ||
         currentChannel?.customerInfo?.name ||
         '....'
       }`,
