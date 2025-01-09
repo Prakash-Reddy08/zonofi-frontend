@@ -43,21 +43,19 @@ export const Switch = (props: {
     }).start();
   }, [value]);
 
+  const outputRange =
+    containerWidth === 36 ? [2, 19] : [2, containerWidth - 17];
+
   const translateX = animatedValue.interpolate({
     inputRange: [0, 1],
-    outputRange: [2, 19],
+    outputRange: outputRange,
   });
-
-  const toggleSwitch = () => {
-    const newValue = !value;
-    onValueChange(newValue);
-  };
 
   const currentStyles = value ? activeStyles : defaultStyles;
 
   return (
     <Pressable
-      onPress={toggleSwitch}
+      onPress={onValueChange}
       style={[
         styles.pressable,
         { backgroundColor: currentStyles.bgColor, elevation: 3 },

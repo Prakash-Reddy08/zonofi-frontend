@@ -1,15 +1,21 @@
 import { renderTextWithLinks } from '@zonofi/chats-native';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, TextStyle } from 'react-native';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 
 interface CampaignTemplateMessageBodyProps {
   text: string;
+  customStyles?: {
+    regular: TextStyle;
+    highlight: TextStyle;
+  };
 }
+
 export const CampaignTemplateMessageBody: React.FC<
   CampaignTemplateMessageBodyProps
-> = ({ text }) => {
+> = ({ text, customStyles }) => {
   if (text.length === 0) return null;
+
   // Remove asterisks
   const cleanedText = text.replace(/\*/g, '');
 
@@ -21,13 +27,16 @@ export const CampaignTemplateMessageBody: React.FC<
       {parts.map((part, index) => {
         if (part.startsWith('{{') && part.endsWith('}}')) {
           return (
-            <Text key={index} style={styles.highlight}>
+            <Text
+              key={index}
+              style={[styles.highlight, customStyles?.highlight]}
+            >
               {renderTextWithLinks(part)}
             </Text>
           );
         } else {
           return (
-            <Text key={index} style={styles.regular}>
+            <Text key={index} style={[styles.regular, customStyles?.regular]}>
               {renderTextWithLinks(part)}
             </Text>
           );

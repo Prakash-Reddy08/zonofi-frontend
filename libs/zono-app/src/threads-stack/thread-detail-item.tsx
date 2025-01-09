@@ -41,7 +41,7 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
     isEnabled,
     onSwitchChange,
     count,
-  } = props;  
+  } = props;
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -137,7 +137,10 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
             />
           ))}
         {showRightSwiper && (
-          <Switch value={isEnabled} onValueChange={onSwitchChange} />
+          <Switch
+            value={Boolean(isEnabled)}
+            onValueChange={() => onSwitchChange?.()}
+          />
         )}
       </View>
     </TouchableOpacity>
