@@ -72,7 +72,10 @@ export const CampaignOrderScreen: React.FC<
   const bottomInsets = useSafeAreaInsets().bottom;
 
   // data manipulation
-  const totalSkuCounts = cartData?.[0]?.skuCount;
+  const totalSkuCounts = cartData?.reduce(
+    (curSku, poFile) => curSku + (poFile.skuCount || 0),
+    0
+  );
   const totalOrderValue = cartData?.reduce(
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
     0
