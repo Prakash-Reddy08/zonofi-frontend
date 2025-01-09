@@ -919,7 +919,7 @@ export type CustomerCfaReportColumnKey =
   | 'cfaName'
   | 'customerName'
   | 'totalOrderValue'
-  | 'totalSkuCount';
+  | 'totalSku';
 // | 'totalOrders'
 
 export type CustomerPerformanceReportColumnKey =

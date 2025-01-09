@@ -258,8 +258,6 @@ export function useReportDownloadHook({
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId,
       format: 'xlsx',
-      pageNo: pageNo || 1,
-      pageSize: pageSize || 20,
     };
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
@@ -268,7 +266,6 @@ export function useReportDownloadHook({
         supplyTrackerReportDownload({
           body: {
             ...commomParams,
-            pageNumber: pageNo || 1,
             isSeller: false,
             cfaIds: cfaIds,
             slot: supplyTrackerTags,
