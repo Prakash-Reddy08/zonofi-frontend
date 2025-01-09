@@ -91,7 +91,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     if (selectedId) {
       fetchProductDetails();
     }
-  }, [selectedId, workspaceId, customerId, open, fetchProductDetails]);
+  }, [fetchProductDetails, selectedId]);
 
   const productDetails = React.useMemo(
     () =>
