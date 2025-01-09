@@ -1,16 +1,16 @@
 import React from 'react';
-import { colors, globalStyles } from '../../styles';
 import { View } from 'react-native';
-import { isEmpty, isNull } from 'lodash';
-import { DocumentView } from '../../seller-action-stack';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
-import { UploadFileView } from '../../common';
 import {
   CampaignCarouselSection,
   CampaignTemplateMessageBody,
 } from '../select-campaign-template';
 import { MediaFile } from '../../types';
+import { isEmpty, isNull } from 'lodash';
+import { UploadFileView } from '../../common';
+import { colors, globalStyles } from '../../styles';
+import { DocumentView } from '../../seller-action-stack';
 import { TemplateComponent } from '@zonofi/seller-rtk-store';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 
 interface CampaignTemplateBuilderProps {
   mediafile: MediaFile | null;
