@@ -89,6 +89,13 @@ export const getCampaignStatus = (
   actions: Record<string, string>
 ): { type: BannerTypeKeys; timetoken: string; text: string } | null => {
   if (type === 'campaign') {
+    if ('Approved' in actions) {
+      return {
+        type: 'order_approved',
+        timetoken: actions['Approved'],
+        text: 'View Order',
+      };
+    }
     if ('SubmittedByCustomer' in actions) {
       return {
         type: 'order_submitted',

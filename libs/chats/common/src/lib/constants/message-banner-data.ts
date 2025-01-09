@@ -21,4 +21,9 @@ export const MESSAGE_BANNER_DATA: BannerData = {
     icon: 'Ordered',
     color: '#135439',
   },
+  order_approved: {
+    displayText: 'Ordered & Accepted',
+    icon: 'Ordered',
+    color: '#135439',
+  },
 };
