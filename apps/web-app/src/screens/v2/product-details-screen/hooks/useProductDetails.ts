@@ -184,8 +184,6 @@ export const useProductDetails = () => {
         return i?.productVariantId === Number(productVariantId);
       });
 
-      console.log('productInCart: ', productInCart);
-
       setProductDetails((prevState) => {
         return {
           ...prevState,
@@ -200,7 +198,6 @@ export const useProductDetails = () => {
 
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess) {
-      console.log('hello');
       if (fromSource === 'order') {
         fetchOrderDetailsAPI({
           workspaceId: workspaceId,
@@ -215,7 +212,6 @@ export const useProductDetails = () => {
           },
         });
       } else {
-        console.log('calling cart API');
         callCartAPI({
           customerId,
           workspaceId,
@@ -227,7 +223,6 @@ export const useProductDetails = () => {
 
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
-      console.log('hello');
       if (fromSource === 'order') {
         fetchOrderDetailsAPI({
           workspaceId: workspaceId,
@@ -242,7 +237,6 @@ export const useProductDetails = () => {
           },
         });
       } else {
-        console.log('calling cart API');
         callCartAPI({
           customerId,
           workspaceId,
@@ -251,8 +245,6 @@ export const useProductDetails = () => {
       }
     }
   }, [editOrderResponse]);
-
-  console.log('productsInCart: ', productsInCart);
 
   return {
     productVariantId,

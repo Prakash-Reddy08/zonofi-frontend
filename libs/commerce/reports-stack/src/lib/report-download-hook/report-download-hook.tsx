@@ -279,8 +279,10 @@ export function useReportDownloadHook({
         downloadCfaReports({
           ...commomParams,
           ...{
-            cfaIds: appliedSiftFilters?.cfa ?? [],
-            inviteIds: appliedSiftFilters?.customer ?? [],
+            filters: {
+              cfaIds: appliedSiftFilters?.cfa ?? [],
+              inviteIds: appliedSiftFilters?.customer ?? [],
+            },
           },
         });
         break;
