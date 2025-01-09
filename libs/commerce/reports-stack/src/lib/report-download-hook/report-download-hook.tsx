@@ -154,7 +154,7 @@ export function useReportDownloadHook({
     if (downloadCfaReportsResponse?.status === 'fulfilled') {
       downloadXLSX(
         downloadCfaReportsResponse?.data,
-        `cfa_and_customer_sales_order`
+        `order_Items_report`
       );
     }
   }, [downloadCfaReportsResponse]);
@@ -279,8 +279,10 @@ export function useReportDownloadHook({
         downloadCfaReports({
           ...commomParams,
           ...{
-            cfaIds: appliedSiftFilters?.cfa ?? [],
-            inviteIds: appliedSiftFilters?.customer ?? [],
+            filters: {
+              cfaIds: appliedSiftFilters?.cfa ?? [],
+              inviteIds: appliedSiftFilters?.customer ?? [],
+            },
           },
         });
         break;

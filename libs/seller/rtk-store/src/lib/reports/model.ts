@@ -527,9 +527,13 @@ export interface ReportDownloadRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
-  inviteIds?: string[];
+  
   isSeller?: boolean;
-  cfaIds?: string[];
+
+  filters?: {
+    inviteIds?: string[];
+    cfaIds?: string[];
+  };
 }
 
 export interface IOrderBy {
