@@ -42,7 +42,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const customerId =
     selectedCustomerDetails?.id ||
-    location.state.customerId ||
+    location.state?.customerId ||
     params.get('customerId') ||
     '';
   const fetchProductDetails = useCallback(() => {
