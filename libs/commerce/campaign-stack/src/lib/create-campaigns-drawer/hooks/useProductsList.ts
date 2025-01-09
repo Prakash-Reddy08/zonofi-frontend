@@ -27,7 +27,6 @@ interface ProductListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   assignedProductIds?: string[];
-  showActive?: boolean;
 }
 
 export const useProductsList = (props: ProductListHookProps) => {
@@ -251,7 +250,7 @@ export const useProductsList = (props: ProductListHookProps) => {
           divisionIds: [],
           cfaIds: [],
           categoryCodes: [],
-          statusFilter: showActive ? 'ACTIVE' : '',
+          statusFilter: '',
           collectionIds: [],
         },
         composition
