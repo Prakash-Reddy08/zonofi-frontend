@@ -23,11 +23,7 @@ import {
   IAddProduct,
   useAddProductContext,
 } from './add-product-context';
-import {
-  getFilePathWithExt,
-  getMimeType,
-  getValidateProductPayload,
-} from './helper';
+import { getFilePathWithExt, getValidateProductPayload } from './helper';
 import { SellerActionStackParamList } from '../../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -63,10 +59,6 @@ const defaultProductVariant = {
   manufacturingDate: '',
   bestBeforeOrAfter: '',
   bestAfter: '',
-  ean: '',
-  erpId: '',
-  erpUOM: '',
-  erpPriceUOM: '',
   quantity: 0,
   assets: [],
 };
@@ -231,7 +223,7 @@ export const useAddProductAction = () => {
       const presignedUrlRes = await uploadDocument({
         workspaceId: sellerWorkspaceId || workspaceId,
         documentType: 'products',
-        mimeType: getMimeType(item.path, item.type),
+        mimeType: item?.type,
         // path: 'filename.jpg'
         entityId: (item?.name || item?.path)
           ?.split('/')
@@ -254,7 +246,7 @@ export const useAddProductAction = () => {
 
           await UploadToS3(presignedUrlRes?.presignedUrl, {
             uri: file as any,
-            type: getMimeType(item?.path, item?.type),
+            type: item?.type,
           });
         } catch (e) {
           errorOccured = true;
@@ -410,6 +402,9 @@ export const useAddProductAction = () => {
     defaultProductVariant.shortName = product.title;
     defaultProductVariant.shortDescription = product.description;
     defaultProductVariant.MRP = Number(product.price || 0) * 100;
+    defaultProductVariant.PTR = product.ptr
+      ? Number(product.ptr)
+      : Number(product.price || 0) * 100;
     defaultProductVariant.minOrderQty = product.minOrderQty
       ? Number(product.minOrderQty)
       : 1;
@@ -426,7 +421,7 @@ export const useAddProductAction = () => {
     // Todo
     defaultProductVariant.assets = images.map((img, index) => ({
       fileName: img?.name || getFilePathWithExt(img.path, img.type),
-      mimeType: getMimeType(img.path, img.type),
+      mimeType: img?.type,
       sequence: index + 1,
       type: 'IMAGE',
       subType:
@@ -439,6 +434,9 @@ export const useAddProductAction = () => {
 
     defaultProductBody.parentSku = product.sku;
     defaultProductBody.name = product.title;
+    defaultProductBody.productAttributes[0].packSize = product.packSize
+      ? Number(product.packSize)
+      : 1;
     const categoryPayload = getCategoryPayload(product.category);
     defaultProductBody.categories = categoryPayload;
     defaultProductBody.divisionCFACodes = selectedCfaWithMOQ.map((item) => ({
