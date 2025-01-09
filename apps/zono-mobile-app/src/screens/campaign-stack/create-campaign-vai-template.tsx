@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
   dispatch,
@@ -47,9 +47,25 @@ export const CreateCampaignViaTemplate: React.FC<
     navigation.goBack();
   };
 
-  const bodyPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.body
-  );
+  const [bodyPartData, setBodyPartData] = useState<{
+    type: string;
+    text: string;
+    format: string;
+  }>({ type: '', text: '', format: '' });
+
+  useEffect(() => {
+    const bodyPart = template.components.find(
+      (item) => item.type === TemplateComponentTypeEnum.body
+    );
+
+    if (bodyPart) {
+      setBodyPartData({
+        type: bodyPart?.type,
+        text: bodyPart?.text,
+        format: bodyPart?.format,
+      });
+    }
+  }, [template]);
 
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
 
@@ -143,6 +159,10 @@ export const CreateCampaignViaTemplate: React.FC<
     );
   };
 
+  const onHighlightedMessagePress = (key: string) => {
+    console.log('key=--==--==-<>>>',key)
+  };
+
   return (
     <View
       style={[
@@ -194,8 +214,8 @@ export const CreateCampaignViaTemplate: React.FC<
             mediafile={mediafile}
             onCrossPress={() => setMediafile(null)}
             onUploadImagePress={onUploadImagePress}
-            bodyPart={bodyPart}
-            onMessagePartPress={() => {}}
+            bodyPart={bodyPartData}
+            onMessagePartPress={onHighlightedMessagePress}
             templateType={templateType}
           />
 

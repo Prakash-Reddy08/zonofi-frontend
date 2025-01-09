@@ -64,7 +64,10 @@ export const CampaignTemplateBuilder: React.FC<
                 text={bodyPart.text}
                 customStyles={{
                   regular: { ...globalStyles.ttHovesRegular16 },
-                  highlight: { ...globalStyles.ttHovesRegular16 },
+                  highlight: {
+                    ...globalStyles.ttHovesRegular16,
+                    color: colors['lightTheme'].blueRibbon,
+                  },
                 }}
                 needInstruction
                 onMessagePartPress={(key) => onMessagePartPress(key)}
