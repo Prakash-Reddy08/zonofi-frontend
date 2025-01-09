@@ -1,9 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import './creatable-folder-select.scss';
 import { useOuterClick } from '@zonofi/communication-chats-stack';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { CreateFolder } from '../../components/create-folder';
 import { Tooltip } from '@mui/material';
+import { Folder } from '@zonofi/seller-rtk-store';
+import { getFolderPath } from '../utils';
 
 export interface IFolderOption {
   label: string;
@@ -27,6 +29,7 @@ interface CreatableFolderSelectProps {
   isCreatingFolder?: boolean;
   onClearSelection: () => void;
   disableFolderOption: boolean;
+  allFolders: Folder[];
 }
 
 const RenderFolder: React.FC<{
@@ -163,12 +166,13 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
   label,
   onClearSelection,
   disableFolderOption,
+  allFolders,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(
     new Set()
   );
-  const [searchInput, setSearchInput] = useState(selectedOption?.label || '');
+  //   const [searchInput, setSearchInput] = useState(selectedOption?.label || '');
   const [createFolderUnderId, setCreateFolderUnderId] = useState('');
   const dropdownRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.folder-dropdown')) return;
@@ -192,44 +196,50 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
     });
   };
 
+  //   useEffect(() => {
+  //     if (selectedOption) {
+  //       setSearchInput(selectedOption.label);
+  //     }
+  //   }, [selectedOption]);
   const handleOptionSelect = (option: IFolderOption) => {
-    onOptionSelected(option);
     setIsOpen(false);
     setExpandedFolders(new Set());
     setCreateFolderUnderId('');
-    setSearchInput(option.label);
+    const fullPath = getFolderPath(option.value, allFolders);
+    onOptionSelected({ ...option, label: fullPath });
+    // setSearchInput(fullPath);
   };
 
-  const filteredOptions = useMemo(() => {
-    if (!searchInput) return options;
+  //   const filteredOptions = useMemo(() => {
+  //     if (!searchInput) return options;
 
-    const searchLower = searchInput.toLowerCase();
+  //     const searchLower = searchInput.toLowerCase();
 
-    const filterFolders = (folder: IFolderOption): IFolderOption | null => {
-      const matchesFolder = folder.label.toLowerCase().includes(searchLower);
+  //     const filterFolders = (folder: IFolderOption): IFolderOption | null => {
+  //       const matchesFolder = folder.label.toLowerCase().includes(searchLower);
 
-      const filteredChildren = folder.children
-        ? folder.children.map(filterFolders).filter((child) => child !== null)
-        : [];
+  //       const filteredChildren = folder.children
+  //         ? folder.children.map(filterFolders).filter((child) => child !== null)
+  //         : [];
 
-      if (matchesFolder || filteredChildren.length > 0) {
-        return {
-          ...folder,
-          children: filteredChildren,
-        };
-      }
-      return null;
-    };
+  //       if (matchesFolder || filteredChildren.length > 0) {
+  //         return {
+  //           ...folder,
+  //           children: filteredChildren,
+  //         };
+  //       }
+  //       return null;
+  //     };
 
-    return options
-      .map(filterFolders)
-      .filter((folder) => folder !== null) as IFolderOption[];
-  }, [options, searchInput]);
+  //     return options
+  //       .map(filterFolders)
+  //       .filter((folder) => folder !== null) as IFolderOption[];
+  //   }, [options, searchInput]);
 
   const handleCreateOption = async (folderName: string) => {
     if (onCreateOption && folderName.trim()) {
       await onCreateOption(folderName.trim(), createFolderUnderId);
-      setSearchInput('');
+      //   setSearchInput('');
       setCreateFolderUnderId('');
     }
   };
@@ -249,19 +259,12 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
           toggleDropdown();
         }}
       >
-        <input
-          type="text"
-          disabled={disableFolderOption}
+        <div
           className="dropdown-input primary-font-regular"
-          value={searchInput}
-          onChange={(e) => {
-            setSearchInput(e.target.value);
-            setIsOpen(true);
-          }}
-          placeholder={
-            selectedOption?.label || placeholder || 'Select or search a folder'
-          }
-        />
+          //   value={searchInput}
+        >
+          {selectedOption?.label || ''}
+        </div>
         <div className="right-icon">
           {/* {!disableFolderOption &&
             selectedOption?.label &&
@@ -269,7 +272,7 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
               <span
                 className="close-icon"
                 onClick={() => {
-                  setSearchInput('');
+                  //   setSearchInput('');
                   onClearSelection();
                 }}
               >
@@ -293,7 +296,7 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
       </div>
       {isOpen && (
         <div className="dropdown-menu">
-          {filteredOptions.map((option) => (
+          {options.map((option) => (
             <RenderFolder
               key={option.value}
               folder={option}

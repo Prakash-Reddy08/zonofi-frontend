@@ -80,28 +80,30 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
     handleCreateFolder,
     isCreatingFolder,
     handleClearFolderSelection,
+    sections,
   } = useChannelCreation({
     setChannelDetails,
+    folderId: channelDetails.folder.value,
   });
 
-  const selectedOption = useMemo(() => {
-    const findFolderOption = (
-      folderOptions: IFolderOption[]
-    ): IFolderOption | undefined => {
-      for (const option of folderOptions) {
-        if (option.value === channelDetails.folder.value) {
-          return option;
-        }
-        const foundInChildren = findFolderOption(option.children || []);
-        if (foundInChildren) {
-          return foundInChildren;
-        }
-      }
-      return undefined;
-    };
+  //   const selectedOption = useMemo(() => {
+  //     const findFolderOption = (
+  //       folderOptions: IFolderOption[]
+  //     ): IFolderOption | undefined => {
+  //       for (const option of folderOptions) {
+  //         if (option.value === channelDetails.folder.value) {
+  //           return option;
+  //         }
+  //         const foundInChildren = findFolderOption(option.children || []);
+  //         if (foundInChildren) {
+  //           return foundInChildren;
+  //         }
+  //       }
+  //       return undefined;
+  //     };
 
-    return findFolderOption(folderOptions);
-  }, [folderOptions, channelDetails]);
+  //     return findFolderOption(folderOptions);
+  //   }, [folderOptions, channelDetails]);
   return (
     <div className="tab-about">
       <div className="tab-about-header primary-font-semibold">
@@ -148,14 +150,15 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
                 <div className="input-assigned-folder">
                   <InputPlaceHolder
                     label="Assign to Folder"
-                    value={selectedOption?.label}
+                    value={channelDetails.folder?.label}
                     emptyMessage="-"
                   />
                 </div>
               ) : (
                 <CreatableFolderSelect
+                  allFolders={sections}
                   options={folderOptions}
-                  selectedOption={selectedOption}
+                  selectedOption={channelDetails.folder}
                   onOptionSelected={handleFolderChange}
                   onClearSelection={handleClearFolderSelection}
                   onCreateOption={handleCreateFolder}

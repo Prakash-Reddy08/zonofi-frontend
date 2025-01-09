@@ -5,6 +5,7 @@ import {
   IFolderOption,
 } from './creatable-folder-select';
 import './form.scss';
+import { Folder } from '@zonofi/seller-rtk-store';
 
 export type IChannelDetails = {
   name: string;
@@ -34,6 +35,7 @@ interface FormProps {
   onCreateFolder: (value: string, folderId: string) => Promise<void>;
   isCreatingFolder: boolean;
   disableFolderOption: boolean;
+  sections: Folder[];
 }
 export const Form: React.FC<FormProps> = ({
   name,
@@ -46,6 +48,7 @@ export const Form: React.FC<FormProps> = ({
   isCreatingFolder,
   handleClearFolderSelection,
   disableFolderOption,
+  sections,
 }) => {
   return (
     <div className="form-main">
@@ -67,6 +70,7 @@ export const Form: React.FC<FormProps> = ({
           onBlur={() => {}}
         />
         <CreatableFolderSelect
+          allFolders={sections}
           options={folderOptions}
           selectedOption={selectedFolder}
           onOptionSelected={handleChangeFolder}

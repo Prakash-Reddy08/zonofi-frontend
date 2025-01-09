@@ -14,6 +14,7 @@ import {
   useCreateFolderMutation,
   useLazyGetChannelsQuery,
 } from '@zonofi/seller-rtk-store';
+import { getFolderPath } from '../views/about/utils';
 
 interface UseChannelCreationParams {
   setChannelDetails: React.Dispatch<React.SetStateAction<IChannelDetails>>;
@@ -30,6 +31,7 @@ export const useChannelCreation = ({
   const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
   const [createFolderAPI, createFolderAPIResponse] = useCreateFolderMutation();
   const [folderOptions, setFolderOptions] = useState<IFolderOption[]>([]);
+  const [sections, setSections] = useState<Folder[]>([]);
   const handleFormDataChange = ({
     name,
     value,
@@ -175,20 +177,30 @@ export const useChannelCreation = ({
           folderId,
           getChannelsAPIResponse.data.folders || []
         );
+        const folderPath = getFolderPath(
+          folderId,
+          getChannelsAPIResponse.data.folders || []
+        );
         if (parentFolder) {
           setFolderOptions(prepareFolderOptions([parentFolder]));
         }
+        setChannelDetails((prev) => ({
+          ...prev,
+          folder: { label: folderPath, value: folderId, level: 1 },
+        }));
       } else {
         setFolderOptions(
           prepareFolderOptions(getChannelsAPIResponse.data.folders || [])
         );
       }
+      setSections(getChannelsAPIResponse.data.folders || []);
     }
   }, [
     findTopmostParent,
     folderId,
     getChannelsAPIResponse,
     prepareFolderOptions,
+    setChannelDetails,
   ]);
   useEffect(() => {
     if (createFolderAPIResponse.isSuccess) {
@@ -209,5 +221,6 @@ export const useChannelCreation = ({
     handleCreateFolder,
     handleClearFolderSelection,
     isCreatingFolder: createFolderAPIResponse.isLoading,
+    sections,
   };
 };

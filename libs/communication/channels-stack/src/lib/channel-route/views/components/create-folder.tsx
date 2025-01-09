@@ -1,4 +1,4 @@
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoInputText } from '@zonofi/zo-components';
 import React, { useEffect } from 'react';
 import './create-folder.scss';

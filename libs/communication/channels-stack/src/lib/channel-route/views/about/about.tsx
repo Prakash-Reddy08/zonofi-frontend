@@ -28,6 +28,7 @@ export const About: React.FC<AboutProps> = ({
     handleCreateFolder,
     isCreatingFolder,
     handleClearFolderSelection,
+    sections,
   } = useChannelCreation({ setChannelDetails, folderId });
   return (
     <div className="tab-about">
@@ -41,6 +42,7 @@ export const About: React.FC<AboutProps> = ({
           screen="channel"
         />
         <Form
+          sections={sections}
           selectedFolder={channelDetails.folder}
           description={channelDetails.description}
           folderOptions={folderOptions}
