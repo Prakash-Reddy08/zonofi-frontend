@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { X } from 'lucide-react';
 import TabHeader from './Tabs/TabHeader';
 import DetailsTab from './Details/DetailsTab';
@@ -37,12 +37,15 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   const [getCustomerProduct, getCustomerProductResponse] =
     useGetCfaProductsListMutation();
   const location = useLocation();
+  const [params] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const customerId =
-    selectedCustomerDetails?.id || location.state.customerId || '';
-  console.log(customerId, 'getForSpecificCustomer');
-  const fetchProductDetails = () => {
+    selectedCustomerDetails?.id ||
+    location.state.customerId ||
+    params.get('customerId') ||
+    '';
+  const fetchProductDetails = useCallback(() => {
     if (getForSpecificCustomer) {
       getCustomerProduct({
         workspaceId,
@@ -76,12 +79,19 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
         },
       });
     }
-  };
+  }, [
+    customerId,
+    getCustomerProduct,
+    getForSpecificCustomer,
+    getProducts,
+    selectedId,
+    workspaceId,
+  ]);
   useEffect(() => {
     if (selectedId) {
       fetchProductDetails();
     }
-  }, [selectedId, workspaceId, customerId, getProducts, open]);
+  }, [selectedId, workspaceId, customerId, open, fetchProductDetails]);
 
   const productDetails = React.useMemo(
     () =>
