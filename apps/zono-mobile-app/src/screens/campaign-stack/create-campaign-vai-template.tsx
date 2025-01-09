@@ -15,10 +15,7 @@ import {
   Strings,
   MediaFile,
   globalStyles,
-  DocumentView,
   ACTUAL_WIDTH,
-  ACTUAL_HEIGHT,
-  UploadFileView,
   GradientButton,
   HeaderWithSteps,
   AnimatedTextInput,
@@ -26,11 +23,9 @@ import {
   CreateCampaignType,
   AnimatedTextInputRef,
   CampaignStackNavProps,
-  CampaignCarouselSection,
   TemplateComponentTypeEnum,
-  CampaignTemplateMessageBody,
+  CampaignTemplateBuilder,
 } from '@zonofi/zono-app';
-import { isEmpty, isNull } from 'lodash';
 import { valueRequired } from '@zonofi/common';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -49,26 +44,54 @@ export const CreateCampaignViaTemplate: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
 
-  const [isEnabled, setIsEnabled] = useState(false);
+  const inputRef = useRef<AnimatedTextInputRef | null>(null);
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+
   const onGoBack = () => {
     navigation.goBack();
   };
 
+  const bodyPart = template.components.find(
+    (item) => item.type === TemplateComponentTypeEnum.body
+  );
+
+  const carouselPart = template.components.find(
+    (item) => item.type === TemplateComponentTypeEnum.carousel
+  );
+
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
 
+  const [isEnabled, setIsEnabled] = useState(false);
   const [ctwaInfo, setCtwaInfo] = useState<{
     [key: string]: string;
   }>({
     facebookAd: '',
     postId: '',
   });
-
   const [errors, setErrors] = useState<{
     [key: string]: boolean;
   }>({
     facebookAd: true,
     postId: true,
   });
+
+  const ctwaInputs = useMemo(
+    () => [
+      {
+        key: 'facebookAd',
+        label: `${Strings.FACEBOOK_AD_ID} *`,
+        keyboardType: InputKeyboardType.TEXT,
+        validationRules: [valueRequired],
+      },
+      {
+        key: 'postId',
+        label: `${Strings.POST_ID} *`,
+        keyboardType: InputKeyboardType.TEXT,
+        validationRules: [valueRequired],
+      },
+    ],
+    []
+  );
 
   const [campaignTypeData, setCampaignTypeData] = useState<CampaignType[]>([
     {
@@ -120,35 +143,7 @@ export const CreateCampaignViaTemplate: React.FC<
     }
   };
 
-  const bodyPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.body
-  );
-
-  const carouselPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.carousel
-  );
-
   const onSwitchChange = () => setIsEnabled((prev) => !prev);
-  const inputRef = useRef<AnimatedTextInputRef | null>(null);
-  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
-
-  const ctwaInputs = useMemo(
-    () => [
-      {
-        key: 'facebookAd',
-        label: `${Strings.FACEBOOK_AD_ID} *`,
-        keyboardType: InputKeyboardType.TEXT,
-        validationRules: [valueRequired],
-      },
-      {
-        key: 'postId',
-        label: `${Strings.POST_ID} *`,
-        keyboardType: InputKeyboardType.TEXT,
-        validationRules: [valueRequired],
-      },
-    ],
-    []
-  );
 
   const onCampaignTypePress = (id: number) => {
     setCampaignTypeData((prev) =>
@@ -203,54 +198,14 @@ export const CreateCampaignViaTemplate: React.FC<
           </Text>
 
           {/* Campaign details */}
-          <View style={[globalStyles.borderRd12]}>
-            <View
-              style={[
-                globalStyles.borderRd12,
-                { backgroundColor: colors['lightTheme'].white },
-              ]}
-            >
-              <View style={[globalStyles.p16]}>
-                {!isNull(mediafile) && !isEmpty(mediafile) ? (
-                  <View>
-                    <DocumentView
-                      item={mediafile}
-                      onCrossPress={() => setMediafile(null)}
-                      needViewComponent={false}
-                      imageWidth={ACTUAL_WIDTH * 0.84}
-                      imageHeight={ACTUAL_HEIGHT * 0.196}
-                      resizeMode="cover"
-                      needBorder={false}
-                    />
-                  </View>
-                ) : (
-                  <UploadFileView
-                    onUploadFilePress={onUploadImagePress}
-                    title={Strings.UPLOAD_IMAGE}
-                  />
-                )}
-                <View style={[globalStyles.mT16]}>
-                  {!!bodyPart && (
-                    <CampaignTemplateMessageBody
-                      text={bodyPart.text}
-                      customStyles={{
-                        regular: { ...globalStyles.ttHovesRegular16 },
-                        highlight: { ...globalStyles.ttHovesRegular16 },
-                      }}
-                      needInstruction
-                      onMessagePartPress={(key) => {
-                        console.log('key pressed---<>>', key);
-                      }}
-                    />
-                  )}
-                  {!!carouselPart?.cards?.length && (
-                    <CampaignCarouselSection cards={carouselPart.cards} />
-                  )}
-                </View>
-              </View>
-            </View>
-          </View>
-
+          <CampaignTemplateBuilder
+            mediafile={mediafile}
+            onCrossPress={() => setMediafile(null)}
+            onUploadImagePress={onUploadImagePress}
+            bodyPart={bodyPart}
+            carouselPart={carouselPart}
+            onMessagePartPress={() => {}}
+          />
           {/* Campaign ctwa */}
           <View>
             <Text
