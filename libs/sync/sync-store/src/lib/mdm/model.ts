@@ -815,6 +815,8 @@ export interface ListData {
 
 export interface BulkImportDataRequestUpload{
   params : {
+  pageNo: number;
+  pageSize: number;
   entity: string,
   erpSystemCode : string,
   sellerWorkspaceId : string,

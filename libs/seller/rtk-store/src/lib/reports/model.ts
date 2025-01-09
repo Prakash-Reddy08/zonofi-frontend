@@ -527,9 +527,13 @@ export interface ReportDownloadRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
-  inviteIds?: string[];
+  
   isSeller?: boolean;
-  cfaIds?: string[];
+
+  filters?: {
+    inviteIds?: string[];
+    cfaIds?: string[];
+  };
 }
 
 export interface IOrderBy {
@@ -803,8 +807,8 @@ export interface SalesLeaderboardReportDownloadRequest {
     column?: string;
     order?: string;
   }[];
-  pageNo: number;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
   format: string;
   filters: {
     range: number;
@@ -873,8 +877,8 @@ export interface InvoiceReportRequest {
 }
 
 export interface CustomerReportDownloadRequest {
-  endDate?: string;
-  startDate?: string;
+  endDate: string;
+  startDate: string;
   sellerWorkspaceId?: string;
   orderBy?: {
     column?: string;
@@ -897,7 +901,7 @@ export interface PaymentsReportDownloadRequest {
     order?: string;
   }[];
   searchKey?: string;
-  pageNo: number;
+  pageNo?: number;
   filters?: any;
   pageSize?: number;
 }
@@ -911,7 +915,7 @@ export interface invoicesReportDownloadRequest {
     order?: string;
   }[];
   searchKey?: string;
-  pageNo: number;
+  pageNo?: number;
   filters?: any;
   pageSize?: number;
 }
@@ -927,8 +931,8 @@ export interface ProductReportDownloadRequest {
   filters?: any;
   format: string;
   sortDirection: string;
-  pageNo: number;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
 }
 
 export interface ProductPerformanceReportFilterRequest {
@@ -1069,8 +1073,8 @@ export interface SalesTeamCheckinReportDownloadRequest {
     column?: string;
     order?: string;
   }[];
-  pageNo: number;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
   format: string;
   filters: {
     customerIds: string[];
@@ -1187,12 +1191,12 @@ export interface OrderDetailsReportFilterRequest {
 export interface SupplyTrackerReportDownloadRequest {
   params?: any;
   body: {
-    startDate: string;
-    endDate: string;
+    startDate?: string;
+    endDate?: string;
     sellerWorkspaceId: string;
     isSeller: boolean;
-    pageSize: number;
-    pageNumber: number;
+    pageSize?: number;
+    pageNumber?: number;
     orderBy?: SupplyTrackerReportDownloadOrderBy[];
     format: string;
     cfaIds: string[];

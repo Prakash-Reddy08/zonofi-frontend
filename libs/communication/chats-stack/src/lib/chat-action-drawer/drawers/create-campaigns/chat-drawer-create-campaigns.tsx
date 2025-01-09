@@ -35,6 +35,7 @@ import { useChatActionCreateCampaign } from './hooks/chat-action-create-campaign
 import Switch from 'react-js-switch';
 import { Templates } from '@zonofi/commerce-campaign-stack';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
 
 interface ChatDrawerForCreateCampaign {}
 
@@ -128,6 +129,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
     timings,
     workspace,
     dateError,
+    textFieldWrapperRef,
+    scheduleEnable,
+    setScheduleEnable,
   } = useChatActionCreateCampaign();
 
   const CustomTextFieldProps = {
@@ -340,83 +344,108 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
   const renderScheduler = () => (
     <>
-      <GetString
-        text="Schedule Campaign"
-        fontStyle="semibold"
-        style={globalStyles.mT20}
-      />
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.alignItemsCenter,
-          ...globalStyles.mT16,
-        }}
-      >
-        <div style={{ ...globalStyles.mR16 }}>
-          <ZoDatePicker
-            label={'Start Date'}
-            disablePast
-            error={false}
-            onChange={(val) => {
-              setTimings({ ...timings, startDate: val });
-            }}
-            value={timings.startDate ?? ''}
-            placeholder="Select"
-            endAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px', '15px')}
-            inputFieldProps={{ padding: '8px 10px' }}
-            dateFeildStyleProps={{ padding: '8px 10px' }}
-          />
-        </div>
-        <div>
-          <ZoTimePicker
-            label="Start Time"
-            placeholder="HH:MM AM/PM"
-            value={timings.startTime ?? ''}
-            onChange={(newValue) => {
-              setTimings({ ...timings, startTime: newValue });
-            }}
-            endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-            error={false}
-            inputFieldProps={{ padding: '8px 10px' }}
-          />
-        </div>
+      <div className="campaign-form-card-content">
+        <GetString
+          text="Schedule Campaign"
+          fontSize="14px"
+          fontStyle="semibold"
+          style={{ ...globalStyles.mT4 }}
+        />
+        <Switch
+          value={scheduleEnable}
+          backgroundColor={{ off: '#BFC0C2', on: '#3498db' }}
+          borderColor={{ off: '#BFC0C2', on: '#3498db' }}
+          size={30}
+          onChange={() => {
+            setScheduleEnable(!scheduleEnable);
+          }}
+        />
       </div>
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.alignItemsCenter,
-          ...globalStyles.mT14,
-        }}
-      >
-        <div style={{ ...globalStyles.mR16 }}>
-          <ZoDatePicker
-            label={'End Date'}
-            disablePast
-            error={false}
-            onChange={(val) => {
-              setTimings({ ...timings, endDate: val });
+
+      {scheduleEnable && (
+        <>
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignItemsCenter,
+              ...globalStyles.mT16,
             }}
-            value={timings.endDate ?? ''}
-            placeholder="Select"
-            endAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px', '15px')}
-            inputFieldProps={{ padding: '8px 10px' }}
-            dateFeildStyleProps={{ padding: '8px 10px' }}
-          />
-        </div>
-        <div>
-          <ZoTimePicker
-            label="End Time"
-            placeholder="HH:MM AM/PM"
-            value={timings.endTime ?? ''}
-            onChange={(newValue) => {
-              setTimings({ ...timings, endTime: newValue });
+          >
+            <div style={{ ...globalStyles.mR16 }}>
+              <ZoDatePicker
+                label={'Start Date'}
+                disablePast
+                error={false}
+                onChange={(val) => {
+                  setTimings({ ...timings, startDate: val });
+                }}
+                value={timings.startDate ?? ''}
+                placeholder="Select"
+                endAdornment={getImageIcon(
+                  SHARED_SVGS.CalendarIcon,
+                  '0px',
+                  '15px'
+                )}
+                inputFieldProps={{ padding: '8px 10px' }}
+                dateFeildStyleProps={{ padding: '8px 10px' }}
+              />
+            </div>
+            <div>
+              <ZoTimePicker
+                label="Start Time"
+                placeholder="HH:MM AM/PM"
+                value={timings.startTime ?? ''}
+                onChange={(newValue) => {
+                  setTimings({ ...timings, startTime: newValue });
+                }}
+                endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                error={false}
+                inputFieldProps={{ padding: '8px 10px' }}
+              />
+            </div>
+          </div>
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignItemsCenter,
+              ...globalStyles.mT14,
             }}
-            endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
-            error={false}
-            inputFieldProps={{ padding: '8px 10px' }}
-          />
-        </div>
-      </div>
+          >
+            <div style={{ ...globalStyles.mR16 }}>
+              <ZoDatePicker
+                label={'End Date'}
+                disablePast
+                error={false}
+                onChange={(val) => {
+                  setTimings({ ...timings, endDate: val });
+                }}
+                value={timings.endDate ?? ''}
+                placeholder="Select"
+                endAdornment={getImageIcon(
+                  SHARED_SVGS.CalendarIcon,
+                  '0px',
+                  '15px'
+                )}
+                inputFieldProps={{ padding: '8px 10px' }}
+                dateFeildStyleProps={{ padding: '8px 10px' }}
+              />
+            </div>
+            <div>
+              <ZoTimePicker
+                label="End Time"
+                placeholder="HH:MM AM/PM"
+                value={timings.endTime ?? ''}
+                onChange={(newValue) => {
+                  setTimings({ ...timings, endTime: newValue });
+                }}
+                endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                error={false}
+                inputFieldProps={{ padding: '8px 10px' }}
+              />
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 
@@ -432,6 +461,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
       )}
     </div>
   );
+
+  React.useEffect(() => {
+    if (textFieldWrapperRef.current) {
+      const input = textFieldWrapperRef.current.querySelector('input'); // Find the input element
+      if (input) {
+        input.focus(); // Focus the input element directly
+      }
+    }
+  }, [selectedTemplate?.messages]);
 
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
@@ -484,42 +522,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
             </div> */}
             <div className="content-container">
               <div className="content-left-container">
-                {selectedProductView === 'LIST' &&
-                  activeScreen !== ActiveCampaignView.PREVIEW_VIEW && (
-                    <>
-                      <div
-                        style={{
-                          ...(campaignEdit
-                            ? theme.fontConfig.semiBold
-                            : theme.fontConfig.regular),
-                          ...(campaignEdit
-                            ? globalStyles.font14
-                            : globalStyles.font12),
-                          ...(!campaignEdit ? { color: '#8C8C8C' } : {}),
-                          lineHeight: '17px',
-                        }}
-                      >
-                        Campaign Image
-                      </div>
-                      <div
-                        style={{
-                          ...theme.fontConfig.regular,
-                          ...(campaignEdit ? { color: '#8C8C8C' } : {}),
-                          ...globalStyles.font12,
-                          ...globalStyles.mT2_5,
-                        }}
-                      >
-                        {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
-                      </div>
-                      {renderUploadButton()}
-                    </>
-                  )}
-                {activeScreen === ActiveCampaignView.PREVIEW_VIEW &&
-                  renderScheduler()}
                 {campaignEdit ? (
                   <div>
                     <GetString
-                      text="Campaign Name"
+                      text="Campaign Name*"
                       fontStyle="semibold"
                       style={{ ...globalStyles.mT20, ...globalStyles.mB8 }}
                     />
@@ -543,10 +549,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       style={{ ...globalStyles.mT20 }}
                     />
                     <GetString
-                      text={
-                        campaignByIdResponse?.data?.data?.campaignName ??
-                        'Campaign name appears here'
-                      }
+                      text={campaignName ?? 'Campaign name appears here'}
                       fontStyle="regular"
                       fontSize="12px"
                       style={{ ...globalStyles.mT2_5 }}
@@ -554,204 +557,221 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   </>
                 )}
 
+                {activeScreen === ActiveCampaignView.PREVIEW_VIEW &&
+                  renderScheduler()}
+
                 {campaignEdit ? (
                   <>
                     <GetString
-                      text="Template Details"
+                      text="Campaign Template"
                       fontStyle="semibold"
                       style={globalStyles.mT20}
                     />
+
+                    {selectedProductView === 'LIST' &&
+                      activeScreen !== ActiveCampaignView.PREVIEW_VIEW && (
+                        <>
+                          <GetString
+                            text="Upload relevant campaign image*"
+                            fontStyle="regular"
+                            style={{
+                              ...globalStyles.font12,
+                              lineHeight: '17px',
+                              ...globalStyles.mT2,
+                            }}
+                          />
+                          {renderUploadButton()}
+                          <div
+                            style={{
+                              ...theme.fontConfig.regular,
+                              ...(campaignEdit ? { color: '#8C8C8C' } : {}),
+                              ...globalStyles.font12,
+                              ...globalStyles.mT2_5,
+                            }}
+                          >
+                            {Strings.CAMPAIGN_FILE_FORMAT_TEXT}
+                          </div>
+                        </>
+                      )}
+
                     <GetString
                       text="Select the values required for the message"
                       fontSize="12px"
                       fontColor="#8C8C8C"
                       style={{ ...globalStyles.mT2_5 }}
                     />
+
                     {selectedTemplate?.messages?.map((item, index) => {
                       const selectedItem = item;
-                      return item?.id === CampaignMessage.CUSTOM_MESSAGE ? (
-                        <Box
-                          key={item?.msgId || index} // Ensure a unique key for React
-                          sx={{
-                            position: 'relative',
-                            width: '100%',
-                            maxWidth: '100%',
-                            marginTop: '12px',
-                          }}
-                        >
-                          <TextField
-                            variant="outlined"
-                            InputLabelProps={{
-                              style: { fontSize: 14, lineHeight: '17px' },
-                            }}
-                            value={
-                              item?.value === 'custom_message'
-                                ? ``
-                                : item?.value
-                            }
-                            onChange={(e) => {
-                              const updatedData =
-                                selectedTemplate?.messages?.map((x) => {
-                                  // Match by msgId to ensure correct update
-                                  if (x?.msgId === item?.msgId) {
-                                    return {
-                                      ...x,
-                                      value: e.target.value,
-                                    };
-                                  }
-                                  return x;
-                                });
-                              setData(updatedData ?? []);
-                            }}
-                            className="text-input"
-                            InputProps={{
-                              endAdornment: (
-                                <span
-                                  style={{
-                                    pointerEvents: 'auto',
-                                    marginLeft: '8px',
-                                    cursor: 'pointer',
-                                  }}
-                                  onClick={(event) =>
-                                    handleDropdownClick(index, event)
-                                  }
-                                >
-                                  <img src={SHARED_SVGS.DownArrow} />
-                                </span>
-                              ),
-                              className: 'comms-font-size-regular',
-                              sx: {
-                                fontSize: 14,
-                                color: '#1F1F1F',
-                                height: '42px',
-                                ...theme.fontConfig.regular,
-                              },
-                            }}
-                            placeholder={`Enter {{${index + 1}}}`}
-                            fullWidth
-                            sx={CustomTextFieldProps}
-                          />
-
-                          <Menu
-                            anchorEl={anchorEls[index]}
-                            open={Boolean(anchorEls[index])}
-                            onClose={() => handleDropdownClose(index)}
-                            transformOrigin={{
-                              vertical: 'top',
-                              horizontal: 'right',
-                            }}
-                            PaperProps={{
-                              style: {
-                                minWidth: '27.7%',
-                                maxWidth: '27.7%',
-                                fontSize: 13,
-                                height: 'auto',
-                                maxHeight: '378px',
-                                overflowY: 'auto',
-                                marginTop: 14,
-                                marginLeft: 32,
-                              },
+                      return (
+                        <>
+                          <div
+                            style={{
+                              ...globalStyles.displayFlex,
+                              ...globalStyles.flexRowAlCenter,
                             }}
                           >
-                            {Object.values(CampaignMessage)?.map(
-                              (option, optionIndex) => (
-                                <MenuItem
-                                  key={optionIndex}
-                                  onClick={() =>
-                                    handleMenuItemClick(index, option, item)
-                                  }
-                                >
-                                  {convertCamelCaseToRegularCase(option)}
-                                </MenuItem>
-                              )
-                            )}
-                          </Menu>
-                        </Box>
-                      ) : (
-                        <Select
-                          key={item?.msgId || index} // Unique key for Select
-                          labelId={`Enter {{${index + 1}}}`}
-                          value={
-                            item?.value === 'custom_message' ? `` : item?.value
-                          }
-                          onChange={(e) => {
-                            const updatedData = selectedTemplate?.messages?.map(
-                              (x) => {
-                                // Match by msgId for updates
-                                if (x?.msgId === item?.msgId) {
-                                  return {
-                                    ...x,
-                                    id: e.target.value,
-                                    value:
-                                      e.target.value ===
-                                      CampaignMessage.CUSTOM_MESSAGE
-                                        ? ''
-                                        : e.target.value,
-                                  };
-                                }
-                                return x;
-                              }
-                            );
-
-                            setData(updatedData ?? []);
-                          }}
-                          className="text-input"
-                          input={
-                            <OutlinedInput
-                              label={`Enter {{${index + 1}}}`}
-                              sx={{ fontSize: 13, color: '#8C8C8C' }}
-                              placeholder={`Enter {{${index + 1}}}`}
+                            <GetString
+                              text={`{{${index + 1}}}*`}
+                              fontSize="14px"
+                              style={{ ...globalStyles.mR8, minWidth: 32 }}
                             />
-                          }
-                          onOpen={() => handleOpen(index)}
-                          onClose={() => handleClose(index)}
-                          MenuProps={{
-                            PaperProps: {
-                              style: {
-                                minWidth: '27.7%',
-                                maxWidth: '27.7%',
-                                fontSize: 13,
-                                maxHeight: 378,
-                              },
-                            },
-                            sx: {
-                              fontSize: 14,
-                              color: '#1F1F1F',
-                              height: '42px',
-                              ...theme.fontConfig.regular,
-                            },
-                          }}
-                          IconComponent={(props) => (
-                            <span
-                              {...props}
-                              style={{
-                                cursor: 'pointer',
-                                marginRight: 7,
-                                ...(openStates[index] ? { marginTop: -8 } : {}),
+                            <Select
+                              key={item?.msgId || index} // Unique key for Select
+                              labelId={`Enter {{${index + 1}}}`}
+                              value={
+                                Object.values(CampaignMessage)?.includes(
+                                  item?.value as CampaignMessage
+                                )
+                                  ? item?.value
+                                  : item?.id === CampaignMessage.CUSTOM_MESSAGE
+                                  ? CampaignMessage.CUSTOM_MESSAGE
+                                  : ''
+                              }
+                              placeholder={`Select`}
+                              onChange={(e) => {
+                                const updatedData =
+                                  selectedTemplate?.messages?.map((x) => {
+                                    // Match by msgId for updates
+                                    if (x?.msgId === item?.msgId) {
+                                      return {
+                                        ...x,
+                                        id: e.target.value,
+                                        value:
+                                          e.target.value ===
+                                          CampaignMessage.CUSTOM_MESSAGE
+                                            ? ''
+                                            : e.target.value,
+                                      };
+                                    }
+                                    return x;
+                                  });
+                                setData(updatedData ?? []);
+                              }}
+                              displayEmpty
+                              renderValue={(selected) =>
+                                !_.isEmpty(item?.id) ? (
+                                  convertCamelCaseToRegularCase(selected) // Selected value
+                                ) : (
+                                  <span style={{ color: '#8C8C8C' }}>
+                                    Select
+                                  </span>
+                                )
+                              }
+                              input={
+                                <OutlinedInput
+                                  notched={false}
+                                  sx={{ fontSize: 13, color: '#8C8C8C' }}
+                                  placeholder="Select"
+                                />
+                              }
+                              onOpen={() => handleOpen(index)}
+                              onClose={() => handleClose(index)}
+                              className="text-input"
+                              MenuProps={{
+                                PaperProps: {
+                                  style: {
+                                    minWidth: '25%',
+                                    maxWidth: '25%',
+                                    fontSize: 13,
+                                    maxHeight: 378,
+                                  },
+                                },
+                              }}
+                              IconComponent={(props) => (
+                                <span
+                                  {...props}
+                                  style={{
+                                    cursor: 'pointer',
+                                    marginRight: 7,
+                                    ...(openStates[index]
+                                      ? { marginTop: -8 }
+                                      : {}),
+                                  }}
+                                >
+                                  <img
+                                    src={SHARED_SVGS.DownArrow}
+                                    alt="dropdown-icon"
+                                  />
+                                </span>
+                              )}
+                              sx={{
+                                minWidth: '90.2%',
+                                maxWidth: '90.2%',
+                                zIndex: 99999,
+                                borderRadius: '6px',
+                                fontSize: 14,
+                                height: '42px',
+                                marginTop: '12px',
                               }}
                             >
-                              <img
-                                src={SHARED_SVGS.DownArrow}
-                                alt="dropdown-icon"
+                              {Object.values(CampaignMessage)
+                                ?.filter(
+                                  (x) =>
+                                    !selectedTemplate?.messages
+                                      ?.filter(
+                                        (y) =>
+                                          (y?.value as CampaignMessage.CUSTOM_MESSAGE) !==
+                                          CampaignMessage.CUSTOM_MESSAGE
+                                      )
+                                      ?.map((z) => z?.value)
+                                      ?.includes(x)
+                                )
+                                ?.map((option) => (
+                                  <MenuItem key={option} value={option}>
+                                    {convertCamelCaseToRegularCase(option)}
+                                  </MenuItem>
+                                ))}
+                            </Select>
+                          </div>
+
+                          {item?.id === CampaignMessage.CUSTOM_MESSAGE && (
+                            <Box
+                              key={item?.msgId || index} // Ensure a unique key for React
+                              sx={{
+                                position: 'relative',
+                                width: '90.2%',
+                                maxWidth: '90.2%',
+                                marginLeft: '40px',
+                                marginTop: '12px',
+                              }}
+                              ref={textFieldWrapperRef}
+                            >
+                              <TextField
+                                value={item?.value}
+                                InputLabelProps={{
+                                  style: { fontSize: 14, lineHeight: '17px' },
+                                }}
+                                onChange={(e) => {
+                                  const updatedData =
+                                    selectedTemplate?.messages?.map((x) => {
+                                      // Match by msgId to ensure correct update
+                                      if (x?.msgId === item?.msgId) {
+                                        return {
+                                          ...x,
+                                          value: e.target.value,
+                                        };
+                                      }
+                                      return x;
+                                    });
+                                  setData(updatedData ?? []);
+                                }}
+                                InputProps={{
+                                  sx: {
+                                    fontSize: 14,
+                                    color: '#1F1F1F',
+                                    height: '42px',
+                                  },
+                                }}
+                                placeholder={`Enter Text`}
+                                variant="outlined"
+                                fullWidth
+                                className="text-input"
+                                sx={CustomTextFieldProps}
                               />
-                            </span>
+                            </Box>
                           )}
-                          sx={{
-                            minWidth: '100%',
-                            maxWidth: '100%',
-                            zIndex: 99999,
-                            borderRadius: '6px',
-                            fontSize: 14,
-                            height: '42px',
-                            marginTop: '12px',
-                          }}
-                        >
-                          {Object.values(CampaignMessage)?.map((option) => (
-                            <MenuItem key={option} value={option}>
-                              {convertCamelCaseToRegularCase(option)}
-                            </MenuItem>
-                          ))}
-                        </Select>
+                        </>
                       );
                     })}
                   </>
@@ -763,11 +783,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       fontSize="12px"
                       fontColor={'#8C8C8C'}
                       style={{ ...globalStyles.mT20 }}
-                    />
-                    <GetString
-                      text={`🏠 ${workspace?.spaceName}`}
-                      fontStyle="semibold"
-                      style={{ ...globalStyles.mT4 }}
                     />
                     {processText(
                       {
@@ -1345,7 +1360,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   ? _.isEmpty(timings.startDate)
                     ? 'Publish Now'
                     : 'Save & Schedule'
-                  : 'Proceed to Select Products'}
+                  : 'Proceed to Products'}
+
+                {activeScreen !== ActiveCampaignView.PREVIEW_VIEW && (
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 4, marginTop: 3 }}
+                  />
+                )}
               </div>
             </div>
           </>

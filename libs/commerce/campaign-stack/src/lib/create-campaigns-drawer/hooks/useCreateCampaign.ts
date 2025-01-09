@@ -58,6 +58,7 @@ const campaignInitialState: CampaignDataProps = {
   fileError: false,
   publishNow: false,
   whatsAddEnabled: false,
+  scheduleEnable: false,
   messages: [],
   AddId: '',
   postId: '',
@@ -302,6 +303,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         AddId: data_?.adId,
         postId: data_?.postId,
         whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
+        scheduleEnable:
+          !_.isEmpty(data_.startDate) && !_.isEmpty(data_.endDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
           ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
@@ -381,6 +384,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         postId: '',
         AddId: '',
         whatsAddEnabled: false,
+        scheduleEnable: false,
         startDate: '',
         endDate: '',
         startTime: '',
@@ -436,6 +440,14 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const onClickPublish = async (publishedNow: boolean) => {
     const formData = new FormData();
 
+    const campaignBody = campaignData?.template?.components?.find(
+      (x) => x?.type === 'BODY'
+    );
+    const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
+    const campaignDescription = bodyTextValues?.find(
+      (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
+    ) ?? '--';
+
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
       actionType === CampaignActionType.CREATE_CAMPAIGN
@@ -443,28 +455,31 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
       formData.append('name', campaignData?.campaignName);
-      formData.append('description', messages?.[1]);
-      formData.append('type', campaignData?.campaignType);
-      if (!_.isEmpty(campaignData?.startDate)) {
-        formData.append(
-          'startDate',
-          `${campaignData?.startDate?.format('YYYY-MM-DD')} ${
-            !_.isEmpty(campaignData?.startTime)
-              ? campaignData?.startTime?.format('HH:mm:ss')
-              : '00:00:00'
-          }` || ''
-        );
-      }
 
-      if (!_.isEmpty(campaignData?.endDate)) {
-        formData.append(
-          'endDate',
-          `${campaignData?.endDate?.format('YYYY-MM-DD')} ${
-            !_.isEmpty(campaignData?.endTime)
-              ? campaignData?.endTime?.format('HH:mm:ss')
-              : '00:00:00'
-          }` || ''
-        );
+      formData.append('type', campaignData?.campaignType);
+
+      if (campaignData?.scheduleEnable) {
+        if (!_.isEmpty(campaignData?.startDate)) {
+          formData.append(
+            'startDate',
+            `${campaignData?.startDate?.format('YYYY-MM-DD')} ${
+              !_.isEmpty(campaignData?.startTime)
+                ? campaignData?.startTime?.format('HH:mm:ss')
+                : '00:00:00'
+            }` || ''
+          );
+        }
+
+        if (!_.isEmpty(campaignData?.endDate)) {
+          formData.append(
+            'endDate',
+            `${campaignData?.endDate?.format('YYYY-MM-DD')} ${
+              !_.isEmpty(campaignData?.endTime)
+                ? campaignData?.endTime?.format('HH:mm:ss')
+                : '00:00:00'
+            }` || ''
+          );
+        }
       }
 
       formData.append('template', JSON.stringify(campaignData?.template));
@@ -593,6 +608,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
           })
         );
       }
+      cancelUpload();
     }
   }, [createCampaignResponse]);
 

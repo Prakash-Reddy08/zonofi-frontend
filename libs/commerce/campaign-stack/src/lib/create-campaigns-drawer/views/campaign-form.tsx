@@ -1,10 +1,6 @@
 import React, { useContext, useRef, useState } from 'react';
 import { ImageUpload } from './image-upload';
-import {
-  GetString,
-  ZoDatePicker,
-  ZoTimePicker,
-} from '@zonofi/zo-components';
+import { GetString, ZoDatePicker, ZoTimePicker } from '@zonofi/zo-components';
 import {
   InputText,
   SHARED_SVGS,
@@ -65,16 +61,13 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   actionType,
 }) => {
   const { theme } = useContext(ThemeContext);
-
+  const textFieldWrapperRef = useRef<HTMLDivElement | null>(null);
   const [anchorEls, setAnchorEls] = useState<DropdownOptions>({});
-
-  const handleDropdownClick = (index: number, event: any) => {
-    setAnchorEls((prev) => ({ ...prev, [index]: event.currentTarget }));
-  };
 
   const handleDropdownClose = (index: number) => {
     setAnchorEls((prev) => ({ ...prev, [index]: null }));
   };
+
   const [openStates, setOpenStates] = useState<boolean[]>(
     campaignData?.messages?.map(() => false) || []
   );
@@ -90,6 +83,15 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     updatedStates[index] = false;
     setOpenStates(updatedStates);
   };
+
+  React.useEffect(() => {
+    if (textFieldWrapperRef.current) {
+      const input = textFieldWrapperRef.current.querySelector('input'); // Find the input element
+      if (input) {
+        input.focus(); // Focus the input element directly
+      }
+    }
+  }, [campaignData?.messages]);
 
   const handleMenuItemClick = (
     index: number,
@@ -287,22 +289,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       {/* <GetString text="Campaign Details" fontStyle="semibold" /> */}
       <div className="campaign-form">
         <div className="campaign-form-card">
-          {campaignData.productView === 'LIST' && (
-            <>
-              <GetString text="Campaign Image*" fontStyle="semibold" />
-              <GetString
-                text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
-                fontSize="12px"
-                fontColor="#8C8C8C"
-              />
-              {renderUploadButton()}
-
-              {/* <GetString
-                text=""
-                fontStyle="semibold"
-              /> */}
-            </>
-          )}
           <GetString
             text="Campaign Name"
             fontStyle="semibold"
@@ -320,163 +306,188 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         </div>
         <div className="campaign-form-card">
           <GetString text="Template Details" fontStyle="semibold" />
+          {campaignData.productView === 'LIST' && (
+            <>
+              <GetString
+                text="Upload relevant campaign image*"
+                fontStyle="regular"
+              />
+              {renderUploadButton()}
+              <GetString
+                text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
+                fontSize="12px"
+                fontColor="#8C8C8C"
+              />
+            </>
+          )}
+
           <GetString
             text="Select the values required for the message"
             fontSize="12px"
-            fontColor="#8C8C8C"
           />
           {campaignData?.messages?.map((item, index) => {
             const selectedItem = item;
-            return item?.id === CampaignMessage.CUSTOM_MESSAGE ? (
-              <Box
-                key={item?.msgId || index} // Ensure a unique key for React
-                sx={{ position: 'relative', width: '100%', maxWidth: '100%' }}
-              >
-                <TextField
-                  value={item?.value === 'custom_message' ? `` : item?.value}
-                  InputLabelProps={{
-                    style: { fontSize: 14, lineHeight: '17px' },
-                  }}
-                  onChange={(e) => {
-                    const updatedData = campaignData?.messages?.map((x) => {
-                      // Match by msgId to ensure correct update
-                      if (x?.msgId === item?.msgId) {
-                        return {
-                          ...x,
-                          value: e.target.value,
-                        };
-                      }
-                      return x;
-                    });
-                    setData(updatedData ?? []);
-                    onChange('messages', updatedData);
-                  }}
-                  InputProps={{
-                    endAdornment: (
-                      <span
-                        style={{
-                          pointerEvents: 'auto',
-                          marginLeft: '8px',
-                          cursor: 'pointer',
-                        }}
-                        onClick={(event) => handleDropdownClick(index, event)}
-                      >
-                        <img src={SHARED_SVGS.DownArrow} />
-                      </span>
-                    ),
-                    sx: { fontSize: 14, color: '#1F1F1F', height: '42px' },
-                  }}
-                  placeholder={`Enter {{${index + 1}}}`}
-                  variant="outlined"
-                  fullWidth
-                  className="text-input"
-                  sx={CustomTextFieldProps}
-                />
 
-                <Menu
-                  anchorEl={anchorEls[index]}
-                  open={Boolean(anchorEls[index])}
-                  onClose={() => handleDropdownClose(index)}
-                  transformOrigin={{
-                    vertical: 'top',
-                    horizontal: 'right',
-                  }}
-                  PaperProps={{
-                    style: {
-                      minWidth: '27.7%',
-                      maxWidth: '27.7%',
-                      fontSize: 13,
-                      height: 'auto',
-                      maxHeight: '378px',
-                      overflowY: 'auto',
-                      marginTop: 14,
-                      marginLeft: 32,
-                    },
+            return (
+              <>
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
                   }}
                 >
-                  {Object.values(CampaignMessage)?.map(
-                    (option, optionIndex) => (
-                      <MenuItem
-                        key={optionIndex}
-                        onClick={() => handleMenuItemClick(index, option, item)}
-                      >
-                        {convertCamelCaseToRegularCase(option)}
-                      </MenuItem>
-                    )
-                  )}
-                </Menu>
-              </Box>
-            ) : (
-              <Select
-                key={item?.msgId || index} // Unique key for Select
-                labelId={`Enter {{${index + 1}}}`}
-                value={item?.value === 'custom_message' ? `` : item?.value}
-                onChange={(e) => {
-                  const updatedData = campaignData?.messages?.map((x) => {
-                    // Match by msgId for updates
-                    if (x?.msgId === item?.msgId) {
-                      return {
-                        ...x,
-                        id: e.target.value,
-                        value:
-                          e.target.value === CampaignMessage.CUSTOM_MESSAGE
-                            ? ''
-                            : e.target.value,
-                      };
-                    }
-                    return x;
-                  });
-
-                  setData(updatedData ?? []);
-                  onChange('messages', updatedData);
-                }}
-                input={
-                  <OutlinedInput
-                    label={`Enter {{${index + 1}}}`}
-                    sx={{ fontSize: 13, color: '#8C8C8C' }}
-                    placeholder={`Enter {{${index + 1}}}`}
+                  <GetString
+                    text={`{{${index + 1}}}*`}
+                    fontSize="14px"
+                    style={{ ...globalStyles.mR8, minWidth: 32 }}
                   />
-                }
-                onOpen={() => handleOpen(index)}
-                onClose={() => handleClose(index)}
-                className="text-input"
-                MenuProps={{
-                  PaperProps: {
-                    style: {
-                      minWidth: '27.7%',
-                      maxWidth: '27.7%',
-                      fontSize: 13,
-                      maxHeight: 378,
-                    },
-                  },
-                }}
-                IconComponent={(props) => (
-                  <span
-                    {...props}
-                    style={{
-                      cursor: 'pointer',
-                      marginRight: 7,
-                      ...(openStates[index] ? { marginTop: -8 } : {}),
+                  <Select
+                    key={item?.msgId || index} // Unique key for Select
+                    labelId={`Enter {{${index + 1}}}`}
+                    value={
+                      Object.values(CampaignMessage)?.includes(
+                        item?.value as CampaignMessage
+                      )
+                        ? item?.value
+                        : item?.id === CampaignMessage.CUSTOM_MESSAGE
+                        ? CampaignMessage.CUSTOM_MESSAGE
+                        : ''
+                    }
+                    placeholder={`Select`}
+                    onChange={(e) => {
+                      const updatedData = campaignData?.messages?.map((x) => {
+                        // Match by msgId for updates
+                        if (x?.msgId === item?.msgId) {
+                          return {
+                            ...x,
+                            id: e.target.value,
+                            value:
+                              e.target.value === CampaignMessage.CUSTOM_MESSAGE
+                                ? ''
+                                : e.target.value,
+                          };
+                        }
+                        return x;
+                      });
+                      setData(updatedData ?? []);
+                      onChange('messages', updatedData);
+                    }}
+                    displayEmpty
+                    renderValue={(selected) =>
+                      !_.isEmpty(item?.id) ? (
+                        convertCamelCaseToRegularCase(selected) // Selected value
+                      ) : (
+                        <span style={{ color: '#8C8C8C' }}>Select</span>
+                      )
+                    }
+                    input={
+                      <OutlinedInput
+                        notched={false}
+                        sx={{ fontSize: 13, color: '#8C8C8C' }}
+                        placeholder="Select"
+                      />
+                    }
+                    onOpen={() => handleOpen(index)}
+                    onClose={() => handleClose(index)}
+                    className="text-input"
+                    MenuProps={{
+                      PaperProps: {
+                        style: {
+                          minWidth: '25%',
+                          maxWidth: '25%',
+                          fontSize: 13,
+                          maxHeight: 378,
+                        },
+                      },
+                    }}
+                    IconComponent={(props) => (
+                      <span
+                        {...props}
+                        style={{
+                          cursor: 'pointer',
+                          marginRight: 7,
+                          ...(openStates[index] ? { marginTop: -8 } : {}),
+                        }}
+                      >
+                        <img src={SHARED_SVGS.DownArrow} alt="dropdown-icon" />
+                      </span>
+                    )}
+                    sx={{
+                      minWidth: '90.2%',
+                      maxWidth: '90.2%',
+                      zIndex: 99999,
+                      borderRadius: '6px',
+                      fontSize: 14,
+                      height: '42px',
                     }}
                   >
-                    <img src={SHARED_SVGS.DownArrow} alt="dropdown-icon" />
-                  </span>
+                    {Object.values(CampaignMessage)
+                      ?.filter(
+                        (x) =>
+                          !campaignData?.messages
+                            ?.filter(
+                              (y) =>
+                                (y?.value as CampaignMessage.CUSTOM_MESSAGE) !==
+                                CampaignMessage.CUSTOM_MESSAGE
+                            )
+                            ?.map((z) => z?.value)
+                            ?.includes(x)
+                      )
+                      ?.map((option) => (
+                        <MenuItem key={option} value={option}>
+                          {convertCamelCaseToRegularCase(option)}
+                        </MenuItem>
+                      ))}
+                  </Select>
+                </div>
+
+                {item?.id === CampaignMessage.CUSTOM_MESSAGE && (
+                  <Box
+                    key={item?.msgId || index} // Ensure a unique key for React
+                    sx={{
+                      position: 'relative',
+                      width: '90.2%',
+                      maxWidth: '90.2%',
+                      marginLeft: '40px',
+                    }}
+                    ref={textFieldWrapperRef}
+                  >
+                    <TextField
+                      autoFocus
+                      value={item?.value}
+                      InputLabelProps={{
+                        style: { fontSize: 14, lineHeight: '17px' },
+                      }}
+                      onChange={(e) => {
+                        const updatedData = campaignData?.messages?.map((x) => {
+                          // Match by msgId to ensure correct update
+                          if (x?.msgId === item?.msgId) {
+                            return {
+                              ...x,
+                              value: e.target.value,
+                            };
+                          }
+                          return x;
+                        });
+                        setData(updatedData ?? []);
+                        onChange('messages', updatedData);
+                      }}
+                      InputProps={{
+                        sx: {
+                          fontSize: 14,
+                          color: '#1F1F1F',
+                          height: '42px',
+                        },
+                      }}
+                      placeholder={`Enter Text`}
+                      variant="outlined"
+                      fullWidth
+                      className="text-input"
+                      sx={CustomTextFieldProps}
+                    />
+                  </Box>
                 )}
-                sx={{
-                  minWidth: '100%',
-                  maxWidth: '100%',
-                  zIndex: 99999,
-                  borderRadius: '6px',
-                  fontSize: 14,
-                  height: '42px',
-                }}
-              >
-                {Object.values(CampaignMessage)?.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {convertCamelCaseToRegularCase(option)}
-                  </MenuItem>
-                ))}
-              </Select>
+              </>
             );
           })}
         </div>

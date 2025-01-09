@@ -20,6 +20,7 @@ interface OrderDetailsFooterProps {
   ) => void;
   isSubmitOrder?: boolean;
   isCancelOrder: boolean;
+  isAcceptOrder?: boolean;
   onShowOrderSummary: () => void;
   onShowCancelOrder: () => void;
   isSuccessButtonLoading?: boolean;
@@ -31,6 +32,7 @@ export const OrderDetailsFooter: React.FC<OrderDetailsFooterProps> = ({
   onSubmitOrder,
   onOpenDiscountModal,
   isSubmitOrder,
+  isAcceptOrder,
   isCancelOrder,
   onShowOrderSummary,
   onShowCancelOrder,
@@ -59,14 +61,16 @@ export const OrderDetailsFooter: React.FC<OrderDetailsFooterProps> = ({
         {isCancelOrder && (
           <CancelOrderButton onShowCancelOrder={onShowCancelOrder} />
         )}
-        <AcceptOrSubmitButton
-          netOrderValue={netOrderValue}
-          isSubmitOrder={isSubmitOrder}
-          onAcceptOrder={onAcceptOrder}
-          onSubmitOrder={onSubmitOrder}
-          isShowNetOrderValue={!isSuccessButtonLoading && !isCancelOrder}
-          isSuccessButtonLoading={isSuccessButtonLoading}
-        />
+        {(isAcceptOrder || isSubmitOrder) && (
+          <AcceptOrSubmitButton
+            netOrderValue={netOrderValue}
+            isSubmitOrder={isSubmitOrder}
+            onAcceptOrder={onAcceptOrder}
+            onSubmitOrder={onSubmitOrder}
+            isShowNetOrderValue={!isSuccessButtonLoading && !isCancelOrder}
+            isSuccessButtonLoading={isSuccessButtonLoading}
+          />
+        )}
       </View>
     </LinearGradient>
   );

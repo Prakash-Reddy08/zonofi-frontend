@@ -823,3 +823,21 @@ export interface GetCartSummaryResponse {
   totalOrderValue: number;
   grossOrderNumber: number;
 }
+
+export interface DeleteLinesRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    customerId: string;
+    sellerWorkspaceId: string;
+    lines: DeletedLine[];
+    importSource?: string;
+    poFileId?: string;
+  };
+}
+
+export interface DeletedLine {
+  orderId: number;
+  orderLineId?: number;
+}

@@ -111,6 +111,8 @@ export const useChatActionCreateCampaign = () => {
   const [postId, setPostId] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
   const [dateError, setDateError] = useState<string>('');
+  const textFieldWrapperRef = useRef<HTMLDivElement | null>(null);
+  const [scheduleEnable, setScheduleEnable] = useState(false);
   const [timings, setTimings] = useState<{
     startDate: any;
     startTime: any;
@@ -311,6 +313,7 @@ export const useChatActionCreateCampaign = () => {
       endTime: '',
     });
     setWhatsAddEnabled(false);
+    setScheduleEnable(false);
     setPostId('');
     setAddId('');
     setSelectedCampaignType('ORDER');
@@ -405,6 +408,10 @@ export const useChatActionCreateCampaign = () => {
       (data?.adId && !_.isEmpty(data?.adId))
     ) {
       setWhatsAddEnabled(true);
+    }
+
+    if (!_.isEmpty(data?.startDate) && !_.isEmpty(data?.endDate)) {
+      setScheduleEnable(true)
     }
 
     setFileData({
@@ -617,9 +624,17 @@ export const useChatActionCreateCampaign = () => {
     varient: string
   ) => {
     const formData = new FormData();
+
+    const campaignBody = selectedTemplate?.template?.components?.find(
+      (x) => x?.type === 'BODY'
+    );
+    const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
+    const campaignDescription = bodyTextValues?.find(
+      (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
+    ) ?? '--';;
+
     const messages = selectedTemplate?.messages?.map((x) => x?.value) ?? [];
     formData.append('name', campaignName);
-    formData.append('description', messages?.[1]);
     formData.append('template', JSON.stringify(selectedTemplate?.template));
     if (varient === 'product' || type === 'create') {
       const productIds = selectedProductIds?.filter(
@@ -652,26 +667,29 @@ export const useChatActionCreateCampaign = () => {
       formData.append('adId', addId || '');
       formData.append('postId', postId || '');
     }
-    if (!_.isEmpty(timings?.startDate)) {
-      formData.append(
-        'startDate',
-        `${timings?.startDate?.format('YYYY-MM-DD')} ${
-          !_.isEmpty(timings?.startTime)
-            ? timings?.startTime?.format('HH:mm:ss')
-            : '00:00:00'
-        }` || ''
-      );
-    }
 
-    if (!_.isEmpty(timings?.endDate)) {
-      formData.append(
-        'endDate',
-        `${timings?.endDate?.format('YYYY-MM-DD')} ${
-          !_.isEmpty(timings?.endTime)
-            ? timings?.endTime?.format('HH:mm:ss')
-            : '00:00:00'
-        }` || ''
-      );
+    if (scheduleEnable) {
+      if (!_.isEmpty(timings?.startDate)) {
+        formData.append(
+          'startDate',
+          `${timings?.startDate?.format('YYYY-MM-DD')} ${
+            !_.isEmpty(timings?.startTime)
+              ? timings?.startTime?.format('HH:mm:ss')
+              : '00:00:00'
+          }` || ''
+        );
+      }
+
+      if (!_.isEmpty(timings?.endDate)) {
+        formData.append(
+          'endDate',
+          `${timings?.endDate?.format('YYYY-MM-DD')} ${
+            !_.isEmpty(timings?.endTime)
+              ? timings?.endTime?.format('HH:mm:ss')
+              : '00:00:00'
+          }` || ''
+        );
+      }
     }
 
     if (sendNow) {
@@ -933,15 +951,17 @@ export const useChatActionCreateCampaign = () => {
         selectedProductView === 'LIST') ||
         selectedProductView === 'GALLERY') &&
         !_.isEmpty(campaignName) &&
+        selectedTemplate?.messages?.every((x) => !_.isEmpty(x?.value)) &&
         ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
           whatsAddEnabled === false) &&
         activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW) ||
       (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
         selectedProductIds?.length > 0) ||
       (activeScreen === ActiveCampaignView.PREVIEW_VIEW &&
-        !(!_.isEmpty(timings.startDate) && _.isEmpty(timings.endDate)) &&
-        !(!_.isEmpty(timings.endDate) && _.isEmpty(timings.startDate)) &&
-        _.isEmpty(dateError))
+        ((!(!_.isEmpty(timings.startDate) && _.isEmpty(timings.endDate)) &&
+          !(!_.isEmpty(timings.endDate) && _.isEmpty(timings.startDate)) &&
+          _.isEmpty(dateError)) ||
+          !scheduleEnable))
     );
   }, [
     fileData,
@@ -954,6 +974,7 @@ export const useChatActionCreateCampaign = () => {
     whatsAddEnabled,
     addId,
     postId,
+    selectedTemplate
   ]);
 
   const isSendEnable =
@@ -961,6 +982,7 @@ export const useChatActionCreateCampaign = () => {
       !_.isEmpty(fileData?.uri) &&
       selectedProductView === 'LIST') ||
       selectedProductView === 'GALLERY') &&
+    selectedTemplate?.messages?.every((x) => !_.isEmpty(x?.value)) &&
     _.isEmpty(dateError) &&
     ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
       whatsAddEnabled == false) &&
@@ -1122,5 +1144,8 @@ export const useChatActionCreateCampaign = () => {
     timings,
     workspace,
     dateError,
+    textFieldWrapperRef,
+    scheduleEnable,
+    setScheduleEnable,
   };
 };

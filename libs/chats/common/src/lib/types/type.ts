@@ -38,6 +38,10 @@ export type ChannelCustomType =
   | 'issuethread'
   | 'all';
 
-export type BannerTypeKeys = 'impression' | 'engaged' | 'SubmittedByCustomer';
+export type BannerTypeKeys =
+  | 'impression'
+  | 'engaged'
+  | 'order_draft'
+  | 'order_submitted';
 
 export type BannerData = Record<BannerTypeKeys, BannerProps>;

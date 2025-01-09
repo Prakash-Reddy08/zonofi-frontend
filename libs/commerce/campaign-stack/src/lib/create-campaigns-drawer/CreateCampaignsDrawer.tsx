@@ -54,6 +54,7 @@ export interface CampaignDataProps {
   AddId?: string;
   postId?: string;
   templateDescription?: string;
+  scheduleEnable?: boolean;
   startDate?: any;
   endDate?: any;
   startTime?: any;

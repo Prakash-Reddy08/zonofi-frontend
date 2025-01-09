@@ -37,6 +37,7 @@ interface useCreateCampaignProps {
   isEdit?: boolean;
   fromScreen?: string;
   publishDate?: string;
+  publishCampaignSuccess?: () => void;
 }
 
 export const useCreateCampaign = ({
@@ -44,6 +45,7 @@ export const useCreateCampaign = ({
   isEdit = false,
   fromScreen = '',
   publishDate = '',
+  publishCampaignSuccess = () => {},
 }: useCreateCampaignProps) => {
   const navigation = useNavigation();
 
@@ -223,7 +225,10 @@ export const useCreateCampaign = ({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
         campaignId: campaignId,
-        customerIds: [customerId ?? ''],
+        ...(customerId ? { customerIds: [customerId] } : {}),
+        ...(fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN
+          ? { sendAll: true }
+          : {}),
       },
     });
   };
@@ -242,6 +247,7 @@ export const useCreateCampaign = ({
             type: ErrorVariants.SUCCESS,
           })
         );
+        publishCampaignSuccess?.();
       } else {
         // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
@@ -250,7 +256,7 @@ export const useCreateCampaign = ({
       }
     } else if (publishCampaignAPIResponse.isError) {
       setSendCampaignLoader(false);
-      showErrorToast();
+      showErrorToast(publishCampaignAPIResponse?.error?.data?.message);
     }
   }, [publishCampaignAPIResponse]);
 

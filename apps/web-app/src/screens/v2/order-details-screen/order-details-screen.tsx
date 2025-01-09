@@ -122,13 +122,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
             className="order-details-footer-btn  font-primary-semibold"
             onClick={isSubmitting ? () => {} : onConfirm}
           >
-            <span>
-              {isSubmitting
-                ? 'Please wait...'
-                : isCart
-                ? 'Checkout'
-                : 'Save Changes'}
-            </span>
+            <span>{isSubmitting ? 'Please wait...' : 'Checkout'}</span>
           </div>
         </div>
       )}

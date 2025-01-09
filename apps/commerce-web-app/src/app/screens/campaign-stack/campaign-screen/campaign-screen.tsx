@@ -56,8 +56,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     successModal,
     setSuccessModal,
     campaignId,
-    actionType, 
-    setActionType
+    actionType,
+    setActionType,
   } = useCampaingScreen();
 
   const getColumnData = () => {
@@ -90,16 +90,6 @@ export const CampaignScreen: React.FC<{}> = () => {
               fontSize={14}
               fontFamily={theme.fontConfig.semiBold.fontFamily}
             />
-
-            <CustomEllipsis
-              content={item?.description}
-              maxLength={50}
-              customTextStyle={{
-                ...theme.fontConfig.regular,
-                fontSize: '12px',
-                color: '#1F1F1F',
-              }}
-            />
             <div className="campaign-screen-date-desc">
               <CustomSvg
                 svg={SHARED_SVGS.SchedulerIcon}
@@ -112,11 +102,15 @@ export const CampaignScreen: React.FC<{}> = () => {
               <GetString
                 text={`${
                   item?.startDate && !_.isEmpty(item?.startDate)
-                    ? moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format('DD MMM, hh:mm A')
+                    ? moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+                        'DD MMM, hh:mm A'
+                      )
                     : '-'
                 } to ${
                   item?.endDate && !_.isEmpty(item?.endDate)
-                    ? moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss')?.format('DD MMM YYYY hh:mm A')
+                    ? moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss')?.format(
+                        'DD MMM YYYY hh:mm A'
+                      )
                     : '-'
                 } `}
                 fontSize="12px"
@@ -187,11 +181,11 @@ export const CampaignScreen: React.FC<{}> = () => {
               item?.status === PublishStatus.PUBLISHED
                 ? kebabMenuOptions.options.map((option) => ({
                     ...option,
-                    onClick: () => option.onClick(item.id),
+                    onClick: () => option.onClick(item.id, item?.name),
                   }))
                 : kebabMenuOptions.optionsForNotPublished.map((option) => ({
                     ...option,
-                    onClick: () => option.onClick(item.id),
+                    onClick: () => option.onClick(item.id, item?.name),
                   }))
             }
             CamId={item?.id}

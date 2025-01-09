@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.82",
+  "version": "0.0.81",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -20,7 +20,7 @@
     "publish-zono-money-web:qa": "nx run web-app:compress-before-publish && node scripts/copy-files-to-s3.js qa web zono-digital",
     "publish-zono-money-web:prod": "nx run web-app:compress-before-publish && node scripts/copy-files-to-s3.js prod web zono-digital",
     "start-zono-money-web:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve web-app --configuration=development",
-    "build-zono-money-web:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build web-app --configuration=development",
+    "build-zono-money-web:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build web-app --configuration=production",
     "start-seller-web-app:qa": "npx env-cmd -f .env.seller.qa nx serve seller-web-app",
     "start-seller-web-app-pharma:dev": "npx env-cmd -f .env.seller.pharma.dev nx serve seller-web-app --configuration=development",
     "start-seller-web-app-pharma:prod": "npx env-cmd -f .env.seller.pharma.prod nx serve seller-web-app --configuration=development",
@@ -137,7 +137,11 @@
     "start-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync-electron --configuration=development",
     "build-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync-electron --configuration=development",
     "make-zo-sync-executable": "npx nx make zo-sync-electron",
-    "make-zo-sync-executable:win": "npx nx make zo-sync-electron --platform=windows --arch=x64"
+    "make-zo-sync-executable:win": "npx nx make zo-sync-electron --platform=windows --arch=x64",
+    "start-zo-sync-ui:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve zo-sync --configuration=development",
+    "build-zo-sync-ui:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build zo-sync --configuration=development",
+    "start-zo-sync-electron:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve zo-sync-electron --configuration=development",
+    "build-zo-sync-electron:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build zo-sync-electron --configuration=development"
   },
   "private": true,
   "dependencies": {

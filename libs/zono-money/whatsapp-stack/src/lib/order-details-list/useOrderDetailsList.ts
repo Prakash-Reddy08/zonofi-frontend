@@ -1,7 +1,14 @@
-import { OrderData } from '@zonofi/zono-money-helpers';
+import {
+  OrderData,
+  OrderStatusEnum,
+  WEBROUTES,
+} from '@zonofi/zono-money-helpers';
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export const useOrderDetailsList = (orderDetails: OrderData) => {
+  const navigate = useNavigate();
+
   const [quantityMap, setQuantityMap] = useState<Record<number | string, any>>(
     {}
   );
@@ -14,6 +21,22 @@ export const useOrderDetailsList = (orderDetails: OrderData) => {
       return urlObj.toString();
     } catch {
       return url;
+    }
+  };
+
+  const openProductDetails = (productVariantId: number) => {
+    if (
+      ![
+        OrderStatusEnum.ADDING_ITEMS,
+        OrderStatusEnum.DRAFT,
+        OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+      ].includes(orderDetails?.status as any)
+    ) {
+      navigate(
+        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}?hideAddToCart=true`
+      );
+    } else {
+      navigate(`${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`);
     }
   };
 
@@ -30,5 +53,10 @@ export const useOrderDetailsList = (orderDetails: OrderData) => {
     setQuantityMap({ ...quantityMapData });
   }, [orderDetails]);
 
-  return { quantityMap, setQuantityMap, getModifiedImageUrl };
+  return {
+    quantityMap,
+    setQuantityMap,
+    getModifiedImageUrl,
+    openProductDetails,
+  };
 };

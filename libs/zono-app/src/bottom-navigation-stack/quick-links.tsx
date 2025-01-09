@@ -38,7 +38,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     textStyle?: StyleProp<TextStyle>;
   }[] = [
     {
-      name: Strings.CATALOG,
+      name: Strings.PRODUCTS,
       iconName: 'CatalogIcon',
       onPress: () => {
         dispatch(updatefromSellerAction(false));

@@ -52,7 +52,8 @@ export const CatalogList: React.FC<CatalogListProps> = ({
 }) => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
-  const { quantityMap, setQuantityMap } = useCatalogList(products);
+  const { quantityMap, setQuantityMap, openProductDetails } =
+    useCatalogList(products);
 
   return (
     <>
@@ -74,6 +75,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
               <div className="catalog-list-item-info-container">
                 {showImage && (
                   <img
+                    onClick={() => openProductDetails(item?.productVariantId)}
                     src={
                       item?.productImage
                         ? item?.productImage
@@ -205,7 +207,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   </div>
                 </div>
               ) : (
-                <div
+                <button
                   className="catalog-list-item-add-to-cart font-primary-semibold"
                   onClick={item?.isLoading ? () => {} : () => onAddToCart(item)}
                 >
@@ -214,7 +216,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   ) : (
                     <span>Add</span>
                   )}
-                </div>
+                </button>
               )}
             </div>
             {item?.moqError && (

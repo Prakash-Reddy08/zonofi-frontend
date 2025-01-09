@@ -1158,6 +1158,7 @@ export interface POLineData {
   errorMessage?: string;
   poFileId?: string;
   assetUrl?: string;
+  assetUrls?: { redirectUrl: string; filename: string }[];
 }
 
 export interface PoProduct {
@@ -1698,6 +1699,7 @@ export interface UpdateOrderRequest {
     discount?: number;
     discountType?: DiscountType;
   };
+  isDispatchPOFile?: boolean;
 }
 
 export interface UpdatedLine {
@@ -2149,7 +2151,6 @@ export interface OrderDataLine {
   moqError?: boolean;
   productImage?: string;
   isLoading?: boolean;
-
 }
 
 export interface LineInOrder {
