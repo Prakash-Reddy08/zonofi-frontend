@@ -128,7 +128,7 @@ export const InvoiceScreen: React.FC<
           selectedPrincipalAccount?.spaceName || workspaceName || ''
         }
         onGoBack={() => {
-          navigation?.canGoBack && navigation?.goBack();
+          navigation?.canGoBack() && navigation?.goBack();
         }}
         onSearchClick={showSearchModal}
         onFilterClick={showFilter}

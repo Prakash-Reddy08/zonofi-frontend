@@ -52,7 +52,9 @@ export const OrderDetailsFooter: React.FC<OrderDetailsFooterProps> = ({
       {/* Order Summary Section */}
       <OrderSummarySection
         onShowOrderSummary={onShowOrderSummary}
-        isUserPermittedToEditPrice={isUserPermittedToEditPrice}
+        isUserPermittedToEditPrice={
+          isUserPermittedToEditPrice && !!(isAcceptOrder || isSubmitOrder)
+        }
         onOpenDiscountModal={onOpenDiscountModal}
       />
 
