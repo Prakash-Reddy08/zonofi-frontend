@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import {  View } from 'react-native';
 import {
   dispatch,
   showToast,
@@ -11,20 +11,17 @@ import {
 import {
   Text,
   colors,
-  Switch,
   Strings,
   MediaFile,
   globalStyles,
-  ACTUAL_WIDTH,
   GradientButton,
   HeaderWithSteps,
-  AnimatedTextInput,
   InputKeyboardType,
   CreateCampaignType,
-  AnimatedTextInputRef,
+  CampaignTrackingCTWA,
   CampaignStackNavProps,
-  TemplateComponentTypeEnum,
   CampaignTemplateBuilder,
+  TemplateComponentTypeEnum,
 } from '@zonofi/zono-app';
 import { valueRequired } from '@zonofi/common';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
@@ -44,7 +41,6 @@ export const CreateCampaignViaTemplate: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
 
-  const inputRef = useRef<AnimatedTextInputRef | null>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
   const onGoBack = () => {
@@ -143,7 +139,7 @@ export const CreateCampaignViaTemplate: React.FC<
     }
   };
 
-  const onSwitchChange = () => setIsEnabled((prev) => !prev);
+  const onCTWASwitch = () => setIsEnabled((prev) => !prev);
 
   const onCampaignTypePress = (id: number) => {
     setCampaignTypeData((prev) =>
@@ -206,110 +202,28 @@ export const CreateCampaignViaTemplate: React.FC<
             carouselPart={carouselPart}
             onMessagePartPress={() => {}}
           />
-          {/* Campaign ctwa */}
-          <View>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold10,
-                globalStyles.letterSpaceOneAndtwoTenth,
-                globalStyles.mT24,
-                globalStyles.mB12,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {Strings.CTWA}
-            </Text>
 
-            <View
-              style={[
-                globalStyles.p16,
-                globalStyles.borderRd12,
-                { backgroundColor: colors['lightTheme'].white },
-              ]}
-            >
-              <TouchableOpacity activeOpacity={0.7} onPress={onSwitchChange}>
-                <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].secondaryBlack },
-                    ]}
-                  >
-                    {Strings.TRACK_CTWA}
-                  </Text>
-                  <Switch
-                    value={isEnabled}
-                    onValueChange={onSwitchChange}
-                    defaultStyles={{
-                      bgColor: colors['lightTheme'].snowColor,
-                      headColor: colors['lightTheme'].dimGray,
-                    }}
-                    activeStyles={{
-                      bgColor: colors['lightTheme'].limeGreen,
-                      headColor: colors['lightTheme'].white,
-                    }}
-                    containerWidth={32}
-                  />
-                </View>
-                <Text
-                  style={[
-                    globalStyles.ttHovesRegular12,
-                    globalStyles.mT2,
-                    isEnabled && globalStyles.mB20,
-                    {
-                      color: colors['lightTheme'].darkGrey,
-                      maxWidth: ACTUAL_WIDTH * 0.7,
-                    },
-                  ]}
-                >
-                  {Strings.DISPLAY_PRODUCTS_PRICE}
-                </Text>
-              </TouchableOpacity>
-              {isEnabled &&
-                ctwaInputs.map((item, index) => (
-                  <AnimatedTextInput
-                    key={item.key}
-                    ref={inputRef}
-                    value={ctwaInfo[item.key]}
-                    label={` ${item.label} `}
-                    onChangeText={(text) => {
-                      setCtwaInfo((prev) => ({
-                        ...prev,
-                        [item.key]: text,
-                      }));
-                    }}
-                    onValidate={(isValid) => {
-                      if (isValid === errors[item.key]) {
-                        setErrors((prev) => ({
-                          ...prev,
-                          [item.key]: !isValid,
-                        }));
-                      }
-                    }}
-                    textInputheight={47}
-                    containerStyle={[
-                      globalStyles.width100,
-                      globalStyles.alignSelfCenter,
-                      globalStyles.height47,
-                      index !== ctwaInputs.length - 1 && globalStyles.mB20,
-                    ]}
-                    keyboardType={item.keyboardType}
-                    displayError={true}
-                    validationRules={item.validationRules}
-                    labelText={globalStyles.ttHovesMedium14.fontFamily}
-                    bordercolor={colors['lightTheme'].textSecondary}
-                    labeltextColor={colors['lightTheme'].textSecondary}
-                    textFontStyle={globalStyles.ttHovesMedium16}
-                    displayErrorTop={globalStyles.mT2}
-                    errorTextStyle={[
-                      globalStyles.ttHovesMedium12,
-                      globalStyles.textAlignLeft,
-                      { color: colors['lightTheme'].danger },
-                    ]}
-                  />
-                ))}
-            </View>
-          </View>
+          {/* Campaign ctwa */}
+          <CampaignTrackingCTWA
+            onCTWASwitch={onCTWASwitch}
+            isEnabled={isEnabled}
+            ctwaInputs={ctwaInputs}
+            ctwaInfo={ctwaInfo}
+            onCtwaInfoChangeText={(key, text) =>
+              setCtwaInfo((prev) => ({
+                ...prev,
+                [key]: text,
+              }))
+            }
+            onValidate={(key, isValid) => {
+              if (isValid === errors[key]) {
+                setErrors((prev) => ({
+                  ...prev,
+                  [key]: !isValid,
+                }));
+              }
+            }}
+          />
 
           {/* Campaign Type */}
           <CreateCampaignType
