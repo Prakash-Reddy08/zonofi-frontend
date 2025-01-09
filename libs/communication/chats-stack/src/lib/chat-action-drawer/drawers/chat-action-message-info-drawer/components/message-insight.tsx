@@ -1,13 +1,10 @@
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useMemo } from 'react';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-import {
-  getChatActionDrawer,
-  getCurrentChannel,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { COMMS_SVGS } from '../../../../assets';
+import { getChatActionDrawer, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ChatSVGS, useGetMessageData } from '@zonofi/chats-common';
 import { isString } from 'lodash';
+import { MessageEnvelope } from '@zonofi/common';
 
 interface MessageInsightProps {
   onSelectMsgState: (selectedMsgState: { id: string; title: string }) => any;
@@ -19,17 +16,15 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
   selectedMsgId,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { failedToSend } = useGetMessageData(actionDrawer?.msgEnvolope);
-  let statuses = actionDrawer?.msgEnvolope?.actions?.['status'];
-  if (
-    actionDrawer?.msgEnvolope?.actions?.['orderStatus']?.['SubmittedByCustomer']
-  ) {
+  const { msgEnvolope } = useAppSelector(getChatActionDrawer) || {};
+  const { failedToSend } = useGetMessageData(msgEnvolope as MessageEnvelope);
+  let statuses = msgEnvolope?.actions?.['status'];
+  if (msgEnvolope?.actions?.['orderStatus']?.['SubmittedByCustomer']) {
     //@ts-ignore
-    statuses = [
+    statuses = {
       ...statuses,
-      ...actionDrawer?.msgEnvolope?.actions?.['orderStatus'],
-    ];
+      ...msgEnvolope?.actions?.['orderStatus'],
+    };
   }
 
   const statusesKeys = statuses && Object.keys(statuses);
