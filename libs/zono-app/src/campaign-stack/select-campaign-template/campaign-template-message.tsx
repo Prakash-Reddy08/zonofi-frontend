@@ -2,6 +2,7 @@ import { renderTextWithLinks } from '@zonofi/chats-native';
 import { StyleSheet, TextStyle } from 'react-native';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
+import { Strings } from '../../constants';
 
 interface CampaignTemplateMessageBodyProps {
   text: string;
@@ -9,11 +10,12 @@ interface CampaignTemplateMessageBodyProps {
     regular: TextStyle;
     highlight: TextStyle;
   };
+  needInstruction?: boolean;
 }
 
 export const CampaignTemplateMessageBody: React.FC<
   CampaignTemplateMessageBodyProps
-> = ({ text, customStyles }) => {
+> = ({ text, customStyles, needInstruction = false }) => {
   if (text.length === 0) return null;
 
   // Remove asterisks
@@ -30,8 +32,10 @@ export const CampaignTemplateMessageBody: React.FC<
             <Text
               key={index}
               style={[styles.highlight, customStyles?.highlight]}
+              onPress={() => {}}
             >
               {renderTextWithLinks(part)}
+              {needInstruction && ` ${Strings.CLICK_ADD_TEXT} `}
             </Text>
           );
         } else {

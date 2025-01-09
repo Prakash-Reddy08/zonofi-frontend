@@ -237,6 +237,7 @@ export const CreateCampaignViaTemplate: React.FC<
                         regular: { ...globalStyles.ttHovesRegular16 },
                         highlight: { ...globalStyles.ttHovesRegular16 },
                       }}
+                      needInstruction
                     />
                   )}
                   {!!carouselPart?.cards?.length && (
