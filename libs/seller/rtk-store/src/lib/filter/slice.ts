@@ -7,6 +7,7 @@ import {
   Epoch,
   EpochScreenType,
   FilterInputs,
+  ImageSearchKey,
   InputItem,
   ListInputItem,
   ListInputItemOptions,
@@ -31,7 +32,6 @@ interface ClearFilter {
   defaultSortfield?: SortField;
   resetAllFilters?: boolean;
 }
-
 export interface FiltersState {
   filters: FilterInputs;
   epoch: Epoch;
@@ -40,7 +40,7 @@ export interface FiltersState {
   threadsFilters: ThreadsFitlers;
   error: string | null;
   searchKey?: string;
-  imageSearchKey?: { path: string; type: string };
+  imageSearchKey?: ImageSearchKey;
   searchKeyList?: string[];
   searchActive?: boolean;
   searchActiveScreen?: string;
@@ -489,10 +489,7 @@ export const filtersSlice = createSlice({
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
     },
-    updateImageSearchKey(
-      state,
-      action: PayloadAction<{ path: string; type: string }>
-    ) {
+    updateImageSearchKey(state, action: PayloadAction<ImageSearchKey>) {
       state.imageSearchKey = action.payload;
     },
     updateSearchKeyList(state, action: PayloadAction<string[]>) {

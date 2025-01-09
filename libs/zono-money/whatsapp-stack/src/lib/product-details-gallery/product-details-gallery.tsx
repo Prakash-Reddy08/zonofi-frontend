@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import './product-details-gallery.scss';
+import { SVGS } from '@zonofi/zono-money-design-system';
+import { useNavigate } from 'react-router-dom';
 
 interface ProductGalleryProps {
   images: string[];
@@ -7,6 +9,7 @@ interface ProductGalleryProps {
 
 export const ProductGallery: React.FC<ProductGalleryProps> = ({ images }) => {
   const [currentImage, setCurrentImage] = useState(0);
+  const navigate = useNavigate();
 
   const getModifiedImageUrl = (url: string) => {
     try {
@@ -21,8 +24,23 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({ images }) => {
 
   return (
     <div className="product-gallery">
+      <div
+        onClick={() => {
+          navigate(-1);
+        }}
+        className="back-button"
+      >
+        <img src={SVGS.LeftArrowBlack} alt="back" />
+      </div>
       <div className="main-image">
-        <img src={getModifiedImageUrl(images[currentImage])} alt="" />
+        <img
+          src={getModifiedImageUrl(images[currentImage]) || SVGS.DefaultProduct}
+          alt=""
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = SVGS.DefaultProduct;
+          }}
+        />
       </div>
 
       <div className="image-dots">

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import {
   SVGS,
@@ -18,6 +18,7 @@ import {
   CampaignProductsView,
   CampaignStackNavProps,
   useGetIsUserPermitted,
+  useCreateCampaign,
 } from '@zonofi/zono-app';
 import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -39,29 +40,17 @@ export const CampaignDetailsScreen: React.FC<
 
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
   const [headerSelectionTab, setHeaderOptions] = useState([
-    { id: 0, title: Strings.CUSTOMERS, isSelected: false },
+    { id: 0, title: Strings.CUSTOMERS, isSelected: true },
     { id: 1, title: Strings.PRODUCTS, isSelected: false },
     {
       id: 2,
       title: Strings.DETAILS,
-      isSelected: true,
+      isSelected: false,
     },
   ]);
-  const [selectedHeaderOptionId, setSelectedHeaderOptionId] = useState(2);
+  const [selectedHeaderOptionId, setSelectedHeaderOptionId] = useState(0);
 
-  useEffect(() => {
-    if (!isEmpty(metric)) {
-      setSelectedHeaderOptionId(0);
-      const updatedOptions = headerSelectionTab.map((option) =>
-        option.id === 0
-          ? { ...option, isSelected: true }
-          : { ...option, isSelected: false }
-      );
-      setHeaderOptions(updatedOptions);
-    }
-  }, [metric]);
-
-  const { campaignDetails } = useCampaignDetails(
+  const { fetchCampaignByIdApiCall, campaignDetails } = useCampaignDetails(
     campaignId,
     selectedHeaderOptionId
   );
@@ -83,12 +72,29 @@ export const CampaignDetailsScreen: React.FC<
     pageNo: customerPageNo,
     config: customerConfig,
     resetPageNo,
-  } = useCampaignCustomer(
+  } = useCampaignCustomer({
     campaignId,
     selectedHeaderOptionId,
-    !isEmpty(campaignDetails?.data?.publishedDate),
-    metric
-  );
+    isPublished: !isEmpty(campaignDetails?.data?.publishedDate),
+    metricValue: metric,
+  });
+
+  const {
+    channel,
+    onSendCampaign,
+    showLockedCustomerMsg,
+    allSendCampaignApiLoading,
+  } = useCreateCampaign({
+    campaignId: String(campaignId),
+    isEdit: false,
+    fromScreen,
+    publishDate: campaignDetails.data?.publishedDate,
+    publishCampaignSuccess: () => {
+      fetchCampaignByIdApiCall();
+    },
+  });
+
+  const { isLockedCustomer } = channel || {};
 
   // Permission Check (memoized)
   const { campaignPublish, campaignWrite } = useMemo(() => {
@@ -139,7 +145,14 @@ export const CampaignDetailsScreen: React.FC<
       navigation.canGoBack() && navigation.goBack();
     }
   };
+
   const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
+
+  const onCampaignPublishPress = () => {
+    if (isLockedCustomer) {
+      showLockedCustomerMsg();
+    } else onSendCampaign();
+  };
 
   return (
     <View
@@ -193,11 +206,11 @@ export const CampaignDetailsScreen: React.FC<
         />
       ) : (
         <CampaignDetailsView
-          campaignId={campaignId}
+          isAdmin={isAdmin}
           campaignPublish={campaignPublish}
           campaignDetails={campaignDetails}
-          isAdmin={isAdmin}
-          fromScreen={fromScreen}
+          showLoader={allSendCampaignApiLoading}
+          onCampaignPublishPress={onCampaignPublishPress}
         />
       )}
 

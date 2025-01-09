@@ -127,40 +127,69 @@ export const useChannelCreation = ({
       });
     }
   }, [inviteId, workspaceId]);
-  const findFolder = useCallback(
+
+  const findTopmostParent = useCallback(
     (folderId: string, folders: Folder[]): Folder | undefined => {
-      for (const folder of folders) {
-        if (folder.id === folderId) {
-          return folder;
-        }
-        if (folder.subFolders) {
-          const found: Folder | undefined = findFolder(
-            folderId,
-            folder.subFolders
-          );
-          if (found) {
-            return found;
+      const findDirectParent = (
+        targetId: string,
+        currentFolders: Folder[]
+      ): Folder | undefined => {
+        for (const folder of currentFolders) {
+          if (folder.subFolders) {
+            const found = folder.subFolders.find((x) => x.id === targetId);
+            if (found) {
+              return folder;
+            }
+            const foundInChildren = findDirectParent(
+              targetId,
+              folder.subFolders
+            );
+            if (foundInChildren) {
+              return foundInChildren;
+            }
           }
         }
-      }
+        return undefined;
+      };
+
+      const findTopmost = (currentId: string): Folder | undefined => {
+        const parent = findDirectParent(currentId, folders);
+        if (!parent) {
+          return folders.find((f) => f.id === currentId);
+        }
+        if (parent.parentId === null) {
+          return parent;
+        }
+        return findTopmost(parent.id);
+      };
+
+      return findTopmost(folderId);
     },
     []
   );
+
   useEffect(() => {
     if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
       if (folderId) {
-        const section = findFolder(
+        const parentFolder = findTopmostParent(
           folderId,
-          getChannelsAPIResponse.data.folders
+          getChannelsAPIResponse.data.folders || []
         );
-        setFolderOptions(prepareFolderOptions(section?.subFolders || []));
+        if (parentFolder) {
+          setFolderOptions(prepareFolderOptions([parentFolder]));
+        }
       } else {
         setFolderOptions(
           prepareFolderOptions(getChannelsAPIResponse.data.folders || [])
         );
       }
     }
-  }, [getChannelsAPIResponse, prepareFolderOptions]);
+  }, [
+    findTopmostParent,
+    folderId,
+    getChannelsAPIResponse,
+    prepareFolderOptions,
+  ]);
   useEffect(() => {
     if (createFolderAPIResponse.isSuccess) {
       getChannelsAPI({
@@ -170,7 +199,7 @@ export const useChannelCreation = ({
         inviteId,
       });
     }
-  }, [createFolderAPIResponse, inviteId, workspaceId]);
+  }, [createFolderAPIResponse, getChannelsAPI, inviteId, workspaceId]);
 
   return {
     handleFolderChange,

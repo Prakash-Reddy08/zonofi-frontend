@@ -1,4 +1,8 @@
-import { OrderData } from '@zonofi/zono-money-helpers';
+import {
+  OrderData,
+  OrderStatusEnum,
+  WEBROUTES,
+} from '@zonofi/zono-money-helpers';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -20,8 +24,21 @@ export const useOrderDetailsList = (orderDetails: OrderData) => {
     }
   };
 
-  const openProductDetails = (productVariantId: number) =>
-    navigate(`/product/${productVariantId}`);
+  const openProductDetails = (productVariantId: number) => {
+    if (
+      ![
+        OrderStatusEnum.ADDING_ITEMS,
+        OrderStatusEnum.DRAFT,
+        OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+      ].includes(orderDetails?.status as any)
+    ) {
+      navigate(
+        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}?hideAddToCart=true`
+      );
+    } else {
+      navigate(`${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`);
+    }
+  };
 
   useEffect(() => {
     let quantityMapData: any = {};

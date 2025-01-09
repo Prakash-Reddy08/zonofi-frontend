@@ -183,7 +183,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     info: {
       title: 'Message Info',
       icon: 'InfoIcon',
-      condition: isOwn,
+      condition: isOwn && isWeb(),
       onPress: () =>
         dispatch(
           updateChatActionDrawer({

@@ -79,8 +79,8 @@ export const CatalogScreen: React.FC = () => {
       />
       {showSearch && searchKey?.length === 0 ? (
         <>
-          <CatalogRecentSearch />
-          <CatalogRecentPurchase />
+          {/* <CatalogRecentSearch />
+          <CatalogRecentPurchase /> */}
         </>
       ) : (
         <>

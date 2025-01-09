@@ -108,6 +108,7 @@
       .right {
         position: relative;
         display: inline-block;
+        margin-left: 143px;
         select {
           appearance: none;
           -webkit-appearance: none;
@@ -249,5 +250,83 @@
       width: 50px;
       height: auto;
     }
+  }
+  .filter {
+    width: 100px;
+    z-index: 99;
+    .icons {
+      margin-left: 185px;
+    }
+  }
+  popupfilter {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .filter-title {
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  .popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .popup-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+  }
+
+  .clear-filters {
+    color: rgb(107, 190, 77);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .clear-filters-btn:hover {
+    background-color: #e0e0e0;
+  }
+
+  .apply-filters-btn {
+    background-color: #007bff;
+    border: none;
+    padding: 5px 90px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    color: #fff;
+  }
+
+  .apply-filters-btn:hover {
+    background-color: #0056b3;
+  }
+
+  .popup-content {
+    background-color: #fff;
+    display: flex;
+    gap: 57px;
+    label{
+      input{
+        margin-right: 5px;
+        outline: none;
+      }
+    }
+  }
+
+  .pagination-arrow {
+    cursor: pointer;
+    font-size: 18px;
+    margin: 0 10px;
+    user-select: none;
+  }
+
+  .pagination-arrow.disabled {
+    cursor: not-allowed;
+    color: #ccc;
   }
 }

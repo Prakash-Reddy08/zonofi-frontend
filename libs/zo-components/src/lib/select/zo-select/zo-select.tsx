@@ -101,20 +101,38 @@ const closeIcon = (
     />
 );
 
+// const ArrowIcon = ({ isOpen }: { isOpen: boolean }) => (
+//     <img
+//         src={isOpen ? SHARED_SVGS.SelectArrowUp : SHARED_SVGS.SelectArrowDown}
+//         alt="Arrow Icon"
+//         style={{
+//             width: '16px',
+//             height: '16px',
+//             marginRight: '10px',
+//             transition: 'transform 0.3s ease',
+//             filter: isOpen
+//                 ? 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)' // Example dark color
+//                 : 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)' // Example gray color
+//         }}
+//     />
+// );
 const ArrowIcon = ({ isOpen }: { isOpen: boolean }) => (
-    <img
-        src={isOpen ? SHARED_SVGS.SelectArrowUp : SHARED_SVGS.SelectArrowDown}
-        alt="Arrow Icon"
-        style={{
-            width: '16px',
-            height: '16px',
-            marginRight: '10px',
-            transition: 'transform 0.3s ease',
-            filter: isOpen
-                ? 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)' // Example dark color
-                : 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)' // Example gray color
-        }}
-    />
+    <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', position: 'absolute', right: 0, }}>
+        <img
+            src={isOpen ? SHARED_SVGS.SelectArrowUp : SHARED_SVGS.SelectArrowDown}
+            alt="Arrow Icon"
+            style={{
+                width: '16px',
+                height: '16px',
+                marginRight: '10px',
+                transition: 'transform 0.3s ease',
+                cursor: 'pointer',
+                filter: isOpen
+                    ? 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)'
+                    : 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)'
+            }}
+        />
+    </div>
 );
 
 export function ZoSelect(props: SingleSelectProps) {
@@ -165,10 +183,11 @@ export function ZoSelect(props: SingleSelectProps) {
     const handleClose = () => setOpen(false); // Dropdown closed
 
     return (
-        <div className="zo-select-container">
+        <div className="zo-select-container font-regular">
             {title && (
                 <span
                     className={`select_title ${val ? 'active' : ''}`}
+                    style={{ color: open ? '#32a7e8' : '#000000' }}
                 >
                     {title}
                     {required && <span className="select_asterisk">*</span>}
@@ -183,31 +202,35 @@ export function ZoSelect(props: SingleSelectProps) {
                 disabled={disabled}
                 onChange={handleChange}
                 placeholder={placeholder}
-                renderValue={(selected) => {
-                    return selected || placeholder;
-                }}
                 // renderValue={(selected) => {
-                //     if (!selected) {
-                //         return (
-                //             <span style={{ color: 'rgba(0, 0, 0, 0.38)', fontSize: '14px', fontFamily: 'Segoe UI' }}>
-                //                 {placeholder}
-                //             </span>
-                //         );
-                //     }
-                //     return selected;
+                //     return selected || placeholder;
                 // }}
+                renderValue={(selected) => {
+                    if (!selected) {
+                        return (
+                            <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                                {placeholder}
+                            </span>
+                        );
+                    }
+                    return (
+                        <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
+                            {selected}
+                        </span>
+                    );
+                }}
 
                 onOpen={handleOpen} // Trigger open state
                 onClose={handleClose} // Trigger close state
                 IconComponent={() => <ArrowIcon isOpen={open} />}
-                className="custom-select"
+                className="custom-select font-regular"
                 sx={{
                     // Apply customInputStyle if provided, otherwise use default styles
                     ...customInputStyle,
                     '& .MuiSelect-select': {
                         // Additional specific styles for the select text
-                        color: val ? '#000' : 'rgba(0, 0, 0, 0.38)', // Black if value is selected, gray for placeholder
-                        fontFamily: 'Segoe UI',
+                        color: val ? '#8C8C8C' : '#bfbfbf', // Black if value is selected, gray for placeholder
+                        fontSize: '16px', padding: '10px', paddingRight: '0px', zIndex: 99,
                     },
                 }}
             >

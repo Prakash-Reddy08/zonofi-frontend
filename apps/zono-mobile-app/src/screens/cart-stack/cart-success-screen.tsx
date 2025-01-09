@@ -14,8 +14,10 @@ import { View } from 'react-native';
 export const CartSuccessScreen: React.FC<
   CartStackNavProps<'CartSuccessScreen'>
 > = ({ navigation, route }) => {
-  const { refOrderNumber, id, inviteId } = route.params?.data || {};
+  const { order, skuCount } = route.params?.data || {};
+  const { refOrderNumber, id, inviteId } = order || {};
   const currentChannelId = useAppSelector(getCurrentChannelId);
+
   const navigateToThread = () => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
@@ -30,6 +32,39 @@ export const CartSuccessScreen: React.FC<
       params: { orderId: id, customerId: inviteId },
     });
   };
+
+  const navigateToOrders = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.ORDERS_SCREEN,
+    });
+  };
+
+  const actions = [
+    {
+      text: currentChannelId ? Strings.GO_TO_THREAD : Strings.GO_TO_ORDERS,
+      onPress: currentChannelId ? navigateToThread : navigateToOrders,
+      style: [
+        globalStyles.pH60,
+        globalStyles.borderRd12,
+        globalStyles.pV18,
+        {
+          backgroundColor: colors['lightTheme'].black,
+        },
+      ],
+      textColor: colors['lightTheme'].white,
+    },
+    ...(id
+      ? [
+          {
+            text: Strings.VIEW_ORDERS.slice(0, -1),
+            onPress: navigateToOrderDetail,
+            textColor: colors['lightTheme'].black,
+            style: [],
+          },
+        ]
+      : []),
+  ];
 
   return (
     <View
@@ -65,7 +100,7 @@ export const CartSuccessScreen: React.FC<
             },
           ]}
         >
-          {Strings.ORDER_HAS_PLACED}
+          {Strings.ORDER_HAS_PLACED_X.replace('X', skuCount.toString())}
         </Text>
         {refOrderNumber && (
           <Text
@@ -81,42 +116,24 @@ export const CartSuccessScreen: React.FC<
         )}
       </View>
       <View style={[globalStyles.alignItemsCenter, globalStyles.gap24]}>
-        {currentChannelId && (
+        {actions.map((item, index) => (
           <TouchableOpacity
-            onPress={navigateToThread}
-            style={[
-              globalStyles.pH60,
-              globalStyles.borderRd12,
-              globalStyles.pV18,
-              {
-                backgroundColor: colors['lightTheme'].black,
-              },
-            ]}
+            key={index}
+            onPress={item.onPress}
+            style={item.style}
           >
             <Text
               style={[
                 globalStyles.ttHovesDemiBold16,
                 {
-                  color: colors['lightTheme'].white,
+                  color: item.textColor,
                 },
               ]}
             >
-              {Strings.GO_TO_THREAD}
+              {item.text}
             </Text>
           </TouchableOpacity>
-        )}
-        <TouchableOpacity onPress={navigateToOrderDetail}>
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold16,
-              {
-                color: colors['lightTheme'].black,
-              },
-            ]}
-          >
-            {Strings.VIEW_ORDERS.slice(0, -1)}
-          </Text>
-        </TouchableOpacity>
+        ))}
       </View>
     </View>
   );

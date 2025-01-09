@@ -7,6 +7,7 @@ import {
   useAppSelector,
   useDeleteFromActiveOrderMutation,
   useUpdateActiveOrderItemMutation,
+  useUpdateQtyOrRemapOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -62,6 +63,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   productCardType,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
+  const [editOrder, editOrderRes] = useUpdateQtyOrRemapOrderMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
   let orderLines = useAppSelector(getActivePOOrderLines);
   const [type, setType] = useState('');
@@ -82,23 +84,39 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
       return isMatching;
     });
     if (variant === AddToCartVariant.CART) {
-      const { quantity, modeOfOrder, orderId, orderLineId, price } =
-        selectedOrder;
+      const {
+        quantity,
+        modeOfOrder,
+        orderId,
+        orderLineId,
+        unitPrice,
+        productVariantId,
+        discountedUnitPrice,
+      } = selectedOrder;
       return {
         quantity,
         importSource: modeOfOrder,
         orderId,
         orderLineId,
-        price: price / 100,
+        price: discountedUnitPrice || unitPrice,
+        productVariantId,
       };
     } else if (filteredProduct) {
-      const { quantity, orderId, orderLineId, unitPrice } = filteredProduct;
+      const {
+        quantity,
+        orderId,
+        orderLineId,
+        unitPrice,
+        productVariantId,
+        discountedUnitPrice,
+      } = filteredProduct;
       return {
         quantity,
         importSource: ImportSourceEnum.MANUAL,
         orderId,
         orderLineId,
-        price: unitPrice,
+        price: discountedUnitPrice || unitPrice,
+        productVariantId,
       };
     } else {
       return {
@@ -111,11 +129,12 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
 
   const isLoading = useMemo(
-    () => response.isLoading || deleteResponse?.isLoading,
-    [response, deleteResponse]
+    () =>
+      response.isLoading || deleteResponse?.isLoading || editOrderRes.isLoading,
+    [response, deleteResponse, editOrderRes]
   );
 
-  const sendPostRequest = useCallback(
+  const addToCartRequest = useCallback(
     (quantity: number) => {
       if (!isLoading) {
         post({
@@ -124,7 +143,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             customerId: selectedPrincipal?.inviteId,
             sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
             poFileId: selectedOrder.poFileId,
-            source: product.importSource,
+            source: ImportSourceEnum.WHATSAPP,
             lines: [
               {
                 productVariantId: selectedOrder?.id,
@@ -136,11 +155,34 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               },
             ],
           },
-          isDispatchPOFile: product.importSource === ImportSourceEnum.MANUAL,
+          isDispatchPOFile: true,
         });
       }
     },
     [isLoading, post, selectedPrincipal, selectedOrder, product]
+  );
+
+  const updateOrderRequest = useCallback(
+    (quantity: number) => {
+      if (isLoading) return;
+
+      editOrder({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || '',
+        isDispatchPOFile: true,
+        body: {
+          customerId: selectedPrincipal?.inviteId || '',
+          lines: [
+            {
+              productVariantId: product?.productVariantId,
+              quantity: quantity,
+              operator: quantity > product.quantity ? 'add' : 'minus',
+            },
+          ],
+          orderId: product?.orderId?.toString(),
+        },
+      });
+    },
+    [isLoading, selectedPrincipal, product, editOrder]
   );
 
   const deleteRequest = useCallback(() => {
@@ -198,10 +240,10 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         deleteRequest();
       } else {
         setType(quantity > product.quantity ? 'add' : 'minus');
-        sendPostRequest(quantity);
+        updateOrderRequest(quantity);
       }
     },
-    [deleteRequest, getQuantity, minOrderQty, sendPostRequest]
+    [deleteRequest, getQuantity, minOrderQty, updateOrderRequest]
   );
 
   const displayToast = (message: string, variant: ErrorVariants) => {
@@ -248,10 +290,10 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
       else if (value?.toString().length > 3 && Platform.OS === 'android') {
         ToastAndroid.show(Strings.MAX_QNTY_ALERT, ToastAndroid.SHORT);
       } else {
-        sendPostRequest(value);
+        updateOrderRequest(value);
       }
     },
-    [sendPostRequest, deleteRequest]
+    [updateOrderRequest, deleteRequest]
   );
 
   const DeleteButton = () => {
@@ -271,7 +313,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
 
   return product.quantity === 0 ? (
     <GradientButton
-      onPress={() => sendPostRequest(minOrderQty)}
+      onPress={() => addToCartRequest(minOrderQty)}
       text={Strings.ADD_TO_CART}
       loaderColor={colors['lightTheme'].black}
       isLoading={isLoading}

@@ -61,12 +61,13 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   actionType,
 }) => {
   const { theme } = useContext(ThemeContext);
-
+  const textFieldWrapperRef = useRef<HTMLDivElement | null>(null);
   const [anchorEls, setAnchorEls] = useState<DropdownOptions>({});
 
   const handleDropdownClose = (index: number) => {
     setAnchorEls((prev) => ({ ...prev, [index]: null }));
   };
+
   const [openStates, setOpenStates] = useState<boolean[]>(
     campaignData?.messages?.map(() => false) || []
   );
@@ -82,6 +83,15 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     updatedStates[index] = false;
     setOpenStates(updatedStates);
   };
+
+  React.useEffect(() => {
+    if (textFieldWrapperRef.current) {
+      const input = textFieldWrapperRef.current.querySelector('input'); // Find the input element
+      if (input) {
+        input.focus(); // Focus the input element directly
+      }
+    }
+  }, [campaignData?.messages]);
 
   const handleMenuItemClick = (
     index: number,
@@ -299,7 +309,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           {campaignData.productView === 'LIST' && (
             <>
               <GetString
-                text="Upload relevant campaign image"
+                text="Upload relevant campaign image*"
                 fontStyle="regular"
               />
               {renderUploadButton()}
@@ -317,6 +327,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           />
           {campaignData?.messages?.map((item, index) => {
             const selectedItem = item;
+
             return (
               <>
                 <div
@@ -358,7 +369,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                         }
                         return x;
                       });
-
                       setData(updatedData ?? []);
                       onChange('messages', updatedData);
                     }}
@@ -411,11 +421,23 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                       height: '42px',
                     }}
                   >
-                    {Object.values(CampaignMessage)?.map((option) => (
-                      <MenuItem key={option} value={option}>
-                        {convertCamelCaseToRegularCase(option)}
-                      </MenuItem>
-                    ))}
+                    {Object.values(CampaignMessage)
+                      ?.filter(
+                        (x) =>
+                          !campaignData?.messages
+                            ?.filter(
+                              (y) =>
+                                (y?.value as CampaignMessage.CUSTOM_MESSAGE) !==
+                                CampaignMessage.CUSTOM_MESSAGE
+                            )
+                            ?.map((z) => z?.value)
+                            ?.includes(x)
+                      )
+                      ?.map((option) => (
+                        <MenuItem key={option} value={option}>
+                          {convertCamelCaseToRegularCase(option)}
+                        </MenuItem>
+                      ))}
                   </Select>
                 </div>
 
@@ -428,8 +450,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                       maxWidth: '90.2%',
                       marginLeft: '40px',
                     }}
+                    ref={textFieldWrapperRef}
                   >
                     <TextField
+                      autoFocus
                       value={item?.value}
                       InputLabelProps={{
                         style: { fontSize: 14, lineHeight: '17px' },
@@ -455,7 +479,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                           height: '42px',
                         },
                       }}
-                      placeholder={`Enter {{${index + 1}}}`}
+                      placeholder={`Enter Text`}
                       variant="outlined"
                       fullWidth
                       className="text-input"

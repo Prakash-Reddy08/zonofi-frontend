@@ -327,8 +327,12 @@ import ArrowDownFilled from './arrow-down-filled.svg';
 import InfoWhite from './info_white.svg';
 import ThreadCampaign from './thread-campaign.svg';
 import PlusImage from './plus_image.svg';
+import DoubleTick from './double-tick.svg';
+import DoubleTickBlue from './double-tick-blue.svg';
 
 export const SVGS = {
+  DoubleTickBlue: DoubleTickBlue,
+  DoubleTick: DoubleTick,
   ThreadCampaign: ThreadCampaign,
   ArrowDownFilled: ArrowDownFilled,
   ArrowRightFilled: ArrowRightFilled,

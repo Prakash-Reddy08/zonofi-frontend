@@ -36,6 +36,7 @@ import { ChannelListItem } from '@zonofi/comms-helpers';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { CreateFolder } from '../channel-route/views/components/create-folder';
 import { IFolderOption } from '../channel-route/views/about/components/creatable-folder-select';
+import { useSearchParams } from 'react-router-dom';
 
 interface StringBooleanObject {
   [key: string]: boolean;
@@ -139,7 +140,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     'channel_write',
   ]);
   const loggedInUser = useGetLoggedInUserType();
-
+  const [params, setSearchParams] = useSearchParams();
   const [collapseOpenState, setCollapseOpenState] =
     React.useState<StringBooleanObject>({});
   const [anchor, setAnchor] = React.useState<null | HTMLElement>(null);
@@ -201,7 +202,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
   const onChannelPress = (channelId: string) => {
     dispatch(updateCurrentChannel(channelId));
     dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
-
+    setSearchParams({}, { replace: true });
     const channel = channelListData[channelId];
     if (!channel?.customers && !channel?.teamMembers) {
       getChannelDetails(channelId);
@@ -506,6 +507,11 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
         setSelectedFolderId(listItem.id);
         setSectionName(parentSectionName);
         setSelectedPopupAction('create-channel');
+        setSelectedFolderOption({
+          value: listItem.id,
+          label: listItem.name,
+          level,
+        });
         setRightClickPopoverOpen(false);
       },
     },
@@ -544,21 +550,11 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
         setSelectedSectionId(parentSectionId);
         setSelectedFolderId(listItem.id);
         setSectionName(parentSectionName);
-        if (level > 1) {
-          setSelectedFolderOption({
-            value: listItem.id,
-            label: listItem.name,
-            level,
-          });
-          setDisableFolderOption(true);
-        } else {
-          setSelectedFolderOption({
-            value: '',
-            label: '',
-            level,
-          });
-          setDisableFolderOption(false);
-        }
+        setSelectedFolderOption({
+          value: listItem.id,
+          label: listItem.name,
+          level,
+        });
         setSelectedPopupAction('create-channel');
         setRightClickPopoverOpen(false);
       },
@@ -615,6 +611,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
         />
       ),
       onClick: () => {
+        setSearchParams({ channelId: listItem.id }, { replace: true });
         setRightClickPopoverOpen(false);
         openDetailsDrawer();
       },

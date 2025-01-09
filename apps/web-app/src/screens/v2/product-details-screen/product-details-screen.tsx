@@ -2,13 +2,25 @@ import React from 'react';
 import {
   ProductDetails,
   ProductGallery,
+  ProductFooter,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useProductDetails } from './hooks/useProductDetails';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import './product-details-screen.scss';
 
 export const ProductDetailsScreen: React.FC = () => {
-  const { productDetails, getProductDetailsResponse } = useProductDetails();
+  const {
+    productVariantId,
+    productDetails,
+    getProductDetailsResponse,
+    onAddToCart,
+    onIncrement,
+    onDecrement,
+    onDelete,
+    onChangeQuantity,
+    error,
+    isLoading,
+  } = useProductDetails();
 
   if (getProductDetailsResponse?.isLoading) {
     return (
@@ -22,6 +34,14 @@ export const ProductDetailsScreen: React.FC = () => {
     <div className="product-details-screen">
       <ProductGallery images={productDetails?.images} />
       <ProductDetails productDetails={productDetails} />
+      <ProductFooter
+        productDetails={productDetails}
+        onAddToCart={onAddToCart}
+        onIncrement={onIncrement}
+        onDecrement={onDecrement}
+        isLoading={isLoading}
+        onChangeQuantity={onChangeQuantity}
+      />
     </div>
   );
 };

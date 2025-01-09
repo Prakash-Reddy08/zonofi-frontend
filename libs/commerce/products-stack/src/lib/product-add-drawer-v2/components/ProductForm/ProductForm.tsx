@@ -235,8 +235,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   maxLength: 250,
                 }}
                 inputTextAreaStyle={{
-                  height: '90px',
-                  maxHeight: '90px',
+                  height: 'auto',
+                  minHeight: '90px',
                   overflow: 'scroll',
                 }}
               />
@@ -301,11 +301,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             </div>
             <div style={{ marginBottom: 20 }}>
               <CategorySelector
-              selectedCategories={formData.categories}
-              onChange={handleCategoryChange}
-              availableCategories={categories}
-              isLoading={listCategoriesAPIResponse.isLoading}
-            />
+                selectedCategories={formData.categories}
+                onChange={handleCategoryChange}
+                availableCategories={categories}
+                isLoading={listCategoriesAPIResponse.isLoading}
+              />
               {/* <MultiSelect
                 title="Choose a Category"
                 options={categories.map((category) => ({

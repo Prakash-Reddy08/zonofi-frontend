@@ -11,7 +11,6 @@ import {
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { useNavigate } from 'react-router-dom';
 
 interface CatalogListProps {
   products: CatalogListData[];
@@ -51,13 +50,10 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   showImage,
   showPrice,
 }) => {
-  const navigate = useNavigate();
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
-  const { quantityMap, setQuantityMap } = useCatalogList(products);
-
-  const openProductDetails = (productVariantId: number) =>
-    navigate(`/product/${productVariantId}`);
+  const { quantityMap, setQuantityMap, openProductDetails } =
+    useCatalogList(products);
 
   return (
     <>
@@ -76,12 +72,10 @@ export const CatalogList: React.FC<CatalogListProps> = ({
         return (
           <div className="catalog-list-item-container" key={index}>
             <div className="catalog-list-item">
-              <div
-                className="catalog-list-item-info-container"
-                onClick={() => openProductDetails(item?.productVariantId)}
-              >
+              <div className="catalog-list-item-info-container">
                 {showImage && (
                   <img
+                    onClick={() => openProductDetails(item?.productVariantId)}
                     src={
                       item?.productImage
                         ? item?.productImage
@@ -213,7 +207,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   </div>
                 </div>
               ) : (
-                <div
+                <button
                   className="catalog-list-item-add-to-cart font-primary-semibold"
                   onClick={item?.isLoading ? () => {} : () => onAddToCart(item)}
                 >
@@ -222,7 +216,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   ) : (
                     <span>Add</span>
                   )}
-                </div>
+                </button>
               )}
             </div>
             {item?.moqError && (

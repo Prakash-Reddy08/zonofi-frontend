@@ -2,10 +2,13 @@ import { FlashList } from '@shopify/flash-list/src';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   getActiveManualPOOrderLines,
+  getActivePOOrderLines,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   POLineData,
   useAppSelector,
+  useLazyGetCartQuery,
+  useUpdateDiscountAndPriceOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -32,16 +35,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 export const CampaignCartScreen: React.FC<
   CartStackNavProps<'CampaignCartScreen'>
 > = ({ navigation }) => {
+  // api
+  const [updatePriceOrDiscount, updatePriceOrDiscountRes] =
+    useUpdateDiscountAndPriceOrderMutation();
+  const [fetchCart] = useLazyGetCartQuery();
   // Redux data
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const manualOrderLines: POLineData[] = useAppSelector(
-    getActiveManualPOOrderLines
-  );
+  const activeOrderLines: POLineData[] = useAppSelector(getActivePOOrderLines);
+  const [checkoutSkuCount, setCheckouSkuCount] = React.useState(0);
 
   const productList = React.useMemo(
-    () => mapPOLineToProductVariant(manualOrderLines),
-    [manualOrderLines]
+    () =>
+      activeOrderLines.map((line) => ({
+        product: mapPOLineToProductVariant(line),
+        lineDetail: line,
+      })),
+    [activeOrderLines]
   );
 
   // Ref
@@ -51,7 +61,7 @@ export const CampaignCartScreen: React.FC<
   const bottomInsets = useSafeAreaInsets().bottom;
   // data manipulation
   const isLoading = false;
-  const totalOrderValue = manualOrderLines?.reduce(
+  const totalOrderValue = activeOrderLines?.reduce(
     (totalTax, currentPO) =>
       totalTax + Number(currentPO?.linePriceWithTax ?? 0),
     0
@@ -59,14 +69,14 @@ export const CampaignCartScreen: React.FC<
 
   const cartSchemeSavings = React.useMemo(
     () =>
-      manualOrderLines?.reduce(
+      activeOrderLines?.reduce(
         (tempSchemeSavings, i) =>
           tempSchemeSavings +
           Number(i?.linePrice || 0) -
           Number(i?.discountedLinePrice || 0),
         0
       ) || 0,
-    [manualOrderLines]
+    [activeOrderLines]
   );
 
   const subHeaderText = React.useMemo(
@@ -82,6 +92,64 @@ export const CampaignCartScreen: React.FC<
   const onCheckoutPress = () => {
     cartScreenModalGroupRef?.current?.showCheckOutModal();
   };
+
+  const onOpenDiscountModal = React.useCallback((data: POLineData) => {
+    cartScreenModalGroupRef?.current?.showAddDiscountModal(data);
+  }, []);
+
+  const onRemoveDiscount = React.useCallback(
+    (line: POLineData) => {
+      const body = {
+        customerId:
+          selectedPrincipal.inviteId || currentChannel?.customerId || '',
+        lines: [
+          {
+            quantity: line?.quantity,
+            productVariantId: line?.productVariantId,
+            discount: 0,
+            discountType: line.lineDiscount.discountType,
+          },
+        ],
+        orderId: line?.orderId?.toString(),
+      };
+
+      updatePriceOrDiscount({
+        workspaceId:
+          selectedPrincipal.principalWorkspaceId ||
+          currentChannel?.sellerWorkspaceId ||
+          '',
+        body,
+      });
+    },
+    [currentChannel, selectedPrincipal, updatePriceOrDiscount]
+  );
+
+  React.useEffect(() => {
+    if (updatePriceOrDiscountRes.isSuccess) {
+      fetchCart({
+        workspaceId:
+          selectedPrincipal?.principalWorkspaceId ||
+          currentChannel?.sellerWorkspaceId ||
+          '',
+        params: {
+          sellerWorkspaceId:
+            selectedPrincipal?.principalWorkspaceId ||
+            currentChannel?.sellerWorkspaceId ||
+            '',
+          customerId:
+            selectedPrincipal?.inviteId || currentChannel?.customerId || '',
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
+  }, [updatePriceOrDiscountRes]);
+
+  React.useEffect(() => {
+    if (productList?.length) {
+      setCheckouSkuCount(productList.length);
+    }
+  }, [productList?.length]);
 
   return (
     <View
@@ -106,13 +174,16 @@ export const CampaignCartScreen: React.FC<
           renderItem={({ item, index }) => {
             return (
               <ProductsInfoCard
-                item={item}
+                item={item.product}
                 key={index}
+                lineData={item.lineDetail}
                 type={ProductCardType.CART}
+                onAddDiscount={onOpenDiscountModal}
+                onRemoveDiscount={onRemoveDiscount}
               />
             );
           }}
-          keyExtractor={(item) => item.id?.toString()}
+          keyExtractor={(item, index) => index?.toString()}
           onEndReachedThreshold={0.3}
           style={[{ marginBottom: 60 }]}
           contentContainerStyle={{
@@ -138,22 +209,26 @@ export const CampaignCartScreen: React.FC<
           showsVerticalScrollIndicator={false}
         />
       )}
-      <ViewCart
-        totalSkuCounts={productList.length || 0}
-        totalOrderValue={totalOrderValue}
-        schemeSavings={getFormattedAmount(cartSchemeSavings || 0)}
-        onPress={onCheckoutPress}
-        buttonText={Strings.CHECK_OUT}
-        disabled={!productList.length}
-        gradientColors={Object.values(colors['lightTheme'].shadowGreenGradient)}
-        topGradientStyles={{ position: 'relative' }}
-        gradientStyles={[{ bottom: 4 + bottomInsets }]}
-      />
+      {!!productList?.length && (
+        <ViewCart
+          totalSkuCounts={productList.length || 0}
+          totalOrderValue={totalOrderValue.toFixed(2)}
+          schemeSavings={getFormattedAmount(cartSchemeSavings || 0)}
+          onPress={onCheckoutPress}
+          buttonText={Strings.CHECK_OUT}
+          disabled={!productList.length}
+          gradientColors={Object.values(
+            colors['lightTheme'].shadowGreenGradient
+          )}
+          topGradientStyles={{ position: 'relative' }}
+          gradientStyles={[{ bottom: 4 + bottomInsets }]}
+        />
+      )}
       <CartScreenModalGroup
-        isFromCampaign={true}
         navigation={navigation}
         enableOrderDetailsCheckOutModal={false}
         ref={cartScreenModalGroupRef}
+        checkoutSkuCount={checkoutSkuCount}
       />
     </View>
   );

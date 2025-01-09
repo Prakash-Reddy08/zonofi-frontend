@@ -38,6 +38,7 @@ const RenderFolder: React.FC<{
   handleOptionSelect: (option: IFolderOption) => void;
   handleCreateOption: (folderName: string) => void;
   setCreateFolderUnderId: (id: string) => void;
+  selectedFolderId?: string;
 }> = ({
   folder,
   expandedFolders,
@@ -47,6 +48,7 @@ const RenderFolder: React.FC<{
   handleOptionSelect,
   handleCreateOption,
   setCreateFolderUnderId,
+  selectedFolderId,
 }) => {
   const isExpanded = expandedFolders.has(folder.value);
   const [isHovered, setIsHovered] = useState(false);
@@ -64,7 +66,9 @@ const RenderFolder: React.FC<{
   return (
     <div key={folder.value} className="folder-option primary-font-regular">
       <div
-        className="folder-toggle"
+        className={`folder-toggle ${
+          selectedFolderId === folder.value ? 'selected' : ''
+        }`}
         onClick={(e) => {
           e.stopPropagation();
           toggleFolder(folder.value);
@@ -139,6 +143,7 @@ const RenderFolder: React.FC<{
               handleOptionSelect={handleOptionSelect}
               handleCreateOption={handleCreateOption}
               setCreateFolderUnderId={setCreateFolderUnderId}
+              selectedFolderId={selectedFolderId}
             />
           ))}
         </div>
@@ -258,7 +263,7 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
           }
         />
         <div className="right-icon">
-          {!disableFolderOption &&
+          {/* {!disableFolderOption &&
             selectedOption?.label &&
             selectedOption.value && (
               <span
@@ -275,7 +280,7 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
                   alt=""
                 />
               </span>
-            )}
+            )} */}
           <span className={`caret ${isOpen ? 'open' : ''}`}>
             <img
               src={SHARED_SVGS.ArrowDownDark}
@@ -299,6 +304,7 @@ export const CreatableFolderSelect: React.FC<CreatableFolderSelectProps> = ({
               handleOptionSelect={handleOptionSelect}
               handleCreateOption={handleCreateOption}
               setCreateFolderUnderId={setCreateFolderUnderId}
+              selectedFolderId={selectedOption?.value}
             />
           ))}
         </div>
