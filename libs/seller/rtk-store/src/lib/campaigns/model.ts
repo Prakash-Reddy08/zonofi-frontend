@@ -657,6 +657,7 @@ export interface CampaignTemplate {
     id: string;
     value: string;
     msgId: string;
+    isActive: boolean;
   }[];
   template: WhatsappTemplateData;
   templateDescription: string;
