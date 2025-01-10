@@ -219,12 +219,10 @@ const ListFilterChip = (props: {
           filterText={key}
           onPress={openFiltersPress}
           onClear={() => {
-            console.log('oldValue => ', value);
             const newValue = value.map((item) => ({
               ...item,
               selected: false,
             }));
-            console.log('newValue => ', newValue);
             dispatch(
               updateListInputItem({
                 value: newValue,

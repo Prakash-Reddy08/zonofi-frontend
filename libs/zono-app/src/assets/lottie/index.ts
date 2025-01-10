@@ -4,6 +4,7 @@ import SuccessTickCircle from './success_tick_circle.json';
 import ErrorCircle from './error_circle.json';
 import LoadingCircle from './loading.json';
 import CampaignStatus from './campaign-status.json';
+import VerifiedGreen from './verified_green.json';
 
 export const LOTTIE = {
   SuccessTick: SuccessTick,
@@ -12,4 +13,5 @@ export const LOTTIE = {
   ErrorCircle,
   LoadingCircle,
   CampaignStatus,
+  VerifiedGreen,
 };
