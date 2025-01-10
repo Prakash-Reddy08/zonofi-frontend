@@ -48,7 +48,7 @@ export interface CampaignDataProps {
   uploadFile?: File | undefined;
   publishNow: boolean;
   status?: PublishStatus;
-  messages?: { id: string; value: string; msgId: string }[];
+  messages?: { id: string; value: string; msgId: string; isActive: boolean }[];
   template?: WhatsappTemplateData;
   whatsAddEnabled?: boolean;
   AddId?: string;
