@@ -8,12 +8,14 @@ import {
   LOTTIE,
   Strings,
   Text,
-  ZONOAPPROUTES
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import LottieView from 'lottie-react-native';
 import React from 'react';
 import { Animated, TouchableOpacity, View } from 'react-native';
-const lottieViewHeight = ACTUAL_HEIGHT * 0.18;
+
+const SUCCESS_VIEW_HEIGHT = ACTUAL_HEIGHT * 0.18;
+
 export const CartSuccessScreen: React.FC<
   CartStackNavProps<'CartSuccessScreen'>
 > = ({ navigation, route }) => {
@@ -97,7 +99,7 @@ export const CartSuccessScreen: React.FC<
           autoPlay
           loop={false}
           style={{
-            height: lottieViewHeight,
+            height: SUCCESS_VIEW_HEIGHT,
             width: ACTUAL_WIDTH,
           }}
           onAnimationFinish={handleAnimationFinish}
