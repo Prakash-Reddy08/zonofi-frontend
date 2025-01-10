@@ -699,6 +699,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             key={index}
             name={'sellingPrice'}
             placeholder={'Enter'}
+            type='number'
             error={
               !getUpdatePriceListValue() &&
               modifiedItem.ptr !== '' &&
