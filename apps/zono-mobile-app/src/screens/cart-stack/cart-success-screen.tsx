@@ -1,22 +1,37 @@
 import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
   CartStackNavProps,
   colors,
   globalStyles,
+  LOTTIE,
   Strings,
-  SVGS,
   Text,
-  ZONOAPPROUTES,
+  ZONOAPPROUTES
 } from '@zonofi/zono-app';
-import { TouchableOpacity } from 'react-native';
-import { View } from 'react-native';
-
+import LottieView from 'lottie-react-native';
+import React from 'react';
+import { Animated, TouchableOpacity, View } from 'react-native';
+const lottieViewHeight = ACTUAL_HEIGHT * 0.18;
 export const CartSuccessScreen: React.FC<
   CartStackNavProps<'CartSuccessScreen'>
 > = ({ navigation, route }) => {
   const { order, skuCount } = route.params?.data || {};
   const { refOrderNumber, id, inviteId } = order || {};
   const currentChannelId = useAppSelector(getCurrentChannelId);
+
+  const slideAnim = React.useRef(new Animated.Value(ACTUAL_HEIGHT)).current; // Initial position for the sliding view
+  const [showMessage, setShowMessage] = React.useState(false);
+
+  const handleAnimationFinish = () => {
+    setShowMessage(true);
+    Animated.timing(slideAnim, {
+      toValue: 0, // Move to the top (slide in)
+      duration: 500, // Animation duration in ms
+      useNativeDriver: true,
+    }).start();
+  };
 
   const navigateToThread = () => {
     // @ts-ignore
@@ -71,70 +86,106 @@ export const CartSuccessScreen: React.FC<
       style={[
         globalStyles.flex1,
         globalStyles.flexColAlCenterJcCenter,
-        globalStyles.gap60,
         {
-          backgroundColor: colors['lightTheme'].white,
+          backgroundColor: 'green',
         },
       ]}
     >
-      <View style={globalStyles.alignItemsCenter}>
-        <SVGS.VerifiedGreen height={120} width={120} />
-        <Text
+      {!showMessage && (
+        <LottieView
+          source={LOTTIE.SuccessTick}
+          autoPlay
+          loop={false}
+          style={{
+            height: lottieViewHeight,
+            width: ACTUAL_WIDTH,
+          }}
+          onAnimationFinish={handleAnimationFinish}
+        />
+      )}
+      {showMessage && (
+        <Animated.View
           style={[
-            globalStyles.ttHovesDemiBold16,
-            globalStyles.mT24,
-            globalStyles.mB8,
+            globalStyles.flex1,
+            globalStyles.flexColAlCenterJcCenter,
+            globalStyles.gap60,
             {
-              color: colors['lightTheme'].primaryTextBlack,
+              position: 'absolute',
+              bottom: 0,
+              backgroundColor: colors['lightTheme'].white,
+              width: '100%',
+              height: '100%',
+              transform: [{ translateY: slideAnim }],
             },
           ]}
         >
-          {Strings.CHECKOUT_SUCCESS}
-        </Text>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium14,
-            globalStyles.lineHeight16,
-            {
-              color: colors['lightTheme'].deepIndigo,
-            },
-          ]}
-        >
-          {Strings.ORDER_HAS_PLACED_X.replace('X', skuCount.toString())}
-        </Text>
-        {refOrderNumber && (
-          <Text
-            style={[
-              globalStyles.mT4,
-              globalStyles.ttHovesMedium14,
-              globalStyles.lineHeight16,
-              {
-                color: colors['lightTheme'].deepIndigo,
-              },
-            ]}
-          >{`Order Number: ${refOrderNumber} `}</Text>
-        )}
-      </View>
-      <View style={[globalStyles.alignItemsCenter, globalStyles.gap24]}>
-        {actions.map((item, index) => (
-          <TouchableOpacity
-            key={index}
-            onPress={item.onPress}
-            style={item.style}
-          >
+          <View style={globalStyles.alignItemsCenter}>
+            <LottieView
+              source={LOTTIE.VerifiedGreen}
+              autoPlay
+              loop={false}
+              style={{ height: 120, width: 120 }}
+              onAnimationFinish={handleAnimationFinish}
+            />
+
             <Text
               style={[
                 globalStyles.ttHovesDemiBold16,
+                globalStyles.mT24,
+                globalStyles.mB8,
                 {
-                  color: item.textColor,
+                  color: colors['lightTheme'].primaryTextBlack,
                 },
               ]}
             >
-              {item.text}
+              {Strings.CHECKOUT_SUCCESS}
             </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+            <Text
+              style={[
+                globalStyles.ttHovesMedium14,
+                globalStyles.lineHeight16,
+                {
+                  color: colors['lightTheme'].deepIndigo,
+                },
+              ]}
+            >
+              {Strings.ORDER_HAS_PLACED_X.replace('X', skuCount.toString())}
+            </Text>
+            {refOrderNumber && (
+              <Text
+                style={[
+                  globalStyles.mT4,
+                  globalStyles.ttHovesMedium14,
+                  globalStyles.lineHeight16,
+                  {
+                    color: colors['lightTheme'].deepIndigo,
+                  },
+                ]}
+              >{`Order Number: ${refOrderNumber} `}</Text>
+            )}
+          </View>
+          <View style={[globalStyles.alignItemsCenter, globalStyles.gap24]}>
+            {actions.map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                onPress={item.onPress}
+                style={item.style}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    {
+                      color: item.textColor,
+                    },
+                  ]}
+                >
+                  {item.text}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Animated.View>
+      )}
     </View>
   );
 };
