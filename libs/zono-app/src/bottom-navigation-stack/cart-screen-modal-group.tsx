@@ -44,7 +44,6 @@ import { mapPoLineDataToComOrderDataLine } from '../helpers';
 interface CartScreenModalGroupProps {
   navigation: any;
   enableOrderDetailsCheckOutModal?: boolean;
-  isFromCampaign?: boolean;
   checkoutSkuCount?: number;
 }
 
@@ -55,7 +54,6 @@ export const CartScreenModalGroup = forwardRef(
   ) => {
     const {
       navigation,
-      isFromCampaign,
       enableOrderDetailsCheckOutModal = true,
       checkoutSkuCount = 0,
     } = props;

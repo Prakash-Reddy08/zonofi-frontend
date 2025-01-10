@@ -47,7 +47,6 @@ export const ThreadsScreen: React.FC<
     React.useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
-        dispatch(clearAllMessageData());
       };
     }, [])
   );

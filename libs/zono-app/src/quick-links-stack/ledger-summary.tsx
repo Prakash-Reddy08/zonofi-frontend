@@ -16,6 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { DateRangeInString, InviteUserType } from '../types';
+import { isEmpty } from 'lodash';
 
 interface LedgerSummaryProps {
   dateRange: DateRangeInString;
@@ -30,7 +31,6 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
   const isPrincipalOrIsCfa =
     loggedInUserType === InviteUserType.PRINCIPAL ||
     loggedInUserType === InviteUserType.CFA_LOWER;
-
   const isConditionTrue = isDistributorFlow && isPrincipalOrIsCfa;
   useEffect(() => {
     fetchSummary({
@@ -38,12 +38,11 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
       inviteId: selectedPrincipal?.inviteId,
       startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
-      filter:
-        transactionType.id !== ''
-          ? JSON.stringify({
-              transactionType: [transactionType.id],
-            })
-          : '',
+      filter: !isEmpty(transactionType.id)
+        ? JSON.stringify({
+            transactionType: [transactionType.id],
+          })
+        : '',
       includeOpeningBalance: true,
     });
   }, [dateRange, transactionType]);
@@ -63,14 +62,18 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
         <IconInfoBox
           Icon={<SVGS.SpeedoMeter />}
           headerText={Strings.CREDIT_LIMIT}
-          subText={getCalculatedAmount(summaryData?.creditLimit?.toString())}
+          subText={getCalculatedAmount(
+            summaryData?.creditLimit?.toString() || '0'
+          )}
           subTextColor={colors['lightTheme'].textPrimary}
           isLoading={summaryResponse?.isLoading}
         />
         <IconInfoBox
           Icon={<SVGS.OpeningBalance />}
           headerText={Strings.OPEN_BALN}
-          subText={getCalculatedAmount(summaryData?.openingBalance?.toString())}
+          subText={getCalculatedAmount(
+            summaryData?.openingBalance?.toString() || '0'
+          )}
           subTextColor={colors['lightTheme'].textPrimary}
           isLoading={summaryResponse?.isLoading}
         />
@@ -78,9 +81,9 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
           Icon={<SVGS.TotalCredit />}
           headerText={Strings.TOTAL_CREDIT}
           subText={getCalculatedAmount(
-            isConditionTrue
+            (isConditionTrue
               ? summaryData?.totalDebit?.toString()
-              : summaryData?.totalCredit?.toString()
+              : summaryData?.totalCredit?.toString()) || '0'
           )}
           subTextColor={colors['lightTheme'].textPrimary}
           isLoading={summaryResponse?.isLoading}
@@ -89,9 +92,9 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
           Icon={<SVGS.DebitCash />}
           headerText={Strings.TOTAL_DEBIT}
           subText={getCalculatedAmount(
-            isConditionTrue
+            (isConditionTrue
               ? summaryData?.totalCredit?.toString()
-              : summaryData?.totalDebit?.toString()
+              : summaryData?.totalDebit?.toString()) || '0'
           )}
           subTextColor={colors['lightTheme'].cashyGreen}
           isLoading={summaryResponse?.isLoading}
@@ -104,7 +107,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
               : Strings.TO_RECEIVE
           }
           subText={getCalculatedAmount(
-            summaryData?.outStandingBalance?.toString()
+            summaryData?.outStandingBalance?.toString() || '0'
           )}
           subTextColor={
             summaryData?.outStandingBalance <= 0 || isConditionTrue

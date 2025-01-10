@@ -82,7 +82,7 @@ export const LedgerScreen: React.FC<
     useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
-        dispatch(updateSelectedTransactionType({ key: 'All', value: '' }));
+        dispatch(updateSelectedTransactionType({ id: '', value: 'All' }));
       };
     }, [])
   );
