@@ -18,6 +18,7 @@ interface CampaignTemplateBuilderProps {
   onMessagePartPress: (key: string) => void;
   onCustomMessageChange?: (text: string, key: string) => void;
   templateType: string;
+  selectedHighlightedKey: string;
 }
 
 export const CampaignTemplateBuilder: React.FC<
@@ -30,6 +31,7 @@ export const CampaignTemplateBuilder: React.FC<
   onMessagePartPress,
   onCustomMessageChange,
   templateType,
+  selectedHighlightedKey,
 }) => {
   return (
     <View style={[globalStyles.borderRd12]}>
@@ -74,6 +76,7 @@ export const CampaignTemplateBuilder: React.FC<
                 needInstruction
                 onMessagePartPress={onMessagePartPress}
                 onCustomMessageChange={onCustomMessageChange}
+                selectedHighlightedKey={selectedHighlightedKey}
               />
             )}
           </View>

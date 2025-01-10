@@ -13,6 +13,7 @@ interface CampaignTemplateMessageBodyProps {
   needInstruction?: boolean;
   onMessagePartPress?: (key: string) => void;
   onCustomMessageChange?: (text: string, key: string) => void;
+  selectedHighlightedKey: string;
 }
 
 export const CampaignTemplateMessageBody: React.FC<
@@ -23,6 +24,7 @@ export const CampaignTemplateMessageBody: React.FC<
   needInstruction = false,
   onMessagePartPress,
   onCustomMessageChange,
+  selectedHighlightedKey = '',
 }) => {
   if (text.length === 0) return null;
 

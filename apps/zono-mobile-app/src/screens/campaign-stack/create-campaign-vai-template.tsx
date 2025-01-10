@@ -92,37 +92,31 @@ export const CreateCampaignViaTemplate: React.FC<
       id: 0,
       value: 'customer_contact_name',
       label: 'Customer Contact Name',
-      selected: false,
     },
     {
       id: 1,
       value: 'customer_firm_name',
       label: 'Customer Firm Name',
-      selected: false,
     },
     {
       id: 2,
       value: 'seller_firm_name',
       label: 'Seller Firm Name',
-      selected: false,
     },
     {
       id: 3,
       value: 'seller_waba_number',
       label: 'Seller Waba Number',
-      selected: false,
     },
     {
       id: 4,
       value: 'seller_waba_number_wa.me_link',
       label: 'Seller Waba Number Wa.me Link',
-      selected: false,
     },
     {
       id: 5,
       value: 'custom_message',
       label: 'Custom Message',
-      selected: false,
     },
   ]);
 
@@ -215,7 +209,6 @@ export const CreateCampaignViaTemplate: React.FC<
     id: number;
     value: string;
     label: string;
-    selected: boolean;
   }) => {
     const updatedText = bodyPartData.text.replace(
       selectedHighlightedKey,
@@ -248,6 +241,7 @@ export const CreateCampaignViaTemplate: React.FC<
     console.log('bodyPartData=-=-=-<>>', bodyPartData);
   };
 
+  console.log('selectedHighlightedKey-=-=-==-=-<>>>', selectedHighlightedKey);
   return (
     <View
       style={[
@@ -303,6 +297,7 @@ export const CreateCampaignViaTemplate: React.FC<
             onMessagePartPress={onHighlightedMessagePress}
             onCustomMessageChange={onCustomMessageChange}
             templateType={templateType}
+            selectedHighlightedKey={selectedHighlightedKey}
           />
 
           {/* Campaign ctwa */}
