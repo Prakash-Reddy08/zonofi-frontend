@@ -84,13 +84,15 @@ export const CatalogScreen: React.FC = () => {
         </>
       ) : (
         <>
-          <Categories
-            categories={categories}
-            selectedCategories={selectedCategories}
-            setCategories={setCategories}
-            setSelectedCategories={setSelectedCategories}
-            onClickCategory={onClickCategory}
-          />
+          {!showSearch && (
+            <Categories
+              categories={categories}
+              selectedCategories={selectedCategories}
+              setCategories={setCategories}
+              setSelectedCategories={setSelectedCategories}
+              onClickCategory={onClickCategory}
+            />
+          )}
           {error?.show && (
             <div className="catalog-screen-v2-error-section font-primary">
               <h2 className=" font-primary">{error?.code}</h2>
