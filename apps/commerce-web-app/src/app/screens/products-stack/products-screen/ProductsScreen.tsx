@@ -363,8 +363,9 @@ export const ProductsScreen: React.FC = () => {
       let selectedStocks: any[] = [];
       let selectedCFAs: any[] = [];
       let selectedSchemes: any[] = [];
+
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
+      const findCFA = selectedFilters.find((x) => x[0] === "CFA's");
       const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
       const findCollections = selectedFilters.find(
         (x) => x[0] === 'Collections'
@@ -376,6 +377,7 @@ export const ProductsScreen: React.FC = () => {
       const findSchemes = selectedFilters.find((x) => x[0] === 'Scheme Type');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
       selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
+     
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
       selectedCollections = !_.isUndefined(findCollections)
         ? findCollections[1]
