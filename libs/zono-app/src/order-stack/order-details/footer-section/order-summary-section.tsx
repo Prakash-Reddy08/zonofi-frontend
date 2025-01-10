@@ -25,15 +25,19 @@ export const OrderSummarySection: React.FC<OrderSummarySectionProps> = ({
     <TouchableOpacity onPress={onShowOrderSummary}>
       <Text style={styles.summaryText}>{Strings.VIEW_ORDER_SUMMARY}</Text>
     </TouchableOpacity>
-    <Divider style={styles.divider} />
     {isUserPermittedToEditPrice && (
-      <TouchableOpacity
-        onPress={() => onOpenDiscountModal(undefined, OrderDiscountLevel.ORDER)}
-      >
-        <Text style={styles.discountText}>
-          {`+${Strings.ADD_ORDER_LEVEL_DISC}`}
-        </Text>
-      </TouchableOpacity>
+      <>
+        <Divider style={styles.divider} />
+        <TouchableOpacity
+          onPress={() =>
+            onOpenDiscountModal(undefined, OrderDiscountLevel.ORDER)
+          }
+        >
+          <Text style={styles.discountText}>
+            {`+${Strings.ADD_ORDER_LEVEL_DISC}`}
+          </Text>
+        </TouchableOpacity>
+      </>
     )}
   </View>
 );

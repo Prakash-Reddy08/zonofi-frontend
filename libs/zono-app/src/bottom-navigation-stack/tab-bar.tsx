@@ -8,6 +8,7 @@ import { MoreOptionsTabBarItem } from './more-options-tab-bar-item';
 import { TabBarItem } from './tab-bar-item';
 import { MoreOptionBottomSheetModal } from './more-options-bottom-sheet-modal';
 import {
+  clearAllMessageData,
   dispatch,
   getIsPrincipalModalState,
   updateBottomTabBarHeight,
@@ -62,7 +63,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   React.useEffect(() => {
     setIsPrincipalModalOpen(getPrincipalModalOpen);
   }, [getPrincipalModalOpen]);
-
+  console.log(' state route => ', state.routes);
   return (
     <React.Fragment>
       <MoreOptionBottomSheetModal
@@ -119,6 +120,8 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
               if (!isFocused && !event.defaultPrevented) {
                 navigation.navigate(route.name);
               }
+              if (route.name !== ZONOAPPROUTES.THREAD_SCREEN)
+                dispatch(clearAllMessageData());
 
               hideBottomSheetModal();
             };
@@ -127,6 +130,8 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
                 type: 'tabLongPress',
                 target: route.key,
               });
+              if (route.name !== ZONOAPPROUTES.THREAD_SCREEN)
+                dispatch(clearAllMessageData());
             };
 
             return route.name === ZONOAPPROUTES.MORE_OPTIONS_SCREEN ? (

@@ -90,16 +90,6 @@ export const CampaignScreen: React.FC<{}> = () => {
               fontSize={14}
               fontFamily={theme.fontConfig.semiBold.fontFamily}
             />
-
-            <CustomEllipsis
-              content={item?.description}
-              maxLength={50}
-              customTextStyle={{
-                ...theme.fontConfig.regular,
-                fontSize: '12px',
-                color: '#1F1F1F',
-              }}
-            />
             <div className="campaign-screen-date-desc">
               <CustomSvg
                 svg={SHARED_SVGS.SchedulerIcon}

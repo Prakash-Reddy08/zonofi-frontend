@@ -411,7 +411,7 @@ export const useChatActionCreateCampaign = () => {
     }
 
     if (!_.isEmpty(data?.startDate) && !_.isEmpty(data?.endDate)) {
-      setScheduleEnable(true)
+      setScheduleEnable(true);
     }
 
     setFileData({
@@ -629,13 +629,13 @@ export const useChatActionCreateCampaign = () => {
       (x) => x?.type === 'BODY'
     );
     const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
-    const campaignDescription = bodyTextValues?.find(
-      (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
-    ) ?? '--';;
+    const campaignDescription =
+      bodyTextValues?.find(
+        (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
+      ) ?? '--';
 
     const messages = selectedTemplate?.messages?.map((x) => x?.value) ?? [];
     formData.append('name', campaignName);
-    formData.append('description', campaignDescription);
     formData.append('template', JSON.stringify(selectedTemplate?.template));
     if (varient === 'product' || type === 'create') {
       const productIds = selectedProductIds?.filter(
@@ -959,8 +959,7 @@ export const useChatActionCreateCampaign = () => {
       (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
         selectedProductIds?.length > 0) ||
       (activeScreen === ActiveCampaignView.PREVIEW_VIEW &&
-        ((!(!_.isEmpty(timings.startDate) && _.isEmpty(timings.endDate)) &&
-          !(!_.isEmpty(timings.endDate) && _.isEmpty(timings.startDate)) &&
+        ((!(!_.isEmpty(timings.startDate) && _.isEmpty(timings.startTime)) &&
           _.isEmpty(dateError)) ||
           !scheduleEnable))
     );
@@ -975,7 +974,7 @@ export const useChatActionCreateCampaign = () => {
     whatsAddEnabled,
     addId,
     postId,
-    selectedTemplate
+    selectedTemplate,
   ]);
 
   const isSendEnable =
@@ -988,8 +987,7 @@ export const useChatActionCreateCampaign = () => {
     ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
       whatsAddEnabled == false) &&
     !_.isEmpty(campaignName) &&
-    !(!_.isEmpty(timings.startDate) && _.isEmpty(timings.endDate)) &&
-    !(!_.isEmpty(timings.endDate) && _.isEmpty(timings.startDate));
+    !(!_.isEmpty(timings.startDate) && !_.isEmpty(timings.startTime));
   const openFileSelector = () => {
     getDocumentAsync({})
       .then((result: any) => {

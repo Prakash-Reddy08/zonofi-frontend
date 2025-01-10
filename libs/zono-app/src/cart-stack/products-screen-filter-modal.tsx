@@ -29,7 +29,6 @@ export const ProductsScreenFilterModal = forwardRef(
     return (
       <RNSmartFilter
         ref={ref}
-        stringInputItemOptions={[StringInputItemOptions.skuCode]}
         listInputItemOptions={
           currentTabIndex === 1
             ? [
