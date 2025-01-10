@@ -1,20 +1,17 @@
 import { AuthStackNavProps } from '@zonofi/zono-app';
-import { OtpScreenView, colors } from '@zonofi/zono-app';
+import { OtpScreenView, colors, globalStyles } from '@zonofi/zono-app';
 import React from 'react';
-import LinearGradient from 'react-native-linear-gradient';
+import { View } from 'react-native';
 
-export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
-  navigation,
-  route,
-}) => {
+export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = () => {
   return (
-    <LinearGradient
-      colors={Object.values(colors.lightTheme.authScreenColors)}
-      start={{ x: 0, y: 0.4 }}
-      end={{ x: 0, y: 0 }}
-      style={{ flex: 1 }}
+    <View
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
     >
-      <OtpScreenView navigation={navigation} route={route} />
-    </LinearGradient>
+      <OtpScreenView />
+    </View>
   );
 };

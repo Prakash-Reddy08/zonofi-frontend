@@ -2,6 +2,7 @@ import React, { forwardRef, Ref } from 'react';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
+  BannerTypeKeys,
   ChatSVGS,
   FileParams,
   MessageTemplateProps,
@@ -18,6 +19,7 @@ import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
+import { Banner } from './banner';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -41,10 +43,13 @@ const MessageTemplateView = forwardRef(
       actionButton,
       connectedThread,
       failedToSend,
+      bannerData,
     } = useGetMessageData(envelope);
+
 
     const renderedComponents = useRenderComponent(
       template,
+      bannerData,
       TemplateComponents(variant)
     );
 
@@ -238,6 +243,10 @@ const TemplateComponents = (
       ))}
     </div>
   ),
+  banner: (type: string, text: string) => (
+    <Banner type={type as BannerTypeKeys} timetoken={text} />
+  ),
+  button: (_x: string, _y: string) => null,
 });
 
 export const MessageTemplate = React.memo(MessageTemplateView);

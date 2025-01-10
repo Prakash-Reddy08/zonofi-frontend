@@ -5,11 +5,13 @@ import {
   ListInputItemOptions,
   Operator,
   StringInputItemOptions,
+  TreeInputItemOptions,
   addBooleanInputItem,
   addListInputItems,
   addOperationInputItem,
   addSearchListInputItems,
   addStringInputItems,
+  addTreeInputItems,
   dispatch,
   getWorkspace,
   updateInitialSortField,
@@ -90,15 +92,6 @@ export const useSmartFilter = () => {
         id: 'NotApplied',
         value: 'Not Applied',
         eitherOr: true,
-      },
-    ],
-    [ListInputItemOptions.ledgerAmount]: [
-      { id: 'all', value: 'All', selected: true },
-      { id: 'credit', value: 'Credit', selected: false },
-      {
-        id: 'debit',
-        value: 'Debit',
-        selected: false,
       },
     ],
     [ListInputItemOptions.ledgerTransactionType]: [
@@ -221,6 +214,21 @@ export const useSmartFilter = () => {
     });
   };
 
+  const initializeTreeInputItemOptions = (
+    treeInputItemOptions: TreeInputItemOptions[]
+  ) => {
+    // Helper function to add input items
+    const addInputItems = (key, inputItems) => {
+      dispatch(addTreeInputItems({ key, inputItems }));
+    };
+
+    treeInputItemOptions?.forEach((option) => {
+      if (option in statusOptions) {
+        addInputItems(option, statusOptions[option]);
+      }
+    });
+  };
+
   const initializeSearchListInputItemOptions = (
     listInputItemOptions: ListInputItemOptions[]
   ) => {
@@ -289,7 +297,8 @@ export const useSmartFilter = () => {
     stringInputItemOptions: StringInputItemOptions[],
     arithmeticInputItemOptions: ArithmeticOperatorInputOptions[],
     booleanInputItemOptions: BooleanInputItemOptions[],
-    initialSortField: SortField
+    initialSortField: SortField,
+    treeInputItemOptions?: TreeInputItemOptions[]
   ) => {
     listInputItemOptions &&
       initializeListInputItemOptions(listInputItemOptions);
@@ -302,6 +311,8 @@ export const useSmartFilter = () => {
     booleanInputItemOptions &&
       initializeBooleanInputItemOptions(booleanInputItemOptions);
     initialSortField && initializeSelectedSort(initialSortField);
+    treeInputItemOptions &&
+      initializeTreeInputItemOptions(treeInputItemOptions);
   };
 
   return {

@@ -1,5 +1,4 @@
 import {
-  CustomFilterTypes,
   CustomHeader,
   CustomFilters,
   CustomListInputItems,
@@ -17,6 +16,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { ListInputItemOptions, StringInputItemOptions } from '@zonofi/seller-rtk-store';
 
 interface CampaignProductsProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -139,7 +139,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
         search={{
           handleKeyEnter: handleKeyEnter,
           onCancelSearch: onCancelSearch,
-          width: 278,
+          width: 'auto',
           borderColor: '#32A7E8',
           placeholderText: 'Search by Sku, product name',
           searchActiveScreen: 'campaignProducts',
@@ -149,10 +149,22 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
           <CustomFilters
             listInputItems={listInputItems}
             textInputItems={textInputsItems}
-            filterTypes={[
-              CustomFilterTypes.SEARCH_INPUT,
-              CustomFilterTypes.LIST_INPUT,
-            ]}
+            tabs={{
+              tabItems: [
+                {
+                  tabName: 'Divisions',
+                  tabIds: [ListInputItemOptions.divisions],
+                },
+                {
+                  tabName: 'Categories',
+                  tabIds: [ListInputItemOptions.categories],
+                },
+                {
+                  tabName: 'Others',
+                  tabIds: [StringInputItemOptions.skuCode],
+                },
+              ],
+            }}
           />,
         ]}
       />

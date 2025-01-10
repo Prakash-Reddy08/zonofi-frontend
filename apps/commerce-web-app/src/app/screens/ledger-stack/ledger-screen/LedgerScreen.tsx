@@ -300,7 +300,6 @@ export const LedgerScreen: React.FC = () => {
     [connectedPOD]
   );
 
-  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
 
   const fetchV1Ledger = () => {
     fetchLedgerTransaction({
@@ -683,35 +682,14 @@ export const LedgerScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
-      {isProdEnv ? (
-        <View
-          // @ts-ignore
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginVertical: '3vh',
-          }}
-        >
-          <Text
-            style={{
-              ...theme.fontConfig.bold,
-              fontSize: 20,
-              color: theme.text.primary,
-              paddingLeft: 12,
-            }}
-          >
-            Ledgers
-          </Text>
-        </View>
-      ) : (
+    
         <SummaryCardHeader
           heading={'Ledger'}
           cards={cards}
           setSelected={setSelected}
           selected={selected}
         />
-      )}
+  
 
       <LinearGradientCard
         cardStyle={{
@@ -721,9 +699,7 @@ export const LedgerScreen: React.FC = () => {
           zIndex: -1,
         }}
       >
-        {isProdEnv ? (
-          <ComingSoon featureName="Ledger" />
-        ) : (
+       
           <>
             <View style={{ paddingHorizontal: 20, marginVertical: 6.8 }}>
               <CustomHeader
@@ -872,7 +848,7 @@ export const LedgerScreen: React.FC = () => {
               />
             )}
           </>
-        )}
+      
       </LinearGradientCard>
     </View>
   );

@@ -1,0 +1,342 @@
+import { useEffect, useState } from 'react';
+import {
+  Product,
+  getCurrentChannel,
+  getWorkspaceId,
+  useAppSelector,
+  useGetProductsListMutation,
+  useUpdateActiveOrderItemMutation,
+} from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
+import { useCart } from '@zonofi/seller-utilities';
+
+interface RowItem {
+  productTitle: string;
+  price: any;
+  discount: any;
+  qty: number;
+  total: any;
+  action: any;
+  productVariantId: any;
+  orderId: number;
+  isLoading: boolean;
+}
+
+export const useCreateOrderWorkbook = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const currentChannel = useAppSelector(getCurrentChannel);
+
+  const [showKeys, setShowKeys] = useState(false);
+  const [searchKey, setSearchKey] = useState('');
+  const [activeCell, setActiveCell] = useState<number>(1);
+  const [activeRow, setActiveRow] = useState<number>(0);
+  const [dataRows, setDataRows] = useState<RowItem[]>([]);
+  const {
+    callCartAPI,
+    productsInCart,
+    // setProductsInCart,
+    cartAPIResponse,
+    // cartSummaryAPIResponse,
+    // onIncrement,
+    // onDecrement,
+    onDelete,
+    onChangeQuantity,
+    editOrderResponse,
+  } = useCart();
+
+  const [listProductsAPI, listProductsAPIResponse] =
+    useGetProductsListMutation();
+  const [addToCartAPI, addToCartAPIResponse] =
+    useUpdateActiveOrderItemMutation();
+
+  const onChangeValue = (name: string, value: string, rowIndex: number) => {
+    setDataRows((prevState) => {
+      return prevState?.map((i, index) => {
+        if (index === rowIndex) {
+          return {
+            ...i,
+            [name]: value,
+          };
+        }
+        return i;
+      });
+    });
+  };
+
+  const onSelectProduct = async (selectedProduct: Product) => {
+    if (selectedProduct?.productVariants?.[0]?.productVariantId) {
+      await addToCartAPI({
+        body: {
+          customerId: currentChannel?.customerId || '',
+          sellerWorkspaceId: workspaceId,
+          source: 'whatsapp',
+          lines: [
+            {
+              productVariantId:
+                selectedProduct?.productVariants?.[0]?.productVariantId,
+              quantity: selectedProduct?.productVariants?.[0]?.minOrderQty,
+              operator: 'add',
+            },
+          ],
+        },
+        sellerWorkspaceId: workspaceId,
+      })
+        ?.unwrap()
+        ?.then((res) => {
+          const itemAddedToCart = res?.orders?.[0]?.orderLine?.find(
+            (i) =>
+              i?.productVariantId ===
+              selectedProduct?.productVariants?.[0]?.productVariantId
+          );
+          if (itemAddedToCart) {
+            setDataRows((prevState) => {
+              return prevState?.map((rowItem, jindex) => {
+                if (activeRow === jindex) {
+                  return {
+                    ...rowItem,
+                    productTitle: itemAddedToCart?.skuName,
+                    price: Number(itemAddedToCart?.unitPrice),
+                    discount: '',
+                    qty: itemAddedToCart?.quantity,
+                    total: Number(itemAddedToCart?.discountedLinePrice),
+                    productVariantId: itemAddedToCart?.productVariantId,
+                  };
+                }
+                return rowItem;
+              });
+            });
+            setActiveRow(-1);
+            setActiveCell(-1);
+            setSearchKey('');
+            callCartAPI({
+              workspaceId,
+              customerId: currentChannel?.customerId || '',
+              sellerWorkspaceId: workspaceId,
+            });
+          }
+        });
+    }
+  };
+
+  const onDeleteProduct = (rowIndex: number) => {
+    const selectedProduct = dataRows?.[rowIndex];
+    const selectedLine: any = {
+      quantity: selectedProduct?.qty,
+      productVariantId: selectedProduct?.productVariantId,
+      orderId: selectedProduct?.orderId,
+    };
+    onDelete(selectedLine, workspaceId, currentChannel?.customerId || '');
+  };
+
+  const onProductTitleChange = (
+    onChangeEvent: React.ChangeEvent<HTMLInputElement>,
+    rowIndex: number
+  ) => {
+    onChangeValue('productTitle', onChangeEvent?.target?.value, rowIndex);
+    setSearchKey(onChangeEvent?.target?.value);
+  };
+
+  const onQtyChange = (
+    onChangeEvent: React.ChangeEvent<HTMLInputElement>,
+    rowIndex: number
+  ) => {
+    onChangeValue('qty', onChangeEvent?.target?.value, rowIndex);
+  };
+
+  const handleKeyPress = (
+    onKeyDownEvent: React.KeyboardEvent<HTMLInputElement>,
+    rowIndex: number
+  ) => {
+    if (onKeyDownEvent.key === 'Escape') {
+      onKeyDownEvent.preventDefault();
+      setActiveRow(-1);
+      setActiveCell(-1);
+      return;
+    } else if (onKeyDownEvent.key === 'ArrowRight') {
+      onKeyDownEvent.preventDefault();
+      if (dataRows?.[rowIndex]?.productVariantId) {
+        setActiveCell(4);
+      }
+      return;
+    } else if (onKeyDownEvent.key === 'ArrowLeft') {
+      onKeyDownEvent.preventDefault();
+      setActiveCell(1);
+      return;
+    } else if (onKeyDownEvent.key === 'ArrowUp') {
+      onKeyDownEvent.preventDefault();
+      if (activeRow === 0) {
+        return;
+      }
+      const nextIndex = activeRow - 1;
+      setActiveRow(nextIndex);
+    } else if (onKeyDownEvent.key === 'ArrowDown') {
+      onKeyDownEvent.preventDefault();
+      if (activeRow === dataRows?.length - 1) {
+        return;
+      }
+      const nextIndex = activeRow + 1;
+      if (isEmpty(dataRows?.[nextIndex]?.productVariantId)) {
+        setActiveCell(1);
+      }
+      setActiveRow(nextIndex);
+    } else if (onKeyDownEvent.key === 'Enter') {
+      console.log('enter presssed');
+      const selectedRow = dataRows?.[activeRow];
+      const newQty = selectedRow?.qty;
+      const selectedLine: any = {
+        quantity: null,
+        productVariantId: selectedRow?.productVariantId,
+        orderId: selectedRow?.orderId,
+      };
+      onChangeQuantity(
+        selectedLine,
+        newQty,
+        workspaceId,
+        currentChannel?.customerId || ''
+      );
+    }
+  };
+
+  const onPressEnter = () => {};
+
+  useEffect(() => {
+    if (searchKey?.length !== 0) {
+      listProductsAPI({
+        workspaceId,
+        params: {
+          customerId: currentChannel?.customerId || '',
+          pageNo: 1,
+          pageSize: 40,
+        },
+        body: {
+          searchKey: searchKey,
+          sortDirection: 'ASC',
+        },
+      });
+    }
+  }, [searchKey]);
+
+  useEffect(() => {
+    setDataRows(() => {
+      return Array.from(Array(30).keys()).map((i, index) => {
+        return {
+          productTitle: '',
+          price: '',
+          discount: '',
+          qty: 0,
+          total: '',
+          action: '',
+          productVariantId: undefined,
+          orderId: 0,
+          isLoading: false,
+        };
+      });
+    });
+  }, []);
+
+  useEffect(() => {
+    if (workspaceId) {
+      callCartAPI({
+        workspaceId,
+        customerId: currentChannel?.customerId || '',
+        sellerWorkspaceId: workspaceId,
+      });
+    }
+  }, [workspaceId]);
+
+  useEffect(() => {
+    const lines = productsInCart?.map((line) => {
+      return {
+        productTitle: line?.product?.description || '',
+        price: line?.discountedUnitPrice,
+        discount: '',
+        qty: line?.quantity,
+        total: line?.discountedLinePrice,
+        action: '',
+        productVariantId: line?.productVariantId,
+        orderId: line?.orderId,
+        isLoading: false,
+      };
+    });
+    setDataRows(() => {
+      return [
+        ...lines,
+        ...Array.from(Array(30).keys()).map((i, index) => {
+          return {
+            productTitle: '',
+            price: '',
+            discount: '',
+            qty: 0,
+            total: '',
+            action: '',
+            productVariantId: undefined,
+            orderId: 0,
+            isLoading: false,
+          };
+        }),
+      ];
+    });
+  }, [productsInCart]);
+
+  useEffect(() => {
+    if (editOrderResponse?.isSuccess) {
+      callCartAPI({
+        workspaceId,
+        customerId: currentChannel?.customerId || '',
+        sellerWorkspaceId: workspaceId,
+      });
+    }
+  }, [editOrderResponse]);
+
+  useEffect(() => {
+    if (editOrderResponse?.isLoading) {
+      setDataRows((prevState) => {
+        return prevState?.map((i) => {
+          if (
+            i?.productVariantId ===
+            editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId
+          ) {
+            return {
+              ...i,
+              isLoading: true,
+            };
+          }
+          return {
+            ...i,
+          };
+        });
+      });
+    } else {
+      setDataRows((prevState) => {
+        return prevState?.map((i) => {
+          return {
+            ...i,
+            isLoading: false,
+          };
+        });
+      });
+    }
+  }, [editOrderResponse]);
+
+  return {
+    showKeys,
+    setShowKeys,
+    searchKey,
+    setSearchKey,
+    activeCell,
+    setActiveCell,
+    activeRow,
+    setActiveRow,
+    dataRows,
+    setDataRows,
+    onChangeValue,
+    onSelectProduct,
+    onDeleteProduct,
+    listProductsAPIResponse,
+    addToCartAPIResponse,
+    handleKeyPress,
+    onProductTitleChange,
+    onQtyChange,
+    cartAPIResponse,
+  };
+};

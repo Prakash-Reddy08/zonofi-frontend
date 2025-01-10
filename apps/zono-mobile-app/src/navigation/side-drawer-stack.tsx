@@ -1,14 +1,12 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import {
-  getUserData,
-  getWorkspace,
-  getWorkspaceId,
+  getUserChannelGroups,
+  getUserId,
   store,
-  useGetLoggedInUserType,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
-  InviteUserType,
   MainSideDrawer,
   ZONOAPPROUTES,
   colors,
@@ -16,35 +14,25 @@ import {
 import { usePubNub } from 'pubnub-react';
 import React from 'react';
 import { SideDrawerStackParamList } from '@zonofi/zono-app';
-import {
-  usePubnubListener,
-  useGetUnreadMessageCount,
-  useGetAllChannelsMetaData,
-} from '@zonofi/chats-common';
+import { usePubnubListener } from '@zonofi/chats-common';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 
-export const SideDrawerStack: React.FC = () => {
-  const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
-  const loggedInUserType = useGetLoggedInUserType();
-  const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
+const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
 
+export const SideDrawerStack: React.FC = () => {
   const pubnub = usePubNub();
-  const userId = getUserData(store.getState()).id;
-  const workspace = getWorkspace(store.getState());
-  const workspaceId = getWorkspaceId(store.getState());
-  const principalWorkspaceIds =
-    workspace.principal?.map((x) => x.principalWorkspaceId) || [];
+  const userId = getUserId(store.getState());
+  const channelGroups = useAppSelector(getUserChannelGroups);
 
   usePubnubListener();
 
   React.useEffect(() => {
     if (pubnub) {
       try {
-        const channelGroup = `${userId}_CGD`;
         const inboundChannel = `${userId}_inbound_v1`;
         pubnub.subscribe({
           channels: [`${userId}_zonofi_alerts`, inboundChannel],
-          channelGroups: [channelGroup],
+          channelGroups: channelGroups,
           withPresence: true,
         });
       } catch (e) {
@@ -52,11 +40,6 @@ export const SideDrawerStack: React.FC = () => {
       }
     }
   }, [pubnub, userId]);
-
-  useGetUnreadMessageCount(!isDistributor ? workspaceId : '');
-  useGetAllChannelsMetaData(
-    isDistributor ? principalWorkspaceIds : [workspaceId]
-  );
 
   return (
     <Drawer.Navigator

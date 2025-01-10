@@ -299,7 +299,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     }
 
     return () => {
-      debounceSearch.cancel();
+      debounceSearch?.cancel();
     };
   }, [searchKey]);
 

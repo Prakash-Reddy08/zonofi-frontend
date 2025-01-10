@@ -51,6 +51,7 @@ export interface Miscellaneous {
   sharedIntent: SharedIntent | null;
   fromSellerAction: boolean;
   isAssignTags: boolean;
+  successOrderModal: SuccessOrderModal;
 }
 
 export interface AppParams {
@@ -84,4 +85,22 @@ export interface SharedIntent {
   type: string;
   size: number;
   name: string;
+}
+
+export enum SuccessOrderModalType {
+  CANCELLED = 'Cancelled',
+  CHECKOUT = 'Checkout',
+  SUBMITTED = 'Submitted',
+  APPROVED = 'Approved',
+}
+
+export interface SuccessOrderModal {
+  isOpen: boolean;
+  type: SuccessOrderModalType | null;
+  isOnlyNavigateToThreads?: boolean;
+  data?: {
+    skuCount?: number;
+    orderNo?: string;
+    customerName?: string;
+  };
 }

@@ -1,7 +1,8 @@
 import React, { useContext } from 'react';
 import './thread-archived-container.scss';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { ThreadsSidePanelList } from '../threads-list-left-container/threads-side-panel-list';
+import { ChannelTypeEnum } from '@zonofi/seller-rtk-store';
+import { ThreadsList } from '../threads-list';
 
 export const ThreadArchivedContainer: React.FC<{
   onBack: () => void;
@@ -15,7 +16,7 @@ export const ThreadArchivedContainer: React.FC<{
           Closed Issues
         </span>
       </div>
-      <ThreadsSidePanelList isArchivedShow={true} />
+      <ThreadsList type={ChannelTypeEnum.ISSUETHREAD} isArchived={true} />
     </div>
   );
 };

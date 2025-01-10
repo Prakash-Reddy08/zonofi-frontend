@@ -10,6 +10,7 @@ import {
   GradientButton,
   CustomerItemView,
   BuyerToSellerStackNavProps,
+  mapStatusValue,
 } from '@zonofi/zono-app';
 import {
   getWorkspaceId,
@@ -32,6 +33,7 @@ export const CampaignStatusScreen: React.FC<
   const [campaignStatusData, setCampaignStatusData] = useState<
     AllContactsData[]
   >([]);
+  const [fetchCount, setFetchCount] = useState(0);
 
   useEffect(() => {
     getCustomerList();
@@ -42,32 +44,34 @@ export const CampaignStatusScreen: React.FC<
       campaignCustomersResponse.isSuccess &&
       campaignCustomersResponse.data?.data
     ) {
-      const { customers } = campaignCustomersResponse.data?.data;
+      const { customers } = campaignCustomersResponse.data?.data ?? [];
       const hasMetricsData = customers.some((customer) => customer?.metric);
 
-      if (!hasMetricsData) {
+      if (!hasMetricsData && fetchCount < 5) {
         setTimeout(() => {
           getCustomerList();
-        }, 3000);
+        }, 5000);
       }
 
       const campaignCustomerData = customers.map((customer) => {
-        let status = '';
-        if (customer?.metric) {
-          status = customer?.metric?.MESSAGE_SENT ? 'send' : 'failed';
-        } else {
-          status = 'sending';
-        }
+        const {
+          inviteId,
+          customerCode,
+          firmName,
+          firstName,
+          phoneNumber,
+          metric,
+        } = customer;
 
         return {
-          id: customer?.inviteId,
-          phone: customer?.phoneNumber || '',
+          id: inviteId,
+          phone: phoneNumber || '',
           customerDetails: {
-            name: customer?.firstName || '',
-            telephone: customer?.phoneNumber || '',
-            companyName: customer?.firmName || '',
-            status,
-            customerCode: customer?.customerCode || '',
+            name: firstName || '',
+            telephone: phoneNumber || '',
+            companyName: firmName || '',
+            status: mapStatusValue(metric),
+            customerCode: customerCode || '',
           },
         };
       });
@@ -77,21 +81,25 @@ export const CampaignStatusScreen: React.FC<
   }, [campaignCustomersResponse]);
 
   const getCustomerList = () => {
-    fetchCampaignCustomer({
-      id: campaignId,
-      workspaceId: workspaceId,
-      pageNo: 1,
-      pageSize: 2000,
-      sellerWorkspaceId: workspaceId,
-    });
+    if (fetchCount < 5) {
+      fetchCampaignCustomer({
+        id: campaignId,
+        workspaceId: workspaceId,
+        pageNo: 1,
+        pageSize: 2000,
+        sellerWorkspaceId: workspaceId,
+      });
+      setFetchCount((prev) => prev + 1);
+    }
   };
 
   const onFullCampaignPress = () => {
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
       screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: campaignId,
+        fromScreen: ZONOAPPROUTES.CAMPAIGN_STATUS_SCREEN,
       },
     });
   };
@@ -145,7 +153,7 @@ export const CampaignStatusScreen: React.FC<
                 isDisabled={true}
                 datalength={campaignStatusData?.length}
                 showStatus
-                containerStyle={{ elevation: 3 }}
+                containerStyle={{ elevation: 2, marginHorizontal: 16 }}
               />
             </View>
           ))}

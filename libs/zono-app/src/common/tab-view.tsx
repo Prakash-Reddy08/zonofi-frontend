@@ -76,7 +76,7 @@ interface TabViewProps {
   scrollEnabled?: boolean;
 }
 
-interface headerProp {
+interface headerProp extends TopHeaderProps {
   truncateText?: boolean;
   headerText?: string;
   showMenuDrawer?: boolean;
@@ -87,6 +87,7 @@ interface headerProp {
   showCart?: boolean;
   showFeeds?: boolean;
   showCalender?: boolean;
+  showImageSearch?: boolean;
   showMenuOption?: boolean;
   subHeaderText?: string;
   headerTextWidth?: number;
@@ -115,10 +116,8 @@ export const TabView: React.FC<TabViewProps> = ({
   routedPagePositon,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(initialPagePosition);
-  const [height, setHeight] = React.useState(10);
   const navigation = useNavigation();
-  //@ts-ignore
-  const pagerRef = React.useRef<PagerView>();
+  const pagerRef = React.useRef<PagerView>(null);
   const tabBarRef = React.useRef<TabBarRefObject>();
   const scrollListener = useSharedValue(false);
   const texts = SceneList.map((val) => val.title);
@@ -126,7 +125,7 @@ export const TabView: React.FC<TabViewProps> = ({
 
   const userData = getUserData(store.getState());
   const [activeTab, setActiveTab] = React.useState(0);
-  const activeTabHandle = (index) => {
+  const activeTabHandle = (index: number) => {
     setActiveTab(index);
     if (ZONOAPPROUTES.CART_SCREEN) {
       dispatch(updateSelectedOrder([]));
@@ -194,7 +193,7 @@ export const TabView: React.FC<TabViewProps> = ({
     headerText: headerProps?.headerText ?? '',
     truncateText: headerProps?.truncateText ?? true,
     headerTextWidth: headerProps?.headerTextWidth,
-    ...(headerProps.subHeaderText
+    ...(headerProps?.subHeaderText
       ? { subHeaderText: headerProps?.subHeaderText }
       : {}),
     onGoBack: headerProps?.showNavigator ? goBack : false,
@@ -225,6 +224,7 @@ export const TabView: React.FC<TabViewProps> = ({
     onMenuOptionClick: headerProps?.showMenuOption
       ? tabBarConfig?.onMenuOptionClick
       : false,
+    onImageSearchClick: headerProps?.onImageSearchClick,
   };
 
   return (
@@ -238,11 +238,6 @@ export const TabView: React.FC<TabViewProps> = ({
       ]}
     >
       <View
-        onLayout={(event) => {
-          if (event.nativeEvent.layout.height !== height) {
-            // setHeight(event.nativeEvent.layout.height);
-          }
-        }}
         style={[
           {
             backgroundColor: colors['lightTheme'].white,
@@ -258,15 +253,9 @@ export const TabView: React.FC<TabViewProps> = ({
               onTabSliderChange?.(arg);
             }}
             activeTabHandle={activeTabHandle}
-            slider={scrollAnimatedSharedValue}
             texts={texts}
             containerStyle={tabBarConfig?.tabContainerStyle}
-            height={tabBarConfig?.height}
-            paddingHorizontal={tabBarConfig?.internalItemPaddingHorizontal}
-            safeMargins={tabBarConfig?.safeMargins}
-            slideBackgroundColor={tabBarConfig?.tabViewBackgroundColor}
             slideTextColor={tabBarConfig?.tabViewTextColor}
-            sliderBackgroundColor={tabBarConfig?.tabSliderBackgroundColor}
             sliderTextColor={tabBarConfig?.tabSliderTextColor}
             textStyle={tabBarConfig?.textStyle}
             onTabSlidingIndex={(index) => {
@@ -309,7 +298,7 @@ export const TabView: React.FC<TabViewProps> = ({
         {SceneList?.map((route, i) => {
           return (
             <SceneView screenName={currScreenName} index={i} key={route.key}>
-              {() => renderScene(route, height)}
+              {() => renderScene(route)}
             </SceneView>
           );
         })}

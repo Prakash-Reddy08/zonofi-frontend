@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { X, Plus, ChevronRight, ChevronDown, Check } from 'lucide-react';
 import { CategorySelector } from './CategorySelector';
 import { TextInput } from './TextInput';
-import { MultiSelect, ZoInputText } from '@zonofi/zo-components';
+
+import { ZoInputText, ZoInputTextArea, ZoButton, MultiSelect } from '@zonofi/zo-components';
 import { TextArea } from './TextArea';
 import {
   getPrincipalWorkspaceDetails,
@@ -18,6 +19,8 @@ import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
+import CircularProgress from '@mui/material/CircularProgress';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -195,38 +198,52 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 name={''}
               />
             </div>
-            <TextArea
+
+            <div
+              style={{
+                marginBottom: 20,
+                position: 'relative',
+              }}
+            >
+              {/* <TextArea
               label={<>Description</>}
               name="description"
               value={formData.description}
               onChange={handleInputChange}
-            />
-            {/* <div style={{
-              marginBottom: 20,
-            }}>
-              <ZoInputText
+            /> */}
+              <span style={{ fontSize: '14px', color: '#454545', position: 'absolute', right: 4, }}>
+                {formData.description?.length || 0}/250
+              </span>
+              <ZoInputTextArea
                 title="Description"
-                placeholder='Enter description'
+                placeholder="Enter description"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                // onBlur={(value) => {
+                //   // setIsFocused(false);
+                //   console.log('Description blurred with value:', value);
+                // }}
+                // onChange={function (e: React.ChangeEvent<HTMLTextAreaElement>): void {
+                //   throw new Error('Function not implemented.');
+                // }}
+                onChange={(e) => handleInputChange('description', e.target.value)}
                 inputFieldProps={{
                   name: 'description',
                   value: formData.description,
-                  onChange: (e: { target: { value: string; }; }) => handleInputChange('description', e.target.value),
+                  // onChange: (e: { target: { value: string } }) =>
+                  //   handleInputChange('description', e.target.value),
+                  maxLength: 250,
                 }}
-                required={false} // Make it optional if needed
-                onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)} name={''} />
-            </div> */}
+                inputTextAreaStyle={{
+                  height: 'auto',
+                  minHeight: '90px',
+                  overflow: 'scroll',
+                }}
+              />
+            </div>
 
             <div className="form-row" style={{ marginBottom: 20 }}>
-              {/* <TextInput
-                label={<>Price</>}
-                name="price"
-                value={formData.price}
-                onChange={handleInputChange}
-                type="number"
-                required
-                prefix="₹"
-              /> */}
+            
               <ZoInputText
                 title="Price"
                 placeholder="Enter Price"
@@ -235,24 +252,31 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   value: formData.price,
                   onChange: (e: { target: { value: string } }) =>
                     handleInputChange('price', e.target.value),
-                  type: 'number', // Ensures input is numeric
+                  type: 'number',
                 }}
-                required={true} // Make it required
-                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>} // Adds the ₹ prefix
+                required={true}
+                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 name="price"
               />
+               <ZoInputText
+                title="Price with Margin"
+                placeholder="Enter Price with Margin"
+                inputFieldProps={{
+                  name: 'ptr',
+                  value: formData.ptr,
+                  onChange: (e: { target: { value: string } }) =>
+                    handleInputChange('ptr', e.target.value),
+                  type: 'number',
+                }}
+                required={true}
+                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                name="ptr"
+              />
 
-              {/* <TextInput
-                label={<>SKU Code</>}
-                name="sku"
-                value={formData.sku}
-                onChange={handleInputChange}
-                required
-                maxLength={12}
-                showCharCount
-              /> */}
               <ZoInputText
                 title="SKU Code"
                 placeholder="Enter SKU Code"
@@ -262,9 +286,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   value: formData.sku,
                   onChange: (e: { target: { value: string } }) =>
                     handleInputChange('sku', e.target.value),
-                  maxLength: 12, // Limits the maximum length of the input
+                  maxLength: 12,
                 }}
-                required={true} // Marks the field as required
+                required={true}
                 endAdornment={
                   <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
                     {formData.sku?.length || 0}/12
@@ -276,13 +300,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               />
             </div>
             <div style={{ marginBottom: 20 }}>
-              {/* <CategorySelector
-              selectedCategories={formData.categories}
-              onChange={handleCategoryChange}
-              availableCategories={categories}
-              isLoading={listCategoriesAPIResponse.isLoading}
-            /> */}
-              <MultiSelect
+              <CategorySelector
+                selectedCategories={formData.categories}
+                onChange={handleCategoryChange}
+                availableCategories={categories}
+                isLoading={listCategoriesAPIResponse.isLoading}
+              />
+              {/* <MultiSelect
                 title="Choose a Category"
                 options={categories.map((category) => ({
                   name: category.name,
@@ -299,7 +323,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   height: '40px', // Adjust height as needed
                   width: '100%',  // Ensure it spans full width
                 }}
-              />
+              /> */}
             </div>
           </div>
         </div>
@@ -363,7 +387,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             zIndex: 10,
           }}
         >
-          <button
+          {/* <button
             style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
             type="button"
             className="cancel-button"
@@ -371,8 +395,20 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           >
             <X size={18} color="#DD360C" />
             Cancel
-          </button>
-          <button
+          </button> */}
+
+          <ZoButton className='font-semiBold'
+            style={{ width: '40%', marginLeft: 24, }}
+            label="Cancel"
+            variant="secondaryDanger"
+            size='medium'
+            shape='squared'
+            startIcon={<SHARED_SVGS.CloseCross width={12} height={12} />}
+            // endIcon={<ArrowForwardIcon />}
+            onClick={onCancel}
+          />
+
+          {/* <button
             style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
             type="submit"
             className="submit-button"
@@ -384,8 +420,30 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               : isEdit
                 ? 'Update Product'
                 : 'Add Product'}
-          </button>
+          </button> */}
+          <ZoButton className='font-semiBold'
+            style={{ width: '40%', marginRight: 24, }}
+            label={
+              isLoading ? (
+                'Adding...'
+              ) : isEdit ? (
+                'Update Product'
+              ) : (
+                'Add Product'
+              )
+            }
+            variant="primary"
+            size="medium"
+            shape="squared"
+            startIcon={isLoading ? null : <Check size={20} />}
+            isLoading={isLoading}
+            // disabled={isLoading || isLoadingProduct}
+            onClick={() => {
+              onSubmit(formData);
+            }}
+          />
         </div>
+
       </form>
     </div>
   ) : (

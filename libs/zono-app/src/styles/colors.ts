@@ -16,6 +16,7 @@ const common = {
   },
   ashGray: '#BFBFBF',
   dimGray: '#8C8C8C',
+  ironGray: '#454545',
   secondaryBlack: '#091E42',
   primaryTextBlack: '#091E42',
   secondaryTextBlack: '#172B4D',
@@ -50,6 +51,7 @@ const common = {
     '#FFE1D9',
     '#E5EFFF',
   ],
+  categoryTagBg: ['#EBF6FD', '#E6F0FF', '#EAF8F2', '#FFF7E6', '#F4ECFF'],
   babyBlue: '#E5EFFF',
   lightSkyBlueOpacity99: '#93CEFFFC',
   vividLime: '#ADD219',
@@ -239,6 +241,9 @@ const common = {
   honeyDew: '#EAF8F2',
   lightCream: '#FFF7E6',
   goldenYellow: '#D99100',
+  cyanLight:'#CEEAF9',
+  paleRose: '#FCEBE7',
+  mistGray: '#D9D9D9',
 };
 
 const zonoDigitalColors = {

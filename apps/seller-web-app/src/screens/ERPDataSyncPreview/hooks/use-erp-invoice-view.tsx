@@ -336,7 +336,8 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-
+      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      const selectedFilter = taskStatus.find((item) => item?.selected);
       getInvoicesPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -344,6 +345,7 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
+          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
         },
         body: {
           in: {

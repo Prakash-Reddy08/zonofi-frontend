@@ -1,5 +1,5 @@
 .view-create-campaign-container {
-  width: 42vw;
+  width: 100%;
   display: flex;
 }
 
@@ -8,10 +8,12 @@
   background-color: #ecf0f4;
   display: flex;
   flex-direction: column;
+  width: 100%;
   &-campaign-page {
     display: flex;
     flex: 1;
     padding: 12px;
+    padding-right: 0px;
     overflow: scroll;
   }
 
@@ -31,7 +33,6 @@
       display: flex;
       align-items: center;
       gap: 24px;
-      margin-right: 12px;
     }
 
     &-coin {
@@ -153,7 +154,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: 80%;
+    width: 92%;
     margin-left: 10px;
     overflow-wrap: anywhere;
     height: max-content;

@@ -2,24 +2,28 @@ import React, { useState } from 'react';
 import './member-roles-dropdown.scss';
 import { useOuterClick } from '@zonofi/communication-chats-stack';
 import Icon from 'react-native-easy-icon';
+import { TeamMember } from '@zonofi/seller-rtk-store';
 
 export interface DropdownOption {
-  label: string;
-  value: string;
+  label: TeamMember['role'];
+  value: TeamMember['role'];
 }
 export interface MemberRolesDropdownProps {
   options: DropdownOption[];
   selectedOption?: DropdownOption;
   onChange: (option: DropdownOption) => void;
+  disabled?: boolean;
 }
 
 export const MemberRolesDropdown: React.FC<MemberRolesDropdownProps> = ({
   options,
   selectedOption,
   onChange,
+  disabled = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const toggleDropdown = () => {
+    if (disabled) return;
     setIsOpen(!isOpen);
   };
 
@@ -41,7 +45,7 @@ export const MemberRolesDropdown: React.FC<MemberRolesDropdownProps> = ({
         } primary-font-semibold`}
         onClick={toggleDropdown}
       >
-        {selectedOption?.label || 'N/A'}
+        {selectedOption?.label?.toLocaleLowerCase() || 'N/A'}
         <i className={`dropdown-arrow ${isOpen ? 'open' : ''}`}>
           <Icon
             type="feather"
@@ -51,7 +55,7 @@ export const MemberRolesDropdown: React.FC<MemberRolesDropdownProps> = ({
           />
         </i>
       </div>
-      {isOpen && (
+      {isOpen && !disabled && (
         <div className="dropdown-menu">
           {options.map((option) => (
             <div
@@ -61,7 +65,7 @@ export const MemberRolesDropdown: React.FC<MemberRolesDropdownProps> = ({
               }`}
               onClick={() => handleOptionClick(option)}
             >
-              {option.label}
+              {option.label?.toLocaleLowerCase()}
             </div>
           ))}
         </div>

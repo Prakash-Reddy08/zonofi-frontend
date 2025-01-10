@@ -1,6 +1,7 @@
 import { Button } from '@mui/material';
 import React, { useContext } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { Font, ThemeContext } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 interface ButtonProps {
   /**
@@ -39,17 +40,25 @@ interface ButtonProps {
   border?: string;
   borderRadius?: string;
   icon?: any;
-  styles?:  React.CSSProperties;
+  styles?: React.CSSProperties;
+  font?: 'regular' | 'semibold' | 'bold';
 }
 
 interface DualButtonProps {
   primary: ButtonProps;
   secondary?: ButtonProps;
+  showArrow?: boolean;
 }
 
 export const DualButton = (props: DualButtonProps) => {
   const { primary, secondary = null } = props;
   const { theme } = useContext(ThemeContext);
+  const font =
+    primary.font === 'regular'
+      ? theme.fontConfig.regular
+      : primary.font === 'semibold'
+      ? theme.fontConfig.semiBold
+      : theme.fontConfig.bold;
   return (
     <div style={{ display: 'flex', gap: '12px' }}>
       <Button
@@ -57,23 +66,33 @@ export const DualButton = (props: DualButtonProps) => {
           primary.onClick();
         }}
         style={{
-          ...theme.fontConfig.regular,
+          ...(primary.font ? font : theme.fontConfig.regular),
           fontSize: primary.fontSize || '14px',
           color: primary.fontColor || 'white',
-          padding: '4px 12px',
-          ...(primary.height ? {height: primary.height}: {}),
-          width: primary.width || '150px',
+          padding: '8px 12px',
+          ...(primary.height ? { height: primary.height } : {}),
+          width: primary.width || 'auto',
           borderRadius: primary.borderRadius || '8px',
           backgroundColor: primary.backgroundColor || '#32A7E8',
           boxShadow: 'none',
           textTransform: 'capitalize',
           border: primary.border,
-          ...(primary?.styles ? primary?.styles: {}),
-    
+          ...(primary?.styles ? primary?.styles : {}),
         }}
         disabled={primary.disabled}
+        endIcon={
+          props?.showArrow && (
+            <Icon
+              type={'font-awesome'}
+              name={'arrow-circle-right'}
+              color={'white'}
+              size={16}
+              style={{ marginLeft: 4, marginTop: 3 }}
+            />
+          )
+        }
       >
-        {primary.icon && primary.icon} 
+        {primary.icon && primary.icon}
         {primary.text}
       </Button>
       {secondary && (
@@ -83,14 +102,14 @@ export const DualButton = (props: DualButtonProps) => {
             ...theme.fontConfig.regular,
             fontSize: secondary.fontSize || '14px',
             color: secondary.fontColor || 'white',
-            padding: '4px 12px',
-            width: secondary.width || '150px',
+            padding: '8px 12px',
+            width: secondary.width || 'auto',
             borderRadius: primary.borderRadius || '8px',
             backgroundColor: secondary.backgroundColor || '#DCDFE4',
             boxShadow: 'none',
             textTransform: 'capitalize',
             border: secondary.border,
-            ...(secondary?.styles ? primary?.styles: {}),
+            ...(secondary?.styles ? primary?.styles : {}),
           }}
           disabled={secondary.disabled}
         >

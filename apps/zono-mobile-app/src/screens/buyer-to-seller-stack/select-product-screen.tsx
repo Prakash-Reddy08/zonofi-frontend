@@ -23,8 +23,7 @@ import { isEmpty } from 'lodash';
 
 export const SelectProductScreen: React.FC<
   BuyerToSellerStackNavProps<'SelectProductScreen'>
-> = ({ navigation, route }) => {
-  const { doReload } = route?.params;
+> = ({ navigation }) => {
   const workspaceDetails = useAppSelector(getWorkspace);
   const allSelectedProductIds = useAppSelector(getBuyerSelectedIds);
   const hasFetchedEmptyProducts = useAppSelector(getHasFetchedEmptyProducts);
@@ -111,13 +110,10 @@ export const SelectProductScreen: React.FC<
         onGoBack={handleGoBack}
         currentStep={4}
         onPlusIconPress={onPlusIconPress}
-        searchPlaceHolder={Strings.SEARCH_PRODUCTS}
-        showSearchBar
       />
       <SelectProductListComponent
         productVariantsData={productVariantsData}
         setProductVariantsData={setProductVariantsData}
-        doReload={doReload}
       />
       {allSelectedProductIds?.length > 0 && (
         <View

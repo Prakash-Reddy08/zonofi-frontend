@@ -7,7 +7,6 @@ import {
   ColumnConfig,
   ProductsByQuantitySoldResponseData,
   SortDirection,
-  getUserData,
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
@@ -22,7 +21,6 @@ export const TopProducts: React.FC<{
   const { theme } = useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
 
-  const cfaId = useAppSelector(getUserData).cfaIDs?.[0];
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigate = useNavigate();
 
@@ -88,10 +86,13 @@ export const TopProducts: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Top Moving Products" headerBtnText="View Full Report"
-    onClickTitleBtn={() => {
-      navigate('/admin/product-performance-reports');
-    }}>
+    <HomeCard
+      title="Top Moving Products"
+      headerBtnText="View Full Report"
+      onClickTitleBtn={() => {
+        navigate('/admin/product-performance-reports');
+      }}
+    >
       {productsByQuantityOrderedResponse?.isLoading ? (
         <div className="top-customer-chart-skeleton">
           <ChartSkeleton />

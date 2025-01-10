@@ -67,9 +67,11 @@ export interface CfaRequest {
   stateId?: string[];
   pinCodes?: string[];
   isNoCache?: boolean;
+  disablePagination?: boolean;
 }
 
 export interface CfaResponse {
+  totalCount: number;
   startRecord: number;
   endRecord: number;
   totalRecords: number;

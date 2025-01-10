@@ -1,17 +1,18 @@
+import React from 'react';
+import { ColorValue, Platform, ViewStyle } from 'react-native';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { ColorValue, Platform } from 'react-native';
 import { SearchBar } from './search-bar';
 import _ from 'lodash';
 import {
   RecentSearchTypes,
   dispatch,
+  getImageSearchKey,
   getSearchKey,
   updateRecentSearches,
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
 import { useSearchDebounce } from '../helpers';
 
 interface AnimatedSearchBarProps {
@@ -32,6 +33,10 @@ interface AnimatedSearchBarProps {
   ICON_SIZE?: number;
   autoFocus?: boolean;
   addHorizontalPadding?: boolean;
+  searchParentViewStyle?: ViewStyle;
+  hideVerticalSpace?: boolean;
+  showImageSearch?: boolean;
+  showBackIcon?: boolean;
 }
 
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -52,6 +57,10 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   ICON_SIZE,
   autoFocus,
   addHorizontalPadding = true,
+  searchParentViewStyle,
+  hideVerticalSpace = false,
+  showImageSearch = false,
+  showBackIcon = false,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -59,17 +68,21 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
     if (search) {
       dispatch(
         updateRecentSearches({
-          typed: recentSearchType,
+          typed: recentSearchType as RecentSearchTypes,
           searchTerm: search,
         })
       );
     }
   }, [search]);
   const searchedKey = useAppSelector(getSearchKey);
+  const imageSearchKey = useAppSelector(getImageSearchKey);
 
   return (
     <Animated.View
-      style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}
+      style={[
+        globalStyles.flexRowAlCenter,
+        !hideVerticalSpace && globalStyles.mV12,
+      ]}
       entering={SlideInRight.duration(300)}
       exiting={SlideOutLeft.duration(300)}
     >
@@ -80,6 +93,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         onCancel={onPress}
         placeholder={placeholder}
         value={searchedKey ? searchedKey : ''}
+        imageSearchValue={imageSearchKey?.path}
         onCrossIconPress={() => {
           dispatch(updateSearchKey(''));
           onCrossIconPress?.();
@@ -98,6 +112,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
                 },
               ]
         }
+        searchParentViewStyle={searchParentViewStyle}
         placeHolderStyle={
           placeHolderStyle || [
             globalStyles.ttHovesMedium14,
@@ -116,6 +131,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         placeholderTextColor={placeholderTextColor}
         autoFocus={autoFocus}
         addHorizontalPadding={addHorizontalPadding}
+        showImageSearch={showImageSearch}
+        showBackIcon={showBackIcon}
       />
     </Animated.View>
   );

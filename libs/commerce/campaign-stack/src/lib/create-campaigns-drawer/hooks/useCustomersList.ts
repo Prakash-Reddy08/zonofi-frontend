@@ -12,6 +12,8 @@ import {
   StringInputItemOptions,
   useAppSelector,
   useGetLoggedInUserType,
+  useLazyGetCustomerFilterQuery,
+  TreeInputItemOptions,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -30,6 +32,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
   const [sortBy, setSortBy] = useState('');
+  const [customerFilter] = useLazyGetCustomerFilterQuery();
   const cfaView =
     useGetLoggedInUserType() === 'cfa' || useGetLoggedInUserType() === 'sales';
   const searchText = useAppSelector(getSearchKey);
@@ -40,6 +43,25 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [pageNo, setPageNo] = useState(1);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const flattenSelectedTreeData = (treeData, parentId = null) => {
+    const selectedItems = [];
+
+    for (const item of treeData) {
+      if (item.selected) {
+        selectedItems.push({
+          ...item,
+          parentId,
+        });
+      }
+
+      // If the item has nested TreeData, recurse into it
+      if (item.TreeData) {
+        selectedItems.push(...flattenSelectedTreeData(item.TreeData, item.id));
+      }
+    }
+
+    return selectedItems;
+  };
 
   const checkboxData = {
     checkboxIcon: (() => {
@@ -115,6 +137,47 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       statusArray = [...statusArray, false];
     }
   });
+  const selectedRoutes: InputItem[] =
+    appliedFilters?.listInputItem &&
+    appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
+      (x) => x.selected
+    );
+  const selectedDivisions: InputItem[] =
+    appliedFilters?.listInputItem &&
+    appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+      (x) => x.selected
+    );
+
+  const selectRoutes: any =
+    appliedFilters?.treeInputItem &&
+    appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes].flatMap(
+      (route) => {
+        const topLevelSelection = route.selected ? [route] : [];
+
+        const treeDataSelection = route?.TreeData
+          ? flattenSelectedTreeData(route.TreeData, route.id)
+          : [];
+
+        return [...topLevelSelection, ...treeDataSelection];
+      }
+    );
+
+  const selectedSegement: any =
+    appliedFilters?.treeInputItem &&
+    appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments].flatMap(
+      (segment) => {
+        // Check if the segment itself is selected at the top level
+        const topLevelSelection = segment.selected ? [segment] : [];
+
+        // Check if TreeData exists and flatten selected items recursively
+        const treeDataSelection = segment.TreeData
+          ? flattenSelectedTreeData(segment.TreeData, segment.id)
+          : [];
+
+        // Combine top-level selections and flattened TreeData selections
+        return [...topLevelSelection, ...treeDataSelection];
+      }
+    );
 
   if (statusArray?.length > 0) {
     const regexPattern = new RegExp('true');
@@ -170,6 +233,16 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         inviteIds: selectedCustomers.map((x) => x.id),
       };
     }
+    if (selectRoutes?.length > 0 || selectedSegement?.length > 0) {
+      const routesIds = selectRoutes?.map((x) => x.id);
+      const segmentIds = selectedSegement?.map((x) => x.id);
+
+      payloadObj = {
+        ...payloadObj,
+        routes: routesIds,
+        customer_segment: segmentIds,
+      };
+    }
     if (selectedDivisions?.length > 0) {
       payloadObj = {
         ...payloadObj,
@@ -219,6 +292,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     //     sortDirection: sortBy?.sortDirection,
     //   };
     // }
+    customerFilter({
+      sellerWorkspaceId: workspace?.id,
+    });
     if (cfaView) {
       payloadObj = {
         ...payloadObj,

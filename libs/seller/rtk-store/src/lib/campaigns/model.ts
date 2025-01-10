@@ -1,15 +1,25 @@
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
 import { Product, Promotion } from '../products';
+import { WhatsappTemplateData } from '../channel';
 
 export enum PublishStatus {
   PUBLISHED = 'Published',
   NOT_PUBLISHED = 'Not Published',
+  EXPIRED = 'Expired'
 }
 export enum CampaignActionType {
+  'TEMPLATE_VIEW' = 'Template View',
   'CREATE_CAMPAIGN' = 'Create Campaign',
   'CAMPAIGN_EDIT' = 'Campaign Edit',
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
+  'PREVIEW' = 'Preview',
+}
+
+export enum SelectedTemplate {
+  'ALL' = 'All',
+  'ONE_FRAME' = 'One Frame',
+  'CAROUSEL' = 'Carousel'
 }
 
 export enum CampaignMessageStatus {
@@ -66,8 +76,10 @@ export enum CampaignMessageEnum {
   MISSING_COMPLIANCE = 'MISSING_COMPLIANCE',
   CHAR_POLICY_VIOLATION = 'CHAR_POLICY_VIOLATION',
   RESTRICTED_BY_META = 'RESTRICTED_BY_META',
+  ENGAGED = 'ENGAGED',
+  ORDERED = 'ORDERED',
   engaged = 'engaged',
-  ordered = 'ordered',
+  ordered = 'ordered'
 }
 
 export interface CreateCampaignRequest {
@@ -90,6 +102,8 @@ export interface CampaignItem {
   id: string;
   createdDate: string;
   updatedDate: string;
+  startDate: string;
+  endDate: string; 
   code: string;
   name: string;
   customers?: customer[];
@@ -105,6 +119,16 @@ export interface CampaignItem {
   productVariantsCount: number;
   publishedDate: string;
   type: string;
+}
+
+export enum CampaignMessage {
+  CUSTOMER_CONTACT_NAME = 'customer_contact_name',
+  CUSTOMER_FIRM_NAME  = 'customer_firm_name',
+  SELLER_FIRM_NAME = 'seller_firm_name',
+  SELLER_WABA_NUMBER = 'seller_waba_number',
+  SELLER_WABA_NUMBER_WA_ME_LINK = 'seller_waba_number_wa.me_link',
+  CAMPAIGN_NAME = 'campaign_name',
+  CUSTOM_MESSAGE = 'custom_message'
 }
 
 interface customer {
@@ -287,11 +311,16 @@ export interface CampaignDetails {
   description: string;
   type: string;
   productView: string;
+  template: string;
   source: string;
   imagePreview: string;
   productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
   returnOnInvestments: ReturnOnInvestmentsDetails;
+  adId: string;
+  postId: string;
+  startDate: string;
+  endDate: string;
 }
 
 export interface CampaignFunnelDetails {
@@ -352,6 +381,8 @@ export interface CampaignCustomersData {
     options: {
       name: CampaignMessageEnum;
       count: number;
+      channelId?: string;
+      channelName?: string;
     }[];
   }[];
 }
@@ -609,4 +640,25 @@ export interface PublishCampaignRequest {
     sendAll?: boolean;
     customerIds?: string[];
   };
+}
+
+
+export interface CampaignTemplate {
+  campaignName: string;
+  campaignDescription: string;
+  productView: string;
+  imageUri: string;
+  productList: {
+    imgUrl: string;
+    productDescription: string;
+    messages: { id: string; value: string }[];
+  }[];
+  messages: {
+    id: string;
+    value: string;
+    msgId: string;
+  }[];
+  template: WhatsappTemplateData;
+  templateDescription: string;
+  campaignTitle: string;
 }

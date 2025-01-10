@@ -48,6 +48,7 @@ export interface RecentThreadSearcList {
 }
 
 export interface CommsState {
+  channelGroups: string[];
   channels: Record<string, ChannelDetails>;
   appChannels: Record<string, ChannelDetails>;
   waChannels: Record<string, ChannelDetails>;
@@ -73,6 +74,7 @@ export interface CommsState {
 }
 
 export const initialCommsState: CommsState = {
+  channelGroups: [],
   channels: {},
   appChannels: {},
   waChannels: {},
@@ -345,6 +347,9 @@ export const commsSlice = createSlice({
     allCommonTheads(state, action: PayloadAction<ChannelThread[]>) {
       state.commonThreads = action.payload;
     },
+    updateChannelGroups(state, action: PayloadAction<string[]>) {
+      state.channelGroups = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -410,6 +415,11 @@ export const commsSlice = createSlice({
       (state, action) => {
         state.whatsappTemplateData = action.payload;
       }
+    );
+    builder.addMatcher(
+      communicationApi.endpoints.getUserChannelGroups.matchFulfilled,
+      (state, action) =>
+        commsSlice.caseReducers.updateChannelGroups(state, action)
     );
   },
 });
@@ -505,9 +515,8 @@ export const getAllAppChannels = createSelector(
   (state) => state?.appChannels
 );
 
-export const getCustomerThreads = createSelector(
-  getCommsSliceState,
-  (state) => state.customerThreads
+export const getCustomerThreads = createSelector(getCommsSliceState, (state) =>
+  Object.values(state.customerThreads)
 );
 
 export const getIssueThreads = createSelector(getCommsSliceState, (state) => {
@@ -537,9 +546,8 @@ export const getAllIssueThreads = createSelector(
   (state) => state.issueThreads
 );
 
-export const getGroupThreads = createSelector(
-  getCommsSliceState,
-  (state) => state.groupThreads
+export const getGroupThreads = createSelector(getCommsSliceState, (state) =>
+  Object.values(state.groupThreads)
 );
 
 export const getAllChannelsAndThreads = createSelector(
@@ -587,4 +595,9 @@ export const getCommonThreads = createSelector(
 export const getCustomerIssueThreadsMap = createSelector(
   getCommsSliceState,
   (state) => state.customersIssueThreadsMap
+);
+
+export const getUserChannelGroups = createSelector(
+  getCommsSliceState,
+  (state) => state.channelGroups
 );

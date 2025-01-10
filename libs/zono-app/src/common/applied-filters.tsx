@@ -69,9 +69,9 @@ export const FilterChip: React.FC<FilterChipProps> = ({
 
       <TouchableOpacity
         onPress={() => {
+          onClear?.();
           dispatch(updateFiltersActive(false));
           dispatch(updateAppliedFilters());
-          onClear?.();
         }}
       >
         <Icon

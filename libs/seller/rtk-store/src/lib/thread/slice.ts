@@ -6,12 +6,14 @@ export interface threadState {
   allSelectedMemberItem: string[];
   leaveType: string;
   modalNumber: number;
+  filterLoader: boolean;
 }
 
 export const initialThreadState: threadState = {
   allSelectedMemberItem: [],
   leaveType: '',
   modalNumber: 0,
+  filterLoader: false,
 };
 
 const SELLER_ACTION_FEATURE_KEY = 'threadSlice';
@@ -47,6 +49,9 @@ export const threadSlice = createSlice({
         state.modalNumber = 0;
       }
     },
+    updateFilterLoader(state, action: PayloadAction<boolean>) {
+      state.filterLoader = action.payload;
+    },
   },
 });
 
@@ -56,6 +61,7 @@ export const {
   updateAllSelectedMemberItem,
   updateLeaveType,
   updateModalNumber,
+  updateFilterLoader,
 } = threadSlice.actions;
 
 const getsellerActionState = (rootState: RootState): threadState =>
@@ -74,4 +80,9 @@ export const getModalNumber = createSelector(
 export const getLeaveType = createSelector(
   getsellerActionState,
   (state) => state.leaveType
+);
+
+export const getFilterLoader = createSelector(
+  getsellerActionState,
+  (state) => state.filterLoader
 );

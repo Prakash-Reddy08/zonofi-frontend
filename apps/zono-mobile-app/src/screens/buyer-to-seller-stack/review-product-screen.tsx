@@ -9,14 +9,16 @@ import {
   updateProductForCampiagn,
 } from '@zonofi/seller-rtk-store';
 import {
+  Text,
   colors,
   Strings,
   globalStyles,
+  ZONOAPPROUTES,
+  getMetricValue,
   GradientButton,
   HeaderWithSteps,
   ProductListItem,
   BuyerToSellerStackNavProps,
-  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -81,7 +83,10 @@ export const ReviewProductScreen: React.FC<
   };
 
   const onReviewProductPress = () => {
-    dispatch(updateProductForCampiagn(productVariantsData));
+    const records = productVariantsData.filter((product) =>
+      allSelectedProductIds.includes(Number(product.productVariantId))
+    );
+    dispatch(updateProductForCampiagn(records));
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
       screen: ZONOAPPROUTES.CREATE_CAMPAIGN_SCREEN,
@@ -104,6 +109,19 @@ export const ReviewProductScreen: React.FC<
         onGoBack={handleGoBack}
         currentStep={4}
       />
+      <Text
+        style={[
+          globalStyles.ttHovesDemiBold12,
+          globalStyles.mL16,
+          globalStyles.mT14,
+          { color: colors['lightTheme'].black },
+        ]}
+      >
+        {`${getMetricValue(allSelectedProductIds.length)} / ${getMetricValue(
+          productVariantsData.length
+        )} ${Strings.PRODUCT_SELECTED}`}
+      </Text>
+
       <KeyboardAwareScrollView
         ref={scrollViewRef}
         keyboardShouldPersistTaps={'handled'}

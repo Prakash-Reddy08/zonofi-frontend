@@ -1,39 +1,40 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { LedgerInfoCard } from './ledger-info-card';
-import {
-  BottomSheetModalWrapper,
-  EmptyStateView,
-  LedgerPaymentDetails,
-  ListShimmerLoader,
-  Text,
-} from '../common';
-import { SVGS } from '../assets';
+import { FlashList } from '@shopify/flash-list/src';
 import {
   PartyAccountBook,
+  dispatch,
   getAppliedFilters,
   getSelectedPrincipalAccount,
+  getSelectedTransactionType,
   store,
+  updateSelectedTransactionType,
   useAppSelector,
   useGetCustomerLedgerMutation,
   useLazyGetIndividualPaymentsQuery,
-  dispatch,
-  updateSelectedTransactionType,
-  getSelectedTransactionType,
 } from '@zonofi/seller-rtk-store';
-import { usePagination } from '../helpers';
+import _, { isEmpty } from 'lodash';
 import moment from 'moment';
-import _ from 'lodash';
-import { FlashList } from '@shopify/flash-list/src';
-import { DateRangeInString } from '../types';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, RefreshControl } from 'react-native';
+import { SVGS } from '../assets';
+import {
+  BottomSheetModalWrapper,
+  ChipsFilterView,
+  EmptyStateView,
+  LedgerPaymentDetails,
+  ListShimmerLoader,
+} from '../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import { usePagination } from '../helpers';
+import { ChipItem, DateRangeInString } from '../types';
+import { LedgerInfoCard } from './ledger-info-card';
+
+const invoiceTypes = [
+  { id: '', value: 'All' },
+  { id: 'INV', value: 'Purchase Invoice' },
+  { id: 'DN', value: 'Debit Note' },
+  { id: 'CN', value: 'Credit Note' },
+  { id: 'PYMNT', value: 'Payment Transaction' },
+];
 
 interface LedgerViewProps {
   dateRange: DateRangeInString;
@@ -76,17 +77,16 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   const sortField = appliedFilters?.sortField;
 
   const transactionType = useAppSelector(getSelectedTransactionType);
+  const [selectedTransactionIds, setSelectedTransactionIds] = React.useState<
+    string[]
+  >([transactionType.id]);
 
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
   const listLength = useMemo(() => ledgerList.length - 1, [ledgerList]);
-
-  const invoiceTypes = [
-    { key: 'All', value: '' },
-    { key: 'Purchase Invoice', value: 'INV' },
-    { key: 'Debit Note', value: 'DN' },
-    { key: 'Credit Note', value: 'CN' },
-    { key: 'Payment Transaction', value: 'PYMNT' },
-  ];
+  const onChipItemPress = (item: ChipItem) => {
+    resetPageNo();
+    dispatch(updateSelectedTransactionType({ id: item.id, value: item.value }));
+  };
 
   const snapPoints = React.useMemo(() => ['50%', '90%'], []);
 
@@ -98,12 +98,11 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       inviteId: selectedPrincipal?.inviteId,
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-      filter:
-        transactionType.value !== ''
-          ? JSON.stringify({
-              transactionType: [transactionType.value],
-            })
-          : '',
+      filter: !isEmpty(transactionType.id)
+        ? JSON.stringify({
+            transactionType: [transactionType.id],
+          })
+        : '',
       pageNo: pageNo,
       pageSize: 20,
       sortBy: '',
@@ -216,69 +215,13 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     );
   }, [fetchLedgerResponse]);
 
+  useEffect(() => {
+    setSelectedTransactionIds([transactionType.id]);
+  }, [transactionType]);
   const handleEndReached = () => {
     if (!_.isEmpty(fetchLedgerResponse?.data?.partyAccountBook)) {
       nextPage();
     }
-  };
-
-  const TransactionChips = () => {
-    return (
-      <View style={[{ height: 'auto' }]}>
-        <ScrollView
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[
-            globalStyles.flexRow,
-            globalStyles.pH10,
-            globalStyles.mV10,
-          ]}
-        >
-          {invoiceTypes?.map((i) => (
-            <View>
-              <TouchableOpacity
-                onPress={() => {
-                  resetPageNo();
-                  dispatch(updateSelectedTransactionType(i));
-                }}
-                style={[
-                  globalStyles.borderRd20,
-                  globalStyles.flexRowAlCenterJcCenter,
-                  globalStyles.p6,
-                  globalStyles.pH14,
-                  globalStyles.mH2,
-                  {
-                    borderWidth: 1,
-                    borderColor:
-                      transactionType?.value === i?.value
-                        ? colors['lightTheme'].black
-                        : colors['lightTheme'].darkGrey,
-                    backgroundColor:
-                      transactionType?.value === i?.value
-                        ? colors['lightTheme'].black
-                        : colors['lightTheme'].transparent,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold14,
-                    {
-                      color:
-                        transactionType?.value === i?.value
-                          ? colors['lightTheme'].white
-                          : colors['lightTheme'].darkGrey,
-                    },
-                  ]}
-                >
-                  {i?.key}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ))}
-        </ScrollView>
-      </View>
-    );
   };
 
   const renderItem = React.useCallback(
@@ -312,7 +255,13 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
   return (
     <>
-      {chipsRequired && <TransactionChips />}
+      {chipsRequired && (
+        <ChipsFilterView
+          selectedIds={selectedTransactionIds}
+          chipsList={invoiceTypes}
+          onPress={(item) => onChipItemPress(item)}
+        />
+      )}
       {config.loading && pageNo === 1 ? (
         <ListShimmerLoader
           paddingTop={paddingTop}

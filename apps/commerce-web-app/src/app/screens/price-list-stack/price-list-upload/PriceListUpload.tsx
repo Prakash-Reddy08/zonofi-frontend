@@ -11,23 +11,31 @@ import {
   CriteriaEnum,
   PriceListState,
   dispatch,
+  getSearchKey,
   getWorkspaceId,
+  getSelectedFilterValues,
   updateMultipleColumnsState,
+  updateSearchActive,
   useAppSelector,
   useCreatePriceListMutation,
+  useGetProductsListMutation,
   useProductPriceListMutation,
+  getAppliedFilters,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  getSelectedFilterIds,
+  getPaginationKey,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
-import {
-  useNavigate,
-  useSearchParams,
-} from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   CFA_COMMERCE_APP_ROUTES,
   ThemeContext,
   WarningModal,
 } from '@zonofi/shared';
 import moment from 'moment';
+import _ from 'lodash';
 
 const initialState = {
   id: '',
@@ -42,6 +50,8 @@ const initialState = {
   cfaValue: [],
   customerValue: [],
   pincodeValue: [],
+  segmentIds: [],
+  segmentValue: [],
   priceListItems: [],
   priceConditions: [],
   cfaIds: [],
@@ -74,8 +84,39 @@ export const PriceListUpload: React.FC = () => {
   const currentTheme = useContext(ThemeContext); // theme context
   const { theme } = currentTheme;
 
+
+  const [pageNo, setPageNo] = useState(1);
+  const pagination = useAppSelector(getPaginationKey) || 0;
+  const [pageSize, setPageSize] = useState(pagination);
+  const searchKey = useAppSelector(getSearchKey) || '';
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelevtedVal = (key: string) =>
+    getSelectedFilterValues(appliedFilters, key);
+  const getSelectedIds = (key: string) =>
+    getSelectedFilterIds(appliedFilters, key);
+  const selectedFilters =
+    (appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem)) ||
+    [];
+  const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
+  const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+  const [sortDirection, setSortDirection] = useState<string>('DESC');
+  const location = useLocation();
+  const [sortBy, setSortBy] = useState(
+    location?.state?.importSource === 'manual' ? 'price' : ''
+  );
+
+
+
+
+  const [fetchProducts, productsResponse] = useGetProductsListMutation();
+  const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [productPriceListReq, productPriceListRes] = useProductPriceListMutation();
+
   const [priceListData, setPriceListData] =
     useState<PriceListState>(initialState);
+
+  const { cfaIds, customerIds, pincode, segmentIds } = priceListData;
 
   const onChange = (key: string, value: any) => {
     setPriceListData((prevState) => {
@@ -87,26 +128,15 @@ export const PriceListUpload: React.FC = () => {
   };
 
   const getCriteria = () => {
-    const { pincode, cfaIds, customerIds, customerName } = priceListData;
-    if (
-      pincode?.length !== 0 &&
-      cfaIds?.length !== 0 &&
-      customerIds?.length !== 0
-    ) {
-      return CriteriaEnum.PINCODE_CFA_CUSTOMER;
-    } else if (pincode?.length !== 0 && cfaIds?.length !== 0) {
-      return CriteriaEnum.PINCODE_CFA;
-    } else if (cfaIds?.length !== 0 && customerIds?.length !== 0) {
-      return CriteriaEnum.CFA_CUSTOMER;
-    } else if (pincode?.length !== 0 && customerName?.length !== 0) {
-      return CriteriaEnum.PINCODE_CUSTOMER;
-    } else if (customerIds?.length !== 0) {
-      return CriteriaEnum.CUSTOMER;
-    } else if (pincode?.length !== 0) {
-      return CriteriaEnum.PINCODE;
-    }
+    const { segmentIds, cfaIds, customerIds } = priceListData;
 
-    return CriteriaEnum.CFA;
+    if (customerIds?.length) {
+      return CriteriaEnum.CUSTOMER;
+    } else if (cfaIds?.length) {
+      return CriteriaEnum.CFA;
+    } else if (segmentIds?.length) {
+      return CriteriaEnum.SEGMENT;
+    }
   };
 
   const createPriceList = () => {
@@ -125,9 +155,15 @@ export const PriceListUpload: React.FC = () => {
           ptr: Number(item.ptr),
         })),
         priceConditions: {
-          cfaIds: priceListData?.cfaIds,
-          customerIds: priceListData?.customerIds,
-          pinCodes: priceListData?.pincode,
+          ...(!_.isEmpty(priceListData?.cfaIds)
+            ? { cfaIds: priceListData?.cfaIds }
+            : {}),
+          ...(!_.isEmpty(priceListData?.customerIds)
+            ? { customerIds: priceListData?.customerIds }
+            : {}),
+          ...(!_.isEmpty(priceListData?.segmentIds)
+            ? { channelIds: priceListData?.segmentIds }
+            : {}),
         },
       },
     });
@@ -138,7 +174,9 @@ export const PriceListUpload: React.FC = () => {
       setOpenSuccessModal(true);
     } else if (createPriceListres.isError) {
       setOpenWarningModal(true);
-      setWarningMessage('A price list with the specified conditions already exists');
+      setWarningMessage(
+        'A price list with the specified conditions already exists'
+      );
     }
   }, [createPriceListres]);
 
@@ -149,7 +187,6 @@ export const PriceListUpload: React.FC = () => {
           key: 'priceProductListConfig',
           toggleColumns: [
             { toggleColumn: 'sellingPrice', isVisible: true },
-            { toggleColumn: 'marginPrice', isVisible: true },
             { toggleColumn: 'newBuyingPrice', isVisible: false },
             { toggleColumn: 'newSellingPrice', isVisible: false },
           ],
@@ -164,8 +201,6 @@ export const PriceListUpload: React.FC = () => {
           key: 'priceProductListConfig',
           toggleColumns: [
             { toggleColumn: 'sellingPrice', isVisible: false },
-            { toggleColumn: 'marginPrice', isVisible: false },
-            { toggleColumn: 'newBuyingPrice', isVisible: true },
             { toggleColumn: 'newSellingPrice', isVisible: true },
           ],
         })
@@ -248,13 +283,140 @@ export const PriceListUpload: React.FC = () => {
         onClose={() => closeWarningModal()}
         heading={warningMessage}
         cancelButton={{
-          text: 'View Price List', onPress: () => {closeWarningModal(); setWarningMessage('');
-          }
+          text: 'View Price List',
+          onPress: () => {
+            closeWarningModal();
+            setWarningMessage('');
+          },
         }}
       />
     );
   };
 
+  const isFilterEmpty = () => {
+    if (
+      getSelectedIds(ListInputItemOptions.cfa).length === 0 &&
+      getSelectedIds(ListInputItemOptions.divisions).length === 0
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  function getUpdatePriceListValue() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('updatePriceList');
+  }
+
+  useEffect(() => {
+    if (page === 2) {
+      if (searchKey.length >= 3) {
+        if (!_.isNull(priceListId)) {
+          productPriceListReq({
+            productPriceList: {
+              sellerWorkspaceId: selectedPrincipal,
+              searchKey: searchKey,
+            },
+            priceListId: priceListId,
+            dispatchFilters: isFilterEmpty(),
+          });
+        } else {
+          productSearch({
+            workspaceId: selectedPrincipal,
+            params: { pageSize: pageSize },
+            body: {
+              searchKey: searchKey,
+              includeFacets: true,
+              includeDivisions: true,
+              includeCategoryCodesList: true,
+              includeCollections: true,
+              includeCfas: true,
+            },
+          });
+        }
+      }
+    }
+  }, [searchKey]);
+
+  useEffect(() => {
+    if (page === 2) {
+      if (searchKey?.length === 0) {
+        if (!_.isNull(priceListId)) {
+          productPriceListReq({
+            productPriceList: {
+              priceListId: priceListId,
+              sellerWorkspaceId: selectedPrincipal,
+              categoryCodes: getSelevtedVal(ListInputItemOptions.categories),
+              skuCode:
+                appliedFilters?.stringInputItem?.[
+                StringInputItemOptions.skuCode
+                ] || '',
+              cfaIds:
+                getSelectedIds(ListInputItemOptions.cfa).length === 0
+                  ? cfaIds
+                  : getSelectedIds(ListInputItemOptions.cfa),
+              customerIds: customerIds,
+              divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+              channelIds: segmentIds,
+              pincode: pincode,
+              includeDivisions: true,
+              includeCfas: true,
+              pageNo: pageNo,
+              pageSize: pageSize,
+              includeCategoryCodesList: true,
+              statusFilter: selectedStatus
+                ?.filter((x) => x.selected)
+                .map((x) => x.id)
+                .toString(),
+            },
+            dispatchFilters: isFilterEmpty(),
+            includeAllProducts: Boolean(getUpdatePriceListValue()),
+          });
+        } else {
+          fetchProducts({
+            workspaceId: selectedPrincipal,
+            params: {
+              pageNo: pageNo,
+              pageSize: pageSize,
+            },
+            body: {
+              searchKey: searchKey,
+              includeFacets: true,
+              includeDivisions: true,
+              includeCfas: true,
+              includeCategoryCodesList: true,
+              skuCode:
+                appliedFilters?.stringInputItem?.[
+                StringInputItemOptions.skuCode
+                ] || '',
+              sortDirection: sortDirection,
+              sortBy: sortBy,
+              cfaIds:
+                getSelectedIds(ListInputItemOptions.cfa).length === 0
+                  ? cfaIds
+                  : getSelectedIds(ListInputItemOptions.cfa),
+              customerIds: customerIds,
+              divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            },
+            dispatchFilter: isFilterEmpty(),
+          });
+        }
+      }
+    }
+  }, [
+    cfaIds,
+    customerIds,
+    selectedPrincipal,
+    page,
+    appliedFilters,
+    searchKey,
+    pageNo,
+    pageSize,
+  ]);
+
+  useEffect(() => {
+    dispatch(updateSearchActive(false));
+  }, [page]);
   // Switch condition for the which page is to be shown
   const getPage = () => {
     switch (page) {
@@ -270,16 +432,45 @@ export const PriceListUpload: React.FC = () => {
             priceListId={priceListId}
             page={page}
             setAllProductNumber={(val) => setTotalProduct(val)}
+            sortBy={sortBy}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            searchKey={searchKey}
+            getSelectedIds={getSelectedIds}
+            pageNo={pageNo}
+            setPageNo={setPageNo}
+            pageSize={pageSize}
+            setPageSize={setPageSize}
+            productsResponse={productsResponse}
+            productSearchResponse={productSearchResponse}
+            productPriceListRes={productPriceListRes}
           />
         );
       case 3:
         return (
           <div className="price-list-upload-page-3">
             <PriceListDetails priceListData={priceListData} />
+
             <PriceProductList
-              priceListData={priceListData}
+              priceListData={{
+                ...priceListData,
+                modifiedList: priceListData.modifiedList.filter((item) => item.isModified),
+              }}
               onChange={onChange}
               page={page}
+              priceListId={priceListId}
+              setAllProductNumber={(val) => setTotalProduct(val)}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              searchKey={searchKey}
+              getSelectedIds={getSelectedIds}
+              pageNo={pageNo}
+              setPageNo={setPageNo}
+              pageSize={pageSize}
+              setPageSize={setPageSize}
             />
           </div>
         );
@@ -289,6 +480,8 @@ export const PriceListUpload: React.FC = () => {
   };
 
   const onClickContinue = () => {
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
     if (page === 2) {
       setOpenConfirmationModal(true);
       return;
@@ -305,11 +498,11 @@ export const PriceListUpload: React.FC = () => {
     if (priceListId && updatePriceList) {
       priceListDetails({
         productPriceList: {
-          priceListId: priceListId,
-          isDetails: true,
           sellerWorkspaceId: selectedPrincipal,
         },
         dispatchFilters: false,
+        priceListId: priceListId,
+        includeAllProducts: false,
       });
     }
   }, [priceListId, updatePriceList]);
@@ -318,31 +511,43 @@ export const PriceListUpload: React.FC = () => {
     if (priceListDetailsResponse?.isSuccess) {
       const responseData = priceListDetailsResponse?.data?.priceList?.[0];
       const cfaValue = Array.isArray(responseData?.cfas)
-        ? responseData?.cfas.map((item) => ({
-            id: item.cfaId,
-            name: item.cfaName,
-          }))
+        ? responseData?.cfas?.map((item) => ({
+          id: item.cfaId,
+          name: item.cfaName,
+        }))
         : [];
       const customerValue = Array.isArray(responseData?.customers)
-        ? responseData?.customers.map((item) => ({
-            id: item.customerId,
-            name: item.customerName,
-          }))
+        ? responseData?.customers?.map((item) => ({
+          id: item.customerId,
+          name: item.customerName,
+        }))
         : [];
+      const segmentValue = responseData?.segments?.map((segment, index) => {
+        return {
+          id: index?.toString(),
+          name: segment.channelName,
+        };
+      }) ?? [];
 
       setPriceListData({
         id: responseData?.priceListId,
         name: responseData?.name,
         code: responseData?.code,
-        startDate: moment(responseData?.startDate).format('YYYY-MM-DD') ?? '',
-        endDate: moment(responseData?.endDate).format('YYYY-MM-DD') ?? '',
-
+        startDate: responseData?.startDate
+          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+            'YYYY-MM-DD'
+          )
+          : '-',
+        endDate: responseData?.endDate
+          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
+            'YYYY-MM-DD'
+          )
+          : '-',
         type: 'manual',
         criteria: responseData?.criteria,
         codeErr: false,
         dateSelected: 'activateEndStart',
-        pincode: responseData?.pinCodes,
-        modifiedList: priceListDetailsResponse?.data?.existingProductList
+        modifiedList: priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x?.productVariants)
           ?.map((pvItems, index) => {
             return {
@@ -360,19 +565,14 @@ export const PriceListUpload: React.FC = () => {
               isModified: false,
             };
           }),
-        pincodeValue: responseData?.pinCodes?.map((pincode, index) => {
-          return {
-            id: index?.toString(),
-            name: pincode,
-          };
-        }),
-
+        segmentValue: segmentValue,
+        segmentIds: segmentValue?.map((item) => item.id),
         cfaValue: cfaValue,
         customerValue: customerValue,
-        cfaIds: cfaValue.map((item) => item.id),
-        customerIds: customerValue.map((item) => item.id),
-        cfaName: cfaValue.map((item) => item.name),
-        customerName: customerValue.map((item) => item.name),
+        cfaIds: cfaValue?.map((item) => item.id),
+        customerIds: customerValue?.map((item) => item.id),
+        cfaName: cfaValue?.map((item) => item.name),
+        customerName: customerValue?.map((item) => item.name),
       });
     }
   }, [priceListDetailsResponse]);
@@ -386,7 +586,10 @@ export const PriceListUpload: React.FC = () => {
       />
       {getPage()}
       <BottomView
-        priceListData={priceListData}
+        priceListData={{
+          ...priceListData,
+          modifiedList: priceListData.modifiedList.filter((item) => item.isModified),
+        }}
         page={page}
         onContinue={() => onClickContinue()}
         bottomData={totalProduct}

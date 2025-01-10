@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
 import {
+  SVGS,
   colors,
   Strings,
   globalStyles,
   ZONOAPPROUTES,
+  EmptyStateView,
   HeaderWithSteps,
   AccessContactsComponent,
   BuyerToSellerStackNavProps,
@@ -167,12 +169,19 @@ export const ContactsToCustomerScreen: React.FC<
         onRemoveSearch={showSearch && onSearchClick}
         autoFocus
       />
-      {isEmpty(filteredContacts) ? (
-        <AccessContactsComponent onContinuePress={onContinuePress} />
-      ) : (
+
+      {!isEmpty(filteredContacts) ? (
         <ContactToCustomerListComponent
           AllContactsToCustomerData={filteredContacts}
         />
+      ) : searchKey ? (
+        <EmptyStateView
+          icon={<SVGS.NoProduct />}
+          backGroundColor={colors['lightTheme'].white}
+          headerText={Strings.NO_CUSTOMERS_FOUND}
+        />
+      ) : (
+        <AccessContactsComponent onContinuePress={onContinuePress} />
       )}
     </View>
   );

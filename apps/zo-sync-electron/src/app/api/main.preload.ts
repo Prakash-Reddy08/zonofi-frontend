@@ -8,4 +8,18 @@ contextBridge.exposeInMainWorld('electron', {
   getCustomers: async (payload) => ipcRenderer.invoke('getCustomers', payload),
   getVouchers: async (payload) => ipcRenderer.invoke('getVouchers', payload),
   getCompanies: async (payload) => ipcRenderer.invoke('getCompanies', payload),
+  getInvoices:async (payload) => ipcRenderer.invoke('getInvoices', payload),
+  getCustomerGroups:async (payload) => ipcRenderer.invoke('getInvoices', payload),
+  selectFolder: async () => ipcRenderer.invoke('selectFolder'),
+  getLocalFiles: async (payload) =>
+    ipcRenderer.invoke('getLocalFiles', payload),
+  moveLocalFiles: async (payload) =>
+    ipcRenderer.invoke('moveLocalFiles', payload),
+  getActiveCompanies: async (payload) =>
+    ipcRenderer.invoke('getActiveCompanies', payload),
+  getPreferences: async () => ipcRenderer.invoke('getPreferences'),
+  setPreferences: async (payload) =>
+    ipcRenderer.invoke('setPreferences', payload),
+  setAlterId1: async (payload) => ipcRenderer.invoke('setAlterId1', payload),
+  setAlterId2: async (payload) => ipcRenderer.invoke('setAlterId2', payload),
 });

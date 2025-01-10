@@ -86,12 +86,12 @@ export interface TabBarRefObject {
 
 export interface CartScreenModalGroupRefObject {
   onDeletePress: (data: POLineData[]) => void;
-  showOrderDetailsCheckOutModal: () => void;
   showSearchModal: () => void;
   onDeletePoFile: (id: string) => void;
   deletePoFileLineIdsInThePoFile: <T>(data: T[], poFileId: string) => void;
   showCheckOutModal: () => void;
   showOrderLineDetailModal: (data: POLines) => void;
+  showAddDiscountModal: (data: POLineData) => void;
 }
 
 export interface ScreenHeaderModalGroupRefObject {
@@ -181,8 +181,6 @@ export interface OrderDetailsModalGroupRefObject {
   showReorderHistory: () => void;
 }
 export interface OrderDetailsEditModalGroupRefObject {
-  showSearchModal: () => void;
-  showFilterModal: () => void;
   showDownloadModal: () => void;
   showStatusHistory: () => void;
   showReorderModal: () => void;
@@ -191,6 +189,7 @@ export interface OrderDetailsEditModalGroupRefObject {
   showOrderLineDetailModal: () => void;
   showOrderSummaryModal: () => void;
   showOrderTagModal: () => void;
+  showCancelOrderModal: () => void;
 }
 
 export type CumulativeProductDetails = CumulativeProduct & Principal;
@@ -306,7 +305,7 @@ export interface IDivisionCFA {
 export interface FunnelMetrics {
   name: string;
   number: number;
-  icon: JSX.Element;
+  // icon: JSX.Element;
   islast?: boolean;
 }
 
@@ -323,3 +322,36 @@ export interface AddProductGroupModalRef {
   onOpenImageActionModal: () => void;
   onOpenCropImageModal: () => void;
 }
+
+export interface ChipItem {
+  id: string | string[];
+  value: string;
+  icon?: JSX.Element;
+}
+
+export interface CampaignDetailsDataState {
+  campaignName: string;
+  description: string;
+  publishedDate: string;
+  createdDate: string;
+  customerCount: number;
+  productCount: number;
+  type: string;
+}
+
+export interface CTWADetailData {
+  campaignAdID: string | null;
+  postId: string | null;
+  startDate: string;
+  endDate: string;
+  customersCount?: number;
+  productsCount?: number;
+}
+
+export type CampaignaCustomerStatus =
+  | 'Sent'
+  | 'Failed'
+  | 'Sending'
+  | 'Impression'
+  | 'Engaged'
+  | 'Ordered';

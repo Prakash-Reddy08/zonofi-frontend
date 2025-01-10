@@ -8,12 +8,20 @@ import {
   useSendOTPMutation,
   useVerifyOTPMutation,
   useLazyGetWorkspaceQuery,
+  useAppSelector,
+  getIsAuthenticated,
+  dispatch,
+  onAuthSuccess,
+  updateSelectedErpType,
+  getUserData,
+  useLazyGetErpSyncSettingsQuery,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [inputValue, setInputValue] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [otpStep, setOtpStep] = useState<boolean>(false);
@@ -25,7 +33,11 @@ export const Login: React.FC = () => {
   const [post, response] = useSendOTPMutation();
   const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
   const [resendotp, resendOtpResponse] = useResendOTPMutation();
+  const [erpSettings, resErpSettings] = useLazyGetErpSyncSettingsQuery();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
+  const [userPref, setUserPref] = useState({});
+  console.log('auth', isAuthenticated);
+  const userDetails = useAppSelector(getUserData);
 
   const onSubmit = () => {
     isMobile
@@ -33,6 +45,38 @@ export const Login: React.FC = () => {
       : post({ authChannel: 'email', email: value });
   };
 
+  useEffect(() => {
+    if (userDetails.workspaceId) {
+      fetchBatchDetails(userDetails.workspaceId);
+    }
+  }, [userDetails]);
+
+  const fetchBatchDetails = async (sellerWorkspaceId) => {
+    try {
+      const seterpSettings = await erpSettings({
+        params: {
+          sellerWorkspaceId,
+        },
+      });
+
+      dispatch(
+        updateSelectedErpType({
+          option: seterpSettings?.data?.erpSystemCode,
+        })
+      );
+
+      if (
+        seterpSettings?.data?.erpSystemCode === 'TALLY' ||
+        seterpSettings?.data?.erpSystemCode === 'CUSTOM'
+      ) {
+        navigate('/home?screen=settings');
+      } else {
+        navigate('/syncfile');
+      }
+    } catch (error) {
+      console.error('Error fetching batch details:', error);
+    }
+  };
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setInputValue(e.target.value);
     setError('');
@@ -57,13 +101,12 @@ export const Login: React.FC = () => {
     }
   };
 
-  const handleVerifyAndLogin = async () => {
+  const handleVerifyAndLogin = () => {
     if (!otp || otp.length !== 4 || isNaN(Number(otp))) {
       setOtpError('Please enter a valid 4-digit OTP.');
       return;
     }
 
-    const mfaStatus = false;
     const payload = {
       otp: otp,
     };
@@ -86,6 +129,13 @@ export const Login: React.FC = () => {
   useEffect(() => {
     if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
       fetchWorkspaces();
+      // @ts-ignore
+      window.electron
+        .setPreferences({
+          ...userPref,
+          userData: { ...verifyOtpResponse?.data },
+        })
+        .then((res) => console.log(res));
     }
   }, [verifyOtpResponse]);
 
@@ -129,6 +179,41 @@ export const Login: React.FC = () => {
     }
   }, [verifyOtpResponse]);
 
+  useEffect(() => {
+    const submitOnEnter = (event: any) => {
+      if (event.key === 'Enter') {
+        if (!otpStep) {
+          onSubmit();
+        } else {
+          handleVerifyAndLogin();
+        }
+      }
+    };
+    document.addEventListener('keydown', submitOnEnter);
+    return () => {
+      document.removeEventListener('keydown', submitOnEnter);
+    };
+  }, [
+    otpStep,
+    workspacesResponse,
+    verifyOtpResponse,
+    value,
+    isMobile,
+    inputValue,
+  ]);
+
+  useEffect(() => {
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
+      setUserPref(pref);
+      if (pref?.userData?.workspaceId) {
+        dispatch(onAuthSuccess(pref?.userData));
+        navigate('/home');
+      }
+    });
+  }, []);
+
   return (
     <div className="loginpage_sec">
       <div className="login_left">
@@ -136,8 +221,8 @@ export const Login: React.FC = () => {
           <img src={ZO_SYNC_JPGS.LoginBanner} alt="Banner" />
           <h3>Distributor Order Sets</h3>
           <p>
-            ZöTok can do wonders to help your distributors collect orders from
-            retailers through Whatsapp. Retailers can stay on Whatsapp for
+            ZöTok can do wonders to help your distributors to collect orders
+            from retailers through Whatsapp. Retailers can stay on Whatsapp for
             ordering, invoices, payments, etc., while distributors use the ZöTok
             app.
           </p>
@@ -152,13 +237,14 @@ export const Login: React.FC = () => {
           </div>
           <h2>Welcome to ZöTok!</h2>
           <div className="content">
-            Transforming Conversations into Commerce! Let's get started!
+            Transforming Conversations into Commerce! <br /> Let's get started!
           </div>
+
           <p className="label">
             Mobile Number / Email Id <span style={{ color: '#ff0000' }}>*</span>
           </p>
           <TextField
-            placeholder=" Enter Number / Email Id"
+            placeholder=" Enter Mobile Number / Email Id"
             value={inputValue}
             prefix={'91'}
             inputProps={{
@@ -177,11 +263,12 @@ export const Login: React.FC = () => {
             }}
             onChange={handleChange}
             sx={{
-              width: '360px',
+              width: '100%',
               height: '42px',
               backgroundColor: 'white',
               border: '1px solid #d9d9d9',
               borderRadius: '6px',
+              // marginBottom:'50px',
               transition: 'border-color 0.3s ease',
               '& .MuiOutlinedInput-root': {
                 '&:hover fieldset': {

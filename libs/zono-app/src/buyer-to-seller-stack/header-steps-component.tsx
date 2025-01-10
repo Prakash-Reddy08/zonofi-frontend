@@ -5,7 +5,6 @@ import { ACTUAL_WIDTH } from '../constants';
 import { getFormattedName } from '../helpers';
 import { titleTruncate } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedSearchBar, Divider, Text, Toast } from '../common';
 
 interface HeaderWithStepsProps {
@@ -53,7 +52,6 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   onSearchClick,
   onPlusIconPress,
 }) => {
-  const insets = useSafeAreaInsets();
   const scrollViewRef = useRef<ScrollView>(null);
 
   useEffect(() => {
@@ -64,17 +62,19 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
 
   return (
     <View
-      style={{
-        paddingTop: insets.top,
-        backgroundColor: colors['lightTheme'].white,
-        elevation: 5,
-      }}
+      style={[
+        globalStyles.mT30,
+        {
+          backgroundColor: colors['lightTheme'].white,
+          elevation: 5,
+        },
+      ]}
     >
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH12,
-          !!subHeaderText ? globalStyles.pV18 : globalStyles.pV22,
+          globalStyles.mT20,
         ]}
       >
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
@@ -164,27 +164,28 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
         </View>
       </View>
       {showSearchBar && (
-        <View style={[globalStyles.mTMinus16]}>
-          <AnimatedSearchBar
-            placeholder={searchPlaceHolder}
-            hideCancel
-            showSearchIcon
-            iconColor={colors['lightTheme'].secondaryBlack}
-            placeholderTextColor={colors['lightTheme'].textSecondary}
-            placeHolderStyle={[
-              globalStyles.ttHovesRegular16,
-              globalStyles.pH10,
-              globalStyles.height40,
-              globalStyles.pV0,
-            ]}
-            ICON_SIZE={16}
-            autoFocus={autoFocus}
-          />
-        </View>
+        <AnimatedSearchBar
+          placeholder={searchPlaceHolder}
+          hideCancel
+          showSearchIcon
+          iconColor={colors['lightTheme'].secondaryBlack}
+          placeholderTextColor={colors['lightTheme'].textSecondary}
+          placeHolderStyle={[
+            globalStyles.ttHovesRegular16,
+            globalStyles.pH10,
+            globalStyles.height40,
+            globalStyles.pV0,
+          ]}
+          ICON_SIZE={16}
+          autoFocus={autoFocus}
+        />
       )}
 
       <Divider
-        style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
+        style={[
+          { backgroundColor: colors['lightTheme'].grey50Opacity },
+          globalStyles.mT12,
+        ]}
       />
       <ScrollView
         ref={scrollViewRef}

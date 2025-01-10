@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   getWorkspaceId,
-  getUserData,
   useAppSelector,
   useLazyGetKpiListQuery,
   useModifyKpisMutation,
@@ -29,7 +28,6 @@ export const useZoAiCockpit = ({
     []
   );
   const workspaceId = useAppSelector(getWorkspaceId);
-  const userId = useAppSelector(getUserData).id;
   const [openManageCockpit, setOpenManageCockpit] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -186,6 +184,6 @@ export const useZoAiCockpit = ({
     filtersEdit,
     setFiltersEdit,
     filtersOpen,
-    setAppliedFiltersData
+    setAppliedFiltersData,
   };
 };

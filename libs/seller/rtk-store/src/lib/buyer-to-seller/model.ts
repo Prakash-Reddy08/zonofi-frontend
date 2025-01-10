@@ -65,14 +65,16 @@ export interface BulkCustomer {
 export interface BulkCustomerDetailsData {
   name: string;
   companyName: string;
-  telephone: string;
-  email: string;
+  telephone?: string;
+  email?: string;
   customerCode: string;
 }
 
 export interface BulkCustomersUploadResponse {
   customersCreated: number;
   customersUpdated: number;
+  createdCustomers:any[];
+  updatedCustomers: any[];
   statusCode: number;
   message: string;
   errorCount: number;

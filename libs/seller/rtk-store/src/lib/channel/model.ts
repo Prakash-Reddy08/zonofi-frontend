@@ -47,19 +47,19 @@ export interface Channel {
   linkedWorkspaceId: string;
   accessType: string;
   profilePic?: string;
-  updatedBy: null;
+  updatedBy?: null;
   workspaceId: string;
   description: string;
-  ownerId: null;
+  ownerId?: null;
   appId: string;
   type: string;
   customerId?: string;
   folderId: string;
   emojiId: string;
   channelMembers?: ChannelMembers;
-  lastMessageTimeToken: number;
-  unReadMessagesCount: number;
-  role: ChannelMemberRole;
+  lastMessageTimeToken?: number;
+  unReadMessagesCount?: number;
+  role?: ChannelMemberRole;
   channelSubType?: string;
 }
 
@@ -111,8 +111,10 @@ export interface StoredFolder {
 
 export interface ChannelDetailsRequest {
   workspaceId: string;
-  channelId: string;
+  channelId?: string;
   sellerWorkspaceId: string;
+  customerId?: string;
+  channelType?: string;
   random?: number;
 }
 
@@ -213,6 +215,7 @@ export interface ChannelDetails {
   threadTags?: ThreadTagListItem[];
   marketingMessageLimitExhausted?: boolean;
   optedOut?: boolean;
+  customerCode?: string;
 }
 
 export interface ThreadTagListItem {
@@ -309,13 +312,27 @@ export interface GetWhatsappTemplateRequest {
   sellerWorkspaceId: string;
   name: string;
 }
+interface Card {
+  components: {
+    type: string;
+    text: string;
+    example?: {
+      body_text: string[][];
+      header_handle: string[];
+    };
+  }[];
+}
 
-interface Component {
+export interface TemplateComponent {
   type: string;
   text: string;
   example?: {
     body_text: string[][];
+    header_handle?: string[];
   };
+  url?: string;
+  cards?: { components: TemplateComponent[] }[];
+  buttons?: TemplateComponent[];
 }
 
 export interface GetWhatsappTemplateResponse {
@@ -327,7 +344,7 @@ export interface GetWhatsappTemplateResponse {
 
 export interface WhatsappTemplateData {
   name: string;
-  components: Component[];
+  components: TemplateComponent[];
   language: string;
   status: string;
   category: string;

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { DateRangeInString } from '../types';
+import { ChipItem, DateRangeInString } from '../types';
 import { usePagination } from '../helpers';
 import {
   Invoice,
@@ -19,20 +19,39 @@ import {
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { colors, globalStyles } from '../styles';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, RefreshControl } from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
-import { EmptyStateView, ListShimmerLoader, Text } from '../common';
+import { ChipsFilterView, EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import { ScrollView } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
+
+const invoiceStatusTypes = [
+  { id: '', value: 'All' },
+  { id: 'PD', value: 'Paid' },
+  {
+    id: 'P',
+    value: 'Pending',
+  },
+  {
+    id: 'PP',
+    value: 'Partially paid',
+  },
+  {
+    id: 'C',
+    value: 'Cancelled',
+  },
+  {
+    id: 'OD',
+    value: 'Over Due',
+  },
+  {
+    id: 'UD',
+    value: 'Un Paid',
+  },
+];
 
 interface InvoiceViewProps {
   dateRange: DateRangeInString;
@@ -41,7 +60,7 @@ interface InvoiceViewProps {
 }
 
 export const InvoiceView: React.FC<InvoiceViewProps> = ({
-  paddingTop = 0,
+  paddingTop = 4,
   dateRange,
   screen = '',
 }) => {
@@ -56,7 +75,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   const navigation = useNavigation();
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
-  const [loading, setLoading] = useState(false);
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
@@ -65,36 +83,17 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   const sortField = appliedFilters?.sortField;
 
   const selectedInvoiceStatus = useAppSelector(getSelectedInvoiceStatus);
+  const [selectedStatusIds, setSelectedStatusIds] = React.useState([
+    selectedInvoiceStatus.id,
+  ]);
 
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
+  const onChipItemPress = (item: ChipItem) => {
+    resetPageNo();
+    dispatch(updateSelectedInvoiceStatus({ id: item.id, value: item.value }));
+  };
 
-  const invoiceStatusTypes = [
-    { id: '', value: 'All' },
-    { id: 'PD', value: 'Paid' },
-    {
-      id: 'P',
-      value: 'Pending',
-    },
-    {
-      id: 'PP',
-      value: 'Partially paid',
-    },
-    {
-      id: 'C',
-      value: 'Cancelled',
-    },
-    {
-      id: 'OD',
-      value: 'Over Due',
-    },
-    {
-      id: 'UD',
-      value: 'Un Paid',
-    },
-  ];
-
-  useEffect(() => {
-    setLoading(true);
+  const fetchInvoiceList = React.useCallback(() => {
     const inviteIdFilter = getSelectedFilterIds(
       appliedFilters,
       ListInputItemOptions.cfaPrincipalCustomers
@@ -103,17 +102,8 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       appliedFilters,
       ListInputItemOptions.invoiceStatus
     )?.[0];
-
-    fetchInvoiceList(
-      selectedInvoiceStatus.id || invoiceStatusFilterId,
-      inviteIdFilter
-    );
-  }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
-
-  const fetchInvoiceList = (
-    invoiceStatusFilter: string,
-    inviteIdFilter: string | any[]
-  ) => {
+    const invoiceStatusFilter =
+      selectedInvoiceStatus.id || invoiceStatusFilterId;
     fetchInvoice({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       invoiceStatus: invoiceStatusFilter ? invoiceStatusFilter : '',
@@ -126,14 +116,23 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       sortDirection:
         sortField.direction && sortField?.field ? sortField?.direction : 'DESC',
       dispatchFilter: isEmpty(invoiceStatusFilter) && isEmpty(inviteIdFilter),
-    }).then(() => {
-      setLoading(false);
     });
-  };
+  }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
+
+  useEffect(() => {
+    fetchInvoiceList();
+  }, [fetchInvoiceList]);
 
   useEffect(() => {
     resetPageNo();
   }, [dateRange, appliedFilters]);
+
+  useEffect(() => {
+    if (refreshing) {
+      if (pageNo === 1) fetchInvoiceList();
+      else resetPageNo();
+    }
+  }, [refreshing, pageNo, fetchInvoiceList]);
 
   useEffect(() => {
     paginate(
@@ -169,6 +168,10 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       setLastPageNo(currentPageNo);
     }
   }, [fetchInvoiceResponse, appliedFilters, config]);
+
+  useEffect(() => {
+    setSelectedStatusIds([selectedInvoiceStatus.id]);
+  }, [selectedInvoiceStatus]);
 
   const handleEndReached = () => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {
@@ -209,67 +212,14 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   return (
     <>
-      {screen != 'Daybook' ? (
-        <View style={[{ height: 'auto' }]}>
-          <ScrollView
-            horizontal={true}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={[
-              globalStyles.flexRow,
-              globalStyles.pH10,
-              globalStyles.mV10,
-            ]}
-          >
-            {invoiceStatusTypes?.map((i) => (
-              <View>
-                <TouchableOpacity
-                  onPress={() => {
-                    resetPageNo();
-                    dispatch(updateSelectedInvoiceStatus(i));
-                  }}
-                  style={[
-                    globalStyles.borderRd20,
-                    globalStyles.flexRowAlCenterJcCenter,
-                    globalStyles.p6,
-                    globalStyles.pH14,
-                    globalStyles.mH2,
-                    {
-                      borderWidth: 1,
-                      borderColor:
-                        selectedInvoiceStatus?.value === i?.value
-                          ? colors['lightTheme'].black
-                          : colors['lightTheme'].darkGrey,
-                      backgroundColor:
-                        selectedInvoiceStatus?.value === i?.value
-                          ? colors['lightTheme'].black
-                          : colors['lightTheme'].transparent,
-                      opacity: 1,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold14,
-                      {
-                        color:
-                          selectedInvoiceStatus?.value === i?.value
-                            ? colors['lightTheme'].white
-                            : colors['lightTheme'].darkGrey,
-                      },
-                    ]}
-                  >
-                    {i?.value}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            ))}
-          </ScrollView>
-        </View>
-      ) : (
-        <></>
+      {screen !== 'Daybook' && (
+        <ChipsFilterView
+          selectedIds={selectedStatusIds}
+          onPress={(item) => onChipItemPress(item)}
+          chipsList={invoiceStatusTypes}
+        />
       )}
-
-      {pageNo === 1 && loading ? (
+      {pageNo === 1 && config?.loading ? (
         <ListShimmerLoader paddingTop={paddingTop} />
       ) : (
         <FlashList

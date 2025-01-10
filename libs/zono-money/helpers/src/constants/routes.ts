@@ -86,7 +86,11 @@ export const WEBROUTES = {
   CAMPAIGN: '/campaign',
   CATALOGUE: '/catalogue',
   PRICELIST: '/pricelist',
+  GST_SCREEN:'/gst',
   FACEBOOK: '/campaign/lp',
+  CATALOGUE_IMAGE_SEARCH: '/v2/catalogue/search/image',
+  CART: '/cart',
+  PRODUCT_DETAILS: '/product',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {

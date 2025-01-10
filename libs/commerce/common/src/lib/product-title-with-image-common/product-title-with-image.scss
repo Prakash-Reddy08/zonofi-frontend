@@ -4,10 +4,14 @@
   gap: 10px;
   padding: 10px 15px;
 }
+.product-title-text{
+  font-size: 13px;
+  color: #595959;
+}
 
 .product-title-with-image:hover {
-  cursor: pointer;
 
+  cursor: pointer;
   .product-title-with-image-name {
     color: #4481b4;
     font-size: 13px;

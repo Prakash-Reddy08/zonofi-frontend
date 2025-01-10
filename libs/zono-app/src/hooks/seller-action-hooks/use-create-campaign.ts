@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  store,
   dispatch,
-  getToken,
   showToast,
   CampaignType,
   ErrorVariants,
@@ -12,12 +10,12 @@ import {
   getCurrentChannel,
   removeSelectedIds,
   updateSelectedIds,
+  updatedBuyerSelectedIds,
   useUpdateCampaignMutation,
   updateCampaignsProductData,
   usePublishCampaignMutation,
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsV2Query,
-  updatedBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase } from 'lodash';
 import { MediaFile } from '../../types';
@@ -36,9 +34,19 @@ const imagePickerConfig = {
 
 interface useCreateCampaignProps {
   campaignId: string;
+  isEdit?: boolean;
+  fromScreen?: string;
+  publishDate?: string;
+  publishCampaignSuccess?: () => void;
 }
 
-export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
+export const useCreateCampaign = ({
+  campaignId,
+  isEdit = false,
+  fromScreen = '',
+  publishDate = '',
+  publishCampaignSuccess = () => {},
+}: useCreateCampaignProps) => {
   const navigation = useNavigation();
 
   // Redux Selectors
@@ -99,7 +107,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
 
   // Fetch Campaign Details
   useEffect(() => {
-    if (!campaignId) return;
+    if (!isEdit || !campaignId) return;
     setEditCampaignLoader(true);
     getCampaignDetails({
       workspaceId,
@@ -138,7 +146,7 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       })
       .catch(() => showErrorToast())
       .finally(() => setEditCampaignLoader(false));
-  }, [campaignId]);
+  }, [campaignId, isEdit]);
 
   // Clean up selected data on unmount
   useEffect(() => {
@@ -217,7 +225,10 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
         campaignId: campaignId,
-        customerIds: [customerId ?? ''],
+        ...(customerId ? { customerIds: [customerId] } : {}),
+        ...(fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN
+          ? { sendAll: true }
+          : {}),
       },
     });
   };
@@ -225,11 +236,27 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   useEffect(() => {
     if (publishCampaignAPIResponse.isSuccess) {
       setSendCampaignLoader(false);
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      if (fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: publishDate
+              ? Strings.CAMPIGN_REPUBLISHED
+              : Strings.CAMPAIGN_SENT,
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+        publishCampaignSuccess?.();
+      } else {
+        // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      }
     } else if (publishCampaignAPIResponse.isError) {
       setSendCampaignLoader(false);
-      showErrorToast();
+      showErrorToast(publishCampaignAPIResponse?.error?.data?.message);
     }
   }, [publishCampaignAPIResponse]);
 
@@ -283,21 +310,21 @@ export const useCreateCampaign = ({ campaignId }: useCreateCampaignProps) => {
   ]);
 
   return {
-    channel,
-    handleGoBack,
     inputs,
+    channel,
     setInputs,
-    onUploadImagePress,
     mediafile,
+    handleGoBack,
     onRemoveFile,
-    editCampaignLoader,
+    onSendCampaign,
     campaignTypeData,
+    onUpdateCampaign,
+    onUploadImagePress,
+    editCampaignLoader,
     onCampaignTypePress,
     onCreateNewCampaign,
-    onUpdateCampaign,
-    onSendCampaign,
-    allSendCampaignApiLoading,
-    updateCampaignResponse,
     showLockedCustomerMsg,
+    updateCampaignResponse,
+    allSendCampaignApiLoading,
   };
 };

@@ -30,6 +30,7 @@ import { useSearchParams } from 'react-router-dom';
 import { CustomSvg, SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import React from 'react';
 import { GetString } from '@zonofi/zo-components';
+import _ from 'lodash';
 
 interface CustomersListProps {
   setWarningModal: React.Dispatch<
@@ -64,6 +65,8 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   const getCustomerList = (searchKey?: string) => {
     const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(',');
+    const channelId =
+      getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
     fetchCampaignCustomer({
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
@@ -71,6 +74,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       pageNo: pageNo,
       pageSize,
       ...(stats ? { stats } : {}),
+      ...(!_.isEmpty(channelId) ? { 'channelIds[]': channelId } : {}),
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -81,19 +85,26 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   const normalizeString = (str: string) => {
     return str
-      .toLowerCase()
+      ?.toLowerCase()
       .split('_')
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
   };
 
   const listInputItems = useMemo(() => {
+    const statusArray = campaignCustomersResponse?.data?.data?.filter?.find(
+      (x) => x?.type === 'status'
+    );
+    const customerSegmentArray =
+      campaignCustomersResponse?.data?.data?.filter?.find(
+        (x) => x?.type === 'segments'
+      );
     let messages =
-      campaignCustomersResponse?.data?.data?.filter?.[0]?.options
+      statusArray?.options
         ?.map((x) => {
           return {
             id: x?.name,
-            text: normalizeString(x?.name),
+            text: normalizeString(x?.name ?? ''),
             imgUrl: SHARED_SVGS.ErrorIcon,
           };
         })
@@ -104,7 +115,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             !(x?.id === CampaignMessageEnum.MESSAGE_SENT)
         ) ?? [];
     if (
-      campaignCustomersResponse?.data?.data?.filter?.[0]?.options?.some(
+      statusArray?.options?.some(
         (x) =>
           x?.name === CampaignMessageEnum.MESSAGE_SEEN ||
           x?.name === CampaignMessageEnum.MESSAGE_DELIVERED ||
@@ -114,13 +125,21 @@ export const useCustomersList = (props: CustomersListProps) => {
       messages = [
         ...messages,
         {
-          id: CampaignMessageEnum.MESSAGE_DELIVERED,
+          id: CampaignMessageEnum.MESSAGE_SENT,
           text: 'Success',
           imgUrl: SHARED_SVGS.RightBlue,
         },
       ];
     }
 
+    const customerSegments =
+      customerSegmentArray?.options?.map((x) => ({
+        id: x?.channelId ?? '',
+        text: x?.channelName ?? '',
+      })) ?? [];
+    const uniquecustomerSegments = Array.from(
+      new Map(customerSegments.map((obj) => [obj.id, obj])).values()
+    );
     return [
       {
         key: ListInputItemOptions.messageStatus,
@@ -135,12 +154,12 @@ export const useCustomersList = (props: CustomersListProps) => {
             imgUrl: SHARED_SVGS.ViewIcon,
           },
           {
-            id: CampaignMessageEnum.engaged,
+            id: CampaignMessageEnum.ENGAGED,
             text: 'Engaged',
             imgUrl: SHARED_SVGS.Click,
           },
           {
-            id: CampaignMessageEnum.ordered,
+            id: CampaignMessageEnum.ORDERED,
             text: 'Ordered',
             imgUrl: SHARED_SVGS.OrderIcon_,
           },
@@ -148,6 +167,18 @@ export const useCustomersList = (props: CustomersListProps) => {
         secondaryOptionsHeader: 'SENT',
         secondaryOptions: messages,
       },
+      ...(!_.isEmpty(customerSegments)
+        ? [
+            {
+              key: ListInputItemOptions.customerSegments,
+              showDropdown: false,
+              expanded: true,
+              multiSelection: true,
+              textWithImage: false,
+              options: uniquecustomerSegments,
+            },
+          ]
+        : []),
     ];
   }, [campaignCustomersResponse]);
 
@@ -206,7 +237,6 @@ export const useCustomersList = (props: CustomersListProps) => {
       }, 3000);
     }
   }, [removeCustomerFromCampaignResponse]);
-
 
   const removeCustomer = (customerIds: string[]) => {
     removeCustomerFromCampaign({
@@ -322,7 +352,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             {item?.metric && (
               <TexWithTruncate
                 title={Object.keys(item?.metric)
-                  ?.map((key) => normalizeString(key))
+                  ?.map((key) => normalizeString(key ?? ''))
                   ?.join(',')}
                 truncateValue={36}
                 color="#DD360C"
@@ -342,7 +372,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             setWarningModal({
               open: true,
               heading: `Delete Customer`,
-              description: `${item?.firmName} customer will be removed from the campaign`,
+              description: `${item?.firmName} will be removed from the campaign`,
               onClick: () => {
                 removeCustomer([item?.inviteId]);
               },

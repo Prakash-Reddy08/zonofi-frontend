@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { X } from 'lucide-react';
 import TabHeader from './Tabs/TabHeader';
 import DetailsTab from './Details/DetailsTab';
@@ -6,17 +6,21 @@ import ImagesTab from './Images/ImagesTab';
 import CFAsTab from './CFAs/CFAsTab';
 import {
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   getWorkspaceId,
   useAppSelector,
+  useGetCfaProductsListMutation,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import './ProductDetails.scss';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 interface ProductDetailsProps {
   onClose?: () => void;
   selectedId?: string;
   onOpenEditDrawer?: () => void;
   open?: boolean;
+  getForSpecificCustomer?: boolean;
 }
 
 const ProductDetails: React.FC<ProductDetailsProps> = ({
@@ -24,37 +28,82 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   selectedId,
   onOpenEditDrawer,
   open,
+  getForSpecificCustomer,
 }) => {
   const [activeTab, setActiveTab] = useState<'details' | 'images' | 'cfas'>(
     'details'
   );
   const [getProducts, { data, isLoading }] = useGetProductsListMutation();
+  const [getCustomerProduct, getCustomerProductResponse] =
+    useGetCfaProductsListMutation();
+  const location = useLocation();
+  const [params] = useSearchParams();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const customerId = selectedPrincipal?.inviteId;
-  const fetchProductDetails = () => {
-    getProducts({
-      workspaceId,
-      body: {
-        includeFacets: true,
-        includeDivisions: true,
-        includeCfas: true,
-        productVariantId: Number(selectedId),
-      },
-      params: {
-        pageNo: 1,
-        pageSize: 10,
-        customerId,
-      },
-    });
-  };
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+  const customerId =
+    selectedCustomerDetails?.id ||
+    location.state?.customerId ||
+    params.get('customerId') ||
+    '';
+  const fetchProductDetails = useCallback(() => {
+    if (getForSpecificCustomer) {
+      getCustomerProduct({
+        workspaceId,
+        body: {
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          productVariantId: Number(selectedId),
+          customerId,
+        },
+        params: {
+          pageNo: 1,
+          pageSize: 10,
+          customerId,
+        },
+      });
+    } else {
+      getProducts({
+        workspaceId,
+        body: {
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          productVariantId: Number(selectedId),
+          customerId,
+        },
+        params: {
+          pageNo: 1,
+          pageSize: 10,
+          customerId,
+        },
+      });
+    }
+  }, [
+    customerId,
+    getCustomerProduct,
+    getForSpecificCustomer,
+    getProducts,
+    selectedId,
+    workspaceId,
+  ]);
   useEffect(() => {
     if (selectedId) {
       fetchProductDetails();
     }
-  }, [selectedId, workspaceId, customerId, getProducts, open]);
+  }, [fetchProductDetails, selectedId]);
 
-  const productDetails = data?.products?.[0]?.productVariants?.[0] ?? null;
+  const productDetails = React.useMemo(
+    () =>
+      getForSpecificCustomer
+        ? getCustomerProductResponse.data?.products?.[0].productVariants?.[0]
+        : data?.products?.[0]?.productVariants?.[0] ?? null,
+    [
+      getForSpecificCustomer,
+      getCustomerProductResponse.data?.products,
+      data?.products,
+    ]
+  );
 
   if (isLoading) {
     return <div>Loading...</div>;

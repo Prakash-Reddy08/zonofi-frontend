@@ -75,8 +75,13 @@ export const CreateCampaignScreen: React.FC<
   }, [getCampaignData]);
 
   const handleGoBack = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
+    if (isNewCampaign) {
+      navigation.canGoBack() && navigation.goBack();
+    } else {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+        screen: ZONOAPPROUTES.SELECT_PRODUCT_SCREEN,
+      });
     }
   };
 
@@ -139,9 +144,6 @@ export const CreateCampaignScreen: React.FC<
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
       screen: ZONOAPPROUTES.SELECT_PRODUCT_SCREEN,
-      params: {
-        doReload: true,
-      },
     });
   };
 

@@ -28,15 +28,10 @@ export const OtherDetailsSection: React.FC<Props> = ({
     product,
     setProduct,
     selectedCfaWithMOQ,
-    selectedDivisionId,
+    selectedDivision,
     setSelectedCfaWithMOQ,
-    divisionList,
   } = useAddProductContext();
-  const selectedDivision = React.useMemo(
-    () => divisionList.find((division) => division.id === selectedDivisionId),
-    [divisionList, selectedDivisionId]
-  );
-  console.log('selected Division => ', selectedDivision);
+
   const { params } =
     useRoute<RouteProp<SellerActionStackParamList, 'AddProductScreen'>>();
 

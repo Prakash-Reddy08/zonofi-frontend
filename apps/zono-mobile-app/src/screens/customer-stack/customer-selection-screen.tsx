@@ -1,8 +1,10 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
   ListInputItemOptions,
+  dispatch,
   getAppliedFilters,
   getUserData,
+  updateSelectedPrincipal,
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetAllAssignedCustomersQuery,
@@ -26,7 +28,7 @@ import {
   globalStyles,
   usePagination,
 } from '@zonofi/zono-app';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
@@ -34,6 +36,8 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { isEmpty } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { QuickLinksStackNavProps } from '@zonofi/zono-app';
+import { useFocusEffect } from '@react-navigation/native';
+import { BackHandler } from 'react-native';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -70,6 +74,19 @@ export const CustomerSelectionScreen: React.FC<
 
   const [loading, setLoading] = useState(false);
   const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const goBackHandler = React.useCallback(() => {
+    dispatch(
+      updateSelectedPrincipal({
+        principalWorkspaceId: '',
+        inviteId: '',
+        customerName: '',
+        id: '',
+        workspaceId: '',
+      })
+    );
+    navigation.canGoBack() && navigation.goBack();
+  }, [navigation]);
 
   const fetchCustomersData = async () => {
     setLoading(true);
@@ -237,6 +254,21 @@ export const CustomerSelectionScreen: React.FC<
   useEffect(() => {
     getCustomerDivisions();
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      const backAction = () => {
+        goBackHandler();
+        return true; // Prevent default back action
+      };
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        backAction
+      );
+      return () => backHandler.remove(); // Clean up the back handler on component unmount
+    }, [goBackHandler])
+  );
+
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
     <View
@@ -248,7 +280,7 @@ export const CustomerSelectionScreen: React.FC<
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText="Customers"
-        onGoBack={navigation.canGoBack() && navigation.goBack}
+        onGoBack={goBackHandler}
         subHeaderText={`${DATA.length || 0} ${'Customers'}`}
         onSearchClick={onSearchModalPress}
         onFilterClick={!isSales && showFilter}

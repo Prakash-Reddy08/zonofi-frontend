@@ -38,7 +38,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
 }> = ({ isWindowComponent, onCloseCampaignDetailsWindow }) => {
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { open, entityId: campaignId } = actionDrawer;
+  const { open, entityId } = actionDrawer;
   const {
     campaginDetails,
     openCampaignDrawer,
@@ -64,18 +64,18 @@ export const ChatActionViewCampaignDrawer: React.FC<{
     setIsRefreshing,
     setRemovalSuccess
   } = useChatActionViewCampaignDrawer({
-    campaignId: campaignId || '',
+    campaignId: entityId || '',
   });
 
   const { customersData } = useCustomersList({
     setWarningModal,
     setRemovalSuccess,
-    campaignId: campaignId || '',
+    campaignId: entityId || '',
   });
   const { productsdata } = useProductsList({
     setWarningModal,
     setRemovalSuccess,
-    campaignId: campaignId || '',
+    campaignId: entityId || '',
   });
 
 
@@ -120,6 +120,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
           onPublish={() => {
             onClickPublish(true);
           }}
+          showClose={true}
           onRefresh={handleRefresh}
         />
         {recentAddedCustomerIds?.length > 0 && (
@@ -394,7 +395,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
           getCampaignDetails();
         }}
         campaginDetails={campaginDetails?.data}
-        campaignId={campaignId}
+        campaignId={entityId}
         actionType={actionType}
         setRecentAddedCustomerIds={setRecentAddedCustomerIds}
         setRecentAddedProductIds={setRecentAddedProductIds}

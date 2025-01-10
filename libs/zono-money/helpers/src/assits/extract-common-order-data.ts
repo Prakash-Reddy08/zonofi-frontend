@@ -1,7 +1,9 @@
 import {
+  GetCartSummaryResponse,
   OrderDetailsResponse,
   OrderLine,
   POFileDetailsByIdResponse,
+  PoFile,
   PoOrderDetailsResponse,
 } from '@zonofi/zono-money-store';
 import { isUndefined } from 'lodash';
@@ -68,7 +70,6 @@ export const extractDataFromOrder = (
       totalWithoutTax: Number(linePrice),
       total: Number(linePriceWithTax),
       orderId,
-      orderLineId,
       poFileLineId: poFileLineId || updateResponseOrderLines?.[0]?.poFileLineId,
       newQty: quantity,
       productVariantId: productVariant?.id,
@@ -175,7 +176,6 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       quantity,
       total: Number(linePriceWithTax),
       orderId,
-      orderLineId,
       poFileLineId,
       promotionNames,
       newQty: quantity,
@@ -266,7 +266,6 @@ export const extractDataFromPOForManual = (
       quantity,
       total: Number(linePriceWithTax),
       orderId,
-      orderLineId,
       promotionNames: [],
       newQty: quantity,
       productVariantId: product?.productVariantId,
@@ -313,5 +312,93 @@ export const extractDataFromPOForManual = (
     poNumber: id,
     userType: '',
     totalQuantity: totalItemsCount,
+  };
+};
+
+export const extractDataFromCart = (
+  POFiles: PoFile[],
+  orderSummary: GetCartSummaryResponse
+): OrderData => {
+  if (isUndefined(POFiles)) return undefined;
+  let polines: OrderDataLine[] = [];
+  let poFileIds: string[] = [];
+
+  POFiles?.forEach((poFile) => {
+    poFileIds?.push(poFile?.id);
+    poFile?.lines?.forEach((line) => {
+      const {
+        orderId,
+        orderLineId,
+        poFileId,
+        quantity,
+        unitPrice,
+        discountedUnitPrice,
+        discountedLinePrice,
+        discountedLinePriceWithTax,
+        productVariantId,
+        product,
+        linePriceWithTax,
+        taxCategory,
+        linePrice,
+        assetUrl,
+        lineDiscount,
+        promotions,
+        freeQuantity,
+        promotionName,
+      } = line || {};
+
+      polines?.push({
+        sequence: '',
+        skuCode: product?.sku?.toString() || '-',
+        title: product?.description || '',
+        moq: product?.MOQ || 1,
+        productImage: assetUrl,
+        price: Number(unitPrice),
+        newPrice: Number(discountedUnitPrice),
+        quantity,
+        total: Number(linePriceWithTax),
+        orderId,
+        orderLineId,
+        poFileLineId: '',
+        promotionNames: [],
+        newQty: quantity,
+        productVariantId,
+        deleted: false,
+        isEdited: false,
+        uploadedProductName: product?.name,
+        uploadedQty: 0,
+        discountedPrice: Number(discountedUnitPrice),
+        discountedTotal: Number(discountedLinePriceWithTax),
+        promotionIds: promotions?.map((i) => i?.id),
+        packSize: product?.packSize,
+        uploadedQuantity: 0,
+        taxCategory: taxCategory,
+        tax: 0,
+      });
+    });
+  });
+
+  return {
+    skuCount: orderSummary?.totalSKUCount?.toString(),
+    discount: Number(orderSummary?.totalDiscount),
+    totalWithTax: Number(orderSummary?.grossOrderValue),
+    invoiceNumber: '-',
+    invoiceValue: 0,
+    createdDate: '',
+    lines: polines,
+    importSource: '',
+    poFileId: '',
+    status: OrderStatusEnum.ADDING_ITEMS,
+    orderNumber: '',
+    tax: Number(orderSummary?.totalTax),
+    customerId: '',
+    customerName: '',
+    total: Number(orderSummary?.grossOrderValue),
+    notifyToBuyer: false,
+    showPrice: true,
+    poNumber: '',
+    userType: '',
+    totalQuantity: orderSummary?.totalItemsCount,
+    poFileIds,
   };
 };

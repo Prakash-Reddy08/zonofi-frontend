@@ -44,6 +44,9 @@ export const HomeScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const { workspaceRoles } = userData || {};
+  const isAdmin = workspaceRoles?.[0] === 'adm';
+
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const [fetchHistory] = useLazyClockInHistoryQuery();
   const isBuyer = loggedInUserType === 'distributor';
@@ -103,6 +106,12 @@ export const HomeScreen: React.FC<
     });
   };
 
+  React.useEffect(() => {
+    if (userData?.newUser) {
+      ref.current?.showTeamInviteModal();
+    }
+  }, [userData]);
+
   return (
     <View
       style={[
@@ -117,7 +126,9 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
-        extraAction={isBuyer && <DistributorAction onPress={onBeSellerPress} />}
+        // extraAction={
+        //   isBuyer && isAdmin && <DistributorAction onPress={onBeSellerPress} />
+        // }
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

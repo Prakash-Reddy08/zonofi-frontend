@@ -8,7 +8,7 @@ import {
   useMessageListCore,
 } from '@zonofi/chats-common';
 import { UnreadCountBubble } from './unread-count-bubble';
-import { displayDateTime, MessageEnvelope, colors } from '@zonofi/common';
+import { displayDateTime, colors, elementInViewport } from '@zonofi/common';
 import { MessageItem } from '../message-item';
 import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 
@@ -25,7 +25,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     scrolledBottom,
     setScrolledBottom,
     unreadMessages,
-    messages,
+    groupedMessages,
     initMessagesLoaded,
     fetchHistory,
     fetchingMessages,
@@ -35,74 +35,63 @@ export const MessageList: React.FC<MessageListProps> = ({
   } = useMessageListCore({ channelId });
 
   const listRef = useRef<HTMLDivElement>(null);
+  const lastItemRef = useRef<HTMLDivElement>(null);
+
   const [loadMore, setLoadMore] = useState(false);
 
-  useEffect(() => {
-    async function fetchMoreHistory() {
-      await fetchHistory();
-      setLoadMore(false);
+  const scrollToItem = useCallback((key: string) => {
+    const item = listRef.current?.querySelector(`[data-key="${key}"]`);
+    if (item) {
+      item.scrollIntoView({ behavior: 'smooth' });
     }
+  }, []);
 
-    if (!loadMore || !initMessagesLoaded[channelId]) return;
+  useEffect(() => {
+    const fetchMoreHistory = async () => {
+      if (loadMore && !fetchingMessages) {
+        await fetchHistory();
+        setLoadMore(false);
+      }
+    };
+
+    if (loadMore && !initMessagesLoaded[channelId]) return;
     fetchMoreHistory();
-  }, [initMessagesLoaded, channelId, loadMore]);
+  }, [initMessagesLoaded, channelId, loadMore, fetchingMessages, fetchHistory]);
 
   const handleScroll = () => {
-    if (listRef.current) {
-      const { scrollTop, scrollHeight, clientHeight } = listRef.current;
-      if (scrollTop < -1) {
-        setScrolledBottom(false);
-      } else {
-        toBottom();
-      }
-      if (scrollHeight + scrollTop <= clientHeight + 10) {
+    setScrolledBottom(false);
+    if (lastItemRef && lastItemRef?.current) {
+      const endReached = elementInViewport(lastItemRef?.current);
+      if (endReached) {
         setLoadMore(true);
       }
     }
   };
 
-  const scrollToBottom = () => {
-    if (!listRef.current || !listRef.current.scroll) return;
-    listRef.current.scroll({ top: -1 });
-    toBottom();
-  };
-
-  const scrollToItem = (key: string) => {
-    const item = listRef.current?.querySelector(`[data-key="${key}"]`);
-    if (item) {
-      item.scrollIntoView({ behavior: 'smooth' });
+  const scrollToBottom = useCallback(() => {
+    if (listRef.current) {
+      const { scrollHeight } = listRef.current;
+      listRef.current?.scrollTo({
+        top: scrollHeight,
+        behavior: 'smooth',
+      });
+      toBottom();
     }
-  };
+  }, [toBottom]);
 
   useEffect(() => {
     if (goToBottom) scrollToBottom();
     if (prevChannelId !== channelId) scrollToBottom();
     if (!scrolledBottom) return;
     if (hasNewMessages) scrollToBottom();
-  }, [channelId, goToBottom, hasNewMessages, prevChannelId, scrolledBottom]);
-
-  const renderMessageList = useCallback(
-    (msgList: MessageEnvelope[]) => {
-      return msgList
-        .sort((a, b) => Number(b.timetoken) - Number(a.timetoken))
-        .map((message) => (
-          <MessageItem
-            key={message.timetoken}
-            envelope={message}
-            isAppChannel={isAppChannel}
-            navigateToIssueThread={navigateToIssueThread}
-            scrollToItem={scrollToItem}
-          />
-        ));
-    },
-    [isAppChannel]
-  );
-
-  const hasNonDeletedMessages = useCallback((msgList: MessageEnvelope[]) => {
-    return msgList.some(({ actions }) =>
-      isEmpty(Object.keys(actions?.['deleted'] || {}))
-    );
-  }, []);
+  }, [
+    channelId,
+    goToBottom,
+    hasNewMessages,
+    prevChannelId,
+    scrollToBottom,
+    scrolledBottom,
+  ]);
 
   return (
     <div className="pn-msg-list">
@@ -110,7 +99,7 @@ export const MessageList: React.FC<MessageListProps> = ({
         unreadMessages={unreadMessages}
         scrollToBottom={scrollToBottom}
       />
-      {!fetchingMessages && isEmpty(messages) ? (
+      {!fetchingMessages && isEmpty(groupedMessages) ? (
         <EmptyConversationView />
       ) : (
         <div
@@ -118,23 +107,32 @@ export const MessageList: React.FC<MessageListProps> = ({
           className="pn-msg-list-scroller"
           onScroll={handleScroll}
         >
-          {Object.entries(messages).map(
-            ([date, msgList]) =>
-              hasNonDeletedMessages(msgList) && (
-                <React.Fragment key={date}>
-                  {renderMessageList(msgList)}
-                  <div
-                    className="dateSeparator comms-font-size-regular"
-                    style={{
-                      ...chatStyles.fontSemiBold12Secondary,
-                      borderColor: colors.gainsboro,
-                    }}
-                  >
-                    {displayDateTime(date, 'date')}
-                  </div>
-                </React.Fragment>
-              )
-          )}
+          {groupedMessages.map((item) => {
+            if (typeof item === 'string') {
+              return (
+                <div
+                  className="dateSeparator comms-font-size-regular"
+                  style={{
+                    ...chatStyles.fontSemiBold12Secondary,
+                    borderColor: colors.gainsboro,
+                  }}
+                >
+                  {displayDateTime(item, 'date')}
+                </div>
+              );
+            } else {
+              return (
+                <MessageItem
+                  key={item.timetoken}
+                  envelope={item}
+                  isAppChannel={isAppChannel}
+                  navigateToIssueThread={navigateToIssueThread}
+                  scrollToItem={scrollToItem}
+                />
+              );
+            }
+          })}
+          <div ref={lastItemRef} />
         </div>
       )}
     </div>

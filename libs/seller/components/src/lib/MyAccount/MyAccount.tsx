@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { AlertMessage } from '../AlertMessage';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   useAppSelector,

@@ -141,21 +141,21 @@ export const useProductsList = (props: ProductsListProps) => {
   const listInputItems = [
     {
       key: ListInputItemOptions.divisions,
-      showDropdown: true,
-      expanded: false,
+      showDropdown: false,
+      expanded: true,
       multiSelection: true,
       textWithImage: false,
       options: divisions,
-      label: 'DIVISIONS',
+      label: 'Divisions',
     },
     {
       key: ListInputItemOptions.categories,
-      showDropdown: true,
-      expanded: false,
+      showDropdown: false,
+      expanded: true,
       multiSelection: true,
       textWithImage: false,
       options: categories,
-      label: 'CATEGORIES',
+      label: 'Categories',
     },
   ];
 
@@ -378,7 +378,7 @@ export const useProductsList = (props: ProductsListProps) => {
 
       return {
         productTitle: {
-          title: <ProductTitleWithImage product={product} onClick={() => {}} />,
+          title: <ProductTitleWithImage product={product} onClick={() => {}} noAction={true}  />,
           image: (
             <div
               onClick={() => {
@@ -441,7 +441,7 @@ export const useProductsList = (props: ProductsListProps) => {
               setWarningModal({
                 open: true,
                 heading: `Delete Product`,
-                description: `${product?.name} product will be removed from the campaign`,
+                description: `${product?.name} will be removed from the campaign`,
                 onClick: () => {
                   removeProduct([product?.id]);
                 },

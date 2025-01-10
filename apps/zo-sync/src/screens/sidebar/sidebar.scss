@@ -73,7 +73,7 @@
   .sidebar_mid_sec {
     border: 0;
     border-bottom: 1px solid transparent;
-    border-image: linear-gradient(to right, #1d5f84, #132c45) 1;
+    border-image: linear-gradient(to right, #3692cd, #132c45) 1;
     border-top: 1px solid transparent;
     padding: 16px;
     margin: 0;
@@ -126,8 +126,13 @@
         background-repeat: no-repeat;
         background-position: 16px;
       }
-      li.vouchers a {
+      li.invoices a {
         background-image: url(../../assets/svg/invoice_sidebar.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+      }
+      li.ledgers a {
+        background-image: url(../../assets/svg/Ledger.svg);
         background-repeat: no-repeat;
         background-position: 16px;
       }
@@ -215,4 +220,19 @@
       margin: 0;
     }
   }
+
+  // .avatar {
+  //   background-color: #4caf50;
+  //   color: white;
+  //   display: flex;
+  //   justify-content: center;
+  //   align-items: center;
+  //   border-radius: 50%;
+  //   width: 40px;
+  //   height: 40px;
+  //   font-size: 14px;
+  //   font-weight: bold;
+  //   margin-right: 10px;
+  // }
+  
 }
