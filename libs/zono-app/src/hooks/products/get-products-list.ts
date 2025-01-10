@@ -32,7 +32,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const {
     pageNo = 1,
     pageSize = 20,
-    searchKey,
+    searchKey = '',
     orderCfaId,
     resetPageNo,
     productVariantId,
@@ -182,11 +182,12 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   }, [appliedFilters, selectedCategory]);
 
   useEffect(() => {
-    if (searchKey && isSearchPaginated) resetPageNo && resetPageNo();
+    if (searchKey?.length > 2 && isSearchPaginated)
+      resetPageNo && resetPageNo();
   }, [searchKey]);
 
   useEffect(() => {
-    if (searchKey) {
+    if (searchKey?.length > 2) {
       getProductsSearch();
     } else {
       getProducts();
