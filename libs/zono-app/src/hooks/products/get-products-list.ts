@@ -182,13 +182,12 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   }, [appliedFilters, selectedCategory]);
 
   useEffect(() => {
-    if (searchKey?.length > 2 && isSearchPaginated)
-      resetPageNo && resetPageNo();
+    if (searchKey?.length && isSearchPaginated) resetPageNo && resetPageNo();
   }, [searchKey]);
 
   useEffect(() => {
-    if (searchKey?.length > 2) {
-      getProductsSearch();
+    if (searchKey) {
+      if (searchKey.length > 2) getProductsSearch();
     } else {
       getProducts();
     }
