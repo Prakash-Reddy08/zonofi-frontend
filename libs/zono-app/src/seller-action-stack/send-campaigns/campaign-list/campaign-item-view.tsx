@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { View, Image, TouchableOpacity } from 'react-native';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
@@ -118,7 +118,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
     },
   ];
 
-  const returnTargetCount = (dotString?: string) => {
+  const returnTargetCount = useCallback((dotString?: string) => {
     return (
       <Text
         style={[
@@ -132,7 +132,7 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
         }: ${getMetricValue(item?.customersCount)}`}
       </Text>
     );
-  };
+  }, []);
 
   return (
     <View
