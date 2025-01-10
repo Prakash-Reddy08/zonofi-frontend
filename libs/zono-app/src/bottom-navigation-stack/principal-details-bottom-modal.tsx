@@ -131,7 +131,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                   { color: '#626F86', fontSize: 14 },
                 ]}
               >
-                {!!companyName
+                {companyName
                   ? `${getFormattedName(companyName)}`
                   : `${Strings.SALES_REP} · ${getFormattedName(
                       selectedPrincipal?.spaceName || ''
@@ -141,7 +141,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
             <View
               style={[
                 { width: '80%', flex: 1 },
-                !!companyName
+                companyName
                   ? globalStyles.flexRowAlCenterJcCenter
                   : globalStyles.flexRowAlCenterJcSpaceBetn,
               ]}
@@ -166,7 +166,7 @@ export const PrincipalDetailsBottomSheetModal = forwardRef(
                   {Strings.MAKE_A_CALL}
                 </Text>
               </TouchableOpacity>
-              {!!!companyName && (
+              {!companyName && (
                 <TouchableOpacity
                   activeOpacity={0.7}
                   style={[
