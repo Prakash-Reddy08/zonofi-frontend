@@ -63,7 +63,6 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   React.useEffect(() => {
     setIsPrincipalModalOpen(getPrincipalModalOpen);
   }, [getPrincipalModalOpen]);
-  console.log(' state route => ', state.routes);
   return (
     <React.Fragment>
       <MoreOptionBottomSheetModal
