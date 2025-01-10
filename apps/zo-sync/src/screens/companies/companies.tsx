@@ -41,6 +41,25 @@ export const Companies: React.FC = () => {
   const [Syncing, setIsSyncing] = useState(false);
   const [Refreshing, setRefreshing] = useState(false);
   const navigate = useNavigate();
+  console.log('freq',config);
+
+  useEffect(() => {
+    // @ts-ignore
+    if (window.electron) {
+      console.log("window.electron is available");
+      // @ts-ignore
+      window.electron.onSyncData(SyncData);
+    } else {
+      console.error("window.electron is not available!");
+    }
+    return () => {
+      // @ts-ignore
+      if (window.electron) {
+        // @ts-ignore
+        window.electron.removeSyncDataListener(SyncData);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const updateOnlineStatus = () => {
@@ -399,17 +418,17 @@ export const Companies: React.FC = () => {
 
         console.log('Responses from API calls:', responses);
 
-        const hasValidData = responses.some((response) => {
-          const collectionContent = response
-            .match(/<COLLECTION[^>]*>(.*?)<\/COLLECTION>/s)?.[1]
-            .trim();
-          return collectionContent && collectionContent.length > 0;
-        });
+        // const hasValidData = responses.some((response) => {
+        //   const collectionContent = response
+        //     .match(/<COLLECTION[^>]*>(.*?)<\/COLLECTION>/s)?.[1]
+        //     .trim();
+        //   return collectionContent && collectionContent.length > 0;
+        // });
 
-        if (!hasValidData) {
-          console.log('All <COLLECTION> tags are empty. Skipping API call.');
-          return;
-        }
+        // if (!hasValidData) {
+        //   console.log('All <COLLECTION> tags are empty. Skipping API call.');
+        //   return;
+        // }
 
         let combinedXmlData = `<ENVELOPE><BODY>`;
 
@@ -448,7 +467,7 @@ export const Companies: React.FC = () => {
             window.electron.setAlterId2({ workspaceId: workspaceId });
           });
       }
-    } catch (error) {
+    } catch (error) { 
       console.error('Error in API calls or combining XML data: ', error);
     } finally {
       if (erpSystemCode === 'TALLY') {
