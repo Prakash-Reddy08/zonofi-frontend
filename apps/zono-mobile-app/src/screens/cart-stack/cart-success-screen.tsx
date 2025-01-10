@@ -1,3 +1,4 @@
+import { useFocusEffect } from '@react-navigation/native';
 import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -11,7 +12,8 @@ import {
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import LottieView from 'lottie-react-native';
-import React from 'react';
+import React, { useCallback } from 'react';
+import { BackHandler } from 'react-native';
 import { Animated, TouchableOpacity, View } from 'react-native';
 
 const SUCCESS_VIEW_HEIGHT = ACTUAL_HEIGHT * 0.18;
@@ -83,6 +85,22 @@ export const CartSuccessScreen: React.FC<
       : []),
   ];
 
+  useFocusEffect(
+    useCallback(() => {
+      const backAction = () => {
+        navigation.goBack();
+        navigation.goBack();
+        return true; // Prevent the default back action
+      };
+
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        backAction
+      );
+
+      return () => backHandler.remove(); // Clean up the back handler on component unmount
+    }, [navigation])
+  );
   return (
     <View
       style={[
