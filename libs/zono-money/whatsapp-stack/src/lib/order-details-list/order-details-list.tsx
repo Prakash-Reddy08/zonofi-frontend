@@ -203,7 +203,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               ) : (
                 <></>
               )}
-              {getFormattedAmount(item?.discountedTotal)}
+              {showPrice && getFormattedAmount(item?.discountedTotal)}
             </span>
           </div>
         </div>
