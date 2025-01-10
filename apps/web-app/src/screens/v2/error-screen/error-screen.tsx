@@ -5,7 +5,7 @@ import { ZoButton } from '@zonofi/zo-components';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
 import { getConfigValue } from '@zonofi/common';
-export const ErrorScreenV2 = () => {
+export const ErrorScreenV2: React.FC = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller } = inviteDetails;
 
