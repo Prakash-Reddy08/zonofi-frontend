@@ -25,10 +25,12 @@ import {
   StringInputItemOptions,
   TreeInput,
   TreeInputItemOptions,
+  MobileSiftApplied,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
 import { ThreadsFitlers } from '../thread';
+import { applySelectedFilters, clearSelectedFilters } from './helpers';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
@@ -48,6 +50,7 @@ export interface FiltersState {
   filtersActive?: boolean;
   recentSearches: RecentSearchData;
   mobileFilters: MobileSift;
+  appliedMobileFilters: MobileSiftApplied;
 }
 
 const initialState: FiltersState = {
@@ -161,6 +164,7 @@ const initialState: FiltersState = {
   pagination: 20,
   filtersActive: false,
   mobileFilters: {},
+  appliedMobileFilters: {},
 };
 
 export const filtersSlice = createSlice({
@@ -612,9 +616,34 @@ export const filtersSlice = createSlice({
         ...filter,
       };
       state.mobileFilters[screen] = {
-        loading: dataLoading || false,
+        loading: dataLoading ?? state.mobileFilters[screen]?.loading ?? false,
         filters: updatedFilter,
       };
+    },
+    updateMobileAppliedFiltersByScreen(
+      state,
+      action: PayloadAction<{
+        screen: MobileSiftScreen;
+      }>
+    ) {
+      const { screen } = action.payload;
+      const filters = { ...state.mobileFilters[screen]?.filters };
+      const appliedFilters = applySelectedFilters(filters);
+      state.appliedMobileFilters[screen] = appliedFilters;
+    },
+    clearMobileAppliedFiltersByScreen(
+      state,
+      action: PayloadAction<{
+        screen: MobileSiftScreen;
+      }>
+    ) {
+      const { screen } = action.payload;
+      const { filters = {} } = { ...state.mobileFilters[screen] };
+      state.mobileFilters[screen] = {
+        loading: false,
+        filters: clearSelectedFilters(filters),
+      };
+      state.appliedMobileFilters[screen] = {};
     },
   },
 });
@@ -656,6 +685,8 @@ export const {
   clearAppliedFiltersByScreen,
   updateAppliedThreadsFitler,
   updateMobileFiltersByScreen,
+  updateMobileAppliedFiltersByScreen,
+  clearMobileAppliedFiltersByScreen,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>

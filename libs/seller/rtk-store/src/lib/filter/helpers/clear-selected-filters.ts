@@ -1,0 +1,65 @@
+import {
+  BooleanFilterKeys,
+  FiltersData,
+  ListFilterKeys,
+  SectionFilterKeys,
+  TreeFilterKeys,
+  TreeInputData,
+} from '../model';
+
+const updateTree = (inputData: TreeInputData[]): TreeInputData[] => {
+  const items = inputData.map((item) => ({
+    ...item,
+    selected: false,
+    data: item.data ? updateTree(item.data) : undefined,
+  }));
+  return items;
+};
+
+export const clearSelectedFilters = (filters: FiltersData): FiltersData => {
+  const {
+    booleanFilter = {},
+    listFilter = {},
+    sectionFilter = {},
+    treeFilter = {},
+  } = filters;
+
+  for (const item in booleanFilter) {
+    const filterKey = item as BooleanFilterKeys;
+    if (booleanFilter[filterKey]) {
+      booleanFilter[filterKey] = false;
+    }
+  }
+
+  for (const item in listFilter) {
+    const filterKey = item as ListFilterKeys;
+    if (listFilter[filterKey]) {
+      const listFilterItems = listFilter[filterKey].value || [];
+      const items = listFilterItems.map((x) => ({ ...x, selected: false }));
+      listFilter[filterKey].value = items;
+    }
+  }
+
+  for (const item in sectionFilter) {
+    const filterKey = item as SectionFilterKeys;
+    if (sectionFilter[filterKey]) {
+      const sectionFilterItems = sectionFilter[filterKey]?.value || [];
+      const items = sectionFilterItems.map(({ title, data }) => ({
+        title,
+        data: data.map((x) => ({ ...x, selected: false })),
+      }));
+      sectionFilter[filterKey].value = items;
+    }
+  }
+
+  for (const item in treeFilter) {
+    const filterKey = item as TreeFilterKeys;
+    if (treeFilter[filterKey]) {
+      const treeFilterItem = treeFilter[filterKey].value || [];
+      const items = updateTree(treeFilterItem);
+      treeFilter[filterKey].value = items;
+    }
+  }
+
+  return { booleanFilter, listFilter, sectionFilter, treeFilter };
+};

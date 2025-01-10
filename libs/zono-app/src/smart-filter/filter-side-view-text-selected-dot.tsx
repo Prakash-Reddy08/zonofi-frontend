@@ -16,6 +16,14 @@ import { colors, globalStyles } from '../styles';
 import { checkIfAnyItemSelected } from './recursive-tree-helper-functions';
 import React, { useMemo } from 'react';
 import { FilterSelectionOptionProps } from './interface';
+import {
+  countSelectedListFilter,
+  countSelectedSectionFilter,
+  countSelectedTreeFilter,
+  isListFilterKey,
+  isSectionFilterKey,
+  isTreeFilterKey,
+} from './helper';
 
 interface FilterSideViewTextSelectedDotProps {
   stringInputItemOptions: StringInputItemOptions[];
@@ -116,30 +124,6 @@ export const FilterSideViewTextSelectedDot: React.FC<
   );
 };
 
-function isListFilterKey(item: string): item is ListFilterKeys {
-  return Object.values(ListFilterKeys).includes(item as ListFilterKeys);
-}
-
-function isSectionFilterKey(item: string): item is SectionFilterKeys {
-  return Object.values(SectionFilterKeys).includes(item as SectionFilterKeys);
-}
-
-function isTreeFilterKey(item: string): item is TreeFilterKeys {
-  return Object.values(TreeFilterKeys).includes(item as TreeFilterKeys);
-}
-
-const getTreeSelectedItemsCount = (inputData: TreeInputData[]): number => {
-  let count = 0;
-  inputData.forEach(({ selected, data }) => {
-    if (data) {
-      count += getTreeSelectedItemsCount(data);
-    } else if (selected) {
-      count += 1;
-    }
-  });
-  return count;
-};
-
 export const FilterSelectionDot: React.FC<FilterSelectionOptionProps> = ({
   screen,
   item,
@@ -148,22 +132,16 @@ export const FilterSelectionDot: React.FC<FilterSelectionOptionProps> = ({
   const { listFilter, sectionFilter, treeFilter } = filters || {};
 
   const count = useMemo(() => {
-    let selectedCount = 0;
     if (isListFilterKey(item)) {
-      const listFilterItems = listFilter?.[item]?.value || [];
-      selectedCount = listFilterItems.filter((x) => x.selected).length;
+      return countSelectedListFilter(listFilter || {}, item);
     }
     if (isSectionFilterKey(item)) {
-      const sectionFilterItems = (sectionFilter?.[item]?.value || [])?.flatMap(
-        (x) => x.data
-      );
-      selectedCount = sectionFilterItems.filter((x) => x.selected).length;
+      return countSelectedSectionFilter(sectionFilter || {}, item);
     }
     if (isTreeFilterKey(item)) {
-      const treeFilterItem = treeFilter?.[item]?.value || [];
-      selectedCount = getTreeSelectedItemsCount(treeFilterItem);
+      return countSelectedTreeFilter(treeFilter || {}, item);
     }
-    return selectedCount;
+    return 0;
   }, [item, listFilter, sectionFilter, treeFilter]);
 
   return (

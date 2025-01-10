@@ -10,11 +10,11 @@ import {
   updateBooleanInputItem,
   useAppSelector,
   getMobileFilterByScreen,
-  updateMobileFiltersByScreen,
   BooleanFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import { FilterCommonProps } from './interface';
 import { FiltersLoader } from './filter-loader';
+import { updateFilterItem } from './helper';
 
 interface FilterBooleanProps {
   booleanInputItemOptions: BooleanInputItemOptions[];
@@ -50,20 +50,12 @@ export const FilterBoolean: React.FC<FilterBooleanProps> = ({
 };
 
 export const BooleanFilterItems: React.FC<FilterCommonProps> = ({ screen }) => {
-  const { loading, filters } =
+  const { loading, filters = {} } =
     useAppSelector(getMobileFilterByScreen(screen)) || {};
-  const booleanFilterFields = filters?.booleanFilter || {};
+  const { booleanFilter = {} } = filters || {};
+
   const onPress = (filterId: BooleanFilterKeys, state: boolean) => {
-    const currentFilter = {
-      ...booleanFilterFields,
-      [filterId]: !state,
-    };
-    dispatch(
-      updateMobileFiltersByScreen({
-        screen: screen,
-        filter: { ...filters, booleanFilter: currentFilter },
-      })
-    );
+    updateFilterItem(screen, filters, filterId, state);
   };
 
   return (
@@ -76,16 +68,16 @@ export const BooleanFilterItems: React.FC<FilterCommonProps> = ({ screen }) => {
     >
       {loading ? (
         <FiltersLoader
-          count={Object.keys(booleanFilterFields).length}
+          count={Object.keys(booleanFilter).length}
           direction="row"
         />
       ) : (
-        Object.entries(booleanFilterFields)?.map(([key, value]) => {
+        Object.entries(booleanFilter)?.map(([key, value]) => {
           return (
             <RadioButtonItem
               key={key}
               text={key}
-              onPress={() => onPress(key as BooleanFilterKeys, value)}
+              onPress={() => onPress(key as BooleanFilterKeys, !value)}
               isSelected={value}
             />
           );

@@ -9,6 +9,8 @@ import {
   updateAppliedFilters,
   updateFiltersActive,
   useAppSelector,
+  getMobileFilterByScreen,
+  updateMobileAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { View } from 'react-native';
@@ -17,6 +19,8 @@ import { SortField, Strings } from '../constants';
 import _ from 'lodash';
 import { GradientButton } from '../common';
 import { checkIfAnyItemSelected } from './recursive-tree-helper-functions';
+import { FilterCommonProps } from './interface';
+import { getTotalSelectedFiltersCount } from './helper';
 
 interface ApplyFilterButtonProps {
   handleCloseModalPress: () => void;
@@ -162,6 +166,44 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
         }}
         text={buttonText}
         disabled={!isFiltersActive}
+        gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
+      />
+    </View>
+  );
+};
+
+interface ApplyFiltersProps extends FilterCommonProps {
+  handleCloseModalPress: () => void;
+}
+
+export const ApplyFilters: React.FC<ApplyFiltersProps> = ({
+  screen,
+  handleCloseModalPress,
+}) => {
+  const { filters = {} } =
+    useAppSelector(getMobileFilterByScreen(screen)) || {};
+  const selectedFilterCount = getTotalSelectedFiltersCount(filters);
+
+  const buttonText = React.useMemo(() => {
+    let temp = Strings.APPLY_FILTER;
+    if (selectedFilterCount > 0) {
+      temp = temp.replace(' ', ` ${selectedFilterCount} `);
+    }
+    if (selectedFilterCount > 1) {
+      temp = `${temp}s`;
+    }
+    return temp;
+  }, [selectedFilterCount]);
+
+  return (
+    <View style={[globalStyles.p12]}>
+      <GradientButton
+        onPress={() => {
+          dispatch(updateMobileAppliedFiltersByScreen({ screen }));
+          handleCloseModalPress();
+        }}
+        text={buttonText}
+        disabled={selectedFilterCount === 0}
         gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
       />
     </View>

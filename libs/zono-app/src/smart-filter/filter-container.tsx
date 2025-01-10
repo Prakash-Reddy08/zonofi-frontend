@@ -23,8 +23,8 @@ import {
 } from './filter-selection-side-view';
 import { FilterDataView, FilterView } from './filter-view';
 import PagerView from 'react-native-pager-view';
-import { ApplyFilterButton } from './apply-filter-button';
-import { FilterContainerHeader } from './filter-container-header';
+import { ApplyFilterButton, ApplyFilters } from './apply-filter-button';
+import { FilterContainerHeader, FilterHeader } from './filter-container-header';
 import { BooleanFilter, BooleanFilterView } from './boolean-filter-view';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
@@ -167,10 +167,9 @@ export const Container: React.FC<ContainerProps> = ({
 
   return (
     <View style={[globalStyles.flexColumn, globalStyles.flex1]}>
-      <FilterContainerHeader
+      <FilterHeader
+        screen={screen}
         handleCloseModalPress={handleCloseModalPress}
-        hideSort={false}
-        initialSortField={initialSortField}
       />
       <Divider style={[globalStyles.divider]} />
       {booleanFilterFields && <BooleanFilter screen={screen} />}
@@ -183,10 +182,9 @@ export const Container: React.FC<ContainerProps> = ({
         <Divider style={[{ height: ACTUAL_HEIGHT * 0.63, width: 1 }]} />
         <FilterDataView screen={screen} currentPageIndex={currentPageIndex} />
       </View>
-      <ApplyFilterButton
+      <ApplyFilters
+        screen={screen}
         handleCloseModalPress={handleCloseModalPress}
-        initialSortField={initialSortField}
-        hideSort={false}
       />
     </View>
   );

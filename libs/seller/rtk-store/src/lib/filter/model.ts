@@ -345,9 +345,41 @@ export interface FiltersData {
   treeFilter?: Partial<TreeFilterInput>;
 }
 
+export interface ListAppliedItem {
+  id: string | number;
+  value: string;
+}
+
+export type AppliedListFilterItem = {
+  [k in ListFilterKeys]: ListAppliedItem[];
+};
+
+export interface SectionAppliedItem extends ListAppliedItem {
+  section: string;
+}
+
+export type AppliedSectionFilterItem = {
+  [k in SectionFilterKeys]: SectionAppliedItem[];
+};
+
+export type AppliedTreeFilterItem = {
+  [k in TreeFilterKeys]: ListAppliedItem[];
+};
+
+export interface AppliedFiltersData {
+  booleanFilter?: BooleanFilterKeys[];
+  listFilter?: Partial<AppliedListFilterItem>;
+  sectionFilter?: Partial<AppliedSectionFilterItem>;
+  treeFilter?: Partial<AppliedTreeFilterItem>;
+}
+
 export type MobileSift = {
   [k in MobileSiftScreen]?: {
     loading: boolean;
     filters: FiltersData;
   };
+};
+
+export type MobileSiftApplied = {
+  [k in MobileSiftScreen]?: AppliedFiltersData;
 };

@@ -1,0 +1,171 @@
+import {
+  BooleanFilterInput,
+  BooleanFilterKeys,
+  dispatch,
+  FiltersData,
+  ListFilterInput,
+  ListFilterItem,
+  ListFilterKeys,
+  MobileSiftScreen,
+  SectionFilterInput,
+  SectionFilterInputItem,
+  SectionFilterKeys,
+  TreeFilterInput,
+  TreeFilterInputItem,
+  TreeFilterKeys,
+  TreeInputData,
+  updateMobileFiltersByScreen,
+} from '@zonofi/seller-rtk-store';
+import { isUndefined } from 'lodash';
+
+export function isBooleanFilterKey(item: string): item is BooleanFilterKeys {
+  return Object.values(BooleanFilterKeys).includes(item as BooleanFilterKeys);
+}
+
+export function isListFilterKey(item: string): item is ListFilterKeys {
+  return Object.values(ListFilterKeys).includes(item as ListFilterKeys);
+}
+
+export function isSectionFilterKey(item: string): item is SectionFilterKeys {
+  return Object.values(SectionFilterKeys).includes(item as SectionFilterKeys);
+}
+
+export function isTreeFilterKey(item: string): item is TreeFilterKeys {
+  return Object.values(TreeFilterKeys).includes(item as TreeFilterKeys);
+}
+
+export const countSelectedBooleanFilter = (
+  booleanFilter: Partial<BooleanFilterInput>,
+  item: BooleanFilterKeys
+): number => {
+  const booleanFilterItem = booleanFilter?.[item];
+  return Number(booleanFilterItem);
+};
+
+export const countSelectedListFilter = (
+  listFilter: Partial<ListFilterInput>,
+  item: ListFilterKeys
+): number => {
+  const listFilterItems = listFilter?.[item]?.value || [];
+  return listFilterItems.filter((x) => x.selected).length;
+};
+
+export const countSelectedSectionFilter = (
+  sectionFilter: Partial<SectionFilterInput>,
+  item: SectionFilterKeys
+): number => {
+  const sectionFilterItems = (sectionFilter?.[item]?.value || [])?.flatMap(
+    (x) => x.data
+  );
+  return sectionFilterItems.filter((x) => x.selected).length;
+};
+
+const getTreeSelectedItemsCount = (inputData: TreeInputData[]): number => {
+  let count = 0;
+  inputData.forEach(({ selected, data }) => {
+    if (data) {
+      count += getTreeSelectedItemsCount(data);
+    } else if (selected) {
+      count += 1;
+    }
+  });
+  return count;
+};
+
+export const countSelectedTreeFilter = (
+  treeFilter: Partial<TreeFilterInput>,
+  item: TreeFilterKeys
+): number => {
+  const treeFilterItem = treeFilter?.[item]?.value || [];
+  return getTreeSelectedItemsCount(treeFilterItem);
+};
+
+export const getTotalSelectedFiltersCount = (filter: FiltersData): number => {
+  const {
+    booleanFilter = {},
+    listFilter = {},
+    sectionFilter = {},
+    treeFilter = {},
+  } = filter;
+  let count = 0;
+  Object.keys(booleanFilter).forEach(
+    (item) =>
+      (count += countSelectedBooleanFilter(
+        booleanFilter,
+        item as BooleanFilterKeys
+      ))
+  );
+  Object.keys(listFilter).forEach(
+    (item) =>
+      (count += countSelectedListFilter(listFilter, item as ListFilterKeys))
+  );
+  Object.keys(sectionFilter).forEach(
+    (item) =>
+      (count += countSelectedSectionFilter(
+        sectionFilter,
+        item as SectionFilterKeys
+      ))
+  );
+  Object.keys(treeFilter).forEach(
+    (item) =>
+      (count += countSelectedTreeFilter(treeFilter, item as TreeFilterKeys))
+  );
+  return count;
+};
+
+export const updateFilterItem = (
+  screen: MobileSiftScreen,
+  filter: FiltersData,
+  updateKey: string,
+  state: boolean | ListFilterItem | SectionFilterInputItem | TreeFilterInputItem
+) => {
+  let currentFilter = { ...filter };
+  const {
+    booleanFilter = {},
+    listFilter = {},
+    sectionFilter = {},
+    treeFilter = {},
+  } = currentFilter;
+  if (
+    isBooleanFilterKey(updateKey) &&
+    !isUndefined(booleanFilter?.[updateKey])
+  ) {
+    currentFilter = {
+      ...currentFilter,
+      booleanFilter: { ...booleanFilter, [updateKey]: state as boolean },
+    };
+  } else if (
+    isListFilterKey(updateKey) &&
+    !isUndefined(listFilter?.[updateKey])
+  ) {
+    currentFilter = {
+      ...currentFilter,
+      listFilter: { ...listFilter, [updateKey]: state as ListFilterItem },
+    };
+  } else if (
+    isSectionFilterKey(updateKey) &&
+    !isUndefined(sectionFilter?.[updateKey])
+  ) {
+    currentFilter = {
+      ...currentFilter,
+      sectionFilter: {
+        ...sectionFilter,
+        [updateKey]: state as SectionFilterInputItem,
+      },
+    };
+  } else if (
+    isTreeFilterKey(updateKey) &&
+    !isUndefined(treeFilter?.[updateKey])
+  ) {
+    currentFilter = {
+      ...currentFilter,
+      treeFilter: { ...treeFilter, [updateKey]: state as TreeFilterInputItem },
+    };
+  }
+  dispatch(
+    updateMobileFiltersByScreen({
+      screen,
+      filter: currentFilter,
+    })
+  );
+};

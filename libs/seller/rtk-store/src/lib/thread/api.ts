@@ -266,7 +266,6 @@ export const threadApi = Api.injectEndpoints({
                 ? MobileSiftScreen.ISSUE_THREADS
                 : MobileSiftScreen.CUSTOMER_THREADS;
             const filter = getThreadFilterItems(data, filterScreen);
-            console.log('filter', filterScreen, JSON.stringify(filter));
 
             dispatch(
               updateMobileFiltersByScreen({

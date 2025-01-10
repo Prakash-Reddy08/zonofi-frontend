@@ -29,6 +29,7 @@ import { RecursiveTreeList, TreeFilterView } from './recursive-tree-list';
 import { FilterCommonProps } from './interface';
 import { FiltersLoader } from './filter-loader';
 import { SectionListFilterView } from './filter-section-list';
+import { updateFilterItem } from './helper';
 
 interface FilterViewProps {
   stringInputItemOptions: StringInputItemOptions[];
@@ -142,7 +143,7 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
   screen,
   currentPageIndex,
 }) => {
-  const { filters, loading } =
+  const { filters = {}, loading } =
     useAppSelector(getMobileFilterByScreen(screen)) || {};
   const { listFilter, sectionFilter, treeFilter } = filters || {};
   const filteredListFilters = Object.entries(listFilter || {}).filter(
@@ -155,49 +156,15 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
     ([_, { value }]) => !isUndefined(value) && !isEmpty(value)
   );
 
-  const onListItemPress = (filterId: ListFilterKeys, state: ListFilterItem) => {
-    const currentFilter = {
-      ...listFilter,
-      [filterId]: state,
-    };
-    dispatch(
-      updateMobileFiltersByScreen({
-        screen: screen,
-        filter: { ...filters, listFilter: currentFilter },
-      })
-    );
-  };
-
-  const onSectionItemPress = (
-    filterId: SectionFilterKeys,
-    state: SectionFilterInputItem
+  const onItemPress = (
+    updateKey: string,
+    state:
+      | boolean
+      | ListFilterItem
+      | SectionFilterInputItem
+      | TreeFilterInputItem
   ) => {
-    const currentFilter = {
-      ...sectionFilter,
-      [filterId]: state,
-    };
-    dispatch(
-      updateMobileFiltersByScreen({
-        screen: screen,
-        filter: { ...filters, sectionFilter: currentFilter },
-      })
-    );
-  };
-
-  const onTreeItemPress = (
-    filterId: TreeFilterKeys,
-    state: TreeFilterInputItem
-  ) => {
-    const currentFilter = {
-      ...treeFilter,
-      [filterId]: state,
-    };
-    dispatch(
-      updateMobileFiltersByScreen({
-        screen: screen,
-        filter: { ...filters, treeFilter: currentFilter },
-      })
-    );
+    updateFilterItem(screen, filters, updateKey, state);
   };
 
   const pages: ReactNode[] = useMemo(() => {
@@ -208,7 +175,7 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
         <ListFilterView
           {...item}
           filterKey={filterKey as ListFilterKeys}
-          onItemPress={onListItemPress}
+          onItemPress={onItemPress}
         />
       )
     );
@@ -218,7 +185,7 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
         <SectionListFilterView
           {...item}
           filterKey={filterKey as SectionFilterKeys}
-          onItemPress={onSectionItemPress}
+          onItemPress={onItemPress}
         />
       )
     );
@@ -228,7 +195,7 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
         <TreeFilterView
           {...item}
           filterKey={filterKey as TreeFilterKeys}
-          onItemPress={onTreeItemPress}
+          onItemPress={onItemPress}
         />
       )
     );
