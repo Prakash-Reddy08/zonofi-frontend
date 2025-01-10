@@ -1,4 +1,5 @@
 import {
+  AppliedFiltersData,
   BooleanFilterInput,
   BooleanFilterKeys,
   dispatch,
@@ -168,4 +169,32 @@ export const updateFilterItem = (
       filter: currentFilter,
     })
   );
+};
+
+export const getSelectedMobileFilterIds = (
+  appliedFilters: AppliedFiltersData,
+  filterKey: ListFilterKeys | SectionFilterKeys | TreeFilterKeys
+) => {
+  const { listFilter, sectionFilter, treeFilter } = appliedFilters;
+  if (isListFilterKey(filterKey)) {
+    return (listFilter?.[filterKey] || []).map(({ id }) => id);
+  }
+  if (isSectionFilterKey(filterKey)) {
+    return (sectionFilter?.[filterKey] || []).map(({ id }) => id);
+  }
+  if (isTreeFilterKey(filterKey)) {
+    return (treeFilter?.[filterKey] || []).map(({ id }) => id);
+  }
+  return [];
+};
+
+export const hasAppliedFilters = (
+  appliedFilters: AppliedFiltersData
+): boolean => {
+  const { booleanFilter = [], ...restFilters } = appliedFilters;
+  if (booleanFilter.length) return true;
+  const len = Object.values(restFilters).filter((type) =>
+    Object.values(type).some((x) => x.length > 0)
+  ).length;
+  return Boolean(len);
 };

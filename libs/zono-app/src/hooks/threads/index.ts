@@ -1,1 +1,1 @@
-export * from './use-apply-threads-filter';
+export * from './apply-threads-filters';

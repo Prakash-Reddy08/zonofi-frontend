@@ -287,22 +287,22 @@ export interface ApplyThreadsFilterRequest {
 
 export interface ApplyThreadsFilterBodyRequest {
   channelType: string;
-  teamMemberIds?: any[];
-  divisionIds?: any[];
-  cfaIds?: any[];
+  teamMemberIds?: string[];
+  divisionIds?: string[];
+  cfaIds?: string[];
   status?: ApplyThreadsFilterStatusRequest;
   customers?: string[];
-  routes: string[];
+  routes?: string[];
   customerSegment?: string[];
 }
 
 export interface ApplyThreadsFilterStatusRequest {
-  invoice: string[];
-  payment: string[];
-  campaign: string[];
-  dispatch: string[];
-  order: string[];
-  priceList: string[];
+  invoice?: string[];
+  payment?: string[];
+  campaign?: string[];
+  dispatch?: string[];
+  order?: string[];
+  priceList?: string[];
   transactionType?: string[];
 }
 

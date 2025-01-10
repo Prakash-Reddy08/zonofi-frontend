@@ -1,2 +1,3 @@
 export * from './smart-filter';
 export * from './recursive-tree-helper-functions';
+export * from './helper';
