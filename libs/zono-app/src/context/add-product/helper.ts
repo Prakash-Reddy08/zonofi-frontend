@@ -2,19 +2,6 @@ import { CategoryChildren } from '@zonofi/seller-rtk-store';
 import { AddProductCategory, IAddProduct } from './add-product-context';
 
 /*
- if file is 'jpg' and mime type is 'jpeg'
- then mimeType  should be 'image/jpg'
-*/
-const getMimeType = (filePath: string, mimeType: string) => {
-  const fileNameWithExt = filePath.split('/').at(-1);
-  const ext = fileNameWithExt?.split('.')?.[1];
-  if (ext === 'jpg' && mimeType.split('/')?.[1] === 'jpeg') {
-    return 'image/jpg';
-  }
-  return mimeType;
-};
-
-/*
    some filepath doesn't have ext at the end so need to append it the end. 
   */
 const getFilePathWithExt = (filePath: string, mimeType: string) => {
@@ -84,4 +71,4 @@ const recurseCategory = (
   }
 };
 
-export { getMimeType, getFilePathWithExt, getValidateProductPayload };
+export { getFilePathWithExt, getValidateProductPayload };

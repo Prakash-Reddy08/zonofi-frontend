@@ -136,8 +136,9 @@ export const RootNavigator = () => {
   }, [workspaceTimezone]);
 
   useEffect(() => {
-    getUserChannelGroups({ sellerWorkspaceId: workspaceId });
-  }, [workspaceId]);
+    if (isAuthenticated)
+      getUserChannelGroups({ sellerWorkspaceId: workspaceId });
+  }, [workspaceId, isAuthenticated]);
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
