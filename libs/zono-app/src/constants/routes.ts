@@ -34,7 +34,6 @@ export const ZONOAPPROUTES = {
   RETURN_DETAILS_SCREEN: 'ReturnDetailsScreen',
   CUSTOMER_MOBILE_ONBOARDING_SCREEN: 'CustomerMobileOnboardingScreen',
   ADD_AUTH_CHANNEL_SCREEN: 'AddAuthChannelScreen',
-  PO_DETAILS_SCREEN: 'PoDetailsScreen',
   SPLASH_SCREEN: 'SplashScreen',
   INVOICE_SCREEN: 'InvoiceScreen',
   INVOICE_DETAILS_SCREEN: 'InvoiceDetailsScreen',
