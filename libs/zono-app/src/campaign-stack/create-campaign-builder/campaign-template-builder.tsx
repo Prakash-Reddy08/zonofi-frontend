@@ -16,6 +16,7 @@ interface CampaignTemplateBuilderProps {
   onUploadImagePress: () => void;
   bodyPart: TemplateComponent | undefined;
   onMessagePartPress: (key: string) => void;
+  onCustomMessageChange?: (text: string, key: string) => void;
   templateType: string;
 }
 
@@ -27,6 +28,7 @@ export const CampaignTemplateBuilder: React.FC<
   onUploadImagePress,
   bodyPart,
   onMessagePartPress,
+  onCustomMessageChange,
   templateType,
 }) => {
   return (
@@ -70,7 +72,8 @@ export const CampaignTemplateBuilder: React.FC<
                   },
                 }}
                 needInstruction
-                onMessagePartPress={(key) => onMessagePartPress(key)}
+                onMessagePartPress={onMessagePartPress}
+                onCustomMessageChange={onCustomMessageChange}
               />
             )}
           </View>

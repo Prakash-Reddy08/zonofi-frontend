@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import {
   dispatch,
   showToast,
@@ -12,6 +12,7 @@ import {
   Text,
   colors,
   Strings,
+  Divider,
   MediaFile,
   globalStyles,
   GradientButton,
@@ -47,6 +48,7 @@ export const CreateCampaignViaTemplate: React.FC<
     navigation.goBack();
   };
 
+  const [modalOpen, setModalOpen] = useState(false);
   const [bodyPartData, setBodyPartData] = useState<{
     type: string;
     text: string;
@@ -82,6 +84,47 @@ export const CreateCampaignViaTemplate: React.FC<
     facebookAd: true,
     postId: true,
   });
+
+  const [selectedHighlightedKey, setSelectedHighlightedKey] = useState('');
+
+  const [highlightedMessageData, setHighlightedMessageData] = useState([
+    {
+      id: 0,
+      value: 'customer_contact_name',
+      label: 'Customer Contact Name',
+      selected: false,
+    },
+    {
+      id: 1,
+      value: 'customer_firm_name',
+      label: 'Customer Firm Name',
+      selected: false,
+    },
+    {
+      id: 2,
+      value: 'seller_firm_name',
+      label: 'Seller Firm Name',
+      selected: false,
+    },
+    {
+      id: 3,
+      value: 'seller_waba_number',
+      label: 'Seller Waba Number',
+      selected: false,
+    },
+    {
+      id: 4,
+      value: 'seller_waba_number_wa.me_link',
+      label: 'Seller Waba Number Wa.me Link',
+      selected: false,
+    },
+    {
+      id: 5,
+      value: 'custom_message',
+      label: 'Custom Message',
+      selected: false,
+    },
+  ]);
 
   const ctwaInputs = useMemo(
     () => [
@@ -160,7 +203,49 @@ export const CreateCampaignViaTemplate: React.FC<
   };
 
   const onHighlightedMessagePress = (key: string) => {
-    console.log('key=--==--==-<>>>',key)
+    setSelectedHighlightedKey(key);
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+  };
+
+  const onHighlightedDataUpdate = (item: {
+    id: number;
+    value: string;
+    label: string;
+    selected: boolean;
+  }) => {
+    const updatedText = bodyPartData.text.replace(
+      selectedHighlightedKey,
+      `{{${item.value}}}`
+    );
+
+    setBodyPartData({
+      ...bodyPartData,
+      text: updatedText,
+    });
+
+    const updatedhighlightedMessageData = highlightedMessageData.filter(
+      (data) => data.id !== item.id
+    );
+    setHighlightedMessageData(updatedhighlightedMessageData);
+    closeModal();
+  };
+
+  const onCustomMessageChange = (text: string, key: string) => {
+    if (text) {
+      const updatedText = bodyPartData.text.replace(key, `{{${text}}}`);
+      setBodyPartData({
+        ...bodyPartData,
+        text: updatedText,
+      });
+    }
+  };
+
+  const onContinuePress = () => {
+    console.log('bodyPartData=-=-=-<>>', bodyPartData);
   };
 
   return (
@@ -216,6 +301,7 @@ export const CreateCampaignViaTemplate: React.FC<
             onUploadImagePress={onUploadImagePress}
             bodyPart={bodyPartData}
             onMessagePartPress={onHighlightedMessagePress}
+            onCustomMessageChange={onCustomMessageChange}
             templateType={templateType}
           />
 
@@ -258,13 +344,57 @@ export const CreateCampaignViaTemplate: React.FC<
         ]}
       >
         <GradientButton
-          onPress={() => {}}
+          onPress={onContinuePress}
           text={Strings.CONTINUE}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
           disabled={false}
           isLoading={false}
         />
       </View>
+      {modalOpen && (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posTop0,
+            globalStyles.posLeft0,
+            globalStyles.posRight0,
+            globalStyles.posBottom0,
+            globalStyles.alCentJcCenter,
+          ]}
+        >
+          <View
+            style={[
+              globalStyles.borderRd5,
+              {
+                backgroundColor: colors['lightTheme'].white,
+                elevation: 2,
+              },
+            ]}
+          >
+            {highlightedMessageData.map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                activeOpacity={0.7}
+                onPress={() => onHighlightedDataUpdate(item)}
+              >
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    globalStyles.pH16,
+                    globalStyles.pV12,
+                    { color: colors['lightTheme'].secondaryBlack },
+                  ]}
+                >
+                  {item.label}
+                </Text>
+                <Divider
+                  style={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
+                />
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      )}
     </View>
   );
 };

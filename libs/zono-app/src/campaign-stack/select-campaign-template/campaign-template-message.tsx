@@ -1,8 +1,8 @@
-import { renderTextWithLinks } from '@zonofi/chats-native';
-import { StyleSheet, TextStyle } from 'react-native';
+import { StyleSheet, View, TextInput, TextStyle } from 'react-native';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
-import { Strings } from '../../constants';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { renderTextWithLinks } from '@zonofi/chats-native';
 
 interface CampaignTemplateMessageBodyProps {
   text: string;
@@ -12,16 +12,22 @@ interface CampaignTemplateMessageBodyProps {
   };
   needInstruction?: boolean;
   onMessagePartPress?: (key: string) => void;
+  onCustomMessageChange?: (text: string, key: string) => void;
 }
 
 export const CampaignTemplateMessageBody: React.FC<
   CampaignTemplateMessageBodyProps
-> = ({ text, customStyles, needInstruction = false, onMessagePartPress }) => {
+> = ({
+  text,
+  customStyles,
+  needInstruction = false,
+  onMessagePartPress,
+  onCustomMessageChange,
+}) => {
   if (text.length === 0) return null;
 
   // Remove asterisks
   const cleanedText = text.replace(/\*/g, '');
-
   // Split text into parts (normal text and highlighted text)
   const parts: string[] = cleanedText.split(/(\{\{.*?\}\})/);
 
@@ -29,6 +35,32 @@ export const CampaignTemplateMessageBody: React.FC<
     <Text style={[styles.body]}>
       {parts.map((part, index) => {
         if (part.startsWith('{{') && part.endsWith('}}')) {
+          const partContent = part.slice(2, -2);
+          const isNumeric = !isNaN(Number(partContent));
+
+          if (partContent === 'custom_message') {
+            return (
+              <View>
+                <TextInput
+                  key={index}
+                  style={[
+                    globalStyles.ttHovesRegular16,
+                    globalStyles.pH4,
+                    globalStyles.pV0,
+                    {
+                      height: 20,
+                      width: ACTUAL_WIDTH - 70,
+                      color: colors['lightTheme'].primaryTextBlack,
+                    },
+                  ]}
+                  placeholder="Enter your custom message"
+                  onChangeText={(text) => onCustomMessageChange?.(text, part)}
+                  placeholderTextColor={colors['lightTheme'].ashGray}
+                  autoFocus
+                />
+              </View>
+            );
+          }
           return (
             <Text
               key={index}
@@ -36,7 +68,7 @@ export const CampaignTemplateMessageBody: React.FC<
               onPress={() => onMessagePartPress?.(part)}
             >
               {renderTextWithLinks(part)}
-              {needInstruction && ` ${Strings.CLICK_ADD_TEXT} `}
+              {needInstruction && isNumeric && ` ${Strings.CLICK_ADD_TEXT} `}
             </Text>
           );
         } else {
