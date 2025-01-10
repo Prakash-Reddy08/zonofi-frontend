@@ -25,6 +25,7 @@ import {
   StringInputItemOptions,
   getSelectedFilterIds,
   getPaginationKey,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -479,6 +480,7 @@ export const PriceListUpload: React.FC = () => {
   };
 
   const onClickContinue = () => {
+    dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     if (page === 2) {
       setOpenConfirmationModal(true);
