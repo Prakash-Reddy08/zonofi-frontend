@@ -281,7 +281,7 @@ export const Invoices: React.FC = () => {
           >
             SUCCESSFUL
           </span>
-        );  
+        );
       default:
         return <>-</>;
     }
@@ -290,19 +290,19 @@ export const Invoices: React.FC = () => {
   const renderStatus = (invoiceStatus: InviteStatus) => {
     switch (invoiceStatus) {
       case InviteStatus.ACCEPT:
-      return (
-        <span
-          style={{
-            padding: '4px 7px',
-            backgroundColor: '#4F9E521A',
-            borderRadius: 4,
-            color: '#4F9E52',
-            fontSize: 10,
-          }}
-        >
-          ACCEPT
-        </span>
-      );
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            ACCEPT
+          </span>
+        );
       case InviteStatus.PENDING:
         return (
           <span
@@ -318,19 +318,19 @@ export const Invoices: React.FC = () => {
           </span>
         );
       case InviteStatus.NOT_INVITED:
-          return (
-            <span
-              style={{
-                padding: '4px 7px',
-                backgroundColor: '#4F9E521A',
-                borderRadius: 4,
-                color: '#4F9E52',
-                fontSize: 10,
-              }}
-            >
-              NOT_INVITED
-            </span>
-          );
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            NOT_INVITED
+          </span>
+        );
       default:
         return null;
     }
@@ -356,7 +356,9 @@ export const Invoices: React.FC = () => {
           invoiceDate:
             moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || '-',
           customerName: item?.customerName || '-',
-          invoiceAmount: item?.invoiceAmount || '-',
+          invoiceAmount: item?.invoiceAmount
+            ? `₹${(item.invoiceAmount / 100).toFixed(2)}`
+            : '-',
           invoiceStatus: item?.invoiceStatus || '-',
           status: item?.upload_status || '-',
         })) || [];
@@ -394,7 +396,9 @@ export const Invoices: React.FC = () => {
               invoiceDate:
                 moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || '-',
               customerName: item?.customerName || '-',
-              invoiceAmount: item?.invoiceAmount || '-',
+              invoiceAmount: item?.invoiceAmount
+                ? `₹${(item.invoiceAmount / 100).toFixed(2)}`
+                : '-',
               invoiceStatus: item?.invoiceStatus || '-',
               status: item?.upload_status || '-',
             })) || [];
@@ -466,7 +470,9 @@ export const Invoices: React.FC = () => {
           invoiceDate:
             moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a') || '-',
           customerName: item?.customerName || '-',
-          invoiceAmount: item?.invoiceAmount || '-',
+          invoiceAmount: item?.invoiceAmount
+            ? `₹${(item.invoiceAmount / 100).toFixed(2)}`
+            : '-',
           invoiceStatus: item?.invoiceStatus || '-',
           status: item?.upload_status || '-',
         })) || [];
@@ -540,7 +546,7 @@ export const Invoices: React.FC = () => {
           <div className="left">
             <p>{filteredInvoiceRecords.length} Invoices Found</p>
           </div>
-          <div className='filter'>
+          <div className="filter">
             <Popup
               ref={popupRef}
               trigger={
@@ -661,7 +667,9 @@ export const Invoices: React.FC = () => {
                     <td>{invoice.invoiceDate}</td>
                     <td style={{ fontWeight: 600 }}>{invoice.customerName}</td>
                     <td>{invoice.invoiceAmount}</td>
-                    <td>{renderStatus(invoice.invoiceStatus as InviteStatus)}</td>
+                    <td>
+                      {renderStatus(invoice.invoiceStatus as InviteStatus)}
+                    </td>
                     <td>{getStatusTag(invoice.status)}</td>
                   </tr>
                 ))
