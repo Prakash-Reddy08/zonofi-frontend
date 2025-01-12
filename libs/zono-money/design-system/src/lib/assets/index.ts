@@ -106,6 +106,8 @@ import ActiveIcon from './svgs/activeTick.svg';
 import InactiveIcon from './svgs/InactiveTick.svg';
 import SuccessfulKycMsgIcon from './svgs/successfulKycIcon.svg';
 import WarningRed from './svgs/warning-red.svg';
+import ListView from './svgs/list_view.svg';
+import GridView from './svgs/grid_view.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -191,6 +193,8 @@ export const SVGS = {
   MinusPrimaryCyan,
   Camera,
   Cart,
+  ListView: ListView,
+  GridView: GridView,
   Search,
   CameraBlue,
   DeleteRed,

@@ -61,6 +61,12 @@ export const CatalogScreen: React.FC = () => {
     cartAPIResponse,
   } = useCatalogScreen();
 
+  const [listView, setListView] = React.useState<boolean>(false);
+
+  const handleView = () => {
+    setListView(prev => !prev);
+  }
+
   return (
     <div className="catalog-screen-v2">
       <CatalogHeader
@@ -76,14 +82,9 @@ export const CatalogScreen: React.FC = () => {
         onOpenMediaSearch={onOpenMediaSearch}
         fromSource={fromSource}
         backToCart={backToCart}
+        handleView={handleView}
+        listView={listView}
       />
-      {showSearch && searchKey?.length === 0 ? (
-        <>
-          {/* <CatalogRecentSearch />
-          <CatalogRecentPurchase /> */}
-        </>
-      ) : (
-        <>
           <Categories
             categories={categories}
             selectedCategories={selectedCategories}
@@ -113,6 +114,7 @@ export const CatalogScreen: React.FC = () => {
                   onChangeQuantity={onChangeQuantity}
                   showImage={showImage}
                   showPrice={showPrice}
+                  listView={listView}
                 />
                 <div ref={lastItemRef} className="lastItemRef" />
               </div>
@@ -135,6 +137,7 @@ export const CatalogScreen: React.FC = () => {
               <span>{showToastError?.message}</span>
               <img
                 src={SVGS.XCircle}
+                alt="toastXCircle-X"
                 onClick={() =>
                   setShowToastError({
                     show: false,
@@ -162,14 +165,13 @@ export const CatalogScreen: React.FC = () => {
                     <span>Go To Cart</span>
                     <img
                       src={SVGS.LeftArrowWhite}
+                      alt="checkout-footer"
                       className="catalog-screen-v2-footer-popup-right-arrow"
                     />
                   </div>
                 </div>
               </div>
             )}
-        </>
-      )}
     </div>
   );
 };

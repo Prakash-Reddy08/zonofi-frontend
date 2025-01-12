@@ -38,6 +38,7 @@ interface CatalogListProps {
   ) => any;
   showImage: boolean;
   showPrice: boolean;
+  listView: boolean;
 }
 
 export const CatalogList: React.FC<CatalogListProps> = ({
@@ -49,6 +50,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   onChangeQuantity,
   showImage,
   showPrice,
+  listView,
 }) => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
@@ -56,7 +58,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
     useCatalogList(products);
 
   return (
-    <>
+    <div className={listView ? `catalog-list-container-grid` : `catalog-list`}>
       {products?.map((item, index) => {
         const disc = Number(item?.promotions?.[0]?.discount);
         const discType = item?.promotions?.[0]?.promotionType;
@@ -70,19 +72,28 @@ export const CatalogList: React.FC<CatalogListProps> = ({
           item?.addedQty >= item?.minOrderQty;
 
         return (
-          <div className="catalog-list-item-container" key={index}>
-            <div className="catalog-list-item">
-              <div className="catalog-list-item-info-container">
+          <div className={`catalog-list-item-container${listView ? "-grid" : ""}`} key={index}>
+            <div className={`catalog-list-item${listView ? '-grid' : ''}`}>
+              <div
+                className={`catalog-list-item-info-container${
+                  listView ? '-grid' : ''
+                }`}
+              >
                 {showImage && (
-                  <img
-                    onClick={() => openProductDetails(item?.productVariantId)}
-                    src={
-                      item?.productImage
-                        ? item?.productImage
-                        : SVGS.DefaultProduct
-                    }
-                    className="catalog-list-item-img"
-                  />
+                  <div className={listView ? "catalog-img-container" : ""}>
+                    <img
+                      onClick={() => openProductDetails(item?.productVariantId)}
+                      src={
+                        item?.productImage
+                          ? item?.productImage
+                          : SVGS.DefaultProduct
+                      }
+                      alt="default-product"
+                      className={`catalog-list-item-img${
+                        listView ? '-grid' : ''
+                      }`}
+                    />
+                  </div>
                 )}
                 <div className="catalog-list-item-info">
                   <span className=" font-primary-semibold">{item?.name}</span>
@@ -123,7 +134,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   )}
                   {item?.promotions && item?.promotions?.length !== 0 && (
                     <div className="catalog-list-item-promotion">
-                      <img src={SVGS.DiscountIcon} />
+                      <img src={SVGS.DiscountIcon} alt="discount" />
                       <span className="catalog-list-item-promotion-text font-primary-semibold">
                         {item?.promotions?.[0]?.promotionType ===
                         SchemeTypes.BUYXGETY
@@ -138,6 +149,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 <div className="catalog-list-item-qty-selector-container">
                   <img
                     src={SVGS.DeleteRed}
+                    alt="delete"
                     onClick={() =>
                       onDelete(item?.lineInOrder, seller?.workspaceId, inviteId)
                     }
@@ -145,6 +157,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   <div className="catalog-list-item-qty-selector font-primary-semibold">
                     <img
                       src={SVGS.MinusPrimaryCyan}
+                      alt="semi-quantity-selector"
                       onClick={() =>
                         onDecrement(
                           item?.lineInOrder,
@@ -183,7 +196,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                         }}
                         onChange={(e) => {
                           if (!isNaN(Number(e.target.value))) {
-                            let initialQuantiyMap = quantityMap;
+                            const initialQuantiyMap = quantityMap;
                             if (item?.productVariantId) {
                               initialQuantiyMap[item?.productVariantId] =
                                 Number(e.target.value);
@@ -196,6 +209,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     )}
                     <img
                       src={SVGS.PlusPrimaryCyan}
+                      alt="add-quantity"
                       onClick={() =>
                         onIncrement(
                           item?.lineInOrder,
@@ -227,6 +241,6 @@ export const CatalogList: React.FC<CatalogListProps> = ({
           </div>
         );
       })}
-    </>
+    </div>
   );
 };

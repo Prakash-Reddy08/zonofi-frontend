@@ -3,6 +3,7 @@ import { SVGS } from '@zonofi/zono-money-design-system';
 import './catalog-header.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
+import { set } from 'lodash';
 
 interface CatalogHeaderProps {
   showSearch: boolean;
@@ -17,6 +18,8 @@ interface CatalogHeaderProps {
   onSuccess: () => any;
   fromSource: string;
   backToCart: () => any;
+  handleView: () => void;
+  listView: boolean;
 }
 
 export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
@@ -32,6 +35,8 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   onSuccess,
   fromSource,
   backToCart,
+  handleView,
+  listView
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
 
@@ -43,6 +48,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
             height={15}
             width={15}
             src={SVGS.LeftArrowBlack}
+            alt="back"
             onClick={() => {
               setSearchKey('');
               setShowSearch(false);
@@ -61,6 +67,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
             <>
               <img
                 src={SVGS.XCircle}
+                alt="clear"
                 onClick={() => {
                   setSearchKey('');
                 }}
@@ -68,7 +75,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
               <div className="catalog-header-search-root-divider" />
             </>
           )}
-          <img src={SVGS.CameraBlue} onClick={onOpenMediaSearch} />
+          <img src={SVGS.CameraBlue} alt="camera" onClick={onOpenMediaSearch} />
         </div>
       </div>
     );
@@ -78,7 +85,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
     <div className="catalog-header font-primary">
       {fromSource ? (
         <div className="catalog-header-back" onClick={backToCart}>
-          <img src={SVGS.LeftArrowBlack} />
+          <img src={SVGS.LeftArrowBlack} alt="back"/>
           <span className=" font-primary-semibold">
             Back to {fromSource === 'order' ? 'Order' : 'Cart'}
           </span>
@@ -105,9 +112,10 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
         </div>
       )}
       <div className="catalog-header-options">
-        <img src={SVGS.Search} onClick={() => setShowSearch(true)} />
-        <img src={SVGS.Camera} onClick={onOpenMediaSearch} />
-        {fromSource && <img src={SVGS.Cart} onClick={onSuccess} />}
+        <img src={SVGS.Search} alt="search" onClick={() => setShowSearch(true)} />
+        <img src={SVGS.Camera} alt="camera" onClick={onOpenMediaSearch} />
+        <img src={!listView ? SVGS.GridView : SVGS.ListView} alt="list-view" onClick={handleView} />
+        {fromSource && <img src={SVGS.Cart} alt="cart" onClick={onSuccess} />}
       </div>
     </div>
   );
