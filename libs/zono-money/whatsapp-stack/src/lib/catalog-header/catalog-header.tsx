@@ -3,6 +3,7 @@ import { SVGS } from '@zonofi/zono-money-design-system';
 import './catalog-header.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
+import { CartIcon } from '../cart-icon/cart-icon';
 
 interface CatalogHeaderProps {
   showSearch: boolean;
@@ -17,6 +18,7 @@ interface CatalogHeaderProps {
   onSuccess: () => any;
   fromSource: string;
   backToCart: () => any;
+  cartQuantity?: number;
 }
 
 export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
@@ -32,6 +34,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   onSuccess,
   fromSource,
   backToCart,
+  cartQuantity,
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
 
@@ -105,9 +108,11 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
         </div>
       )}
       <div className="catalog-header-options">
-        <img src={SVGS.Search} onClick={() => setShowSearch(true)} />
-        <img src={SVGS.Camera} onClick={onOpenMediaSearch} />
-        {fromSource && <img src={SVGS.Cart} onClick={onSuccess} />}
+        <img src={SVGS.Search} onClick={() => setShowSearch(true)} alt="" />
+        <img src={SVGS.Camera} onClick={onOpenMediaSearch} alt="" />
+        {fromSource !== 'order' && (
+          <CartIcon itemsCount={cartQuantity || 0} onCartClick={onSuccess} />
+        )}
       </div>
     </div>
   );

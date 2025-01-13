@@ -21,16 +21,17 @@ import {
   CatalogScreen,
   CatalogImageSearchScreen,
   OrderDetailsScreenV2,
-  ProductDetailsScreen
+  ProductDetailsScreen,
 } from '../../screens';
 import { isGuestAuthenticated } from '@zonofi/zono-money-store';
-import {GstScreen} from '../../screens/v1/whatsapp-flow-stack/gst-kyc-screen/gst-screen';
+import { GstScreen } from '../../screens/v1/whatsapp-flow-stack/gst-kyc-screen/gst-screen';
+import { ErrorScreenV2 } from '../../screens/v2/error-screen/error-screen';
 
 export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="*" element={<ErrorScreen />} />
+        <Route path="*" element={<ErrorScreenV2 />} />
         <Route
           path={WEBROUTES.CUSTOMER_INVITE_LOADING_SCREEN}
           element={<InviteLoadingScreen />}
@@ -42,7 +43,10 @@ export const AppNavigator = () => {
         <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
           <Route path=":id" element={<FacebookScreen />} />
         </Route>
-        <Route path={WEBROUTES.PRODUCT_DETAILS} element={<ProductDetailsScreen />}>
+        <Route
+          path={WEBROUTES.PRODUCT_DETAILS}
+          element={<ProductDetailsScreen />}
+        >
           <Route path=":productVariantId" element={<ProductDetailsScreen />} />
         </Route>
         <Route element={<RequireGuestAuth />}>

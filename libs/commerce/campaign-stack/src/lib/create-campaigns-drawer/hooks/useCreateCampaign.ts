@@ -262,6 +262,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
               : CampaignMessage.CUSTOM_MESSAGE,
             value: value?.replace('{{', '')?.replace('}}', ''),
             msgId: `message${index + 1}`,
+            isActive: false,
           }))
         : [];
 
