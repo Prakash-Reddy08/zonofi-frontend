@@ -1,4 +1,10 @@
-import { useAppSelector, useCart } from '@zonofi/zono-money-helpers';
+import {
+  extractDataFromOrder,
+  OrderData,
+  OrderStatusEnum,
+  useAppSelector,
+  useCart,
+} from '@zonofi/zono-money-helpers';
 import {
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
@@ -257,5 +263,6 @@ export const useProductDetails = () => {
     onChangeQuantity,
     error,
     isLoading,
+    totalCartItems: cartSummaryAPIResponse?.data?.totalSKUCount,
   };
 };

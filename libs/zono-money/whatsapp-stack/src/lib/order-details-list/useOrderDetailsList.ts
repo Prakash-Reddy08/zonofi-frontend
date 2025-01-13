@@ -6,7 +6,10 @@ import {
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-export const useOrderDetailsList = (orderDetails: OrderData) => {
+export const useOrderDetailsList = (
+  orderDetails: OrderData,
+  isCart?: boolean
+) => {
   const navigate = useNavigate();
 
   const [quantityMap, setQuantityMap] = useState<Record<number | string, any>>(
@@ -33,10 +36,16 @@ export const useOrderDetailsList = (orderDetails: OrderData) => {
       ].includes(orderDetails?.status as any)
     ) {
       navigate(
-        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}?hideAddToCart=true`
+        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}?hideAddToCart=true${
+          isCart ? '&isCart=true' : ''
+        }`
       );
     } else {
-      navigate(`${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`);
+      navigate(
+        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}${
+          isCart ? '?isCart=true' : ''
+        }`
+      );
     }
   };
 
