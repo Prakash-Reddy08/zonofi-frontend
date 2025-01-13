@@ -13,7 +13,6 @@ import {
   Text,
   colors,
   Strings,
-  MediaFile,
   globalStyles,
   GradientButton,
   HeaderWithSteps,
@@ -90,7 +89,18 @@ export const CreateCampaignViaTemplate: React.FC<
     (item) => item.type === TemplateComponentTypeEnum.body
   );
 
-  const [modalOpen, setModalOpen] = useState(false);
+  const [states, setStates] = useState<{
+    modalOpen: boolean;
+    selectedHighlightedKey: string;
+    mediafile: { path: string; type: string } | null;
+    isEnabled: boolean;
+  }>({
+    modalOpen: false,
+    selectedHighlightedKey: '',
+    mediafile: null,
+    isEnabled: false,
+  });
+  
   const [bodyPartKeysData, setBodyPartKeysData] = useState<
     {
       key: string;
@@ -98,7 +108,6 @@ export const CreateCampaignViaTemplate: React.FC<
       value: string;
     }[]
   >([]);
-  const [selectedHighlightedKey, setSelectedHighlightedKey] = useState('');
 
   useEffect(() => {
     if (bodyPart?.text) {
@@ -117,9 +126,6 @@ export const CreateCampaignViaTemplate: React.FC<
     }
   }, [bodyPart]);
 
-  const [mediafile, setMediafile] = useState<MediaFile | null>(null);
-
-  const [isEnabled, setIsEnabled] = useState(false);
   const [ctwaInfo, setCtwaInfo] = useState<{
     [key: string]: string;
   }>({
@@ -177,10 +183,13 @@ export const CreateCampaignViaTemplate: React.FC<
   const onUploadImagePress = () => {
     try {
       ImagePicker.openPicker(imagePickerConfig as Options).then((media) => {
-        setMediafile({
-          path: media.path,
-          type: media.mime,
-        });
+        setStates((prevState) => ({
+          ...prevState,
+          mediafile: {
+            path: media.path,
+            type: media.mime,
+          },
+        }));
       });
     } catch (error) {
       dispatch(
@@ -194,7 +203,11 @@ export const CreateCampaignViaTemplate: React.FC<
     }
   };
 
-  const onCTWASwitch = () => setIsEnabled((prev) => !prev);
+  const onCTWASwitch = () =>
+    setStates((prevState) => ({
+      ...prevState,
+      isEnabled: !states.isEnabled,
+    }));
 
   const onCampaignTypePress = (id: number) => {
     setCampaignTypeData((prev) =>
@@ -203,12 +216,18 @@ export const CreateCampaignViaTemplate: React.FC<
   };
 
   const onHighlightedMessagePress = (key: string) => {
-    setSelectedHighlightedKey(key);
-    setModalOpen(true);
+    setStates((prevState) => ({
+      ...prevState,
+      modalOpen: true,
+      selectedHighlightedKey: key,
+    }));
   };
 
   const closeModal = () => {
-    setModalOpen(false);
+    setStates((prevState) => ({
+      ...prevState,
+      modalOpen: false,
+    }));
   };
 
   const onHighlightedDataUpdate = (item: {
@@ -218,7 +237,7 @@ export const CreateCampaignViaTemplate: React.FC<
   }) => {
     setBodyPartKeysData((prevBodyPartKey) =>
       prevBodyPartKey.map((bodyPart) =>
-        bodyPart.key === selectedHighlightedKey
+        bodyPart.key === states.selectedHighlightedKey
           ? { ...bodyPart, label: item.value, value: item.label }
           : bodyPart
       )
@@ -242,7 +261,11 @@ export const CreateCampaignViaTemplate: React.FC<
 
   const onContinuePress = () => {
     dispatch(
-      updateTemplateCampaignData({ bodyPartKeysData, ctwaInfo, mediafile })
+      updateTemplateCampaignData({
+        bodyPartKeysData,
+        ctwaInfo,
+        mediafile: states.mediafile,
+      })
     );
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN);
   };
@@ -251,11 +274,11 @@ export const CreateCampaignViaTemplate: React.FC<
     const hasEmptyBodyPartValues = bodyPartKeysData.some((part) =>
       isEmpty(part.value)
     );
-    const hasEmptyCtwaInfo = isEnabled
+    const hasEmptyCtwaInfo = states.isEnabled
       ? isEmpty(ctwaInfo.facebookAd) || isEmpty(ctwaInfo.postId)
       : false;
-    return !mediafile || hasEmptyBodyPartValues || hasEmptyCtwaInfo;
-  }, [mediafile, bodyPartKeysData, isEnabled, ctwaInfo]);
+    return !states.mediafile || hasEmptyBodyPartValues || hasEmptyCtwaInfo;
+  }, [states.mediafile, bodyPartKeysData, states.isEnabled, ctwaInfo]);
 
   return (
     <View
@@ -307,21 +330,26 @@ export const CreateCampaignViaTemplate: React.FC<
 
           {/* Campaign details */}
           <CampaignTemplateBuilder
-            mediafile={mediafile}
-            onCrossPress={() => setMediafile(null)}
+            mediafile={states.mediafile}
+            onCrossPress={() =>
+              setStates((prevState) => ({
+                ...prevState,
+                mediafile: null,
+              }))
+            }
             onUploadImagePress={onUploadImagePress}
             bodyPart={bodyPart}
             bodyPartKeysData={bodyPartKeysData}
             onMessagePartPress={onHighlightedMessagePress}
             onCustomMessageChange={onCustomMessageChange}
             templateType={templateType}
-            selectedHighlightedKey={selectedHighlightedKey}
+            selectedHighlightedKey={states.selectedHighlightedKey}
           />
 
           {/* Campaign ctwa */}
           <CampaignTrackingCTWA
             onCTWASwitch={onCTWASwitch}
-            isEnabled={isEnabled}
+            isEnabled={states.isEnabled}
             ctwaInputs={ctwaInputs}
             ctwaInfo={ctwaInfo}
             onCtwaInfoChangeText={(key, text) =>
@@ -364,7 +392,7 @@ export const CreateCampaignViaTemplate: React.FC<
         />
       </View>
 
-      {modalOpen && (
+      {states.modalOpen && (
         <CampaignHighlightOptionModal
           highlightedMessageOptionData={highlightedMessageOptions}
           onHighlightedOptionUpdate={onHighlightedDataUpdate}
