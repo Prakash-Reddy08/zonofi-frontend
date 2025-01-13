@@ -6,11 +6,13 @@ import {
   CatalogListData,
   LineInOrder,
   SchemeTypes,
+  Seller,
   getCustomerInvite,
 } from '@zonofi/zono-money-store';
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { ZodNullableType } from 'zod';
 
 interface CatalogListProps {
   products: CatalogListData[];
@@ -41,6 +43,118 @@ interface CatalogListProps {
   listView: boolean;
 }
 
+// Define a separate interface for RenderAddButton props
+interface RenderAddButtonProps {
+  item: CatalogListData; // Replace with the actual type for `item`
+  seller: Seller;    // Replace with the actual type for `seller`
+  inviteId: string;      // Adjust type if it's not a string
+  quantityMap: Record<number, any>; // Adjust based on the structure of `quantityMap`
+  setQuantityMap: React.Dispatch<React.SetStateAction<Record<number, any>>>;
+  onDelete: (
+    item: LineInOrder,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
+  onDecrement: (
+    item: LineInOrder,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
+  onChangeQuantity: (
+    item: LineInOrder,
+    newQty: number,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
+  onIncrement: (
+    item: LineInOrder,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => any;
+  onAddToCart: (item: CatalogListData) => any;
+  listView: boolean
+}
+
+const RenderAddButton = ({item, onDelete, seller, inviteId, onDecrement, onChangeQuantity, quantityMap, setQuantityMap, onIncrement, onAddToCart, listView}: RenderAddButtonProps): React.ReactNode => {
+  return item?.isAddedToCart ? (
+    <div className="catalog-list-item-qty-selector-container">
+      {!listView && <img
+        src={SVGS.DeleteRed}
+        alt="delete"
+        onClick={() =>
+          onDelete(item?.lineInOrder, seller?.workspaceId, inviteId)
+        }
+      />}
+      <div className="catalog-list-item-qty-selector font-primary-semibold">
+        <img
+          src={SVGS.MinusPrimaryCyan}
+          alt="semi-quantity-selector"
+          onClick={() => (listView && quantityMap[item?.productVariantId] > 1) 
+            ? onDecrement(item?.lineInOrder, seller?.workspaceId, inviteId)
+            : onDelete(item?.lineInOrder, seller?.workspaceId, inviteId)
+          }
+        />
+        {item?.isLoading ? (
+          <div className="catalog-list-item-qty-selector-loader">
+            <LoadingSpinner size={15} />
+          </div>
+        ) : (
+          <input
+            className="catalog-list-item-qty-selector-input"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*[.,]?[0-9]+"
+            key={item?.productVariantId}
+            onKeyDown={(e) => {
+              e.key === 'Enter' &&
+                onChangeQuantity(
+                  item?.lineInOrder,
+                  quantityMap[item?.productVariantId],
+                  seller?.workspaceId,
+                  inviteId
+                );
+            }}
+            onBlur={() => {
+              onChangeQuantity(
+                item?.lineInOrder,
+                quantityMap[item?.productVariantId],
+                seller?.workspaceId,
+                inviteId
+              );
+            }}
+            onChange={(e) => {
+              if (!isNaN(Number(e.target.value))) {
+                const initialQuantiyMap = quantityMap;
+                if (item?.productVariantId) {
+                  initialQuantiyMap[item?.productVariantId] = Number(
+                    e.target.value
+                  );
+                }
+                setQuantityMap({ ...initialQuantiyMap });
+              }
+            }}
+            value={quantityMap[item?.productVariantId]}
+          />
+        )}
+        <img
+          src={SVGS.PlusPrimaryCyan}
+          alt="add-quantity"
+          onClick={() =>
+            onIncrement(item?.lineInOrder, seller?.workspaceId, inviteId)
+          }
+        />
+      </div>
+    </div>
+  ) : (
+    <button
+      className="catalog-list-item-add-to-cart font-primary-semibold"
+      onClick={item?.isLoading ? () => {} : () => onAddToCart(item)}
+    >
+      {item?.isLoading ? <LoadingSpinner size={15} /> : <span>Add</span>}
+    </button>
+  );
+};
+
 export const CatalogList: React.FC<CatalogListProps> = ({
   products,
   onAddToCart,
@@ -57,6 +171,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   const { quantityMap, setQuantityMap, openProductDetails } =
     useCatalogList(products);
 
+
   return (
     <div className={listView ? `catalog-list-container-grid` : `catalog-list`}>
       {products?.map((item, index) => {
@@ -72,7 +187,10 @@ export const CatalogList: React.FC<CatalogListProps> = ({
           item?.addedQty >= item?.minOrderQty;
 
         return (
-          <div className={`catalog-list-item-container${listView ? "-grid" : ""}`} key={index}>
+          <div
+            className={`catalog-list-item-container${listView ? '-grid' : ''}`}
+            key={index}
+          >
             <div className={`catalog-list-item${listView ? '-grid' : ''}`}>
               <div
                 className={`catalog-list-item-info-container${
@@ -80,7 +198,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 }`}
               >
                 {showImage && (
-                  <div className={listView ? "catalog-img-container" : ""}>
+                  <div className={listView ? 'catalog-img-container-grid' : ''}>
                     <img
                       onClick={() => openProductDetails(item?.productVariantId)}
                       src={
@@ -93,6 +211,11 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                         listView ? '-grid' : ''
                       }`}
                     />
+                    {listView && (
+                    <div className="catalog-item-add-button">
+                      <RenderAddButton item={item} seller={seller} inviteId={inviteId} onDelete={onDelete} onIncrement={onIncrement} onDecrement={onDecrement} onChangeQuantity={onChangeQuantity} setQuantityMap={setQuantityMap} quantityMap={quantityMap} onAddToCart={onAddToCart} listView={listView}/>
+                    </div>
+                    )}
                   </div>
                 )}
                 <div className="catalog-list-item-info">
@@ -145,7 +268,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   )}
                 </div>
               </div>
-              {item?.isAddedToCart ? (
+              {/* {item?.isAddedToCart ? (
                 <div className="catalog-list-item-qty-selector-container">
                   <img
                     src={SVGS.DeleteRed}
@@ -231,7 +354,8 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     <span>Add</span>
                   )}
                 </button>
-              )}
+              )} */}
+              {!listView && <RenderAddButton item={item} seller={seller} inviteId={inviteId} onDelete={onDelete} onIncrement={onIncrement} onDecrement={onDecrement} onChangeQuantity={onChangeQuantity} setQuantityMap={setQuantityMap} quantityMap={quantityMap} onAddToCart={onAddToCart} listView={listView}/>}
             </div>
             {item?.moqError && (
               <span className="catalog-list-item-container-moq-error font-primary">
