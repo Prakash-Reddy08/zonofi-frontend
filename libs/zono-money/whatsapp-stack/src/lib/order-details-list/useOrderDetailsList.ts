@@ -4,18 +4,19 @@ import {
   WEBROUTES,
 } from '@zonofi/zono-money-helpers';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const useOrderDetailsList = (
   orderDetails: OrderData,
   isCart?: boolean
 ) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [quantityMap, setQuantityMap] = useState<Record<number | string, any>>(
     {}
   );
-
+  const hidePrice = searchParams?.get('hp') === 'true';
   const getModifiedImageUrl = (url: string) => {
     try {
       const urlObj = new URL(url);
@@ -38,14 +39,18 @@ export const useOrderDetailsList = (
       navigate(
         `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}?hideAddToCart=true${
           isCart ? '&isCart=true' : ''
-        }`
+        }${hidePrice ? '&hp=true' : ''}`
       );
     } else {
-      navigate(
-        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}${
-          isCart ? '?isCart=true' : ''
-        }`
-      );
+      let navigationLink = `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`;
+      if (isCart && hidePrice) {
+        navigationLink += '?isCart=true&hp=true';
+      } else if (isCart) {
+        navigationLink += '?isCart=true';
+      } else if (hidePrice) {
+        navigationLink += '?hp=true';
+      }
+      navigate(navigationLink);
     }
   };
 
