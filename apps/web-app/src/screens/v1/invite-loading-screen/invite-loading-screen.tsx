@@ -101,6 +101,9 @@ export const InviteLoadingScreen: React.FC = () => {
         .catch((error: AxiosError) => {
           // Log any errors that occurred during the Axios request
           console.error('Axios Error:', error);
+          if (error?.response?.status === 401) {
+            navigate(WEBROUTES.ERROR_SCREEN);
+          }
           setError({
             show: true,
             code: error?.response?.status,
