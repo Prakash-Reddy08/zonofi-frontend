@@ -32,6 +32,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
     showOrderEdit,
     cartAPIResponse,
     error,
+    onBackBtnClick,
   } = useOrderDetailsScreen();
   if (error?.show) {
     return (
@@ -61,9 +62,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
                 <img
                   src={SVGS.LeftArrowBlack}
                   alt=""
-                  onClick={() => {
-                    navigate(-1);
-                  }}
+                  onClick={onBackBtnClick}
                 />
               )}
 
