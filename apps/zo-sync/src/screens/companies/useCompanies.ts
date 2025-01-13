@@ -285,9 +285,12 @@ export const useCompanies = () => {
       const { fromDate, toDate } = getTallyFinancialYearRange();
       // @ts-ignore
       const preferences = await window.electron.getPreferences();
+      console.log('preferences: ', preferences);
       const PRODUCT_CUSTOMER_ALTERID =
         preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
       const VOUCHERS_ALTERID = preferences?.VOUCHERS_ALTERID?.[workspaceId];
+      console.log('PRODUCT_CUSTOMER_ALTERID: ', PRODUCT_CUSTOMER_ALTERID);
+      console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
 
       if (config?.port) {
         const hostname = config?.ipAddress
