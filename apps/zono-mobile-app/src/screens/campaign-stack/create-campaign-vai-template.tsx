@@ -35,6 +35,39 @@ const imagePickerConfig = {
   compressImageQuality: 0.6,
 };
 
+const highlightedMessageOptions = [
+  {
+    id: 0,
+    value: 'customer_contact_name',
+    label: 'Customer Contact Name',
+  },
+  {
+    id: 1,
+    value: 'customer_firm_name',
+    label: 'Customer Firm Name',
+  },
+  {
+    id: 2,
+    value: 'seller_firm_name',
+    label: 'Seller Firm Name',
+  },
+  {
+    id: 3,
+    value: 'seller_waba_number',
+    label: 'Seller Waba Number',
+  },
+  {
+    id: 4,
+    value: 'seller_waba_number_wa.me_link',
+    label: 'Seller Waba Number Wa.me Link',
+  },
+  {
+    id: 5,
+    value: 'custom_message',
+    label: 'Custom Message',
+  },
+];
+
 export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
 > = ({ navigation, route }) => {
@@ -47,27 +80,36 @@ export const CreateCampaignViaTemplate: React.FC<
   const onGoBack = () => {
     navigation.goBack();
   };
+  const bodyPart = template.components.find(
+    (item) => item.type === TemplateComponentTypeEnum.body
+  );
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [bodyPartData, setBodyPartData] = useState<{
-    type: string;
-    text: string;
-    format: string;
-  }>({ type: '', text: '', format: '' });
+  const [bodyPartKeysData, setBodyPartKeysData] = useState<
+    {
+      key: string;
+      label: string;
+      value: string;
+    }[]
+  >([]);
+  const [selectedHighlightedKey, setSelectedHighlightedKey] = useState('');
 
   useEffect(() => {
-    const bodyPart = template.components.find(
-      (item) => item.type === TemplateComponentTypeEnum.body
-    );
+    if (bodyPart?.text) {
+      const regex = /\*\{\{(\d+)\}\}\*/g;
+      let match;
+      const placeholdersArray = [];
 
-    if (bodyPart) {
-      setBodyPartData({
-        type: bodyPart?.type,
-        text: bodyPart?.text,
-        format: bodyPart?.format,
-      });
+      while ((match = regex.exec(bodyPart.text)) !== null) {
+        placeholdersArray.push({
+          key: `{{${match[1]}}}`,
+          label: '',
+          value: '',
+        });
+      }
+      setBodyPartKeysData(placeholdersArray);
     }
-  }, [template]);
+  }, [bodyPart]);
 
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
 
@@ -85,40 +127,9 @@ export const CreateCampaignViaTemplate: React.FC<
     postId: true,
   });
 
-  const [selectedHighlightedKey, setSelectedHighlightedKey] = useState('');
-
-  const [highlightedMessageData, setHighlightedMessageData] = useState([
-    {
-      id: 0,
-      value: 'customer_contact_name',
-      label: 'Customer Contact Name',
-    },
-    {
-      id: 1,
-      value: 'customer_firm_name',
-      label: 'Customer Firm Name',
-    },
-    {
-      id: 2,
-      value: 'seller_firm_name',
-      label: 'Seller Firm Name',
-    },
-    {
-      id: 3,
-      value: 'seller_waba_number',
-      label: 'Seller Waba Number',
-    },
-    {
-      id: 4,
-      value: 'seller_waba_number_wa.me_link',
-      label: 'Seller Waba Number Wa.me Link',
-    },
-    {
-      id: 5,
-      value: 'custom_message',
-      label: 'Custom Message',
-    },
-  ]);
+  const [highlightedMessageData, setHighlightedMessageData] = useState(
+    highlightedMessageOptions
+  );
 
   const ctwaInputs = useMemo(
     () => [
@@ -210,16 +221,13 @@ export const CreateCampaignViaTemplate: React.FC<
     value: string;
     label: string;
   }) => {
-    const updatedText = bodyPartData.text.replace(
-      selectedHighlightedKey,
-      `{{${item.value}}}`
+    setBodyPartKeysData((prevBodyPartKey) =>
+      prevBodyPartKey.map((bodyPart) =>
+        bodyPart.key === selectedHighlightedKey
+          ? { ...bodyPart, label: item.value, value: item.label }
+          : bodyPart
+      )
     );
-
-    setBodyPartData({
-      ...bodyPartData,
-      text: updatedText,
-    });
-
     const updatedhighlightedMessageData = highlightedMessageData.filter(
       (data) => data.id !== item.id
     );
@@ -229,19 +237,18 @@ export const CreateCampaignViaTemplate: React.FC<
 
   const onCustomMessageChange = (text: string, key: string) => {
     if (text) {
-      const updatedText = bodyPartData.text.replace(key, `{{${text}}}`);
-      setBodyPartData({
-        ...bodyPartData,
-        text: updatedText,
-      });
+      // const updatedText = bodyPartData.text.replace(key, `{{${text}}}`);
+      // setBodyPartData({
+      //   ...bodyPartData,
+      //   text: updatedText,
+      // });
     }
   };
 
   const onContinuePress = () => {
-    console.log('bodyPartData=-=-=-<>>', bodyPartData);
+    console.log('bodyPartKeysData=-=-=-<>>', bodyPartKeysData);
   };
 
-  console.log('selectedHighlightedKey-=-=-==-=-<>>>', selectedHighlightedKey);
   return (
     <View
       style={[
@@ -293,7 +300,8 @@ export const CreateCampaignViaTemplate: React.FC<
             mediafile={mediafile}
             onCrossPress={() => setMediafile(null)}
             onUploadImagePress={onUploadImagePress}
-            bodyPart={bodyPartData}
+            bodyPart={bodyPart}
+            bodyPartKeysData={bodyPartKeysData}
             onMessagePartPress={onHighlightedMessagePress}
             onCustomMessageChange={onCustomMessageChange}
             templateType={templateType}

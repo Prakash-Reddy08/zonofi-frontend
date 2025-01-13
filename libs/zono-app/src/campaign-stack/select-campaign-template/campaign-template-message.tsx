@@ -30,10 +30,8 @@ export const CampaignTemplateMessageBody: React.FC<
   onMessagePartPress,
   onCustomMessageChange,
   selectedHighlightedKey = '',
-  bodyPartKeysData=[],
+  bodyPartKeysData = [],
 }) => {
-  console.log('bodyPartKeysData-==-=-=-=-<>>>', bodyPartKeysData);
-  console.log('selectedHighlightedKey-==-=-=-=-<>>>', selectedHighlightedKey);
   if (text.length === 0) return null;
 
   // Remove asterisks
@@ -45,6 +43,49 @@ export const CampaignTemplateMessageBody: React.FC<
     <Text style={[styles.body]}>
       {parts.map((part, index) => {
         if (part.startsWith('{{') && part.endsWith('}}')) {
+          const matchingData = bodyPartKeysData.find(
+            (data) => data.key === part
+          );
+          const isSelectedKey = part === selectedHighlightedKey;
+
+          // Render TextInput for custom_message label only for selected key
+          if (isSelectedKey && matchingData?.label === 'custom_message') {
+            return (
+              <View key={index}>
+                <TextInput
+                  style={[
+                    globalStyles.ttHovesRegular16,
+                    globalStyles.pH4,
+                    globalStyles.pV0,
+                    {
+                      height: 20,
+                      width: ACTUAL_WIDTH - 70,
+                      color: colors['lightTheme'].primaryTextBlack,
+                    },
+                  ]}
+                  placeholder="Enter your custom message"
+                  onChangeText={(text) => onCustomMessageChange?.(text, part)}
+                  placeholderTextColor={colors['lightTheme'].ashGray}
+                  autoFocus
+                />
+              </View>
+            );
+          }
+
+          // Render the part if it has a value in bodyPartKeysData
+          if (matchingData?.label) {
+            return (
+              <Text
+                key={index}
+                style={[styles.highlight, customStyles?.highlight]}
+                onPress={() => onMessagePartPress?.(part)}
+              >
+                {`{[${matchingData.label}]}`}
+              </Text>
+            );
+          }
+
+          // Default rendering if no value in bodyPartKeysData
           return (
             <Text
               key={index}
