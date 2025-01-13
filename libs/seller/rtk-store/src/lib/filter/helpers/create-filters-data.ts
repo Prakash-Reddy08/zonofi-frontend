@@ -1,4 +1,4 @@
-import { isEmpty } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import {
   FiltersData,
   InputItem,
@@ -21,12 +21,18 @@ export const createFiltersData = <T>(
     ({ dataKey, idKey, valueKey, filterKey, multiSelect }) => {
       const items = data[dataKey];
       if (Array.isArray(items)) {
-        const inputItems = mapInputItems(
-          items,
-          idKey as keyof typeof items[0],
-          valueKey as keyof typeof items[0]
-        ).filter(({ value }) => value != null && value !== '');
-
+        const inputItems: InputItem[] = [];
+        if (typeof items[0] === 'string') {
+          inputItems.push(...mapStringInput(items));
+        } else {
+          inputItems.push(
+            ...mapInputItems(
+              items,
+              idKey as keyof typeof items[0],
+              valueKey as keyof typeof items[0]
+            )
+          );
+        }
         listFilter[filterKey as ListFilterKeys] = {
           multiSelect: multiSelect ?? true,
           value: inputItems,
@@ -49,7 +55,15 @@ const mapInputItems = <T>(
       value: String(item[valueKey]),
       selected: false,
     }))
-    .filter(
-      ({ value }) => !isEmpty(value) && !['null', 'undefined'].includes(value)
-    );
+    .filter(({ value }) => !['', 'null', 'undefined'].includes(value));
+};
+
+const mapStringInput = (data: string[]): InputItem[] => {
+  return data
+    .map((x) => ({
+      id: x,
+      value: startCase(camelCase(x)),
+      selected: false,
+    }))
+    .filter(({ value }) => !isEmpty(value));
 };

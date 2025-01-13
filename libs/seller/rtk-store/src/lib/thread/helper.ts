@@ -173,6 +173,14 @@ export const getThreadFilterItems = (
       filterKey: ListFilterKeys.Customers,
       filterScreen: [MobileSiftScreen.ISSUE_THREADS],
     },
+    {
+      dataKey: 'transactionType',
+      idKey: '',
+      valueKey: '',
+      filterKey: ListFilterKeys.IssueType,
+      filterType: 'list',
+      filterScreen: [MobileSiftScreen.ISSUE_THREADS],
+    },
   ];
 
   const treeMappings = [
@@ -222,20 +230,6 @@ export const getThreadFilterItems = (
       const reqData = convertToTreeInput(data, root);
       treeFilter[optionKey] = { multiSelect: true, value: reqData };
     });
-  } else if (screen === MobileSiftScreen.ISSUE_THREADS) {
-    const transactionType = data?.transactionType || [];
-    const statusfilter: InputItem[] = transactionType
-      .map((x) => ({
-        id: x,
-        value: startCase(camelCase(x)),
-        selected: false,
-      }))
-      .filter(({ value }) => !isEmpty(value));
-
-    listFilter[ListFilterKeys.IssueType] = {
-      multiSelect: true,
-      value: statusfilter,
-    };
   }
 
   return { listFilter, sectionFilter, treeFilter };
