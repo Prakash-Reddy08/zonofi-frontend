@@ -50,7 +50,7 @@ export const Products = () => {
   >('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const pageSize = 10; 
+  const pageSize = 10;
 
   useEffect(() => {
     fetchBatchDetails(currentPage);
@@ -71,13 +71,15 @@ export const Products = () => {
     })
       .then((response: any) => {
         if (response?.data?.records?.length) {
-          const startIndex = (currentPage - 1) * pageSize; 
+          const startIndex = (currentPage - 1) * pageSize;
           const mappedProducts: Product[] = response.data.records.map(
-            (item: any,index: number) => ({
+            (item: any, index: number) => ({
               sno: startIndex + index + 1,
               sku: item?.parentSku || '-',
               name: item?.name || '-',
-              sellerprice: item?.productVariants_listPrice || '-',
+              sellerprice: item?.productVariants_listPrice
+              ? `₹${(item.productVariants_listPrice / 100).toFixed(2)}`
+              : '-',
               status: item?.upload_status || '-',
             })
           );
@@ -341,11 +343,13 @@ export const Products = () => {
           const startIndex = (currentPage - 1) * pageSize;
           if (response?.data?.records?.length) {
             const mappedProducts: Product[] = response.data.records.map(
-              (item: any,index:number) => ({
+              (item: any, index: number) => ({
                 sno: startIndex + index + 1,
                 sku: item?.parentSku || '-',
                 name: item?.name || '-',
-                sellerprice: item?.productVariants_listPrice || '-',
+                sellerprice: item?.productVariants_listPrice
+                  ? `₹${(item.productVariants_listPrice / 100).toFixed(2)}`
+                  : '-',
                 status: item?.upload_status || '-',
               })
             );
@@ -370,7 +374,7 @@ export const Products = () => {
       workspaceId,
       params: {
         pageNo: 1,
-        pageSize: 40,
+        pageSize: 100,
         ...(erpSystemCode && { erpSystemCode }),
       },
     })
@@ -417,11 +421,13 @@ export const Products = () => {
       if (response?.data?.records?.length) {
         const startIndex = (currentPage - 1) * pageSize;
         const mappedProducts: Product[] = response.data.records.map(
-          (item: any, index:number) => ({
+          (item: any, index: number) => ({
             sno: startIndex + index + 1,
             sku: item?.parentSku || '-',
             name: item?.name || '-',
-            sellerprice: item?.productVariants_listPrice || '-',
+            sellerprice: item?.productVariants_listPrice
+              ? `₹${(item.productVariants_listPrice / 100).toFixed(2)}`
+              : '-',
             status: item?.upload_status || '-',
           })
         );
@@ -496,7 +502,7 @@ export const Products = () => {
           <div className="left">
             <p>{filteredProductRecords.length} Products Found</p>
           </div>
-          <div className='filter'>
+          <div className="filter">
             <Popup
               ref={popupRef}
               trigger={

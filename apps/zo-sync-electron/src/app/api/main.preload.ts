@@ -22,4 +22,11 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('setPreferences', payload),
   setAlterId1: async (payload) => ipcRenderer.invoke('setAlterId1', payload),
   setAlterId2: async (payload) => ipcRenderer.invoke('setAlterId2', payload),
+  onSyncData: (callback) => ipcRenderer.on('sync-data', (_, data) => {
+    console.log("Received sync-data in Preload: ", data);
+    if (typeof callback === 'function') callback(data);
+  }),
+  removeSyncDataListener: (callback) => {
+    ipcRenderer.removeListener('sync-data', callback);
+  },
 });
