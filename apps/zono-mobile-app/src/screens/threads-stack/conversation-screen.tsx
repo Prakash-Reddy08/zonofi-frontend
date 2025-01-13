@@ -45,6 +45,7 @@ export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
 > = ({ navigation, route }) => {
   const ref = React.useRef<ConversationModalRef>(null);
+  const prevChannelIdRef = React.useRef<string | null>(null);
   const pubnub = usePubNub();
 
   // Hooks
@@ -86,10 +87,20 @@ export const ConversationScreen: React.FC<
 
   const { issueByDistributor } = useCreateIssueThread(
     envelope as MessageEnvelope,
-    (id = '') => getChannelDetails(id)
+    (id = '') => {
+      prevChannelIdRef.current = channelId;
+      dispatch(updateCurrentChannel(id));
+    }
   );
 
   const onGoBack = React.useCallback(() => {
+    if (prevChannelIdRef.current) {
+      dispatch(updateCurrentChannel(prevChannelIdRef.current));
+      prevChannelIdRef.current = null;
+
+      return;
+    }
+
     dispatch(updateIsDistributorFlow(false));
     if (isDistributor || isCustomerThread) {
       dispatch(
@@ -275,6 +286,7 @@ export const ConversationScreen: React.FC<
         loggedInUser === InviteUserType.DISTRIBUTOR
           ? distributorIssueAction()
           : ref?.current?.onCreateIssue();
+        prevChannelIdRef.current = channelId;
         break;
       case 'download_invoice':
         ref?.current?.onDownloadInvoice();
@@ -317,14 +329,16 @@ export const ConversationScreen: React.FC<
     }
   }, [fetchVisits, isCustomerThread, isSales, sellerWorkspaceId, teamMemberId]);
 
-  useFocusEffect(useCallback(() => {
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      onGoBack
-    );
+  useFocusEffect(
+    useCallback(() => {
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onGoBack
+      );
 
-    return () => backHandler.remove();
-  }, [onGoBack]));
+      return () => backHandler.remove();
+    }, [onGoBack])
+  );
 
   useEffect(() => {
     getCart();
@@ -337,19 +351,16 @@ export const ConversationScreen: React.FC<
   return (
     <>
       <Conversation
-        onGoBack={
-          onGoBack
-        }
+        onGoBack={onGoBack}
         onOpenDetails={() => {
           dispatch(closeChatActionDrawer());
           navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
         }}
         onCheckin={isSales && onCheckin}
-        navigateToIssueThread={(threadId) =>
-          navigation.navigate(ZONOAPPROUTES.ISSUE_THREAD_SCREEN, {
-            id: threadId,
-          })
-        }
+        navigateToIssueThread={(threadId) => {
+          prevChannelIdRef.current = channelId;
+          dispatch(updateCurrentChannel(threadId));
+        }}
         issueThreadId={route.params?.id}
         headerRightSection={[
           ...(isCustomerThread

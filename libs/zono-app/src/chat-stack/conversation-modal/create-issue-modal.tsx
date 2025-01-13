@@ -5,6 +5,7 @@ import { MessageEnvelope } from '@zonofi/common';
 import {
   dispatch,
   getWorkspaceId,
+  updateCurrentChannel,
   updateSelectedMessage,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
@@ -48,12 +49,7 @@ export const CreateIssueModal = forwardRef(
 
     const { issueFromCustomerThread } = useCreateIssueThread(envelope, (id) => {
       onCloseModal();
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
-        params: {
-          id,
-        },
-      });
+      id && dispatch(updateCurrentChannel(id));
       //@ts-ignore
       ref.current.close();
     });
