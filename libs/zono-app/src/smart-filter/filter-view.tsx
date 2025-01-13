@@ -8,11 +8,9 @@ import {
   TreeFilterInputItem,
   TreeFilterKeys,
   TreeInputItemOptions,
-  dispatch,
   getFilters,
   getMobileFilterByScreen,
   store,
-  updateMobileFiltersByScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { FilterString } from './filter-string';
@@ -21,7 +19,7 @@ import { globalStyles } from '../styles';
 import { SortFilter } from '../constants';
 import { FilterSort } from './filter-sort';
 import PagerView from 'react-native-pager-view';
-import { ReactNode, Ref, forwardRef, useMemo } from 'react';
+import { ReactNode, Ref, forwardRef, useCallback, useMemo } from 'react';
 import { isEmpty, isUndefined } from 'lodash';
 import { SearchFilterList } from './search-filter-list';
 import { View } from 'react-native';
@@ -29,7 +27,7 @@ import { RecursiveTreeList, TreeFilterView } from './recursive-tree-list';
 import { FilterCommonProps } from './interface';
 import { FiltersLoader } from './filter-loader';
 import { SectionListFilterView } from './filter-section-list';
-import { updateFilterItem } from './helper';
+import { getCleanedFiltersData, updateFilterItem } from './helper';
 
 interface FilterViewProps {
   stringInputItemOptions: StringInputItemOptions[];
@@ -145,32 +143,30 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
 }) => {
   const { filters = {}, loading } =
     useAppSelector(getMobileFilterByScreen(screen)) || {};
-  const { listFilter, sectionFilter, treeFilter } = filters || {};
-  const filteredListFilters = Object.entries(listFilter || {}).filter(
-    ([_, { value }]) => !isUndefined(value) && !isEmpty(value)
-  );
-  const filteredSectionFilters = Object.entries(sectionFilter || {}).filter(
-    ([_, { value }]) => !isUndefined(value) && !isEmpty(value)
-  );
-  const filteredTreeFilters = Object.entries(treeFilter || {}).filter(
-    ([_, { value }]) => !isUndefined(value) && !isEmpty(value)
-  );
+  const {
+    listFilter = {},
+    sectionFilter = {},
+    treeFilter = {},
+  } = getCleanedFiltersData(filters);
 
-  const onItemPress = (
-    updateKey: string,
-    state:
-      | boolean
-      | ListFilterItem
-      | SectionFilterInputItem
-      | TreeFilterInputItem
-  ) => {
-    updateFilterItem(screen, filters, updateKey, state);
-  };
+  const onItemPress = useCallback(
+    (
+      updateKey: string,
+      state:
+        | boolean
+        | ListFilterItem
+        | SectionFilterInputItem
+        | TreeFilterInputItem
+    ) => {
+      updateFilterItem(screen, filters, updateKey, state);
+    },
+    [filters, screen]
+  );
 
   const pages: ReactNode[] = useMemo(() => {
     const filterPages: ReactNode[] = [];
 
-    filteredListFilters.forEach(([filterKey, item]) =>
+    Object.entries(listFilter).forEach(([filterKey, item]) =>
       filterPages.push(
         <ListFilterView
           {...item}
@@ -180,7 +176,7 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
       )
     );
 
-    filteredSectionFilters.forEach(([filterKey, item]) =>
+    Object.entries(sectionFilter).forEach(([filterKey, item]) =>
       filterPages.push(
         <SectionListFilterView
           {...item}
@@ -190,7 +186,7 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
       )
     );
 
-    filteredTreeFilters.forEach(([filterKey, item]) =>
+    Object.entries(treeFilter).forEach(([filterKey, item]) =>
       filterPages.push(
         <TreeFilterView
           {...item}
@@ -201,7 +197,7 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
     );
 
     return filterPages;
-  }, [filteredListFilters, filteredSectionFilters, filteredTreeFilters]);
+  }, [listFilter, onItemPress, sectionFilter, treeFilter]);
 
   const currentPage = useMemo(
     () => pages?.[currentPageIndex],

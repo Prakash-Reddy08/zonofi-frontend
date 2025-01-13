@@ -17,7 +17,33 @@ import {
   TreeInputData,
   updateMobileFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
-import { isUndefined } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
+
+export const getCleanedFiltersData = (filters: FiltersData): FiltersData => {
+  const { booleanFilter, listFilter, sectionFilter, treeFilter } =
+    filters || {};
+  const filteredListFilters = Object.fromEntries(
+    Object.entries(listFilter || {}).filter(
+      ([_, { value }]) => !isUndefined(value) && !isEmpty(value)
+    )
+  ) as Partial<ListFilterInput>;
+  const filteredSectionFilters = Object.fromEntries(
+    Object.entries(sectionFilter || {}).filter(
+      ([_, { value }]) => !isUndefined(value) && !isEmpty(value)
+    )
+  ) as Partial<SectionFilterInput>;
+  const filteredTreeFilters = Object.fromEntries(
+    Object.entries(treeFilter || {}).filter(
+      ([_, { value }]) => !isUndefined(value) && !isEmpty(value)
+    )
+  ) as Partial<TreeFilterInput>;
+  return {
+    booleanFilter,
+    listFilter: filteredListFilters,
+    sectionFilter: filteredSectionFilters,
+    treeFilter: filteredTreeFilters,
+  };
+};
 
 export function isBooleanFilterKey(item: string): item is BooleanFilterKeys {
   return Object.values(BooleanFilterKeys).includes(item as BooleanFilterKeys);

@@ -21,6 +21,7 @@ import { FilterSelectionItem, SelectFilterItem } from './filter-selection-item';
 import { Text } from '../common';
 import { FilterCommonProps } from './interface';
 import { FiltersLoader } from './filter-loader';
+import { getCleanedFiltersData } from './helper';
 
 interface FilterSelectionSideViewProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -131,15 +132,19 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
   onPressOption,
   selectedFilter,
 }) => {
-  const { loading, filters } =
+  const { loading, filters = {} } =
     useAppSelector(getMobileFilterByScreen(screen)) || {};
 
-  const { listFilter, sectionFilter, treeFilter } = filters || {};
+  const {
+    listFilter = {},
+    sectionFilter = {},
+    treeFilter = {},
+  } = getCleanedFiltersData(filters);
 
   const allFilters = [
-    ...Object.keys(listFilter || {}),
-    ...Object.keys(sectionFilter || {}),
-    ...Object.keys(treeFilter || {}),
+    ...Object.keys(listFilter),
+    ...Object.keys(sectionFilter),
+    ...Object.keys(treeFilter),
   ] as (ListFilterKeys | SectionFilterKeys | TreeFilterKeys)[];
 
   const onSelectFilter = (index: number) => {

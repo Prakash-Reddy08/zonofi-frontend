@@ -51,38 +51,34 @@ export const useApplyThreadsFilter = ({
     useState<ChannelDetails[]>(customerThreads);
   const [filteredIssueThreads, setFilteredIssueThreads] =
     useState<ChannelDetails[]>(issueThreads);
-  // const [filteredGroupThreads, setFilteredGroupThreads] = useState<
-  //   ChannelDetails[]
-  // >(groupThreads);
 
   const { booleanFilter = [], ...restAppliedFilters } = appliedFilters || {};
   const appliedFilterRef = useRef(restAppliedFilters);
 
-  const filterUnreadThreads = useCallback(() => {
+  const filtersApplied = useMemo(() => {
+    const applied = hasAppliedFilters(restAppliedFilters);
     const isUnreadFilterApplied = booleanFilter.includes(
       BooleanFilterKeys.UnreadMessages
     );
-    if (isUnreadFilterApplied) {
-      if (screen === MobileSiftScreen.CUSTOMER_THREADS) {
-        const unread = filteredCustomerThreads.filter(
+    return {
+      onlyUnread: isUnreadFilterApplied,
+      onlyOthers: applied,
+      both: isUnreadFilterApplied && applied,
+    };
+  }, [booleanFilter, restAppliedFilters]);
+
+  const filterUnreadThreads = useCallback(
+    (threads: ChannelDetails[]): ChannelDetails[] => {
+      if (filtersApplied.onlyUnread) {
+        const unread = threads.filter(
           ({ id }) => unReadMessagesCount[id]?.count > 0
         );
-        setFilteredCustomerThreads(unread);
+        return unread;
       }
-      if (screen === MobileSiftScreen.ISSUE_THREADS) {
-        const unread = filteredIssueThreads.filter(
-          ({ id }) => unReadMessagesCount[id]?.count > 0
-        );
-        setFilteredIssueThreads(unread);
-      }
-    }
-  }, [
-    booleanFilter,
-    filteredCustomerThreads,
-    filteredIssueThreads,
-    screen,
-    unReadMessagesCount,
-  ]);
+      return threads;
+    },
+    [filtersApplied.onlyUnread, unReadMessagesCount]
+  );
 
   const getFilteredData = useCallback(
     (filteredIds: string[], threads: ChannelDetails[]): ChannelDetails[] => {
@@ -99,23 +95,21 @@ export const useApplyThreadsFilter = ({
     [fetchChannelMetadataByIds]
   );
 
-  const handleRequest = (payload: ApplyThreadsFilterBodyRequest) => {
-    post({
-      workspaceId: sellerWorkspaceId,
-      body: payload,
-      params: { sellerWorkspaceId },
-    });
-  };
-
-  const areFiltersApplied = useMemo(
-    () => hasAppliedFilters(restAppliedFilters),
-    [restAppliedFilters]
+  const handleRequest = useCallback(
+    (payload: ApplyThreadsFilterBodyRequest) => {
+      post({
+        workspaceId: sellerWorkspaceId,
+        body: payload,
+        params: { sellerWorkspaceId },
+      });
+    },
+    [post, sellerWorkspaceId]
   );
 
   useEffect(() => {
     if (
       !isEqual(appliedFilterRef.current, restAppliedFilters) &&
-      areFiltersApplied
+      filtersApplied.onlyOthers
     ) {
       appliedFilterRef.current = restAppliedFilters;
 
@@ -127,27 +121,27 @@ export const useApplyThreadsFilter = ({
         const payload = buildPayloadForIssueThread(restAppliedFilters || {});
         handleRequest(payload);
       }
-    } else {
-      setFilteredCustomerThreads(customerThreads);
-      setFilteredIssueThreads(issueThreads);
     }
   }, [
-    areFiltersApplied,
     customerThreads,
     issueThreads,
     restAppliedFilters,
     screen,
+    handleRequest,
+    filtersApplied.onlyOthers,
   ]);
 
   useEffect(() => {
-    if (response.isSuccess) {
+    let filteredCustomerThreads = customerThreads;
+    let filteredIssueThreads = issueThreads;
+    if (filtersApplied.onlyOthers && response.isSuccess) {
       const filteredChannelIds = response.data?.map?.((item) => item.id) || [];
       if (response.originalArgs?.body?.channelType === 'C') {
         const filteredChannels = getFilteredData(
           filteredChannelIds,
           customerThreads
         );
-        setFilteredCustomerThreads(filteredChannels);
+        filteredCustomerThreads = filteredChannels;
       }
       if (
         response.originalArgs?.body?.channelType === ChannelTypeEnum.ISSUETHREAD
@@ -156,14 +150,31 @@ export const useApplyThreadsFilter = ({
           filteredChannelIds,
           issueThreads
         );
-        setFilteredIssueThreads(filteredChannels);
+        filteredIssueThreads = filteredChannels;
       }
     }
-  }, [customerThreads, getFilteredData, issueThreads, response]);
-
-  useEffect(() => {
-    filterUnreadThreads();
-  }, [filterUnreadThreads]);
+    if (filtersApplied.onlyUnread) {
+      if (screen === MobileSiftScreen.CUSTOMER_THREADS) {
+        const unreadChannels = filterUnreadThreads(filteredCustomerThreads);
+        filteredCustomerThreads = unreadChannels;
+      }
+      if (screen === MobileSiftScreen.ISSUE_THREADS) {
+        const unreadChannels = filterUnreadThreads(filteredIssueThreads);
+        filteredIssueThreads = unreadChannels;
+      }
+    }
+    setFilteredCustomerThreads(filteredCustomerThreads);
+    setFilteredIssueThreads(filteredIssueThreads);
+  }, [
+    customerThreads,
+    filterUnreadThreads,
+    filtersApplied.onlyOthers,
+    filtersApplied.onlyUnread,
+    getFilteredData,
+    issueThreads,
+    response,
+    screen,
+  ]);
 
   return {
     isLoading: response.isLoading,
@@ -171,7 +182,7 @@ export const useApplyThreadsFilter = ({
     customerThreads: filteredCustomerThreads,
     groupThreads,
     closedIssueThreadsCount,
-    areFiltersApplied,
+    areFiltersApplied: filtersApplied.onlyOthers,
   };
 };
 
