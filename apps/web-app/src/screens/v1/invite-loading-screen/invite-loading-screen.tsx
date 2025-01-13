@@ -93,7 +93,7 @@ export const InviteLoadingScreen: React.FC = () => {
             } else {
               navigate(WEBROUTES.ERROR_SCREEN);
             }
-          } else navigate(WEBROUTES.ERROR_SCREEN);
+          } else navigate(WEBROUTES.UNAUTHORIZED_SCREEN);
 
           // Now you can work with the responseData object
           // For example, you can access its properties like responseData.propertyName

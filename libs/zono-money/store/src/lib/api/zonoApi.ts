@@ -68,7 +68,7 @@ export const baseQueryWithReAuth: BaseQueryFn<
 
   //   result = await baseQuery(args, api, extraOptions);
   // }
-  if (result.error?.status === 401) {
+  if (result?.error?.status === 401) {
     //using js redirect to /error-screen
     window.location.href = '/error-screen';
   }

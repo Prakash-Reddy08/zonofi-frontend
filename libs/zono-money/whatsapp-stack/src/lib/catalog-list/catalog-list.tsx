@@ -63,7 +63,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
 
         let showStrikeThroughPrice = false;
         let margin = 0;
-        if (item.ptr && item.pts) {
+        if (item?.ptr && item?.pts) {
           margin = item.ptr / 100 - item.pts / 100;
         }
         showStrikeThroughPrice =
@@ -124,7 +124,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                       )}
                     </span>
                   )}
-                  {item.ptr && (
+                  {item?.ptr && (
                     <span className="catalog-list-item-info-margin font-primary">
                       {`Margin: ₹${margin.toFixed(2)}`}
                     </span>
