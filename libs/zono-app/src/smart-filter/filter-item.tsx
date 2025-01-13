@@ -6,7 +6,7 @@ import { FilterRadioButtonItem } from './filter-list-radio-button-item';
 interface FilterItemProps {
   multiSelect: boolean;
   item: InputItem;
-  onPress: (id: string | number) => void;
+  onPress: (id: string) => void;
   icon?: (value: string) => JSX.Element;
 }
 

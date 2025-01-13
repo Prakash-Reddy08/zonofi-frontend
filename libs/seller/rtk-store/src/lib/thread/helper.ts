@@ -1,107 +1,22 @@
-import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import {
-  addListInputItems,
+  createFiltersData,
   FiltersData,
   InputItem,
-  ListFilterInput,
   ListFilterKeys,
-  ListInputItemOptions,
-  mapDataToInputItems,
-  mapDataToInputItemsFromAppliedFilter,
+  Mappings,
   MobileSiftScreen,
-  SectionFilterInput,
   SectionFilterKeys,
   SectionInputItem,
-  TreeFilterInput,
   TreeFilterKeys,
   TreeInputData,
 } from '../filter';
 import {
-  CustomerThreadStatusFilter,
   GetThreadFiltersResponse,
   CustomerThreadTreeTypeFilter,
   FilterFolder,
 } from './model';
-import { ThunkDispatch } from 'redux-thunk';
-import { AnyAction } from 'redux';
 import { Channel } from '../channel';
-
-export const getCommonThreadFilterItems = (
-  data: GetThreadFiltersResponse
-): {
-  data: any[];
-  idKey: string;
-  valueKey: string;
-  optionKey: string;
-}[] => {
-  return [
-    {
-      data: data?.customers || [],
-      idKey: 'inviteId',
-      valueKey: 'name',
-      optionKey: ListInputItemOptions.customers,
-    },
-    {
-      data: data?.cfas || [],
-      idKey: 'id',
-      valueKey: 'name',
-      optionKey: ListInputItemOptions.threadCfa,
-    },
-    {
-      data: data?.members || [],
-      idKey: 'inviteId',
-      valueKey: 'employeeName',
-      optionKey: ListInputItemOptions.threadTeamMembers,
-    },
-    {
-      data: data?.divisions || [],
-      idKey: 'id',
-      valueKey: 'name',
-      optionKey: ListInputItemOptions.threadDivision,
-    },
-  ];
-};
-
-export const handleCustomerStatusFilters = (
-  statusData: CustomerThreadStatusFilter
-) => {
-  const statusArray =
-    Object.entries(statusData || {})
-      ?.filter(([_, value]) => value.length)
-      .flatMap(([key, value]) =>
-        value.map((valKey: string) => {
-          const depKey = `${startCase(camelCase(key))} ${startCase(
-            camelCase(valKey)
-          )}`;
-          return { id: depKey, value: depKey };
-        })
-      ) || [];
-
-  const inputItems = mapDataToInputItems(statusArray, 'id', 'value');
-  return inputItems as InputItem[];
-};
-
-export const handleIssueStatusFilters = (
-  dispatch: ThunkDispatch<any, any, AnyAction>,
-  data: { issueStatus?: string[]; transactionType?: string[] }
-) => {
-  const transactionStatusMap =
-    data?.transactionType?.map((id) => ({ id, value: id })) || [];
-
-  const transactionStatusInputItems = mapDataToInputItemsFromAppliedFilter(
-    transactionStatusMap,
-    'id',
-    'value',
-    ListInputItemOptions.issueType
-  );
-
-  dispatch(
-    addListInputItems({
-      inputItems: transactionStatusInputItems,
-      key: ListInputItemOptions.issueType,
-    })
-  );
-};
 
 export function handleConvertToTreeInput(input: CustomerThreadTreeTypeFilter) {
   const processFolder = (folder) => {
@@ -214,41 +129,49 @@ const convertToTreeInput = (
   return [...folderData, ...channelData];
 };
 
+interface ThreadsMapping extends Mappings<GetThreadFiltersResponse> {
+  filterScreen: MobileSiftScreen[];
+}
+
 export const getThreadFilterItems = (
   data: GetThreadFiltersResponse,
   screen: MobileSiftScreen
 ): FiltersData => {
-  const listMappings = [
+  const mappings: ThreadsMapping[] = [
     {
-      data: data?.cfas || [],
+      dataKey: 'cfas',
       idKey: 'id',
       valueKey: 'name',
-      optionKey: ListFilterKeys.Cfa,
-      screen: [MobileSiftScreen.CUSTOMER_THREADS],
+      filterType: 'list',
+      filterKey: ListFilterKeys.Cfa,
+      filterScreen: [MobileSiftScreen.CUSTOMER_THREADS],
     },
     {
-      data: data?.members || [],
+      dataKey: 'members',
       idKey: 'inviteId',
       valueKey: 'employeeName',
-      optionKey: ListFilterKeys.TeamMembers,
-      screen: [
+      filterType: 'list',
+      filterKey: ListFilterKeys.TeamMembers,
+      filterScreen: [
         MobileSiftScreen.CUSTOMER_THREADS,
         MobileSiftScreen.ISSUE_THREADS,
       ],
     },
     {
-      data: data?.divisions || [],
+      dataKey: 'divisions',
       idKey: 'id',
       valueKey: 'name',
-      optionKey: ListFilterKeys.Divisions,
-      screen: [MobileSiftScreen.CUSTOMER_THREADS],
+      filterType: 'list',
+      filterKey: ListFilterKeys.Divisions,
+      filterScreen: [MobileSiftScreen.CUSTOMER_THREADS],
     },
     {
-      data: data?.customers || [],
+      dataKey: 'customers',
       idKey: 'inviteId',
       valueKey: 'name',
-      optionKey: ListFilterKeys.Customers,
-      screen: [MobileSiftScreen.ISSUE_THREADS],
+      filterType: 'list',
+      filterKey: ListFilterKeys.Customers,
+      filterScreen: [MobileSiftScreen.ISSUE_THREADS],
     },
   ];
 
@@ -265,23 +188,17 @@ export const getThreadFilterItems = (
     },
   ];
 
-  const listFilters: Partial<ListFilterInput> = {};
-  const sectionFilters: Partial<SectionFilterInput> = {};
-  const treeFilters: Partial<TreeFilterInput> = {};
-
-  listMappings
-    .filter(({ screen: filterScreens }) => filterScreens.includes(screen))
-    .forEach(({ data, idKey, optionKey, valueKey }) => {
-      const inputItems: InputItem[] = mapDataToInputItems(
-        data,
-        idKey,
-        valueKey
-      ).filter(
-        ({ value }: InputItem) => !isUndefined(value) && !isEmpty(value)
-      );
-
-      listFilters[optionKey] = { multiSelect: true, value: inputItems };
-    });
+  const screenMappings = mappings
+    .filter(({ filterScreen }) => filterScreen.includes(screen))
+    .map(
+      ({ filterScreen, ...mapping }) =>
+        mapping as Mappings<GetThreadFiltersResponse>
+    );
+  const {
+    listFilter = {},
+    sectionFilter = {},
+    treeFilter = {},
+  } = createFiltersData(data, screenMappings);
 
   if (screen === MobileSiftScreen.CUSTOMER_THREADS) {
     const customerStatus = data?.status;
@@ -296,14 +213,14 @@ export const getThreadFilterItems = (
       }))
       .filter(({ data }) => !isEmpty(data));
 
-    sectionFilters[SectionFilterKeys.Status] = {
+    sectionFilter[SectionFilterKeys.Status] = {
       multiSelect: true,
       value: statusfilter,
     };
 
     treeMappings.forEach(({ data, optionKey, root }) => {
       const reqData = convertToTreeInput(data, root);
-      treeFilters[optionKey] = { multiSelect: true, value: reqData };
+      treeFilter[optionKey] = { multiSelect: true, value: reqData };
     });
   } else if (screen === MobileSiftScreen.ISSUE_THREADS) {
     const transactionType = data?.transactionType || [];
@@ -315,15 +232,11 @@ export const getThreadFilterItems = (
       }))
       .filter(({ value }) => !isEmpty(value));
 
-    listFilters[ListFilterKeys.IssueType] = {
+    listFilter[ListFilterKeys.IssueType] = {
       multiSelect: true,
       value: statusfilter,
     };
   }
 
-  return {
-    listFilter: listFilters,
-    sectionFilter: sectionFilters,
-    treeFilter: treeFilters,
-  };
+  return { listFilter, sectionFilter, treeFilter };
 };

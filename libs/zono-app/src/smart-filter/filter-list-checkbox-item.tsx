@@ -69,7 +69,7 @@ export const FilterListCheckBoxItem: React.FC<FilterListCheckBoxItemProps> = ({
 
 interface FilterCheckBoxItemProps {
   item: InputItem;
-  onPress: (id: string | number) => void;
+  onPress: (id: string) => void;
   icon?: (value: string) => JSX.Element;
 }
 

@@ -40,7 +40,6 @@ import {
   UpdateOrderResponse,
   SuggestedProducts,
   OrderLogsRequest,
-  OrderLogsResponse,
   OrderLogsTypes,
   UpdatePoFileRequest,
   UpdatePoFileResponse,

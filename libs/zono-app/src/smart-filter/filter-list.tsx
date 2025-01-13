@@ -82,7 +82,7 @@ export const ListFilterView: React.FC<ListFilterViewProps> = ({
   onItemPress,
 }) => {
   const onPress = useCallback(
-    (dataId: string | number) => {
+    (dataId: string) => {
       let updatedData = data;
       if (multiSelect) {
         updatedData = data.map((x) => ({

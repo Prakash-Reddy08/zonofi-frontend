@@ -24,9 +24,10 @@ interface ThreadsModalGroupProps {
 }
 
 export const ThreadsModalGroup = forwardRef(
-  (props: ThreadsModalGroupProps, ref: Ref<ThreadScreenModalRef>) => {
-    const { selectedTab, filterScreen } = props;
-
+  (
+    { selectedTab, filterScreen }: ThreadsModalGroupProps,
+    ref: Ref<ThreadScreenModalRef>
+  ) => {
     const navigation = useNavigation();
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<BottomSheetModal>(null);

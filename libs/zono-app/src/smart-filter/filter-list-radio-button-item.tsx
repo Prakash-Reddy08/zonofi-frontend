@@ -72,7 +72,7 @@ export const FilterListRadioButtonItem: React.FC<
 
 interface FilterRadioButtonItemProps {
   item: InputItem;
-  onPress: (id: string | number) => void;
+  onPress: (id: string) => void;
 }
 
 export const FilterRadioButtonItem: React.FC<FilterRadioButtonItemProps> = ({

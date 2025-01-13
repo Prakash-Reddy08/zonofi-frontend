@@ -149,7 +149,7 @@ interface TreeFilterViewProps extends TreeFilterInputItem {
 
 const updateTreeItem = (
   item: TreeInputData,
-  selectedId: string | number
+  selectedId: string
 ): TreeInputData => {
   if (item.id === selectedId) {
     return { ...item, selected: !item.selected };
@@ -171,7 +171,7 @@ export const TreeFilterView: React.FC<TreeFilterViewProps> = ({
   onItemPress,
 }) => {
   const onPress = useCallback(
-    (dataId: string | number) => {
+    (dataId: string) => {
       const updatedData = data.map((item) => updateTreeItem(item, dataId));
       onItemPress(filterKey, { multiSelect, value: updatedData });
     },

@@ -25,7 +25,7 @@ export const SectionListFilterView: React.FC<SectionListFilterViewProps> = ({
   onItemPress,
 }) => {
   const onPress = useCallback(
-    (dataId: string | number) => {
+    (dataId: string) => {
       let updatedData = sectionData;
       if (multiSelect) {
         updatedData = sectionData.map((section) => ({

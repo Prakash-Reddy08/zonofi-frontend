@@ -15,8 +15,6 @@ import {
   GetThreadFiltersResponse,
   ApplyThreadsFilterRequest,
   ApplyThreadsFilterResponse,
-  CustomerThreadStatusFilter,
-  CustomerThreadTreeTypeFilter,
 } from './model';
 import {
   updateCurrentChannel,
@@ -25,23 +23,8 @@ import {
   ChannelTypeEnum,
 } from '../channel';
 import { isWeb } from '@zonofi/common';
-import {
-  ListInputItemOptions,
-  MobileSiftScreen,
-  TreeInput,
-  TreeInputItemOptions,
-  addListInputItems,
-  addTreeInputItems,
-  mapDataToInputItemsFromAppliedFilter,
-  updateMobileFiltersByScreen,
-} from '../filter';
-import {
-  getCommonThreadFilterItems,
-  getThreadFilterItems,
-  handleConvertToTreeInput,
-  handleCustomerStatusFilters,
-  handleIssueStatusFilters,
-} from './helper';
+import { MobileSiftScreen, updateMobileFiltersByScreen } from '../filter';
+import { getThreadFilterItems } from './helper';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -211,60 +194,14 @@ export const threadApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        const channelType = request?.body?.channelType;
+        const filterScreen =
+          channelType === ChannelTypeEnum.ISSUETHREAD
+            ? MobileSiftScreen.ISSUE_THREADS
+            : MobileSiftScreen.CUSTOMER_THREADS;
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const inputMappings = getCommonThreadFilterItems(data);
-            inputMappings.forEach(({ data, idKey, valueKey, optionKey }) => {
-              const inputItems = mapDataToInputItemsFromAppliedFilter(
-                data,
-                idKey,
-                valueKey,
-                optionKey
-              )?.filter((x: any) => x.value);
-              dispatch(addListInputItems({ inputItems, key: optionKey }));
-            });
-
-            if (request?.body?.channelType === 'C') {
-              const customerStatusInputItems = handleCustomerStatusFilters(
-                data?.status as CustomerThreadStatusFilter
-              );
-              dispatch(
-                addListInputItems({
-                  inputItems: customerStatusInputItems,
-                  key: ListInputItemOptions.threadStatus,
-                })
-              );
-
-              const routesData = handleConvertToTreeInput(
-                data?.routes as CustomerThreadTreeTypeFilter
-              );
-              dispatch(
-                addTreeInputItems({
-                  inputItems: routesData?.TreeData as TreeInput[],
-                  key: TreeInputItemOptions.threadRoutes,
-                })
-              );
-
-              const segmentData = handleConvertToTreeInput(
-                data?.customerSegment as CustomerThreadTreeTypeFilter
-              );
-              dispatch(
-                addTreeInputItems({
-                  inputItems: segmentData?.TreeData as TreeInput[],
-                  key: TreeInputItemOptions.threadSegments,
-                })
-              );
-            } else if (
-              request?.body?.channelType === ChannelTypeEnum.ISSUETHREAD
-            ) {
-              handleIssueStatusFilters(dispatch, data);
-            }
-            const channelType = request?.body?.channelType;
-            const filterScreen =
-              channelType === ChannelTypeEnum.ISSUETHREAD
-                ? MobileSiftScreen.ISSUE_THREADS
-                : MobileSiftScreen.CUSTOMER_THREADS;
             const filter = getThreadFilterItems(data, filterScreen);
 
             dispatch(
@@ -275,7 +212,16 @@ export const threadApi = Api.injectEndpoints({
               })
             );
           })
-          .catch((error) => console.log('thread filter error', error));
+          .catch((error) => {
+            console.log('thread filter error', error);
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: filterScreen,
+                dataLoading: false,
+                filter: {},
+              })
+            );
+          });
       },
     }),
 

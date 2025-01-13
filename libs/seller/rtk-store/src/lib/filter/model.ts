@@ -157,7 +157,7 @@ export type CalendarInputItem = {
 
 export interface InputItem {
   TreeData?: any;
-  id: string | number;
+  id: string;
   value: string;
   selected: boolean;
   eitherOr?: boolean;
@@ -383,3 +383,14 @@ export type MobileSift = {
 export type MobileSiftApplied = {
   [k in MobileSiftScreen]?: AppliedFiltersData;
 };
+
+export interface Mappings<T> {
+  dataKey: keyof T;
+  idKey: string;
+  valueKey: string;
+  filterType: 'list' | 'section' | 'tree';
+  filterKey: ListFilterKeys | SectionFilterKeys | TreeFilterKeys;
+  multiSelect?: boolean;
+  treeRoot?: string;
+  parentValueKey?: string;
+}
