@@ -232,10 +232,11 @@ export default class App {
                 console.log('Highest ALTERID:', maxAlterId);
 
                 const savedPreferences = loadPreferences();
-                console.log('configssss',savedPreferences);
+                console.log('configssss', savedPreferences);
 
                 if (
                   !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
                   savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] <
                     maxAlterId
                 ) {
@@ -292,6 +293,7 @@ export default class App {
 
           if (
             !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID ||
+            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] ||
             savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] <
               latestAlterId
           ) {
@@ -693,13 +695,12 @@ export default class App {
     let currentCronJob: ScheduledTask | null = null;
     const savedPreferencesconfig = loadPreferences();
     console.log('Configs:', savedPreferencesconfig);
-    console.log('freq',savedPreferencesconfig.settings.frequency);
+    console.log('freq', savedPreferencesconfig.settings.frequency);
 
-    
     function initializeSyncJob() {
       const savedPreferencesconfig = loadPreferences();
       console.log('Configs:', savedPreferencesconfig);
-    
+
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
         savedPreferencesconfig.settings.frequency > 0
@@ -713,24 +714,26 @@ export default class App {
         }
       }
     }
-    
+
     function initializeCronJobs(frequencyInMinutes: number) {
       const cronExpression = `*/${frequencyInMinutes} * * * *`;
-    
+
       if (currentCronJob) {
         console.log('Stopping existing cron job before scheduling a new one');
         currentCronJob.stop();
         currentCronJob = null;
       }
-    
+
       currentCronJob = cron.schedule(cronExpression, () => {
         console.log(`Cron job triggered every ${frequencyInMinutes} minutes`);
         notifyRendererToSyncData();
       });
-    
-      console.log(`Scheduled new cron job to run every ${frequencyInMinutes} minutes`);
+
+      console.log(
+        `Scheduled new cron job to run every ${frequencyInMinutes} minutes`
+      );
     }
-    
+
     function notifyRendererToSyncData() {
       const mainWindow = App.mainWindow;
       if (mainWindow && mainWindow.webContents) {
@@ -743,6 +746,5 @@ export default class App {
     }
 
     initializeSyncJob();
-
   }
 }
