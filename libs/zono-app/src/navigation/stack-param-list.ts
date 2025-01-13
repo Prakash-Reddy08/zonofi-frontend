@@ -335,9 +335,7 @@ export type QuickLinksStackNavProps<T extends keyof QuickLinksStackParamList> =
  * @docsCategory StackParamList
  */
 export type CartStackParamList = {
-  CartScreen: { bottomInsets: number };
-  PoDetailsScreen: { bottomInsets: number; id: string };
-  CampaignCartScreen: undefined;
+  CartScreen: undefined;
   CartSuccessScreen: { data: { order: CheckoutOrder; skuCount: number } };
 };
 

@@ -86,6 +86,7 @@ export const useTemplates = () => {
                 : '',
               value: '',
               msgId: `message${index + 1}`,
+              isActive: false
             }))
           : [];
         const messages_ = campaignBody?.example?.body_text?.[0] ?? [];

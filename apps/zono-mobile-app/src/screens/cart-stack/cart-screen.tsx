@@ -1,7 +1,6 @@
 import { FlashList } from '@shopify/flash-list/src';
 import { getFormattedAmount } from '@zonofi/common';
 import {
-  getActiveManualPOOrderLines,
   getActivePOOrderLines,
   getCurrentChannel,
   getSelectedPrincipalAccount,
@@ -32,9 +31,9 @@ import React from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-export const CampaignCartScreen: React.FC<
-  CartStackNavProps<'CampaignCartScreen'>
-> = ({ navigation }) => {
+export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
+  navigation,
+}) => {
   // api
   const [updatePriceOrDiscount, updatePriceOrDiscountRes] =
     useUpdateDiscountAndPriceOrderMutation();
@@ -226,7 +225,6 @@ export const CampaignCartScreen: React.FC<
       )}
       <CartScreenModalGroup
         navigation={navigation}
-        enableOrderDetailsCheckOutModal={false}
         ref={cartScreenModalGroupRef}
         checkoutSkuCount={checkoutSkuCount}
       />
