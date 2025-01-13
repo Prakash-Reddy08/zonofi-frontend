@@ -121,11 +121,11 @@ export const threadApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const { id, isActive } = data;
+            const { id, issueStatus } = data;
             dispatch(
               upsertChannel({
                 [id]: {
-                  isActive,
+                  issueStatus,
                 },
               })
             );
