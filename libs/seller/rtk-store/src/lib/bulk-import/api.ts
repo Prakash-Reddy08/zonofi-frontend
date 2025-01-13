@@ -24,6 +24,8 @@ import {
   ListErpUploadsRequest,
   ListErpUploadsResponse,
   UpdateColumnMappingRequest,
+  UpdateErpSyncSettingsResponse,
+  UpdateErpSyncSettingsRequest
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -205,6 +207,19 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    updateErpSyncSettings: builder.mutation<
+      UpdateErpSyncSettingsResponse,
+      UpdateErpSyncSettingsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-sync/settings`,
+          method: 'POST',
+          body: arg?.body,
+          params: arg?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -219,4 +234,5 @@ export const {
   useDownloadErpUploadedFileMutation,
   useUpdateColumnMappingMutation,
   useGetErpColumnMappingMutation,
+  useUpdateErpSyncSettingsMutation,
 } = bulkImportApi;
