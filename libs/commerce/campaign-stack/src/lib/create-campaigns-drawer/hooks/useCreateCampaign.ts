@@ -34,6 +34,7 @@ interface CreareCampaignProps {
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export interface fileData {
@@ -78,6 +79,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
     setIsDetailsUpdated,
+    setIsScheduled
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>();
@@ -565,6 +567,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
         setRecentAddedProductIds && setRecentAddedProductIds([]);
+        setIsScheduled && setIsScheduled(createCampaignResponse?.data?.isScheduled ?? false)
         setIsDetailsUpdated && setIsDetailsUpdated(true);
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
