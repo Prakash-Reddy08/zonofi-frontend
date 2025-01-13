@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { Api } from '../api';
 import {
   addListInputItems,
@@ -67,6 +68,18 @@ export const campaginsApi = Api.injectEndpoints({
             })
           );
         });
+      },
+      transformResponse: (
+        createResponse: CreateCampaignResponse,
+        meta,
+        arg
+      ) => {
+        const startDate = arg?.body.get('startDate');
+
+        return {
+          ...createResponse,
+          isScheduled: !_.isNull(startDate) ? true : false,
+        };
       },
     }),
     getAllCampaigns: builder.mutation<
