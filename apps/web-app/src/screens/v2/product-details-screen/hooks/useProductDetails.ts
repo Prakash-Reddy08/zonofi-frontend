@@ -83,7 +83,7 @@ export const useProductDetails = () => {
     useEditOrderMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
-
+  const hidePrice = searchParams?.get('hp') === 'true';
   const onAddToCart = (item: any) => {
     if (fromSource === 'order' && sourceOrderId) {
       addItemToSubmittedOrderAPI({
@@ -264,5 +264,6 @@ export const useProductDetails = () => {
     error,
     isLoading,
     totalCartItems: cartSummaryAPIResponse?.data?.totalSKUCount,
+    hidePrice,
   };
 };
