@@ -20,6 +20,7 @@ import {
   colors,
   getMetricValue,
   globalStyles,
+  useGetHeaderText,
   useGetProductsList,
   usePagination,
 } from '@zonofi/zono-app';
@@ -36,6 +37,7 @@ export const CampaignProductScreen: React.FC<
 
   const channel = useAppSelector(getCurrentChannel);
   const selectedProduct = useAppSelector(getSelectedIds);
+  const subHeaderText = useGetHeaderText().subHeaderText;
 
   const { channelName, customerId } = channel || {};
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
@@ -105,7 +107,9 @@ export const CampaignProductScreen: React.FC<
         headerText={Strings.CREATE_CAMPAIGN}
         currentStep={3}
         onGoBack={onGoBack}
-        subHeaderText={`${Strings.THREADS} / ${channelName}`}
+        subHeaderText={
+          channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
+        }
       />
       <View style={[globalStyles.mH16, globalStyles.mT14, globalStyles.flex1]}>
         {pageNo === 1 && config.loading ? (

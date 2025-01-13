@@ -25,6 +25,7 @@ import {
   TemplateComponentTypeEnum,
   ZONOAPPROUTES,
   CampaignHighlightOptionModal,
+  useGetHeaderText,
 } from '@zonofi/zono-app';
 import { valueRequired } from '@zonofi/common';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
@@ -80,6 +81,7 @@ export const CreateCampaignViaTemplate: React.FC<
   const { channelName } = channel || {};
 
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+  const subHeaderText = useGetHeaderText().subHeaderText;
 
   const onGoBack = () => {
     navigation.goBack();
@@ -266,7 +268,9 @@ export const CreateCampaignViaTemplate: React.FC<
         headerText={Strings.CREATE_CAMPAIGN}
         currentStep={2}
         onGoBack={onGoBack}
-        subHeaderText={`${Strings.THREADS} / ${channelName}`}
+        subHeaderText={
+          channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
+        }
       />
       <KeyboardAwareScrollView
         ref={scrollViewRef}

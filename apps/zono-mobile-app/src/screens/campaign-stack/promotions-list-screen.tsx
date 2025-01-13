@@ -17,6 +17,7 @@ import {
   DateRangeInString,
   InitialSortValues,
   BottomNavigationStackNavProps,
+  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import {
@@ -46,6 +47,7 @@ export const PromotionsListScreen: React.FC<
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
+  const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
 
   const [dateRange, setDateRange] = useState<DateRangeInString>({
     startDate: moment().subtract(30, 'days').toString(),
@@ -126,6 +128,16 @@ export const PromotionsListScreen: React.FC<
     setOpenDateRange(true);
   };
 
+  const onPlusIconPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: ZONOAPPROUTES.SELECT_CAMPAIGN_TEMPLATE_SCREEN,
+      params: {
+        fromScreen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
+      },
+    });
+  };
+
   return (
     <View
       style={[
@@ -144,6 +156,7 @@ export const PromotionsListScreen: React.FC<
           onSearchClick={handlePresentSearchModalPress}
           onFilterClick={handlePresentModalPress}
           onCalendarClick={onCalendarClick}
+          onPlusIconPress={campaignWritePermitted && onPlusIconPress}
         />
       ) : (
         <TabView
@@ -173,6 +186,7 @@ export const PromotionsListScreen: React.FC<
             handlePresentSearchModalPress,
             onCalendarClick,
             onMenuOptionClick,
+            onPlusIconPress,
             dateRange,
           }}
           headerProps={{
@@ -181,6 +195,7 @@ export const PromotionsListScreen: React.FC<
             showSearch: true,
             showCalender: true,
             showMenuDrawer: true,
+            showAddIcon: true,
             subHeaderText: subHeaderText,
           }}
           viewBackgroundColor={colors['lightTheme'].background}

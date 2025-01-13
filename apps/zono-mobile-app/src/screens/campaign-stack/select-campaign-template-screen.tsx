@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import {
   dispatch,
@@ -23,22 +23,37 @@ import {
   TemplateTypeEnum,
   CampaignStackNavProps,
   TemplateComponentTypeEnum,
+  useGetHeaderText,
 } from '@zonofi/zono-app';
 import { FlashList } from '@shopify/flash-list/src';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
-const steps = [
-  { id: 1, label: 'Select Template' },
-  { id: 2, label: 'Campaign' },
-  { id: 3, label: 'Products' },
-  { id: 4, label: 'Review' },
-];
-
 export const SelectCampaignTemplateScreen: React.FC<
   CampaignStackNavProps<'SelectCampaignTemplateScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
+  const { fromScreen = '' } = route?.params ?? {};
+
+  const isFromPromotion = useMemo(() => {
+    return fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN;
+  }, [fromScreen]);
+
+  const subHeaderText = useGetHeaderText().subHeaderText;
+  const steps = isFromPromotion
+    ? [
+        { id: 1, label: 'Select Template' },
+        { id: 2, label: 'Campaign' },
+        { id: 3, label: 'Products' },
+        { id: 4, label: 'Customer' },
+        { id: 5, label: 'Review' },
+      ]
+    : [
+        { id: 1, label: 'Select Template' },
+        { id: 2, label: 'Campaign' },
+        { id: 3, label: 'Products' },
+        { id: 4, label: 'Review' },
+      ];
 
   // redux state
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -148,7 +163,9 @@ export const SelectCampaignTemplateScreen: React.FC<
         headerText={Strings.CREATE_CAMPAIGN}
         currentStep={1}
         onGoBack={onGoBack}
-        subHeaderText={`${Strings.THREADS} / ${channelName}`}
+        subHeaderText={
+          channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
+        }
       />
       <ChipsFilterView
         selectedIds={templateType}
