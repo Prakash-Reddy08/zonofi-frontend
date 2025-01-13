@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import {
   dispatch,
   showToast,
@@ -7,12 +7,12 @@ import {
   ErrorVariants,
   useAppSelector,
   getCurrentChannel,
+  updateTemplateCampaignData,
 } from '@zonofi/seller-rtk-store';
 import {
   Text,
   colors,
   Strings,
-  Divider,
   MediaFile,
   globalStyles,
   GradientButton,
@@ -23,10 +23,13 @@ import {
   CampaignStackNavProps,
   CampaignTemplateBuilder,
   TemplateComponentTypeEnum,
+  ZONOAPPROUTES,
+  CampaignHighlightOptionModal,
 } from '@zonofi/zono-app';
 import { valueRequired } from '@zonofi/common';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { isEmpty } from 'lodash';
 
 const imagePickerConfig = {
   cropping: true,
@@ -72,6 +75,7 @@ export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
 > = ({ navigation, route }) => {
   const { template, templateType } = route?.params ?? {};
+
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
 
@@ -171,21 +175,10 @@ export const CreateCampaignViaTemplate: React.FC<
   const onUploadImagePress = () => {
     try {
       ImagePicker.openPicker(imagePickerConfig as Options).then((media) => {
-        if (media.size > 5000) {
-          dispatch(
-            showToast({
-              type: ErrorVariants.DANGER,
-              message: Strings.IMAGE_SIZE_ERROR,
-              canDisplay: true,
-              responseStatus: 'Error',
-            })
-          );
-        } else {
-          setMediafile({
-            path: media.path,
-            type: media.mime,
-          });
-        }
+        setMediafile({
+          path: media.path,
+          type: media.mime,
+        });
       });
     } catch (error) {
       dispatch(
@@ -237,17 +230,30 @@ export const CreateCampaignViaTemplate: React.FC<
 
   const onCustomMessageChange = (text: string, key: string) => {
     if (text) {
-      // const updatedText = bodyPartData.text.replace(key, `{{${text}}}`);
-      // setBodyPartData({
-      //   ...bodyPartData,
-      //   text: updatedText,
-      // });
+      setBodyPartKeysData((prevBodyPartKey) =>
+        prevBodyPartKey.map((bodyPart) =>
+          bodyPart.key === key ? { ...bodyPart, value: text } : bodyPart
+        )
+      );
     }
   };
 
   const onContinuePress = () => {
-    console.log('bodyPartKeysData=-=-=-<>>', bodyPartKeysData);
+    dispatch(
+      updateTemplateCampaignData({ bodyPartKeysData, ctwaInfo, mediafile })
+    );
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN);
   };
+
+  const isContinueButtonDisabled = useMemo(() => {
+    const hasEmptyBodyPartValues = bodyPartKeysData.some((part) =>
+      isEmpty(part.value)
+    );
+    const hasEmptyCtwaInfo = isEnabled
+      ? isEmpty(ctwaInfo.facebookAd) || isEmpty(ctwaInfo.postId)
+      : false;
+    return !mediafile || hasEmptyBodyPartValues || hasEmptyCtwaInfo;
+  }, [mediafile, bodyPartKeysData, isEnabled, ctwaInfo]);
 
   return (
     <View
@@ -337,7 +343,6 @@ export const CreateCampaignViaTemplate: React.FC<
           />
         </View>
       </KeyboardAwareScrollView>
-
       <View
         style={[
           globalStyles.posAbsolute,
@@ -350,53 +355,16 @@ export const CreateCampaignViaTemplate: React.FC<
           onPress={onContinuePress}
           text={Strings.CONTINUE}
           gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-          disabled={false}
+          disabled={isContinueButtonDisabled}
           isLoading={false}
         />
       </View>
+
       {modalOpen && (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posTop0,
-            globalStyles.posLeft0,
-            globalStyles.posRight0,
-            globalStyles.posBottom0,
-            globalStyles.alCentJcCenter,
-          ]}
-        >
-          <View
-            style={[
-              globalStyles.borderRd5,
-              {
-                backgroundColor: colors['lightTheme'].white,
-                elevation: 2,
-              },
-            ]}
-          >
-            {highlightedMessageData.map((item, index) => (
-              <TouchableOpacity
-                key={index}
-                activeOpacity={0.7}
-                onPress={() => onHighlightedDataUpdate(item)}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    globalStyles.pH16,
-                    globalStyles.pV12,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                >
-                  {item.label}
-                </Text>
-                <Divider
-                  style={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
-                />
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
+        <CampaignHighlightOptionModal
+          highlightedMessageOptionData={highlightedMessageOptions}
+          onHighlightedOptionUpdate={onHighlightedDataUpdate}
+        />
       )}
     </View>
   );

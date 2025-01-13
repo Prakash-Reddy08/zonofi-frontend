@@ -7,12 +7,21 @@ export interface campaignState {
   selectedIds: number[];
   campaignProducts: ProductVariants[];
   headerSteps: { id: number; label: string }[];
+  bodyPartKeysData: { key: string; label: string; value: string }[];
+  ctwaInfo: { [key: string]: string };
+  mediafile: {
+    path: string;
+    type: string;
+  } | null;
 }
 
 export const initialcampaignState: campaignState = {
   selectedIds: [],
   campaignProducts: [],
   headerSteps: [],
+  bodyPartKeysData: [],
+  ctwaInfo: {},
+  mediafile: null,
 };
 
 const CAMPAIGN_FEATURE_KEY = 'campaign';
@@ -56,6 +65,21 @@ export const campaignSlice = createSlice({
         state.headerSteps = [];
       }
     },
+    updateTemplateCampaignData(
+      state,
+      action: PayloadAction<{
+        bodyPartKeysData: { key: string; label: string; value: string }[];
+        ctwaInfo: { [key: string]: string };
+        mediafile: {
+          path: string;
+          type: string;
+        } | null;
+      }>
+    ) {
+      state.bodyPartKeysData = action.payload.bodyPartKeysData;
+      state.ctwaInfo = action.payload.ctwaInfo;
+      state.mediafile = action.payload.mediafile;
+    },
   },
 });
 
@@ -66,6 +90,7 @@ export const {
   removeSelectedIds,
   updateCampaignsProductData,
   updateHeaderSteps,
+  updateTemplateCampaignData,
 } = campaignSlice.actions;
 
 const getcampaignState = (rootState: RootState): campaignState =>
@@ -84,4 +109,19 @@ export const getCampaignsProduct = createSelector(
 export const getHeaderSteps = createSelector(
   getcampaignState,
   (state) => state.headerSteps
+);
+
+export const getBodyPartKeysData = createSelector(
+  getcampaignState,
+  (state) => state.bodyPartKeysData
+);
+
+export const getCtwaInfo = createSelector(
+  getcampaignState,
+  (state) => state.ctwaInfo
+);
+
+export const getMediafile = createSelector(
+  getcampaignState,
+  (state) => state.mediafile
 );

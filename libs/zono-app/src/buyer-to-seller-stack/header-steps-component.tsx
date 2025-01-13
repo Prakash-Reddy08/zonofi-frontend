@@ -61,9 +61,11 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
         {
           backgroundColor: colors['lightTheme'].white,
           elevation: 5,
+          zIndex:99
         },
       ]}
     >
+
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,

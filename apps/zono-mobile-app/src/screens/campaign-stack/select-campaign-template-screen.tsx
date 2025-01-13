@@ -32,8 +32,7 @@ const steps = [
   { id: 1, label: 'Select Template' },
   { id: 2, label: 'Campaign' },
   { id: 3, label: 'Products' },
-  { id: 4, label: 'Customers' },
-  { id: 5, label: 'Review' },
+  { id: 4, label: 'Review' },
 ];
 
 export const SelectCampaignTemplateScreen: React.FC<

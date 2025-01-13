@@ -114,7 +114,7 @@ export const CampaignTrackingCTWA: React.FC<CampaignTrackingCTWAProps> = ({
               bordercolor={colors['lightTheme'].textSecondary}
               labeltextColor={colors['lightTheme'].textSecondary}
               textFontStyle={globalStyles.ttHovesMedium16}
-              displayErrorTop={globalStyles.mT2}
+              displayErrorTop={globalStyles.mT0}
               errorTextStyle={[
                 globalStyles.ttHovesMedium12,
                 globalStyles.textAlignLeft,

@@ -46,10 +46,9 @@ export const CampaignTemplateMessageBody: React.FC<
           const matchingData = bodyPartKeysData.find(
             (data) => data.key === part
           );
-          const isSelectedKey = part === selectedHighlightedKey;
 
-          // Render TextInput for custom_message label only for selected key
-          if (isSelectedKey && matchingData?.label === 'custom_message') {
+          // Render TextInput for custom_message label
+          if (matchingData?.label === 'custom_message') {
             return (
               <View key={index}>
                 <TextInput
@@ -72,7 +71,7 @@ export const CampaignTemplateMessageBody: React.FC<
             );
           }
 
-          // Render the part if it has a value in bodyPartKeysData
+          // Render the part if it has a label (excluding custom_message case)
           if (matchingData?.label) {
             return (
               <Text
@@ -85,7 +84,7 @@ export const CampaignTemplateMessageBody: React.FC<
             );
           }
 
-          // Default rendering if no value in bodyPartKeysData
+          // Default rendering if no label
           return (
             <Text
               key={index}

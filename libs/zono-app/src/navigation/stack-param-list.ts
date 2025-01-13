@@ -754,6 +754,7 @@ export type CampaignStackParamList = {
     template: WhatsappTemplateData;
     templateType: string;
   };
+  CampaignProductScreen: undefined;
 };
 /**
  * @description
