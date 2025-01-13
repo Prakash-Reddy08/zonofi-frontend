@@ -14,6 +14,11 @@ interface CampaignTemplateMessageBodyProps {
   onMessagePartPress?: (key: string) => void;
   onCustomMessageChange?: (text: string, key: string) => void;
   selectedHighlightedKey: string;
+  bodyPartKeysData?: {
+    key: string;
+    label: string;
+    value: string;
+  }[];
 }
 
 export const CampaignTemplateMessageBody: React.FC<
@@ -25,7 +30,10 @@ export const CampaignTemplateMessageBody: React.FC<
   onMessagePartPress,
   onCustomMessageChange,
   selectedHighlightedKey = '',
+  bodyPartKeysData=[],
 }) => {
+  console.log('bodyPartKeysData-==-=-=-=-<>>>', bodyPartKeysData);
+  console.log('selectedHighlightedKey-==-=-=-=-<>>>', selectedHighlightedKey);
   if (text.length === 0) return null;
 
   // Remove asterisks
@@ -37,32 +45,6 @@ export const CampaignTemplateMessageBody: React.FC<
     <Text style={[styles.body]}>
       {parts.map((part, index) => {
         if (part.startsWith('{{') && part.endsWith('}}')) {
-          const partContent = part.slice(2, -2);
-          const isNumeric = !isNaN(Number(partContent));
-
-          if (partContent === 'custom_message') {
-            return (
-              <View>
-                <TextInput
-                  key={index}
-                  style={[
-                    globalStyles.ttHovesRegular16,
-                    globalStyles.pH4,
-                    globalStyles.pV0,
-                    {
-                      height: 20,
-                      width: ACTUAL_WIDTH - 70,
-                      color: colors['lightTheme'].primaryTextBlack,
-                    },
-                  ]}
-                  placeholder="Enter your custom message"
-                  onChangeText={(text) => onCustomMessageChange?.(text, part)}
-                  placeholderTextColor={colors['lightTheme'].ashGray}
-                  autoFocus
-                />
-              </View>
-            );
-          }
           return (
             <Text
               key={index}
@@ -70,7 +52,7 @@ export const CampaignTemplateMessageBody: React.FC<
               onPress={() => onMessagePartPress?.(part)}
             >
               {renderTextWithLinks(part)}
-              {needInstruction && isNumeric && ` ${Strings.CLICK_ADD_TEXT} `}
+              {needInstruction && ` ${Strings.CLICK_ADD_TEXT} `}
             </Text>
           );
         } else {
