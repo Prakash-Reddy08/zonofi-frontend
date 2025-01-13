@@ -99,6 +99,7 @@ export const ProductsScreenSearchView: React.FC<
         imageSearchKey?.path ? imageSearchRes : productsList
       }
       isLoading={imageSearchKey?.path ? imageSearchLoading : config?.loading}
+      isPaginatedLoading={pageNo !== 1 && config?.paginatedLoading}
       recordsFound={
         imageSearchKey?.path ? imageSearchCount : productsResponse?.data?.total
       }
@@ -163,6 +164,7 @@ export const ProductsScreenSearchView: React.FC<
         );
       }}
       onEndReached={handleEndReached}
+      onEndReachedThreshold={0.2}
     />
   );
 };

@@ -46,7 +46,11 @@
       gap: 3px;
     }
   }
-
+  &-info-margin {
+    color: #454545;
+    font-weight: 400;
+    font-size: 12px;
+  }
   &-info-price-container {
     display: flex;
     gap: 5px;
