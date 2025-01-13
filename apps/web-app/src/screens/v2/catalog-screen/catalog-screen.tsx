@@ -76,7 +76,7 @@ export const CatalogScreen: React.FC = () => {
         onOpenMediaSearch={onOpenMediaSearch}
         fromSource={fromSource}
         backToCart={backToCart}
-        cartQuantity={orderSummary.totalQuantity}
+        cartQuantity={orderSummary.skuCount}
       />
       {!showSearch && (
         <Categories

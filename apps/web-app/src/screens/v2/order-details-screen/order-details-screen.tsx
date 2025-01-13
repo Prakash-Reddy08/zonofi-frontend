@@ -8,8 +8,11 @@ import {
   OrderStatusTag,
 } from '@zonofi/zono-money-whatsapp-stack';
 import './order-details-screen.scss';
+import { useLocation } from 'react-router-dom';
 
 export const OrderDetailsScreenV2: React.FC = () => {
+  const location = useLocation();
+
   const isCart = location.pathname?.includes('cart');
   const {
     orderDetails,
@@ -30,7 +33,6 @@ export const OrderDetailsScreenV2: React.FC = () => {
     cartAPIResponse,
     error,
   } = useOrderDetailsScreen();
-
   if (error?.show) {
     return (
       <div className="order-details-screen-v2-error-screen font-primary">
@@ -102,6 +104,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
                 showImage={showImage}
                 showPrice={showPrice}
                 showOrderEdit={showOrderEdit}
+                isCart={isCart}
               />
             </div>
           </div>
