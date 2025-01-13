@@ -38,7 +38,6 @@ export type ColumnKey =
 export type PriceListColumnKey =
   | 'name'
   | 'code'
-  | 'type'
   | 'status'
   | 'criteria'
   | 'createdOn'

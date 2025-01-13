@@ -20,6 +20,8 @@ export const ProductDetailsScreen: React.FC = () => {
     onChangeQuantity,
     error,
     isLoading,
+    totalCartItems,
+    hidePrice,
   } = useProductDetails();
 
   if (getProductDetailsResponse?.isLoading) {
@@ -32,8 +34,11 @@ export const ProductDetailsScreen: React.FC = () => {
 
   return (
     <div className="product-details-screen">
-      <ProductGallery images={productDetails?.images} />
-      <ProductDetails productDetails={productDetails} />
+      <ProductGallery
+        images={productDetails?.images}
+        totalCartItems={totalCartItems}
+      />
+      <ProductDetails productDetails={productDetails} hidePrice={hidePrice} />
       <ProductFooter
         productDetails={productDetails}
         onAddToCart={onAddToCart}

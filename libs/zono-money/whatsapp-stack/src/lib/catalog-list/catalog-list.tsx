@@ -11,6 +11,7 @@ import {
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { isNumber } from 'lodash';
 
 interface CatalogListProps {
   products: CatalogListData[];
@@ -62,7 +63,10 @@ export const CatalogList: React.FC<CatalogListProps> = ({
         const discType = item?.promotions?.[0]?.promotionType;
 
         let showStrikeThroughPrice = false;
-
+        let margin = 0;
+        if (item?.ptr && item?.pts) {
+          margin = item.ptr / 100 - item.pts / 100;
+        }
         showStrikeThroughPrice =
           !isNaN(disc) &&
           discType !== 'buy_x_get_y_free' &&
@@ -119,6 +123,11 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                       ) : (
                         getFormattedAmount((item?.pts ?? 0) / 100) ?? 0
                       )}
+                    </span>
+                  )}
+                  {showPrice && isNumber(item?.ptr) && (
+                    <span className="catalog-list-item-info-margin font-primary">
+                      {`Margin: ₹${margin.toFixed(2)}`}
                     </span>
                   )}
                   {item?.promotions && item?.promotions?.length !== 0 && (

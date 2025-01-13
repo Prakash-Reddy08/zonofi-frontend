@@ -281,41 +281,16 @@ export function PriceListTable(props: PriceListStackProps) {
             }),
         },
         filterby: getFilterBy(item),
-        code: (
-          <div
-            onClick={() => {
-              navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
-                state: {
-                  id: item.priceListId,
-                },
-              });
-            }}
-          >
-            <IconWithText
-              title={item.code}
-              iconProps={
-                item.status !== 'Draft'
-                  ? {
-                      text:
-                        item.criteria === configName
-                          ? 'Applied'
-                          : 'Not Apllied',
-                      textColor:
-                        item.criteria === configName ? '#249F6C' : '#8C5E00',
-                      size: 14,
-                      iconName:
-                        item.criteria === configName
-                          ? 'checkcircle'
-                          : 'warning',
-                      iconType: 'antdesign',
-                      iconColor:
-                        item.criteria === configName ? '#249F6C' : '#DA9100',
-                    }
-                  : {}
-              }
-            />
-          </div>
-        ),
+        code: {
+          title: item.code,
+          isHyperLink: true,
+          navigate: () =>
+            navigate(CFA_COMMERCE_APP_ROUTES.EDIT_PRICE_LIST, {
+              state: {
+                id: item.priceListId,
+              },
+            }),
+        },
         type: item.type,
         status: (
           <TexitWithBgColor

@@ -39,7 +39,7 @@ export const useCatalogScreen = () => {
   const isCampaign = location?.pathname?.includes('campaign');
   const fromSource = searchParams.get('source');
   const sourceOrderId = searchParams.get('orderId');
-
+  const hidePrice = searchParams.get('hp');
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
@@ -143,6 +143,7 @@ export const useCatalogScreen = () => {
   ]);
 
   const showPrice = useMemo(() => {
+    if (hidePrice === 'true') return false;
     if (isCampaign) {
       if (getCampaignDetailsResponse?.data?.data?.type !== 'ORDER') {
         return false;
@@ -172,6 +173,7 @@ export const useCatalogScreen = () => {
     productsList,
     getConfigAPIResponse,
     getCampaignDetailsResponse,
+    hidePrice,
   ]);
 
   const showImage = useMemo(() => {
@@ -291,6 +293,9 @@ export const useCatalogScreen = () => {
     //   route += `&campaignType=${getCampaignDetailsResponse?.data?.data?.type}`;
     // }
     let route = WEBROUTES.CART;
+    if (!showPrice) {
+      route += `?hp=true`;
+    }
     navigate(route);
   };
 

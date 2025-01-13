@@ -1,4 +1,10 @@
-import { useAppSelector, useCart } from '@zonofi/zono-money-helpers';
+import {
+  extractDataFromOrder,
+  OrderData,
+  OrderStatusEnum,
+  useAppSelector,
+  useCart,
+} from '@zonofi/zono-money-helpers';
 import {
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
@@ -77,7 +83,7 @@ export const useProductDetails = () => {
     useEditOrderMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
-
+  const hidePrice = searchParams?.get('hp') === 'true';
   const onAddToCart = (item: any) => {
     if (fromSource === 'order' && sourceOrderId) {
       addItemToSubmittedOrderAPI({
@@ -257,5 +263,7 @@ export const useProductDetails = () => {
     onChangeQuantity,
     error,
     isLoading,
+    totalCartItems: cartSummaryAPIResponse?.data?.totalSKUCount,
+    hidePrice,
   };
 };
