@@ -35,10 +35,11 @@ export const useOrderDetailsList = (
         OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
       ].includes(orderDetails?.status as any)
     ) {
+      const orderId = orderDetails?.lines?.find(
+        (i) => i?.productVariantId === productVariantId
+      )?.orderId;
       navigate(
-        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}?hideAddToCart=true${
-          isCart ? '&isCart=true' : ''
-        }`
+        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}?source=order&orderId=${orderId}`
       );
     } else {
       navigate(
