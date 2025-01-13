@@ -22,7 +22,7 @@ export const Settings: React.FC = () => {
   const getSettingsConfig = useAppSelector(getSettingsPreference);
   const selectedErpType = useAppSelector(getSelectedErpType);
   const workspaceId = useAppSelector(getWorkspaceId);
-  console.log('work',workspaceId);
+  console.log('work', workspaceId);
   const companyCode = useAppSelector(getWorkspace)?.code;
   const [loading, setLoading] = useState<boolean>(false);
   const [status, setStatus] = useState('');
@@ -192,9 +192,13 @@ export const Settings: React.FC = () => {
   //     });
   // };`
   const handleCheckConfiguration = () => {
-  
-    const masters = ['CUSTOMER_MASTER', 'PRODUCT_MASTER', 'LEDGER_DETAILS', 'INVOICE_INBOUND'];
-  
+    const masters = [
+      'CUSTOMER_MASTER',
+      'PRODUCT_MASTER',
+      'LEDGER_DETAILS',
+      'INVOICE_INBOUND',
+    ];
+
     Promise.all(
       masters.map((master) =>
         erpColumnMapping({
@@ -206,7 +210,9 @@ export const Settings: React.FC = () => {
       )
     )
       .then((responses) => {
-        const allMapped = responses.every((response) => response?.isMapped === true);
+        const allMapped = responses.every(
+          (response) => response?.isMapped === true
+        );
         setIsAllMapped(allMapped);
       })
       .catch((error) => {
@@ -284,8 +290,8 @@ export const Settings: React.FC = () => {
     <div className="settings">
       {loading ? (
         <div className="page-loading-container">
-        <div className="loading-spinner" />
-      </div>
+          <div className="loading-spinner" />
+        </div>
       ) : (
         <>
           <ToastContainer />
@@ -467,8 +473,10 @@ export const Settings: React.FC = () => {
                       onChange={(e) => onChangeVal('frequency', e.target.value)}
                       disabled={config?.syncType === 'Manual Sync'}
                     >
-                      <option value="15">Every 15 Minutes</option>
+                      <option value="1">Every 1 Minutes</option>
+                      <option value="5">Every 5 Minutes</option>
                       <option value="30">Every 30 Minutes</option>
+                      <option value="45">Every 45 Minutes</option>
                       <option value="60">Every 60 Minutes</option>
                     </select>
                   </div>
