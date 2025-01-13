@@ -73,7 +73,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   }
   const onClickRaiseRequest = () => {
     const encodedMessage = encodeURIComponent(
-      `Hi I have a query related to ${productDetails?.title}`
+      `I have a query related to ${productDetails?.title}`
     );
     if (workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
       window.location.href =

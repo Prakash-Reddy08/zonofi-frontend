@@ -11,6 +11,7 @@ import {
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { isNumber } from 'lodash';
 
 interface CatalogListProps {
   products: CatalogListData[];
@@ -124,7 +125,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                       )}
                     </span>
                   )}
-                  {item?.ptr && (
+                  {showPrice && isNumber(item?.ptr) && (
                     <span className="catalog-list-item-info-margin font-primary">
                       {`Margin: ₹${margin.toFixed(2)}`}
                     </span>

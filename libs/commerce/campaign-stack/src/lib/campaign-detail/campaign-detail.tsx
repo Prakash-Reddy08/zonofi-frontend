@@ -62,6 +62,8 @@ export const CampaignDetail = () => {
     getCampaignDetails,
     setIsDetailsUpdated,
     isDetailsUpdated,
+    isScheduled,
+    setIsScheduled,
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -126,10 +128,13 @@ export const CampaignDetail = () => {
       )}
       {isDetailsUpdated && (
         <CampaignLatestInfoToast
-          message={`You've updated the campaign details! Ready to publish the changes to everyone?`}
+          message={`You've updated the campaign details!${
+            isScheduled ? '' : 'Ready to publish the changes to everyone?'
+          } `}
           onClickAction={() => {
             onClickPublish(true, [], 'details');
           }}
+          showButton={!isScheduled}
         />
       )}
 
@@ -335,6 +340,7 @@ export const CampaignDetail = () => {
         setRecentAddedCustomerIds={setRecentAddedCustomerIds}
         setRecentAddedProductIds={setRecentAddedProductIds}
         setIsDetailsUpdated={setIsDetailsUpdated}
+        setIsScheduled={setIsScheduled}
       />
       <WarningModal
         open={warningModal?.open}
