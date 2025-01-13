@@ -263,6 +263,6 @@ export const useProductDetails = () => {
     onChangeQuantity,
     error,
     isLoading,
-    totalCartItems: cartSummaryAPIResponse?.data?.totalItemsCount,
+    totalCartItems: cartSummaryAPIResponse?.data?.totalSKUCount,
   };
 };
