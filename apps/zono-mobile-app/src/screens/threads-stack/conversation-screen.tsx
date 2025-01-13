@@ -85,12 +85,17 @@ export const ConversationScreen: React.FC<
     dispatch(updateShowLoader(false));
   };
 
-  const { issueByDistributor } = useCreateIssueThread(
-    envelope as MessageEnvelope,
-    (id = '') => {
+  const onIssueThreadCreateSuccess = React.useCallback(
+    (id: string = '') => {
       prevChannelIdRef.current = channelId;
       dispatch(updateCurrentChannel(id));
-    }
+    },
+    [channelId]
+  );
+
+  const { issueByDistributor } = useCreateIssueThread(
+    envelope as MessageEnvelope,
+    onIssueThreadCreateSuccess
   );
 
   const onGoBack = React.useCallback(() => {
@@ -286,7 +291,6 @@ export const ConversationScreen: React.FC<
         loggedInUser === InviteUserType.DISTRIBUTOR
           ? distributorIssueAction()
           : ref?.current?.onCreateIssue();
-        prevChannelIdRef.current = channelId;
         break;
       case 'download_invoice':
         ref?.current?.onDownloadInvoice();
@@ -357,10 +361,7 @@ export const ConversationScreen: React.FC<
           navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
         }}
         onCheckin={isSales && onCheckin}
-        navigateToIssueThread={(threadId) => {
-          prevChannelIdRef.current = channelId;
-          dispatch(updateCurrentChannel(threadId));
-        }}
+        navigateToIssueThread={onIssueThreadCreateSuccess}
         issueThreadId={route.params?.id}
         headerRightSection={[
           ...(isCustomerThread
@@ -373,6 +374,7 @@ export const ConversationScreen: React.FC<
         action={action}
         envelope={envelope as MessageEnvelope}
         navigation={navigation}
+        onIssueThreadCreateSuccess={onIssueThreadCreateSuccess}
       />
     </>
   );
