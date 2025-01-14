@@ -314,7 +314,9 @@ export const ChatDrawerForSendTemplate: React.FC<
             text: inputValues[nameNumberKey],
           });
       });
-    const templateData: TemplateFormat = {
+      console.log(selectedTemplate, parameterData, 'selectedTemplate ========================>');
+      
+    let templateData: TemplateFormat = {
       name: selectedTemplate,
       components: {
         body: {
@@ -326,6 +328,24 @@ export const ChatDrawerForSendTemplate: React.FC<
       },
     };
 
+    if(selectedTemplate === 'custom_kyc_test'){
+      templateData = {
+        ...templateData,
+        components: {
+          ...templateData.components,
+          button:  {
+            sub_type: "url",
+          index: "0",
+          parameters: [
+              {
+                  type: "text",
+                  text: "kyc"
+              }
+          ]
+        }
+      }
+    }
+  }
     const textData = getTemplatesResponse?.data
       ?.find((item) => item?.name === selectedTemplate)
       ?.components?.[0]?.text?.split(/(\{\{\d+\}\})/)
