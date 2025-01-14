@@ -64,8 +64,8 @@ export const CatalogScreen: React.FC = () => {
   const [listView, setListView] = React.useState<boolean>(false);
 
   const handleView = () => {
-    setListView(prev => !prev);
-  }
+    setListView((prev) => !prev);
+  };
 
   return (
     <div className="catalog-screen-v2">
@@ -85,93 +85,98 @@ export const CatalogScreen: React.FC = () => {
         handleView={handleView}
         listView={listView}
       />
-          <Categories
-            categories={categories}
-            selectedCategories={selectedCategories}
-            setCategories={setCategories}
-            setSelectedCategories={setSelectedCategories}
-            onClickCategory={onClickCategory}
+      <Categories
+        categories={categories}
+        selectedCategories={selectedCategories}
+        setCategories={setCategories}
+        setSelectedCategories={setSelectedCategories}
+        onClickCategory={onClickCategory}
+      />
+      {error?.show && (
+        <div className="catalog-screen-v2-error-section font-primary">
+          <h2 className=" font-primary">{error?.code}</h2>
+          <span className="font-primary-semibold">{error?.message}</span>
+        </div>
+      )}
+      {isCatalogueLoading ? (
+        <div className="catalog-screen-v2-loading">
+          <LoadingSpinner />
+        </div>
+      ) : productsList?.length !== 0 ? (
+        <>
+          <div
+            className={`catalog-list${listView ? '-grid' : ''}`}
+            onTouchMove={onScroll}
+          >
+            <CatalogList
+              products={productsList}
+              onIncrement={onIncrement}
+              onDecrement={onDecrement}
+              onAddToCart={onAddToCart}
+              onDelete={onDelete}
+              onChangeQuantity={onChangeQuantity}
+              showImage={showImage}
+              showPrice={showPrice}
+              listView={listView}
+            />
+            <div ref={lastItemRef} className="lastItemRef" />
+          </div>
+          {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
+            <div className="catalog-screen-v2-list-loading font-primary">
+              <LoadingSpinner size={'small'} />
+              Loading...
+            </div>
+          )}
+        </>
+      ) : error?.show ? null : (
+        <div className="catalog-screen-v2-loading">
+          <LoadingSpinner />
+        </div>
+      )}
+      {/* main section end  */}
+      {/* footer section start */}
+      {showToastError?.show && (
+        <div className="catalog-screen-v2-toast-error font-primary">
+          <span>{showToastError?.message}</span>
+          <img
+            src={SVGS.XCircle}
+            alt="toastXCircle-X"
+            onClick={() =>
+              setShowToastError({
+                show: false,
+                message: '',
+              })
+            }
           />
-          {error?.show && (
-            <div className="catalog-screen-v2-error-section font-primary">
-              <h2 className=" font-primary">{error?.code}</h2>
-              <span className="font-primary-semibold">{error?.message}</span>
-            </div>
-          )}
-          {isCatalogueLoading ? (
-            <div className="catalog-screen-v2-loading">
-              <LoadingSpinner />
-            </div>
-          ) : productsList?.length !== 0 ? (
-            <>
-              <div className="catalog-list" onTouchMove={onScroll}>
-                <CatalogList
-                  products={productsList}
-                  onIncrement={onIncrement}
-                  onDecrement={onDecrement}
-                  onAddToCart={onAddToCart}
-                  onDelete={onDelete}
-                  onChangeQuantity={onChangeQuantity}
-                  showImage={showImage}
-                  showPrice={showPrice}
-                  listView={listView}
-                />
-                <div ref={lastItemRef} className="lastItemRef" />
+        </div>
+      )}
+      {!cartAPIResponse?.isLoading &&
+        cartAPIResponse?.isSuccess &&
+        !isCatalogueLoading &&
+        !isUndefined(orderSummary?.skuCount) &&
+        orderSummary?.skuCount !== 0 &&
+        !fromSource && (
+          <div className="catalog-screen-v2-footer-container font-primary-semibold">
+            <div className="catalog-screen-v2-footer-popup">
+              <div className="catalog-screen-v2-footer-popup-left">
+                <span>{`${orderSummary?.skuCount} Items - ${orderSummary?.totalQuantity} Qty`}</span>
               </div>
-              {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
-                <div className="catalog-screen-v2-list-loading font-primary">
-                  <LoadingSpinner size={'small'} />
-                  Loading...
-                </div>
-              )}
-            </>
-          ) : error?.show ? null : (
-            <div className="catalog-screen-v2-loading">
-              <LoadingSpinner />
-            </div>
-          )}
-          {/* main section end  */}
-          {/* footer section start */}
-          {showToastError?.show && (
-            <div className="catalog-screen-v2-toast-error font-primary">
-              <span>{showToastError?.message}</span>
-              <img
-                src={SVGS.XCircle}
-                alt="toastXCircle-X"
-                onClick={() =>
-                  setShowToastError({
-                    show: false,
-                    message: '',
-                  })
-                }
-              />
-            </div>
-          )}
-          {!cartAPIResponse?.isLoading &&
-            cartAPIResponse?.isSuccess &&
-            !isCatalogueLoading &&
-            !isUndefined(orderSummary?.skuCount) &&
-            orderSummary?.skuCount !== 0 &&
-            !fromSource && (
-              <div className="catalog-screen-v2-footer-container font-primary-semibold">
-                <div className="catalog-screen-v2-footer-popup">
-                  <div className="catalog-screen-v2-footer-popup-left">
-                    <span>{`${orderSummary?.skuCount} Items - ${orderSummary?.totalQuantity} Qty`}</span>
-                  </div>
-                  <div
-                    className="catalog-screen-v2-footer-popup-right"
-                    onClick={onSuccess}
-                  >
-                    <span>Go To Cart</span>
-                    <img
-                      src={SVGS.LeftArrowWhite}
-                      alt="checkout-footer"
-                      className="catalog-screen-v2-footer-popup-right-arrow"
-                    />
-                  </div>
+              <div
+                className="catalog-screen-v2-footer-popup-right"
+                onClick={onSuccess}
+              >
+                <span>Go To Cart</span>
+                <div style={{ "width": "28px", "height": "28px" }}>
+                  <img
+                    src={SVGS.LeftArrowWhite}
+                    alt="checkout-footer"
+                    className="catalog-screen-v2-footer-popup-right-arrow"
+                  />
                 </div>
               </div>
-            )}
+            </div>
+          </div>
+        )}
     </div>
   );
 };
