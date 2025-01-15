@@ -14,17 +14,17 @@ import {
   colors,
   Strings,
   globalStyles,
+  ZONOAPPROUTES,
   GradientButton,
   HeaderWithSteps,
+  useGetHeaderText,
   InputKeyboardType,
   CreateCampaignType,
   CampaignTrackingCTWA,
   CampaignStackNavProps,
   CampaignTemplateBuilder,
   TemplateComponentTypeEnum,
-  ZONOAPPROUTES,
   CampaignHighlightOptionModal,
-  useGetHeaderText,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import { valueRequired } from '@zonofi/common';
@@ -396,12 +396,12 @@ export const CreateCampaignViaTemplate: React.FC<
         />
       </View>
 
-      {states.modalOpen && (
-        <CampaignHighlightOptionModal
-          highlightedMessageOptionData={highlightedMessageData}
-          onHighlightedOptionUpdate={onHighlightedDataUpdate}
-        />
-      )}
+      <CampaignHighlightOptionModal
+        highlightedMessageOptionData={highlightedMessageData}
+        onHighlightedOptionUpdate={onHighlightedDataUpdate}
+        modalVisible={states.modalOpen}
+        onRequestClose={closeModal}
+      />
     </View>
   );
 };
