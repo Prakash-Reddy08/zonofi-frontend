@@ -32,6 +32,7 @@ export const CreateIssueModal = forwardRef(
 
     const onCloseModal = () => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+      setSelectedIds([]);
       setLoader(false);
       //@ts-ignore
       ref.current.dismiss();
