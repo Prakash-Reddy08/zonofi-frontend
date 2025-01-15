@@ -693,8 +693,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             fontColor={'#B27800'}
           />
         ),
-        currentPrice: getFormattedAmount(Number(item?.sellingPrice)),
-        sellingPrice: (
+        sellingPrice: getFormattedAmount(Number(item?.sellingPrice)),
+        sellingPriceInput: (
           <InputText
             key={index}
             name={'sellingPrice'}
@@ -710,7 +710,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               setActiveInputType(undefined);
               handleInputChange(item?.id.toString(), 'price', value, item);
             }}
-            value={modifiedItem.price || (Number(modifiedItem?.sellingPrice && modifiedItem?.isModified) > 0 ? modifiedItem?.sellingPrice : '') || ''}
+            value={modifiedItem.sellingPrice || (Number(modifiedItem?.sellingPrice && modifiedItem?.isModified) > 0 ? modifiedItem?.sellingPrice : '') || ''}
             startAdornment={<RupeeSymbol />}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
@@ -720,6 +720,37 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               setActiveRow(index);
               setActiveInputType('price');
             }}
+            inputFieldProps={{
+              autoComplete: 'off',
+            }}
+          />
+        ),
+        marginPriceInput: (
+          <InputText
+            key={`${index}-marginPriceInput`}
+            name={'ptr'}
+            placeholder={'Enter'}
+            type='number'
+            // error={
+            //   !getUpdatePriceListValue() &&
+            //   modifiedItem.ptr !== '' &&
+            //   modifiedItem.price === ''
+            // }
+            onBlur={(value) => {
+              setActiveRow(-1);
+              setActiveInputType(undefined);
+              handleInputChange(item?.id.toString(), 'ptr', value, item);
+            }}
+            value={modifiedItem.marginPrice}
+            startAdornment={<RupeeSymbol />}
+            // onKeyDown={(e, value) =>
+            //   keyboardHandler(index, e, 'price', value, item)
+            // }
+            // focusInput={activeRow === index && activeInputType === 'price'}
+            // onFocus={() => {
+            //   setActiveRow(index);
+            //   setActiveInputType('price');
+            // }}
             inputFieldProps={{
               autoComplete: 'off',
             }}
