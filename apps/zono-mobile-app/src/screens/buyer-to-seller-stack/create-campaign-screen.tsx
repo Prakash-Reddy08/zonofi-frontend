@@ -39,7 +39,7 @@ const imagePickerConfig = {
 export const CreateCampaignScreen: React.FC<
   BuyerToSellerStackNavProps<'CreateCampaignScreen'>
 > = ({ navigation, route }) => {
-  const { isNewCampaign } = route?.params;
+  const { isNewCampaign } = route?.params ?? {};
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
   const workspaceId = useAppSelector(getWorkspaceId) || '';

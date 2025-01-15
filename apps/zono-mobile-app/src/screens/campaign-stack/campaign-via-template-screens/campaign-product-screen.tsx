@@ -7,6 +7,7 @@ import {
   ProductVariants,
   getCurrentChannel,
   updateSelectedIds,
+  clearAppliedFilter,
   updateCampaignsProductData,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -17,6 +18,7 @@ import {
   ACTUAL_WIDTH,
   ACTUAL_HEIGHT,
   usePagination,
+  ZONOAPPROUTES,
   getMetricValue,
   EmptyStateView,
   HeaderWithSteps,
@@ -49,15 +51,16 @@ export const CampaignProductScreen: React.FC<
     navigation.goBack();
   };
 
+  useEffect(() => {
+    dispatch(clearAppliedFilter());
+    resetPageNo();
+  }, []);
+
   const { productsResponse } = useGetProductsList({
     pageNo: pageNo,
     resetPageNo: resetPageNo,
     customerId: customerId,
   });
-
-  useEffect(() => {
-    resetPageNo();
-  }, []);
 
   useEffect(() => {
     if (
@@ -81,21 +84,22 @@ export const CampaignProductScreen: React.FC<
     }
   }, [productsResponse, config]);
 
+  useEffect(() => {
+    paginate(productsResponse, productsResponse?.data?.products, () => {});
+  }, [productsResponse]);
+
   const handleEndReached = () => {
     if (!isEmpty(productsResponse?.data?.products)) {
       nextPage();
     }
   };
 
-  useEffect(() => {
-    paginate(productsResponse, productsResponse?.data?.products, () => {});
-  }, [productsResponse]);
-
   const onContinuePress = () => {
     const selectedProducts = productsList.filter((product) =>
       selectedProductIds.includes(product.id)
     );
     dispatch(updateCampaignsProductData(selectedProducts));
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_CUSTOMER_SCREEN);
   };
 
   return (
