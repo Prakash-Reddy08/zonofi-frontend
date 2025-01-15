@@ -345,7 +345,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   ? colors['lightTheme'].brandiesBlue
                   : colors['lightTheme'].textSecondaryGRey
               }
-              size={18}
+              size={20}
             />
           </View>
         )}
