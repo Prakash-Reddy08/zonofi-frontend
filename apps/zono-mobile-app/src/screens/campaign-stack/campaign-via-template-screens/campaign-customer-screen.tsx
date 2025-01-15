@@ -121,11 +121,7 @@ export const CampaignCustomerScreen: React.FC<
       nextPage();
     }
   };
-
-  const onCustomerPress = (id: string) => {
-    dispatch(updatedBuyerSelectedIds(id));
-  };
-
+  
   const onContinuePress = () => {};
 
   return (
@@ -159,7 +155,9 @@ export const CampaignCustomerScreen: React.FC<
                 item={item}
                 index={index}
                 datalength={customerList?.length}
-                onCustomerPress={onCustomerPress}
+                onCustomerPress={(id: string) =>
+                  dispatch(updatedBuyerSelectedIds(id))
+                }
                 showSelection
                 needTopRadius
               />
