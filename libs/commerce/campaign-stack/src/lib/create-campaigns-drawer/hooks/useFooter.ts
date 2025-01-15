@@ -53,7 +53,7 @@ export const useFooter = (props: FooterProps) => {
         return (
           !campaignData?.scheduleEnable ||
           (!_.isEmpty(campaignData?.startDate) &&
-          !_.isEmpty(campaignData?.startTime) &&
+            !_.isEmpty(campaignData?.startTime) &&
             _.isEmpty(campaignData?.dateError))
         );
       default:
@@ -65,9 +65,9 @@ export const useFooter = (props: FooterProps) => {
     actionType === CampaignActionType.CAMPAIGN_EDIT
       ? _.isEmpty(campaignData?.campaignName) ||
         _.isEmpty(campaignData?.campaignDescription) ||
-        _.isEmpty(campaignData?.startTime) ||
-        _.isEmpty(campaignData?.startDate) ||
-        !_.isEmpty(campaignData?.dateError) ||
+        (campaignData?.scheduleEnable &&
+          (_.isEmpty(campaignData?.startDate) ||
+            _.isEmpty(campaignData?.startTime)))  ||
         campaignData?.messages?.some((x) => _.isEmpty(x?.value)) ||
         (campaignData?.whatsAddEnabled
           ? _.isEmpty(campaignData?.postId) || _.isEmpty(campaignData?.AddId)

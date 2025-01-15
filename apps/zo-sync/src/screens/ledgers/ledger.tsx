@@ -365,7 +365,7 @@ export const Ledger: React.FC = () => {
       workspaceId,
       params: {
         pageNo: currentPage,
-        pageSize: 10,
+        pageSize: 100,
         ...(erpSystemCode && { erpSystemCode }),
       },
     })
@@ -586,10 +586,10 @@ export const Ledger: React.FC = () => {
               <tr>
                 <th style={{ paddingLeft: '20px' }}>S.No</th>
                 <th>Transaction Ref No</th>
-                <th>Customer Name</th>
+                <th>Customer Firm Name</th>
                 <th>Payment Date</th>
-                <th>Payment Id</th>
-                <th>Amount Paid</th>
+                <th>Doc Number</th>
+                <th>Transaction Amount</th>
                 <th>Transaction Type</th>
                 <th>Status</th>
               </tr>

@@ -1,7 +1,6 @@
 import { dispatch, updateTabsCurrentIndex } from '@zonofi/seller-rtk-store';
 import React, { forwardRef, Ref } from 'react';
 import {
-  LayoutChangeEvent,
   Pressable,
   ScrollView,
   StyleProp,
@@ -9,31 +8,25 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import {
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
 import { Text } from '../common';
-import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH } from '../constants';
+import { colors, globalStyles } from '../styles';
 
 const MAX_TAB_WIDTH = 150;
 
 interface TabBarProps {
   texts: string[];
-  onTabSliderChange: <T>(arg: T) => void;
   slideTextColor?: string;
   sliderTextColor?: string;
   containerStyle?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
-  onTabSlidingIndex?: (index: number) => void;
   currScreenName: string;
-  activeTabHandle?: (index: number) => void;
+  activeTabIndex?: number;
+  activeTabHandle?: (index: number, isUpdateTabViewScroll?: boolean) => void;
 }
 
 interface TabBarRefObject {
-  getXCoordinates: () => number[];
-  onTabTriggerAction: (index: number) => void;
+  onTabScroll: (index: number) => void;
 }
 export const TabBar = forwardRef(
   (props: TabBarProps, ref: Ref<TabBarRefObject>) => {
@@ -43,26 +36,19 @@ export const TabBar = forwardRef(
       sliderTextColor = colors['lightTheme'].textPrimary,
       textStyle = globalStyles.ttHovesMedium16,
       containerStyle = [],
-      onTabSlidingIndex,
       currScreenName,
       activeTabHandle,
+      activeTabIndex = 0,
     } = props;
-    const sharedValue = useSharedValue(0);
 
     React.useImperativeHandle(ref, () => ({
-      getXCoordinates,
-      onTabTriggerAction,
+      onTabScroll,
     }));
-
-    const getXCoordinates = () => {
-      const xCoordinates = textXCoordinates.map((val) => val.x);
-      return xCoordinates;
-    };
 
     const pressableRef = React.useRef<View>(null);
     const tabBarRef = React.useRef<ScrollView>(null);
 
-    const scrollToTab = (tabIndex: number) => {
+    const onTabScroll = (tabIndex: number) => {
       const screenWidth = ACTUAL_WIDTH;
 
       // Get tab width dynamically (you may adjust this value depending on the tab width)
@@ -87,51 +73,19 @@ export const TabBar = forwardRef(
       }
     };
 
-    const [currentIndex, setCurrentIndex] = React.useState(0);
-    const [textXCoordinates, setTextXCoordinates] = React.useState(
-      texts.map(() => {
-        return { x: 1, width: 0 };
-      })
-    );
-
-    const onTabTriggerAction = (index: number) => {
-      setCurrentIndex(index);
-      scrollToTab(index);
-    };
-
-    const onLayout = (event: LayoutChangeEvent, index: number) => {
-      if (event.nativeEvent.layout.x !== textXCoordinates[index].x) {
-        const newTemp1 = {
-          x: event.nativeEvent.layout.x,
-          width: event.nativeEvent.layout.width + 5,
-        };
-        setTextXCoordinates((prevCoordinates) => {
-          const newTemp = [...prevCoordinates];
-          newTemp[index] = { ...newTemp1 };
-          return newTemp;
-        });
-      }
-    };
-
-    const onTabPressAnimate = (index: number) => {
-      const xCoordinate = textXCoordinates[index].x;
-      sharedValue.value = withSpring(xCoordinate, {
-        mass: 0.5,
-      });
-
-      onTabTriggerAction(index);
-      onTabSlidingIndex?.(index);
-      activeTabHandle?.(index);
+    const onTabPress = (index: number) => {
+      onTabScroll(index);
+      activeTabHandle?.(index, true);
     };
 
     React.useEffect(() => {
       dispatch(
         updateTabsCurrentIndex({
-          currIndex: currentIndex,
+          currIndex: activeTabIndex,
           screen: currScreenName,
         })
       );
-    }, [currentIndex]);
+    }, [activeTabIndex]);
 
     return (
       <ScrollView
@@ -141,7 +95,6 @@ export const TabBar = forwardRef(
           globalStyles.flexRow,
           globalStyles.pH12,
           globalStyles.gap16,
-          // globalStyles.pT4,
           globalStyles.borderBWith1,
           {
             borderBottomColor: colors['lightTheme'].background,
@@ -155,11 +108,8 @@ export const TabBar = forwardRef(
           <Pressable
             ref={pressableRef}
             key={Math.random() * index}
-            onLayout={(event) => {
-              onLayout(event, index);
-            }}
             onPress={() => {
-              onTabPressAnimate(index);
+              onTabPress(index);
             }}
             style={[
               globalStyles.pH8,
@@ -167,7 +117,7 @@ export const TabBar = forwardRef(
               {
                 borderBottomWidth: 2,
                 borderBottomColor:
-                  index === currentIndex ? sliderTextColor : 'transparent',
+                  index === activeTabIndex ? sliderTextColor : 'transparent',
               },
             ]}
           >
@@ -175,7 +125,7 @@ export const TabBar = forwardRef(
               style={[
                 {
                   color:
-                    index === currentIndex ? sliderTextColor : slideTextColor,
+                    index === activeTabIndex ? sliderTextColor : slideTextColor,
                 },
                 textStyle,
               ]}
