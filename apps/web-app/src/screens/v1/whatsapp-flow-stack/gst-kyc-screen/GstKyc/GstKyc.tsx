@@ -222,7 +222,10 @@ export const GstKyc = ({
                   }}
                   value={gstFormData?.GstInNo}
                   onChange={(e) => {
-                    handleInputFiled('GstInNo', e.target.value);
+                    const input = e.target.value;
+                    if (input.length <= 15) {
+                      handleInputFiled('GstInNo', e.target.value);
+                    }
                   }}
                   style={{
                     display: 'flex',
@@ -394,7 +397,10 @@ export const GstKyc = ({
                   }}
                   value={gstFormData?.phoneNo}
                   onChange={(e) => {
-                    handleInputFiled('name', e.target.value);
+                    const input = e.target.value.replace(/\D/g, '');
+                    if (input.length <= 10) {
+                      handleInputFiled('phoneNo', input);
+                    }
                   }}
                   className="comms-font-size-regular input"
                   placeholder="Enter "
@@ -488,7 +494,10 @@ export const GstKyc = ({
                 }}
                 value={gstFormData?.AadharNo}
                 onChange={(e) => {
-                  handleInputFiled('AadharNo', e.target.value);
+                  const input = e.target.value.replace(/\D/g, '');
+                  if (input.length <= 12) {
+                    handleInputFiled('AadharNo', input);
+                  }
                 }}
                 onBlur={(e) => {
                   const parentElement = e.target.parentNode as HTMLElement;
@@ -538,7 +547,10 @@ export const GstKyc = ({
                 }}
                 value={gstFormData?.PanCard}
                 onChange={(e) => {
-                  handleInputFiled('PanCard', e.target.value);
+                  const input = e.target.value.toUpperCase();
+                  if (input.length <= 10) {
+                    handleInputFiled('PanCard', input);
+                  }
                 }}
                 style={{
                   display: 'flex',
