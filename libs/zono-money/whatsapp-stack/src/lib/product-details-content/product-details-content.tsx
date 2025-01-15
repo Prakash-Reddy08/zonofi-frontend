@@ -91,31 +91,13 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
             {!hidePrice && isPtrGraterThanOne && (
               <div className="details-row-top">
                 <div className="font-primary price-container">
-                  <span
-                    className="font-primary price-category"
-                    style={{
-                      color: '#8c8c8c',
-                      fontWeight: 400,
-                      fontSize: '12px',
-                    }}
-                  >
-                    PTR
-                  </span>
+                  <span className="font-primary price-category">PTR</span>
                   <span className="value font-primary-semibold">
                     ₹ {productDetails.details.ptr}
                   </span>
                 </div>
                 <div className="price-container">
-                  <span
-                    className="font-primary price-category"
-                    style={{
-                      color: '#8c8c8c',
-                      fontWeight: 400,
-                      fontSize: '12px',
-                    }}
-                  >
-                    Margin
-                  </span>
+                  <span className="font-primary price-category">Margin</span>
                   <span className="value font-primary-semibold">
                     ₹ {productDetails.details.margin}
                   </span>
@@ -124,16 +106,7 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
             )}
             <div className="details-row-bottom">
               <div className="price-container">
-                <span
-                  className="font-primary price-category"
-                  style={{
-                    color: '#8c8c8c',
-                    fontWeight: 400,
-                    fontSize: '12px',
-                  }}
-                >
-                  MOQ
-                </span>
+                <span className="font-primary price-category">MOQ</span>
                 <span className="value font-primary-semibold">
                   ₹ {productDetails.details.moq}
                 </span>

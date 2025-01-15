@@ -16,7 +16,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
-export interface ProductDetails {
+interface ProductDetails {
   title: string;
   price: number;
   tags: ProductVariantCategory[];
@@ -63,6 +63,7 @@ export const useProductDetails = () => {
     itemInCart: undefined,
     productVariantId: 0,
   });
+  const [addedToCart, setAddedToCart] = useState(false);
   const {
     callCartAPI,
     cartAPIResponse,
@@ -272,8 +273,14 @@ export const useProductDetails = () => {
     }
   }, [fetchOrderDetailAPIResponse]);
 
-  console.log('productDetails: ', productDetails);
-
+  useEffect(() => {
+    if (addToCartAPIResponse?.isSuccess) {
+      setAddedToCart(true);
+      setTimeout(() => {
+        setAddedToCart(false);
+      }, 2000);
+    }
+  }, [addToCartAPIResponse]);
   return {
     productVariantId,
     productDetails,
@@ -287,6 +294,6 @@ export const useProductDetails = () => {
     isLoading,
     totalCartItems: cartSummaryAPIResponse?.data?.totalSKUCount,
     hidePrice,
-    addToCartAPIResponse,
+    addedToCart,
   };
 };
