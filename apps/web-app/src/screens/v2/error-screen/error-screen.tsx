@@ -30,10 +30,10 @@ export const ErrorScreenV2: React.FC = () => {
         <div className="error-content-body">
           <div className="error-content-body-message">
             <div className="font-primary-semibold error-content-body-message-header">
-              Login Link Expired
+              Link Expired
             </div>
             <div className="font-primary error-content-body-message-description">
-              The link expires after 24 hours. To get a fresh link, please
+              Link is valid for 24 hours only. To get a fresh link, please
               message us again on WhatsApp.
             </div>
           </div>

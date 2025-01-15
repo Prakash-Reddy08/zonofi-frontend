@@ -40,3 +40,4 @@ export * from './bulk-ledger-upload-config';
 export * from './bulk-invoice-upload-config';
 export * from './scheduler.config';
 export * from './reports';
+export * from './price-product-list-config2';

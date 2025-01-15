@@ -30,15 +30,11 @@ interface LatestOrderCardProps {
   onPress?: (orderId: string, customerId?: string) => void;
   onLatestPress?: () => void;
   isLoading?: boolean;
-  onDownloadPress?: () => void;
-  showShadow?: boolean;
   containerStyles?: StyleProp<ViewStyle>;
-  isShowCustomerName?: boolean;
   isSelectable?: boolean;
   selectedIds?: string[];
 }
 
-const ICON_SIZE = 15;
 const TAGS_SHOW_COUNT = 3;
 const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   orderItem,
@@ -46,29 +42,19 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   onPress,
   onLatestPress,
   isLoading = false,
-  onDownloadPress,
-  showShadow = true,
   containerStyles = [],
-  isShowCustomerName = false,
   isSelectable = false,
   selectedIds = [],
 }) => {
-  const svgTopPadding = isLatest ? [globalStyles.mT4] : [];
-
-  const svgPadding = isLatest
-    ? [globalStyles.pH18, globalStyles.pV8, globalStyles.pB18]
-    : [globalStyles.pB14];
-
-  const lastSection = isLatest
-    ? [globalStyles.pH20, globalStyles.pV18]
-    : [globalStyles.pV2, globalStyles.pT16];
-
   const importSource =
     orderItem?.userType === Strings.UPC_SALES
       ? getImportSource(Strings.UPC_SALES, FileTypeEnum.ORDER)
-      : getImportSource(orderItem?.poFile?.importSource, FileTypeEnum.ORDER);
+      : getImportSource(
+          orderItem?.poFile?.importSource || '',
+          FileTypeEnum.ORDER
+        );
 
-  const orderStyle = getOrderStyle(orderItem?.status);
+  const orderStyle = getOrderStyle(orderItem?.status || '');
   const orderLineText = React.useMemo(() => {
     const orderDate = moment(orderItem?.documentDate).format('Do MMM');
     let temp = '';
