@@ -11,8 +11,6 @@ import { useCatalogScreen } from './hooks/useCatalogScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useLocation } from 'react-router-dom';
 import { isUndefined } from 'lodash';
-import { getSearchKey } from '../../../../../../libs/seller/rtk-store/src/lib/filter/slice';
-
 export const CatalogScreen: React.FC = () => {
   const location = useLocation();
 
@@ -60,13 +58,9 @@ export const CatalogScreen: React.FC = () => {
     showImage,
     showPrice,
     cartAPIResponse,
+    listView,
+    handleView
   } = useCatalogScreen();
-
-  const [listView, setListView] = React.useState<boolean>(false);
-
-  const handleView = () => {
-    setListView((prev) => !prev);
-  };
 
   return (
     <div className="catalog-screen-v2">
@@ -172,6 +166,7 @@ export const CatalogScreen: React.FC = () => {
                 <img
                   src={SVGS.LeftArrowWhite}
                   className="catalog-screen-v2-footer-popup-right-arrow"
+                  alt="go-to-cart-arrow"
                 />
               </div>
             </div>
