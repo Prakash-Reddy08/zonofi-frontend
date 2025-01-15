@@ -100,7 +100,7 @@ export const CreateCampaignViaTemplate: React.FC<
     mediafile: null,
     isEnabled: false,
   });
-  
+
   const [bodyPartKeysData, setBodyPartKeysData] = useState<
     {
       key: string;

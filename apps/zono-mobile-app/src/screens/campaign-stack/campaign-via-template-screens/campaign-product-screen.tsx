@@ -1,32 +1,32 @@
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
-  ProductVariants,
   dispatch,
-  getCurrentChannel,
   getSelectedIds,
-  removeSelectedIds,
-  updateSelectedIds,
   useAppSelector,
+  ProductVariants,
+  getCurrentChannel,
+  updateSelectedIds,
+  updateCampaignsProductData,
 } from '@zonofi/seller-rtk-store';
 import {
-  ACTUAL_HEIGHT,
+  SVGS,
+  colors,
+  Strings,
+  globalStyles,
   ACTUAL_WIDTH,
-  CampaignStackNavProps,
+  ACTUAL_HEIGHT,
+  usePagination,
+  getMetricValue,
   EmptyStateView,
   HeaderWithSteps,
   NextActionButton,
   ProductsInfoCard,
-  SVGS,
-  Strings,
-  colors,
-  getMetricValue,
-  globalStyles,
   useGetHeaderText,
   useGetProductsList,
-  usePagination,
+  CampaignStackNavProps,
 } from '@zonofi/zono-app';
 import { isEmpty, startCase } from 'lodash';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
@@ -36,7 +36,7 @@ export const CampaignProductScreen: React.FC<
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   const channel = useAppSelector(getCurrentChannel);
-  const selectedProduct = useAppSelector(getSelectedIds);
+  const selectedProductIds = useAppSelector(getSelectedIds);
   const subHeaderText = useGetHeaderText().subHeaderText;
 
   const { channelName, customerId } = channel || {};
@@ -57,9 +57,6 @@ export const CampaignProductScreen: React.FC<
 
   useEffect(() => {
     resetPageNo();
-    return () => {
-      dispatch(removeSelectedIds());
-    };
   }, []);
 
   useEffect(() => {
@@ -94,7 +91,12 @@ export const CampaignProductScreen: React.FC<
     paginate(productsResponse, productsResponse?.data?.products, () => {});
   }, [productsResponse]);
 
-  const onContinuePress = () => {};
+  const onContinuePress = () => {
+    const selectedProducts = productsList.filter((product) =>
+      selectedProductIds.includes(product.id)
+    );
+    dispatch(updateCampaignsProductData(selectedProducts));
+  };
 
   return (
     <View
@@ -161,13 +163,13 @@ export const CampaignProductScreen: React.FC<
           />
         )}
       </View>
-      {selectedProduct?.length > 0 && (
+      {selectedProductIds?.length > 0 && (
         <View style={[globalStyles.pB16]}>
           <NextActionButton
             rightActionText={Strings.CONTINUE}
-            leftText={`${getMetricValue(selectedProduct?.length)} ${startCase(
-              Strings.SELELCTED
-            )}`}
+            leftText={`${getMetricValue(
+              selectedProductIds?.length
+            )} ${startCase(Strings.SELELCTED)}`}
             onNextActionPress={onContinuePress}
             showLoader={false}
           />
