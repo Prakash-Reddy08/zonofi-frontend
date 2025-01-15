@@ -106,6 +106,8 @@ import ActiveIcon from './svgs/activeTick.svg';
 import InactiveIcon from './svgs/InactiveTick.svg';
 import SuccessfulKycMsgIcon from './svgs/successfulKycIcon.svg';
 import WarningRed from './svgs/warning-red.svg';
+import ErrorScreenImageV2 from './svgs/error-screen-v2.svg';
+import Restricted from './svgs/restricted.svg';
 import ListView from './svgs/list_view.svg';
 import GridView from './svgs/grid_view.svg';
 
@@ -213,6 +215,8 @@ export const SVGS = {
   ActiveIcon,
   SuccessfulKycMsgIcon,
   WarningRed,
+  ErrorScreenImageV2,
+  Restricted,
 };
 
 export const PNGS = {

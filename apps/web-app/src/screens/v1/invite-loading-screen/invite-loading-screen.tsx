@@ -93,7 +93,7 @@ export const InviteLoadingScreen: React.FC = () => {
             } else {
               navigate(WEBROUTES.ERROR_SCREEN);
             }
-          } else navigate(WEBROUTES.ERROR_SCREEN);
+          } else navigate(WEBROUTES.UNAUTHORIZED_SCREEN);
 
           // Now you can work with the responseData object
           // For example, you can access its properties like responseData.propertyName
@@ -101,6 +101,9 @@ export const InviteLoadingScreen: React.FC = () => {
         .catch((error: AxiosError) => {
           // Log any errors that occurred during the Axios request
           console.error('Axios Error:', error);
+          if (error?.response?.status === 401) {
+            navigate(WEBROUTES.ERROR_SCREEN);
+          }
           setError({
             show: true,
             code: error?.response?.status,

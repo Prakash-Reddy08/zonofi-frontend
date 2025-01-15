@@ -146,6 +146,7 @@ export interface CreateCampaignResponse {
   message: Message | string;
   id: string;
   data: CampaignItem;
+  isScheduled?: boolean
 }
 
 export interface CampaignListRequest {
@@ -657,6 +658,7 @@ export interface CampaignTemplate {
     id: string;
     value: string;
     msgId: string;
+    isActive: boolean;
   }[];
   template: WhatsappTemplateData;
   templateDescription: string;

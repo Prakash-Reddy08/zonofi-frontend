@@ -25,7 +25,6 @@
       font-weight: 600;
       font-size: 16px;
       font-family: 'Segoe-UI';
-      width: 50%;
     }
 
     &.secondary-button {
@@ -35,6 +34,10 @@
       font-weight: 600;
       font-size: 16px;
       font-family: 'Segoe-UI';
+      &:focus {
+        background-color: black;
+        color: white;
+      }
     }
 
     &.quantity-input {

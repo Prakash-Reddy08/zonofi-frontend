@@ -101,6 +101,7 @@ export const useSyncHistory = () => {
       'Ledgers',
       'Invoices',
       'Failed',
+      'Not Processed',
       'Status',
     ],
   };
@@ -153,6 +154,9 @@ export const useSyncHistory = () => {
             ? `${invoiceStats.processedRecords}/${invoiceStats.totalRecords}`
             : '-',
           failed,
+          notProcessed: item?.notProcessedRecords && item?.totalRecords
+          ? `${item.notProcessedRecords}/${item.totalRecords}`
+          : '-',        
           status: item?.status ? getStatusTag(item?.status) : '-',
         };
       });

@@ -40,11 +40,12 @@ interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
   action: MessageActionType | null | undefined;
   navigation: any;
+  onIssueThreadCreateSuccess: (id: string) => void;
 }
 
 export const ConversationModalGroup = forwardRef(
   (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
-    const { envelope, action, navigation } = props;
+    const { envelope, action, navigation, onIssueThreadCreateSuccess } = props;
     const { timetoken, message } = envelope || {};
     const { _id: messageId, data } = message || {};
     const pubnub = usePubNub();
@@ -261,6 +262,7 @@ export const ConversationModalGroup = forwardRef(
             createIssueModalRef.current?.close();
             onCloseModal();
           }}
+          onSuccess={onIssueThreadCreateSuccess}
         />
         <ImageZoomModal
           isOpen={isOpenImageModal}
