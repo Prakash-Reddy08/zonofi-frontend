@@ -1,4 +1,4 @@
-import { useLazyValidateGstInQuery } from '@zonofi/seller-rtk-store';
+import { useLazyValidateKycGstQuery } from '@zonofi/zono-money-store';
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 
@@ -20,7 +20,7 @@ export const useGst = () => {
   const [verifyValidGst, setVerifyValidGst] = useState(false);
 
   const [validateGstInApi, validateGstInApiReponse] =
-    useLazyValidateGstInQuery();
+    useLazyValidateKycGstQuery();
 
   const [error, setError] = useState('');
   const { theme } = useContext(ThemeContext);
@@ -33,7 +33,7 @@ export const useGst = () => {
     }));
   };
 
-  useEffect(() => {
+  useEffect(() => {   
     if (validateGstInApiReponse?.isSuccess) {
       const data = validateGstInApiReponse?.data;
       setVerifyValidGst(true);
@@ -81,19 +81,19 @@ export const useGst = () => {
 
   const handleApplication = async () => {
     await googleSheetApiIn();
-    try {
-      const response = await validateGstInApi({
-        gstNumber: GstNumber,
-        sellerWorkspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
-        skipWorkspaceCheck: true,
-      }).unwrap();
+    // try {
+    //   const response = await validateGstInApi({
+    //     gstNumber: GstNumber,
+    //     sellerWorkspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+    //     skipWorkspaceCheck: true,
+    //   }).unwrap();
 
-      console.log('Validation Success:', response);
-      setError('');
-    } catch (err) {
-      console.error('Validation Error:', err);
-      setError('Failed to validate GST');
-    }
+    //   console.log('Validation Success:', response);
+    //   setError('');
+    // } catch (err) {
+    //   console.error('Validation Error:', err);
+    //   setError('Failed to validate GST');
+    // }
     setPageNumber(2);
   };
 
@@ -104,6 +104,7 @@ export const useGst = () => {
           const response = await validateGstInApi({
             gstNumber: GstNumber,
             sellerWorkspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+            skipWorkspaceCheck: true,
           }).unwrap();
 
           console.log('Validation Success:', response);
