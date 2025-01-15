@@ -90,6 +90,7 @@ export const extractDataFromOrder = (
       linePrice,
       adjustedPrice,
       productImage: productVariant?.assetUrl,
+      orderLineId,
     };
   });
 
@@ -196,6 +197,7 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       linePrice,
       adjustedPrice,
       productImage: productVariant?.assetUrl,
+      orderLineId,
     };
   });
 
@@ -285,6 +287,7 @@ export const extractDataFromPOForManual = (
       linePrice,
       adjustedPrice: 0,
       productImage: assetUrl,
+      orderLineId,
     };
   });
 
