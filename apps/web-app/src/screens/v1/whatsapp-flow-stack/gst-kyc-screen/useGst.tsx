@@ -85,6 +85,7 @@ export const useGst = () => {
       const response = await validateGstInApi({
         gstNumber: GstNumber,
         sellerWorkspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+        skipWorkspaceCheck: true,
       }).unwrap();
 
       console.log('Validation Success:', response);

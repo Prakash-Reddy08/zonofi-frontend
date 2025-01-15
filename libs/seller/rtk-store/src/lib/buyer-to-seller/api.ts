@@ -15,8 +15,10 @@ export const buyerToSellerApi = Api.injectEndpoints({
     validateGstIn: builder.query<ValidateGstInResponse, ValidateGstInRequest>({
       query(payload: ValidateGstInRequest) {
         const { gstNumber, sellerWorkspaceId } = payload;
+        const skipWorkspace = payload?.skipWorkspaceCheck ? true : false;
+
         return {
-          url: `/hub/orgs/api/validate/gst/${gstNumber}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          url: `/hub/orgs/api/validate/gst/${gstNumber}?sellerWorkspaceId=${sellerWorkspaceId}&skipWorkspaceCheck=${skipWorkspace}`,
           method: 'GET',
         };
       },
