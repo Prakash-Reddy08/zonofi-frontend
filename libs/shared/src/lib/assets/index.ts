@@ -296,7 +296,7 @@ import NeutralGrey from './svgs/Neutral-grey.svg';
 import Image from './svgs/image.svg';
 import Loader from './svgs/loader.svg';
 import CampaignDefaultImg from './svgs/campaign-default.svg';
-import Campaign from './pngs/campaign.png';
+import Campaign from './svgs/campaign.svg';
 import DefaultPicture from './svgs/default-picture.svg';
 import TimeIcon from './svgs/time-icon.svg';
 import ArrowLeftIcon from './svgs/arrowLeft.svg';
