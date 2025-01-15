@@ -37,6 +37,7 @@ import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
 import { DispatchNoteDetailDrawer } from '@zonofi/commerce-dispatch-stack';
+import { CreateOrderWorkbook } from '../create-order-workbook/create-order-workbook';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -194,6 +195,6 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.MESSAGE_INFO:
       return <ChatActionMessageInfoDrawer />;
     default:
-      return null;
+      return <CreateOrderWorkbook />;
   }
 };

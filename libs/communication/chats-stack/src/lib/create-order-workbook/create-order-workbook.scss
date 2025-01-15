@@ -148,6 +148,10 @@
           color: #454545;
           display: flex;
           gap: 5px;
+
+          &-text {
+            color: #00cf00;
+          }
         }
       }
     }
