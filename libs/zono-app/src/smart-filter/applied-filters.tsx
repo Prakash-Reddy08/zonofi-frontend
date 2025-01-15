@@ -24,7 +24,7 @@ import {
   SortFilters,
 } from '../constants';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Text } from './text';
+import { Text } from '../common/text';
 
 interface FilterChipProps {
   filterText: string;

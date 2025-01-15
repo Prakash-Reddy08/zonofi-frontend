@@ -28,7 +28,6 @@ export * from './new-tag';
 export * from './toast';
 export * from './tab-view';
 export * from './scene-map';
-export * from './applied-filters';
 export * from './gradient-button';
 export * from './actions-header';
 export * from './input-field';
