@@ -149,6 +149,18 @@ export const paymentApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    validateKycGst: builder.query<any, any>({
+      query(payload: any) {
+        const { gstNumber, sellerWorkspaceId } = payload;
+        return {
+          url: `/hub/orgs/api/validate/gst/${gstNumber}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'GET',
+          params: {
+            skipWorkspaceCheck: true,
+          },
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -196,4 +208,5 @@ export const {
   useLazyGetPaymentLinkQuery,
   useGetPaymentLinkQuery,
   useLazyGetGuestPaymentQuery,
+  useLazyValidateKycGstQuery,
 } = paymentApi;
