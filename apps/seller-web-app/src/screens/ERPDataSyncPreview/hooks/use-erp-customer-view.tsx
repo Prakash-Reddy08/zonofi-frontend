@@ -273,7 +273,7 @@ export const useErpCustomerView = (
     let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
       return {
         ...i,
-        toBeProcessed: isAllChecked ? false : true,
+        toBeProcessed: true,
       };
     });
     let tempEditedRecords = {};
@@ -281,7 +281,26 @@ export const useErpCustomerView = (
     temp?.forEach((i) => {
       tempEditedRecords[i?.id] = i;
     });
-    setEditedRecords(tempEditedRecords);
+    setEditedRecords((prevState) => {
+      return { ...prevState, ...tempEditedRecords };
+    });
+  };
+
+  const unselectAll = () => {
+    let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
+      return {
+        ...i,
+        toBeProcessed: false,
+      };
+    });
+    let tempEditedRecords = {};
+
+    temp?.forEach((i) => {
+      tempEditedRecords[i?.id] = i;
+    });
+    setEditedRecords((prevState) => {
+      return { ...prevState, ...tempEditedRecords };
+    });
   };
 
   const onSelectCreateNew = (recordToUpdate: BulkImportDataRecord) => {
@@ -579,15 +598,25 @@ export const useErpCustomerView = (
 
   const isAllChecked = useMemo(() => {
     let res = true;
-    for (let i = 0; i < Object.keys(editedRecords).length; i++) {
-      const recordId = Object.keys(editedRecords)[i];
-      if (!editedRecords?.[recordId]?.toBeProcessed) {
+    for (
+      let i = 0;
+      i < getCustomersPreviewAPIResponse?.data?.records?.length;
+      i++
+    ) {
+      const element = getCustomersPreviewAPIResponse?.data?.records?.[i];
+      let isEdited = editedRecords?.[element?.id];
+      if (isEdited) {
+        if (!isEdited?.toBeProcessed) {
+          res = false;
+          break;
+        }
+      } else if (!element?.toBeProcessed) {
         res = false;
         break;
       }
     }
     return res;
-  }, [editedRecords]);
+  }, [getCustomersPreviewAPIResponse, editedRecords]);
 
   const tempConfig = useMemo(() => {
     let temp: Record<any, ColumnConfig> = {
@@ -596,7 +625,7 @@ export const useErpCustomerView = (
         ...ERPDataSyncCustomersConfig.updateData,
         headerExtra: {
           type: 'checkbox',
-          onClick: selectAll,
+          onClick: isAllChecked ? unselectAll : selectAll,
           disabled: !isBatchEditable,
         },
       },

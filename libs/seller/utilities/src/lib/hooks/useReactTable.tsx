@@ -169,7 +169,11 @@ export const useReactTableCell = (
         );
       case 'checkbox':
         return (
-          <div>
+          <div
+            style={{
+              marginLeft: 10,
+            }}
+          >
             <img
               src={headerIcon}
               onClick={headerExtra?.onClick}
