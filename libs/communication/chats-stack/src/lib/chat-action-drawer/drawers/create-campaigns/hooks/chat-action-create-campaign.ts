@@ -208,7 +208,7 @@ export const useChatActionCreateCampaign = () => {
       msgId: string;
       isActive: boolean;
     },
-    isActive: boolean,
+    isActive: boolean
   ) => {
     const updatedData = selectedTemplate?.messages?.map((x) => {
       if (x?.msgId === item?.msgId) {
@@ -965,7 +965,8 @@ export const useChatActionCreateCampaign = () => {
       (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
         selectedProductIds?.length > 0) ||
       (activeScreen === ActiveCampaignView.PREVIEW_VIEW &&
-        ((!(!_.isEmpty(timings.startDate) && _.isEmpty(timings.startTime)) &&
+        ((!_.isEmpty(timings.startDate) &&
+          !_.isEmpty(timings.startTime) &&
           _.isEmpty(dateError)) ||
           !scheduleEnable))
     );
@@ -993,7 +994,8 @@ export const useChatActionCreateCampaign = () => {
     ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
       whatsAddEnabled == false) &&
     !_.isEmpty(campaignName) &&
-    !(!_.isEmpty(timings.startDate) && !_.isEmpty(timings.startTime));
+    ((!_.isEmpty(timings.startDate) && !_.isEmpty(timings.startTime)) ||
+      !scheduleEnable);
   const openFileSelector = () => {
     getDocumentAsync({})
       .then((result: any) => {
