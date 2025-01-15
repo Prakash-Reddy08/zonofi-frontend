@@ -181,7 +181,6 @@ export const GstKyc = ({
                 <label>Valid Till</label>
                 <ZoDatePicker
                   label={''}
-                  title="Product Expiry"
                   placeholder="DD/MM/YYYY"
                   value={gstFormData.date || ''}
                   onChange={(e) =>
@@ -450,7 +449,7 @@ export const GstKyc = ({
                   }}
                   value={gstFormData?.email}
                   onChange={(e) => {
-                    handleInputFiled('name', e.target.value);
+                    handleInputFiled('email', e.target.value);
                   }}
                   className="comms-font-size-regular input"
                   placeholder="Enter "
@@ -612,7 +611,7 @@ export const GstKyc = ({
                   }}
                   value={gstFormData?.GstInNo}
                   onChange={(e) => {
-                    handleInputFiled('PanCard', e.target.value);
+                    handleInputFiled('GstInNo', e.target.value);
                   }}
                   style={{
                     display: 'flex',
@@ -692,7 +691,7 @@ export const GstKyc = ({
                   }}
                   value={gstFormData?.address}
                   onChange={(e) => {
-                    handleInputFiled('name', e.target.value);
+                    handleInputFiled('address', e.target.value);
                   }}
                   className="comms-font-size-regular input"
                   placeholder="Enter "
