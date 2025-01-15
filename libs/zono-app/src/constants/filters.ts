@@ -1,5 +1,5 @@
 import {
-  InputItem,
+  ListFilterInput,
   ListFilterKeys,
   MobileSiftScreen,
   SortDirection,
@@ -7,19 +7,22 @@ import {
   SortFilterKeys,
 } from '@zonofi/seller-rtk-store';
 
-export const LIST_FILTERS_MAP: Partial<Record<ListFilterKeys, InputItem[]>> = {
-  [ListFilterKeys.ImportSource]: [
-    {
-      id: 'manual',
-      value: 'Manual Order',
-      selected: false,
-    },
-    {
-      id: 'whatsapp',
-      value: 'WhatsApp Order',
-      selected: false,
-    },
-  ],
+export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
+  [ListFilterKeys.ImportSource]: {
+    multiSelect: false,
+    value: [
+      {
+        id: 'manual',
+        value: 'Manual Order',
+        selected: false,
+      },
+      {
+        id: 'whatsapp',
+        value: 'WhatsApp Order',
+        selected: false,
+      },
+    ],
+  },
 };
 
 export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =

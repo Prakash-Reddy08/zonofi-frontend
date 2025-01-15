@@ -3,11 +3,11 @@ import { FlashList } from '@shopify/flash-list/src';
 import {
   clearAppliedFilter,
   dispatch,
-  getAppliedFilters,
-  getSelectedFilterIds,
+  getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  ListInputItemOptions,
+  ListFilterKeys,
+  MobileSiftScreen,
   OrderData,
   SortDirection,
   store,
@@ -31,6 +31,7 @@ import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { DateRangeInString } from '../types';
 import { LatestOrderCard } from './latest-order-card';
+import { getSelectedMobileFilterIds } from '../smart-filter';
 interface OrdersViewProps {
   navigate: (orderId: string, customerId?: string) => void;
   dateRange: DateRangeInString;
@@ -57,10 +58,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const [fetchOrderFilters] = useOrdersFiltersMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters =
+    useAppSelector(getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)) ||
+    {};
   const workspaceId = useAppSelector(getWorkspaceId);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-  const sortField = appliedFilters?.sortField;
+  const sortField = appliedFilters?.sortFilter;
   const pageSize = 20;
 
   const [ordersData, setOrdersData] = useState<OrderData[]>();
@@ -93,8 +96,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         pageNo: pageNo,
         pageSize: pageSize,
         skip: pageNo,
-        sortBy: sortField.field,
-        sortDirection: sortField.direction,
+        sortBy: sortField?.field || '',
+        sortDirection: sortField?.direction || SortDirection.ASCENDING,
         includeSummary: true,
         includeInvoice: true,
         includeProductInfo: true,
@@ -161,29 +164,24 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     }
   }, [appliedFilters, datesChanged]);
 
-  const divisionIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.divisions
-  );
-  const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
-  const status = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.orderStatus
-  );
+  const divisionIds =
+    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Divisions) || [];
+  const cfaIds =
+    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
+  const status =
+    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.OrderStatus) ||
+    [];
 
-  const customerIds = getSelectedFilterIds(
+  const customerIds =
+    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
+  const importSource = getSelectedMobileFilterIds(
     appliedFilters,
-    ListInputItemOptions.customers
-  );
-  const importSource = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.importSource
+    ListFilterKeys.ImportSource
   )[0];
-
-  const tagIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.Ztag
-  ).map(Number);
+  const tagIds =
+    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
+      Number
+    ) || [];
 
   React.useEffect(() => {
     fetchOrderFilters({

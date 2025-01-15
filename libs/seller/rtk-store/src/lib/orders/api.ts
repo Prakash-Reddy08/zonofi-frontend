@@ -55,9 +55,14 @@ import {
 } from './model';
 import {
   addListInputItems,
+  createFiltersData,
+  ListFilterKeys,
   ListInputItemOptions,
   mapDataToInputItems,
   mapDataToInputItemsFromAppliedFilter,
+  Mappings,
+  MobileSiftScreen,
+  updateMobileFiltersByScreen,
 } from '../filter';
 import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
@@ -113,6 +118,7 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
+            const { data } = response;
             const appliedFilters =
               store.getState()?.filtersData?.appliedFilters;
 
@@ -239,6 +245,46 @@ export const ordersApi = Api.injectEndpoints({
               addListInputItems({
                 inputItems: statusInputItems(),
                 key: ListInputItemOptions.orderStatus,
+              })
+            );
+            const mapping: Mappings<OrderFilterResponse>[] = [
+              {
+                dataKey: 'fulfillments',
+                idKey: 'cfaIds',
+                valueKey: 'cfaName',
+                filterType: 'list',
+                filterKey: ListFilterKeys.Cfa,
+              },
+              {
+                dataKey: 'tags',
+                idKey: 'tagId',
+                valueKey: 'tagName',
+                filterType: 'list',
+                filterKey: ListFilterKeys.OrderTags,
+              },
+              {
+                dataKey: 'customers',
+                idKey: 'customerId',
+                valueKey: 'customerName',
+                filterType: 'list',
+                filterKey: ListFilterKeys.Customers,
+              },
+            ];
+            const { listFilter = {} } = createFiltersData(data, mapping);
+            const orderStatus = data.status.map(({ status }) => ({
+              id: status,
+              value: getStatus(status),
+              selected: false,
+            }));
+            listFilter[ListFilterKeys.OrderStatus] = {
+              multiSelect: true,
+              value: orderStatus,
+            };
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: MobileSiftScreen.ORDERS,
+                dataLoading: false,
+                filter: { listFilter },
               })
             );
           })

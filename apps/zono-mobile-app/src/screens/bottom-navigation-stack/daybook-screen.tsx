@@ -1,5 +1,10 @@
-import React from 'react';
-import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
+import React, { useRef } from 'react';
+import {
+  BottomNavigationStackNavProps,
+  DaybookModalGroup,
+  DaybookRoutes,
+  DaybookScreenModalRef,
+} from '@zonofi/zono-app';
 import { View, ActivityIndicator } from 'react-native';
 import {
   AppliedFilters,
@@ -11,7 +16,6 @@ import {
   InvoiceView,
   MoreOptionToolTipItem,
   MoreOptionTootlip,
-  OrdersScreenSearchModal,
   OrdersView,
   PaymentSearchModal,
   PaymentView,
@@ -19,7 +23,6 @@ import {
   Route,
   SVGS,
   SceneMap,
-  SortFilters,
   Strings,
   TabView,
   ZONOAPPROUTES,
@@ -56,6 +59,7 @@ const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const DayBookScreen: React.FC<
   BottomNavigationStackNavProps<'DayBookScreen'>
 > = ({ navigation, route }) => {
+  const ref = useRef<DaybookScreenModalRef>(null);
   const [dateRange, setDateRange] = React.useState<DateRangeInString>({
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
@@ -77,6 +81,17 @@ export const DayBookScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+
+  const RoutesArray: DaybookRoutes[] = [
+    'orders',
+    'invoices',
+    'payments',
+    'checkins',
+  ];
+
+  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
+
   const appliedFilters = useAppSelector(getAppliedFilters);
   const orderCfaIds = getSelectedFilterIds(
     appliedFilters,
@@ -155,11 +170,13 @@ export const DayBookScreen: React.FC<
   );
 
   const handlePresentModalPress = React.useCallback(() => {
-    filterModalRef.current?.present();
-  }, []);
+    if (currentTabIndex === 0) ref.current?.onShowFilterModal();
+    else filterModalRef.current?.present();
+  }, [currentTabIndex]);
 
   const handlePresentSearchModalPress = () => {
-    searchModalRef.current?.present();
+    if (currentTabIndex === 0) ref.current?.onShowSearchModal();
+    else searchModalRef.current?.present();
   };
 
   const onDismiss = React.useCallback(() => {
@@ -217,10 +234,6 @@ export const DayBookScreen: React.FC<
       },
     });
   };
-
-  const navigateToPODetails = (id: string) => {};
-  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 
   const FirstRoute = React.useCallback(
     (props: { absoluteHeaderHeight: number }) => (
@@ -393,8 +406,11 @@ export const DayBookScreen: React.FC<
         viewBackgroundColor={colors['lightTheme'].background}
         bottomInsets={route?.params?.bottomInsets}
       />
-
-      {currentTabIndex === 0 && (
+      <DaybookModalGroup
+        ref={ref}
+        daybookRoute={RoutesArray[currentTabIndex]}
+      />
+      {/* {currentTabIndex === 0 && (
         <>
           <OrdersScreenSearchModal
             ref={searchModalRef}
@@ -421,8 +437,8 @@ export const DayBookScreen: React.FC<
             initialSortField={InitialSortValues.initialOrderSort}
           />
         </>
-      )}
-      {!isSales && currentTabIndex == 1 && (
+      )} */}
+      {!isSales && currentTabIndex === 1 && (
         <>
           <InvoiceSearchModal ref={searchModalRef} dateRange={dateRange} />
           <RNSmartFilter

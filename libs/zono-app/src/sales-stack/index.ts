@@ -12,5 +12,5 @@ export * from './sales-metrics-card';
 export * from './zoai-insights-card';
 export * from './sales-cfa-applied-filter';
 export * from './create-customer';
-export * from '../home/home-modal-group/sales-clockin-modal';
 export * from './attendance-clockin-card';
+export * from './daybook-modal-group';

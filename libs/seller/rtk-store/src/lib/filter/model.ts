@@ -370,7 +370,7 @@ export interface FiltersData {
 }
 
 export interface ListAppliedItem {
-  id: string | number;
+  id: string;
   value: string;
 }
 

@@ -354,13 +354,7 @@ export const useFilter = (screen: MobileSiftScreen) => {
         }
         if (listFilterFields.length) {
           const listFilter = Object.fromEntries(
-            listFilterFields.map((item) => [
-              item,
-              {
-                multiSelect: true,
-                value: LIST_FILTERS_MAP?.[item] || [],
-              },
-            ])
+            listFilterFields.map((item) => [item, LIST_FILTERS_MAP?.[item]])
           ) as Partial<ListFilterInput>;
           initialFilterState.listFilter = listFilter;
         }

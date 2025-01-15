@@ -355,3 +355,10 @@ export type CampaignaCustomerStatus =
   | 'Impression'
   | 'Engaged'
   | 'Ordered';
+
+export interface DaybookScreenModalRef {
+  onShowSearchModal: () => void;
+  onShowFilterModal: () => void;
+}
+
+export type DaybookRoutes = 'orders' | 'invoices' | 'payments' | 'checkins';
