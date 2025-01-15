@@ -492,7 +492,8 @@ export type WorkspaceColumnKey =
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
-  | 'slNumber'
+| 'checkBox'  
+| 'slNumber'
   | 'customerSelection'
   | 'customerName'
   // | 'status'
