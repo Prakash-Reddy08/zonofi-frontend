@@ -1,9 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
+  dispatch,
+  CustomerData,
   useAppSelector,
   getWorkspaceId,
+  AllContactsData,
   getCurrentChannel,
+  getBuyerSelectedIds,
+  updatedBuyerSelectedIds,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -11,26 +16,24 @@ import {
   colors,
   Strings,
   globalStyles,
-  ACTUAL_WIDTH,
-  ACTUAL_HEIGHT,
   usePagination,
   EmptyStateView,
+  getMetricValue,
   HeaderWithSteps,
   useGetHeaderText,
+  CustomerItemView,
+  NextActionButton,
   CampaignStackNavProps,
+  CampaignCustomerLoader,
 } from '@zonofi/zono-app';
-import { isEmpty } from 'lodash';
-import LinearGradient from 'react-native-linear-gradient';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { isEmpty, startCase } from 'lodash';
 
 export const CampaignCustomerScreen: React.FC<
   CampaignStackNavProps<'CampaignCustomerScreen'>
 > = ({ navigation }) => {
-  const ShimmerView = createShimmerPlaceholder(LinearGradient);
-
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
-  // const selectedProductIds = useAppSelector(getSelectedIds);
+  const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const subHeaderText = useGetHeaderText().subHeaderText;
   const workspaceId = useAppSelector(getWorkspaceId) || '';
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
@@ -42,20 +45,37 @@ export const CampaignCustomerScreen: React.FC<
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
 
-  const [customerList, setCustomerList] = useState<any[]>([]);
+  const [customerList, setCustomerList] = useState<AllContactsData[]>([]);
   const [lastPageNo, setLastPageNo] = useState<number | undefined>();
 
   useEffect(() => {
     fetchCustomers({
       workspaceId: workspaceId,
-      pageNo: 1,
+      pageNo: pageNo,
       pageSize: 20,
     });
-  }, []);
+  }, [pageNo]);
 
   useEffect(() => {
     resetPageNo();
   }, []);
+
+  const transformCustomerData = (
+    customers: CustomerData[]
+  ): AllContactsData[] => {
+    return customers.map((customer) => ({
+      id: customer?.id,
+      phone: customer?.phone || '',
+      customerDetails: {
+        name: customer?.name || '',
+        companyName: customer?.companyName || '',
+        telephone: customer?.phone || '',
+        customerCode: customer?.distributorCode || '',
+        email: customer?.email || '',
+        status: customer?.status || '',
+      },
+    }));
+  };
 
   useEffect(() => {
     if (
@@ -65,14 +85,19 @@ export const CampaignCustomerScreen: React.FC<
       fetchCustomersResponse.data?.customers
     ) {
       const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
+
       setCustomerList((prevData) => {
         if (currentPageNo === 1) {
-          return fetchCustomersResponse.data?.customers ?? [];
+          return transformCustomerData(
+            fetchCustomersResponse.data?.customers as CustomerData[]
+          );
         } else {
           if (currentPageNo !== lastPageNo) {
             return [
               ...prevData,
-              ...(fetchCustomersResponse.data?.customers ?? []),
+              ...transformCustomerData(
+                fetchCustomersResponse.data?.customers as CustomerData[]
+              ),
             ];
           } else {
             return prevData;
@@ -97,6 +122,12 @@ export const CampaignCustomerScreen: React.FC<
     }
   };
 
+  const onCustomerPress = (id: string) => {
+    dispatch(updatedBuyerSelectedIds(id));
+  };
+
+  const onContinuePress = () => {};
+
   return (
     <View
       style={[
@@ -115,22 +146,24 @@ export const CampaignCustomerScreen: React.FC<
 
       <View style={[globalStyles.mH16, globalStyles.mT14, globalStyles.flex1]}>
         {pageNo === 1 && config.loading ? (
-          Array(8)
-            .fill(0)
-            .map((_, index) => (
-              <ShimmerView
-                key={index}
-                height={ACTUAL_HEIGHT * 0.1}
-                width={ACTUAL_WIDTH * 0.92}
-                visible={false}
-                shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
-              />
-            ))
+          <CampaignCustomerLoader
+            length={10}
+            containerStyle={{ ...globalStyles.borderRdTop12 }}
+          />
         ) : (
           <FlatList
             data={customerList}
             keyExtractor={(item) => item?.id?.toString()}
-            renderItem={({ item, index }) => <></>}
+            renderItem={({ item, index }) => (
+              <CustomerItemView
+                item={item}
+                index={index}
+                datalength={customerList?.length}
+                onCustomerPress={onCustomerPress}
+                showSelection
+                needTopRadius
+              />
+            )}
             showsVerticalScrollIndicator={false}
             ListFooterComponent={
               config.paginatedLoading ? (
@@ -152,6 +185,18 @@ export const CampaignCustomerScreen: React.FC<
           />
         )}
       </View>
+      {allSelectedCustomerIds?.length > 0 && (
+        <View style={[globalStyles.pB16]}>
+          <NextActionButton
+            rightActionText={Strings.CONTINUE}
+            leftText={`${getMetricValue(
+              allSelectedCustomerIds?.length
+            )} ${startCase(Strings.SELELCTED)}`}
+            onNextActionPress={onContinuePress}
+            showLoader={false}
+          />
+        </View>
+      )}
     </View>
   );
 };

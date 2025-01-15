@@ -342,7 +342,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
               color={
                 isSelected
-                  ? colors['lightTheme'].black
+                  ? colors['lightTheme'].brandiesBlue
                   : colors['lightTheme'].textSecondaryGRey
               }
               size={18}

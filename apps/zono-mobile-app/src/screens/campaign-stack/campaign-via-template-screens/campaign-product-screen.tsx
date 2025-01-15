@@ -8,7 +8,6 @@ import {
   getCurrentChannel,
   updateSelectedIds,
   clearAppliedFilter,
-  updateCampaignsProductData,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -95,10 +94,6 @@ export const CampaignProductScreen: React.FC<
   };
 
   const onContinuePress = () => {
-    const selectedProducts = productsList.filter((product) =>
-      selectedProductIds.includes(product.id)
-    );
-    dispatch(updateCampaignsProductData(selectedProducts));
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_CUSTOMER_SCREEN);
   };
 

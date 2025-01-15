@@ -4,7 +4,7 @@ export const groupCustomersByInitial = (customers: AllContactsData[]) => {
   const sections: { [key: string]: AllContactsData[] } = {};
 
   customers.forEach((contact: AllContactsData) => {
-    const initialChar = contact.customerDetails.name[0].toUpperCase();
+    const initialChar = contact?.customerDetails?.name[0]?.toUpperCase();
     const sectionKey = /^[A-Z]$/.test(initialChar) ? initialChar : '#';
 
     if (!sections[sectionKey]) {
