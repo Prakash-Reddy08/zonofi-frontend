@@ -1,59 +1,50 @@
+import { useFocusEffect, useRoute } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list/src';
 import {
-  ListInputItemOptions,
-  OrderData,
-  OrderInvoice,
+  clearAppliedFilter,
+  dispatch,
   getAppliedFilters,
+  getSelectedFilterIds,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  ListInputItemOptions,
+  OrderData,
+  SortDirection,
   store,
   useAppSelector,
   useListOrdersMutation,
   useOrdersFiltersMutation,
-  getSelectedFilterIds,
-  dispatch,
-  clearAppliedFilter,
-  SortDirection,
 } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 import moment from 'moment';
 import React, { useCallback, useEffect, useState } from 'react';
-import { usePagination } from '../helpers';
-import { RefreshControl, Animated as RNAnimated } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { LatestOrderCard } from './latest-order-card';
-import _ from 'lodash';
-import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-// import { InvoiceDownloadModal } from '../order-stack';
+import { RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
-import { FlashList } from '@shopify/flash-list/src';
+import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   Strings,
   ZONOAPPROUTES,
 } from '../constants';
-import { useFocusEffect, useRoute } from '@react-navigation/native';
+import { usePagination } from '../helpers';
+import { colors, globalStyles } from '../styles';
 import { DateRangeInString } from '../types';
+import { LatestOrderCard } from './latest-order-card';
 interface OrdersViewProps {
   navigate: (orderId: string, customerId?: string) => void;
   dateRange: DateRangeInString;
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
-  headerTransparentOnScroll?: RNAnimated.Value;
-  parentScreenType?: string;
-  selectedIds?: string[];
 }
-const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
+
 export const OrdersView: React.FC<OrdersViewProps> = ({
   navigate,
   dateRange,
   datesChanged,
   setDatesChanged,
   paddingTop = 0,
-  headerTransparentOnScroll,
-  parentScreenType,
-  selectedIds = [],
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
   const onRefresh = React.useCallback(() => {
@@ -73,16 +64,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const pageSize = 20;
 
   const [ordersData, setOrdersData] = useState<OrderData[]>();
-  const [selectedOrder, setSelectedOrder] = React.useState<{
-    id: string;
-    invoices: OrderInvoice[];
-    refNumber: string;
-  }>();
-  const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
-  const showInvoiceDownloadModal = React.useCallback(() => {
-    downloadInvoiceModalRef?.current?.present();
-  }, []);
-
   const routes = useRoute();
 
   const customerId = React.useMemo(
@@ -238,15 +219,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     }, [])
   );
 
-  const onOrderDownload = (item: OrderData) => {
-    setSelectedOrder({
-      id: item?.id?.toString(),
-      refNumber: item?.orderMetaData?.refOrderNumber,
-      invoices: item?.invoiceSummary?.invoices,
-    });
-    showInvoiceDownloadModal();
-  };
-
   const renderItem = React.useCallback(
     ({ item }: { item: OrderData }) => {
       return (
@@ -254,13 +226,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           orderItem={item}
           onPress={navigate}
           isLatest={false}
-          onDownloadPress={() => onOrderDownload(item)}
           containerStyles={[globalStyles.pV12, globalStyles.mV4]}
-          isShowCustomerName={parentScreenType === ZONOAPPROUTES.DAYBOOK_SCREEN}
         />
       );
     },
-    [selectedIds]
+    [navigate]
   );
 
   return pageNo === 1 && config?.loading ? (
@@ -271,85 +241,32 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     />
   ) : (
     <React.Fragment>
-      {headerTransparentOnScroll ? (
-        <AnimatedFlashList
-          data={ordersData}
-          estimatedItemSize={200}
-          contentContainerStyle={{
-            paddingHorizontal: 12,
-            paddingBottom: globalStyles.pB20.paddingBottom,
-            paddingTop: paddingTop || 10,
-            backgroundColor: colors['lightTheme'].background,
-          }}
-          onScroll={RNAnimated.event(
-            [
-              {
-                nativeEvent: {
-                  contentOffset: {
-                    y: headerTransparentOnScroll,
-                  },
-                },
-              },
-            ],
-            {
-              useNativeDriver: true,
-            }
-          )}
-          showsVerticalScrollIndicator={false}
-          renderItem={renderItem}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.2}
-          ListEmptyComponent={() =>
-            !(ordersResponse?.isUninitialized || ordersResponse?.isLoading) &&
-            _.isEmpty(ordersResponse?.data?.order) && (
-              <EmptyStateView
-                icon={<SVGS.NoProduct />}
-                headerText={Strings.NO_ORDERS_FOUND}
-              />
-            )
-          }
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-          extraData={selectedIds}
-        />
-      ) : (
-        <FlashList
-          data={ordersData}
-          estimatedItemSize={200}
-          contentContainerStyle={{
-            paddingHorizontal: 12,
-            paddingTop: paddingTop || 4,
-            paddingBottom: globalStyles.pB20.paddingBottom,
-            backgroundColor: colors['lightTheme'].background,
-          }}
-          showsVerticalScrollIndicator={false}
-          renderItem={renderItem}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.2}
-          ListEmptyComponent={() =>
-            !(ordersResponse?.isUninitialized || ordersResponse?.isLoading) &&
-            _.isEmpty(ordersResponse?.data?.order) && (
-              <EmptyStateView
-                icon={<SVGS.NoProduct />}
-                headerText={Strings.NO_ORDERS_FOUND}
-              />
-            )
-          }
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-          extraData={selectedIds}
-        />
-      )}
-      {/* <InvoiceDownloadModal
-        ref={downloadInvoiceModalRef}
-        invoices={selectedOrder?.invoices}
-        orderNo={selectedOrder?.refNumber}
-        variant={'order'}
-        selectedId={selectedOrder?.id}
-        summaryFileName={selectedOrder?.refNumber}
-      /> */}
+      <FlashList
+        data={ordersData}
+        estimatedItemSize={200}
+        contentContainerStyle={{
+          paddingHorizontal: 12,
+          paddingTop: paddingTop || 4,
+          paddingBottom: globalStyles.pB20.paddingBottom,
+          backgroundColor: colors['lightTheme'].background,
+        }}
+        showsVerticalScrollIndicator={false}
+        renderItem={renderItem}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.2}
+        ListEmptyComponent={() =>
+          !(ordersResponse?.isUninitialized || ordersResponse?.isLoading) &&
+          _.isEmpty(ordersResponse?.data?.order) && (
+            <EmptyStateView
+              icon={<SVGS.NoProduct />}
+              headerText={Strings.NO_ORDERS_FOUND}
+            />
+          )
+        }
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      />
       <Toast />
     </React.Fragment>
   );

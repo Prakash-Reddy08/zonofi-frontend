@@ -328,6 +328,25 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                       )}
                     </div>
                   )}
+                  {showPrice && (
+                    <span className=" font-primary-semibold">
+                      {showStrikeThroughPrice ? (
+                        <div className="catalog-list-item-info-price-container">
+                          <span className="catalog-list-item-info-price-container-striked">
+                            {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+                          </span>
+                          {getFormattedAmount(item?.discountedPrice ?? 0) ?? 0}
+                        </div>
+                      ) : (
+                        getFormattedAmount((item?.pts ?? 0) / 100) ?? 0
+                      )}
+                    </span>
+                  )}
+                  {showPrice && isNumber(item?.ptr) && item.ptr > 1 && (
+                    <span className="catalog-list-item-info-margin font-primary">
+                      {`Margin: ₹${margin.toFixed(2)}`}
+                    </span>
+                  )}
                   {item?.promotions && item?.promotions?.length !== 0 && (
                     <div className="catalog-list-item-promotion">
                       <img src={SVGS.DiscountIcon} alt="discount" />
