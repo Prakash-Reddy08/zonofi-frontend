@@ -178,23 +178,33 @@ export const OrderDetailsEditScreen: React.FC<
     }
 
     return false;
-  }, [isDistributor, data?.status, isUserAllowedToEditOrder]);
+  }, [isDistributor, data?.status, data?.userType, isUserAllowedToEditOrder]);
 
   const isSubmitOrder = React.useMemo(
     () =>
+      (!isDistributor ||
+        data?.userType === OrderedUserType.CUSTOMER ||
+        data?.userType === OrderedUserType.CUSTOMER_2) &&
       !isUserAllowedToAcceptOrder &&
       isUserAllowedToEditOrder &&
       data?.status === OrderStatusEnum.ADDING_ITEMS,
-    [data?.status, isUserAllowedToEditOrder, isUserAllowedToAcceptOrder]
+    [
+      data?.status,
+      data?.userType,
+      isDistributor,
+      isUserAllowedToEditOrder,
+      isUserAllowedToAcceptOrder,
+    ]
   );
 
   const isAcceptOrder = React.useMemo(
     () =>
+      !isDistributor &&
       isUserAllowedToAcceptOrder &&
       [OrderStatusEnum.ADDING_ITEMS, OrderStatusEnum.SUBMITTED_2].includes(
         data?.status as OrderStatusEnum
       ),
-    [data?.status, isUserAllowedToAcceptOrder]
+    [data?.status, isDistributor, isUserAllowedToAcceptOrder]
   );
 
   const isSuccessButtonLoading = React.useMemo(
@@ -224,15 +234,15 @@ export const OrderDetailsEditScreen: React.FC<
         ?.toLowerCase()
         ?.includes(OrderStatusEnum.APPROVED.toLowerCase())
     ) {
-      return true;
+      return isUserAllowedToEditOrder;
     }
 
     return false;
-  }, [isDistributor, data]);
+  }, [isDistributor, isUserAllowedToEditOrder, data]);
 
   const isRenderFooter = React.useMemo(
-    () => !isDistributor && (isSubmitOrder || isAcceptOrder),
-    [isDistributor, isSubmitOrder, isAcceptOrder]
+    () => isCancelOrder || isSubmitOrder || isAcceptOrder,
+    [isCancelOrder, isSubmitOrder, isAcceptOrder]
   );
 
   const isLoading = React.useMemo(() => {
@@ -857,6 +867,7 @@ export const OrderDetailsEditScreen: React.FC<
         netOrderValue={orderDetailsSummary?.totalWithTax || '0'}
         onOpenDiscountModal={onOpenDiscountModal}
         isSubmitOrder={isSubmitOrder}
+        isAcceptOrder={isAcceptOrder}
         isCancelOrder={isCancelOrder}
         onAcceptOrder={onAcceptOrder}
         onSubmitOrder={onSubmitOrder}

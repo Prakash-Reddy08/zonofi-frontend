@@ -126,6 +126,7 @@ export interface CustomHeaderProps {
   search?: {
     searchData?: any[];
     handleKeyEnter?: () => void;
+    showEnterIcon?: boolean;
     renderSearchCard?: (
       item: any,
       search: string,
@@ -678,6 +679,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               renderSearchCard={search.renderSearchCard}
               showSearchCard={search.showSearchCard}
               viewColor={iconViewColor}
+              showEnterIcon={search?.showEnterIcon}
               placeholderText={search?.placeholderText}
               key={heading?.text ?? ''}
               onCancelSearch={search.onCancelSearch}

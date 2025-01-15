@@ -18,6 +18,7 @@ import {
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 import React from 'react';
 import {
+  clearAllMessageData,
   clearAppliedFilter,
   dispatch,
   useGetLoggedInUserType,

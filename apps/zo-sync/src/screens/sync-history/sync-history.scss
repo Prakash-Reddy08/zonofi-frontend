@@ -77,7 +77,9 @@
       } 
     }
   }
-
+li.refresh{
+  list-style: none;
+}
   .refresh button {
     border-radius: 4px;
     background: #32a7e8;
@@ -186,8 +188,9 @@
           font-weight: 600;
           color: #8c8c8c;
           line-height: 22px;
-          padding: 12px 0px;
+          padding: 12px 12px;
           border-bottom: 1px solid #d9d9d9;
+          text-wrap: nowrap;
         }
         tr {
           td {
@@ -195,7 +198,8 @@
             font-weight: 400;
             color: #000;
             line-height: 22px;
-            padding: 12px 0px;
+            padding: 12px 12px;
+            text-wrap: nowrap;
             border-bottom: 1px solid #d9d9d9;
             .status.processed {
               border: 1px solid #d9d9d9;

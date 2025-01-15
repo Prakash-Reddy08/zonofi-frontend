@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './invoices.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
+import Popup from 'reactjs-popup';
+import Pagination from '../pagination/pagination';
 import {
   getSelectedErpType,
   getUserData,
@@ -18,7 +20,14 @@ interface Invoice {
   invoiceDate: string;
   customerName: string;
   invoiceAmount: string;
+  invoiceStatus: string;
   status: ListErpUploadsStatus;
+}
+
+enum InviteStatus {
+  ACCEPT = 'A',
+  PENDING = 'P',
+  NOT_INVITED = 'N',
 }
 
 export const Invoices: React.FC = () => {
@@ -38,6 +47,42 @@ export const Invoices: React.FC = () => {
   });
 
   const [loading, setLoading] = useState<boolean>(false);
+  const popupRef = useRef<any>(null);
+
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'failed' | 'successful'
+  >('all');
+  const [showFilter, setShowFilter] = useState(false);
+  const [tempStatusFilter, setTempStatusFilter] = useState<
+    'all' | 'failed' | 'successful'
+  >('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const applyFilter = () => {
+    setStatusFilter(tempStatusFilter);
+    setShowFilter(false);
+    if (popupRef.current) {
+      popupRef.current.close();
+    }
+  };
+
+  const clearFilter = () => {
+    setTempStatusFilter('all');
+    setStatusFilter('all');
+    if (popupRef.current) {
+      popupRef.current.close();
+    }
+  };
+
+  const filteredInvoiceRecords = invoiceRecords.filter((ledger) => {
+    if (statusFilter === 'all') return true;
+    if (statusFilter === 'failed')
+      return ledger.status === ListErpUploadsStatus.FAILED;
+    if (statusFilter === 'successful')
+      return ledger.status === ListErpUploadsStatus.SUCCESSFUL;
+    return true;
+  });
 
   useEffect(() => {
     const updateOnlineStatus = () => {
@@ -56,14 +101,131 @@ export const Invoices: React.FC = () => {
   const getStatusTag = (status: ListErpUploadsStatus) => {
     switch (status) {
       case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            COLUMN MAPPING NOT FOUND
+          </span>
+        );
       case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            COLUMN MAPPING FOUND
+          </span>
+        );
       case ListErpUploadsStatus.ANALYSED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            ANALYSED
+          </span>
+        );
       case ListErpUploadsStatus.PREPARING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PREPARING
+          </span>
+        );
       case ListErpUploadsStatus.PROCESSING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
       case ListErpUploadsStatus.READY_TO_PROCESS:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            READY TO PROCESS
+          </span>
+        );
       case ListErpUploadsStatus.TRANSFORMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            TRANSFORMED
+          </span>
+        );
       case ListErpUploadsStatus.COMPLETED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            COMPLETED
+          </span>
+        );
       case ListErpUploadsStatus.CONFIRMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+            }}
+          >
+            CONFIRMED
+          </span>
+        );
       case ListErpUploadsStatus.SENTTOQUEUE:
         return (
           <span
@@ -89,7 +251,7 @@ export const Invoices: React.FC = () => {
               fontSize: 10,
             }}
           >
-            Record Already Processed
+            SKIPPED
           </span>
         );
       case ListErpUploadsStatus.FAILED:
@@ -125,11 +287,102 @@ export const Invoices: React.FC = () => {
     }
   };
 
+  const renderStatus = (invoiceStatus: InviteStatus) => {
+    switch (invoiceStatus) {
+      case InviteStatus.ACCEPT:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            ACCEPT
+          </span>
+        );
+      case InviteStatus.PENDING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#F089431A',
+              borderRadius: 4,
+              color: '#F08943',
+              fontSize: 10,
+            }}
+          >
+            PENDING
+          </span>
+        );
+      case InviteStatus.NOT_INVITED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            NOT_INVITED
+          </span>
+        );
+      default:
+        return null;
+    }
+  };
+
+  const fetchInvoiceDetails = async () => {
+    setLoading(true);
+
+    try {
+      const params: any = {
+        pageNo: currentPage,
+        pageSize: 10,
+        entity: 'INVOICE_INBOUND',
+        erpSystemCode,
+        sellerWorkspaceId,
+      };
+
+      const response = await getUploadBatchDetails({ params });
+
+      const invoices: Invoice[] =
+        response?.data?.records?.map((item: any) => ({
+          invoiceNumber: item?.docNumber || 'N/A',
+          invoiceDate:
+            moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || '-',
+          customerName: item?.customerName || '-',
+          invoiceAmount: item?.invoiceAmount
+            ? `₹${(item.invoiceAmount / 100).toFixed(2)}`
+            : '-',
+          invoiceStatus: item?.invoiceStatus || '-',
+          status: item?.upload_status || '-',
+        })) || [];
+
+      setInvoiceRecords(invoices);
+    } catch (error) {
+      console.error('Error fetching batch details:', error);
+      setInvoiceRecords([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchInvoiceDetails();
+  }, [currentPage]);
+
   useEffect(() => {
     const fetchInvoiceDetails = () => {
       setLoading(true);
 
       const params: any = {
+        pageNo: currentPage,
+        pageSize: 10,
         entity: 'INVOICE_INBOUND',
         erpSystemCode,
         sellerWorkspaceId,
@@ -143,10 +396,14 @@ export const Invoices: React.FC = () => {
               invoiceDate:
                 moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || '-',
               customerName: item?.customerName || '-',
-              invoiceAmount: item?.invoiceAmount || '-',
+              invoiceAmount: item?.invoiceAmount
+                ? `₹${(item.invoiceAmount / 100).toFixed(2)}`
+                : '-',
+              invoiceStatus: item?.invoiceStatus || '-',
               status: item?.upload_status || '-',
             })) || [];
           setInvoiceRecords(invoices);
+          setTotalPages(Math.ceil(response.data.totalRecords / 10));
         })
         .catch((error) => {
           console.error('Error fetching batch details:', error);
@@ -164,8 +421,8 @@ export const Invoices: React.FC = () => {
     listErpHistoryAPI({
       workspaceId,
       params: {
-        pageNo: 1,
-        pageSize: 40,
+        pageNo: currentPage,
+        pageSize: 100,
         ...(erpSystemCode && { erpSystemCode }),
       },
     })
@@ -199,6 +456,8 @@ export const Invoices: React.FC = () => {
     try {
       const response: any = await getUploadBatchDetails({
         params: {
+          pageNo: currentPage,
+          pageSize: 10,
           ...(erpSystemCode && { erpSystemCode }),
           entity: 'INVOICE_INBOUND',
           erpSyncBatchId: selectedId,
@@ -211,10 +470,14 @@ export const Invoices: React.FC = () => {
           invoiceDate:
             moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a') || '-',
           customerName: item?.customerName || '-',
-          invoiceAmount: item?.invoiceAmount || '-',
+          invoiceAmount: item?.invoiceAmount
+            ? `₹${(item.invoiceAmount / 100).toFixed(2)}`
+            : '-',
+          invoiceStatus: item?.invoiceStatus || '-',
           status: item?.upload_status || '-',
         })) || [];
       setInvoiceRecords(invoices);
+      setTotalPages(Math.ceil(response.data.totalRecords / 10));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setInvoiceRecords([]);
@@ -281,7 +544,67 @@ export const Invoices: React.FC = () => {
       <div className="invoice_list_sec">
         <div className="heading">
           <div className="left">
-            <p>{invoiceRecords.length} Invoices Found</p>
+            <p>{filteredInvoiceRecords.length} Invoices Found</p>
+          </div>
+          <div className="filter">
+            <Popup
+              ref={popupRef}
+              trigger={
+                <div className="icons">
+                  <img
+                    width={50}
+                    height={30}
+                    src={ZO_SVGS.FilterNew}
+                    alt="Filter Icon"
+                  />
+                </div>
+              }
+              position="bottom right"
+              closeOnDocumentClick
+              on="click"
+              arrow={false}
+              contentStyle={{
+                borderRadius: '10px',
+                padding: '15px',
+                width: '250px',
+                boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
+              }}
+            >
+              <div className="popupfilter">
+                <div className="popup-header">
+                  <span className="filter-title">FILTERS</span>
+                  <span className="clear-filters" onClick={clearFilter}>
+                    Clear Filter
+                  </span>
+                </div>
+
+                <div className="popup-content">
+                  <label>
+                    <input
+                      type="radio"
+                      value="successful"
+                      checked={tempStatusFilter === 'successful'}
+                      onChange={() => setTempStatusFilter('successful')}
+                    />
+                    Successful
+                  </label>
+                  <label>
+                    <input
+                      type="radio"
+                      value="failed"
+                      checked={tempStatusFilter === 'failed'}
+                      onChange={() => setTempStatusFilter('failed')}
+                    />
+                    Failed
+                  </label>
+                </div>
+                <div className="popup-footer">
+                  <button className="apply-filters-btn" onClick={applyFilter}>
+                    Apply Filter
+                  </button>
+                </div>
+              </div>
+            </Popup>
           </div>
           <div className="right">
             <select
@@ -308,6 +631,11 @@ export const Invoices: React.FC = () => {
               )}
             </select>
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(page) => setCurrentPage(page)}
+          />
         </div>
         <div className="invoice_list">
           <table>
@@ -318,6 +646,7 @@ export const Invoices: React.FC = () => {
                 <th>Invoice Date</th>
                 <th>Customer Name</th>
                 <th>Invoice Amount</th>
+                <th>Invoice Status</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -330,14 +659,17 @@ export const Invoices: React.FC = () => {
                     </div>
                   </td>
                 </tr>
-              ) : invoiceRecords.length > 0 ? (
-                invoiceRecords.map((invoice, index) => (
+              ) : filteredInvoiceRecords.length > 0 ? (
+                filteredInvoiceRecords.map((invoice, index) => (
                   <tr key={invoice.invoiceNumber}>
                     <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
                     <td>{invoice.invoiceNumber}</td>
                     <td>{invoice.invoiceDate}</td>
                     <td style={{ fontWeight: 600 }}>{invoice.customerName}</td>
                     <td>{invoice.invoiceAmount}</td>
+                    <td>
+                      {renderStatus(invoice.invoiceStatus as InviteStatus)}
+                    </td>
                     <td>{getStatusTag(invoice.status)}</td>
                   </tr>
                 ))

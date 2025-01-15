@@ -1,4 +1,5 @@
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
@@ -66,20 +67,20 @@ export const CFACustomerWiseProductReportScreen: React.FC<
       <ReportHeader
         lastUpdateAt={lastUpdatedAt}
         reportType={ReportType.ORDER_LINE_REPORT}
-        reportHeadingLabel={'Order items Report'}
+        reportHeadingLabel={'Order Items Report'}
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
         {summaryData?.map((data) => (
-          <ReportSummaryCard summaryData={data} />
+          <ReportSummaryCard summaryData={data} isShowPercentage={false} />
         ))}
       </div>
       <ReportsTableLayout>
         <div className="cfa-customer-wise-product-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -118,7 +119,7 @@ export const CFACustomerWiseProductReportScreen: React.FC<
             SiftScreenType={SiftScreenEnum.ORDER_LINE_SCREEN}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
           extraJSXElements={{
             left: [
               // <div

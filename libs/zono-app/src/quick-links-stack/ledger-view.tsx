@@ -11,7 +11,7 @@ import {
   useGetCustomerLedgerMutation,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl } from 'react-native';
@@ -98,12 +98,11 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       inviteId: selectedPrincipal?.inviteId,
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-      filter:
-        transactionType.id !== ''
-          ? JSON.stringify({
-              transactionType: [transactionType.id],
-            })
-          : '',
+      filter: !isEmpty(transactionType.id)
+        ? JSON.stringify({
+            transactionType: [transactionType.id],
+          })
+        : '',
       pageNo: pageNo,
       pageSize: 20,
       sortBy: '',

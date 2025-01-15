@@ -26,6 +26,7 @@ interface SearchViewProps<T> {
   searchListElement?: (item: T, index: number) => JSX.Element;
   searchListHeader?: (item: string, index: number) => JSX.Element;
   isLoading?: boolean;
+  isPaginatedLoading?: boolean;
   recordsFound?: number;
   isSearchListHeaderPresent?: boolean;
   isDividerVisible?: boolean;
@@ -33,18 +34,21 @@ interface SearchViewProps<T> {
   onEndReached?: () => void;
   isShowInitialData?: boolean;
   searchType?: SearchType;
+  onEndReachedThreshold?: number;
 }
 export const SearchView = <T,>({
   recentSearchType,
   searchedResponseItems,
   searchListElement,
   isLoading = false,
+  isPaginatedLoading = false,
   recordsFound = 0,
   searchListHeader,
   isSearchListHeaderPresent,
   isDividerVisible,
   extraData,
   onEndReached,
+  onEndReachedThreshold,
   isShowInitialData,
   searchType = SearchType.TEXT,
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
@@ -199,6 +203,14 @@ export const SearchView = <T,>({
                 <SearchEmptyView />
               )
             }
+            ListFooterComponent={
+              isPaginatedLoading ? (
+                <ActivityIndicator
+                  size={'large'}
+                  color={colors['lightTheme'].secondaryBlack}
+                />
+              ) : null
+            }
             contentContainerStyle={
               !(isLoading && searchType === SearchType.IMAGE) && {
                 paddingHorizontal: 16,
@@ -206,6 +218,7 @@ export const SearchView = <T,>({
               }
             }
             extraData={extraData}
+            onEndReachedThreshold={onEndReachedThreshold}
             onEndReached={onEndReached}
           />
         )}

@@ -349,7 +349,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           text="Schedule Campaign"
           fontSize="14px"
           fontStyle="semibold"
-          style={{...globalStyles.mT4}}
+          style={{ ...globalStyles.mT4 }}
         />
         <Switch
           value={scheduleEnable}
@@ -462,15 +462,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     </div>
   );
 
-  React.useEffect(() => {
-    if (textFieldWrapperRef.current) {
-      const input = textFieldWrapperRef.current.querySelector('input'); // Find the input element
-      if (input) {
-        input.focus(); // Focus the input element directly
-      }
-    }
-  }, [selectedTemplate?.messages]);
-
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
       {_.isUndefined(selectedCampaignId) ? (
@@ -549,10 +540,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       style={{ ...globalStyles.mT20 }}
                     />
                     <GetString
-                      text={
-                        campaignName ??
-                        'Campaign name appears here'
-                      }
+                      text={campaignName ?? 'Campaign name appears here'}
                       fontStyle="regular"
                       fontSize="12px"
                       style={{ ...globalStyles.mT2_5 }}
@@ -606,6 +594,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
                     {selectedTemplate?.messages?.map((item, index) => {
                       const selectedItem = item;
+                      if (textFieldWrapperRef.current && item?.isActive) {
+                        const input = textFieldWrapperRef.current.querySelector('input');
+                        if (input) {
+                          input.focus(); // Focus the input element directly
+                        }
+                      }
                       return (
                         <>
                           <div
@@ -645,6 +639,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                           CampaignMessage.CUSTOM_MESSAGE
                                             ? ''
                                             : e.target.value,
+                                        isActive: true    
                                       };
                                     }
                                     return x;
@@ -708,11 +703,23 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                 marginTop: '12px',
                               }}
                             >
-                              {Object.values(CampaignMessage)?.map((option) => (
-                                <MenuItem key={option} value={option}>
-                                  {convertCamelCaseToRegularCase(option)}
-                                </MenuItem>
-                              ))}
+                              {Object.values(CampaignMessage)
+                                ?.filter(
+                                  (x) =>
+                                    !selectedTemplate?.messages
+                                      ?.filter(
+                                        (y) =>
+                                          (y?.value as CampaignMessage.CUSTOM_MESSAGE) !==
+                                          CampaignMessage.CUSTOM_MESSAGE
+                                      )
+                                      ?.map((z) => z?.value)
+                                      ?.includes(x)
+                                )
+                                ?.map((option) => (
+                                  <MenuItem key={option} value={option}>
+                                    {convertCamelCaseToRegularCase(option)}
+                                  </MenuItem>
+                                ))}
                             </Select>
                           </div>
 
@@ -741,9 +748,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                         return {
                                           ...x,
                                           value: e.target.value,
+                                          isActive: false,    
                                         };
                                       }
-                                      return x;
+                                      return {...x, isActive: false};
                                     });
                                   setData(updatedData ?? []);
                                 }}
@@ -754,7 +762,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                     height: '42px',
                                   },
                                 }}
-                                placeholder={`Enter {{${index + 1}}}`}
+                                placeholder={`Enter Text`}
                                 variant="outlined"
                                 fullWidth
                                 className="text-input"
@@ -774,11 +782,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
                       fontSize="12px"
                       fontColor={'#8C8C8C'}
                       style={{ ...globalStyles.mT20 }}
-                    />
-                    <GetString
-                      text={`🏠 ${workspace?.spaceName}`}
-                      fontStyle="semibold"
-                      style={{ ...globalStyles.mT4 }}
                     />
                     {processText(
                       {

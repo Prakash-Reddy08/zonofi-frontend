@@ -1,6 +1,13 @@
-import { useAppSelector, useCart } from '@zonofi/zono-money-helpers';
+import {
+  extractDataFromOrder,
+  OrderData,
+  OrderStatusEnum,
+  useAppSelector,
+  useCart,
+} from '@zonofi/zono-money-helpers';
 import {
   getCustomerInvite,
+  ProductVariantCategory,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
   useGetOrderDetailsMutation,
@@ -12,7 +19,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 interface ProductDetails {
   title: string;
   price: number;
-  tags: string[];
+  tags: ProductVariantCategory[];
   description: string;
   details: {
     ptr: string;
@@ -56,6 +63,7 @@ export const useProductDetails = () => {
     itemInCart: undefined,
     productVariantId: 0,
   });
+  const [addedToCart, setAddedToCart] = useState(false);
   const {
     callCartAPI,
     cartAPIResponse,
@@ -77,7 +85,7 @@ export const useProductDetails = () => {
     useEditOrderMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
-
+  const hidePrice = searchParams?.get('hp') === 'true';
   const onAddToCart = (item: any) => {
     if (fromSource === 'order' && sourceOrderId) {
       addItemToSubmittedOrderAPI({
@@ -137,12 +145,11 @@ export const useProductDetails = () => {
       setProductDetails({
         title: product?.name,
         price: product?.price / 100,
-        tags:
-          product?.categories?.map((category) => category.categoryName) || [],
+        tags: product?.categories || [],
         description: product?.shortDescription,
         details: {
-          ptr: `₹${(product?.PTR / 100).toFixed(2)}`,
-          margin: `₹${(product?.PTR / 100 - product?.price / 100).toFixed(2)}`,
+          ptr: `${(product?.PTR / 100).toFixed(2)}`,
+          margin: `${(product?.PTR / 100 - product?.price / 100).toFixed(2)}`,
           moq: product?.minOrderQty,
         },
         // images: product?.assets?.map((i) => i?.redirectUrl),
@@ -184,8 +191,6 @@ export const useProductDetails = () => {
         return i?.productVariantId === Number(productVariantId);
       });
 
-      console.log('productInCart: ', productInCart);
-
       setProductDetails((prevState) => {
         return {
           ...prevState,
@@ -200,7 +205,6 @@ export const useProductDetails = () => {
 
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess) {
-      console.log('hello');
       if (fromSource === 'order') {
         fetchOrderDetailsAPI({
           workspaceId: workspaceId,
@@ -215,7 +219,6 @@ export const useProductDetails = () => {
           },
         });
       } else {
-        console.log('calling cart API');
         callCartAPI({
           customerId,
           workspaceId,
@@ -227,7 +230,6 @@ export const useProductDetails = () => {
 
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
-      console.log('hello');
       if (fromSource === 'order') {
         fetchOrderDetailsAPI({
           workspaceId: workspaceId,
@@ -242,7 +244,6 @@ export const useProductDetails = () => {
           },
         });
       } else {
-        console.log('calling cart API');
         callCartAPI({
           customerId,
           workspaceId,
@@ -252,8 +253,34 @@ export const useProductDetails = () => {
     }
   }, [editOrderResponse]);
 
-  console.log('productsInCart: ', productsInCart);
+  useEffect(() => {
+    if (fetchOrderDetailAPIResponse?.isSuccess) {
+      const productInOrder = fetchOrderDetailAPIResponse?.data?.lines?.find(
+        (i) => {
+          return i?.productVariant?.id === Number(productVariantId);
+        }
+      );
 
+      setProductDetails((prevState) => {
+        return {
+          ...prevState,
+          itemInCart: {
+            orderId: productInOrder?.orderId,
+            quantity: productInOrder?.quantity,
+          },
+        };
+      });
+    }
+  }, [fetchOrderDetailAPIResponse]);
+
+  useEffect(() => {
+    if (addToCartAPIResponse?.isSuccess) {
+      setAddedToCart(true);
+      setTimeout(() => {
+        setAddedToCart(false);
+      }, 2000);
+    }
+  }, [addToCartAPIResponse]);
   return {
     productVariantId,
     productDetails,
@@ -265,5 +292,8 @@ export const useProductDetails = () => {
     onChangeQuantity,
     error,
     isLoading,
+    totalCartItems: cartSummaryAPIResponse?.data?.totalSKUCount,
+    hidePrice,
+    addedToCart,
   };
 };

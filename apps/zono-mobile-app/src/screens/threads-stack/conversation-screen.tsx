@@ -21,7 +21,6 @@ import {
   updateShowLoader,
   getWorkspaceId,
   updateCheckinCustomer,
-  useCartSummaryMutation,
   useLazyGetVisitsQuery,
   getUserData,
   updateIsDistributorFlow,
@@ -39,11 +38,14 @@ import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
+import { BackHandler } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
 > = ({ navigation, route }) => {
   const ref = React.useRef<ConversationModalRef>(null);
+  const prevChannelIdRef = React.useRef<string | null>(null);
   const pubnub = usePubNub();
 
   // Hooks
@@ -83,12 +85,27 @@ export const ConversationScreen: React.FC<
     dispatch(updateShowLoader(false));
   };
 
+  const onIssueThreadCreateSuccess = React.useCallback(
+    (id: string = '') => {
+      prevChannelIdRef.current = channelId;
+      dispatch(updateCurrentChannel(id));
+    },
+    [channelId]
+  );
+
   const { issueByDistributor } = useCreateIssueThread(
     envelope as MessageEnvelope,
-    (id = '') => getChannelDetails(id)
+    onIssueThreadCreateSuccess
   );
 
   const onGoBack = React.useCallback(() => {
+    if (prevChannelIdRef.current) {
+      dispatch(updateCurrentChannel(prevChannelIdRef.current));
+      prevChannelIdRef.current = null;
+
+      return;
+    }
+
     dispatch(updateIsDistributorFlow(false));
     if (isDistributor || isCustomerThread) {
       dispatch(
@@ -102,9 +119,11 @@ export const ConversationScreen: React.FC<
     }
     dispatch(closeChatActionDrawer());
     updateLastVisitTimetoken(pubnub, channelId);
-    if (route.name !== ZONOAPPROUTES.ISSUE_THREAD_SCREEN) {
+    if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
       dispatch(updateCurrentChannel(''));
     }
+    navigation.canGoBack() && navigation.goBack();
+    return true;
   }, [
     isDistributor,
     isCustomerThread,
@@ -136,7 +155,7 @@ export const ConversationScreen: React.FC<
   const onUpdateSelectedPrincipal = React.useCallback(() => {
     dispatch(
       updateSelectedPrincipal({
-        customerName: customerName || '',
+        customerName: customerName || channelName || '',
         id: customerId || '',
         inviteId: customerId,
         principalWorkspaceId: sellerWorkspaceId || workspaceId,
@@ -314,11 +333,16 @@ export const ConversationScreen: React.FC<
     }
   }, [fetchVisits, isCustomerThread, isSales, sellerWorkspaceId, teamMemberId]);
 
-  useEffect(() => {
-    return () => {
-      onGoBack();
-    };
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onGoBack
+      );
+
+      return () => backHandler.remove();
+    }, [onGoBack])
+  );
 
   useEffect(() => {
     getCart();
@@ -331,17 +355,13 @@ export const ConversationScreen: React.FC<
   return (
     <>
       <Conversation
-        onGoBack={() => navigation.canGoBack() && navigation.goBack()}
+        onGoBack={onGoBack}
         onOpenDetails={() => {
           dispatch(closeChatActionDrawer());
           navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
         }}
         onCheckin={isSales && onCheckin}
-        navigateToIssueThread={(threadId) =>
-          navigation.navigate(ZONOAPPROUTES.ISSUE_THREAD_SCREEN, {
-            id: threadId,
-          })
-        }
+        navigateToIssueThread={onIssueThreadCreateSuccess}
         issueThreadId={route.params?.id}
         headerRightSection={[
           ...(isCustomerThread
@@ -354,6 +374,7 @@ export const ConversationScreen: React.FC<
         action={action}
         envelope={envelope as MessageEnvelope}
         navigation={navigation}
+        onIssueThreadCreateSuccess={onIssueThreadCreateSuccess}
       />
     </>
   );

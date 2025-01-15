@@ -32,7 +32,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const {
     pageNo = 1,
     pageSize = 20,
-    searchKey,
+    searchKey = '',
     orderCfaId,
     resetPageNo,
     productVariantId,
@@ -164,12 +164,9 @@ export const useGetProductsList = (props: GetProductsRequest) => {
       .map?.((pv) => {
         const { isActiveForOrderCfaIds, cfas = [] } = pv;
         const cfaId =
-          orderCfaId?.[0] || loggedInUserType === 'cfa'
-            ? cfas?.[0]?.cfaId
-            : undefined;
-        const isLocked = cfaId
-          ? !isActiveForOrderCfaIds?.includes?.(cfaId)
-          : false;
+          orderCfaId?.[0] || (loggedInUserType === 'cfa' && cfas?.[0]?.cfaId);
+
+        const isLocked = !!cfaId && !isActiveForOrderCfaIds?.includes?.(cfaId);
         return { ...pv, isLocked: isLocked };
       });
     return { ...response, data: { ...response?.data, products: products } };
@@ -182,12 +179,12 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   }, [appliedFilters, selectedCategory]);
 
   useEffect(() => {
-    if (searchKey && isSearchPaginated) resetPageNo && resetPageNo();
+    if (searchKey?.length && isSearchPaginated) resetPageNo && resetPageNo();
   }, [searchKey]);
 
   useEffect(() => {
     if (searchKey) {
-      getProductsSearch();
+      if (searchKey.length > 2) getProductsSearch();
     } else {
       getProducts();
     }

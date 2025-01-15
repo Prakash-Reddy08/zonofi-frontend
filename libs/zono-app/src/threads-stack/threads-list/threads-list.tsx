@@ -12,6 +12,7 @@ import {
 } from '@zonofi/chats-common';
 import { FlashList } from '@shopify/flash-list/src';
 import { ThreadsListLoader } from './threads-list-loader';
+import { RefreshControl } from 'react-native';
 
 interface ThreadsSection {
   title: string;
@@ -81,12 +82,21 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
 }) => {
   const { fetchChannelMetadata, hasNextPage } =
     useGetPaginatedThreadsList(type);
+  const [refreshing, setRefreshing] = React.useState<boolean>(false);
 
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => setRefreshing(false), 1000);
+  }, []);
   const onEndReached = () => {
     if (hasNextPage) {
       fetchChannelMetadata();
     }
   };
+
+  React.useEffect(() => {
+    if (refreshing) fetchChannelMetadata(true);
+  }, [refreshing, fetchChannelMetadata]);
 
   if (isLoading) return <ThreadsListLoader />;
 
@@ -104,6 +114,9 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         ListHeaderComponent={<ListHeaderComponent type={type} />}
         onEndReachedThreshold={0.5}
         onEndReached={onEndReached}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
       />
     );
 
@@ -120,6 +133,9 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       ListHeaderComponent={<ListHeaderComponent type={type} />}
       onEndReachedThreshold={0.5}
       onEndReached={onEndReached}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
     />
   );
 };

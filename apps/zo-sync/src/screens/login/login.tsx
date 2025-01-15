@@ -12,6 +12,10 @@ import {
   getIsAuthenticated,
   dispatch,
   onAuthSuccess,
+  updateSelectedErpType,
+  getUserData,
+  useLazyGetErpSyncSettingsQuery,
+  getWorkspace,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
@@ -30,9 +34,14 @@ export const Login: React.FC = () => {
   const [post, response] = useSendOTPMutation();
   const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
   const [resendotp, resendOtpResponse] = useResendOTPMutation();
+  const [erpSettings, resErpSettings] = useLazyGetErpSyncSettingsQuery();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
+  // const seller = useAppSelector(getWorkspace)?.isSeller;
+  const [login, setLogin] = useState(false);
+  const [workError, setWorkError] = useState<string>('');
   const [userPref, setUserPref] = useState({});
   console.log('auth', isAuthenticated);
+  const userDetails = useAppSelector(getUserData);
 
   const onSubmit = () => {
     isMobile
@@ -40,6 +49,38 @@ export const Login: React.FC = () => {
       : post({ authChannel: 'email', email: value });
   };
 
+  // useEffect(() => {
+  //   if (userDetails.workspaceId ) {
+  //     fetchBatchDetails(userDetails.workspaceId);
+  //   }
+  // }, [userDetails]);
+
+  const fetchBatchDetails = async (sellerWorkspaceId) => {
+    try {
+      const seterpSettings = await erpSettings({
+        params: {
+          sellerWorkspaceId,
+        },
+      });
+
+      dispatch(
+        updateSelectedErpType({
+          option: seterpSettings?.data?.erpSystemCode,
+        })
+      );
+
+      if (
+        seterpSettings?.data?.erpSystemCode === 'TALLY' ||
+        seterpSettings?.data?.erpSystemCode === 'CUSTOM'
+      ) {
+        navigate('/home?screen=settings');
+      } else {
+        navigate('/syncfile');
+      }
+    } catch (error) {
+      console.error('Error fetching batch details:', error);
+    }
+  };
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setInputValue(e.target.value);
     setError('');
@@ -63,7 +104,7 @@ export const Login: React.FC = () => {
       });
     }
   };
-
+  
   const handleVerifyAndLogin = () => {
     if (!otp || otp.length !== 4 || isNaN(Number(otp))) {
       setOtpError('Please enter a valid 4-digit OTP.');
@@ -87,6 +128,33 @@ export const Login: React.FC = () => {
         email: inputValue,
       });
     }
+  };
+
+  useEffect(() => {
+    if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
+      fetchWorkspacesData();
+    }
+  }, [verifyOtpResponse]);
+  
+  const fetchWorkspacesData = async () => {
+    try {
+      // Fetch workspace details
+      const responsed = await fetchWorkspaces();
+  
+      if (responsed?.data[0].isSeller && userDetails.workspaceId) {
+        fetchBatchDetails(userDetails.workspaceId)
+        fetchAndHandleWorkspaces();
+      }
+      else {
+        setWorkError('User Does Not Exist');
+      }
+    } catch (error) {
+      console.error('Error fetching workspaces:', error);
+    }
+  };
+  
+  const fetchAndHandleWorkspaces = () => {
+    console.log('Workspace data fetched');
   };
 
   useEffect(() => {
@@ -136,11 +204,11 @@ export const Login: React.FC = () => {
     }
   }, [response]);
 
-  useEffect(() => {
-    if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.isOtpValid) {
-      navigate('/syncfile');
-    }
-  }, [verifyOtpResponse]);
+  // useEffect(() => {
+  //   if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.isOtpValid) {
+  //     navigate('/syncfile');
+  //   }
+  // }, [verifyOtpResponse]);
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
@@ -184,8 +252,8 @@ export const Login: React.FC = () => {
           <img src={ZO_SYNC_JPGS.LoginBanner} alt="Banner" />
           <h3>Distributor Order Sets</h3>
           <p>
-            ZöTok can do wonders to help your distributors to collect orders from
-            retailers through Whatsapp. Retailers can stay on Whatsapp for
+            ZöTok can do wonders to help your distributors to collect orders
+            from retailers through Whatsapp. Retailers can stay on Whatsapp for
             ordering, invoices, payments, etc., while distributors use the ZöTok
             app.
           </p>
@@ -226,11 +294,12 @@ export const Login: React.FC = () => {
             }}
             onChange={handleChange}
             sx={{
-              width: '360px',
+              width: '100%',
               height: '42px',
               backgroundColor: 'white',
               border: '1px solid #d9d9d9',
               borderRadius: '6px',
+              // marginBottom:'50px',
               transition: 'border-color 0.3s ease',
               '& .MuiOutlinedInput-root': {
                 '&:hover fieldset': {
@@ -274,6 +343,7 @@ export const Login: React.FC = () => {
                 onChange={handleOtpChange}
               />
               {otpError && <p className="error">{otpError}</p>}
+              {workError && <p className="error">{workError}</p>}
 
               <button
                 onClick={handleVerifyAndLogin}

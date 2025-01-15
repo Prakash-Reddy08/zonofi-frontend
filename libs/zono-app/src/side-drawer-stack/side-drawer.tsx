@@ -310,7 +310,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
               >
                 {`${Strings.POWERED_BY_ZOTOK.replace(
                   'X',
-                  `${DeviceInfo.getVersion()}`
+                  `${DeviceInfo.getVersion()}-${DeviceInfo.getBuildNumber()}`
                 )}`}
               </Text>
             )}

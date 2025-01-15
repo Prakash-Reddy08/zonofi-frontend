@@ -106,7 +106,7 @@ const AccordionNonExpandDefault: React.FC<AccordionNonExpandDefaultProps> = ({
               alt=""
             />
             <div className="text-content">
-            <div className="template-name primary-font-semibold">
+              <div className="template-name primary-font-semibold">
                 {parseTemplate(item?.name)}
               </div>
               <div className="template-preview">
@@ -161,7 +161,9 @@ const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
           <input
             key={index}
             value={inputValues[`${item.name}_${number}`] ?? ''}
-            onChange={(e) => setInputValue(e.target.value, item.name, number ?? '')}
+            onChange={(e) =>
+              setInputValue(e.target.value, item.name, number ?? '')
+            }
             className="custom-input primary-font-regular "
           />
         );
@@ -239,9 +241,7 @@ const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
         </AccordionSummary>
 
         <AccordionDetails className="accordion-details-content">
-          <div className="accordion-details-wrapper">
-            {parts}
-          </div>
+          <div className="accordion-details-wrapper">{parts}</div>
           <Button
             onClick={createPayload}
             variant="contained"
@@ -307,14 +307,20 @@ export const ChatDrawerForSendTemplate: React.FC<
     const parameterData = [];
     Object.keys(inputValues)
       .sort()
-      .map((nameNumberKey) => {
+      .forEach((nameNumberKey) => {
         if (nameNumberKey.includes(selectedTemplate))
           parameterData.push({
             type: 'text',
             text: inputValues[nameNumberKey],
           });
       });
-    const templateData: TemplateFormat = {
+    console.log(
+      selectedTemplate,
+      parameterData,
+      'selectedTemplate ========================>'
+    );
+
+    let templateData: TemplateFormat = {
       name: selectedTemplate,
       components: {
         body: {
@@ -326,6 +332,25 @@ export const ChatDrawerForSendTemplate: React.FC<
       },
     };
 
+    if (selectedTemplate === 'custom_kyc_test') {
+      templateData = {
+        ...templateData,
+        language: 'hi',
+        components: {
+          ...templateData.components,
+          button: {
+            sub_type: 'url',
+            index: '0',
+            parameters: [
+              {
+                type: 'text',
+                text: 'kyc',
+              },
+            ],
+          },
+        },
+      };
+    }
     const textData = getTemplatesResponse?.data
       ?.find((item) => item?.name === selectedTemplate)
       ?.components?.[0]?.text?.split(/(\{\{\d+\}\})/)

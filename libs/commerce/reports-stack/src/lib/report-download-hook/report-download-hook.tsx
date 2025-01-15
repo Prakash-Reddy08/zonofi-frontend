@@ -154,7 +154,7 @@ export function useReportDownloadHook({
     if (downloadCfaReportsResponse?.status === 'fulfilled') {
       downloadXLSX(
         downloadCfaReportsResponse?.data,
-        `cfa_and_customer_sales_order`
+        `order_Items_report`
       );
     }
   }, [downloadCfaReportsResponse]);
@@ -258,8 +258,6 @@ export function useReportDownloadHook({
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId,
       format: 'xlsx',
-      pageNo: pageNo || 1,
-      pageSize: pageSize || 20,
     };
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
@@ -268,7 +266,6 @@ export function useReportDownloadHook({
         supplyTrackerReportDownload({
           body: {
             ...commomParams,
-            pageNumber: pageNo || 1,
             isSeller: false,
             cfaIds: cfaIds,
             slot: supplyTrackerTags,
@@ -279,8 +276,10 @@ export function useReportDownloadHook({
         downloadCfaReports({
           ...commomParams,
           ...{
-            cfaIds: appliedSiftFilters?.cfa ?? [],
-            inviteIds: appliedSiftFilters?.customer ?? [],
+            filters: {
+              cfaIds: appliedSiftFilters?.cfa ?? [],
+              inviteIds: appliedSiftFilters?.customer ?? [],
+            },
           },
         });
         break;

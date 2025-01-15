@@ -34,6 +34,7 @@ interface CreareCampaignProps {
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export interface fileData {
@@ -78,6 +79,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
     setIsDetailsUpdated,
+    setIsScheduled
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>();
@@ -262,6 +264,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
               : CampaignMessage.CUSTOM_MESSAGE,
             value: value?.replace('{{', '')?.replace('}}', ''),
             msgId: `message${index + 1}`,
+            isActive: false,
           }))
         : [];
 
@@ -444,11 +447,9 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       (x) => x?.type === 'BODY'
     );
     const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
-    const campaignDescription =
-    campaignBody?.text.replace(
-      /\*?\{\{(\d)\}\}\*?/g,
-      (_, index) => bodyTextValues[index - 1]
-    ) ?? '';
+    const campaignDescription = bodyTextValues?.find(
+      (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
+    ) ?? '--';
 
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
@@ -457,7 +458,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
       formData.append('name', campaignData?.campaignName);
-      formData.append('description', campaignDescription);
+
       formData.append('type', campaignData?.campaignType);
 
       if (campaignData?.scheduleEnable) {
@@ -566,6 +567,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
         setRecentAddedProductIds && setRecentAddedProductIds([]);
+        setIsScheduled && setIsScheduled(createCampaignResponse?.data?.isScheduled ?? false)
         setIsDetailsUpdated && setIsDetailsUpdated(true);
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {

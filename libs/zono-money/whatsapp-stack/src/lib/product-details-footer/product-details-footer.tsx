@@ -2,7 +2,12 @@ import React, { useEffect, useState } from 'react';
 import './product-details-footer.scss';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { getCustomerInvite } from '@zonofi/zono-money-store';
+import {
+  getCustomerInvite,
+  ProductVariantCategory,
+} from '@zonofi/zono-money-store';
+import { useSearchParams } from 'react-router-dom';
+import { getConfigValue } from '@zonofi/common';
 
 interface ProductFooterProps {
   onDecrement: (
@@ -25,7 +30,7 @@ interface ProductFooterProps {
   productDetails: {
     title: string;
     price: number;
-    tags: string[];
+    tags: ProductVariantCategory[];
     description: string;
     details: {
       ptr: string;
@@ -50,6 +55,8 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   productDetails,
   isLoading,
 }) => {
+  const [searchParams] = useSearchParams();
+  const hideAddToCart = searchParams?.get('hideAddToCart');
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
@@ -64,9 +71,24 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
     setQty(productDetails?.itemInCart?.quantity?.toString() || '0');
   }, [productDetails]);
 
+  if (hideAddToCart) {
+    return null;
+  }
+  const onClickRaiseRequest = () => {
+    const encodedMessage = encodeURIComponent(
+      `I have a query related to ${productDetails?.title}`
+    );
+    if (workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
+      window.location.href =
+        getConfigValue('WAPP_REDIRECT_BJ_GROUP') + '?text=' + encodedMessage;
+    } else {
+      window.location.href =
+        getConfigValue('WAPP_REDIRECT') + '?text=' + encodedMessage;
+    }
+  };
   return (
     <footer className="product-footer">
-      <button className="secondary-button" onClick={() => {}}>
+      <button className="secondary-button" onClick={onClickRaiseRequest}>
         Raise Request
       </button>
       {productDetails?.itemInCart?.quantity ? (

@@ -1,6 +1,6 @@
 import React from 'react';
 import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
-import { View, Animated as RNAnimated, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import {
   AppliedFilters,
   CheckInsView,
@@ -63,7 +63,6 @@ export const DayBookScreen: React.FC<
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [datesChanged, setDatesChanged] = React.useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
-  const headerTransparentOnScroll = new RNAnimated.Value(0);
   const searchModalRef = React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
@@ -231,8 +230,6 @@ export const DayBookScreen: React.FC<
         dateRange={dateRange}
         setDatesChanged={setDatesChanged}
         datesChanged={datesChanged}
-        headerTransparentOnScroll={headerTransparentOnScroll}
-        parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
       />
     ),
     [dateRange]
@@ -245,7 +242,6 @@ export const DayBookScreen: React.FC<
           <CheckInsView
             navigate={(id) => {}}
             paddingTop={props?.absoluteHeaderHeight}
-            headerTransparentOnScroll={headerTransparentOnScroll}
             dateRange={dateRange}
           />
         );
@@ -278,7 +274,6 @@ export const DayBookScreen: React.FC<
         <CheckInsView
           navigate={(id) => {}}
           paddingTop={props?.absoluteHeaderHeight}
-          headerTransparentOnScroll={headerTransparentOnScroll}
           dateRange={dateRange}
         />
       );
@@ -360,8 +355,7 @@ export const DayBookScreen: React.FC<
         currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
         SceneList={salesSceneList}
         renderScene={renderScene}
-        initialPagePosition={0}
-        routedPagePositon={route?.params?.id}
+        initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
           height: SLIDER_HEIGHT,
           safeMargins: SAFE_MARGINS,
@@ -397,7 +391,6 @@ export const DayBookScreen: React.FC<
           showMenuOption: currentTabIndex === 0,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
-        headerTransparentOnScroll={headerTransparentOnScroll}
         bottomInsets={route?.params?.bottomInsets}
       />
 
