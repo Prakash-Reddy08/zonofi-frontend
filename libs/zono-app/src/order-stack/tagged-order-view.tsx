@@ -192,9 +192,7 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
           orderItem={item}
           onPress={navigate}
           isLatest={false}
-          onDownloadPress={() => {}}
           containerStyles={[globalStyles.pV12, globalStyles.mV4]}
-          isShowCustomerName={false}
           selectedIds={selectedIds}
           isSelectable={true}
         />

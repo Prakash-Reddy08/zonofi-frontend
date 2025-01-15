@@ -24,7 +24,7 @@ import {
 import { useGetMediaActions } from '@zonofi/chats-native';
 import { CheckinModalType, ConversationModalRef } from '../../types';
 import { ZONOAPPROUTES } from '../../constants';
-import { UploadMediaModal, WarningModal } from '../../common';
+import { Toast, UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
 import { CreateIssueModal } from './create-issue-modal';
 import { ImageZoomModal } from './image-zoom-modal';
@@ -304,6 +304,7 @@ export const ConversationModalGroup = forwardRef(
           onClose={() => collectPaymentModalRef.current?.close()}
           onUploadPic={handleUploadPic}
         />
+        <Toast />
       </React.Fragment>
     );
   }

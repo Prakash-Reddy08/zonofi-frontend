@@ -14,7 +14,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { LatestOrderCard } from './latest-order-card';
 import moment from 'moment';
-import { ZONOAPPROUTES } from '../constants';
 import { InviteUserType } from '../types';
 
 interface OrdersSearchViewProps {
@@ -33,7 +32,8 @@ export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
 }) => {
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const isNotDistributor = useGetLoggedInUserType() !== InviteUserType.DISTRIBUTOR;
+  const isNotDistributor =
+    useGetLoggedInUserType() !== InviteUserType.DISTRIBUTOR;
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const sortField = {
@@ -94,7 +94,6 @@ export const OrdersSearchView: React.FC<OrdersSearchViewProps> = ({
           orderItem={item}
           onPress={navigateToOrderDetails}
           isLatest={false}
-          isShowCustomerName={parentScreenType === ZONOAPPROUTES.DAYBOOK_SCREEN}
         />
       )}
     />
