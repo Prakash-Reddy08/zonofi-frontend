@@ -42,6 +42,7 @@ import {
 } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { Skeleton } from '@mui/material';
+import { margin } from '@mui/system';
 
 interface EditColumnData {
   sNo: number;
@@ -88,10 +89,11 @@ export const EditPriceList = () => {
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   const columnConfig = useAppSelector(
-    getConfigByTableKey('priceProductListConfig')
+    getConfigByTableKey('priceProductListConfig2')
   );
   const priceListPermission = useGetIsUserPermitted(['price_list_write']);
 
+ 
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -99,6 +101,8 @@ export const EditPriceList = () => {
     setSortDirection,
     SHARED_SVGS.SortIcon
   );
+
+
 
   useEffect(() => {
     if (searchKey?.length > 2) {
@@ -159,6 +163,7 @@ export const EditPriceList = () => {
         priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x.productVariants)
           .map((pvItems, index) => {
+            console.log(pvItems,columnConfig, 'pvItems =========================> Hi');
             return {
               sNo: index + 1,
               skuCode: pvItems?.sku,
@@ -169,9 +174,9 @@ export const EditPriceList = () => {
                   (category) => category.categoryName
                 )[0] || '-',
               id: pvItems?.productVariantId,
-              newBuyingPrice: pvItems?.price / 100,
-              newSellingPrice: pvItems?.PTR / 100,
-              currentPrice: pvItems?.MRP / 100,
+             
+              sellingPrice: pvItems?.price / 100,
+              marginPrice: pvItems?.PTR / 100,
             };
           }) ?? [];
 
@@ -261,8 +266,8 @@ export const EditPriceList = () => {
     return filteredData?.map((item: EditColumnData, index) => ({
       sNo: item.sNo,
       productTitle: item.productTitle,
-      newSellingPrice: getFormattedAmount(Number(item.newBuyingPrice)),
-      currentPrice: getFormattedAmount(Number(item.currentPrice)),
+      sellingPrice: getFormattedAmount(Number(item.sellingPrice)),
+      marginPrice: getFormattedAmount(Number(item.marginPrice)),
       skuCode: {
         title: item.skuCode,
         isHyperLink: true,
@@ -436,6 +441,7 @@ export const EditPriceList = () => {
               modifiedRowIndices={modifiedRows}
               wrapperClassName={'fixActionColumn'}
             />
+            
           )}
           <ProductDetailsDrawer
             open={isOpenDeatilsDrawer}

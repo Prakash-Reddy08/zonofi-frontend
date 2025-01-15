@@ -57,7 +57,20 @@ export type PriceProductListColumnKey =
   | 'marginPrice'
   | 'newBuyingPrice'
   | 'newSellingPrice'
-  | 'currentPrice';
+  | 'currentPrice'
+  | 'marginPriceInput'
+  | 'sellingPriceInput';
+
+  export type PriceProductList2ColumnKey =
+  | 'sNo'
+  | 'skuCode'
+  | 'productTitle'
+  | 'status'
+  | 'categories'
+  | 'sellingPrice'
+  | 'marginPrice'
+
+  
 
 export type ZoeyPendingInvoiceColumnKey =
   | 'invoice'
@@ -1142,6 +1155,7 @@ export type InvoiceDetailsColumnKey =
 
 export type TableKey =
   | 'priceProductListConfig'
+  | 'priceProductListConfig2'
   | 'priceListConfig'
   | 'cfaTrackPO'
   | 'customerTrackPO'
