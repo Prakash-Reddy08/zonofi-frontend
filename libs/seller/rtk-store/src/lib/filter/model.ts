@@ -305,9 +305,9 @@ export enum TreeFilterKeys {
 
 export enum SortFilterKeys {
   Date = 'By Date',
-  SkuCount = 'BY SKU COUNT',
-  OrderAmount = 'BY ORDER AMOUNT',
-  OrderSavings = 'BY ORDER SAVINGS',
+  SkuCount = 'By Sku Count',
+  OrderAmount = 'By Order Amount',
+  OrderSavings = 'By Order Savings',
 }
 
 export type BooleanFilterInput = {

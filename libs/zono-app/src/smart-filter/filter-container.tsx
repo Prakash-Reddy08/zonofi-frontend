@@ -28,8 +28,9 @@ import { FilterContainerHeader, FilterHeader } from './filter-container-header';
 import { BooleanFilter, BooleanFilterView } from './boolean-filter-view';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { FilterCommonProps } from './interface';
+import { FilterSelectionOptionProps } from './interface';
 import { isEmpty } from 'lodash';
+import { FilterSelectionItemOptions } from '../types';
 
 interface FilterContainerProps {
   handleCloseModalPress: () => void;
@@ -148,12 +149,13 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
   );
 };
 
-interface ContainerProps extends FilterCommonProps {
+interface ContainerProps extends FilterSelectionOptionProps {
   handleCloseModalPress: () => void;
 }
 
 export const Container: React.FC<ContainerProps> = ({
   screen,
+  item: filterPage,
   handleCloseModalPress,
 }) => {
   const { filters } = useAppSelector(getMobileFilterByScreen(screen)) || {};
@@ -162,6 +164,11 @@ export const Container: React.FC<ContainerProps> = ({
   const [currentPageIndex, setCurrentPageIndex] = React.useState(0);
   const onUpdateCurrentPageIndex = (index: number) => {
     setCurrentPageIndex(index);
+  };
+
+  const updateInitialPageIndex = (filters: FilterSelectionItemOptions[]) => {
+    const index = filters.findIndex((filter) => filter === filterPage);
+    setCurrentPageIndex(index === -1 ? 0 : index);
   };
 
   return (
@@ -175,6 +182,7 @@ export const Container: React.FC<ContainerProps> = ({
       <View style={[globalStyles.flexRow, globalStyles.flex1]}>
         <FilterSideView
           screen={screen}
+          updateInitialPageIndex={updateInitialPageIndex}
           onPressOption={onUpdateCurrentPageIndex}
           selectedFilter={currentPageIndex}
         />

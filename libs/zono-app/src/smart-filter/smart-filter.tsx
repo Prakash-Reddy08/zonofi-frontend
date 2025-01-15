@@ -1,5 +1,13 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import React, { forwardRef, Ref, useCallback, useEffect } from 'react';
+import React, {
+  forwardRef,
+  Ref,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { InitialSortValues, SortField, SortFilter } from '../constants';
 import {
   ListInputItemOptions,
@@ -18,6 +26,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { BottomSheetModalWrapper } from '../common';
 import { globalStyles } from '../styles';
 import { FilterCommonProps } from './interface';
+import { FilterSelectionItemOptions, SmartFilterRef } from '../types';
 
 interface RNSmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -101,30 +110,38 @@ interface SmartFilterProps extends FilterCommonProps, InitializeFiltersInput {}
 export const SmartFilter = forwardRef(
   (
     { screen, ...initializeFilterInput }: SmartFilterProps,
-    ref: Ref<BottomSheetModal>
+    ref: Ref<SmartFilterRef>
   ) => {
     const snapPoints = React.useMemo(() => ['50%', '90%'], []);
+    const modalRef = useRef<BottomSheetModal>(null);
     const handleCloseModalPress = React.useCallback(() => {
-      ref?.current?.close();
+      modalRef?.current?.close();
     }, []);
-
+    const [filterPage, setFilterPage] =
+      useState<FilterSelectionItemOptions>('Sort');
     const { initializeFilters } = useFilter(screen);
 
     useEffect(() => {
       initializeFilters(initializeFilterInput);
     }, [initializeFilterInput, initializeFilters]);
 
+    useImperativeHandle(ref, () => ({
+      openFilterModal: () => modalRef?.current?.present(),
+      setFilterPage: (page: FilterSelectionItemOptions) => setFilterPage(page),
+    }));
+
     return (
       <BottomSheetModalWrapper
-        ref={ref}
+        ref={modalRef}
         index={1}
         snapPoints={snapPoints}
         handleIndicatorStyle={[globalStyles.bottomSheetIndicator]}
-        onBackdropPress={() => ref?.current?.close()}
+        onBackdropPress={handleCloseModalPress}
         activeOffsetY={[-100, 100]}
       >
         <Container
           screen={screen}
+          item={filterPage}
           handleCloseModalPress={handleCloseModalPress}
         />
       </BottomSheetModalWrapper>

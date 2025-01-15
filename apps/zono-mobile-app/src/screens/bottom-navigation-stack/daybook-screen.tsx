@@ -1,9 +1,11 @@
-import React, { useRef } from 'react';
+import React, { useCallback, useRef } from 'react';
 import {
+  AppliedFiltersView,
   BottomNavigationStackNavProps,
   DaybookModalGroup,
   DaybookRoutes,
   DaybookScreenModalRef,
+  FilterSelectionItemOptions,
 } from '@zonofi/zono-app';
 import { View, ActivityIndicator } from 'react-native';
 import {
@@ -33,6 +35,7 @@ import {
 } from '@zonofi/zono-app';
 import {
   ListInputItemOptions,
+  MobileSiftScreen,
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
@@ -178,6 +181,13 @@ export const DayBookScreen: React.FC<
     if (currentTabIndex === 0) ref.current?.onShowSearchModal();
     else searchModalRef.current?.present();
   };
+
+  const handleAppliedFilterPress = useCallback(
+    (filter: FilterSelectionItemOptions) => {
+      if (currentTabIndex === 0) ref.current?.openAppliedFilter(filter);
+    },
+    [currentTabIndex]
+  );
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -338,7 +348,12 @@ export const DayBookScreen: React.FC<
     (!isSales && currentTabIndex !== salesSceneList.length - 1);
 
   const appliedFilterComponent = () => {
-    return (
+    return currentTabIndex === 0 ? (
+      <AppliedFiltersView
+        screen={MobileSiftScreen.ORDERS}
+        openFilters={handleAppliedFilterPress}
+      />
+    ) : (
       <AppliedFilters
         openFilters={() => {
           handlePresentModalPress();

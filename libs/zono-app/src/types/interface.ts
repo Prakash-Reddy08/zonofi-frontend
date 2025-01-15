@@ -1,13 +1,17 @@
 import { SharedValue } from 'react-native-reanimated';
 import { PagerViewProps } from 'react-native-pager-view';
 import {
+  BooleanFilterKeys,
   ChannelCustomer,
   ChannelTeamMember,
   CumulativeProduct,
   InviteDetails,
+  ListFilterKeys,
   POLineData,
   POLines,
   Principal,
+  SectionFilterKeys,
+  TreeFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import { StyleProp, TextStyle } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
@@ -356,9 +360,22 @@ export type CampaignaCustomerStatus =
   | 'Engaged'
   | 'Ordered';
 
+export type FilterSelectionItemOptions =
+  | BooleanFilterKeys
+  | ListFilterKeys
+  | SectionFilterKeys
+  | TreeFilterKeys
+  | 'Sort';
+
 export interface DaybookScreenModalRef {
   onShowSearchModal: () => void;
   onShowFilterModal: () => void;
+  openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
 }
 
 export type DaybookRoutes = 'orders' | 'invoices' | 'payments' | 'checkins';
+
+export interface SmartFilterRef {
+  openFilterModal: () => void;
+  setFilterPage: (page: FilterSelectionItemOptions) => void;
+}

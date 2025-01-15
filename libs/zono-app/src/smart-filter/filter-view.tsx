@@ -25,10 +25,11 @@ import { isEmpty, isUndefined } from 'lodash';
 import { SearchFilterList } from './search-filter-list';
 import { View } from 'react-native';
 import { RecursiveTreeList, TreeFilterView } from './recursive-tree-list';
-import { FilterCommonProps, FilterSelectionItemOptions } from './interface';
+import { FilterCommonProps } from './interface';
 import { FiltersLoader } from './filter-loader';
 import { SectionListFilterView } from './filter-section-list';
 import { getCleanedFiltersData, updateFilterItem } from './helper';
+import { FilterSelectionItemOptions } from '../types';
 
 interface FilterViewProps {
   stringInputItemOptions: StringInputItemOptions[];

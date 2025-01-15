@@ -1,7 +1,7 @@
 import { ScrollView, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ListInputItem,
   StringInputItem,
@@ -15,16 +15,25 @@ import {
   updateSortField,
   updateStringInputItems,
   useAppSelector,
+  getMobileAppliedFilterByScreen,
+  getMobileFilterByScreen,
+  ListFilterKeys,
+  SectionFilterKeys,
+  TreeFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import {
   InitialSortValues,
+  SORT_FILTERS,
   SortDirection,
   SortField,
   SortFilters,
 } from '../constants';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Text } from '../common/text';
+import { FilterCommonProps } from './interface';
+import { FilterSelectionItemOptions } from '../types';
+import { clearAppliedFiltersByType } from './helper';
 
 interface FilterChipProps {
   filterText: string;
@@ -237,4 +246,170 @@ const ListFilterChip = (props: {
   }
 
   return null;
+};
+
+interface AppliedFiltersViewProps extends FilterCommonProps {
+  openFilters: (filter: FilterSelectionItemOptions) => void;
+}
+
+export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
+  screen,
+  openFilters,
+}) => {
+  const { filters = {} } =
+    useAppSelector(getMobileFilterByScreen(screen)) || {};
+  const { booleanFilter, listFilter, sectionFilter, sortFilter, treeFilter } =
+    useAppSelector(getMobileAppliedFilterByScreen(screen)) || {};
+
+  const items: FilterItemChipProps[] = useMemo(() => {
+    const filterItems: FilterItemChipProps[] = [];
+    if (sortFilter) {
+      const current = Object.entries(SORT_FILTERS[screen] || {}).find(
+        ([_, value]) =>
+          value.field === sortFilter.field &&
+          value.isDefault !== sortFilter.direction
+      );
+      if (current) {
+        filterItems.push({
+          text: `Sort ${current[0]} : ${
+            current[1].display[sortFilter.direction]
+          }`,
+          onOpen: () => openFilters('Sort'),
+          onClear: () => clearAppliedFiltersByType(screen, filters, 'Sort'),
+        });
+      }
+    }
+    if (booleanFilter) {
+      booleanFilter.forEach((filterKey) => {
+        filterItems.push({
+          text: filterKey,
+          onOpen: () => openFilters(filterKey),
+          onClear: () => clearAppliedFiltersByType(screen, filters, filterKey),
+        });
+      });
+    }
+    if (listFilter) {
+      for (const itemKey in listFilter) {
+        const filterKey = itemKey as ListFilterKeys;
+        const item = listFilter[filterKey];
+        if (item?.length) {
+          filterItems.push({
+            text: itemKey,
+            onOpen: () => openFilters(filterKey),
+            onClear: () =>
+              clearAppliedFiltersByType(screen, filters, filterKey),
+          });
+        }
+      }
+    }
+    if (sectionFilter) {
+      for (const itemKey in sectionFilter) {
+        const filterKey = itemKey as SectionFilterKeys;
+        const item = sectionFilter[filterKey];
+        if (item?.length) {
+          filterItems.push({
+            text: itemKey,
+            onOpen: () => openFilters(filterKey),
+            onClear: () =>
+              clearAppliedFiltersByType(screen, filters, filterKey),
+          });
+        }
+      }
+    }
+    if (treeFilter) {
+      for (const itemKey in treeFilter) {
+        const filterKey = itemKey as TreeFilterKeys;
+        const item = treeFilter[filterKey];
+        if (item?.length) {
+          filterItems.push({
+            text: itemKey,
+            onOpen: () => openFilters(filterKey),
+            onClear: () =>
+              clearAppliedFiltersByType(screen, filters, filterKey),
+          });
+        }
+      }
+    }
+    return filterItems;
+  }, [
+    booleanFilter,
+    filters,
+    listFilter,
+    openFilters,
+    screen,
+    sectionFilter,
+    sortFilter,
+    treeFilter,
+  ]);
+
+  return (
+    <View
+      style={[
+        {
+          backgroundColor: colors['lightTheme'].transparent,
+        },
+        globalStyles.flexRow,
+        globalStyles.bottomBorderR8,
+      ]}
+    >
+      <ScrollView horizontal showsHorizontalScrollIndicator persistentScrollbar>
+        {items.map((item, index) => (
+          <FilterItemChip key={index} {...item} />
+        ))}
+      </ScrollView>
+    </View>
+  );
+};
+
+interface FilterItemChipProps {
+  text: string;
+  onOpen: () => void;
+  onClear: () => void;
+}
+
+const FilterItemChip: React.FC<FilterItemChipProps> = ({
+  text,
+  onOpen,
+  onClear,
+}) => {
+  return (
+    <View
+      style={[
+        globalStyles.flexRowAlCenterJcCenter,
+        globalStyles.mH4,
+        globalStyles.pV4,
+        globalStyles.pH8,
+        globalStyles.mV8,
+        {
+          backgroundColor: colors['lightTheme'].white,
+          borderRadius: 50,
+          borderWidth: 1,
+          borderColor: colors['lightTheme'].black,
+        },
+      ]}
+    >
+      <TouchableOpacity onPress={onOpen}>
+        <Text
+          style={[
+            {
+              color: colors['lightTheme'].black,
+            },
+            globalStyles.ttHovesDemiBold14,
+            globalStyles.pR4,
+          ]}
+        >
+          {text}
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity onPress={onClear}>
+        <Icon
+          type="entypo"
+          name="circle-with-cross"
+          size={20}
+          color={colors['lightTheme'].black}
+        />
+      </TouchableOpacity>
+    </View>
+  );
 };

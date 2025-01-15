@@ -12,14 +12,16 @@ import {
   SectionFilterInputItem,
   SectionFilterKeys,
   SortFilterInput,
+  SortFilterKeys,
   TreeFilterInput,
   TreeFilterInputItem,
   TreeFilterKeys,
   TreeInputData,
+  updateMobileAppliedFiltersByScreen,
   updateMobileFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isUndefined } from 'lodash';
-import { FilterSelectionItemOptions } from './interface';
+import { FilterSelectionItemOptions } from '../types';
 
 export const getCleanedFiltersData = (filters: FiltersData): FiltersData => {
   const { booleanFilter, listFilter, sectionFilter, treeFilter, sortFilter } =
@@ -175,8 +177,7 @@ export const updateFilterItem = (
       ...currentFilter,
       sortFilter: state as Partial<SortFilterInput>,
     };
-  }
-  if (
+  } else if (
     isBooleanFilterKey(updateKey) &&
     !isUndefined(booleanFilter?.[updateKey])
   ) {
@@ -246,4 +247,108 @@ export const hasAppliedFilters = (
     Object.values(type).some((x) => x.length > 0)
   ).length;
   return Boolean(len);
+};
+
+export const clearAppliedFiltersByType = (
+  screen: MobileSiftScreen,
+  filter: FiltersData,
+  updateKey: FilterSelectionItemOptions
+) => {
+  let currentFilter = { ...filter };
+  const {
+    booleanFilter = {},
+    listFilter = {},
+    sectionFilter = {},
+    treeFilter = {},
+    sortFilter = {},
+  } = currentFilter;
+
+  if (updateKey === 'Sort') {
+    for (const itemKey in sortFilter) {
+      const sortKey = itemKey as SortFilterKeys;
+      const item = sortFilter[sortKey];
+
+      if (item?.selected) {
+        currentFilter = {
+          ...currentFilter,
+          sortFilter: {
+            ...sortFilter,
+            [sortKey]: { ...item, selected: item.isDefault ?? false },
+          },
+        };
+      }
+    }
+  } else if (
+    isBooleanFilterKey(updateKey) &&
+    !isUndefined(booleanFilter?.[updateKey])
+  ) {
+    currentFilter = {
+      ...currentFilter,
+      booleanFilter: { ...booleanFilter, [updateKey]: false },
+    };
+  } else if (
+    isListFilterKey(updateKey) &&
+    !isUndefined(listFilter?.[updateKey])
+  ) {
+    const item = {
+      ...listFilter?.[updateKey],
+      value: listFilter?.[updateKey]?.value.map((x) => ({
+        ...x,
+        selected: false,
+      })),
+    } as ListFilterItem;
+
+    currentFilter = {
+      ...currentFilter,
+      listFilter: { ...listFilter, [updateKey]: item },
+    };
+  } else if (
+    isSectionFilterKey(updateKey) &&
+    !isUndefined(sectionFilter?.[updateKey])
+  ) {
+    const item = {
+      ...sectionFilter?.[updateKey],
+      value: sectionFilter?.[updateKey]?.value.map((x) => ({
+        ...x,
+        selected: false,
+      })),
+    } as SectionFilterInputItem;
+
+    currentFilter = {
+      ...currentFilter,
+      sectionFilter: {
+        ...sectionFilter,
+        [updateKey]: item,
+      },
+    };
+  } else if (
+    isTreeFilterKey(updateKey) &&
+    !isUndefined(treeFilter?.[updateKey])
+  ) {
+    const item = {
+      ...treeFilter?.[updateKey],
+      value: unselectAllItems(treeFilter?.[updateKey]?.value),
+    } as TreeFilterInputItem;
+
+    currentFilter = {
+      ...currentFilter,
+      treeFilter: { ...treeFilter, [updateKey]: item },
+    };
+  }
+  dispatch(
+    updateMobileFiltersByScreen({
+      screen,
+      filter: currentFilter,
+    })
+  );
+  dispatch(updateMobileAppliedFiltersByScreen({ screen }));
+};
+
+const unselectAllItems = (inputData: TreeInputData[]): TreeInputData[] => {
+  return inputData.map((item) => {
+    if (item.data) {
+      return { ...item, data: unselectAllItems(item.data), selected: false };
+    }
+    return { ...item, selected: false };
+  });
 };

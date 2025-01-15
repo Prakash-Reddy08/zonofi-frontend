@@ -1,5 +1,10 @@
 import React, { forwardRef, Ref } from 'react';
-import { DaybookRoutes, DaybookScreenModalRef } from '../types';
+import {
+  DaybookRoutes,
+  DaybookScreenModalRef,
+  FilterSelectionItemOptions,
+  SmartFilterRef,
+} from '../types';
 import { OrdersScreenSearchModal } from '../bottom-navigation-stack';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Strings, ZONOAPPROUTES } from '../constants';
@@ -18,11 +23,15 @@ export const DaybookModalGroup = forwardRef(
   ) => {
     const navigation = useNavigation();
     const searchModalRef = React.useRef<BottomSheetModal>(null);
-    const filterRef = React.useRef<BottomSheetModal>(null);
+    const filterRef = React.useRef<SmartFilterRef>(null);
 
     React.useImperativeHandle(ref, () => ({
       onShowSearchModal: () => searchModalRef?.current?.present(),
-      onShowFilterModal: () => filterRef?.current?.present(),
+      onShowFilterModal: () => filterRef?.current?.openFilterModal(),
+      openAppliedFilter: (filter: FilterSelectionItemOptions) => {
+        filterRef?.current?.openFilterModal();
+        filterRef?.current?.setFilterPage(filter);
+      },
     }));
 
     const navigateToOrderDetails = (orderId: string, customerId?: string) => {

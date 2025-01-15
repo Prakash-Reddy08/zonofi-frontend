@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
@@ -16,9 +16,10 @@ import { Strings } from '../constants';
 import { FilterSelectionSortItem } from './filter-selection-sort-item';
 import { FilterSelectionItem, SelectFilterItem } from './filter-selection-item';
 import { Text } from '../common';
-import { FilterCommonProps, FilterSelectionItemOptions } from './interface';
+import { FilterCommonProps } from './interface';
 import { FiltersLoader } from './filter-loader';
 import { getCleanedFiltersData } from './helper';
+import { FilterSelectionItemOptions } from '../types';
 
 interface FilterSelectionSideViewProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -122,12 +123,14 @@ export const FilterSelectionSideView: React.FC<
 interface FilterSideViewProps extends FilterCommonProps {
   onPressOption: (index: number) => void;
   selectedFilter: number;
+  updateInitialPageIndex: (filters: FilterSelectionItemOptions[]) => void;
 }
 
 export const FilterSideView: React.FC<FilterSideViewProps> = ({
   screen,
   onPressOption,
   selectedFilter,
+  updateInitialPageIndex,
 }) => {
   const { loading, filters = {} } =
     useAppSelector(getMobileFilterByScreen(screen)) || {};
@@ -139,11 +142,17 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
     sortFilter = {},
   } = getCleanedFiltersData(filters);
 
-  const allFilters = [
-    ...Object.keys(listFilter),
-    ...Object.keys(sectionFilter),
-    ...Object.keys(treeFilter),
-  ] as FilterSelectionItemOptions[];
+  const hasSortFilters = useMemo(() => !isEmpty(sortFilter), [sortFilter]);
+
+  const allFilters = useMemo(
+    () =>
+      [
+        ...Object.keys(listFilter),
+        ...Object.keys(sectionFilter),
+        ...Object.keys(treeFilter),
+      ] as FilterSelectionItemOptions[],
+    [listFilter, sectionFilter, treeFilter]
+  );
 
   const onSelectFilter = useCallback(
     (index: number) => {
@@ -152,10 +161,18 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
     [onPressOption]
   );
 
+  useEffect(() => {
+    const filters = [...allFilters];
+    if (hasSortFilters) {
+      filters.unshift('Sort');
+    }
+    updateInitialPageIndex(filters);
+  }, []);
+
   const renderItem = React.useCallback(
     ({ item, index }: { item: FilterSelectionItemOptions; index: number }) => {
       let updatedIndex = index;
-      if (!isEmpty(sortFilter)) updatedIndex += 1;
+      if (hasSortFilters) updatedIndex += 1;
       return (
         <SelectFilterItem
           key={updatedIndex}
@@ -167,12 +184,12 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
         />
       );
     },
-    [onSelectFilter, screen, selectedFilter, sortFilter]
+    [hasSortFilters, onSelectFilter, screen, selectedFilter]
   );
 
   return (
     <View style={[globalStyles.flexColumn, globalStyles.flex45Percent]}>
-      {!isEmpty(sortFilter) && (
+      {hasSortFilters && (
         <SelectFilterItem
           key={0}
           index={0}
