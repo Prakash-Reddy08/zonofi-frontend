@@ -252,6 +252,28 @@ export const useProductDetails = () => {
     }
   }, [editOrderResponse]);
 
+  useEffect(() => {
+    if (fetchOrderDetailAPIResponse?.isSuccess) {
+      const productInOrder = fetchOrderDetailAPIResponse?.data?.lines?.find(
+        (i) => {
+          return i?.productVariant?.id === Number(productVariantId);
+        }
+      );
+
+      setProductDetails((prevState) => {
+        return {
+          ...prevState,
+          itemInCart: {
+            orderId: productInOrder?.orderId,
+            quantity: productInOrder?.quantity,
+          },
+        };
+      });
+    }
+  }, [fetchOrderDetailAPIResponse]);
+
+  console.log('productDetails: ', productDetails);
+
   return {
     productVariantId,
     productDetails,
