@@ -26,10 +26,10 @@ import {
   CampaignHighlightOptionModal,
   useGetHeaderText,
 } from '@zonofi/zono-app';
+import { isEmpty } from 'lodash';
 import { valueRequired } from '@zonofi/common';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { isEmpty } from 'lodash';
 
 const imagePickerConfig = {
   cropping: true,
