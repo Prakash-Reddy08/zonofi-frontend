@@ -2,6 +2,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useUpdateErpSyncSettingsMutation,
+  useLazyGetErpSyncSettingsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ToastType, TostMsg } from '@zonofi/shared';
 import _ from 'lodash';
@@ -11,6 +12,8 @@ export const useConfigure = () => {
   const [priceLevel, setPriceLevel] = useState('');
   const [updateErpSyncSettings, updateErpSyncSettingsResponse] =
     useUpdateErpSyncSettingsMutation();
+  const [getErpSyncSettings, erpSyncSettingsResponse] =
+    useLazyGetErpSyncSettingsQuery();
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
     toastType: ToastType.WARNING,
@@ -19,9 +22,7 @@ export const useConfigure = () => {
   });
 
   useEffect(() => {
-    if (
-      updateErpSyncSettingsResponse?.isSuccess
-    ) {
+    if (updateErpSyncSettingsResponse?.isSuccess) {
       setToastMsg({
         toast: true,
         toastType: ToastType.SUCCESS,
@@ -37,6 +38,20 @@ export const useConfigure = () => {
       });
     }
   }, [updateErpSyncSettingsResponse]);
+
+  useEffect(() => {
+    getErpSyncSettings({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
+
+  useEffect(() => {
+    if (erpSyncSettingsResponse?.isSuccess) {
+      setPriceLevel(erpSyncSettingsResponse?.data?.priceLevel);
+    }
+  }, [erpSyncSettingsResponse]);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const updateConfig = () => {
