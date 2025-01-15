@@ -166,7 +166,7 @@ export const CatalogScreen: React.FC = () => {
                 onClick={onSuccess}
               >
                 <span>Go To Cart</span>
-                <div style={{ "width": "28px", "height": "28px" }}>
+                <div style={{ width: '28px', height: '28px' }}>
                   <img
                     src={SVGS.LeftArrowWhite}
                     alt="checkout-footer"
