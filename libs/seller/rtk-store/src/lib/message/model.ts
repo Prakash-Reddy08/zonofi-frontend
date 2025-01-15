@@ -19,10 +19,8 @@ interface TextParameter {
 }
 
 export interface ButtonParameter {
- 
-    type: 'payload';
-    payload: string;
-  
+  type: 'payload';
+  payload: string;
 }
 
 type Parameter = ImageParameter | TextParameter | ButtonParameter;
@@ -35,10 +33,10 @@ interface Component {
 
 export interface TemplateFormat {
   name: string;
+  language?: string;
   components: {
     [componentName: string]: Component;
   };
- 
 }
 
 export interface OrderMessage {
