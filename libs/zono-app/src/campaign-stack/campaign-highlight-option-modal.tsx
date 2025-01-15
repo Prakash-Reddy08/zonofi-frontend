@@ -38,10 +38,7 @@ export const CampaignHighlightOptionModal: React.FC<
       onRequestClose={onRequestClose}
     >
       <Pressable
-        style={[
-          { height: ACTUAL_HEIGHT },
-          modalType === 1 && globalStyles.alCentJcCenter,
-        ]}
+        style={[{ height: ACTUAL_HEIGHT }, globalStyles.alCentJcCenter]}
         onPress={onRequestClose}
       >
         <View
@@ -86,6 +83,7 @@ export const CampaignHighlightOptionModal: React.FC<
                 value={''}
                 label={` Custom Message * `}
                 onChangeText={onCustomMessageChange}
+                prefix={`{{}}`}
                 textInputheight={47}
                 containerStyle={[
                   globalStyles.width100,
