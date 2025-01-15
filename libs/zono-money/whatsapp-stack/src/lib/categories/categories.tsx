@@ -31,7 +31,7 @@ export const Categories: React.FC<CategoriesProps> = ({
             key={index}
             onClick={() => onClickCategory(item)}
           >
-            <span className=" font-primary">{item?.categoryName}</span>
+            <span className="font-primary">{item?.categoryName}</span>
           </div>
         );
       })}
