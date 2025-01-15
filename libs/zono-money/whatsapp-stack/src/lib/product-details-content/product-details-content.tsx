@@ -52,7 +52,7 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
       <div className="product-details-content-info">
         <div className="product-title-description">
           <div className="product-header">
-            <div className="categories">
+            <div className="product-details-categories">
               {productDetails.tags.map((category, index) => (
                 <CategoryTag key={index} category={category} />
               ))}
