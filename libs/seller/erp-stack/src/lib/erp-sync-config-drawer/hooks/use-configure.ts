@@ -36,7 +36,7 @@ export const useConfigure = () => {
         title: ToastType.ERROR,
       });
     }
-  }, []);
+  }, [updateErpSyncSettingsResponse]);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const updateConfig = () => {
