@@ -108,6 +108,7 @@ import SuccessfulKycMsgIcon from './svgs/successfulKycIcon.svg';
 import WarningRed from './svgs/warning-red.svg';
 import ErrorScreenImageV2 from './svgs/error-screen-v2.svg';
 import Restricted from './svgs/restricted.svg';
+import CheckGreenIcon from './svgs/tick_done_check.svg';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -212,6 +213,7 @@ export const SVGS = {
   WarningRed,
   ErrorScreenImageV2,
   Restricted,
+  CheckGreenIcon,
 };
 
 export const PNGS = {

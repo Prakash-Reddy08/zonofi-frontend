@@ -7,6 +7,7 @@ import {
 } from '@zonofi/zono-money-helpers';
 import {
   getCustomerInvite,
+  ProductVariantCategory,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
   useGetOrderDetailsMutation,
@@ -15,10 +16,10 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
-interface ProductDetails {
+export interface ProductDetails {
   title: string;
   price: number;
-  tags: string[];
+  tags: ProductVariantCategory[];
   description: string;
   details: {
     ptr: string;
@@ -143,12 +144,11 @@ export const useProductDetails = () => {
       setProductDetails({
         title: product?.name,
         price: product?.price / 100,
-        tags:
-          product?.categories?.map((category) => category.categoryName) || [],
+        tags: product?.categories || [],
         description: product?.shortDescription,
         details: {
-          ptr: `₹${(product?.PTR / 100).toFixed(2)}`,
-          margin: `₹${(product?.PTR / 100 - product?.price / 100).toFixed(2)}`,
+          ptr: `${(product?.PTR / 100).toFixed(2)}`,
+          margin: `${(product?.PTR / 100 - product?.price / 100).toFixed(2)}`,
           moq: product?.minOrderQty,
         },
         // images: product?.assets?.map((i) => i?.redirectUrl),
@@ -265,5 +265,6 @@ export const useProductDetails = () => {
     isLoading,
     totalCartItems: cartSummaryAPIResponse?.data?.totalSKUCount,
     hidePrice,
+    addToCartAPIResponse,
   };
 };

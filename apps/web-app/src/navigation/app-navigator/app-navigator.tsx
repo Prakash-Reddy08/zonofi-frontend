@@ -26,6 +26,7 @@ import { isGuestAuthenticated } from '@zonofi/zono-money-store';
 import { GstScreen } from '../../screens/v1/whatsapp-flow-stack/gst-kyc-screen/gst-screen';
 import { UnauthorizedScreen } from '../../screens/v2/unauthorized-screen/unauthorized-screee';
 import { ErrorScreenV2 } from '../../screens/v2/error-screen/error-screen';
+import { ProductDetailsV2 } from '../../screens/v2/product-details-screen/product-details-screen-v2';
 
 export const AppNavigator = () => {
   return (
@@ -43,10 +44,7 @@ export const AppNavigator = () => {
         <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
           <Route path=":id" element={<FacebookScreen />} />
         </Route>
-        <Route
-          path={WEBROUTES.PRODUCT_DETAILS}
-          element={<ProductDetailsScreen />}
-        >
+        <Route path={WEBROUTES.PRODUCT_DETAILS} element={<ProductDetailsV2 />}>
           <Route path=":productVariantId" element={<ProductDetailsScreen />} />
         </Route>
         <Route element={<RequireGuestAuth />}>
