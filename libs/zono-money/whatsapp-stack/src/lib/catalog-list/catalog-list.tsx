@@ -13,6 +13,7 @@ import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { isNumber } from 'lodash';
+import { style } from '@mui/system';
 
 interface CatalogListProps {
   products: CatalogListData[];
@@ -294,6 +295,16 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                       ) : (
                         getFormattedAmount((item?.pts ?? 0) / 100) ?? 0
                       )}
+                      {showPrice && isNumber(item?.ptr) && item?.ptr > 1 && (
+                        <span> • </span>
+                      )}
+                      <span className="catalog-list-item-info-price-container-margin">
+                        {showPrice && isNumber(item?.ptr) && item?.ptr > 1 && (
+                          <span className="catalog-list-item-info-margin font-primary">
+                            {`Margin: ₹${margin.toFixed(2)}`}
+                          </span>
+                        )}
+                      </span>
                     </span>
                   )}
                   {item?.categories && item?.categories?.length !== 0 && (
@@ -317,25 +328,6 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                       )}
                     </div>
                   )}
-                  {showPrice && (
-                    <span className=" font-primary-semibold">
-                      {showStrikeThroughPrice ? (
-                        <div className="catalog-list-item-info-price-container">
-                          <span className="catalog-list-item-info-price-container-striked">
-                            {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
-                          </span>
-                          {getFormattedAmount(item?.discountedPrice ?? 0) ?? 0}
-                        </div>
-                      ) : (
-                        getFormattedAmount((item?.pts ?? 0) / 100) ?? 0
-                      )}
-                    </span>
-                  )}
-                  {showPrice && isNumber(item?.ptr) && (
-                    <span className="catalog-list-item-info-margin font-primary">
-                      {`Margin: ₹${margin.toFixed(2)}`}
-                    </span>
-                  )}
                   {item?.promotions && item?.promotions?.length !== 0 && (
                     <div className="catalog-list-item-promotion">
                       <img src={SVGS.DiscountIcon} alt="discount" />
@@ -348,94 +340,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     </div>
                   )}
                 </div>
-                {/* {item?.isAddedToCart ? (
-                <div className="catalog-list-item-qty-selector-container">
-                  <img
-                    src={SVGS.DeleteRed}
-                    alt="delete"
-                    onClick={() =>
-                      onDelete(item?.lineInOrder, seller?.workspaceId, inviteId)
-                    }
-                  />
-                  <div className="catalog-list-item-qty-selector font-primary-semibold">
-                    <img
-                      src={SVGS.MinusPrimaryCyan}
-                      alt="semi-quantity-selector"
-                      onClick={() =>
-                        onDecrement(
-                          item?.lineInOrder,
-                          seller?.workspaceId,
-                          inviteId
-                        )
-                      }
-                    />
-                    {item?.isLoading ? (
-                      <div className="catalog-list-item-qty-selector-loader">
-                        <LoadingSpinner size={15} />
-                      </div>
-                    ) : (
-                      <input
-                        className="catalog-list-item-qty-selector-input"
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*[.,]?[0-9]+"
-                        key={item?.productVariantId}
-                        onKeyDown={(e) => {
-                          e.key === 'Enter' &&
-                            onChangeQuantity(
-                              item?.lineInOrder,
-                              quantityMap[item?.productVariantId],
-                              seller?.workspaceId,
-                              inviteId
-                            );
-                        }}
-                        onBlur={() => {
-                          onChangeQuantity(
-                            item?.lineInOrder,
-                            quantityMap[item?.productVariantId],
-                            seller?.workspaceId,
-                            inviteId
-                          );
-                        }}
-                        onChange={(e) => {
-                          if (!isNaN(Number(e.target.value))) {
-                            const initialQuantiyMap = quantityMap;
-                            if (item?.productVariantId) {
-                              initialQuantiyMap[item?.productVariantId] =
-                                Number(e.target.value);
-                            }
-                            setQuantityMap({ ...initialQuantiyMap });
-                          }
-                        }}
-                        value={quantityMap[item?.productVariantId]}
-                      />
-                    )}
-                    <img
-                      src={SVGS.PlusPrimaryCyan}
-                      alt="add-quantity"
-                      onClick={() =>
-                        onIncrement(
-                          item?.lineInOrder,
-                          seller?.workspaceId,
-                          inviteId
-                        )
-                      }
-                    />
-                  </div>
-                </div>
-              ) : (
-                <button
-                  className="catalog-list-item-add-to-cart font-primary-semibold"
-                  onClick={item?.isLoading ? () => {} : () => onAddToCart(item)}
-                >
-                  {item?.isLoading ? (
-                    <LoadingSpinner size={15} />
-                  ) : (
-                    <span>Add</span>
-                  )}
-                </button>
-              )} */}
-                <div>
+                <div style={{ display: 'flex', flex: '0 0 auto' }}>
                   {!listView && (
                     <RenderAddButton
                       item={item}
