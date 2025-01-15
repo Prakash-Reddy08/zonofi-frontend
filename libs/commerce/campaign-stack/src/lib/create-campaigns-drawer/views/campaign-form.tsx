@@ -259,7 +259,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       <div className="campaign-form">
         <div className="campaign-form-card">
           <GetString
-            text="Campaign Name"
+            text="Campaign Name*"
             fontStyle="semibold"
             style={{ ...globalStyles.mT10 }}
           />
