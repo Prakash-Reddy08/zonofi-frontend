@@ -11,6 +11,7 @@ import {
   SectionFilterInput,
   SectionFilterInputItem,
   SectionFilterKeys,
+  SortFilterInput,
   TreeFilterInput,
   TreeFilterInputItem,
   TreeFilterKeys,
@@ -18,9 +19,10 @@ import {
   updateMobileFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isUndefined } from 'lodash';
+import { FilterSelectionItemOptions } from './interface';
 
 export const getCleanedFiltersData = (filters: FiltersData): FiltersData => {
-  const { booleanFilter, listFilter, sectionFilter, treeFilter } =
+  const { booleanFilter, listFilter, sectionFilter, treeFilter, sortFilter } =
     filters || {};
   const filteredListFilters = Object.fromEntries(
     Object.entries(listFilter || {}).filter(
@@ -42,6 +44,7 @@ export const getCleanedFiltersData = (filters: FiltersData): FiltersData => {
     listFilter: filteredListFilters,
     sectionFilter: filteredSectionFilters,
     treeFilter: filteredTreeFilters,
+    sortFilter,
   };
 };
 
@@ -60,6 +63,13 @@ export function isSectionFilterKey(item: string): item is SectionFilterKeys {
 export function isTreeFilterKey(item: string): item is TreeFilterKeys {
   return Object.values(TreeFilterKeys).includes(item as TreeFilterKeys);
 }
+
+export const hasSelectedSort = (
+  sortFilter: Partial<SortFilterInput>
+): number => {
+  const selectedSort = Object.values(sortFilter).find((x) => x.selected);
+  return Number(Boolean(selectedSort));
+};
 
 export const countSelectedBooleanFilter = (
   booleanFilter: Partial<BooleanFilterInput>,
@@ -113,8 +123,10 @@ export const getTotalSelectedFiltersCount = (filter: FiltersData): number => {
     listFilter = {},
     sectionFilter = {},
     treeFilter = {},
+    sortFilter = {},
   } = filter;
   let count = 0;
+  count += hasSelectedSort(sortFilter);
   Object.keys(booleanFilter).forEach(
     (item) =>
       (count += countSelectedBooleanFilter(
@@ -143,8 +155,13 @@ export const getTotalSelectedFiltersCount = (filter: FiltersData): number => {
 export const updateFilterItem = (
   screen: MobileSiftScreen,
   filter: FiltersData,
-  updateKey: string,
-  state: boolean | ListFilterItem | SectionFilterInputItem | TreeFilterInputItem
+  updateKey: FilterSelectionItemOptions,
+  state:
+    | boolean
+    | ListFilterItem
+    | SectionFilterInputItem
+    | TreeFilterInputItem
+    | Partial<SortFilterInput>
 ) => {
   let currentFilter = { ...filter };
   const {
@@ -153,6 +170,12 @@ export const updateFilterItem = (
     sectionFilter = {},
     treeFilter = {},
   } = currentFilter;
+  if (updateKey === 'Sort') {
+    currentFilter = {
+      ...currentFilter,
+      sortFilter: state as Partial<SortFilterInput>,
+    };
+  }
   if (
     isBooleanFilterKey(updateKey) &&
     !isUndefined(booleanFilter?.[updateKey])

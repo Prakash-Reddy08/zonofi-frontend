@@ -8,6 +8,7 @@ import {
   ListAppliedItem,
   ListFilterKeys,
   SectionFilterKeys,
+  SortDirection,
   TreeFilterKeys,
   TreeInputData,
 } from '../model';
@@ -33,11 +34,14 @@ export const applySelectedFilters = (
     listFilter = {},
     sectionFilter = {},
     treeFilter = {},
+    sortFilter = {},
   } = filters;
   const appliedBoolean: BooleanFilterKeys[] = [];
   const appliedList: Partial<AppliedListFilterItem> = {};
   const appliedSection: Partial<AppliedSectionFilterItem> = {};
   const appliedTree: Partial<AppliedTreeFilterItem> = {};
+
+  const selectedSort = Object.values(sortFilter).find((x) => x.selected);
 
   for (const item in booleanFilter) {
     const filterKey = item as BooleanFilterKeys;
@@ -83,5 +87,11 @@ export const applySelectedFilters = (
     listFilter: appliedList,
     sectionFilter: appliedSection,
     treeFilter: appliedTree,
+    sortFilter: selectedSort
+      ? {
+          field: selectedSort.field,
+          direction: selectedSort.selected as SortDirection,
+        }
+      : undefined,
   };
 };

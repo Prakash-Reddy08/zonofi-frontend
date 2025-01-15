@@ -5,6 +5,9 @@ import {
   ListFilterInput,
   ListFilterKeys,
   Mappings,
+  SortField,
+  SortFilterInput,
+  SortFilterKeys,
 } from '../model';
 
 export const createFiltersData = <T>(
@@ -66,4 +69,56 @@ const mapStringInput = (data: string[]): InputItem[] => {
       selected: false,
     }))
     .filter(({ value }) => !isEmpty(value));
+};
+
+export const updateSortFilterData = (
+  oldSort: Partial<SortFilterInput>,
+  newSort: Partial<SortFilterInput>
+): {
+  updatedSort: Partial<SortFilterInput>;
+  hasSelectedSort: boolean;
+  defaultSort?: SortField;
+} => {
+  const newSortFilter = { ...oldSort, ...newSort };
+
+  const hasSelectedSort = Object.values(newSortFilter).some(
+    ({ selected }) => selected
+  );
+
+  const defaultSort = Object.entries(newSortFilter).find(
+    ([_, { isDefault }]) => isDefault
+  );
+  if (!hasSelectedSort && defaultSort)
+    newSortFilter[defaultSort[0] as SortFilterKeys] = {
+      ...defaultSort[1],
+      selected: defaultSort[1].isDefault ?? false,
+    };
+
+  let defaultSortField: SortField | undefined = undefined;
+  if (defaultSort && defaultSort?.[1]?.isDefault) {
+    defaultSortField = {
+      field: defaultSort?.[1]?.field,
+      direction: defaultSort?.[1]?.isDefault,
+    };
+  }
+
+  return {
+    updatedSort: newSortFilter,
+    hasSelectedSort,
+    defaultSort: defaultSortField,
+  };
+};
+
+export const mergeFiltersData = (
+  oldData: FiltersData,
+  newData: FiltersData
+): FiltersData => {
+  const { booleanFilter, listFilter, sectionFilter, treeFilter } = oldData;
+
+  return {
+    booleanFilter: { ...booleanFilter, ...newData.booleanFilter },
+    listFilter: { ...listFilter, ...newData.listFilter },
+    sectionFilter: { ...sectionFilter, ...newData.sectionFilter },
+    treeFilter: { ...treeFilter, ...newData.treeFilter },
+  };
 };

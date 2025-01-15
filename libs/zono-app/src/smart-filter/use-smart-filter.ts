@@ -4,6 +4,8 @@ import {
   BooleanInputItemOptions,
   FiltersData,
   InputItem,
+  ListFilterInput,
+  ListFilterKeys,
   ListInputItemOptions,
   MobileSiftScreen,
   Operator,
@@ -21,8 +23,7 @@ import {
   updateMobileFiltersByScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { SortField } from '../constants';
-import { FilterCommonProps } from './interface';
+import { LIST_FILTERS_MAP, SORT_FILTERS, SortField } from '../constants';
 import { useCallback } from 'react';
 
 export const useSmartFilter = () => {
@@ -332,13 +333,17 @@ export const useSmartFilter = () => {
   };
 };
 
-interface InitializeFiltersInput {
-  booleanFilterFields: BooleanFilterKeys[];
+export interface InitializeFiltersInput {
+  booleanFilterFields?: BooleanFilterKeys[];
+  listFilterFields?: ListFilterKeys[];
 }
 
 export const useFilter = (screen: MobileSiftScreen) => {
   const initializeFilters = useCallback(
-    ({ booleanFilterFields }: InitializeFiltersInput) => {
+    ({
+      booleanFilterFields = [],
+      listFilterFields = [],
+    }: InitializeFiltersInput) => {
       try {
         const initialFilterState: FiltersData = {};
         if (booleanFilterFields.length) {
@@ -346,6 +351,22 @@ export const useFilter = (screen: MobileSiftScreen) => {
             booleanFilterFields.map((x) => [x, false])
           );
           initialFilterState.booleanFilter = booleanFilter;
+        }
+        if (listFilterFields.length) {
+          const listFilter = Object.fromEntries(
+            listFilterFields.map((item) => [
+              item,
+              {
+                multiSelect: true,
+                value: LIST_FILTERS_MAP?.[item] || [],
+              },
+            ])
+          ) as Partial<ListFilterInput>;
+          initialFilterState.listFilter = listFilter;
+        }
+        const sortFilter = SORT_FILTERS[screen];
+        if (sortFilter) {
+          initialFilterState.sortFilter = sortFilter;
         }
         dispatch(
           updateMobileFiltersByScreen({

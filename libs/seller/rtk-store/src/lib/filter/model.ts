@@ -276,6 +276,7 @@ export interface RecentSearchData {
 export enum MobileSiftScreen {
   CUSTOMER_THREADS = 'CustomerThreads',
   ISSUE_THREADS = 'IssueThreads',
+  ORDERS = 'Orders',
 }
 
 export enum BooleanFilterKeys {
@@ -288,6 +289,9 @@ export enum ListFilterKeys {
   Divisions = 'Divisions',
   Customers = 'Customers',
   IssueType = 'Issue Type',
+  OrderStatus = 'Order Status',
+  OrderTags = 'Order Tags',
+  ImportSource = 'Import Source',
 }
 
 export enum SectionFilterKeys {
@@ -297,6 +301,13 @@ export enum SectionFilterKeys {
 export enum TreeFilterKeys {
   Routes = 'Routes',
   Segments = 'Segments',
+}
+
+export enum SortFilterKeys {
+  Date = 'By Date',
+  SkuCount = 'BY SKU COUNT',
+  OrderAmount = 'BY ORDER AMOUNT',
+  OrderSavings = 'BY ORDER SAVINGS',
 }
 
 export type BooleanFilterInput = {
@@ -338,11 +349,24 @@ export interface TreeFilterInputItem {
 export type TreeFilterInput = {
   [k in TreeFilterKeys]: TreeFilterInputItem;
 };
+
+export interface SortFilterItem {
+  field: string;
+  display: Record<SortDirection, string>;
+  isDefault?: SortDirection;
+  selected: SortDirection | false;
+}
+
+export type SortFilterInput = {
+  [k in SortFilterKeys]: SortFilterItem;
+};
+
 export interface FiltersData {
   booleanFilter?: Partial<BooleanFilterInput>;
   listFilter?: Partial<ListFilterInput>;
   sectionFilter?: Partial<SectionFilterInput>;
   treeFilter?: Partial<TreeFilterInput>;
+  sortFilter?: Partial<SortFilterInput>;
 }
 
 export interface ListAppliedItem {
@@ -371,6 +395,7 @@ export interface AppliedFiltersData {
   listFilter?: Partial<AppliedListFilterItem>;
   sectionFilter?: Partial<AppliedSectionFilterItem>;
   treeFilter?: Partial<AppliedTreeFilterItem>;
+  sortFilter?: SortField;
 }
 
 export type MobileSift = {
@@ -388,9 +413,7 @@ export interface Mappings<T> {
   dataKey: keyof T;
   idKey: string;
   valueKey: string;
-  filterType: 'list' | 'section' | 'tree';
-  filterKey: ListFilterKeys | SectionFilterKeys | TreeFilterKeys;
+  filterType: 'list';
+  filterKey: ListFilterKeys;
   multiSelect?: boolean;
-  treeRoot?: string;
-  parentValueKey?: string;
 }

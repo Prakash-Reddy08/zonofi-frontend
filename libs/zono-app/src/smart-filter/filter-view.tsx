@@ -4,6 +4,7 @@ import {
   ListInputItemOptions,
   SectionFilterInputItem,
   SectionFilterKeys,
+  SortFilterInput,
   StringInputItemOptions,
   TreeFilterInputItem,
   TreeFilterKeys,
@@ -17,14 +18,14 @@ import { FilterString } from './filter-string';
 import { FilterList, ListFilterView } from './filter-list';
 import { globalStyles } from '../styles';
 import { SortFilter } from '../constants';
-import { FilterSort } from './filter-sort';
+import { FilterSort, SortFilterView } from './filter-sort';
 import PagerView from 'react-native-pager-view';
 import { ReactNode, Ref, forwardRef, useCallback, useMemo } from 'react';
 import { isEmpty, isUndefined } from 'lodash';
 import { SearchFilterList } from './search-filter-list';
 import { View } from 'react-native';
 import { RecursiveTreeList, TreeFilterView } from './recursive-tree-list';
-import { FilterCommonProps } from './interface';
+import { FilterCommonProps, FilterSelectionItemOptions } from './interface';
 import { FiltersLoader } from './filter-loader';
 import { SectionListFilterView } from './filter-section-list';
 import { getCleanedFiltersData, updateFilterItem } from './helper';
@@ -147,16 +148,18 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
     listFilter = {},
     sectionFilter = {},
     treeFilter = {},
+    sortFilter = {},
   } = getCleanedFiltersData(filters);
 
   const onItemPress = useCallback(
     (
-      updateKey: string,
+      updateKey: FilterSelectionItemOptions,
       state:
         | boolean
         | ListFilterItem
         | SectionFilterInputItem
         | TreeFilterInputItem
+        | Partial<SortFilterInput>
     ) => {
       updateFilterItem(screen, filters, updateKey, state);
     },
@@ -165,6 +168,12 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
 
   const pages: ReactNode[] = useMemo(() => {
     const filterPages: ReactNode[] = [];
+
+    if (!isEmpty(sortFilter)) {
+      filterPages.push(
+        <SortFilterView data={sortFilter} onItemPress={onItemPress} />
+      );
+    }
 
     Object.entries(listFilter).forEach(([filterKey, item]) =>
       filterPages.push(
@@ -197,7 +206,7 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
     );
 
     return filterPages;
-  }, [listFilter, onItemPress, sectionFilter, treeFilter]);
+  }, [listFilter, onItemPress, sectionFilter, sortFilter, treeFilter]);
 
   const currentPage = useMemo(
     () => pages?.[currentPageIndex],

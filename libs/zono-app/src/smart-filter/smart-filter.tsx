@@ -7,9 +7,12 @@ import {
   BooleanInputItemOptions,
   ArithmeticOperatorInputOptions,
   TreeInputItemOptions,
-  BooleanFilterKeys,
 } from '@zonofi/seller-rtk-store';
-import { useFilter, useSmartFilter } from './use-smart-filter';
+import {
+  InitializeFiltersInput,
+  useFilter,
+  useSmartFilter,
+} from './use-smart-filter';
 import { Container, FilterContainer } from './filter-container';
 import { useFocusEffect } from '@react-navigation/native';
 import { BottomSheetModalWrapper } from '../common';
@@ -93,18 +96,11 @@ export const RNSmartFilter = forwardRef(
   }
 );
 
-interface SmartFilterProps extends FilterCommonProps {
-  booleanFilterFields?: BooleanFilterKeys[];
-  initialSortField?: SortField;
-}
+interface SmartFilterProps extends FilterCommonProps, InitializeFiltersInput {}
 
 export const SmartFilter = forwardRef(
   (
-    {
-      screen,
-      initialSortField = InitialSortValues.defaultInitialSort,
-      booleanFilterFields = [],
-    }: SmartFilterProps,
+    { screen, ...initializeFilterInput }: SmartFilterProps,
     ref: Ref<BottomSheetModal>
   ) => {
     const snapPoints = React.useMemo(() => ['50%', '90%'], []);
@@ -115,8 +111,8 @@ export const SmartFilter = forwardRef(
     const { initializeFilters } = useFilter(screen);
 
     useEffect(() => {
-      initializeFilters({ booleanFilterFields });
-    }, [booleanFilterFields, initializeFilters, screen]);
+      initializeFilters(initializeFilterInput);
+    }, [initializeFilterInput, initializeFilters]);
 
     return (
       <BottomSheetModalWrapper
@@ -130,7 +126,6 @@ export const SmartFilter = forwardRef(
         <Container
           screen={screen}
           handleCloseModalPress={handleCloseModalPress}
-          initialSortField={initialSortField}
         />
       </BottomSheetModalWrapper>
     );

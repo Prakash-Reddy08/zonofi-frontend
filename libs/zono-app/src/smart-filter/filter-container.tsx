@@ -29,6 +29,7 @@ import { BooleanFilter, BooleanFilterView } from './boolean-filter-view';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { FilterCommonProps } from './interface';
+import { isEmpty } from 'lodash';
 
 interface FilterContainerProps {
   handleCloseModalPress: () => void;
@@ -149,13 +150,11 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
 
 interface ContainerProps extends FilterCommonProps {
   handleCloseModalPress: () => void;
-  initialSortField?: SortField;
 }
 
 export const Container: React.FC<ContainerProps> = ({
   screen,
   handleCloseModalPress,
-  initialSortField,
 }) => {
   const { filters } = useAppSelector(getMobileFilterByScreen(screen)) || {};
   const booleanFilterFields = filters?.booleanFilter;
@@ -172,7 +171,7 @@ export const Container: React.FC<ContainerProps> = ({
         handleCloseModalPress={handleCloseModalPress}
       />
       <Divider style={[globalStyles.divider]} />
-      {booleanFilterFields && <BooleanFilter screen={screen} />}
+      {!isEmpty(booleanFilterFields) && <BooleanFilter screen={screen} />}
       <View style={[globalStyles.flexRow, globalStyles.flex1]}>
         <FilterSideView
           screen={screen}

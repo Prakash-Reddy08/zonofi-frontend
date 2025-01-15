@@ -203,7 +203,6 @@ export const threadApi = Api.injectEndpoints({
           .then((response) => {
             const { data } = response;
             const filter = getThreadFilterItems(data, filterScreen);
-
             dispatch(
               updateMobileFiltersByScreen({
                 screen: filterScreen,

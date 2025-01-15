@@ -6,10 +6,6 @@ import {
   StringInputItemOptions,
   TreeInputItemOptions,
   getMobileFilterByScreen,
-  ListFilterKeys,
-  SectionFilterKeys,
-  TreeFilterKeys,
-  TreeInputData,
 } from '@zonofi/seller-rtk-store';
 import { Text } from '../common';
 import { colors, globalStyles } from '../styles';
@@ -20,6 +16,7 @@ import {
   countSelectedListFilter,
   countSelectedSectionFilter,
   countSelectedTreeFilter,
+  hasSelectedSort,
   isListFilterKey,
   isSectionFilterKey,
   isTreeFilterKey,
@@ -129,20 +126,28 @@ export const FilterSelectionDot: React.FC<FilterSelectionOptionProps> = ({
   item,
 }) => {
   const { filters } = useAppSelector(getMobileFilterByScreen(screen)) || {};
-  const { listFilter, sectionFilter, treeFilter } = filters || {};
+  const {
+    listFilter = {},
+    sectionFilter = {},
+    treeFilter = {},
+    sortFilter = {},
+  } = filters || {};
 
   const count = useMemo(() => {
+    if (item === 'Sort') {
+      return hasSelectedSort(sortFilter);
+    }
     if (isListFilterKey(item)) {
-      return countSelectedListFilter(listFilter || {}, item);
+      return countSelectedListFilter(listFilter, item);
     }
     if (isSectionFilterKey(item)) {
-      return countSelectedSectionFilter(sectionFilter || {}, item);
+      return countSelectedSectionFilter(sectionFilter, item);
     }
     if (isTreeFilterKey(item)) {
-      return countSelectedTreeFilter(treeFilter || {}, item);
+      return countSelectedTreeFilter(treeFilter, item);
     }
     return 0;
-  }, [item, listFilter, sectionFilter, treeFilter]);
+  }, [item, listFilter, sectionFilter, sortFilter, treeFilter]);
 
   return (
     count > 0 && (

@@ -1,25 +1,22 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import {
-  ListFilterKeys,
   ListInputItemOptions,
-  SectionFilterKeys,
   StringInputItemOptions,
-  TreeFilterKeys,
   TreeInputItemOptions,
   getFilters,
   getMobileFilterByScreen,
   store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { Strings } from '../constants';
 import { FilterSelectionSortItem } from './filter-selection-sort-item';
 import { FilterSelectionItem, SelectFilterItem } from './filter-selection-item';
 import { Text } from '../common';
-import { FilterCommonProps } from './interface';
+import { FilterCommonProps, FilterSelectionItemOptions } from './interface';
 import { FiltersLoader } from './filter-loader';
 import { getCleanedFiltersData } from './helper';
 
@@ -139,56 +136,52 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
     listFilter = {},
     sectionFilter = {},
     treeFilter = {},
+    sortFilter = {},
   } = getCleanedFiltersData(filters);
 
   const allFilters = [
     ...Object.keys(listFilter),
     ...Object.keys(sectionFilter),
     ...Object.keys(treeFilter),
-  ] as (ListFilterKeys | SectionFilterKeys | TreeFilterKeys)[];
+  ] as FilterSelectionItemOptions[];
 
-  const onSelectFilter = (index: number) => {
-    onPressOption(index);
-  };
+  const onSelectFilter = useCallback(
+    (index: number) => {
+      onPressOption(index);
+    },
+    [onPressOption]
+  );
 
   const renderItem = React.useCallback(
-    ({
-      item,
-      index,
-    }: {
-      item: ListFilterKeys | SectionFilterKeys | TreeFilterKeys;
-      index: number;
-    }) => {
+    ({ item, index }: { item: FilterSelectionItemOptions; index: number }) => {
+      let updatedIndex = index;
+      if (!isEmpty(sortFilter)) updatedIndex += 1;
       return (
         <SelectFilterItem
-          // hideSort={false}
-          key={index}
-          index={index}
+          key={updatedIndex}
+          index={updatedIndex}
           screen={screen}
           item={item}
-          onPress={() => {
-            onSelectFilter(index);
-            // if (hideSort) {
-            //   onPressOption(index);
-            //   if (selectedFilter !== index) {
-            //     setSelectedFilter(index);
-            //   }
-            // } else {
-            //   onPressOption(index + 1);
-            //   if (selectedFilter !== index + 1) {
-            //     setSelectedFilter(index + 1);
-            //   }
-            // }
-          }}
+          onPress={() => onSelectFilter(updatedIndex)}
           selectedFilter={selectedFilter}
         />
       );
     },
-    [selectedFilter]
+    [onSelectFilter, screen, selectedFilter, sortFilter]
   );
 
   return (
     <View style={[globalStyles.flexColumn, globalStyles.flex45Percent]}>
+      {!isEmpty(sortFilter) && (
+        <SelectFilterItem
+          key={0}
+          index={0}
+          screen={screen}
+          item={'Sort'}
+          onPress={() => onSelectFilter(0)}
+          selectedFilter={selectedFilter}
+        />
+      )}
       {loading ? (
         <View style={[globalStyles.mV12]}>
           <FiltersLoader count={5} width={0.35} />

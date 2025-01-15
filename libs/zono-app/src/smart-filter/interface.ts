@@ -1,4 +1,5 @@
 import {
+  BooleanFilterKeys,
   ListFilterKeys,
   MobileSiftScreen,
   SectionFilterKeys,
@@ -9,6 +10,13 @@ export interface FilterCommonProps {
   screen: MobileSiftScreen;
 }
 
+export type FilterSelectionItemOptions =
+  | BooleanFilterKeys
+  | ListFilterKeys
+  | SectionFilterKeys
+  | TreeFilterKeys
+  | 'Sort';
+
 export interface FilterSelectionOptionProps extends FilterCommonProps {
-  item: ListFilterKeys | SectionFilterKeys | TreeFilterKeys;
+  item: FilterSelectionItemOptions;
 }

@@ -22,7 +22,15 @@ export const clearSelectedFilters = (filters: FiltersData): FiltersData => {
     listFilter = {},
     sectionFilter = {},
     treeFilter = {},
+    sortFilter: appliedSort = {},
   } = filters;
+
+  const sortFilter = Object.fromEntries(
+    Object.entries(appliedSort).map(([key, value]) => [
+      key,
+      { ...value, selected: value?.isDefault ?? false },
+    ])
+  );
 
   for (const item in booleanFilter) {
     const filterKey = item as BooleanFilterKeys;
@@ -61,5 +69,5 @@ export const clearSelectedFilters = (filters: FiltersData): FiltersData => {
     }
   }
 
-  return { booleanFilter, listFilter, sectionFilter, treeFilter };
+  return { booleanFilter, listFilter, sectionFilter, treeFilter, sortFilter };
 };

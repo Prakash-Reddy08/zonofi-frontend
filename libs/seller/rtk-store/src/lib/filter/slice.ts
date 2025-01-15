@@ -30,7 +30,12 @@ import {
 import _, { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
 import { ThreadsFitlers } from '../thread';
-import { applySelectedFilters, clearSelectedFilters } from './helpers';
+import {
+  applySelectedFilters,
+  clearSelectedFilters,
+  mergeFiltersData,
+  updateSortFilterData,
+} from './helpers';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
@@ -610,15 +615,26 @@ export const filtersSlice = createSlice({
       }>
     ) {
       const { screen, filter, dataLoading } = action.payload;
-      const existingFilters = { ...state.mobileFilters[screen]?.filters };
-      const updatedFilter = {
-        ...(existingFilters || {}),
-        ...filter,
-      };
+      const existingFilters = {
+        ...state.mobileFilters[screen]?.filters,
+      } as FiltersData;
+      const { updatedSort, hasSelectedSort, defaultSort } =
+        updateSortFilterData(
+          existingFilters.sortFilter || {},
+          filter.sortFilter || {}
+        );
+      const updatedFilter = mergeFiltersData(existingFilters, filter);
+      updatedFilter.sortFilter = updatedSort;
       state.mobileFilters[screen] = {
         loading: dataLoading ?? state.mobileFilters[screen]?.loading ?? false,
         filters: updatedFilter,
       };
+      if (!hasSelectedSort && defaultSort) {
+        state.appliedMobileFilters[screen] = {
+          ...state.appliedMobileFilters[screen],
+          sortFilter: defaultSort,
+        };
+      }
     },
     updateMobileAppliedFiltersByScreen(
       state,
