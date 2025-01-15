@@ -90,15 +90,17 @@ export const CreateCampaignViaTemplate: React.FC<
   );
 
   const [states, setStates] = useState<{
-    modalOpen: boolean;
+    highlightedOptionsModal: boolean;
     selectedHighlightedKey: string;
     mediafile: { path: string; type: string } | null;
     isEnabled: boolean;
+    modalType: number;
   }>({
-    modalOpen: false,
+    highlightedOptionsModal: false,
     selectedHighlightedKey: '',
     mediafile: null,
     isEnabled: false,
+    modalType: 1,
   });
 
   const [bodyPartKeysData, setBodyPartKeysData] = useState<
@@ -218,7 +220,7 @@ export const CreateCampaignViaTemplate: React.FC<
   const onHighlightedMessagePress = (key: string) => {
     setStates((prevState) => ({
       ...prevState,
-      modalOpen: true,
+      highlightedOptionsModal: true,
       selectedHighlightedKey: key,
     }));
   };
@@ -226,7 +228,8 @@ export const CreateCampaignViaTemplate: React.FC<
   const closeModal = () => {
     setStates((prevState) => ({
       ...prevState,
-      modalOpen: false,
+      modalType: 1,
+      highlightedOptionsModal: false,
     }));
   };
 
@@ -249,17 +252,25 @@ export const CreateCampaignViaTemplate: React.FC<
         )
     );
     setHighlightedMessageData(updatedHighlightedMessageData);
-
-    closeModal();
+    if (item.value === 'custom_message') {
+      setStates((prevState) => ({
+        ...prevState,
+        modalType: 2,
+      }));
+    } else {
+      closeModal();
+    }
   };
 
-  const onCustomMessageChange = (text: string, key: string) => {
+  const onCustomMessageChange = (text: string) => {
     if (text) {
-      setBodyPartKeysData((prevBodyPartKey) =>
-        prevBodyPartKey.map((bodyPart) =>
-          bodyPart.key === key ? { ...bodyPart, value: text } : bodyPart
-        )
-      );
+      const updatedData = bodyPartKeysData.map((item) => {
+        if (item.label === 'custom_message') {
+          return { ...item, value: text };
+        }
+        return item;
+      });
+      setBodyPartKeysData(updatedData);
     }
   };
 
@@ -345,9 +356,7 @@ export const CreateCampaignViaTemplate: React.FC<
             bodyPart={bodyPart}
             bodyPartKeysData={bodyPartKeysData}
             onMessagePartPress={onHighlightedMessagePress}
-            onCustomMessageChange={onCustomMessageChange}
             templateType={templateType}
-            selectedHighlightedKey={states.selectedHighlightedKey}
           />
 
           {/* Campaign ctwa */}
@@ -399,8 +408,10 @@ export const CreateCampaignViaTemplate: React.FC<
       <CampaignHighlightOptionModal
         highlightedMessageOptionData={highlightedMessageData}
         onHighlightedOptionUpdate={onHighlightedDataUpdate}
-        modalVisible={states.modalOpen}
+        modalVisible={states.highlightedOptionsModal}
         onRequestClose={closeModal}
+        modalType={states.modalType}
+        onCustomMessageChange={onCustomMessageChange}
       />
     </View>
   );

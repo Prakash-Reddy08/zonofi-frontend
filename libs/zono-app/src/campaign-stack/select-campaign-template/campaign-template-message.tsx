@@ -1,7 +1,7 @@
-import { StyleSheet, View, TextInput, TextStyle } from 'react-native';
+import { StyleSheet, TextStyle } from 'react-native';
 import { Text } from '../../common';
+import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { renderTextWithLinks } from '@zonofi/chats-native';
 
 interface CampaignTemplateMessageBodyProps {
@@ -12,8 +12,6 @@ interface CampaignTemplateMessageBodyProps {
   };
   needInstruction?: boolean;
   onMessagePartPress?: (key: string) => void;
-  onCustomMessageChange?: (text: string, key: string) => void;
-  selectedHighlightedKey: string;
   bodyPartKeysData?: {
     key: string;
     label: string;
@@ -28,8 +26,6 @@ export const CampaignTemplateMessageBody: React.FC<
   customStyles,
   needInstruction = false,
   onMessagePartPress,
-  onCustomMessageChange,
-  selectedHighlightedKey = '',
   bodyPartKeysData = [],
 }) => {
   if (text.length === 0) return null;
@@ -50,24 +46,13 @@ export const CampaignTemplateMessageBody: React.FC<
           // Render TextInput for custom_message label
           if (matchingData?.label === 'custom_message') {
             return (
-              <View key={index}>
-                <TextInput
-                  style={[
-                    globalStyles.ttHovesRegular16,
-                    globalStyles.pH4,
-                    globalStyles.pV0,
-                    {
-                      height: 20,
-                      width: ACTUAL_WIDTH - 70,
-                      color: colors['lightTheme'].primaryTextBlack,
-                    },
-                  ]}
-                  placeholder="Enter your custom message"
-                  onChangeText={(text) => onCustomMessageChange?.(text, part)}
-                  placeholderTextColor={colors['lightTheme'].ashGray}
-                  autoFocus
-                />
-              </View>
+              <Text
+                key={index}
+                style={[styles.highlight, customStyles?.highlight]}
+                onPress={() => onMessagePartPress?.(part)}
+              >
+                {`{[${matchingData.value}]}`}
+              </Text>
             );
           }
 

@@ -16,9 +16,7 @@ interface CampaignTemplateBuilderProps {
   onUploadImagePress: () => void;
   bodyPart: TemplateComponent | undefined;
   onMessagePartPress: (key: string) => void;
-  onCustomMessageChange?: (text: string, key: string) => void;
   templateType: string;
-  selectedHighlightedKey: string;
   bodyPartKeysData: {
     key: string;
     label: string;
@@ -34,9 +32,7 @@ export const CampaignTemplateBuilder: React.FC<
   onUploadImagePress,
   bodyPart,
   onMessagePartPress,
-  onCustomMessageChange,
   templateType,
-  selectedHighlightedKey,
   bodyPartKeysData
 }) => {
   return (
@@ -81,8 +77,6 @@ export const CampaignTemplateBuilder: React.FC<
                 }}
                 needInstruction
                 onMessagePartPress={onMessagePartPress}
-                onCustomMessageChange={onCustomMessageChange}
-                selectedHighlightedKey={selectedHighlightedKey}
                 bodyPartKeysData={bodyPartKeysData}
               />
             )}
