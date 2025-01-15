@@ -108,7 +108,7 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
               <div className="price-container">
                 <span className="font-primary price-category">MOQ</span>
                 <span className="value font-primary-semibold">
-                  ₹ {productDetails.details.moq}
+                  {productDetails.details.moq}
                 </span>
               </div>
             </div>
