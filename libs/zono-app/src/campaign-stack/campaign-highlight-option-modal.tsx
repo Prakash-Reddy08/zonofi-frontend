@@ -1,9 +1,8 @@
-import React, { useRef } from 'react';
-import { Modal, TouchableOpacity, View, Pressable, } from 'react-native';
-import { AnimatedTextInput, Divider, Text } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import React from 'react';
+import { Modal, TouchableOpacity, View, Pressable } from 'react-native';
+import { Divider, Text } from '../common';
+import { ACTUAL_HEIGHT } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { AnimatedTextInputRef } from '../types';
 
 interface CampaignHighlightOptionModalProps {
   highlightedMessageOptionData: { id: number; label: string; value: string }[];
@@ -14,8 +13,6 @@ interface CampaignHighlightOptionModalProps {
   }) => void;
   modalVisible: boolean;
   onRequestClose: () => void;
-  modalType?: number;
-  onCustomMessageChange?: (text: string) => void;
 }
 
 export const CampaignHighlightOptionModal: React.FC<
@@ -25,11 +22,7 @@ export const CampaignHighlightOptionModal: React.FC<
   onHighlightedOptionUpdate,
   modalVisible,
   onRequestClose,
-  modalType = 1,
-  onCustomMessageChange,
 }) => {
-  const inputRef = useRef<AnimatedTextInputRef | null>(null);
-
   return (
     <Modal
       transparent={true}
@@ -50,54 +43,31 @@ export const CampaignHighlightOptionModal: React.FC<
             },
           ]}
         >
-          {modalType === 1 ? (
-            highlightedMessageOptionData.map((item, index) => (
-              <TouchableOpacity
-                key={index}
-                activeOpacity={0.7}
-                onPress={() => onHighlightedOptionUpdate(item)}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium16,
-                    globalStyles.pH16,
-                    globalStyles.pV12,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                >
-                  {item.label}
-                </Text>
-                {index < highlightedMessageOptionData.length - 1 && (
-                  <Divider
-                    style={{
-                      backgroundColor: colors['lightTheme'].cloudedPearl,
-                    }}
-                  />
-                )}
-              </TouchableOpacity>
-            ))
-          ) : (
-            <View style={[globalStyles.p16, { width: ACTUAL_WIDTH }]}>
-              <AnimatedTextInput
-                ref={inputRef}
-                value={''}
-                label={` Custom Message * `}
-                onChangeText={onCustomMessageChange}
-                prefix={`{{}}`}
-                textInputheight={47}
-                containerStyle={[
-                  globalStyles.width100,
-                  globalStyles.alignSelfCenter,
-                  globalStyles.height47,
+          {highlightedMessageOptionData.map((item, index) => (
+            <TouchableOpacity
+              key={index}
+              activeOpacity={0.7}
+              onPress={() => onHighlightedOptionUpdate(item)}
+            >
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  globalStyles.pH16,
+                  globalStyles.pV12,
+                  { color: colors['lightTheme'].secondaryBlack },
                 ]}
-                labelText={globalStyles.ttHovesMedium14.fontFamily}
-                bordercolor={colors['lightTheme'].textSecondary}
-                labeltextColor={colors['lightTheme'].textSecondary}
-                textFontStyle={globalStyles.ttHovesMedium16}
-                autofocus
-              />
-            </View>
-          )}
+              >
+                {item.label}
+              </Text>
+              {index < highlightedMessageOptionData.length - 1 && (
+                <Divider
+                  style={{
+                    backgroundColor: colors['lightTheme'].cloudedPearl,
+                  }}
+                />
+              )}
+            </TouchableOpacity>
+          ))}
         </View>
       </Pressable>
     </Modal>

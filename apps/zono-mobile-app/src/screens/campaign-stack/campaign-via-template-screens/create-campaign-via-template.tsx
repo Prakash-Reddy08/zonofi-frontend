@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import {
   dispatch,
   showToast,
@@ -25,12 +25,14 @@ import {
   CampaignTemplateBuilder,
   TemplateComponentTypeEnum,
   CampaignHighlightOptionModal,
+  AnimatedTextInput,
+  AnimatedTextInputRef,
+  ACTUAL_WIDTH,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import { valueRequired } from '@zonofi/common';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-
 const imagePickerConfig = {
   cropping: true,
   freeStyleCropEnabled: true,
@@ -75,11 +77,12 @@ export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
 > = ({ navigation, route }) => {
   const { template, templateType } = route?.params ?? {};
-
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
 
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+  const inputRef = useRef<AnimatedTextInputRef>(null);
+
   const subHeaderText = useGetHeaderText().subHeaderText;
 
   const onGoBack = () => {
@@ -94,14 +97,35 @@ export const CreateCampaignViaTemplate: React.FC<
     selectedHighlightedKey: string;
     mediafile: { path: string; type: string } | null;
     isEnabled: boolean;
-    modalType: number;
+    customMessageModal: boolean;
   }>({
     highlightedOptionsModal: false,
     selectedHighlightedKey: '',
     mediafile: null,
     isEnabled: false,
-    modalType: 1,
+    customMessageModal: false,
   });
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      (e) => {}
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () =>
+        setStates((prevState) => ({
+          ...prevState,
+          customMessageModal: false,
+        }))
+    );
+
+    // Cleanup listeners on unmount
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
 
   const [bodyPartKeysData, setBodyPartKeysData] = useState<
     {
@@ -228,7 +252,6 @@ export const CreateCampaignViaTemplate: React.FC<
   const closeModal = () => {
     setStates((prevState) => ({
       ...prevState,
-      modalType: 1,
       highlightedOptionsModal: false,
     }));
   };
@@ -252,13 +275,13 @@ export const CreateCampaignViaTemplate: React.FC<
         )
     );
     setHighlightedMessageData(updatedHighlightedMessageData);
+    closeModal();
     if (item.value === 'custom_message') {
       setStates((prevState) => ({
         ...prevState,
-        modalType: 2,
+        highlightedOptionsModal: false,
+        customMessageModal: true,
       }));
-    } else {
-      closeModal();
     }
   };
 
@@ -388,30 +411,68 @@ export const CreateCampaignViaTemplate: React.FC<
           />
         </View>
       </KeyboardAwareScrollView>
-      <View
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posLeft16,
-          globalStyles.posRight16,
-          globalStyles.posBottom12,
-        ]}
-      >
-        <GradientButton
-          onPress={onContinuePress}
-          text={Strings.CONTINUE}
-          gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-          disabled={isContinueButtonDisabled}
-          isLoading={false}
-        />
-      </View>
+      {states.customMessageModal && (
+        <View style={[globalStyles.posAbsolute, globalStyles.posBottom0]}>
+          <View
+            style={[
+              globalStyles.p20,
+              {
+                backgroundColor: colors['lightTheme'].white,
+                width: ACTUAL_WIDTH,
+              },
+            ]}
+          >
+            <AnimatedTextInput
+              ref={inputRef}
+              value={''}
+              label={` Custom Message * `}
+              onChangeText={onCustomMessageChange}
+              prefix={states.selectedHighlightedKey}
+              textInputheight={50}
+              containerStyle={[
+                globalStyles.width100,
+                globalStyles.alignSelfCenter,
+                globalStyles.height50,
+              ]}
+              labelText={globalStyles.ttHovesMedium14.fontFamily}
+              bordercolor={colors['lightTheme'].textSecondary}
+              labeltextColor={colors['lightTheme'].textSecondary}
+              textFontStyle={globalStyles.ttHovesMedium16}
+              onSubmitEditing={() =>
+                setStates((prevState) => ({
+                  ...prevState,
+                  customMessageModal: true,
+                }))
+              }
+              autofocus={true}
+            />
+          </View>
+        </View>
+      )}
+      {!states.customMessageModal && (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft16,
+            globalStyles.posRight16,
+            globalStyles.posBottom12,
+          ]}
+        >
+          <GradientButton
+            onPress={onContinuePress}
+            text={Strings.CONTINUE}
+            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+            disabled={isContinueButtonDisabled}
+            isLoading={false}
+          />
+        </View>
+      )}
 
       <CampaignHighlightOptionModal
         highlightedMessageOptionData={highlightedMessageData}
         onHighlightedOptionUpdate={onHighlightedDataUpdate}
         modalVisible={states.highlightedOptionsModal}
         onRequestClose={closeModal}
-        modalType={states.modalType}
-        onCustomMessageChange={onCustomMessageChange}
       />
     </View>
   );
