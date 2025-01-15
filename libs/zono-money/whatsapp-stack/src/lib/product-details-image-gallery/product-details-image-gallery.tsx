@@ -33,13 +33,14 @@ export const ProductDetailsImageGallery: React.FC<
       </div>
 
       <div className="image-dots">
-        {images.map((_, index) => (
-          <button
-            key={index}
-            className={`dot ${currentImage === index ? 'active' : ''}`}
-            onClick={() => setCurrentImage(index)}
-          />
-        ))}
+        {images.length > 1 &&
+          images.map((_, index) => (
+            <button
+              key={index}
+              className={`dot ${currentImage === index ? 'active' : ''}`}
+              onClick={() => setCurrentImage(index)}
+            />
+          ))}
       </div>
     </div>
   );
