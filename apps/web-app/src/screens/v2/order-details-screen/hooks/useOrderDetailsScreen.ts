@@ -268,6 +268,9 @@ export const useOrderDetailsScreen = () => {
       );
     }
   };
+  const onBackBtnClick = () => {
+    navigate(-1);
+  };
 
   useEffect(() => {
     getOrder();
@@ -515,5 +518,6 @@ export const useOrderDetailsScreen = () => {
     cartAPIResponse,
     error,
     setError,
+    onBackBtnClick,
   };
 };

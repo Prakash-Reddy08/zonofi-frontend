@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import './product-details-info-section.scss';
+import { isNumber } from 'lodash';
 
 interface ProductDetailsProps {
   productDetails: {
@@ -18,12 +19,18 @@ interface ProductDetailsProps {
       orderId: number;
     };
   };
+  hidePrice?: boolean;
 }
 
 export const ProductDetails: React.FC<ProductDetailsProps> = ({
   productDetails,
+  hidePrice,
 }) => {
   const { title, price, tags, description, details } = productDetails;
+  const isPtrGraterThanOne = useMemo(
+    () => isNumber(Number(details.ptr)) && Number(details.ptr) > 1,
+    [details.ptr]
+  );
   return (
     <div className="product-details">
       <div className="tags">
@@ -38,7 +45,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 
       <div className="price font-primary-bold">
         <span className="currency font-primary-bold">₹</span>
-        {price.toFixed(2)}
+        {hidePrice ? '-' : price.toFixed(2)}
       </div>
 
       <div className="section">
@@ -50,12 +57,14 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         <div className="details-grid">
           <div className="detail-item">
             <span className="label font-primary">PTR</span>
-            <span className="value font-primary-semibold">{details.ptr}</span>
+            <span className="value font-primary-semibold">
+              {hidePrice || !isPtrGraterThanOne ? '-' : details.ptr}
+            </span>
           </div>
           <div className="detail-item">
             <span className="label font-primary">Margin</span>
             <span className="value font-primary-semibold">
-              {details.margin}
+              {hidePrice || !isPtrGraterThanOne ? '-' : details.margin}
             </span>
           </div>
           <div className="detail-item">
