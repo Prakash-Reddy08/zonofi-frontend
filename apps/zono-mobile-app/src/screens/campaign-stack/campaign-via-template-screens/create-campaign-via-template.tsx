@@ -235,17 +235,21 @@ export const CreateCampaignViaTemplate: React.FC<
     value: string;
     label: string;
   }) => {
-    setBodyPartKeysData((prevBodyPartKey) =>
-      prevBodyPartKey.map((bodyPart) =>
-        bodyPart.key === states.selectedHighlightedKey
-          ? { ...bodyPart, label: item.value, value: item.label }
-          : bodyPart
-      )
+    const updatedBodyPartKeysData = bodyPartKeysData.map((bodyPart) =>
+      bodyPart.key === states.selectedHighlightedKey
+        ? { ...bodyPart, label: item.value, value: item.label }
+        : bodyPart
     );
-    const updatedhighlightedMessageData = highlightedMessageData.filter(
-      (data) => data.id !== item.id
+    setBodyPartKeysData(updatedBodyPartKeysData);
+
+    const updatedHighlightedMessageData = highlightedMessageOptions.filter(
+      (data) =>
+        !updatedBodyPartKeysData.some(
+          (bodyPart) => bodyPart.label === data.value
+        )
     );
-    setHighlightedMessageData(updatedhighlightedMessageData);
+    setHighlightedMessageData(updatedHighlightedMessageData);
+
     closeModal();
   };
 
@@ -394,7 +398,7 @@ export const CreateCampaignViaTemplate: React.FC<
 
       {states.modalOpen && (
         <CampaignHighlightOptionModal
-          highlightedMessageOptionData={highlightedMessageOptions}
+          highlightedMessageOptionData={highlightedMessageData}
           onHighlightedOptionUpdate={onHighlightedDataUpdate}
         />
       )}
