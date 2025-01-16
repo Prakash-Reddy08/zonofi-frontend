@@ -20,15 +20,16 @@ export const TouchableEvent: React.FC<TouchableEventProps> = ({
 
   const handlePress = useCallback(
     (event: GestureResponderEvent) => {
-      if (onPress) {
-        onPress(event);
-      }
-      if (eventType) {
-        trackEventAPI({ eventType });
-      }
+      console.log('eventType => ', eventType);
+      onPress && onPress(event);
+      eventType && trackEventAPI({ eventType });
     },
     [onPress, eventType, trackEventAPI]
   );
 
-  return <TouchableOpacity {...props} onPress={handlePress} />;
+  return (
+    <TouchableOpacity {...props} onPress={handlePress}>
+      {children}
+    </TouchableOpacity>
+  );
 };

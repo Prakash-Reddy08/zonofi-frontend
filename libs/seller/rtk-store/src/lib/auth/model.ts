@@ -418,8 +418,6 @@ export interface PrincipalUser {
   gst: string;
 }
 
-
-
 export interface WorkspaceAutRequest {
   workspaceId: string;
   purpose?: string;
@@ -437,6 +435,7 @@ export enum TrackEventType {
   WAPP_INVITE_SHARED = 'wa_invite_shared',
   WAPP_INVITE_CLICKED = 'wa_invite_clicked',
   SIGN_UP = 'user_register',
+  CLICK_THREADS = 'click_threads',
 }
 
 export interface TrackEventRequest {

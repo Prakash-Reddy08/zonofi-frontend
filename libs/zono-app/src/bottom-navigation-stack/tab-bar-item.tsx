@@ -1,11 +1,13 @@
 import { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
-import { Text } from '../common';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
-import { InviteUserType } from '../types';
+import { Text, TouchableEvent } from '../common';
+import {
+  TrackEventType,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 
 interface TabBarItemProps {
   isFocused: boolean;
@@ -50,11 +52,17 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
   const SVG = RouteIcons[routeName] as any;
 
   return (
-    <Pressable
+    <TouchableEvent
+      activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityState={isFocused ? { selected: true } : {}}
       accessibilityLabel={options.tabBarAccessibilityLabel}
       testID={options.tabBarTestID}
+      eventType={
+        routeName === ZONOAPPROUTES.THREAD_SCREEN
+          ? TrackEventType.CLICK_THREADS
+          : undefined
+      }
       onPress={onPress}
       onLongPress={onLongPress}
       style={[globalStyles.flex1]}
@@ -81,6 +89,6 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
           {label}
         </Text>
       </View>
-    </Pressable>
+    </TouchableEvent>
   );
 };
