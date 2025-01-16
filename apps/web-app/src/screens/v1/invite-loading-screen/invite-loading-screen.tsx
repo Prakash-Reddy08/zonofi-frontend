@@ -58,7 +58,7 @@ export const InviteLoadingScreen: React.FC = () => {
     if (inviteId) {
       console.log('before fetching inviteId', inviteId);
       const baseUrl = getConfigValue('API_ENDPOINT');
-      const url = `${baseUrl}hub/orgs/api/customer/details?inviteId=${inviteId}&sellerWorkspaceId=${sellerWorkspaceId}&customerId=${inviteId}&includeInactive=true&includeCFA=true`;
+      const url = `${baseUrl}hub/orgs/api/customer/details`;
       // fetchInviteDetails(inviteId);
       // Define the URL
 
@@ -68,13 +68,19 @@ export const InviteLoadingScreen: React.FC = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+          params: {
+            inviteId: inviteId,
+            sellerWorkspaceId: sellerWorkspaceId,
+            customerId: inviteId,
+            includeInactive: false,
+            includeCFA: false,
+          },
         })
         .then((response) => {
           // Log the response data
-          console.log('Response:', response.data);
           // Store the response data in a variable or wherever you need
           // For example, you can assign it to a variable
-          const responseData = response.data;
+          const responseData = response?.data;
           const storeData: CustomerInviteResponse = {
             inviteId: responseData?.inviteId,
             seller: {
@@ -90,6 +96,7 @@ export const InviteLoadingScreen: React.FC = () => {
           };
           if (responseData?.waConfig) {
             storeData.waConfig = {
+              ...(responseData?.waConfig || {}),
               wabaId: responseData?.waConfig?.wabaId,
               whatsappPhoneNo: responseData?.waConfig?.whatsappPhoneNo,
             };

@@ -78,7 +78,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
     const encodedMessage = encodeURIComponent(
       `I have a query related to ${productDetails?.title}`
     );
-    if (waConfig?.whatsappPhoneNo && waConfig.whatsappPhoneNo.trim()) {
+    if (waConfig?.whatsappPhoneNo && waConfig?.whatsappPhoneNo?.trim()) {
       window.location.href = `https://wa.me/${waConfig.whatsappPhoneNo}?text=${encodedMessage}`;
     } else if (workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
       window.location.href =

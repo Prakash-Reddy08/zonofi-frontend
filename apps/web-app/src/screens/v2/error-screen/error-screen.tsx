@@ -10,7 +10,7 @@ export const ErrorScreenV2: React.FC = () => {
   const { seller, waConfig } = inviteDetails;
 
   const onClickBackToWhatsapp = () => {
-    if (waConfig.whatsappPhoneNo && waConfig.whatsappPhoneNo.trim()) {
+    if (waConfig?.whatsappPhoneNo && waConfig?.whatsappPhoneNo?.trim()) {
       window.location.href = `https://wa.me/${waConfig.whatsappPhoneNo}`;
     } else if (seller?.workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
       window.location.href = getConfigValue('WAPP_REDIRECT_BJ_GROUP');
