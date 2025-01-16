@@ -83,7 +83,8 @@
     display: flex;
     flex: 1;
     gap: 12px;
-    overflow: hidden;
+    // overflow: hidden;
+    // flex-flow: wrap;
     &-grid {
       height: 184px;
       box-sizing: border-box;
@@ -117,9 +118,9 @@
     font-weight: 400;
     font-size: 12px;
     line-height: 15.96px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
+    // white-space: nowrap;
+    // text-overflow: ellipsis;
+    // overflow: hidden;
   }
 
   &-info-price-container {
@@ -130,8 +131,10 @@
     font-size: 16px;
 
     &-margin {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      font-size: 12px;
+      font-size: clamp(10px, 1vw, 12px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: hidden;
       font-weight: 400;
       line-height: 16px;
       color: rgba(69, 69, 69);
@@ -181,7 +184,7 @@
   &-qty-selector-container {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 8px;
   }
 
   &-delete {
