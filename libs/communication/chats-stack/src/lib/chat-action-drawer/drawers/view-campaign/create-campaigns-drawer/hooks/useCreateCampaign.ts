@@ -252,7 +252,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       actionType === CampaignActionType.CREATE_CAMPAIGN
     ) {
       formData.append('name', campaignData?.campaignName);
-      formData.append('description', campaignData?.campaignDescription);
       formData.append('type', campaignData?.campaignType);
       formData.append('imagePreview', campaignData?.productView);
     }

@@ -44,7 +44,6 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
     <div className="campaign-preview-wrapper">
       <div className="campaign-preview">
         <div className="campaign-preview-card">
-          {}
           <div className="campaign-form-card-content">
             <GetString
               text="Schedule Campaign"

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { View, Image, TouchableOpacity } from 'react-native';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
@@ -118,6 +118,22 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
     },
   ];
 
+  const returnTargetCount = useCallback((dotString?: string) => {
+    return (
+      <Text
+        style={[
+          globalStyles.ttHovesMedium12,
+          { color: colors['lightTheme'].textSecondary },
+        ]}
+        numberOfLines={2}
+      >
+        {`${dotString ? `${dotString} ` : ''}${
+          Strings.TARGETS
+        }: ${getMetricValue(item?.customersCount)}`}
+      </Text>
+    );
+  }, []);
+
   return (
     <View
       style={[
@@ -173,27 +189,40 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                   {item?.name ?? '-'}
                 </Text>
 
-                <View style={[globalStyles.flexRowAlCenter]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      { color: colors['lightTheme'].textSecondary },
-                    ]}
-                  >
-                    {moment(item?.createdDate).format('MMMM DD, YYYY')}
-                  </Text>
-                  {showTargetCount && (
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium12,
-                        { color: colors['lightTheme'].textSecondary },
-                      ]}
-                      numberOfLines={2}
-                    >
-                      {` ${Strings.DOT_SEPERATOR_M} ${`${
-                        Strings.TARGETS
-                      }: ${getMetricValue(item?.customersCount)}`}`}
-                    </Text>
+                <View>
+                  {item?.startDate && item?.endDate ? (
+                    <>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium12,
+                          {
+                            color: colors['lightTheme'].textSecondary,
+                          },
+                        ]}
+                      >
+                        {`${moment(
+                          item?.startDate,
+                          'DD-MM-YYYY HH:mm:ss'
+                        ).format('MMM DD, hh:mm A')} - ${moment(
+                          item?.endDate,
+                          'DD-MM-YYYY HH:mm:ss'
+                        ).format('MMM DD, hh:mm A')}`}
+                      </Text>
+                      {showTargetCount && returnTargetCount()}
+                    </>
+                  ) : (
+                    <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium12,
+                          { color: colors['lightTheme'].textSecondary },
+                        ]}
+                      >
+                        {`${moment(item?.createdDate).format('MMMM DD, YYYY')}`}
+                      </Text>
+                      {showTargetCount &&
+                        returnTargetCount(` ${Strings.DOT_SEPERATOR_M} `)}
+                    </View>
                   )}
                 </View>
               </View>

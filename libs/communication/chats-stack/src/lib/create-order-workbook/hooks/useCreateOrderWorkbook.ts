@@ -1,51 +1,41 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Product,
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
+  useGetCfaProductsListMutation,
   useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useCart } from '@zonofi/seller-utilities';
-
-interface RowItem {
-  productTitle: string;
-  price: any;
-  discount: any;
-  qty: number;
-  total: any;
-  action: any;
-  productVariantId: any;
-  orderId: number;
-  isLoading: boolean;
-}
+import { RowItem } from '../model';
 
 export const useCreateOrderWorkbook = () => {
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
 
-  const [showKeys, setShowKeys] = useState(false);
+  const [showKeys, setShowKeys] = useState(true);
   const [searchKey, setSearchKey] = useState('');
   const [activeCell, setActiveCell] = useState<number>(1);
   const [activeRow, setActiveRow] = useState<number>(0);
   const [dataRows, setDataRows] = useState<RowItem[]>([]);
+  const [activeProductItem, setActiveProductItem] = useState(-1);
   const {
     callCartAPI,
     productsInCart,
-    // setProductsInCart,
     cartAPIResponse,
-    // cartSummaryAPIResponse,
-    // onIncrement,
-    // onDecrement,
     onDelete,
     onChangeQuantity,
     editOrderResponse,
   } = useCart();
 
   const [listProductsAPI, listProductsAPIResponse] =
-    useGetProductsListMutation();
+    useGetCfaProductsListMutation();
+
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
 
@@ -171,6 +161,11 @@ export const useCreateOrderWorkbook = () => {
       setActiveRow(nextIndex);
     } else if (onKeyDownEvent.key === 'ArrowDown') {
       onKeyDownEvent.preventDefault();
+      if (isDropdownOpen(rowIndex)) {
+        console.log('dropdown is open');
+        dropdownRef?.current?.focus();
+        return;
+      }
       if (activeRow === dataRows?.length - 1) {
         return;
       }
@@ -194,10 +189,53 @@ export const useCreateOrderWorkbook = () => {
         workspaceId,
         currentChannel?.customerId || ''
       );
+    } else if (onKeyDownEvent.key === 'Delete') {
+      onDeleteProduct(rowIndex);
     }
   };
 
-  const onPressEnter = () => {};
+  const dropdownKeyboardHandler = (e: KeyboardEvent) => {
+    console.log('key pressed e: ', e);
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (activeProductItem === 0) {
+        setActiveProductItem(-1);
+        let tempActiveRow = activeRow;
+        setActiveRow(-1);
+        setActiveRow(tempActiveRow);
+        return;
+      } else if (activeProductItem > 0) {
+        const nextIndex = activeProductItem - 1;
+        setActiveProductItem(nextIndex);
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (
+        listProductsAPIResponse?.data?.products &&
+        activeProductItem ===
+          listProductsAPIResponse?.data?.products?.length - 1
+      ) {
+        return;
+      }
+      const nextIndex = activeProductItem + 1;
+      setActiveProductItem(nextIndex);
+    } else if (e.key === 'Enter') {
+      if (activeProductItem !== -1 && listProductsAPIResponse?.data?.products) {
+        onSelectProduct(
+          listProductsAPIResponse?.data?.products?.[activeProductItem]
+        );
+      }
+    }
+  };
+
+  const isDropdownOpen = useCallback(
+    (rowIndex: number) => {
+      return (
+        activeCell === 1 && activeRow === rowIndex && searchKey?.length !== 0
+      );
+    },
+    [activeCell, activeRow, searchKey]
+  );
 
   useEffect(() => {
     if (searchKey?.length !== 0) {
@@ -211,6 +249,7 @@ export const useCreateOrderWorkbook = () => {
         body: {
           searchKey: searchKey,
           sortDirection: 'ASC',
+          customerId: currentChannel?.customerId || '',
         },
       });
     }
@@ -318,6 +357,13 @@ export const useCreateOrderWorkbook = () => {
     }
   }, [editOrderResponse]);
 
+  useEffect(() => {
+    document.addEventListener('keydown', dropdownKeyboardHandler);
+    return () => {
+      document.removeEventListener('keydown', dropdownKeyboardHandler);
+    };
+  }, [activeProductItem]);
+
   return {
     showKeys,
     setShowKeys,
@@ -338,5 +384,8 @@ export const useCreateOrderWorkbook = () => {
     onProductTitleChange,
     onQtyChange,
     cartAPIResponse,
+    dropdownRef,
+    isDropdownOpen,
+    activeProductItem,
   };
 };

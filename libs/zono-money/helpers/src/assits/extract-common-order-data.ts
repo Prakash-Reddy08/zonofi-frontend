@@ -70,7 +70,6 @@ export const extractDataFromOrder = (
       totalWithoutTax: Number(linePrice),
       total: Number(linePriceWithTax),
       orderId,
-      orderLineId,
       poFileLineId: poFileLineId || updateResponseOrderLines?.[0]?.poFileLineId,
       newQty: quantity,
       productVariantId: productVariant?.id,
@@ -91,6 +90,7 @@ export const extractDataFromOrder = (
       linePrice,
       adjustedPrice,
       productImage: productVariant?.assetUrl,
+      orderLineId,
     };
   });
 
@@ -177,7 +177,6 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       quantity,
       total: Number(linePriceWithTax),
       orderId,
-      orderLineId,
       poFileLineId,
       promotionNames,
       newQty: quantity,
@@ -198,6 +197,7 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       linePrice,
       adjustedPrice,
       productImage: productVariant?.assetUrl,
+      orderLineId,
     };
   });
 
@@ -268,7 +268,6 @@ export const extractDataFromPOForManual = (
       quantity,
       total: Number(linePriceWithTax),
       orderId,
-      orderLineId,
       promotionNames: [],
       newQty: quantity,
       productVariantId: product?.productVariantId,
@@ -288,6 +287,7 @@ export const extractDataFromPOForManual = (
       linePrice,
       adjustedPrice: 0,
       productImage: assetUrl,
+      orderLineId,
     };
   });
 
@@ -343,7 +343,7 @@ export const extractDataFromCart = (
         linePriceWithTax,
         taxCategory,
         linePrice,
-        assetUrls,
+        assetUrl,
         lineDiscount,
         promotions,
         freeQuantity,
@@ -355,7 +355,7 @@ export const extractDataFromCart = (
         skuCode: product?.sku?.toString() || '-',
         title: product?.description || '',
         moq: product?.MOQ || 1,
-        productImage: assetUrls?.[0]?.redirectUrl,
+        productImage: assetUrl,
         price: Number(unitPrice),
         newPrice: Number(discountedUnitPrice),
         quantity,

@@ -15,7 +15,7 @@ import {
 } from 'fs';
 import * as path from 'path';
 import * as xml2js from 'xml2js';
-
+import cron, { ScheduledTask } from 'node-cron';
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
   // be closed automatically when the JavaScript object is garbage collected.
@@ -169,7 +169,7 @@ export default class App {
       App.mainWindow.loadURL(
         format({
           pathname: join(__dirname, '..', rendererAppName, 'index.html'),
-          protocol: 'file:',  
+          protocol: 'file:',
           slashes: true,
         })
       );
@@ -232,9 +232,11 @@ export default class App {
                 console.log('Highest ALTERID:', maxAlterId);
 
                 const savedPreferences = loadPreferences();
+                console.log('configssss', savedPreferences);
 
                 if (
                   !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
                   savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] <
                     maxAlterId
                 ) {
@@ -291,6 +293,7 @@ export default class App {
 
           if (
             !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID ||
+            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] ||
             savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] <
               latestAlterId
           ) {
@@ -357,6 +360,16 @@ export default class App {
         }
       }
     );
+
+    ipcMain.handle('sync-data', async () => {
+      try {
+        console.log('SyncData triggered');
+        return { success: true };
+      } catch (error) {
+        console.error('Error during sync:', error);
+        return { success: false, error: error.message };
+      }
+    });
 
     ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
@@ -455,7 +468,10 @@ export default class App {
 
           return null;
         } catch (error) {
-          console.error('Error fetching Active Companies data from Tally:', error);
+          console.error(
+            'Error fetching Active Companies data from Tally:',
+            error
+          );
           return error;
         }
       }
@@ -628,6 +644,7 @@ export default class App {
     ipcMain.handle('getPreferences', () => loadPreferences());
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
+      initializeSyncJob();
       return true;
     });
 
@@ -675,5 +692,58 @@ export default class App {
         });
       }
     });
+
+    let currentCronJob: ScheduledTask | null = null;
+    // const savedPreferencesconfig = loadPreferences();
+    // console.log('Configssss:', savedPreferencesconfig);
+    // console.log('freq', savedPreferencesconfig.settings.frequency);
+
+    function initializeSyncJob() {
+      const savedPreferencesconfig = loadPreferences();
+      console.log('Configs:', savedPreferencesconfig);
+
+      if (
+        savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesconfig.settings.frequency > 0
+      ) {
+        initializeCronJobs(savedPreferencesconfig.settings.frequency);
+      } else {
+        if (currentCronJob) {
+          console.log('Clearing existing cron job');
+          currentCronJob.stop();
+          currentCronJob = null;
+        }
+      }
+    }
+
+    function initializeCronJobs(frequencyInMinutes: number) {
+      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+
+      if (currentCronJob) {
+        console.log('Stopping existing cron job before scheduling a new one');
+        currentCronJob.stop();
+        currentCronJob = null;
+      }
+
+      currentCronJob = cron.schedule(cronExpression, () => {
+        console.log(`Cron job triggered every ${frequencyInMinutes} minutes`);
+        notifyRendererToSyncData();
+      });
+
+      console.log(
+        `Scheduled new cron job to run every ${frequencyInMinutes} minutes`
+      );
+    }
+
+    function notifyRendererToSyncData() {
+      const mainWindow = App.mainWindow;
+      if (mainWindow && mainWindow.webContents) {
+        mainWindow.webContents.send('sync-data', {
+          message: 'Sync data event triggered!',
+        });
+      } else {
+        console.error('Main window not found!');
+      }
+    }
   }
 }

@@ -153,7 +153,7 @@ export const CatalogueScreen: React.FC = () => {
       )}
       {/* header section end  */}
       {/* main section start  */}
-      {categories && (
+      {categories && !searchKey && (
         <div className="product_categories" style={theme.fontConfig.semiBold}>
           {categories?.map((item, index) => {
             const isSelected =

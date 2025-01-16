@@ -8,8 +8,11 @@ import {
   OrderStatusTag,
 } from '@zonofi/zono-money-whatsapp-stack';
 import './order-details-screen.scss';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const OrderDetailsScreenV2: React.FC = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const isCart = location.pathname?.includes('cart');
   const {
     orderDetails,
@@ -29,8 +32,8 @@ export const OrderDetailsScreenV2: React.FC = () => {
     showOrderEdit,
     cartAPIResponse,
     error,
+    onBackBtnClick,
   } = useOrderDetailsScreen();
-
   if (error?.show) {
     return (
       <div className="order-details-screen-v2-error-screen font-primary">
@@ -55,6 +58,14 @@ export const OrderDetailsScreenV2: React.FC = () => {
         {!isLoading && (
           <>
             <div className="order-details-header-title">
+              {isCart && (
+                <img
+                  src={SVGS.LeftArrowBlack}
+                  alt=""
+                  onClick={onBackBtnClick}
+                />
+              )}
+
               <span className=" font-primary-semibold">
                 {isCart ? 'Cart' : 'Order Details'}
               </span>
@@ -102,6 +113,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
                 showImage={showImage}
                 showPrice={showPrice}
                 showOrderEdit={showOrderEdit}
+                isCart={isCart}
               />
             </div>
           </div>
@@ -122,13 +134,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
             className="order-details-footer-btn  font-primary-semibold"
             onClick={isSubmitting ? () => {} : onConfirm}
           >
-            <span>
-              {isSubmitting
-                ? 'Please wait...'
-                : isCart
-                ? 'Checkout'
-                : 'Save Changes'}
-            </span>
+            <span>{isSubmitting ? 'Please wait...' : 'Checkout'}</span>
           </div>
         </div>
       )}

@@ -86,7 +86,6 @@ export interface TabBarRefObject {
 
 export interface CartScreenModalGroupRefObject {
   onDeletePress: (data: POLineData[]) => void;
-  showOrderDetailsCheckOutModal: () => void;
   showSearchModal: () => void;
   onDeletePoFile: (id: string) => void;
   deletePoFileLineIdsInThePoFile: <T>(data: T[], poFileId: string) => void;

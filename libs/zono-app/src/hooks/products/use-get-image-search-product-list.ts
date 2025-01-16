@@ -8,8 +8,10 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { UploadProductImageToBotApi } from '../../helpers/upload-product-image-to-bot';
-import { mapMatchProductToProductVariant } from '../../helpers';
+import {
+  UploadProductImageToBotApi,
+  mapMatchProductToProductVariant,
+} from '../../helpers';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 
 export const useGetImageSearchProductList = () => {
