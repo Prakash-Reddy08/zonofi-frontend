@@ -1,5 +1,5 @@
-import { Ref, forwardRef, useMemo } from 'react';
-import { View } from 'react-native';
+import { Ref, forwardRef, useCallback, useMemo, useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -13,7 +13,11 @@ import {
 } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Strings } from '../../constants';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { SVGS } from '../../assets';
+import { DatePickerModal } from 'react-native-paper-dates';
+import { isUndefined } from 'lodash';
+import moment from 'moment';
 
 interface ScheduleCampaignModalProps {
   onBackdropPress: () => void;
@@ -33,6 +37,21 @@ export const ScheduleCampaignModal = forwardRef(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
+
+    const [date, setDate] = useState(undefined);
+    const [dateModalVisible, setDateModalVisible] = useState(false);
+
+    const onDismissSingle = useCallback(() => {
+      setDateModalVisible(false);
+    }, [setDateModalVisible]);
+
+    const onConfirmSingle = useCallback(
+      (params) => {
+        setDateModalVisible(false);
+        setDate(params.date);
+      },
+      [setDateModalVisible, setDate]
+    );
 
     return (
       <BottomSheetModalWrapper
@@ -69,15 +88,16 @@ export const ScheduleCampaignModal = forwardRef(
                 { backgroundColor: colors['lightTheme'].white },
               ]}
             >
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold16,
-                  { color: colors['lightTheme'].brandiesBlue },
-                ]}
-              >
-                {Strings.CLOSE}
-              </Text>
-
+              <TouchableOpacity activeOpacity={0.7} onPress={onBackdropPress}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    { color: colors['lightTheme'].brandiesBlue },
+                  ]}
+                >
+                  {Strings.CLOSE}
+                </Text>
+              </TouchableOpacity>
               <View style={[globalStyles.centerItem, globalStyles.pB20]}>
                 <Text
                   style={[
@@ -92,10 +112,146 @@ export const ScheduleCampaignModal = forwardRef(
             <Divider
               style={{ backgroundColor: colors['lightTheme'].mistGray }}
             />
-            <View style={[globalStyles.pV31]}>
-                  
 
+            <View style={[globalStyles.pH16, globalStyles.pV31]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.mB4,
+                  { color: colors['lightTheme'].textSecondary },
+                ]}
+              >
+                {'Start Date & Time'}
+              </Text>
+              <View
+                style={[
+                  globalStyles.flexRowAlCenterJcSpaceBetn,
+                  globalStyles.mB16,
+                ]}
+              >
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  style={[
+                    globalStyles.pL12,
+                    globalStyles.pV14,
+                    globalStyles.borderRd8,
+                    globalStyles.borderWidth1,
+                    globalStyles.flexRowAlCenter,
+                    {
+                      width: ACTUAL_WIDTH * 0.56,
+                      borderColor: colors['lightTheme'].textSecondary,
+                    },
+                  ]}
+                  onPress={() => setDateModalVisible(true)}
+                >
+                  <SVGS.CalendarIcon width={18} height={18} />
+                  <Text
+                    style={[
+                      globalStyles.pL12,
+                      globalStyles.ttHovesMedium16,
+                      { color: colors['lightTheme'].black },
+                    ]}
+                  >
+                    {isUndefined(date)
+                      ? 'Start Date'
+                      : moment(date).format('DD MMM YYYY')}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  style={[
+                    globalStyles.pL12,
+                    globalStyles.pV14,
+                    globalStyles.borderRd8,
+                    globalStyles.borderWidth1,
+                    globalStyles.flexRowAlCenter,
+                    {
+                      width: ACTUAL_WIDTH * 0.32,
+                      borderColor: colors['lightTheme'].textSecondary,
+                    },
+                  ]}
+                >
+                  <SVGS.ClockBlack width={18} height={18} />
+                  <Text
+                    style={[
+                      globalStyles.pL12,
+                      globalStyles.ttHovesMedium16,
+                      { color: colors['lightTheme'].black },
+                    ]}
+                  >
+                    {'10:30 Am'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.mB4,
+                  { color: colors['lightTheme'].textSecondary },
+                ]}
+              >
+                {'End Date & Time'}
+              </Text>
+              <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  style={[
+                    globalStyles.pL12,
+                    globalStyles.pV14,
+                    globalStyles.borderRd8,
+                    globalStyles.borderWidth1,
+                    globalStyles.flexRowAlCenter,
+                    {
+                      width: ACTUAL_WIDTH * 0.56,
+                      borderColor: colors['lightTheme'].textSecondary,
+                    },
+                  ]}
+                  onPress={() => setDateModalVisible(true)}
+                >
+                  <SVGS.CalendarIcon width={18} height={18} />
+                  <Text
+                    style={[
+                      globalStyles.pL12,
+                      globalStyles.ttHovesMedium16,
+                      { color: colors['lightTheme'].black },
+                    ]}
+                  >
+                    {isUndefined(date)
+                      ? 'End Date'
+                      : moment(date).format('DD MMM YYYY')}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  style={[
+                    globalStyles.pL12,
+                    globalStyles.pV14,
+                    globalStyles.borderRd8,
+                    globalStyles.borderWidth1,
+                    globalStyles.flexRowAlCenter,
+                    {
+                      width: ACTUAL_WIDTH * 0.32,
+                      borderColor: colors['lightTheme'].textSecondary,
+                    },
+                  ]}
+                >
+                  <SVGS.ClockBlack width={18} height={18} />
+                  <Text
+                    style={[
+                      globalStyles.pL12,
+                      globalStyles.ttHovesMedium16,
+                      { color: colors['lightTheme'].black },
+                    ]}
+                  >
+                    {'10:30 Am'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
+
             <View style={[globalStyles.pH16, globalStyles.pV24]}>
               <GradientButton
                 onPress={() => {}}
@@ -105,6 +261,15 @@ export const ScheduleCampaignModal = forwardRef(
                 )}
               />
             </View>
+            <DatePickerModal
+              locale="en"
+              mode="single"
+              visible={dateModalVisible}
+              onDismiss={onDismissSingle}
+              date={date}
+              onConfirm={onConfirmSingle}
+              saveLabel="apply"
+            />
           </View>
         </BottomSheetView>
       </BottomSheetModalWrapper>
