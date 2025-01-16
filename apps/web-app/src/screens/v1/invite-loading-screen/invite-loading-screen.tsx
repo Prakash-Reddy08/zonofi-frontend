@@ -54,8 +54,7 @@ export const InviteLoadingScreen: React.FC = () => {
     console.log('2nd consle log');
     if (redirectUrl) {
       getRedirectUrl();
-    }
-    if (inviteId) {
+    } else if (inviteId) {
       console.log('before fetching inviteId', inviteId);
       const baseUrl = getConfigValue('API_ENDPOINT');
       console.log('baseUrl: ', baseUrl);
