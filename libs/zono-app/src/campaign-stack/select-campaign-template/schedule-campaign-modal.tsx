@@ -38,26 +38,31 @@ export const ScheduleCampaignModal = forwardRef(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
-    const [date, setDate] = useState(undefined);
+    const [startDate, setStartDate] = useState(undefined);
+    const [endDate, setEndDate] = useState(undefined);
     const [dateModalVisible, setDateModalVisible] = useState(false);
+    const [isSettingStartDate, setIsSettingStartDate] = useState(true);
 
     const onDismissSingle = useCallback(() => {
       setDateModalVisible(false);
-    }, [setDateModalVisible]);
+    }, []);
 
     const onConfirmSingle = useCallback(
       (params) => {
         setDateModalVisible(false);
-        setDate(params.date);
+        if (isSettingStartDate) {
+          setStartDate(params.date);
+        } else {
+          setEndDate(params.date);
+        }
       },
-      [setDateModalVisible, setDate]
+      [isSettingStartDate]
     );
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        //@ts-ignore
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
@@ -142,7 +147,10 @@ export const ScheduleCampaignModal = forwardRef(
                       borderColor: colors['lightTheme'].textSecondary,
                     },
                   ]}
-                  onPress={() => setDateModalVisible(true)}
+                  onPress={() => {
+                    setIsSettingStartDate(true);
+                    setDateModalVisible(true);
+                  }}
                 >
                   <SVGS.CalendarIcon width={18} height={18} />
                   <Text
@@ -152,9 +160,9 @@ export const ScheduleCampaignModal = forwardRef(
                       { color: colors['lightTheme'].black },
                     ]}
                   >
-                    {isUndefined(date)
+                    {isUndefined(startDate)
                       ? 'Start Date'
-                      : moment(date).format('DD MMM YYYY')}
+                      : moment(startDate).format('DD MMM YYYY')}
                   </Text>
                 </TouchableOpacity>
 
@@ -208,7 +216,10 @@ export const ScheduleCampaignModal = forwardRef(
                       borderColor: colors['lightTheme'].textSecondary,
                     },
                   ]}
-                  onPress={() => setDateModalVisible(true)}
+                  onPress={() => {
+                    setIsSettingStartDate(false);
+                    setDateModalVisible(true);
+                  }}
                 >
                   <SVGS.CalendarIcon width={18} height={18} />
                   <Text
@@ -218,9 +229,9 @@ export const ScheduleCampaignModal = forwardRef(
                       { color: colors['lightTheme'].black },
                     ]}
                   >
-                    {isUndefined(date)
+                    {isUndefined(endDate)
                       ? 'End Date'
-                      : moment(date).format('DD MMM YYYY')}
+                      : moment(endDate).format('DD MMM YYYY')}
                   </Text>
                 </TouchableOpacity>
 
@@ -266,7 +277,7 @@ export const ScheduleCampaignModal = forwardRef(
               mode="single"
               visible={dateModalVisible}
               onDismiss={onDismissSingle}
-              date={date}
+              date={isSettingStartDate ? startDate : endDate}
               onConfirm={onConfirmSingle}
               saveLabel="apply"
             />
