@@ -76,7 +76,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
 
     return (
       <div
-        className={`catalog-list-item-container${listView ? '-grid' : ''}`}
+        className={`catalog-list-item${listView ? '-grid-' : '-'}container`}
         key={index}
       >
         <div className={`catalog-list-item${listView ? '-grid' : ''}`}>
