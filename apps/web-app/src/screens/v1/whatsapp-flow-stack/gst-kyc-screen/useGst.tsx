@@ -24,7 +24,8 @@ export const useGst = () => {
   const [verifyValidGst, setVerifyValidGst] = useState(false);
   const inviteData = useAppSelector(getCustomerInvite);
   const sellerWorkspaceId = inviteData?.seller?.workspaceId;
-  console.log(sellerWorkspaceId, 'return the sellerWorkspaceId');
+
+  console.log(sellerWorkspaceId, 'return the sellerWorkspaceId', inviteData);
   const [validateGstInApi, validateGstInApiReponse] =
     useLazyValidateKycGstQuery();
 
@@ -46,7 +47,7 @@ export const useGst = () => {
       setGstFormData((prev) => ({
         ...prev,
         name: data.firm_name,
-        address: data.address.locality,
+        address: data.address.loc,
         date: data.valid_till,
         GstInNo: data.gstin_number,
       }));
@@ -103,6 +104,7 @@ export const useGst = () => {
             gstNumber: GstNumber,
             sellerWorkspaceId: sellerWorkspaceId,
             skipWorkspaceCheck: true,
+            customerId: inviteData?.inviteId,
           }).unwrap();
 
           console.log('Validation Success:', response);
