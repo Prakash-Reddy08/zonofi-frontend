@@ -561,6 +561,7 @@ export const PriceListUpload: React.FC = () => {
                 )[0] || '-',
               id: pvItems?.productVariantId,
               sellingPrice: ((pvItems?.price || 0) / 100).toString() || '',
+              initialPrice: ((pvItems?.price || 0) / 100).toString() || '',
               marginPrice: ((pvItems?.PTR || 0) / 100)?.toString() || '',
               isModified: false,
             };
