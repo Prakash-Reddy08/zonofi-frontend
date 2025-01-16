@@ -500,7 +500,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
 
         return {
           phone: item?.mobileNumber ? '091' + item?.mobileNumber : '',
-          phone2: '',
           companyCode: companyCode,
           isActive: true,
           customerDetails: {
