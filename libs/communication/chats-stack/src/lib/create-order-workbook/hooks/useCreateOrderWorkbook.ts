@@ -23,6 +23,7 @@ export const useCreateOrderWorkbook = () => {
   const [activeCell, setActiveCell] = useState<number>(1);
   const [activeRow, setActiveRow] = useState<number>(0);
   const [dataRows, setDataRows] = useState<RowItem[]>([]);
+  const [activeProductItem, setActiveProductItem] = useState(-1);
   const {
     callCartAPI,
     productsInCart,
@@ -56,10 +57,7 @@ export const useCreateOrderWorkbook = () => {
     if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       await addToCartAPI({
         body: {
-          customerId:
-            currentChannel?.customerId ||
-            'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
-            '',
+          customerId: currentChannel?.customerId || '',
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
           lines: [
@@ -102,10 +100,7 @@ export const useCreateOrderWorkbook = () => {
             setSearchKey('');
             callCartAPI({
               workspaceId,
-              customerId:
-                currentChannel?.customerId ||
-                'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
-                '',
+              customerId: currentChannel?.customerId || '',
               sellerWorkspaceId: workspaceId,
             });
           }
@@ -120,11 +115,7 @@ export const useCreateOrderWorkbook = () => {
       productVariantId: selectedProduct?.productVariantId,
       orderId: selectedProduct?.orderId,
     };
-    onDelete(
-      selectedLine,
-      workspaceId,
-      currentChannel?.customerId || 'd1d4790b-dbfd-4880-9247-6eac949286c1' || ''
-    );
+    onDelete(selectedLine, workspaceId, currentChannel?.customerId || '');
   };
 
   const onProductTitleChange = (
@@ -196,16 +187,46 @@ export const useCreateOrderWorkbook = () => {
         selectedLine,
         newQty,
         workspaceId,
-        currentChannel?.customerId ||
-          'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
-          ''
+        currentChannel?.customerId || ''
       );
     } else if (onKeyDownEvent.key === 'Delete') {
       onDeleteProduct(rowIndex);
     }
   };
 
-  const onPressEnter = () => {};
+  const dropdownKeyboardHandler = (e: KeyboardEvent) => {
+    console.log('key pressed e: ', e);
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (activeProductItem === 0) {
+        setActiveProductItem(-1);
+        let tempActiveRow = activeRow;
+        setActiveRow(-1);
+        setActiveRow(tempActiveRow);
+        return;
+      } else if (activeProductItem > 0) {
+        const nextIndex = activeProductItem - 1;
+        setActiveProductItem(nextIndex);
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (
+        listProductsAPIResponse?.data?.products &&
+        activeProductItem ===
+          listProductsAPIResponse?.data?.products?.length - 1
+      ) {
+        return;
+      }
+      const nextIndex = activeProductItem + 1;
+      setActiveProductItem(nextIndex);
+    } else if (e.key === 'Enter') {
+      if (activeProductItem !== -1 && listProductsAPIResponse?.data?.products) {
+        onSelectProduct(
+          listProductsAPIResponse?.data?.products?.[activeProductItem]
+        );
+      }
+    }
+  };
 
   const isDropdownOpen = useCallback(
     (rowIndex: number) => {
@@ -221,20 +242,14 @@ export const useCreateOrderWorkbook = () => {
       listProductsAPI({
         workspaceId,
         params: {
-          customerId:
-            currentChannel?.customerId ||
-            'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
-            '',
+          customerId: currentChannel?.customerId || '',
           pageNo: 1,
           pageSize: 40,
         },
         body: {
           searchKey: searchKey,
           sortDirection: 'ASC',
-          customerId:
-            currentChannel?.customerId ||
-            'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
-            '',
+          customerId: currentChannel?.customerId || '',
         },
       });
     }
@@ -262,10 +277,7 @@ export const useCreateOrderWorkbook = () => {
     if (workspaceId) {
       callCartAPI({
         workspaceId,
-        customerId:
-          currentChannel?.customerId ||
-          'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
-          '',
+        customerId: currentChannel?.customerId || '',
         sellerWorkspaceId: workspaceId,
       });
     }
@@ -309,10 +321,7 @@ export const useCreateOrderWorkbook = () => {
     if (editOrderResponse?.isSuccess) {
       callCartAPI({
         workspaceId,
-        customerId:
-          currentChannel?.customerId ||
-          'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
-          '',
+        customerId: currentChannel?.customerId || '',
         sellerWorkspaceId: workspaceId,
       });
     }
@@ -348,6 +357,13 @@ export const useCreateOrderWorkbook = () => {
     }
   }, [editOrderResponse]);
 
+  useEffect(() => {
+    document.addEventListener('keydown', dropdownKeyboardHandler);
+    return () => {
+      document.removeEventListener('keydown', dropdownKeyboardHandler);
+    };
+  }, [activeProductItem]);
+
   return {
     showKeys,
     setShowKeys,
@@ -370,5 +386,6 @@ export const useCreateOrderWorkbook = () => {
     cartAPIResponse,
     dropdownRef,
     isDropdownOpen,
+    activeProductItem,
   };
 };

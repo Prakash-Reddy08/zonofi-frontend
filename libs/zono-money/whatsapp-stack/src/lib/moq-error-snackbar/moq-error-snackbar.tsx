@@ -9,7 +9,7 @@ export const MoqErrorSnackBar: React.FC<MoqErrorSnackBarProps> = ({
 }) => {
   return (
     <div className="font-primary moq-error-snackbar">
-      <img src={SVGS.Error} alt="error" />
+      <img src={SVGS.ErrorIconRed} alt="error" />
       Quantity Cannot be less than {number} MOQ
     </div>
   );
