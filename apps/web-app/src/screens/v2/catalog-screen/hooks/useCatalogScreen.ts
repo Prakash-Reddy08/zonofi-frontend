@@ -493,9 +493,9 @@ export const useCatalogScreen = () => {
     setPageNo(1);
     setProductsList([]);
     if (isCatalogue) {
-      timeOut = setTimeout(() => getProductsList(), 300);
+      timeOut = setTimeout(() => getProductsList(), 500);
     } else if (isCampaign) {
-      timeOut = setTimeout(() => getCampaignProducts(), 300);
+      timeOut = setTimeout(() => getCampaignProducts(), 500);
     }
     return () => {
       if (timeOut) clearTimeout(timeOut);
