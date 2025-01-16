@@ -310,10 +310,12 @@ import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
 import CheckedCheckboxNew from './svgs/checked-checkbox-new.svg';
 import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
+import ThreadsNoView from './pngs/threads-no-view.png';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
+  ThreadsNoView: ThreadsNoView
 };
 
 export const SHARED_SVGS = {

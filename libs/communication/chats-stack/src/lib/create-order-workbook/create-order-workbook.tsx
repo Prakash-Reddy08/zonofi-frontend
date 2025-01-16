@@ -30,54 +30,12 @@ export const CreateOrderWorkbook: React.FC = () => {
     cartAPIResponse,
     dropdownRef,
     isDropdownOpen,
+    activeProductItem,
   } = useCreateOrderWorkbook();
 
   console.log('dataRows: ', dataRows);
   console.log('activeRow: ', activeRow);
   console.log('activeCell: ', activeCell);
-
-  const [activeProductItem, setActiveProductItem] = useState(-1);
-
-  const dropdownKeyboardHandler = (e: KeyboardEvent) => {
-    console.log('key pressed e: ', e);
-    if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (activeProductItem === 0) {
-        setActiveProductItem(-1);
-        let tempActiveRow = activeRow;
-        setActiveRow(-1);
-        setActiveRow(tempActiveRow);
-        return;
-      } else if (activeProductItem > 0) {
-        const nextIndex = activeProductItem - 1;
-        setActiveProductItem(nextIndex);
-      }
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (
-        listProductsAPIResponse?.data?.products &&
-        activeProductItem ===
-          listProductsAPIResponse?.data?.products?.length - 1
-      ) {
-        return;
-      }
-      const nextIndex = activeProductItem + 1;
-      setActiveProductItem(nextIndex);
-    } else if (e.key === 'Enter') {
-      if (activeProductItem !== -1 && listProductsAPIResponse?.data?.products) {
-        onSelectProduct(
-          listProductsAPIResponse?.data?.products?.[activeProductItem]
-        );
-      }
-    }
-  };
-
-  useEffect(() => {
-    document.addEventListener('keydown', dropdownKeyboardHandler);
-    return () => {
-      document.removeEventListener('keydown', dropdownKeyboardHandler);
-    };
-  }, [activeProductItem]);
 
   if (cartAPIResponse?.isLoading) {
     return <TableSkeleton columnCount={3} />;

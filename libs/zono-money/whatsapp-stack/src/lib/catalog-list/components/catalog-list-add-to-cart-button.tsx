@@ -1,7 +1,7 @@
-import React from "react";
-import { LoadingSpinner } from "@zonofi/shared";
-import { SVGS } from "@zonofi/zono-money-design-system";
-import { CatalogListData, LineInOrder, Seller } from "@zonofi/zono-money-store";
+import React from 'react';
+import { LoadingSpinner } from '@zonofi/shared';
+import { SVGS } from '@zonofi/zono-money-design-system';
+import { CatalogListData, LineInOrder, Seller } from '@zonofi/zono-money-store';
 
 interface RenderAddButtonProps {
   item: CatalogListData; // Replace with the actual type for `item`
@@ -48,11 +48,7 @@ export const RenderAddButton = ({
   listView,
 }: RenderAddButtonProps): React.ReactNode => {
   return item?.isAddedToCart ? (
-    <div
-      className={`catalog-list-item${
-        listView ? '-grid-' : '-'
-      }qty-selector-container`}
-    >
+    <div className={`catalog-list-item${listView ? "-grid-" : "-"}qty-selector-container`}>
       <div className={`catalog-list-item${listView ? '-grid-' : '-'}delete`}>
         <img
           src={SVGS.DeleteRed}
@@ -83,7 +79,7 @@ export const RenderAddButton = ({
           <input
             className={`catalog-list-item${
               listView ? '-grid-' : '-'
-            }qty-selector-input font-primary`} 
+            }qty-selector-input font-primary`}
             type="text"
             inputMode="numeric"
             pattern="[0-9]*[.,]?[0-9]+"
