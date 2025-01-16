@@ -135,11 +135,13 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
         >
           {Strings.CTWA}
         </Text>
-        <CampaignMoreDataCard
-          campaignMoreData={CTWAData}
-          rowContainerStyle={globalStyles.mB8}
-          isLoading={campaignDetails.isLoading}
-        />
+        {campaignAdID && postId && (
+          <CampaignMoreDataCard
+            campaignMoreData={CTWAData}
+            rowContainerStyle={globalStyles.mB8}
+            isLoading={campaignDetails.isLoading}
+          />
+        )}
 
         <Text
           style={[

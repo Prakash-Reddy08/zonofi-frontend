@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   dispatch,
+  getSearchKey,
   getSelectedIds,
   useAppSelector,
   ProductVariants,
@@ -39,12 +40,14 @@ export const CampaignProductScreen: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const selectedProductIds = useAppSelector(getSelectedIds);
   const subHeaderText = useGetHeaderText().subHeaderText;
+  const searchKey = useAppSelector(getSearchKey);
 
   const { channelName, customerId } = channel || {};
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
+  const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
 
   const onGoBack = () => {
     navigation.goBack();
@@ -59,11 +62,14 @@ export const CampaignProductScreen: React.FC<
     pageNo: pageNo,
     resetPageNo: resetPageNo,
     customerId: customerId,
+    searchKey,
+    isSearchPaginated: true,
   });
 
   useEffect(() => {
     if (
       !config.loading &&
+      !config.paginatedLoading &&
       productsResponse.isSuccess &&
       productsResponse.data?.products
     ) {
@@ -83,18 +89,24 @@ export const CampaignProductScreen: React.FC<
     }
   }, [productsResponse, config]);
 
-  useEffect(() => {
-    paginate(productsResponse, productsResponse?.data?.products, () => {});
-  }, [productsResponse]);
-
   const handleEndReached = () => {
     if (!isEmpty(productsResponse?.data?.products)) {
       nextPage();
     }
   };
 
+  useEffect(() => {
+    paginate(productsResponse, productsResponse?.data?.products, () => {});
+  }, [productsResponse]);
+
   const onContinuePress = () => {
-    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_CUSTOMER_SCREEN);
+    channelName
+      ? navigation.navigate(ZONOAPPROUTES.CAMPAIGN_DETAILS_VIA_TEMPLATE)
+      : navigation.navigate(ZONOAPPROUTES.CAMPAIGN_CUSTOMER_SCREEN);
+  };
+
+  const toggleSearchBar = () => {
+    setIsSearchBarVisible((prev) => !prev);
   };
 
   return (
@@ -108,6 +120,11 @@ export const CampaignProductScreen: React.FC<
         headerText={Strings.CREATE_CAMPAIGN}
         currentStep={3}
         onGoBack={onGoBack}
+        onSearchClick={!isSearchBarVisible && toggleSearchBar}
+        onRemoveSearch={isSearchBarVisible && toggleSearchBar}
+        showSearchBar={isSearchBarVisible}
+        searchPlaceHolder={Strings.SEARCH_PRODUCTS}
+        onCancelPress={toggleSearchBar}
         subHeaderText={
           channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
         }
@@ -157,7 +174,7 @@ export const CampaignProductScreen: React.FC<
                 headerText={Strings.NO_PRODUCT}
               />
             )}
-            onEndReachedThreshold={0.2}
+            onEndReachedThreshold={0.3}
             onEndReached={handleEndReached}
           />
         )}

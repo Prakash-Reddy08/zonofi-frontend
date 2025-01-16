@@ -1,12 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import { ColorValue, ScrollView, TouchableOpacity, View } from 'react-native';
+import {
+  dispatch,
+  useAppSelector,
+  getHeaderSteps,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 import { ACTUAL_WIDTH } from '../constants';
 import { getFormattedName } from '../helpers';
 import { titleTruncate } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar, Divider, Text, Toast } from '../common';
-import { getHeaderSteps, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface HeaderWithStepsProps {
   onCrossPress?: (() => void) | false;
@@ -25,6 +30,7 @@ interface HeaderWithStepsProps {
   onSearchClick?: (() => void) | false;
   onRemoveSearch?: (() => void) | false;
   onPlusIconPress?: (() => void) | false;
+  onCancelPress?: () => void;
 }
 
 export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
@@ -44,6 +50,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   onRemoveSearch,
   onSearchClick,
   onPlusIconPress,
+  onCancelPress,
 }) => {
   const scrollViewRef = useRef<ScrollView>(null);
   const steps = useAppSelector(getHeaderSteps) ?? [];
@@ -61,11 +68,10 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
         {
           backgroundColor: colors['lightTheme'].white,
           elevation: 5,
-          zIndex:99
+          zIndex: 99,
         },
       ]}
     >
-
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -174,6 +180,10 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
           ]}
           ICON_SIZE={16}
           autoFocus={autoFocus}
+          onPress={() => {
+            dispatch(updateSearchKey(''));
+            onCancelPress?.();
+          }}
         />
       )}
 

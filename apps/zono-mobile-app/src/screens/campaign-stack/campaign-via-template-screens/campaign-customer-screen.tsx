@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   dispatch,
+  getSearchKey,
   CustomerData,
   useAppSelector,
   getWorkspaceId,
@@ -17,6 +18,7 @@ import {
   Strings,
   globalStyles,
   usePagination,
+  ZONOAPPROUTES,
   EmptyStateView,
   getMetricValue,
   HeaderWithSteps,
@@ -36,6 +38,7 @@ export const CampaignCustomerScreen: React.FC<
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const subHeaderText = useGetHeaderText().subHeaderText;
   const workspaceId = useAppSelector(getWorkspaceId) || '';
+  const searchKey = useAppSelector(getSearchKey);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   const onGoBack = () => {
@@ -47,18 +50,20 @@ export const CampaignCustomerScreen: React.FC<
 
   const [customerList, setCustomerList] = useState<AllContactsData[]>([]);
   const [lastPageNo, setLastPageNo] = useState<number | undefined>();
+  const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
 
   useEffect(() => {
     fetchCustomers({
-      workspaceId: workspaceId,
-      pageNo: pageNo,
+      workspaceId,
+      pageNo,
       pageSize: 20,
+      ...(searchKey ? { searchKey } : {}),
     });
-  }, [pageNo]);
+  }, [pageNo, searchKey]);
 
   useEffect(() => {
     resetPageNo();
-  }, []);
+  }, [searchKey]);
 
   const transformCustomerData = (
     customers: CustomerData[]
@@ -121,8 +126,14 @@ export const CampaignCustomerScreen: React.FC<
       nextPage();
     }
   };
-  
-  const onContinuePress = () => {};
+
+  const onContinuePress = () => {
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_DETAILS_VIA_TEMPLATE);
+  };
+
+  const toggleSearchBar = () => {
+    setIsSearchBarVisible((prev) => !prev);
+  };
 
   return (
     <View
@@ -135,6 +146,11 @@ export const CampaignCustomerScreen: React.FC<
         headerText={Strings.CREATE_CAMPAIGN}
         currentStep={4}
         onGoBack={onGoBack}
+        onSearchClick={!isSearchBarVisible && toggleSearchBar}
+        onRemoveSearch={isSearchBarVisible && toggleSearchBar}
+        showSearchBar={isSearchBarVisible}
+        searchPlaceHolder={Strings.SEARCH_CUSTOMER}
+        onCancelPress={toggleSearchBar}
         subHeaderText={
           channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
         }

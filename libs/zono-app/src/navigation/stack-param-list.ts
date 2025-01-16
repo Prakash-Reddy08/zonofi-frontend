@@ -756,6 +756,7 @@ export type CampaignStackParamList = {
   };
   CampaignProductScreen: undefined;
   CampaignCustomerScreen: undefined;
+  CampaignDetailsScreenViaTemplate: undefined;
 };
 /**
  * @description
