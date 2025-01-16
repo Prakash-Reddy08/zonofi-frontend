@@ -95,34 +95,25 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
         </div>
       ) : (
         <div className="catalog-header-contents">
-          {fromSource ? (
-            <div className="catalog-header-back" onClick={backToCart}>
-              <img src={SVGS.LeftArrowBlack} alt="back" />
-              <span className=" font-primary-semibold">
-                Back to {fromSource === 'order' ? 'Order' : 'Cart'}
+          <div className="catalog-header-seller">
+            <div className="catalog-header-seller-logo font-primary-semibold">
+              {getName(inviteData?.buyer?.name)}
+            </div>
+            <div className="catalog-header-seller-info">
+              <span className="catalog-header-seller-info-name font-primary-semibold">
+                {inviteData?.buyer?.name}
+              </span>
+              <span className="catalog-header-seller-info-subtitle font-primary">
+                {isCatalogue
+                  ? 'Catalogue'
+                  : isPriceList
+                  ? 'Price List'
+                  : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+                  ? 'Campaign: Book Order'
+                  : 'Campaign: Get Quote'}
               </span>
             </div>
-          ) : (
-            <div className="catalog-header-seller">
-              <div className="catalog-header-seller-logo font-primary-semibold">
-                {getName(inviteData?.buyer?.name)}
-              </div>
-              <div className="catalog-header-seller-info">
-                <span className="catalog-header-seller-info-name font-primary-semibold">
-                  {inviteData?.buyer?.name}
-                </span>
-                <span className="catalog-header-seller-info-subtitle font-primary">
-                  {isCatalogue
-                    ? 'Catalogue'
-                    : isPriceList
-                    ? 'Price List'
-                    : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
-                    ? 'Campaign: Book Order'
-                    : 'Campaign: Get Quote'}
-                </span>
-              </div>
-            </div>
-          )}
+          </div>
           <div className="catalog-header-options">
             <img
               src={SVGS.Search}
@@ -141,8 +132,11 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
               alt="list-view"
               onClick={handleView}
             />
-            {fromSource && (
-              <img src={SVGS.Cart} alt="cart" onClick={onSuccess} />
+            {fromSource !== 'order' && (
+              <CartIcon
+                itemsCount={cartQuantity || 0}
+                onCartClick={onSuccess}
+              />
             )}
           </div>
         </div>
