@@ -611,10 +611,10 @@ export const filtersSlice = createSlice({
       action: PayloadAction<{
         screen: MobileSiftScreen;
         filter: FiltersData;
-        dataLoading?: boolean;
+        loading?: boolean;
       }>
     ) {
-      const { screen, filter, dataLoading } = action.payload;
+      const { screen, filter, loading } = action.payload;
       const existingFilters = {
         ...state.mobileFilters[screen]?.filters,
       } as FiltersData;
@@ -626,7 +626,7 @@ export const filtersSlice = createSlice({
       const updatedFilter = mergeFiltersData(existingFilters, filter);
       updatedFilter.sortFilter = updatedSort;
       state.mobileFilters[screen] = {
-        loading: dataLoading ?? state.mobileFilters[screen]?.loading ?? false,
+        loading: loading ?? state.mobileFilters[screen]?.loading ?? false,
         filters: updatedFilter,
       };
       if (!hasSelectedSort && defaultSort) {

@@ -206,7 +206,7 @@ export const threadApi = Api.injectEndpoints({
             dispatch(
               updateMobileFiltersByScreen({
                 screen: filterScreen,
-                dataLoading: false,
+                loading: false,
                 filter,
               })
             );
@@ -216,7 +216,7 @@ export const threadApi = Api.injectEndpoints({
             dispatch(
               updateMobileFiltersByScreen({
                 screen: filterScreen,
-                dataLoading: false,
+                loading: false,
                 filter: {},
               })
             );

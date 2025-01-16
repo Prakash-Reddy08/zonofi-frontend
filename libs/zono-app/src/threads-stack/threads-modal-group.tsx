@@ -41,7 +41,7 @@ export const ThreadsModalGroup = forwardRef(
       dispatch(
         updateMobileFiltersByScreen({
           screen: filterScreen,
-          dataLoading: true,
+          loading: true,
           filter: {},
         })
       );
