@@ -436,6 +436,18 @@ export enum TrackEventType {
   WAPP_INVITE_CLICKED = 'wa_invite_clicked',
   SIGN_UP = 'user_register',
   CLICK_THREADS = 'click_threads',
+  CUSTOMER_PROFILE_OPEN = 'customer_profile_open',
+  CLICKS_CAMPAIGN = 'clicks_campaign',
+  SELECTS_CAMPAIGN = 'selects_campaign',
+  CLICKS_CREATE_ORDER = 'clicks_create_order',
+  SELECTS_CHOOSE_FROM_DEVICE = 'selects_choose_from_device',
+  SELECTS_TAKE_PHOTO = 'selects_take_photo',
+  SELECTS_UPLOAD_CSV_FILE = 'selects_upload_csv_file',
+  SELECTS_CATALOGUE_AND_ORDER = 'selects_catalogue_&_order',
+  CLICKS_ON_CART = 'clicks_on_cart',
+  CLICKS_DETAILS = 'clicks_details',
+  CLICKS_ADD_MEMBER = 'clicks_add_member',
+  SELECT_MEMBER_FROM_LIST = 'select_member_from_list',
 }
 
 export interface TrackEventRequest {

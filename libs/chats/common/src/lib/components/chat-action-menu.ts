@@ -7,6 +7,7 @@ import {
   updateChatActionDrawer,
   getAllChannelsAndThreads,
   ChannelTypeEnum,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 
 export type ChatActions =
@@ -34,6 +35,7 @@ interface ChatActionOptions {
   disabled?: boolean;
   hideInMobile?: boolean;
   hideInWeb?: boolean;
+  eventType?: TrackEventType;
 }
 
 interface ChatActionsProps {
@@ -101,6 +103,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_ORDERS),
       color: colors.azureishWhite,
       disabled: isMember,
+      eventType: TrackEventType.CLICKS_CREATE_ORDER,
     },
     createOrderNew: {
       title: 'Create Order New',
@@ -176,6 +179,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_CAMPAIGNS),
       color: colors.azureishWhite,
       disabled: isMember,
+      eventType: TrackEventType.CLICKS_CAMPAIGN,
     },
     collectPayment: {
       title: 'Collect Payment',
