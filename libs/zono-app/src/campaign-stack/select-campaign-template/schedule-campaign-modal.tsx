@@ -96,6 +96,26 @@ export const ScheduleCampaignModal = forwardRef(
       [modalState.isStart]
     );
 
+    const validateSchedule = () => {
+      if (
+        schedule.startDate &&
+        schedule.endDate &&
+        moment(schedule.endDate).isBefore(moment(schedule.startDate))
+      ) {
+        return 'End date cannot be earlier than start date';
+      }
+      if (
+        schedule.startTime &&
+        schedule.endTime &&
+        moment(schedule.endTime, 'hh:mm A').isBefore(
+          moment(schedule.startTime, 'hh:mm A')
+        )
+      ) {
+        return 'End time cannot be earlier than start time';
+      }
+      return '';
+    };
+
     const onBackdropPress = () => {
       setSchedule((prev) => ({
         ...prev,
@@ -106,6 +126,8 @@ export const ScheduleCampaignModal = forwardRef(
       }));
       onClose();
     };
+
+    const errorMessage = validateSchedule();
 
     return (
       <BottomSheetModalWrapper
@@ -204,6 +226,18 @@ export const ScheduleCampaignModal = forwardRef(
                   </View>
                 </View>
               ))}
+
+              {errorMessage && (
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular12,
+                    globalStyles.mT5,
+                    { color: colors['lightTheme'].red70Opacity },
+                  ]}
+                >
+                  {errorMessage}
+                </Text>
+              )} 
             </View>
             <View style={[globalStyles.pH16, globalStyles.pV24]}>
               <GradientButton
@@ -212,6 +246,7 @@ export const ScheduleCampaignModal = forwardRef(
                 gradientColor={Object.values(
                   colors.lightTheme.secondaryGradient
                 )}
+                disabled={!!errorMessage}
                 isLoading={false}
               />
             </View>
