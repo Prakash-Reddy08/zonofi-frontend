@@ -173,33 +173,38 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           needLeftIcon={false}
         />
 
-        {extraInfoSections.map((section) => (
-          <View key={section.key}>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold10,
-                globalStyles.letterSpaceOneAndtwoTenth,
-                globalStyles.mT24,
-                globalStyles.mB12,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {section.title}
-            </Text>
-            <AddItemsView
-              containerStyle={{
-                ...globalStyles.flexRowAlCenterJcSpaceBetn,
-                ...globalStyles.borderRd12,
-                ...globalStyles.pV20,
-                elevation: 2,
-              }}
-              title={`${getMetricValue(section.count)} ${section.description}`}
-              titleStyle={{ color: colors['lightTheme'].secondaryBlack }}
-              isDisable
-              needLeftIcon={false}
-            />
-          </View>
-        ))}
+        {extraInfoSections.map(
+          (section) =>
+            section.count > 0 && (
+              <View key={section.key}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold10,
+                    globalStyles.letterSpaceOneAndtwoTenth,
+                    globalStyles.mT24,
+                    globalStyles.mB12,
+                    { color: colors['lightTheme'].secondaryBlack },
+                  ]}
+                >
+                  {section.title}
+                </Text>
+                <AddItemsView
+                  containerStyle={{
+                    ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                    ...globalStyles.borderRd12,
+                    ...globalStyles.pV20,
+                    elevation: 2,
+                  }}
+                  title={`${getMetricValue(section.count)} ${
+                    section.description
+                  }`}
+                  titleStyle={{ color: colors['lightTheme'].secondaryBlack }}
+                  isDisable
+                  needLeftIcon={false}
+                />
+              </View>
+            )
+        )}
       </ScrollView>
 
       <View
