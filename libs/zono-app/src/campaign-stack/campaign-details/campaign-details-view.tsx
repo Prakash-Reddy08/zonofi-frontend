@@ -16,7 +16,7 @@ import { AddItemsView, GradientButton, Text } from '../../common';
 import { ReturnOnInvestmentsDetails } from '@zonofi/seller-rtk-store';
 
 interface CampaignDetailsViewProps {
-  campaignPublish: boolean;
+  campaignPublishAllowed: boolean;
   campaignDetails: {
     isLoading: boolean;
     data: CampaignDetailsDataState | null;
@@ -31,7 +31,7 @@ interface CampaignDetailsViewProps {
 }
 
 export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
-  campaignPublish,
+  campaignPublishAllowed,
   campaignDetails,
   isAdmin,
   onCampaignPublishPress,
@@ -192,7 +192,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
           isRowFormat={false}
         />
       </ScrollView>
-      {campaignPublish && (
+      {campaignPublishAllowed && (
         <View
           style={[
             globalStyles.posAbsolute,

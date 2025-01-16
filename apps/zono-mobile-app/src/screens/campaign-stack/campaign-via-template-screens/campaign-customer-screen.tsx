@@ -128,7 +128,7 @@ export const CampaignCustomerScreen: React.FC<
   };
 
   const onContinuePress = () => {
-    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_DETAILS_VIA_TEMPLATE);
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE);
   };
 
   const toggleSearchBar = () => {

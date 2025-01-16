@@ -207,7 +207,7 @@ export const CampaignDetailsScreen: React.FC<
       ) : (
         <CampaignDetailsView
           isAdmin={isAdmin}
-          campaignPublish={campaignPublish}
+          campaignPublishAllowed={campaignPublish}
           campaignDetails={campaignDetails}
           showLoader={allSendCampaignApiLoading}
           onCampaignPublishPress={onCampaignPublishPress}

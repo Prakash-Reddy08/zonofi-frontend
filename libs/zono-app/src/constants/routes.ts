@@ -100,5 +100,5 @@ export const ZONOAPPROUTES = {
   CREATE_CAMPAIGN_VIA_TEMPLATE: 'CreateCampaignViaTemplate',
   CAMPAIGN_PRODUCT_SCREEN: 'CampaignProductScreen',
   CAMPAIGN_CUSTOMER_SCREEN: 'CampaignCustomerScreen',
-  CAMPAIGN_DETAILS_VIA_TEMPLATE: 'CampaignDetailsScreenViaTemplate',
+  CAMPAIGN_REVIEW_VIA_TEMPLATE: 'CampaignReviewScreenViaTemplate',
 } as const;

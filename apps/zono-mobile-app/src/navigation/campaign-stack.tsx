@@ -8,7 +8,7 @@ import {
   CreateCampaignViaTemplate,
   SelectCampaignTemplateScreen,
   CampaignCustomerScreen,
-  CampaignDetailsScreenViaTemplate,
+  CampaignReviewScreenViaTemplate,
 } from '../screens/campaign-stack';
 
 const Stack = createNativeStackNavigator<CampaignStackParamList>();
@@ -45,8 +45,8 @@ export const CampaignStack: React.FC = () => {
         component={CampaignCustomerScreen}
       />
        <Stack.Screen
-        name={ZONOAPPROUTES.CAMPAIGN_DETAILS_VIA_TEMPLATE}
-        component={CampaignDetailsScreenViaTemplate}
+        name={ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE}
+        component={CampaignReviewScreenViaTemplate}
       />
     </Stack.Navigator>
   );

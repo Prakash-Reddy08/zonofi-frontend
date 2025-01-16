@@ -101,7 +101,7 @@ export const CampaignProductScreen: React.FC<
 
   const onContinuePress = () => {
     channelName
-      ? navigation.navigate(ZONOAPPROUTES.CAMPAIGN_DETAILS_VIA_TEMPLATE)
+      ? navigation.navigate(ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE)
       : navigation.navigate(ZONOAPPROUTES.CAMPAIGN_CUSTOMER_SCREEN);
   };
 
