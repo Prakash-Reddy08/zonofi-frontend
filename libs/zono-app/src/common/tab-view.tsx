@@ -1,10 +1,4 @@
-import {
-  StyleProp,
-  TextStyle,
-  View,
-  ViewStyle,
-  Linking,
-} from 'react-native';
+import { StyleProp, TextStyle, View, ViewStyle, Linking } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
@@ -22,6 +16,7 @@ import {
   dispatch,
   getDefaultCategory,
   getUserData,
+  MobileSiftScreen,
   store,
   updateAllSelectedItem,
   updateCategoriesChipList,
@@ -70,6 +65,7 @@ interface TabViewProps {
   headerProps?: headerProp;
   initialPagePosition?: number;
   scrollEnabled?: boolean;
+  filterScreen?: MobileSiftScreen;
 }
 
 interface headerProp extends TopHeaderProps {
@@ -204,6 +200,7 @@ export const TabView: React.FC<TabViewProps> = ({
       ? tabBarConfig?.onMenuOptionClick
       : false,
     onImageSearchClick: headerProps?.onImageSearchClick,
+    filterScreen: headerProps?.filterScreen,
   };
 
   return (

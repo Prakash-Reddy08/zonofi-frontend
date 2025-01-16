@@ -14,7 +14,7 @@ import {
 import React, { Ref, forwardRef, useEffect } from 'react';
 import { FeedsModal } from '../bottom-navigation-stack';
 import { SmartFilter } from '../smart-filter';
-import { ThreadScreenModalRef } from '../types';
+import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import { ChannelCustomType } from '@zonofi/chats-common';
 
@@ -30,7 +30,7 @@ export const ThreadsModalGroup = forwardRef(
   ) => {
     const navigation = useNavigation();
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
-    const filterRef = React.useRef<BottomSheetModal>(null);
+    const filterRef = React.useRef<SmartFilterRef>(null);
 
     const [fetchThreadFilters, threadFiltersResponse] =
       useGetThreadFiltersMutation();
@@ -73,7 +73,7 @@ export const ThreadsModalGroup = forwardRef(
 
     React.useImperativeHandle(ref, () => ({
       onShowFeedsModal: () => feedsModalRef?.current?.present(),
-      onShowFilterModal: () => filterRef?.current?.present(),
+      onShowFilterModal: () => filterRef?.current?.openFilterModal(),
     }));
 
     return (

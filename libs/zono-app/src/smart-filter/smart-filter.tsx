@@ -119,6 +119,7 @@ export const SmartFilter = forwardRef(
     }, []);
     const [filterPage, setFilterPage] =
       useState<FilterSelectionItemOptions>('Sort');
+
     const { initializeFilters } = useFilter(screen);
 
     useEffect(() => {

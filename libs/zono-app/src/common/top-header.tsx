@@ -1,6 +1,8 @@
 import {
   dispatch,
   getFiltersActive,
+  getMobileAppliedFilterByScreen,
+  MobileSiftScreen,
   updateFiltersActive,
   updateTopHeaderHeight,
   useAppSelector,
@@ -26,6 +28,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from './toast';
 import { getFormattedName } from '../helpers';
 import { Text } from './text';
+import { hasAppliedFilters } from '../smart-filter';
 
 export interface TopHeaderProps {
   // Navigation
@@ -61,12 +64,13 @@ export interface TopHeaderProps {
 
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
-  blurryBackground?: boolean;
   showBorderBottom?: boolean;
   headerTextWidth?: number;
   subHeaderTextWidth?: number;
   truncateText?: boolean;
   extraAction?: boolean | JSX.Element;
+
+  filterScreen?: MobileSiftScreen;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -95,16 +99,24 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onShowLoader,
   onPlusIconPress,
   onCrossPress,
-
   containerStyles,
-  blurryBackground = true,
   showBorderBottom = false,
   headerTextWidth,
   subHeaderTextWidth,
   truncateText = true,
   extraAction = false,
+  filterScreen,
 }) => {
+  const appliedFilters =
+    useAppSelector(
+      getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
+    ) || {};
+  const hasAppliedFilter = hasAppliedFilters(
+    filterScreen as MobileSiftScreen,
+    appliedFilters
+  );
   const showAppliedFilter = useAppSelector(getFiltersActive);
+
   const insets = useSafeAreaInsets();
   const onLayoutChange = (e: LayoutChangeEvent) => {
     dispatch(updateTopHeaderHeight(e.nativeEvent.layout.height));
@@ -312,7 +324,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 activeOpacity={0.7}
                 onPress={() => onFilterClick?.()}
               >
-                {showAppliedFilter && (
+                {(filterScreen ? hasAppliedFilter : showAppliedFilter) && (
                   <Icon
                     name="dot-single"
                     type="entypo"

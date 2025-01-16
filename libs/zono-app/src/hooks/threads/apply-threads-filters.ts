@@ -56,7 +56,7 @@ export const useApplyThreadsFilter = ({
   const appliedFilterRef = useRef(restAppliedFilters);
 
   const filtersApplied = useMemo(() => {
-    const applied = hasAppliedFilters(restAppliedFilters);
+    const applied = hasAppliedFilters(screen, restAppliedFilters);
     const isUnreadFilterApplied = booleanFilter.includes(
       BooleanFilterKeys.UnreadMessages
     );
@@ -65,7 +65,7 @@ export const useApplyThreadsFilter = ({
       onlyOthers: applied,
       both: isUnreadFilterApplied && applied,
     };
-  }, [booleanFilter, restAppliedFilters]);
+  }, [booleanFilter, restAppliedFilters, screen]);
 
   const filterUnreadThreads = useCallback(
     (threads: ChannelDetails[]): ChannelDetails[] => {

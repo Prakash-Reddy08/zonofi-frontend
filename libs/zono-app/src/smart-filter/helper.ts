@@ -22,6 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isUndefined } from 'lodash';
 import { FilterSelectionItemOptions } from '../types';
+import { SORT_FILTERS } from '../constants';
 
 export const getCleanedFiltersData = (filters: FiltersData): FiltersData => {
   const { booleanFilter, listFilter, sectionFilter, treeFilter, sortFilter } =
@@ -239,10 +240,16 @@ export const getSelectedMobileFilterIds = (
 };
 
 export const hasAppliedFilters = (
+  screen: MobileSiftScreen,
   appliedFilters: AppliedFiltersData
 ): boolean => {
-  const { booleanFilter = [], ...restFilters } = appliedFilters;
+  const { booleanFilter = [], sortFilter, ...restFilters } = appliedFilters;
   if (booleanFilter.length) return true;
+  const appliedSort = Object.values(SORT_FILTERS[screen] || {}).find(
+    (x) =>
+      sortFilter?.field === x.field && sortFilter?.direction !== x.isDefault
+  );
+  if (appliedSort) return true;
   const len = Object.values(restFilters).filter((type) =>
     Object.values(type).some((x) => x.length > 0)
   ).length;
