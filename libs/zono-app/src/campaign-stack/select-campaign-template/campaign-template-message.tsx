@@ -18,7 +18,8 @@ interface CampaignTemplateMessageBodyProps {
 export const CampaignTemplateMessageBody: React.FC<
   CampaignTemplateMessageBodyProps
 > = ({ text, customStyles, needInstruction = false, onMessagePartPress }) => {
-  const bodyPartKeysData = useAppSelector(getBodyPartKeysData) ?? [];
+  const bodyPartKeysData: { key: string; label: string; value: string }[] =
+    useAppSelector(getBodyPartKeysData) ?? [];
 
   if (text.length === 0) return null;
 

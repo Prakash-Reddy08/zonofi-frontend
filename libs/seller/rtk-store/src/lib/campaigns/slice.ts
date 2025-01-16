@@ -2,6 +2,7 @@ import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isArray, defaultTo } from 'lodash';
 import { RootState } from '../root';
 import { ProductVariants } from '../products';
+import { WhatsappTemplateData } from '../channel';
 
 export interface campaignState {
   selectedIds: number[];
@@ -9,10 +10,12 @@ export interface campaignState {
   headerSteps: { id: number; label: string }[];
   bodyPartKeysData: { key: string; label: string; value: string }[];
   ctwaInfo: { [key: string]: string };
+  campaignType: string;
   mediafile: {
     path: string;
     type: string;
   } | null;
+  templateData: WhatsappTemplateData | null;
 }
 
 export const initialcampaignState: campaignState = {
@@ -21,7 +24,9 @@ export const initialcampaignState: campaignState = {
   headerSteps: [],
   bodyPartKeysData: [],
   ctwaInfo: {},
+  campaignType: '',
   mediafile: null,
+  templateData: null,
 };
 
 const CAMPAIGN_FEATURE_KEY = 'campaign';
@@ -74,13 +79,19 @@ export const campaignSlice = createSlice({
           path: string;
           type: string;
         } | null;
+        campaignType?: string;
       }>
     ) {
-      const { bodyPartKeysData, ctwaInfo, mediafile } = action.payload;
+      const { bodyPartKeysData, ctwaInfo, mediafile, campaignType } =
+        action.payload;
 
       state.bodyPartKeysData = defaultTo(bodyPartKeysData, []);
       state.ctwaInfo = defaultTo(ctwaInfo, {});
       state.mediafile = defaultTo(mediafile, null);
+      state.campaignType = defaultTo(campaignType, '');
+    },
+    updateTemplateData(state, action: PayloadAction<WhatsappTemplateData>) {
+      state.templateData = action.payload;
     },
   },
 });
@@ -93,6 +104,7 @@ export const {
   updateCampaignsProductData,
   updateHeaderSteps,
   updateTemplateCampaignData,
+  updateTemplateData,
 } = campaignSlice.actions;
 
 const getcampaignState = (rootState: RootState): campaignState =>
@@ -126,4 +138,14 @@ export const getCtwaInfo = createSelector(
 export const getMediafile = createSelector(
   getcampaignState,
   (state) => state.mediafile
+);
+
+export const getCampaignType = createSelector(
+  getcampaignState,
+  (state) => state.campaignType
+);
+
+export const getTemplateData = createSelector(
+  getcampaignState,
+  (state) => state.templateData
 );

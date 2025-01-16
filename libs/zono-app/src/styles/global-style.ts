@@ -1310,6 +1310,9 @@ export const globalStyles = StyleSheet.create({
   posLeft10: {
     left: 10,
   },
+  posLeft12: {
+    left: 12,
+  },
   posLeft15: {
     left: 15,
   },
@@ -1354,6 +1357,9 @@ export const globalStyles = StyleSheet.create({
   },
   posRight10: {
     right: 10,
+  },
+  posRight12: {
+    right: 12,
   },
   posRight16: {
     right: 16,

@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
   Text,
   colors,
@@ -7,8 +7,28 @@ import {
   HeaderWithSteps,
   useGetHeaderText,
   CampaignStackNavProps,
+  CampaignReviewCard,
+  TemplateComponentTypeEnum,
+  CampaignMoreDataCard,
+  AddItemsView,
+  ACTUAL_WIDTH,
+  getMetricValue,
+  DualButtonRow,
+  ScheduleCampaignModal,
 } from '@zonofi/zono-app';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getBuyerSelectedIds,
+  getCampaignType,
+  getCtwaInfo,
+  getCurrentChannel,
+  getMediafile,
+  getSelectedIds,
+  getTemplateData,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { lowerCase, upperCase } from 'lodash';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useRef } from 'react';
 
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
@@ -16,10 +36,55 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const subHeaderText = useGetHeaderText().subHeaderText;
+  const mediafile = useAppSelector(getMediafile);
+  const template = useAppSelector(getTemplateData);
+  const ctwaInfo = useAppSelector(getCtwaInfo);
+  const { facebookAd, postId } = ctwaInfo;
+  const campaignType = useAppSelector(getCampaignType);
+  const selectedProductIds = useAppSelector(getSelectedIds);
+  const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds);
+
+  const publishLaterModalRef = useRef<BottomSheetModal>(null);
 
   const onGoBack = () => {
     navigation.goBack();
   };
+
+  const bodyPart =
+    template &&
+    template.components.find(
+      (item) => item.type === TemplateComponentTypeEnum.body
+    );
+
+  const CTWAData = [
+    {
+      id: 0,
+      title: Strings.CAMPAIGN_AD_ID,
+      value: facebookAd ?? '',
+    },
+    {
+      id: 1,
+      title: Strings.POST_ID,
+      value: postId ?? '',
+    },
+  ];
+
+  const extraInfoSections = [
+    {
+      key: 'customers',
+      title: upperCase(Strings.CUSTOMERS),
+      count: allSelectedCustomerIds.length,
+      description: 'customers selected',
+    },
+    {
+      key: 'products',
+      title: upperCase(Strings.PRODUCTS),
+      count: selectedProductIds.length,
+      description: 'products selected',
+    },
+  ];
+
+  const onPublishLater = () => publishLaterModalRef.current?.present();
 
   return (
     <View
@@ -36,31 +101,127 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
         }
       />
-      <View style={[globalStyles.pH16, globalStyles.pT14, globalStyles.pB100]}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          globalStyles.pH16,
+          globalStyles.pT14,
+          globalStyles.pB100,
+        ]}
+      >
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
             globalStyles.letterSpaceOneAndtwoTenth,
+            globalStyles.mB12,
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
           {Strings.CAMPAIGN_DETAILS}
         </Text>
+        <CampaignReviewCard mediafile={mediafile} bodyPart={bodyPart} />
+
+        {facebookAd && postId && (
+          <>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.mT24,
+                globalStyles.mB12,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >
+              {Strings.CTWA}
+            </Text>
+            <CampaignMoreDataCard
+              campaignMoreData={CTWAData}
+              rowContainerStyle={globalStyles.mB8}
+            />
+          </>
+        )}
 
         <Text
           style={[
-            globalStyles.ttHovesMedium12,
-            globalStyles.lineHeight14,
-            globalStyles.mT8,
+            globalStyles.ttHovesDemiBold10,
+            globalStyles.letterSpaceOneAndtwoTenth,
+            globalStyles.mT24,
             globalStyles.mB12,
-            { color: colors['lightTheme'].darkGrey },
+            { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {`${Strings.ACCEPTED_FILE} ${Strings.ADD_TEXT_IN_PLACEHOLDER}`}
+          {Strings.CAMPAIGN_TYPE}
         </Text>
+        <AddItemsView
+          containerStyle={{
+            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.borderRd12,
+            elevation: 2,
+          }}
+          title={
+            campaignType === lowerCase(Strings.ORDER)
+              ? Strings.BOOK_ORDERS
+              : Strings.BOOK_ENQUIRES
+          }
+          subHeading={Strings.DISPLAY_PRODUCTS_PRICE}
+          titleStyle={{ color: colors['lightTheme'].secondaryBlack }}
+          subHeadingStyle={{
+            ...globalStyles.mT2,
+            maxWidth: ACTUAL_WIDTH * 0.9,
+          }}
+          isDisable
+          needLeftIcon={false}
+        />
 
+        {extraInfoSections.map((section) => (
+          <View key={section.key}>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.mT24,
+                globalStyles.mB12,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >
+              {section.title}
+            </Text>
+            <AddItemsView
+              containerStyle={{
+                ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                ...globalStyles.borderRd12,
+                ...globalStyles.pV20,
+                elevation: 2,
+              }}
+              title={`${getMetricValue(section.count)} ${section.description}`}
+              titleStyle={{ color: colors['lightTheme'].secondaryBlack }}
+              isDisable
+              needLeftIcon={false}
+            />
+          </View>
+        ))}
+      </ScrollView>
 
+      <View
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posBottom12,
+          globalStyles.posLeft12,
+          globalStyles.posRight12,
+        ]}
+      >
+        <DualButtonRow
+          leftButtonText={Strings.PUBLISH_LATER}
+          leftOnPress={onPublishLater}
+          rightButtonText={Strings.PUBLISH_NOW}
+          rightOnPress={() => {}}
+        />
       </View>
+
+      <ScheduleCampaignModal
+        ref={publishLaterModalRef}
+        onBackdropPress={() => publishLaterModalRef.current?.close()}
+      />
     </View>
   );
 };

@@ -304,11 +304,16 @@ export const CreateCampaignViaTemplate: React.FC<
   };
 
   const onContinuePress = () => {
+    const selectedCampaignType = campaignTypeData.find(
+      (item) => item.selected
+    )?.value;
+
     dispatch(
       updateTemplateCampaignData({
         bodyPartKeysData,
         ctwaInfo,
         mediafile: states.mediafile,
+        campaignType: selectedCampaignType,
       })
     );
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN);

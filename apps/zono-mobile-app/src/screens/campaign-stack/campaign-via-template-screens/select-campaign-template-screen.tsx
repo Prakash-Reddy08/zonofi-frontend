@@ -6,6 +6,7 @@ import {
   useAppSelector,
   updateHeaderSteps,
   getCurrentChannel,
+  updateTemplateData,
   WhatsappTemplateData,
   useGetWhatsappTemplatesMutation,
 } from '@zonofi/seller-rtk-store';
@@ -56,7 +57,7 @@ export const SelectCampaignTemplateScreen: React.FC<
       ];
 
   // redux state
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceId: string = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   // api
@@ -138,6 +139,7 @@ export const SelectCampaignTemplateScreen: React.FC<
   }, [templatesResponse]);
 
   const onTemplatePress = (template: WhatsappTemplateData) => {
+    dispatch(updateTemplateData(template));
     const isTemplateCrousal = template?.components.some(
       (item) => item.type === TemplateComponentTypeEnum.carousel
     );

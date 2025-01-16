@@ -124,23 +124,26 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
           campaignData={campaignDetails.data}
         />
 
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mT24,
-            globalStyles.mB12,
-            { color: colors['lightTheme'].secondaryBlack },
-          ]}
-        >
-          {Strings.CTWA}
-        </Text>
         {campaignAdID && postId && (
-          <CampaignMoreDataCard
-            campaignMoreData={CTWAData}
-            rowContainerStyle={globalStyles.mB8}
-            isLoading={campaignDetails.isLoading}
-          />
+          <>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.mT24,
+                globalStyles.mB12,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >
+              {Strings.CTWA}
+            </Text>
+
+            <CampaignMoreDataCard
+              campaignMoreData={CTWAData}
+              rowContainerStyle={globalStyles.mB8}
+              isLoading={campaignDetails.isLoading}
+            />
+          </>
         )}
 
         <Text
