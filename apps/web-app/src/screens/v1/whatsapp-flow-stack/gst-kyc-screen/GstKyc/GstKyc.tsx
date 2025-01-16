@@ -130,22 +130,25 @@ export const GstKyc = ({
               </div>
               <div className="each-form">
                 <label>Firm Address</label>
-                <Input
-                  disableUnderline
+                <textarea
                   onFocus={(e) => {
                     e.target.style.borderColor = '#D9D9D9';
                   }}
                   style={{
                     display: 'flex',
-                    height: '36px',
+                    minHeight: '56px',
                     padding: '8px',
                     alignItems: 'center',
                     gap: '8px',
-                    lineHeight: 'auto',
+                    fontFamily: 'Segoe-UI',
+                    fontWeight: 400,
+                    lineHeight: '1',
                     borderRadius: '6px',
                     border: '1px solid #D9D9D9',
                     background: '#FFF',
                     width: '100%',
+                    boxSizing: 'border-box',
+                    resize: 'vertical',
                   }}
                   value={gstFormData?.address}
                   onBlur={(e) => {
@@ -159,24 +162,9 @@ export const GstKyc = ({
                   }}
                   className="comms-font-size-regular input"
                   placeholder="Enter"
-                  inputProps={{ style: { height: '32px', padding: 0 } }}
-                  endAdornment={
-                    <InputAdornment
-                      position="end"
-                      style={{ marginRight: 10, cursor: 'pointer' }}
-                    >
-                      <img
-                        src={
-                          gstFormData?.address
-                            ? SVGS?.ActiveIcon
-                            : SVGS?.InactiveIcon
-                        }
-                        alt="input-status"
-                      />
-                    </InputAdornment>
-                  }
                 />
               </div>
+
               <div className="each-form">
                 <label>Valid Till</label>
                 <ZoDatePicker
@@ -253,7 +241,7 @@ export const GstKyc = ({
                     >
                       <img
                         src={
-                          gstFormData?.GstInNo
+                          gstFormData?.GstInNo.length >= 15
                             ? SVGS?.ActiveIcon
                             : SVGS?.InactiveIcon
                         }
@@ -514,7 +502,7 @@ export const GstKyc = ({
                   >
                     <img
                       src={
-                        gstFormData?.AadharNo
+                        gstFormData?.AadharNo.length >= 12
                           ? SVGS?.ActiveIcon
                           : SVGS?.InactiveIcon
                       }
@@ -578,7 +566,7 @@ export const GstKyc = ({
                   >
                     <img
                       src={
-                        gstFormData?.PanCard
+                        gstFormData?.PanCard.length >= 10
                           ? SVGS?.ActiveIcon
                           : SVGS?.InactiveIcon
                       }
@@ -611,7 +599,10 @@ export const GstKyc = ({
                   }}
                   value={gstFormData?.GstInNo}
                   onChange={(e) => {
-                    handleInputFiled('GstInNo', e.target.value);
+                    const GstInNoEvent = e.target.value;
+                    if (GstInNoEvent.length <= 15) {
+                      handleInputFiled('GstInNo', e.target.value);
+                    }
                   }}
                   style={{
                     display: 'flex',
@@ -640,7 +631,7 @@ export const GstKyc = ({
                     >
                       <img
                         src={
-                          gstFormData?.GstInNo
+                          gstFormData?.GstInNo.length >= 15
                             ? SVGS?.ActiveIcon
                             : SVGS?.InactiveIcon
                         }
@@ -715,13 +706,13 @@ export const GstKyc = ({
               </div>
             )}
             <div className="footer-button-container-kyc-form">
-              <button
-                className="submit-kyc-button"
-                type="button"
-                onClick={handleNext}
-              >
-                Submit
-              </button>
+                <button
+                  className="submit-kyc-button"
+                  type="button"
+                  onClick={handleNext}
+                >
+                  Submit
+                </button>
             </div>
           </div>
         </div>

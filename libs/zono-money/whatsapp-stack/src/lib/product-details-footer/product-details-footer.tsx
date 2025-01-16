@@ -45,6 +45,7 @@ interface ProductFooterProps {
     productVariantId: number;
   };
   isLoading: boolean;
+  isMoqError?: boolean;
 }
 
 export const ProductFooter: React.FC<ProductFooterProps> = ({
@@ -54,13 +55,14 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   onIncrement,
   productDetails,
   isLoading,
+  isMoqError,
 }) => {
   const [searchParams] = useSearchParams();
   const hideAddToCart = searchParams?.get('hideAddToCart');
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
-
+  const { waConfig } = inviteData;
   const [qty, setQty] = useState<string>('0');
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -71,6 +73,12 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
     setQty(productDetails?.itemInCart?.quantity?.toString() || '0');
   }, [productDetails]);
 
+  useEffect(() => {
+    if (isMoqError) {
+      setQty(productDetails?.details?.moq.toString());
+    }
+  }, [isMoqError, productDetails]);
+
   if (hideAddToCart) {
     return null;
   }
@@ -78,7 +86,9 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
     const encodedMessage = encodeURIComponent(
       `I have a query related to ${productDetails?.title}`
     );
-    if (workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
+    if (waConfig?.whatsappPhoneNo && waConfig?.whatsappPhoneNo?.trim()) {
+      window.location.href = `https://wa.me/${waConfig.whatsappPhoneNo}?text=${encodedMessage}`;
+    } else if (workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
       window.location.href =
         getConfigValue('WAPP_REDIRECT_BJ_GROUP') + '?text=' + encodedMessage;
     } else {
@@ -89,7 +99,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   return (
     <footer className="product-footer">
       <button className="secondary-button" onClick={onClickRaiseRequest}>
-        Raise Request
+        Raise a query
       </button>
       {productDetails?.itemInCart?.quantity ? (
         <button className="quantity-input">
