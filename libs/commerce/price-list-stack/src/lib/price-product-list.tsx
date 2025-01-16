@@ -697,7 +697,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         sellingPriceInput: (
           <InputText
             key={index}
-            name={'sellingPrice'}
+            name={'price'}
             placeholder={'Enter'}
             type='number'
             error={
@@ -710,7 +710,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               setActiveInputType(undefined);
               handleInputChange(item?.id.toString(), 'price', value, item);
             }}
-            value={modifiedItem.sellingPrice || (Number(modifiedItem?.sellingPrice && modifiedItem?.isModified) > 0 ? modifiedItem?.sellingPrice : '') || ''}
+            value={(Number(modifiedItem?.price && modifiedItem?.isModified) > 0 ? modifiedItem?.price : '') || ''}
             startAdornment={<RupeeSymbol />}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
@@ -741,7 +741,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               setActiveInputType(undefined);
               handleInputChange(item?.id.toString(), 'ptr', value, item);
             }}
-            value={modifiedItem.marginPrice}
+            value={(Number(modifiedItem?.ptr && modifiedItem?.isModified) > 0 ? modifiedItem?.ptr : '') || ''}
             startAdornment={<RupeeSymbol />}
             // onKeyDown={(e, value) =>
             //   keyboardHandler(index, e, 'price', value, item)
