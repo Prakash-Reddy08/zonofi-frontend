@@ -296,7 +296,7 @@ import NeutralGrey from './svgs/Neutral-grey.svg';
 import Image from './svgs/image.svg';
 import Loader from './svgs/loader.svg';
 import CampaignDefaultImg from './svgs/campaign-default.svg';
-import Campaign from './pngs/campaign.png';
+import Campaign from './svgs/campaign.svg';
 import DefaultPicture from './svgs/default-picture.svg';
 import TimeIcon from './svgs/time-icon.svg';
 import ArrowLeftIcon from './svgs/arrowLeft.svg';
@@ -310,10 +310,12 @@ import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
 import CheckedCheckboxNew from './svgs/checked-checkbox-new.svg';
 import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
+import ThreadsNoView from './pngs/threads-no-view.png';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
+  ThreadsNoView: ThreadsNoView
 };
 
 export const SHARED_SVGS = {

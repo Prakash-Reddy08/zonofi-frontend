@@ -95,7 +95,7 @@ export const useChatActionCreateCampaign = () => {
   const [publishCampaignAPI, publishCampaignAPIResponse] =
     usePublishCampaignMutation();
   const [sendChannelCampaign] = useSendChannelCampaignMutation();
-  const [campaignEdit, setCampaignEdit] = useState(false);
+  const [campaignEdit, setCampaignEdit] = useState(true);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);

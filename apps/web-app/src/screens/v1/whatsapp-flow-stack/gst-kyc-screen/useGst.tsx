@@ -1,6 +1,10 @@
-import { useLazyValidateGstInQuery } from '@zonofi/seller-rtk-store';
+import {
+  getCustomerInvite,
+  useLazyValidateKycGstQuery,
+} from '@zonofi/zono-money-store';
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
 
 export const useGst = () => {
   const [GstNumber, setGstNumber] = useState('');
@@ -18,9 +22,12 @@ export const useGst = () => {
   });
   const [noGst, setGst] = useState(false);
   const [verifyValidGst, setVerifyValidGst] = useState(false);
+  const inviteData = useAppSelector(getCustomerInvite);
+  const sellerWorkspaceId = inviteData?.seller?.workspaceId;
 
+  console.log(sellerWorkspaceId, 'return the sellerWorkspaceId', inviteData);
   const [validateGstInApi, validateGstInApiReponse] =
-    useLazyValidateGstInQuery();
+    useLazyValidateKycGstQuery();
 
   const [error, setError] = useState('');
   const { theme } = useContext(ThemeContext);
@@ -40,7 +47,7 @@ export const useGst = () => {
       setGstFormData((prev) => ({
         ...prev,
         name: data.firm_name,
-        address: data.address.locality,
+        address: data.address.loc,
         date: data.valid_till,
         GstInNo: data.gstin_number,
       }));
@@ -56,7 +63,7 @@ export const useGst = () => {
     data.append('email', gstFormData.email);
     data.append('phoneNumber', gstFormData.phoneNo);
     const Sheet_Url =
-      'https://script.google.com/macros/s/AKfycbxr-C5TGgjDvEJfvrAlQbDLc0f3l0v565JuHo3IZdoIqAv9WRxxtQqtW-APXoN4D4DBng/exec';
+      'https://script.google.com/macros/s/AKfycbyrVdNK4qs4iOviHGrdVNSz0Yd9MxMo1SFbxEr_bljlFM1bN5uYcPTeDfAckwI-DPw/exec';
     try {
       fetch(Sheet_Url, {
         method: 'POST',
@@ -65,8 +72,12 @@ export const useGst = () => {
         },
         body: new URLSearchParams({
           fullName: gstFormData.name,
-          email: gstFormData.email,
-          phoneNumber: gstFormData.phoneNo,
+          Name: gstFormData.name,
+          Email: gstFormData.email,
+          GSTNo: gstFormData.GstInNo,
+          Aadhar: gstFormData?.AadharNo,
+          PAN: gstFormData?.PanCard,
+          Contact: gstFormData.phoneNo,
         }),
       })
         .then((response) => response.json())
@@ -78,21 +89,10 @@ export const useGst = () => {
       console.log('googlesheetApi3');
     }
   };
+  console.log(gstFormData, 'rererGSt');
 
   const handleApplication = async () => {
     await googleSheetApiIn();
-    try {
-      const response = await validateGstInApi({
-        gstNumber: GstNumber,
-        sellerWorkspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
-      }).unwrap();
-
-      console.log('Validation Success:', response);
-      setError('');
-    } catch (err) {
-      console.error('Validation Error:', err);
-      setError('Failed to validate GST');
-    }
     setPageNumber(2);
   };
 
@@ -102,7 +102,9 @@ export const useGst = () => {
         try {
           const response = await validateGstInApi({
             gstNumber: GstNumber,
-            sellerWorkspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
+            sellerWorkspaceId: sellerWorkspaceId,
+            skipWorkspaceCheck: true,
+            customerId: inviteData?.inviteId,
           }).unwrap();
 
           console.log('Validation Success:', response);

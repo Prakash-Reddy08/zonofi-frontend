@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import './product-details-info-section.scss';
+import { isNumber } from 'lodash';
+import { ProductVariantCategory } from '@zonofi/zono-money-store';
 
 interface ProductDetailsProps {
   productDetails: {
     title: string;
     price: number;
-    tags: string[];
+    tags: ProductVariantCategory[];
     description: string;
     details: {
       ptr: string;
@@ -26,12 +28,16 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   hidePrice,
 }) => {
   const { title, price, tags, description, details } = productDetails;
+  const isPtrGraterThanOne = useMemo(
+    () => isNumber(Number(details.ptr)) && Number(details.ptr) > 1,
+    [details.ptr]
+  );
   return (
     <div className="product-details">
       <div className="tags">
         {tags.map((tag, index) => (
           <span key={index} className="tag font-primary">
-            {tag}
+            {tag.categoryName}
           </span>
         ))}
       </div>
@@ -53,13 +59,13 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           <div className="detail-item">
             <span className="label font-primary">PTR</span>
             <span className="value font-primary-semibold">
-              {hidePrice ? '-' : details.ptr}
+              {hidePrice || !isPtrGraterThanOne ? '-' : details.ptr}
             </span>
           </div>
           <div className="detail-item">
             <span className="label font-primary">Margin</span>
             <span className="value font-primary-semibold">
-              {hidePrice ? '-' : details.margin}
+              {hidePrice || !isPtrGraterThanOne ? '-' : details.margin}
             </span>
           </div>
           <div className="detail-item">

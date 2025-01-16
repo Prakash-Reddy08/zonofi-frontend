@@ -113,6 +113,7 @@ import {
   salesTeamCheckInReportConfig,
   paymentReportConfig,
   chatActionCreateOrderConfig,
+  PriceProductListConfig2,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
@@ -131,6 +132,7 @@ export const initialTableConfigState: TableConfig = {
   config: {
     priceListConfig: PriceListConfig,
     priceProductListConfig: PriceProductListConfig,
+    priceProductListConfig2: PriceProductListConfig2,
     cfaTrackPO: cfaTrackPOConfig,
     customerTrackPO: customerTrackPOConfig,
     principalOrders: principalOrderConfig,
