@@ -86,6 +86,7 @@ export const ThreadsScreen: React.FC<
           }}
           onSearchClick={handleSearchModalPress}
           onFilterClick={!isDistributor && showFilter}
+          filterScreen={filterScreen}
         />
         <ThreadsView
           filterScreen={filterScreen}

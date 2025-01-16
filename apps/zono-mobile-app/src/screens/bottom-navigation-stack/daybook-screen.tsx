@@ -85,12 +85,9 @@ export const DayBookScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
 
-  const RoutesArray: DaybookRoutes[] = [
-    'orders',
-    'invoices',
-    'payments',
-    'checkins',
-  ];
+  const RoutesArray: DaybookRoutes[] = isSales
+    ? ['orders', 'checkins']
+    : ['orders', 'invoices', 'payments', 'checkins'];
 
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
@@ -417,6 +414,8 @@ export const DayBookScreen: React.FC<
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
           showMenuOption: currentTabIndex === 0,
+          filterScreen:
+            currentTabIndex === 0 ? MobileSiftScreen.ORDERS : undefined,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         bottomInsets={route?.params?.bottomInsets}
@@ -425,34 +424,6 @@ export const DayBookScreen: React.FC<
         ref={ref}
         daybookRoute={RoutesArray[currentTabIndex]}
       />
-      {/* {currentTabIndex === 0 && (
-        <>
-          <OrdersScreenSearchModal
-            ref={searchModalRef}
-            navigateToOrderDetails={navigateToOrderDetails}
-            navigateToPoDetails={navigateToPODetails}
-            placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
-            parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
-          />
-          <RNSmartFilter
-            ref={filterModalRef}
-            listInputItemOptions={[
-              ListInputItemOptions.cfa,
-              ListInputItemOptions.orderStatus,
-              ListInputItemOptions.customers,
-              ListInputItemOptions.importSource,
-              ListInputItemOptions.Ztag,
-            ]}
-            sortFilters={[
-              SortFilters.orderDateFilter,
-              SortFilters.skuCountFilter,
-              SortFilters.orderAmountFilter,
-              SortFilters.orderSavingsFilter,
-            ]}
-            initialSortField={InitialSortValues.initialOrderSort}
-          />
-        </>
-      )} */}
       {!isSales && currentTabIndex === 1 && (
         <>
           <InvoiceSearchModal ref={searchModalRef} dateRange={dateRange} />

@@ -786,10 +786,17 @@ export const getAppliedThreadsFilter = createSelector(
 );
 
 export const getMobileFilterByScreen = (screen: MobileSiftScreen) =>
-  createSelector(getFiltersSliceState, (state) => state.mobileFilters[screen]);
+  createSelector(
+    getFiltersSliceState,
+    (state) =>
+      state.mobileFilters[screen] || {
+        loading: false,
+        filters: {},
+      }
+  );
 
 export const getMobileAppliedFilterByScreen = (screen: MobileSiftScreen) =>
   createSelector(
     getFiltersSliceState,
-    (state) => state.appliedMobileFilters[screen]
+    (state) => state.appliedMobileFilters[screen] || {}
   );

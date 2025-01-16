@@ -2,7 +2,6 @@ import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   CheckoutOrder,
-  FilterInputs,
   ProductVariantStateData,
   RecentSearchTypes,
   ValidateGstInResponse,
@@ -382,7 +381,6 @@ export type OrderStackParamList = {
   ReorderSuccessScreen: { skuCount: string };
   OrderTagAssignScreen: {
     dateRange: DateRangeInString;
-    appliedFilters: FilterInputs;
   };
 };
 

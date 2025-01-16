@@ -1,16 +1,16 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
-  FilterInputs,
-  ListInputItemOptions,
+  MobileSiftScreen,
   OrderData,
   getIsDistributorFlow,
-  getSelectedFilterIds,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
   useAppSelector,
   useListOrdersMutation,
   useOrdersFiltersMutation,
+  getMobileAppliedFilterByScreen,
+  ListFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import moment from 'moment';
@@ -23,18 +23,17 @@ import { Strings } from '../constants';
 import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { DateRangeInString } from '../types';
+import { getSelectedMobileFilterIds } from '../smart-filter';
 interface TaggedOrderViewProps {
   navigate: (orderId: string, customerId?: string) => void;
   dateRange: DateRangeInString;
   selectedIds?: string[];
-  appliedFilters: FilterInputs;
 }
 
 export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
   navigate,
   dateRange,
   selectedIds = [],
-  appliedFilters,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
   const onRefresh = React.useCallback(() => {
@@ -43,6 +42,9 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
       setRefreshing(false);
     }, 2000);
   }, []);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
+  );
 
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const [fetchOrderFilters] = useOrdersFiltersMutation();
@@ -50,7 +52,10 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-  const sortField = appliedFilters?.sortField;
+  const sortField = appliedFilters?.sortFilter || {
+    field: 'orderDate',
+    direction: 'desc',
+  };
   const pageSize = 20;
 
   const [ordersData, setOrdersData] = useState<OrderData[]>();
@@ -101,29 +106,24 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
     }
   }, [appliedFilters]);
 
-  const divisionIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.divisions
-  );
-  const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
-  const status = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.orderStatus
-  );
+  const divisionIds =
+    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Divisions) || [];
+  const cfaIds =
+    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
+  const status =
+    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.OrderStatus) ||
+    [];
 
-  const customerIds = getSelectedFilterIds(
+  const customerIds =
+    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
+  const importSource = getSelectedMobileFilterIds(
     appliedFilters,
-    ListInputItemOptions.customers
-  );
-  const importSource = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.importSource
+    ListFilterKeys.ImportSource
   )[0];
-
-  const tagIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.Ztag
-  ).map(Number);
+  const tagIds =
+    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
+      Number
+    ) || [];
 
   React.useEffect(() => {
     fetchOrderFilters({

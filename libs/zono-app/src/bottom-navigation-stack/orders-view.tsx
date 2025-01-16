@@ -58,9 +58,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const [fetchOrderFilters] = useOrdersFiltersMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const appliedFilters =
-    useAppSelector(getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)) ||
-    {};
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const sortField = appliedFilters?.sortFilter;

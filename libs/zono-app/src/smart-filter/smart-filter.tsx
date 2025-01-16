@@ -122,9 +122,11 @@ export const SmartFilter = forwardRef(
 
     const { initializeFilters } = useFilter(screen);
 
-    useEffect(() => {
-      initializeFilters(initializeFilterInput);
-    }, [initializeFilterInput, initializeFilters]);
+    useFocusEffect(
+      useCallback(() => {
+        initializeFilters(initializeFilterInput);
+      }, [])
+    );
 
     useImperativeHandle(ref, () => ({
       openFilterModal: () => modalRef?.current?.present(),
