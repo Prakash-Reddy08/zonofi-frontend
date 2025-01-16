@@ -192,6 +192,27 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     [isLoading, selectedPrincipal, product, editOrder]
   );
 
+  const reMapProduct = useCallback(
+    (product: ProductVariants) => {
+      remapProduct({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || '',
+        body: {
+          customerId: selectedPrincipal?.inviteId || '',
+          lines: [
+            {
+              productVariantId: product?.id,
+              poFileLineId: reMapLine?.,
+              quantity: product?.minOrderQty,
+              orderLineId: reMapLine?.orderLineId,
+            },
+          ],
+          orderId: (reMapLine?.orderId || 0).toString(),
+        },
+      });
+    },
+    [selectedPrincipal, reMapLine, remapProduct]
+  );
+
   const deleteRequest = useCallback(() => {
     if (!isLoading) {
       deleteLine({
