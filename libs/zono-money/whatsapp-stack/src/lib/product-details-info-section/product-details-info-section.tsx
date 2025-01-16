@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
 import './product-details-info-section.scss';
 import { isNumber } from 'lodash';
+import { ProductVariantCategory } from '@zonofi/zono-money-store';
 
 interface ProductDetailsProps {
   productDetails: {
     title: string;
     price: number;
-    tags: string[];
+    tags: ProductVariantCategory[];
     description: string;
     details: {
       ptr: string;
@@ -36,7 +37,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       <div className="tags">
         {tags.map((tag, index) => (
           <span key={index} className="tag font-primary">
-            {tag}
+            {tag.categoryName}
           </span>
         ))}
       </div>

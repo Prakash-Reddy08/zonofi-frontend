@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import './product-details-footer.scss';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import { getCustomerInvite } from '@zonofi/zono-money-store';
+import {
+  getCustomerInvite,
+  ProductVariantCategory,
+} from '@zonofi/zono-money-store';
 import { useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 
@@ -27,7 +30,7 @@ interface ProductFooterProps {
   productDetails: {
     title: string;
     price: number;
-    tags: string[];
+    tags: ProductVariantCategory[];
     description: string;
     details: {
       ptr: string;

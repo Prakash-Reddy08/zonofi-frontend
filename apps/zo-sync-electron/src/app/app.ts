@@ -644,6 +644,7 @@ export default class App {
     ipcMain.handle('getPreferences', () => loadPreferences());
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
+      initializeSyncJob();
       return true;
     });
 
@@ -693,9 +694,9 @@ export default class App {
     });
 
     let currentCronJob: ScheduledTask | null = null;
-    const savedPreferencesconfig = loadPreferences();
-    console.log('Configs:', savedPreferencesconfig);
-    console.log('freq', savedPreferencesconfig.settings.frequency);
+    // const savedPreferencesconfig = loadPreferences();
+    // console.log('Configssss:', savedPreferencesconfig);
+    // console.log('freq', savedPreferencesconfig.settings.frequency);
 
     function initializeSyncJob() {
       const savedPreferencesconfig = loadPreferences();
@@ -744,7 +745,5 @@ export default class App {
         console.error('Main window not found!');
       }
     }
-
-    initializeSyncJob();
   }
 }
