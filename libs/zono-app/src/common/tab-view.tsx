@@ -3,18 +3,19 @@ import {
   TextStyle,
   View,
   ViewStyle,
-  Animated as RNAnimated,
   Linking,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import Animated, { useSharedValue } from 'react-native-reanimated';
 import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
 import React from 'react';
-import { usePagerScrollHandler } from '../helpers';
 import { DateRangeInString, Route } from '../types';
 import { SceneView } from './scene-view';
-import { DrawerActions, useNavigation } from '@react-navigation/native';
+import {
+  DrawerActions,
+  useFocusEffect,
+  useNavigation,
+} from '@react-navigation/native';
 import {
   clearSelectedCfaWithDivisions,
   clearShowDivisionIds,
@@ -26,7 +27,6 @@ import {
   updateCategoriesChipList,
   updateSelectedChipCategory,
   updateSelectedFilterChip,
-  updateSelectedOrder,
   updateSubCategoriesChipList,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -64,15 +64,11 @@ interface TabViewProps {
   showTabHeader?: boolean;
   showBelowTabHeader?: boolean;
   viewBackgroundColor?: string;
-  onTabSliderChange?: <T>(arg: T) => void;
   renderScene: (route: Route, absoluteHeaderHeight?: number) => React.ReactNode;
   bottomInsets?: number;
   currScreenName: string;
-  tabBarBackgroundColor?: string;
-  headerTransparentOnScroll?: RNAnimated.Value;
   headerProps?: headerProp;
   initialPagePosition?: number;
-  routedPagePositon?: number;
   scrollEnabled?: boolean;
 }
 
@@ -94,54 +90,37 @@ interface headerProp extends TopHeaderProps {
 }
 
 interface TabBarRefObject {
-  getXCoordinates: () => number[];
-  onTabTriggerAction: (index: number) => void;
+  onTabScroll: (index: number) => void;
 }
 
-const AnimatedPagerView = Animated.createAnimatedComponent(PagerView);
 export const TabView: React.FC<TabViewProps> = ({
   SceneList,
   tabBarConfig,
-  onTabSliderChange,
   renderScene,
   bottomInsets = 0,
   currScreenName,
-  tabBarBackgroundColor = colors['lightTheme'].transparent,
-  headerTransparentOnScroll,
   viewBackgroundColor = colors['lightTheme'].background,
   headerProps,
   initialPagePosition = 0,
   scrollEnabled = true,
   showBelowTabHeader = false,
-  routedPagePositon,
 }) => {
-  const scrollAnimatedSharedValue = useSharedValue(initialPagePosition);
   const navigation = useNavigation();
   const pagerRef = React.useRef<PagerView>(null);
   const tabBarRef = React.useRef<TabBarRefObject>();
-  const scrollListener = useSharedValue(false);
   const texts = SceneList.map((val) => val.title);
   const defaultAllCategory = useAppSelector(getDefaultCategory);
 
   const userData = getUserData(store.getState());
-  const [activeTab, setActiveTab] = React.useState(0);
-  const activeTabHandle = (index: number) => {
-    setActiveTab(index);
-    if (ZONOAPPROUTES.CART_SCREEN) {
-      dispatch(updateSelectedOrder([]));
-    }
-  };
+  const [activeTabIndex, setActiveTabIndex] =
+    React.useState(initialPagePosition);
 
-  const handler = usePagerScrollHandler(
-    {
-      onPageScroll: (e: any) => {
-        'worklet';
-        if (scrollListener.value) {
-          scrollAnimatedSharedValue.value = e.offset + e.position;
-        }
-      },
+  const activeTabHandle = React.useCallback(
+    (index: number, isUpdatePageScrollPosition?: boolean) => {
+      setActiveTabIndex(index);
+      isUpdatePageScrollPosition && pagerRef.current?.setPage(index);
     },
-    [scrollListener.value]
+    []
   );
 
   const navigateToCart = () => {
@@ -151,14 +130,6 @@ export const TabView: React.FC<TabViewProps> = ({
     });
   };
 
-  const handlePageStateScrollChanged = (event) => {
-    const { pageScrollState } = event.nativeEvent;
-    if (pageScrollState === 'idle') {
-      scrollListener.value = false;
-    } else {
-      scrollListener.value = true;
-    }
-  };
   const AppliedFilterComponent = React.memo(() =>
     tabBarConfig?.appliedFilterComponent?.()
   );
@@ -172,11 +143,19 @@ export const TabView: React.FC<TabViewProps> = ({
   );
 
   React.useLayoutEffect(() => {
-    if (!isUndefined(routedPagePositon)) {
-      activeTabHandle(routedPagePositon);
-      pagerRef?.current?.setPage(routedPagePositon);
+    if (!isUndefined(initialPagePosition)) {
+      activeTabHandle(initialPagePosition, true);
     }
-  }, [routedPagePositon]);
+  }, [initialPagePosition, activeTabHandle]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        if (initialPagePosition !== activeTabIndex)
+          activeTabHandle(initialPagePosition);
+      };
+    }, [activeTabHandle, initialPagePosition, activeTabIndex])
+  );
 
   const goBack = () => {
     dispatch(updateSelectedFilterChip('All'));
@@ -247,20 +226,16 @@ export const TabView: React.FC<TabViewProps> = ({
         {tabBarConfig?.showHeader && <TopHeader {...topHeaderProps} />}
         <View style={[globalStyles.bottomBorderR12]}>
           <TabBar
+            initialTabIndex={activeTabIndex}
             currScreenName={currScreenName}
             ref={tabBarRef}
-            onTabSliderChange={(arg) => {
-              onTabSliderChange?.(arg);
-            }}
+            activeTabIndex={activeTabIndex}
             activeTabHandle={activeTabHandle}
             texts={texts}
             containerStyle={tabBarConfig?.tabContainerStyle}
             slideTextColor={tabBarConfig?.tabViewTextColor}
             sliderTextColor={tabBarConfig?.tabSliderTextColor}
             textStyle={tabBarConfig?.textStyle}
-            onTabSlidingIndex={(index) => {
-              pagerRef?.current?.setPage(index);
-            }}
           />
           <View>
             <AppliedFilterComponent />
@@ -273,7 +248,7 @@ export const TabView: React.FC<TabViewProps> = ({
               />
             )}
             {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN ? (
-              activeTab === 0 ? (
+              activeTabIndex === 0 ? (
                 <CategoryFilterComponent />
               ) : (
                 <SchemeFilterComponent />
@@ -282,12 +257,10 @@ export const TabView: React.FC<TabViewProps> = ({
           </View>
         </View>
       </View>
-      <AnimatedPagerView
+      <PagerView
         initialPage={initialPagePosition}
-        onPageScroll={handler}
-        onPageScrollStateChanged={handlePageStateScrollChanged}
         onPageSelected={(e) => {
-          tabBarRef?.current?.onTabTriggerAction(e.nativeEvent.position);
+          tabBarRef?.current?.onTabScroll(e.nativeEvent.position);
           activeTabHandle(e.nativeEvent.position);
         }}
         style={[globalStyles.flex1, globalStyles.mT0, globalStyles.pT1]}
@@ -302,7 +275,7 @@ export const TabView: React.FC<TabViewProps> = ({
             </SceneView>
           );
         })}
-      </AnimatedPagerView>
+      </PagerView>
     </View>
   );
 };

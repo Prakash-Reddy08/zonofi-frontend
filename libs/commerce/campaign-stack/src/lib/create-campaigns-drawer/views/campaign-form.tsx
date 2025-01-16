@@ -24,6 +24,7 @@ import './image-upload-modal-content.scss';
 import Switch from 'react-js-switch';
 import { CampaignActionType, CampaignMessage } from '@zonofi/seller-rtk-store';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
+import { CampaignTemplateDropDown } from './campaign-template-dropdown';
 
 interface CampaignFormProps {
   campaignData: CampaignDataProps;
@@ -61,37 +62,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   actionType,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const textFieldWrapperRef = useRef<HTMLDivElement | null>(null);
-  const [anchorEls, setAnchorEls] = useState<DropdownOptions>({});
-
-  const handleDropdownClose = (index: number) => {
-    setAnchorEls((prev) => ({ ...prev, [index]: null }));
-  };
-
-  const [openStates, setOpenStates] = useState<boolean[]>(
-    campaignData?.messages?.map(() => false) || []
-  );
-
-  const handleOpen = (index: number) => {
-    const updatedStates = [...openStates];
-    updatedStates[index] = true;
-    setOpenStates(updatedStates);
-  };
-
-  const handleClose = (index: number) => {
-    const updatedStates = [...openStates];
-    updatedStates[index] = false;
-    setOpenStates(updatedStates);
-  };
-
-  React.useEffect(() => {
-    if (textFieldWrapperRef.current) {
-      const input = textFieldWrapperRef.current.querySelector('input'); // Find the input element
-      if (input) {
-        input.focus(); // Focus the input element directly
-      }
-    }
-  }, [campaignData?.messages]);
 
   const handleMenuItemClick = (
     index: number,
@@ -114,7 +84,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     });
     setData(updatedData ?? []);
     onChange('messages', updatedData);
-    handleDropdownClose(index);
   };
 
   const CustomTextFieldProps = {
@@ -290,7 +259,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       <div className="campaign-form">
         <div className="campaign-form-card">
           <GetString
-            text="Campaign Name"
+            text="Campaign Name*"
             fontStyle="semibold"
             style={{ ...globalStyles.mT10 }}
           />
@@ -326,168 +295,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             fontSize="12px"
           />
           {campaignData?.messages?.map((item, index) => {
-            const selectedItem = item;
-
             return (
-              <>
-                <div
-                  style={{
-                    ...globalStyles.displayFlex,
-                    ...globalStyles.flexRowAlCenter,
-                  }}
-                >
-                  <GetString
-                    text={`{{${index + 1}}}*`}
-                    fontSize="14px"
-                    style={{ ...globalStyles.mR8, minWidth: 32 }}
-                  />
-                  <Select
-                    key={item?.msgId || index} // Unique key for Select
-                    labelId={`Enter {{${index + 1}}}`}
-                    value={
-                      Object.values(CampaignMessage)?.includes(
-                        item?.value as CampaignMessage
-                      )
-                        ? item?.value
-                        : item?.id === CampaignMessage.CUSTOM_MESSAGE
-                        ? CampaignMessage.CUSTOM_MESSAGE
-                        : ''
-                    }
-                    placeholder={`Select`}
-                    onChange={(e) => {
-                      const updatedData = campaignData?.messages?.map((x) => {
-                        // Match by msgId for updates
-                        if (x?.msgId === item?.msgId) {
-                          return {
-                            ...x,
-                            id: e.target.value,
-                            value:
-                              e.target.value === CampaignMessage.CUSTOM_MESSAGE
-                                ? ''
-                                : e.target.value,
-                          };
-                        }
-                        return x;
-                      });
-                      setData(updatedData ?? []);
-                      onChange('messages', updatedData);
-                    }}
-                    displayEmpty
-                    renderValue={(selected) =>
-                      !_.isEmpty(item?.id) ? (
-                        convertCamelCaseToRegularCase(selected) // Selected value
-                      ) : (
-                        <span style={{ color: '#8C8C8C' }}>Select</span>
-                      )
-                    }
-                    input={
-                      <OutlinedInput
-                        notched={false}
-                        sx={{ fontSize: 13, color: '#8C8C8C' }}
-                        placeholder="Select"
-                      />
-                    }
-                    onOpen={() => handleOpen(index)}
-                    onClose={() => handleClose(index)}
-                    className="text-input"
-                    MenuProps={{
-                      PaperProps: {
-                        style: {
-                          minWidth: '25%',
-                          maxWidth: '25%',
-                          fontSize: 13,
-                          maxHeight: 378,
-                        },
-                      },
-                    }}
-                    IconComponent={(props) => (
-                      <span
-                        {...props}
-                        style={{
-                          cursor: 'pointer',
-                          marginRight: 7,
-                          ...(openStates[index] ? { marginTop: -8 } : {}),
-                        }}
-                      >
-                        <img src={SHARED_SVGS.DownArrow} alt="dropdown-icon" />
-                      </span>
-                    )}
-                    sx={{
-                      minWidth: '90.2%',
-                      maxWidth: '90.2%',
-                      zIndex: 99999,
-                      borderRadius: '6px',
-                      fontSize: 14,
-                      height: '42px',
-                    }}
-                  >
-                    {Object.values(CampaignMessage)
-                      ?.filter(
-                        (x) =>
-                          !campaignData?.messages
-                            ?.filter(
-                              (y) =>
-                                (y?.value as CampaignMessage.CUSTOM_MESSAGE) !==
-                                CampaignMessage.CUSTOM_MESSAGE
-                            )
-                            ?.map((z) => z?.value)
-                            ?.includes(x)
-                      )
-                      ?.map((option) => (
-                        <MenuItem key={option} value={option}>
-                          {convertCamelCaseToRegularCase(option)}
-                        </MenuItem>
-                      ))}
-                  </Select>
-                </div>
-
-                {item?.id === CampaignMessage.CUSTOM_MESSAGE && (
-                  <Box
-                    key={item?.msgId || index} // Ensure a unique key for React
-                    sx={{
-                      position: 'relative',
-                      width: '90.2%',
-                      maxWidth: '90.2%',
-                      marginLeft: '40px',
-                    }}
-                    ref={textFieldWrapperRef}
-                  >
-                    <TextField
-                      autoFocus
-                      value={item?.value}
-                      InputLabelProps={{
-                        style: { fontSize: 14, lineHeight: '17px' },
-                      }}
-                      onChange={(e) => {
-                        const updatedData = campaignData?.messages?.map((x) => {
-                          // Match by msgId to ensure correct update
-                          if (x?.msgId === item?.msgId) {
-                            return {
-                              ...x,
-                              value: e.target.value,
-                            };
-                          }
-                          return x;
-                        });
-                        setData(updatedData ?? []);
-                        onChange('messages', updatedData);
-                      }}
-                      InputProps={{
-                        sx: {
-                          fontSize: 14,
-                          color: '#1F1F1F',
-                          height: '42px',
-                        },
-                      }}
-                      placeholder={`Enter Text`}
-                      variant="outlined"
-                      fullWidth
-                      className="text-input"
-                      sx={CustomTextFieldProps}
-                    />
-                  </Box>
-                )}
-              </>
+              <CampaignTemplateDropDown
+                item={item}
+                index={index}
+                campaignData={campaignData}
+                onChange={onChange}
+                setData={setData}
+              />
             );
           })}
         </div>

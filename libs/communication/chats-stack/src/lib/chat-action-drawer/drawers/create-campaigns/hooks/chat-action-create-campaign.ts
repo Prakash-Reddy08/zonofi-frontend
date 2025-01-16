@@ -95,7 +95,7 @@ export const useChatActionCreateCampaign = () => {
   const [publishCampaignAPI, publishCampaignAPIResponse] =
     usePublishCampaignMutation();
   const [sendChannelCampaign] = useSendChannelCampaignMutation();
-  const [campaignEdit, setCampaignEdit] = useState(false);
+  const [campaignEdit, setCampaignEdit] = useState(true);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -163,7 +163,9 @@ export const useChatActionCreateCampaign = () => {
     setOpenStates(updatedStates);
   };
 
-  const setData = (newData: { id: string; value: string; msgId: string }[]) => {
+  const setData = (
+    newData: { id: string; value: string; msgId: string; isActive: boolean }[]
+  ) => {
     const updatedArray =
       newData
         ?.map((x: any) => x?.value)
@@ -204,7 +206,9 @@ export const useChatActionCreateCampaign = () => {
       id: string;
       value: string;
       msgId: string;
-    }
+      isActive: boolean;
+    },
+    isActive: boolean
   ) => {
     const updatedData = selectedTemplate?.messages?.map((x) => {
       if (x?.msgId === item?.msgId) {
@@ -212,9 +216,10 @@ export const useChatActionCreateCampaign = () => {
           ...x,
           id: value,
           value: value,
+          isActive: true,
         };
       }
-      return x;
+      return { ...x, isActive };
     });
     setData(updatedData ?? []);
     handleDropdownClose(index);
@@ -386,6 +391,7 @@ export const useChatActionCreateCampaign = () => {
               : CampaignMessage.CUSTOM_MESSAGE,
             value: value?.replace('{{', '')?.replace('}}', ''),
             msgId: `message${index + 1}`,
+            isActive: false,
           }))
         : [];
       const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
@@ -759,7 +765,7 @@ export const useChatActionCreateCampaign = () => {
             assetUrl: i?.productVariants?.[0]?.assets?.[0]?.redirectUrl,
           };
         }
-      );
+      ) ?? [];
 
     const prefilledVariables = {
       campaign: {
@@ -959,7 +965,8 @@ export const useChatActionCreateCampaign = () => {
       (activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW &&
         selectedProductIds?.length > 0) ||
       (activeScreen === ActiveCampaignView.PREVIEW_VIEW &&
-        ((!(!_.isEmpty(timings.startDate) && _.isEmpty(timings.startTime)) &&
+        ((!_.isEmpty(timings.startDate) &&
+          !_.isEmpty(timings.startTime) &&
           _.isEmpty(dateError)) ||
           !scheduleEnable))
     );
@@ -987,7 +994,8 @@ export const useChatActionCreateCampaign = () => {
     ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
       whatsAddEnabled == false) &&
     !_.isEmpty(campaignName) &&
-    !(!_.isEmpty(timings.startDate) && !_.isEmpty(timings.startTime));
+    ((!_.isEmpty(timings.startDate) && !_.isEmpty(timings.startTime)) ||
+      !scheduleEnable);
   const openFileSelector = () => {
     getDocumentAsync({})
       .then((result: any) => {

@@ -9,7 +9,6 @@ import {
   Outlet,
 } from 'react-router-dom';
 import {
-  ErrorScreen,
   InviteLoadingScreen,
   OrderDetailsScreen,
   ViewInvoiceScreen,
@@ -21,16 +20,18 @@ import {
   CatalogScreen,
   CatalogImageSearchScreen,
   OrderDetailsScreenV2,
-  ProductDetailsScreen
 } from '../../screens';
 import { isGuestAuthenticated } from '@zonofi/zono-money-store';
-import {GstScreen} from '../../screens/v1/whatsapp-flow-stack/gst-kyc-screen/gst-screen';
+import { GstScreen } from '../../screens/v1/whatsapp-flow-stack/gst-kyc-screen/gst-screen';
+import { UnauthorizedScreen } from '../../screens/v2/unauthorized-screen/unauthorized-screee';
+import { ErrorScreenV2 } from '../../screens/v2/error-screen/error-screen';
+import { ProductDetailsScreen } from '../../screens/v2/product-details-screen/product-details-screen';
 
 export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="*" element={<ErrorScreen />} />
+        <Route path="*" element={<UnauthorizedScreen />} />
         <Route
           path={WEBROUTES.CUSTOMER_INVITE_LOADING_SCREEN}
           element={<InviteLoadingScreen />}
@@ -42,7 +43,10 @@ export const AppNavigator = () => {
         <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
           <Route path=":id" element={<FacebookScreen />} />
         </Route>
-        <Route path={WEBROUTES.PRODUCT_DETAILS} element={<ProductDetailsScreen />}>
+        <Route
+          path={WEBROUTES.PRODUCT_DETAILS}
+          element={<ProductDetailsScreen />}
+        >
           <Route path=":productVariantId" element={<ProductDetailsScreen />} />
         </Route>
         <Route element={<RequireGuestAuth />}>
@@ -87,6 +91,11 @@ export const AppNavigator = () => {
             element={<OrderSuccessfull />}
           />
         </Route>
+        <Route
+          path={WEBROUTES.UNAUTHORIZED_SCREEN}
+          element={<UnauthorizedScreen />}
+        />
+        <Route path={WEBROUTES.ERROR_SCREEN} element={<ErrorScreenV2 />} />
       </Routes>
     </BrowserRouter>
   );
