@@ -216,13 +216,6 @@ export const CampaignCreateOrder: React.FC = () => {
     });
   };
 
-  const onCheckout = () =>
-    checkout({
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
-      customerId: currentChannel?.customerId || '',
-      poFileIds: poFileIds.map((id) => id.toString()),
-    });
-
   React.useEffect(() => {
     if (removeItemFromActiveOrderResponse.isSuccess) {
       setCartItems((prevCartItems) =>
@@ -288,7 +281,7 @@ export const CampaignCreateOrder: React.FC = () => {
       setFilteredResults(formattedProducts);
     }
   }, [fetchProductsResponse]);
-  
+
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(40);
 
@@ -383,7 +376,7 @@ export const CampaignCreateOrder: React.FC = () => {
             />
           </>
         )}
-        <CampaignCreateOrderFooter onCheckout={onCheckout} />
+        <CampaignCreateOrderFooter />
       </div>
     </DrawerWrapper>
   );
