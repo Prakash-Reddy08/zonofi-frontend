@@ -3,6 +3,7 @@ import { Text } from '../../common';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { renderTextWithLinks } from '@zonofi/chats-native';
+import { getBodyPartKeysData, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface CampaignTemplateMessageBodyProps {
   text: string;
@@ -12,22 +13,13 @@ interface CampaignTemplateMessageBodyProps {
   };
   needInstruction?: boolean;
   onMessagePartPress?: (key: string) => void;
-  bodyPartKeysData?: {
-    key: string;
-    label: string;
-    value: string;
-  }[];
 }
 
 export const CampaignTemplateMessageBody: React.FC<
   CampaignTemplateMessageBodyProps
-> = ({
-  text,
-  customStyles,
-  needInstruction = false,
-  onMessagePartPress,
-  bodyPartKeysData = [],
-}) => {
+> = ({ text, customStyles, needInstruction = false, onMessagePartPress }) => {
+  const bodyPartKeysData = useAppSelector(getBodyPartKeysData) ?? [];
+
   if (text.length === 0) return null;
 
   // Remove asterisks
@@ -39,7 +31,7 @@ export const CampaignTemplateMessageBody: React.FC<
     <Text style={[styles.body]}>
       {parts.map((part, index) => {
         if (part.startsWith('{{') && part.endsWith('}}')) {
-          const matchingData = bodyPartKeysData.find(
+          const matchingData = bodyPartKeysData?.find(
             (data) => data.key === part
           );
 

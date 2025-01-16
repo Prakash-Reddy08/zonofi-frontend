@@ -7,6 +7,7 @@ import {
   ErrorVariants,
   useAppSelector,
   getCurrentChannel,
+  getBodyPartKeysData,
   updateTemplateCampaignData,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -14,20 +15,20 @@ import {
   colors,
   Strings,
   globalStyles,
+  ACTUAL_WIDTH,
   ZONOAPPROUTES,
   GradientButton,
   HeaderWithSteps,
   useGetHeaderText,
+  AnimatedTextInput,
   InputKeyboardType,
   CreateCampaignType,
+  AnimatedTextInputRef,
   CampaignTrackingCTWA,
   CampaignStackNavProps,
   CampaignTemplateBuilder,
   TemplateComponentTypeEnum,
   CampaignHighlightOptionModal,
-  AnimatedTextInput,
-  AnimatedTextInputRef,
-  ACTUAL_WIDTH,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import { valueRequired } from '@zonofi/common';
@@ -79,7 +80,7 @@ export const CreateCampaignViaTemplate: React.FC<
   const { template, templateType } = route?.params ?? {};
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
-
+  const bodyPartKeysData = useAppSelector(getBodyPartKeysData);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
   const inputRef = useRef<AnimatedTextInputRef>(null);
 
@@ -124,16 +125,9 @@ export const CreateCampaignViaTemplate: React.FC<
     return () => {
       keyboardDidShowListener.remove();
       keyboardDidHideListener.remove();
+      dispatch(updateTemplateCampaignData({}));
     };
   }, []);
-
-  const [bodyPartKeysData, setBodyPartKeysData] = useState<
-    {
-      key: string;
-      label: string;
-      value: string;
-    }[]
-  >([]);
 
   useEffect(() => {
     if (bodyPart?.text) {
@@ -148,7 +142,11 @@ export const CreateCampaignViaTemplate: React.FC<
           value: '',
         });
       }
-      setBodyPartKeysData(placeholdersArray);
+      dispatch(
+        updateTemplateCampaignData({
+          bodyPartKeysData: placeholdersArray,
+        })
+      );
     }
   }, [bodyPart]);
 
@@ -261,12 +259,16 @@ export const CreateCampaignViaTemplate: React.FC<
     value: string;
     label: string;
   }) => {
-    const updatedBodyPartKeysData = bodyPartKeysData.map((bodyPart) =>
+    const updatedBodyPartKeysData = bodyPartKeysData?.map((bodyPart) =>
       bodyPart.key === states.selectedHighlightedKey
         ? { ...bodyPart, label: item.value, value: item.label }
         : bodyPart
     );
-    setBodyPartKeysData(updatedBodyPartKeysData);
+    dispatch(
+      updateTemplateCampaignData({
+        bodyPartKeysData: updatedBodyPartKeysData,
+      })
+    );
 
     const updatedHighlightedMessageData = highlightedMessageOptions.filter(
       (data) =>
@@ -287,13 +289,17 @@ export const CreateCampaignViaTemplate: React.FC<
 
   const onCustomMessageChange = (text: string) => {
     if (text) {
-      const updatedData = bodyPartKeysData.map((item) => {
+      const updatedData = bodyPartKeysData?.map((item) => {
         if (item.label === 'custom_message') {
           return { ...item, value: text };
         }
         return item;
       });
-      setBodyPartKeysData(updatedData);
+      dispatch(
+        updateTemplateCampaignData({
+          bodyPartKeysData: updatedData,
+        })
+      );
     }
   };
 
@@ -309,7 +315,7 @@ export const CreateCampaignViaTemplate: React.FC<
   };
 
   const isContinueButtonDisabled = useMemo(() => {
-    const hasEmptyBodyPartValues = bodyPartKeysData.some((part) =>
+    const hasEmptyBodyPartValues = bodyPartKeysData?.some((part) =>
       isEmpty(part.value)
     );
     const hasEmptyCtwaInfo = states.isEnabled
@@ -377,7 +383,6 @@ export const CreateCampaignViaTemplate: React.FC<
             }
             onUploadImagePress={onUploadImagePress}
             bodyPart={bodyPart}
-            bodyPartKeysData={bodyPartKeysData}
             onMessagePartPress={onHighlightedMessagePress}
             templateType={templateType}
           />

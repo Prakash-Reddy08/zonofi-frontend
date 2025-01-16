@@ -17,11 +17,6 @@ interface CampaignTemplateBuilderProps {
   bodyPart: TemplateComponent | undefined;
   onMessagePartPress: (key: string) => void;
   templateType: string;
-  bodyPartKeysData: {
-    key: string;
-    label: string;
-    value: string;
-  }[];
 }
 
 export const CampaignTemplateBuilder: React.FC<
@@ -33,7 +28,6 @@ export const CampaignTemplateBuilder: React.FC<
   bodyPart,
   onMessagePartPress,
   templateType,
-  bodyPartKeysData
 }) => {
   return (
     <View style={[globalStyles.borderRd12]}>
@@ -77,7 +71,6 @@ export const CampaignTemplateBuilder: React.FC<
                 }}
                 needInstruction
                 onMessagePartPress={onMessagePartPress}
-                bodyPartKeysData={bodyPartKeysData}
               />
             )}
           </View>

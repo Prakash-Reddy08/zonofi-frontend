@@ -1,5 +1,5 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
-import { isEmpty, isArray } from 'lodash';
+import { isEmpty, isArray, defaultTo } from 'lodash';
 import { RootState } from '../root';
 import { ProductVariants } from '../products';
 
@@ -68,17 +68,19 @@ export const campaignSlice = createSlice({
     updateTemplateCampaignData(
       state,
       action: PayloadAction<{
-        bodyPartKeysData: { key: string; label: string; value: string }[];
-        ctwaInfo: { [key: string]: string };
-        mediafile: {
+        bodyPartKeysData?: { key: string; label: string; value: string }[];
+        ctwaInfo?: { [key: string]: string };
+        mediafile?: {
           path: string;
           type: string;
         } | null;
       }>
     ) {
-      state.bodyPartKeysData = action.payload.bodyPartKeysData;
-      state.ctwaInfo = action.payload.ctwaInfo;
-      state.mediafile = action.payload.mediafile;
+      const { bodyPartKeysData, ctwaInfo, mediafile } = action.payload;
+
+      state.bodyPartKeysData = defaultTo(bodyPartKeysData, []);
+      state.ctwaInfo = defaultTo(ctwaInfo, {});
+      state.mediafile = defaultTo(mediafile, null);
     },
   },
 });
