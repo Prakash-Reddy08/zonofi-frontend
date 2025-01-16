@@ -151,7 +151,6 @@ export const PromotionsListScreen: React.FC<
           SceneList={salesSceneList}
           renderScene={renderScene}
           initialPagePosition={0}
-          routedPagePositon={0}
           tabBarConfig={{
             height: SLIDER_HEIGHT,
             safeMargins: SAFE_MARGINS,

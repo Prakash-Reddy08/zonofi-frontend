@@ -9,6 +9,7 @@
   display: flex;
   justify-content: space-between;
   padding: 10px;
+  padding-top: 0;
 
   &-hide {
     color: #32a7e8;
@@ -148,6 +149,10 @@
           color: #454545;
           display: flex;
           gap: 5px;
+
+          &-text {
+            color: #00cf00;
+          }
         }
       }
     }

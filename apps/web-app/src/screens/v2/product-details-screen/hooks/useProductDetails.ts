@@ -7,6 +7,7 @@ import {
 } from '@zonofi/zono-money-helpers';
 import {
   getCustomerInvite,
+  ProductVariantCategory,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
   useGetOrderDetailsMutation,
@@ -18,7 +19,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 interface ProductDetails {
   title: string;
   price: number;
-  tags: string[];
+  tags: ProductVariantCategory[];
   description: string;
   details: {
     ptr: string;
@@ -62,6 +63,7 @@ export const useProductDetails = () => {
     itemInCart: undefined,
     productVariantId: 0,
   });
+  const [addedToCart, setAddedToCart] = useState(false);
   const {
     callCartAPI,
     cartAPIResponse,
@@ -74,7 +76,7 @@ export const useProductDetails = () => {
     onChangeQuantity,
     editOrderResponse,
   } = useCart();
-
+  const [isMoqError, setIsMoqError] = useState(false);
   const [getProductDetails, getProductDetailsResponse] =
     useGetProductDetailsMutation();
   const [fetchOrderDetailsAPI, fetchOrderDetailAPIResponse] =
@@ -120,7 +122,14 @@ export const useProductDetails = () => {
   const isLoading = useMemo(() => {
     return addToCartAPIResponse?.isLoading || editOrderResponse?.isLoading;
   }, [addToCartAPIResponse, editOrderResponse]);
-
+  useEffect(() => {
+    if (editOrderResponse.isError) {
+      setIsMoqError(true);
+      setTimeout(() => {
+        setIsMoqError(false);
+      }, 2000);
+    }
+  }, [editOrderResponse]);
   useEffect(() => {
     if (productVariantId) {
       getProductDetails({
@@ -143,12 +152,11 @@ export const useProductDetails = () => {
       setProductDetails({
         title: product?.name,
         price: product?.price / 100,
-        tags:
-          product?.categories?.map((category) => category.categoryName) || [],
+        tags: product?.categories || [],
         description: product?.shortDescription,
         details: {
-          ptr: `₹${(product?.PTR / 100).toFixed(2)}`,
-          margin: `₹${(product?.PTR / 100 - product?.price / 100).toFixed(2)}`,
+          ptr: `${(product?.PTR / 100).toFixed(2)}`,
+          margin: `${(product?.PTR / 100 - product?.price / 100).toFixed(2)}`,
           moq: product?.minOrderQty,
         },
         // images: product?.assets?.map((i) => i?.redirectUrl),
@@ -252,6 +260,34 @@ export const useProductDetails = () => {
     }
   }, [editOrderResponse]);
 
+  useEffect(() => {
+    if (fetchOrderDetailAPIResponse?.isSuccess) {
+      const productInOrder = fetchOrderDetailAPIResponse?.data?.lines?.find(
+        (i) => {
+          return i?.productVariant?.id === Number(productVariantId);
+        }
+      );
+
+      setProductDetails((prevState) => {
+        return {
+          ...prevState,
+          itemInCart: {
+            orderId: productInOrder?.orderId,
+            quantity: productInOrder?.quantity,
+          },
+        };
+      });
+    }
+  }, [fetchOrderDetailAPIResponse]);
+
+  useEffect(() => {
+    if (addToCartAPIResponse?.isSuccess) {
+      setAddedToCart(true);
+      setTimeout(() => {
+        setAddedToCart(false);
+      }, 2000);
+    }
+  }, [addToCartAPIResponse]);
   return {
     productVariantId,
     productDetails,
@@ -265,5 +301,7 @@ export const useProductDetails = () => {
     isLoading,
     totalCartItems: cartSummaryAPIResponse?.data?.totalSKUCount,
     hidePrice,
+    addedToCart,
+    isMoqError,
   };
 };

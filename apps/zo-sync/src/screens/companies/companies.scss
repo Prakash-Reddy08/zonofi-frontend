@@ -203,6 +203,12 @@
     background-repeat: no-repeat;
     background-position: 16px 54%;
   }
+  .syncnow button:disabled {
+    background-color: #d3d3d3;
+    color: #a9a9a9;
+    border: 1px solid #d3d3d3;
+    cursor: not-allowed;
+  }
 
   .refresh button {
     border-radius: 4px;
@@ -424,4 +430,10 @@
     margin: 0 auto;
     }
   }
+  .sync-status {
+    color: #f39c12;
+    font-weight: bold;
+    margin-left: 200px;
+    font-size: 14px;
+  }  
 }
