@@ -1,23 +1,24 @@
 import { Ref, forwardRef, useCallback, useMemo, useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import {
-  BottomSheetModalWrapper,
+  Text,
   Divider,
   GradientButton,
-  Text,
+  BottomSheetModalWrapper,
 } from '../../common';
-import { colors, globalStyles } from '../../styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
-import { SVGS } from '../../assets';
-import { DatePickerModal } from 'react-native-paper-dates';
-import { isUndefined } from 'lodash';
+import {
+  BottomSheetView,
+  BottomSheetModal,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
 import moment from 'moment';
+import { SVGS } from '../../assets';
+import { isEmpty, isUndefined } from 'lodash';
+import { formatTo12Hour } from '../../helpers';
+import { colors, globalStyles } from '../../styles';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
 
 interface ScheduleCampaignModalProps {
   onBackdropPress: () => void;
@@ -43,11 +44,16 @@ export const ScheduleCampaignModal = forwardRef(
     const [dateModalVisible, setDateModalVisible] = useState(false);
     const [isSettingStartDate, setIsSettingStartDate] = useState(true);
 
-    const onDismissSingle = useCallback(() => {
-      setDateModalVisible(false);
-    }, []);
+    const [timeModalVisible, setTimeModalVisible] = useState(false);
+    const [startTime, setStartTime] = useState('');
+    const [endTime, setEndTime] = useState('');
+    const [isSettingStartTime, setIsSettingStartTime] = useState(true);
 
-    const onConfirmSingle = useCallback(
+    const onDismissDateModal = useCallback(() => {
+      setDateModalVisible(false);
+    }, [setDateModalVisible]);
+
+    const onConfirmDate = useCallback(
       (params) => {
         setDateModalVisible(false);
         if (isSettingStartDate) {
@@ -57,6 +63,26 @@ export const ScheduleCampaignModal = forwardRef(
         }
       },
       [isSettingStartDate]
+    );
+
+    const onDismissTimeModal = useCallback(() => {
+      setTimeModalVisible(false);
+    }, [setTimeModalVisible]);
+
+    const onConfirmTime = useCallback(
+      ({ hours, minutes }) => {
+        setTimeModalVisible(false);
+        const timeIn24Hour = `${hours}:${
+          minutes < 10 ? `0${minutes}` : minutes
+        }`;
+        const paymentTimeFormatted = formatTo12Hour(timeIn24Hour);
+        if (isSettingStartTime) {
+          setStartTime(paymentTimeFormatted);
+        } else {
+          setEndTime(paymentTimeFormatted);
+        }
+      },
+      [isSettingStartTime]
     );
 
     return (
@@ -179,6 +205,10 @@ export const ScheduleCampaignModal = forwardRef(
                       borderColor: colors['lightTheme'].textSecondary,
                     },
                   ]}
+                  onPress={() => {
+                    setIsSettingStartTime(true);
+                    setTimeModalVisible(true);
+                  }}
                 >
                   <SVGS.ClockBlack width={18} height={18} />
                   <Text
@@ -188,7 +218,7 @@ export const ScheduleCampaignModal = forwardRef(
                       { color: colors['lightTheme'].black },
                     ]}
                   >
-                    {'10:30 Am'}
+                    {isEmpty(startTime) ? 'Start Time' : startTime}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -248,6 +278,10 @@ export const ScheduleCampaignModal = forwardRef(
                       borderColor: colors['lightTheme'].textSecondary,
                     },
                   ]}
+                  onPress={() => {
+                    setIsSettingStartTime(false);
+                    setTimeModalVisible(true);
+                  }}
                 >
                   <SVGS.ClockBlack width={18} height={18} />
                   <Text
@@ -257,7 +291,7 @@ export const ScheduleCampaignModal = forwardRef(
                       { color: colors['lightTheme'].black },
                     ]}
                   >
-                    {'10:30 Am'}
+                    {isEmpty(endTime) ? 'End Time' : endTime}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -276,10 +310,20 @@ export const ScheduleCampaignModal = forwardRef(
               locale="en"
               mode="single"
               visible={dateModalVisible}
-              onDismiss={onDismissSingle}
+              onDismiss={onDismissDateModal}
               date={isSettingStartDate ? startDate : endDate}
-              onConfirm={onConfirmSingle}
+              onConfirm={onConfirmDate}
               saveLabel="apply"
+              animationType="slide"
+            />
+            <TimePickerModal
+              visible={timeModalVisible}
+              onDismiss={onDismissTimeModal}
+              onConfirm={onConfirmTime}
+              hours={12}
+              minutes={0}
+              confirmLabel="apply"
+              animationType="slide"
             />
           </View>
         </BottomSheetView>
