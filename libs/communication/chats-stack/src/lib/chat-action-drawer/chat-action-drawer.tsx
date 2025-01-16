@@ -195,6 +195,6 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.MESSAGE_INFO:
       return <ChatActionMessageInfoDrawer />;
     default:
-      return <CreateOrderWorkbook />;
+      return null;
   }
 };

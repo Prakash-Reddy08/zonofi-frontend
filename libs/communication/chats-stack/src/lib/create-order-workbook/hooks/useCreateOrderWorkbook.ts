@@ -4,6 +4,7 @@ import {
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
+  useGetCfaProductsListMutation,
   useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
@@ -17,7 +18,7 @@ export const useCreateOrderWorkbook = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
 
-  const [showKeys, setShowKeys] = useState(false);
+  const [showKeys, setShowKeys] = useState(true);
   const [searchKey, setSearchKey] = useState('');
   const [activeCell, setActiveCell] = useState<number>(1);
   const [activeRow, setActiveRow] = useState<number>(0);
@@ -25,18 +26,15 @@ export const useCreateOrderWorkbook = () => {
   const {
     callCartAPI,
     productsInCart,
-    // setProductsInCart,
     cartAPIResponse,
-    // cartSummaryAPIResponse,
-    // onIncrement,
-    // onDecrement,
     onDelete,
     onChangeQuantity,
     editOrderResponse,
   } = useCart();
 
   const [listProductsAPI, listProductsAPIResponse] =
-    useGetProductsListMutation();
+    useGetCfaProductsListMutation();
+
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
 
@@ -233,6 +231,10 @@ export const useCreateOrderWorkbook = () => {
         body: {
           searchKey: searchKey,
           sortDirection: 'ASC',
+          customerId:
+            currentChannel?.customerId ||
+            'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
+            '',
         },
       });
     }
