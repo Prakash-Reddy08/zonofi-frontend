@@ -58,7 +58,9 @@ export const InviteLoadingScreen: React.FC = () => {
     if (inviteId) {
       console.log('before fetching inviteId', inviteId);
       const baseUrl = getConfigValue('API_ENDPOINT');
+      console.log('baseUrl: ', baseUrl);
       const url = `${baseUrl}hub/orgs/api/customer/details`;
+      console.log('url: ', url);
       // fetchInviteDetails(inviteId);
       // Define the URL
 
