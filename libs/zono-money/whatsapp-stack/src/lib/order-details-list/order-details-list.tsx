@@ -51,6 +51,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     openProductDetails,
   } = useOrderDetailsList(orderDetails, isCart);
 
+  console.log('quantityMap: ', quantityMap);
+
   return orderDetails?.lines?.map((item, index) => {
     let showStrikeThroughPrice = item?.promotionIds?.length !== 0;
 

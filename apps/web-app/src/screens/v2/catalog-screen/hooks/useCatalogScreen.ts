@@ -69,6 +69,7 @@ export const useCatalogScreen = () => {
     show: false,
     message: '',
   });
+  const [listView, setListView] = useState<boolean>(false);
   const {
     callCartAPI,
     cartAPIResponse,
@@ -279,6 +280,10 @@ export const useCatalogScreen = () => {
         //   : {}),
       });
     }
+  };
+
+  const handleView = () => {
+    setListView((prev) => !prev);
   };
 
   const onSuccess = () => {
@@ -1038,5 +1043,8 @@ export const useCatalogScreen = () => {
     showPrice,
     showImage,
     cartAPIResponse,
+    listView, 
+    setListView,
+    handleView
   };
 };

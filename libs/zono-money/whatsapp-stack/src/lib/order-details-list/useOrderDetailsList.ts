@@ -36,10 +36,15 @@ export const useOrderDetailsList = (
         OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
       ].includes(orderDetails?.status as any)
     ) {
+      const orderId = orderDetails?.lines?.find(
+        (i) => i?.productVariantId === productVariantId
+      )?.orderId;
       navigate(
-        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}?hideAddToCart=true${
-          isCart ? '&isCart=true' : ''
-        }${hidePrice ? '&hp=true' : ''}`
+        `${
+          WEBROUTES.PRODUCT_DETAILS
+        }/${productVariantId}?source=order&orderId=${orderId}${
+          hidePrice ? '&hp=true' : ''
+        }`
       );
     } else {
       let navigationLink = `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`;
