@@ -18,7 +18,7 @@ import { usePagination } from '../helpers';
 import { isEmpty } from 'lodash';
 import { colors, globalStyles } from '../styles';
 import { View } from 'react-native';
-import { SearchType } from '../types';
+import { ProductCardType, SearchType } from '../types';
 
 interface ProductsScreenSearchViewProps {
   navigation?: any;
@@ -27,6 +27,8 @@ interface ProductsScreenSearchViewProps {
   fromCart?: boolean;
   screen?: string;
   isShowInitialData?: boolean;
+  isRemap?: boolean;
+  onRemapProduct?: (product: ProductVariants) => void;
 }
 export const ProductsScreenSearchView: React.FC<
   ProductsScreenSearchViewProps
@@ -37,6 +39,8 @@ export const ProductsScreenSearchView: React.FC<
   fromCart = false,
   screen = '',
   isShowInitialData = true,
+  isRemap = false,
+  onRemapProduct,
 }) => {
   const searchKey = useAppSelector(getSearchKey);
   const imageSearchKey = useAppSelector(getImageSearchKey);
@@ -111,7 +115,7 @@ export const ProductsScreenSearchView: React.FC<
               ? (id) => {
                   closeSearch();
                   if (!fromCart)
-                    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+                    navigation?.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
                       screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
                       params: { id: id },
                     });
@@ -119,6 +123,8 @@ export const ProductsScreenSearchView: React.FC<
               : () => {}
           }
           item={item}
+          isRemap={isRemap}
+          type={ProductCardType.CATALOGUE}
           isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
           onProductItemPress={
             screen === 'product'

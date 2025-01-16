@@ -48,6 +48,9 @@ interface AddToCartProps {
   variant?: AddToCartVariant;
   productCardType?: ProductCardType;
   isShowTotalAmount?: boolean;
+  isRemap?: boolean;
+  reMapProductHandler?: () => void;
+  reMapLine: POLineData;
 }
 
 const EMPTY_CART_LOADER_SIZE = 18,
@@ -61,9 +64,13 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   variant = AddToCartVariant.LIST,
   isShowTotalAmount = true,
   productCardType,
+  isRemap,
+  reMapProductHandler,
+  reMapLine,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [editOrder, editOrderRes] = useUpdateQtyOrRemapOrderMutation();
+  const [remapProduct, remapProductRes] = useUpdateQtyOrRemapOrderMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
   let orderLines = useAppSelector(getActivePOOrderLines);
   const [type, setType] = useState('');
@@ -314,7 +321,9 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   return product.quantity === 0 ? (
     <GradientButton
       onPress={() => addToCartRequest(minOrderQty)}
-      text={Strings.ADD_TO_CART}
+      text={
+        product.productVariantId ? Strings.ADD_TO_CART : Strings.MAP_PRODUCT
+      }
       loaderColor={colors['lightTheme'].black}
       isLoading={isLoading}
       loaderStyle={[globalStyles.pH30]}

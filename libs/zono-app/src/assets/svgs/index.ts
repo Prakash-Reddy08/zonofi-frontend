@@ -329,6 +329,7 @@ import ThreadCampaign from './thread-campaign.svg';
 import PlusImage from './plus_image.svg';
 import DoubleTick from './double-tick.svg';
 import DoubleTickBlue from './double-tick-blue.svg';
+import ReplaceBlack from './replace_black.svg';
 
 export const SVGS = {
   DoubleTickBlue: DoubleTickBlue,
@@ -598,6 +599,7 @@ export const SVGS = {
   ThreadBlue: ThreadBlue,
   Replace: Replace,
   ReplaceM: ReplaceM,
+  ReplaceBlack: ReplaceBlack,
   PromotionPurple: PromotionPurple,
   PhoneBlack: PhoneBlack,
   ZoAiTransparent: ZoAiTransparent,

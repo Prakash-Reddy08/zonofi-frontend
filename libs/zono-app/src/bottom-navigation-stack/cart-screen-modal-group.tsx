@@ -149,6 +149,11 @@ export const CartScreenModalGroup = forwardRef(
       orderDiscountModalRef.current?.present();
     };
 
+    const showReplaceProductModal = (data: POLineData) => {
+      setselectedLine(mapPoLineDataToComOrderDataLine(data));
+      orderReplaceProductModalRef.current?.present();
+    };
+
     React.useImperativeHandle(ref, () => ({
       onDeletePress,
       showSearchModal,
@@ -358,6 +363,10 @@ export const CartScreenModalGroup = forwardRef(
           ref={orderDiscountModalRef}
           onApply={onApplyDiscount}
           orderDiscountType={OrderDiscountLevel.ITEM}
+          data={selectedLine!}
+        />
+        <ReplaceProductModal
+          ref={orderReplaceProductModalRef}
           data={selectedLine!}
         />
       </React.Fragment>

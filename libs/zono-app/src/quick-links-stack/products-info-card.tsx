@@ -50,6 +50,7 @@ interface ProductsInfoCardProps {
   onAddNewProduct?: (item: ProductVariants) => void;
   onRemapProduct?: (product: ProductVariants) => void;
   isRemap?: boolean;
+  isRemapSearch?: boolean;
   isHideAddToCartOrOrder?: boolean;
   screen?: string;
   onProductItemPress?: (item: number) => void;
@@ -57,6 +58,7 @@ interface ProductsInfoCardProps {
   cfaId?: string;
   isShowImg?: boolean;
   lineData?: POLineData;
+  reMapLineData?: POLinData;
   onAddDiscount?: (data: POLineData) => void;
   onRemoveDiscount?: (data: POLineData) => void;
 }
@@ -71,6 +73,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onAddNewProduct,
   onRemapProduct,
   isRemap,
+  isRemapSearch,
   isHideAddToCartOrOrder = false,
   screen = '',
   onProductItemPress,
@@ -78,6 +81,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   cfaId: currentCfaId,
   isShowImg = true,
   lineData,
+  reMapLineData,
   onAddDiscount,
   onRemoveDiscount,
 }) => {
@@ -113,8 +117,15 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     () =>
       !isHideAddToCartOrOrder &&
       !item?.isLocked &&
-      type !== ProductCardType.ORDER,
-    [isHideAddToCartOrOrder, item?.isLocked, type]
+      type !== ProductCardType.ORDER &&
+      (item?.productVariantId || (isRemapSearch && !item?.productVariantId)),
+    [
+      isHideAddToCartOrOrder,
+      isRemapSearch,
+      item?.productVariantId,
+      item?.isLocked,
+      type,
+    ]
   );
 
   const isAddToOrder = useMemo(
@@ -268,6 +279,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                       lineData ? AddToCartVariant.CART : AddToCartVariant.LIST
                     }
                     productCardType={type}
+                    isRemap={isRemap}
+                    reMapLineData={reMapData}
                   />
                 </View>
               )}

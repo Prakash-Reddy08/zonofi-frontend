@@ -1,25 +1,20 @@
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import LinearGradient from 'react-native-linear-gradient';
-import Icon from 'react-native-easy-icon';
-import { Strings, ZONOAPPROUTES } from '../constants';
-import React, { Ref, forwardRef, useMemo } from 'react';
-import { AppName, ImportSourceEnum, PoFileTemplateStatus } from '../types';
-import { ActivityIndicator, Divider } from 'react-native-paper';
-import { BottomSheetModalWrapper, Text } from '../common';
-import {
-  getActivePoOrderFiles,
-  getCurrentPOFile,
-  getSelectedPos,
-  getSelectedOrders,
-  getTabsCurrentIndex,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
 import {
   BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
+import {
+  getActivePoOrderFiles,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import React, { Ref, forwardRef, useMemo } from 'react';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import LinearGradient from 'react-native-linear-gradient';
+import { ActivityIndicator, Divider } from 'react-native-paper';
+import { BottomSheetModalWrapper, Text } from '../../common';
+import { Strings } from '../../constants';
+import { colors, globalStyles } from '../../styles';
 
 interface CheckoutModalProps {
   variant?: 'success' | 'delete';
@@ -28,11 +23,6 @@ interface CheckoutModalProps {
   isLoading?: boolean;
   deleteLinesCount?: number;
 }
-const orderType = {
-  [ImportSourceEnum.MANUAL]: Strings.MANUAL_ORDER,
-  [ImportSourceEnum.UPLOAD]: Strings.UPLOAD_ORDER,
-  [ImportSourceEnum.WHATSAPP]: Strings.WHATSAPP_ORDER,
-};
 
 export const CheckoutModal = forwardRef(
   (props: CheckoutModalProps, ref: Ref<BottomSheetModal>) => {
@@ -121,16 +111,6 @@ const CheckoutModalBottomSheetView: React.FC<
     colors['lightTheme'].jasperOrange,
   ];
 
-  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-
-  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
-
-  const selectedPos = useAppSelector(getSelectedPos);
-  const currPoFile = useAppSelector(getCurrentPOFile);
-  const selectedOrders = useAppSelector(getSelectedOrders);
-
-  const importSource = Object.keys(orderType)[currentTabIndex];
-
   const skuCount = useMemo(
     () =>
       cartData
@@ -156,24 +136,25 @@ const CheckoutModalBottomSheetView: React.FC<
           highlight: false,
           text: Strings.ARE_YOU_SURE_TO_DELETE,
         },
-        { highlight: true, text: orderType[importSource] },
+        { highlight: true, text: Strings.WHATSAPP_ORDER },
         {
           highlight: false,
-          text: deleteLinesCount > 0 ? `containing` : '',
+          text: deleteLinesCount! > 0 ? `containing` : '',
         },
         {
           highlight: true,
           text:
-            deleteLinesCount > 0
-              ? `${(deleteLinesCount <= 1
+            deleteLinesCount! > 0
+              ? `${(deleteLinesCount! <= 1
                   ? Strings.X_SKUS.slice(0, 5)
                   : Strings.X_SKUS
-                ).replace('X', deleteLinesCount?.toString())}?`
+                ).replace('X', deleteLinesCount?.toString() || '')}?`
               : '',
         },
       ];
     }
-  }, [variant, importSource, selectedPos, skuCount, deleteLinesCount]);
+  }, [variant, skuCount, deleteLinesCount]);
+
   return (
     <BottomSheetView
       onLayout={handleContentLayout}
