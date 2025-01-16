@@ -220,7 +220,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
 
       <ScheduleCampaignModal
         ref={publishLaterModalRef}
-        onBackdropPress={() => publishLaterModalRef.current?.close()}
+        onClose={() => publishLaterModalRef.current?.close()}
       />
     </View>
   );

@@ -1174,5 +1174,7 @@
   "TRACK_CTWA": "Track CTWA",
   "CLICK_ADD_TEXT": "click to add text",
   "PUBLISH_LATER": "Publish Later",
-  "PUBLISH_NOW": "Publish Now"
+  "PUBLISH_NOW": "Publish Now",
+  "SCHEDULE_CAMPAIGN": "Schedule Campaign",
+  "DATE_TIME": "Date & Time"
 }

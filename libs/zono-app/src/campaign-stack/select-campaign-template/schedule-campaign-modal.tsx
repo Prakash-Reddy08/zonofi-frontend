@@ -1,4 +1,4 @@
-import { Ref, forwardRef, useCallback, useMemo, useState } from 'react';
+import React, { forwardRef, useCallback, useMemo, useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import {
   Text,
@@ -13,20 +13,22 @@ import {
 } from '@gorhom/bottom-sheet';
 import moment from 'moment';
 import { SVGS } from '../../assets';
-import { isEmpty, isUndefined } from 'lodash';
 import { formatTo12Hour } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { DateTimePickerComp } from './date-time-picker-component';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
 
 interface ScheduleCampaignModalProps {
-  onBackdropPress: () => void;
+  onClose: () => void;
 }
 
 export const ScheduleCampaignModal = forwardRef(
-  (props: ScheduleCampaignModalProps, ref: Ref<BottomSheetModal>) => {
-    const { onBackdropPress } = props;
+  (
+    { onClose }: ScheduleCampaignModalProps,
+    ref: React.Ref<BottomSheetModal>
+  ) => {
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const activeOffsetY = [-300, 300];
@@ -39,63 +41,83 @@ export const ScheduleCampaignModal = forwardRef(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
-    const [startDate, setStartDate] = useState(undefined);
-    const [endDate, setEndDate] = useState(undefined);
-    const [dateModalVisible, setDateModalVisible] = useState(false);
-    const [isSettingStartDate, setIsSettingStartDate] = useState(true);
+    const [schedule, setSchedule] = useState({
+      startDate: undefined,
+      endDate: undefined,
+      startTime: '',
+      endTime: '',
+    });
 
-    const [timeModalVisible, setTimeModalVisible] = useState(false);
-    const [startTime, setStartTime] = useState('');
-    const [endTime, setEndTime] = useState('');
-    const [isSettingStartTime, setIsSettingStartTime] = useState(true);
+    const [modalState, setModalState] = useState({
+      isDateModalVisible: false,
+      isTimeModalVisible: false,
+      isStart: true,
+    });
 
-    const onDismissDateModal = useCallback(() => {
-      setDateModalVisible(false);
-    }, [setDateModalVisible]);
+    const toggleDateModal = useCallback((isStart: boolean) => {
+      setModalState((prev) => ({
+        ...prev,
+        isDateModalVisible: !prev.isDateModalVisible,
+        isStart,
+      }));
+    }, []);
+
+    const toggleTimeModal = useCallback((isStart: boolean) => {
+      setModalState((prev) => ({
+        ...prev,
+        isTimeModalVisible: !prev.isTimeModalVisible,
+        isStart,
+      }));
+    }, []);
 
     const onConfirmDate = useCallback(
-      (params) => {
-        setDateModalVisible(false);
-        if (isSettingStartDate) {
-          setStartDate(params.date);
-        } else {
-          setEndDate(params.date);
-        }
+      ({ date }) => {
+        setModalState((prev) => ({ ...prev, isDateModalVisible: false }));
+        setSchedule((prev) => ({
+          ...prev,
+          [modalState.isStart ? 'startDate' : 'endDate']: date,
+        }));
       },
-      [isSettingStartDate]
+      [modalState.isStart]
     );
 
-    const onDismissTimeModal = useCallback(() => {
-      setTimeModalVisible(false);
-    }, [setTimeModalVisible]);
-
     const onConfirmTime = useCallback(
-      ({ hours, minutes }) => {
-        setTimeModalVisible(false);
+      ({ hours, minutes }: { hours: number; minutes: number }) => {
+        setModalState((prev) => ({ ...prev, isTimeModalVisible: false }));
         const timeIn24Hour = `${hours}:${
           minutes < 10 ? `0${minutes}` : minutes
         }`;
-        const paymentTimeFormatted = formatTo12Hour(timeIn24Hour);
-        if (isSettingStartTime) {
-          setStartTime(paymentTimeFormatted);
-        } else {
-          setEndTime(paymentTimeFormatted);
-        }
+        const formattedTime = formatTo12Hour(timeIn24Hour);
+        setSchedule((prev) => ({
+          ...prev,
+          [modalState.isStart ? 'startTime' : 'endTime']: formattedTime,
+        }));
       },
-      [isSettingStartTime]
+      [modalState.isStart]
     );
+
+    const onBackdropPress = () => {
+      setSchedule((prev) => ({
+        ...prev,
+        startDate: undefined,
+        endDate: undefined,
+        startTime: '',
+        endTime: '',
+      }));
+      onClose();
+    };
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        index={0}
+        //@ts-ignore
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         onBackdropPress={onBackdropPress}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
-        hasBlur={true}
+        hasBlur
         handleIndicatorStyle={{
           width: 100,
           backgroundColor: colors['lightTheme'].silverSand,
@@ -108,9 +130,7 @@ export const ScheduleCampaignModal = forwardRef(
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <View
-            style={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
-          >
+          <View style={{ backgroundColor: colors['lightTheme'].cloudedPearl }}>
             <View
               style={[
                 globalStyles.pH16,
@@ -136,189 +156,78 @@ export const ScheduleCampaignModal = forwardRef(
                     { color: colors['lightTheme'].secondaryBlack },
                   ]}
                 >
-                  {'Schedule Campaign'}
+                  {Strings.SCHEDULE_CAMPAIGN}
                 </Text>
               </View>
             </View>
             <Divider
               style={{ backgroundColor: colors['lightTheme'].mistGray }}
             />
-
             <View style={[globalStyles.pH16, globalStyles.pV31]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  globalStyles.mB4,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                {'Start Date & Time'}
-              </Text>
-              <View
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.mB16,
-                ]}
-              >
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  style={[
-                    globalStyles.pL12,
-                    globalStyles.pV14,
-                    globalStyles.borderRd8,
-                    globalStyles.borderWidth1,
-                    globalStyles.flexRowAlCenter,
-                    {
-                      width: ACTUAL_WIDTH * 0.56,
-                      borderColor: colors['lightTheme'].textSecondary,
-                    },
-                  ]}
-                  onPress={() => {
-                    setIsSettingStartDate(true);
-                    setDateModalVisible(true);
-                  }}
-                >
-                  <SVGS.CalendarIcon width={18} height={18} />
+              {['Start', 'End'].map((type) => (
+                <View key={type}>
                   <Text
                     style={[
-                      globalStyles.pL12,
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].black },
+                      globalStyles.ttHovesMedium12,
+                      globalStyles.mB4,
+                      { color: colors['lightTheme'].textSecondary },
                     ]}
                   >
-                    {isUndefined(startDate)
-                      ? 'Start Date'
-                      : moment(startDate).format('DD MMM YYYY')}
+                    {`${type} ${Strings.DATE_TIME}`}
                   </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  style={[
-                    globalStyles.pL12,
-                    globalStyles.pV14,
-                    globalStyles.borderRd8,
-                    globalStyles.borderWidth1,
-                    globalStyles.flexRowAlCenter,
-                    {
-                      width: ACTUAL_WIDTH * 0.32,
-                      borderColor: colors['lightTheme'].textSecondary,
-                    },
-                  ]}
-                  onPress={() => {
-                    setIsSettingStartTime(true);
-                    setTimeModalVisible(true);
-                  }}
-                >
-                  <SVGS.ClockBlack width={18} height={18} />
-                  <Text
+                  <View
                     style={[
-                      globalStyles.pL12,
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].black },
+                      globalStyles.flexRowAlCenterJcSpaceBetn,
+                      type === 'Start' && globalStyles.mB16,
                     ]}
                   >
-                    {isEmpty(startTime) ? 'Start Time' : startTime}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  globalStyles.mB4,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                {'End Date & Time'}
-              </Text>
-              <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  style={[
-                    globalStyles.pL12,
-                    globalStyles.pV14,
-                    globalStyles.borderRd8,
-                    globalStyles.borderWidth1,
-                    globalStyles.flexRowAlCenter,
-                    {
-                      width: ACTUAL_WIDTH * 0.56,
-                      borderColor: colors['lightTheme'].textSecondary,
-                    },
-                  ]}
-                  onPress={() => {
-                    setIsSettingStartDate(false);
-                    setDateModalVisible(true);
-                  }}
-                >
-                  <SVGS.CalendarIcon width={18} height={18} />
-                  <Text
-                    style={[
-                      globalStyles.pL12,
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].black },
-                    ]}
-                  >
-                    {isUndefined(endDate)
-                      ? 'End Date'
-                      : moment(endDate).format('DD MMM YYYY')}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  style={[
-                    globalStyles.pL12,
-                    globalStyles.pV14,
-                    globalStyles.borderRd8,
-                    globalStyles.borderWidth1,
-                    globalStyles.flexRowAlCenter,
-                    {
-                      width: ACTUAL_WIDTH * 0.32,
-                      borderColor: colors['lightTheme'].textSecondary,
-                    },
-                  ]}
-                  onPress={() => {
-                    setIsSettingStartTime(false);
-                    setTimeModalVisible(true);
-                  }}
-                >
-                  <SVGS.ClockBlack width={18} height={18} />
-                  <Text
-                    style={[
-                      globalStyles.pL12,
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].black },
-                    ]}
-                  >
-                    {isEmpty(endTime) ? 'End Time' : endTime}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+                    <DateTimePickerComp
+                      label={`${type} Date`}
+                      value={
+                        schedule[`${type.toLowerCase()}Date`]
+                          ? moment(
+                              schedule[`${type.toLowerCase()}Date`]
+                            ).format('DD MMM YYYY')
+                          : undefined
+                      }
+                      icon={<SVGS.CalendarIcon />}
+                      onPress={() => toggleDateModal(type === 'Start')}
+                      width={ACTUAL_WIDTH * 0.56}
+                    />
+                    <DateTimePickerComp
+                      label={`${type} Time`}
+                      value={schedule[`${type.toLowerCase()}Time`]}
+                      icon={<SVGS.ClockBlack />}
+                      onPress={() => toggleTimeModal(type === 'Start')}
+                      width={ACTUAL_WIDTH * 0.32}
+                    />
+                  </View>
+                </View>
+              ))}
             </View>
-
             <View style={[globalStyles.pH16, globalStyles.pV24]}>
               <GradientButton
-                onPress={() => {}}
-                text={'Schedule'}
+                onPress={() => console.log(schedule)}
+                text={Strings.SCHEDULE}
                 gradientColor={Object.values(
                   colors.lightTheme.secondaryGradient
                 )}
+                isLoading={false}
               />
             </View>
             <DatePickerModal
               locale="en"
               mode="single"
-              visible={dateModalVisible}
-              onDismiss={onDismissDateModal}
-              date={isSettingStartDate ? startDate : endDate}
+              visible={modalState.isDateModalVisible}
+              onDismiss={() => toggleDateModal(false)}
+              date={schedule[modalState.isStart ? 'startDate' : 'endDate']}
               onConfirm={onConfirmDate}
               saveLabel="apply"
               animationType="slide"
             />
             <TimePickerModal
-              visible={timeModalVisible}
-              onDismiss={onDismissTimeModal}
+              visible={modalState.isTimeModalVisible}
+              onDismiss={() => toggleTimeModal(false)}
               onConfirm={onConfirmTime}
               hours={12}
               minutes={0}
