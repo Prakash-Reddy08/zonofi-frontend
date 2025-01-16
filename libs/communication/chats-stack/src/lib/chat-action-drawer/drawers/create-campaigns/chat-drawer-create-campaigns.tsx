@@ -462,15 +462,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     </div>
   );
 
-  React.useEffect(() => {
-    if (textFieldWrapperRef.current) {
-      const input = textFieldWrapperRef.current.querySelector('input'); // Find the input element
-      if (input) {
-        input.focus(); // Focus the input element directly
-      }
-    }
-  }, [selectedTemplate?.messages]);
-
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
       {_.isUndefined(selectedCampaignId) ? (
@@ -603,6 +594,12 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
                     {selectedTemplate?.messages?.map((item, index) => {
                       const selectedItem = item;
+                      if (textFieldWrapperRef.current && item?.isActive) {
+                        const input = textFieldWrapperRef.current.querySelector('input');
+                        if (input) {
+                          input.focus(); // Focus the input element directly
+                        }
+                      }
                       return (
                         <>
                           <div
@@ -642,6 +639,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                           CampaignMessage.CUSTOM_MESSAGE
                                             ? ''
                                             : e.target.value,
+                                        isActive: true    
                                       };
                                     }
                                     return x;
@@ -750,9 +748,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                         return {
                                           ...x,
                                           value: e.target.value,
+                                          isActive: false,    
                                         };
                                       }
-                                      return x;
+                                      return {...x, isActive: false};
                                     });
                                   setData(updatedData ?? []);
                                 }}

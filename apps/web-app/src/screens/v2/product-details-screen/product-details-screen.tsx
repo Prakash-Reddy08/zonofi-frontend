@@ -1,47 +1,63 @@
+// ProductDetails.jsx
 import React from 'react';
+import './product-details-screen.scss';
+import { SVGS } from '@zonofi/zono-money-design-system';
 import {
-  ProductDetails,
-  ProductGallery,
+  MoqErrorSnackBar,
+  ProductDetailsContent,
+  ProductDetailsHeader,
+  ProductDetailsImageGallery,
   ProductFooter,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useProductDetails } from './hooks/useProductDetails';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
-import './product-details-screen.scss';
 
-export const ProductDetailsScreen: React.FC = () => {
+export const ProductDetailsScreen = () => {
   const {
-    productVariantId,
     productDetails,
-    getProductDetailsResponse,
     onAddToCart,
     onIncrement,
     onDecrement,
-    onDelete,
     onChangeQuantity,
-    error,
     isLoading,
+    totalCartItems,
+    hidePrice,
+    addedToCart,
+    isMoqError,
   } = useProductDetails();
 
-  if (getProductDetailsResponse?.isLoading) {
-    return (
-      <div className="product-details-screen-loading">
-        <LoadingSpinner />
-      </div>
-    );
-  }
-
   return (
-    <div className="product-details-screen">
-      <ProductGallery images={productDetails?.images} />
-      <ProductDetails productDetails={productDetails} />
-      <ProductFooter
-        productDetails={productDetails}
-        onAddToCart={onAddToCart}
-        onIncrement={onIncrement}
-        onDecrement={onDecrement}
-        isLoading={isLoading}
-        onChangeQuantity={onChangeQuantity}
+    <div className="product-details">
+      <ProductDetailsHeader
+        productName={productDetails.title}
+        totalCartItems={totalCartItems}
       />
+      <ProductDetailsImageGallery images={productDetails.images} />
+      <ProductDetailsContent
+        productDetails={productDetails}
+        hidePrice={hidePrice}
+      />
+      <div className="product-details-footer-container">
+        {addedToCart && (
+          <div className="added-to-cart font-primary">
+            <img src={SVGS.CheckGreenIcon} alt="added-to-cart" />
+            Added To Cart
+          </div>
+        )}
+        <ProductFooter
+          productDetails={productDetails}
+          onAddToCart={onAddToCart}
+          onIncrement={onIncrement}
+          onDecrement={onDecrement}
+          isLoading={isLoading}
+          onChangeQuantity={onChangeQuantity}
+          isMoqError={isMoqError}
+        />
+      </div>
+      {isMoqError && (
+        <div className="moq-error-snackbar-container">
+          <MoqErrorSnackBar number={productDetails.details.moq} />
+        </div>
+      )}
     </div>
   );
 };

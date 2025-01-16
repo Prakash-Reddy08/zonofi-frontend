@@ -67,18 +67,9 @@ export const OnboardingScreen: React.FC = () => {
 
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
-  const onContactsVerified = (isLogin: boolean) => {
-    if (isLogin) {
-      setLoadingMessage('Redirecting to dashboard...');
-      setScreen('loading');
-
-      acceptPrincipalInvite({
-        inviteId: inviteDetails?.inviteId,
-        workspaceId:
-          getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
-        phoneNumber: getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone,
-      });
-    } else if (inviteDetails?.inviteDetails?.gstin) {
+  const onContactsVerified = (isLogin: boolean, workspaceId: string) => {
+    
+    if (inviteDetails?.inviteDetails?.gstin) {
       getWorkspaceByGST({
         gstNumber: inviteDetails?.inviteDetails?.gstin,
       });
@@ -86,6 +77,17 @@ export const OnboardingScreen: React.FC = () => {
         'Verified! Please wait while we validate the details...'
       );
       setScreen('loading');
+    } else if (workspaceId) {
+      setLoadingMessage('Redirecting to dashboard...');
+      setScreen('loading');
+
+      acceptPrincipalInvite({
+        inviteId: inviteDetails?.inviteId,
+        workspaceId: workspaceId,
+        phoneNumber: inviteDetails?.buyer?.phone,
+      });
+    } else {
+      navigate('/firmDetails');
     }
   };
 

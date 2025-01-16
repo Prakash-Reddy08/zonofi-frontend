@@ -4,6 +4,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import dayjs, { Dayjs } from 'dayjs';
+import './zo-time-picker.scss'
 
 interface TimePickerProps {
   /**
@@ -88,12 +89,12 @@ export const ZoTimePicker = (props: TimePickerProps) => {
   };
 
   // Disable all minutes except 00 and 30
-  const shouldDisableTime = (value: Dayjs, view: any) => {
+  const filterAvailableTime = (value: Dayjs, view: any) => {
     if (view === 'minutes') {
       const minute = value.minute();
-      return minute !== 0 && minute !== 30;
+      return minute === 0 || minute === 30;
     }
-    return false;
+    return true;
   };
 
   const CustomActionBar = ({ onAccept, onCancel }: any) => (
@@ -165,7 +166,7 @@ export const ZoTimePicker = (props: TimePickerProps) => {
             },
           },
         }}
-        shouldDisableTime={shouldDisableTime}
+        shouldDisableTime={(val, view) => !filterAvailableTime(val, view)}
         slots={{
           actionBar: CustomActionBar,
         }}

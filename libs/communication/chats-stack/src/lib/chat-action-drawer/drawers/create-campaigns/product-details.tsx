@@ -331,35 +331,35 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       return {
         id: product?.id,
         productTitle: {
-          title: (
-            <ProductTitleWithImage
-              product={product}
-              onClick={() => {}}
-            />
-          ),
+          title: <ProductTitleWithImage product={product} onClick={() => {}} />,
           image: (
             <div
               onClick={() => {
-                if (selectedIds?.includes(product?.productVariantId)) {
-                  setSelectedIds(
-                    selectedIds.filter((x) => x !== product?.productVariantId)
-                  );
-                } else {
-                  setSelectedIds([...selectedIds, product?.productVariantId]);
+                if (product?.enabled) {
+                  if (selectedIds?.includes(product?.productVariantId)) {
+                    setSelectedIds(
+                      selectedIds.filter((x) => x !== product?.productVariantId)
+                    );
+                  } else {
+                    setSelectedIds([...selectedIds, product?.productVariantId]);
+                  }
                 }
               }}
               style={{
                 paddingRight: 20,
                 paddingLeft: 5,
-                cursor: isActiveForOrder ? 'pointer' : 'default',
+                cursor:
+                  isActiveForOrder && product?.enabled ? 'pointer' : 'default',
               }}
             >
               <img
                 src={
                   // !isActiveForOrder
                   //   ? SHARED_SVGS.ChechBoxGreySVG
-                  //   :
-                  selectedIds?.includes(product?.productVariantId)
+                  //
+                  !product?.enabled
+                    ? SHARED_SVGS.ChechBoxGreySVG
+                    : selectedIds?.includes(product?.productVariantId)
                     ? SHARED_SVGS.CheckBoxBlueSVG
                     : SHARED_SVGS.CheckBoxDefault
                 }
@@ -374,7 +374,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         },
         tax: product?.taxCategory?.name ?? '-',
         moq: product?.minOrderQty,
-        price: getFormattedAmount((product.price ?? 0)/100),
+        price: getFormattedAmount((product.price ?? 0) / 100),
         margin: product?.margin ? (
           <div>
             <div style={{ color: '#24118A' }}>

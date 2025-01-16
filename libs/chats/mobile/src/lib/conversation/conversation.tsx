@@ -12,8 +12,7 @@ import { MessageList } from '../message-list';
 import { MessageInput } from '../message-input';
 import { Text } from '../text';
 import { colors } from '@zonofi/common';
-import { isUndefined } from 'lodash';
-import { IssueStatus } from '@zonofi/seller-rtk-store';
+import { ChannelTypeEnum, IssueStatus } from '@zonofi/seller-rtk-store';
 import { MessageNotSent, CustomerOptedOut } from '../extra-chat-info';
 
 interface ConversationMobileProps extends ConversationProps {
@@ -31,8 +30,14 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
   headerRightSection = [],
 }) => {
   // hook
-  const { hideInput, isApp, marketingMessageLimitExhausted, optedOut } =
-    useGetCurrentChannelData();
+  const {
+    hideInput,
+    isApp,
+    marketingMessageLimitExhausted,
+    optedOut,
+    channelId,
+    type,
+  } = useGetCurrentChannelData();
   const {
     channelDetails,
     onUpdateThread,
@@ -41,10 +46,10 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
     threadStatus: issueThreadStatus,
   } = useChatActionViewIssueThread({
     onSuccess: () => {},
-    channelId: issueThreadId,
+    channelId: channelId,
   });
 
-  const isIssueThread = !isUndefined(issueThreadId);
+  const isIssueThread = type === ChannelTypeEnum.ISSUETHREAD;
   const IssueThreadAction: React.FC<{ isActive: boolean }> = ({ isActive }) => {
     return (
       <TouchableOpacity

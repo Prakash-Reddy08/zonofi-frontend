@@ -1,4 +1,5 @@
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
@@ -79,7 +80,7 @@ export const CFACustomerWiseProductReportScreen: React.FC<
         <div className="cfa-customer-wise-product-report-custom-header">
           <CustomHeader
             left={[]}
-            right={['filter', 'scheduler', 'break', 'pagination']}
+            right={['filter', 'break', 'pagination']}
             pagination={{
               startRecord: isSearchShow
                 ? onEnterPagination?.startRecord
@@ -118,7 +119,7 @@ export const CFACustomerWiseProductReportScreen: React.FC<
             SiftScreenType={SiftScreenEnum.ORDER_LINE_SCREEN}
           />
         </div>
-        <AppliedSmartFilterView
+        <AppliedSiftFilterView
           extraJSXElements={{
             left: [
               // <div

@@ -90,7 +90,7 @@ import Camera from './svgs/camera.svg';
 import Cart from './svgs/cart.svg';
 import Search from './svgs/search.svg';
 import CameraBlue from './svgs/camera_cyan.svg';
-import DeleteRed from './svgs/delete-red.svg';
+import DeleteRed from './svgs/delete.svg';
 import ImageUploadCharacter from './svgs/image-upload-character.svg';
 import ImageScanActive from './svgs/image-scan-active.svg';
 import ImageScanInActive from './svgs/image-scan-inactive.svg';
@@ -106,7 +106,12 @@ import ActiveIcon from './svgs/activeTick.svg';
 import InactiveIcon from './svgs/InactiveTick.svg';
 import SuccessfulKycMsgIcon from './svgs/successfulKycIcon.svg';
 import WarningRed from './svgs/warning-red.svg';
-
+import ErrorScreenImageV2 from './svgs/error-screen-v2.svg';
+import Restricted from './svgs/restricted.svg';
+import CheckGreenIcon from './svgs/tick_done_check.svg';
+import ListView from './svgs/list_view.svg';
+import GridView from './svgs/grid_view.svg';
+import Error from './svgs/Error.svg';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -191,6 +196,8 @@ export const SVGS = {
   MinusPrimaryCyan,
   Camera,
   Cart,
+  ListView: ListView,
+  GridView: GridView,
   Search,
   CameraBlue,
   DeleteRed,
@@ -209,6 +216,10 @@ export const SVGS = {
   ActiveIcon,
   SuccessfulKycMsgIcon,
   WarningRed,
+  ErrorScreenImageV2,
+  Restricted,
+  CheckGreenIcon,
+  Error,
 };
 
 export const PNGS = {

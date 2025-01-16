@@ -174,6 +174,7 @@ export const useUpdateAddProductInfo = () => {
           qtyMultiplier: product.qtyMultiplier?.toString() || '',
           expiryDate: product.expiryDate?.toString() || '',
           currentStock: '',
+          ptr: product?.PTR?.toString() || '',
           id: product?.id?.toString(),
         });
         setImages(assets);

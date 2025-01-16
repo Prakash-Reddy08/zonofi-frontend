@@ -104,7 +104,7 @@ const TemplateButtonsMap = (
   buttonText?: string
 ): Record<TemplateButtonKeys, TemplateButtons> => ({
   view_order: {
-    text: 'View Order',
+    text: buttonText || 'View Order',
     onPress: () => onButtonPress(ChatActionType.VIEW_ORDER, props),
     condition: Object.values(props as ButtonPayload).every((x) => x),
     permissions: [],
@@ -727,10 +727,19 @@ const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
   };
 };
 
+const updateTemplateTypeButtonsMap = (
+  map: Record<TemplateKeys, TemplateButtonKeys[]>,
+  type: TemplateKeys,
+  value: TemplateButtonKeys[]
+): Record<TemplateKeys, TemplateButtonKeys[]> => {
+  map[type] = value;
+  return map;
+};
+
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
-  const { message, channel: channelId, timetoken, actions } = envelope || {};
+  const { message, channel: channelId, actions } = envelope || {};
 
   const {
     template: originalTemplate = {},
@@ -762,6 +771,7 @@ export const useGetTemplateFromData = (
 
   const userStatusMap = getMessageActionsData(actions, 'status');
   const orderStatusMap = getMessageActionsData(actions, 'orderStatus');
+  const actionOrderId = Object.keys(actions?.['orderId'] || {})[0];
   const statusMap = { ...orderStatusMap, ...userStatusMap };
 
   const buttonPropsMap: Record<
@@ -771,9 +781,10 @@ export const useGetTemplateFromData = (
     view_order: {
       customerId: msgCustomerId,
       entityId:
-        msgData?.orderType === OrderImportSourceEnum.MANUAL
+        actionOrderId ||
+        (msgData?.orderType === OrderImportSourceEnum.MANUAL
           ? String(msgData?.orderId)
-          : msgData?.poFileId || msgData?.poNumber,
+          : msgData?.poFileId || msgData?.poNumber),
     },
     upload_invoice: {
       customerId: msgCustomerId,
@@ -789,7 +800,7 @@ export const useGetTemplateFromData = (
     },
     create_order: {
       customerId: msgCustomerId,
-      entityId: msgData?.id,
+      entityId: msgData?.id || message?.campaignId,
     },
     download_invoice: envelope,
     confirm_payment: envelope,
@@ -818,10 +829,18 @@ export const useGetTemplateFromData = (
     }
   }, [loggedInUserType, workspace, selectedPrincipal]);
 
+  let ButtonsTypeMap = { ...TemplateTypeButtonsMap };
+  if (actionOrderId) {
+    ButtonsTypeMap = updateTemplateTypeButtonsMap(ButtonsTypeMap, 'campaign', [
+      'view_campaign',
+      'view_order',
+    ]);
+  }
+
   const getButtons = (templateName: string) => {
-    if (templateName in TemplateTypeButtonsMap) {
+    if (templateName in ButtonsTypeMap) {
       const tmpName = templateName as TemplateKeys;
-      const buttons = TemplateTypeButtonsMap[tmpName].map(
+      const buttons = ButtonsTypeMap[tmpName].map(
         (x) =>
           TemplateButtonsMap(
             loggedInUserType === 'distributor',
