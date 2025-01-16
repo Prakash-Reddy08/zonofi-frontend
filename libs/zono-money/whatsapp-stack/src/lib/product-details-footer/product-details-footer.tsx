@@ -45,6 +45,7 @@ interface ProductFooterProps {
     productVariantId: number;
   };
   isLoading: boolean;
+  isMoqError?: boolean;
 }
 
 export const ProductFooter: React.FC<ProductFooterProps> = ({
@@ -54,6 +55,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   onIncrement,
   productDetails,
   isLoading,
+  isMoqError,
 }) => {
   const [searchParams] = useSearchParams();
   const hideAddToCart = searchParams?.get('hideAddToCart');
@@ -70,6 +72,12 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   useEffect(() => {
     setQty(productDetails?.itemInCart?.quantity?.toString() || '0');
   }, [productDetails]);
+
+  useEffect(() => {
+    if (isMoqError) {
+      setQty(productDetails?.details?.moq.toString());
+    }
+  }, [isMoqError, productDetails]);
 
   if (hideAddToCart) {
     return null;
