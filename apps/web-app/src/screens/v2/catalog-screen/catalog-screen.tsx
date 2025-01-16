@@ -59,7 +59,7 @@ export const CatalogScreen: React.FC = () => {
     showPrice,
     cartAPIResponse,
     listView,
-    handleView
+    handleView,
   } = useCatalogScreen();
 
   return (
@@ -81,10 +81,7 @@ export const CatalogScreen: React.FC = () => {
         handleView={handleView}
         listView={listView}
       />
-      {showSearch && searchKey?.length > 0 ? (
-        <>
-        </>
-      ) : (
+      {searchKey?.length <= 0 && categories.length > 0 && (
         <Categories
           categories={categories}
           selectedCategories={selectedCategories}
@@ -105,7 +102,10 @@ export const CatalogScreen: React.FC = () => {
         </div>
       ) : productsList?.length !== 0 ? (
         <>
-          <div className={`catalog-list${listView ? "-grid" : ""}`} onTouchMove={onScroll}>
+          <div
+            className={`catalog-list${listView ? '-grid' : ''}`}
+            onTouchMove={onScroll}
+          >
             <CatalogList
               products={productsList}
               onIncrement={onIncrement}

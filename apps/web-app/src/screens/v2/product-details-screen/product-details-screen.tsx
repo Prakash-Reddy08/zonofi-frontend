@@ -1,5 +1,5 @@
 // ProductDetails.jsx
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import './product-details-screen.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import {
