@@ -1,6 +1,11 @@
 import React, { useContext, useRef, useState } from 'react';
 import { ImageUpload } from './image-upload';
-import { GetString, ZoDatePicker, ZoTimePicker } from '@zonofi/zo-components';
+import {
+  GetString,
+  ZoDatePicker,
+  ZoInputText,
+  ZoTimePicker,
+} from '@zonofi/zo-components';
 import {
   InputText,
   SHARED_SVGS,
@@ -255,22 +260,22 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
 
   return (
     <div className="campaign-form-wrapper">
-      {/* <GetString text="Campaign Details" fontStyle="semibold" /> */}
+
       <div className="campaign-form">
         <div className="campaign-form-card">
-          <GetString
-            text="Campaign Name*"
-            fontStyle="semibold"
-            style={{ ...globalStyles.mT10 }}
-          />
-          <InputText
-            name={'Campaign Name*'}
-            onBlur={() => {}}
-            placeholder="Enter"
+          <ZoInputText
+            name="Campaign Name"
+            title="Campaign Name"
+            value={campaignData.campaignName}
             inputFieldProps={{
+              name: 'campaignName',
               value: campaignData.campaignName,
               onChange: (e) => onChange('campaignName', e.target.value),
+              type: 'text',
             }}
+            required={true}
+            onFocus={() => {}}
+            onBlur={() => {}}
           />
         </div>
         <div className="campaign-form-card">
@@ -505,32 +510,46 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
 
           {campaignData?.whatsAddEnabled && (
             <div className="campaign-form-search-content">
-              <InputText
-                name={'Ad ID*'}
-                onBlur={() => {}}
-                title="Ad ID*"
-                placeholder="Enter"
-                inputFieldProps={{
-                  value: campaignData.AddId,
-                  onChange: (e) => onChange('AddId', e.target.value),
-                }}
-                containerStyles={{
+              <div
+                style={{
                   ...globalStyles.mT10,
                   ...globalStyles.mR16,
                   width: '48%',
                 }}
-              />
-              <InputText
-                name={'Post ID*'}
-                onBlur={() => {}}
-                title="Post ID*"
-                placeholder="Enter"
-                inputFieldProps={{
-                  value: campaignData.postId,
-                  onChange: (e) => onChange('postId', e.target.value),
-                }}
-                containerStyles={{ ...globalStyles.mT10, width: '48%' }}
-              />
+              >
+                <ZoInputText
+                  name="Ad ID"
+                  title="Ad ID"
+                  value={campaignData.campaignName}
+                  inputFieldProps={{
+                    name: 'Ad ID',
+                    value: campaignData.AddId,
+                    onChange: (e) => onChange('AddId', e.target.value),
+                    type: 'text',
+                  }}
+                  placeholder="Enter"
+                  required={true}
+                  onFocus={() => {}}
+                  onBlur={() => {}}
+                />
+              </div>
+              <div style={{ ...globalStyles.mT10, width: '48%' }}>
+                <ZoInputText
+                  name="PostID"
+                  title="PostID"
+                  value={campaignData.campaignName}
+                  inputFieldProps={{
+                    name: 'PostID',
+                    value: campaignData.postId,
+                    onChange: (e) => onChange('postId', e.target.value),
+                    type: 'text',
+                  }}
+                  placeholder="Enter"
+                  required={true}
+                  onFocus={() => {}}
+                  onBlur={() => {}}
+                />
+              </div>
             </div>
           )}
         </div>
