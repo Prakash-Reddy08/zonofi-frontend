@@ -57,6 +57,7 @@ interface ColumnData {
   marginPrice: string;
   price?: string;
   ptr?: string;
+  initialPrice?: string;
 }
 interface InputSet {
   id: string;
@@ -424,6 +425,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             id: pvItems.productVariantId,
             sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
             marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+            initialPrice: ((pvItems.price || 0) / 100).toString() || '',
           };
         });
       setColumnData(data);
@@ -444,6 +446,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             id: items.productVariantId,
             sellingPrice: ((items.price || 0) / 100).toString() || '',
             marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+            initialPrice: ((items.price || 0) / 100).toString() || '',
             isPreviouslyModified: true,
           }));
 
@@ -481,6 +484,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
           id: pvItems.productVariantId,
           sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
           marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+          initialPrice: ((pvItems.price || 0) / 100).toString() || '',
         };
       });
     setColumnData(data);
@@ -501,6 +505,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
           id: items.productVariantId,
           sellingPrice: ((items.price || 0) / 100).toString() || '',
           marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+          initialPrice: ((items.price || 0) / 100).toString() || '',
           isPreviouslyModified: true,
         }));
 
@@ -662,7 +667,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     return tableData?.map((item: ColumnData, index) => {
       const modifiedItem: any =
         modifiedColumns.find((col) => col.id === item?.id) || {};
-
+     page ===  3 && console.log('modifiedItem: ', modifiedItem, item, modifiedColumns, 'my 3rd page console');
       return {
         sNo: item?.sNo,
         productTitle: item?.productTitle,
@@ -670,7 +675,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
           Number(item?.price || item?.sellingPrice)
         ),
         newSellingPrice: getFormattedAmount(
-          Number(item?.price || item?.marginPrice)
+          Number(item?.initialPrice || item?.marginPrice)
         ),
         skuCode: {
           title: item?.skuCode,
@@ -693,11 +698,11 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             fontColor={'#B27800'}
           />
         ),
-        currentPrice: getFormattedAmount(Number(item?.sellingPrice)),
-        sellingPrice: (
+        sellingPrice: getFormattedAmount(Number(item?.initialPrice)),
+        sellingPriceInput: (
           <InputText
             key={index}
-            name={'sellingPrice'}
+            name={'price'}
             placeholder={'Enter'}
             type='number'
             error={
@@ -710,7 +715,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               setActiveInputType(undefined);
               handleInputChange(item?.id.toString(), 'price', value, item);
             }}
-            value={modifiedItem.price || (Number(modifiedItem?.sellingPrice && modifiedItem?.isModified) > 0 ? modifiedItem?.sellingPrice : '') || ''}
+            value={(Number(modifiedItem?.price && modifiedItem?.isModified) > 0 ? modifiedItem?.price : '') || ''}
             startAdornment={<RupeeSymbol />}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
@@ -720,6 +725,37 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               setActiveRow(index);
               setActiveInputType('price');
             }}
+            inputFieldProps={{
+              autoComplete: 'off',
+            }}
+          />
+        ),
+        marginPriceInput: (
+          <InputText
+            key={`${index}-marginPriceInput`}
+            name={'ptr'}
+            placeholder={'Enter'}
+            type='number'
+            // error={
+            //   !getUpdatePriceListValue() &&
+            //   modifiedItem.ptr !== '' &&
+            //   modifiedItem.price === ''
+            // }
+            onBlur={(value) => {
+              setActiveRow(-1);
+              setActiveInputType(undefined);
+              handleInputChange(item?.id.toString(), 'ptr', value, item);
+            }}
+            value={(Number(modifiedItem?.ptr && modifiedItem?.isModified) > 0 ? modifiedItem?.ptr : '') || ''}
+            startAdornment={<RupeeSymbol />}
+            // onKeyDown={(e, value) =>
+            //   keyboardHandler(index, e, 'price', value, item)
+            // }
+            // focusInput={activeRow === index && activeInputType === 'price'}
+            // onFocus={() => {
+            //   setActiveRow(index);
+            //   setActiveInputType('price');
+            // }}
             inputFieldProps={{
               autoComplete: 'off',
             }}

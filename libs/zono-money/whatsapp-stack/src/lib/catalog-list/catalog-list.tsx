@@ -1,7 +1,7 @@
 import React from 'react';
 import './catalog-list.scss';
 import { getFormattedAmount } from '@zonofi/common';
-import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
+import { SVGS } from '@zonofi/zono-money-design-system';
 import {
   CatalogListData,
   LineInOrder,
@@ -12,6 +12,7 @@ import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { isNumber } from 'lodash';
+import { RenderAddButton } from './components/catalog-list-add-to-cart-button';
 
 interface CatalogListProps {
   products: CatalogListData[];
@@ -39,6 +40,7 @@ interface CatalogListProps {
   ) => any;
   showImage: boolean;
   showPrice: boolean;
+  listView: boolean;
 }
 
 export const CatalogList: React.FC<CatalogListProps> = ({
@@ -50,192 +52,166 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   onChangeQuantity,
   showImage,
   showPrice,
+  listView,
 }) => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
   const { quantityMap, setQuantityMap, openProductDetails } =
     useCatalogList(products);
 
-  return (
-    <>
-      {products?.map((item, index) => {
-        const disc = Number(item?.promotions?.[0]?.discount);
-        const discType = item?.promotions?.[0]?.promotionType;
+  return products?.map((item, index) => {
+    const disc = Number(item?.promotions?.[0]?.discount);
+    const discType = item?.promotions?.[0]?.promotionType;
 
-        let showStrikeThroughPrice = false;
-        let margin = 0;
-        if (item?.ptr && item?.pts) {
-          margin = item.ptr / 100 - item.pts / 100;
-        }
-        showStrikeThroughPrice =
-          !isNaN(disc) &&
-          discType !== 'buy_x_get_y_free' &&
-          item?.isAddedToCart &&
-          item?.addedQty >= item?.minOrderQty;
+    let showStrikeThroughPrice = false;
+    let margin = 0;
+    if (item?.ptr && item?.pts) {
+      margin = item.ptr / 100 - item.pts / 100;
+    }
+    showStrikeThroughPrice =
+      !isNaN(disc) &&
+      discType !== 'buy_x_get_y_free' &&
+      item?.isAddedToCart &&
+      item?.addedQty >= item?.minOrderQty;
 
-        return (
-          <div className="catalog-list-item-container" key={index}>
-            <div className="catalog-list-item">
-              <div className="catalog-list-item-info-container">
-                {showImage && (
-                  <img
-                    onClick={() => openProductDetails(item?.productVariantId)}
-                    src={
-                      item?.productImage
-                        ? item?.productImage
-                        : SVGS.DefaultProduct
-                    }
-                    className="catalog-list-item-img"
+    return (
+      <div
+        className={`catalog-list-item${listView ? '-grid-' : '-'}container`}
+        key={index}
+      >
+        <div className={`catalog-list-item${listView ? '-grid' : ''}`}>
+          <div
+            className={`catalog-list-item${
+              listView ? '-grid-' : '-'
+            }img-container`}
+          >
+            {showImage && (
+              <
+                // className={
+                //   listView
+                //     ? 'catalog-img-container-grid'
+                //     : 'catalog-img-container'
+                // }
+              >
+                <img
+                  onClick={() => openProductDetails(item?.productVariantId)}
+                  src={
+                    item?.productImage
+                      ? item?.productImage
+                      : SVGS.DefaultProduct
+                  }
+                  alt="default-product"
+                  className={`catalog-list-item-img${listView ? '-grid' : ''}`}
+                />
+                {listView && (
+                  <RenderAddButton
+                    item={item}
+                    seller={seller}
+                    inviteId={inviteId}
+                    onDelete={onDelete}
+                    onIncrement={onIncrement}
+                    onDecrement={onDecrement}
+                    onChangeQuantity={onChangeQuantity}
+                    setQuantityMap={setQuantityMap}
+                    quantityMap={quantityMap}
+                    onAddToCart={onAddToCart}
+                    listView={listView}
                   />
                 )}
-                <div className="catalog-list-item-info">
-                  <span className=" font-primary-semibold">{item?.name}</span>
-                  {item?.categories && item?.categories?.length !== 0 && (
-                    <div className="catalog-list-item-info-tags">
-                      {item?.categories
-                        ?.slice(0, 2)
-                        ?.map((category, jindex) => {
-                          return (
-                            <CategoryTag category={category} key={jindex} />
-                          );
-                        })}
-                      {item?.categories?.slice(2)?.length !== 0 && (
-                        <CategoryTag
-                          category={{
-                            categoryCode: '',
-                            categoryId: 0,
-                            categoryName:
-                              '+' + item?.categories?.slice(2)?.length,
-                          }}
-                        />
-                      )}
+              </>
+            )}
+          </div>
+          <div
+            className={`catalog-list-item${
+              listView ? '-grid-' : '-'
+            }info-container`}
+          >
+            <div
+              className={`catalog-list-item${listView ? '-grid-' : '-'}info`}
+            >
+              <span
+                className={`catalog-list-item${
+                  listView ? '-grid-' : '-'
+                }info-name font-primary`}
+              >
+                {item?.name}
+              </span>
+              {showPrice && (
+                <span className="catalog-list-item-info-price-container font-primary-semibold">
+                  {showStrikeThroughPrice ? (
+                    <div className="catalog-list-item-info-price-container">
+                      <span className="catalog-list-item-info-price-container-striked">
+                        {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
+                      </span>
+                      {getFormattedAmount(item?.discountedPrice ?? 0) ?? 0}
                     </div>
-                  )}
-                  {showPrice && (
-                    <span className=" font-primary-semibold">
-                      {showStrikeThroughPrice ? (
-                        <div className="catalog-list-item-info-price-container">
-                          <span className="catalog-list-item-info-price-container-striked">
-                            {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
-                          </span>
-                          {getFormattedAmount(item?.discountedPrice ?? 0) ?? 0}
-                        </div>
-                      ) : (
-                        getFormattedAmount((item?.pts ?? 0) / 100) ?? 0
-                      )}
+                  ) : (
+                    <span className="catalog-list-item-info-price-container font-primary-semibold">
+                      {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
                     </span>
                   )}
-                  {showPrice && isNumber(item?.ptr) && (
-                    <span className="catalog-list-item-info-margin font-primary">
+                  {isNumber(item?.ptr) && item?.ptr > 1 && <span> • </span>}
+                  {isNumber(item?.ptr) && item?.ptr > 1 && (
+                    <span className="catalog-list-item-info-price-container-margin font-primary">
                       {`Margin: ₹${margin.toFixed(2)}`}
                     </span>
                   )}
-                  {item?.promotions && item?.promotions?.length !== 0 && (
-                    <div className="catalog-list-item-promotion">
-                      <img src={SVGS.DiscountIcon} />
-                      <span className="catalog-list-item-promotion-text font-primary-semibold">
-                        {item?.promotions?.[0]?.promotionType ===
-                        SchemeTypes.BUYXGETY
-                          ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
-                          : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
-                      </span>
-                    </div>
+                </span>
+              )}
+              {item?.categories && item?.categories?.length !== 0 && (
+                <div className="catalog-list-item-info-tags">
+                  {item?.categories?.slice(0, 2)?.map((category, jindex) => {
+                    return <CategoryTag category={category} key={jindex} />;
+                  })}
+                  {item?.categories?.slice(2)?.length !== 0 && (
+                    <CategoryTag
+                      category={{
+                        categoryCode: '',
+                        categoryId: 0,
+                        categoryName: '+' + item?.categories?.slice(2)?.length,
+                      }}
+                    />
                   )}
                 </div>
-              </div>
-              {item?.isAddedToCart ? (
-                <div className="catalog-list-item-qty-selector-container">
-                  <img
-                    src={SVGS.DeleteRed}
-                    onClick={() =>
-                      onDelete(item?.lineInOrder, seller?.workspaceId, inviteId)
-                    }
-                  />
-                  <div className="catalog-list-item-qty-selector font-primary-semibold">
-                    <img
-                      src={SVGS.MinusPrimaryCyan}
-                      onClick={() =>
-                        onDecrement(
-                          item?.lineInOrder,
-                          seller?.workspaceId,
-                          inviteId
-                        )
-                      }
-                    />
-                    {item?.isLoading ? (
-                      <div className="catalog-list-item-qty-selector-loader">
-                        <LoadingSpinner size={15} />
-                      </div>
-                    ) : (
-                      <input
-                        className="catalog-list-item-qty-selector-input"
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*[.,]?[0-9]+"
-                        key={item?.productVariantId}
-                        onKeyDown={(e) => {
-                          e.key === 'Enter' &&
-                            onChangeQuantity(
-                              item?.lineInOrder,
-                              quantityMap[item?.productVariantId],
-                              seller?.workspaceId,
-                              inviteId
-                            );
-                        }}
-                        onBlur={() => {
-                          onChangeQuantity(
-                            item?.lineInOrder,
-                            quantityMap[item?.productVariantId],
-                            seller?.workspaceId,
-                            inviteId
-                          );
-                        }}
-                        onChange={(e) => {
-                          if (!isNaN(Number(e.target.value))) {
-                            let initialQuantiyMap = quantityMap;
-                            if (item?.productVariantId) {
-                              initialQuantiyMap[item?.productVariantId] =
-                                Number(e.target.value);
-                            }
-                            setQuantityMap({ ...initialQuantiyMap });
-                          }
-                        }}
-                        value={quantityMap[item?.productVariantId]}
-                      />
-                    )}
-                    <img
-                      src={SVGS.PlusPrimaryCyan}
-                      onClick={() =>
-                        onIncrement(
-                          item?.lineInOrder,
-                          seller?.workspaceId,
-                          inviteId
-                        )
-                      }
-                    />
-                  </div>
+              )}
+              {item?.promotions && item?.promotions?.length !== 0 && (
+                <div className="catalog-list-item-promotion">
+                  <img src={SVGS.DiscountIcon} alt="discount" />
+                  <span className="catalog-list-item-promotion-text font-primary-semibold">
+                    {item?.promotions?.[0]?.promotionType ===
+                    SchemeTypes.BUYXGETY
+                      ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
+                      : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+                  </span>
                 </div>
-              ) : (
-                <button
-                  className="catalog-list-item-add-to-cart font-primary-semibold"
-                  onClick={item?.isLoading ? () => {} : () => onAddToCart(item)}
-                >
-                  {item?.isLoading ? (
-                    <LoadingSpinner size={15} />
-                  ) : (
-                    <span>Add</span>
-                  )}
-                </button>
               )}
             </div>
-            {item?.moqError && (
+
+            {!listView && (
+              <div className="catalog-list-item-button-container">
+                <RenderAddButton
+                  item={item}
+                  seller={seller}
+                  inviteId={inviteId}
+                  onDelete={onDelete}
+                  onIncrement={onIncrement}
+                  onDecrement={onDecrement}
+                  onChangeQuantity={onChangeQuantity}
+                  setQuantityMap={setQuantityMap}
+                  quantityMap={quantityMap}
+                  onAddToCart={onAddToCart}
+                  listView={listView}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+        {/* {item?.moqError && (
               <span className="catalog-list-item-container-moq-error font-primary">
                 Qty cannot be less than MOQ
               </span>
-            )}
-          </div>
-        );
-      })}
-    </>
-  );
+            )} */}
+      </div>
+    );
+  });
 };

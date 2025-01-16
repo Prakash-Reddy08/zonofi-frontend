@@ -126,10 +126,6 @@ export const PrincipalHomeScreen: React.FC<
       screen: ZONOAPPROUTES.ORDERS_SCREEN,
     });
   };
-  const navigateToReturns = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
-  };
   const navigateToInvoice = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
@@ -148,13 +144,6 @@ export const PrincipalHomeScreen: React.FC<
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
       params: { orderId, customerId },
-    });
-  };
-  const navigateToReturnDetails = (id: number) => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.RETURNS_STACK, {
-      screen: ZONOAPPROUTES.RETURN_DETAILS_SCREEN,
-      params: { id: id },
     });
   };
 
@@ -379,8 +368,6 @@ export const PrincipalHomeScreen: React.FC<
             <OrdersAndDashboardInfo
               navigateToOrders={navigateToOrders}
               navigateToOrderDetails={navigateToOrderDetails}
-              navigateToReturns={navigateToReturns}
-              navigateToReturnDetails={navigateToReturnDetails}
               navigateToInvoices={navigateToInvoice}
             />
           ) : (

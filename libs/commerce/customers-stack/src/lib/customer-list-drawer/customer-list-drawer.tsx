@@ -118,7 +118,11 @@ export const CustomerListDrawer: React.FC<CustomerListDrawerProps> = ({
         workspaceId,
         pageNo: 1,
         pageSize: 20,
-        searchKey: searchKey,
+        ...(searchKey
+          ? {
+              searchKey: searchKey,
+            }
+          : {}),
       });
     }
   }, [searchKey, open]);

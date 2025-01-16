@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import './create-order-workbook.scss';
 import { TailSpin } from 'react-loader-spinner';
 import { getFormattedAmount } from '@zonofi/common';
-import { TableSkeleton, highlight } from '@zonofi/shared';
-import Parser from 'html-react-parser';
+import { TableSkeleton } from '@zonofi/shared';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
+import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-dropdown';
 
 export const CreateOrderWorkbook: React.FC = () => {
   const {
@@ -28,9 +28,14 @@ export const CreateOrderWorkbook: React.FC = () => {
     onProductTitleChange,
     onQtyChange,
     cartAPIResponse,
+    dropdownRef,
+    isDropdownOpen,
+    activeProductItem,
   } = useCreateOrderWorkbook();
 
   console.log('dataRows: ', dataRows);
+  console.log('activeRow: ', activeRow);
+  console.log('activeCell: ', activeCell);
 
   if (cartAPIResponse?.isLoading) {
     return <TableSkeleton columnCount={3} />;
@@ -74,7 +79,7 @@ export const CreateOrderWorkbook: React.FC = () => {
                         : 'create-order-workbook-table-title'
                     }
                   >
-                    <InputField
+                    <ProductInputField
                       initialVal={row?.productTitle}
                       rowIndex={rowIndex}
                       inputActive={activeCell === 1 && activeRow === rowIndex}
@@ -102,7 +107,7 @@ export const CreateOrderWorkbook: React.FC = () => {
                     {row?.qty === 0 ? (
                       ''
                     ) : (
-                      <InputField
+                      <QtyInputField
                         initialVal={row?.qty}
                         rowIndex={rowIndex}
                         inputActive={activeCell === 4 && activeRow === rowIndex}
@@ -132,74 +137,23 @@ export const CreateOrderWorkbook: React.FC = () => {
                     )}
                   </td>
 
-                  {activeCell === 1 &&
-                    activeRow === rowIndex &&
-                    searchKey?.length !== 0 && (
-                      <div className="create-order-workbook-table-dropdown">
-                        {listProductsAPIResponse?.isLoading ? (
-                          <div className="create-order-workbook-table-dropdown-loading">
-                            <TailSpin height={30} width={30} />
-                          </div>
-                        ) : (
-                          <div className="create-order-workbook-table-dropdown-result">
-                            <div className="create-order-workbook-table-dropdown-result-header">
-                              <span>
-                                {listProductsAPIResponse?.data?.total} products
-                                found
-                              </span>
-                              <div>
-                                <span>Enter to select</span>
-                              </div>
-                            </div>
-                            <div className="create-order-workbook-table-dropdown-result-list">
-                              {listProductsAPIResponse?.data?.products?.map(
-                                (item) => {
-                                  const isAddingToCart =
-                                    addToCartAPIResponse?.isLoading &&
-                                    addToCartAPIResponse?.originalArgs?.body
-                                      ?.lines?.[0]?.productVariantId ===
-                                      item?.productVariants?.[0]
-                                        ?.productVariantId;
-                                  return (
-                                    <div
-                                      className={`create-order-workbook-table-dropdown-result-list-item `}
-                                      onClick={() =>
-                                        isAddingToCart
-                                          ? {}
-                                          : onSelectProduct(item)
-                                      }
-                                      aria-disabled={isAddingToCart}
-                                    >
-                                      <div className="create-order-workbook-table-dropdown-result-list-item-left">
-                                        <span className="font-primary">
-                                          {Parser(
-                                            highlight(
-                                              item?.productVariants?.[0]?.name,
-                                              searchKey
-                                            )
-                                          )}
-                                        </span>
-                                        <span>{/* Buy 30 Get 1 */}</span>
-                                      </div>
-                                      <span className="create-order-workbook-table-dropdown-result-list-item-right">
-                                        {isAddingToCart && (
-                                          <TailSpin height={20} width={20} />
-                                        )}
-                                        {getFormattedAmount(
-                                          item?.productVariants?.[0]?.price /
-                                            100
-                                        )}
-                                      </span>
-                                    </div>
-                                  );
-                                }
-                              )}
-                            </div>
-                            <div></div>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                  {isDropdownOpen(rowIndex) && (
+                    <CreateOrderWorkbookDropdown
+                      dropdownRef={dropdownRef}
+                      onSelectProduct={onSelectProduct}
+                      isLoading={listProductsAPIResponse?.isLoading}
+                      searchKey={searchKey}
+                      total={listProductsAPIResponse?.data?.total || 0}
+                      productsList={listProductsAPIResponse?.data?.products}
+                      addingToCart={addToCartAPIResponse?.isLoading}
+                      pvidAddingToCart={
+                        addToCartAPIResponse?.originalArgs?.body?.lines?.[0]
+                          ?.productVariantId
+                      }
+                      dataRows={dataRows}
+                      activeProductItem={activeProductItem}
+                    />
+                  )}
                 </tr>
               );
             })}
@@ -210,7 +164,69 @@ export const CreateOrderWorkbook: React.FC = () => {
   );
 };
 
-const InputField = ({
+const ProductInputField = ({
+  initialVal,
+  rowIndex,
+  onChange,
+  inputActive,
+  setActiveRow,
+  setActiveCell,
+  handleKeyPress,
+}: {
+  initialVal: any;
+  rowIndex: number;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => any;
+  inputActive: boolean;
+  setActiveRow: (val: any) => any;
+  setActiveCell: () => any;
+  handleKeyPress: (e: any) => any;
+}) => {
+  const [val, setVal] = useState(initialVal);
+  const ref = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setVal(initialVal);
+  }, [initialVal]);
+
+  useEffect(() => {
+    if (inputActive) {
+      ref?.current?.focus();
+      // ref?.current?.select();
+    }
+  }, [inputActive]);
+
+  return (
+    <input
+      key={rowIndex}
+      ref={ref}
+      value={val}
+      className="create-order-workbook-table-input"
+      onKeyDown={(e) => {
+        if (
+          (e.shiftKey && e.code === 'Tab') ||
+          e.key === 'Tab' ||
+          e.key === 'Enter'
+        ) {
+          e.preventDefault();
+        }
+        if (val?.length !== 0 && e.key === 'ArrowDown') {
+          ref?.current?.blur();
+        }
+        handleKeyPress(e);
+      }}
+      onChange={(e) => {
+        setVal(e?.target?.value);
+        onChange(e);
+      }}
+      onFocus={(e) => {
+        setActiveRow(rowIndex);
+        setActiveCell();
+      }}
+    />
+  );
+};
+
+const QtyInputField = ({
   initialVal,
   rowIndex,
   onChange,

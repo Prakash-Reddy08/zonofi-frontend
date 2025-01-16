@@ -154,7 +154,7 @@ export const SalesMetricsCard: React.FC<Props> = ({
           <Pressable
             key={index}
             style={[globalStyles.gap4]}
-            disabled={true}
+            disabled={false}
             onPress={() => onPressItem(index)}
           >
             {isLoading ? (

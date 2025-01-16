@@ -16,6 +16,8 @@ import {
   RecordPaymentRequest,
   RecordPaymentResponse,
   UPIIdResponse,
+  ValidateGstInResponse,
+  ValidateGstInRequest,
 } from './payment-model';
 import axios from 'axios';
 import { getToken } from '../user-auth';
@@ -149,6 +151,19 @@ export const paymentApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    validateKycGst: builder.query<ValidateGstInResponse, ValidateGstInRequest>({
+      query(payload: ValidateGstInRequest) {
+        const { gstNumber, sellerWorkspaceId } = payload;
+        return {
+          url: `/hub/orgs/api/validate/gst/${gstNumber}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'GET',
+          params: {
+            skipWorkspaceCheck: true,
+            customerId: payload.customerId,
+          },
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -196,4 +211,5 @@ export const {
   useLazyGetPaymentLinkQuery,
   useGetPaymentLinkQuery,
   useLazyGetGuestPaymentQuery,
+  useLazyValidateKycGstQuery,
 } = paymentApi;

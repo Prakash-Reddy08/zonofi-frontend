@@ -572,7 +572,8 @@ export const ordersApi = Api.injectEndpoints({
             if (
               Platform.OS === 'web' &&
               request.body.source &&
-              request.body.source !== 'manual'
+              request.body.source !== 'manual' &&
+              request.body.poFileId
             ) {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({

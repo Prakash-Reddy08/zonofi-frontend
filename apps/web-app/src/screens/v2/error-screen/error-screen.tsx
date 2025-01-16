@@ -7,10 +7,12 @@ import { getCustomerInvite } from '@zonofi/zono-money-store';
 import { getConfigValue } from '@zonofi/common';
 export const ErrorScreenV2: React.FC = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);
-  const { seller } = inviteDetails;
+  const { seller, waConfig } = inviteDetails;
 
   const onClickBackToWhatsapp = () => {
-    if (seller?.workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
+    if (waConfig?.whatsappPhoneNo && waConfig?.whatsappPhoneNo?.trim()) {
+      window.location.href = `https://wa.me/${waConfig.whatsappPhoneNo}`;
+    } else if (seller?.workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
       window.location.href = getConfigValue('WAPP_REDIRECT_BJ_GROUP');
     } else {
       window.location.href = getConfigValue('WAPP_REDIRECT');
@@ -30,10 +32,10 @@ export const ErrorScreenV2: React.FC = () => {
         <div className="error-content-body">
           <div className="error-content-body-message">
             <div className="font-primary-semibold error-content-body-message-header">
-              Login Link Expired
+              Link Expired
             </div>
             <div className="font-primary error-content-body-message-description">
-              The link expires after 24 hours. To get a fresh link, please
+              Link is valid for 24 hours only. To get a fresh link, please
               message us again on WhatsApp.
             </div>
           </div>
