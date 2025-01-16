@@ -42,7 +42,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   listView,
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
-
+  const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
   if (showSearch) {
     return (
       <div className="catalog-header-search font-primary">
@@ -108,6 +108,8 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
                   ? 'Catalogue'
                   : isPriceList
                   ? 'Price List'
+                  : campaignName
+                  ? campaignName
                   : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
                   ? 'Campaign: Book Order'
                   : 'Campaign: Get Quote'}
