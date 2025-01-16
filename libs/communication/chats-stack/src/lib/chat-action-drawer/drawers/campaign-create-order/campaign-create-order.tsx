@@ -9,6 +9,7 @@ import {
   useAddItemsToOrderMutation,
   useAppSelector,
   useCheckoutOrdersMutation,
+  useGetCfaProductsListMutation,
   useGetProductsListMutation,
   useLazyGetProductsByBuyerQuery,
   useUpdateActiveOrderItemMutation,
@@ -23,6 +24,9 @@ import { FormattedProduct, useCreateOrder } from './hooks/use-create-order';
 import { CreateOrderWorkbook } from '../../../create-order-workbook/create-order-workbook';
 import { ZoButton } from '@zonofi/zo-components';
 import { CustomHeader } from '@zonofi/seller-design-system';
+import { CampaignCreateOrderFooter } from './components/campaign-create-order-footer';
+import { CampaignCreateOrderHeader } from './components/campaign-create-order-header';
+import { CampaignCreateOrderTable } from './components/campaign-create-order-table';
 
 const getCategoryStyles = (category: string) => {
   switch (category) {
@@ -37,84 +41,6 @@ const getCategoryStyles = (category: string) => {
   }
 };
 
-interface InputFieldProps {
-  value: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  theme: Theme;
-  placeholder?: string;
-  inputRef?: React.RefObject<HTMLInputElement>;
-  onKeyDown?: (e: React.KeyboardEvent) => void;
-  onPressEnter?: () => void;
-}
-
-const InputField: React.FC<InputFieldProps> = ({
-  value,
-  onChange,
-  theme,
-  placeholder,
-  inputRef,
-  onKeyDown,
-  onPressEnter,
-}) => {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        backgroundColor: '#FFFFFF',
-        borderRadius: 4,
-        borderWidth: 1,
-        borderColor: '#DCDFE4',
-        borderStyle: 'solid',
-        alignItems: 'center',
-        padding: '8px 12px',
-        width: '100%',
-      }}
-    >
-      <COMMS_SVGS.Search
-        style={{ width: '20px', height: '20px', marginRight: '8px' }}
-      />
-      <input
-        ref={inputRef}
-        type="text"
-        value={value}
-        onChange={onChange}
-        onKeyDown={onKeyDown}
-        onKeyUp={(e) => {
-          if (e.key === 'Enter') {
-            onPressEnter && onPressEnter();
-          }
-        }}
-        placeholder={placeholder}
-        style={{
-          border: 'none',
-          width: '100%',
-          background: 'inherit',
-          ...theme.fontConfig.regular,
-        }}
-        className="comms-font-size-small"
-      />
-      {value && (
-        <COMMS_SVGS.CloseCross
-          style={{
-            width: '12px',
-            height: '12px',
-            cursor: 'pointer',
-            color: '#ffffff',
-            background: '#8c8c8c',
-            padding: '4px',
-            borderRadius: '50px',
-          }}
-          onClick={() =>
-            onChange({
-              target: { value: '' },
-            } as React.ChangeEvent<HTMLInputElement>)
-          }
-        />
-      )}
-    </div>
-  );
-};
-
 export const CampaignCreateOrder: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [tab, setTab] = React.useState(0);
@@ -123,7 +49,9 @@ export const CampaignCreateOrder: React.FC = () => {
 
   const [isSearchBoxVisible, setIsSearchBoxVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
+  // const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
+  const [fetchProducts, fetchProductsResponse] =
+    useGetCfaProductsListMutation();
 
   const { productsList, campaignName } = useCreateOrder();
 
@@ -288,9 +216,16 @@ export const CampaignCreateOrder: React.FC = () => {
     });
   };
 
+  const onCheckout = () =>
+    checkout({
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      customerId: currentChannel?.customerId || '',
+      poFileIds: poFileIds.map((id) => id.toString()),
+    });
+
   React.useEffect(() => {
     if (removeItemFromActiveOrderResponse.isSuccess) {
-      setCartItems((prevCartItems) => 
+      setCartItems((prevCartItems) =>
         prevCartItems.filter((item) => item.id !== cartItemInProcess?.id)
       );
       setPoFileIds(
@@ -321,6 +256,11 @@ export const CampaignCreateOrder: React.FC = () => {
         },
         body: {
           searchKey: searchQuery,
+          includeFacets: false,
+          includeDivisions: false,
+          includeCfas: false,
+          includeCategoryCodesList: true,
+          sortDirection: 'ASC',
         },
       });
     }
@@ -330,9 +270,9 @@ export const CampaignCreateOrder: React.FC = () => {
   }, [tab]);
 
   React.useEffect(() => {
-    if (fetchProductsResponse.isSuccess) {
+    if (fetchProductsResponse?.isSuccess) {
       const formattedProducts: FormattedProduct[] =
-        fetchProductsResponse.data.products.map((product) => ({
+        fetchProductsResponse?.data?.products?.map((product) => ({
           id: product.id.toString(),
           title: product.productVariants?.[0]?.name ?? '',
           price: product.productVariants?.[0]?.MRP
@@ -347,7 +287,8 @@ export const CampaignCreateOrder: React.FC = () => {
         }));
       setFilteredResults(formattedProducts);
     }
-  }, [fetchProductsResponse.isSuccess]);
+  }, [fetchProductsResponse]);
+  
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(40);
 
@@ -362,6 +303,11 @@ export const CampaignCreateOrder: React.FC = () => {
         },
         body: {
           searchKey: searchQuery,
+          includeFacets: false,
+          includeDivisions: false,
+          includeCfas: false,
+          includeCategoryCodesList: true,
+          sortDirection: 'ASC',
         },
       });
     }
@@ -373,205 +319,25 @@ export const CampaignCreateOrder: React.FC = () => {
         className="chat-drawer-main create-order-product-list-section"
         style={{ background: '#ECF0F4' }}
       >
-        <div className="header">
-          <div className="headerleft_section">
-            <div className="title">
-              <span className="head" style={theme.fontConfig.semiBold}>
-                Create Order for
-              </span>
-            </div>
-            <div className="switch-tab-button-container">
-              <NewSwitchTabs
-                tabs={tabs}
-                selectedTab={tab}
-                setSelectedTab={setTab}
-                tabButtonStyle={{
-                  minWidth: 130,
-                  marginRight: 15,
-                  height: 40,
-                }}
-              />
-            </div>
-          </div>
-          {tab === 2 && (
-            <div
-              className="create-order-action-btn"
-              style={theme.fontConfig.regular}
-            >
-              <div className="search">
-                {isSearchBoxVisible ? (
-                  <div className="search-box" style={theme.fontConfig.regular}>
-                    <InputField
-                      value={searchQuery}
-                      onChange={handleSearchInputChange}
-                      theme={theme}
-                      placeholder="Search with product name"
-                      inputRef={inputRef}
-                      onPressEnter={() => {
-                        setIsSearchBoxVisible(false);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          setIsSearchBoxVisible(false);
-                        }
-                      }}
-                    />
-                    <span className="enter_search">
-                      Enter to search
-                      <COMMS_SVGS.SearchEnterKey />
-                    </span>
-                  </div>
-                ) : (
-                  <span className="searchIcon">
-                    <COMMS_SVGS.Search
-                      className="searchIcon__svg"
-                      style={{
-                        cursor: 'pointer',
-                        width: '20px',
-                        height: '20px',
-                      }}
-                      onClick={toggleSearchBox}
-                    />
-                  </span>
-                )}
-              </div>
-              {searchQuery && (
-                <div className="search-results">
-                  <p>
-                    {filteredResults.length} result(s) found for "{searchQuery}"
-                  </p>
-                  <ul>
-                    {filteredResults.map((item) => (
-                      <li key={item.id} className="result-item">
-                        <span>{item.title}</span>
-                        {/* <span>₹{item.price}</span> */}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="microphone">
-                {isMicrophonePopupVisible ? (
-                  <div className="microphone-popup">
-                    <div className="microphone-popup-content">
-                      <div className="left">
-                        <span style={theme.fontConfig.semiBold}>Speak Now</span>
-                      </div>
-                      <div className="middle">
-                        <span className="speakerImg">
-                          <COMMS_SVGS.MicrophoneIcon
-                            style={{ width: '48px', height: '48px' }}
-                          />
-                        </span>
-                        <span style={theme.fontConfig.semiBold}>
-                          Listening...
-                        </span>
-                      </div>
-                      <div className="right" onClick={closeMicrophonePopup}>
-                        <COMMS_SVGS.CloseCross
-                          style={{
-                            cursor: 'pointer',
-                            width: '16px',
-                            height: '16px',
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <span className="microphoneIcon">
-                    <COMMS_SVGS.Microphone
-                      style={{
-                        cursor: 'pointer',
-                        width: '24px',
-                        height: '24px',
-                      }}
-                      onClick={toggleMicrophonePopup}
-                    />
-                  </span>
-                )}
-              </div>
-              <div className="addimage">
-                {/* <COMMS_SVGS.AddImage
-                                style={{ cursor: 'pointer', width: '24px', height: '24px' }}
-                            /> */}
-                <div
-                  className={`addimage-container ${
-                    isDropdownVisible ? 'active' : ''
-                  }`}
-                  ref={dropdownRef}
-                >
-                  <COMMS_SVGS.AddImage
-                    style={{
-                      cursor: 'pointer',
-                      width: '24px',
-                      height: '24px',
-                      backgroundColor: isDropdownVisible
-                        ? '#EBF6FD'
-                        : 'transparent',
-                    }}
-                    onClick={handleDropdownToggle}
-                  />
-                  {isDropdownVisible && (
-                    <div className="dropdown">
-                      <div
-                        className="dropdown-item"
-                        onMouseOver={(e) =>
-                          (e.currentTarget.style.backgroundColor = '#EBF6FD')
-                        }
-                        onMouseOut={(e) =>
-                          (e.currentTarget.style.backgroundColor =
-                            'transparent')
-                        }
-                        onClick={() => console.log('Upload Image Clicked')}
-                      >
-                        <COMMS_SVGS.ImageUploadIcon
-                          style={{ marginRight: '8px' }}
-                        />
-                        Upload Image
-                      </div>
-                      <div
-                        className="dropdown-item"
-                        onMouseOver={(e) =>
-                          (e.currentTarget.style.backgroundColor = '#EBF6FD')
-                        }
-                        onMouseOut={(e) =>
-                          (e.currentTarget.style.backgroundColor =
-                            'transparent')
-                        }
-                        onClick={() => console.log('Upload File Clicked')}
-                      >
-                        <COMMS_SVGS.ImageFileIcon
-                          style={{ marginRight: '8px' }}
-                        />
-                        Upload File
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-              {/* <div className="cart">
-                            <COMMS_SVGS.Cart
-                                style={{ cursor: 'pointer', width: '24px', height: '24px' }}
-                            />
-                            <span className="cart_count" style={theme.fontConfig.bold}>{cartItems.length}</span>
-                        </div> */}
-              <div className="keyboard">
-                <COMMS_SVGS.Keyboard
-                  style={{ cursor: 'pointer', width: '24px', height: '24px' }}
-                />
-              </div>
-              <div className="close">
-                <COMMS_SVGS.CloseCross
-                  // color={colors.gray.primary}
-                  onClick={onCloseDrawer}
-                  style={{ cursor: 'pointer' }}
-                />
-              </div>
-            </div>
-          )}
-        </div>
+        <CampaignCreateOrderHeader
+          tabs={tabs}
+          tab={tab}
+          setTab={setTab}
+          isSearchBoxVisible={isSearchBoxVisible}
+          searchQuery={searchQuery}
+          handleSearchInputChange={handleSearchInputChange}
+          setIsSearchBoxVisible={setIsSearchBoxVisible}
+          toggleSearchBox={toggleSearchBox}
+          filteredResults={filteredResults}
+          isMicrophonePopupVisible={isMicrophonePopupVisible}
+          closeMicrophonePopup={closeMicrophonePopup}
+          toggleMicrophonePopup={toggleMicrophonePopup}
+          isDropdownVisible={isDropdownVisible}
+          dropdownRef={dropdownRef}
+          handleDropdownToggle={handleDropdownToggle}
+          inputRef={inputRef}
+          onCloseDrawer={onCloseDrawer}
+        />
         <div className="divider" />
         {tab === 0 ? (
           <CreateOrderWorkbook />
@@ -585,7 +351,7 @@ export const CampaignCreateOrder: React.FC = () => {
                 left={['tabs']}
                 right={tab === 2 ? ['pagination'] : []}
                 filter={{}}
-                heading={{ text: campaignName }}
+                heading={{ text: campaignName || '' }}
                 pagination={{
                   startRecord: fetchProductsResponse?.data?.startRecord || 1,
                   endRecord: fetchProductsResponse?.data?.endRecord || 0,
@@ -605,178 +371,19 @@ export const CampaignCreateOrder: React.FC = () => {
               />
               {/* <span className="dhamakaSale"> <COMMS_SVGS.CampaignSaleIcon /> {campaignName}</span> */}
             </div>
-
-            <div style={{ width: '100%', height: '100%', overflow: 'auto' }}>
-              <div className="createOrderList">
-                <table className="order-table" style={theme.fontConfig.regular}>
-                  <thead style={theme.fontConfig.bold}>
-                    <tr>
-                      <th>Product Title</th>
-                      <th>Price</th>
-                      <th style={{ paddingLeft: 28 }}>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody onKeyDown={handleKeyDown}>
-                    {filteredResults.map((product, index) => (
-                      <tr
-                        key={product.id}
-                        ref={(el) => (tableRefs.current[index] = el)}
-                        tabIndex={0}
-                        onKeyDown={handleKeyDown}
-                        className={activeRow === index ? 'active-row' : ''}
-                      >
-                        <td>
-                          <div className="product-info">
-                            <span className="product-image">
-                              <COMMS_SVGS.ProductImage />
-                            </span>
-                            <div className="product-content-section">
-                              <div
-                                className="product-title"
-                                style={theme.fontConfig.semiBold}
-                              >
-                                {product.title}
-                              </div>
-                              <div className="product-category-section">
-                                {product.category.map((cat, index) => {
-                                  const { backgroundColor, color } =
-                                    getCategoryStyles(cat);
-                                  return (
-                                    <span
-                                      className="product-category"
-                                      key={index}
-                                      style={{
-                                        backgroundColor,
-                                        color,
-                                        marginRight: '5px',
-                                      }}
-                                    >
-                                      {cat}
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                              <div className="product-offer">
-                                {product.offer ? (
-                                  <>
-                                    <COMMS_SVGS.FreeOffer />
-                                    <span className="offer">
-                                      {product.offer}
-                                    </span>
-                                  </>
-                                ) : product.discount ? (
-                                  <>
-                                    <COMMS_SVGS.DiscountOffer />
-                                    <span className="discount">
-                                      {product.discount}
-                                    </span>
-                                  </>
-                                ) : null}
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                        <td
-                          className="product-price"
-                          style={theme.fontConfig.semiBold}
-                        >
-                          ₹{product.price}
-                        </td>
-                        <td className="product-action">
-                          {!cartItems.find((item) => item.id === product.id) ? (
-                            <button
-                              onClick={() => handleAddToCart(product)}
-                              className="add-to-cart-btn"
-                              style={theme.fontConfig.semiBold}
-                            >
-                              Add to Cart
-                              <span className="carticon">
-                                {activeRow === index ? (
-                                  <COMMS_SVGS.Rightarrow />
-                                ) : (
-                                  <COMMS_SVGS.RightArrowCart />
-                                )}
-                              </span>
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => handleRemoveFromCart(product)}
-                              className="add-to-cart-btn"
-                              style={theme.fontConfig.semiBold}
-                            >
-                              Remove
-                              <span className="carticon">
-                                <COMMS_SVGS.DeleteIcon />
-                              </span>
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div className="footer-container" style={theme.fontConfig.regular}>
-              <div className="footerLeftContent">
-                <div className="sku">
-                  <span className="title">SKUs</span>
-                  <span className="count">{cartItems.length}</span>
-                </div>
-                <div className="items">
-                  <span className="title">Items</span>
-                  <span className="count">{cartItems.length}</span>
-                </div>
-                <div className="hline">|</div>
-                <div className="totalOrderValue">
-                  <span className="title">Total Order Value</span>
-                  <span className="value">
-                    ₹{' '}
-                    {cartItems.reduce((acc, product) => acc + product.price, 0)}
-                  </span>
-                </div>
-                <div className="minus">-</div>
-                <div className="schemeSaving">
-                  <span className="title">Scheme Savings</span>
-                  <span className="value">
-                    ₹ 0
-                    <span
-                      className="discount"
-                      style={theme.fontConfig.semiBold}
-                    >
-                      <COMMS_SVGS.AddIcon />
-                      Discount
-                    </span>
-                  </span>
-                </div>
-                <div className="equal">=</div>
-                <div className="netOrderValue">
-                  <span className="title">Net Order Value</span>
-                  <span className="value">
-                    ₹{' '}
-                    {cartItems.reduce((acc, product) => acc + product.price, 0)}{' '}
-                    <COMMS_SVGS.InfoIconValue />
-                  </span>
-                </div>
-                <div className="hline">|</div>
-              </div>
-              <ZoButton
-                onClick={() =>
-                  checkout({
-                    sellerWorkspaceId: selectedPrincipal?.sellerId,
-                    customerId: currentChannel?.customerId || '',
-                    poFileIds: poFileIds.map((id) => id.toString()),
-                  })
-                }
-                type="submit"
-                size="medium"
-                variant="primary"
-                label="Place Order"
-                disabled={poFileIds.length === 0}
-              />
-            </div>
+            <CampaignCreateOrderTable
+              filteredResults={filteredResults}
+              handleKeyDown={handleKeyDown}
+              tableRefs={tableRefs}
+              activeRow={activeRow}
+              getCategoryStyles={getCategoryStyles}
+              cartItems={cartItems}
+              handleAddToCart={handleAddToCart}
+              handleRemoveFromCart={handleRemoveFromCart}
+            />
           </>
         )}
+        <CampaignCreateOrderFooter onCheckout={onCheckout} />
       </div>
     </DrawerWrapper>
   );

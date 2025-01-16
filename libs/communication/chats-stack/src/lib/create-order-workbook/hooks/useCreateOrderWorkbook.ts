@@ -1,32 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Product,
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
+  useGetCfaProductsListMutation,
   useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { useCart } from '@zonofi/seller-utilities';
-
-interface RowItem {
-  productTitle: string;
-  price: any;
-  discount: any;
-  qty: number;
-  total: any;
-  action: any;
-  productVariantId: any;
-  orderId: number;
-  isLoading: boolean;
-}
+import { RowItem } from '../model';
 
 export const useCreateOrderWorkbook = () => {
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
 
-  const [showKeys, setShowKeys] = useState(false);
+  const [showKeys, setShowKeys] = useState(true);
   const [searchKey, setSearchKey] = useState('');
   const [activeCell, setActiveCell] = useState<number>(1);
   const [activeRow, setActiveRow] = useState<number>(0);
@@ -34,18 +26,15 @@ export const useCreateOrderWorkbook = () => {
   const {
     callCartAPI,
     productsInCart,
-    // setProductsInCart,
     cartAPIResponse,
-    // cartSummaryAPIResponse,
-    // onIncrement,
-    // onDecrement,
     onDelete,
     onChangeQuantity,
     editOrderResponse,
   } = useCart();
 
   const [listProductsAPI, listProductsAPIResponse] =
-    useGetProductsListMutation();
+    useGetCfaProductsListMutation();
+
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
 
@@ -67,7 +56,10 @@ export const useCreateOrderWorkbook = () => {
     if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       await addToCartAPI({
         body: {
-          customerId: currentChannel?.customerId || '',
+          customerId:
+            currentChannel?.customerId ||
+            'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
+            '',
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
           lines: [
@@ -110,7 +102,10 @@ export const useCreateOrderWorkbook = () => {
             setSearchKey('');
             callCartAPI({
               workspaceId,
-              customerId: currentChannel?.customerId || '',
+              customerId:
+                currentChannel?.customerId ||
+                'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
+                '',
               sellerWorkspaceId: workspaceId,
             });
           }
@@ -125,7 +120,11 @@ export const useCreateOrderWorkbook = () => {
       productVariantId: selectedProduct?.productVariantId,
       orderId: selectedProduct?.orderId,
     };
-    onDelete(selectedLine, workspaceId, currentChannel?.customerId || '');
+    onDelete(
+      selectedLine,
+      workspaceId,
+      currentChannel?.customerId || 'd1d4790b-dbfd-4880-9247-6eac949286c1' || ''
+    );
   };
 
   const onProductTitleChange = (
@@ -171,6 +170,11 @@ export const useCreateOrderWorkbook = () => {
       setActiveRow(nextIndex);
     } else if (onKeyDownEvent.key === 'ArrowDown') {
       onKeyDownEvent.preventDefault();
+      if (isDropdownOpen(rowIndex)) {
+        console.log('dropdown is open');
+        dropdownRef?.current?.focus();
+        return;
+      }
       if (activeRow === dataRows?.length - 1) {
         return;
       }
@@ -192,25 +196,45 @@ export const useCreateOrderWorkbook = () => {
         selectedLine,
         newQty,
         workspaceId,
-        currentChannel?.customerId || ''
+        currentChannel?.customerId ||
+          'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
+          ''
       );
+    } else if (onKeyDownEvent.key === 'Delete') {
+      onDeleteProduct(rowIndex);
     }
   };
 
   const onPressEnter = () => {};
+
+  const isDropdownOpen = useCallback(
+    (rowIndex: number) => {
+      return (
+        activeCell === 1 && activeRow === rowIndex && searchKey?.length !== 0
+      );
+    },
+    [activeCell, activeRow, searchKey]
+  );
 
   useEffect(() => {
     if (searchKey?.length !== 0) {
       listProductsAPI({
         workspaceId,
         params: {
-          customerId: currentChannel?.customerId || '',
+          customerId:
+            currentChannel?.customerId ||
+            'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
+            '',
           pageNo: 1,
           pageSize: 40,
         },
         body: {
           searchKey: searchKey,
           sortDirection: 'ASC',
+          customerId:
+            currentChannel?.customerId ||
+            'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
+            '',
         },
       });
     }
@@ -238,7 +262,10 @@ export const useCreateOrderWorkbook = () => {
     if (workspaceId) {
       callCartAPI({
         workspaceId,
-        customerId: currentChannel?.customerId || '',
+        customerId:
+          currentChannel?.customerId ||
+          'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
+          '',
         sellerWorkspaceId: workspaceId,
       });
     }
@@ -282,7 +309,10 @@ export const useCreateOrderWorkbook = () => {
     if (editOrderResponse?.isSuccess) {
       callCartAPI({
         workspaceId,
-        customerId: currentChannel?.customerId || '',
+        customerId:
+          currentChannel?.customerId ||
+          'd1d4790b-dbfd-4880-9247-6eac949286c1' ||
+          '',
         sellerWorkspaceId: workspaceId,
       });
     }
@@ -338,5 +368,7 @@ export const useCreateOrderWorkbook = () => {
     onProductTitleChange,
     onQtyChange,
     cartAPIResponse,
+    dropdownRef,
+    isDropdownOpen,
   };
 };
