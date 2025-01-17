@@ -1,11 +1,10 @@
+import * as path from 'path';
 import SquirrelEvents from './app/events/squirrel.events';
 import ElectronEvents from './app/events/electron.events';
 import UpdateEvents from './app/events/update.events';
-import { app, BrowserWindow, Tray, Menu } from 'electron';
+import { app, BrowserWindow } from 'electron';
 import App from './app/app';
 import AutoLaunch from 'auto-launch';
-
-let tray: Tray;
 
 export default class Main {
   static initialize() {
@@ -30,42 +29,10 @@ export default class Main {
     });
   }
 
-  static createTray() {
-    tray = new Tray('../assets/favicon.png'); 
-    const contextMenu = Menu.buildFromTemplate([
-      {
-        label: 'Show App',
-        click: () => {
-          if (App.mainWindow) {
-            App.mainWindow.show();
-          }
-        },
-      },
-      {
-        label: 'Quit',
-        click: () => {
-          app.quit();
-        },
-      },
-    ]);
-
-    tray.setToolTip('Zosync App');
-    tray.setContextMenu(contextMenu);
-
-    tray.on('click', () => {
-      if (App.mainWindow) {
-        App.mainWindow.show();
-      }
-    });
-  }
-
   static bootstrapApp() {
     App.main(app, BrowserWindow);
 
     App.application.on('ready', () => {
-      this.createTray();
-
-      // Prevent quitting on non-macOS platforms when all windows are closed
       App.application.on('window-all-closed', () => {
         if (process.platform !== 'darwin') {
           // Do nothing and keep the app running in the background
@@ -74,7 +41,7 @@ export default class Main {
 
       App.application.on('activate', () => {
         if (!App.mainWindow) {
-          App.main(app, BrowserWindow); // Recreate the main window if necessary
+          App.main(app, BrowserWindow);
         } else {
           App.mainWindow.show();
         }

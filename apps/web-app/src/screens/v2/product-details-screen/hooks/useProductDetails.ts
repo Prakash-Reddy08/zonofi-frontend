@@ -76,7 +76,7 @@ export const useProductDetails = () => {
     onChangeQuantity,
     editOrderResponse,
   } = useCart();
-
+  const [isMoqError, setIsMoqError] = useState(false);
   const [getProductDetails, getProductDetailsResponse] =
     useGetProductDetailsMutation();
   const [fetchOrderDetailsAPI, fetchOrderDetailAPIResponse] =
@@ -122,7 +122,14 @@ export const useProductDetails = () => {
   const isLoading = useMemo(() => {
     return addToCartAPIResponse?.isLoading || editOrderResponse?.isLoading;
   }, [addToCartAPIResponse, editOrderResponse]);
-
+  useEffect(() => {
+    if (editOrderResponse.isError) {
+      setIsMoqError(true);
+      setTimeout(() => {
+        setIsMoqError(false);
+      }, 2000);
+    }
+  }, [editOrderResponse]);
   useEffect(() => {
     if (productVariantId) {
       getProductDetails({
@@ -295,5 +302,6 @@ export const useProductDetails = () => {
     totalCartItems: cartSummaryAPIResponse?.data?.totalSKUCount,
     hidePrice,
     addedToCart,
+    isMoqError,
   };
 };

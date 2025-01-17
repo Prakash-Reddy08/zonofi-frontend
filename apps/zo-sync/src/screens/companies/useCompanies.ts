@@ -88,6 +88,14 @@ export const useCompanies = () => {
             'Raw API Response for getActiveCompanies:',
             activeCompaniesResponse
           );
+          console.log(
+            'Raw API Response for getActiveCompanies:',
+            tallyCompaniesRequestPayload
+          );
+          console.log(
+            'Raw API Response for getActiveCompanies:',
+            tallyActiveCompanyRequestPayload
+          );
 
           const parser = new DOMParser();
           const companiesXml = parser.parseFromString(
@@ -185,6 +193,14 @@ export const useCompanies = () => {
         console.log(
           'Raw API Response for getActiveCompanies:',
           activeCompaniesResponse
+        );
+        console.log(
+          'Raw API Response for getActiveCompanies:',
+          tallyCompaniesRequestPayload
+        );
+        console.log(
+          'Raw API Response for getActiveCompanies:',
+          tallyActiveCompanyRequestPayload
         );
 
         const parser = new DOMParser();

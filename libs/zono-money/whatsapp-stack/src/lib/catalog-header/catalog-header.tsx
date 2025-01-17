@@ -42,7 +42,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   listView,
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
-
+  const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
   if (showSearch) {
     return (
       <div className="catalog-header-search font-primary">
@@ -86,67 +86,60 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
 
   return (
     <div className="catalog-header font-primary">
-      {fromSource ? (
-        <div className="catalog-header-back" onClick={backToCart}>
-          <img src={SVGS.LeftArrowBlack} alt="back" />
-          <span className=" font-primary-semibold">
-            Back to {fromSource === 'order' ? 'Order' : 'Cart'}
-          </span>
-        </div>
-      ) : (
-        <div className="catalog-header-contents">
-          {fromSource ? (
-            <div className="catalog-header-back" onClick={backToCart}>
-              <img src={SVGS.LeftArrowBlack} alt="back" />
-              <span className=" font-primary-semibold">
-                Back to {fromSource === 'order' ? 'Order' : 'Cart'}
+      <div className="catalog-header-contents">
+        {fromSource ? (
+          <div className="catalog-header-back" onClick={backToCart}>
+            <img src={SVGS.LeftArrowBlack} alt="back" />
+            <span className=" font-primary-semibold">
+              Back to {fromSource === 'order' ? 'Order' : 'Cart'}
+            </span>
+          </div>
+        ) : (
+          <div className="catalog-header-seller">
+            <div className="catalog-header-seller-logo font-primary-semibold">
+              {getName(inviteData?.buyer?.name)}
+            </div>
+            <div className="catalog-header-seller-info">
+              <span className="catalog-header-seller-info-name font-primary-semibold">
+                {inviteData?.buyer?.name}
+              </span>
+              <span className="catalog-header-seller-info-subtitle font-primary">
+                {isCatalogue
+                  ? 'Catalogue'
+                  : isPriceList
+                  ? 'Price List'
+                  : campaignName
+                  ? campaignName
+                  : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
+                  ? 'Campaign: Book Order'
+                  : 'Campaign: Get Quote'}
               </span>
             </div>
-          ) : (
-            <div className="catalog-header-seller">
-              <div className="catalog-header-seller-logo font-primary-semibold">
-                {getName(inviteData?.buyer?.name)}
-              </div>
-              <div className="catalog-header-seller-info">
-                <span className="catalog-header-seller-info-name font-primary-semibold">
-                  {inviteData?.buyer?.name}
-                </span>
-                <span className="catalog-header-seller-info-subtitle font-primary">
-                  {isCatalogue
-                    ? 'Catalogue'
-                    : isPriceList
-                    ? 'Price List'
-                    : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
-                    ? 'Campaign: Book Order'
-                    : 'Campaign: Get Quote'}
-                </span>
-              </div>
-            </div>
-          )}
-          <div className="catalog-header-options">
-            <img
-              src={SVGS.Search}
-              alt="search"
-              onClick={() => setShowSearch(true)}
-            />
-            <img
-              src={SVGS.Camera}
-              alt="camera"
-              onClick={onOpenMediaSearch}
-              width={20}
-              height={19}
-            />
-            <img
-              src={!listView ? SVGS.GridView : SVGS.ListView}
-              alt="list-view"
-              onClick={handleView}
-            />
-            {fromSource && (
-              <img src={SVGS.Cart} alt="cart" onClick={onSuccess} />
-            )}
           </div>
+        )}
+        <div className="catalog-header-options">
+          <img
+            src={SVGS.Search}
+            alt="search"
+            onClick={() => setShowSearch(true)}
+          />
+          <img
+            src={SVGS.Camera}
+            alt="camera"
+            onClick={onOpenMediaSearch}
+            width={20}
+            height={19}
+          />
+          <img
+            src={!listView ? SVGS.GridView : SVGS.ListView}
+            alt="list-view"
+            onClick={handleView}
+          />
+          {fromSource !== 'order' && (
+            <CartIcon itemsCount={cartQuantity || 0} onCartClick={onSuccess} />
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };
