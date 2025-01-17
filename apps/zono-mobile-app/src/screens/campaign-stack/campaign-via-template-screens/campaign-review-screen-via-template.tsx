@@ -20,6 +20,7 @@ import {
 } from '@zonofi/zono-app';
 import {
   WhatsappTemplateData,
+  getBodyPartKeysData,
   getBuyerSelectedIds,
   getCampaignName,
   getCampaignType,
@@ -51,7 +52,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const selectedProductIds = useAppSelector(getSelectedIds);
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds);
   const templateCampaignType = useAppSelector(getTemplateCampaignType);
-
+  const highlightedKeysData = useAppSelector(getBodyPartKeysData);
   const publishLaterModalRef = useRef<BottomSheetModal>(null);
   const { createCampaignViaTemplate } = useNewCreateCampaignApi();
 
@@ -95,29 +96,73 @@ export const CampaignReviewScreenViaTemplate: React.FC<
 
   const onPublishLater = () => publishLaterModalRef.current?.present();
 
+  function updateTemplateWithHighlightedKeys(
+    template: WhatsappTemplateData,
+    highlightedKeysData: { key: string; label: string; value: string }[]
+  ) {
+    const bodyTextArray = highlightedKeysData.map(
+      (item) => `{{${item.label}}}`
+    );
+
+    const updatedComponents = template.components.map((component) => {
+      if (component.type === TemplateComponentTypeEnum.body) {
+        return {
+          ...component,
+          example: {
+            ...component.example,
+            body_text: [bodyTextArray],
+          },
+        };
+      }
+      return component;
+    });
+
+    return {
+      ...template,
+      components: updatedComponents,
+    };
+  }
+
+  const formatDateTime = (date: string | undefined, time: string) => {
+    const parsedDate = moment(date, 'YYYY-MM-DD');
+    const parsedTime = moment(time, ['h:mm A', 'HH:mm:ss']);
+
+    if (parsedDate.isValid() && parsedTime.isValid()) {
+      return moment(
+        `${parsedDate.format('YYYY-MM-DD')} ${parsedTime.format('HH:mm:ss')}`
+      ).format('YYYY-MM-DD HH:mm:ss');
+    }
+
+    return '';
+  };
+
   const onSchedulePress = (schedule: {
     startDate: string | undefined;
     endDate: string | undefined;
     startTime: string;
     endTime: string;
   }) => {
-    const startDate_Time = `${moment(schedule.startDate).format(
-      'YYYY-MM-DD'
-    )} ${
-      !isEmpty(schedule.startTime)
-        ? moment(schedule.startTime).format('HH:mm:ss')
-        : '00:00:00'
-    }`;
-    const endDate_Time = `${moment(schedule.endDate).format('YYYY-MM-DD')} ${
-      !isEmpty(schedule.endTime)
-        ? moment(schedule.endTime).format('HH:mm:ss')
-        : '00:00:00'
-    }`;
+    const startDate_Time = formatDateTime(
+      schedule.startDate,
+      schedule.startTime
+    );
+    const endDate_Time = formatDateTime(schedule.endDate, schedule.endTime);
+
+    const shouldUpdateTemplate = highlightedKeysData.some(
+      (item) => !isEmpty(item.label.trim()) && !isEmpty(item.value.trim())
+    );
+
+    const updatedTemplate = shouldUpdateTemplate
+      ? updateTemplateWithHighlightedKeys(
+          template as WhatsappTemplateData,
+          highlightedKeysData
+        )
+      : template;
 
     const payload = {
       mediafile,
       campaignName,
-      campaignType,
+      campaignType: upperCase(campaignType),
       productIds: selectedProductIds,
       customerIds: allSelectedCustomerIds.map(String),
       sendNow: false,
@@ -125,7 +170,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         templateCampaignType === TemplateTypeEnum.CAROUSAL
           ? 'CAROUSAL'
           : 'LIST',
-      template: template as WhatsappTemplateData,
+      template: updatedTemplate as WhatsappTemplateData,
       ctwaInfo: { facebookAd, postId },
       startDateTime: startDate_Time,
       endDateTime: endDate_Time,
@@ -140,10 +185,21 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   };
 
   const onPublishNow = () => {
+    const shouldUpdateTemplate = highlightedKeysData.some(
+      (item) => !isEmpty(item.label.trim()) && !isEmpty(item.value.trim())
+    );
+
+    const updatedTemplate = shouldUpdateTemplate
+      ? updateTemplateWithHighlightedKeys(
+          template as WhatsappTemplateData,
+          highlightedKeysData
+        )
+      : template;
+
     const payload = {
       mediafile,
       campaignName,
-      campaignType,
+      campaignType: upperCase(campaignType),
       productIds: selectedProductIds,
       customerIds: allSelectedCustomerIds.map(String),
       sendNow: true,
@@ -151,7 +207,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         templateCampaignType === TemplateTypeEnum.CAROUSAL
           ? 'CAROUSAL'
           : 'LIST',
-      template: template as WhatsappTemplateData,
+      template: updatedTemplate as WhatsappTemplateData,
       ctwaInfo: { facebookAd, postId },
     };
     console.log('onPublishNow payload-==-=-=--=<>>>', payload);
