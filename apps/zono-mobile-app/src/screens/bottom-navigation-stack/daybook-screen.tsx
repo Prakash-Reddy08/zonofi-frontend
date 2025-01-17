@@ -37,11 +37,8 @@ import {
   ListFilterKeys,
   ListInputItemOptions,
   MobileSiftScreen,
-  clearAppliedFilter,
   dispatch,
-  getAppliedFilters,
   getMobileAppliedFilterByScreen,
-  getSelectedFilterIds,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
   getWorkspaceId,
@@ -76,6 +73,13 @@ const FilterScreenMap: Record<DaybookRoutes, MobileSiftScreen | undefined> = {
   checkins: undefined,
 };
 
+const TabTitleMap: Record<DaybookRoutes, string> = {
+  orders: Strings.ORDERS,
+  invoices: Strings.INVOICES,
+  payments: Strings.PAYMENTS,
+  checkins: Strings.CHECKINS,
+};
+
 export const DayBookScreen: React.FC<
   BottomNavigationStackNavProps<'DayBookScreen'>
 > = ({ navigation, route }) => {
@@ -106,18 +110,19 @@ export const DayBookScreen: React.FC<
 
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
+  const RoutesArray: DaybookRoutes[] = isSales
+    ? SALES_ROUTES
+    : NON_SALES_ROUTES;
 
-  const daybookRoute = useMemo(() => {
-    const RoutesArray: DaybookRoutes[] = isSales
-      ? SALES_ROUTES
-      : NON_SALES_ROUTES;
-    const route = RoutesArray[currentTabIndex];
-    return route;
-  }, [currentTabIndex, isSales]);
+  const daybookRoute = useMemo(
+    () => RoutesArray[currentTabIndex],
+    [RoutesArray, currentTabIndex]
+  );
 
-  const currentFilterScreen = useMemo(() => {
-    return FilterScreenMap[daybookRoute];
-  }, [daybookRoute]);
+  const currentFilterScreen = useMemo(
+    () => FilterScreenMap[daybookRoute],
+    [daybookRoute]
+  );
 
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(currentFilterScreen as MobileSiftScreen)
@@ -227,7 +232,6 @@ export const DayBookScreen: React.FC<
   useFocusEffect(
     useCallback(() => {
       return () => {
-        dispatch(clearAppliedFilter());
         dispatch(updateSearchKey(''));
         dispatch(
           updateSelectedPrincipal({
@@ -242,69 +246,44 @@ export const DayBookScreen: React.FC<
     }, [])
   );
 
-  const navigateToOrderDetails = (orderId: string, customerId?: string) => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-      screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-      params: {
-        orderId,
-        customerId,
-        fromDaybook: true,
-      },
-    });
-  };
-
-  const FirstRoute = React.useCallback(
+  const OrdersRoute = React.useCallback(
     (props: { absoluteHeaderHeight: number }) => (
       <OrdersView
         paddingTop={props?.absoluteHeaderHeight}
-        navigate={navigateToOrderDetails}
         dateRange={dateRange}
         setDatesChanged={setDatesChanged}
         datesChanged={datesChanged}
       />
     ),
+    [dateRange, datesChanged]
+  );
+
+  const InvoicesRoute = React.useCallback(
+    (props: { absoluteHeaderHeight: number }) => (
+      <InvoiceView
+        paddingTop={props?.absoluteHeaderHeight}
+        dateRange={dateRange}
+        screen={'Daybook'}
+      />
+    ),
     [dateRange]
   );
 
-  const SecondRoute = React.useCallback(
-    (props: { absoluteHeaderHeight: number }) => {
-      if (isSales) {
-        return (
-          <CheckInsView
-            navigate={(id) => {}}
-            paddingTop={props?.absoluteHeaderHeight}
-            dateRange={dateRange}
-          />
-        );
-      } else {
-        return (
-          <InvoiceView
-            paddingTop={props?.absoluteHeaderHeight}
-            dateRange={dateRange}
-            screen={'Daybook'}
-          />
-        );
-      }
-    },
-    [isSales, dateRange]
-  );
-
-  const ThirdRoute = React.useCallback(() => {
-    return (
+  const PaymentsRoute = React.useCallback(
+    (props: { absoluteHeaderHeight: number }) => (
       <PaymentView
         dateRange={dateRange}
         datesChanged={datesChanged}
         setDatesChanged={setDatesChanged}
       />
-    );
-  }, [dateRange, datesChanged]);
+    ),
+    [dateRange, datesChanged]
+  );
 
-  const FourthRoute = React.useCallback(
+  const CheckInsRoute = React.useCallback(
     (props: { absoluteHeaderHeight: number }) => {
       return (
         <CheckInsView
-          navigate={(id) => {}}
           paddingTop={props?.absoluteHeaderHeight}
           dateRange={dateRange}
         />
@@ -313,48 +292,43 @@ export const DayBookScreen: React.FC<
     [dateRange]
   );
 
-  const renderScene = React.useMemo(() => {
-    let tempScene: any;
-    const commonRoutes = {
-      first: FirstRoute,
-      second: SecondRoute,
-    };
+  const routeKeys = useMemo(() => ['first', 'second', 'third', 'fourth'], []);
+  const RouteComponentMap: Record<
+    DaybookRoutes,
+    (props: { absoluteHeaderHeight: number }) => JSX.Element
+  > = useMemo(
+    () => ({
+      orders: OrdersRoute,
+      invoices: InvoicesRoute,
+      payments: PaymentsRoute,
+      checkins: CheckInsRoute,
+    }),
+    [CheckInsRoute, InvoicesRoute, OrdersRoute, PaymentsRoute]
+  );
+  const scenelist: Route[] = useMemo(() => {
+    const routeList: Route[] = [];
+    RoutesArray.forEach((value, index) => {
+      const item: Route = { key: routeKeys[index], title: TabTitleMap[value] };
+      routeList.push(item);
+    });
+    return routeList;
+  }, [RoutesArray, routeKeys]);
 
-    if (isSales) {
-      tempScene = SceneMap({
-        ...commonRoutes,
-      });
-    } else {
-      tempScene = SceneMap({
-        ...commonRoutes,
-        third: ThirdRoute,
-        fourth: FourthRoute,
-      });
-    }
-    return tempScene;
-  }, [isSales, FirstRoute, SecondRoute, ThirdRoute, FourthRoute]);
-
-  const salesSceneList: Route[] = React.useMemo(() => {
-    let tempRouteList: Route[] = [{ key: 'first', title: Strings.ORDERS }];
-    if (isSales) {
-      tempRouteList = [
-        ...tempRouteList,
-        { key: 'second', title: Strings.CHECKINS },
-      ];
-    } else {
-      tempRouteList = [
-        ...tempRouteList,
-        { key: 'second', title: Strings.INVOICES },
-        { key: 'third', title: Strings.PAYMENTS },
-        { key: 'fourth', title: Strings.CHECKINS },
-      ];
-    }
-    return tempRouteList;
-  }, [isSales]);
+  const renderScene = useMemo(() => {
+    const scenes: {
+      [key: string]: (props: { absoluteHeaderHeight: number }) => JSX.Element;
+    } = {};
+    RoutesArray.forEach((value, index) => {
+      const key = routeKeys[index];
+      const route = RouteComponentMap[value];
+      scenes[key] = route;
+    });
+    return SceneMap(scenes);
+  }, [RouteComponentMap, RoutesArray, routeKeys]);
 
   const shouldShow =
     (isSales && currentTabIndex === 0) ||
-    (!isSales && currentTabIndex !== salesSceneList.length - 1);
+    (!isSales && currentTabIndex !== scenelist.length - 1);
 
   const appliedFilterComponent = useCallback(() => {
     return currentFilterScreen ? (
@@ -390,7 +364,7 @@ export const DayBookScreen: React.FC<
     <View style={{ flex: 1 }}>
       <TabView
         currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
-        SceneList={salesSceneList}
+        SceneList={scenelist}
         renderScene={renderScene}
         initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{

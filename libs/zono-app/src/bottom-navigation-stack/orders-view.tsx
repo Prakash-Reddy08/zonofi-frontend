@@ -1,4 +1,8 @@
-import { useFocusEffect, useRoute } from '@react-navigation/native';
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
   clearAppliedFilter,
@@ -32,8 +36,8 @@ import { colors, globalStyles } from '../styles';
 import { DateRangeInString } from '../types';
 import { LatestOrderCard } from './latest-order-card';
 import { getSelectedMobileFilterIds } from '../smart-filter';
+
 interface OrdersViewProps {
-  navigate: (orderId: string, customerId?: string) => void;
   dateRange: DateRangeInString;
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;
@@ -41,12 +45,12 @@ interface OrdersViewProps {
 }
 
 export const OrdersView: React.FC<OrdersViewProps> = ({
-  navigate,
   dateRange,
   datesChanged,
   setDatesChanged,
   paddingTop = 0,
 }) => {
+  const navigation = useNavigation();
   const [refreshing, setRefreshing] = React.useState(false);
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -217,18 +221,33 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     }, [])
   );
 
+  const navigateToOrderDetails = useCallback(
+    (orderId: string, customerId?: string) => {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+        params: {
+          orderId,
+          customerId,
+          fromDaybook: true,
+        },
+      });
+    },
+    [navigation]
+  );
+
   const renderItem = React.useCallback(
     ({ item }: { item: OrderData }) => {
       return (
         <LatestOrderCard
           orderItem={item}
-          onPress={navigate}
+          onPress={navigateToOrderDetails}
           isLatest={false}
           containerStyles={[globalStyles.pV12, globalStyles.mV4]}
         />
       );
     },
-    [navigate]
+    [navigateToOrderDetails]
   );
 
   return pageNo === 1 && config?.loading ? (

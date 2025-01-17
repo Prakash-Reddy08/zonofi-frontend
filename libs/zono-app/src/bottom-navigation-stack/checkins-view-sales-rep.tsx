@@ -26,7 +26,6 @@ import { useCustomerCheckinList } from '../hooks';
 import { getCalculatedAmount } from '@zonofi/common';
 
 interface CheckInsViewProps {
-  navigate: (id: string) => void;
   paddingTop?: number;
   headerTransparentOnScroll?: RNAnimated.Value;
   dateRange?: DateRangeInString;
@@ -35,7 +34,6 @@ interface CheckInsViewProps {
 const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
 
 export const CheckInsView: React.FC<CheckInsViewProps> = ({
-  navigate,
   paddingTop = 4,
   headerTransparentOnScroll,
   dateRange,

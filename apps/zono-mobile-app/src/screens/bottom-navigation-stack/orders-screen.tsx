@@ -231,7 +231,6 @@ export const OrdersScreen: React.FC<
           openFilters={handleAppliedFilterPress}
         />
         <OrdersView
-          navigate={navigateToOrderDetails}
           dateRange={dateRange}
           datesChanged={datesChanged}
           setDatesChanged={setDatesChanged}
