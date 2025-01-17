@@ -280,6 +280,7 @@ export const ScheduleCampaignModal = forwardRef(
               minutes={new Date().getMinutes()}
               confirmLabel="apply"
               animationType="slide"
+              minutesInterval={30}
             />
           </View>
         </BottomSheetView>
