@@ -22,17 +22,14 @@ export const Settings: React.FC = () => {
   const getSettingsConfig = useAppSelector(getSettingsPreference);
   const selectedErpType = useAppSelector(getSelectedErpType);
   const workspaceId = useAppSelector(getWorkspaceId);
-  console.log('work', workspaceId);
   const companyCode = useAppSelector(getWorkspace)?.code;
   const [loading, setLoading] = useState<boolean>(false);
   const [status, setStatus] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
-  const [erpFileUploadAPI, erpFileUploadAPIResponse] =
-    useErpFileUploadMutation();
+  const [erpFileUploadAPI, erpFileUploadAPIResponse] = useErpFileUploadMutation();
   const [productCustomerAlterId, setProductCustomerAlterId] = useState(null);
   const [vouchersAlterId, setVouchersAlterId] = useState(null);
-  const [erpColumnMapping, resErpColumnMapping] =
-    useGetErpColumnMappingMutation();
+  const [erpColumnMapping] =useGetErpColumnMappingMutation();
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [Mapped, setMapped] = useState(false);
 
@@ -46,7 +43,6 @@ export const Settings: React.FC = () => {
   });
   const [isSaved, setIsSaved] = useState(false);
   const [isChanged, setChanged] = useState(false);
-  const [isConfigChecked, setConfigChecked] = useState(false);
   const [isFirstTime, setIsFirstTime] = useState(true);
 
   useEffect(() => {
@@ -167,10 +163,6 @@ export const Settings: React.FC = () => {
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
           frequency: pref?.settings?.frequency,
-          scheduler: {
-            type: undefined,
-            frequenncy: undefined,
-          },
         })
       );
     });
