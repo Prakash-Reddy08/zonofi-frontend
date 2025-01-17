@@ -16,6 +16,7 @@ export interface campaignState {
     type: string;
   } | null;
   templateData: WhatsappTemplateData | null;
+  campaignName: string;
 }
 
 export const initialcampaignState: campaignState = {
@@ -27,6 +28,7 @@ export const initialcampaignState: campaignState = {
   campaignType: '',
   mediafile: null,
   templateData: null,
+  campaignName: '',
 };
 
 const CAMPAIGN_FEATURE_KEY = 'campaign';
@@ -80,15 +82,22 @@ export const campaignSlice = createSlice({
           type: string;
         } | null;
         campaignType?: string;
+        campaignName?: string;
       }>
     ) {
-      const { bodyPartKeysData, ctwaInfo, mediafile, campaignType } =
-        action.payload;
+      const {
+        bodyPartKeysData,
+        ctwaInfo,
+        mediafile,
+        campaignType,
+        campaignName,
+      } = action.payload;
 
       state.bodyPartKeysData = defaultTo(bodyPartKeysData, []);
       state.ctwaInfo = defaultTo(ctwaInfo, {});
       state.mediafile = defaultTo(mediafile, null);
       state.campaignType = defaultTo(campaignType, '');
+      state.campaignName = defaultTo(campaignName, '');
     },
     updateTemplateData(state, action: PayloadAction<WhatsappTemplateData>) {
       state.templateData = action.payload;
@@ -143,6 +152,11 @@ export const getMediafile = createSelector(
 export const getCampaignType = createSelector(
   getcampaignState,
   (state) => state.campaignType
+);
+
+export const getCampaignName = createSelector(
+  getcampaignState,
+  (state) => state.campaignName
 );
 
 export const getTemplateData = createSelector(

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, View } from 'react-native';
+import { Keyboard, TextInput, View } from 'react-native';
 import {
   dispatch,
   showToast,
@@ -11,17 +11,16 @@ import {
   updateTemplateCampaignData,
 } from '@zonofi/seller-rtk-store';
 import {
-  Text,
   colors,
   Strings,
   globalStyles,
-  ACTUAL_WIDTH,
   ZONOAPPROUTES,
   GradientButton,
   HeaderWithSteps,
   useGetHeaderText,
-  AnimatedTextInput,
+  CampaignNameCard,
   InputKeyboardType,
+  CustomMessageCard,
   CreateCampaignType,
   AnimatedTextInputRef,
   CampaignTrackingCTWA,
@@ -30,7 +29,7 @@ import {
   TemplateComponentTypeEnum,
   CampaignHighlightOptionModal,
 } from '@zonofi/zono-app';
-import { isEmpty } from 'lodash';
+import { isEmpty, upperCase } from 'lodash';
 import { valueRequired } from '@zonofi/common';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -82,7 +81,8 @@ export const CreateCampaignViaTemplate: React.FC<
   const { channelName } = channel || {};
   const bodyPartKeysData = useAppSelector(getBodyPartKeysData);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
-  const inputRef = useRef<AnimatedTextInputRef>(null);
+  const customInputRef = useRef<AnimatedTextInputRef>(null);
+  const textInputRef = useRef<TextInput>(null);
 
   const subHeaderText = useGetHeaderText().subHeaderText;
 
@@ -99,12 +99,14 @@ export const CreateCampaignViaTemplate: React.FC<
     mediafile: { path: string; type: string } | null;
     isEnabled: boolean;
     customMessageModal: boolean;
+    campaignName: string;
   }>({
     highlightedOptionsModal: false,
     selectedHighlightedKey: '',
     mediafile: null,
     isEnabled: false,
     customMessageModal: false,
+    campaignName: '',
   });
 
   useEffect(() => {
@@ -314,6 +316,7 @@ export const CreateCampaignViaTemplate: React.FC<
         ctwaInfo,
         mediafile: states.mediafile,
         campaignType: selectedCampaignType,
+        campaignName: states.campaignName,
       })
     );
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN);
@@ -326,8 +329,21 @@ export const CreateCampaignViaTemplate: React.FC<
     const hasEmptyCtwaInfo = states.isEnabled
       ? isEmpty(ctwaInfo.facebookAd) || isEmpty(ctwaInfo.postId)
       : false;
-    return !states.mediafile || hasEmptyBodyPartValues || hasEmptyCtwaInfo;
-  }, [states.mediafile, bodyPartKeysData, states.isEnabled, ctwaInfo]);
+
+    return (
+      !states.campaignName ||
+      !states.mediafile ||
+      hasEmptyBodyPartValues ||
+      hasEmptyCtwaInfo ||
+      states.campaignName.length < 3
+    );
+  }, [
+    states.campaignName,
+    states.mediafile,
+    bodyPartKeysData,
+    states.isEnabled,
+    ctwaInfo,
+  ]);
 
   return (
     <View
@@ -355,27 +371,23 @@ export const CreateCampaignViaTemplate: React.FC<
         <View
           style={[globalStyles.pH16, globalStyles.pT14, globalStyles.pB100]}
         >
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold10,
-              globalStyles.letterSpaceOneAndtwoTenth,
-              { color: colors['lightTheme'].secondaryBlack },
-            ]}
-          >
-            {Strings.CAMPAIGN_DETAILS}
-          </Text>
-
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              globalStyles.lineHeight14,
-              globalStyles.mT8,
-              globalStyles.mB12,
-              { color: colors['lightTheme'].darkGrey },
-            ]}
-          >
-            {`${Strings.ACCEPTED_FILE} ${Strings.ADD_TEXT_IN_PLACEHOLDER}`}
-          </Text>
+          {/* Campaign Name */}
+          <CampaignNameCard
+            title={`${upperCase(Strings.CAMPAIGN_NAME)}*`}
+            inputRef={textInputRef}
+            value={states.campaignName}
+            placeholderName={Strings.CAMPAIGN_NAME}
+            onChangeText={(text) =>
+              setStates((prevState) => ({
+                ...prevState,
+                campaignName: text,
+              }))
+            }
+            showError={
+              states.campaignName.length >= 1 && states.campaignName.length < 3
+            }
+            errorMessage={Strings.CAMPAIGN_NAME_ERROR}
+          />
 
           {/* Campaign details */}
           <CampaignTemplateBuilder
@@ -423,40 +435,19 @@ export const CreateCampaignViaTemplate: React.FC<
       </KeyboardAwareScrollView>
       {states.customMessageModal && (
         <View style={[globalStyles.posAbsolute, globalStyles.posBottom0]}>
-          <View
-            style={[
-              globalStyles.p20,
-              {
-                backgroundColor: colors['lightTheme'].white,
-                width: ACTUAL_WIDTH,
-              },
-            ]}
-          >
-            <AnimatedTextInput
-              ref={inputRef}
-              value={''}
-              label={` Custom Message * `}
-              onChangeText={onCustomMessageChange}
-              prefix={states.selectedHighlightedKey}
-              textInputheight={50}
-              containerStyle={[
-                globalStyles.width100,
-                globalStyles.alignSelfCenter,
-                globalStyles.height50,
-              ]}
-              labelText={globalStyles.ttHovesMedium14.fontFamily}
-              bordercolor={colors['lightTheme'].textSecondary}
-              labeltextColor={colors['lightTheme'].textSecondary}
-              textFontStyle={globalStyles.ttHovesMedium16}
-              onSubmitEditing={() =>
-                setStates((prevState) => ({
-                  ...prevState,
-                  customMessageModal: true,
-                }))
-              }
-              autofocus={true}
-            />
-          </View>
+          <CustomMessageCard
+            inputRef={customInputRef}
+            value={''}
+            label={` Custom Message * `}
+            onChangeText={onCustomMessageChange}
+            prefix={states.selectedHighlightedKey}
+            onSubmitEditing={() =>
+              setStates((prevState) => ({
+                ...prevState,
+                customMessageModal: true,
+              }))
+            }
+          />
         </View>
       )}
       {!states.customMessageModal && (

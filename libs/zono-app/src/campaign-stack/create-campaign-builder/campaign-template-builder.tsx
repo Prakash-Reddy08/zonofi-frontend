@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { MediaFile } from '../../types';
 import { isEmpty, isNull } from 'lodash';
 import { TemplateTypeEnum } from '../helper';
-import { UploadFileView } from '../../common';
+import { UploadFileView, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { DocumentView } from '../../seller-action-stack';
 import { TemplateComponent } from '@zonofi/seller-rtk-store';
@@ -30,52 +30,75 @@ export const CampaignTemplateBuilder: React.FC<
   templateType,
 }) => {
   return (
-    <View style={[globalStyles.borderRd12]}>
-      <View
+    <>
+      <Text
         style={[
-          globalStyles.borderRd12,
-          { backgroundColor: colors['lightTheme'].white },
+          globalStyles.ttHovesDemiBold10,
+          globalStyles.mT24,
+          globalStyles.letterSpaceOneAndtwoTenth,
+          { color: colors['lightTheme'].secondaryBlack },
         ]}
       >
-        <View style={[globalStyles.p16]}>
-          {templateType === TemplateTypeEnum.ONE_FORM &&
-            (!isNull(mediafile) && !isEmpty(mediafile) ? (
-              <View>
-                <DocumentView
-                  item={mediafile}
-                  onCrossPress={onCrossPress}
-                  needViewComponent={false}
-                  imageWidth={ACTUAL_WIDTH * 0.84}
-                  imageHeight={ACTUAL_HEIGHT * 0.196}
-                  resizeMode="cover"
-                  needBorder={false}
+        {Strings.CAMPAIGN_DETAILS}
+      </Text>
+      <Text
+        style={[
+          globalStyles.ttHovesMedium12,
+          globalStyles.lineHeight14,
+          globalStyles.mT8,
+          globalStyles.mB12,
+          { color: colors['lightTheme'].darkGrey },
+        ]}
+      >
+        {`${Strings.ACCEPTED_FILE} ${Strings.ADD_TEXT_IN_PLACEHOLDER}`}
+      </Text>
+      <View style={[globalStyles.borderRd12]}>
+        <View
+          style={[
+            globalStyles.borderRd12,
+            { backgroundColor: colors['lightTheme'].white },
+          ]}
+        >
+          <View style={[globalStyles.p16]}>
+            {templateType === TemplateTypeEnum.ONE_FORM &&
+              (!isNull(mediafile) && !isEmpty(mediafile) ? (
+                <View>
+                  <DocumentView
+                    item={mediafile}
+                    onCrossPress={onCrossPress}
+                    needViewComponent={false}
+                    imageWidth={ACTUAL_WIDTH * 0.84}
+                    imageHeight={ACTUAL_HEIGHT * 0.196}
+                    resizeMode="cover"
+                    needBorder={false}
+                  />
+                </View>
+              ) : (
+                <UploadFileView
+                  onUploadFilePress={onUploadImagePress}
+                  title={Strings.UPLOAD_IMAGE}
                 />
-              </View>
-            ) : (
-              <UploadFileView
-                onUploadFilePress={onUploadImagePress}
-                title={Strings.UPLOAD_IMAGE}
-              />
-            ))}
+              ))}
 
-          <View style={[globalStyles.mT16]}>
-            {!!bodyPart && (
-              <CampaignTemplateMessageBody
-                text={bodyPart.text}
-                customStyles={{
-                  regular: { ...globalStyles.ttHovesRegular16 },
-                  highlight: {
-                    ...globalStyles.ttHovesRegular16,
-                    color: colors['lightTheme'].blueRibbon,
-                  },
-                }}
-                needInstruction
-                onMessagePartPress={onMessagePartPress}
-              />
-            )}
+            <View style={[globalStyles.mT16]}>
+              {!!bodyPart && (
+                <CampaignTemplateMessageBody
+                  text={bodyPart.text}
+                  customStyles={{
+                    regular: { ...globalStyles.ttHovesRegular16 },
+                    highlight: {
+                      ...globalStyles.ttHovesRegular16,
+                      color: colors['lightTheme'].blueRibbon,
+                    },
+                  }}
+                  needInstruction
+                  onMessagePartPress={onMessagePartPress}
+                />
+              )}
+            </View>
           </View>
         </View>
       </View>
-    </View>
+    </>
   );
 };

@@ -108,7 +108,7 @@ export const ScheduleCampaignModal = forwardRef(
         schedule.endDate &&
         moment(schedule.endDate).isBefore(moment(schedule.startDate))
       ) {
-        return 'End date cannot be earlier than start date';
+        return Strings.END_START_DATE_ERROR;
       }
       if (
         schedule.startTime &&
@@ -117,7 +117,7 @@ export const ScheduleCampaignModal = forwardRef(
           moment(schedule.startTime, 'hh:mm A')
         )
       ) {
-        return 'End time cannot be earlier than start time';
+        return Strings.END_START_TIME_ERROR;
       }
       return '';
     };

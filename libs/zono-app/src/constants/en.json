@@ -1176,5 +1176,9 @@
   "PUBLISH_LATER": "Publish Later",
   "PUBLISH_NOW": "Publish Now",
   "SCHEDULE_CAMPAIGN": "Schedule Campaign",
-  "DATE_TIME": "Date & Time"
+  "DATE_TIME": "Date & Time",
+  "CAMPAIGN_NAME": "Campaign Name",
+  "CAMPAIGN_NAME_ERROR": "Campaign name should have atleast 3 letters",
+  "END_START_DATE_ERROR": "End date cannot be earlier than start date",
+  "END_START_TIME_ERROR": "End time cannot be earlier than start time"
 }
