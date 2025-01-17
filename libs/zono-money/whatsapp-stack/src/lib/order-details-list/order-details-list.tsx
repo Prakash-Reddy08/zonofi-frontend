@@ -27,6 +27,7 @@ interface OrderDetailsListProps {
   showImage: boolean;
   showPrice: boolean;
   showOrderEdit: boolean;
+  isCart?: boolean;
 }
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
@@ -38,6 +39,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   showImage,
   showPrice,
   showOrderEdit,
+  isCart,
 }) => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
@@ -47,7 +49,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     quantityMap,
     setQuantityMap,
     openProductDetails,
-  } = useOrderDetailsList(orderDetails);
+  } = useOrderDetailsList(orderDetails, isCart);
+
+  console.log('quantityMap: ', quantityMap);
 
   return orderDetails?.lines?.map((item, index) => {
     let showStrikeThroughPrice = item?.promotionIds?.length !== 0;
@@ -203,7 +207,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               ) : (
                 <></>
               )}
-              {getFormattedAmount(item?.discountedTotal)}
+              {showPrice && getFormattedAmount(item?.discountedTotal)}
             </span>
           </div>
         </div>

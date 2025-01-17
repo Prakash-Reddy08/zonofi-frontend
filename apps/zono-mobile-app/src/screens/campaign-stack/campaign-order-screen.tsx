@@ -125,7 +125,7 @@ export const CampaignOrderScreen: React.FC<
   const navigateToCart = React.useCallback(() => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-      screen: ZONOAPPROUTES.CAMPAIGN_CART_SCREEN,
+      screen: ZONOAPPROUTES.CART_SCREEN,
     });
   }, []);
 

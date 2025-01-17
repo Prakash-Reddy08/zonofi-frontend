@@ -36,6 +36,7 @@ export const useOrderDetailsScreen = () => {
 
   const isCart = location.pathname?.includes('cart');
   const fromScreen = searchParams?.get('from');
+  const hidePrice = searchParams?.get('hp');
   const campaignType = searchParams?.get('campaignType');
   const { orderId } = params;
 
@@ -95,6 +96,9 @@ export const useOrderDetailsScreen = () => {
   }, [getConfigAPIResponse]);
 
   const showPrice = useMemo(() => {
+    if (hidePrice === 'true') {
+      return false;
+    }
     if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
       if (
         getConfigAPIResponse?.data?.config?.displayCataloguePrices &&
@@ -104,7 +108,7 @@ export const useOrderDetailsScreen = () => {
       }
     }
     return false;
-  }, [getConfigAPIResponse]);
+  }, [getConfigAPIResponse, hidePrice]);
 
   const isLoading = useMemo(() => {
     return (
@@ -247,12 +251,25 @@ export const useOrderDetailsScreen = () => {
 
   const onAddMore = () => {
     if (fromScreen === 'campaign') {
-      navigate(`${WEBROUTES.CATALOGUE}?source=cart&type=campaign`);
+      navigate(
+        `${WEBROUTES.CATALOGUE}?source=cart&type=campaign${
+          showPrice ? '' : '&hp=true'
+        }`
+      );
     } else if (orderId) {
-      navigate(`${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}`);
+      navigate(
+        `${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}${
+          showPrice ? '' : '&hp=true'
+        }`
+      );
     } else {
-      navigate(`${WEBROUTES.CATALOGUE}?source=cart`);
+      navigate(
+        `${WEBROUTES.CATALOGUE}?source=cart${showPrice ? '' : '&hp=true'}`
+      );
     }
+  };
+  const onBackBtnClick = () => {
+    navigate(-1);
   };
 
   useEffect(() => {
@@ -501,5 +518,6 @@ export const useOrderDetailsScreen = () => {
     cartAPIResponse,
     error,
     setError,
+    onBackBtnClick,
   };
 };

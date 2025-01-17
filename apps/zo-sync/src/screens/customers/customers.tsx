@@ -370,7 +370,7 @@ export const Customers: React.FC = () => {
       workspaceId,
       params: {
         pageNo: currentPage,
-        pageSize: 10,
+        pageSize: 100,
         ...(erpSystemCode && { erpSystemCode }),
       },
     })
@@ -588,12 +588,12 @@ export const Customers: React.FC = () => {
             <thead>
               <tr>
                 <th style={{ paddingLeft: '20px' }}>S.No</th>
-                <th>Customer ID</th>
+                <th>Customer Code</th>
                 <th>Customer Name</th>
                 <th>Firm Name</th>
                 <th>GST Number</th>
                 <th>Mobile Number</th>
-                <th>customer Code</th>
+                {/* <th>customer Code</th> */}
                 <th>Status</th>
               </tr>
             </thead>
@@ -618,7 +618,7 @@ export const Customers: React.FC = () => {
                     <td>{customer.firmName}</td>
                     <td>{customer.gstNumber}</td>
                     <td>{customer.mobileNumber}</td>
-                    <td>{customer.customerCode}</td>
+                    {/* <td>{customer.customerCode}</td> */}
                     <td>{getStatusTag(customer.status)}</td>
                   </tr>
                 ))}

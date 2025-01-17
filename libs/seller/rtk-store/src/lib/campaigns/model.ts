@@ -126,7 +126,7 @@ export enum CampaignMessage {
   CUSTOMER_FIRM_NAME  = 'customer_firm_name',
   SELLER_FIRM_NAME = 'seller_firm_name',
   SELLER_WABA_NUMBER = 'seller_waba_number',
-  SELLER_WABA_NUMBER_WA_ME_LINK = 'seller_waba_number_wa.me_link',
+  SELLER_WABA_NUMBER_WA_ME_LINK = 'seller_waba_number_wa_me_link',
   CAMPAIGN_NAME = 'campaign_name',
   CUSTOM_MESSAGE = 'custom_message'
 }
@@ -146,6 +146,7 @@ export interface CreateCampaignResponse {
   message: Message | string;
   id: string;
   data: CampaignItem;
+  isScheduled?: boolean
 }
 
 export interface CampaignListRequest {
@@ -657,6 +658,7 @@ export interface CampaignTemplate {
     id: string;
     value: string;
     msgId: string;
+    isActive: boolean;
   }[];
   template: WhatsappTemplateData;
   templateDescription: string;

@@ -2,7 +2,11 @@ import { getConfigValue } from '@zonofi/common';
 import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
-import { OnGuestUserAuthenticated, onSuccess } from '@zonofi/zono-money-store';
+import {
+  CustomerInviteResponse,
+  OnGuestUserAuthenticated,
+  onSuccess,
+} from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -26,6 +30,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const invoiceId = searchParams.get('invoiceId');
   const campaignId = searchParams.get('campaignId');
   const pricelistId = searchParams.get('pricelistId');
+  const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const target = searchParams.get('target');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
@@ -49,11 +54,12 @@ export const InviteLoadingScreen: React.FC = () => {
     console.log('2nd consle log');
     if (redirectUrl) {
       getRedirectUrl();
-    }
-    if (inviteId) {
+    } else if (inviteId) {
       console.log('before fetching inviteId', inviteId);
       const baseUrl = getConfigValue('API_ENDPOINT');
-      const url = `${baseUrl}invite/${inviteId}`;
+      console.log('baseUrl: ', baseUrl);
+      const url = `${baseUrl}hub/orgs/api/customer/details`;
+      console.log('url: ', url);
       // fetchInviteDetails(inviteId);
       // Define the URL
 
@@ -63,14 +69,40 @@ export const InviteLoadingScreen: React.FC = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+          params: {
+            inviteId: inviteId,
+            sellerWorkspaceId: sellerWorkspaceId,
+            customerId: inviteId,
+            includeInactive: false,
+            includeCFA: false,
+          },
         })
         .then((response) => {
           // Log the response data
-          console.log('Response:', response.data);
           // Store the response data in a variable or wherever you need
           // For example, you can assign it to a variable
-          const responseData = response.data;
-          dispatch(onSuccess(responseData));
+          const responseData = response?.data;
+          const storeData: CustomerInviteResponse = {
+            inviteId: responseData?.inviteId,
+            seller: {
+              name: responseData?.workspace?.spaceName,
+              phone: '',
+              workspaceId: sellerWorkspaceId,
+            },
+            buyer: {
+              name: responseData?.companyName,
+              phone: responseData?.telephone,
+              workspaceId: '',
+            },
+          };
+          if (responseData?.waConfig) {
+            storeData.waConfig = {
+              ...(responseData?.waConfig || {}),
+              wabaId: responseData?.waConfig?.wabaId,
+              whatsappPhoneNo: responseData?.waConfig?.whatsappPhoneNo,
+            };
+          }
+          dispatch(onSuccess(storeData));
           if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
           else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
           else if (docNumbers.length > 0)
@@ -93,7 +125,7 @@ export const InviteLoadingScreen: React.FC = () => {
             } else {
               navigate(WEBROUTES.ERROR_SCREEN);
             }
-          } else navigate(WEBROUTES.ERROR_SCREEN);
+          } else navigate(WEBROUTES.UNAUTHORIZED_SCREEN);
 
           // Now you can work with the responseData object
           // For example, you can access its properties like responseData.propertyName
@@ -101,6 +133,9 @@ export const InviteLoadingScreen: React.FC = () => {
         .catch((error: AxiosError) => {
           // Log any errors that occurred during the Axios request
           console.error('Axios Error:', error);
+          if (error?.response?.status === 401) {
+            navigate(WEBROUTES.ERROR_SCREEN);
+          }
           setError({
             show: true,
             code: error?.response?.status,
