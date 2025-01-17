@@ -363,7 +363,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
   React.useEffect(() => {
     onOpenCFADropdown();
-
   }, []);
 
   // Add debounced search effect

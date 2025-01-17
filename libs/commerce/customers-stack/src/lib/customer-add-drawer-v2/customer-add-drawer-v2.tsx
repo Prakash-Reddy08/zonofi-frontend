@@ -280,7 +280,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   React.useEffect(() => {
     if (createCustomersAPIResponse?.isSuccess) {
 
-
       if (isOpenDrawer?.type === 'edit') {
         setIsOpenDeatilsDrawer(true);
         getCustomers();
@@ -309,7 +308,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         inviteId: customerId?.toString(),
         includeInactive: true,
         includeCFA: true,
-
       });
     }
   }, [selectedId, workspaceId, customerId, getCustomers]);

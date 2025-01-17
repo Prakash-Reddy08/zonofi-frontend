@@ -95,7 +95,6 @@ $font-family: 'Segoe-UI', sans-serif;
 
   .form-field {
     margin-bottom: 4px;
-
     .character-count {
       font-size: 12px;
       color: #6b7280;
@@ -103,7 +102,6 @@ $font-family: 'Segoe-UI', sans-serif;
       position: absolute;
       right: 12px;
     }
-
     label {
       display: block;
       font-size: 12px;
@@ -206,7 +204,6 @@ $font-family: 'Segoe-UI', sans-serif;
         display: flex;
 
         .input-wrapper {
-
           input,
           select {
             width: 100%;
@@ -347,7 +344,6 @@ $font-family: 'Segoe-UI', sans-serif;
     }
   }
 }
-
 $primary-color: #0284c7;
 $error-color: #ef4444;
 $border-color: #e5e7eb;
@@ -405,7 +401,6 @@ $font-family: 'Segoe-UI', sans-serif;
       }
     }
   }
-
   .back-button-addNewProduct {
     padding: 0;
     color: #32a7e8;
@@ -542,7 +537,6 @@ $font-family: 'Segoe-UI', sans-serif;
     border-radius: 12px;
     margin: 0px 16px 8px 16px;
     background-color: white;
-
     .form-row {
       display: flex;
 
@@ -555,7 +549,6 @@ $font-family: 'Segoe-UI', sans-serif;
         display: flex;
 
         .input-wrapper {
-
           input,
           select {
             width: 100%;
@@ -718,7 +711,6 @@ input[type='number'] {
   font-size: 0;
   font-family: 'Segoe-UI';
 }
-
 .form-content .form-field input:focus,
 .form-content .form-field select:focus,
 .form-content .form-field option:focus {
@@ -726,7 +718,6 @@ input[type='number'] {
   border-color: inherit;
   box-shadow: none;
 }
-
 .form-content .form-field .input-wrapper.zoinputIcon button.info-button {
   top: 70%;
   transform: translateY(-70%);
