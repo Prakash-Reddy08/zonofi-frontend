@@ -160,7 +160,7 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
         | ListFilterItem
         | SectionFilterInputItem
         | TreeFilterInputItem
-        | Partial<SortFilterInput>
+        | SortFilterInput
     ) => {
       updateFilterItem(screen, filters, updateKey, state);
     },

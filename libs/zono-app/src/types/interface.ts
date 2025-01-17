@@ -99,9 +99,9 @@ export interface CartScreenModalGroupRefObject {
 }
 
 export interface ScreenHeaderModalGroupRefObject {
-  showSearchModal?: () => void;
-  showFilterModal?: () => void;
-  showDownloadModal?: () => void;
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showDownloadModal: () => void;
 }
 
 export interface AuthErrorState {

@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ChipItem, DateRangeInString } from '../types';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { DateRangeInString } from '../types';
 import { usePagination } from '../helpers';
 import {
   Invoice,
@@ -8,9 +8,7 @@ import {
   store,
   useAppSelector,
   useLazyGetInvoiceListQuery,
-  updateSelectedInvoiceStatus,
   dispatch,
-  getSelectedInvoiceStatus,
   clearAppliedFilter,
   getMobileAppliedFilterByScreen,
   MobileSiftScreen,
@@ -21,38 +19,13 @@ import { isEmpty } from 'lodash';
 import { colors, globalStyles } from '../styles';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
-import { ChipsFilterView, EmptyStateView, ListShimmerLoader } from '../common';
+import { ChipFilter, EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import { useFocusEffect } from '@react-navigation/native';
 import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { getSelectedMobileFilterIds } from '../smart-filter';
-
-const invoiceStatusTypes = [
-  { id: '', value: 'All' },
-  { id: 'PD', value: 'Paid' },
-  {
-    id: 'P',
-    value: 'Pending',
-  },
-  {
-    id: 'PP',
-    value: 'Partially paid',
-  },
-  {
-    id: 'C',
-    value: 'Cancelled',
-  },
-  {
-    id: 'OD',
-    value: 'Over Due',
-  },
-  {
-    id: 'UD',
-    value: 'Un Paid',
-  },
-];
 
 interface InvoiceViewProps {
   dateRange: DateRangeInString;
@@ -89,16 +62,12 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     direction: 'DESC',
   };
 
-  const selectedInvoiceStatus = useAppSelector(getSelectedInvoiceStatus);
-  const [selectedStatusIds, setSelectedStatusIds] = React.useState([
-    selectedInvoiceStatus.id,
-  ]);
-
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
-  const onChipItemPress = (item: ChipItem) => {
-    resetPageNo();
-    dispatch(updateSelectedInvoiceStatus({ id: item.id, value: item.value }));
-  };
+
+  const dispatchFilter = useMemo(() => {
+    if (!appliedFilters) return true;
+    return Object.values(appliedFilters).some((x) => !isEmpty(x));
+  }, [appliedFilters]);
 
   const fetchInvoiceList = React.useCallback(() => {
     const inviteIdFilter = getSelectedMobileFilterIds(
@@ -109,11 +78,9 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       appliedFilters,
       ListFilterKeys.InvoiceStatus
     )?.[0];
-    const invoiceStatusFilter =
-      selectedInvoiceStatus.id || invoiceStatusFilterId;
     fetchInvoice({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      invoiceStatus: invoiceStatusFilter ? invoiceStatusFilter : '',
+      invoiceStatus: invoiceStatusFilterId || '',
       inviteId: inviteIdFilter || selectedPrincipal?.inviteId || '',
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
@@ -121,9 +88,9 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       pageSize: 20,
       sortBy: sortField?.field,
       sortDirection: sortField?.direction,
-      dispatchFilter: isEmpty(invoiceStatusFilter) && isEmpty(inviteIdFilter),
+      dispatchFilter: dispatchFilter,
     });
-  }, [dateRange, pageNo, appliedFilters, selectedInvoiceStatus]);
+  }, [dateRange, pageNo, appliedFilters]);
 
   useEffect(() => {
     fetchInvoiceList();
@@ -175,10 +142,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     }
   }, [fetchInvoiceResponse, config]);
 
-  useEffect(() => {
-    setSelectedStatusIds([selectedInvoiceStatus.id]);
-  }, [selectedInvoiceStatus]);
-
   const handleEndReached = () => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {
       nextPage();
@@ -219,10 +182,9 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   return (
     <>
       {screen !== 'Daybook' && (
-        <ChipsFilterView
-          selectedIds={selectedStatusIds}
-          onPress={(item) => onChipItemPress(item)}
-          chipsList={invoiceStatusTypes}
+        <ChipFilter
+          screen={MobileSiftScreen.INVOICES}
+          filterKey={ListFilterKeys.InvoiceStatus}
         />
       )}
       {pageNo === 1 && config?.loading ? (

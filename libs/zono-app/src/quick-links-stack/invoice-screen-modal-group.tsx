@@ -1,9 +1,13 @@
 import React, { Ref, forwardRef } from 'react';
-import { RNSmartFilter } from '../smart-filter';
+import { SmartFilter } from '../smart-filter';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DateRangeInString, ScreenHeaderModalGroupRefObject } from '../types';
+import {
+  DateRangeInString,
+  ScreenHeaderModalGroupRefObject,
+  SmartFilterRef,
+} from '../types';
 import { InvoiceSearchModal } from './invoice-search-modal';
-import { SortFilters } from '../constants';
+import { ListFilterKeys, MobileSiftScreen } from '@zonofi/seller-rtk-store';
 
 interface InvoiceScreenModalGroupProps {
   dateRange: DateRangeInString;
@@ -17,10 +21,10 @@ export const InvoiceScreenModalGroup = forwardRef(
     const { dateRange } = props;
 
     const searchRef = React.useRef<BottomSheetModal>(null);
-    const filterRef = React.useRef<BottomSheetModal>(null);
+    const filterRef = React.useRef<SmartFilterRef>(null);
 
     const showFilterModal = React.useCallback(() => {
-      filterRef.current?.present();
+      filterRef.current?.openFilterModal();
     }, []);
 
     const showSearchModal = React.useCallback(() => {
@@ -30,19 +34,17 @@ export const InvoiceScreenModalGroup = forwardRef(
     React.useImperativeHandle(ref, () => ({
       showFilterModal,
       showSearchModal,
+      showDownloadModal: () => {},
     }));
 
     return (
       <React.Fragment>
         <InvoiceSearchModal ref={searchRef} dateRange={dateRange} />
-        <RNSmartFilter
+        <SmartFilter
           ref={filterRef}
-          sortFilters={[
-            SortFilters.invoiceDate,
-            SortFilters.dueDate,
-            SortFilters.invoiceAmount,
-            SortFilters.amountPaid,
-          ]}
+          screen={MobileSiftScreen.INVOICES}
+          listFilterFields={[ListFilterKeys.InvoiceStatus]}
+          hideFilters={[ListFilterKeys.InvoiceStatus, ListFilterKeys.Customers]}
         />
       </React.Fragment>
     );

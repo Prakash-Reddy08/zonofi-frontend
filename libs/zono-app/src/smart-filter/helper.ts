@@ -66,9 +66,7 @@ export function isTreeFilterKey(item: string): item is TreeFilterKeys {
   return Object.values(TreeFilterKeys).includes(item as TreeFilterKeys);
 }
 
-export const hasSelectedSort = (
-  sortFilter: Partial<SortFilterInput>
-): number => {
+export const hasSelectedSort = (sortFilter: SortFilterInput): number => {
   const selectedSort = Object.values(sortFilter).find((x) => x.selected);
   return Number(Boolean(selectedSort));
 };
@@ -163,7 +161,7 @@ export const updateFilterItem = (
     | ListFilterItem
     | SectionFilterInputItem
     | TreeFilterInputItem
-    | Partial<SortFilterInput>
+    | SortFilterInput
 ) => {
   let currentFilter = { ...filter };
   const {
@@ -175,7 +173,7 @@ export const updateFilterItem = (
   if (updateKey === 'Sort') {
     currentFilter = {
       ...currentFilter,
-      sortFilter: state as Partial<SortFilterInput>,
+      sortFilter: state as SortFilterInput,
     };
   } else if (
     isBooleanFilterKey(updateKey) &&
@@ -223,7 +221,7 @@ export const updateFilterItem = (
 
 export const getSelectedMobileFilterIds = (
   appliedFilters: AppliedFiltersData | undefined,
-  filterKey: ListFilterKeys | SectionFilterKeys | TreeFilterKeys
+  filterKey: FilterSelectionItemOptions
 ): string[] => {
   if (!appliedFilters) return [];
   const {

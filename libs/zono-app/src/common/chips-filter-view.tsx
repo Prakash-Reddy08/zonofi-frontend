@@ -1,8 +1,22 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import { ChipItem } from '../types';
+import { ChipItem, FilterSelectionItemOptions } from '../types';
 import { IconTextChip } from './icon-text-chip';
 import { colors, globalStyles } from '../styles';
+import {
+  dispatch,
+  getMobileAppliedFilterByScreen,
+  getMobileFilterByScreen,
+  MobileSiftScreen,
+  updateMobileAppliedFiltersByScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
+  getSelectedMobileFilterIds,
+  isListFilterKey,
+  updateFilterItem,
+} from '../smart-filter';
+import { isEmpty } from 'lodash';
 
 interface ChipsFilterView {
   selectedIds: string[];
@@ -50,6 +64,100 @@ export const ChipsFilterView: React.FC<ChipsFilterView> = ({
         contentContainerStyle={[globalStyles.flexRow]}
       >
         {chipsList.map((item) => (
+          <IconTextChip
+            key={item.value}
+            item={item}
+            isSelected={
+              Array.isArray(item.id)
+                ? item.id.some((id) => selectedIds.includes(id))
+                : selectedIds.includes(item.id)
+            }
+            containerStyle={[globalStyles.mH4]}
+            onPress={onPress}
+          />
+        ))}
+      </ScrollView>
+    </View>
+  );
+};
+
+interface ChipFilterProps {
+  screen: MobileSiftScreen;
+  filterKey: FilterSelectionItemOptions;
+}
+
+export const ChipFilter: React.FC<ChipFilterProps> = ({
+  screen,
+  filterKey,
+}) => {
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  const { filters } = useAppSelector(getMobileFilterByScreen(screen));
+  const applied = useAppSelector(getMobileAppliedFilterByScreen(screen));
+
+  const filterInputs = useMemo(() => {
+    if (isListFilterKey(filterKey)) {
+      return filters?.listFilter?.[filterKey];
+    }
+  }, [filterKey, filters]);
+
+  const items: ChipItem[] = useMemo(() => {
+    if (isListFilterKey(filterKey)) {
+      return (
+        filterInputs?.value?.map(({ id, value }) => ({
+          id,
+          value,
+        })) || []
+      );
+    }
+    return [];
+  }, [filterInputs, filterKey]);
+
+  const selectedIds: string[] = useMemo(() => {
+    const selected = getSelectedMobileFilterIds(applied, filterKey);
+    if (isEmpty(selected) && filterInputs) {
+      const defaultItem = filterInputs?.value?.find(
+        ({ isDefault }) => isDefault
+      );
+      return defaultItem ? [defaultItem.id] : [];
+    }
+    return selected;
+  }, [applied, filterInputs, filterKey]);
+
+  const onPress = useCallback(
+    (item: ChipItem) => {
+      if (filterInputs) {
+        let updatedItems = [...filterInputs.value];
+        updatedItems = updatedItems.map((element) => ({
+          ...element,
+          selected: element.id === item.id,
+        }));
+        updateFilterItem(screen, filters, filterKey, {
+          ...filterInputs,
+          value: updatedItems,
+        });
+      }
+      dispatch(updateMobileAppliedFiltersByScreen({ screen }));
+    },
+    [filterInputs, filterKey, filters, screen]
+  );
+
+  return (
+    <View
+      style={[
+        { backgroundColor: colors['lightTheme'].background },
+        globalStyles.pH12,
+        globalStyles.pV10,
+        globalStyles.pT12,
+      ]}
+    >
+      <ScrollView
+        ref={scrollViewRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={[globalStyles.flexRow]}
+      >
+        {items.map((item) => (
           <IconTextChip
             key={item.value}
             item={item}

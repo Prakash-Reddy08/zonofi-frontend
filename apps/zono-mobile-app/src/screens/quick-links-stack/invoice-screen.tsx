@@ -13,20 +13,17 @@ import {
   DateRangeButton,
   Text,
 } from '@zonofi/zono-app';
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
 import {
-  clearAppliedFilter,
   dispatch,
   getSelectedPrincipalAccount,
   useAppSelector,
   ListInputItemOptions,
   updateListInputItem,
-  updateSelectedInvoiceStatus,
   getWorkspace,
 } from '@zonofi/seller-rtk-store';
-import { useFocusEffect } from '@react-navigation/native';
 
 export const InvoiceScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceScreen'>
@@ -105,15 +102,6 @@ export const InvoiceScreen: React.FC<
       );
     }
   }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-        dispatch(updateSelectedInvoiceStatus({ id: '', value: 'All' }));
-      };
-    }, [])
-  );
 
   return (
     <SafeAreaView
