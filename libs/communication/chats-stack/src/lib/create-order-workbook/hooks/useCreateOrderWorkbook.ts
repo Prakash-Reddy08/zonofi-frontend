@@ -1,19 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { MutableRefObject, useEffect, useRef, useState } from 'react';
 import {
   Product,
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
-  useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty, isUndefined } from 'lodash';
+import { isUndefined } from 'lodash';
 import { useCart } from '@zonofi/seller-utilities';
 import { RowItem } from '../model';
+import { scrollToItem } from '@zonofi/shared';
 
 export const useCreateOrderWorkbook = () => {
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const dropdownListItemsRef = useRef<any[]>([]);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -195,7 +197,6 @@ export const useCreateOrderWorkbook = () => {
   };
 
   const dropdownKeyboardHandler = (e: KeyboardEvent) => {
-    console.log('key pressed e: ', e);
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (activeProductItem === 0) {
@@ -206,6 +207,7 @@ export const useCreateOrderWorkbook = () => {
         return;
       } else if (activeProductItem > 0) {
         const nextIndex = activeProductItem - 1;
+        scrollToItem(dropdownRef, dropdownListItemsRef, nextIndex);
         setActiveProductItem(nextIndex);
       }
     } else if (e.key === 'ArrowDown') {
@@ -218,6 +220,7 @@ export const useCreateOrderWorkbook = () => {
         return;
       }
       const nextIndex = activeProductItem + 1;
+      scrollToItem(dropdownRef, dropdownListItemsRef, nextIndex);
       setActiveProductItem(nextIndex);
     } else if (e.key === 'Enter') {
       if (activeProductItem !== -1 && listProductsAPIResponse?.data?.products) {
@@ -370,6 +373,8 @@ export const useCreateOrderWorkbook = () => {
     };
   }, [activeProductItem]);
 
+  console.log('dataRows: ', dataRows);
+
   return {
     showKeys,
     setShowKeys,
@@ -394,5 +399,6 @@ export const useCreateOrderWorkbook = () => {
     activeProductItem,
     showDropdown,
     setShowDropdown,
+    dropdownListItemsRef,
   };
 };
