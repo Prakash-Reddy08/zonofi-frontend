@@ -39,12 +39,18 @@ export const useOrderDetailsList = (
       const orderId = orderDetails?.lines?.find(
         (i) => i?.productVariantId === productVariantId
       )?.orderId;
+      const isSubmitted = orderDetails?.status
+        ?.toLowerCase()
+        ?.includes('submitted');
+      const hideAddToCart =
+        !isSubmitted ||
+        (isSubmitted && ['C', 'Customer'].includes(orderDetails?.userType));
       navigate(
         `${
           WEBROUTES.PRODUCT_DETAILS
         }/${productVariantId}?source=order&orderId=${orderId}${
           hidePrice ? '&hp=true' : ''
-        }`
+        }${hideAddToCart ? '&hideAddToCart=true' : ''}`
       );
     } else {
       let navigationLink = `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`;
