@@ -35,7 +35,7 @@ const tabItemEventType: Record<string, TrackEventType | undefined> = {
   [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]: undefined,
   [ZONOAPPROUTES.DAYBOOK_SCREEN]: TrackEventType.CLICK_ON_DAYBOOK,
   [ZONOAPPROUTES.OFFERS_SCREEN]: undefined,
-  [ZONOAPPROUTES.PROMOTION_LIST_SCREEN]: undefined,
+  [ZONOAPPROUTES.PROMOTION_LIST_SCREEN]: TrackEventType.CLICK_PROMOTIONS,
 };
 
 export const TabBarItem: React.FC<TabBarItemProps> = ({

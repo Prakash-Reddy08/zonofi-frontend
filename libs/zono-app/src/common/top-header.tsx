@@ -274,12 +274,13 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </TouchableOpacity>
             )}
             {onSearchClick && (
-              <TouchableOpacity
+              <TouchableEvent
                 activeOpacity={0.7}
+                eventType={TrackEventType.SEARCH}
                 onPress={() => onSearchClick?.()}
               >
                 <SVGS.SearchIconBold />
-              </TouchableOpacity>
+              </TouchableEvent>
             )}
             {onImageSearchClick && (
               <TouchableOpacity
