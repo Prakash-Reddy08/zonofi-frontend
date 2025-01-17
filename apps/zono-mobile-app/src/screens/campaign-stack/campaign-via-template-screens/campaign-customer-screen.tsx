@@ -196,6 +196,7 @@ export const CampaignCustomerScreen: React.FC<
             )}
             onEndReachedThreshold={0.2}
             onEndReached={handleEndReached}
+            keyboardShouldPersistTaps="handled"
           />
         )}
       </View>

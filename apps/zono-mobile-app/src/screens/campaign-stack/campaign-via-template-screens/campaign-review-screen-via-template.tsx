@@ -1,41 +1,46 @@
+import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   Text,
   colors,
   Strings,
   globalStyles,
-  HeaderWithSteps,
-  useGetHeaderText,
-  CampaignStackNavProps,
-  CampaignReviewCard,
-  TemplateComponentTypeEnum,
-  CampaignMoreDataCard,
   AddItemsView,
   ACTUAL_WIDTH,
-  getMetricValue,
   DualButtonRow,
-  ScheduleCampaignModal,
-  useNewCreateCampaignApi,
+  ZONOAPPROUTES,
+  getMetricValue,
+  formatDateTime,
+  HeaderWithSteps,
   TemplateTypeEnum,
+  useGetHeaderText,
+  CampaignReviewCard,
+  CampaignMoreDataCard,
+  ScheduleCampaignModal,
+  CampaignStackNavProps,
+  useNewCreateCampaignApi,
+  TemplateComponentTypeEnum,
+  updateTemplateWithHighlightedKeys,
 } from '@zonofi/zono-app';
 import {
-  WhatsappTemplateData,
-  getBodyPartKeysData,
-  getBuyerSelectedIds,
+  dispatch,
+  showToast,
+  getCtwaInfo,
+  getMediafile,
+  ErrorVariants,
+  getSelectedIds,
+  useAppSelector,
+  getTemplateData,
   getCampaignName,
   getCampaignType,
-  getCtwaInfo,
   getCurrentChannel,
-  getMediafile,
-  getSelectedIds,
+  getBodyPartKeysData,
+  getBuyerSelectedIds,
+  WhatsappTemplateData,
   getTemplateCampaignType,
-  getTemplateData,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase, upperCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useRef } from 'react';
-import moment from 'moment';
 
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
@@ -55,6 +60,11 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const highlightedKeysData = useAppSelector(getBodyPartKeysData);
   const publishLaterModalRef = useRef<BottomSheetModal>(null);
   const { createCampaignViaTemplate } = useNewCreateCampaignApi();
+
+  const [loader, setLoader] = useState({
+    scheduleLoader: false,
+    publishLoader: false,
+  });
 
   const onGoBack = () => {
     navigation.goBack();
@@ -84,56 +94,73 @@ export const CampaignReviewScreenViaTemplate: React.FC<
       key: 'customers',
       title: upperCase(Strings.CUSTOMERS),
       count: allSelectedCustomerIds.length,
-      description: 'customers selected',
+      description: Strings.X_CUSTOMERS_SELECTED,
     },
     {
       key: 'products',
       title: upperCase(Strings.PRODUCTS),
       count: selectedProductIds.length,
-      description: 'products selected',
+      description: Strings.X_PRODUCTS_SELECTED,
     },
   ];
 
   const onPublishLater = () => publishLaterModalRef.current?.present();
 
-  function updateTemplateWithHighlightedKeys(
-    template: WhatsappTemplateData,
-    highlightedKeysData: { key: string; label: string; value: string }[]
-  ) {
-    const bodyTextArray = highlightedKeysData.map(
-      (item) => `{{${item.label}}}`
+  const createCampaignPayload = (sendNow: boolean) => {
+    const shouldUpdateTemplate = highlightedKeysData.some(
+      (item) => !isEmpty(item.label.trim()) && !isEmpty(item.value.trim())
     );
-
-    const updatedComponents = template.components.map((component) => {
-      if (component.type === TemplateComponentTypeEnum.body) {
-        return {
-          ...component,
-          example: {
-            ...component.example,
-            body_text: [bodyTextArray],
-          },
-        };
-      }
-      return component;
-    });
+    const updatedTemplate = shouldUpdateTemplate
+      ? updateTemplateWithHighlightedKeys(
+          template as WhatsappTemplateData,
+          highlightedKeysData
+        )
+      : template;
 
     return {
-      ...template,
-      components: updatedComponents,
+      mediafile,
+      campaignName,
+      campaignType: upperCase(campaignType),
+      productIds: selectedProductIds,
+      customerIds: allSelectedCustomerIds.map(String),
+      sendNow,
+      imagePreview:
+        templateCampaignType === TemplateTypeEnum.CAROUSAL
+          ? 'CAROUSAL'
+          : 'LIST',
+      template: updatedTemplate as WhatsappTemplateData,
+      ctwaInfo: { facebookAd, postId },
     };
-  }
+  };
 
-  const formatDateTime = (date: string | undefined, time: string) => {
-    const parsedDate = moment(date, 'YYYY-MM-DD');
-    const parsedTime = moment(time, ['h:mm A', 'HH:mm:ss']);
+  const onSuccess = () => {
+    setLoader((prev) => ({
+      ...prev,
+      scheduleLoader: false,
+      publishLoader: false,
+    }));
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+      screen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
+    });
+    publishLaterModalRef.current?.close();
+  };
 
-    if (parsedDate.isValid() && parsedTime.isValid()) {
-      return moment(
-        `${parsedDate.format('YYYY-MM-DD')} ${parsedTime.format('HH:mm:ss')}`
-      ).format('YYYY-MM-DD HH:mm:ss');
-    }
-
-    return '';
+  const onError = () => {
+    publishLaterModalRef.current?.close();
+    setLoader((prev) => ({
+      ...prev,
+      scheduleLoader: false,
+      publishLoader: false,
+    }));
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: Strings.SOMETHING_WENT_WRONG,
+        responseStatus: 'WARNING',
+        type: ErrorVariants.WARNING,
+      })
+    );
   };
 
   const onSchedulePress = (schedule: {
@@ -142,80 +169,41 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     startTime: string;
     endTime: string;
   }) => {
+    setLoader((prev) => ({
+      ...prev,
+      scheduleLoader: true,
+    }));
+
     const startDate_Time = formatDateTime(
       schedule.startDate,
       schedule.startTime
     );
     const endDate_Time = formatDateTime(schedule.endDate, schedule.endTime);
 
-    const shouldUpdateTemplate = highlightedKeysData.some(
-      (item) => !isEmpty(item.label.trim()) && !isEmpty(item.value.trim())
-    );
-
-    const updatedTemplate = shouldUpdateTemplate
-      ? updateTemplateWithHighlightedKeys(
-          template as WhatsappTemplateData,
-          highlightedKeysData
-        )
-      : template;
-
     const payload = {
-      mediafile,
-      campaignName,
-      campaignType: upperCase(campaignType),
-      productIds: selectedProductIds,
-      customerIds: allSelectedCustomerIds.map(String),
-      sendNow: false,
-      imagePreview:
-        templateCampaignType === TemplateTypeEnum.CAROUSAL
-          ? 'CAROUSAL'
-          : 'LIST',
-      template: updatedTemplate as WhatsappTemplateData,
-      ctwaInfo: { facebookAd, postId },
+      ...createCampaignPayload(false),
       startDateTime: startDate_Time,
       endDateTime: endDate_Time,
     };
-    console.log('onSchedulePress payload-==-=-=--=<>>>', payload);
 
     createCampaignViaTemplate(
       payload,
-      (response) => {},
-      (error) => {}
+      (response) => onSuccess(),
+      (error) => onError()
     );
   };
 
   const onPublishNow = () => {
-    const shouldUpdateTemplate = highlightedKeysData.some(
-      (item) => !isEmpty(item.label.trim()) && !isEmpty(item.value.trim())
-    );
-
-    const updatedTemplate = shouldUpdateTemplate
-      ? updateTemplateWithHighlightedKeys(
-          template as WhatsappTemplateData,
-          highlightedKeysData
-        )
-      : template;
-
-    const payload = {
-      mediafile,
-      campaignName,
-      campaignType: upperCase(campaignType),
-      productIds: selectedProductIds,
-      customerIds: allSelectedCustomerIds.map(String),
-      sendNow: true,
-      imagePreview:
-        templateCampaignType === TemplateTypeEnum.CAROUSAL
-          ? 'CAROUSAL'
-          : 'LIST',
-      template: updatedTemplate as WhatsappTemplateData,
-      ctwaInfo: { facebookAd, postId },
-    };
-    console.log('onPublishNow payload-==-=-=--=<>>>', payload);
+    setLoader((prev) => ({
+      ...prev,
+      publishLoader: true,
+    }));
+    const payload = createCampaignPayload(true);
 
     createCampaignViaTemplate(
       payload,
-      (response) => {},
-      (error) => {}
+      (response) => onSuccess(),
+      (error) => onError()
     );
   };
 
@@ -328,9 +316,10 @@ export const CampaignReviewScreenViaTemplate: React.FC<
                     ...globalStyles.pV20,
                     elevation: 2,
                   }}
-                  title={`${getMetricValue(section.count)} ${
-                    section.description
-                  }`}
+                  title={`${section.description.replace(
+                    'X',
+                    String(getMetricValue(section.count))
+                  )}`}
                   titleStyle={{ color: colors['lightTheme'].secondaryBlack }}
                   isDisable
                   needLeftIcon={false}
@@ -351,8 +340,10 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         <DualButtonRow
           leftButtonText={Strings.PUBLISH_LATER}
           leftOnPress={onPublishLater}
+          leftButtonLoader={loader.scheduleLoader}
           rightButtonText={Strings.PUBLISH_NOW}
           rightOnPress={onPublishNow}
+          rightButtonLoader={loader.publishLoader}
         />
       </View>
 
@@ -360,6 +351,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         ref={publishLaterModalRef}
         onClose={() => publishLaterModalRef.current?.close()}
         onSchedulePress={onSchedulePress}
+        showLoader={loader.scheduleLoader}
       />
     </View>
   );

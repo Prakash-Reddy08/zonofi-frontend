@@ -177,23 +177,26 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
           isDisable
           needLeftIcon={false}
         />
-
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mT24,
-            globalStyles.mB12,
-            { color: colors['lightTheme'].secondaryBlack },
-          ]}
-        >
-          {Strings.SCHEDULE_PERIOD}
-        </Text>
-        <CampaignMoreDataCard
-          campaignMoreData={schedulePeriod}
-          isLoading={campaignDetails.isLoading}
-          isRowFormat={false}
-        />
+        {startDate && endDate && (
+          <>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.mT24,
+                globalStyles.mB12,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >
+              {Strings.SCHEDULE_PERIOD}
+            </Text>
+            <CampaignMoreDataCard
+              campaignMoreData={schedulePeriod}
+              isLoading={campaignDetails.isLoading}
+              isRowFormat={false}
+            />
+          </>
+        )}
       </ScrollView>
       {campaignPublishAllowed && (
         <View

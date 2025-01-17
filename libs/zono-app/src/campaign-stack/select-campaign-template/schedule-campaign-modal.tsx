@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useMemo, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import {
   Text,
   Divider,
@@ -28,11 +28,12 @@ interface ScheduleCampaignModalProps {
     startTime: string;
     endTime: string;
   }) => void;
+  showLoader?: boolean;
 }
 
 export const ScheduleCampaignModal = forwardRef(
   (
-    { onClose, onSchedulePress }: ScheduleCampaignModalProps,
+    { onClose, onSchedulePress, showLoader }: ScheduleCampaignModalProps,
     ref: React.Ref<BottomSheetModal>
   ) => {
     const insets = useSafeAreaInsets();
@@ -178,14 +179,21 @@ export const ScheduleCampaignModal = forwardRef(
                 </Text>
               </TouchableOpacity>
               <View style={[globalStyles.centerItem, globalStyles.pB20]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].secondaryBlack },
-                  ]}
-                >
-                  {Strings.SCHEDULE_CAMPAIGN}
-                </Text>
+                {showLoader ? (
+                  <ActivityIndicator
+                    size={'small'}
+                    color={colors['lightTheme'].white}
+                  />
+                ) : (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold16,
+                      { color: colors['lightTheme'].secondaryBlack },
+                    ]}
+                  >
+                    {Strings.SCHEDULE_CAMPAIGN}
+                  </Text>
+                )}
               </View>
             </View>
             <Divider
