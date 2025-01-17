@@ -515,7 +515,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         return {
           phone: item?.mobileNumber ? '091' + item?.mobileNumber : '',
           companyCode: companyCode,
-          isActive: true,
           customerDetails: {
             name: item?.customerName,
             companyName: item?.firmName,
@@ -559,7 +558,27 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
 
       const payload = {
         entity: 'CUSTOMER_MASTER',
-        records: customers?.length > 0 ? clearEmptyFields(customers) : [],
+        records:
+          customers?.length > 0
+            ? clearEmptyFields(customers)?.map((x: any) => ({
+                ...x,
+                ...(x?.cfa && !_.isEmpty(x?.cfa)
+                  ? {
+                      cfa: x?.cfa?.map((y: any) => ({
+                        ...y,
+                        ...(y?.divisionCodes && !_.isEmpty(y?.divisionCodes)
+                          ? {
+                              divisionCodes: y?.divisionCodes?.map(
+                                (z: any) => ({ ...z, isActive: true })
+                              ),
+                            }
+                          : {}),
+                      })),
+                    }
+                  : {}),
+                isActive: true,
+              }))
+            : [],
         companyCode: companyCode,
         fileName: fileName ?? '',
         workspaceId: workspaceDetails?.id ?? '',
