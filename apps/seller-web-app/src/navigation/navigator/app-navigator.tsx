@@ -150,7 +150,7 @@ const AppNavigator: React.FC = () => {
   }
 
   if (isLoggedInOnBehalf) {
-    navigate(ALL_ROUTES.HOME_PAGE.path);
+    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
   }
 
   useEffect(() => {
