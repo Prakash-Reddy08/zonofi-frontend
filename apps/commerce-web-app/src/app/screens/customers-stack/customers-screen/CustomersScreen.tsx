@@ -131,7 +131,7 @@ const Customers: React.FC = () => {
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const loggedInUser = useGetLoggedInUserType();
-  const cfaView = ['cfa', 'sales'].includes(loggedInUser);
+  const cfaView = ['cfa', 'sales', 'principal'].includes(loggedInUser);
 
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
