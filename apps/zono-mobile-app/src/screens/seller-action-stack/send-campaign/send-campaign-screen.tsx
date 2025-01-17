@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import {
   Text,
@@ -15,6 +15,10 @@ import {
   store,
   CampaignItem,
   getCurrentChannel,
+  dispatch,
+  removeSelectedIds,
+  updatedBuyerSelectedIds,
+  updateScreenRoute,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
@@ -29,7 +33,13 @@ export const SendCampaignListScreen: React.FC<
     navigation.canGoBack() && navigation.goBack();
   };
 
+  useEffect(() => {
+    dispatch(removeSelectedIds());
+    dispatch(updatedBuyerSelectedIds(null));
+  }, []);
+
   const onCreateNewCampaign = () => {
+    dispatch(updateScreenRoute(ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN));
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
       screen: ZONOAPPROUTES.SELECT_CAMPAIGN_TEMPLATE_SCREEN,

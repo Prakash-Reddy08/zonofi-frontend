@@ -18,6 +18,7 @@ export interface campaignState {
   templateData: WhatsappTemplateData | null;
   campaignName: string;
   templateCampaignType: string;
+  screenRoute: string;
 }
 
 export const initialcampaignState: campaignState = {
@@ -31,6 +32,7 @@ export const initialcampaignState: campaignState = {
   templateData: null,
   campaignName: '',
   templateCampaignType: '',
+  screenRoute: '',
 };
 
 const CAMPAIGN_FEATURE_KEY = 'campaign';
@@ -107,6 +109,9 @@ export const campaignSlice = createSlice({
     updateTemplateCampaignType(state, action: PayloadAction<string>) {
       state.templateCampaignType = action.payload;
     },
+    updateScreenRoute(state, action: PayloadAction<string>) {
+      state.screenRoute = action.payload;
+    },
   },
 });
 
@@ -120,6 +125,7 @@ export const {
   updateTemplateCampaignData,
   updateTemplateData,
   updateTemplateCampaignType,
+  updateScreenRoute
 } = campaignSlice.actions;
 
 const getcampaignState = (rootState: RootState): campaignState =>
@@ -173,4 +179,9 @@ export const getTemplateData = createSelector(
 export const getTemplateCampaignType = createSelector(
   getcampaignState,
   (state) => state.templateCampaignType
+);
+
+export const getScreenRoute = createSelector(
+  getcampaignState,
+  (state) => state.screenRoute
 );

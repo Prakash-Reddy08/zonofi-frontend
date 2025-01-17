@@ -38,6 +38,7 @@ import {
   getBuyerSelectedIds,
   WhatsappTemplateData,
   getTemplateCampaignType,
+  getScreenRoute,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase, upperCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -46,7 +47,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
 > = ({ navigation }) => {
   const channel = useAppSelector(getCurrentChannel);
-  const { channelName } = channel || {};
+  const { channelName, customerId } = channel || {};
   const subHeaderText = useGetHeaderText().subHeaderText;
   const campaignName = useAppSelector(getCampaignName);
   const mediafile = useAppSelector(getMediafile);
@@ -58,6 +59,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds);
   const templateCampaignType = useAppSelector(getTemplateCampaignType);
   const highlightedKeysData = useAppSelector(getBodyPartKeysData);
+  const screenRoute = useAppSelector(getScreenRoute);
   const publishLaterModalRef = useRef<BottomSheetModal>(null);
   const { createCampaignViaTemplate } = useNewCreateCampaignApi();
 
@@ -122,7 +124,10 @@ export const CampaignReviewScreenViaTemplate: React.FC<
       campaignName,
       campaignType: upperCase(campaignType),
       productIds: selectedProductIds,
-      customerIds: allSelectedCustomerIds.map(String),
+      customerIds:
+        screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN
+          ? [customerId]
+          : allSelectedCustomerIds.map(String),
       sendNow,
       imagePreview:
         templateCampaignType === TemplateTypeEnum.CAROUSAL
@@ -134,16 +139,23 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   };
 
   const onSuccess = () => {
+    publishLaterModalRef.current?.close();
     setLoader((prev) => ({
       ...prev,
       scheduleLoader: false,
       publishLoader: false,
     }));
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-      screen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
-    });
-    publishLaterModalRef.current?.close();
+    if (screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
+    } else {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
+      });
+    }
   };
 
   const onError = () => {

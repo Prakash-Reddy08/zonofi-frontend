@@ -13,7 +13,7 @@ import {
 } from '@gorhom/bottom-sheet';
 import moment from 'moment';
 import { SVGS } from '../../assets';
-import { formatTo12Hour } from '../../helpers';
+import { formatDateTime, formatTo12Hour } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { DateTimePickerComp } from './date-time-picker-component';
@@ -104,21 +104,13 @@ export const ScheduleCampaignModal = forwardRef(
     );
 
     const validateSchedule = () => {
-      if (
-        schedule.startDate &&
-        schedule.endDate &&
-        moment(schedule.endDate).isBefore(moment(schedule.startDate))
-      ) {
+      const startDate_Time = formatDateTime(
+        schedule.startDate,
+        schedule.startTime
+      );
+      const endDate_Time = formatDateTime(schedule.endDate, schedule.endTime);
+      if (moment(endDate_Time).isBefore(moment(startDate_Time))) {
         return Strings.END_START_DATE_ERROR;
-      }
-      if (
-        schedule.startTime &&
-        schedule.endTime &&
-        moment(schedule.endTime, 'hh:mm A').isBefore(
-          moment(schedule.startTime, 'hh:mm A')
-        )
-      ) {
-        return Strings.END_START_TIME_ERROR;
       }
       return '';
     };
@@ -284,8 +276,8 @@ export const ScheduleCampaignModal = forwardRef(
               visible={modalState.isTimeModalVisible}
               onDismiss={() => toggleTimeModal(false)}
               onConfirm={onConfirmTime}
-              hours={12}
-              minutes={0}
+              hours={new Date().getHours()}
+              minutes={new Date().getMinutes()}
               confirmLabel="apply"
               animationType="slide"
             />

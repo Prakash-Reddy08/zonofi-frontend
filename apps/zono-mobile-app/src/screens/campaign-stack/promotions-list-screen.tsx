@@ -28,6 +28,10 @@ import {
   useGetLoggedInUserType,
   getSelectedPrincipalAccount,
   useLazyGetCampaignFiltersQuery,
+  dispatch,
+  updatedBuyerSelectedIds,
+  removeSelectedIds,
+  updateScreenRoute,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
@@ -54,6 +58,11 @@ export const PromotionsListScreen: React.FC<
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
   const [openDateRange, setOpenDateRange] = useState(false);
+
+  useEffect(() => {
+    dispatch(removeSelectedIds());
+    dispatch(updatedBuyerSelectedIds(null));
+  }, []);
 
   useEffect(() => {
     getCampaignFilters({
@@ -129,6 +138,7 @@ export const PromotionsListScreen: React.FC<
   };
 
   const onPlusIconPress = () => {
+    dispatch(updateScreenRoute(ZONOAPPROUTES.PROMOTION_LIST_SCREEN));
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
       screen: ZONOAPPROUTES.SELECT_CAMPAIGN_TEMPLATE_SCREEN,
