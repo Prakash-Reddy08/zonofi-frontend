@@ -122,6 +122,12 @@ import { ReactComponent as ImageFileIcon } from './CSV.svg';
 import AccordionImage from './accordion.svg';
 import AccordionDownImage from './accordionActive.svg';
 import { ReactComponent as OrderNotepad } from './order-notepad.svg';
+import { ReactComponent as UpArrowKey } from './up-arrow-key.svg';
+import { ReactComponent as DownArrowKey } from './down-arrow-key.svg';
+import { ReactComponent as LeftArrowKey } from './left-arrow-key.svg';
+import { ReactComponent as RightArrowKey } from './right-arrow-key.svg';
+import { ReactComponent as EnterKey } from './enter-key.svg';
+import { ReactComponent as DeleteKey } from './delete-key.svg';
 
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -250,4 +256,10 @@ export const COMMS_SVGS = {
   ImageUploadIcon,
   ImageFileIcon,
   OrderNotepad,
+  UpArrowKey,
+  DownArrowKey,
+  LeftArrowKey,
+  RightArrowKey,
+  EnterKey,
+  DeleteKey,
 };

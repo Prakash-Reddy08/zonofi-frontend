@@ -62,6 +62,7 @@ export const CatalogScreen: React.FC = () => {
     handleView,
   } = useCatalogScreen();
 
+
   return (
     <div className="catalog-screen-v2">
       <CatalogHeader
@@ -138,6 +139,7 @@ export const CatalogScreen: React.FC = () => {
           <span>{showToastError?.message}</span>
           <img
             src={SVGS.XCircle}
+            alt="clear"
             onClick={() =>
               setShowToastError({
                 show: false,
