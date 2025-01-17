@@ -1,12 +1,13 @@
 import React from 'react';
-import { TouchableOpacity, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { Text } from '../../../common';
+import { Text, TouchableEvent } from '../../../common';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../../../styles';
 import { ACTUAL_WIDTH, Strings } from '../../../constants';
 import { getFormattedAmount } from '@zonofi/common';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
 
 interface AcceptOrSubmitButtonProps {
   netOrderValue: string;
@@ -40,10 +41,15 @@ export const AcceptOrSubmitButton: React.FC<AcceptOrSubmitButtonProps> = ({
           <Text style={styles.netValueLabel}>{Strings.NET_ORD_VAL}</Text>
         </View>
       )}
-      <TouchableOpacity
+      <TouchableEvent
         style={[styles.button, isSuccessButtonLoading && globalStyles.flex1]}
         onPress={isSubmitOrder ? onSubmitOrder : onAcceptOrder}
         disabled={isSuccessButtonLoading}
+        eventType={
+          isSubmitOrder
+            ? TrackEventType.CLICKS_ON_ORDER_SUBMIT
+            : TrackEventType.CLICKS_ON_ORDER_ACCEPT
+        }
       >
         {isSuccessButtonLoading ? (
           <ActivityIndicator color={colors.lightTheme.white} />
@@ -55,7 +61,7 @@ export const AcceptOrSubmitButton: React.FC<AcceptOrSubmitButtonProps> = ({
             <Icon type="antdesign" name="right" size={18} style={styles.icon} />
           </>
         )}
-      </TouchableOpacity>
+      </TouchableEvent>
     </View>
   </LinearGradient>
 );

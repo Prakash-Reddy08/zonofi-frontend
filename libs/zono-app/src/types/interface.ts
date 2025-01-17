@@ -153,6 +153,7 @@ export interface MoreOptionToolTipItem {
   text: string;
   extraText?: string;
   extraTextStyle?: StyleProp<TextStyle>;
+  eventType?: TrackEventType;
   onPress: () => void;
 }
 

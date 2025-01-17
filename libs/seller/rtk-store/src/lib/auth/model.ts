@@ -450,6 +450,21 @@ export enum TrackEventType {
   SELECT_MEMBER_FROM_LIST = 'select_member_from_list',
   CLICK_ON_DAYBOOK = 'click_on_daybook',
   CLICK_ON_ORDERS = 'click_on_orders',
+  CLICKS_ON_ORDER_DETAILS = 'clicks_on_order_details',
+  CLICKS_ORDER_STATUS = 'clicks_order_status',
+  CLICKS_DOWNLOAD = 'clicks_download',
+  CLICKS_TAGS = 'clicks_tags',
+  CLICKS_ON_ORDER_ACCEPT = 'clicks_on_order_accept',
+  CLICKS_ON_ORDER_SUBMIT = 'clicks_on_order_submit',
+  CLICK_ADD = 'click_Add',
+  CLICK_CALENDAR = 'Click_calendar',
+  CLICK_CALENDAR_APPLY = 'click_calendar_apply',
+  CLEAR_CALENDAR = 'Clear_calendar',
+  SEARCH = 'Search',
+  CLICK_INVOICE = 'click_invoice',
+  CLICKS_ON_ORDER_CANCEL = 'clicks_on_order_cancel',
+  CLICK_PAYMENTS = 'click_payments',
+  CLICK_CHECKINS = 'click_checkins',
 }
 
 export interface TrackEventRequest {

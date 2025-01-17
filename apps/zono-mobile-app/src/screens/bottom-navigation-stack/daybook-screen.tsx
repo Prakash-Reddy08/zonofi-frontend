@@ -314,14 +314,30 @@ export const DayBookScreen: React.FC<
     if (isSales) {
       tempRouteList = [
         ...tempRouteList,
-        { key: 'second', title: Strings.CHECKINS },
+        {
+          key: 'second',
+          title: Strings.CHECKINS,
+          eventType: TrackEventType.CLICK_CHECKINS,
+        },
       ];
     } else {
       tempRouteList = [
         ...tempRouteList,
-        { key: 'second', title: Strings.INVOICES },
-        { key: 'third', title: Strings.PAYMENTS },
-        { key: 'fourth', title: Strings.CHECKINS },
+        {
+          key: 'second',
+          title: Strings.INVOICES,
+          eventType: TrackEventType.CLICK_INVOICE,
+        },
+        {
+          key: 'third',
+          title: Strings.PAYMENTS,
+          eventType: TrackEventType.CLICK_PAYMENTS,
+        },
+        {
+          key: 'fourth',
+          title: Strings.CHECKINS,
+          eventType: TrackEventType.CLICK_CHECKINS,
+        },
       ];
     }
     return tempRouteList;
