@@ -86,6 +86,15 @@ export const CampaignReviewScreenViaTemplate: React.FC<
 
   const onPublishLater = () => publishLaterModalRef.current?.present();
 
+  const onSchedulePress = (schedule: {
+    startDate: string | undefined;
+    endDate: string | undefined;
+    startTime: string;
+    endTime: string;
+  }) => {};
+
+  const onPublishNow = () => {};
+
   return (
     <View
       style={[
@@ -219,13 +228,14 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           leftButtonText={Strings.PUBLISH_LATER}
           leftOnPress={onPublishLater}
           rightButtonText={Strings.PUBLISH_NOW}
-          rightOnPress={() => {}}
+          rightOnPress={onPublishNow}
         />
       </View>
 
       <ScheduleCampaignModal
         ref={publishLaterModalRef}
         onClose={() => publishLaterModalRef.current?.close()}
+        onSchedulePress={onSchedulePress}
       />
     </View>
   );

@@ -22,11 +22,17 @@ import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
 
 interface ScheduleCampaignModalProps {
   onClose: () => void;
+  onSchedulePress: (schedule: {
+    startDate: string | undefined;
+    endDate: string | undefined;
+    startTime: string;
+    endTime: string;
+  }) => void;
 }
 
 export const ScheduleCampaignModal = forwardRef(
   (
-    { onClose }: ScheduleCampaignModalProps,
+    { onClose, onSchedulePress }: ScheduleCampaignModalProps,
     ref: React.Ref<BottomSheetModal>
   ) => {
     const insets = useSafeAreaInsets();
@@ -228,20 +234,23 @@ export const ScheduleCampaignModal = forwardRef(
               ))}
 
               {errorMessage && (
-                <Text
-                  style={[
-                    globalStyles.ttHovesRegular12,
-                    globalStyles.mT5,
-                    { color: colors['lightTheme'].red70Opacity },
-                  ]}
-                >
-                  {errorMessage}
-                </Text>
-              )} 
+                <View style={[globalStyles.flexRowAlCenter, globalStyles.pT5]}>
+                  <SVGS.Warning />
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      globalStyles.mL4,
+                      { color: colors['lightTheme'].red70Opacity },
+                    ]}
+                  >
+                    {errorMessage}
+                  </Text>
+                </View>
+              )}
             </View>
             <View style={[globalStyles.pH16, globalStyles.pV24]}>
               <GradientButton
-                onPress={() => console.log(schedule)}
+                onPress={() => onSchedulePress(schedule)}
                 text={Strings.SCHEDULE}
                 gradientColor={Object.values(
                   colors.lightTheme.secondaryGradient
@@ -259,6 +268,9 @@ export const ScheduleCampaignModal = forwardRef(
               onConfirm={onConfirmDate}
               saveLabel="apply"
               animationType="slide"
+              validRange={{
+                startDate: new Date(),
+              }}
             />
             <TimePickerModal
               visible={modalState.isTimeModalVisible}
