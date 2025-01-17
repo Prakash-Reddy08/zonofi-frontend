@@ -1,0 +1,379 @@
+import React, { useEffect, useState } from 'react';
+import {
+  isOpenDrawerProps,
+  Customer,
+  CustomerSearchResponse,
+  useGetCategoriesMutation,
+  useAssignCategoryToProductMutation,
+  dispatch,
+  showToast,
+  ErrorVariants,
+  getWorkspaceId,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  CreateCustomerRequest,
+  useLazySearchCustomerQuery,
+  useAddCustomersMutation,
+} from '@zonofi/seller-rtk-store';
+import { Drawer } from '@mui/material';
+import { CustomerForm } from './components/CustomerForm/CustomerForm';
+import dayjs from 'dayjs';
+import { CompleteCustomerFormData } from './types';
+import { number } from 'prop-types';
+
+interface CustomerAddDrawerV2Props {
+  isOpenDrawer: isOpenDrawerProps;
+  setIsOpenDrawer: (val: isOpenDrawerProps) => void;
+  getCustomers: () => void;
+  customerDetailsResponse: CustomerSearchResponse;
+  getCustomerDetailsIsLoading: boolean;
+  customerDetailsDivisionSummary: CustomerSearchResponse | undefined;
+  selectedId: number;
+  setIsOpenDeatilsDrawer: (val: boolean) => void;
+  editOpenedFromList: boolean;
+}
+
+// Add interface for complete form data
+
+export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
+  isOpenDrawer,
+  setIsOpenDrawer,
+  getCustomers,
+  customerDetailsResponse,
+  getCustomerDetailsIsLoading,
+  selectedId,
+  setIsOpenDeatilsDrawer,
+  editOpenedFromList,
+}) => {
+  // RTK Queries
+  const [createCustomersAPI, createCustomersAPIResponse] =
+    useAddCustomersMutation();
+  const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
+  const [listCategoriesAPI] = useGetCategoriesMutation();
+
+  // Selectors
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  // Add form state at drawer level
+  const [formData, setFormData] = useState<CompleteCustomerFormData>({
+    // Basic details
+    firmName: '',
+    name: '',
+    mobile: '',
+    mobile2: '',
+    email: '',
+    code: '',
+
+    segments: '',
+    routes: '',
+
+    teamMember: '',
+
+    address1: '',
+    address2: '',
+    pin: '',
+    city: '',
+    state: '',
+    country: '',
+
+    division: '',
+    cfas: [],
+    cfaMap: {},
+  });
+
+  React.useEffect(() => {
+    if (!isOpenDrawer?.open) {
+      setFormData({
+        // Basic details
+        firmName: '',
+        name: '',
+        mobile: '',
+        mobile2: '',
+        email: '',
+        code: '',
+
+        segments: '',
+        routes: '',
+
+        teamMember: '',
+
+        address1: '',
+        address2: '',
+        pin: '',
+        city: '',
+        state: '',
+        country: '',
+
+        division: '',
+        cfas: [],
+        cfaMap: {},
+      });
+    }
+  }, [isOpenDrawer]);
+
+  const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
+    // const isCFAError = formData.division && formData.cfas?.length === 0;
+
+    // // Return early if there's a CFA error
+    // if (isCFAError) {
+    //   dispatch(
+    //     showToast({
+    //       message: 'Please select at least one CFA when division is selected',
+    //       type: ErrorVariants.DANGER,
+    //       canDisplay: true,
+    //       responseStatus: 'Error',
+    //     })
+    //   );
+    //   return;
+    // }
+
+    // try {
+    //   // Create product variant with all fields
+    //   const customerVariant = {
+    //     name: formData?.name,
+    //     firmName: formData?.firmName,
+    //     mobile: formData?.mobile,
+    //     mobile2: formData?.mobile2,
+    //     email: formData?.email,
+    //     code: formData?.code,
+    //     segments: formData?.segments,
+    //     routes: formData?.code,
+    //     teamMember: formData?.teamMember,
+    //     address1: formData?.address1,
+    //     address2: formData?.address2,
+    //     pin: formData?.pin,
+    //     city: formData?.city,
+    //     state: formData.state,
+    //     country: formData.country,
+    //     id: 0,
+    //   };
+    //   //   const productVariant = {
+    //   //     name: formData?.title,
+    //   //     sku: formData?.sku,
+    //   //     sortOrder: Number(formData?.sortOrder) || 0,
+    //   //     shortName: formData?.title,
+    //   //     shortDescription: formData?.description,
+    //   //     taxCategoryCode: formData?.taxCategory,
+    //   //     hsnCode: formData?.hsn,
+    //   //     baseUom: formData?.baseUom,
+    //   //     packSize: Number(formData?.packSize),
+    //   //     minOrderQty: 1, // Default value
+    //   //     maxOrderQty: Number(formData?.maxOrderQty),
+    //   //     qtyMultiplier: Number(formData?.qtyMultiplier),
+    //   //     grossWeight: Number(formData?.grossWeight),
+    //   //     netWeight: Number(formData?.netWeight),
+    //   //     volume: Number(formData?.volume),
+    //   //     warrentyInformation: '', // Add if needed
+    //   //     condition: formData?.conditions,
+    //   //     facets: [],
+    //   //     MRP: Number(formData?.mrp) * 100,
+    //   //     PTR: 0, // Add if needed
+    //   //     price: Number(formData?.price) * 100,
+    //   //     upcCode: formData?.upc,
+    //   //     stock: 0, // Add if needed
+    //   //     ZINS: false, // Add if needed
+    //   //     listPrice: 0,
+    //   //     sales: 0, // Add if needed
+    //   //     minRemShelfLife: Number(formData?.shelfLife),
+
+    //   //     expiryDate: formData?.expiryDate
+    //   //       ? dayjs(formData?.expiryDate).format('YYYY-MM-DD')
+    //   //       : '',
+    //   //     manufacturingDate: '', // Add if needed
+    //   //     bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
+    //   //     bestAfter: formData?.period?.value,
+    //   //     quantity: Number(formData?.boxQty),
+    //   //     id: undefined,
+    //   //   };
+    //   // if (isOpenDrawer?.type === 'edit') {
+    //   //   customerVariant.id = selectedId;
+    //   // }
+
+    //   // const divisionCFACodes = formData.cfas?.map((cfa) => ({
+    //   //   divisionCode: formData.division,
+    //   //   cfaCode: cfa.cfaCode,
+    //   //   isActive: true,
+    //   // }));
+
+    //   // // Create main product payload
+    //   // const createBody: CreateCustomerRequest = {
+    //   //   phone: formData?.mobile,
+    //   //   phone2: formData?.mobile2,
+    //   //   companyCode: formData.code,
+    //   //   isActive: '',
+    //   //   cfa: [],
+    //   //   location: [],
+
+    //     // parentSku: formData?.sku,
+    //     // name: formData?.title,
+    //     // productVariants: [productVariant],
+    //     // customFields: {},
+    //     // productAttributes: [
+    //     //   {
+    //     //     baseUom: formData?.uom?.value ?? '0',
+    //     //     packSize: Number(formData?.packSize),
+    //     //   },
+    //     // ],
+    //     // divisionCFACodes: divisionCFACodes,
+    //   };
+
+    //   // Create product
+    //   // await createCustomersAPI({
+    //   //   workspaceId: selectedPrincipal?.sellerId,
+    //   //   //@ts-ignore
+    //   //   body: createBody,
+    //   // })
+    //   //   .unwrap()
+    //   //   .then((res) => {
+    //   //     console.log(res, 'res');
+    //   //   });
+
+    //   // dispatch(
+    //   //   showToast({
+    //   //     message: 'Customer created successfully!',
+    //   //     type: ErrorVariants.SUCCESS,
+    //   //     canDisplay: true,
+    //   //     responseStatus: 'Success',
+    //   //   })
+    //   // );
+
+    //   // onCloseAddCustomerDrawer(true);
+    // } catch (error: any) {
+    //   dispatch(
+    //     showToast({
+    //       message: error?.data?.message || 'Failed to create Customer',
+    //       type: ErrorVariants.DANGER,
+    //       canDisplay: true,
+    //       responseStatus: 'Error',
+    //     })
+    //   );
+    // }
+  };
+
+  React.useEffect(() => {
+    if (createCustomersAPIResponse?.isSuccess) {
+
+       
+      if (isOpenDrawer?.type === 'edit') {
+        setIsOpenDeatilsDrawer(true);
+        getCustomers();
+      }
+    }
+  }, [createCustomersAPIResponse?.isSuccess]);
+
+  const onCloseAddCustomerDrawer = (refreshList: boolean) => {
+    setIsOpenDrawer({
+      open: false,
+      type: 'new',
+    });
+    if (refreshList) {
+      getCustomers();
+    }
+  };
+
+  const [getCustomerDetails, { data, isLoading }] =
+    useLazySearchCustomerQuery();
+  const customerId = selectedPrincipal?.inviteId;
+
+  React.useEffect(() => {
+    if (selectedId) {
+      getCustomerDetails({
+        workspaceId: workspaceId,
+        inviteId: customerId?.toString(),
+        includeInactive: true,
+        includeCFA: true,
+       
+      });
+    }
+  }, [selectedId, workspaceId, customerId, getCustomers]);
+
+  const customerDetails = data?.customers?.[0]?.customerVariants?.[0] ?? null;
+  console.log('customerDetails', customerDetails);
+  // Add useEffect to set form data when customerDetails is available
+  React.useEffect(() => {
+    if (customerDetails && isOpenDrawer?.type === 'edit') {
+      setFormData({
+        // Basic details
+        name: customerDetails.name || '',
+        firmName: customerDetails.firmName || '',
+        mobile: customerDetails.mobile || '',
+        mobile2: customerDetails.mobile2 || '',
+        email: customerDetails.email || '',
+        code: customerDetails.code || '',
+
+        // Segments/Routes
+        segments: customerDetails || '',
+        routes: customerDetails || '',
+
+        // Team Member
+        teamMember: customerDetails.teamMember || '',
+
+        // Address
+        address1: customerDetails.address1 || '',
+        address2: customerDetails.address2 || '',
+        pin: customerDetails.pin || '',
+        city: customerDetails.city || '',
+        state: customerDetails.state || '',
+        country: customerDetails.country || '',
+
+        cfas:
+          data?.cfaSummary?.map((cfa: { cfaCode: any; cfaId: any; supplierName: any; minOrderQty: any; }) => ({
+            cfaCode: cfa.cfaCode,
+            id: cfa.cfaId,
+            supplierName: cfa.supplierName,
+            minOrderQty: cfa.minOrderQty,
+          })) || [],
+
+          division: customerDetails.division?.[0]?.divisionCode
+          ? customerDetails?.division[0]?.divisionCode
+          : '',
+      });
+    }
+  }, [customerDetails]);
+
+  React.useEffect(() => {
+    console.log(formData, 'formData');
+  }, [formData]);
+
+  //   useEffect(()=>{
+  //     if(getCustomerDetailsResponse?.isSuccess){
+  //         setFormData({
+  //             boxQty: getCustomerDetailsResponse?.data?.name
+  //         })
+  //     }
+  //   },[getCustomerDetailsResponse])
+
+  return (
+    <Drawer
+      open={isOpenDrawer?.open}
+      onClose={() => onCloseAddCustomerDrawer(false)}
+      anchor="right"
+      PaperProps={{
+        sx: {
+          width: '35%',
+          height: '100vh',
+          overflowX: 'hidden',
+          zIndex: 999999,
+          backgroundColor: 'none',
+        },
+      }}
+    >
+      <CustomerForm
+        formData={formData}
+        setFormData={setFormData}
+        onSubmit={handleCreateCustomer}
+        isLoading={createCustomersAPIResponse.isLoading}
+        onCancel={() => {
+          onCloseAddCustomerDrawer(false);
+          isOpenDrawer?.type === 'edit' &&
+            !editOpenedFromList &&
+            setIsOpenDeatilsDrawer(true);
+        }}
+        existingCustomer={customerDetailsResponse?.[0]}
+        isLoadingCustomer={getCustomerDetailsIsLoading}
+        isEdit={isOpenDrawer?.type === 'edit'}
+      />
+    </Drawer>
+  );
+};

@@ -4,6 +4,7 @@ import {
   CustomersData,
   CustomerDetailsDrawer,
   CustomerAddDrawer,
+  CustomerAddDrawerV2,
   DownloadCustomersDrawer,
 } from '@zonofi/commerce-customers-stack';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
@@ -1610,13 +1611,26 @@ const Customers: React.FC = () => {
           setOpenSelectionModal(false);
         }}
       />
-      <CustomerAddDrawer
+      {/* <CustomerAddDrawer
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
         getCustomers={buildData}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
+      /> */}
+      <CustomerAddDrawerV2
+        getCustomers={buildData}
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        customerDetailsResponse={getCustomerDetailsResponse?.data}
+        getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
+        customerDetailsDivisionSummary={undefined}
+        selectedId={0}
+        setIsOpenDeatilsDrawer={function (val: boolean): void {
+          throw new Error('Function not implemented.');
+        }}
+        editOpenedFromList={false}
       />
       {actionToastData.visibility && (
         <MultiToast
