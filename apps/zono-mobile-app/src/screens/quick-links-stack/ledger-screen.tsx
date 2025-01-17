@@ -7,6 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedFilters,
+  DatePickerModal,
   DateRangeButton,
   LedgerScreenModalGroup,
   LedgerSummary,
@@ -23,7 +24,6 @@ import {
 import moment from 'moment';
 import React, { useCallback, useState } from 'react';
 import { SafeAreaView, ScrollView, View } from 'react-native';
-import { DatePickerModal } from 'react-native-paper-dates';
 import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import { useFocusEffect } from '@react-navigation/native';
 

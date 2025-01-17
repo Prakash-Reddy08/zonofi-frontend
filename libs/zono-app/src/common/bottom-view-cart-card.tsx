@@ -6,6 +6,8 @@ import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
 import { Text } from './text';
 import { SVGS } from '../assets';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
+import { TouchableEvent } from './touchable-event';
 
 interface CartProps {
   totalSkuCounts?: number;
@@ -20,6 +22,7 @@ interface CartProps {
   screen?: string;
   topGradientStyles?: StyleProp<ViewStyle>;
   gradientStyles?: StyleProp<ViewStyle>;
+  eventType?: TrackEventType;
 }
 
 export const ViewCart: React.FC<CartProps> = ({
@@ -35,6 +38,7 @@ export const ViewCart: React.FC<CartProps> = ({
   disabled = false,
   buttonText,
   screen = 'products',
+  eventType,
 }) => {
   return (
     <LinearGradient
@@ -93,7 +97,7 @@ export const ViewCart: React.FC<CartProps> = ({
                 >
                   {`${totalSkuCounts} SKUs · ₹${totalOrderValue}`}
                 </Text>
-              <SVGS.InfoWhite />
+                <SVGS.InfoWhite />
               </View>
               <Text
                 style={[
@@ -140,10 +144,11 @@ export const ViewCart: React.FC<CartProps> = ({
               </Text>
             </View>
           ) : null}
-          <TouchableOpacity
+          <TouchableEvent
             style={[globalStyles.flexRowAlCenterJcCenter]}
             onPress={onPress}
             disabled={disabled}
+            eventType={eventType}
           >
             <Text
               style={[
@@ -162,7 +167,7 @@ export const ViewCart: React.FC<CartProps> = ({
                 marginLeft: globalStyles.mL8.marginLeft,
               }}
             />
-          </TouchableOpacity>
+          </TouchableEvent>
         </View>
       </LinearGradient>
     </LinearGradient>
