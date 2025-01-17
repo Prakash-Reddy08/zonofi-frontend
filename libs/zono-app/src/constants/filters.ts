@@ -4,7 +4,6 @@ import {
   MobileSiftScreen,
   SortDirection,
   SortFilterInput,
-  SortFilterKeys,
 } from '@zonofi/seller-rtk-store';
 
 export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
@@ -57,40 +56,71 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
   },
 };
 
+enum SortFilterKeys {
+  Date = 'By Date',
+  SkuCount = 'By Sku Count',
+  OrderAmount = 'By Order Amount',
+  OrderSavings = 'By Order Savings',
+  InvoiceDate = 'By Invoice Date',
+  DueDate = 'By Due Date',
+  InvoiceAmount = 'By Invoice Amount',
+  AmountPaid = 'By Amount Paid',
+}
+
+const DisplaySortDate: Record<SortDirection, string> = {
+  ASC: 'Oldest to Newest',
+  DESC: 'Newest to Oldest',
+};
+
+const DisplaySortValue: Record<SortDirection, string> = {
+  ASC: 'Low to High',
+  DESC: 'High to Low',
+};
+
 export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =
   {
     [MobileSiftScreen.ORDERS]: {
       [SortFilterKeys.Date]: {
         field: 'orderPlacedAt',
-        display: {
-          ASC: 'Oldest to Newest',
-          DESC: 'Newest to Oldest',
-        },
+        display: DisplaySortDate,
         isDefault: SortDirection.DESCENDING,
         selected: false,
       },
       [SortFilterKeys.SkuCount]: {
         field: 'skuCount',
-        display: {
-          ASC: 'Low to High',
-          DESC: 'High to Low',
-        },
+        display: DisplaySortValue,
         selected: false,
       },
       [SortFilterKeys.OrderAmount]: {
         field: 'orderedAmount',
-        display: {
-          ASC: 'Low to High',
-          DESC: 'High to Low',
-        },
+        display: DisplaySortValue,
         selected: false,
       },
       [SortFilterKeys.OrderSavings]: {
         field: 'orderSavings',
-        display: {
-          ASC: 'Low to High',
-          DESC: 'High to Low',
-        },
+        display: DisplaySortValue,
+        selected: false,
+      },
+    },
+    [MobileSiftScreen.INVOICES]: {
+      [SortFilterKeys.InvoiceDate]: {
+        field: 'invoiceDate',
+        display: DisplaySortDate,
+        selected: false,
+      },
+      [SortFilterKeys.DueDate]: {
+        field: 'dueDate',
+        display: DisplaySortDate,
+        selected: false,
+      },
+      [SortFilterKeys.InvoiceAmount]: {
+        field: 'invoiceAmount',
+        display: DisplaySortValue,
+        selected: false,
+      },
+      [SortFilterKeys.AmountPaid]: {
+        field: 'paidAmount',
+        display: DisplaySortValue,
         selected: false,
       },
     },

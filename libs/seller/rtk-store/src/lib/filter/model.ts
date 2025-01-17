@@ -306,13 +306,6 @@ export enum TreeFilterKeys {
   Segments = 'Segments',
 }
 
-export enum SortFilterKeys {
-  Date = 'By Date',
-  SkuCount = 'By Sku Count',
-  OrderAmount = 'By Order Amount',
-  OrderSavings = 'By Order Savings',
-}
-
 export type BooleanFilterInput = {
   [k in BooleanFilterKeys]: boolean;
 };
@@ -361,7 +354,7 @@ export interface SortFilterItem {
 }
 
 export type SortFilterInput = {
-  [k in SortFilterKeys]: SortFilterItem;
+  [k: string]: SortFilterItem;
 };
 
 export interface FiltersData {
@@ -369,7 +362,7 @@ export interface FiltersData {
   listFilter?: Partial<ListFilterInput>;
   sectionFilter?: Partial<SectionFilterInput>;
   treeFilter?: Partial<TreeFilterInput>;
-  sortFilter?: Partial<SortFilterInput>;
+  sortFilter?: SortFilterInput;
 }
 
 export interface ListAppliedItem {

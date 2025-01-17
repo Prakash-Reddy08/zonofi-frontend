@@ -12,7 +12,6 @@ import {
   SectionFilterInputItem,
   SectionFilterKeys,
   SortFilterInput,
-  SortFilterKeys,
   TreeFilterInput,
   TreeFilterInputItem,
   TreeFilterKeys,
@@ -278,15 +277,14 @@ export const clearAppliedFiltersByType = (
 
   if (updateKey === 'Sort') {
     for (const itemKey in sortFilter) {
-      const sortKey = itemKey as SortFilterKeys;
-      const item = sortFilter[sortKey];
+      const item = sortFilter[itemKey];
 
       if (item?.selected) {
         currentFilter = {
           ...currentFilter,
           sortFilter: {
             ...sortFilter,
-            [sortKey]: { ...item, selected: item.isDefault ?? false },
+            [itemKey]: { ...item, selected: item.isDefault ?? false },
           },
         };
       }

@@ -53,7 +53,9 @@ export const applySelectedFilters = (
   for (const item in listFilter) {
     const filterKey = item as ListFilterKeys;
     const listFilterItems = listFilter?.[filterKey]?.value || [];
-    const selectedItems = listFilterItems.filter((x) => x.selected);
+    const selectedItems = listFilterItems.filter(
+      (x) => x.selected && !x.isDefault
+    );
     appliedList[filterKey] = selectedItems.map(({ id, value }) => ({
       id,
       value,

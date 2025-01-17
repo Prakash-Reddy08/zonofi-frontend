@@ -9,7 +9,6 @@ import {
   InputItem,
   SortFilterInput,
   SortFilterItem,
-  SortFilterKeys,
   updateSortField,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -90,8 +89,8 @@ export const FilterSort: React.FC<FilterSortProps> = ({ sortFilters }) => {
 };
 
 interface SortFilterViewProps {
-  data: Partial<SortFilterInput>;
-  onItemPress: (key: 'Sort', value: Partial<SortFilterInput>) => void;
+  data: SortFilterInput;
+  onItemPress: (key: 'Sort', value: SortFilterInput) => void;
 }
 
 export const SortFilterView: React.FC<SortFilterViewProps> = ({
@@ -113,7 +112,7 @@ export const SortFilterView: React.FC<SortFilterViewProps> = ({
             return [key, { ...value, selected: false }];
           }
         })
-      ) as Partial<SortFilterInput>;
+      ) as SortFilterInput;
       onItemPress('Sort', updatedData);
     },
     [data, onItemPress]
@@ -123,7 +122,7 @@ export const SortFilterView: React.FC<SortFilterViewProps> = ({
     ({
       item: [title, { display, selected, field }],
     }: {
-      item: [SortFilterKeys, SortFilterItem];
+      item: [string, SortFilterItem];
     }) => {
       const displayItems: InputItem[] = Object.entries(display).map(
         ([key, value]) => ({
@@ -150,7 +149,7 @@ export const SortFilterView: React.FC<SortFilterViewProps> = ({
 
   return (
     <BottomSheetFlatList
-      data={Object.entries(data) as [SortFilterKeys, SortFilterItem][]}
+      data={Object.entries(data)}
       renderItem={renderItem}
       showsVerticalScrollIndicator={false}
       style={[globalStyles.mR8]}

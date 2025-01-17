@@ -7,7 +7,6 @@ import {
   Mappings,
   SortField,
   SortFilterInput,
-  SortFilterKeys,
 } from '../model';
 
 export const createFiltersData = <T>(
@@ -66,10 +65,10 @@ const mapStringInput = (data: string[]): InputItem[] => {
 };
 
 export const updateSortFilterData = (
-  oldSort: Partial<SortFilterInput>,
-  newSort: Partial<SortFilterInput>
+  oldSort: SortFilterInput,
+  newSort: SortFilterInput
 ): {
-  updatedSort: Partial<SortFilterInput>;
+  updatedSort: SortFilterInput;
   hasSelectedSort: boolean;
   defaultSort?: SortField;
 } => {
@@ -82,11 +81,14 @@ export const updateSortFilterData = (
   const defaultSort = Object.entries(newSortFilter).find(
     ([_, { isDefault }]) => isDefault
   );
-  if (!hasSelectedSort && defaultSort)
-    newSortFilter[defaultSort[0] as SortFilterKeys] = {
-      ...defaultSort[1],
-      selected: defaultSort[1].isDefault ?? false,
+  if (!hasSelectedSort && defaultSort) {
+    const key = defaultSort[0];
+    const sortFilter = defaultSort[1];
+    newSortFilter[key] = {
+      ...sortFilter,
+      selected: sortFilter?.isDefault ?? false,
     };
+  }
 
   let defaultSortField: SortField | undefined = undefined;
   if (defaultSort && defaultSort?.[1]?.isDefault) {
