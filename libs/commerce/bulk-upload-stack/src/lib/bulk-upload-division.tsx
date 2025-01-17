@@ -195,7 +195,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
           ? item?.headDivisionName
           : headDivisionOptions?.find((division) => {
               return (
-                division?.value?.toLowerCase()?.trim() ===
+                division?.label?.toLowerCase()?.trim() ===
                 item?.headDivisionName?.toString()?.toLowerCase()?.trim()
               );
             });
