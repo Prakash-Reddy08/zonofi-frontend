@@ -30,6 +30,7 @@ import {
 } from '@zonofi/zono-app';
 import {
   ListInputItemOptions,
+  TrackEventType,
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
@@ -303,7 +304,13 @@ export const DayBookScreen: React.FC<
   }, [isSales, FirstRoute, SecondRoute, ThirdRoute, FourthRoute]);
 
   const salesSceneList: Route[] = React.useMemo(() => {
-    let tempRouteList: Route[] = [{ key: 'first', title: Strings.ORDERS }];
+    let tempRouteList: Route[] = [
+      {
+        key: 'first',
+        title: Strings.ORDERS,
+        eventType: TrackEventType.CLICK_ON_ORDERS,
+      },
+    ];
     if (isSales) {
       tempRouteList = [
         ...tempRouteList,

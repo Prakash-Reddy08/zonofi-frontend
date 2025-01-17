@@ -28,6 +28,16 @@ const RouteIcons: Record<string, string> = {
   [ZONOAPPROUTES.PROMOTION_LIST_SCREEN]: SVGS.Promotion,
 };
 
+const tabItemEventType: Record<string, TrackEventType | undefined> = {
+  [ZONOAPPROUTES.HOME_SCREEN]: undefined,
+  [ZONOAPPROUTES.CUSTOMERS_SCREEN]: undefined,
+  [ZONOAPPROUTES.THREAD_SCREEN]: TrackEventType.CLICK_THREADS,
+  [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]: undefined,
+  [ZONOAPPROUTES.DAYBOOK_SCREEN]: TrackEventType.CLICK_ON_DAYBOOK,
+  [ZONOAPPROUTES.OFFERS_SCREEN]: undefined,
+  [ZONOAPPROUTES.PROMOTION_LIST_SCREEN]: undefined,
+};
+
 export const TabBarItem: React.FC<TabBarItemProps> = ({
   routeName,
   label,
@@ -48,8 +58,10 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
     [ZONOAPPROUTES.OFFERS_SCREEN]: loggedInUserType === 'distributor',
     [ZONOAPPROUTES.PROMOTION_LIST_SCREEN]: loggedInUserType !== 'distributor',
   };
+
   if (!RoutesToRender[routeName]) return null;
   const SVG = RouteIcons[routeName] as any;
+  const eventType = tabItemEventType[routeName];
 
   return (
     <TouchableEvent
@@ -58,11 +70,7 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
       accessibilityState={isFocused ? { selected: true } : {}}
       accessibilityLabel={options.tabBarAccessibilityLabel}
       testID={options.tabBarTestID}
-      eventType={
-        routeName === ZONOAPPROUTES.THREAD_SCREEN
-          ? TrackEventType.CLICK_THREADS
-          : undefined
-      }
+      eventType={eventType}
       onPress={onPress}
       onLongPress={onLongPress}
       style={[globalStyles.flex1]}

@@ -448,6 +448,8 @@ export enum TrackEventType {
   CLICKS_DETAILS = 'clicks_details',
   CLICKS_ADD_MEMBER = 'clicks_add_member',
   SELECT_MEMBER_FROM_LIST = 'select_member_from_list',
+  CLICK_ON_DAYBOOK = 'click_on_daybook',
+  CLICK_ON_ORDERS = 'click_on_orders',
 }
 
 export interface TrackEventRequest {

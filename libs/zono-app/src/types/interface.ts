@@ -8,6 +8,7 @@ import {
   POLineData,
   POLines,
   Principal,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { StyleProp, TextStyle } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
@@ -49,6 +50,7 @@ export type Route = {
   accessible?: boolean;
   accessibilityLabel?: string;
   testID?: string;
+  eventType?: TrackEventType;
 };
 
 export type Listener = (value: number) => void;
