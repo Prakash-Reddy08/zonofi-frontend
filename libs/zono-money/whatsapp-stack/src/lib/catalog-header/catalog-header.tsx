@@ -22,6 +22,8 @@ interface CatalogHeaderProps {
   cartQuantity?: number;
   handleView: () => void;
   listView: boolean;
+  headerRef: React.MutableRefObject<HTMLDivElement>;
+  showCategory: boolean;
 }
 
 export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
@@ -40,6 +42,8 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   cartQuantity,
   handleView,
   listView,
+  headerRef,
+  showCategory
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
   const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
@@ -86,7 +90,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   }
 
   return (
-    <div className="catalog-header font-primary">
+    <div className={`catalog-header font-primary${!showCategory ? ' catalog-header-category-not-visible' : ''}`} ref={headerRef}>
       <div className="catalog-header-contents">
         {fromSource ? (
           <div className="catalog-header-back" onClick={backToCart}>

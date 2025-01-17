@@ -24,7 +24,7 @@ import {
 import { isGuestAuthenticated } from '@zonofi/zono-money-store';
 import { GstScreen } from '../../screens/v1/whatsapp-flow-stack/gst-kyc-screen/gst-screen';
 import { UnauthorizedScreen } from '../../screens/v2/unauthorized-screen/unauthorized-screee';
-import { ErrorScreenV2 } from '../../screens/v2/error-screen/error-screen';
+import { ErrorScreenV2 } from '../../screens/v2/catalog-screen/error-screen/error-screen';
 import { ProductDetailsScreen } from '../../screens/v2/product-details-screen/product-details-screen';
 
 export const AppNavigator = () => {

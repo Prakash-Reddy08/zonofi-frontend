@@ -19,7 +19,7 @@ import {
   useEditOrderMutation,
   useGetTrackPODetailsMutation,
 } from '@zonofi/zono-money-store';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -69,7 +69,12 @@ export const useCatalogScreen = () => {
     show: false,
     message: '',
   });
-  const [listView, setListView] = useState<boolean>(false);
+  const [listView, setListView] = useState<boolean>(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+  const [showCategory, setShowCategory] = useState(true);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const headerRef = useRef<HTMLDivElement>(null);
+
   const {
     callCartAPI,
     cartAPIResponse,
@@ -99,6 +104,14 @@ export const useCatalogScreen = () => {
     useGetTrackPODetailsMutation();
   const [addItemToSubmittedOrderAPI, addItemToSubmittedOrderAPIResponse] =
     useEditOrderMutation();
+
+  const isInitialLoading = useMemo(() => {
+    return (
+      cartAPIResponse?.isLoading ||
+      cartSummaryAPIResponse?.isLoading ||
+      getConfigAPIResponse?.isUninitialized
+    );
+  }, [cartAPIResponse, cartSummaryAPIResponse, getConfigAPIResponse]);
 
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
@@ -286,6 +299,36 @@ export const useCatalogScreen = () => {
     setListView((prev) => !prev);
   };
 
+  const useScroll = () => {
+    // Calculate header height
+    useEffect(() => {
+      const updateHeaderHeight = () => {
+        if (headerRef.current) {
+          const height = headerRef.current.offsetHeight;
+          setHeaderHeight(height);
+        }
+      };
+
+      updateHeaderHeight();
+      // Update on resize in case header height changes
+      window.addEventListener('resize', updateHeaderHeight);
+      return () => window.removeEventListener('resize', updateHeaderHeight);
+    }, []);
+
+    const handleScroll = useCallback(() => {
+      const currentScrollY = window.scrollY;
+      setShowCategory(currentScrollY < lastScrollY);
+      setLastScrollY(currentScrollY);
+    }, [lastScrollY]);
+
+    return {
+      showCategory,
+      handleScroll,
+      headerRef,
+      headerHeight,
+    };
+  };
+
   const onSuccess = () => {
     let from = 'catalog';
     if (campaignId) from = 'campaign';
@@ -390,6 +433,7 @@ export const useCatalogScreen = () => {
 
   useEffect(() => {
     if (listProductsAPIResponse?.isSuccess) {
+      setIsProductOrCampaignLoading(false);
       const productsToAdd: CatalogListData[] =
         listProductsAPIResponse?.data?.products?.map((item) => {
           const product = item?.productVariants?.[0];
@@ -487,11 +531,13 @@ export const useCatalogScreen = () => {
     }
     setIsPageLoading(false);
   }, [listProductsAPIResponse]);
-
+  const [isProductOrCampaignLoading, setIsProductOrCampaignLoading] =
+    useState(false);
   useEffect(() => {
     let timeOut: NodeJS.Timeout;
     setPageNo(1);
     setProductsList([]);
+    setIsProductOrCampaignLoading(true);
     if (isCatalogue) {
       timeOut = setTimeout(() => getProductsList(), 500);
     } else if (isCampaign) {
@@ -711,6 +757,7 @@ export const useCatalogScreen = () => {
 
   useEffect(() => {
     if (getCampaignProductsAPIResponse?.isSuccess) {
+      setIsProductOrCampaignLoading(false);
       callCartAPI({
         customerId,
         workspaceId,
@@ -1047,8 +1094,11 @@ export const useCatalogScreen = () => {
     showPrice,
     showImage,
     cartAPIResponse,
+    isInitialLoading,
     listView,
     setListView,
     handleView,
+    isProductOrCampaignLoading,
+    useScroll,
   };
 };

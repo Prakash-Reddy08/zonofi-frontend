@@ -3,6 +3,7 @@
   flex-direction: column;
   background-color: #ffffff;
   min-height: 100vh;
+  position: relative;
   &-list-loading {
     display: flex;
     justify-content: center;
@@ -107,5 +108,4 @@
   width: 30px;
   padding: 10px 0;
   background-color: #ffffff;
-
 }

@@ -7,7 +7,10 @@
   background-color: white;
   overflow: auto;
   gap: 8px;
-  padding: 8px 0px 8px 0px;
+  padding-right: 0px;
+  padding-bottom: 8px;
+  padding-left: 0px;
+  // transition: padding 0.3s ease-in-out;
 
   &-grid {
     display: grid;

@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, CSSProperties } from 'react';
 import './catalog-screen.scss';
+
 import {
   CatalogHeader,
   CatalogList,
@@ -11,13 +12,14 @@ import { useCatalogScreen } from './hooks/useCatalogScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useLocation } from 'react-router-dom';
 import { isUndefined } from 'lodash';
+import { FallBackScreen } from '../fallback-screen/fallback-screen';
+import { useCatalogScreenScrollEffect } from './hooks/useCatalogScreenScrollEffect';
 export const CatalogScreen: React.FC = () => {
   const location = useLocation();
 
   const isCatalogue = location?.pathname?.includes('catalogue');
   const isPriceList = location?.pathname?.includes('pricelist');
   const isCampaign = location?.pathname?.includes('campaign');
-
   const {
     showSearch,
     setShowSearch,
@@ -58,10 +60,19 @@ export const CatalogScreen: React.FC = () => {
     showImage,
     showPrice,
     cartAPIResponse,
+    isInitialLoading,
     listView,
     handleView,
+    isProductOrCampaignLoading,
+    useScroll,
   } = useCatalogScreen();
 
+  const {
+    showCategory, 
+    headerRef, 
+    headerHeight,
+    mainStyle
+  } = useCatalogScreenScrollEffect();
 
   return (
     <div className="catalog-screen-v2">
@@ -81,6 +92,8 @@ export const CatalogScreen: React.FC = () => {
         cartQuantity={orderSummary.skuCount}
         handleView={handleView}
         listView={listView}
+        headerRef={headerRef}
+        showCategory={showCategory}
       />
       {searchKey?.length <= 0 && categories.length > 0 && (
         <Categories
@@ -89,6 +102,8 @@ export const CatalogScreen: React.FC = () => {
           setCategories={setCategories}
           setSelectedCategories={setSelectedCategories}
           onClickCategory={onClickCategory}
+          showCategory={showCategory}
+          headerHeight={headerHeight}
         />
       )}
       {error?.show && (
@@ -97,7 +112,7 @@ export const CatalogScreen: React.FC = () => {
           <span className="font-primary-semibold">{error?.message}</span>
         </div>
       )}
-      {isCatalogueLoading ? (
+      {isCatalogueLoading || isInitialLoading ? (
         <div className="catalog-screen-v2-loading">
           <LoadingSpinner />
         </div>
@@ -105,6 +120,7 @@ export const CatalogScreen: React.FC = () => {
         <>
           <div
             className={`catalog-list${listView ? '-grid' : ''}`}
+            style={mainStyle}
             onTouchMove={onScroll}
           >
             <CatalogList
@@ -120,21 +136,27 @@ export const CatalogScreen: React.FC = () => {
             />
             <div ref={lastItemRef} className="lastItemRef" />
           </div>
-          {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
+          {/* {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
             <div className="catalog-screen-v2-list-loading font-primary">
               <LoadingSpinner size={'small'} />
-              Loading...
             </div>
-          )}
+          )} */}
         </>
-      ) : error?.show ? null : (
-        <div className="catalog-screen-v2-loading">
-          <LoadingSpinner />
-        </div>
-      )}
+      ) : error?.show ? null : !isCatalogueLoading &&
+        !isInitialLoading &&
+        !isProductOrCampaignLoading ? (
+        // <div className="catalog-screen-v2-loading">
+        //   <LoadingSpinner />
+        // </div>
+        <FallBackScreen
+          image={SVGS.EmptyCart}
+          message="Oops! No results found."
+          description="Try refining your search or explore other categories."
+        />
+      ) : null}
       {/* main section end  */}
       {/* footer section start */}
-      {showToastError?.show && (
+      {/* {showToastError?.show && (
         <div className="catalog-screen-v2-toast-error font-primary">
           <span>{showToastError?.message}</span>
           <img
@@ -148,7 +170,7 @@ export const CatalogScreen: React.FC = () => {
             }
           />
         </div>
-      )}
+      )} */}
       {!cartAPIResponse?.isLoading &&
         cartAPIResponse?.isSuccess &&
         !isCatalogueLoading &&
