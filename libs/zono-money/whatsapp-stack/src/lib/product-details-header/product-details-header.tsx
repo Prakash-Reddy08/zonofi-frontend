@@ -22,7 +22,7 @@ export const ProductDetailsHeader: React.FC<ProductDetailsHeaderProps> = ({
         <div
           className="back-button"
           onClick={() => {
-            navigate(-1);
+            navigate("/catalogue");
           }}
         >
           <img

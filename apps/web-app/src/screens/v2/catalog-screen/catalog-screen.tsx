@@ -1,4 +1,4 @@
-import React, { useEffect, CSSProperties } from 'react';
+import React from 'react';
 import './catalog-screen.scss';
 
 import {
@@ -14,7 +14,15 @@ import { useLocation } from 'react-router-dom';
 import { isUndefined } from 'lodash';
 import { FallBackScreen } from '../fallback-screen/fallback-screen';
 import { useCatalogScreenScrollEffect } from './hooks/useCatalogScreenScrollEffect';
-export const CatalogScreen: React.FC = () => {
+import { AppNavigatorType } from '../../../navigation/app-navigator/hooks/useAppNavigator';
+
+export const CatalogScreen: React.FC<AppNavigatorType> = ({
+  listView,
+  handleView,
+}: {
+  listView: boolean;
+  handleView: () => void;
+}) => {
   const location = useLocation();
 
   const isCatalogue = location?.pathname?.includes('catalogue');
@@ -61,18 +69,13 @@ export const CatalogScreen: React.FC = () => {
     showPrice,
     cartAPIResponse,
     isInitialLoading,
-    listView,
-    handleView,
+    // listView,
+    // handleView,
     isProductOrCampaignLoading,
-    useScroll,
   } = useCatalogScreen();
 
-  const {
-    showCategory, 
-    headerRef, 
-    headerHeight,
-    mainStyle
-  } = useCatalogScreenScrollEffect();
+  const { showCategory, headerRef, headerHeight, mainStyle } =
+    useCatalogScreenScrollEffect();
 
   return (
     <div className="catalog-screen-v2">

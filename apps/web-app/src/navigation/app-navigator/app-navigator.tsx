@@ -26,8 +26,11 @@ import { GstScreen } from '../../screens/v1/whatsapp-flow-stack/gst-kyc-screen/g
 import { UnauthorizedScreen } from '../../screens/v2/unauthorized-screen/unauthorized-screee';
 import { ErrorScreenV2 } from '../../screens/v2/catalog-screen/error-screen/error-screen';
 import { ProductDetailsScreen } from '../../screens/v2/product-details-screen/product-details-screen';
+import { useAppNavigator } from './hooks/useAppNavigator';
+import { AppNavigatorType } from './hooks/useAppNavigator';
 
 export const AppNavigator = () => {
+  const { listView, handleView } = useAppNavigator();
   return (
     <BrowserRouter>
       <Routes>
@@ -71,17 +74,17 @@ export const AppNavigator = () => {
             path={WEBROUTES.REVIEW_INVOICES}
             element={<ReviewInvoicesScreen />}
           />
-          <Route path={WEBROUTES.CAMPAIGN} element={<CatalogScreen />}>
-            <Route path=":campaignId" element={<CatalogScreen />} />
+          <Route path={WEBROUTES.CAMPAIGN} element={<CatalogScreen listView={listView} handleView={handleView} />}>
+            <Route path=":campaignId" element={<CatalogScreen listView={listView} handleView={handleView} />} />
           </Route>
-          <Route path={WEBROUTES.PRICELIST} element={<CatalogScreen />}>
-            <Route path=":pricelistId" element={<CatalogScreen />} />
+          <Route path={WEBROUTES.PRICELIST} element={<CatalogScreen listView={listView} handleView={handleView} />}>
+            <Route path=":pricelistId" element={<CatalogScreen listView={listView} handleView={handleView} />} />
           </Route>
           <Route
             path={WEBROUTES.CATALOGUE + '/old'}
             element={<CatalogueScreen />}
           />
-          <Route path={WEBROUTES.CATALOGUE} element={<CatalogScreen />} />
+          <Route path={WEBROUTES.CATALOGUE} element={<CatalogScreen listView={listView} handleView={handleView} />} />
           <Route
             path={WEBROUTES.CATALOGUE_IMAGE_SEARCH}
             element={<CatalogImageSearchScreen />}
