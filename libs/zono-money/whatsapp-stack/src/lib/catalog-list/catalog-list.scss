@@ -449,3 +449,10 @@
     line-height: 14px;
   }
 }
+.catalog-list-moq-error-container {
+  position: fixed;
+  top: 60px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
