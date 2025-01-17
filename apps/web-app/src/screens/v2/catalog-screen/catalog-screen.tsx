@@ -11,7 +11,6 @@ import { useCatalogScreen } from './hooks/useCatalogScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useLocation } from 'react-router-dom';
 import { isUndefined } from 'lodash';
-
 export const CatalogScreen: React.FC = () => {
   const location = useLocation();
 
@@ -59,6 +58,8 @@ export const CatalogScreen: React.FC = () => {
     showImage,
     showPrice,
     cartAPIResponse,
+    listView,
+    handleView,
   } = useCatalogScreen();
 
   return (
@@ -77,8 +78,10 @@ export const CatalogScreen: React.FC = () => {
         fromSource={fromSource}
         backToCart={backToCart}
         cartQuantity={orderSummary.skuCount}
+        handleView={handleView}
+        listView={listView}
       />
-      {!showSearch && (
+      {searchKey?.length <= 0 && categories.length > 0 && (
         <Categories
           categories={categories}
           selectedCategories={selectedCategories}
@@ -99,7 +102,10 @@ export const CatalogScreen: React.FC = () => {
         </div>
       ) : productsList?.length !== 0 ? (
         <>
-          <div className="catalog-list" onTouchMove={onScroll}>
+          <div
+            className={`catalog-list${listView ? '-grid' : ''}`}
+            onTouchMove={onScroll}
+          >
             <CatalogList
               products={productsList}
               onIncrement={onIncrement}
@@ -109,6 +115,7 @@ export const CatalogScreen: React.FC = () => {
               onChangeQuantity={onChangeQuantity}
               showImage={showImage}
               showPrice={showPrice}
+              listView={listView}
             />
             <div ref={lastItemRef} className="lastItemRef" />
           </div>
@@ -159,6 +166,7 @@ export const CatalogScreen: React.FC = () => {
                 <img
                   src={SVGS.LeftArrowWhite}
                   className="catalog-screen-v2-footer-popup-right-arrow"
+                  alt="go-to-cart-arrow"
                 />
               </div>
             </div>

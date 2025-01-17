@@ -220,7 +220,8 @@ export const Synchistory: React.FC = () => {
                 </button>
               )}
             <li className="refresh">
-              <button onClick={fetchData}>
+              <button onClick={fetchData}
+              title="Click to get latest Sync history">
               {Refreshing ? 'Refreshing...' : 'Refresh'}
               </button>
             </li>

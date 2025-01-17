@@ -69,6 +69,7 @@ export const useCatalogScreen = () => {
     show: false,
     message: '',
   });
+  const [listView, setListView] = useState<boolean>(false);
   const {
     callCartAPI,
     cartAPIResponse,
@@ -281,6 +282,10 @@ export const useCatalogScreen = () => {
     }
   };
 
+  const handleView = () => {
+    setListView((prev) => !prev);
+  };
+
   const onSuccess = () => {
     let from = 'catalog';
     if (campaignId) from = 'campaign';
@@ -484,13 +489,17 @@ export const useCatalogScreen = () => {
   }, [listProductsAPIResponse]);
 
   useEffect(() => {
+    let timeOut: NodeJS.Timeout;
     setPageNo(1);
     setProductsList([]);
     if (isCatalogue) {
-      getProductsList();
+      timeOut = setTimeout(() => getProductsList(), 500);
     } else if (isCampaign) {
-      getCampaignProducts();
+      timeOut = setTimeout(() => getCampaignProducts(), 500);
     }
+    return () => {
+      if (timeOut) clearTimeout(timeOut);
+    };
   }, [selectedCategories]);
 
   useEffect(() => {
@@ -1038,5 +1047,8 @@ export const useCatalogScreen = () => {
     showPrice,
     showImage,
     cartAPIResponse,
+    listView,
+    setListView,
+    handleView,
   };
 };
