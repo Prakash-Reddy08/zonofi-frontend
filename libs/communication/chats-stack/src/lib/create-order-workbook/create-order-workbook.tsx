@@ -6,6 +6,7 @@ import { TableSkeleton } from '@zonofi/shared';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
 import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-dropdown';
+import { COMMS_SVGS } from '../assets';
 
 export const CreateOrderWorkbook: React.FC = () => {
   const {
@@ -29,8 +30,9 @@ export const CreateOrderWorkbook: React.FC = () => {
     onQtyChange,
     cartAPIResponse,
     dropdownRef,
-    isDropdownOpen,
     activeProductItem,
+    setShowDropdown,
+    showDropdown,
   } = useCreateOrderWorkbook();
 
   console.log('dataRows: ', dataRows);
@@ -45,13 +47,29 @@ export const CreateOrderWorkbook: React.FC = () => {
     <div className="create-order-workbook">
       {showKeys && (
         <div className="create-order-workbook-keys">
-          <div></div>
-          <span
+          <div className="create-order-workbook-keys-left primary-font-regular">
+            <div className="create-order-workbook-keys-container">
+              <COMMS_SVGS.EnterKey />
+              <b>Enter</b> to replace
+            </div>
+            <div className="create-order-workbook-keys-container">
+              <COMMS_SVGS.UpArrowKey />
+              <COMMS_SVGS.DownArrowKey />
+              <COMMS_SVGS.RightArrowKey />
+              <COMMS_SVGS.LeftArrowKey />
+              <b>Arrow</b> to move cells
+            </div>
+            <div className="create-order-workbook-keys-container">
+              <COMMS_SVGS.DeleteKey />
+              <b>Del</b> to remove
+            </div>
+          </div>
+          {/* <span
             className="create-order-workbook-keys-hide primary-font-semibold"
             onClick={() => setShowKeys(false)}
           >
             Hide
-          </span>
+          </span> */}
         </div>
       )}
       <div className="create-order-workbook-table-root primary-font-regular">
@@ -137,23 +155,25 @@ export const CreateOrderWorkbook: React.FC = () => {
                     )}
                   </td>
 
-                  {isDropdownOpen(rowIndex) && (
-                    <CreateOrderWorkbookDropdown
-                      dropdownRef={dropdownRef}
-                      onSelectProduct={onSelectProduct}
-                      isLoading={listProductsAPIResponse?.isLoading}
-                      searchKey={searchKey}
-                      total={listProductsAPIResponse?.data?.total || 0}
-                      productsList={listProductsAPIResponse?.data?.products}
-                      addingToCart={addToCartAPIResponse?.isLoading}
-                      pvidAddingToCart={
-                        addToCartAPIResponse?.originalArgs?.body?.lines?.[0]
-                          ?.productVariantId
-                      }
-                      dataRows={dataRows}
-                      activeProductItem={activeProductItem}
-                    />
-                  )}
+                  {activeCell === 1 &&
+                    activeRow === rowIndex &&
+                    showDropdown && (
+                      <CreateOrderWorkbookDropdown
+                        dropdownRef={dropdownRef}
+                        onSelectProduct={onSelectProduct}
+                        isLoading={listProductsAPIResponse?.isLoading}
+                        searchKey={searchKey}
+                        total={listProductsAPIResponse?.data?.total || 0}
+                        productsList={listProductsAPIResponse?.data?.products}
+                        addingToCart={addToCartAPIResponse?.isLoading}
+                        pvidAddingToCart={
+                          addToCartAPIResponse?.originalArgs?.body?.lines?.[0]
+                            ?.productVariantId
+                        }
+                        dataRows={dataRows}
+                        activeProductItem={activeProductItem}
+                      />
+                    )}
                 </tr>
               );
             })}

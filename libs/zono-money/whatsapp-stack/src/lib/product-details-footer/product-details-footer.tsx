@@ -46,6 +46,11 @@ interface ProductFooterProps {
   };
   isLoading: boolean;
   isMoqError?: boolean;
+  onDelete: (
+    selectedLine: any,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => void;
 }
 
 export const ProductFooter: React.FC<ProductFooterProps> = ({
@@ -56,9 +61,10 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   productDetails,
   isLoading,
   isMoqError,
+  onDelete,
 }) => {
   const [searchParams] = useSearchParams();
-  const hideAddToCart = searchParams?.get('hideAddToCart');
+  const hideAddToCart = searchParams?.get('hideAddToCart') === 'true';
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
@@ -79,9 +85,6 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
     }
   }, [isMoqError, productDetails]);
 
-  if (hideAddToCart) {
-    return null;
-  }
   const onClickRaiseRequest = () => {
     const encodedMessage = encodeURIComponent(
       `I have a query related to ${productDetails?.title}`
@@ -99,80 +102,104 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   return (
     <footer className="product-footer">
       <button className="secondary-button" onClick={onClickRaiseRequest}>
-        Raise a query
+        <img src={SVGS.ChantIconBlack} alt="" />
+        <div className="btn-text">
+          <div className="btn-text-small">Any query?</div>
+          <div className="btn-text-big">Chat With Us</div>
+        </div>
       </button>
-      {productDetails?.itemInCart?.quantity ? (
-        <button className="quantity-input">
-          <img
-            src={SVGS.MinusPrimaryCyan}
-            onClick={() =>
-              onDecrement(
-                {
-                  productVariantId: productDetails?.productVariantId,
-                  quantity: productDetails?.itemInCart?.quantity,
-                  orderId: productDetails?.itemInCart?.orderId,
-                },
-                workspaceId,
-                customerId
-              )
-            }
-          />
-          {isLoading ? (
-            <div className="quantity-input-loader">
-              <LoadingSpinner size={15} />
-            </div>
-          ) : (
-            <input
-              type="number"
-              value={qty}
-              onChange={(e) => onChange(e)}
-              onBlur={() => {
-                onChangeQuantity(
+      {!hideAddToCart &&
+        (productDetails?.itemInCart?.quantity ? (
+          <button className="quantity-input">
+            <img
+              src={SVGS.MinusPrimaryCyan}
+              onClick={() =>
+                onDecrement(
                   {
                     productVariantId: productDetails?.productVariantId,
                     quantity: productDetails?.itemInCart?.quantity,
                     orderId: productDetails?.itemInCart?.orderId,
                   },
-                  Number(qty),
                   workspaceId,
                   customerId
-                );
-              }}
+                )
+              }
             />
-          )}
-          <img
-            src={SVGS.PlusPrimaryCyan}
+            {isLoading ? (
+              <div className="quantity-input-loader">
+                <LoadingSpinner size={15} />
+              </div>
+            ) : (
+              <input
+                type="number"
+                value={qty}
+                onChange={(e) => onChange(e)}
+                onBlur={() => {
+                  onChangeQuantity(
+                    {
+                      productVariantId: productDetails?.productVariantId,
+                      quantity: productDetails?.itemInCart?.quantity,
+                      orderId: productDetails?.itemInCart?.orderId,
+                    },
+                    Number(qty),
+                    workspaceId,
+                    customerId
+                  );
+                }}
+              />
+            )}
+            <img
+              src={SVGS.PlusPrimaryCyan}
+              onClick={() =>
+                onIncrement(
+                  {
+                    productVariantId: productDetails?.productVariantId,
+                    quantity: productDetails?.itemInCart?.quantity,
+                    orderId: productDetails?.itemInCart?.orderId,
+                  },
+                  workspaceId,
+                  customerId
+                )
+              }
+            />
+          </button>
+        ) : (
+          <button
+            className="primary-button"
             onClick={() =>
-              onIncrement(
-                {
-                  productVariantId: productDetails?.productVariantId,
-                  quantity: productDetails?.itemInCart?.quantity,
-                  orderId: productDetails?.itemInCart?.orderId,
-                },
-                workspaceId,
-                customerId
-              )
+              onAddToCart({
+                productVariantId: productDetails?.productVariantId,
+                minOrderQty: productDetails?.details?.moq,
+              })
             }
-          />
-        </button>
-      ) : (
-        <button
-          className="primary-button"
+          >
+            <img src={SVGS.CartIconWhite} alt="" />
+            {isLoading ? (
+              <div className="quantity-input-loader">
+                <LoadingSpinner size={15} />
+              </div>
+            ) : (
+              'Add To Cart'
+            )}
+          </button>
+        ))}
+      {!hideAddToCart && productDetails?.itemInCart?.quantity && (
+        <div
+          className="delete-product"
           onClick={() =>
-            onAddToCart({
-              productVariantId: productDetails?.productVariantId,
-              minOrderQty: productDetails?.details?.moq,
-            })
+            onDelete(
+              {
+                productVariantId: productDetails?.productVariantId,
+                quantity: productDetails?.itemInCart?.quantity,
+                orderId: productDetails?.itemInCart?.orderId,
+              },
+              workspaceId,
+              customerId
+            )
           }
         >
-          {isLoading ? (
-            <div className="quantity-input-loader">
-              <LoadingSpinner size={15} />
-            </div>
-          ) : (
-            'Add'
-          )}
-        </button>
+          <img src={SVGS.DeleteRed} alt="" />
+        </div>
       )}
     </footer>
   );

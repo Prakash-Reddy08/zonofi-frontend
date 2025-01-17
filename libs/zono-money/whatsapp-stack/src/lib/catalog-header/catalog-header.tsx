@@ -63,6 +63,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
             placeholder="Search with Product name or SKU"
             autoFocus
             onChange={(e) => {
+              
               setSearchKey(e?.target?.value);
             }}
           />
