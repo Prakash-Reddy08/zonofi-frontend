@@ -257,8 +257,9 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
   openFilters,
 }) => {
   const { filters } = useAppSelector(getMobileFilterByScreen(screen));
+  const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
   const { booleanFilter, listFilter, sectionFilter, sortFilter, treeFilter } =
-    useAppSelector(getMobileAppliedFilterByScreen(screen));
+    appliedFilters || {};
 
   const items: FilterItemChipProps[] = useMemo(() => {
     const filterItems: FilterItemChipProps[] = [];

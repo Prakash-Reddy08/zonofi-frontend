@@ -3,18 +3,18 @@ import { ChipItem, DateRangeInString } from '../types';
 import { usePagination } from '../helpers';
 import {
   Invoice,
-  getAppliedFilters,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
   useAppSelector,
-  ListInputItemOptions,
-  getSelectedFilterIds,
   useLazyGetInvoiceListQuery,
   updateSelectedInvoiceStatus,
   dispatch,
   getSelectedInvoiceStatus,
   clearAppliedFilter,
+  getMobileAppliedFilterByScreen,
+  MobileSiftScreen,
+  ListFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
@@ -27,6 +27,7 @@ import { FlashList } from '@shopify/flash-list/src';
 import { useFocusEffect } from '@react-navigation/native';
 import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
+import { getSelectedMobileFilterIds } from '../smart-filter';
 
 const invoiceStatusTypes = [
   { id: '', value: 'All' },
@@ -78,9 +79,15 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
+  );
+
   const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
-  const sortField = appliedFilters?.sortField;
+  const sortField = appliedFilters?.sortFilter || {
+    field: 'createdDate',
+    direction: 'DESC',
+  };
 
   const selectedInvoiceStatus = useAppSelector(getSelectedInvoiceStatus);
   const [selectedStatusIds, setSelectedStatusIds] = React.useState([
@@ -94,30 +101,29 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   };
 
   const fetchInvoiceList = React.useCallback(() => {
-    const inviteIdFilter = getSelectedFilterIds(
+    const inviteIdFilter = getSelectedMobileFilterIds(
       appliedFilters,
-      ListInputItemOptions.cfaPrincipalCustomers
-    );
-    const invoiceStatusFilterId = getSelectedFilterIds(
+      ListFilterKeys.Customers
+    )?.[0];
+    const invoiceStatusFilterId = getSelectedMobileFilterIds(
       appliedFilters,
-      ListInputItemOptions.invoiceStatus
+      ListFilterKeys.InvoiceStatus
     )?.[0];
     const invoiceStatusFilter =
       selectedInvoiceStatus.id || invoiceStatusFilterId;
     fetchInvoice({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       invoiceStatus: invoiceStatusFilter ? invoiceStatusFilter : '',
-      inviteId: inviteIdFilter?.[0] || selectedPrincipal?.inviteId || '',
+      inviteId: inviteIdFilter || selectedPrincipal?.inviteId || '',
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       pageNo: pageNo,
       pageSize: 20,
-      sortBy: sortField?.field ? sortField?.field : 'createdDate',
-      sortDirection:
-        sortField.direction && sortField?.field ? sortField?.direction : 'DESC',
+      sortBy: sortField?.field,
+      sortDirection: sortField?.direction,
       dispatchFilter: isEmpty(invoiceStatusFilter) && isEmpty(inviteIdFilter),
     });
-  }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
+  }, [dateRange, pageNo, appliedFilters, selectedInvoiceStatus]);
 
   useEffect(() => {
     fetchInvoiceList();
@@ -167,7 +173,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       });
       setLastPageNo(currentPageNo);
     }
-  }, [fetchInvoiceResponse, appliedFilters, config]);
+  }, [fetchInvoiceResponse, config]);
 
   useEffect(() => {
     setSelectedStatusIds([selectedInvoiceStatus.id]);

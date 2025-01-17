@@ -107,10 +107,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   extraAction = false,
   filterScreen,
 }) => {
-  const appliedFilters =
-    useAppSelector(
-      getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
-    ) || {};
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
+  );
   const hasAppliedFilter = hasAppliedFilters(
     filterScreen as MobileSiftScreen,
     appliedFilters

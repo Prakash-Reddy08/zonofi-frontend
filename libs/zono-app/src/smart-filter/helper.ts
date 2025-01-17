@@ -223,9 +223,10 @@ export const updateFilterItem = (
 };
 
 export const getSelectedMobileFilterIds = (
-  appliedFilters: AppliedFiltersData,
+  appliedFilters: AppliedFiltersData | undefined,
   filterKey: ListFilterKeys | SectionFilterKeys | TreeFilterKeys
 ): string[] => {
+  if (!appliedFilters) return [];
   const {
     listFilter = {},
     sectionFilter = {},
@@ -245,8 +246,9 @@ export const getSelectedMobileFilterIds = (
 
 export const hasAppliedFilters = (
   screen: MobileSiftScreen,
-  appliedFilters: AppliedFiltersData
+  appliedFilters: AppliedFiltersData | undefined
 ): boolean => {
+  if (!appliedFilters) return false;
   const { booleanFilter = [], sortFilter, ...restFilters } = appliedFilters;
   if (booleanFilter.length) return true;
   const appliedSort = Object.values(SORT_FILTERS[screen] || {}).find(
