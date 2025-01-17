@@ -131,6 +131,7 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
   onPressOption,
   selectedFilter,
   updateInitialPageIndex,
+  hideFilters = [],
 }) => {
   const { loading, filters = {} } =
     useAppSelector(getMobileFilterByScreen(screen)) || {};
@@ -146,12 +147,14 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
 
   const allFilters = useMemo(
     () =>
-      [
-        ...Object.keys(listFilter),
-        ...Object.keys(sectionFilter),
-        ...Object.keys(treeFilter),
-      ] as FilterSelectionItemOptions[],
-    [listFilter, sectionFilter, treeFilter]
+      (
+        [
+          ...Object.keys(listFilter),
+          ...Object.keys(sectionFilter),
+          ...Object.keys(treeFilter),
+        ] as FilterSelectionItemOptions[]
+      ).filter((x) => !hideFilters.includes(x)),
+    [hideFilters, listFilter, sectionFilter, treeFilter]
   );
 
   const onSelectFilter = useCallback(

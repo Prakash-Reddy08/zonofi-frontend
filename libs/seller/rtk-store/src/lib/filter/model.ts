@@ -161,6 +161,7 @@ export interface InputItem {
   value: string;
   selected: boolean;
   eitherOr?: boolean;
+  isDefault?: boolean;
 }
 
 export interface TreeInput {
@@ -277,6 +278,7 @@ export enum MobileSiftScreen {
   CUSTOMER_THREADS = 'CustomerThreads',
   ISSUE_THREADS = 'IssueThreads',
   ORDERS = 'Orders',
+  INVOICES = 'Invoices',
 }
 
 export enum BooleanFilterKeys {
@@ -292,6 +294,7 @@ export enum ListFilterKeys {
   OrderStatus = 'Order Status',
   OrderTags = 'Order Tags',
   ImportSource = 'Import Source',
+  InvoiceStatus = 'Invoice Status',
 }
 
 export enum SectionFilterKeys {
@@ -413,7 +416,6 @@ export interface Mappings<T> {
   dataKey: keyof T;
   idKey: string;
   valueKey: string;
-  filterType: 'list';
   filterKey: ListFilterKeys;
   multiSelect?: boolean;
 }

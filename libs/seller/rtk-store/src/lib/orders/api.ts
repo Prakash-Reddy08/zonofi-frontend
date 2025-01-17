@@ -242,21 +242,18 @@ export const ordersApi = Api.injectEndpoints({
                   dataKey: 'fulfillments',
                   idKey: 'cfaIds',
                   valueKey: 'cfaName',
-                  filterType: 'list',
                   filterKey: ListFilterKeys.Cfa,
                 },
                 {
                   dataKey: 'tags',
                   idKey: 'tagId',
                   valueKey: 'tagName',
-                  filterType: 'list',
                   filterKey: ListFilterKeys.OrderTags,
                 },
                 {
                   dataKey: 'customers',
                   idKey: 'customerId',
                   valueKey: 'customerName',
-                  filterType: 'list',
                   filterKey: ListFilterKeys.Customers,
                 },
               ];

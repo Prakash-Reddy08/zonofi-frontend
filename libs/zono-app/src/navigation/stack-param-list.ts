@@ -140,6 +140,7 @@ export type BottomNavigationStackParamList = {
   };
   DayBookScreen: {
     bottomInsets: number;
+    id: number;
   };
   PrincipalSelectionScreen: {
     bottomInsets: number;

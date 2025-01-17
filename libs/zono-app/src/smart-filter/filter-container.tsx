@@ -157,6 +157,7 @@ export const Container: React.FC<ContainerProps> = ({
   screen,
   item: filterPage,
   handleCloseModalPress,
+  hideFilters,
 }) => {
   const { filters } = useAppSelector(getMobileFilterByScreen(screen)) || {};
   const booleanFilterFields = filters?.booleanFilter;
@@ -185,6 +186,7 @@ export const Container: React.FC<ContainerProps> = ({
           updateInitialPageIndex={updateInitialPageIndex}
           onPressOption={onUpdateCurrentPageIndex}
           selectedFilter={currentPageIndex}
+          hideFilters={hideFilters}
         />
         <Divider style={[{ height: ACTUAL_HEIGHT * 0.63, width: 1 }]} />
         <FilterDataView screen={screen} currentPageIndex={currentPageIndex} />

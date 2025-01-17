@@ -798,5 +798,5 @@ export const getMobileFilterByScreen = (screen: MobileSiftScreen) =>
 export const getMobileAppliedFilterByScreen = (screen: MobileSiftScreen) =>
   createSelector(
     getFiltersSliceState,
-    (state) => state.appliedMobileFilters[screen] || {}
+    (state) => state.appliedMobileFilters?.[screen] || {}
   );

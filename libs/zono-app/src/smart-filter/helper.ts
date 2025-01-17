@@ -225,16 +225,20 @@ export const updateFilterItem = (
 export const getSelectedMobileFilterIds = (
   appliedFilters: AppliedFiltersData,
   filterKey: ListFilterKeys | SectionFilterKeys | TreeFilterKeys
-) => {
-  const { listFilter, sectionFilter, treeFilter } = appliedFilters;
-  if (isListFilterKey(filterKey)) {
-    return (listFilter?.[filterKey] || []).map(({ id }) => id);
+): string[] => {
+  const {
+    listFilter = {},
+    sectionFilter = {},
+    treeFilter = {},
+  } = appliedFilters;
+  if (isListFilterKey(filterKey) && listFilter[filterKey]) {
+    return listFilter[filterKey].map(({ id }) => id);
   }
-  if (isSectionFilterKey(filterKey)) {
-    return (sectionFilter?.[filterKey] || []).map(({ id }) => id);
+  if (isSectionFilterKey(filterKey) && sectionFilter[filterKey]) {
+    return sectionFilter[filterKey].map(({ id }) => id);
   }
-  if (isTreeFilterKey(filterKey)) {
-    return (treeFilter?.[filterKey] || []).map(({ id }) => id);
+  if (isTreeFilterKey(filterKey) && treeFilter[filterKey]) {
+    return treeFilter[filterKey].map(({ id }) => id);
   }
   return [];
 };

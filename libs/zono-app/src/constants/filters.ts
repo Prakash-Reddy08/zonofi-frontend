@@ -23,6 +23,38 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       },
     ],
   },
+  [ListFilterKeys.InvoiceStatus]: {
+    multiSelect: false,
+    value: [
+      { id: '', value: 'All', selected: true, isDefault: true },
+      { id: 'PD', value: 'Paid', selected: false },
+      {
+        id: 'P',
+        value: 'Pending',
+        selected: false,
+      },
+      {
+        id: 'PP',
+        value: 'Partially paid',
+        selected: false,
+      },
+      {
+        id: 'C',
+        value: 'Cancelled',
+        selected: false,
+      },
+      {
+        id: 'OD',
+        value: 'Over due',
+        selected: false,
+      },
+      {
+        id: 'UD',
+        value: 'Un paid',
+        selected: false,
+      },
+    ],
+  },
 };
 
 export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =

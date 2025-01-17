@@ -133,8 +133,11 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       iconName: 'InvoiceIcon',
       onPress: () => {
         //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-          screen: ZONOAPPROUTES.INVOICE_SCREEN,
+        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+          screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+          params: {
+            id: 1,
+          },
         });
       },
       alignment: 'col',
@@ -164,7 +167,6 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     },
   ];
 
-  
   return (
     <View style={[globalStyles.mT12, containerStyle]}>
       <Text

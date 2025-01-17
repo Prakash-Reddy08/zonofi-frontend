@@ -5,10 +5,13 @@ import {
   clearAppliedFilter,
   clearMobileAppliedFiltersByScreen,
   dispatch,
+  getMobileFilterByScreen,
   updateFiltersActive,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Text } from '../common';
 import { FilterCommonProps } from './interface';
+import { isEmpty } from 'lodash';
 
 interface FilterContainerHeaderProps {
   handleCloseModalPress: () => void;
@@ -78,6 +81,10 @@ export const FilterHeader: React.FC<FilterHeaderProps> = ({
   handleCloseModalPress,
   screen,
 }) => {
+  const {
+    filters: { sortFilter = {} },
+  } = useAppSelector(getMobileFilterByScreen(screen));
+
   return (
     <View
       style={[
@@ -106,7 +113,7 @@ export const FilterHeader: React.FC<FilterHeaderProps> = ({
           globalStyles.mL16,
         ]}
       >
-        {Strings.FILTERS_SORT}
+        {isEmpty(sortFilter) ? Strings.FILTER : Strings.FILTERS_SORT}
       </Text>
       <TouchableOpacity
         onPress={() => {

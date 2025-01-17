@@ -1,5 +1,6 @@
 import React, { forwardRef, Ref } from 'react';
 import {
+  DateRangeInString,
   DaybookRoutes,
   DaybookScreenModalRef,
   FilterSelectionItemOptions,
@@ -11,17 +12,24 @@ import { Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { SmartFilter } from '../smart-filter';
 import { ListFilterKeys, MobileSiftScreen } from '@zonofi/seller-rtk-store';
+import { InvoiceSearchModal } from '../quick-links-stack';
 
 interface DaybookModalGroupProps {
   daybookRoute: DaybookRoutes;
+  dateRange: DateRangeInString;
+  filterScreen?: MobileSiftScreen;
 }
+
+const ScreenFiltersMap: { [k in MobileSiftScreen]: ListFilterKeys[] } = {
+  [MobileSiftScreen.ORDERS]: [ListFilterKeys.ImportSource],
+  [MobileSiftScreen.INVOICES]: [ListFilterKeys.InvoiceStatus],
+};
 
 export const DaybookModalGroup = forwardRef(
   (
-    { daybookRoute }: DaybookModalGroupProps,
+    { filterScreen, ...searchProps }: DaybookModalGroupProps,
     ref: Ref<DaybookScreenModalRef>
   ) => {
-    const navigation = useNavigation();
     const searchModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<SmartFilterRef>(null);
 
@@ -33,6 +41,33 @@ export const DaybookModalGroup = forwardRef(
         filterRef?.current?.setFilterPage(filter);
       },
     }));
+
+    return (
+      <>
+        <DaybookSearchModal ref={searchModalRef} {...searchProps} />
+        {filterScreen && (
+          <SmartFilter
+            ref={filterRef}
+            screen={filterScreen}
+            listFilterFields={ScreenFiltersMap[filterScreen]}
+          />
+        )}
+      </>
+    );
+  }
+);
+
+interface DaybookSearchModalProps {
+  daybookRoute: DaybookRoutes;
+  dateRange: DateRangeInString;
+}
+
+export const DaybookSearchModal = forwardRef(
+  (
+    { daybookRoute, dateRange }: DaybookSearchModalProps,
+    ref: Ref<BottomSheetModal>
+  ) => {
+    const navigation = useNavigation();
 
     const navigateToOrderDetails = (orderId: string, customerId?: string) => {
       // @ts-ignore
@@ -49,20 +84,15 @@ export const DaybookModalGroup = forwardRef(
     switch (daybookRoute) {
       case 'orders':
         return (
-          <>
-            <OrdersScreenSearchModal
-              ref={searchModalRef}
-              navigateToOrderDetails={navigateToOrderDetails}
-              placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
-              parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
-            />
-            <SmartFilter
-              ref={filterRef}
-              screen={MobileSiftScreen.ORDERS}
-              listFilterFields={[ListFilterKeys.ImportSource]}
-            />
-          </>
+          <OrdersScreenSearchModal
+            ref={ref}
+            navigateToOrderDetails={navigateToOrderDetails}
+            placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
+            parentScreenType={ZONOAPPROUTES.DAYBOOK_SCREEN}
+          />
         );
+      case 'invoices':
+        return <InvoiceSearchModal ref={ref} dateRange={dateRange} />;
       default:
         return null;
     }

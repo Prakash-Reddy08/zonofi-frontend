@@ -36,12 +36,17 @@ import {
   getOutstandingCustomerList,
 } from '../customers/slice';
 import {
+  ListFilterKeys,
   ListInputItemOptions,
+  Mappings,
+  MobileSiftScreen,
   addListInputItems,
+  createFiltersData,
   mapDataToInputItems,
+  updateMobileFiltersByScreen,
 } from '../filter';
 import { getQueryParams } from '../helpers';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, isWeb } from '@zonofi/common';
 
 let INVITE_ID: string;
 
@@ -126,19 +131,42 @@ export const invoiceApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
+          const { data } = response;
           if (request?.dispatchFilter) {
-            const customerInputItems = response?.data?.customers?.map((x) => ({
-              id: x?.customerId,
-              value: x?.name,
-              selected: false,
-              eitherOr: true,
-            }));
-            dispatch(
-              addListInputItems({
-                inputItems: customerInputItems,
-                key: ListInputItemOptions.cfaPrincipalCustomers,
-              })
-            );
+            if (isWeb()) {
+              const customerInputItems = response?.data?.customers?.map(
+                (x) => ({
+                  id: x?.customerId,
+                  value: x?.name,
+                  selected: false,
+                  eitherOr: true,
+                })
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: customerInputItems,
+                  key: ListInputItemOptions.cfaPrincipalCustomers,
+                })
+              );
+            } else {
+              const mapping: Mappings<InvoiceList>[] = [
+                {
+                  dataKey: 'customers',
+                  idKey: 'customerId',
+                  valueKey: 'name',
+                  filterKey: ListFilterKeys.Customers,
+                  multiSelect: false,
+                },
+              ];
+              const { listFilter = {} } = createFiltersData(data, mapping);
+              dispatch(
+                updateMobileFiltersByScreen({
+                  screen: MobileSiftScreen.INVOICES,
+                  loading: false,
+                  filter: { listFilter },
+                })
+              );
+            }
           }
         });
       },

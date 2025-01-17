@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   AppliedFiltersView,
   BottomNavigationStackNavProps,
@@ -6,6 +6,7 @@ import {
   DaybookRoutes,
   DaybookScreenModalRef,
   FilterSelectionItemOptions,
+  getSelectedMobileFilterIds,
 } from '@zonofi/zono-app';
 import { View, ActivityIndicator } from 'react-native';
 import {
@@ -14,7 +15,6 @@ import {
   DateRangeInString,
   InitialSortValues,
   InviteUserType,
-  InvoiceSearchModal,
   InvoiceView,
   MoreOptionToolTipItem,
   MoreOptionTootlip,
@@ -34,11 +34,13 @@ import {
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import {
+  ListFilterKeys,
   ListInputItemOptions,
   MobileSiftScreen,
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
+  getMobileAppliedFilterByScreen,
   getSelectedFilterIds,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
@@ -52,55 +54,105 @@ import moment from 'moment';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
-import { isEqual } from 'lodash';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Icon from 'react-native-easy-icon';
+
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
+const DOWNLOAD_FORMAT = 'pdf';
+const SALES_ROUTES: DaybookRoutes[] = ['orders', 'checkins'];
+const NON_SALES_ROUTES: DaybookRoutes[] = [
+  'orders',
+  'invoices',
+  'payments',
+  'checkins',
+];
+
+const FilterScreenMap: Record<DaybookRoutes, MobileSiftScreen | undefined> = {
+  orders: MobileSiftScreen.ORDERS,
+  invoices: MobileSiftScreen.INVOICES,
+  payments: undefined,
+  checkins: undefined,
+};
 
 export const DayBookScreen: React.FC<
   BottomNavigationStackNavProps<'DayBookScreen'>
 > = ({ navigation, route }) => {
   const ref = useRef<DaybookScreenModalRef>(null);
-  const [dateRange, setDateRange] = React.useState<DateRangeInString>({
+  const [dateRange, setDateRange] = useState<DateRangeInString>({
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
-  const [openDateRange, setOpenDateRange] = React.useState(false);
-  const [datesChanged, setDatesChanged] = React.useState(false);
-  const [moreOptionsOpen, setMoreOptionsOpen] = React.useState(false);
-  const searchModalRef = React.useRef<BottomSheetModal>(null);
-  const filterModalRef = React.useRef<BottomSheetModal>(null);
-  const subHeaderText = useGetHeaderText().subHeaderText;
+  const [openDateRange, setOpenDateRange] = useState(false);
+  const [datesChanged, setDatesChanged] = useState(false);
+  const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
+  const searchModalRef = useRef<BottomSheetModal>(null);
+  const filterModalRef = useRef<BottomSheetModal>(null);
+
+  const { subHeaderText } = useGetHeaderText();
   const downloadDirPath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
   const { downloadFile, isLoading } = useDownloadFile({
-    downloadFormat: 'pdf',
+    downloadFormat: DOWNLOAD_FORMAT,
     saveFilePath: downloadDirPath,
     onClose: () => {},
     onSuccess: () => setMoreOptionsOpen(false),
   });
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
 
-  const RoutesArray: DaybookRoutes[] = isSales
-    ? ['orders', 'checkins']
-    : ['orders', 'invoices', 'payments', 'checkins'];
-
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const orderCfaIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.cfa
+  const daybookRoute = useMemo(() => {
+    const RoutesArray: DaybookRoutes[] = isSales
+      ? SALES_ROUTES
+      : NON_SALES_ROUTES;
+    const route = RoutesArray[currentTabIndex];
+    return route;
+  }, [currentTabIndex, isSales]);
+
+  const currentFilterScreen = useMemo(() => {
+    return FilterScreenMap[daybookRoute];
+  }, [daybookRoute]);
+
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(currentFilterScreen as MobileSiftScreen)
   );
-  const orderStatus = getSelectedFilterIds(
+  const orderCfaIds = getSelectedMobileFilterIds(
     appliedFilters,
-    ListInputItemOptions.orderStatus
+    ListFilterKeys.Cfa
   );
+  const orderStatus = getSelectedMobileFilterIds(
+    appliedFilters,
+    ListFilterKeys.OrderStatus
+  );
+
+  const downloadOrderSummary = useCallback(() => {
+    const fileName = `order-summary-${moment().toISOString()}`;
+    downloadFile({
+      filename: fileName,
+      method: 'POST',
+      url: 'hub/reports/api/v2/order-details-report/download',
+      body: {
+        sellerWorkspaceId:
+          loggedInUserType === 'distributor'
+            ? selectedPrincipal.principalWorkspaceId
+            : workspaceId,
+        startDate: `${moment(dateRange?.startDate).format(
+          'YYYY-MM-DD'
+        )}T00:00:00.000Z`,
+        endDate: moment(dateRange.endDate).format().toString(),
+        cfaIds: orderCfaIds,
+        status: orderStatus,
+      },
+      isShare: true,
+      shareTitle: Strings.SHARE_ORDER_SUMMARY,
+    });
+  }, [dateRange, orderCfaIds, orderStatus]);
 
   const moreOptionActionItems: MoreOptionToolTipItem[] = React.useMemo(
     () => [
@@ -110,28 +162,7 @@ export const DayBookScreen: React.FC<
           'Do MMM'
         )} - ${moment(dateRange.endDate).format('Do MMM')}`,
         extraTextStyle: [globalStyles.mL38],
-        onPress: () => {
-          const fileName = `order-summary-${moment().toISOString()}`;
-          downloadFile({
-            filename: fileName,
-            method: 'POST',
-            url: 'hub/reports/api/v2/order-details-report/download',
-            body: {
-              sellerWorkspaceId:
-                loggedInUserType === 'distributor'
-                  ? selectedPrincipal.principalWorkspaceId
-                  : workspaceId,
-              startDate: `${moment(dateRange?.startDate).format(
-                'YYYY-MM-DD'
-              )}T00:00:00.000Z`,
-              endDate: moment(dateRange.endDate).format().toString(),
-              cfaIds: orderCfaIds,
-              status: orderStatus,
-            },
-            isShare: true,
-            shareTitle: Strings.SHARE_ORDER_SUMMARY,
-          });
-        },
+        onPress: downloadOrderSummary,
         icon: isLoading ? (
           <ActivityIndicator color={colors['lightTheme'].primaryTextBlack} />
         ) : (
@@ -151,46 +182,36 @@ export const DayBookScreen: React.FC<
           // @ts-ignore
           navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
             screen: ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN,
-            params: {
-              dateRange,
-              appliedFilters,
-            },
+            params: { dateRange },
           });
         },
       },
     ],
-    [
-      selectedPrincipal,
-      workspaceId,
-      isLoading,
-      dateRange,
-      orderStatus,
-      orderCfaIds,
-    ]
+    [dateRange, downloadOrderSummary, isLoading, navigation]
   );
 
-  const handlePresentModalPress = React.useCallback(() => {
-    if (currentTabIndex === 0) ref.current?.onShowFilterModal();
+  const handlePresentModalPress = useCallback(() => {
+    if (currentFilterScreen) ref.current?.onShowFilterModal();
     else filterModalRef.current?.present();
-  }, [currentTabIndex]);
+  }, [currentFilterScreen]);
 
-  const handlePresentSearchModalPress = () => {
-    if (currentTabIndex === 0) ref.current?.onShowSearchModal();
+  const handlePresentSearchModalPress = useCallback(() => {
+    if (currentFilterScreen) ref.current?.onShowSearchModal();
     else searchModalRef.current?.present();
-  };
+  }, [currentFilterScreen]);
 
   const handleAppliedFilterPress = useCallback(
     (filter: FilterSelectionItemOptions) => {
-      if (currentTabIndex === 0) ref.current?.openAppliedFilter(filter);
+      if (currentFilterScreen) ref.current?.openAppliedFilter(filter);
     },
-    [currentTabIndex]
+    [currentFilterScreen]
   );
 
-  const onDismiss = React.useCallback(() => {
+  const onDismiss = useCallback(() => {
     setOpenDateRange(false);
   }, [setOpenDateRange]);
 
-  const onConfirm = React.useCallback(
+  const onConfirm = useCallback(
     ({ startDate, endDate }) => {
       setOpenDateRange(false);
       setDatesChanged(true);
@@ -199,12 +220,12 @@ export const DayBookScreen: React.FC<
     [setOpenDateRange, setDateRange]
   );
 
-  const onCalendarClick = React.useCallback(() => {
+  const onCalendarClick = useCallback(() => {
     setOpenDateRange(true);
   }, []);
 
   useFocusEffect(
-    React.useCallback(() => {
+    useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
         dispatch(updateSearchKey(''));
@@ -220,15 +241,6 @@ export const DayBookScreen: React.FC<
       };
     }, [])
   );
-
-  React.useEffect(() => {
-    if (
-      route.params?.dateRange &&
-      !isEqual(route.params.dateRange, dateRange)
-    ) {
-      setDateRange(route.params.dateRange);
-    }
-  }, [route]);
 
   const navigateToOrderDetails = (orderId: string, customerId?: string) => {
     //@ts-ignore
@@ -344,10 +356,10 @@ export const DayBookScreen: React.FC<
     (isSales && currentTabIndex === 0) ||
     (!isSales && currentTabIndex !== salesSceneList.length - 1);
 
-  const appliedFilterComponent = () => {
-    return currentTabIndex === 0 ? (
+  const appliedFilterComponent = useCallback(() => {
+    return currentFilterScreen ? (
       <AppliedFiltersView
-        screen={MobileSiftScreen.ORDERS}
+        screen={currentFilterScreen}
         openFilters={handleAppliedFilterPress}
       />
     ) : (
@@ -358,7 +370,7 @@ export const DayBookScreen: React.FC<
         initialSortValue={InitialSortValues.initialOrderSort}
       />
     );
-  };
+  }, [currentFilterScreen, handleAppliedFilterPress, handlePresentModalPress]);
 
   const isShowAppliedFilter = React.useMemo(
     () =>
@@ -367,7 +379,7 @@ export const DayBookScreen: React.FC<
         : currentTabIndex === 0 ||
           currentTabIndex === 1 ||
           currentTabIndex === 2,
-    [isSales]
+    [currentTabIndex, isSales]
   );
 
   const onMenuOptionClick = React.useCallback(() => {
@@ -414,28 +426,17 @@ export const DayBookScreen: React.FC<
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
           showMenuOption: currentTabIndex === 0,
-          filterScreen:
-            currentTabIndex === 0 ? MobileSiftScreen.ORDERS : undefined,
+          filterScreen: currentFilterScreen,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         bottomInsets={route?.params?.bottomInsets}
       />
       <DaybookModalGroup
         ref={ref}
-        daybookRoute={RoutesArray[currentTabIndex]}
+        daybookRoute={daybookRoute}
+        filterScreen={currentFilterScreen}
+        dateRange={dateRange}
       />
-      {!isSales && currentTabIndex === 1 && (
-        <>
-          <InvoiceSearchModal ref={searchModalRef} dateRange={dateRange} />
-          <RNSmartFilter
-            ref={filterModalRef}
-            listInputItemOptions={[
-              ListInputItemOptions.invoiceStatus,
-              ListInputItemOptions.cfaPrincipalCustomers,
-            ]}
-          />
-        </>
-      )}
       {!isSales && currentTabIndex === 2 && (
         <>
           <PaymentSearchModal ref={searchModalRef} dateRange={dateRange} />

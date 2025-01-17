@@ -109,7 +109,7 @@ interface SmartFilterProps extends FilterCommonProps, InitializeFiltersInput {}
 
 export const SmartFilter = forwardRef(
   (
-    { screen, ...initializeFilterInput }: SmartFilterProps,
+    { screen, hideFilters, ...initializeFilterInput }: SmartFilterProps,
     ref: Ref<SmartFilterRef>
   ) => {
     const snapPoints = React.useMemo(() => ['50%', '90%'], []);
@@ -125,7 +125,7 @@ export const SmartFilter = forwardRef(
     useFocusEffect(
       useCallback(() => {
         initializeFilters(initializeFilterInput);
-      }, [])
+      }, [screen])
     );
 
     useImperativeHandle(ref, () => ({
@@ -146,6 +146,7 @@ export const SmartFilter = forwardRef(
           screen={screen}
           item={filterPage}
           handleCloseModalPress={handleCloseModalPress}
+          hideFilters={hideFilters}
         />
       </BottomSheetModalWrapper>
     );
