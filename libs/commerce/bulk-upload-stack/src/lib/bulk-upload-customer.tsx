@@ -513,20 +513,9 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
         }));
 
         return {
-        const newCfas = item?.cfa?.map((i: CustomerSearchCFA) => ({
-          divisionCodes: i?.divisions?.map((x) => ({
-            code: x?.code,
-            isActive: x?.isActive,
-          })),
-          cfaCode: i?.cfaCode,
-          salesOrg: i?.salesOrg,
-        }));
-
-        return {
           phone: item?.mobileNumber ? '091' + item?.mobileNumber : '',
           companyCode: companyCode,
           isActive: true,
-          customerDetails: {
           customerDetails: {
             name: item?.customerName,
             companyName: item?.firmName,
