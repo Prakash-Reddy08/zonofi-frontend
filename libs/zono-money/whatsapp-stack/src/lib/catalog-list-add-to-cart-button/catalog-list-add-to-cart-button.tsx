@@ -34,7 +34,7 @@ interface RenderAddButtonProps {
   listView: boolean;
 }
 
-export const RenderAddButton = ({
+export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
   item,
   onDelete,
   seller,
@@ -46,7 +46,7 @@ export const RenderAddButton = ({
   onIncrement,
   onAddToCart,
   listView,
-}: RenderAddButtonProps): React.ReactNode => {
+}) => {
   return item?.isAddedToCart ? (
     <div className={`catalog-list-item${listView ? "-grid-" : "-"}qty-selector-container`}>
       <div className={`catalog-list-item${listView ? '-grid-' : '-'}delete`}>

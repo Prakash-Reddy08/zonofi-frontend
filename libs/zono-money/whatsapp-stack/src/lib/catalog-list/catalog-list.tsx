@@ -12,7 +12,7 @@ import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { isNumber } from 'lodash';
-import { RenderAddButton } from './components/catalog-list-add-to-cart-button';
+import { RenderAddButton } from '../catalog-list-add-to-cart-button/catalog-list-add-to-cart-button';
 
 interface CatalogListProps {
   products: CatalogListData[];
@@ -62,7 +62,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   return products?.map((item, index) => {
     const disc = Number(item?.promotions?.[0]?.discount);
     const discType = item?.promotions?.[0]?.promotionType;
-
+    const sortedCategories = [...(item?.categories ?? [])].sort((a, b) => a.categoryName.length - b.categoryName.length)
     let showStrikeThroughPrice = false;
     let margin = 0;
     if (item?.ptr && item?.pts) {
@@ -101,7 +101,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                       : SVGS.DefaultProduct
                   }
                   alt="default-product"
-                  className={`catalog-list-item-img${listView ? '-grid' : ''}`}
+                  className={`catalog-list-item${listView ? '-grid-' : '-'}img`}
                 />
                 {listView && (
                   <RenderAddButton
@@ -158,17 +158,17 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   )}
                 </span>
               )}
-              {item?.categories && item?.categories?.length !== 0 && (
+              {sortedCategories && sortedCategories?.length !== 0 && (
                 <div className="catalog-list-item-info-tags">
-                  {item?.categories?.slice(0, 2)?.map((category, jindex) => {
+                  {sortedCategories.slice(0, 2)?.reverse()?.map((category, jindex) => {
                     return <CategoryTag category={category} key={jindex} />;
                   })}
-                  {item?.categories?.slice(2)?.length !== 0 && (
+                  {sortedCategories.slice(2)?.length !== 0 && (
                     <CategoryTag
                       category={{
                         categoryCode: '',
                         categoryId: 0,
-                        categoryName: '+' + item?.categories?.slice(2)?.length,
+                        categoryName: '+' + sortedCategories.slice(2)?.length,
                       }}
                     />
                   )}

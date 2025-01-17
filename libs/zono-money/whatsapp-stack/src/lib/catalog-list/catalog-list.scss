@@ -13,7 +13,7 @@
     display: grid;
     padding: 0px;
     gap: 1px;
-    background-color: #d9d9d9;
+    background-color: #ffffff;
     overflow: auto;
     scrollbar-width: none;
     grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
@@ -64,12 +64,6 @@
     height: auto;
     border: 1px solid #d9d9d9;
     border-radius: 8px;
-    &-grid {
-      width: 100%;
-      height: 184px;
-      object-fit: cover;
-      border-radius: 0px;
-    }
   }
 
   &-img-container {
@@ -83,18 +77,16 @@
     display: flex;
     flex: 1;
     gap: 12px;
+    min-width: 0;
     // overflow: hidden;
     // flex-flow: wrap;
-    &-grid {
-      height: 184px;
-      box-sizing: border-box;
-    }
   }
 
   &-info {
     display: flex;
     flex: 1;
     overflow: hidden;
+    // overflow-wrap: break-word;
     justify-content: center;
     flex-direction: column;
     gap: 4px;
@@ -102,7 +94,7 @@
     &-tags {
       display: flex;
       width: auto;
-      gap: 3px;
+      gap: 5px;
       font-weight: 600;
       font-size: 10px;
       line-height: 14px;
@@ -117,7 +109,7 @@
   &-info-name {
     font-weight: 400;
     font-size: 12px;
-    line-height: 15.96px;
+    line-height: 14px;
     // white-space: nowrap;
     // text-overflow: ellipsis;
     // overflow: hidden;
@@ -134,7 +126,7 @@
       font-size: clamp(10px, 1vw, 12px);
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: hidden;
+      text-overflow: ellipsis;
       font-weight: 400;
       line-height: 16px;
       color: rgba(69, 69, 69);
@@ -259,12 +251,21 @@
     flex-direction: column;
     gap: 12px;
     background-color: white;
+    box-shadow: 1px 0 0 0 #d9d9d9;
+    border-top: 1px solid #d9d9d9;
   }
 
   &-img-container {
     height: 184px;
     box-sizing: border-box;
     position: relative;
+  }
+
+  &-img {
+    width: 100%;
+    height: 184px;
+    object-fit: cover;
+    border-bottom: 1px solid #d9d9d9;
   }
 
   &-info-container {
@@ -414,7 +415,6 @@
     line-height: 22px;
     align-self: center;
     box-sizing: border-box;
-    padding-top: 5px;
     padding-bottom: 1px;
   }
 

@@ -52,11 +52,13 @@
   }
 
   &-footer-container {
+    width: 100%;
     padding: 8px;
     background: #ffffff;
     border-top: 1px solid rgba(217, 217, 217, 10);
     box-shadow: 0px -1px 4px 0px rgba(33, 33, 33, 0.25);
     position: sticky;
+    box-sizing: border-box;
     bottom: 0;
   }
   &-footer-popup {
@@ -104,4 +106,6 @@
   height: 1px;
   width: 30px;
   padding: 10px 0;
+  background-color: #ffffff;
+
 }
