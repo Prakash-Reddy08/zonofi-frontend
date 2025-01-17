@@ -17,6 +17,7 @@ import {
   DateRangeInString,
   InitialSortValues,
   BottomNavigationStackNavProps,
+  DatePickerModal,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import {
@@ -30,7 +31,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions } from '@react-navigation/native';
-import { DatePickerModal } from 'react-native-paper-dates';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;

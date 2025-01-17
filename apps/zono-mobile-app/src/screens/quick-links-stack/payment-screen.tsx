@@ -1,5 +1,5 @@
 import { ScrollView, View } from 'react-native';
-import { QuickLinksStackNavProps } from '@zonofi/zono-app';
+import { DatePickerModal, QuickLinksStackNavProps } from '@zonofi/zono-app';
 import React from 'react';
 import {
   AppliedFilters,
@@ -21,7 +21,6 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SafeAreaView } from 'react-native';
-import { DatePickerModal } from 'react-native-paper-dates';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const PaymentScreen: React.FC<

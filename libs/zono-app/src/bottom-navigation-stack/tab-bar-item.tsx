@@ -29,7 +29,7 @@ const RouteIcons: Record<string, string> = {
 };
 
 const tabItemEventType: Record<string, TrackEventType | undefined> = {
-  [ZONOAPPROUTES.HOME_SCREEN]: undefined,
+  [ZONOAPPROUTES.HOME_SCREEN]: TrackEventType.CLICK_HOME,
   [ZONOAPPROUTES.CUSTOMERS_SCREEN]: undefined,
   [ZONOAPPROUTES.THREAD_SCREEN]: TrackEventType.CLICK_THREADS,
   [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]: undefined,

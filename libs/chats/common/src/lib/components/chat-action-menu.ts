@@ -84,18 +84,21 @@ export const useGetChatActions = (
       icon: 'Photos',
       onPress: actionEvents?.image || (() => {}),
       color: colors.aquaMist,
+      eventType: TrackEventType.ADD_PHOTO,
     },
     camera: {
       title: 'Camera',
       icon: 'Camera',
       onPress: actionEvents?.camera || (() => {}),
       color: colors.cloudedPearl,
+      eventType: TrackEventType.ADD_CAMERA,
     },
     file: {
       title: 'Files',
       icon: 'Files',
       onPress: actionEvents?.file || (() => {}),
       color: colors.cerulean,
+      eventType: TrackEventType.ADD_FILES,
     },
     createOrder: {
       title: 'Create Order',
@@ -127,6 +130,7 @@ export const useGetChatActions = (
       icon: 'UploadInvoice',
       onPress: () => actionPress(ChatActionType.CREATE_INVOICE_ACTION),
       color: colors.sereneBlue,
+      eventType: TrackEventType.UPLOAD_INVOICE,
       disabled: isMember,
     },
     priceList: {
@@ -165,6 +169,7 @@ export const useGetChatActions = (
       },
       color: colors.mistyRose,
       disabled: isMember,
+      eventType: TrackEventType.SEND_LEDGER,
     },
     paymentRequest: {
       title: 'Send Payment Request',
@@ -172,6 +177,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_PAYMENT_REQUEST),
       color: colors.lemonChiffon,
       disabled: isMember,
+      eventType: TrackEventType.SEND_PAYMENT_REQUEST,
     },
     campaign: {
       title: 'Send Campaign',

@@ -77,3 +77,4 @@ export * from './selection-tabs';
 export * from './bottom-view-cart-card';
 export * from './image-search-loader';
 export * from './touchable-event';
+export * from './date-picker-modal';

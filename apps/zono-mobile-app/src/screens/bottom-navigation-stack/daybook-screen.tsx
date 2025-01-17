@@ -1,5 +1,8 @@
 import React from 'react';
-import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
+import {
+  BottomNavigationStackNavProps,
+  DatePickerModal,
+} from '@zonofi/zono-app';
 import { View, ActivityIndicator } from 'react-native';
 import {
   AppliedFilters,
@@ -46,7 +49,6 @@ import {
 import moment from 'moment';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
-import { DatePickerModal } from 'react-native-paper-dates';
 import { isEqual } from 'lodash';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Icon from 'react-native-easy-icon';
