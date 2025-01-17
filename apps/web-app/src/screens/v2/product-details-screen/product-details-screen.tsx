@@ -3,6 +3,7 @@ import React from 'react';
 import './product-details-screen.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import {
+  MoqErrorSnackBar,
   ProductDetailsContent,
   ProductDetailsHeader,
   ProductDetailsImageGallery,
@@ -21,6 +22,7 @@ export const ProductDetailsScreen = () => {
     totalCartItems,
     hidePrice,
     addedToCart,
+    isMoqError,
   } = useProductDetails();
 
   return (
@@ -48,8 +50,14 @@ export const ProductDetailsScreen = () => {
           onDecrement={onDecrement}
           isLoading={isLoading}
           onChangeQuantity={onChangeQuantity}
+          isMoqError={isMoqError}
         />
       </div>
+      {isMoqError && (
+        <div className="moq-error-snackbar-container">
+          <MoqErrorSnackBar number={productDetails.details.moq} />
+        </div>
+      )}
     </div>
   );
 };
