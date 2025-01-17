@@ -186,10 +186,10 @@
     justify-content: center;
     align-items: center;
     background-color: #ffffff;
-    border-left: 1px solid #dd360c;
-    border-right: 1px solid #dd360c;
-    border-top: 1px solid #dd360c;
-    border-bottom: 2px solid #dd360c;
+    // border-left: 1px solid #dd360c;
+    // border-right: 1px solid #dd360c;
+    // border-top: 1px solid #dd360c;
+    // border-bottom: 2px solid #dd360c;
     padding: 7px 8px;
     box-sizing: border-box;
     border-radius: 6px;
@@ -385,6 +385,7 @@
   }
 
   &-delete {
+    display: flex;
     width: 36px;
     height: 34px;
     background-color: #ffffff;
@@ -395,7 +396,8 @@
     padding: 7px 8px 7px 8px;
     border-radius: 6px;
     position: relative;
-    align-content: center;
+    justify-content: center;
+    align-items: center;
     box-sizing: border-box;
   }
 

@@ -53,6 +53,8 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
         <img
           src={SVGS.DeleteRed}
           alt="delete"
+          width={20}
+          height={20}
           onClick={() =>
             onDelete(item?.lineInOrder, seller?.workspaceId, inviteId)
           }
