@@ -10,7 +10,7 @@
   box-shadow: 0px -3px 4px 0px rgba(0, 0, 0, 0.25);
   button {
     flex: 1;
-    padding: 12px;
+    padding: 8px 0.4rem;
     border-radius: 12px;
     cursor: pointer;
     display: flex;
@@ -18,6 +18,9 @@
     justify-content: center;
 
     &.primary-button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       background-color: black;
       color: white;
       border: 1px solid black;
@@ -27,15 +30,32 @@
     }
 
     &.secondary-button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       background-color: white;
       color: black;
-      border: 1px solid black;
+      border: 1px solid rgba($color: #000000, $alpha: 1);
+      border-bottom: 2px solid rgba($color: #000000, $alpha: 1);
       font-weight: 600;
       font-size: 16px;
       font-family: 'Segoe-UI';
       &:focus {
         background-color: black;
         color: white;
+      }
+      .btn-text {
+        display: flex;
+        align-items: flex-start;
+        flex-direction: column;
+        &-small {
+          font-size: 10px;
+          font-weight: 400;
+        }
+        &-big {
+          font-size: 16px;
+          font-weight: 600;
+        }
       }
     }
 
@@ -53,12 +73,15 @@
       justify-content: center;
       gap: 12px;
       border-radius: 12px;
-      border-top: 1px solid #32a7e8;
-      border-right: 1px solid #32a7e8;
-      border-bottom: 2px solid #32a7e8;
-      border-left: 1px solid #32a7e8;
-      background: #ebf6fd;
+      border: 1px solid rgba(0, 103, 255, 1);
+      border-bottom: 2px solid rgba(0, 103, 255, 1);
+      background-color: #e6f0ff;
     }
+  }
+  .delete-product {
+    height: inherit;
+    display: flex;
+    align-items: center;
   }
 }
 
@@ -68,5 +91,42 @@
   justify-content: center;
   div {
     padding: 0 !important;
+  }
+}
+// media query for product footer secondary button
+@media (max-width: 375px) {
+  .product-footer {
+    button {
+      &.secondary-button {
+        .btn-text {
+          &-small {
+            font-size: 8px;
+          }
+          &-big {
+            font-size: 14px;
+          }
+        }
+      }
+      &.primary-button {
+        font-size: 14px;
+      }
+    }
+  }
+}
+@media (max-width: 342px) {
+  .product-footer {
+    button {
+      &.secondary-button {
+        .btn-text {
+          &-big {
+            font-size: 12px;
+          }
+        }
+        img {
+          width: 20px;
+          height: 20px;
+        }
+      }
+    }
   }
 }
