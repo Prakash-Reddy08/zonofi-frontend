@@ -9,6 +9,7 @@ import {
   getCurrentChannel,
   getBodyPartKeysData,
   updateTemplateCampaignData,
+  getTemplateData,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -76,9 +77,9 @@ const highlightedMessageOptions = [
 export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
 > = ({ navigation, route }) => {
-  const { template, templateType } = route?.params ?? {};
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
+  const template = useAppSelector(getTemplateData);
   const bodyPartKeysData = useAppSelector(getBodyPartKeysData);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
   const customInputRef = useRef<AnimatedTextInputRef>(null);
@@ -89,9 +90,10 @@ export const CreateCampaignViaTemplate: React.FC<
   const onGoBack = () => {
     navigation.goBack();
   };
-  const bodyPart = template.components.find(
-    (item) => item.type === TemplateComponentTypeEnum.body
-  );
+  const bodyPart =
+    template?.components.find(
+      (item) => item.type === TemplateComponentTypeEnum.body
+    ) || undefined;
 
   const [states, setStates] = useState<{
     highlightedOptionsModal: boolean;
@@ -401,7 +403,6 @@ export const CreateCampaignViaTemplate: React.FC<
             onUploadImagePress={onUploadImagePress}
             bodyPart={bodyPart}
             onMessagePartPress={onHighlightedMessagePress}
-            templateType={templateType}
           />
 
           {/* Campaign ctwa */}

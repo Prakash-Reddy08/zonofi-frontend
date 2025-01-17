@@ -15,20 +15,26 @@ import {
   getMetricValue,
   DualButtonRow,
   ScheduleCampaignModal,
+  useNewCreateCampaignApi,
+  TemplateTypeEnum,
 } from '@zonofi/zono-app';
 import {
+  WhatsappTemplateData,
   getBuyerSelectedIds,
+  getCampaignName,
   getCampaignType,
   getCtwaInfo,
   getCurrentChannel,
   getMediafile,
   getSelectedIds,
+  getTemplateCampaignType,
   getTemplateData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { lowerCase, upperCase } from 'lodash';
+import { isEmpty, lowerCase, upperCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useRef } from 'react';
+import moment from 'moment';
 
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
@@ -36,6 +42,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const subHeaderText = useGetHeaderText().subHeaderText;
+  const campaignName = useAppSelector(getCampaignName);
   const mediafile = useAppSelector(getMediafile);
   const template = useAppSelector(getTemplateData);
   const ctwaInfo = useAppSelector(getCtwaInfo);
@@ -43,8 +50,10 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const campaignType = useAppSelector(getCampaignType);
   const selectedProductIds = useAppSelector(getSelectedIds);
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds);
+  const templateCampaignType = useAppSelector(getTemplateCampaignType);
 
   const publishLaterModalRef = useRef<BottomSheetModal>(null);
+  const { createCampaignViaTemplate } = useNewCreateCampaignApi();
 
   const onGoBack = () => {
     navigation.goBack();
@@ -91,9 +100,68 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     endDate: string | undefined;
     startTime: string;
     endTime: string;
-  }) => {};
+  }) => {
+    const startDate_Time = `${moment(schedule.startDate).format(
+      'YYYY-MM-DD'
+    )} ${
+      !isEmpty(schedule.startTime)
+        ? moment(schedule.startTime).format('HH:mm:ss')
+        : '00:00:00'
+    }`;
+    const endDate_Time = `${moment(schedule.endDate).format('YYYY-MM-DD')} ${
+      !isEmpty(schedule.endTime)
+        ? moment(schedule.endTime).format('HH:mm:ss')
+        : '00:00:00'
+    }`;
 
-  const onPublishNow = () => {};
+    const payload = {
+      mediafile,
+      campaignName,
+      campaignType,
+      productIds: selectedProductIds,
+      customerIds: allSelectedCustomerIds.map(String),
+      sendNow: false,
+      imagePreview:
+        templateCampaignType === TemplateTypeEnum.CAROUSAL
+          ? 'CAROUSAL'
+          : 'LIST',
+      template: template as WhatsappTemplateData,
+      ctwaInfo: { facebookAd, postId },
+      startDateTime: startDate_Time,
+      endDateTime: endDate_Time,
+    };
+    console.log('onSchedulePress payload-==-=-=--=<>>>', payload);
+
+    createCampaignViaTemplate(
+      payload,
+      (response) => {},
+      (error) => {}
+    );
+  };
+
+  const onPublishNow = () => {
+    const payload = {
+      mediafile,
+      campaignName,
+      campaignType,
+      productIds: selectedProductIds,
+      customerIds: allSelectedCustomerIds.map(String),
+      sendNow: true,
+      imagePreview:
+        templateCampaignType === TemplateTypeEnum.CAROUSAL
+          ? 'CAROUSAL'
+          : 'LIST',
+      template: template as WhatsappTemplateData,
+      ctwaInfo: { facebookAd, postId },
+    };
+    console.log('onPublishNow payload-==-=-=--=<>>>', payload);
+
+    createCampaignViaTemplate(
+      payload,
+      (response) => {},
+      (error) => {}
+    );
+  };
 
   return (
     <View

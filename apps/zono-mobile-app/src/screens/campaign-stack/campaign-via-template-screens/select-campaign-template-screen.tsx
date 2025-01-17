@@ -9,6 +9,7 @@ import {
   updateTemplateData,
   WhatsappTemplateData,
   useGetWhatsappTemplatesMutation,
+  updateTemplateCampaignType,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -148,10 +149,8 @@ export const SelectCampaignTemplateScreen: React.FC<
       ? TemplateTypeEnum.CAROUSAL
       : TemplateTypeEnum.ONE_FORM;
 
-    navigation.navigate(ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE, {
-      template,
-      templateType: templateCampaignType,
-    });
+    dispatch(updateTemplateCampaignType(templateCampaignType));
+    navigation.navigate(ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE);
   };
 
   return (

@@ -6,7 +6,11 @@ import { TemplateTypeEnum } from '../helper';
 import { UploadFileView, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { DocumentView } from '../../seller-action-stack';
-import { TemplateComponent } from '@zonofi/seller-rtk-store';
+import {
+  TemplateComponent,
+  getTemplateCampaignType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { CampaignTemplateMessageBody } from '../select-campaign-template';
 
@@ -16,7 +20,6 @@ interface CampaignTemplateBuilderProps {
   onUploadImagePress: () => void;
   bodyPart: TemplateComponent | undefined;
   onMessagePartPress: (key: string) => void;
-  templateType: string;
 }
 
 export const CampaignTemplateBuilder: React.FC<
@@ -27,8 +30,9 @@ export const CampaignTemplateBuilder: React.FC<
   onUploadImagePress,
   bodyPart,
   onMessagePartPress,
-  templateType,
 }) => {
+  const templateType = useAppSelector(getTemplateCampaignType);
+
   return (
     <>
       <Text

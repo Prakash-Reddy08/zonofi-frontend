@@ -1,22 +1,31 @@
 import { useState, useCallback } from 'react';
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import { getConfigValue } from '@zonofi/common';
 import {
-  getSelectedPrincipalAccount,
+  store,
   getToken,
   getWorkspaceId,
-  store,
   useAppSelector,
+  WhatsappTemplateData,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export interface NewCreateCampaignProps {
   mediafile: { path: string; type: string } | null;
-  inputs: { title: string; description: string };
+  campaignName: string;
   campaignType: string;
   productIds: number[];
   customerIds: string[];
   sendNow: boolean;
   imagePreview: string;
+  template: WhatsappTemplateData;
+  campaignId?: string;
+  ctwaInfo?: {
+    facebookAd: string;
+    postId: string;
+  };
+  startDateTime?: string;
+  endDateTime?: string;
 }
 
 export const useNewCreateCampaignApi = () => {
@@ -25,16 +34,21 @@ export const useNewCreateCampaignApi = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const createCampaign = useCallback(
+  const createCampaignViaTemplate = useCallback(
     async (
       {
         mediafile,
-        inputs,
+        campaignName,
         campaignType,
         productIds,
         customerIds,
         sendNow,
         imagePreview,
+        template,
+        campaignId,
+        ctwaInfo,
+        startDateTime,
+        endDateTime,
       }: NewCreateCampaignProps,
       onSuccess: (response: any) => void,
       onError: (error: any) => void
@@ -51,8 +65,7 @@ export const useNewCreateCampaignApi = () => {
 
       try {
         const formData = [
-          { name: 'name', data: String(inputs.title) },
-          { name: 'description', data: String(inputs.description) },
+          { name: 'name', data: String(campaignName) },
           { name: 'type', data: String(campaignType) },
           { name: 'sendNow', data: String(sendNow) },
           { name: 'imagePreview', data: String(imagePreview) },
@@ -70,6 +83,20 @@ export const useNewCreateCampaignApi = () => {
             name: 'customerIds[]',
             data: String(id),
           })),
+          { name: 'template', data: JSON.stringify(template) },
+          ...(campaignId ? [{ name: 'id', data: String(campaignId) }] : []),
+          ...(ctwaInfo?.facebookAd && ctwaInfo?.postId
+            ? [
+                { name: 'adId', data: String(ctwaInfo?.facebookAd) },
+                { name: 'postId', data: String(ctwaInfo?.postId) },
+              ]
+            : []),
+          ...(startDateTime && endDateTime
+            ? [
+                { name: 'startDate', data: String(startDateTime) },
+                { name: 'endDate', data: String(endDateTime) },
+              ]
+            : []),
         ];
 
         console.log('formData=-=-=--=-=-<><>>>', formData);
@@ -97,5 +124,5 @@ export const useNewCreateCampaignApi = () => {
     []
   );
 
-  return { createCampaign, isLoading };
+  return { createCampaignViaTemplate, isLoading };
 };

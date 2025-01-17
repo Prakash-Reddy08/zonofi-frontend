@@ -750,10 +750,7 @@ export type CampaignStackParamList = {
   PromotionsSearchScreen: undefined;
   CampaignOrderScreen: { id: string };
   SelectCampaignTemplateScreen: { fromScreen?: string };
-  CreateCampaignViaTemplate: {
-    template: WhatsappTemplateData;
-    templateType: string;
-  };
+  CreateCampaignViaTemplate: undefined;
   CampaignProductScreen: undefined;
   CampaignCustomerScreen: undefined;
   CampaignReviewScreenViaTemplate: undefined;
