@@ -91,7 +91,7 @@ export const ZonoDigitalHome: React.FC = () => {
     const formattedEndDate = moment(orderTimeRange.endDate).format(
       'YYYY-MM-DD'
     );
-    if (linkedWorkspaces.length > 0)
+    if (linkedWorkspaces?.length > 0)
       fetchCumulativeOrders({
         principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
         sellerWorkspaceId:
@@ -113,7 +113,7 @@ export const ZonoDigitalHome: React.FC = () => {
     const formattedEndDate = moment(returnTimeRange.endDate).format(
       'YYYY-MM-DD'
     );
-    if (linkedWorkspaces.length > 0)
+    if (linkedWorkspaces?.length > 0)
       fetCumulativeReturns({
         principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
         params: {
