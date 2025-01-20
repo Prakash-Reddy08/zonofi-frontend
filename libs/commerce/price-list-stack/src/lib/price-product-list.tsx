@@ -833,7 +833,10 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               setActiveInputType(undefined);
               handleInputChange(item?.id.toString(), 'price', value, item);
             }}
-            value={(Number(item?.sellingPrice && item?.isModified) > 0 ? item?.price : '') || ''}
+            value={
+              ((item?.isModified && item?.price) ?? item?.price) || 
+              ((Number(item?.sellingPrice) > 0 && item?.isModified) ? item?.sellingPrice : '') || ''
+            }
             startAdornment={<RupeeSymbol />}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
@@ -864,7 +867,9 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               setActiveInputType(undefined);
               handleInputChange(item?.id.toString(), 'ptr', value, item);
             }}
-            value={(Number(item?.ptr && item?.isModified) > 0 ? item?.ptr : '') || ''}
+            value={
+              ((item?.isModified && item?.ptr) ?? item?.ptr) ||
+              (Number(item?.marginPrice) > 0 ? item?.marginPrice : '') || ''}
             startAdornment={<RupeeSymbol />}
             // onKeyDown={(e, value) =>
             //   keyboardHandler(index, e, 'price', value, item)
