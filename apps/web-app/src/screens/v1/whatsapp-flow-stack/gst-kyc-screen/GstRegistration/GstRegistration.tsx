@@ -105,6 +105,7 @@ export const GstRegistration = ({
               your business profile.
             </div>
           </div>
+  
         </div>
       </div>
       <div className="gst-form-footer">
