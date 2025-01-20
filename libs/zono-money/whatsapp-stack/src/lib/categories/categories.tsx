@@ -1,4 +1,4 @@
-import React, { CSSProperties } from 'react';
+import React from 'react';
 import './categories.scss';
 import { CategoryFilterItem } from '@zonofi/zono-money-store';
 
@@ -10,7 +10,7 @@ interface CategoriesProps {
   onClickCategory: (val: CategoryFilterItem) => any;
   showCategory: boolean;
   showSearch: boolean;
-  headerHeight: number;
+  // headerHeight: number;
 }
 
 export const Categories: React.FC<CategoriesProps> = ({
@@ -21,17 +21,17 @@ export const Categories: React.FC<CategoriesProps> = ({
   onClickCategory,
   showCategory,
   showSearch,
-  headerHeight,
+  // headerHeight,
 }) => {
-  const categoryStyle: CSSProperties & { '--header-height': string } = {
-    '--header-height': `${headerHeight}px`,
-    // top: `${headerHeight}px`,
-  };
+  // const categoryStyle: CSSProperties & { '--header-height': string } = {
+  //   '--header-height': `${headerHeight}px`,
+  //   // top: `${headerHeight}px`,
+  // };
 
   return (
     <div
       className={`categories${showCategory ? '-visible' : ''}`}
-      style={categoryStyle}
+      // style={categoryStyle}
     >
       {categories?.map((item, index) => {
         const isSelected = selectedCategories?.find(

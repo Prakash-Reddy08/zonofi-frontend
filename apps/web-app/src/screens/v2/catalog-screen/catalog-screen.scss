@@ -13,6 +13,14 @@
     background-color: #fff;
   }
 
+  &-header-category-container {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    z-index: 20;
+    top: 0;
+  }
+
   &-empty-screen {
     flex: 1;
     display: flex;

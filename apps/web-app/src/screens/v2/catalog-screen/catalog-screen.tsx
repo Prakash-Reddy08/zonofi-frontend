@@ -13,7 +13,7 @@ import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useLocation } from 'react-router-dom';
 import { isUndefined } from 'lodash';
 import { FallBackScreen } from '@zonofi/zono-money-whatsapp-stack';
-import { useCatalogScreenScrollEffect } from './hooks/useCatalogScreenScrollEffect';
+import { useScroll } from './hooks/useCatalogScreenScrollEffect';
 
 export const CatalogScreen: React.FC = () => {
   const location = useLocation();
@@ -67,11 +67,11 @@ export const CatalogScreen: React.FC = () => {
     isProductOrCampaignLoading,
   } = useCatalogScreen();
 
-  const { showCategory, headerRef, headerHeight, mainStyle } =
-    useCatalogScreenScrollEffect();
+  const { showCategory } = useScroll();
 
   return (
     <div className="catalog-screen-v2">
+      {/* <div className="catalog-screen-v2-header-category-container"> */}
       <CatalogHeader
         showSearch={showSearch}
         setShowSearch={setShowSearch}
@@ -88,7 +88,7 @@ export const CatalogScreen: React.FC = () => {
         cartQuantity={orderSummary.skuCount}
         handleView={handleView}
         listView={listView}
-        headerRef={headerRef}
+        // headerRef={headerRef}
         showCategory={showCategory}
       />
       {searchKey?.length <= 0 && categories.length > 0 && (
@@ -99,10 +99,11 @@ export const CatalogScreen: React.FC = () => {
           setSelectedCategories={setSelectedCategories}
           onClickCategory={onClickCategory}
           showCategory={showCategory}
-          headerHeight={headerHeight}
+          // headerHeight={headerHeight}
           showSearch={showSearch}
         />
       )}
+      {/* </div> */}
       {error?.show && (
         <div className="catalog-screen-v2-error-section font-primary">
           <h2 className=" font-primary">{error?.code}</h2>
@@ -117,7 +118,6 @@ export const CatalogScreen: React.FC = () => {
         <>
           <div
             className={`catalog-list${listView ? '-grid' : ''}`}
-            style={mainStyle}
             onTouchMove={onScroll}
           >
             <CatalogList
