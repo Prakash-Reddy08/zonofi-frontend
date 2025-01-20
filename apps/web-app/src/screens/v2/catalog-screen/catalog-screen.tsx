@@ -100,6 +100,7 @@ export const CatalogScreen: React.FC = () => {
           onClickCategory={onClickCategory}
           showCategory={showCategory}
           headerHeight={headerHeight}
+          showSearch={showSearch}
         />
       )}
       {error?.show && (
@@ -157,7 +158,8 @@ export const CatalogScreen: React.FC = () => {
         !isCatalogueLoading &&
         !isUndefined(orderSummary?.skuCount) &&
         orderSummary?.skuCount !== 0 &&
-        !fromSource && (
+        !fromSource &&
+        searchKey?.length === 0 && (
           <div className="catalog-screen-v2-footer-container font-primary-semibold">
             <div className="catalog-screen-v2-footer-popup">
               <div className="catalog-screen-v2-footer-popup-left">

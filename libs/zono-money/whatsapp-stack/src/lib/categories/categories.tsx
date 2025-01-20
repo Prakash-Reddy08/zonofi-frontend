@@ -9,6 +9,7 @@ interface CategoriesProps {
   setSelectedCategories: (val: CategoryFilterItem[]) => any;
   onClickCategory: (val: CategoryFilterItem) => any;
   showCategory: boolean;
+  showSearch: boolean;
   headerHeight: number;
 }
 
@@ -19,6 +20,7 @@ export const Categories: React.FC<CategoriesProps> = ({
   setSelectedCategories,
   onClickCategory,
   showCategory,
+  showSearch,
   headerHeight,
 }) => {
   const categoryStyle: CSSProperties & { '--header-height': string } = {

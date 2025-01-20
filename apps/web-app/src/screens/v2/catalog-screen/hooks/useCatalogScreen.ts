@@ -318,9 +318,9 @@ export const useCatalogScreen = () => {
 
       updateHeaderHeight();
       // Update on resize in case header height changes
-      window.addEventListener('resize', updateHeaderHeight);
-      return () => window.removeEventListener('resize', updateHeaderHeight);
-    }, []);
+      // window.addEventListener('resize', updateHeaderHeight);
+      // return () => window.removeEventListener('resize', updateHeaderHeight);
+    }, [headerRef.current?.offsetHeight]);
 
     const handleScroll = useCallback(() => {
       const currentScrollY = window.scrollY;

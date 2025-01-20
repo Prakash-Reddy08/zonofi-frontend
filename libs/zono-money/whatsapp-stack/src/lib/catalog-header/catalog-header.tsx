@@ -48,7 +48,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
   if (showSearch) {
     return (
-      <div className="catalog-header-search font-primary">
+      <div className={`catalog-header-search font-primary${!showCategory ? ' catalog-header-category-not-visible' : ''}`} ref={headerRef}>
         <div className="catalog-header-search-root">
           <img
             height={15}
