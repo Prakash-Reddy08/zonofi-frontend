@@ -1,11 +1,16 @@
 import { TouchableOpacity, View } from 'react-native';
 import { getShowLoader, useAppSelector } from '@zonofi/seller-rtk-store';
-import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { isUndefined } from 'lodash';
 import { colors, globalStyles } from '../../styles';
-import { AnimatedTextInput, GradientButton, Switch, Text } from '../../common';
+import {
+  AnimatedTextInput,
+  DatePickerModal,
+  GradientButton,
+  Switch,
+  Text,
+} from '../../common';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { SVGS } from '../../assets';
 import { useRef } from 'react';

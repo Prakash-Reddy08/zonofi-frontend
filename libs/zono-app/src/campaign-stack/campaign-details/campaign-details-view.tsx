@@ -13,7 +13,10 @@ import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { CampaignFunnelCard } from './campaign-funnel-card';
 import { CampaignMoreDataCard } from './campaign-more-data-card';
 import { AddItemsView, GradientButton, Text } from '../../common';
-import { ReturnOnInvestmentsDetails } from '@zonofi/seller-rtk-store';
+import {
+  ReturnOnInvestmentsDetails,
+  TrackEventType,
+} from '@zonofi/seller-rtk-store';
 
 interface CampaignDetailsViewProps {
   campaignPublishAllowed: boolean;
@@ -217,6 +220,11 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
             disabled={false}
             isLoading={showLoader}
+            eventType={
+              campaignDetails.data?.publishedDate
+                ? TrackEventType.CAMPAIGN_REPUBLISH
+                : TrackEventType.CAMPAIGN_PUBLISH
+            }
           />
         </View>
       )}

@@ -1,6 +1,5 @@
 import {
   View,
-  TouchableOpacity,
   ActivityIndicator,
   ColorValue,
 } from 'react-native';
@@ -8,14 +7,16 @@ import { globalStyles, colors } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
 import { ViewStyle } from 'react-native';
-import { Switch, Text } from '../common';
+import { Switch, Text, TouchableEvent } from '../common';
 import { Strings } from '../constants';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
 
 export interface ThreadDetailItemProps {
   leftIcon: JSX.Element;
   rightIcon?: JSX.Element;
   descText: string;
   subDescText?: string;
+  eventType?: TrackEventType;
   subSubDescText?: string;
   count?: number;
   isloading?: boolean;
@@ -41,11 +42,13 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
     isEnabled,
     onSwitchChange,
     count,
+    eventType,
   } = props;
   return (
-    <TouchableOpacity
+    <TouchableEvent
       activeOpacity={0.7}
       onPress={() => onPress && onPress()}
+      eventType={eventType}
       style={[
         globalStyles.pH12,
         globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -143,6 +146,6 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
           />
         )}
       </View>
-    </TouchableOpacity>
+    </TouchableEvent>
   );
 };
