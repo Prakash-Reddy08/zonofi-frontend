@@ -48,30 +48,37 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
   listView,
 }) => {
   return item?.isAddedToCart ? (
-    <div className={`catalog-list-item${listView ? "-grid-" : "-"}qty-selector-container`}>
+    <div
+      className={`catalog-list-item${
+        listView ? '-grid-' : '-'
+      }qty-selector-container`}
+    >
       <div className={`catalog-list-item${listView ? '-grid-' : '-'}delete`}>
         <img
           src={SVGS.DeleteRed}
           alt="delete"
           width={20}
           height={20}
-          onClick={() =>
-            onDelete(item?.lineInOrder, seller?.workspaceId, inviteId)
-          }
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(item?.lineInOrder, seller?.workspaceId, inviteId);
+          }}
         />
       </div>
 
       <div
         className={`catalog-list-item${listView ? '-grid-' : '-'}qty-selector`}
+        onClick={(e) => e.stopPropagation()}
       >
         <img
           src={SVGS.MinusPrimaryCyan}
           alt="semi-quantity-selector"
           width={16}
           height={16}
-          onClick={() =>
-            onDecrement(item?.lineInOrder, seller?.workspaceId, inviteId)
-          }
+          onClick={(e) => {
+            e.stopPropagation();
+            onDecrement(item?.lineInOrder, seller?.workspaceId, inviteId);
+          }}
         />
         {item?.isLoading ? (
           <div className="catalog-list-item-qty-selector-loader">
@@ -122,9 +129,10 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
           alt="add-quantity"
           width={16}
           height={16}
-          onClick={() =>
-            onIncrement(item?.lineInOrder, seller?.workspaceId, inviteId)
-          }
+          onClick={(e) => {
+            e.stopPropagation();
+            onIncrement(item?.lineInOrder, seller?.workspaceId, inviteId);
+          }}
         />
       </div>
     </div>
@@ -133,7 +141,14 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
       className={`catalog-list-item${
         listView ? '-grid-' : '-'
       }add-to-cart font-primary-semibold`}
-      onClick={item?.isLoading ? () => {} : () => onAddToCart(item)}
+      onClick={
+        item?.isLoading
+          ? () => {}
+          : (e) => {
+              e.stopPropagation();
+              onAddToCart(item);
+            }
+      }
     >
       {item?.isLoading ? <LoadingSpinner size={15} /> : <span>Add</span>}
     </button>

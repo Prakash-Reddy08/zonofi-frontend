@@ -8,6 +8,7 @@ import {
 import { userApi } from './userApi';
 import _ from 'lodash';
 import { RootState } from '../root/ReduxStore.store';
+import { CatalogueView, configApi } from '../config';
 
 export const USER_AUTH_FEATURE_KEY = 'userAuth';
 
@@ -25,6 +26,7 @@ export interface UserAuthState {
   lastViewedNewInvoiceDate?: string;
   changeRequest?: boolean;
   isGuestAuthenticated: boolean;
+  catalogPreference: undefined | CatalogueView;
 }
 export const initialUserAuthState: UserAuthState = {
   userData: {
@@ -54,6 +56,7 @@ export const initialUserAuthState: UserAuthState = {
   token: '',
   refreshToken: '',
   isGuestAuthenticated: false,
+  catalogPreference: undefined,
 };
 
 export const userAuthSlice = createSlice({
@@ -99,6 +102,12 @@ export const userAuthSlice = createSlice({
       state.userData.appType = AppType.ZONOFI;
       state.isAuthenticated = false;
     },
+    updateCatalogPreference(
+      state,
+      action: PayloadAction<CatalogueView | undefined>
+    ) {
+      state.catalogPreference = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -119,6 +128,17 @@ export const userAuthSlice = createSlice({
         userAuthSlice.caseReducers.OnGuestUserAuthenticated(state, action);
       }
     );
+    builder.addMatcher(
+      configApi.endpoints.getConfigDetails.matchFulfilled,
+      (state, action) => {
+        if (action.payload.config.catalogueView === CatalogueView.ListView) {
+          userAuthSlice.caseReducers.updateCatalogPreference(state, {
+            payload: undefined,
+            type: 'userAuth/updateCatalogPreference',
+          });
+        }
+      }
+    );
   },
 });
 
@@ -131,6 +151,7 @@ export const {
   updatelastViewedNewInvoiceDate,
   enableChangeRequest,
   OnGuestUserAuthenticated,
+  updateCatalogPreference,
 } = userAuthSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -175,4 +196,8 @@ export const getAppType = createSelector(
   (state) => state.userData.appType
 );
 
+export const getCatalogPreference = createSelector(
+  getUserAuthState,
+  (state) => state.catalogPreference
+);
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);

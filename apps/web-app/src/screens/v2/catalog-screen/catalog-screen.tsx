@@ -63,6 +63,8 @@ export const CatalogScreen: React.FC = () => {
     cartAPIResponse,
     isInitialLoading,
     listView,
+    toggleCatalogView,
+    isCatalogueViewToggleDisabled,
     handleView,
     isProductOrCampaignLoading,
   } = useCatalogScreen();
@@ -86,8 +88,9 @@ export const CatalogScreen: React.FC = () => {
         fromSource={fromSource}
         backToCart={backToCart}
         cartQuantity={orderSummary.skuCount}
-        handleView={handleView}
+        handleView={toggleCatalogView}
         listView={listView}
+        isCatalogueViewToggleDisabled={isCatalogueViewToggleDisabled}
         // headerRef={headerRef}
         showCategory={showCategory}
       />

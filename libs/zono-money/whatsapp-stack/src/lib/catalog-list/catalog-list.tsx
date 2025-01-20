@@ -83,50 +83,42 @@ export const CatalogList: React.FC<CatalogListProps> = ({
           className={`catalog-list-item${listView ? '-grid-' : '-'}container`}
           key={index}
         >
-          <div className={`catalog-list-item${listView ? '-grid' : ''}`}>
-            <div
-              className={`catalog-list-item${
-                listView ? '-grid-' : '-'
-              }img-container`}
-            >
-              {showImage && (
-                <
-                  // className={
-                  //   listView
-                  //     ? 'catalog-img-container-grid'
-                  //     : 'catalog-img-container'
-                  // }
-                >
-                  <img
-                    onClick={() => openProductDetails(item?.productVariantId)}
-                    src={
-                      item?.productImage
-                        ? item?.productImage
-                        : SVGS.DefaultProduct
-                    }
-                    alt="default-product"
-                    className={`catalog-list-item${
-                      listView ? '-grid-' : '-'
-                    }img`}
+          <div
+            className={`catalog-list-item${listView ? '-grid' : ''}`}
+            onClick={() => openProductDetails(item?.productVariantId)}
+          >
+            {showImage && (
+              <div
+                className={`catalog-list-item${
+                  listView ? '-grid-' : '-'
+                }img-container`}
+              >
+                <img
+                  src={
+                    item?.productImage
+                      ? item?.productImage
+                      : SVGS.DefaultProduct
+                  }
+                  alt="default-product"
+                  className={`catalog-list-item${listView ? '-grid-' : '-'}img`}
+                />
+                {listView && (
+                  <RenderAddButton
+                    item={item}
+                    seller={seller}
+                    inviteId={inviteId}
+                    onDelete={onDelete}
+                    onIncrement={onIncrement}
+                    onDecrement={onDecrement}
+                    onChangeQuantity={onChangeQuantity}
+                    setQuantityMap={setQuantityMap}
+                    quantityMap={quantityMap}
+                    onAddToCart={onAddToCart}
+                    listView={listView}
                   />
-                  {listView && (
-                    <RenderAddButton
-                      item={item}
-                      seller={seller}
-                      inviteId={inviteId}
-                      onDelete={onDelete}
-                      onIncrement={onIncrement}
-                      onDecrement={onDecrement}
-                      onChangeQuantity={onChangeQuantity}
-                      setQuantityMap={setQuantityMap}
-                      quantityMap={quantityMap}
-                      onAddToCart={onAddToCart}
-                      listView={listView}
-                    />
-                  )}
-                </>
-              )}
-            </div>
+                )}
+              </div>
+            )}
             <div
               className={`catalog-list-item${
                 listView ? '-grid-' : '-'

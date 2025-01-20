@@ -114,6 +114,7 @@ import GridView from './svgs/grid_view.svg';
 import ErrorIconRed from './svgs/error-icon-red.svg';
 import ChantIconBlack from './svgs/chat-black.svg';
 import CartIconWhite from './svgs/cart-icon-white.svg';
+import ViewToggleDisabled from './svgs/title-view-disabled.svg';
 import EmptySearch from './svgs/empty-search.svg';
 import EmptyCart from './svgs/empty-cart.svg';
 export const SVGS = {
@@ -228,6 +229,7 @@ export const SVGS = {
   ErrorIconRed,
   ChantIconBlack,
   CartIconWhite,
+  ViewToggleDisabled,
 };
 
 export const PNGS = {
