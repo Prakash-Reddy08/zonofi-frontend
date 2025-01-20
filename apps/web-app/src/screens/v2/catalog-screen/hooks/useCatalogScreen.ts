@@ -78,10 +78,6 @@ export const useCatalogScreen = () => {
     message: '',
   });
   const [listView, setListView] = useState<boolean>(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
-  const [showCategory, setShowCategory] = useState(true);
-  const [headerHeight, setHeaderHeight] = useState(0);
-  const headerRef = useRef<HTMLDivElement>(null);
 
   const {
     callCartAPI,
@@ -346,36 +342,6 @@ export const useCatalogScreen = () => {
 
   const handleView = () => {
     setListView((prev) => !prev);
-  };
-
-  const useScroll = () => {
-    // Calculate header height
-    useEffect(() => {
-      const updateHeaderHeight = () => {
-        if (headerRef.current) {
-          const height = headerRef.current.offsetHeight;
-          setHeaderHeight(height);
-        }
-      };
-
-      updateHeaderHeight();
-      // Update on resize in case header height changes
-      // window.addEventListener('resize', updateHeaderHeight);
-      // return () => window.removeEventListener('resize', updateHeaderHeight);
-    }, [headerRef.current?.offsetHeight]);
-
-    const handleScroll = useCallback(() => {
-      const currentScrollY = window.scrollY;
-      setShowCategory(currentScrollY < lastScrollY);
-      setLastScrollY(currentScrollY);
-    }, [lastScrollY]);
-
-    return {
-      showCategory,
-      handleScroll,
-      headerRef,
-      headerHeight,
-    };
   };
 
   const onSuccess = () => {
@@ -1151,7 +1117,6 @@ export const useCatalogScreen = () => {
     // listView,
     setListView,
     handleView,
-    isProductOrCampaignLoading,
-    useScroll,
+    isProductOrCampaignLoading
   };
 };

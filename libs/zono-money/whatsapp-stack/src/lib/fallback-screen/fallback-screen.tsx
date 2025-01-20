@@ -33,7 +33,8 @@ export const FallBackScreen: React.FC<FallBackScreenProps> = ({
             <ZoButton
               label={buttonName}
               onClick={onButtonClick}
-              className="fallback-content-body-button font-primary"
+              className="fallback-content-body-button font-primary-semibold"
+              style={{backgroundColor: "#141414"}}
             />
           )}
         </div>

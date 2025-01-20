@@ -65,7 +65,6 @@ export const CatalogScreen: React.FC = () => {
     listView,
     toggleCatalogView,
     isCatalogueViewToggleDisabled,
-    handleView,
     isProductOrCampaignLoading,
   } = useCatalogScreen();
 
@@ -73,40 +72,44 @@ export const CatalogScreen: React.FC = () => {
 
   return (
     <div className="catalog-screen-v2">
-      {/* <div className="catalog-screen-v2-header-category-container"> */}
-      <CatalogHeader
-        showSearch={showSearch}
-        setShowSearch={setShowSearch}
-        searchKey={searchKey}
-        setSearchKey={setSearchKey}
-        getName={getName}
-        isCatalogue={isCatalogue}
-        isPriceList={isPriceList}
-        getCampaignDetailsResponse={getCampaignDetailsResponse}
-        onSuccess={onSuccess}
-        onOpenMediaSearch={onOpenMediaSearch}
-        fromSource={fromSource}
-        backToCart={backToCart}
-        cartQuantity={orderSummary.skuCount}
-        handleView={toggleCatalogView}
-        listView={listView}
-        isCatalogueViewToggleDisabled={isCatalogueViewToggleDisabled}
-        // headerRef={headerRef}
-        showCategory={showCategory}
-      />
-      {searchKey?.length <= 0 && categories.length > 0 && (
-        <Categories
-          categories={categories}
-          selectedCategories={selectedCategories}
-          setCategories={setCategories}
-          setSelectedCategories={setSelectedCategories}
-          onClickCategory={onClickCategory}
-          showCategory={showCategory}
-          // headerHeight={headerHeight}
+      <div className="catalog-screen-v2-header-category-container">
+        {/* <div className="catalog-header-container"> */}
+        <CatalogHeader
           showSearch={showSearch}
+          setShowSearch={setShowSearch}
+          searchKey={searchKey}
+          setSearchKey={setSearchKey}
+          getName={getName}
+          isCatalogue={isCatalogue}
+          isPriceList={isPriceList}
+          getCampaignDetailsResponse={getCampaignDetailsResponse}
+          onSuccess={onSuccess}
+          onOpenMediaSearch={onOpenMediaSearch}
+          fromSource={fromSource}
+          backToCart={backToCart}
+          cartQuantity={orderSummary.skuCount}
+          handleView={toggleCatalogView}
+          listView={listView}
+          isCatalogueViewToggleDisabled={isCatalogueViewToggleDisabled}
+          // headerRef={headerRef}
+          showCategory={showCategory}
         />
-      )}
-      {/* </div> */}
+        {/* </div> */}
+        {searchKey?.length <= 0 && categories.length > 0 && (
+          <div className={showCategory ? `category-container` : `category-container-not-visible`}>
+            <Categories
+              categories={categories}
+              selectedCategories={selectedCategories}
+              setCategories={setCategories}
+              setSelectedCategories={setSelectedCategories}
+              onClickCategory={onClickCategory}
+              showCategory={showCategory}
+              // headerHeight={headerHeight}
+              showSearch={showSearch}
+            />
+          </div>
+        )}
+      </div>
       {error?.show && (
         <div className="catalog-screen-v2-error-section font-primary">
           <h2 className=" font-primary">{error?.code}</h2>

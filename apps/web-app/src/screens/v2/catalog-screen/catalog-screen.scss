@@ -110,6 +110,17 @@
   }
 }
 
+.category-container {
+  position: sticky;
+  transition: position 0.8s ease;
+}
+
+.category-container-not-visible {
+  position: fixed;
+  top: -48px;
+  transition: position 0.8s ease;
+}
+
 .lastItemRef {
   height: 1px;
   width: 30px;
