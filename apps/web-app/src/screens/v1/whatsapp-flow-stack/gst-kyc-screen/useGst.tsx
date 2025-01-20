@@ -30,6 +30,11 @@ export const useGst = () => {
     useLazyValidateKycGstQuery();
 
   const [error, setError] = useState('');
+  const [kycError, setKycError] = useState({
+    FirmName: '',
+    AadharNo: '',
+    PanNo: '',
+  });
   const { theme } = useContext(ThemeContext);
   const [pageNumber, setPageNumber] = useState(0);
 
@@ -119,13 +124,26 @@ export const useGst = () => {
         setError('Please Enter Valid GST');
       }
     } else if (pageNumber === 1) {
-      if (
-        gstFormData?.AadharNo?.length > 0 &&
-        gstFormData?.PanCard?.length > 0
-      ) {
-        handleApplication();
+      if (!gstFormData?.name || gstFormData.name.length === 0) {
+        setKycError({
+          ...kycError,
+          FirmName: 'Please enter a valid Firm Name',
+        });
+      } else if (!gstFormData?.AadharNo || gstFormData.AadharNo.length === 0) {
+        setKycError({
+          ...kycError,
+          FirmName: '',
+          AadharNo: 'Please enter a valid Aadhar number',
+        });
+      } else if (!gstFormData?.PanCard || gstFormData.PanCard.length === 0) {
+        setKycError({
+          ...kycError,
+          AadharNo: '',
+          FirmName: '',
+          PanNo: 'Please enter a valid PAN card number',
+        });
       } else {
-        setError('Please Enter Valid Aadhar/Pan Card');
+        handleApplication();
       }
     }
   };
@@ -144,5 +162,6 @@ export const useGst = () => {
     setGst,
     setPageNumber,
     verifyValidGst,
+    kycError,
   };
 };
