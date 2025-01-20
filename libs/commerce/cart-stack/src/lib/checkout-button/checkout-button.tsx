@@ -106,7 +106,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
       const customerId =
         isCfa || loggedInUserType === 'sales' || loggedInUserType === 'principal'
           ? selectedCustomer?.id
-          : inviteId || selectedChannel?.customerId;
+          : selectedChannel?.customerId || inviteId;
       post({
         sellerWorkspaceId: sellerId,
         customerId,
