@@ -113,7 +113,7 @@ export const useCatalogScreen = () => {
   const catalogueView = useMemo(() => {
     if (userCatalogueView) return userCatalogueView;
     if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
-      return getConfigAPIResponse.data.config.catalogueView;
+      return getConfigAPIResponse?.data?.config?.catalogueView;
     }
   }, [getConfigAPIResponse, userCatalogueView]);
 
