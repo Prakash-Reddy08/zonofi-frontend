@@ -6,6 +6,12 @@ import { Input, InputAdornment } from '@mui/material';
 import { ZoDatePicker } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 
+interface KycErrorState {
+  FirmName: string;
+  AadharNo: string;
+  PanNo: string;
+}
+
 interface gstKycProps {
   gstFormData: {
     name: string;
@@ -24,6 +30,7 @@ interface gstKycProps {
   errorMsg: string;
   noGst: boolean;
   verifyValidGst: boolean;
+  kycError: KycErrorState;
 }
 
 export const GstKyc = ({
@@ -33,6 +40,7 @@ export const GstKyc = ({
   errorMsg,
   verifyValidGst,
   noGst,
+  kycError,
 }: gstKycProps) => {
   const gstRes = verifyValidGst;
 
@@ -81,7 +89,13 @@ export const GstKyc = ({
             </span>
             <div className="gst-form">
               <div className="each-form">
-                <label>Firm Name</label>
+                <label>
+                  Firm Name
+                  <span className="required" style={{ color: '#DD360C' }}>
+                    *
+                  </span>
+                </label>
+
                 <Input
                   disableUnderline
                   onFocus={(e) => {
@@ -127,6 +141,19 @@ export const GstKyc = ({
                     </InputAdornment>
                   }
                 />
+                {kycError?.FirmName && (
+                  <div
+                    style={{
+                      color: 'red',
+                      fontSize: '12px',
+
+                      marginBottom: '4px',
+                      fontFamily: 'Segoe-UI',
+                    }}
+                  >
+                    {kycError?.FirmName}
+                  </div>
+                )}
               </div>
               <div className="each-form">
                 <label>Firm Address</label>
@@ -261,7 +288,13 @@ export const GstKyc = ({
           <div className="gst-form">
             {noGst && (
               <div className="each-form">
-                <label>Firm Name</label>
+                <label>
+                  Firm Name
+                  <span className="required" style={{ color: '#DD360C' }}>
+                    *
+                  </span>
+                </label>
+
                 <Input
                   disableUnderline
                   onFocus={(e) => {
@@ -307,6 +340,19 @@ export const GstKyc = ({
                     </InputAdornment>
                   }
                 />
+                {kycError?.FirmName && (
+                  <div
+                    style={{
+                      color: 'red',
+                      fontSize: '12px',
+
+                      marginBottom: '4px',
+                      fontFamily: 'Segoe-UI',
+                    }}
+                  >
+                    {kycError?.FirmName}
+                  </div>
+                )}
               </div>
             )}
             <div className="each-form">
@@ -461,7 +507,12 @@ export const GstKyc = ({
               </div>
             )}
             <div className="each-form">
-              <label>Aadhaar Number</label>
+              <label>
+                Aadhaar Number
+                <span className="required" style={{ color: '#DD360C' }}>
+                  *
+                </span>
+              </label>
               <Input
                 disableUnderline
                 onFocus={(e) => {
@@ -511,7 +562,7 @@ export const GstKyc = ({
                   </InputAdornment>
                 }
               />
-              {errorMsg && (
+              {kycError?.AadharNo && (
                 <div
                   style={{
                     color: 'red',
@@ -521,12 +572,18 @@ export const GstKyc = ({
                     fontFamily: 'Segoe-UI',
                   }}
                 >
-                  {errorMsg}
+                  {kycError?.AadharNo}
                 </div>
               )}
             </div>
             <div className="each-form">
-              <label>PAN Card Number</label>
+              <label>
+                PAN Card Number
+                <span className="required" style={{ color: '#DD360C' }}>
+                  *
+                </span>
+              </label>
+
               <Input
                 disableUnderline
                 onFocus={(e) => {
@@ -575,7 +632,7 @@ export const GstKyc = ({
                   </InputAdornment>
                 }
               />
-              {errorMsg && (
+              {kycError?.PanNo && (
                 <div
                   style={{
                     color: 'red',
@@ -585,7 +642,7 @@ export const GstKyc = ({
                     fontFamily: 'Segoe-UI',
                   }}
                 >
-                  {errorMsg}
+                  {kycError?.PanNo}
                 </div>
               )}
             </div>
@@ -706,13 +763,13 @@ export const GstKyc = ({
               </div>
             )}
             <div className="footer-button-container-kyc-form">
-                <button
-                  className="submit-kyc-button"
-                  type="button"
-                  onClick={handleNext}
-                >
-                  Submit
-                </button>
+              <button
+                className="submit-kyc-button"
+                type="button"
+                onClick={handleNext}
+              >
+                Submit
+              </button>
             </div>
           </div>
         </div>

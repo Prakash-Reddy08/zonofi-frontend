@@ -33,11 +33,8 @@ export const CreateOrderWorkbook: React.FC = () => {
     activeProductItem,
     setShowDropdown,
     showDropdown,
+    dropdownListItemsRef,
   } = useCreateOrderWorkbook();
-
-  console.log('dataRows: ', dataRows);
-  console.log('activeRow: ', activeRow);
-  console.log('activeCell: ', activeCell);
 
   if (cartAPIResponse?.isLoading) {
     return <TableSkeleton columnCount={3} />;
@@ -172,6 +169,7 @@ export const CreateOrderWorkbook: React.FC = () => {
                         }
                         dataRows={dataRows}
                         activeProductItem={activeProductItem}
+                        dropdownListItemsRef={dropdownListItemsRef}
                       />
                     )}
                 </tr>

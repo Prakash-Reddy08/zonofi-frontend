@@ -17,6 +17,7 @@ interface CreateOrderWorkbookDropdownProps {
   pvidAddingToCart: number | undefined;
   dataRows: RowItem[];
   activeProductItem: number;
+  dropdownListItemsRef: any;
 }
 
 export const CreateOrderWorkbookDropdown: React.FC<
@@ -32,6 +33,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
   pvidAddingToCart,
   dataRows,
   activeProductItem,
+  dropdownListItemsRef,
 }) => {
   const isProductAlreadyAdded = (productVariantId: number) => {
     return dataRows?.find((i) => i?.productVariantId === productVariantId);
@@ -53,7 +55,14 @@ export const CreateOrderWorkbookDropdown: React.FC<
               <span>Enter to select</span>
             </div>
           </div>
-          <div className="create-order-workbook-table-dropdown-result-list">
+          <div
+            className="create-order-workbook-table-dropdown-result-list"
+          >
+            {productsList?.length === 0 && (
+              <div className="create-order-workbook-table-dropdown-no-result">
+                <span className="primary-font-regular">No products found</span>
+              </div>
+            )}
             {productsList?.map((item, index) => {
               const isAddingToCart =
                 pvidAddingToCart ===
@@ -74,6 +83,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
                   }`}
                   onClick={() => (isAddingToCart ? {} : onSelectProduct(item))}
                   aria-disabled={isAddingToCart}
+                  ref={(ref) => (dropdownListItemsRef.current[index] = ref)}
                 >
                   <div className="create-order-workbook-table-dropdown-result-list-item-left">
                     <span className="font-primary">
