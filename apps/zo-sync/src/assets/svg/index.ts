@@ -35,6 +35,7 @@ import LedgerDark from './LedgerDark.svg';
 import CompanyDark from './company_sidebardark.svg';
 import Disconnected from './Disconnected.svg';
 import FilterNew from './FilterNew.svg';
+import ToolTip from './ToolTip.svg'
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
@@ -74,4 +75,5 @@ export const ZO_SVGS = {
   CompanyDark : CompanyDark,
   Disconnected : Disconnected,
   FilterNew : FilterNew,
+  ToolTip : ToolTip,
 };
