@@ -203,12 +203,14 @@ export const ConversationModalGroup = forwardRef(
         buttonText: 'Yes',
         onPress: onDeleteMessage,
       },
-      confirm_payment: {
-        heading: 'Confirm Payment',
+      accept_payment: {
+        heading: 'Accept Payment',
         content:
           'Are you sure, you want to confirm payment? This action cannot be undone.',
-        buttonText: 'Confirm Payment',
-        onPress: () => onPaymentAction('confirm', 'Confirm Payment'),
+        buttonText: 'Review and Accept Payment',
+        onPress: () => {
+          onPaymentAction('confirm', 'Confirm Payment')
+        },
       },
       reject_payment: {
         heading: 'Reject Payment',

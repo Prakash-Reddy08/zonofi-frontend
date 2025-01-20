@@ -144,12 +144,12 @@ const TemplateButtonsMap = (
     isLoading: isLoading,
     permissions: [],
   },
-  confirm_payment: {
-    text: 'Confirm Payment Received',
-    onPress: () => onButtonPress('confirm_payment', props),
+  accept_payment: {
+    text: 'Review and Accept Payment',
+    onPress: () => onButtonPress(ChatActionType.ACCEPT_PAYMENT, props),
     condition: !isDistrbutor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['confirmPayment', 'rejectPayment'].includes(x)
+      ['accpetPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },
@@ -803,7 +803,7 @@ export const useGetTemplateFromData = (
       entityId: msgData?.id || message?.campaignId,
     },
     download_invoice: envelope,
-    confirm_payment: envelope,
+    accept_payment: envelope,
     reject_payment: envelope,
     review_invoice: {
       customerId: msgCustomerId,

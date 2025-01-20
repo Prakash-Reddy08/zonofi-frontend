@@ -49,6 +49,7 @@ export enum PnGcmMessageType {
 
 export enum ChatActionType {
   // SEND_PRICES = 'Send Prices',
+  ACCEPT_PAYMENT = 'ACCEPT PAYMENT',
   CREATE_DISPATCH_NOTES = 'Create Dispatch Note',
   SEND_PRICE_LIST = 'Send Price List',
   SEND_SCHEMES = 'Send Schemes',
@@ -88,6 +89,6 @@ export type MessageActionType =
   | 'forward'
   | 'issue'
   | 'download_invoice'
-  | 'confirm_payment'
+  | 'accept_payment'
   | 'reject_payment'
   | 'create_customer';
