@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import {
   closeChatActionDrawer,
   dispatch,
+  getCartSummary,
   getChatActionDrawer,
   getPrincipalWorkspaceDetails,
   getSelectedPrincipalAccount,
@@ -11,6 +12,7 @@ import {
   useCheckoutOrdersMutation,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
+  useLazyGetCartQuery,
   useLazyGetProductsByBuyerQuery,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
@@ -45,6 +47,7 @@ export const CampaignCreateOrder: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [tab, setTab] = React.useState(0);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const orderSummary = useAppSelector(getCartSummary);
   const isOpen = actionDrawer?.open;
 
   const [isSearchBoxVisible, setIsSearchBoxVisible] = useState(false);
@@ -62,6 +65,7 @@ export const CampaignCreateOrder: React.FC = () => {
     useState(false);
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
   const [cartItems, setCartItems] = useState<FormattedProduct[]>([]);
+  const [refreshCart, setRefreshCart] = useState(false);
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
@@ -187,6 +191,7 @@ export const CampaignCreateOrder: React.FC = () => {
     setCartItemInProcess(product);
   };
   const [poFileIds, setPoFileIds] = useState<string[]>([]);
+
   React.useEffect(() => {
     if (addItemToActiveOrderResponse.isSuccess) {
       cartItemInProcess && setCartItems([...cartItems, cartItemInProcess]);
@@ -306,6 +311,43 @@ export const CampaignCreateOrder: React.FC = () => {
     }
   }, [searchQuery, pageNo, pageSize]);
 
+  const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
+  const [checkoutOrderAPI, checkoutOrderAPIResponse] =
+    useCheckoutOrdersMutation();
+
+  const onCheckout = () => {
+    getCartAPI({
+      workspaceId: selectedPrincipal?.sellerId,
+      params: {
+        customerId: currentChannel?.customerId || '',
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+      },
+    })
+      ?.unwrap()
+      ?.then((res) => {
+        let poFileIds = res?.files?.map((i) => {
+          return i?.id;
+        });
+        if (poFileIds && poFileIds?.length !== 0) {
+          checkoutOrderAPI({
+            customerId: currentChannel?.customerId || '',
+            sellerWorkspaceId: selectedPrincipal?.sellerId,
+            poFileIds: poFileIds,
+          });
+        }
+      });
+  };
+
+  const isCheckingOut = useMemo(() => {
+    return getCartAPIResponse?.isLoading || checkoutOrderAPIResponse?.isLoading;
+  }, [getCartAPIResponse, checkoutOrderAPIResponse]);
+
+  useEffect(() => {
+    if (checkoutOrderAPIResponse?.isSuccess) {
+      setRefreshCart(!refreshCart);
+    }
+  }, [checkoutOrderAPIResponse]);
+
   return (
     <DrawerWrapper open={isOpen} onClose={onCloseDrawer} width={'62%'}>
       <div
@@ -333,7 +375,7 @@ export const CampaignCreateOrder: React.FC = () => {
         />
         <div className="divider" />
         {tab === 0 ? (
-          <CreateOrderWorkbook />
+          <CreateOrderWorkbook refreshCart={refreshCart} />
         ) : (
           <>
             <div
@@ -376,7 +418,11 @@ export const CampaignCreateOrder: React.FC = () => {
             />
           </>
         )}
-        <CampaignCreateOrderFooter />
+        <CampaignCreateOrderFooter
+          onCheckout={onCheckout}
+          isCheckingOut={isCheckingOut}
+          orderSummary={orderSummary}
+        />
       </div>
     </DrawerWrapper>
   );

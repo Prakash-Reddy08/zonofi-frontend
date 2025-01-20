@@ -12,7 +12,7 @@ import { useCart } from '@zonofi/seller-utilities';
 import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
 
-export const useCreateOrderWorkbook = () => {
+export const useCreateOrderWorkbook = (refreshCart: boolean) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const dropdownListItemsRef = useRef<any[]>([]);
@@ -224,9 +224,16 @@ export const useCreateOrderWorkbook = () => {
       setActiveProductItem(nextIndex);
     } else if (e.key === 'Enter') {
       if (activeProductItem !== -1 && listProductsAPIResponse?.data?.products) {
-        onSelectProduct(
-          listProductsAPIResponse?.data?.products?.[activeProductItem]
+        let isProductAlreadyAdded = dataRows?.find(
+          (i) =>
+            i?.productVariantId ===
+            listProductsAPIResponse?.data?.products?.[activeProductItem]
+              ?.productVariants?.[0]?.productVariantId
         );
+        !isProductAlreadyAdded &&
+          onSelectProduct(
+            listProductsAPIResponse?.data?.products?.[activeProductItem]
+          );
       }
     } else if (e.key === 'Escape') {
       setShowDropdown(false);
@@ -265,10 +272,10 @@ export const useCreateOrderWorkbook = () => {
       return Array.from(Array(30).keys()).map((i, index) => {
         return {
           productTitle: '',
-          price: '',
+          price: undefined,
           discount: '',
           qty: 0,
-          total: '',
+          total: undefined,
           action: '',
           productVariantId: undefined,
           orderId: 0,
@@ -291,11 +298,11 @@ export const useCreateOrderWorkbook = () => {
   useEffect(() => {
     const lines = productsInCart?.map((line) => {
       return {
-        productTitle: line?.product?.description || '',
+        productTitle: line?.product?.description || '<Invalid Name>',
         price: line?.discountedUnitPrice,
         discount: '',
         qty: line?.quantity,
-        total: line?.discountedLinePrice,
+        total: Number(line?.discountedLinePrice) || 0,
         action: '',
         productVariantId: line?.productVariantId,
         orderId: line?.orderId,
@@ -308,10 +315,10 @@ export const useCreateOrderWorkbook = () => {
         ...Array.from(Array(30).keys()).map((i, index) => {
           return {
             productTitle: '',
-            price: '',
+            price: undefined,
             discount: '',
             qty: 0,
-            total: '',
+            total: undefined,
             action: '',
             productVariantId: undefined,
             orderId: 0,
@@ -372,6 +379,24 @@ export const useCreateOrderWorkbook = () => {
       document.removeEventListener('keydown', dropdownKeyboardHandler);
     };
   }, [activeProductItem]);
+
+  useEffect(() => {
+    callCartAPI({
+      workspaceId,
+      customerId: currentChannel?.customerId || '',
+      sellerWorkspaceId: workspaceId,
+    });
+  }, [refreshCart]);
+
+  useEffect(() => {
+    if (cartAPIResponse?.isSuccess) {
+      if (cartAPIResponse?.data?.files?.length === 0) {
+        setActiveRow(0);
+        setActiveCell(1);
+      }
+    }
+  }, [cartAPIResponse]);
+
 
   console.log('dataRows: ', dataRows);
 
