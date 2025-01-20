@@ -1148,7 +1148,7 @@ export const useCatalogScreen = () => {
     isCatalogueViewToggleDisabled,
     toggleCatalogView,
     isInitialLoading,
-    listView,
+    // listView,
     setListView,
     handleView,
     isProductOrCampaignLoading,
