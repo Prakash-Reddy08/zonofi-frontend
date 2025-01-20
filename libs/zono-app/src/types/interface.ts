@@ -12,6 +12,7 @@ import {
   Principal,
   SectionFilterKeys,
   TreeFilterKeys,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { StyleProp, TextStyle } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
@@ -53,6 +54,7 @@ export type Route = {
   accessible?: boolean;
   accessibilityLabel?: string;
   testID?: string;
+  eventType?: TrackEventType;
 };
 
 export type Listener = (value: number) => void;
@@ -155,6 +157,7 @@ export interface MoreOptionToolTipItem {
   text: string;
   extraText?: string;
   extraTextStyle?: StyleProp<TextStyle>;
+  eventType?: TrackEventType;
   onPress: () => void;
 }
 
@@ -331,6 +334,7 @@ export interface ChipItem {
   id: string | string[];
   value: string;
   icon?: JSX.Element;
+  eventType?: TrackEventType;
 }
 
 export interface CampaignDetailsDataState {

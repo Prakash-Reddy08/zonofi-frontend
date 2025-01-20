@@ -7,6 +7,9 @@ export const ERPDataSyncInvoiceConfig: Record<any, ColumnConfig> = {
   updateData: {
     name: 'Update Data',
   },
+  documentNumber: {
+    name: 'Document Number',
+  },
   invoiceNumber: {
     name: 'Invoice Number',
   },

@@ -18,19 +18,20 @@ import _, { template } from 'lodash';
 import {
   Box,
   FormControlLabel,
-  Menu,
   Radio,
-  RadioGroup,
-  Select,
-  TextField,
-  MenuItem,
-  OutlinedInput,
+  RadioGroup
 } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
 import { CampaignMobilePreview, processText } from './mobile-preview';
-import { GetString, ZoDatePicker, ZoTimePicker } from '@zonofi/zo-components';
+import {
+  GetString,
+  ZoDatePicker,
+  ZoInputText,
+  ZoSelect,
+  ZoTimePicker,
+} from '@zonofi/zo-components';
 import { useChatActionCreateCampaign } from './hooks/chat-action-create-campaign';
 import Switch from 'react-js-switch';
 import { Templates } from '@zonofi/commerce-campaign-stack';
@@ -505,29 +506,23 @@ export const ChatDrawerForCreateCampaign: React.FC<
         {activeScreen === ActiveCampaignView.CREATE_CAMPAIGN_VIEW ||
         activeScreen === ActiveCampaignView.PREVIEW_VIEW ? (
           <div className="content-section">
-            {/* <div
-              className="comms-font-size-regular"
-              style={{ ...theme.fontConfig.semiBold, lineHeight: '17px' }}
-            >
-              Campaign Details
-            </div> */}
             <div className="content-container">
               <div className="content-left-container">
                 {campaignEdit ? (
-                  <div>
-                    <GetString
-                      text="Campaign Name*"
-                      fontStyle="semibold"
-                      style={{ ...globalStyles.mT20, ...globalStyles.mB8 }}
-                    />
-                    <InputText
-                      name={'Campaign Name*'}
-                      onBlur={() => {}}
-                      placeholder="Enter"
+                  <div style={{ ...globalStyles.mT20 }}>
+                    <ZoInputText
+                      name="Campaign Name"
+                      title="Campaign Name"
+                      value={campaignName}
                       inputFieldProps={{
+                        name: 'campaignName',
                         value: campaignName,
                         onChange: (e) => setCampaignName(e?.target?.value),
+                        type: 'text',
                       }}
+                      required={true}
+                      onFocus={() => {}}
+                      onBlur={() => {}}
                     />
                   </div>
                 ) : (
@@ -595,7 +590,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
                     {selectedTemplate?.messages?.map((item, index) => {
                       const selectedItem = item;
                       if (textFieldWrapperRef.current && item?.isActive) {
-                        const input = textFieldWrapperRef.current.querySelector('input');
+                        const input =
+                          textFieldWrapperRef.current.querySelector('input');
                         if (input) {
                           input.focus(); // Focus the input element directly
                         }
@@ -608,124 +604,100 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               ...globalStyles.flexRowAlCenter,
                             }}
                           >
-                            <GetString
-                              text={`{{${index + 1}}}*`}
-                              fontSize="14px"
+                            <span
+                              className={`input_text__title ${
+                                item?.isActive ? 'input_text__focused' : ''
+                              }`}
                               style={{ ...globalStyles.mR8, minWidth: 32 }}
-                            />
-                            <Select
-                              key={item?.msgId || index} // Unique key for Select
-                              labelId={`Enter {{${index + 1}}}`}
-                              value={
-                                Object.values(CampaignMessage)?.includes(
-                                  item?.value as CampaignMessage
-                                )
-                                  ? item?.value
-                                  : item?.id === CampaignMessage.CUSTOM_MESSAGE
-                                  ? CampaignMessage.CUSTOM_MESSAGE
-                                  : ''
-                              }
-                              placeholder={`Select`}
-                              onChange={(e) => {
-                                const updatedData =
-                                  selectedTemplate?.messages?.map((x) => {
-                                    // Match by msgId for updates
-                                    if (x?.msgId === item?.msgId) {
-                                      return {
-                                        ...x,
-                                        id: e.target.value,
-                                        value:
-                                          e.target.value ===
-                                          CampaignMessage.CUSTOM_MESSAGE
-                                            ? ''
-                                            : e.target.value,
-                                        isActive: true    
-                                      };
-                                    }
-                                    return x;
-                                  });
-                                setData(updatedData ?? []);
-                              }}
-                              displayEmpty
-                              renderValue={(selected) =>
-                                !_.isEmpty(item?.id) ? (
-                                  convertCamelCaseToRegularCase(selected) // Selected value
-                                ) : (
-                                  <span style={{ color: '#8C8C8C' }}>
-                                    Select
-                                  </span>
-                                )
-                              }
-                              input={
-                                <OutlinedInput
-                                  notched={false}
-                                  sx={{ fontSize: 13, color: '#8C8C8C' }}
-                                  placeholder="Select"
-                                />
-                              }
-                              onOpen={() => handleOpen(index)}
-                              onClose={() => handleClose(index)}
-                              className="text-input"
-                              MenuProps={{
-                                PaperProps: {
-                                  style: {
-                                    minWidth: '25%',
-                                    maxWidth: '25%',
-                                    fontSize: 13,
-                                    maxHeight: 378,
-                                  },
-                                },
-                              }}
-                              IconComponent={(props) => (
-                                <span
-                                  {...props}
-                                  style={{
-                                    cursor: 'pointer',
-                                    marginRight: 7,
-                                    ...(openStates[index]
-                                      ? { marginTop: -8 }
-                                      : {}),
-                                  }}
-                                >
-                                  <img
-                                    src={SHARED_SVGS.DownArrow}
-                                    alt="dropdown-icon"
-                                  />
-                                </span>
-                              )}
-                              sx={{
+                            >
+                              {`{{${index + 1}}}`}
+                              <span className="input_text__asterisk">*</span>
+                            </span>
+                            <div
+                              style={{
                                 minWidth: '90.2%',
                                 maxWidth: '90.2%',
-                                zIndex: 99999,
-                                borderRadius: '6px',
-                                fontSize: 14,
-                                height: '42px',
-                                marginTop: '12px',
+                                marginTop: 12,
                               }}
                             >
-                              {Object.values(CampaignMessage)
-                                ?.filter(
-                                  (x) =>
-                                    !selectedTemplate?.messages
-                                      ?.filter(
-                                        (y) =>
-                                          (y?.value as CampaignMessage.CUSTOM_MESSAGE) !==
-                                          CampaignMessage.CUSTOM_MESSAGE
-                                      )
-                                      ?.map((z) => z?.value)
-                                      ?.includes(x)
-                                )
-                                ?.map((option) => (
-                                  <MenuItem key={option} value={option}>
-                                    {convertCamelCaseToRegularCase(option)}
-                                  </MenuItem>
-                                ))}
-                            </Select>
+                              <ZoSelect
+                                value={
+                                  Object.values(CampaignMessage)?.includes(
+                                    item?.value as CampaignMessage
+                                  )
+                                    ? item?.value
+                                    : item?.id ===
+                                      CampaignMessage.CUSTOM_MESSAGE
+                                    ? CampaignMessage.CUSTOM_MESSAGE
+                                    : ''
+                                }
+                                options={Object.values(CampaignMessage)
+                                  ?.filter(
+                                    (x) =>
+                                      !selectedTemplate?.messages
+                                        ?.filter(
+                                          (y) =>
+                                            (y?.value as CampaignMessage.CUSTOM_MESSAGE) !==
+                                            CampaignMessage.CUSTOM_MESSAGE
+                                        )
+                                        ?.map((z) => z?.value)
+                                        ?.includes(x)
+                                  )
+                                  ?.map((option) => ({
+                                    value: option,
+                                    label: option,
+                                  }))}
+                                placeholder="Select"
+                                onSelectValue={(value) => {
+                                  const updatedData =
+                                    selectedTemplate?.messages?.map((x) => {
+                                      if (x?.msgId === item?.msgId) {
+                                        return {
+                                          ...x,
+                                          id: value,
+                                          value:
+                                            value ===
+                                            CampaignMessage.CUSTOM_MESSAGE
+                                              ? ''
+                                              : value,
+                                          isActive: true,
+                                        };
+                                      }
+                                      return x;
+                                    });
+                                  setData(updatedData ?? []);
+                                }}
+                                singleSelect={true}
+                                required={true}
+                                disabled={false}
+                                focusInput={item?.isActive}
+                                onFocus={() => {
+                                  const updatedData =
+                                    selectedTemplate?.messages?.map((x) => {
+                                      if (x?.msgId === item?.msgId) {
+                                        return {
+                                          ...x,
+                                          isActive: true,
+                                        };
+                                      }
+                                      return { ...x, isActive: false };
+                                    });
+                                  setData(updatedData ?? []);
+                                }}
+                                onBlur={() => {
+                                  const updatedData =
+                                    selectedTemplate?.messages?.map((x) => {
+                                      return { ...x, isActive: false };
+                                    });
+                                  setData(updatedData ?? []);
+                                }}
+                              />
+                            </div>
                           </div>
 
                           {item?.id === CampaignMessage.CUSTOM_MESSAGE && (
                             <Box
-                              key={item?.msgId || index} // Ensure a unique key for React
+                              key={item?.msgId || index}
                               sx={{
                                 position: 'relative',
                                 width: '90.2%',
@@ -733,40 +705,53 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                 marginLeft: '40px',
                                 marginTop: '12px',
                               }}
-                              ref={textFieldWrapperRef}
                             >
-                              <TextField
+                              <ZoInputText
+                                focusInput={item?.isActive}
+                                name={item?.id}
                                 value={item?.value}
-                                InputLabelProps={{
-                                  style: { fontSize: 14, lineHeight: '17px' },
+                                placeholder={`Enter Text`}
+                                inputFieldProps={{
+                                  name: item?.id,
+                                  value: item?.value,
+                                  onChange: (e) => {
+                                    const updatedData =
+                                      selectedTemplate?.messages?.map((x) => {
+                                        // Match by msgId to ensure correct update
+                                        if (x?.msgId === item?.msgId) {
+                                          return {
+                                            ...x,
+                                            value: e.target.value,
+                                            isActive: true,
+                                          };
+                                        }
+                                        return { ...x, isActive: false };
+                                      });
+                                    setData(updatedData ?? []);
+                                  },
+                                  type: 'text',
                                 }}
-                                onChange={(e) => {
+                                required={true}
+                                onFocus={() => {
                                   const updatedData =
                                     selectedTemplate?.messages?.map((x) => {
-                                      // Match by msgId to ensure correct update
                                       if (x?.msgId === item?.msgId) {
                                         return {
                                           ...x,
-                                          value: e.target.value,
-                                          isActive: false,    
+                                          isActive: true,
                                         };
                                       }
-                                      return {...x, isActive: false};
+                                      return { ...x, isActive: false };
                                     });
                                   setData(updatedData ?? []);
                                 }}
-                                InputProps={{
-                                  sx: {
-                                    fontSize: 14,
-                                    color: '#1F1F1F',
-                                    height: '42px',
-                                  },
+                                onBlur={() => {
+                                  const updatedData =
+                                    selectedTemplate?.messages?.map((x) => {
+                                      return { ...x, isActive: false };
+                                    });
+                                  setData(updatedData ?? []);
                                 }}
-                                placeholder={`Enter Text`}
-                                variant="outlined"
-                                fullWidth
-                                className="text-input"
-                                sx={CustomTextFieldProps}
                               />
                             </Box>
                           )}
@@ -1015,35 +1000,50 @@ export const ChatDrawerForCreateCampaign: React.FC<
 
                     {whatsAddEnabled && (
                       <div className="campaign-form-search-content">
-                        <InputText
-                          name={'Ad ID*'}
-                          onBlur={() => {}}
-                          title="Ad ID*"
-                          placeholder="Enter"
-                          inputFieldProps={{
-                            value: addId,
-                            onChange: (e) => setAddId(e.target.value),
-                          }}
-                          containerStyles={{
+                        <div
+                          style={{
                             ...globalStyles.mT10,
                             ...globalStyles.mR16,
                             width: '48%',
                           }}
-                        />
-                        <InputText
-                          name={'Post ID*'}
-                          onBlur={() => {}}
-                          title="Post ID*"
-                          placeholder="Enter"
-                          inputFieldProps={{
-                            value: postId,
-                            onChange: (e) => setPostId(e.target.value),
-                          }}
-                          containerStyles={{
+                        >
+                          <ZoInputText
+                            name="Ad ID"
+                            title="Ad ID"
+                            value={campaignName}
+                            inputFieldProps={{
+                              name: 'Ad ID',
+                              value: addId,
+                              onChange: (e) => setAddId(e.target.value),
+                              type: 'text',
+                            }}
+                            required={true}
+                            onFocus={() => {}}
+                            onBlur={() => {}}
+                          />
+                        </div>
+
+                        <div
+                          style={{
                             ...globalStyles.mT10,
                             width: '48%',
                           }}
-                        />
+                        >
+                          <ZoInputText
+                            name="Post ID"
+                            title="Post ID"
+                            value={campaignName}
+                            inputFieldProps={{
+                              name: 'Post ID',
+                              value: postId,
+                              onChange: (e) => setPostId(e.target.value),
+                              type: 'text',
+                            }}
+                            required={true}
+                            onFocus={() => {}}
+                            onBlur={() => {}}
+                          />
+                        </div>
                       </div>
                     )}
                   </div>

@@ -7,6 +7,7 @@ import {
   DaybookScreenModalRef,
   FilterSelectionItemOptions,
   getSelectedMobileFilterIds,
+  DatePickerModal,
 } from '@zonofi/zono-app';
 import { View, ActivityIndicator } from 'react-native';
 import {
@@ -37,6 +38,8 @@ import {
   ListFilterKeys,
   ListInputItemOptions,
   MobileSiftScreen,
+  TrackEventType,
+  clearAppliedFilter,
   dispatch,
   getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
@@ -50,7 +53,6 @@ import {
 import moment from 'moment';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
-import { DatePickerModal } from 'react-native-paper-dates';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Icon from 'react-native-easy-icon';
 
@@ -73,11 +75,26 @@ const FilterScreenMap: Record<DaybookRoutes, MobileSiftScreen | undefined> = {
   checkins: undefined,
 };
 
-const TabTitleMap: Record<DaybookRoutes, string> = {
-  orders: Strings.ORDERS,
-  invoices: Strings.INVOICES,
-  payments: Strings.PAYMENTS,
-  checkins: Strings.CHECKINS,
+const TabTitleMap: Record<
+  DaybookRoutes,
+  {
+    title: string;
+    eventType: TrackEventType;
+  }
+> = {
+  orders: { title: Strings.ORDERS, eventType: TrackEventType.CLICK_ON_ORDERS },
+  invoices: {
+    title: Strings.INVOICES,
+    eventType: TrackEventType.CLICK_ON_ORDERS,
+  },
+  payments: {
+    title: Strings.PAYMENTS,
+    eventType: TrackEventType.CLICK_ON_ORDERS,
+  },
+  checkins: {
+    title: Strings.CHECKINS,
+    eventType: TrackEventType.CLICK_ON_ORDERS,
+  },
 };
 
 export const DayBookScreen: React.FC<

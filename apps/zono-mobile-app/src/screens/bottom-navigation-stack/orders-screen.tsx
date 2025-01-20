@@ -6,6 +6,7 @@ import {
   QuickLinksStackNavProps,
   SmartFilter,
   SmartFilterRef,
+  DatePickerModal,
 } from '@zonofi/zono-app';
 import {
   OrdersScreenSearchModal,
@@ -34,7 +35,6 @@ import {
   getMobileAppliedFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
-import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native';

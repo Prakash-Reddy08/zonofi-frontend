@@ -27,10 +27,6 @@ export const SuccessMsg = () => {
           रहे हैं। इस बीच, ग्रामोफोन के 🌟 Bestsellers और 💥 Exclusive Offers
           देखें!
         </p>
-        <button type="button" className="success-gst-button">
-          {' '}
-          View Catalog
-        </button>
       </div>
       <button
         type="button"

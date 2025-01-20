@@ -13,6 +13,7 @@ import { IconTextBox } from './icon-text-box';
 import {
   dispatch,
   getIsDistributorFlow,
+  TrackEventType,
   updatefromSellerAction,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -36,10 +37,12 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     onPress: () => void;
     alignment: 'col' | 'row';
     textStyle?: StyleProp<TextStyle>;
+    eventType?: TrackEventType;
   }[] = [
     {
       name: Strings.PRODUCTS,
       iconName: 'CatalogIcon',
+      eventType: TrackEventType.CLICK_PRODUCTS,
       onPress: () => {
         dispatch(updatefromSellerAction(false));
         if (isDistributorFlow) {
@@ -63,6 +66,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     {
       name: Strings.SCHEMES,
       iconName: 'SchemesIcon',
+      eventType: TrackEventType.CLICK_SCHEMES,
       onPress: () => {
         dispatch(updatefromSellerAction(false));
         if (isDistributorFlow) {
@@ -87,6 +91,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     {
       name: Strings.ORDERS,
       iconName: 'OrdersIcon',
+      eventType: TrackEventType.CLICK_ORDERS,
       onPress: () => {
         if (isDistributorFlow) {
           //@ts-ignore
@@ -109,6 +114,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     {
       name: Strings.LEDGER,
       iconName: 'LedgerIcon',
+      eventType: TrackEventType.CLICK_LEDGER,
       onPress: () => {
         if (isDistributorFlow) {
           //@ts-ignore
@@ -131,6 +137,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     {
       name: Strings.INVOICES,
       iconName: 'InvoiceIcon',
+      eventType: TrackEventType.CLICK_INVOICES,
       onPress: () => {
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
@@ -146,6 +153,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
     {
       name: Strings.PAYMENTS,
       iconName: 'PaymentIcon',
+      eventType: TrackEventType.CLICK_PAYMENTS,
       onPress: () => {
         if (isDistributorFlow) {
           //@ts-ignore
@@ -207,6 +215,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
                   onPress={val.onPress}
                   alignment={val.alignment}
                   textStyle={val.textStyle}
+                  eventType={val.eventType}
                 />
               </View>
             );

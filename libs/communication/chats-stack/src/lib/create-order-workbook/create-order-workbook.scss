@@ -11,6 +11,27 @@
   padding: 10px;
   padding-top: 0;
 
+  &-left {
+    display: flex;
+    gap: 8px;
+  }
+
+  &-container {
+    background-color: #fff;
+    padding: 0 7px;
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    align-items: center;
+    border-radius: 5px;
+    font-size: 11px;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
   &-hide {
     color: #32a7e8;
     cursor: pointer;
@@ -107,6 +128,15 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      flex: 1;
+    }
+
+    &-no-result {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
     }
 
     &-result-header {
@@ -125,6 +155,7 @@
       display: flex;
       flex-direction: column;
       padding: 0 10px;
+      flex: 1;
 
       &-active,
       &-item:hover {

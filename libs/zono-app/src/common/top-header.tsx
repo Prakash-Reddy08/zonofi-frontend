@@ -3,6 +3,7 @@ import {
   getFiltersActive,
   getMobileAppliedFilterByScreen,
   MobileSiftScreen,
+  TrackEventType,
   updateFiltersActive,
   updateTopHeaderHeight,
   useAppSelector,
@@ -29,6 +30,7 @@ import { Toast } from './toast';
 import { getFormattedName } from '../helpers';
 import { Text } from './text';
 import { hasAppliedFilters } from '../smart-filter';
+import { TouchableEvent } from './touchable-event';
 
 export interface TopHeaderProps {
   // Navigation
@@ -283,12 +285,13 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </TouchableOpacity>
             )}
             {onSearchClick && (
-              <TouchableOpacity
+              <TouchableEvent
                 activeOpacity={0.7}
+                eventType={TrackEventType.SEARCH}
                 onPress={() => onSearchClick?.()}
               >
                 <SVGS.SearchIconBold />
-              </TouchableOpacity>
+              </TouchableEvent>
             )}
             {onImageSearchClick && (
               <TouchableOpacity
@@ -339,9 +342,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </TouchableOpacity>
             )}
             {onCalendarClick && (
-              <TouchableOpacity
+              <TouchableEvent
                 activeOpacity={0.7}
                 onPress={() => onCalendarClick?.()}
+                eventType={TrackEventType.CLICK_CALENDAR}
               >
                 <Icon
                   name="calendar"
@@ -349,7 +353,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   size={22}
                   color={colors['lightTheme'].black}
                 />
-              </TouchableOpacity>
+              </TouchableEvent>
             )}
             {onReorderClick && (
               <TouchableOpacity

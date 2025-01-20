@@ -104,7 +104,6 @@ export const TabView: React.FC<TabViewProps> = ({
   const navigation = useNavigation();
   const pagerRef = React.useRef<PagerView>(null);
   const tabBarRef = React.useRef<TabBarRefObject>();
-  const texts = SceneList.map((val) => val.title);
   const defaultAllCategory = useAppSelector(getDefaultCategory);
 
   const userData = getUserData(store.getState());
@@ -150,7 +149,7 @@ export const TabView: React.FC<TabViewProps> = ({
         if (initialPagePosition !== activeTabIndex)
           activeTabHandle(initialPagePosition);
       };
-    }, [activeTabHandle, initialPagePosition, activeTabIndex])
+    }, [activeTabHandle, initialPagePosition])
   );
 
   const goBack = () => {
@@ -228,7 +227,7 @@ export const TabView: React.FC<TabViewProps> = ({
             ref={tabBarRef}
             activeTabIndex={activeTabIndex}
             activeTabHandle={activeTabHandle}
-            texts={texts}
+            tabsData={SceneList}
             containerStyle={tabBarConfig?.tabContainerStyle}
             slideTextColor={tabBarConfig?.tabViewTextColor}
             sliderTextColor={tabBarConfig?.tabSliderTextColor}
