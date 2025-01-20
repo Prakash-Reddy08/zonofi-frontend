@@ -27,7 +27,6 @@ import { UnauthorizedScreen } from '../../screens/v2/unauthorized-screen/unautho
 import { ErrorScreenV2 } from '../../screens/v2/catalog-screen/error-screen/error-screen';
 import { ProductDetailsScreen } from '../../screens/v2/product-details-screen/product-details-screen';
 import { useAppNavigator } from './hooks/useAppNavigator';
-import { AppNavigatorType } from './hooks/useAppNavigator';
 
 export const AppNavigator = () => {
   const { listView, handleView } = useAppNavigator();

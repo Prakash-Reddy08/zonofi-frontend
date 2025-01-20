@@ -4,7 +4,7 @@ import { SVGS } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
 import { getConfigValue } from '@zonofi/common';
-import { FallBackScreen } from '../../fallback-screen/fallback-screen';
+import { FallBackScreen } from '@zonofi/zono-money-whatsapp-stack';
 
 export const ErrorScreenV2 = (): React.ReactNode => {
   const inviteDetails = useAppSelector(getCustomerInvite);
@@ -24,7 +24,7 @@ export const ErrorScreenV2 = (): React.ReactNode => {
       image={SVGS.ErrorScreenImageV2}
       message="Link Expired"
       description="Link is valid for 24 hours only. To get a fresh link, please message us again on WhatsApp."
-      buttonName="BacktoWhatsapp"
+      buttonName="Back To Whatsapp"
       onButtonClick={onClickBackToWhatsapp}
     />
   );
