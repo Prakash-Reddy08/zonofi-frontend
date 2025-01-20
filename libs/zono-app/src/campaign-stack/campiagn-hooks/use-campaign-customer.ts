@@ -3,6 +3,7 @@ import {
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  TrackEventType,
   useAppSelector,
   useLazyGetCampaignCustomersQuery,
 } from '@zonofi/seller-rtk-store';
@@ -132,6 +133,8 @@ export const useCampaignCustomer = ({
                   acc.push({
                     id: option.name,
                     value: mappedStatus,
+                    eventType:
+                      `view_customers_${mappedStatus.toLowerCase()}` as TrackEventType,
                   });
                 } else {
                   failedIds.push(option.name);
@@ -143,6 +146,7 @@ export const useCampaignCustomer = ({
               acc.push({
                 id: failedIds,
                 value: 'Failed',
+                eventType: TrackEventType.VIEW_CUSTOMERS_FAILED,
               });
             }
           }

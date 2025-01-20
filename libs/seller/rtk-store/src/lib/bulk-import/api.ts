@@ -157,7 +157,7 @@ export const bulkImportApi = Api.injectEndpoints({
           url: `mdm-integration/erp-sync/details/download/${arg?.id}`,
           params: arg?.params,
           method: 'POST',
-          responseHandler: (response) => response.blob(),
+          // responseHandler: (response) => response.,
         };
       },
     }),

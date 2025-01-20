@@ -600,7 +600,7 @@ export const Customers: React.FC = () => {
             {loading && (
               <tbody>
                 <tr>
-                  <td colSpan={5}>
+                  <td colSpan={7}>
                     <div className="page-loading-container">
                       <div className="loading-spinner"></div>
                     </div>
@@ -627,7 +627,7 @@ export const Customers: React.FC = () => {
             {!loading && filteredProductRecords.length === 0 && (
               <tbody>
                 <tr>
-                  <td className="nocustomer_found" colSpan={5}>
+                  <td className="nocustomer_found" colSpan={7}>
                     <span className="icon">
                       <img src={ZO_SVGS.NoCustomersIcon} alt="No Customers" />
                     </span>

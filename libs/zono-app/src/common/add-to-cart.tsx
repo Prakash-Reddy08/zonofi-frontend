@@ -1,5 +1,6 @@
 import {
   POLineData,
+  TrackEventType,
   dispatch,
   getActivePOOrderLines,
   getSelectedPrincipalAccount,
@@ -407,6 +408,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             isMoq={product.quantity === minOrderQty}
             isLoading={isLoading}
             onPress={() => changeQuantityToCart(CartAction.delete)}
+            eventType={TrackEventType.CLICKS_SUB_PRODUCT}
           />
           <View style={[globalStyles.pH2]}>
             <TextInput
@@ -454,6 +456,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             isMoq={false}
             isLoading={isLoading}
             onPress={() => changeQuantityToCart(CartAction.add)}
+            eventType={TrackEventType.CLICKS_ADD_PRODUCT}
           />
         </View>
         {productCardType === ProductCardType.CART && <DeleteButton />}
@@ -474,6 +477,7 @@ interface QuantityButtonProps {
   isMoq: boolean;
   isLoading: boolean;
   onPress: () => void;
+  eventType?: TrackEventType;
 }
 
 const QuantityButton: React.FC<QuantityButtonProps> = ({
@@ -481,11 +485,13 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
   isMoq,
   isLoading,
   onPress,
+  eventType,
 }) => {
   return (
     <GradientButton
       onPress={onPress}
       text=""
+      eventType={eventType}
       icon={
         <Icon
           name={type}

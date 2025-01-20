@@ -1,5 +1,10 @@
 import { elementInViewport } from '@zonofi/common';
-import { WEBROUTES, useAppSelector, useCart } from '@zonofi/zono-money-helpers';
+import {
+  WEBROUTES,
+  dispatch,
+  useAppSelector,
+  useCart,
+} from '@zonofi/zono-money-helpers';
 import {
   CatalogListData,
   CatalogueOrderSummary,
@@ -18,6 +23,8 @@ import {
   useGetOrderDetailsMutation,
   useEditOrderMutation,
   useGetTrackPODetailsMutation,
+  getCatalogPreference,
+  updateCatalogPreference,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -43,6 +50,7 @@ export const useCatalogScreen = () => {
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
+
   const { campaignId, pricelistId } = params;
 
   const [orderSummary, setOrderSummary] = useState<CatalogueOrderSummary>({
@@ -69,7 +77,6 @@ export const useCatalogScreen = () => {
     show: false,
     message: '',
   });
-  const [listView, setListView] = useState<boolean>(false);
   const {
     callCartAPI,
     cartAPIResponse,
@@ -99,11 +106,26 @@ export const useCatalogScreen = () => {
     useGetTrackPODetailsMutation();
   const [addItemToSubmittedOrderAPI, addItemToSubmittedOrderAPIResponse] =
     useEditOrderMutation();
-
+  const userCatalogueView = useAppSelector(getCatalogPreference);
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
   }, [sourceOrderId]);
+  const catalogueView = useMemo(() => {
+    if (userCatalogueView) return userCatalogueView;
+    if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
+      return getConfigAPIResponse.data.config.catalogueView;
+    }
+  }, [getConfigAPIResponse, userCatalogueView]);
 
+  const isCatalogueViewToggleDisabled = useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      return (
+        getConfigAPIResponse?.data?.config?.catalogueView ===
+        CatalogueView.ListView
+      );
+    }
+    return false;
+  }, [getConfigAPIResponse]);
   const isCatalogueLoading = useMemo(() => {
     return (
       getCampaignDetailsResponse?.isLoading ||
@@ -232,6 +254,24 @@ export const useCatalogScreen = () => {
     return words.map((word) => word.charAt(0).toUpperCase()).join('');
   };
 
+  const toggleCatalogView = () => {
+    if (userCatalogueView === undefined) {
+      dispatch(
+        updateCatalogPreference(
+          getConfigAPIResponse.data.config.catalogueView ===
+            CatalogueView.ListWithImagesView
+            ? CatalogueView.ThumbnailView
+            : CatalogueView.ListWithImagesView
+        )
+      );
+    } else {
+      if (userCatalogueView === CatalogueView.ListWithImagesView) {
+        dispatch(updateCatalogPreference(CatalogueView.ThumbnailView));
+      } else {
+        dispatch(updateCatalogPreference(CatalogueView.ListWithImagesView));
+      }
+    }
+  };
   const getProductsList = () => {
     setError({
       show: false,
@@ -280,10 +320,6 @@ export const useCatalogScreen = () => {
         //   : {}),
       });
     }
-  };
-
-  const handleView = () => {
-    setListView((prev) => !prev);
   };
 
   const onSuccess = () => {
@@ -489,13 +525,17 @@ export const useCatalogScreen = () => {
   }, [listProductsAPIResponse]);
 
   useEffect(() => {
+    let timeOut: NodeJS.Timeout;
     setPageNo(1);
     setProductsList([]);
     if (isCatalogue) {
-      getProductsList();
+      timeOut = setTimeout(() => getProductsList(), 500);
     } else if (isCampaign) {
-      getCampaignProducts();
+      timeOut = setTimeout(() => getCampaignProducts(), 500);
     }
+    return () => {
+      if (timeOut) clearTimeout(timeOut);
+    };
   }, [selectedCategories]);
 
   useEffect(() => {
@@ -1043,8 +1083,8 @@ export const useCatalogScreen = () => {
     showPrice,
     showImage,
     cartAPIResponse,
-    listView, 
-    setListView,
-    handleView
+    listView: catalogueView === CatalogueView.ThumbnailView,
+    isCatalogueViewToggleDisabled,
+    toggleCatalogView,
   };
 };

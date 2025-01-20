@@ -59,7 +59,8 @@ export const CatalogScreen: React.FC = () => {
     showPrice,
     cartAPIResponse,
     listView,
-    handleView
+    toggleCatalogView,
+    isCatalogueViewToggleDisabled,
   } = useCatalogScreen();
 
   return (
@@ -78,13 +79,11 @@ export const CatalogScreen: React.FC = () => {
         fromSource={fromSource}
         backToCart={backToCart}
         cartQuantity={orderSummary.skuCount}
-        handleView={handleView}
+        handleView={toggleCatalogView}
         listView={listView}
+        isCatalogueViewToggleDisabled={isCatalogueViewToggleDisabled}
       />
-      {showSearch && searchKey?.length > 0 ? (
-        <>
-        </>
-      ) : (
+      {searchKey?.length <= 0 && categories.length > 0 && (
         <Categories
           categories={categories}
           selectedCategories={selectedCategories}
@@ -105,7 +104,10 @@ export const CatalogScreen: React.FC = () => {
         </div>
       ) : productsList?.length !== 0 ? (
         <>
-          <div className={`catalog-list${listView ? "-grid" : ""}`} onTouchMove={onScroll}>
+          <div
+            className={`catalog-list${listView ? '-grid' : ''}`}
+            onTouchMove={onScroll}
+          >
             <CatalogList
               products={productsList}
               onIncrement={onIncrement}
@@ -138,6 +140,7 @@ export const CatalogScreen: React.FC = () => {
           <span>{showToastError?.message}</span>
           <img
             src={SVGS.XCircle}
+            alt="clear"
             onClick={() =>
               setShowToastError({
                 show: false,

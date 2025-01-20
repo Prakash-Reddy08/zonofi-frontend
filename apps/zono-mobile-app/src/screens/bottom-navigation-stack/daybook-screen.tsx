@@ -1,5 +1,8 @@
 import React from 'react';
-import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
+import {
+  BottomNavigationStackNavProps,
+  DatePickerModal,
+} from '@zonofi/zono-app';
 import { View, ActivityIndicator } from 'react-native';
 import {
   AppliedFilters,
@@ -30,6 +33,7 @@ import {
 } from '@zonofi/zono-app';
 import {
   ListInputItemOptions,
+  TrackEventType,
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
@@ -45,7 +49,6 @@ import {
 import moment from 'moment';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
-import { DatePickerModal } from 'react-native-paper-dates';
 import { isEqual } from 'lodash';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Icon from 'react-native-easy-icon';
@@ -303,18 +306,40 @@ export const DayBookScreen: React.FC<
   }, [isSales, FirstRoute, SecondRoute, ThirdRoute, FourthRoute]);
 
   const salesSceneList: Route[] = React.useMemo(() => {
-    let tempRouteList: Route[] = [{ key: 'first', title: Strings.ORDERS }];
+    let tempRouteList: Route[] = [
+      {
+        key: 'first',
+        title: Strings.ORDERS,
+        eventType: TrackEventType.CLICK_ON_ORDERS,
+      },
+    ];
     if (isSales) {
       tempRouteList = [
         ...tempRouteList,
-        { key: 'second', title: Strings.CHECKINS },
+        {
+          key: 'second',
+          title: Strings.CHECKINS,
+          eventType: TrackEventType.CLICK_CHECKINS,
+        },
       ];
     } else {
       tempRouteList = [
         ...tempRouteList,
-        { key: 'second', title: Strings.INVOICES },
-        { key: 'third', title: Strings.PAYMENTS },
-        { key: 'fourth', title: Strings.CHECKINS },
+        {
+          key: 'second',
+          title: Strings.INVOICES,
+          eventType: TrackEventType.CLICK_INVOICE,
+        },
+        {
+          key: 'third',
+          title: Strings.PAYMENTS,
+          eventType: TrackEventType.CLICK_PAYMENTS,
+        },
+        {
+          key: 'fourth',
+          title: Strings.CHECKINS,
+          eventType: TrackEventType.CLICK_CHECKINS,
+        },
       ];
     }
     return tempRouteList;

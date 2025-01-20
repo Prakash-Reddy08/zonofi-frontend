@@ -24,6 +24,8 @@ import { MessageBody } from './message-body';
 import { isUndefined } from 'lodash';
 import { Divider } from 'react-native-paper';
 import { Banner } from './banner';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
+import { TouchableEvent } from '../touchable-event';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -66,7 +68,6 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
       getMessageCount(threadId, timetoken);
     }
   }, [connectedThread]);
-
 
   const renderedComponents = useRenderComponent(
     template,
@@ -188,11 +189,14 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             disabled = false,
           }) => {
             return (
-              <TouchableOpacity
+              <TouchableEvent
                 style={[
                   conversationStyles.flexRowAlCenterJcCenter,
                   styles.actionButton,
                 ]}
+                eventType={
+                  text.toLowerCase().replace(/ /g, '_') as TrackEventType
+                }
                 onPress={onPress}
                 disabled={disabled}
               >
@@ -204,7 +208,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
                 >
                   {text}
                 </Text>
-              </TouchableOpacity>
+              </TouchableEvent>
             );
           }
         )}

@@ -1,10 +1,11 @@
 import { TouchableOpacity } from 'react-native';
 import React from 'react';
 import { colors, globalStyles } from '../../styles';
-import { Text } from '../../common';
+import { Text, TouchableEvent } from '../../common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import {
   getClosedIssueThreads,
+  TrackEventType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
@@ -23,7 +24,7 @@ export const ClosedThreadActionHeader: React.FC = () => {
 
   if (count === 0) return null;
   return (
-    <TouchableOpacity
+    <TouchableEvent
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
@@ -33,6 +34,7 @@ export const ClosedThreadActionHeader: React.FC = () => {
         },
       ]}
       onPress={onNavigateClosedThreads}
+      eventType={TrackEventType.VIEW_CLOSE_ISSUES}
     >
       <Text
         style={[
@@ -54,6 +56,6 @@ export const ClosedThreadActionHeader: React.FC = () => {
       >
         {Strings.VIEW}
       </Text>
-    </TouchableOpacity>
+    </TouchableEvent>
   );
 };

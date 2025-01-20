@@ -12,6 +12,7 @@ import { ChatHeader } from '../chat-header';
 import { MessageList } from '../message-list';
 import { MessageInput } from '../message-input';
 import { CustomerOptedOut, MessageNotSent } from '../extra-chat-info';
+import { SHARED_PNGS, globalStyles } from '@zonofi/shared';
 
 interface ConversationWebProps extends ConversationProps {
   headerRightSection: JSX.Element;
@@ -42,14 +43,31 @@ export const Conversation: React.FC<ConversationWebProps> = ({
 
   return isEmpty(channelId) ? (
     <div
-      className="pn-msg__empty comms-font-size-medium"
+      className="pn-msg__empty"
       style={{
         ...theme.fontConfig.regular,
-        color: theme.text.primary,
-        background: theme.chat.header,
+        ...globalStyles.displayFlex,
+        ...globalStyles.flexColumnAlCenter,
       }}
     >
-      Please select a {entityName}
+      <img src={SHARED_PNGS.ThreadsNoView} style={globalStyles.mB10} />
+      <div className="comms-font-size-medium" style={theme.fontConfig.semiBold}>
+        {`No ${
+          location?.pathname?.includes('thread') ? 'thread' : 'channel'
+        } selected`}
+      </div>
+      <div
+        className="comms-font-size-medium"
+        style={{
+          ...theme.fontConfig.regular,
+          maxWidth: 257,
+          textAlign: 'center',
+        }}
+      >
+        {`Please select one message from the ${
+          location?.pathname?.includes('thread') ? 'thread' : 'channel'
+        } bar.`}
+      </div>
     </div>
   ) : (
     <div

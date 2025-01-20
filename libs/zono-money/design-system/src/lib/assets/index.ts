@@ -111,7 +111,10 @@ import Restricted from './svgs/restricted.svg';
 import CheckGreenIcon from './svgs/tick_done_check.svg';
 import ListView from './svgs/list_view.svg';
 import GridView from './svgs/grid_view.svg';
-
+import ErrorIconRed from './svgs/error-icon-red.svg';
+import ChantIconBlack from './svgs/chat-black.svg';
+import CartIconWhite from './svgs/cart-icon-white.svg';
+import ViewToggleDisabled from './svgs/title-view-disabled.svg';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -219,6 +222,10 @@ export const SVGS = {
   ErrorScreenImageV2,
   Restricted,
   CheckGreenIcon,
+  ErrorIconRed,
+  ChantIconBlack,
+  CartIconWhite,
+  ViewToggleDisabled,
 };
 
 export const PNGS = {
