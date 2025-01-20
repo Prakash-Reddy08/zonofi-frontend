@@ -89,7 +89,13 @@ export const GstKyc = ({
             </span>
             <div className="gst-form">
               <div className="each-form">
-                <label>Firm Name</label>
+                <label>
+                  Firm Name
+                  <span className="required" style={{ color: '#DD360C' }}>
+                    *
+                  </span>
+                </label>
+
                 <Input
                   disableUnderline
                   onFocus={(e) => {
@@ -282,7 +288,13 @@ export const GstKyc = ({
           <div className="gst-form">
             {noGst && (
               <div className="each-form">
-                <label>Firm Name</label>
+                <label>
+                  Firm Name
+                  <span className="required" style={{ color: '#DD360C' }}>
+                    *
+                  </span>
+                </label>
+
                 <Input
                   disableUnderline
                   onFocus={(e) => {
@@ -328,6 +340,19 @@ export const GstKyc = ({
                     </InputAdornment>
                   }
                 />
+                {kycError?.FirmName && (
+                  <div
+                    style={{
+                      color: 'red',
+                      fontSize: '12px',
+
+                      marginBottom: '4px',
+                      fontFamily: 'Segoe-UI',
+                    }}
+                  >
+                    {kycError?.FirmName}
+                  </div>
+                )}
               </div>
             )}
             <div className="each-form">
@@ -482,7 +507,12 @@ export const GstKyc = ({
               </div>
             )}
             <div className="each-form">
-              <label>Aadhaar Number</label>
+              <label>
+                Aadhaar Number
+                <span className="required" style={{ color: '#DD360C' }}>
+                  *
+                </span>
+              </label>
               <Input
                 disableUnderline
                 onFocus={(e) => {
@@ -547,7 +577,13 @@ export const GstKyc = ({
               )}
             </div>
             <div className="each-form">
-              <label>PAN Card Number</label>
+              <label>
+                PAN Card Number
+                <span className="required" style={{ color: '#DD360C' }}>
+                  *
+                </span>
+              </label>
+
               <Input
                 disableUnderline
                 onFocus={(e) => {
