@@ -59,9 +59,9 @@ export const CatalogScreen: React.FC = () => {
     showPrice,
     cartAPIResponse,
     listView,
-    handleView,
+    toggleCatalogView,
+    isCatalogueViewToggleDisabled,
   } = useCatalogScreen();
-
 
   return (
     <div className="catalog-screen-v2">
@@ -79,8 +79,9 @@ export const CatalogScreen: React.FC = () => {
         fromSource={fromSource}
         backToCart={backToCart}
         cartQuantity={orderSummary.skuCount}
-        handleView={handleView}
+        handleView={toggleCatalogView}
         listView={listView}
+        isCatalogueViewToggleDisabled={isCatalogueViewToggleDisabled}
       />
       {searchKey?.length <= 0 && categories.length > 0 && (
         <Categories
