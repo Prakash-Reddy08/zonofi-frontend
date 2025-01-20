@@ -1,18 +1,21 @@
 import { getCalculatedAmount } from '@zonofi/common';
-import { OrderData, OrderImportSourceEnum } from '@zonofi/seller-rtk-store';
+import {
+  OrderData,
+  OrderImportSourceEnum,
+  TrackEventType,
+} from '@zonofi/seller-rtk-store';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import moment from 'moment';
 import React from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   StyleProp,
   TouchableOpacity,
   View,
   ViewStyle,
 } from 'react-native';
 import { SVGS } from '../assets';
-import { getOrderSvg, Text } from '../common';
+import { getOrderSvg, Text, TouchableEvent } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import {
   FileTypeEnum,
@@ -176,7 +179,9 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
         </View>
       )}
 
-      <Pressable
+      <TouchableEvent
+        activeOpacity={0.8}
+        eventType={TrackEventType.CLICKS_ON_ORDER_DETAILS}
         onPress={() =>
           onPress &&
           onPress(
@@ -278,7 +283,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           size={16}
           color={colors['lightTheme'].midGrey}
         />
-      </Pressable>
+      </TouchableEvent>
     </View>
   );
 };

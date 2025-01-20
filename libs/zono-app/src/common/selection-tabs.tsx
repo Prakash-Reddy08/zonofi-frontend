@@ -4,15 +4,16 @@ import {
   StyleProp,
   TextStyle,
   ViewStyle,
-  TouchableOpacity,
 } from 'react-native';
-import { Text } from '../common';
+import { Text, TouchableEvent } from '../common';
 import { colors, globalStyles } from '../styles';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
 
 interface SelectedTabData {
   id: number;
   title: string;
   isSelected: boolean;
+  eventType?: TrackEventType;
 }
 
 interface SelectionTabsProps {
@@ -44,9 +45,10 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
         ]}
       >
         {selectionTabs.map((item) => (
-          <TouchableOpacity
+          <TouchableEvent
             key={item.id}
             activeOpacity={0.7}
+            eventType={item.eventType}
             onPress={() => onSelectedTabPress(item)}
             style={[
               globalStyles.pH24,
@@ -76,7 +78,7 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
             >
               {item.title}
             </Text>
-          </TouchableOpacity>
+          </TouchableEvent>
         ))}
       </View>
     </View>
