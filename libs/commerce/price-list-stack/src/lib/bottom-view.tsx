@@ -9,6 +9,7 @@ interface BottomViewProps {
   onContinue: () => void;
   page: number;
   bottomData: number;
+  modifiedProductsData?: any[];
 }
 
 /**
@@ -19,6 +20,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
   onContinue,
   page,
   priceListData,
+  modifiedProductsData = [],
 }) => {
   const [disableButton, setDisableButton] = useState(true);
   const [showUploadFile, setShowUploadFile] = useState(false); // TODO
@@ -58,13 +60,6 @@ export const BottomView: React.FC<BottomViewProps> = ({
 
   useEffect(() => {
     if (page === 2 && !getUpdatePriceListValue()) {
-      // const isModified = modifiedList.some((item) => item.isModified);
-
-      // if (!isModified) {
-      //   setDisableButton(true);
-      //   return;
-      // }
-
       const disable = modifiedList.some((item) => {
         // Check if either ptr or pts is missing or empty
         return !(item.price);
@@ -75,9 +70,9 @@ export const BottomView: React.FC<BottomViewProps> = ({
   }, [modifiedList, page]);
 
   useEffect(() => {
-    const count = modifiedList.filter((item) => item.isModified).length;
+    const count = modifiedProductsData.filter((item: { isModified: any; }) => item.isModified).length;
     setModifiedCount(count);
-  }, [priceListData.modifiedList]);
+  }, [modifiedProductsData]);
 
   return (
     <div className="price-list-upload-footer">
