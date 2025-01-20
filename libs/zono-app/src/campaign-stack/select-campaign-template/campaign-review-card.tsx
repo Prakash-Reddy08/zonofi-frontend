@@ -1,6 +1,5 @@
 import React from 'react';
 import { View } from 'react-native';
-import { SVGS } from '../../assets';
 import { MediaFile } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { DocumentView } from '../../seller-action-stack';
@@ -25,7 +24,7 @@ export const CampaignReviewCard: React.FC<CampaignReviewCardProps> = ({
         { backgroundColor: colors['lightTheme'].white, elevation: 2 },
       ]}
     >
-      {mediafile ? (
+      {mediafile && (
         <DocumentView
           item={mediafile}
           needViewComponent={false}
@@ -34,26 +33,6 @@ export const CampaignReviewCard: React.FC<CampaignReviewCardProps> = ({
           resizeMode="cover"
           needCross={false}
         />
-      ) : (
-        <View
-          style={[
-            globalStyles.pH12,
-            globalStyles.borderRd12,
-            globalStyles.borderWidth1plus,
-            globalStyles.alCentJcCenter,
-            globalStyles.pV44,
-            {
-              borderColor: colors['lightTheme'].ashGray,
-              backgroundColor: colors['lightTheme'].lightGray,
-            },
-          ]}
-        >
-          <SVGS.Photos
-            //@ts-ignore
-            width={80}
-            height={80}
-          />
-        </View>
       )}
 
       <View style={[globalStyles.mT16]}>

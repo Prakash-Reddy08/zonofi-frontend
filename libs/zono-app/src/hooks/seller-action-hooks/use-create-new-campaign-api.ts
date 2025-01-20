@@ -60,21 +60,24 @@ export const useNewCreateCampaignApi = () => {
         selectedPrincipal?.principalWorkspaceId || workspaceId
       }`;
 
-      const cntType = mediafile?.type;
-      const filePath = mediafile?.path?.replace('file://', '');
-
       try {
         const formData = [
           { name: 'name', data: String(campaignName) },
           { name: 'type', data: String(campaignType) },
           { name: 'sendNow', data: String(sendNow) },
           { name: 'imagePreview', data: String(imagePreview) },
-          {
-            name: 'files',
-            filename: `temp.${cntType?.split('/')[1]}`,
-            type: cntType,
-            data: ReactNativeBlobUtil.wrap(String(filePath)),
-          },
+          ...(mediafile
+            ? [
+                {
+                  name: 'files',
+                  filename: `temp.${mediafile.type?.split('/')[1]}`,
+                  type: mediafile.type,
+                  data: ReactNativeBlobUtil.wrap(
+                    String(mediafile.path?.replace('file://', ''))
+                  ),
+                },
+              ]
+            : []),
           ...productIds.map((id) => ({
             name: 'productVariants[]',
             data: String(id),

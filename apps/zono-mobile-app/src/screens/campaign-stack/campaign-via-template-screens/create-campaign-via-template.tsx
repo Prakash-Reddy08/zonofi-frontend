@@ -10,6 +10,7 @@ import {
   getBodyPartKeysData,
   updateTemplateCampaignData,
   getTemplateData,
+  getTemplateCampaignType,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -29,6 +30,7 @@ import {
   CampaignTemplateBuilder,
   TemplateComponentTypeEnum,
   CampaignHighlightOptionModal,
+  TemplateTypeEnum,
 } from '@zonofi/zono-app';
 import { isEmpty, upperCase } from 'lodash';
 import { valueRequired } from '@zonofi/common';
@@ -84,6 +86,7 @@ export const CreateCampaignViaTemplate: React.FC<
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
   const customInputRef = useRef<AnimatedTextInputRef>(null);
   const textInputRef = useRef<TextInput>(null);
+  const templateType = useAppSelector(getTemplateCampaignType);
 
   const subHeaderText = useGetHeaderText().subHeaderText;
 
@@ -343,9 +346,11 @@ export const CreateCampaignViaTemplate: React.FC<
       ? isEmpty(ctwaInfo.facebookAd) || isEmpty(ctwaInfo.postId)
       : false;
 
+    const shouldCheckMediafile = templateType === TemplateTypeEnum.ONE_FORM;
+
     return (
       !states.campaignName ||
-      !states.mediafile ||
+      (shouldCheckMediafile && !states.mediafile) ||
       hasEmptyBodyPartValues ||
       hasEmptyCtwaInfo ||
       states.campaignName.length < 3
@@ -356,6 +361,7 @@ export const CreateCampaignViaTemplate: React.FC<
     bodyPartKeysData,
     states.isEnabled,
     ctwaInfo,
+    templateType,
   ]);
 
   return (

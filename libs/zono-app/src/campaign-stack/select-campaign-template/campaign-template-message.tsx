@@ -44,7 +44,7 @@ export const CampaignTemplateMessageBody: React.FC<
                 style={[styles.highlight, customStyles?.highlight]}
                 onPress={() => onMessagePartPress?.(part)}
               >
-                {`{[${matchingData.value}]}`}
+                {`${matchingData.value}`}
               </Text>
             );
           }

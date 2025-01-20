@@ -119,20 +119,20 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         )
       : template;
 
+    const customerIds =
+      screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN
+        ? [String(customerId)]
+        : allSelectedCustomerIds.filter((id) => id !== undefined).map(String);
+
     return {
       mediafile,
       campaignName,
       campaignType: upperCase(campaignType),
       productIds: selectedProductIds,
-      customerIds:
-        screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN
-          ? [customerId]
-          : allSelectedCustomerIds.map(String),
+      customerIds: customerIds,
       sendNow,
       imagePreview:
-        templateCampaignType === TemplateTypeEnum.CAROUSAL
-          ? 'CAROUSAL'
-          : 'LIST',
+        templateCampaignType === TemplateTypeEnum.CAROUSAL ? 'GALLERY' : 'LIST',
       template: updatedTemplate as WhatsappTemplateData,
       ctwaInfo: { facebookAd, postId },
     };
@@ -211,7 +211,6 @@ export const CampaignReviewScreenViaTemplate: React.FC<
       publishLoader: true,
     }));
     const payload = createCampaignPayload(true);
-
     createCampaignViaTemplate(
       payload,
       (response) => onSuccess(),
