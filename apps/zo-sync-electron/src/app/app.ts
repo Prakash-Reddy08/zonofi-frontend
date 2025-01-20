@@ -291,19 +291,19 @@ export default class App {
 
           const savedPreferences = loadPreferences();
 
-          if (
+            if (
             !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID ||
             !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] ||
             savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] <
-              latestAlterId
-          ) {
-            savePreferences({
-              ...savedPreferences,
+                latestAlterId
+            ) {
+              savePreferences({
+                ...savedPreferences,
               TEMP_PRODUCT_CUSTOMER_ALTERID: {
                 ...savedPreferences.TEMP_PRODUCT_CUSTOMER_ALTERID,
-                [workspaceId]: latestAlterId,
-              },
-            });
+                  [workspaceId]: latestAlterId,
+                },
+              });
           }
         }
       });
@@ -645,6 +645,7 @@ export default class App {
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
       initializeSyncJob();
+      initializeSyncNowJob();
       return true;
     });
 
@@ -683,7 +684,7 @@ export default class App {
           'savedPreferences?.TEMP_VOUCHERS_ALTERID: ',
           savedPreferences?.TEMP_VOUCHERS_ALTERID
         );
-        savePreferences({
+                savePreferences({
           ...savedPreferences,
           VOUCHERS_ALTERID: {
             ...savedPreferences.VOUCHERS_ALTERID,
@@ -694,13 +695,14 @@ export default class App {
     });
 
     let currentCronJob: ScheduledTask | null = null;
+    let currentCronJobSyncNow : ScheduledTask | null = null;
     // const savedPreferencesconfig = loadPreferences();
     // console.log('Configssss:', savedPreferencesconfig);
     // console.log('freq', savedPreferencesconfig.settings.frequency);
 
     function initializeSyncJob() {
       const savedPreferencesconfig = loadPreferences();
-      console.log('Configs:', savedPreferencesconfig);
+      console.log('Configsed:', savedPreferencesconfig);
 
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
@@ -709,7 +711,7 @@ export default class App {
         initializeCronJobs(savedPreferencesconfig.settings.frequency);
       } else {
         if (currentCronJob) {
-          console.log('Clearing existing cron job');
+          console.log('Clearing existing cron job for Tally');
           currentCronJob.stop();
           currentCronJob = null;
         }
@@ -726,12 +728,12 @@ export default class App {
       }
 
       currentCronJob = cron.schedule(cronExpression, () => {
-        console.log(`Cron job triggered every ${frequencyInMinutes} minutes`);
+        console.log(`Cron job triggered every ${frequencyInMinutes} minutes for Tally`);
         notifyRendererToSyncData();
       });
 
       console.log(
-        `Scheduled new cron job to run every ${frequencyInMinutes} minutes`
+        `Scheduled new cron job to run every ${frequencyInMinutes} minutes for Tally`
       );
     }
 
@@ -739,6 +741,57 @@ export default class App {
       const mainWindow = App.mainWindow;
       if (mainWindow && mainWindow.webContents) {
         mainWindow.webContents.send('sync-data', {
+          message: 'Sync data event triggered!',
+        });
+      } else {
+        console.error('Main window not found!');
+      }
+    }
+
+    function initializeSyncNowJob() {
+      const savedPreferencesconfig = loadPreferences();
+      console.log('Configs:', savedPreferencesconfig);
+
+      if (
+        savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesconfig.settings.frequency > 0 &&
+        savedPreferencesconfig.settings.folderPath && savedPreferencesconfig.settings.erpSystemCode === 'CUSTOM'
+      ) {
+        initializeCronJobsSyncNow(savedPreferencesconfig.settings.frequency);
+      } else {
+        if (currentCronJobSyncNow) {
+          console.log('Clearing existing cron job for Custom');
+          currentCronJobSyncNow.stop();
+          currentCronJobSyncNow = null;
+        }
+      }
+    }
+
+    function initializeCronJobsSyncNow(frequencyInMinutes: number) {
+      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+
+      if (currentCronJobSyncNow) {
+        console.log(
+          'Stopping existing cron job before scheduling a new one for custom'
+        );
+        currentCronJobSyncNow.stop();
+        currentCronJobSyncNow = null;
+      }
+
+      currentCronJobSyncNow = cron.schedule(cronExpression, () => {
+        console.log(`Cron job triggered every ${frequencyInMinutes} minutes for Custom`);
+        notifyRendererToSyncNow();
+      });
+
+      console.log(
+        `Scheduled new cron job to run every ${frequencyInMinutes} minutes for Custom`
+      );
+    }
+
+    function notifyRendererToSyncNow() {
+      const mainWindow = App.mainWindow;
+      if (mainWindow && mainWindow.webContents) {
+        mainWindow.webContents.send('sync-now', {
           message: 'Sync data event triggered!',
         });
       } else {

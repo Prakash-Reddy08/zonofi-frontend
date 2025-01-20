@@ -29,4 +29,11 @@ contextBridge.exposeInMainWorld('electron', {
   removeSyncDataListener: (callback) => {
     ipcRenderer.removeListener('sync-data', callback);
   },
+  onSyncNow: (callback) => ipcRenderer.on('sync-now', (_, data) => {
+    console.log("Received sync-now in Preload: ", data);
+    if (typeof callback === 'function') callback(data);
+  }),
+  removeSyncDataListenerSyncNow: (callback) => {
+    ipcRenderer.removeListener('sync-now', callback);
+  },
 });

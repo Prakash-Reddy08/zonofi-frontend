@@ -103,10 +103,10 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   const checkout = () => {
     if (selectedPrincipal) {
       const { sellerId, isCfa, inviteId } = selectedPrincipal;
-      const customerId =
-        isCfa || loggedInUserType === 'sales' || loggedInUserType === 'principal'
+      const customerId = selectedChannel?.customerId ||
+        (isCfa || loggedInUserType === 'sales' || loggedInUserType === 'principal'
           ? selectedCustomer?.id
-          : selectedChannel?.customerId || inviteId;
+          : inviteId)
       post({
         sellerWorkspaceId: sellerId,
         customerId,
