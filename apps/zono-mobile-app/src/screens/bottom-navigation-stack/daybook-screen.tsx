@@ -39,7 +39,6 @@ import {
   ListInputItemOptions,
   MobileSiftScreen,
   TrackEventType,
-  clearAppliedFilter,
   dispatch,
   getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
@@ -325,7 +324,7 @@ export const DayBookScreen: React.FC<
   const scenelist: Route[] = useMemo(() => {
     const routeList: Route[] = [];
     RoutesArray.forEach((value, index) => {
-      const item: Route = { key: routeKeys[index], title: TabTitleMap[value] };
+      const item: Route = { key: routeKeys[index], ...TabTitleMap[value] };
       routeList.push(item);
     });
     return routeList;
