@@ -22,6 +22,7 @@ interface CatalogHeaderProps {
   cartQuantity?: number;
   handleView: () => void;
   listView: boolean;
+  isCatalogueViewToggleDisabled: boolean;
 }
 
 export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
@@ -40,6 +41,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   cartQuantity,
   handleView,
   listView,
+  isCatalogueViewToggleDisabled,
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
   const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
@@ -63,7 +65,6 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
             placeholder="Search with Product name or SKU"
             autoFocus
             onChange={(e) => {
-              
               setSearchKey(e?.target?.value);
             }}
           />
@@ -132,9 +133,18 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
             height={19}
           />
           <img
-            src={!listView ? SVGS.GridView : SVGS.ListView}
+            src={
+              isCatalogueViewToggleDisabled
+                ? SVGS.ViewToggleDisabled
+                : !listView
+                ? SVGS.GridView
+                : SVGS.ListView
+            }
             alt="list-view"
-            onClick={handleView}
+            onClick={() => {
+              if (isCatalogueViewToggleDisabled) return;
+              handleView();
+            }}
           />
           {fromSource !== 'order' && (
             <CartIcon itemsCount={cartQuantity || 0} onCartClick={onSuccess} />
