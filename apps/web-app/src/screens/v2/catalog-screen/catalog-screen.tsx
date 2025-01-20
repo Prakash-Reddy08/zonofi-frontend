@@ -14,9 +14,8 @@ import { useLocation } from 'react-router-dom';
 import { isUndefined } from 'lodash';
 import { FallBackScreen } from '@zonofi/zono-money-whatsapp-stack';
 import { useCatalogScreenScrollEffect } from './hooks/useCatalogScreenScrollEffect';
-import { AppNavigatorType } from '../../../navigation/app-navigator/hooks/useAppNavigator';
 
-export const CatalogScreen: React.FC<AppNavigatorType> = () => {
+export const CatalogScreen: React.FC = () => {
   const location = useLocation();
 
   const isCatalogue = location?.pathname?.includes('catalogue');
