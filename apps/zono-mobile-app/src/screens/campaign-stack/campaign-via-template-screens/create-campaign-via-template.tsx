@@ -135,17 +135,28 @@ export const CreateCampaignViaTemplate: React.FC<
 
   useEffect(() => {
     if (bodyPart?.text) {
-      const regex = /\*\{\{(\d+)\}\}\*/g;
+      const regex = /\*?\{\{(\d+)\}\}\*?/g;
       let match;
       const placeholdersArray = [];
 
       while ((match = regex.exec(bodyPart.text)) !== null) {
+        const placeholder = match[0].replace(/\*/g, '');
         placeholdersArray.push({
-          key: `{{${match[1]}}}`,
+          key: placeholder,
           label: '',
           value: '',
         });
       }
+
+      placeholdersArray.sort((a, b) => {
+        const matchA = a.key.match(/\d+/);
+        const matchB = b.key.match(/\d+/);
+
+        const numA = matchA ? parseInt(matchA[0], 10) : 0;
+        const numB = matchB ? parseInt(matchB[0], 10) : 0;
+        return numA - numB;
+      });
+
       dispatch(
         updateTemplateCampaignData({
           bodyPartKeysData: placeholdersArray,
