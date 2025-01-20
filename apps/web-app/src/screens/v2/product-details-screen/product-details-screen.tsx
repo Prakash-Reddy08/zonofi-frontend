@@ -23,6 +23,7 @@ export const ProductDetailsScreen = () => {
     hidePrice,
     addedToCart,
     isMoqError,
+    onDelete,
   } = useProductDetails();
 
   return (
@@ -51,6 +52,7 @@ export const ProductDetailsScreen = () => {
           isLoading={isLoading}
           onChangeQuantity={onChangeQuantity}
           isMoqError={isMoqError}
+          onDelete={onDelete}
         />
       </div>
       {isMoqError && (

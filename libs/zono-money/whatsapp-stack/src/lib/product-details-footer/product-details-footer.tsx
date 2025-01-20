@@ -46,6 +46,11 @@ interface ProductFooterProps {
   };
   isLoading: boolean;
   isMoqError?: boolean;
+  onDelete: (
+    selectedLine: any,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => void;
 }
 
 export const ProductFooter: React.FC<ProductFooterProps> = ({
@@ -56,6 +61,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   productDetails,
   isLoading,
   isMoqError,
+  onDelete,
 }) => {
   const [searchParams] = useSearchParams();
   const hideAddToCart = searchParams?.get('hideAddToCart') === 'true';
@@ -96,7 +102,11 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   return (
     <footer className="product-footer">
       <button className="secondary-button" onClick={onClickRaiseRequest}>
-        Raise a query
+        <img src={SVGS.ChantIconBlack} alt="" />
+        <div className="btn-text">
+          <div className="btn-text-small">Any query?</div>
+          <div className="btn-text-big">Chat With Us</div>
+        </div>
       </button>
       {!hideAddToCart &&
         (productDetails?.itemInCart?.quantity ? (
@@ -163,15 +173,34 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
               })
             }
           >
+            <img src={SVGS.CartIconWhite} alt="" />
             {isLoading ? (
               <div className="quantity-input-loader">
                 <LoadingSpinner size={15} />
               </div>
             ) : (
-              'Add'
+              'Add To Cart'
             )}
           </button>
         ))}
+      {!hideAddToCart && productDetails?.itemInCart?.quantity && (
+        <div
+          className="delete-product"
+          onClick={() =>
+            onDelete(
+              {
+                productVariantId: productDetails?.productVariantId,
+                quantity: productDetails?.itemInCart?.quantity,
+                orderId: productDetails?.itemInCart?.orderId,
+              },
+              workspaceId,
+              customerId
+            )
+          }
+        >
+          <img src={SVGS.DeleteRed} alt="" />
+        </div>
+      )}
     </footer>
   );
 };

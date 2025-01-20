@@ -4,10 +4,12 @@ import { colors, globalStyles } from '../../styles';
 import {
   getTotalUnreadCountByType,
   getWorkspace,
+  TrackEventType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ChannelCustomType } from '@zonofi/chats-common';
 import { Strings } from '../../constants';
+import { TouchableEvent } from '../../common';
 
 interface ThreadsTabNavigatorProps {
   selectedTab: number;
@@ -42,6 +44,7 @@ export const ThreadsTabNavigator = forwardRef(
           issuethread: {
             headerText: Strings.ISSUES,
             hasUnread: issueThreadUnreadCount > 0,
+            eventType: TrackEventType.CLICK_ISSUES,
           },
           groupthread: {
             headerText: Strings.GROUPS,
@@ -88,6 +91,7 @@ interface ThreadsTabProps extends ThreadsTabNavigatorProps {
   id: number;
   headerText: string;
   hasUnread: boolean;
+  eventType?: TrackEventType;
 }
 
 const ThreadsTab: React.FC<ThreadsTabProps> = ({
@@ -96,6 +100,7 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({
   onTabPress,
   headerText,
   hasUnread,
+  eventType,
 }) => {
   return (
     <View
@@ -106,22 +111,23 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({
         { minWidth: MIN_TAB_WIDTH },
       ]}
     >
-      <Text
-        style={[
-          globalStyles.ttHovesMedium16,
-          globalStyles.textAlignCenter,
-          globalStyles.alignSelfCenter,
-          {
-            color:
-              selectedTab === id
-                ? colors['lightTheme'].black
-                : colors['lightTheme'].textPrimaryGrey,
-          },
-        ]}
-        onPress={() => onTabPress(id)}
-      >
-        {headerText}
-      </Text>
+      <TouchableEvent eventType={eventType} onPress={() => onTabPress(id)}>
+        <Text
+          style={[
+            globalStyles.ttHovesMedium16,
+            globalStyles.textAlignCenter,
+            globalStyles.alignSelfCenter,
+            {
+              color:
+                selectedTab === id
+                  ? colors['lightTheme'].black
+                  : colors['lightTheme'].textPrimaryGrey,
+            },
+          ]}
+        >
+          {headerText}
+        </Text>
+      </TouchableEvent>
       {hasUnread && (
         <View
           style={[

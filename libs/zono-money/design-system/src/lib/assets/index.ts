@@ -112,6 +112,8 @@ import CheckGreenIcon from './svgs/tick_done_check.svg';
 import ListView from './svgs/list_view.svg';
 import GridView from './svgs/grid_view.svg';
 import ErrorIconRed from './svgs/error-icon-red.svg';
+import ChantIconBlack from './svgs/chat-black.svg';
+import CartIconWhite from './svgs/cart-icon-white.svg';
 import EmptyCart from './svgs/empty-cart.svg';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -222,6 +224,8 @@ export const SVGS = {
   Restricted,
   CheckGreenIcon,
   ErrorIconRed,
+  ChantIconBlack,
+  CartIconWhite,
 };
 
 export const PNGS = {

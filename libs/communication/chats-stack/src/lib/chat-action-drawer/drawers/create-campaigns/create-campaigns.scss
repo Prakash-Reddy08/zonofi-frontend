@@ -635,3 +635,14 @@ main.create-campaign-container {
   border-radius: 4px;
   margin-right: 16px;
 }
+
+.input_text__error {
+  color: var(--secondary-red-p-r6);
+}
+.input_text__focused {
+  color: var(--primary-cyan-prim-p-c6);
+}
+
+.input_text__asterisk {
+  color: var(--secondary-red-p-r6);
+}

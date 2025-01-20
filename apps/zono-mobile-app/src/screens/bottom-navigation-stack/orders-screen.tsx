@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
+import { BottomNavigationStackNavProps, DatePickerModal } from '@zonofi/zono-app';
 import {
   AppliedFilters,
   InitialSortValues,
@@ -32,7 +32,6 @@ import {
   getSelectedFilterIds,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
-import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import { View, Animated as RNAnimated } from 'react-native';
 import { ActivityIndicator } from 'react-native';
