@@ -8,7 +8,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const useOrderDetailsList = (
   orderDetails: OrderData,
-  isCart?: boolean
+  isCart?: boolean,
+  showImage?: boolean
 ) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -50,7 +51,9 @@ export const useOrderDetailsList = (
           WEBROUTES.PRODUCT_DETAILS
         }/${productVariantId}?source=order&orderId=${orderId}${
           hidePrice ? '&hp=true' : ''
-        }${hideAddToCart ? '&hideAddToCart=true' : ''}`
+        }${hideAddToCart ? '&hideAddToCart=true' : ''}${
+          !showImage ? '&hImg=true' : ''
+        }`
       );
     } else {
       let navigationLink = `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`;
@@ -60,6 +63,10 @@ export const useOrderDetailsList = (
         navigationLink += '?isCart=true';
       } else if (hidePrice) {
         navigationLink += '?hp=true';
+      } else if (!isCart && !hidePrice && !showImage) {
+        navigationLink += '&hImg=true';
+      } else if (!showImage) {
+        navigationLink += '?hImg=true';
       }
       navigate(navigationLink);
     }

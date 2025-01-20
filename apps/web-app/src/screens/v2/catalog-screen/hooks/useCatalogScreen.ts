@@ -1086,5 +1086,6 @@ export const useCatalogScreen = () => {
     listView: catalogueView === CatalogueView.ThumbnailView,
     isCatalogueViewToggleDisabled,
     toggleCatalogView,
+    catalogueView,
   };
 };
