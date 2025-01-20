@@ -16,13 +16,7 @@ import { FallBackScreen } from '@zonofi/zono-money-whatsapp-stack';
 import { useCatalogScreenScrollEffect } from './hooks/useCatalogScreenScrollEffect';
 import { AppNavigatorType } from '../../../navigation/app-navigator/hooks/useAppNavigator';
 
-export const CatalogScreen: React.FC<AppNavigatorType> = ({
-  listView,
-  handleView,
-}: {
-  listView: boolean;
-  handleView: () => void;
-}) => {
+export const CatalogScreen: React.FC<AppNavigatorType> = () => {
   const location = useLocation();
 
   const isCatalogue = location?.pathname?.includes('catalogue');
@@ -69,8 +63,8 @@ export const CatalogScreen: React.FC<AppNavigatorType> = ({
     showPrice,
     cartAPIResponse,
     isInitialLoading,
-    // listView,
-    // handleView,
+    listView,
+    handleView,
     isProductOrCampaignLoading,
   } = useCatalogScreen();
 
@@ -159,21 +153,6 @@ export const CatalogScreen: React.FC<AppNavigatorType> = ({
       ) : null}
       {/* main section end  */}
       {/* footer section start */}
-      {/* {showToastError?.show && (
-        <div className="catalog-screen-v2-toast-error font-primary">
-          <span>{showToastError?.message}</span>
-          <img
-            src={SVGS.XCircle}
-            alt="clear"
-            onClick={() =>
-              setShowToastError({
-                show: false,
-                message: '',
-              })
-            }
-          />
-        </div>
-      )} */}
       {!cartAPIResponse?.isLoading &&
         cartAPIResponse?.isSuccess &&
         !isCatalogueLoading &&
