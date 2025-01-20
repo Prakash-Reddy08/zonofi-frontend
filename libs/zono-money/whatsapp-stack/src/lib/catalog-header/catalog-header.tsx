@@ -4,7 +4,6 @@ import './catalog-header.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
 import { CartIcon } from '../cart-icon/cart-icon';
-import { set } from 'lodash';
 
 interface CatalogHeaderProps {
   showSearch: boolean;

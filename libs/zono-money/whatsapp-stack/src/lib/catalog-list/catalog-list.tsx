@@ -166,10 +166,10 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 )}
                 {sortedCategories && sortedCategories?.length !== 0 && (
                   <div className="catalog-list-item-info-tags">
-                    {sortedCategories?.slice(0, 2)?.map((category, jindex) => {
+                    {sortedCategories?.length !== 0 && sortedCategories?.slice(0, 2)?.map((category, jindex) => {
                       return <CategoryTag category={category} key={jindex} />;
                     })}
-                    {sortedCategories?.length !== 0 && (
+                    {sortedCategories.slice(2)?.length > 0 && (
                       <CategoryTag
                         category={{
                           categoryCode: '',

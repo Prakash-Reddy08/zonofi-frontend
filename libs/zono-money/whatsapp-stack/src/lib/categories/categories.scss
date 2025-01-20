@@ -1,3 +1,40 @@
+// .categories {
+//   display: flex;
+//   overflow-x: auto;
+//   z-index: 10;
+//   gap: 8px;
+//   align-items: center;
+//   box-sizing: border-box;
+//   padding: 10px 12px 10px 12px;
+//   box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.24);
+//   background-color: #ffffff;
+//   transition: transform 0.3s ease;
+//   transform: translateY(calc(-1 * var(--header-height)));
+//   position: fixed;
+//   overflow: hidden;
+//   left: 0;
+//   right: 0;
+//   height: 48px;
+//   will-change: transform;
+
+//   &-visible {
+//     display: flex;
+//     overflow-x: auto;
+//     align-items: center;
+//     box-sizing: border-box;
+//     gap: 8px;
+//     padding: 0 12px 0 12px;
+//     position: fixed;
+//     height: 48px;
+//     z-index: 10;
+//     box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.24);
+//     background-color: #ffffff;
+//     transition: transform 0.3s ease;
+//     transform: translateY(0);
+//     will-change: transform;
+//   }
+// }
+
 .categories {
   display: flex;
   overflow-x: auto;
@@ -8,13 +45,13 @@
   padding: 10px 12px 10px 12px;
   box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.24);
   background-color: #ffffff;
-  transition: transform 0.3s ease;
-  transform: translateY(calc(-1 * var(--header-height)));
+  transition: top 0.3s ease;  // Change from transform to top transition
   position: fixed;
-  overflow: hidden;
+  top: calc(-1 * var(--header-height) - 48px);  // Hide above the viewport
   left: 0;
   right: 0;
   height: 48px;
+  will-change: top;  // Change from transform to top
 
   &-visible {
     display: flex;
@@ -28,8 +65,11 @@
     z-index: 10;
     box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.24);
     background-color: #ffffff;
-    transition: transform 0.3s ease;
-    transform: translateY(0);
+    transition: top 0.3s ease;  // Change from transform to top transition
+    top: var(--header-height);  // Position below header
+    left: 0;
+    right: 0;
+    will-change: top;  // Change from transform to top
   }
 }
 
@@ -38,7 +78,31 @@
   height: 0px;
 }
 
+.categories-visible::-webkit-scrollbar {
+  display: none;
+  height: 0px;
+}
+
 .categories-item {
+  padding: 2px 8px 2px 8px;
+  border-radius: 50px;
+  height: fit-content;
+  border: 1px solid rgba(217, 217, 217, 1);
+  background-color: #fff;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+  box-sizing: border-box;
+  align-items: center;
+
+  &-selected {
+    background-color: #ceeaf9;
+    border-color: #32a7e8;
+  }
+}
+
+.categories-visible-item {
   padding: 2px 8px 2px 8px;
   border-radius: 50px;
   height: fit-content;

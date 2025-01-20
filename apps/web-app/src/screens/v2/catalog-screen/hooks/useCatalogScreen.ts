@@ -203,6 +203,13 @@ export const useCatalogScreen = () => {
     return false;
   }, [getConfigAPIResponse]);
 
+  const getCatalogueViewConfig = useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      if (getConfigAPIResponse?.data?.config?.catalogueView)
+        return getConfigAPIResponse?.data?.config?.catalogueView;
+    }
+  }, [getConfigAPIResponse]);
+
   const onOpenMediaSearch = () => {
     navigate(WEBROUTES.CATALOGUE_IMAGE_SEARCH);
   };
@@ -1073,6 +1080,7 @@ export const useCatalogScreen = () => {
     lastItemRef,
     campaignId,
     getCampaignDetailsResponse,
+    getCatalogueViewConfig,
     addToCartAPIResponse,
     editOrderResponse,
     listProductsAPIResponse,

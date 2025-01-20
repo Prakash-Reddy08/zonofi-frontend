@@ -23,7 +23,7 @@ export const Categories: React.FC<CategoriesProps> = ({
 }) => {
   const categoryStyle: CSSProperties & { '--header-height': string } = {
     '--header-height': `${headerHeight}px`,
-    top: `${headerHeight}px`,
+    // top: `${headerHeight}px`,
   };
 
   return (
@@ -37,8 +37,10 @@ export const Categories: React.FC<CategoriesProps> = ({
         );
         return (
           <div
-            className={`categories-item ${
-              isSelected ? 'categories-item-selected' : ''
+            className={`categories${showCategory ? '-visible-' : '-'}item ${
+              isSelected
+                ? `categories${showCategory ? '-visible-' : '-'}item-selected`
+                : ''
             }`}
             key={index}
             onClick={() => onClickCategory(item)}
