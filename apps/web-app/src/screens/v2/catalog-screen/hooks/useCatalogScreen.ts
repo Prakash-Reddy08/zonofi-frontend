@@ -26,7 +26,7 @@ import {
   getCatalogPreference,
   updateCatalogPreference,
 } from '@zonofi/zono-money-store';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -77,6 +77,8 @@ export const useCatalogScreen = () => {
     show: false,
     message: '',
   });
+  const [listView, setListView] = useState<boolean>(true);
+
   const {
     callCartAPI,
     cartAPIResponse,
@@ -107,6 +109,15 @@ export const useCatalogScreen = () => {
   const [addItemToSubmittedOrderAPI, addItemToSubmittedOrderAPIResponse] =
     useEditOrderMutation();
   const userCatalogueView = useAppSelector(getCatalogPreference);
+
+  const isInitialLoading = useMemo(() => {
+    return (
+      cartAPIResponse?.isLoading ||
+      cartSummaryAPIResponse?.isLoading ||
+      getConfigAPIResponse?.isUninitialized
+    );
+  }, [cartAPIResponse, cartSummaryAPIResponse, getConfigAPIResponse]);
+
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
   }, [sourceOrderId]);
@@ -210,6 +221,13 @@ export const useCatalogScreen = () => {
       }
     }
     return false;
+  }, [getConfigAPIResponse]);
+
+  const getCatalogueViewConfig = useMemo(() => {
+    if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
+      if (getConfigAPIResponse?.data?.config?.catalogueView)
+        return getConfigAPIResponse?.data?.config?.catalogueView;
+    }
   }, [getConfigAPIResponse]);
 
   const onOpenMediaSearch = () => {
@@ -322,6 +340,10 @@ export const useCatalogScreen = () => {
     }
   };
 
+  const handleView = () => {
+    setListView((prev) => !prev);
+  };
+
   const onSuccess = () => {
     let from = 'catalog';
     if (campaignId) from = 'campaign';
@@ -426,6 +448,7 @@ export const useCatalogScreen = () => {
 
   useEffect(() => {
     if (listProductsAPIResponse?.isSuccess) {
+      setIsProductOrCampaignLoading(false);
       const productsToAdd: CatalogListData[] =
         listProductsAPIResponse?.data?.products?.map((item) => {
           const product = item?.productVariants?.[0];
@@ -523,11 +546,13 @@ export const useCatalogScreen = () => {
     }
     setIsPageLoading(false);
   }, [listProductsAPIResponse]);
-
+  const [isProductOrCampaignLoading, setIsProductOrCampaignLoading] =
+    useState(false);
   useEffect(() => {
     let timeOut: NodeJS.Timeout;
     setPageNo(1);
     setProductsList([]);
+    setIsProductOrCampaignLoading(true);
     if (isCatalogue) {
       timeOut = setTimeout(() => getProductsList(), 500);
     } else if (isCampaign) {
@@ -747,6 +772,7 @@ export const useCatalogScreen = () => {
 
   useEffect(() => {
     if (getCampaignProductsAPIResponse?.isSuccess) {
+      setIsProductOrCampaignLoading(false);
       callCartAPI({
         customerId,
         workspaceId,
@@ -1062,6 +1088,7 @@ export const useCatalogScreen = () => {
     lastItemRef,
     campaignId,
     getCampaignDetailsResponse,
+    getCatalogueViewConfig,
     addToCartAPIResponse,
     editOrderResponse,
     listProductsAPIResponse,
@@ -1086,6 +1113,7 @@ export const useCatalogScreen = () => {
     listView: catalogueView === CatalogueView.ThumbnailView,
     isCatalogueViewToggleDisabled,
     toggleCatalogView,
+    isProductOrCampaignLoading,
     catalogueView,
   };
 };
