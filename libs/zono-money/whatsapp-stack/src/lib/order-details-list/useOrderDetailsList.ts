@@ -56,18 +56,19 @@ export const useOrderDetailsList = (
         }`
       );
     } else {
-      let navigationLink = `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`;
-      if (isCart && hidePrice) {
-        navigationLink += '?isCart=true&hp=true';
-      } else if (isCart) {
-        navigationLink += '?isCart=true';
-      } else if (hidePrice) {
-        navigationLink += '?hp=true';
-      } else if (!isCart && !hidePrice && !showImage) {
-        navigationLink += '&hImg=true';
-      } else if (!showImage) {
-        navigationLink += '?hImg=true';
+      const queryParams = new URLSearchParams();
+      if (isCart) {
+        queryParams.append('isCart', 'true');
       }
+      if (hidePrice) {
+        queryParams.append('hp', 'true');
+      }
+      if (!showImage) {
+        queryParams.append('hImg', 'true');
+      }
+      const navigationLink = `${
+        WEBROUTES.PRODUCT_DETAILS
+      }/${productVariantId}?${queryParams.toString()}`;
       navigate(navigationLink);
     }
   };
