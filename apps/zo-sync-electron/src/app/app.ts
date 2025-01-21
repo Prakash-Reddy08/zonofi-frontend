@@ -16,6 +16,7 @@ import {
 import * as path from 'path';
 import * as xml2js from 'xml2js';
 import cron, { ScheduledTask } from 'node-cron';
+import { blobToBase64, convertToBlob } from './helpers';
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
   // be closed automatically when the JavaScript object is garbage collected.
@@ -192,6 +193,40 @@ export default class App {
     App.application.on('activate', App.onActivate); // App is activated
 
     ipcMain.handle(
+      'getVoucherAlterIds',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          console.log('hostname: ', hostname);
+          if (response?.data) {
+            parser.parseString(response?.data, (err, result) => {
+              if (err) {
+                console.error('Error parsing XML:', err);
+                return;
+              }
+
+              console.log('=====> result: ', result);
+            });
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching vouchers data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle(
       'getVouchers',
       async (event, { hostname, xmlReqData, workspaceId }) => {
         if (!xmlReqData) {
@@ -291,19 +326,19 @@ export default class App {
 
           const savedPreferences = loadPreferences();
 
-            if (
+          if (
             !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID ||
             !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] ||
             savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] <
-                latestAlterId
-            ) {
-              savePreferences({
-                ...savedPreferences,
+              latestAlterId
+          ) {
+            savePreferences({
+              ...savedPreferences,
               TEMP_PRODUCT_CUSTOMER_ALTERID: {
                 ...savedPreferences.TEMP_PRODUCT_CUSTOMER_ALTERID,
-                  [workspaceId]: latestAlterId,
-                },
-              });
+                [workspaceId]: latestAlterId,
+              },
+            });
           }
         }
       });
@@ -316,6 +351,7 @@ export default class App {
           return;
         }
         try {
+          console.log('calling customers');
           const response = await axios.post(hostname, xmlReqData, {
             headers: {
               'Content-Type': 'application/xml',
@@ -342,6 +378,7 @@ export default class App {
           return;
         }
         try {
+          console.log('calling stockitems');
           const response = await axios.post(hostname, xmlReqData, {
             headers: {
               'Content-Type': 'application/xml',
@@ -429,6 +466,7 @@ export default class App {
         return;
       }
       try {
+        console.log('calling invoices');
         const response = await axios.post(hostname, xmlReqData, {
           headers: {
             'Content-Type': 'application/xml',
@@ -456,6 +494,7 @@ export default class App {
           return;
         }
         try {
+          console.log('calling customer group');
           const response = await axios.post(hostname, xmlReqData, {
             headers: {
               'Content-Type': 'application/xml',
@@ -489,26 +528,6 @@ export default class App {
 
       return { success: true, folderPath: result.filePaths[0] };
     });
-
-    async function convertToBlob(filePath) {
-      return new Promise((resolve, reject) => {
-        readFile(filePath, (err, data) => {
-          if (err) {
-            return reject(err);
-          }
-
-          // Create a blob-like object from the file content
-          const blob = new Blob([data], { type: 'text/csv' });
-          resolve(blob);
-        });
-      });
-    }
-
-    // Convert Blob to Base64
-    async function blobToBase64(blob) {
-      const arrayBuffer = await blob.arrayBuffer();
-      return Buffer.from(arrayBuffer).toString('base64');
-    }
 
     ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
       console.log('folderPath: ', folderPath);
@@ -684,7 +703,7 @@ export default class App {
           'savedPreferences?.TEMP_VOUCHERS_ALTERID: ',
           savedPreferences?.TEMP_VOUCHERS_ALTERID
         );
-                savePreferences({
+        savePreferences({
           ...savedPreferences,
           VOUCHERS_ALTERID: {
             ...savedPreferences.VOUCHERS_ALTERID,
@@ -695,7 +714,7 @@ export default class App {
     });
 
     let currentCronJob: ScheduledTask | null = null;
-    let currentCronJobSyncNow : ScheduledTask | null = null;
+    let currentCronJobSyncNow: ScheduledTask | null = null;
     // const savedPreferencesconfig = loadPreferences();
     // console.log('Configssss:', savedPreferencesconfig);
     // console.log('freq', savedPreferencesconfig.settings.frequency);
@@ -728,7 +747,9 @@ export default class App {
       }
 
       currentCronJob = cron.schedule(cronExpression, () => {
-        console.log(`Cron job triggered every ${frequencyInMinutes} minutes for Tally`);
+        console.log(
+          `Cron job triggered every ${frequencyInMinutes} minutes for Tally`
+        );
         notifyRendererToSyncData();
       });
 
@@ -755,7 +776,8 @@ export default class App {
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
         savedPreferencesconfig.settings.frequency > 0 &&
-        savedPreferencesconfig.settings.folderPath && savedPreferencesconfig.settings.erpSystemCode === 'CUSTOM'
+        savedPreferencesconfig.settings.folderPath &&
+        savedPreferencesconfig.settings.erpSystemCode === 'CUSTOM'
       ) {
         initializeCronJobsSyncNow(savedPreferencesconfig.settings.frequency);
       } else {
@@ -779,7 +801,9 @@ export default class App {
       }
 
       currentCronJobSyncNow = cron.schedule(cronExpression, () => {
-        console.log(`Cron job triggered every ${frequencyInMinutes} minutes for Custom`);
+        console.log(
+          `Cron job triggered every ${frequencyInMinutes} minutes for Custom`
+        );
         notifyRendererToSyncNow();
       });
 
