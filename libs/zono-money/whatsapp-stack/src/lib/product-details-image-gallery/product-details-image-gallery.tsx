@@ -3,10 +3,11 @@ import React, { useState } from 'react';
 import './product-details-image-gallery.scss';
 interface ProductDetailsImageGalleryProps {
   images: string[];
+  setShowImageGallery: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const ProductDetailsImageGallery: React.FC<
   ProductDetailsImageGalleryProps
-> = ({ images }) => {
+> = ({ images, setShowImageGallery }) => {
   const [currentImage, setCurrentImage] = useState(0);
 
   const getModifiedImageUrl = (url: string) => {
@@ -20,7 +21,7 @@ export const ProductDetailsImageGallery: React.FC<
     }
   };
   return (
-    <div className="product-gallery">
+    <div className="product-gallery" onClick={() => setShowImageGallery(true)}>
       <div className="product-gallery-images">
         <img
           src={getModifiedImageUrl(images[currentImage]) || SVGS.DefaultProduct}
