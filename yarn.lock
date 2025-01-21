@@ -4991,10 +4991,10 @@
   resolved "https://registry.npmjs.org/@rneui/themed/-/themed-4.0.0-rc.8.tgz"
   integrity sha512-8L/XOrL9OK/r+/iBLvx63TbIdZOXF8SIjN9eArMYm6kRbMr8m4BitXllDN8nBhBsSPNYvL6EAgjk+i2MfY4sBA==
 
-"@shopify/flash-list@^1.6.3":
-  version "1.7.1"
-  resolved "https://registry.npmjs.org/@shopify/flash-list/-/flash-list-1.7.1.tgz"
-  integrity sha512-sUYl7h8ydJutufA26E42Hj7cLvaBTpkMIyNJiFrxUspkcANb6jnFiLt9rEwAuDjvGk/C0lHau+WyT6ZOxqVPwg==
+"@shopify/flash-list@^1.7.2":
+  version "1.7.2"
+  resolved "https://registry.yarnpkg.com/@shopify/flash-list/-/flash-list-1.7.2.tgz#a862515a6aae912486d4515909761320d6a6e964"
+  integrity sha512-rnadpDht/mlJLDM02HBni49EJJQhc51zjJ3diGnTz3MV6U8vK9Hztou+2C5d6bNLb4oZvSG5f7NTWejkipyMLw==
   dependencies:
     recyclerlistview "4.2.1"
     tslib "2.6.3"
@@ -21159,9 +21159,9 @@ react-native-document-picker@^9.3.0:
   dependencies:
     invariant "^2.2.4"
 
-react-native-easy-icon@^1.0.10:
+react-native-easy-icon@1.0.10:
   version "1.0.10"
-  resolved "https://registry.npmjs.org/react-native-easy-icon/-/react-native-easy-icon-1.0.10.tgz"
+  resolved "https://registry.yarnpkg.com/react-native-easy-icon/-/react-native-easy-icon-1.0.10.tgz#67dec080ac38b4becf7c5f4b65fff99578b278c4"
   integrity sha512-6SBoYc1QXTuYYabbbkM/RTrwStFIaVWHosF0d6bcqPQaHSZ08OEGhQUp7zuVkvZBys8Pm3Kxqf+LG71QYW8otQ==
 
 react-native-exit-app@^2.0.0:

@@ -210,7 +210,7 @@ export const useGetChatActions = (
 
   if (inputDisabled) {
     return [CHAT_ACTION_BUTTONS['template'] as ChatActionOptions];
-  } else if (loggedInUser === 'distributor' || isIssue) {
+  } else if (loggedInUser === 'distributor') {
     return MEDIA_ACTIONS;
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
@@ -221,6 +221,13 @@ export const useGetChatActions = (
     return isWeb()
       ? [...reqActions, ...MEDIA_ACTIONS]
       : [...MEDIA_ACTIONS, ...reqActions];
+  } else if (isIssue) {
+    const reqIssueAction = Object.entries(CHAT_ACTION_BUTTONS)
+      .filter(([k]) => ['invoice', 'ledger', 'paymentRequest'].includes(k))
+      .map(([, v]) => v);
+    return isWeb()
+      ? [...reqIssueAction, ...MEDIA_ACTIONS]
+      : [...MEDIA_ACTIONS, ...reqIssueAction];
   } else {
     return isWeb()
       ? [...OTHER_ACTIONS, ...MEDIA_ACTIONS]
