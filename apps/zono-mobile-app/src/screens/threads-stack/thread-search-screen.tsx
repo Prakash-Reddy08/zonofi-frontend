@@ -55,8 +55,8 @@ export const ThreadSearchScreen: React.FC<
   };
   const insets = useSafeAreaInsets();
   const onOpenAddCustomerModal = () => {
-    addCustomerModalRef.current?.present();
     dispatch(updateSearchKey(''));
+    addCustomerModalRef.current?.present();
   };
 
   return (

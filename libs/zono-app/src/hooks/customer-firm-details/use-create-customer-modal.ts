@@ -1,8 +1,8 @@
+import React from 'react';
 import { Ref, useEffect, useMemo, useState } from 'react';
 import { ErrorVariants, InputKeyboardType, MODAL_TYPES } from '../../types';
 import {
   DivisionDaum,
-  clearSelectedCfaWithDivisions,
   dispatch,
   getAllSelectedItems,
   getDivisionListData,
@@ -21,34 +21,39 @@ import {
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetDivisionsQuery,
   Location,
+  updateSelectedCfaDivisionDetails,
+  clearShowDivisionIds,
+  TeamMember,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   mobileNumberValidate,
   valueRequired,
   nameLenValidation,
 } from '@zonofi/common';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 interface UseCreateCustomerModalParams {
   ref: Ref<BottomSheetModal>;
   hasDefaultCfas?: boolean;
-  onAddCustomerPress: () => void;
 }
 
 export const useCreateCustomerModal = ({
   ref,
   hasDefaultCfas = false,
-  onAddCustomerPress,
 }: UseCreateCustomerModalParams) => {
   // State
   const [modalType, setModalType] = useState(MODAL_TYPES.ADD_CUSTOMER);
-  const [cfasData, setCfasData] = useState([]);
+  const [cfasData, setCfasData] = useState<Location[]>([]);
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
-  const [teamMemberData, setTeamMemeberData] = useState([]);
-  const [selectedTeamMemberData, SetSelectedTeamMemberData] = useState([]);
+  const [teamMemberData, setTeamMemeberData] = useState<TeamMember[]>([]);
+  const [selectedTeamMemberData, SetSelectedTeamMemberData] = useState<
+    Location[]
+  >([]);
   const [loading, setLoading] = useState(false);
   const [hasDefaultDivision, setHasDefaultDivision] = useState(false);
+  const navigation = useNavigation();
 
   const [newCustomerInfo, setNewCustomerInfo] = useState({
     firmName: '',
@@ -65,7 +70,7 @@ export const useCreateCustomerModal = ({
   });
 
   // Hooks
-  const searchedKey = useAppSelector(getSearchKey);
+  const searchedKey = useAppSelector(getSearchKey) ?? '';
   const workspaceData = useAppSelector(getWorkspace);
   const workspaceId = workspaceData.id;
 
@@ -136,6 +141,16 @@ export const useCreateCustomerModal = ({
     });
   }, []);
 
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        dispatch(updateSelectedCfaDivisionDetails([]));
+        dispatch(updateAllSelectedItem({}));
+        dispatch(clearShowDivisionIds());
+      };
+    }, [])
+  );
+
   useEffect(() => {
     if (modalType === MODAL_TYPES.CFA_DIVISION) {
       if (searchedKey?.length > 2) {
@@ -168,7 +183,7 @@ export const useCreateCustomerModal = ({
       divisionsAPIResponse.data?.divisions
     ) {
       const divisionData = divisionsAPIResponse.data.divisions;
-      let showDivision = divisionData.some((item) => item.isDefault === true);
+      const showDivision = divisionData.some((item) => item.isDefault === true);
       setHasDefaultDivision(showDivision);
     }
   }, [divisionsAPIResponse]);
@@ -195,11 +210,11 @@ export const useCreateCustomerModal = ({
           return (
             teamMember?.name
               ?.toLowerCase()
-              ?.includes(searchedKey.toLowerCase()) ||
+              ?.includes(searchedKey?.toLowerCase()) ||
             teamMember?.mobile?.includes(searchedKey) ||
             teamMember?.userType
               ?.toLowerCase()
-              ?.includes(searchedKey.toLowerCase())
+              ?.includes(searchedKey?.toLowerCase())
           );
         });
 
@@ -254,24 +269,22 @@ export const useCreateCustomerModal = ({
           type: ErrorVariants.SUCCESS,
         })
       );
-      dispatch(updateAllSelectedItem({}));
-      dispatch(clearSelectedCfaWithDivisions());
-      setTimeout(() => {
-        setCfaDivisionData([]);
-        SetSelectedTeamMemberData([]);
-        //@ts-ignore
-        ref.current?.dismiss();
-        onAddCustomerPress?.();
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: 'User Created Successfully',
-            responseStatus: 'Success',
-            type: ErrorVariants.SUCCESS,
-          })
-        );
-        setModalType(MODAL_TYPES.ADD_CUSTOMER);
-      }, 1000);
+      setCfaDivisionData([]);
+      SetSelectedTeamMemberData([]);
+      //@ts-ignore
+      ref.current?.dismiss();
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screens: ZONOAPPROUTES.THREAD_SCREEN,
+      });
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'User Created Successfully',
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
     }
   }, [assignTeamMemberResponse]);
 
@@ -348,30 +361,9 @@ export const useCreateCustomerModal = ({
 
     const customerDetails = {
       telephone: '091' + newCustomerInfo?.mobile,
-      email: '',
-      CSTNumber: '',
-      gstin: '',
       distributorCode: newCustomerInfo?.customerCode,
       name: newCustomerInfo?.contactName,
       companyName: newCustomerInfo?.firmName,
-      physicalAddress: {
-        address1: '',
-        address2: '',
-      },
-      shippingAddress: {
-        shippingAddress1: '',
-        shippingAddress2: '',
-        city: '',
-        state: '',
-        countryCode: 'IN',
-        pincode: '',
-      },
-      postalCode: '',
-      stateCode: '',
-      countryCode: 'IN',
-      cityName: '',
-      grossCreditLimit: 0,
-      creditLimitPeriod: 0,
     };
 
     const handleApiCall = (
@@ -412,7 +404,7 @@ export const useCreateCustomerModal = ({
   };
 
   const onSaveTeamMember = () => {
-    const newAssignedTeam = selectedTeamMemberData.map((member) => member.id);
+    const newAssignedTeam = selectedTeamMemberData.map((member) => member?.id);
     assignTeamMember({
       workspaceId: workspaceId,
       customerIds: [createCustomerAPIResponse?.data?.customer?.id],
