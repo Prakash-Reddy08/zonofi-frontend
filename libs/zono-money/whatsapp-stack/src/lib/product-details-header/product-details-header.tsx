@@ -13,9 +13,7 @@ export const ProductDetailsHeader: React.FC<ProductDetailsHeaderProps> = ({
 }) => {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-
-  const fromCart = params.get('isCart');
-
+  
   return (
     <div className="product-details-header">
       <div className="left-content">
