@@ -11,7 +11,7 @@ import {
   updateUser,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedName } from '../../helpers';
-import { DatePickerModal } from 'react-native-paper-dates';
+import { DatePickerModal } from '../../common';
 
 interface HomeModalGroupProps {
   dateRange: DateRangeInDate;

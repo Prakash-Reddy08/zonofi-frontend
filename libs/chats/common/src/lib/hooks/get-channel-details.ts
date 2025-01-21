@@ -32,7 +32,6 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
 
   const getChannelDetails = (channelId: string, isSubChannel?: boolean) => {
     setChannelId(channelId);
-    console.log('currentChannel => ', allChannels?.[channelId]);
     const sellerWorkspaceId =
       allChannels?.[channelId]?.sellerWorkspaceId || workspaceId;
     try {

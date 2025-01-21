@@ -5,10 +5,11 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { BottomSheetModalWrapper } from '../../common';
+import { BottomSheetModalWrapper, TouchableEvent } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { Divider, Text } from '../../common';
 import { Strings } from '../../constants';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
 
 interface ThreadActionModalProps {
   onBackdropPress: () => void;
@@ -20,6 +21,7 @@ interface ThreadActionModalProps {
     icon: React.ReactNode;
     text: string;
     onPress: () => void;
+    evenType?: TrackEventType;
   }[];
 }
 
@@ -119,8 +121,9 @@ export const ThreadActionModal = React.forwardRef(
                     />
                   </View>
                 ) : (
-                  <TouchableOpacity
+                  <TouchableEvent
                     onPress={item?.onPress}
+                    eventType={item?.evenType}
                     style={[
                       globalStyles.p16,
                       globalStyles.flexRow,
@@ -137,7 +140,7 @@ export const ThreadActionModal = React.forwardRef(
                     >
                       {item?.text}
                     </Text>
-                  </TouchableOpacity>
+                  </TouchableEvent>
                 )}
                 {index !== threadActionData.length - 1 && (
                   <Divider style={[globalStyles.divider]} />

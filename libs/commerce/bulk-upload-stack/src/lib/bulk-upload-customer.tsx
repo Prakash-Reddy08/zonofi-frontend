@@ -47,6 +47,7 @@ import { useNavigate } from 'react-router-dom';
 import { isArray, isUndefined } from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 import moment from 'moment';
+import _ from 'lodash';
 
 interface BulkCustomerProps {
   fileData: customerUpload[];
@@ -486,25 +487,35 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     }
   }, [getStatesAPIResponse]);
 
+  const clearEmptyFields = (obj: any): any => {
+    if (Array.isArray(obj)) {
+      return obj.map(clearEmptyFields).filter((item) => !_.isEmpty(item));
+    } else if (typeof obj === 'object' && obj !== null) {
+      return Object.entries(obj).reduce((acc, [key, value]) => {
+        const cleanedValue = clearEmptyFields(value);
+        return !_.isEmpty(cleanedValue) ? { ...acc, [key]: cleanedValue } : acc;
+      }, {});
+    } else {
+      return obj || obj === false || obj === 0 ? obj : null;
+    }
+  };
+
   const postCustomers = () => {
     parseData(convertedData)?.then((res) => {
       const customers = res?.map((item: any) => {
-        const newCfas = item?.cfa?.map((i: CustomerSearchCFA) => {
-          return clearEmptyFields({
-            divisionCodes: i?.divisions?.map((x) => ({
-              code: x?.code,
-              isActive: x?.isActive,
-            })),
-            cfaCode: i?.cfaCode,
-            salesOrg: i?.salesOrg,
-          });
-        });
-        return clearEmptyFields({
+        const newCfas = item?.cfa?.map((i: CustomerSearchCFA) => ({
+          divisionCodes: i?.divisions?.map((x) => ({
+            code: x?.code,
+            isActive: x?.isActive,
+          })),
+          cfaCode: i?.cfaCode,
+          salesOrg: i?.salesOrg,
+        }));
+
+        return {
           phone: item?.mobileNumber ? '091' + item?.mobileNumber : '',
-          phone2: '',
           companyCode: companyCode,
-          isActive: true,
-          customerDetails: clearEmptyFields({
+          customerDetails: {
             name: item?.customerName,
             companyName: item?.firmName,
             telephone: '091' + item?.mobileNumber,
@@ -521,33 +532,53 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
                 ).format('YYYY-MM-DD')
               : '',
             distributorCode: item?.customerCode,
-            physicalAddress: clearEmptyFields({
+            physicalAddress: {
               address1: item?.addressLine1,
               address2: item?.addressLine2,
-            }),
-            shippingAddress: clearEmptyFields({
+            },
+            shippingAddress: {
               shippingAddress1: item?.shippingAddressLine1,
               shippingAddress2: item?.shippingAddressLine2,
               city: item?.shippingCity,
               state: item?.shippingState?.label,
               countryCode: item?.shippingCountry,
               pincode: item?.shippingPinCode,
-            }),
+            },
             postalCode: item?.pinCode,
             stateCode: item?.state?.value,
             countryCode: 'IN',
             cityName: item?.city,
             grossCreditLimit: Number(item?.grossCreditLimit),
             creditLimitPeriod: Number(item?.creditLimitPeriod),
-          }),
+          },
           cfa: newCfas,
           creditLimitDetails: [],
-        });
+        };
       });
 
       const payload = {
         entity: 'CUSTOMER_MASTER',
-        records: customers?.length > 0 ? customers : [],
+        records:
+          customers?.length > 0
+            ? clearEmptyFields(customers)?.map((x: any) => ({
+                ...x,
+                ...(x?.cfa && !_.isEmpty(x?.cfa)
+                  ? {
+                      cfa: x?.cfa?.map((y: any) => ({
+                        ...y,
+                        ...(y?.divisionCodes && !_.isEmpty(y?.divisionCodes)
+                          ? {
+                              divisionCodes: y?.divisionCodes?.map(
+                                (z: any) => ({ ...z, isActive: true })
+                              ),
+                            }
+                          : {}),
+                      })),
+                    }
+                  : {}),
+                isActive: true,
+              }))
+            : [],
         companyCode: companyCode,
         fileName: fileName ?? '',
         workspaceId: workspaceDetails?.id ?? '',
@@ -555,26 +586,6 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
       postCustomerBulk(payload);
     });
   };
-
-  const clearEmptyFields = (obj: any): any => {
-    if (!obj || typeof obj !== "object") {
-      return obj; // Return if not an object
-    }
-  
-    const cleanedObject = Object.fromEntries(
-      Object.entries(obj)
-        .map(([key, value]) => [key, clearEmptyFields(value)])
-        .filter(([_, value]) => 
-          value !== null && 
-          value !== undefined && 
-          value !== "" && 
-          (!(typeof value === "object" && Object.keys(value).length === 0)) 
-        )
-    );
-  
-    return Object.keys(cleanedObject).length > 0 ? cleanedObject : undefined;
-  };
-  
 
   const getRowCellDataMap = (data: customerUpload[]) => {
     return data?.map((item: any, index: number) => {

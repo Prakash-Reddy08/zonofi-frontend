@@ -5,6 +5,7 @@ import {
   getCurrentChannel,
   getSelectedPrincipalAccount,
   POLineData,
+  TrackEventType,
   useAppSelector,
   useLazyGetCartQuery,
   useUpdateDiscountAndPriceOrderMutation,
@@ -221,6 +222,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           )}
           topGradientStyles={{ position: 'relative' }}
           gradientStyles={[{ bottom: 4 + bottomInsets }]}
+          eventType={TrackEventType.CLICKS_CHECKOUT_PRODUCTS}
         />
       )}
       <CartScreenModalGroup

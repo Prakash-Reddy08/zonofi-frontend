@@ -6,6 +6,12 @@ import { Input, InputAdornment } from '@mui/material';
 import { ZoDatePicker } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 
+interface KycErrorState {
+  FirmName: string;
+  AadharNo: string;
+  PanNo: string;
+}
+
 interface gstKycProps {
   gstFormData: {
     name: string;
@@ -24,6 +30,7 @@ interface gstKycProps {
   errorMsg: string;
   noGst: boolean;
   verifyValidGst: boolean;
+  kycError: KycErrorState;
 }
 
 export const GstKyc = ({
@@ -33,6 +40,7 @@ export const GstKyc = ({
   errorMsg,
   verifyValidGst,
   noGst,
+  kycError,
 }: gstKycProps) => {
   const gstRes = verifyValidGst;
 
@@ -81,7 +89,13 @@ export const GstKyc = ({
             </span>
             <div className="gst-form">
               <div className="each-form">
-                <label>Firm Name</label>
+                <label>
+                  Firm Name
+                  <span className="required" style={{ color: '#DD360C' }}>
+                    *
+                  </span>
+                </label>
+
                 <Input
                   disableUnderline
                   onFocus={(e) => {
@@ -127,25 +141,41 @@ export const GstKyc = ({
                     </InputAdornment>
                   }
                 />
+                {kycError?.FirmName && (
+                  <div
+                    style={{
+                      color: 'red',
+                      fontSize: '12px',
+
+                      marginBottom: '4px',
+                      fontFamily: 'Segoe-UI',
+                    }}
+                  >
+                    {kycError?.FirmName}
+                  </div>
+                )}
               </div>
               <div className="each-form">
                 <label>Firm Address</label>
-                <Input
-                  disableUnderline
+                <textarea
                   onFocus={(e) => {
                     e.target.style.borderColor = '#D9D9D9';
                   }}
                   style={{
                     display: 'flex',
-                    height: '36px',
+                    minHeight: '56px',
                     padding: '8px',
                     alignItems: 'center',
                     gap: '8px',
-                    lineHeight: 'auto',
+                    fontFamily: 'Segoe-UI',
+                    fontWeight: 400,
+                    lineHeight: '1',
                     borderRadius: '6px',
                     border: '1px solid #D9D9D9',
                     background: '#FFF',
                     width: '100%',
+                    boxSizing: 'border-box',
+                    resize: 'vertical',
                   }}
                   value={gstFormData?.address}
                   onBlur={(e) => {
@@ -159,24 +189,9 @@ export const GstKyc = ({
                   }}
                   className="comms-font-size-regular input"
                   placeholder="Enter"
-                  inputProps={{ style: { height: '32px', padding: 0 } }}
-                  endAdornment={
-                    <InputAdornment
-                      position="end"
-                      style={{ marginRight: 10, cursor: 'pointer' }}
-                    >
-                      <img
-                        src={
-                          gstFormData?.address
-                            ? SVGS?.ActiveIcon
-                            : SVGS?.InactiveIcon
-                        }
-                        alt="input-status"
-                      />
-                    </InputAdornment>
-                  }
                 />
               </div>
+
               <div className="each-form">
                 <label>Valid Till</label>
                 <ZoDatePicker
@@ -253,7 +268,7 @@ export const GstKyc = ({
                     >
                       <img
                         src={
-                          gstFormData?.GstInNo
+                          gstFormData?.GstInNo.length >= 15
                             ? SVGS?.ActiveIcon
                             : SVGS?.InactiveIcon
                         }
@@ -273,7 +288,13 @@ export const GstKyc = ({
           <div className="gst-form">
             {noGst && (
               <div className="each-form">
-                <label>Firm Name</label>
+                <label>
+                  Firm Name
+                  <span className="required" style={{ color: '#DD360C' }}>
+                    *
+                  </span>
+                </label>
+
                 <Input
                   disableUnderline
                   onFocus={(e) => {
@@ -319,6 +340,19 @@ export const GstKyc = ({
                     </InputAdornment>
                   }
                 />
+                {kycError?.FirmName && (
+                  <div
+                    style={{
+                      color: 'red',
+                      fontSize: '12px',
+
+                      marginBottom: '4px',
+                      fontFamily: 'Segoe-UI',
+                    }}
+                  >
+                    {kycError?.FirmName}
+                  </div>
+                )}
               </div>
             )}
             <div className="each-form">
@@ -473,7 +507,12 @@ export const GstKyc = ({
               </div>
             )}
             <div className="each-form">
-              <label>Aadhaar Number</label>
+              <label>
+                Aadhaar Number
+                <span className="required" style={{ color: '#DD360C' }}>
+                  *
+                </span>
+              </label>
               <Input
                 disableUnderline
                 onFocus={(e) => {
@@ -514,7 +553,7 @@ export const GstKyc = ({
                   >
                     <img
                       src={
-                        gstFormData?.AadharNo
+                        gstFormData?.AadharNo.length >= 12
                           ? SVGS?.ActiveIcon
                           : SVGS?.InactiveIcon
                       }
@@ -523,7 +562,7 @@ export const GstKyc = ({
                   </InputAdornment>
                 }
               />
-              {errorMsg && (
+              {kycError?.AadharNo && (
                 <div
                   style={{
                     color: 'red',
@@ -533,12 +572,18 @@ export const GstKyc = ({
                     fontFamily: 'Segoe-UI',
                   }}
                 >
-                  {errorMsg}
+                  {kycError?.AadharNo}
                 </div>
               )}
             </div>
             <div className="each-form">
-              <label>PAN Card Number</label>
+              <label>
+                PAN Card Number
+                <span className="required" style={{ color: '#DD360C' }}>
+                  *
+                </span>
+              </label>
+
               <Input
                 disableUnderline
                 onFocus={(e) => {
@@ -578,7 +623,7 @@ export const GstKyc = ({
                   >
                     <img
                       src={
-                        gstFormData?.PanCard
+                        gstFormData?.PanCard.length >= 10
                           ? SVGS?.ActiveIcon
                           : SVGS?.InactiveIcon
                       }
@@ -587,7 +632,7 @@ export const GstKyc = ({
                   </InputAdornment>
                 }
               />
-              {errorMsg && (
+              {kycError?.PanNo && (
                 <div
                   style={{
                     color: 'red',
@@ -597,7 +642,7 @@ export const GstKyc = ({
                     fontFamily: 'Segoe-UI',
                   }}
                 >
-                  {errorMsg}
+                  {kycError?.PanNo}
                 </div>
               )}
             </div>
@@ -611,7 +656,10 @@ export const GstKyc = ({
                   }}
                   value={gstFormData?.GstInNo}
                   onChange={(e) => {
-                    handleInputFiled('GstInNo', e.target.value);
+                    const GstInNoEvent = e.target.value;
+                    if (GstInNoEvent.length <= 15) {
+                      handleInputFiled('GstInNo', e.target.value);
+                    }
                   }}
                   style={{
                     display: 'flex',
@@ -640,7 +688,7 @@ export const GstKyc = ({
                     >
                       <img
                         src={
-                          gstFormData?.GstInNo
+                          gstFormData?.GstInNo.length >= 15
                             ? SVGS?.ActiveIcon
                             : SVGS?.InactiveIcon
                         }

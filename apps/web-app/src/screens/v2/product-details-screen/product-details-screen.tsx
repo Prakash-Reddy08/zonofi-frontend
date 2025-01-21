@@ -1,8 +1,9 @@
 // ProductDetails.jsx
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import './product-details-screen.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import {
+  MoqErrorSnackBar,
   ProductDetailsContent,
   ProductDetailsHeader,
   ProductDetailsImageGallery,
@@ -21,6 +22,9 @@ export const ProductDetailsScreen = () => {
     totalCartItems,
     hidePrice,
     addedToCart,
+    isMoqError,
+    onDelete,
+    hideImages,
   } = useProductDetails();
 
   return (
@@ -29,10 +33,13 @@ export const ProductDetailsScreen = () => {
         productName={productDetails.title}
         totalCartItems={totalCartItems}
       />
-      <ProductDetailsImageGallery images={productDetails.images} />
+      {!hideImages && (
+        <ProductDetailsImageGallery images={productDetails.images} />
+      )}
       <ProductDetailsContent
         productDetails={productDetails}
         hidePrice={hidePrice}
+        hideImages={hideImages}
       />
       <div className="product-details-footer-container">
         {addedToCart && (
@@ -48,8 +55,15 @@ export const ProductDetailsScreen = () => {
           onDecrement={onDecrement}
           isLoading={isLoading}
           onChangeQuantity={onChangeQuantity}
+          isMoqError={isMoqError}
+          onDelete={onDelete}
         />
       </div>
+      {isMoqError && (
+        <div className="moq-error-snackbar-container">
+          <MoqErrorSnackBar number={productDetails.details.moq} />
+        </div>
+      )}
     </div>
   );
 };

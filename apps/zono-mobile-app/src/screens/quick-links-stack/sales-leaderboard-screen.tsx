@@ -11,6 +11,7 @@ import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   Avatar,
+  DatePickerModal,
   DateRangeInString,
   EmptyStateView,
   InviteUserType,
@@ -34,7 +35,6 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
-import { DatePickerModal } from 'react-native-paper-dates';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';

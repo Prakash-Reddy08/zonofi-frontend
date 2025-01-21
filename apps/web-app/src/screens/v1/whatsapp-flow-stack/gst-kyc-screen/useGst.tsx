@@ -24,11 +24,17 @@ export const useGst = () => {
   const [verifyValidGst, setVerifyValidGst] = useState(false);
   const inviteData = useAppSelector(getCustomerInvite);
   const sellerWorkspaceId = inviteData?.seller?.workspaceId;
-  console.log(sellerWorkspaceId, 'return the sellerWorkspaceId');
+
+  console.log(sellerWorkspaceId, 'return the sellerWorkspaceId', inviteData);
   const [validateGstInApi, validateGstInApiReponse] =
     useLazyValidateKycGstQuery();
 
   const [error, setError] = useState('');
+  const [kycError, setKycError] = useState({
+    FirmName: '',
+    AadharNo: '',
+    PanNo: '',
+  });
   const { theme } = useContext(ThemeContext);
   const [pageNumber, setPageNumber] = useState(0);
 
@@ -46,7 +52,7 @@ export const useGst = () => {
       setGstFormData((prev) => ({
         ...prev,
         name: data.firm_name,
-        address: data.address.locality,
+        address: data.address.loc,
         date: data.valid_till,
         GstInNo: data.gstin_number,
       }));
@@ -103,6 +109,7 @@ export const useGst = () => {
             gstNumber: GstNumber,
             sellerWorkspaceId: sellerWorkspaceId,
             skipWorkspaceCheck: true,
+            customerId: inviteData?.inviteId,
           }).unwrap();
 
           console.log('Validation Success:', response);
@@ -117,13 +124,26 @@ export const useGst = () => {
         setError('Please Enter Valid GST');
       }
     } else if (pageNumber === 1) {
-      if (
-        gstFormData?.AadharNo?.length > 0 &&
-        gstFormData?.PanCard?.length > 0
-      ) {
-        handleApplication();
+      if (!gstFormData?.name || gstFormData.name.length === 0) {
+        setKycError({
+          ...kycError,
+          FirmName: 'Please enter a valid Firm Name',
+        });
+      } else if (!gstFormData?.AadharNo || gstFormData.AadharNo.length === 0) {
+        setKycError({
+          ...kycError,
+          FirmName: '',
+          AadharNo: 'Please enter a valid Aadhar number',
+        });
+      } else if (!gstFormData?.PanCard || gstFormData.PanCard.length === 0) {
+        setKycError({
+          ...kycError,
+          AadharNo: '',
+          FirmName: '',
+          PanNo: 'Please enter a valid PAN card number',
+        });
       } else {
-        setError('Please Enter Valid Aadhar/Pan Card');
+        handleApplication();
       }
     }
   };
@@ -142,5 +162,6 @@ export const useGst = () => {
     setGst,
     setPageNumber,
     verifyValidGst,
+    kycError,
   };
 };

@@ -8,7 +8,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const useOrderDetailsList = (
   orderDetails: OrderData,
-  isCart?: boolean
+  isCart?: boolean,
+  showImage?: boolean
 ) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -39,22 +40,35 @@ export const useOrderDetailsList = (
       const orderId = orderDetails?.lines?.find(
         (i) => i?.productVariantId === productVariantId
       )?.orderId;
+      const isSubmitted = orderDetails?.status
+        ?.toLowerCase()
+        ?.includes('submitted');
+      const hideAddToCart =
+        !isSubmitted ||
+        (isSubmitted && ['C', 'Customer'].includes(orderDetails?.userType));
       navigate(
         `${
           WEBROUTES.PRODUCT_DETAILS
         }/${productVariantId}?source=order&orderId=${orderId}${
           hidePrice ? '&hp=true' : ''
+        }${hideAddToCart ? '&hideAddToCart=true' : ''}${
+          !showImage ? '&hImg=true' : ''
         }`
       );
     } else {
-      let navigationLink = `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`;
-      if (isCart && hidePrice) {
-        navigationLink += '?isCart=true&hp=true';
-      } else if (isCart) {
-        navigationLink += '?isCart=true';
-      } else if (hidePrice) {
-        navigationLink += '?hp=true';
+      const queryParams = new URLSearchParams();
+      if (isCart) {
+        queryParams.append('isCart', 'true');
       }
+      if (hidePrice) {
+        queryParams.append('hp', 'true');
+      }
+      if (!showImage) {
+        queryParams.append('hImg', 'true');
+      }
+      const navigationLink = `${
+        WEBROUTES.PRODUCT_DETAILS
+      }/${productVariantId}?${queryParams.toString()}`;
       navigate(navigationLink);
     }
   };

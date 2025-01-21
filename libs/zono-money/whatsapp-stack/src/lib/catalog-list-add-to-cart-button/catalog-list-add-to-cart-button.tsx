@@ -1,7 +1,7 @@
-import React from "react";
-import { LoadingSpinner } from "@zonofi/shared";
-import { SVGS } from "@zonofi/zono-money-design-system";
-import { CatalogListData, LineInOrder, Seller } from "@zonofi/zono-money-store";
+import React from 'react';
+import { LoadingSpinner } from '@zonofi/shared';
+import { SVGS } from '@zonofi/zono-money-design-system';
+import { CatalogListData, LineInOrder, Seller } from '@zonofi/zono-money-store';
 
 interface RenderAddButtonProps {
   item: CatalogListData; // Replace with the actual type for `item`
@@ -34,7 +34,7 @@ interface RenderAddButtonProps {
   listView: boolean;
 }
 
-export const RenderAddButton = ({
+export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
   item,
   onDelete,
   seller,
@@ -46,7 +46,7 @@ export const RenderAddButton = ({
   onIncrement,
   onAddToCart,
   listView,
-}: RenderAddButtonProps): React.ReactNode => {
+}) => {
   return item?.isAddedToCart ? (
     <div
       className={`catalog-list-item${
@@ -57,23 +57,28 @@ export const RenderAddButton = ({
         <img
           src={SVGS.DeleteRed}
           alt="delete"
-          onClick={() =>
-            onDelete(item?.lineInOrder, seller?.workspaceId, inviteId)
-          }
+          width={20}
+          height={20}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(item?.lineInOrder, seller?.workspaceId, inviteId);
+          }}
         />
       </div>
 
       <div
         className={`catalog-list-item${listView ? '-grid-' : '-'}qty-selector`}
+        onClick={(e) => e.stopPropagation()}
       >
         <img
           src={SVGS.MinusPrimaryCyan}
           alt="semi-quantity-selector"
           width={16}
           height={16}
-          onClick={() =>
-            onDecrement(item?.lineInOrder, seller?.workspaceId, inviteId)
-          }
+          onClick={(e) => {
+            e.stopPropagation();
+            onDecrement(item?.lineInOrder, seller?.workspaceId, inviteId);
+          }}
         />
         {item?.isLoading ? (
           <div className="catalog-list-item-qty-selector-loader">
@@ -83,7 +88,7 @@ export const RenderAddButton = ({
           <input
             className={`catalog-list-item${
               listView ? '-grid-' : '-'
-            }qty-selector-input font-primary`} 
+            }qty-selector-input font-primary`}
             type="text"
             inputMode="numeric"
             pattern="[0-9]*[.,]?[0-9]+"
@@ -124,9 +129,10 @@ export const RenderAddButton = ({
           alt="add-quantity"
           width={16}
           height={16}
-          onClick={() =>
-            onIncrement(item?.lineInOrder, seller?.workspaceId, inviteId)
-          }
+          onClick={(e) => {
+            e.stopPropagation();
+            onIncrement(item?.lineInOrder, seller?.workspaceId, inviteId);
+          }}
         />
       </div>
     </div>
@@ -135,7 +141,14 @@ export const RenderAddButton = ({
       className={`catalog-list-item${
         listView ? '-grid-' : '-'
       }add-to-cart font-primary-semibold`}
-      onClick={item?.isLoading ? () => {} : () => onAddToCart(item)}
+      onClick={
+        item?.isLoading
+          ? () => {}
+          : (e) => {
+              e.stopPropagation();
+              onAddToCart(item);
+            }
+      }
     >
       {item?.isLoading ? <LoadingSpinner size={15} /> : <span>Add</span>}
     </button>
