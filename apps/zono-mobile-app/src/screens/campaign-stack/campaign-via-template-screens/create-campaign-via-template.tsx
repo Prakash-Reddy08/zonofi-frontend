@@ -29,6 +29,7 @@ import {
   CampaignTrackingCTWA,
   CampaignStackNavProps,
   CampaignTemplateBuilder,
+  highlightedMessageOptions,
   TemplateComponentTypeEnum,
   CampaignHighlightOptionModal,
 } from '@zonofi/zono-app';
@@ -43,39 +44,6 @@ const imagePickerConfig = {
   compressImageQuality: 0.6,
 };
 
-const highlightedMessageOptions = [
-  {
-    id: 0,
-    value: 'custom_message',
-    label: 'Custom Message',
-  },
-  {
-    id: 1,
-    value: 'customer_contact_name',
-    label: 'Customer Contact Name',
-  },
-  {
-    id: 2,
-    value: 'customer_firm_name',
-    label: 'Customer Firm Name',
-  },
-  {
-    id: 3,
-    value: 'seller_firm_name',
-    label: 'Seller Firm Name',
-  },
-  {
-    id: 4,
-    value: 'seller_waba_number',
-    label: 'Seller Waba Number',
-  },
-  {
-    id: 5,
-    value: 'seller_waba_number_wa.me_link',
-    label: 'Seller Waba Number Wa.me Link',
-  },
-];
-
 export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
 > = ({ navigation, route }) => {
@@ -87,7 +55,6 @@ export const CreateCampaignViaTemplate: React.FC<
   const customInputRef = useRef<AnimatedTextInputRef>(null);
   const textInputRef = useRef<TextInput>(null);
   const templateType = useAppSelector(getTemplateCampaignType);
-
   const subHeaderText = useGetHeaderText().subHeaderText;
 
   const onGoBack = () => {
@@ -136,7 +103,6 @@ export const CreateCampaignViaTemplate: React.FC<
         }))
     );
 
-    // Cleanup listeners on unmount
     return () => {
       keyboardDidShowListener.remove();
       keyboardDidHideListener.remove();
@@ -231,6 +197,7 @@ export const CreateCampaignViaTemplate: React.FC<
   ]);
 
   const onUploadImagePress = () => {
+    Keyboard.dismiss();
     try {
       ImagePicker.openPicker(imagePickerConfig as Options).then((media) => {
         setStates((prevState) => ({
@@ -266,6 +233,7 @@ export const CreateCampaignViaTemplate: React.FC<
   };
 
   const onHighlightedMessagePress = (key: string) => {
+    Keyboard.dismiss();
     setStates((prevState) => ({
       ...prevState,
       highlightedOptionsModal: true,

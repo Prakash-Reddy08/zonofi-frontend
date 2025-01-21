@@ -66,7 +66,7 @@ export const CampaignTemplateBuilder: React.FC<
           <View style={[globalStyles.p16]}>
             {templateType === TemplateTypeEnum.ONE_FORM &&
               (!isNull(mediafile) && !isEmpty(mediafile) ? (
-                <View>
+                <View style={[globalStyles.mB16]}>
                   <DocumentView
                     item={mediafile}
                     onCrossPress={onCrossPress}
@@ -78,13 +78,15 @@ export const CampaignTemplateBuilder: React.FC<
                   />
                 </View>
               ) : (
-                <UploadFileView
-                  onUploadFilePress={onUploadImagePress}
-                  title={Strings.UPLOAD_IMAGE}
-                />
+                <View style={[globalStyles.mB16]}>
+                  <UploadFileView
+                    onUploadFilePress={onUploadImagePress}
+                    title={Strings.UPLOAD_IMAGE}
+                  />
+                </View>
               ))}
 
-            <View style={[globalStyles.mT16]}>
+            <View>
               {!!bodyPart && (
                 <CampaignTemplateMessageBody
                   text={bodyPart.text}
