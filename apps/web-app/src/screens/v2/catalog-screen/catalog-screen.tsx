@@ -73,7 +73,6 @@ export const CatalogScreen: React.FC = () => {
   return (
     <div className="catalog-screen-v2">
       <div className="catalog-screen-v2-header-category-container">
-        {/* <div className="catalog-header-container"> */}
         <CatalogHeader
           showSearch={showSearch}
           setShowSearch={setShowSearch}
@@ -94,7 +93,6 @@ export const CatalogScreen: React.FC = () => {
           // headerRef={headerRef}
           showCategory={showCategory}
         />
-        {/* </div> */}
         {searchKey?.length <= 0 && categories.length > 0 && (
           <div className={showCategory ? `category-container` : `category-container-not-visible`}>
             <Categories
@@ -104,7 +102,6 @@ export const CatalogScreen: React.FC = () => {
               setSelectedCategories={setSelectedCategories}
               onClickCategory={onClickCategory}
               showCategory={showCategory}
-              // headerHeight={headerHeight}
               showSearch={showSearch}
             />
           </div>
@@ -116,7 +113,15 @@ export const CatalogScreen: React.FC = () => {
           <span className="font-primary-semibold">{error?.message}</span>
         </div>
       )}
-      {isCatalogueLoading || isInitialLoading ? (
+      {/* {!isCatalogueLoading && !error?.show && productsList?.length === 0 && (
+        // <span>No Result found</span>
+        <FallBackScreen
+          image={SVGS.EmptyCart}
+          message="Oops! No results found."
+          description="Try refining your search or explore other categories."
+        />
+      )} */}
+      {isCatalogueLoading ? (
         <div className="catalog-screen-v2-loading">
           <LoadingSpinner />
         </div>
@@ -139,24 +144,19 @@ export const CatalogScreen: React.FC = () => {
             />
             <div ref={lastItemRef} className="lastItemRef" />
           </div>
-          {/* {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
+          {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
             <div className="catalog-screen-v2-list-loading font-primary">
               <LoadingSpinner size={'small'} />
             </div>
-          )} */}
+          )}
         </>
-      ) : error?.show ? null : !isCatalogueLoading &&
-        !isInitialLoading &&
-        !isProductOrCampaignLoading ? (
-        // <div className="catalog-screen-v2-loading">
-        //   <LoadingSpinner />
-        // </div>
+      ) : error?.show ? null : (
         <FallBackScreen
           image={SVGS.EmptyCart}
           message="Oops! No results found."
           description="Try refining your search or explore other categories."
         />
-      ) : null}
+      )}
       {/* main section end  */}
       {/* footer section start */}
       {!cartAPIResponse?.isLoading &&
