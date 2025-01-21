@@ -153,7 +153,7 @@ export const CatalogScreen: React.FC = () => {
         </>
       ) : error?.show ? null : (
         <FallBackScreen
-          image={SVGS.EmptyCart}
+          image={SVGS.EmptySearch}
           message="Oops! No results found."
           description="Try refining your search or explore other categories."
         />

@@ -24,7 +24,7 @@ export const ProductDetailsScreen = () => {
     addedToCart,
     isMoqError,
     onDelete,
-    hideImages,
+    hideImages
   } = useProductDetails();
 
   return (
