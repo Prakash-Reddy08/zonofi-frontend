@@ -8,8 +8,8 @@ import {
   getCurrentChannel,
   updateTemplateData,
   WhatsappTemplateData,
-  useGetWhatsappTemplatesMutation,
   updateTemplateCampaignType,
+  useGetWhatsappTemplatesMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -17,16 +17,17 @@ import {
   ChipItem,
   globalStyles,
   TemplateView,
-  ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  ACTUAL_HEIGHT,
   ZONOAPPROUTES,
-  ChipsFilterView,
   HeaderWithSteps,
+  ChipsFilterView,
+  useGetHeaderText,
   TemplateTypeEnum,
   CampaignStackNavProps,
   TemplateComponentTypeEnum,
-  useGetHeaderText,
 } from '@zonofi/zono-app';
+import { getConfigValue } from '@zonofi/common';
 import { FlashList } from '@shopify/flash-list/src';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -36,6 +37,7 @@ export const SelectCampaignTemplateScreen: React.FC<
 > = ({ navigation, route }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const { fromScreen = '' } = route?.params ?? {};
+  const envType = getConfigValue('ENV');
 
   const isFromPromotion = useMemo(() => {
     return fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN;
@@ -47,7 +49,7 @@ export const SelectCampaignTemplateScreen: React.FC<
         { id: 1, label: 'Select Template' },
         { id: 2, label: 'Campaign' },
         { id: 3, label: 'Products' },
-        { id: 4, label: 'Customer' },
+        { id: 4, label: 'Customers' },
         { id: 5, label: 'Review' },
       ]
     : [
@@ -78,19 +80,35 @@ export const SelectCampaignTemplateScreen: React.FC<
 
   // derived state
   const filteredTemplates = React.useMemo(() => {
+    const filteredByEnv = templatesResponse.data?.filter((template) => {
+      return (
+        template.name.includes(envType) ||
+        (!template.name.includes('prod') && !template.name.includes('qa'))
+      );
+    });
+
     switch (templateType[0]) {
       case TemplateTypeEnum.ONE_FORM:
-        return oneFormTemplates;
+        return oneFormTemplates.filter(
+          (template) =>
+            template.name.includes(envType) ||
+            (!template.name.includes('prod') && !template.name.includes('qa'))
+        );
       case TemplateTypeEnum.CAROUSAL:
-        return carousalTemplates;
+        return carousalTemplates.filter(
+          (template) =>
+            template.name.includes(envType) ||
+            (!template.name.includes('prod') && !template.name.includes('qa'))
+        );
       default:
-        return templatesResponse.data;
+        return filteredByEnv;
     }
   }, [
     templateType,
     oneFormTemplates,
     carousalTemplates,
     templatesResponse.data,
+    envType,
   ]);
 
   const chipsFilterList = React.useMemo(

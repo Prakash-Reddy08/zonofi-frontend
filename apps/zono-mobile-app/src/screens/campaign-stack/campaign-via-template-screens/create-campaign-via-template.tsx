@@ -6,11 +6,11 @@ import {
   CampaignType,
   ErrorVariants,
   useAppSelector,
+  getTemplateData,
   getCurrentChannel,
   getBodyPartKeysData,
-  updateTemplateCampaignData,
-  getTemplateData,
   getTemplateCampaignType,
+  updateTemplateCampaignData,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -21,6 +21,7 @@ import {
   HeaderWithSteps,
   useGetHeaderText,
   CampaignNameCard,
+  TemplateTypeEnum,
   InputKeyboardType,
   CustomMessageCard,
   CreateCampaignType,
@@ -30,7 +31,6 @@ import {
   CampaignTemplateBuilder,
   TemplateComponentTypeEnum,
   CampaignHighlightOptionModal,
-  TemplateTypeEnum,
 } from '@zonofi/zono-app';
 import { isEmpty, upperCase } from 'lodash';
 import { valueRequired } from '@zonofi/common';
@@ -105,6 +105,7 @@ export const CreateCampaignViaTemplate: React.FC<
     isEnabled: boolean;
     customMessageModal: boolean;
     campaignName: string;
+    isKeyboardShow: boolean;
   }>({
     highlightedOptionsModal: false,
     selectedHighlightedKey: '',
@@ -112,12 +113,18 @@ export const CreateCampaignViaTemplate: React.FC<
     isEnabled: false,
     customMessageModal: false,
     campaignName: '',
+    isKeyboardShow: false,
   });
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
       'keyboardDidShow',
-      (e) => {}
+      (e) => {
+        setStates((prevState) => ({
+          ...prevState,
+          isKeyboardShow: true,
+        }));
+      }
     );
     const keyboardDidHideListener = Keyboard.addListener(
       'keyboardDidHide',
@@ -125,6 +132,7 @@ export const CreateCampaignViaTemplate: React.FC<
         setStates((prevState) => ({
           ...prevState,
           customMessageModal: false,
+          isKeyboardShow: false,
         }))
     );
 
@@ -384,11 +392,15 @@ export const CreateCampaignViaTemplate: React.FC<
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
         showsVerticalScrollIndicator={false}
-        extraScrollHeight={200}
+        extraScrollHeight={states.isEnabled ? 200 : 5}
         enableAutomaticScroll={true}
       >
         <View
-          style={[globalStyles.pH16, globalStyles.pT14, globalStyles.pB100]}
+          style={[
+            globalStyles.pH16,
+            globalStyles.pT14,
+            !states.isKeyboardShow && globalStyles.pB80,
+          ]}
         >
           {/* Campaign Name */}
           <CampaignNameCard

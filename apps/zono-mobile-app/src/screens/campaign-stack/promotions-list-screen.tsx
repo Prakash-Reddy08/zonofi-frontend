@@ -9,33 +9,36 @@ import {
   TopHeader,
   SortFilters,
   globalStyles,
+  SortDirection,
   ZONOAPPROUTES,
   RNSmartFilter,
+  AppliedFilters,
+  DatePickerModal,
   SendCampaignList,
   OfferSchemesView,
   useGetHeaderText,
   DateRangeInString,
   InitialSortValues,
-  BottomNavigationStackNavProps,
   useGetIsUserPermitted,
-  DatePickerModal,
+  BottomNavigationStackNavProps,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import {
-  CampaignItem,
-  getWorkspaceId,
-  useAppSelector,
-  ListInputItemOptions,
-  useGetLoggedInUserType,
-  getSelectedPrincipalAccount,
-  useLazyGetCampaignFiltersQuery,
   dispatch,
-  updatedBuyerSelectedIds,
+  CampaignItem,
+  useAppSelector,
+  getWorkspaceId,
   removeSelectedIds,
   updateScreenRoute,
+  clearAppliedFilter,
+  ListInputItemOptions,
+  useGetLoggedInUserType,
+  updatedBuyerSelectedIds,
+  getSelectedPrincipalAccount,
+  useLazyGetCampaignFiltersQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DrawerActions } from '@react-navigation/native';
+import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -63,6 +66,19 @@ export const PromotionsListScreen: React.FC<
     dispatch(removeSelectedIds());
     dispatch(updatedBuyerSelectedIds(null));
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(
+          clearAppliedFilter({
+            field: 'createdDate',
+            direction: SortDirection.DESCENDING,
+          })
+        );
+      };
+    }, [])
+  );
 
   useEffect(() => {
     getCampaignFilters({
@@ -148,6 +164,17 @@ export const PromotionsListScreen: React.FC<
     });
   };
 
+  const appliedFilterComponent = () => {
+    return (
+      <AppliedFilters
+        openFilters={() => {
+          handlePresentModalPress();
+        }}
+        initialSortValue={InitialSortValues.initialCampaignSort}
+      />
+    );
+  };
+
   return (
     <View
       style={[
@@ -159,15 +186,20 @@ export const PromotionsListScreen: React.FC<
       ]}
     >
       {loggedInUserType === 'sales' ? (
-        <TopHeader
-          onOpenMenuDrawer={onMenuOptionClick}
-          headerText={Strings.PROMOTIONS}
-          subHeaderText={subHeaderText}
-          onSearchClick={handlePresentSearchModalPress}
-          onFilterClick={handlePresentModalPress}
-          onCalendarClick={onCalendarClick}
-          onPlusIconPress={campaignWritePermitted && onPlusIconPress}
-        />
+        <>
+          <TopHeader
+            onOpenMenuDrawer={onMenuOptionClick}
+            headerText={Strings.PROMOTIONS}
+            subHeaderText={subHeaderText}
+            onSearchClick={handlePresentSearchModalPress}
+            onFilterClick={handlePresentModalPress}
+            onCalendarClick={onCalendarClick}
+            onPlusIconPress={campaignWritePermitted && onPlusIconPress}
+          />
+          <View style={{ backgroundColor: colors['lightTheme'].white }}>
+            {appliedFilterComponent()}
+          </View>
+        </>
       ) : (
         <TabView
           currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
@@ -196,6 +228,7 @@ export const PromotionsListScreen: React.FC<
             onCalendarClick,
             onMenuOptionClick,
             onPlusIconPress,
+            appliedFilterComponent,
             dateRange,
           }}
           headerProps={{
@@ -204,7 +237,7 @@ export const PromotionsListScreen: React.FC<
             showSearch: true,
             showCalender: true,
             showMenuDrawer: true,
-            showAddIcon: true,
+            showAddIcon: campaignWritePermitted,
             subHeaderText: subHeaderText,
           }}
           viewBackgroundColor={colors['lightTheme'].background}
