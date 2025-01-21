@@ -124,7 +124,7 @@ export const useCatalogScreen = () => {
   const catalogueView = useMemo(() => {
     if (userCatalogueView) return userCatalogueView;
     if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
-      return getConfigAPIResponse.data.config.catalogueView;
+      return getConfigAPIResponse?.data?.config?.catalogueView;
     }
   }, [getConfigAPIResponse, userCatalogueView]);
 
@@ -1113,10 +1113,7 @@ export const useCatalogScreen = () => {
     listView: catalogueView === CatalogueView.ThumbnailView,
     isCatalogueViewToggleDisabled,
     toggleCatalogView,
-    isInitialLoading,
-    // listView,
-    setListView,
-    handleView,
-    isProductOrCampaignLoading
+    isProductOrCampaignLoading,
+    catalogueView,
   };
 };

@@ -61,11 +61,11 @@ export const CatalogScreen: React.FC = () => {
     showImage,
     showPrice,
     cartAPIResponse,
-    isInitialLoading,
     listView,
     toggleCatalogView,
     isCatalogueViewToggleDisabled,
     isProductOrCampaignLoading,
+    catalogueView,
   } = useCatalogScreen();
 
   const { showCategory } = useScroll();
@@ -132,6 +132,7 @@ export const CatalogScreen: React.FC = () => {
             onTouchMove={onScroll}
           >
             <CatalogList
+              catalogueView={catalogueView}
               products={productsList}
               onIncrement={onIncrement}
               onDecrement={onDecrement}

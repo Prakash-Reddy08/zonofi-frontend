@@ -9,6 +9,9 @@
     flex-direction: column;
     gap: 16px;
     padding-bottom: 80px;
+    &.append-margin {
+      padding-top: 75px;
+    }
     .product-title-description {
       background-color: #ffffff;
       padding: 16px;

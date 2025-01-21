@@ -24,6 +24,7 @@ export const ProductDetailsScreen = () => {
     addedToCart,
     isMoqError,
     onDelete,
+    hideImages,
   } = useProductDetails();
 
   return (
@@ -32,10 +33,13 @@ export const ProductDetailsScreen = () => {
         productName={productDetails.title}
         totalCartItems={totalCartItems}
       />
-      <ProductDetailsImageGallery images={productDetails.images} />
+      {!hideImages && (
+        <ProductDetailsImageGallery images={productDetails.images} />
+      )}
       <ProductDetailsContent
         productDetails={productDetails}
         hidePrice={hidePrice}
+        hideImages={hideImages}
       />
       <div className="product-details-footer-container">
         {addedToCart && (

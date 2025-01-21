@@ -4,6 +4,7 @@ import { getFormattedAmount } from '@zonofi/common';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import {
   CatalogListData,
+  CatalogueView,
   LineInOrder,
   SchemeTypes,
   getCustomerInvite,
@@ -42,6 +43,7 @@ interface CatalogListProps {
   showImage: boolean;
   showPrice: boolean;
   listView: boolean;
+  catalogueView: CatalogueView;
 }
 
 export const CatalogList: React.FC<CatalogListProps> = ({
@@ -54,11 +56,14 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   showImage,
   showPrice,
   listView,
+  catalogueView,
 }) => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
-  const { quantityMap, setQuantityMap, openProductDetails } =
-    useCatalogList(products);
+  const { quantityMap, setQuantityMap, openProductDetails } = useCatalogList(
+    products,
+    catalogueView
+  );
 
   return products?.map((item, index) => {
     const disc = Number(item?.promotions?.[0]?.discount);

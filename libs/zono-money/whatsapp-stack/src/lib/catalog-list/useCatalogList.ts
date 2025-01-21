@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { CatalogListData } from '@zonofi/zono-money-store';
+import { CatalogListData, CatalogueView } from '@zonofi/zono-money-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/zono-money-helpers';
 
-export const useCatalogList = (products: CatalogListData[]) => {
+export const useCatalogList = (
+  products: CatalogListData[],
+  catalogueView: CatalogueView
+) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fromSource = searchParams.get('source');
@@ -13,10 +16,16 @@ export const useCatalogList = (products: CatalogListData[]) => {
   const openProductDetails = (productVariantId: number) => {
     if (fromSource === 'order') {
       navigate(
-        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}?hideAddToCart=true`
+        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}?hideAddToCart=true${
+          catalogueView === CatalogueView.ListView ? '&hImg=true' : ''
+        }`
       );
     } else {
-      navigate(`${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`);
+      navigate(
+        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}${
+          catalogueView === CatalogueView.ListView ? '?hImg=true' : ''
+        }`
+      );
     }
   };
 
