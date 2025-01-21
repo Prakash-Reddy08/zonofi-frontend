@@ -869,7 +869,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }}
             value={
               ((item?.isModified && item?.ptr) ?? item?.ptr) ||
-              (Number(item?.marginPrice) > 0 ? item?.marginPrice : '') || ''}
+              ((Number(item?.marginPrice) && item?.isModified)? item?.marginPrice : '') || ''}
             startAdornment={<RupeeSymbol />}
             // onKeyDown={(e, value) =>
             //   keyboardHandler(index, e, 'price', value, item)
@@ -884,7 +884,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             }}
           />
         ),
-        marginPrice: item?.marginPrice,
+        marginPrice: getFormattedAmount(Number(item?.marginPrice)),
       };
     });
   }, [filteredData, temp, modifiedColumns, modifiedProductsData, activeRow, activeInputType]);
