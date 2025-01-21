@@ -1,10 +1,9 @@
-import { Ref, forwardRef, useEffect, useMemo, useRef } from 'react';
+import { Ref, forwardRef, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import {
   dispatch,
   updateSelectedCfaDivisionDetails,
   updateAllSelectedItem,
-  clearShowDivisionIds,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
@@ -21,12 +20,11 @@ import { useCreateCustomerModal } from './../../hooks';
 interface AddCustomerModalProps {
   onLeftPress?: () => void;
   hasDefaultCfas?: boolean;
-  onAddCustomerPress: () => void;
 }
 
 export const AddCustomerModal = forwardRef(
   (props: AddCustomerModalProps, ref: Ref<BottomSheetModal>) => {
-    const { onLeftPress, hasDefaultCfas = false, onAddCustomerPress } = props;
+    const { onLeftPress, hasDefaultCfas = false } = props;
     // Refs
     const inputRef = useRef<AnimatedTextInputRef>();
 
@@ -69,7 +67,7 @@ export const AddCustomerModal = forwardRef(
       assignTeamMemberResponse,
       createCustomerAPIResponse,
       hasDefaultDivision,
-    } = useCreateCustomerModal({ ref, hasDefaultCfas, onAddCustomerPress });
+    } = useCreateCustomerModal({ ref, hasDefaultCfas });
 
     const renderAllCfaItem = (
       { item, index }: { item: any; index: number },
@@ -101,9 +99,6 @@ export const AddCustomerModal = forwardRef(
                 });
                 setCfaDivisionData([]);
                 setModalType(MODAL_TYPES.ADD_CUSTOMER);
-                dispatch(updateSelectedCfaDivisionDetails([]));
-                dispatch(updateAllSelectedItem({}));
-                dispatch(clearShowDivisionIds());
                 onLeftPress?.();
               }}
               inputs={inputs}
