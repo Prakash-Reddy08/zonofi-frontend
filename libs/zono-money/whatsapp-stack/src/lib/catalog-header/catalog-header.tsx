@@ -22,7 +22,6 @@ interface CatalogHeaderProps {
   handleView: () => void;
   listView: boolean;
   isCatalogueViewToggleDisabled: boolean;
-  // headerRef: React.MutableRefObject<HTMLDivElement>;
   showCategory: boolean;
 }
 
@@ -43,7 +42,6 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   handleView,
   listView,
   isCatalogueViewToggleDisabled,
-  // headerRef,
   showCategory
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
