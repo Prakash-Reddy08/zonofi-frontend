@@ -1,15 +1,15 @@
-import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import React, { useMemo } from 'react';
+import { getFormattedAmount } from '@zonofi/common';
 import {
   ComOrderDataLine,
   POLineData,
   ProductVariants,
-  getAllSelectedItems,
   getCategoriesList,
+  getSelectedIds,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, cloneDeep, startCase } from 'lodash';
-import React, { useMemo } from 'react';
 import {
   Image,
   ImageSourcePropType,
@@ -59,6 +59,8 @@ interface ProductsInfoCardProps {
   lineData?: POLineData;
   onAddDiscount?: (data: POLineData) => void;
   onRemoveDiscount?: (data: POLineData) => void;
+  showPriceText?: boolean;
+  needBorder?: boolean;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -80,9 +82,11 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   lineData,
   onAddDiscount,
   onRemoveDiscount,
+  showPriceText = false,
+  needBorder = false,
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
-  const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const selectedIds = useAppSelector(getSelectedIds);
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
   ]);
@@ -100,8 +104,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         }
       : (PNGS.DefaultProductImg as ImageSourcePropType)
   );
-  const isSelected = allSelectedItems.some(
-    (selectedItem) => selectedItem.id === item.id?.toString()
+
+  const isSelected = selectedIds?.some(
+    (selectedItem) => selectedItem === item.productVariantId
   );
 
   const onImgError = () => {
@@ -155,12 +160,14 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium16,
-                  { color: colors['lightTheme'].primaryTextBlack },
+                  {
+                    color: colors['lightTheme'].primaryTextBlack,
+                    maxWidth: ACTUAL_WIDTH * 0.6,
+                  },
                 ]}
+                numberOfLines={2}
               >
-                {screen === 'product'
-                  ? titleTruncate(startCase(camelCase(item.name)), 40)
-                  : startCase(camelCase(item.name))}
+                {startCase(camelCase(item.name))}
               </Text>
               {item?.isLocked && (
                 <View style={[globalStyles.mL5]}>
@@ -256,8 +263,19 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 globalStyles.gap8,
               ]}
             >
-              {<ProductPrice price={item?.price || 0} />}
-
+              <View>
+                {showPriceText && (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      { color: colors['lightTheme'].textSecondary },
+                    ]}
+                  >
+                    {Strings.PRICE}
+                  </Text>
+                )}
+                <ProductPrice price={item?.price || 0} />
+              </View>
               {isAddToCart && (
                 <View
                   style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}
@@ -301,34 +319,41 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         globalStyles.borderRd8,
         globalStyles.mV4,
         globalStyles.flexRow,
-        globalStyles.borderWidth2,
+        needBorder && globalStyles.borderWidth2,
         {
           backgroundColor: colors['lightTheme'].secondary,
-          borderColor: isSelected
-            ? colors['lightTheme'].brandiesBlue
-            : colors['lightTheme'].secondary,
+          borderColor:
+            needBorder && isSelected
+              ? colors['lightTheme'].brandiesBlue
+              : colors['lightTheme'].secondary,
         },
       ]}
     >
-      <View style={[globalStyles.flexRow, globalStyles.pL8]}>
+      <View style={[globalStyles.pL10, globalStyles.pT12]}>
         {screen === 'product' && (
-          <Icon
-            type={'material-community'}
-            name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
-            color={
-              isSelected
-                ? colors['lightTheme'].brandiesBlue
-                : colors['lightTheme'].textSecondaryGRey
-            }
-            size={16}
-            style={[isShowImg ? globalStyles.mT12 : globalStyles.mT32]}
-          />
+          <View
+            style={[
+              globalStyles.posAbsolute,
+              { top: 10.5, left: 7.5, zIndex: 999 },
+            ]}
+          >
+            <Icon
+              type={'material-community'}
+              name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+              color={
+                isSelected
+                  ? colors['lightTheme'].brandiesBlue
+                  : colors['lightTheme'].textSecondaryGRey
+              }
+              size={20}
+            />
+          </View>
         )}
         {isShowImg && (
           <Image
             style={[
               styles.img,
-              globalStyles.borderRd4,
+              globalStyles.borderRd6,
               globalStyles.alignSelfCenter,
             ]}
             source={imgUrl}
@@ -336,7 +361,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           />
         )}
       </View>
-      <ProductsInfoCardData />
+      <View>
+        <ProductsInfoCardData />
+      </View>
     </TouchableOpacity>
   );
 };

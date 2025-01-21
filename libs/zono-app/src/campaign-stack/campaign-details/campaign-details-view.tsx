@@ -19,7 +19,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 interface CampaignDetailsViewProps {
-  campaignPublish: boolean;
+  campaignPublishAllowed: boolean;
   campaignDetails: {
     isLoading: boolean;
     data: CampaignDetailsDataState | null;
@@ -34,7 +34,7 @@ interface CampaignDetailsViewProps {
 }
 
 export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
-  campaignPublish,
+  campaignPublishAllowed,
   campaignDetails,
   isAdmin,
   onCampaignPublishPress,
@@ -127,22 +127,27 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
           campaignData={campaignDetails.data}
         />
 
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mT24,
-            globalStyles.mB12,
-            { color: colors['lightTheme'].secondaryBlack },
-          ]}
-        >
-          {Strings.CTWA}
-        </Text>
-        <CampaignMoreDataCard
-          campaignMoreData={CTWAData}
-          rowContainerStyle={globalStyles.mB8}
-          isLoading={campaignDetails.isLoading}
-        />
+        {campaignAdID && postId && (
+          <>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.mT24,
+                globalStyles.mB12,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >
+              {Strings.CTWA}
+            </Text>
+
+            <CampaignMoreDataCard
+              campaignMoreData={CTWAData}
+              rowContainerStyle={globalStyles.mB8}
+              isLoading={campaignDetails.isLoading}
+            />
+          </>
+        )}
 
         <Text
           style={[
@@ -175,25 +180,28 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
           isDisable
           needLeftIcon={false}
         />
-
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold10,
-            globalStyles.letterSpaceOneAndtwoTenth,
-            globalStyles.mT24,
-            globalStyles.mB12,
-            { color: colors['lightTheme'].secondaryBlack },
-          ]}
-        >
-          {Strings.SCHEDULE_PERIOD}
-        </Text>
-        <CampaignMoreDataCard
-          campaignMoreData={schedulePeriod}
-          isLoading={campaignDetails.isLoading}
-          isRowFormat={false}
-        />
+        {startDate && endDate && (
+          <>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.mT24,
+                globalStyles.mB12,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >
+              {Strings.SCHEDULE_PERIOD}
+            </Text>
+            <CampaignMoreDataCard
+              campaignMoreData={schedulePeriod}
+              isLoading={campaignDetails.isLoading}
+              isRowFormat={false}
+            />
+          </>
+        )}
       </ScrollView>
-      {campaignPublish && (
+      {campaignPublishAllowed && (
         <View
           style={[
             globalStyles.posAbsolute,
