@@ -77,7 +77,6 @@ export const useCatalogScreen = () => {
     show: false,
     message: '',
   });
-  const [listView, setListView] = useState<boolean>(true);
 
   const {
     callCartAPI,
@@ -109,14 +108,6 @@ export const useCatalogScreen = () => {
   const [addItemToSubmittedOrderAPI, addItemToSubmittedOrderAPIResponse] =
     useEditOrderMutation();
   const userCatalogueView = useAppSelector(getCatalogPreference);
-
-  const isInitialLoading = useMemo(() => {
-    return (
-      cartAPIResponse?.isLoading ||
-      cartSummaryAPIResponse?.isLoading ||
-      getConfigAPIResponse?.isUninitialized
-    );
-  }, [cartAPIResponse, cartSummaryAPIResponse, getConfigAPIResponse]);
 
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
@@ -339,11 +330,7 @@ export const useCatalogScreen = () => {
       });
     }
   };
-
-  const handleView = () => {
-    setListView((prev) => !prev);
-  };
-
+  
   const onSuccess = () => {
     let from = 'catalog';
     if (campaignId) from = 'campaign';
