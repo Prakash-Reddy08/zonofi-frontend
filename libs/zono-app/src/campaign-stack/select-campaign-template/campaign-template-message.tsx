@@ -38,15 +38,28 @@ export const CampaignTemplateMessageBody: React.FC<
 
           // Render TextInput for custom_message label
           if (matchingData?.label === 'custom_message') {
-            return (
-              <Text
-                key={index}
-                style={[styles.highlight, customStyles?.highlight]}
-                onPress={() => onMessagePartPress?.(part)}
-              >
-                {`${matchingData.value}`}
-              </Text>
-            );
+            if (matchingData.value !== 'Custom Message') {
+              return (
+                <Text
+                  key={index}
+                  style={[styles.highlight, customStyles?.highlight]}
+                  onPress={() => onMessagePartPress?.(part)}
+                >
+                  {`${matchingData.value}`}
+                </Text>
+              );
+            } else {
+              return (
+                <Text
+                  key={index}
+                  style={[styles.highlight, customStyles?.highlight]}
+                  onPress={() => onMessagePartPress?.(part)}
+                >
+                  {renderTextWithLinks(part)}
+                  {needInstruction && ` ${Strings.CLICK_ADD_TEXT} `}
+                </Text>
+              );
+            }
           }
 
           // Render the part if it has a label (excluding custom_message case)

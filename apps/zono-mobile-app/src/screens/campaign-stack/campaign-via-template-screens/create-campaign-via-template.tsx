@@ -238,6 +238,7 @@ export const CreateCampaignViaTemplate: React.FC<
       ...prevState,
       highlightedOptionsModal: true,
       selectedHighlightedKey: key,
+      customMessageModal: false,
     }));
   };
 
