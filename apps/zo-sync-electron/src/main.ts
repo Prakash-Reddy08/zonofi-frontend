@@ -1,10 +1,9 @@
-import * as path from 'path';
+import * as path from 'path'; 
 import SquirrelEvents from './app/events/squirrel.events';
 import ElectronEvents from './app/events/electron.events';
-import UpdateEvents from './app/events/update.events';
 import { app, BrowserWindow } from 'electron';
-import App from './app/app';
 import AutoLaunch from 'auto-launch';
+import App from './app/app';
 
 export default class Main {
   static initialize() {
@@ -31,28 +30,60 @@ export default class Main {
 
   static bootstrapApp() {
     App.main(app, BrowserWindow);
+    console.log('Application initialized');
 
     App.application.on('ready', () => {
-      App.application.on('window-all-closed', () => {
-        if (process.platform !== 'darwin') {
-          // Do nothing and keep the app running in the background
-        }
-      });
+        App.mainWindow.on('close', (event) => {
+            event.preventDefault();
+            App.mainWindow.hide();
+            console.log('App window closed. Starting background operations...');
+            Main.runBackgroundOperations();
+        });
 
-      App.application.on('activate', () => {
-        if (!App.mainWindow) {
-          App.main(app, BrowserWindow);
-        } else {
-          App.mainWindow.show();
-        }
-      });
+        App.application.on('window-all-closed', () => {
+            // console.log('All windows closed. App running in background.');
+        });
+
+        // Show the main window when app is activated
+        App.application.on('activate', () => {
+            if (App.mainWindow) {
+                App.mainWindow.show();
+                console.log('App window activated.');
+            } else {
+                App.main(app, BrowserWindow);
+            }
+        });
     });
-  }
+}
+
+static runBackgroundOperations() {
+    console.log('Background operations have started.');
+    
+    const executeBackgroundTasks = async () => {
+        while (true) {
+            try {
+                console.log('Executing background task...');
+                await Main.performBackgroundTask();
+            } catch (error) {
+                console.error('Error in background operations:', error);
+            }
+        }
+    };
+
+    executeBackgroundTasks().catch((error) => {
+        console.error('Failed to start continuous background tasks:', error);
+    });
+}
+
+static async performBackgroundTask() {
+    // console.log('Performing a background task...');
+    await new Promise((resolve) => setTimeout(resolve, 5000)); 
+    // console.log('Background task completed.');
+}
 
   static bootstrapAppEvents() {
     ElectronEvents.bootstrapElectronEvents();
 
-    // Initialize auto updater service
     if (!App.isDevelopmentMode()) {
       // UpdateEvents.initAutoUpdateService();
     }
@@ -61,7 +92,7 @@ export default class Main {
 
 // Handle setup events as quickly as possible
 Main.initialize();
-
+Main.runBackgroundOperations();
 // Enable auto-launch
 Main.setupAutoLaunch();
 
