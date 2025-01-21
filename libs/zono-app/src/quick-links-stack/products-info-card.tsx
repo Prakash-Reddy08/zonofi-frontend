@@ -58,7 +58,7 @@ interface ProductsInfoCardProps {
   cfaId?: string;
   isShowImg?: boolean;
   lineData?: POLineData;
-  reMapLineData?: POLinData;
+  reMapLineData?: POLineData;
   onAddDiscount?: (data: POLineData) => void;
   onRemoveDiscount?: (data: POLineData) => void;
 }
@@ -280,7 +280,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                     }
                     productCardType={type}
                     isRemap={isRemap}
-                    reMapLineData={reMapData}
+                    reMapLine={reMapLineData!}
                   />
                 </View>
               )}

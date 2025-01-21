@@ -202,7 +202,8 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           lines: [
             {
               productVariantId: product?.id,
-              poFileLineId: reMapLine?.,
+              // issue with reMapLine?.poFileId
+              poFileLineId: reMapLine?.poFileId,
               quantity: product?.minOrderQty,
               orderLineId: reMapLine?.orderLineId,
             },

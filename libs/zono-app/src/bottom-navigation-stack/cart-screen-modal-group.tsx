@@ -23,7 +23,7 @@ import {
 import _ from 'lodash';
 import moment from 'moment';
 import React, { Ref, forwardRef } from 'react';
-import { CheckoutModal } from '../cart-stack';
+import { CheckoutModal, ReplaceProductModal } from '../cart-stack';
 import { ZONOAPPROUTES } from '../constants';
 import { mapPoLineDataToComOrderDataLine } from '../helpers';
 import { AddOrderDiscountModal, OrderLineDetailModal } from '../order-stack';
@@ -59,6 +59,7 @@ export const CartScreenModalGroup = forwardRef(
     const searchModalRef = React.useRef<BottomSheetModal>(null);
     const orderLineDetailModalRef = React.useRef<BottomSheetModal>(null);
     const orderDiscountModalRef = React.useRef<BottomSheetModal>(null);
+    const replaceProductModalRef = React.useRef<BottomSheetModal>(null);
     // API hooks
     const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
     const [deleteManualOrder, manualOrderDeleteResponse] =
@@ -151,7 +152,7 @@ export const CartScreenModalGroup = forwardRef(
 
     const showReplaceProductModal = (data: POLineData) => {
       setselectedLine(mapPoLineDataToComOrderDataLine(data));
-      orderReplaceProductModalRef.current?.present();
+      replaceProductModalRef.current?.present();
     };
 
     React.useImperativeHandle(ref, () => ({
@@ -366,7 +367,7 @@ export const CartScreenModalGroup = forwardRef(
           data={selectedLine!}
         />
         <ReplaceProductModal
-          ref={orderReplaceProductModalRef}
+          ref={replaceProductModalRef}
           data={selectedLine!}
         />
       </React.Fragment>
