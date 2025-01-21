@@ -17,4 +17,4 @@ export * from './create-dispatch-note/create-dispatch-note';
 export * from './view-issue-thread/chat-action-view-issue-thread';
 export * from './chat-action-message-info-drawer/chat-action-message-info-drawer';
 export * from './view-campaign/chat-action-view-campaign-drawer';
-export * from './campaign-create-order/campaign-create-order';
+export * from './chat-action-create-order/chat-action-create-order';

@@ -3,14 +3,14 @@ import { ZoButton } from '@zonofi/zo-components';
 import { getFormattedAmount } from '@zonofi/common';
 import { cartSummary } from '@zonofi/seller-rtk-store';
 
-interface CampaignCreateOrderFooterProps {
+interface ChatActionCreateOrderFooterProps {
   orderSummary: cartSummary;
   onCheckout: () => void;
   isCheckingOut: boolean;
 }
 
-export const CampaignCreateOrderFooter: React.FC<
-  CampaignCreateOrderFooterProps
+export const ChatActionCreateOrderFooter: React.FC<
+  ChatActionCreateOrderFooterProps
 > = ({ orderSummary, onCheckout, isCheckingOut }) => {
   return (
     <div className="footer-container primary-font-regular">

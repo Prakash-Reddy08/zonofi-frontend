@@ -2,7 +2,7 @@ import { NewSwitchTabs, Theme, ThemeContext } from '@zonofi/shared';
 import React from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 
-export const CampaignCreateOrderHeader: React.FC<any> = ({
+export const ChatActionCreateOrderHeader: React.FC<any> = ({
   tabs,
   tab,
   setTab,

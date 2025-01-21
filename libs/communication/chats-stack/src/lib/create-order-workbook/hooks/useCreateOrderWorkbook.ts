@@ -397,7 +397,6 @@ export const useCreateOrderWorkbook = (refreshCart: boolean) => {
     }
   }, [cartAPIResponse]);
 
-
   console.log('dataRows: ', dataRows);
 
   return {
