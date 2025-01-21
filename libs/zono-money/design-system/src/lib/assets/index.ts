@@ -117,6 +117,8 @@ import CartIconWhite from './svgs/cart-icon-white.svg';
 import ViewToggleDisabled from './svgs/title-view-disabled.svg';
 import EmptySearch from './svgs/empty-search.svg';
 import EmptyCart from './svgs/empty-cart.svg';
+import CloseIconBlack from './svgs/close-icon-black.svg';
+import VideoPlayIcon from './svgs/video-play.svg';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -230,6 +232,8 @@ export const SVGS = {
   ChantIconBlack,
   CartIconWhite,
   ViewToggleDisabled,
+  CloseIconBlack,
+  VideoPlayIcon,
 };
 
 export const PNGS = {
