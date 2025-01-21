@@ -49,7 +49,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     quantityMap,
     setQuantityMap,
     openProductDetails,
-  } = useOrderDetailsList(orderDetails, isCart);
+  } = useOrderDetailsList(orderDetails, isCart, showImage);
 
   console.log('quantityMap: ', quantityMap);
 
