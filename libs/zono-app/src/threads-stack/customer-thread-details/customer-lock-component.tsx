@@ -29,7 +29,7 @@ export const CustomerLockComponent: React.FC = () => {
 
   const fetchCustomerStatusApi = () => {
     fetchCustomerStatus({
-      workspaceId: customerId,
+      workspaceId: String(customerId),
       isActive: !isLockedCustomer,
     }).unwrap();
   };

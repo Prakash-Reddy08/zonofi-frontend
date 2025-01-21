@@ -1,18 +1,30 @@
-import { renderTextWithLinks } from '@zonofi/chats-native';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, TextStyle } from 'react-native';
 import { Text } from '../../common';
+import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
+import { renderTextWithLinks } from '@zonofi/chats-native';
+import { getBodyPartKeysData, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface CampaignTemplateMessageBodyProps {
   text: string;
+  customStyles?: {
+    regular: TextStyle;
+    highlight: TextStyle;
+  };
+  needInstruction?: boolean;
+  onMessagePartPress?: (key: string) => void;
 }
+
 export const CampaignTemplateMessageBody: React.FC<
   CampaignTemplateMessageBodyProps
-> = ({ text }) => {
+> = ({ text, customStyles, needInstruction = false, onMessagePartPress }) => {
+  const bodyPartKeysData: { key: string; label: string; value: string }[] =
+    useAppSelector(getBodyPartKeysData) ?? [];
+
   if (text.length === 0) return null;
+
   // Remove asterisks
   const cleanedText = text.replace(/\*/g, '');
-
   // Split text into parts (normal text and highlighted text)
   const parts: string[] = cleanedText.split(/(\{\{.*?\}\})/);
 
@@ -20,14 +32,63 @@ export const CampaignTemplateMessageBody: React.FC<
     <Text style={[styles.body]}>
       {parts.map((part, index) => {
         if (part.startsWith('{{') && part.endsWith('}}')) {
+          const matchingData = bodyPartKeysData?.find(
+            (data) => data.key === part
+          );
+
+          // Render TextInput for custom_message label
+          if (matchingData?.label === 'custom_message') {
+            if (matchingData.value !== 'Custom Message') {
+              return (
+                <Text
+                  key={index}
+                  style={[styles.highlight, customStyles?.highlight]}
+                  onPress={() => onMessagePartPress?.(part)}
+                >
+                  {`${matchingData.value}`}
+                </Text>
+              );
+            } else {
+              return (
+                <Text
+                  key={index}
+                  style={[styles.highlight, customStyles?.highlight]}
+                  onPress={() => onMessagePartPress?.(part)}
+                >
+                  {renderTextWithLinks(part)}
+                  {needInstruction && ` ${Strings.CLICK_ADD_TEXT} `}
+                </Text>
+              );
+            }
+          }
+
+          // Render the part if it has a label (excluding custom_message case)
+          if (matchingData?.label) {
+            return (
+              <Text
+                key={index}
+                style={[styles.highlight, customStyles?.highlight]}
+                onPress={() => onMessagePartPress?.(part)}
+              >
+                {`{[${matchingData.label}]}`}
+              </Text>
+            );
+          }
+
+          // Default rendering if no label
           return (
-            <Text key={index} style={styles.highlight}>
+            <Text
+              key={index}
+              style={[styles.highlight, customStyles?.highlight]}
+              onPress={() => onMessagePartPress?.(part)}
+            >
               {renderTextWithLinks(part)}
+              {needInstruction && ` ${Strings.CLICK_ADD_TEXT} `}
             </Text>
           );
         } else {
           return (
-            <Text key={index} style={styles.regular}>
+            <Text key={index} style={[styles.regular, customStyles?.regular]}>
               {renderTextWithLinks(part)}
             </Text>
           );
