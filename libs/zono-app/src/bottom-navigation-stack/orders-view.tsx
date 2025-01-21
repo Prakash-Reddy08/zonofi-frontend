@@ -239,12 +239,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const renderItem = React.useCallback(
     ({ item }: { item: OrderData }) => {
       return (
-        <LatestOrderCard
-          orderItem={item}
-          onPress={navigateToOrderDetails}
-          isLatest={false}
-          containerStyles={[globalStyles.pV12, globalStyles.mV4]}
-        />
+        <LatestOrderCard orderItem={item} onPress={navigate} isLatest={false} />
       );
     },
     [navigateToOrderDetails]
@@ -253,8 +248,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   return pageNo === 1 && config?.loading ? (
     <ListShimmerLoader
       paddingTop={paddingTop}
-      height={ACTUAL_HEIGHT * 0.1}
-      width={ACTUAL_WIDTH * 0.9}
+      height={ACTUAL_HEIGHT * 0.19}
+      width={ACTUAL_WIDTH * 0.94}
+      shimmerStyle={[globalStyles.mV6]}
     />
   ) : (
     <React.Fragment>

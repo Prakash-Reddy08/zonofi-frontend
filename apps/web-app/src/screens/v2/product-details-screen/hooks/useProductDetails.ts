@@ -38,6 +38,7 @@ export const useProductDetails = () => {
   const [searchParams] = useSearchParams();
   const fromSource = searchParams.get('source');
   const sourceOrderId = searchParams.get('orderId');
+  const hideImages = searchParams.get('hImg') === 'true';
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
@@ -303,5 +304,6 @@ export const useProductDetails = () => {
     hidePrice,
     addedToCart,
     isMoqError,
+    hideImages,
   };
 };

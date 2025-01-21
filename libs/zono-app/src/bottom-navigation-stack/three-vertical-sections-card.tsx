@@ -1,7 +1,9 @@
+import { TrackEventType } from '@zonofi/seller-rtk-store';
+import _, { isUndefined } from 'lodash';
 import React from 'react';
-import { Pressable, StyleProp, ViewStyle } from 'react-native';
+import { StyleProp, ViewStyle } from 'react-native';
+import { TouchableEvent } from '../common';
 import { colors, globalStyles } from '../styles';
-import _ from 'lodash';
 
 interface ThreeVerticalSectionsCardProps {
   firstSection: React.ReactNode;
@@ -13,6 +15,7 @@ interface ThreeVerticalSectionsCardProps {
   containerStyles?: StyleProp<ViewStyle>;
   isShowDefaultContainerStyle?: boolean;
   showShadow?: boolean;
+  eventType?: TrackEventType;
 }
 
 export const ThreeVerticalSectionsCard: React.FC<
@@ -23,15 +26,16 @@ export const ThreeVerticalSectionsCard: React.FC<
   thirdSection,
   onPress,
   disabled = false,
-  border = false,
   containerStyles,
   isShowDefaultContainerStyle = true,
-  showShadow = false,
+  eventType,
 }) => {
   return (
-    <Pressable
-      disabled={disabled ? disabled : _.isUndefined(onPress)}
+    <TouchableEvent
+      activeOpacity={0.8}
+      disabled={disabled ? disabled : isUndefined(onPress)}
       onPress={onPress}
+      eventType={eventType}
       style={[
         isShowDefaultContainerStyle && globalStyles.pH12,
         isShowDefaultContainerStyle && globalStyles.pV16,
@@ -46,6 +50,6 @@ export const ThreeVerticalSectionsCard: React.FC<
       {firstSection}
       {secondSection}
       {thirdSection && thirdSection}
-    </Pressable>
+    </TouchableEvent>
   );
 };

@@ -37,6 +37,25 @@ export const Synchistory: React.FC = () => {
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
 
+    useEffect(() => {
+      // @ts-ignore
+      if (window.electron) {
+        console.log('window.electron is available');
+        console.log('electron called ', Math.random());
+        // @ts-ignore
+        window.electron.onSyncNow(syncNow);
+      } else {
+        console.error('window.electron is not available!');
+      }
+      return () => {
+        // @ts-ignore
+        if (window.electron) {
+          // @ts-ignore
+          window.electron.removeSyncDataListenerSyncNow(syncNow);
+        }
+      };
+    }, []);  
+
   useEffect(() => {
     const updateOnlineStatus = () => {
       setIsOnline(navigator.onLine);
