@@ -104,10 +104,6 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
           isLoading={fetchLatestOrderResponse?.isLoading}
           onLatestPress={navigateToOrders}
           onPress={navigateToOrderDetails}
-          containerStyles={[
-            globalStyles.borderRd16,
-            { borderWidth: 0, borderColor: 'transparent' },
-          ]}
         />
         <LatestInvoiceCard
           invoiceItem={latestInvoice}

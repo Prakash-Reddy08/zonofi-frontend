@@ -494,8 +494,6 @@ export const useOrderDetailsScreen = () => {
     }
   }, [cartAPIResponse, cartSummaryAPIResponse]);
 
-  console.log('orderDetails: ', orderDetails);
-
   return {
     orderDetails,
     setOrderDetails,

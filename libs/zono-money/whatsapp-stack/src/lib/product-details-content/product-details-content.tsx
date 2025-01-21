@@ -22,10 +22,12 @@ interface ProductDetailsContentProps {
     productVariantId: number;
   };
   hidePrice: boolean;
+  hideImages: boolean;
 }
 export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
   productDetails,
   hidePrice,
+  hideImages,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -43,13 +45,16 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
       Number(productDetails.details.ptr) > 1,
     [productDetails]
   );
-  console.log('ptrP', productDetails.details.ptr);
   const toggleReadMore = () => {
     setIsExpanded(!isExpanded);
   };
   return (
-    <div className="product-details-content">
-      <div className="product-details-content-info">
+    <div className={'product-details-content'}>
+      <div
+        className={`product-details-content-info ${
+          hideImages ? 'append-margin' : ''
+        }`}
+      >
         <div className="product-title-description">
           <div className="product-header">
             <div className="product-details-categories">
