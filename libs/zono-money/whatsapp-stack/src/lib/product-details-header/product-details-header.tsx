@@ -37,7 +37,7 @@ export const ProductDetailsHeader: React.FC<ProductDetailsHeaderProps> = ({
         </div>
       </div>
       <div className="right-content">
-        {fromCart !== 'true' && !params?.get('hideAddToCart') && (
+        {params?.get('hideAddToCart') !== 'true' && (
           <CartIcon
             itemsCount={totalCartItems}
             onCartClick={() => {
