@@ -382,6 +382,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             { toggleColumn: 'sellingPrice', isVisible: true },
             { toggleColumn: 'newBuyingPrice', isVisible: false },
             { toggleColumn: 'newSellingPrice', isVisible: false },
+            { toggleColumn: 'marginPrice', isVisible: true }
           ],
         })
       );
