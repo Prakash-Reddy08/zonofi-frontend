@@ -183,6 +183,7 @@ import OrderIcon from './svgs/orders-icon.svg';
 import orderTagIcon from './svgs/orderTag-icon.svg';
 import { ReactComponent as TagIcon } from './svgs/orderTag-icon.svg';
 import iconInfo from './svgs/icon-info.svg';
+import Rupee from './svgs/rupee.svg';
 
 import { ReactComponent as CloseCross } from './svgs/close.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
@@ -631,4 +632,5 @@ export const SHARED_SVGS = {
   DefaultCheckboxNew,
   CheckedCheckboxNew,
   NeutralCheckboxNew,
+  Rupee
 };

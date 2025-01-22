@@ -7,20 +7,13 @@ import {
   ZoTimePicker,
 } from '@zonofi/zo-components';
 import {
-  InputText,
   SHARED_SVGS,
   ThemeContext,
   colors,
   globalStyles,
 } from '@zonofi/shared';
 import {
-  MenuItem,
-  OutlinedInput,
   Radio,
-  Select,
-  TextField,
-  Box,
-  Menu,
 } from '@mui/material';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { fileData } from '../hooks/useCreateCampaign';
@@ -28,7 +21,6 @@ import _ from 'lodash';
 import './image-upload-modal-content.scss';
 import Switch from 'react-js-switch';
 import { CampaignActionType, CampaignMessage } from '@zonofi/seller-rtk-store';
-import { convertCamelCaseToRegularCase } from '@zonofi/common';
 import { CampaignTemplateDropDown } from './campaign-template-dropdown';
 
 interface CampaignFormProps {
