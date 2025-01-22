@@ -1,8 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import dayjs from 'dayjs';
+import React from 'react';
 import { PaymentDetails } from './hooks/chat-action-accept-payment';
 
 import {
@@ -12,21 +8,14 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import {
-  Autocomplete,
-  InputAdornment,
   Skeleton,
-  TextField,
 } from '@mui/material';
 import { COMMS_SVGS } from '../../../assets';
-import moment from 'moment';
 import {
-  getFormattedAmount,
   FileUploadOutput,
-  ChatActionType,
 } from '@zonofi/common';
 import { PaymentModeEnum } from '@zonofi/seller-rtk-store';
 import GetString from '../create-dispatch-note/components/getString';
-import { borderColor } from '@mui/system';
 import { ZoDateTimePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import _ from 'lodash';
 
