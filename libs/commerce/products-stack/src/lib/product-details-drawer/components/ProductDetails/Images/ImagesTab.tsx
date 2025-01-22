@@ -22,6 +22,7 @@ import {
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import { getDocumentAsync } from '@zonofi/shared';
 import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
+import { Toast } from '@zonofi/seller-design-system';
 
 interface ProductImagesProps {
   images: any[];
@@ -49,6 +50,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 
   const showEmptyState =
     data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
+
+
+  const [toastMsg, setToastMsg] = useState<boolean>(false);
 
   const [mediaItems] = useState<MediaItem[]>([
     {
@@ -358,6 +362,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         sequenceNo: reuploadSequenceNo,
       });
     }
+    if (getPresignedUrlRespnse?.isError) {
+      setToastMsg(true);
+    }
   }, [getPresignedUrlRespnse]);
 
   const emptyStateRender = () => {
@@ -397,6 +404,15 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button> */}
             </div>
           )}
+          {toastMsg &&
+            <p
+              style={{
+                color: 'red',
+                fontSize: '10px'
+              }}
+            ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
+
+          }
         </div>
       </div>
     );
@@ -556,6 +572,15 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button>
             </div>
           )}
+          {toastMsg &&
+            <p
+              style={{
+                color: 'red',
+                fontSize: '12px'
+              }}
+            ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
+
+          }
         </div>
       </div>
     );
