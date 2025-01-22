@@ -12,11 +12,14 @@ import {
   CampaignDetails,
   PublishStatus,
   dispatch,
+  getCurrentChannelId,
   updateChatActionDrawer,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { ChatActionType } from '@zonofi/common';
+import { CustomerSegmentDrawer } from '@zonofi/seller-design-system';
 
 interface CampaignDetailsHeaderProps {
   campaginDetails: {
@@ -35,13 +38,26 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   showClose = false,
 }) => {
   const navigate = useNavigate();
-  const { actionButtonOptions, openAction, getColor, setOpenAction } =
-    useHeader({
-      onPublish,
-      isPublished: campaginDetails?.data?.status
-        ? campaginDetails?.data?.status === PublishStatus?.PUBLISHED
-        : false,
-    });
+  const {
+    actionButtonOptions,
+    openAction,
+    getColor,
+    setOpenAction,
+    segmentDrawerType,
+    setSegmentDrawerType,
+  } = useHeader({
+    onPublish,
+    isPublished: campaginDetails?.data?.status
+      ? campaginDetails?.data?.status === PublishStatus?.PUBLISHED
+      : false,
+  });
+
+  const channelId = useAppSelector(getCurrentChannelId);
+  const customerIdObj = [{ id: channelId }];
+
+  function refreshCustomerScreen(): void {
+    throw new Error('Function not implemented.');
+  }
 
   return (
     <div className="view-campaign-detail-header">
@@ -148,6 +164,15 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
               />
             ))}
           </div>
+        )}
+        {segmentDrawerType && (
+          <CustomerSegmentDrawer
+            isOpen={segmentDrawerType !== null}
+            onClose={() => setSegmentDrawerType(null)}
+            type={segmentDrawerType}
+            selectedCustomers={customerIdObj}
+            refreshCustomerScreen={refreshCustomerScreen}
+          />
         )}
         {showClose && (
           <div className="pn-header__right">
