@@ -68,11 +68,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                     ? getModifiedImageUrl(item?.productImage)
                     : SVGS.DefaultProduct
                 }
-                className="line-item-default-img"
-                style={{
-                  width: 65,
-                  height: 65,
-                }}
+                className="order-details-line-item-default-img"
                 alt=""
                 onClick={() => openProductDetails(item?.productVariantId)}
                 onError={(e) => {
