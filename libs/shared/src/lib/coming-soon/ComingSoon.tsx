@@ -25,7 +25,7 @@ export function ComingSoon(props: IComingSoonProps) {
       <div>
         {' '}
         <img
-          src={SHARED_SVGS.brandLogo}
+          src={SHARED_SVGS.ZotokLogo}
           style={{ height: 'auto', width: '10vw' }}
         />
       </div>

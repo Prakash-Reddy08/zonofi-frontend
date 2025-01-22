@@ -803,7 +803,10 @@ export const useGetTemplateFromData = (
       entityId: msgData?.id || message?.campaignId,
     },
     download_invoice: envelope,
-    accept_payment: envelope,
+    accept_payment: {
+      customerId: msgCustomerId,
+      entityId: msgData?.paymentTransactionId,
+    },
     reject_payment: envelope,
     review_invoice: {
       customerId: msgCustomerId,

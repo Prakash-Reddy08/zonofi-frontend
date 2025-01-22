@@ -315,7 +315,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
       heading: 'Accept Payment',
       content:
         'Are you sure, you want to confirm payment? This action cannot be undone.',
-      buttonText: 'Review and Accept Payment',
+      buttonText: 'Accept Payment',
       onPress: () => onPaymentAction('confirm', 'Confirm Payment'),
     },
     reject_payment: {
