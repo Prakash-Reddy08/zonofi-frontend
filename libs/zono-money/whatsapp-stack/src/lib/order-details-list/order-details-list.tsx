@@ -3,9 +3,10 @@ import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import {
   OrderData,
   OrderDataLine,
+  OrderStatusEnum,
   useAppSelector,
 } from '@zonofi/zono-money-helpers';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useOrderDetailsList } from './useOrderDetailsList';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
 
@@ -51,7 +52,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     openProductDetails,
     hidePrice,
   } = useOrderDetailsList(orderDetails, isCart, showImage);
-
+  const showPrices = useMemo(
+    () =>
+      [
+        OrderStatusEnum.DRAFT,
+        OrderStatusEnum.ADDING_ITEMS,
+        OrderStatusEnum.ORDER_CREATED,
+      ].includes(orderDetails?.status as any)
+        ? showPrice
+        : true,
+    [orderDetails, showPrice]
+  );
   console.log('quantityMap: ', quantityMap);
 
   return orderDetails?.lines?.map((item, index) => {
@@ -85,7 +96,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             )}
             <div className="order-details-line-item-container-info">
               <span className=" font-primary-semibold">{item?.title}</span>
-              {showPrice && (
+              {showPrices && (
                 <span className=" font-primary-semibold">
                   {showStrikeThroughPrice ? (
                     <div className="order-details-list-item-info-price-container">
@@ -208,7 +219,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               ) : (
                 <></>
               )}
-              {!hidePrice && getFormattedAmount(item?.discountedTotal)}
+              {showPrices && getFormattedAmount(item?.discountedTotal)}
             </span>
           </div>
         </div>
