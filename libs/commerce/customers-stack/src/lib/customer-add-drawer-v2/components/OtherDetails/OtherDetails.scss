@@ -95,6 +95,7 @@ $font-family: 'Segoe-UI', sans-serif;
 
   .form-field {
     margin-bottom: 4px;
+
     .character-count {
       font-size: 12px;
       color: #6b7280;
@@ -102,6 +103,7 @@ $font-family: 'Segoe-UI', sans-serif;
       position: absolute;
       right: 12px;
     }
+
     label {
       display: block;
       font-size: 12px;
@@ -183,11 +185,11 @@ $font-family: 'Segoe-UI', sans-serif;
     }
   }
 
-  .organize-product,
-  .pricing-tax,
-  .base-unit,
-  .shipping-size,
-  .customer-attributes {
+  .segments-routes,
+  .team-member,
+  .address,
+  .license-details,
+  .credit-settings {
     padding: 16px;
     border-radius: 12px;
     margin: 0px 16px 8px 16px;
@@ -204,6 +206,7 @@ $font-family: 'Segoe-UI', sans-serif;
         display: flex;
 
         .input-wrapper {
+
           input,
           select {
             width: 100%;
@@ -213,14 +216,14 @@ $font-family: 'Segoe-UI', sans-serif;
     }
   }
 
-  .shipping-size {
+  .license-details {
     .form-row {
       justify-content: flex-start;
       gap: 2rem;
     }
   }
 
-  .organize-product {
+  .segments-routes {
     .form-field:not(.form-row .form-field) {
       select {
         width: 100%;
@@ -250,7 +253,7 @@ $font-family: 'Segoe-UI', sans-serif;
   }
 }
 
-.customer-attributes {
+.credit-settings {
   .input-wrapper {
     position: relative;
     display: flex;
@@ -297,7 +300,8 @@ $font-family: 'Segoe-UI', sans-serif;
     top: 0;
     background: white;
     z-index: 10;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 0px solid #e5e7eb;
+    padding-bottom: 0;
   }
 
   .form-content.scrollable {
@@ -343,6 +347,7 @@ $font-family: 'Segoe-UI', sans-serif;
     }
   }
 }
+
 $primary-color: #0284c7;
 $error-color: #ef4444;
 $border-color: #e5e7eb;
@@ -400,6 +405,7 @@ $font-family: 'Segoe-UI', sans-serif;
       }
     }
   }
+
   .back-button-addNewProduct {
     padding: 0;
     color: #32a7e8;
@@ -529,13 +535,14 @@ $font-family: 'Segoe-UI', sans-serif;
     }
   }
 
-  .organize-product,
-  .pricing-tax,
-  .base-unit .customer-attributes {
+  .segments-routes,
+  .team-member,
+  .address .credit-settings {
     padding: 16px;
     border-radius: 12px;
     margin: 0px 16px 8px 16px;
     background-color: white;
+
     .form-row {
       display: flex;
 
@@ -548,6 +555,7 @@ $font-family: 'Segoe-UI', sans-serif;
         display: flex;
 
         .input-wrapper {
+
           input,
           select {
             width: 100%;
@@ -557,14 +565,14 @@ $font-family: 'Segoe-UI', sans-serif;
     }
   }
 
-  .shipping-size {
+  .license-details {
     .form-row {
       justify-content: flex-start;
       gap: 16px;
     }
   }
 
-  .organize-product {
+  .segments-routes {
     .form-field:not(.form-row .form-field) {
       select {
         width: 100%;
@@ -594,7 +602,7 @@ $font-family: 'Segoe-UI', sans-serif;
   }
 }
 
-.customer-attributes {
+.credit-settings {
   .input-wrapper {
     position: relative;
     display: flex;
@@ -695,7 +703,8 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 input[type='number'] {
-  -moz-appearance: textfield; /* Firefox */
+  -moz-appearance: textfield;
+  /* Firefox */
 }
 
 .form-content .form-field input,
@@ -709,6 +718,7 @@ input[type='number'] {
   font-size: 0;
   font-family: 'Segoe-UI';
 }
+
 .form-content .form-field input:focus,
 .form-content .form-field select:focus,
 .form-content .form-field option:focus {
@@ -716,6 +726,7 @@ input[type='number'] {
   border-color: inherit;
   box-shadow: none;
 }
+
 .form-content .form-field .input-wrapper.zoinputIcon button.info-button {
   top: 70%;
   transform: translateY(-70%);
@@ -724,32 +735,34 @@ input[type='number'] {
   background: none;
   color: #999;
 }
+
 .form-content .form-field .input-wrapper.zoinputIcon button.info-button:hover {
   background: #e8f4fa;
 }
-.other-details-container .form-content .organize-product,
-.other-details-container .form-content .pricing-tax,
-.other-details-container .form-content .base-unit,
+
+.other-details-container .form-content .segments-routes,
+.other-details-container .form-content .team-member,
+.other-details-container .form-content .address,
 .other-details-container .form-content .product-attributes,
-.other-details-container .form-content .shipping-size {
+.other-details-container .form-content .license-details {
   padding: 16px 16px 2px;
 }
-.zo-select-container
-  .css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root
-  .MuiSelect-select {
+
+.zo-select-container .css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root .MuiSelect-select {
   color: #454545;
   font-family: 'Segoe-UI';
   padding-top: 10px;
   padding-bottom: 10px;
 }
-.css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused
-  .MuiOutlinedInput-notchedOutline
-  .MuiSelect-select {
+
+.css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused .MuiOutlinedInput-notchedOutline .MuiSelect-select {
   color: #000;
 }
+
 .zo-select-container .css-1d3z3hw-MuiOutlinedInput-notchedOutline {
   border-color: #d9d9d9;
 }
+
 .zo-select-container .Mui-focused .MuiOutlinedInput-notchedOutline {
   border-color: #32a7e8 !important;
   border-width: 1px !important;
@@ -778,3 +791,51 @@ input[type='number'] {
 //   fieldset.MuiOutlinedInput-notchedOutline.css-1d3z3hw-MuiOutlinedInput-notchedOutline:hover {
 //   border: 1px solid #000;
 // }
+
+.MuiTabs-root.css-1ujnqem-MuiTabs-root {
+  padding: 0;
+  margin: 0 16px;
+
+  .css-1h9z7r5-MuiButtonBase-root-MuiTab-root {
+    width: 50%;
+    max-width: inherit;
+    min-width: inherit;
+    box-sizing: border-box;
+    font-family: "Segoe-UI", sans-serif;
+    font-size: 14px;
+    color: #454545;
+    font-weight: 600;
+    text-transform: inherit;
+  }
+
+  .css-1h9z7r5-MuiButtonBase-root-MuiTab-root.Mui-selected {
+    color: #32A7E8;
+  }
+
+  .css-1aquho2-MuiTabs-indicator {
+    height: 3px;
+    background-color: #32A7E8;
+  }
+}
+
+.cfa_division {
+  padding: 0;
+  margin: 0;
+  background-color: rgb(236, 242, 247);
+  height: 100vh;
+  section {
+    margin: 16px;
+    background: #fff;
+    padding: 16px;
+    box-sizing: border-box;
+    border-radius: 12px;
+  }
+
+}
+
+.css-j204z7-MuiFormControlLabel-root .MuiFormControlLabel-label {
+	font-family: "Segoe-UI", sans-serif;
+	font-size: 12px;
+	color: #000;
+  margin-left: 8px;
+}
