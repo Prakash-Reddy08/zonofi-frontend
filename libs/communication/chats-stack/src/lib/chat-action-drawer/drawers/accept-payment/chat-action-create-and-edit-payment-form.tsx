@@ -168,7 +168,7 @@ const getContent = (title: string, value: any) => {
       }}
     >
       <GetString text={title} fontColor="#8C8C8C" fontSize="12px" />
-      <GetString text={value} fontSize="14px"  style={{marginTop: 0}} />
+      <GetString text={value} fontSize="14px" style={{ marginTop: 0 }} />
     </div>
   );
 };
@@ -266,7 +266,7 @@ export const ChatActionCreateAndEditPaymentForm: React.FC<{
               backgroundColor: '#DCF0FB',
               border: '1px dashed #56B6EC',
               borderRadius: 4,
-              marginTop: 10,
+              marginTop: 2,
               marginRight: 10,
               cursor: 'pointer',
               marginBottom: 25,
@@ -309,22 +309,28 @@ export const ChatActionCreateAndEditPaymentForm: React.FC<{
           boxShadow: '0px 0px 4px #0000001A',
           padding: 12,
           backgroundColor: 'white',
-          marginTop: 2,
+          marginTop: 10,
         }}
       >
-        <GetString
-          text="Payment Details"
-          fontSize="14px"
-          fontStyle="semibold"
-        />
-        {isPaymentEdit && (
+        <div
+          style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
+        >
           <GetString
-            text="The information below will be auto-filled after uploading the payment proof. 
-You can also edit it manually if needed."
-            fontSize="12px"
-            fontColor={'#8C8C8C'}
+            text="Payment Details"
+            fontSize="14px"
+            fontStyle="semibold"
           />
-        )}
+          {isPaymentEdit && (
+            <GetString
+              text="The information below will be auto-filled after uploading the payment proof. 
+You can also edit it manually if needed."
+              fontSize="12px"
+              fontColor={'#8C8C8C'}
+              style={{marginTop: 0}}
+            />
+          )}
+        </div>
+
         <div
           style={{
             display: 'flex',
@@ -390,30 +396,34 @@ You can also edit it manually if needed."
                 singleSelect={true}
                 required={true}
                 disabled={false}
+                customInputStyle={{ marginBottom: '16px' }}
               />
               <div
                 style={{
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
+                  ...globalStyles.mB16,
                 }}
               >
-                <ZoDateTimePicker
-                  title={'Payment Date and Time'}
-                  label={''}
-                  error={false}
-                  onChange={(val) => {
-                    onChange('startDate', val);
-                  }}
-                  value={paymentDetails?.paymentDate ?? ''}
-                  placeholder="Select"
-                  endAdornment={getImageIcon(
-                    SHARED_SVGS.CalendarIcon,
-                    '0px',
-                    '15px'
-                  )}
-                  inputFieldProps={{ padding: '8px 10px' }}
-                  dateFeildStyleProps={{ padding: '8px 10px' }}
-                />
+                <div style={{ ...globalStyles.mR10, width: '95%' }}>
+                  <ZoDateTimePicker
+                    title={'Payment Date and Time'}
+                    label={''}
+                    error={false}
+                    onChange={(val) => {
+                      onChange('startDate', val);
+                    }}
+                    value={paymentDetails?.paymentDate ?? ''}
+                    placeholder="Select"
+                    endAdornment={getImageIcon(
+                      SHARED_SVGS.CalendarIcon,
+                      '0px',
+                      '15px'
+                    )}
+                    inputFieldProps={{ padding: '8px 10px' }}
+                    dateFeildStyleProps={{ padding: '8px 10px' }}
+                  />
+                </div>
 
                 <ZoInputText
                   name="Payment Amount"
@@ -435,7 +445,7 @@ You can also edit it manually if needed."
                     >
                       <img
                         src={SHARED_SVGS.Rupee}
-                        style={{ width: 20, height: 20, ...globalStyles.mR4 }}
+                        style={{ width: 20, height: 13, ...globalStyles.mR4 }}
                       />
                       <div
                         style={{
@@ -451,53 +461,59 @@ You can also edit it manually if needed."
                   onBlur={() => {}}
                 />
               </div>
-
-              <ZoInputText
-                name="Bank Transaction ID"
-                title="Bank Transaction ID"
-                value={paymentDetails?.paymentMode}
-                inputFieldProps={{
-                  name: 'Bank Transaction ID',
-                  value: paymentDetails?.bankTransactionId,
-                  onChange: (e) =>
-                    onChange('bankTransactionId', e.target.value),
-                  type: 'text',
-                }}
-                placeholder="Enter"
-                required={true}
-                onFocus={() => {}}
-                onBlur={() => {}}
-              />
-              <ZoInputText
-                name="UPI ID"
-                title="UPI ID"
-                value={paymentDetails?.paymentMode}
-                inputFieldProps={{
-                  name: 'UPI ID',
-                  value: paymentDetails?.upiId,
-                  onChange: (e) => onChange('upiId', e.target.value),
-                  type: 'text',
-                }}
-                placeholder="Enter"
-                required={true}
-                onFocus={() => {}}
-                onBlur={() => {}}
-              />
-              <ZoInputText
-                name="UPI Transaction ID"
-                title="UPI Transaction ID"
-                value={paymentDetails?.paymentMode}
-                inputFieldProps={{
-                  name: 'UPI Transaction ID',
-                  value: paymentDetails?.upiTransactionId,
-                  onChange: (e) => onChange('upiTransactionId', e.target.value),
-                  type: 'text',
-                }}
-                placeholder="Enter"
-                required={true}
-                onFocus={() => {}}
-                onBlur={() => {}}
-              />
+              <div style={{ ...globalStyles.mB16 }}>
+                <ZoInputText
+                  name="Bank Transaction ID"
+                  title="Bank Transaction ID"
+                  value={paymentDetails?.paymentMode}
+                  inputFieldProps={{
+                    name: 'Bank Transaction ID',
+                    value: paymentDetails?.bankTransactionId,
+                    onChange: (e) =>
+                      onChange('bankTransactionId', e.target.value),
+                    type: 'text',
+                  }}
+                  placeholder="Enter"
+                  required={true}
+                  onFocus={() => {}}
+                  onBlur={() => {}}
+                />
+              </div>
+              <div style={{ ...globalStyles.mB16 }}>
+                <ZoInputText
+                  name="UPI ID"
+                  title="UPI ID"
+                  value={paymentDetails?.paymentMode}
+                  inputFieldProps={{
+                    name: 'UPI ID',
+                    value: paymentDetails?.upiId,
+                    onChange: (e) => onChange('upiId', e.target.value),
+                    type: 'text',
+                  }}
+                  placeholder="Enter"
+                  required={true}
+                  onFocus={() => {}}
+                  onBlur={() => {}}
+                />
+              </div>
+              <div style={{ ...globalStyles.mB16 }}>
+                <ZoInputText
+                  name="UPI Transaction ID"
+                  title="UPI Transaction ID"
+                  value={paymentDetails?.paymentMode}
+                  inputFieldProps={{
+                    name: 'UPI Transaction ID',
+                    value: paymentDetails?.upiTransactionId,
+                    onChange: (e) =>
+                      onChange('upiTransactionId', e.target.value),
+                    type: 'text',
+                  }}
+                  placeholder="Enter"
+                  required={true}
+                  onFocus={() => {}}
+                  onBlur={() => {}}
+                />
+              </div>
             </div>
           ) : (
             <div>

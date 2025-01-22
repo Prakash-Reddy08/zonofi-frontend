@@ -1,12 +1,22 @@
-import { FileUploadOutput } from '@zonofi/common';
 import {
+  useGetCurrentChannelData,
+  usePublishMessage,
+} from '@zonofi/chats-common';
+import { FileUploadOutput, PaymentMessage } from '@zonofi/common';
+import {
+  PaymentActionMessage,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
+  getPaymentType,
   getPrincipalWorkspaceDetails,
+  getSelectedMessage,
+  getUserData,
   getWorkspaceId,
+  updateSelectedMessage,
   useAppSelector,
+  useCreatePaymentTransactionMutation,
   useLazyGetIndividualPaymentsQuery,
   useLazyGetInvoiceParsedDataQuery,
 } from '@zonofi/seller-rtk-store';
@@ -17,13 +27,16 @@ import {
   TostMsg,
   getDocumentAsync,
   getFileSize,
-  UploadFileToBotApi
+  UploadFileToBotApi,
 } from '@zonofi/shared';
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
 import _ from 'lodash';
+import { usePubNub } from 'pubnub-react';
 import { useContext, useState, useEffect, useMemo } from 'react';
 import uuid from 'react-native-uuid';
 
+dayjs.extend(utc);
 export interface PaymentDetails {
   bankTransactionId: string;
   upiTransactionId: string;
@@ -56,6 +69,10 @@ export const useAcceptPayment = () => {
   const [uploadError, setUploadError] = useState('');
   const [fetchPaymentParsedData, paymentParsedDataResponse] =
     useLazyGetInvoiceParsedDataQuery();
+  const [createPaymentTransaction, createPaymentTransactionResponse] =
+    useCreatePaymentTransactionMutation();
+  const user = useAppSelector(getUserData);
+  const { id: userId, inviteId } = user || {};
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const currentChannel = useAppSelector(getCurrentChannel);
   const [fileLoading, setIsFileLoading] = useState(false);
@@ -66,6 +83,15 @@ export const useAcceptPayment = () => {
     title: '',
     msg: '',
   });
+  const { channelId, sellerWorkspaceId, customerId, customerDetails } =
+    useGetCurrentChannelData();
+  const { publishBotMessage } = usePublishMessage();
+  const { action, envelope } = useAppSelector(getSelectedMessage) || {};
+  const { channel, timetoken, message } = envelope || {};
+  const { _id: messageId, data } = message || {};
+  const paymentType = useAppSelector(getPaymentType) ?? '';
+  const pubnub = usePubNub();
+
   const [mediafile, setMediafile] = useState<{
     fileSource: any;
     contentType: string;
@@ -80,6 +106,78 @@ export const useAcceptPayment = () => {
     const regex = /^(?=.*[0-9\s/-])[a-zA-Z0-9\s/-]+$/;
     const valid = regex.test(fileNameParts[fileNameParts.length - 2]);
     return valid;
+  };
+  const convertToUTC = (date: dayjs.Dayjs): string => {
+    if (!dayjs.isDayjs(date)) {
+      throw new Error('Invalid date. Please provide a valid Dayjs object.');
+    }
+    return date.utc().format(); // Converts to UTC and formats as an ISO 8601 string
+  };
+
+  const createPaymentPayload = () => {
+    console.log('paymentDate', paymentDetails?.paymentDate)
+    const payload = {
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+      buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
+      inviteId: String(customerId),
+      createdBy: userId,
+      paymentDate: convertToUTC(paymentDetails?.paymentDate),
+      amountPaid: Number(paymentDetails?.paymentAmount),
+      allocatedAmount: response?.data?.allocatedAmount,
+      currencyCode: '',
+      paymentMode: paymentDetails?.paymentMode,
+      bankReference: paymentDetails?.upiTransactionId,
+      paymentRefCode: paymentDetails?.bankTransactionId,
+      bankName: '',
+      bankAccountNumber: '',
+      upiId: paymentDetails?.upiId,
+      paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
+      instrumentNumber: '',
+      docType: 'PYMNT',
+    };
+    return payload;
+  };
+
+  const onCloseModal = () => {
+    dispatch(
+      updateSelectedMessage({
+        action: null,
+        envelope: undefined,
+        isLoading: false,
+      })
+    );
+    dispatch(closeChatActionDrawer());
+    setIsPaymentEdit(false)
+  };
+
+  const onPaymentAction = async (type: 'confirm' | 'reject', text: string) => {
+    const botMsgData: PaymentActionMessage = {
+      type,
+      intent: 'payment',
+      conversation: { id: customerId || '' },
+      channelId: currentChannel?.id || '',
+      inviteId: currentChannel?.customerId || '',
+      workspaceId,
+      text,
+      paymentId: actionDrawer?.entityId || '',
+    };
+    const onSuccess = () => {
+      pubnub.addMessageAction(
+        {
+          channel: channelId,
+          messageTimetoken: timetoken as string,
+          action: {
+            type: `${type}Payment`,
+            value: messageId || '',
+          },
+        },
+        function (status, response) {
+          console.log(status, response);
+        }
+      );
+    };
+    await publishBotMessage(sellerWorkspaceId, botMsgData, onSuccess);
+    onCloseModal();
   };
 
   const isLoading = useMemo(() => {
@@ -105,7 +203,7 @@ export const useAcceptPayment = () => {
         setUploadedFileDetails(result?.output[0].file);
         let areFilesValid = true;
 
-        console.log('check47', result?.output[0])
+        console.log('check47', result?.output[0]);
         setMediafile({
           fileSource: result?.output[0].uri,
           contentType: result?.output[0]?.file?.type ?? '',
@@ -130,6 +228,10 @@ export const useAcceptPayment = () => {
     }
   };
 
+  const savePaymentDetails = () => {
+    createPaymentTransaction(createPaymentPayload());
+  };
+
   const handleRemoveFile = (index: number) => {
     const updatedFiles = [...uploadedFiles];
     updatedFiles.splice(index, 1);
@@ -149,7 +251,6 @@ export const useAcceptPayment = () => {
   };
 
   const parseImage = async () => {
-    console.log('fileSource', mediafile?.fileSource)
     if (mediafile?.fileSource) {
       setIsFileLoading(true);
       const file = {
@@ -172,8 +273,6 @@ export const useAcceptPayment = () => {
     }
   };
 
-
-
   useEffect(() => {
     // setUploadedFiles([]);
     setErrorInput('');
@@ -190,7 +289,11 @@ export const useAcceptPayment = () => {
     setErrorInput('');
     setUploadedFiles([]);
   };
-
+  useEffect(() => {
+    if (createPaymentTransactionResponse?.isSuccess) {
+      onPaymentAction('confirm', 'Confirm Payment');
+    }
+  }, [createPaymentTransactionResponse]);
 
   useEffect(() => {
     if (!_.isEmpty(uploadedFiles) && uploadedFileDetails) {
@@ -269,5 +372,7 @@ export const useAcceptPayment = () => {
     uploadedFiles,
     onUpload,
     onClosePaymenteDrawer,
+    onPaymentAction,
+    savePaymentDetails,
   };
 };

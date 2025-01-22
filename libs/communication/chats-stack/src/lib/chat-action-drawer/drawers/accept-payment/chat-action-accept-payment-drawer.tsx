@@ -1,7 +1,5 @@
 import React from 'react';
-import {
-  colors,
-} from '@zonofi/shared';
+import { colors, globalStyles } from '@zonofi/shared';
 
 import { Drawer } from '@mui/material';
 import { ChatActionCreateAndEditPaymentForm } from './chat-action-create-and-edit-payment-form';
@@ -31,7 +29,9 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
     handleRemoveFile,
     onUpload,
     onClosePaymenteDrawer,
-    uploadedFiles
+    uploadedFiles,
+    onPaymentAction,
+    savePaymentDetails
   } = useAcceptPayment();
 
   return (
@@ -63,7 +63,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                 >
                   Upload Payment
                 </div>
-               ) : (
+              ) : (
                 <div
                   className="comms-font-size-medium"
                   style={{ ...theme.fontConfig.semiBold }}
@@ -93,6 +93,104 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
           isFileLoading={isPaymentIsGettingParsing}
           isPaymentIsGettingParsing={isPaymentIsGettingParsing}
         />
+        <div className="action-footer">
+          <div className="action-bar">
+            {/* {view === 'default' &&
+                  invoiceDetails?.orderNumbers?.length === 1 && (
+                    <span
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color: '#808285',
+                        borderColor: '#808285',
+                      }}
+                      onClick={onEditLines}
+                      className="action-button-custom comms-font-size-regular"
+                    >
+                      Edit Lines & Create
+                    </span>
+                  )} */}
+            {isPaymentEdit ? (
+              <>
+                <div
+                  className="button-inline button-outline-reject secondary comms-font-size-regular"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenterJcCenter,
+                    width: '50%',
+                    ...globalStyles.mR10,
+                  }}
+                  onClick={() => {
+                    setIsPaymentEdit(false);
+                  }}
+                >
+                  <span>Cancel Edit</span>
+                </div>
+                <div
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenterJcCenter,
+                    width: '50%',
+                  }}
+                  onClick={() => {
+                    savePaymentDetails()
+                  }}
+                  className="action-button comms-font-size-regular"
+                >
+                  <span>Save and Accept</span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div
+                  className="button-inline button-outline secondary comms-font-size-regular"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                  }}
+                  onClick={() => {
+                    setIsPaymentEdit(true);
+                  }}
+                >
+                  Edit Details
+                </div>
+
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
+                  }}
+                >
+                  {!isLoading && (
+                    <div
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        ...globalStyles.mR10,
+                      }}
+                      onClick={() => {
+                        onPaymentAction('reject', 'Reject Payment')
+                      }}
+                      className="action-button action-button-reject comms-font-size-regular"
+                    >
+                      {'Reject'}
+                    </div>
+                  )}
+                  <div
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                    }}
+                    onClick={() => {
+                      onPaymentAction('reject', 'Reject Payment')
+                    }}
+                    className="action-button comms-font-size-regular"
+                  >
+                    {isLoading ? 'Please wait...' : 'Accept'}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
       </div>
       <Toast
         open={toastMsg.toast}
