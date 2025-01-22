@@ -27,7 +27,7 @@ export interface UserAuthState {
       type: string | undefined;
       frequenncy: string | undefined;
     };
-    voucherInterval: number | undefined;
+    batchSize: number | undefined;
   };
 }
 
@@ -65,7 +65,7 @@ export const initialUserAuthState: UserAuthState = {
       type: undefined,
       frequenncy: undefined,
     },
-    voucherInterval: 5000,
+    batchSize: 5000,
   },
 };
 
