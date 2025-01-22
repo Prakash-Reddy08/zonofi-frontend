@@ -84,15 +84,15 @@ const TabTitleMap: Record<
   orders: { title: Strings.ORDERS, eventType: TrackEventType.CLICK_ON_ORDERS },
   invoices: {
     title: Strings.INVOICES,
-    eventType: TrackEventType.CLICK_ON_ORDERS,
+    eventType: TrackEventType.CLICK_INVOICES,
   },
   payments: {
     title: Strings.PAYMENTS,
-    eventType: TrackEventType.CLICK_ON_ORDERS,
+    eventType: TrackEventType.CLICK_PAYMENTS,
   },
   checkins: {
     title: Strings.CHECKINS,
-    eventType: TrackEventType.CLICK_ON_ORDERS,
+    eventType: TrackEventType.CLICK_CHECKINS,
   },
 };
 
@@ -125,7 +125,7 @@ export const DayBookScreen: React.FC<
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
 
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
+  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.DAYBOOK_SCREEN];
   const RoutesArray: DaybookRoutes[] = isSales
     ? SALES_ROUTES
     : NON_SALES_ROUTES;
@@ -379,7 +379,7 @@ export const DayBookScreen: React.FC<
   return (
     <View style={{ flex: 1 }}>
       <TabView
-        currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
+        currScreenName={ZONOAPPROUTES.DAYBOOK_SCREEN}
         SceneList={scenelist}
         renderScene={renderScene}
         initialPagePosition={route?.params?.id || 0}
@@ -420,6 +420,7 @@ export const DayBookScreen: React.FC<
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         bottomInsets={route?.params?.bottomInsets}
+        showBelowTabHeader={true}
       />
       <DaybookModalGroup
         ref={ref}

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, ViewStyle, StyleProp } from 'react-native';
 import { ChipItem, FilterSelectionItemOptions } from '../types';
 import { IconTextChip } from './icon-text-chip';
 import { colors, globalStyles } from '../styles';
@@ -13,6 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   getSelectedMobileFilterIds,
+  hasAppliedFilters,
   isListFilterKey,
   updateFilterItem,
 } from '../smart-filter';
@@ -84,16 +85,21 @@ export const ChipsFilterView: React.FC<ChipsFilterView> = ({
 interface ChipFilterProps {
   screen: MobileSiftScreen;
   filterKey: FilterSelectionItemOptions;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
 export const ChipFilter: React.FC<ChipFilterProps> = ({
   screen,
   filterKey,
+  containerStyle,
 }) => {
   const scrollViewRef = useRef<ScrollView>(null);
 
   const { filters } = useAppSelector(getMobileFilterByScreen(screen));
   const applied = useAppSelector(getMobileAppliedFilterByScreen(screen));
+  const isAnyAppliedFilterActive = hasAppliedFilters(screen, applied, [
+    filterKey,
+  ]);
 
   const filterInputs = useMemo(() => {
     if (isListFilterKey(filterKey)) {
@@ -142,35 +148,49 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
     [filterInputs, filterKey, filters, screen]
   );
 
+  const isSelected = useCallback(
+    (item: ChipItem) =>
+      Array.isArray(item.id)
+        ? item.id.some((id) => selectedIds.includes(id))
+        : selectedIds.includes(item.id),
+    [selectedIds]
+  );
+  const isShowChipFilters = React.useMemo(
+    () => !isAnyAppliedFilterActive || !!selectedIds.length,
+    [isAnyAppliedFilterActive, selectedIds.length]
+  );
+
   return (
-    <View
-      style={[
-        { backgroundColor: colors['lightTheme'].background },
-        globalStyles.pH12,
-        globalStyles.pV10,
-        globalStyles.pT12,
-      ]}
-    >
-      <ScrollView
-        ref={scrollViewRef}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={[globalStyles.flexRow]}
+    isShowChipFilters && (
+      <View
+        style={[
+          { backgroundColor: colors['lightTheme'].background },
+          globalStyles.pH12,
+          globalStyles.pV10,
+          globalStyles.pT12,
+          containerStyle,
+        ]}
       >
-        {items.map((item) => (
-          <IconTextChip
-            key={item.value}
-            item={item}
-            isSelected={
-              Array.isArray(item.id)
-                ? item.id.some((id) => selectedIds.includes(id))
-                : selectedIds.includes(item.id)
-            }
-            containerStyle={[globalStyles.mH4]}
-            onPress={onPress}
-          />
-        ))}
-      </ScrollView>
-    </View>
+        <ScrollView
+          ref={scrollViewRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[globalStyles.flexRowAlCenter]}
+        >
+          {items
+            .filter((item) => !isAnyAppliedFilterActive || isSelected(item))
+            .map((item) => (
+              <IconTextChip
+                key={item.value}
+                item={item}
+                isSelected={isSelected(item)}
+                containerStyle={[globalStyles.mH4]}
+                onPress={onPress}
+                filterKey={isAnyAppliedFilterActive ? filterKey : undefined}
+              />
+            ))}
+        </ScrollView>
+      </View>
+    )
   );
 };

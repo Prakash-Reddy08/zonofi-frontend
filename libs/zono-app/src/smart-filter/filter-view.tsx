@@ -141,7 +141,7 @@ interface FilterDataViewProps extends FilterCommonProps {
 
 export const FilterDataView: React.FC<FilterDataViewProps> = ({
   screen,
-  currentPageIndex,
+  currentPageIndex,hideFilters = []
 }) => {
   const { filters = {}, loading } =
     useAppSelector(getMobileFilterByScreen(screen)) || {};
@@ -150,7 +150,7 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
     sectionFilter = {},
     treeFilter = {},
     sortFilter = {},
-  } = getCleanedFiltersData(filters);
+  } = getCleanedFiltersData(filters, hideFilters);
 
   const onItemPress = useCallback(
     (

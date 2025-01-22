@@ -392,6 +392,10 @@ export interface AppliedFiltersData {
   sectionFilter?: Partial<AppliedSectionFilterItem>;
   treeFilter?: Partial<AppliedTreeFilterItem>;
   sortFilter?: SortField;
+  searchFilter?: {
+    active: boolean;
+    searchKey: string;
+  };
 }
 
 export type MobileSift = {

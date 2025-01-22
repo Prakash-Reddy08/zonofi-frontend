@@ -4,22 +4,30 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text, TouchableEvent } from '.';
 import { ChipItem } from '../types';
+import { ListFilterKeys } from '@zonofi/seller-rtk-store';
 
 interface IconTextChipProps {
   containerStyle?: StyleProp<ViewStyle>;
   item: ChipItem;
   isSelected: boolean;
   onPress: (item: ChipItem) => void;
+  filterKey?: ListFilterKeys;
 }
 
 export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
-  const { containerStyle, isSelected = false, onPress, item } = props;
+  const {
+    containerStyle,
+    isSelected = false,
+    onPress,
+    item,
+    filterKey,
+  } = props;
 
   return (
     <TouchableEvent
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.p8,
+        globalStyles.p7,
         item.value === 'All' ? globalStyles.pH18 : globalStyles.pH12,
         {
           borderColor: colors['lightTheme'].textPrimaryGrey,
@@ -46,7 +54,7 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
             },
           ]}
         >
-          {item.value}
+          {`${filterKey ? `${filterKey + ': ' + item.value}` : item.value}`}
         </Text>
       </View>
     </TouchableEvent>

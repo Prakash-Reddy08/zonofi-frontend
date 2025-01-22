@@ -14,8 +14,10 @@ import {
   clearSelectedCfaWithDivisions,
   clearShowDivisionIds,
   dispatch,
+  filterList,
   getDefaultCategory,
   getUserData,
+  ListFilterKeys,
   MobileSiftScreen,
   store,
   updateAllSelectedItem,
@@ -25,9 +27,13 @@ import {
   updateSubCategoriesChipList,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ZONOAPPROUTES } from '../constants';
+import {
+  CHIP_FILTER_MAP,
+  TAB_TO_SIFT_SCREEN_MAP,
+  ZONOAPPROUTES,
+} from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
-import { BelowTabHeader } from '..';
+import { BelowTabHeader, SearchFilterHeader } from '..';
 import { isUndefined } from 'lodash';
 
 interface TabViewProps {
@@ -234,14 +240,34 @@ export const TabView: React.FC<TabViewProps> = ({
             textStyle={tabBarConfig?.textStyle}
           />
           <View>
-            <AppliedFilterComponent />
-            {showBelowTabHeader && (
-              <BelowTabHeader
-                dateRange={tabBarConfig?.dateRange}
-                onCalendarClick={tabBarConfig?.onCalendarClick}
-                onFilterClick={tabBarConfig?.handlePresentModalPress}
-                onSearchClick={tabBarConfig?.handlePresentSearchModalPress}
+            {showBelowTabHeader ? (
+              <SearchFilterHeader
+                onFilterPress={
+                  headerProps?.showFilter
+                    ? tabBarConfig?.handlePresentModalPress
+                    : false
+                }
+                onSearchPress={
+                  headerProps?.showSearch
+                    ? tabBarConfig?.handlePresentSearchModalPress
+                    : false
+                }
+                openFilters={tabBarConfig?.handlePresentModalPress}
+                screen={
+                  TAB_TO_SIFT_SCREEN_MAP[
+                    SceneList[activeTabIndex].title
+                  ] as MobileSiftScreen
+                }
+                chipfilterKey={
+                  CHIP_FILTER_MAP[
+                    TAB_TO_SIFT_SCREEN_MAP[
+                      SceneList[activeTabIndex].title
+                    ] as MobileSiftScreen
+                  ] as ListFilterKeys
+                }
               />
+            ) : (
+              <AppliedFilterComponent />
             )}
             {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN ? (
               activeTabIndex === 0 ? (

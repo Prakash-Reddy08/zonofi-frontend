@@ -23,22 +23,34 @@ import { isEmpty, isUndefined } from 'lodash';
 import { FilterSelectionItemOptions } from '../types';
 import { SORT_FILTERS } from '../constants';
 
-export const getCleanedFiltersData = (filters: FiltersData): FiltersData => {
+export const getCleanedFiltersData = (
+  filters: FiltersData,
+  hideFilters: FilterSelectionItemOptions[] 
+): FiltersData => {
   const { booleanFilter, listFilter, sectionFilter, treeFilter, sortFilter } =
     filters || {};
   const filteredListFilters = Object.fromEntries(
     Object.entries(listFilter || {}).filter(
-      ([_, { value }]) => !isUndefined(value) && !isEmpty(value)
+      ([key, { value }]) =>
+        !hideFilters?.includes(key as FilterSelectionItemOptions) &&
+        !isUndefined(value) &&
+        !isEmpty(value)
     )
   ) as Partial<ListFilterInput>;
   const filteredSectionFilters = Object.fromEntries(
     Object.entries(sectionFilter || {}).filter(
-      ([_, { value }]) => !isUndefined(value) && !isEmpty(value)
+      ([key, { value }]) =>
+        !hideFilters?.includes(key as FilterSelectionItemOptions) &&
+        !isUndefined(value) &&
+        !isEmpty(value)
     )
   ) as Partial<SectionFilterInput>;
   const filteredTreeFilters = Object.fromEntries(
     Object.entries(treeFilter || {}).filter(
-      ([_, { value }]) => !isUndefined(value) && !isEmpty(value)
+      ([key, { value }]) =>
+        !hideFilters?.includes(key as FilterSelectionItemOptions) &&
+        !isUndefined(value) &&
+        !isEmpty(value)
     )
   ) as Partial<TreeFilterInput>;
   return {
@@ -243,7 +255,8 @@ export const getSelectedMobileFilterIds = (
 
 export const hasAppliedFilters = (
   screen: MobileSiftScreen,
-  appliedFilters: AppliedFiltersData | undefined
+  appliedFilters: AppliedFiltersData | undefined,
+  hideFilters?: FilterSelectionItemOptions[]
 ): boolean => {
   if (!appliedFilters) return false;
   const { booleanFilter = [], sortFilter, ...restFilters } = appliedFilters;
@@ -254,7 +267,11 @@ export const hasAppliedFilters = (
   );
   if (appliedSort) return true;
   const len = Object.values(restFilters).filter((type) =>
-    Object.values(type).some((x) => x.length > 0)
+    Object.entries(type).some(
+      ([key, value]) =>
+        !hideFilters?.includes(key as FilterSelectionItemOptions) &&
+        value.length > 0
+    )
   ).length;
   return Boolean(len);
 };

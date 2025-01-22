@@ -253,6 +253,7 @@ interface AppliedFiltersViewProps extends FilterCommonProps {
 }
 
 export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
+  hideFilters,
   screen,
   openFilters,
 }) => {
@@ -291,6 +292,7 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
     if (listFilter) {
       for (const itemKey in listFilter) {
         const filterKey = itemKey as ListFilterKeys;
+        if (hideFilters?.includes(filterKey)) continue;
         const item = listFilter[filterKey];
         if (item?.length) {
           filterItems.push({

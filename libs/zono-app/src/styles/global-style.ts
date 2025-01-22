@@ -644,6 +644,9 @@ export const globalStyles = StyleSheet.create({
   pV22: {
     paddingVertical: 22,
   },
+  pH0: {
+    paddingHorizontal: 0,
+  },
   pH2: {
     paddingHorizontal: 2,
   },
@@ -851,6 +854,9 @@ export const globalStyles = StyleSheet.create({
   pB120: {
     paddingBottom: 120,
   },
+  pT0: {
+    paddingTop: 0,
+  },
   pT12: {
     paddingTop: 12,
   },
@@ -902,6 +908,9 @@ export const globalStyles = StyleSheet.create({
   },
   gap8: {
     gap: 8,
+  },
+  gap9: {
+    gap: 9,
   },
   gap10: {
     gap: 10,
