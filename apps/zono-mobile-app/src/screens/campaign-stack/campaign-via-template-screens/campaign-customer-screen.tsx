@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   dispatch,
@@ -29,17 +29,20 @@ import {
   CampaignCustomerLoader,
 } from '@zonofi/zono-app';
 import { isEmpty, startCase } from 'lodash';
+import { useIsFocused } from '@react-navigation/native';
 
 export const CampaignCustomerScreen: React.FC<
   CampaignStackNavProps<'CampaignCustomerScreen'>
 > = ({ navigation }) => {
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
+  const endReachedRef = useRef(false);
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const subHeaderText = useGetHeaderText().subHeaderText;
   const workspaceId = useAppSelector(getWorkspaceId) || '';
   const searchKey = useAppSelector(getSearchKey);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+  const isFocus = useIsFocused();
 
   const onGoBack = () => {
     navigation.goBack();
@@ -57,9 +60,9 @@ export const CampaignCustomerScreen: React.FC<
       workspaceId,
       pageNo,
       pageSize: 20,
-      ...(searchKey ? { searchKey } : {}),
+      ...(isFocus && searchKey ? { searchKey } : {}),
     });
-  }, [pageNo, searchKey]);
+  }, [pageNo, searchKey, isFocus]);
 
   useEffect(() => {
     resetPageNo();
@@ -122,8 +125,13 @@ export const CampaignCustomerScreen: React.FC<
   }, [fetchCustomersResponse]);
 
   const handleEndReached = () => {
-    if (!isEmpty(fetchCustomersResponse?.data?.customers)) {
+    if (
+      !endReachedRef.current &&
+      !isEmpty(fetchCustomersResponse?.data?.customers)
+    ) {
       nextPage();
+    } else {
+      endReachedRef.current = true;
     }
   };
 

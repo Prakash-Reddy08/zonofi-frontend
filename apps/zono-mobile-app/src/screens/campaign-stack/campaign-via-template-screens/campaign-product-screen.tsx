@@ -31,6 +31,7 @@ import {
 import { isEmpty, startCase } from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { useIsFocused } from '@react-navigation/native';
 
 export const CampaignProductScreen: React.FC<
   CampaignStackNavProps<'CampaignProductScreen'>
@@ -48,6 +49,7 @@ export const CampaignProductScreen: React.FC<
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
+  const isFocus = useIsFocused();
 
   const onGoBack = () => {
     navigation.goBack();
@@ -62,7 +64,7 @@ export const CampaignProductScreen: React.FC<
     pageNo: pageNo,
     resetPageNo: resetPageNo,
     customerId: customerId,
-    searchKey,
+    ...(isFocus && searchKey ? { searchKey } : {}),
     isSearchPaginated: true,
   });
 
