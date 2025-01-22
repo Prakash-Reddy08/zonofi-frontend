@@ -1,11 +1,17 @@
 import { ScrollView, View } from 'react-native';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { AppliedFiltersView } from '../smart-filter';
-import { MobileSiftScreen, TrackEventType } from '@zonofi/seller-rtk-store';
+import { AppliedFiltersView, hasAppliedFilters } from '../smart-filter';
+import {
+  getMobileAppliedFilterByScreen,
+  MobileSiftScreen,
+  TrackEventType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { FilterSelectionItemOptions } from '../types';
 import { TouchableEvent } from './touchable-event';
 import { ChipFilter } from './chips-filter-view';
+import Icon from 'react-native-easy-icon';
 
 interface SearchFilterHeaderProps {
   onSearchPress: (() => void) | false;
@@ -22,6 +28,11 @@ export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
   openFilters,
   chipfilterKey,
 }) => {
+  const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
+  const hasAppliedFilter = hasAppliedFilters(screen, appliedFilters, [
+    chipfilterKey,
+  ]);
+
   return (
     <View
       style={[
@@ -64,6 +75,18 @@ export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
 
       {onFilterPress && (
         <TouchableEvent onPress={onFilterPress}>
+          {hasAppliedFilter && (
+            <Icon
+              name="dot-single"
+              type="entypo"
+              color={colors['lightTheme'].red70Opacity}
+              size={40}
+              style={[
+                globalStyles.posAbsolute,
+                { bottom: 12, right: -8, zIndex: 999 },
+              ]}
+            />
+          )}
           <SVGS.FilterCircle />
         </TouchableEvent>
       )}
