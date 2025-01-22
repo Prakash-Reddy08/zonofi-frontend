@@ -49,6 +49,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     quantityMap,
     setQuantityMap,
     openProductDetails,
+    hidePrice,
   } = useOrderDetailsList(orderDetails, isCart, showImage);
 
   console.log('quantityMap: ', quantityMap);
@@ -207,15 +208,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               ) : (
                 <></>
               )}
-              {showPrice && getFormattedAmount(item?.discountedTotal)}
+              {!hidePrice && getFormattedAmount(item?.discountedTotal)}
             </span>
           </div>
         </div>
-        {item?.moqError && (
-          <span className="order-details-list-item-container-moq-error font-primary">
-            Qty cannot be less than MOQ
-          </span>
-        )}
       </div>
     );
   });

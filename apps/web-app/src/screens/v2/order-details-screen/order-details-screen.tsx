@@ -2,6 +2,7 @@ import React from 'react';
 import { useOrderDetailsScreen } from './hooks/useOrderDetailsScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import {
+  MoqErrorSnackBar,
   OrderDetailsEmptyCart,
   OrderDetailsList,
   OrderDetailsSummary,
@@ -33,6 +34,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
     cartAPIResponse,
     error,
     onBackBtnClick,
+    moqError,
   } = useOrderDetailsScreen();
   if (error?.show) {
     return (
@@ -121,6 +123,11 @@ export const OrderDetailsScreenV2: React.FC = () => {
             orderDetails={orderDetails}
             showOrderEdit={showOrderEdit}
           />
+          {moqError.isError && (
+            <div className="order-details-moq-error-container">
+              <MoqErrorSnackBar number={moqError.quantity} />
+            </div>
+          )}
         </div>
       )}
 
