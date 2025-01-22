@@ -362,7 +362,7 @@ export const extractDataFromCart = (
         total: Number(linePriceWithTax),
         orderId,
         orderLineId,
-        poFileLineId: '',
+        poFileLineId: line?.id || '',
         promotionNames: [],
         newQty: quantity,
         productVariantId,
