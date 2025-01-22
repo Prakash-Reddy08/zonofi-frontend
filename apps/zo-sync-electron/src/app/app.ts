@@ -666,7 +666,11 @@ export default class App {
     });
 
     const userDataPath = app.getPath('userData');
-    const preferencesFile = path.join(userDataPath, 'preferences.json');
+    const fileName =
+      process.env[`NX_APP_ENV`] === 'PROD'
+        ? 'preferences-prod.json'
+        : 'preferences.json';
+    const preferencesFile = path.join(userDataPath, fileName);
 
     // Load preferences
     function loadPreferences() {
@@ -801,7 +805,7 @@ export default class App {
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
         savedPreferencesconfig.settings.frequency > 0 &&
-        savedPreferencesconfig.settings.folderPath 
+        savedPreferencesconfig.settings.folderPath
       ) {
         initializeCronJobsSyncNow(savedPreferencesconfig.settings.frequency);
       } else {
@@ -825,7 +829,9 @@ export default class App {
       }
 
       currentCronJob = cron.schedule(cronExpression, () => {
-        console.log(`Cron job triggered every ${frequencyInMinutes} minutes for Custom`);
+        console.log(
+          `Cron job triggered every ${frequencyInMinutes} minutes for Custom`
+        );
         notifyRendererToSyncNow();
       });
 
