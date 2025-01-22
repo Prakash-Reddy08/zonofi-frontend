@@ -263,6 +263,16 @@ export const useCreateCustomerModal = ({
           type: ErrorVariants.DANGER,
         })
       );
+    } else if (createCustomersAPIResponse.isError) {
+      setLoading(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'ERROR',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [createCustomersAPIResponse]);
 
