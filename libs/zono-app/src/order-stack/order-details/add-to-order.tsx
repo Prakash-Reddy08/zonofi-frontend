@@ -9,7 +9,11 @@ import { colors, globalStyles } from '../../styles';
 import { GradientButton, Text } from '../../common';
 import Icon from 'react-native-easy-icon';
 import React, { ForwardedRef } from 'react';
-import { ComOrderDataLine, ProductVariants } from '@zonofi/seller-rtk-store';
+import {
+  ComOrderDataLine,
+  ProductVariants,
+  TrackEventType,
+} from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
 import { InputKeyboardType, OrderEditActionType } from '../../types';
 import { isUndefined } from 'lodash';
@@ -198,6 +202,7 @@ export const AddToOrder = React.forwardRef(
             }
           }
         }}
+        eventType={isRemap ? undefined : TrackEventType.SELECTS_PRODUCTS}
         text={isRemap ? Strings.MAP_PRODUCT : Strings.PLUS_ADD}
         containerStyle={[
           globalStyles.pH12,

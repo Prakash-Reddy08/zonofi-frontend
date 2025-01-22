@@ -242,7 +242,7 @@ export const CustomersScreen: React.FC<
         setTotalCustomers(fetchCustomersResponse.data?.totalCount);
         setDATA((prevData) => {
           if (currentPageNo === 1) {
-            return fetchCustomersResponse.data?.customers;
+            return fetchCustomersResponse.data?.customers ?? [];
           } else {
             if (currentPageNo !== lastPageNo) {
               return [...prevData, ...fetchCustomersResponse.data?.customers];

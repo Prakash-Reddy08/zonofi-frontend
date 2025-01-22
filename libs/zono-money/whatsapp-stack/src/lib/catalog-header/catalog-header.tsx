@@ -4,7 +4,6 @@ import './catalog-header.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
 import { CartIcon } from '../cart-icon/cart-icon';
-import { set } from 'lodash';
 
 interface CatalogHeaderProps {
   showSearch: boolean;
@@ -22,6 +21,8 @@ interface CatalogHeaderProps {
   cartQuantity?: number;
   handleView: () => void;
   listView: boolean;
+  isCatalogueViewToggleDisabled: boolean;
+  showCategory: boolean;
 }
 
 export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
@@ -40,12 +41,14 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   cartQuantity,
   handleView,
   listView,
+  isCatalogueViewToggleDisabled,
+  showCategory
 }) => {
   const inviteData = useAppSelector(getCustomerInvite);
   const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
   if (showSearch) {
     return (
-      <div className="catalog-header-search font-primary">
+      <div className={`catalog-header-search font-primary${!showCategory ? ' catalog-header-category-not-visible' : ''}`}>
         <div className="catalog-header-search-root">
           <img
             height={15}
@@ -63,7 +66,6 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
             placeholder="Search with Product name or SKU"
             autoFocus
             onChange={(e) => {
-              
               setSearchKey(e?.target?.value);
             }}
           />
@@ -86,7 +88,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   }
 
   return (
-    <div className="catalog-header font-primary">
+    <div className={`catalog-header font-primary${!showCategory ? ' catalog-header-category-not-visible' : ''}`}>
       <div className="catalog-header-contents">
         {fromSource ? (
           <div className="catalog-header-back" onClick={backToCart}>
@@ -132,9 +134,18 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
             height={19}
           />
           <img
-            src={!listView ? SVGS.GridView : SVGS.ListView}
+            src={
+              isCatalogueViewToggleDisabled
+                ? SVGS.ViewToggleDisabled
+                : !listView
+                ? SVGS.GridView
+                : SVGS.ListView
+            }
             alt="list-view"
-            onClick={handleView}
+            onClick={() => {
+              if (isCatalogueViewToggleDisabled) return;
+              handleView();
+            }}
           />
           {fromSource !== 'order' && (
             <CartIcon itemsCount={cartQuantity || 0} onCartClick={onSuccess} />

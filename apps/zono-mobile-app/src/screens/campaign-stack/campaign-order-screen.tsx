@@ -1,3 +1,4 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list/src';
 import { getFormattedAmount } from '@zonofi/common';
 import {

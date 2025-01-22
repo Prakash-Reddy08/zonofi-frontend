@@ -131,7 +131,7 @@ const Customers: React.FC = () => {
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const loggedInUser = useGetLoggedInUserType();
-  const cfaView = ['cfa', 'sales', 'principal'].includes(loggedInUser);
+  const cfaView = ['cfa', 'sales'].includes(loggedInUser);
 
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -602,6 +602,8 @@ const Customers: React.FC = () => {
     selectedConfig = cfaSelectCustomerConfig;
   } else if (cfaView) {
     selectedConfig = cfaColumnConfig;
+  } else if (loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow) {
+    selectedConfig = cfaSelectCustomerConfig;
   }
 
   useEffect(() => {
@@ -617,6 +619,8 @@ const Customers: React.FC = () => {
     ) {
       return;
     } else if (cfaView) {
+      return;
+    } else if (loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow) {
       return;
     } else {
       const updatedConfig = {

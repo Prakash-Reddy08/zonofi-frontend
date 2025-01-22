@@ -356,12 +356,18 @@ export const useErpDataSyncList = () => {
 
   useEffect(() => {
     if (downloadFileAPIResponse?.isSuccess) {
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(downloadFileAPIResponse?.data);
-      link.download = downloadFileAPIResponse?.originalArgs?.id + '.zip';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const filesData = downloadFileAPIResponse?.data;
+      console.log('filesData: ', filesData);
+      filesData?.forEach(fileData => {
+        if (fileData?.url) {
+          const link = document.createElement('a');
+          link.href = fileData.url;
+          link.download = fileData.fileName || `${downloadFileAPIResponse?.originalArgs?.id}`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }
+      });
     }
   }, [downloadFileAPIResponse]);
 

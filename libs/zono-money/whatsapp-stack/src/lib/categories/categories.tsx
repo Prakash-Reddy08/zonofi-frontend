@@ -8,6 +8,8 @@ interface CategoriesProps {
   setCategories: (val: CategoryFilterItem[]) => any;
   setSelectedCategories: (val: CategoryFilterItem[]) => any;
   onClickCategory: (val: CategoryFilterItem) => any;
+  showCategory: boolean;
+  showSearch: boolean;
 }
 
 export const Categories: React.FC<CategoriesProps> = ({
@@ -16,17 +18,23 @@ export const Categories: React.FC<CategoriesProps> = ({
   setCategories,
   setSelectedCategories,
   onClickCategory,
+  showCategory,
 }) => {
   return (
-    <div className="categories">
+    <div
+      className={`categories${showCategory ? '-visible' : ''}`}
+      // style={categoryStyle}
+    >
       {categories?.map((item, index) => {
         const isSelected = selectedCategories?.find(
           (i) => item?.categoryId === i?.categoryId
         );
         return (
           <div
-            className={`categories-item ${
-              isSelected ? 'categories-item-selected' : ''
+            className={`categories${showCategory ? '-visible-' : '-'}item ${
+              isSelected
+                ? `categories${showCategory ? '-visible-' : '-'}item-selected`
+                : ''
             }`}
             key={index}
             onClick={() => onClickCategory(item)}
