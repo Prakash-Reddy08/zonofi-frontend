@@ -2,18 +2,37 @@ import { useEffect, useState } from 'react';
 import { Pressable, View, Animated, StyleSheet } from 'react-native';
 import { colors } from '../styles';
 
-const defaultStyles = {
-  bgColor: colors['lightTheme'].transparentBlack,
-  headColor: colors['lightTheme'].midnightBlue,
-};
+export const Switch = (props: {
+  value: boolean;
+  onValueChange: () => void;
+  defaultStyles?: {
+    bgColor: string;
+    headColor: string;
+  };
+  activeStyles?: {
+    bgColor: string;
+    headColor: string;
+  };
+  containerWidth?: number;
+}) => {
+  const {
+    value,
+    onValueChange,
+    defaultStyles: customDefaultStyles,
+    activeStyles: customActiveStyles,
+    containerWidth = 36,
+  } = props;
 
-const activeStyles = {
-  bgColor: colors['lightTheme'].vividBlue,
-  headColor: colors['lightTheme'].white,
-};
+  const defaultStyles = customDefaultStyles || {
+    bgColor: colors['lightTheme'].transparentBlack,
+    headColor: colors['lightTheme'].midnightBlue,
+  };
 
-export const Switch = (props: { value: any; onValueChange: any }) => {
-  const { value, onValueChange } = props;
+  const activeStyles = customActiveStyles || {
+    bgColor: colors['lightTheme'].vividBlue,
+    headColor: colors['lightTheme'].white,
+  };
+
   const [animatedValue] = useState(new Animated.Value(value ? 1 : 0));
 
   useEffect(() => {
@@ -24,24 +43,25 @@ export const Switch = (props: { value: any; onValueChange: any }) => {
     }).start();
   }, [value]);
 
+  const outputRange =
+    containerWidth === 36 ? [2, 19] : [2, containerWidth - 17];
+
   const translateX = animatedValue.interpolate({
     inputRange: [0, 1],
-    outputRange: [2, 19],
+    outputRange: outputRange,
   });
-
-  const toggleSwitch = () => {
-    const newValue = !value;
-    onValueChange(newValue);
-  };
 
   const currentStyles = value ? activeStyles : defaultStyles;
 
   return (
     <Pressable
-      onPress={toggleSwitch}
-      style={[styles.pressable, { backgroundColor: currentStyles.bgColor }]}
+      onPress={onValueChange}
+      style={[
+        styles.pressable,
+        { backgroundColor: currentStyles.bgColor, elevation: 3 },
+      ]}
     >
-      <View style={styles.innerContainer}>
+      <View style={[styles.innerContainer, { width: containerWidth }]}>
         <Animated.View
           style={{
             transform: [{ translateX }],
@@ -58,7 +78,6 @@ export const Switch = (props: { value: any; onValueChange: any }) => {
 
 const styles = StyleSheet.create({
   pressable: {
-    width: 36,
     height: 20,
     borderRadius: 16,
   },

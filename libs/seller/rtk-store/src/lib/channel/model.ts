@@ -324,6 +324,7 @@ interface Card {
 }
 
 export interface TemplateComponent {
+  format: string;
   type: string;
   text: string;
   example?: {

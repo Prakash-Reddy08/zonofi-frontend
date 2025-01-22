@@ -873,7 +873,8 @@ export interface CreateCustomerDetails {
   stateCode: string;
   countryCode: string;
   cityName: string;
-  customerCode: string;
+  customerCode?: string;
+  distributorCode?: string;
   id?: string;
 }
 

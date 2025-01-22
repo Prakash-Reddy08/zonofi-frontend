@@ -75,6 +75,7 @@ export * from './chips-filter-view';
 export * from './selection-tabs';
 export * from './bottom-view-cart-card';
 export * from './image-search-loader';
+export * from './dual-button-row';
 export * from './touchable-event';
 export * from './date-picker-modal';
 export * from './search-filter-header';

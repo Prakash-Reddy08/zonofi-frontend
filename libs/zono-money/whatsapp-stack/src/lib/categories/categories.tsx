@@ -10,7 +10,6 @@ interface CategoriesProps {
   onClickCategory: (val: CategoryFilterItem) => any;
   showCategory: boolean;
   showSearch: boolean;
-  // headerHeight: number;
 }
 
 export const Categories: React.FC<CategoriesProps> = ({
@@ -20,14 +19,7 @@ export const Categories: React.FC<CategoriesProps> = ({
   setSelectedCategories,
   onClickCategory,
   showCategory,
-  showSearch,
-  // headerHeight,
 }) => {
-  // const categoryStyle: CSSProperties & { '--header-height': string } = {
-  //   '--header-height': `${headerHeight}px`,
-  //   // top: `${headerHeight}px`,
-  // };
-
   return (
     <div
       className={`categories${showCategory ? '-visible' : ''}`}
