@@ -3,15 +3,20 @@ import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { AppliedFiltersView, hasAppliedFilters } from '../smart-filter';
 import {
+  dispatch,
   getMobileAppliedFilterByScreen,
+  getMobileSearchByScreen,
   MobileSiftScreen,
   TrackEventType,
+  updateMobileSearchByScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { FilterSelectionItemOptions } from '../types';
 import { TouchableEvent } from './touchable-event';
 import { ChipFilter } from './chips-filter-view';
 import Icon from 'react-native-easy-icon';
+import SearchComponent from './search/search-component';
+import { useCallback } from 'react';
 
 interface SearchFilterHeaderProps {
   onSearchPress: (() => void) | false;
@@ -29,11 +34,24 @@ export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
   chipfilterKey,
 }) => {
   const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
+  const mobileSearch = useAppSelector(getMobileSearchByScreen(screen));
+  const isSearchActive = mobileSearch?.active;
   const hasAppliedFilter = hasAppliedFilters(screen, appliedFilters, [
     chipfilterKey,
   ]);
 
-  return (
+  const onSearchClick = useCallback(() => {
+    dispatch(
+      updateMobileSearchByScreen({
+        screen,
+        active: true,
+      })
+    );
+  }, [screen]);
+
+  return isSearchActive ? (
+    <SearchComponent screen={screen} />
+  ) : (
     <View
       style={[
         globalStyles.pH16,
@@ -42,14 +60,9 @@ export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
         globalStyles.gap9,
       ]}
     >
-      {onSearchPress && (
-        <TouchableEvent
-          onPress={onSearchPress}
-          eventType={TrackEventType.SEARCH}
-        >
-          <SVGS.SearchCircle />
-        </TouchableEvent>
-      )}
+      <TouchableEvent onPress={onSearchClick} eventType={TrackEventType.SEARCH}>
+        <SVGS.SearchCircle />
+      </TouchableEvent>
 
       <ScrollView
         horizontal

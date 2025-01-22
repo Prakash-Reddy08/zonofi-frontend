@@ -409,6 +409,12 @@ export type MobileSiftApplied = {
   [k in MobileSiftScreen]?: AppliedFiltersData;
 };
 
+export type MobileSearch = {
+  [k in MobileSiftScreen]?: {
+    active: boolean;
+    searchKey: string;
+  };
+};
 export interface Mappings<T> {
   dataKey: keyof T;
   idKey: string;

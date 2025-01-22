@@ -26,6 +26,7 @@ import {
   TreeInput,
   TreeInputItemOptions,
   MobileSiftApplied,
+  MobileSearch,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
@@ -55,6 +56,7 @@ export interface FiltersState {
   filtersActive?: boolean;
   recentSearches: RecentSearchData;
   mobileFilters: MobileSift;
+  mobileSearch: MobileSearch;
   appliedMobileFilters: MobileSiftApplied;
 }
 
@@ -169,6 +171,7 @@ const initialState: FiltersState = {
   pagination: 20,
   filtersActive: false,
   mobileFilters: {},
+  mobileSearch: {},
   appliedMobileFilters: {},
 };
 
@@ -636,6 +639,29 @@ export const filtersSlice = createSlice({
         };
       }
     },
+    updateMobileSearchByScreen(
+      state,
+      action: PayloadAction<{
+        screen: MobileSiftScreen;
+        active?: boolean;
+        searchKey?: string;
+      }>
+    ) {
+      const { screen, active, searchKey } = action.payload;
+      const searchFilter = state.mobileSearch?.[screen] || {
+        searchKey: '',
+        active: false,
+      };
+
+      if (!isUndefined(active)) {
+        searchFilter.active = active;
+      }
+      if (!isUndefined(searchKey)) {
+        searchFilter.searchKey = searchKey;
+      }
+
+      state.mobileSearch[screen] = searchFilter;
+    },
     updateMobileAppliedFiltersByScreen(
       state,
       action: PayloadAction<{
@@ -703,6 +729,7 @@ export const {
   updateMobileFiltersByScreen,
   updateMobileAppliedFiltersByScreen,
   clearMobileAppliedFiltersByScreen,
+  updateMobileSearchByScreen,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -799,4 +826,10 @@ export const getMobileAppliedFilterByScreen = (screen: MobileSiftScreen) =>
   createSelector(
     getFiltersSliceState,
     (state) => state.appliedMobileFilters?.[screen]
+  );
+
+export const getMobileSearchByScreen = (screen: MobileSiftScreen) =>
+  createSelector(
+    getFiltersSliceState,
+    (state) => state?.mobileSearch?.[screen]
   );

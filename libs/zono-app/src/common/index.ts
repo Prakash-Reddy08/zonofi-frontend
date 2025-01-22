@@ -79,3 +79,4 @@ export * from './dual-button-row';
 export * from './touchable-event';
 export * from './date-picker-modal';
 export * from './search-filter-header';
+export * from './search';
