@@ -1,3 +1,4 @@
+import { toast } from 'react-toastify';
 import { tallyInvoicesGroupRequestPayload } from '../helpers/constants';
 import {
   getTallyVoucherAlterIdsWithinDateRange,
@@ -12,6 +13,7 @@ interface TallyVoucherAPIProps {
   fromDate: string;
   toDate: string;
   uploadVoucherDataCallback: (data: any) => Promise<any>;
+  voucherInterval: number;
 }
 
 export const TallyVoucherAPI = async ({
@@ -21,11 +23,13 @@ export const TallyVoucherAPI = async ({
   fromDate,
   toDate,
   uploadVoucherDataCallback,
+  voucherInterval,
 }: TallyVoucherAPIProps) => {
   let voucherGroupsResponse = null;
   let vouchersResponse = null;
 
   if (VOUCHERS_ALTERID && VOUCHERS_ALTERID !== undefined) {
+    toast.info('Initiated fetching Invoices from Tally');
     console.log(
       'Request Payload Invoices Group: ',
       tallyInvoicesGroupRequestPayload
@@ -64,6 +68,8 @@ export const TallyVoucherAPI = async ({
 
     console.log('voucherGroupsResponse: ', voucherGroupsResponse);
 
+    toast.info('Initiated fetching Invoices from Tally');
+
     console.log(
       'Request Payload VouchersAlterIds: ',
       getTallyVoucherAlterIdsWithinDateRange(fromDate, toDate)
@@ -90,7 +96,7 @@ export const TallyVoucherAPI = async ({
       let numberOfAlterIds = maxId - minId;
 
       if (numberOfAlterIds > 0) {
-        let interval = 5000;
+        let interval = voucherInterval || 5000;
 
         let chunks = Math.round(numberOfAlterIds / interval);
 
@@ -148,7 +154,10 @@ export const TallyVoucherAPI = async ({
 
             combinedXmlData += `</BODY></ENVELOPE>`;
 
+            toast.success('Successfully fetched Invoices from Tally');
+
             console.log('Uploading chunk...');
+            console.log('combinedXmlData: ', combinedXmlData);
             await uploadVoucherDataCallback(combinedXmlData);
           }
         }
