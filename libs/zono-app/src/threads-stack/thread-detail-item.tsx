@@ -1,6 +1,5 @@
 import {
   View,
-  TouchableOpacity,
   ActivityIndicator,
   ColorValue,
 } from 'react-native';
@@ -141,7 +140,10 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
             />
           ))}
         {showRightSwiper && (
-          <Switch value={isEnabled} onValueChange={onSwitchChange} />
+          <Switch
+            value={Boolean(isEnabled)}
+            onValueChange={() => onSwitchChange?.()}
+          />
         )}
       </View>
     </TouchableEvent>

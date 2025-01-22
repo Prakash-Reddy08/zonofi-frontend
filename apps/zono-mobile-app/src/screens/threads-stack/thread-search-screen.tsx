@@ -1,11 +1,16 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Keyboard } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   RecentSearchTypes,
   dispatch,
+  getWorkspaceId,
   updateSearchKey,
+  useAppSelector,
+  useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
-  AddCustomerThreadModal,
+  AddCustomerModal,
   AnimatedSearchBar,
   Strings,
   ThreadSearchView,
@@ -13,7 +18,6 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import React from 'react';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
@@ -21,14 +25,42 @@ import { ThreadsStackNavProps } from '@zonofi/zono-app';
 export const ThreadSearchScreen: React.FC<
   ThreadsStackNavProps<'ThreadSearchScreen'>
 > = ({ navigation }) => {
-  const addCustomerModalRef = React.useRef<BottomSheetModal>();
+  const insets = useSafeAreaInsets();
+  const [hasDefaultCfas, setHasDefaultCfas] = useState(false);
+  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+    useLazyGetAllLocationsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const addCustomerModalRef = useRef<BottomSheetModal>(null);
+
+  useEffect(() => {
+    fetchCFAsLoaction({
+      workspaceId: workspaceId as string,
+    });
+  }, [workspaceId]);
+
+  useEffect(() => {
+    if (
+      fetchCFAsLoactionResponse.isSuccess &&
+      fetchCFAsLoactionResponse.data?.cfas
+    ) {
+      const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
+      const hasDefaultCfas = cfasDivisionData.some(
+        (item) => item.isDefault === true
+      );
+      setHasDefaultCfas(hasDefaultCfas);
+    }
+  }, [fetchCFAsLoactionResponse]);
+
   const onClose = () => {
     navigation.canGoBack() && navigation.goBack();
   };
-  const insets = useSafeAreaInsets();
   const onOpenAddCustomerModal = () => {
+    Keyboard.dismiss();
+    dispatch(updateSearchKey(''));
     addCustomerModalRef.current?.present();
   };
+
   return (
     <>
       <Animated.View
@@ -61,9 +93,10 @@ export const ThreadSearchScreen: React.FC<
           onPressAddCustomer={onOpenAddCustomerModal}
         />
       </Animated.View>
-      <AddCustomerThreadModal
+      <AddCustomerModal
         ref={addCustomerModalRef}
-        navigation={navigation}
+        onLeftPress={() => addCustomerModalRef.current?.dismiss()}
+        hasDefaultCfas={hasDefaultCfas}
       />
       <Toast />
     </>
