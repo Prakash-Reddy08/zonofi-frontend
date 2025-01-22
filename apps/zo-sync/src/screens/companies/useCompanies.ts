@@ -3,14 +3,8 @@ import { useEffect, useState } from 'react';
 import {
   tallyCompaniesRequestPayload,
   tallyActiveCompanyRequestPayload,
-  getTallyVoucherRequestPayload,
-  getTallyStockitemRequestPayload,
-  getTallyCustomerRequestPayload,
-  getCustomVoucherDataPayload,
-  getCustomerDataPayload,
-  getCustomStockItemPayload,
-  tallyInvoicesRequestPayload,
-  tallyCustomersGroupRequestPayload,
+  TallyAPIProductsCustomers,
+  TallyAPIVouchers,
 } from '@zonofi/sync-components';
 import {
   getSelectedErpType,
@@ -22,6 +16,7 @@ import {
   useErpFileUploadMutation,
 } from '@zonofi/sync-store';
 import { useNavigate } from 'react-router-dom';
+import { isNull } from 'lodash';
 
 export const useCompanies = () => {
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
@@ -272,184 +267,44 @@ export const useCompanies = () => {
     setIsSelectAll(!isSelectAll);
   };
 
-  const getTallyFinancialYearRange = () => {
-    const today = new Date(),
-      currentYear = today.getFullYear();
-
-    const parseDate = (dateStr) => {
-      const [day, month, year] = dateStr.split('-').map(Number);
-      return new Date(year, month - 1, day);
-    };
-
-    const startDate = config.startDate
-      ? parseDate(config.startDate)
-      : today.getMonth() < 3
-      ? new Date(currentYear - 1, 3, 1)
-      : new Date(currentYear, 3, 1);
-
-    const formatDate = (d) =>
-      `${String(d.getDate()).padStart(2, '0')}-${String(
-        d.getMonth() + 1
-      ).padStart(2, '0')}-${d.getFullYear()}`;
-
-    return { fromDate: formatDate(startDate), toDate: formatDate(today) };
-  };
-
   const SyncData = async () => {
     setIsSyncing(true);
     try {
-      const { fromDate, toDate } = getTallyFinancialYearRange();
-      // @ts-ignore
-      const preferences = await window.electron.getPreferences();
-      console.log('preferences: ', preferences);
-      const PRODUCT_CUSTOMER_ALTERID =
-        preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
-      const VOUCHERS_ALTERID = preferences?.VOUCHERS_ALTERID?.[workspaceId];
-      console.log('PRODUCT_CUSTOMER_ALTERID: ', PRODUCT_CUSTOMER_ALTERID);
-      console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
+      const combinedXmlDataProductsCustomers = await TallyAPIProductsCustomers({
+        workspaceId,
+        config,
+      });
 
-      if (config?.port) {
-        const hostname = config?.ipAddress
-          ? `http://${config.ipAddress}:${config.port}`
-          : `http://localhost:${config.port}`;
+      const blob1 = new Blob([combinedXmlDataProductsCustomers], {
+        type: 'application/xml',
+      });
+      const formData1 = new FormData();
+      formData1.append('files', blob1, 'tally.xml');
+      await erpFileUploadAPI({
+        params: {
+          syncType: 'Automatic',
+          erpSystemCode,
+          companyCode,
+        },
+        workspaceId: SellerworkspaceId,
+        body: formData1,
+      })
+        ?.unwrap()
+        ?.then((res) => {
+          console.log('product-customer upload file response: ', res);
 
-        let responses;
-
-        if (
-          PRODUCT_CUSTOMER_ALTERID &&
-          PRODUCT_CUSTOMER_ALTERID !== undefined &&
-          VOUCHERS_ALTERID &&
-          VOUCHERS_ALTERID !== undefined
-        ) {
-          console.log('request payload: ', tallyInvoicesRequestPayload);
-          console.log('request payload: ', tallyCustomersGroupRequestPayload);
-          console.log(
-            'request payload: ',
-            getTallyVoucherRequestPayload(VOUCHERS_ALTERID)
-          );
-          console.log(
-            'request payload: ',
-            getTallyCustomerRequestPayload(PRODUCT_CUSTOMER_ALTERID)
-          );
-          console.log(
-            'request payload: ',
-            getTallyStockitemRequestPayload(PRODUCT_CUSTOMER_ALTERID)
-          );
-          responses = await Promise.all([
-            // @ts-ignore
-            window.electron.getInvoices({
-              hostname,
-              xmlReqData: tallyInvoicesRequestPayload,
-            }),
-            // @ts-ignore
-            window.electron.getCustomerGroups({
-              hostname,
-              xmlReqData: tallyCustomersGroupRequestPayload,
-            }),
-            // @ts-ignore
-            window.electron.getVouchers({
-              hostname,
-              xmlReqData: getTallyVoucherRequestPayload(VOUCHERS_ALTERID),
-              workspaceId,
-            }),
-            // @ts-ignore
-            window.electron.getCustomers({
-              hostname,
-              xmlReqData: getTallyCustomerRequestPayload(
-                PRODUCT_CUSTOMER_ALTERID
-              ),
-              workspaceId,
-            }),
-            // @ts-ignore
-            window.electron.getStockItems({
-              hostname,
-              xmlReqData: getTallyStockitemRequestPayload(
-                PRODUCT_CUSTOMER_ALTERID
-              ),
-              workspaceId,
-            }),
-          ]);
-        } else {
-          console.log('request payload: ', tallyInvoicesRequestPayload);
-          console.log('request payload: ', tallyCustomersGroupRequestPayload);
-          console.log(
-            'request payload: ',
-            getCustomVoucherDataPayload(fromDate, toDate)
-          );
-          console.log(
-            'request payload: ',
-            getCustomerDataPayload(fromDate, toDate)
-          );
-          console.log(
-            'request payload: ',
-            getCustomStockItemPayload(fromDate, toDate)
-          );
-          responses = await Promise.all([
-            // @ts-ignore
-            window.electron.getInvoices({
-              hostname,
-              xmlReqData: tallyInvoicesRequestPayload,
-            }),
-            // @ts-ignore
-            window.electron.getCustomerGroups({
-              hostname,
-              xmlReqData: tallyCustomersGroupRequestPayload,
-            }),
-            // @ts-ignore
-            window.electron.getVouchers({
-              hostname,
-              xmlReqData: getCustomVoucherDataPayload(fromDate, toDate),
-              workspaceId,
-            }),
-            // @ts-ignore
-            window.electron.getCustomers({
-              hostname,
-              xmlReqData: getCustomerDataPayload(fromDate, toDate),
-              workspaceId,
-            }),
-            // @ts-ignore
-            window.electron.getStockItems({
-              hostname,
-              xmlReqData: getCustomStockItemPayload(fromDate, toDate),
-              workspaceId,
-            }),
-          ]);
-        }
-
-        console.log('Responses from API calls:', responses);
-
-        // const hasValidData = responses.some((response) => {
-        //   const collectionContent = response
-        //     .match(/<COLLECTION[^>]*>(.*?)<\/COLLECTION>/s)?.[1]
-        //     .trim();
-        //   return collectionContent && collectionContent.length > 0;
-        // });
-
-        // if (!hasValidData) {
-        //   console.log('All <COLLECTION> tags are empty. Skipping API call.');
-        //   return;
-        // }
-
-        let combinedXmlData = `<ENVELOPE><BODY>`;
-
-        responses.forEach((response, index) => {
-          if (response) {
-            const dataContent = response
-              .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
-              .trim();
-            if (dataContent && dataContent.length > 0) {
-              combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
-                index + 1
-              }>`;
-            }
-          }
+          // @ts-ignore
+          window.electron.setAlterId1({ workspaceId: workspaceId });
+          // @ts-ignore
+          window.electron.setAlterId2({ workspaceId: workspaceId });
         });
 
-        combinedXmlData += `</BODY></ENVELOPE>`;
-
-        const blob = new Blob([combinedXmlData], { type: 'application/xml' });
-        const formData = new FormData();
-        formData.append('files', blob, 'tally.xml');
+      const uploadVoucherDataCallback = async (data) => {
+        const blob2 = new Blob([data], {
+          type: 'application/xml',
+        });
+        const formData2 = new FormData();
+        formData2.append('files', blob2, 'tally.xml');
         await erpFileUploadAPI({
           params: {
             syncType: 'Automatic',
@@ -457,15 +312,27 @@ export const useCompanies = () => {
             companyCode,
           },
           workspaceId: SellerworkspaceId,
-          body: formData,
+          body: formData2,
         })
           ?.unwrap()
           ?.then((res) => {
+            console.log('voucher upload file response: ', res);
+
             // @ts-ignore
             window.electron.setAlterId1({ workspaceId: workspaceId });
             // @ts-ignore
             window.electron.setAlterId2({ workspaceId: workspaceId });
           });
+      };
+
+      const combinedXmlDataVouchers = await TallyAPIVouchers({
+        workspaceId,
+        config,
+        uploadVoucherDataCallback
+      });
+
+      if (!isNull(combinedXmlDataVouchers)) {
+        uploadVoucherDataCallback(combinedXmlDataVouchers);
       }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
