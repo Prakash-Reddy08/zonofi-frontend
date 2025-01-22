@@ -739,7 +739,7 @@ export default class App {
     });
 
     let currentCronJob: ScheduledTask | null = null;
-    let currentCronJobSyncNow: ScheduledTask | null = null;
+    // let currentCronJobSyncNow : ScheduledTask | null = null;
     // const savedPreferencesconfig = loadPreferences();
     // console.log('Configssss:', savedPreferencesconfig);
     // console.log('freq', savedPreferencesconfig.settings.frequency);
@@ -801,15 +801,14 @@ export default class App {
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
         savedPreferencesconfig.settings.frequency > 0 &&
-        savedPreferencesconfig.settings.folderPath &&
-        savedPreferencesconfig.settings.erpSystemCode === 'CUSTOM'
+        savedPreferencesconfig.settings.folderPath 
       ) {
         initializeCronJobsSyncNow(savedPreferencesconfig.settings.frequency);
       } else {
-        if (currentCronJobSyncNow) {
+        if (currentCronJob) {
           console.log('Clearing existing cron job for Custom');
-          currentCronJobSyncNow.stop();
-          currentCronJobSyncNow = null;
+          currentCronJob.stop();
+          currentCronJob = null;
         }
       }
     }
@@ -817,18 +816,16 @@ export default class App {
     function initializeCronJobsSyncNow(frequencyInMinutes: number) {
       const cronExpression = `*/${frequencyInMinutes} * * * *`;
 
-      if (currentCronJobSyncNow) {
+      if (currentCronJob) {
         console.log(
           'Stopping existing cron job before scheduling a new one for custom'
         );
-        currentCronJobSyncNow.stop();
-        currentCronJobSyncNow = null;
+        currentCronJob.stop();
+        currentCronJob = null;
       }
 
-      currentCronJobSyncNow = cron.schedule(cronExpression, () => {
-        console.log(
-          `Cron job triggered every ${frequencyInMinutes} minutes for Custom`
-        );
+      currentCronJob = cron.schedule(cronExpression, () => {
+        console.log(`Cron job triggered every ${frequencyInMinutes} minutes for Custom`);
         notifyRendererToSyncNow();
       });
 
