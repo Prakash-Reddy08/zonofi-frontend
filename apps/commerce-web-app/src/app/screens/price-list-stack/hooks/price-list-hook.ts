@@ -928,8 +928,6 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     setFilteredData,
     temp,
     setTemp,
-    setAllInputData,
-    setModifiedData,
     activeRow,
     setActiveRow,
     activeInputType,
