@@ -8,6 +8,7 @@ import {
   clearAppliedFilter,
   dispatch,
   getMobileAppliedFilterByScreen,
+  getMobileSearchByScreen,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   ListFilterKeys,
@@ -62,6 +63,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const [fetchOrderFilters] = useOrdersFiltersMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const mobileSearch = useAppSelector(
+    getMobileSearchByScreen(MobileSiftScreen.ORDERS)
+  );
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
   );
@@ -89,49 +93,53 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     [routes, selectedPrincipal, workspaceId]
   );
 
-  const getOrders = React.useCallback(() => {
-    fetchOrders({
-      params: {
-        workspaceId: sellerWorkspaceId,
-      },
-      body: {
-        workspaceId: sellerWorkspaceId,
-        customerId: customerId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        skip: pageNo,
-        sortBy: sortField?.field || '',
-        sortDirection: sortField?.direction || SortDirection.ASCENDING,
-        includeSummary: true,
-        includeInvoice: true,
-        includeProductInfo: true,
-        includeCFA: true,
-        includeDivision: true,
-        includeStatus: true,
-        startDate: moment(dateRange?.startDate?.toString())
-          .startOf('day')
-          .format(),
-        endDate: dateRange?.endDate
-          ? moment(dateRange?.endDate?.toString())
-              .add(1, 'days')
-              .startOf('day')
-              .format()
-          : moment(dateRange?.startDate?.toString())
-              .add(1, 'days')
-              .startOf('day')
-              .format(),
-        filterModel: {
-          cfaIds,
-          status,
-          divisionIds,
-          customerIds,
-          importSource,
-          tagIds,
+  const getOrders = React.useCallback(
+    (searchKeyword?: string) => {
+      fetchOrders({
+        params: {
+          workspaceId: sellerWorkspaceId,
         },
-      },
-    });
-    setDatesChanged?.(false);
-  }, [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]);
+        body: {
+          workspaceId: sellerWorkspaceId,
+          customerId: customerId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          skip: pageNo,
+          sortBy: sortField?.field || '',
+          sortDirection: sortField?.direction || SortDirection.ASCENDING,
+          includeSummary: true,
+          includeInvoice: true,
+          includeProductInfo: true,
+          includeCFA: true,
+          includeDivision: true,
+          includeStatus: true,
+          startDate: moment(dateRange?.startDate?.toString())
+            .startOf('day')
+            .format(),
+          endDate: dateRange?.endDate
+            ? moment(dateRange?.endDate?.toString())
+                .add(1, 'days')
+                .startOf('day')
+                .format()
+            : moment(dateRange?.startDate?.toString())
+                .add(1, 'days')
+                .startOf('day')
+                .format(),
+          filterModel: {
+            cfaIds,
+            status,
+            divisionIds,
+            customerIds,
+            importSource,
+            tagIds,
+          },
+          ...(searchKeyword ? { searchKeyword } : {}),
+        },
+      });
+      setDatesChanged?.(false);
+    },
+    [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]
+  );
   useEffect(() => {
     if (!config.loading && !config.paginatedLoading && ordersResponse?.data) {
       if (pageNo === 1) {
@@ -157,7 +165,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   useEffect(() => {
     if (refreshing) {
-      if (pageNo === 1) getOrders();
+      if (pageNo === 1) {
+        if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2)
+          getOrders(mobileSearch?.searchKey);
+        else getOrders();
+      }
       resetPageNo();
     }
   }, [pageNo, refreshing, getOrders]);
@@ -207,6 +219,20 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   React.useEffect(() => {
     getOrders();
   }, [getOrders]);
+
+  React.useEffect(() => {
+    if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2) {
+      if (pageNo === 1) {
+        getOrders(mobileSearch?.searchKey);
+      } else resetPageNo();
+    } else if (mobileSearch?.active && !mobileSearch?.searchKey.length) {
+      getOrders();
+    } else if (!mobileSearch?.active && mobileSearch?.searchKey.length) {
+      if (pageNo === 1) {
+        getOrders();
+      } else resetPageNo();
+    }
+  }, [mobileSearch]);
 
   useFocusEffect(
     useCallback(() => {
