@@ -75,7 +75,20 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     pin: '',
     city: '',
     state: '',
-    country: '',
+    country: 'IN',
+
+    shippingAddress1: '',
+    shippingAddress2: '',
+    shippingPin: '',
+    shippingCity: '',
+    shippingState: '',
+    shippingCountry: 'IN',
+
+    creditLimit: '',
+    creditLimitPeriod: '',
+
+    gst: '',
+    cst: '',
 
     division: '',
     cfas: [],
@@ -103,7 +116,20 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         pin: '',
         city: '',
         state: '',
-        country: '',
+        country: 'IN',
+
+        shippingAddress1: '',
+        shippingAddress2: '',
+        shippingPin: '',
+        shippingCity: '',
+        shippingState: '',
+        shippingCountry: 'IN',
+
+        creditLimit: '',
+        creditLimitPeriod: '',
+
+        gst: '',
+        cst: '',
 
         division: '',
         cfas: [],
@@ -254,7 +280,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   React.useEffect(() => {
     if (createCustomersAPIResponse?.isSuccess) {
 
-       
+
       if (isOpenDrawer?.type === 'edit') {
         setIsOpenDeatilsDrawer(true);
         getCustomers();
@@ -283,7 +309,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         inviteId: customerId?.toString(),
         includeInactive: true,
         includeCFA: true,
-       
+
       });
     }
   }, [selectedId, workspaceId, customerId, getCustomers]);
@@ -317,6 +343,22 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         state: customerDetails.state || '',
         country: customerDetails.country || '',
 
+        // Shipping Address
+        shippingAddress1: customerDetails.shippingAddress1 || '',
+        shippingAddress2: customerDetails.shippingAddress2 || '',
+        shippingPin: customerDetails.shippingPin || '',
+        shippingCity: customerDetails.shippingCity || '',
+        shippingState: customerDetails.shippingState || '',
+        shippingCountry: customerDetails.shippingCountry || 'IN',
+
+        // Credit settings
+        creditLimit: customerDetails.creditLimit || '',
+        creditLimitPeriod: customerDetails.creditLimitPeriod || '',
+
+        // License Details
+        gst: customerDetails.gst || '',
+        cst: customerDetails.cst || '',
+
         cfas:
           data?.cfaSummary?.map((cfa: { cfaCode: any; cfaId: any; supplierName: any; minOrderQty: any; }) => ({
             cfaCode: cfa.cfaCode,
@@ -325,7 +367,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             minOrderQty: cfa.minOrderQty,
           })) || [],
 
-          division: customerDetails.division?.[0]?.divisionCode
+        division: customerDetails.division?.[0]?.divisionCode
           ? customerDetails?.division[0]?.divisionCode
           : '',
       });
