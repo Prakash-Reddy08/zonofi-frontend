@@ -24,7 +24,7 @@ import {
 import { useGetMediaActions } from '@zonofi/chats-native';
 import { CheckinModalType, ConversationModalRef } from '../../types';
 import { ZONOAPPROUTES } from '../../constants';
-import { UploadMediaModal, WarningModal } from '../../common';
+import { Toast, UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
 import { CreateIssueModal } from './create-issue-modal';
 import { ImageZoomModal } from './image-zoom-modal';
@@ -40,11 +40,12 @@ interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
   action: MessageActionType | null | undefined;
   navigation: any;
+  onIssueThreadCreateSuccess: (id: string) => void;
 }
 
 export const ConversationModalGroup = forwardRef(
   (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
-    const { envelope, action, navigation } = props;
+    const { envelope, action, navigation, onIssueThreadCreateSuccess } = props;
     const { timetoken, message } = envelope || {};
     const { _id: messageId, data } = message || {};
     const pubnub = usePubNub();
@@ -202,12 +203,14 @@ export const ConversationModalGroup = forwardRef(
         buttonText: 'Yes',
         onPress: onDeleteMessage,
       },
-      confirm_payment: {
-        heading: 'Confirm Payment',
+      accept_payment: {
+        heading: 'Accept Payment',
         content:
           'Are you sure, you want to confirm payment? This action cannot be undone.',
-        buttonText: 'Confirm Payment',
-        onPress: () => onPaymentAction('confirm', 'Confirm Payment'),
+        buttonText: 'Accept Payment',
+        onPress: () => {
+          onPaymentAction('confirm', 'Confirm Payment')
+        },
       },
       reject_payment: {
         heading: 'Reject Payment',
@@ -261,6 +264,7 @@ export const ConversationModalGroup = forwardRef(
             createIssueModalRef.current?.close();
             onCloseModal();
           }}
+          onSuccess={onIssueThreadCreateSuccess}
         />
         <ImageZoomModal
           isOpen={isOpenImageModal}
@@ -302,6 +306,7 @@ export const ConversationModalGroup = forwardRef(
           onClose={() => collectPaymentModalRef.current?.close()}
           onUploadPic={handleUploadPic}
         />
+        <Toast />
       </React.Fragment>
     );
   }

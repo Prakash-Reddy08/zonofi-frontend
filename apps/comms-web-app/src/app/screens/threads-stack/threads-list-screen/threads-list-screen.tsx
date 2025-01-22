@@ -229,6 +229,7 @@ const ThreadsRight: React.FC<{
             isBackShow={viewportWidth <= 766}
           />
         )}
+        
       {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
         channelType !== ChannelTypeEnum.CUSTOMERTHREAD && (

@@ -60,7 +60,13 @@ const showToastMessage = (toast: MsgActionToast) => {
 };
 
 export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
-  const { message, actions, channel } = envelope || {};
+  const {
+    message,
+    actions,
+    channel,
+    uuid = '',
+    publisher = '',
+  } = envelope || {};
   const { text, type, sType, sId, media = [], fileUrl } = message || {};
   const messageType = type === MessageType.ISSUE ? sType || type : type;
   const currentChannel = getAllChannelsAndThreads(store.getState())?.[
@@ -74,7 +80,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     sellerWorkspaceId,
   } = currentChannel || {};
 
-  const isOwn = isOwnMessage(sId, currentChannel);
+  const isOwn = isOwnMessage(sId || uuid || publisher, currentChannel);
 
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
@@ -183,7 +189,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     info: {
       title: 'Message Info',
       icon: 'InfoIcon',
-      condition: isOwn && isWeb(),
+      condition: isOwn,
       onPress: () =>
         dispatch(
           updateChatActionDrawer({

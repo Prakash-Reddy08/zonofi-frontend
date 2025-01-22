@@ -49,9 +49,6 @@ export interface ToastObj {
   message: string;
 }
 
-
-
-
 export const InvoicesList: React.FC<InvoicesListProps> = ({
   invoicesList,
   columnConfig,
@@ -184,7 +181,12 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       return {
         invoiceNumber: (
           <CheckboxNavigate
-            title={item?.docNumber}
+            title={
+              item?.referenceInvoiceNumber &&
+              !_.isEmpty(item?.referenceInvoiceNumber)
+                ? item?.referenceInvoiceNumber
+                : item?.docNumber
+            }
             textOverflowLimit={25}
             image={
               <TouchableOpacity
@@ -195,7 +197,14 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                       )
                     : setSelectedIds([
                         ...selectedIds,
-                        { id: item?.id, docNumber: item?.docNumber },
+                        {
+                          id: item?.id,
+                          docNumber:
+                            item?.referenceInvoiceNumber &&
+                            !_.isEmpty(item?.referenceInvoiceNumber)
+                              ? item?.referenceInvoiceNumber
+                              : item?.docNumber,
+                        },
                       ]);
                 }}
                 style={{
@@ -224,13 +233,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         ),
         invoiceDate: moment(item?.invoiceDate).format('Do MMM, YYYY'),
         coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
-        status: (
-          <InvoiceStatusTags
-            invoiceStatus={item?.invoiceStatus}
-          />
-        ),
+        status: <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />,
         customerName: {
-          companyName:  item?.customerName? item.customerName : "-",
+          companyName: item?.customerName ? item.customerName : '-',
           profilePic: '',
           status: '',
           isHyperLink: false,
@@ -287,7 +292,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
     />
   );
 };
-
 
 const styles = EStyleSheet.create({
   flexColumn: {

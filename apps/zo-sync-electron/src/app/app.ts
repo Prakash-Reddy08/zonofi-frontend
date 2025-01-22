@@ -15,7 +15,8 @@ import {
 } from 'fs';
 import * as path from 'path';
 import * as xml2js from 'xml2js';
-
+import cron, { ScheduledTask } from 'node-cron';
+import { blobToBase64, convertToBlob } from './helpers';
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
   // be closed automatically when the JavaScript object is garbage collected.
@@ -169,7 +170,7 @@ export default class App {
       App.mainWindow.loadURL(
         format({
           pathname: join(__dirname, '..', rendererAppName, 'index.html'),
-          protocol: 'file:',  
+          protocol: 'file:',
           slashes: true,
         })
       );
@@ -190,6 +191,65 @@ export default class App {
     App.application.on('window-all-closed', App.onWindowAllClosed); // Quit when all windows are closed.
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
+
+    ipcMain.handle(
+      'getVoucherAlterIds',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('API call started');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          let minAlterId = 0;
+          let maxAlterId = 0;
+
+          if (response?.data) {
+            parser.parseString(response?.data, (err, result) => {
+              if (err) {
+                console.error('Error parsing XML:', err);
+                return;
+              }
+
+              console.log('=====> result: ', result);
+
+              // Navigate to the VOUCHER nodes
+              const vouchers =
+                result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]
+                  ?.VOUCHER;
+
+              if (vouchers) {
+                // Extract all ALTERID values
+                const alterIds = vouchers?.map((voucher) => {
+                  return parseInt(voucher?.ALTERID?.[0]?._, 10);
+                });
+
+                console.log('Voucher ALTERID Values:', alterIds);
+
+                // Find the maximum ALTERID
+                minAlterId = Math.min(...alterIds);
+                maxAlterId = Math.max(...alterIds);
+
+                console.log('Lowest ALTERID:', minAlterId);
+                console.log('Highest ALTERID:', maxAlterId);
+              }
+            });
+          }
+          return {
+            minAlterId,
+            maxAlterId,
+          };
+        } catch (error) {
+          console.error('Error fetching vouchers data from Tally:', error);
+          return error;
+        }
+      }
+    );
 
     ipcMain.handle(
       'getVouchers',
@@ -232,9 +292,11 @@ export default class App {
                 console.log('Highest ALTERID:', maxAlterId);
 
                 const savedPreferences = loadPreferences();
+                console.log('configssss', savedPreferences);
 
                 if (
                   !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
                   savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] <
                     maxAlterId
                 ) {
@@ -291,6 +353,7 @@ export default class App {
 
           if (
             !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID ||
+            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] ||
             savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] <
               latestAlterId
           ) {
@@ -313,6 +376,7 @@ export default class App {
           return;
         }
         try {
+          console.log('calling customers');
           const response = await axios.post(hostname, xmlReqData, {
             headers: {
               'Content-Type': 'application/xml',
@@ -339,6 +403,7 @@ export default class App {
           return;
         }
         try {
+          console.log('calling stockitems');
           const response = await axios.post(hostname, xmlReqData, {
             headers: {
               'Content-Type': 'application/xml',
@@ -357,6 +422,16 @@ export default class App {
         }
       }
     );
+
+    ipcMain.handle('sync-data', async () => {
+      try {
+        console.log('SyncData triggered');
+        return { success: true };
+      } catch (error) {
+        console.error('Error during sync:', error);
+        return { success: false, error: error.message };
+      }
+    });
 
     ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
@@ -416,6 +491,7 @@ export default class App {
         return;
       }
       try {
+        console.log('calling invoices');
         const response = await axios.post(hostname, xmlReqData, {
           headers: {
             'Content-Type': 'application/xml',
@@ -443,6 +519,7 @@ export default class App {
           return;
         }
         try {
+          console.log('calling customer group');
           const response = await axios.post(hostname, xmlReqData, {
             headers: {
               'Content-Type': 'application/xml',
@@ -455,7 +532,10 @@ export default class App {
 
           return null;
         } catch (error) {
-          console.error('Error fetching Active Companies data from Tally:', error);
+          console.error(
+            'Error fetching Active Companies data from Tally:',
+            error
+          );
           return error;
         }
       }
@@ -473,26 +553,6 @@ export default class App {
 
       return { success: true, folderPath: result.filePaths[0] };
     });
-
-    async function convertToBlob(filePath) {
-      return new Promise((resolve, reject) => {
-        readFile(filePath, (err, data) => {
-          if (err) {
-            return reject(err);
-          }
-
-          // Create a blob-like object from the file content
-          const blob = new Blob([data], { type: 'text/csv' });
-          resolve(blob);
-        });
-      });
-    }
-
-    // Convert Blob to Base64
-    async function blobToBase64(blob) {
-      const arrayBuffer = await blob.arrayBuffer();
-      return Buffer.from(arrayBuffer).toString('base64');
-    }
 
     ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
       console.log('folderPath: ', folderPath);
@@ -628,6 +688,8 @@ export default class App {
     ipcMain.handle('getPreferences', () => loadPreferences());
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
+      initializeSyncJob();
+      initializeSyncNowJob();
       return true;
     });
 
@@ -675,5 +737,112 @@ export default class App {
         });
       }
     });
+
+    let currentCronJob: ScheduledTask | null = null;
+    // let currentCronJobSyncNow : ScheduledTask | null = null;
+    // const savedPreferencesconfig = loadPreferences();
+    // console.log('Configssss:', savedPreferencesconfig);
+    // console.log('freq', savedPreferencesconfig.settings.frequency);
+
+    function initializeSyncJob() {
+      const savedPreferencesconfig = loadPreferences();
+      console.log('Configsed:', savedPreferencesconfig);
+
+      if (
+        savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesconfig.settings.frequency > 0
+      ) {
+        initializeCronJobs(savedPreferencesconfig.settings.frequency);
+      } else {
+        if (currentCronJob) {
+          console.log('Clearing existing cron job for Tally');
+          currentCronJob.stop();
+          currentCronJob = null;
+        }
+      }
+    }
+
+    function initializeCronJobs(frequencyInMinutes: number) {
+      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+
+      if (currentCronJob) {
+        console.log('Stopping existing cron job before scheduling a new one');
+        currentCronJob.stop();
+        currentCronJob = null;
+      }
+
+      currentCronJob = cron.schedule(cronExpression, () => {
+        console.log(
+          `Cron job triggered every ${frequencyInMinutes} minutes for Tally`
+        );
+        notifyRendererToSyncData();
+      });
+
+      console.log(
+        `Scheduled new cron job to run every ${frequencyInMinutes} minutes for Tally`
+      );
+    }
+
+    function notifyRendererToSyncData() {
+      const mainWindow = App.mainWindow;
+      if (mainWindow && mainWindow.webContents) {
+        mainWindow.webContents.send('sync-data', {
+          message: 'Sync data event triggered!',
+        });
+      } else {
+        console.error('Main window not found!');
+      }
+    }
+
+    function initializeSyncNowJob() {
+      const savedPreferencesconfig = loadPreferences();
+      console.log('Configs:', savedPreferencesconfig);
+
+      if (
+        savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesconfig.settings.frequency > 0 &&
+        savedPreferencesconfig.settings.folderPath 
+      ) {
+        initializeCronJobsSyncNow(savedPreferencesconfig.settings.frequency);
+      } else {
+        if (currentCronJob) {
+          console.log('Clearing existing cron job for Custom');
+          currentCronJob.stop();
+          currentCronJob = null;
+        }
+      }
+    }
+
+    function initializeCronJobsSyncNow(frequencyInMinutes: number) {
+      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+
+      if (currentCronJob) {
+        console.log(
+          'Stopping existing cron job before scheduling a new one for custom'
+        );
+        currentCronJob.stop();
+        currentCronJob = null;
+      }
+
+      currentCronJob = cron.schedule(cronExpression, () => {
+        console.log(`Cron job triggered every ${frequencyInMinutes} minutes for Custom`);
+        notifyRendererToSyncNow();
+      });
+
+      console.log(
+        `Scheduled new cron job to run every ${frequencyInMinutes} minutes for Custom`
+      );
+    }
+
+    function notifyRendererToSyncNow() {
+      const mainWindow = App.mainWindow;
+      if (mainWindow && mainWindow.webContents) {
+        mainWindow.webContents.send('sync-now', {
+          message: 'Sync data event triggered!',
+        });
+      } else {
+        console.error('Main window not found!');
+      }
+    }
   }
 }

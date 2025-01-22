@@ -21,11 +21,13 @@ export interface UserAuthState {
     folderPath: string | undefined;
     syncType: string | undefined;
     frequency: number | undefined;
+    selectedErpType: string | undefined;
     mappingCompleted: boolean;
     scheduler: {
       type: string | undefined;
       frequenncy: string | undefined;
     };
+    voucherInterval: number | undefined;
   };
 }
 
@@ -57,11 +59,13 @@ export const initialUserAuthState: UserAuthState = {
     folderPath: undefined,
     syncType: 'Manual Sync',
     frequency: 1,
+    selectedErpType: undefined,
     mappingCompleted: false,
     scheduler: {
       type: undefined,
       frequenncy: undefined,
     },
+    voucherInterval: 5000,
   },
 };
 
@@ -91,7 +95,7 @@ export const userSlice = createSlice({
       state.token = initialUserAuthState.token;
       state.userData = initialUserAuthState.userData;
     },
-      onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
+    onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       if (action?.payload?.mobile || action?.payload?.email) {
         state.otp = action?.payload?.mobile?.otp?.toString();
         if (action.payload.temptoken) {

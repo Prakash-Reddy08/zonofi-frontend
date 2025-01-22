@@ -25,6 +25,7 @@ interface IAddProduct {
   expiryDate: string;
   currentStock: string;
   id: string;
+  ptr?: string;
 }
 
 interface CFAWithMOQ {
@@ -91,6 +92,7 @@ const initialFormData = {
     expiryDate: '',
     currentStock: '',
     id: '',
+    ptr: '',
   },
   images: [],
   banners: [],

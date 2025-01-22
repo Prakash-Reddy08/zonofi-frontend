@@ -8,22 +8,26 @@ import {
   useSendOTPMutation,
   useVerifyOTPMutation,
   useLazyGetWorkspaceQuery,
-  useAppSelector,
-  getIsAuthenticated,
   dispatch,
   onAuthSuccess,
-  updateSelectedErpType,
-  getUserData,
   useLazyGetErpSyncSettingsQuery,
+  useAppSelector,
+  getUserData,
+  getSelectedErpType,
+  updateSelectedErpType,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
+import TimerComponent from '../otp/timeComponent';
+import { View, StyleSheet } from 'react-native';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { ZO_SVGS } from '../../assets/svg';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
-  const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [inputValue, setInputValue] = useState<string>('');
   const [error, setError] = useState<string>('');
+  const [attemptsError, setAttemptsError] = useState<string>('');
   const [otpStep, setOtpStep] = useState<boolean>(false);
   const [value, setValue] = useState('');
   const [isMobile, setIsMobile] = useState(!_.isNaN(Number(value[0])));
@@ -33,23 +37,29 @@ export const Login: React.FC = () => {
   const [post, response] = useSendOTPMutation();
   const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
   const [resendotp, resendOtpResponse] = useResendOTPMutation();
-  const [erpSettings, resErpSettings] = useLazyGetErpSyncSettingsQuery();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
+  const [workError, setWorkError] = useState<string>('');
   const [userPref, setUserPref] = useState({});
-  console.log('auth', isAuthenticated);
+  const [timer, setTimer] = useState<number>(120);
+  const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
+  const [locked, setLocked] = useState(false);
+  const [show, setShow] = useState(false);
+  const [resendEnabled, setResendEnabled] = useState<boolean>(false);
+  const [showResendOtpButton, setShowResendOtpButton] =
+    useState<boolean>(false);
+  const [erpSettings] = useLazyGetErpSyncSettingsQuery();
   const userDetails = useAppSelector(getUserData);
 
-  const onSubmit = () => {
+  const onSubmit = async () => {
     isMobile
-      ? post({ authChannel: 'mobile', mobile: `091${value}` })
-      : post({ authChannel: 'email', email: value });
-  };
+      ? await post({ authChannel: 'mobile', mobile: `091${value}` })
+      : await post({ authChannel: 'email', email: value });
 
-  useEffect(() => {
-    if (userDetails.workspaceId) {
-      fetchBatchDetails(userDetails.workspaceId);
-    }
-  }, [userDetails]);
+    setShowResendOtpButton(true);
+    setTimer(120);
+    setResendEnabled(false);
+    setShow(true);
+  };
 
   const fetchBatchDetails = async (sellerWorkspaceId) => {
     try {
@@ -65,6 +75,18 @@ export const Login: React.FC = () => {
         })
       );
 
+        // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      // @ts-ignore
+      window.electron.setPreferences({
+        ...pref,
+        settings: {
+          ...pref?.settings,
+          selectedErpType : seterpSettings?.data?.erpSystemCode,
+        },
+      });
+    });
+
       if (
         seterpSettings?.data?.erpSystemCode === 'TALLY' ||
         seterpSettings?.data?.erpSystemCode === 'CUSTOM'
@@ -77,31 +99,108 @@ export const Login: React.FC = () => {
       console.error('Error fetching batch details:', error);
     }
   };
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setInputValue(e.target.value);
-    setError('');
+
+  useEffect(() => {
+    if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
+      fetchWorkspacesData();
+    }
+  }, [verifyOtpResponse]);
+
+  const fetchWorkspacesData = async () => {
+    try {
+      const responsed = await fetchWorkspaces();
+
+      if (
+        responsed?.data?.[0]?.isSeller &&
+        !_.isEmpty(userDetails.workspaceId)
+      ) {
+        fetchBatchDetails(userDetails.workspaceId);
+        // fetchAndHandleWorkspaces();
+      } else {
+        setWorkError('User Does Not Exist');
+      }
+    } catch (error) {
+      console.error('Error fetching workspaces:', error);
+    }
   };
+
+  // const fetchAndHandleWorkspaces = () => {
+  //   console.log('Workspace data fetched');
+  // };
+
+  useEffect(() => {
+    if (response?.data?.mobile?.otp != null || undefined) {
+      setIsButtonDisabled(false);
+    } else {
+      setIsButtonDisabled(true);
+    }
+  }, [response?.data]);
+
+  useEffect(() => {
+    if (
+      response?.data?.mobile?.attemptsLeft === 0 &&
+      response?.data?.mobile?.timeLeft
+    ) {
+      setLocked(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (
+      response?.data?.mobile?.resendAttemptsLeft === 0 &&
+      response?.data?.mobile?.timeLeft
+    ) {
+      setTimeLeft({
+        time: response?.data?.mobile?.timeLeft,
+        uom: response?.data?.mobile?.uom ?? 'minutes',
+      });
+    }
+  }, [response?.data?.mobile?.timeLeft]);
 
   const handleOtpChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     setOtp(e.target.value);
     setOtpError('');
   };
 
-  const ResendOtp = () => {
-    if (isMobile) {
-      resendotp({
-        mobile: `091${inputValue}`,
-        authChannel: 'mobile',
-      });
+  const ResendOtp = async () => {
+    const authChannel = isMobile ? 'mobile' : 'email';
+    const payload = isMobile
+      ? { mobile: `091${inputValue}` }
+      : { email: inputValue };
+
+    const resendResponse = await resendotp({
+      ...payload,
+      authChannel,
+    })?.unwrap();
+
+    const message = resendResponse?.message;
+    const otp = resendResponse?.otp;
+    const timeLeft = resendResponse?.timeLeft;
+    const uom = resendResponse?.uom ?? 'minutes';
+
+    if (message && otp) {
+      setError(message);
+      setAttemptsError(message);
     } else {
-      resendotp({
-        email: inputValue,
-        authChannel: 'email',
-      });
+      setError('');
+      setAttemptsError('');
     }
+
+    if (otp) {
+      setOtp(otp.toString());
+      setOtpStep(true);
+    } else if (timeLeft) {
+      setLocked(true);
+      setTimeLeft({ time: timeLeft, uom });
+    } else {
+      setLocked(false);
+    }
+
+    setTimer(120);
+    setResendEnabled(false);
   };
 
-  const handleVerifyAndLogin = () => {
+  const handleVerifyAndLogin = async () => {
     if (!otp || otp.length !== 4 || isNaN(Number(otp))) {
       setOtpError('Please enter a valid 4-digit OTP.');
       return;
@@ -112,17 +211,33 @@ export const Login: React.FC = () => {
     };
 
     if (isMobile) {
-      verifyOtp({
+      await verifyOtp({
         ...payload,
         authChannel: 'mobile',
         mobile: `091${inputValue}`,
       });
     } else {
-      verifyOtp({
+      await verifyOtp({
         ...payload,
         authChannel: 'email',
         email: inputValue,
       });
+    }
+
+    if (verifyOtpResponse?.data?.message && verifyOtpResponse?.data?.timeLeft) {
+      const message = verifyOtpResponse.data.message;
+      const timeLeft = verifyOtpResponse.data.timeLeft;
+      const attemptsLeft = verifyOtpResponse.data.attemptsLeft;
+      const uom = verifyOtpResponse.data.uom ?? 'minutes';
+      setTimeLeft({ time: timeLeft, uom: uom });
+
+      if (message && attemptsLeft === 0 && timeLeft) {
+        setLocked(true);
+        setTimeLeft({ time: timeLeft, uom: uom });
+      }
+    } else if (verifyOtpResponse?.data?.alertMessage) {
+      setError(verifyOtpResponse.data.alertMessage);
+      setOtp('');
     }
   };
 
@@ -139,11 +254,11 @@ export const Login: React.FC = () => {
     }
   }, [verifyOtpResponse]);
 
-  const mobileNumberRegex = /^[0-9]{10}$/;
   const handleChange = (e: any) => {
     const text = e.target.value;
     const isNumber = /^\d+$/.test(text);
-    const isEmail = text.includes('@gmail.com');
+    const isEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const mobileNumberRegex = /^[0-9]{10}$/;
 
     if (isNumber) {
       setIsMobile(true);
@@ -152,9 +267,16 @@ export const Login: React.FC = () => {
     }
 
     setInputValue(text);
-    setIsButtonDisabled(
-      !isEmail && (!isNumber || text.length < 10 || !mobileNumberRegex)
-    );
+
+    const isValidEmail = isEmail.test(text);
+    const isValidMobile = mobileNumberRegex.test(text);
+
+    if (text === '') {
+      setIsButtonDisabled(false);
+      setLocked(false);
+    } else {
+      setIsButtonDisabled(!(isValidEmail || isValidMobile));
+    }
     setError('');
   };
 
@@ -172,12 +294,6 @@ export const Login: React.FC = () => {
       setOtpStep(true);
     }
   }, [response]);
-
-  useEffect(() => {
-    if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.isOtpValid) {
-      navigate('/syncfile');
-    }
-  }, [verifyOtpResponse]);
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
@@ -203,6 +319,15 @@ export const Login: React.FC = () => {
   ]);
 
   useEffect(() => {
+    if (resendOtpResponse?.data?.timeLeft) {
+      setTimeLeft({
+        time: resendOtpResponse.data.timeLeft,
+        uom: resendOtpResponse.data.uom ?? 'minutes',
+      });
+    }
+  }, [resendOtpResponse?.data?.timeLeft]);
+
+  useEffect(() => {
     // @ts-ignore
     window.electron?.getPreferences()?.then((pref) => {
       console.log('Preferences Response:', pref);
@@ -213,6 +338,35 @@ export const Login: React.FC = () => {
       }
     });
   }, []);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (timer > 0 && !resendEnabled) {
+      interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+      }, 1000);
+    } else if (timer === 0) {
+      setResendEnabled(true);
+      setOtp('');
+      clearInterval(interval);
+    }
+    return () => clearInterval(interval);
+  }, [timer, resendEnabled]);
+
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(
+      remainingSeconds
+    ).padStart(2, '0')}`;
+  };
+
+  const handleImageClick = () => {
+    setInputValue('');
+    setOtpStep(false);
+    setIsButtonDisabled(true);
+    setShow(false);
+  };
 
   return (
     <div className="loginpage_sec">
@@ -228,6 +382,14 @@ export const Login: React.FC = () => {
           </p>
         </div>
       </div>
+      <span className="icon">
+        <img
+          src={ZO_SVGS.BackBlackArrow}
+          alt="Back to login"
+          onClick={handleImageClick}
+          style={{ cursor: 'pointer' }}
+        />
+      </span>
       <div className="login_right">
         <div className="login_control">
           <div className="logo">
@@ -247,6 +409,7 @@ export const Login: React.FC = () => {
             placeholder=" Enter Mobile Number / Email Id"
             value={inputValue}
             prefix={'91'}
+            disabled={show}
             inputProps={{
               maxLength: isMobile ? 10 : undefined,
               style: {
@@ -254,6 +417,7 @@ export const Login: React.FC = () => {
                 height: '42px',
                 boxSizing: 'border-box',
                 padding: '10px 8px',
+                color: '#000',
               },
             }}
             InputProps={{
@@ -266,9 +430,8 @@ export const Login: React.FC = () => {
               width: '100%',
               height: '42px',
               backgroundColor: 'white',
-              border: '1px solid #d9d9d9',
+              border: '0px solid #d9d9d9',
               borderRadius: '6px',
-              // marginBottom:'50px',
               transition: 'border-color 0.3s ease',
               '& .MuiOutlinedInput-root': {
                 '&:hover fieldset': {
@@ -285,11 +448,71 @@ export const Login: React.FC = () => {
               },
             }}
           />
-          {error && <p className="error">{error}</p>}
+          {/* {error && <p className="error">{error}</p>} */}
           <div className="inputbtntext">
-            <i>i</i>A 4-digit code will be sent
+            {otpStep ? null : 'A 4-digit code will be sent'}
           </div>
+          <div className="otpContainer">
+            {otpStep && (
+              <div className="otpContainer">
+                <label>
+                  Enter OTP<span style={{ color: '#ff0000' }}>*</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="Enter 4-digit OTP"
+                  value={otp}
+                  onChange={handleOtpChange}
+                />
+                {otpError && <p className="error">{otpError}</p>}
+                {workError && <p className="error">{workError}</p>}
+              </div>
+            )}
+            {error && <p style={styles.error}>{attemptsError}</p>}
+            <View style={[styles.center, { width: wp(28) }]}>
+              {locked && (
+                <TimerComponent
+                  error={error}
+                  timeLeft={timeLeft.time}
+                  uom={timeLeft.uom}
+                  setError={setError}
+                  setLocked={setLocked}
+                />
+              )}
+            </View>
 
+            {!locked && otpStep && (
+              <div className="timer">
+                {timer > 0 ? (
+                  <span>Resend OTP in: {formatTime(timer)}</span>
+                ) : (
+                  <span>Resend OTP in 0:00</span>
+                )}
+                {showResendOtpButton && (
+                  <button
+                    className={`resendOtpButton ${
+                      !resendEnabled ? 'disabled' : 'enabled'
+                    }`}
+                    onClick={ResendOtp}
+                    disabled={!resendEnabled}
+                  >
+                    Resend OTP
+                  </button>
+                )}
+              </div>
+            )}
+            {otpStep && (
+              <button
+                onClick={handleVerifyAndLogin}
+                className={otp?.length > 3 ? 'validButton' : 'InValidButton'}
+                disabled={locked}
+              >
+                {verifyOtpResponse.isLoading
+                  ? 'Verifying...'
+                  : 'Verify and Login'}
+              </button>
+            )}
+          </div>
           {!otpStep && (
             <button
               onClick={onSubmit}
@@ -300,29 +523,6 @@ export const Login: React.FC = () => {
             </button>
           )}
 
-          {otpStep && (
-            <div className="otpContainer">
-              <label>
-                Enter OTP<span style={{ color: '#ff0000' }}>*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="Enter 4-digit OTP"
-                value={otp}
-                onChange={handleOtpChange}
-              />
-              {otpError && <p className="error">{otpError}</p>}
-
-              <button
-                onClick={handleVerifyAndLogin}
-                className={otp?.length > 3 ? 'validButton' : 'InValidButton'}
-              >
-                {verifyOtpResponse.isLoading
-                  ? 'Verifying...'
-                  : 'Verify and Login'}
-              </button>
-            </div>
-          )}
           <div className="policy_sec">
             <p>
               <a href="#">Privacy Policy</a> and{' '}
@@ -340,3 +540,21 @@ export const Login: React.FC = () => {
     </div>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  center: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  error: {
+    fontSize: 14,
+    color: 'red',
+    textAlign: 'center',
+  },
+});

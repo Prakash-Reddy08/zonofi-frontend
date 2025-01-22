@@ -20,17 +20,21 @@ export const PriceProductListConfig: Record<
   categories: {
     name: 'Categories',
   },
-  marginPrice: {
-    name: 'Price with Margin',
-  },
-  currentPrice: {
-    name: 'Current Price',
-  },
-  sellingPrice: {
-    name: 'Selling Price',
-    field: 'component',
-    isVisible: true,
-  },
+    // marginPrice: {
+    //   name: 'Price with Margin',
+    //   isVisible: false,
+
+    // },
+    currentPrice: {
+      name: 'Current Price',
+      isVisible: false,
+
+    },
+  // sellingPrice: {
+  //   name: 'Selling Price',
+  //   field: 'component',
+  //   isVisible: false,
+  // },
   newBuyingPrice: {
     name: 'New Buying Price',
     isVisible: false,
@@ -40,5 +44,20 @@ export const PriceProductListConfig: Record<
     name: 'Selling Price',
     isVisible: false,
     sortField: 'newSellingPrice',
+  },
+
+  sellingPrice: {
+    name: 'Selling Price',
+  },
+  sellingPriceInput: {
+    name: 'Selling Price',
+    field: 'component',
+  },
+  marginPrice: {
+    name: 'Price with Margin',
+  },
+  marginPriceInput: {
+    name: 'Price with Margin',
+    field: 'component',
   },
 };

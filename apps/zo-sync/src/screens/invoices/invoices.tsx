@@ -14,14 +14,20 @@ import {
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 import moment from 'moment';
-import { current } from '@reduxjs/toolkit';
 
 interface Invoice {
   invoiceNumber: string;
   invoiceDate: string;
   customerName: string;
   invoiceAmount: string;
+  invoiceStatus: string;
   status: ListErpUploadsStatus;
+}
+
+enum InviteStatus {
+  ACCEPT = 'A',
+  PENDING = 'P',
+  NOT_INVITED = 'N',
 }
 
 export const Invoices: React.FC = () => {
@@ -281,6 +287,55 @@ export const Invoices: React.FC = () => {
     }
   };
 
+  const renderStatus = (invoiceStatus: InviteStatus) => {
+    switch (invoiceStatus) {
+      case InviteStatus.ACCEPT:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            ACCEPT
+          </span>
+        );
+      case InviteStatus.PENDING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#F089431A',
+              borderRadius: 4,
+              color: '#F08943',
+              fontSize: 10,
+            }}
+          >
+            PENDING
+          </span>
+        );
+      case InviteStatus.NOT_INVITED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+            }}
+          >
+            NOT_INVITED
+          </span>
+        );
+      default:
+        return null;
+    }
+  };
+
   const fetchInvoiceDetails = async () => {
     setLoading(true);
 
@@ -301,7 +356,10 @@ export const Invoices: React.FC = () => {
           invoiceDate:
             moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || '-',
           customerName: item?.customerName || '-',
-          invoiceAmount: item?.invoiceAmount || '-',
+          invoiceAmount: item?.invoiceAmount
+            ? `₹${(item.invoiceAmount / 100).toFixed(2)}`
+            : '-',
+          invoiceStatus: item?.invoiceStatus || '-',
           status: item?.upload_status || '-',
         })) || [];
 
@@ -338,7 +396,10 @@ export const Invoices: React.FC = () => {
               invoiceDate:
                 moment(item?.createdAt).format('DD/MM/YYYY, hh:mm a') || '-',
               customerName: item?.customerName || '-',
-              invoiceAmount: item?.invoiceAmount || '-',
+              invoiceAmount: item?.invoiceAmount
+                ? `₹${(item.invoiceAmount / 100).toFixed(2)}`
+                : '-',
+              invoiceStatus: item?.invoiceStatus || '-',
               status: item?.upload_status || '-',
             })) || [];
           setInvoiceRecords(invoices);
@@ -361,7 +422,7 @@ export const Invoices: React.FC = () => {
       workspaceId,
       params: {
         pageNo: currentPage,
-        pageSize: 10,
+        pageSize: 100,
         ...(erpSystemCode && { erpSystemCode }),
       },
     })
@@ -409,7 +470,10 @@ export const Invoices: React.FC = () => {
           invoiceDate:
             moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a') || '-',
           customerName: item?.customerName || '-',
-          invoiceAmount: item?.invoiceAmount || '-',
+          invoiceAmount: item?.invoiceAmount
+            ? `₹${(item.invoiceAmount / 100).toFixed(2)}`
+            : '-',
+          invoiceStatus: item?.invoiceStatus || '-',
           status: item?.upload_status || '-',
         })) || [];
       setInvoiceRecords(invoices);
@@ -482,7 +546,7 @@ export const Invoices: React.FC = () => {
           <div className="left">
             <p>{filteredInvoiceRecords.length} Invoices Found</p>
           </div>
-          <div className='filter'>
+          <div className="filter">
             <Popup
               ref={popupRef}
               trigger={
@@ -582,13 +646,14 @@ export const Invoices: React.FC = () => {
                 <th>Invoice Date</th>
                 <th>Customer Name</th>
                 <th>Invoice Amount</th>
+                <th>Invoice Status</th>
                 <th>Status</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6}>
+                  <td colSpan={7}>
                     <div className="page-loading-container">
                       <div className="loading-spinner"></div>
                     </div>
@@ -602,12 +667,15 @@ export const Invoices: React.FC = () => {
                     <td>{invoice.invoiceDate}</td>
                     <td style={{ fontWeight: 600 }}>{invoice.customerName}</td>
                     <td>{invoice.invoiceAmount}</td>
+                    <td>
+                      {renderStatus(invoice.invoiceStatus as InviteStatus)}
+                    </td>
                     <td>{getStatusTag(invoice.status)}</td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td className="noinvoice_found" colSpan={6}>
+                  <td className="noinvoice_found" colSpan={7}>
                     <span className="icon">
                       <img
                         width={30}

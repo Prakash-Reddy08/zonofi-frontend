@@ -27,7 +27,7 @@ export type TemplateButtonKeys =
   | 'create_order'
   | 'view_invoice'
   | 'download_invoice'
-  | 'confirm_payment'
+  | 'accept_payment'
   | 'reject_payment'
   | 'review_invoice'
   | 'view_dispatch';
@@ -42,6 +42,7 @@ export type BannerTypeKeys =
   | 'impression'
   | 'engaged'
   | 'order_draft'
-  | 'order_submitted';
+  | 'order_submitted'
+  | 'order_approved';
 
 export type BannerData = Record<BannerTypeKeys, BannerProps>;

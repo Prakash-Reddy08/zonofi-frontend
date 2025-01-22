@@ -602,6 +602,8 @@ const Customers: React.FC = () => {
     selectedConfig = cfaSelectCustomerConfig;
   } else if (cfaView) {
     selectedConfig = cfaColumnConfig;
+  } else if (loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow) {
+    selectedConfig = cfaSelectCustomerConfig;
   }
 
   useEffect(() => {
@@ -617,6 +619,8 @@ const Customers: React.FC = () => {
     ) {
       return;
     } else if (cfaView) {
+      return;
+    } else if (loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow) {
       return;
     } else {
       const updatedConfig = {

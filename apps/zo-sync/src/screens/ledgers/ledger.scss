@@ -84,8 +84,8 @@
     border: 1px solid #d9d9d9;
     border-radius: 6px;
     max-height: 900px;
-    overflow-y: auto;
-    overflow-x: auto;
+    // overflow-y: auto;
+    // overflow-x: auto;
 
     .heading {
       display: flex;
@@ -153,6 +153,8 @@
     .ledger_list {
       margin: 0;
       padding: 0;
+      overflow-x: auto;
+      overflow-y: auto;
 
       table {
         width: 100%;
@@ -165,16 +167,18 @@
           font-weight: 600;
           color: #8c8c8c;
           line-height: 22px;
-          padding: 12px 0px;
+          padding: 12px 12px;
           border-bottom: 1px solid #d9d9d9;
+          text-wrap: nowrap;
         }
 
         td {
-          font-size: 14px;
+          font-size: 16px;
           font-weight: 400;
           color: #000;
           line-height: 22px;
-          padding: 12px 0px;
+          text-wrap: nowrap;
+          padding: 12px 12px;
           border-bottom: 1px solid #d9d9d9;
 
           .status.processed {
@@ -215,6 +219,7 @@
         }
         .icon {
           display: block;
+          margin: 0 auto;
         }
         tr:last-child td {
           border-bottom: transparent;

@@ -18,6 +18,7 @@ export interface OrganizedContactsData {
 export interface ValidateGstInRequest {
   gstNumber: string;
   sellerWorkspaceId: string;
+  skipWorkspaceCheck?: boolean;
 }
 
 export interface ValidateGstInResponse {
@@ -73,7 +74,7 @@ export interface BulkCustomerDetailsData {
 export interface BulkCustomersUploadResponse {
   customersCreated: number;
   customersUpdated: number;
-  createdCustomers:any[];
+  createdCustomers: any[];
   updatedCustomers: any[];
   statusCode: number;
   message: string;

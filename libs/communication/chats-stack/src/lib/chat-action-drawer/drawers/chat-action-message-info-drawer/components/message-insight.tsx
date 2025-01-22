@@ -1,13 +1,10 @@
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useMemo } from 'react';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-import {
-  getChatActionDrawer,
-  getCurrentChannel,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { COMMS_SVGS } from '../../../../assets';
+import { getChatActionDrawer, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ChatSVGS, useGetMessageData } from '@zonofi/chats-common';
 import { isString } from 'lodash';
+import { MessageEnvelope } from '@zonofi/common';
 
 interface MessageInsightProps {
   onSelectMsgState: (selectedMsgState: { id: string; title: string }) => any;
@@ -19,19 +16,22 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
   selectedMsgId,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { failedToSend } = useGetMessageData(actionDrawer?.msgEnvolope);
-  let statuses = actionDrawer?.msgEnvolope?.actions?.['status'];
-  if (actionDrawer?.msgEnvolope?.actions?.['orderStatus']?.['SubmittedByCustomer']) {
+  const { msgEnvolope } = useAppSelector(getChatActionDrawer) || {};
+  const { failedToSend } = useGetMessageData(msgEnvolope as MessageEnvelope);
+  let statuses = msgEnvolope?.actions?.['status'];
+  if (msgEnvolope?.actions?.['orderStatus']?.['SubmittedByCustomer']) {
     //@ts-ignore
-    statuses = [...statuses, ...actionDrawer?.msgEnvolope?.actions?.['orderStatus']];
+    statuses = {
+      ...statuses,
+      ...msgEnvolope?.actions?.['orderStatus'],
+    };
   }
 
   const statusesKeys = statuses && Object.keys(statuses);
 
   let states = [
     {
-      id: 'EX_MESSAGE_SEEN',
+      id: 'MESSAGE_SEEN',
       icon: COMMS_SVGS.MessageInfoSeen,
       title: 'Seen',
       count: 0,
@@ -43,7 +43,7 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
     //   count: 400,
     // },
     {
-      id: 'EX_MESSAGE_DELIVERED',
+      id: 'MESSAGE_DELIVERED',
       icon: COMMS_SVGS.MessageInfoDelivered,
       title: 'Delivered',
       count: 0,
@@ -56,7 +56,7 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
     //   count: 200,
     // },
     {
-      id: 'EX_MESSAGE_SENT',
+      id: 'MESSAGE_SENT',
       icon: COMMS_SVGS.MessageInfoSent,
       title: 'Sent',
       count: 0,
@@ -68,18 +68,18 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
       count: 0,
     },
   ];
-  console.log(states, statusesKeys, 'states statusKeys 1')
+  console.log(states, statusesKeys, 'states statusKeys 1');
 
   states = states?.map((state) => {
-    if(statusesKeys?.includes('SubmittedByCustomer')) {
-      statusesKeys?.push('SubmittedByCustomer')
+    if (statusesKeys?.includes('SubmittedByCustomer')) {
+      statusesKeys?.push('SubmittedByCustomer');
     }
 
     if (
-      statusesKeys?.includes('EX_MESSAGE_SEEN') &&
-      !statusesKeys?.includes('EX_MESSAGE_DELIVERED')
+      statusesKeys?.includes('MESSAGE_SEEN') &&
+      !statusesKeys?.includes('MESSAGE_DELIVERED')
     ) {
-      statusesKeys?.push('EX_MESSAGE_DELIVERED');
+      statusesKeys?.push('MESSAGE_DELIVERED');
     }
     if (statusesKeys?.includes(state?.id)) {
       return {
@@ -89,7 +89,6 @@ export const MessageInsight: React.FC<MessageInsightProps> = ({
     }
     return state;
   });
-  
 
   const failedMsgDescription = useMemo(() => {
     if (isString(failedToSend)) {

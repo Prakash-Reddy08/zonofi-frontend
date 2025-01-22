@@ -75,7 +75,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   const navigation = useNavigation();
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
-  const [loading, setLoading] = useState(false);
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
@@ -95,7 +94,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   };
 
   const fetchInvoiceList = React.useCallback(() => {
-    setLoading(true);
     const inviteIdFilter = getSelectedFilterIds(
       appliedFilters,
       ListInputItemOptions.cfaPrincipalCustomers
@@ -118,8 +116,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       sortDirection:
         sortField.direction && sortField?.field ? sortField?.direction : 'DESC',
       dispatchFilter: isEmpty(invoiceStatusFilter) && isEmpty(inviteIdFilter),
-    }).then(() => {
-      setLoading(false);
     });
   }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
 
@@ -223,7 +219,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
           chipsList={invoiceStatusTypes}
         />
       )}
-      {pageNo === 1 && loading ? (
+      {pageNo === 1 && config?.loading ? (
         <ListShimmerLoader paddingTop={paddingTop} />
       ) : (
         <FlashList

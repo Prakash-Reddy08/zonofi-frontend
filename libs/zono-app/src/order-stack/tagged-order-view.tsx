@@ -19,7 +19,7 @@ import { RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
 import { LatestOrderCard } from '../bottom-navigation-stack';
 import { EmptyStateView, ListShimmerLoader } from '../common';
-import { Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { DateRangeInString } from '../types';
@@ -192,9 +192,6 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
           orderItem={item}
           onPress={navigate}
           isLatest={false}
-          onDownloadPress={() => {}}
-          containerStyles={[globalStyles.pV12, globalStyles.mV4]}
-          isShowCustomerName={false}
           selectedIds={selectedIds}
           isSelectable={true}
         />
@@ -204,7 +201,12 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
   );
 
   return pageNo === 1 && config?.loading ? (
-    <ListShimmerLoader paddingTop={10} />
+    <ListShimmerLoader
+      paddingTop={10}
+      height={ACTUAL_HEIGHT * 0.19}
+      width={ACTUAL_WIDTH * 0.94}
+      shimmerStyle={[globalStyles.mV6]}
+    />
   ) : (
     <FlashList
       data={ordersData}

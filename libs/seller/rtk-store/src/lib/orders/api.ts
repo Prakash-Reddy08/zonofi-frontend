@@ -572,7 +572,8 @@ export const ordersApi = Api.injectEndpoints({
             if (
               Platform.OS === 'web' &&
               request.body.source &&
-              request.body.source !== 'manual'
+              request.body.source !== 'manual' &&
+              request.body.poFileId
             ) {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({
@@ -698,15 +699,18 @@ export const ordersApi = Api.injectEndpoints({
               }
             } else {
               dispatch(
-                ordersApi.endpoints.getCart.initiate({
-                  params: {
-                    sellerWorkspaceId: request?.sellerWorkspaceId,
-                    customerId: request.customerId,
-                    includeActiveOrders: true,
-                    includeSummary: true,
+                ordersApi.endpoints.getCart.initiate(
+                  {
+                    params: {
+                      sellerWorkspaceId: request?.sellerWorkspaceId,
+                      customerId: request.customerId,
+                      includeActiveOrders: true,
+                      includeSummary: true,
+                    },
+                    workspaceId: request?.sellerWorkspaceId,
                   },
-                  workspaceId: request?.sellerWorkspaceId,
-                })
+                  { forceRefetch: true }
+                )
               );
             }
           }

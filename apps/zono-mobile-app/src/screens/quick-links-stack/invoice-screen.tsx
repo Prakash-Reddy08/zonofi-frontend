@@ -1,5 +1,5 @@
 import { SafeAreaView, ScrollView, View } from 'react-native';
-import { QuickLinksStackNavProps } from '@zonofi/zono-app';
+import { DatePickerModal, QuickLinksStackNavProps } from '@zonofi/zono-app';
 import {
   AppliedFilters,
   ScreenHeaderModalGroupRefObject,
@@ -15,7 +15,6 @@ import {
 } from '@zonofi/zono-app';
 import React, { useCallback, useState } from 'react';
 import moment from 'moment';
-import { DatePickerModal } from 'react-native-paper-dates';
 import {
   clearAppliedFilter,
   dispatch,
@@ -128,7 +127,7 @@ export const InvoiceScreen: React.FC<
           selectedPrincipalAccount?.spaceName || workspaceName || ''
         }
         onGoBack={() => {
-          navigation?.canGoBack && navigation?.goBack();
+          navigation?.canGoBack() && navigation?.goBack();
         }}
         onSearchClick={showSearchModal}
         onFilterClick={showFilter}

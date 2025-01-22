@@ -22,3 +22,4 @@ export * from './payments';
 export * from './image-picker';
 export * from './dates';
 export * from './resize-images';
+export * from './upload-file-to-bot';

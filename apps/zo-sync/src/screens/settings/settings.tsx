@@ -14,7 +14,6 @@ import {
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
 
 export const Settings: React.FC = () => {
   const location = useLocation();
@@ -22,7 +21,6 @@ export const Settings: React.FC = () => {
   const getSettingsConfig = useAppSelector(getSettingsPreference);
   const selectedErpType = useAppSelector(getSelectedErpType);
   const workspaceId = useAppSelector(getWorkspaceId);
-  console.log('work',workspaceId);
   const companyCode = useAppSelector(getWorkspace)?.code;
   const [loading, setLoading] = useState<boolean>(false);
   const [status, setStatus] = useState('');
@@ -31,8 +29,7 @@ export const Settings: React.FC = () => {
     useErpFileUploadMutation();
   const [productCustomerAlterId, setProductCustomerAlterId] = useState(null);
   const [vouchersAlterId, setVouchersAlterId] = useState(null);
-  const [erpColumnMapping, resErpColumnMapping] =
-    useGetErpColumnMappingMutation();
+  const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [Mapped, setMapped] = useState(false);
 
@@ -46,7 +43,6 @@ export const Settings: React.FC = () => {
   });
   const [isSaved, setIsSaved] = useState(false);
   const [isChanged, setChanged] = useState(false);
-  const [isConfigChecked, setConfigChecked] = useState(false);
   const [isFirstTime, setIsFirstTime] = useState(true);
 
   useEffect(() => {
@@ -94,7 +90,6 @@ export const Settings: React.FC = () => {
     setIsSaved(true);
     setChanged(false);
     localStorage.setItem('settingsSaved', 'true');
-    toast.success('Changes saved successfully!');
   };
 
   const onChangeVal = (name, value) => {
@@ -167,14 +162,11 @@ export const Settings: React.FC = () => {
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
           frequency: pref?.settings?.frequency,
-          scheduler: {
-            type: undefined,
-            frequenncy: undefined,
-          },
+          voucherInterval: pref?.voucherInterval,
         })
       );
     });
-  }, [dispatch]);
+  }, []);
 
   // const handleCheckConfiguration = () => {
   //   erpSettings({
@@ -192,9 +184,13 @@ export const Settings: React.FC = () => {
   //     });
   // };`
   const handleCheckConfiguration = () => {
-  
-    const masters = ['CUSTOMER_MASTER', 'PRODUCT_MASTER', 'LEDGER_DETAILS', 'INVOICE_INBOUND'];
-  
+    const masters = [
+      'CUSTOMER_MASTER',
+      'PRODUCT_MASTER',
+      'LEDGER_DETAILS',
+      'INVOICE_INBOUND',
+    ];
+
     Promise.all(
       masters.map((master) =>
         erpColumnMapping({
@@ -206,7 +202,9 @@ export const Settings: React.FC = () => {
       )
     )
       .then((responses) => {
-        const allMapped = responses.every((response) => response?.isMapped === true);
+        const allMapped = responses.every(
+          (response) => response?.isMapped === true
+        );
         setIsAllMapped(allMapped);
       })
       .catch((error) => {
@@ -284,11 +282,10 @@ export const Settings: React.FC = () => {
     <div className="settings">
       {loading ? (
         <div className="page-loading-container">
-        <div className="loading-spinner" />
-      </div>
+          <div className="loading-spinner" />
+        </div>
       ) : (
         <>
-          <ToastContainer />
           <div>
             {!Mapped && selectedErpType === 'CUSTOM' ? (
               <div className="instructions">
@@ -467,8 +464,10 @@ export const Settings: React.FC = () => {
                       onChange={(e) => onChangeVal('frequency', e.target.value)}
                       disabled={config?.syncType === 'Manual Sync'}
                     >
-                      <option value="15">Every 15 Minutes</option>
+                      <option value="1">Every 1 Minutes</option>
+                      <option value="5">Every 5 Minutes</option>
                       <option value="30">Every 30 Minutes</option>
+                      <option value="45">Every 45 Minutes</option>
                       <option value="60">Every 60 Minutes</option>
                     </select>
                   </div>

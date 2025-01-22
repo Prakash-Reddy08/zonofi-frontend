@@ -1,3 +1,4 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list/src';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -67,11 +68,15 @@ export const CampaignOrderScreen: React.FC<
   const { productsResponse } = useGetProductsList({
     pageNo: pageNo,
     resetPageNo: resetPageNo,
+    customerId: currentChannel?.customerId,
   });
   const bottomInsets = useSafeAreaInsets().bottom;
 
   // data manipulation
-  const totalSkuCounts = cartData?.[0]?.skuCount;
+  const totalSkuCounts = cartData?.reduce(
+    (curSku, poFile) => curSku + (poFile.skuCount || 0),
+    0
+  );
   const totalOrderValue = cartData?.reduce(
     (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
     0
@@ -121,7 +126,7 @@ export const CampaignOrderScreen: React.FC<
   const navigateToCart = React.useCallback(() => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-      screen: ZONOAPPROUTES.CAMPAIGN_CART_SCREEN,
+      screen: ZONOAPPROUTES.CART_SCREEN,
     });
   }, []);
 

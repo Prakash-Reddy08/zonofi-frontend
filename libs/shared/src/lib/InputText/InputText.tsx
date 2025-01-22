@@ -28,6 +28,8 @@ export interface InputTextProps {
    * This should be controlled by the parent component.
    */
   value?: string | any;
+
+  type?: string;
   /**
    * Indicates whether the input field is required. If true, the field must be filled out before form submission. (By default value is false)
    */
@@ -147,6 +149,7 @@ export const InputText: React.FC<InputTextProps> = ({
   endAdornment,
   placeholder,
   onBlur,
+  type = 'text',
   required = false,
   varient = 'outlined',
   defaultValue,
@@ -228,6 +231,7 @@ export const InputText: React.FC<InputTextProps> = ({
         label={label}
         value={val}
         key={key}
+        type={type}
         inputRef={ref}
         defaultValue={defaultValue}
         name={name}

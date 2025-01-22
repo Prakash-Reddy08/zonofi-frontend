@@ -1,14 +1,23 @@
-import { OrderData, WEBROUTES } from '@zonofi/zono-money-helpers';
+import {
+  OrderData,
+  OrderStatusEnum,
+  WEBROUTES,
+} from '@zonofi/zono-money-helpers';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
-export const useOrderDetailsList = (orderDetails: OrderData) => {
+export const useOrderDetailsList = (
+  orderDetails: OrderData,
+  isCart?: boolean,
+  showImage?: boolean
+) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [quantityMap, setQuantityMap] = useState<Record<number | string, any>>(
     {}
   );
-
+  const hidePrice = searchParams?.get('hp') === 'true';
   const getModifiedImageUrl = (url: string) => {
     try {
       const urlObj = new URL(url);
@@ -21,7 +30,47 @@ export const useOrderDetailsList = (orderDetails: OrderData) => {
   };
 
   const openProductDetails = (productVariantId: number) => {
-    navigate(`${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}`);
+    if (
+      ![
+        OrderStatusEnum.ADDING_ITEMS,
+        OrderStatusEnum.DRAFT,
+        OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+      ].includes(orderDetails?.status as any)
+    ) {
+      const orderId = orderDetails?.lines?.find(
+        (i) => i?.productVariantId === productVariantId
+      )?.orderId;
+      const isSubmitted = orderDetails?.status
+        ?.toLowerCase()
+        ?.includes('submitted');
+      const hideAddToCart =
+        !isSubmitted ||
+        (isSubmitted && ['C', 'Customer'].includes(orderDetails?.userType));
+      navigate(
+        `${
+          WEBROUTES.PRODUCT_DETAILS
+        }/${productVariantId}?source=order&orderId=${orderId}${
+          hidePrice ? '&hp=true' : ''
+        }${hideAddToCart ? '&hideAddToCart=true' : ''}${
+          !showImage ? '&hImg=true' : ''
+        }`
+      );
+    } else {
+      const queryParams = new URLSearchParams();
+      if (isCart) {
+        queryParams.append('isCart', 'true');
+      }
+      if (hidePrice) {
+        queryParams.append('hp', 'true');
+      }
+      if (!showImage) {
+        queryParams.append('hImg', 'true');
+      }
+      const navigationLink = `${
+        WEBROUTES.PRODUCT_DETAILS
+      }/${productVariantId}?${queryParams.toString()}`;
+      navigate(navigationLink);
+    }
   };
 
   useEffect(() => {
@@ -42,5 +91,6 @@ export const useOrderDetailsList = (orderDetails: OrderData) => {
     setQuantityMap,
     getModifiedImageUrl,
     openProductDetails,
+    hidePrice,
   };
 };

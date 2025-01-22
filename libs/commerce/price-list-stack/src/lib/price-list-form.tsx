@@ -163,7 +163,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
     if (segementRes.isSuccess) {
       console.log(segementRes, 'return the segmetnRes');
       setSegmentOptions(
-        segementRes?.data?.map((segment) => {
+        segementRes?.data?.map((segment: { channelName: any; id: any; }) => {
           return {
             name: segment?.channelName,
             id: segment?.id,
