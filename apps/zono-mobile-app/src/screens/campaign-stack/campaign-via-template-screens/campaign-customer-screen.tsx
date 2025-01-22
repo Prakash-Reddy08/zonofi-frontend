@@ -1,139 +1,44 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   dispatch,
-  getSearchKey,
-  CustomerData,
   useAppSelector,
-  getWorkspaceId,
-  AllContactsData,
   getCurrentChannel,
   getBuyerSelectedIds,
   updatedBuyerSelectedIds,
-  useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
   colors,
   Strings,
   globalStyles,
-  usePagination,
   ZONOAPPROUTES,
   EmptyStateView,
   getMetricValue,
   HeaderWithSteps,
+  useCustomerList,
   useGetHeaderText,
   CustomerItemView,
   NextActionButton,
   CampaignStackNavProps,
   CampaignCustomerLoader,
 } from '@zonofi/zono-app';
-import { isEmpty, startCase } from 'lodash';
-import { useIsFocused } from '@react-navigation/native';
+import { startCase } from 'lodash';
 
 export const CampaignCustomerScreen: React.FC<
   CampaignStackNavProps<'CampaignCustomerScreen'>
 > = ({ navigation }) => {
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
-  const endReachedRef = useRef(false);
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const subHeaderText = useGetHeaderText().subHeaderText;
-  const workspaceId = useAppSelector(getWorkspaceId) || '';
-  const searchKey = useAppSelector(getSearchKey);
-  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-  const isFocus = useIsFocused();
 
   const onGoBack = () => {
     navigation.goBack();
   };
-
-  const [fetchCustomers, fetchCustomersResponse] =
-    useLazyGetCustomerListQuery();
-
-  const [customerList, setCustomerList] = useState<AllContactsData[]>([]);
-  const [lastPageNo, setLastPageNo] = useState<number | undefined>();
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
-
-  useEffect(() => {
-    fetchCustomers({
-      workspaceId,
-      pageNo,
-      pageSize: 20,
-      ...(isFocus && searchKey ? { searchKey } : {}),
-    });
-  }, [pageNo, searchKey, isFocus]);
-
-  useEffect(() => {
-    resetPageNo();
-  }, [searchKey]);
-
-  const transformCustomerData = (
-    customers: CustomerData[]
-  ): AllContactsData[] => {
-    return customers.map((customer) => ({
-      id: customer?.id,
-      phone: customer?.phone || '',
-      customerDetails: {
-        name: customer?.name || '',
-        companyName: customer?.companyName || '',
-        telephone: customer?.phone || '',
-        customerCode: customer?.distributorCode || '',
-        email: customer?.email || '',
-        status: customer?.status || '',
-      },
-    }));
-  };
-
-  useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      !fetchCustomersResponse.isFetching &&
-      fetchCustomersResponse.data?.customers
-    ) {
-      const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
-
-      setCustomerList((prevData) => {
-        if (currentPageNo === 1) {
-          return transformCustomerData(
-            fetchCustomersResponse.data?.customers as CustomerData[]
-          );
-        } else {
-          if (currentPageNo !== lastPageNo) {
-            return [
-              ...prevData,
-              ...transformCustomerData(
-                fetchCustomersResponse.data?.customers as CustomerData[]
-              ),
-            ];
-          } else {
-            return prevData;
-          }
-        }
-      });
-      setLastPageNo(currentPageNo);
-    }
-  }, [fetchCustomersResponse, config, pageNo]);
-
-  useEffect(() => {
-    paginate(
-      fetchCustomersResponse,
-      fetchCustomersResponse?.data?.customers,
-      () => {}
-    );
-  }, [fetchCustomersResponse]);
-
-  const handleEndReached = () => {
-    if (
-      !endReachedRef.current &&
-      !isEmpty(fetchCustomersResponse?.data?.customers)
-    ) {
-      nextPage();
-    } else {
-      endReachedRef.current = true;
-    }
-  };
+  const { customerList, loading, paginatedLoading, handleEndReached } =
+    useCustomerList();
 
   const onContinuePress = () => {
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE);
@@ -165,7 +70,7 @@ export const CampaignCustomerScreen: React.FC<
       />
 
       <View style={[globalStyles.mH16, globalStyles.mT14, globalStyles.flex1]}>
-        {pageNo === 1 && config.loading ? (
+        {loading ? (
           <CampaignCustomerLoader
             length={10}
             containerStyle={{ ...globalStyles.borderRdTop12 }}
@@ -188,7 +93,7 @@ export const CampaignCustomerScreen: React.FC<
             )}
             showsVerticalScrollIndicator={false}
             ListFooterComponent={
-              config.paginatedLoading ? (
+              paginatedLoading ? (
                 <ActivityIndicator
                   size={'large'}
                   color={colors['lightTheme'].secondaryBlack}
