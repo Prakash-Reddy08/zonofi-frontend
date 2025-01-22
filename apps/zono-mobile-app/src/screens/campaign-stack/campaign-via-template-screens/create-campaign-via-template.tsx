@@ -145,13 +145,13 @@ export const CreateCampaignViaTemplate: React.FC<
   const [ctwaInfo, setCtwaInfo] = useState<{
     [key: string]: string;
   }>({
-    facebookAd: '',
+    adId: '',
     postId: '',
   });
   const [errors, setErrors] = useState<{
     [key: string]: boolean;
   }>({
-    facebookAd: true,
+    adId: true,
     postId: true,
   });
 
@@ -320,7 +320,7 @@ export const CreateCampaignViaTemplate: React.FC<
       isEmpty(part.value)
     );
     const hasEmptyCtwaInfo = states.isEnabled
-      ? isEmpty(ctwaInfo.facebookAd) || isEmpty(ctwaInfo.postId)
+      ? isEmpty(ctwaInfo.adId) || isEmpty(ctwaInfo.postId)
       : false;
 
     const shouldCheckMediafile = templateType === TemplateTypeEnum.ONE_FORM;
