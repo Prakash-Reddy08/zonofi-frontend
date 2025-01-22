@@ -11,6 +11,7 @@ import LinearGradient from 'react-native-linear-gradient';
 interface SearchOrStatsCardProps {
   showSearch: boolean;
   onSearchPress: () => void;
+  onAddPress?: () => void;
   campaignCustomerDataLength: number;
   selectedStatsIds: string[];
   totalCustomer?: number;
@@ -21,6 +22,7 @@ interface SearchOrStatsCardProps {
 export const SearchOrStatsCard: React.FC<SearchOrStatsCardProps> = ({
   showSearch,
   onSearchPress,
+  onAddPress,
   campaignCustomerDataLength,
   selectedStatsIds,
   totalCustomer,
@@ -58,7 +60,7 @@ export const SearchOrStatsCard: React.FC<SearchOrStatsCardProps> = ({
         <View
           style={[
             globalStyles.pH16,
-            globalStyles.pT20,
+            globalStyles.pT16,
             globalStyles.pB10,
             globalStyles.borderRdTop12,
             globalStyles.flexRowAlFlexEndJcSpaceBetn,
@@ -88,9 +90,18 @@ export const SearchOrStatsCard: React.FC<SearchOrStatsCardProps> = ({
                   )} ${chiptItemValue}`}
             </Text>
           </ShimmerView>
-          <TouchableOpacity activeOpacity={0.7} onPress={onSearchPress}>
-            <SVGS.SearchIconBold />
-          </TouchableOpacity>
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <TouchableOpacity activeOpacity={0.7} onPress={onSearchPress}>
+              <SVGS.SearchIconBold />
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={onAddPress}
+              style={[globalStyles.mL16]}
+            >
+              <SVGS.AddBlackBackground width={25} height={25} />
+            </TouchableOpacity>
+          </View>
         </View>
       )}
     </View>

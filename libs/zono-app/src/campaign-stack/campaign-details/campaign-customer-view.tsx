@@ -1,4 +1,4 @@
-import { useMemo, useState, memo } from 'react';
+import { useMemo, useState, memo, useRef } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import { ChipItem, ErrorVariants } from '../../types';
 import { ChipsFilterView } from '../../common';
@@ -11,6 +11,8 @@ import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { useNavigation } from '@react-navigation/native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { AddCampaignCustomerModal } from './add-campaign-customer-modal';
 
 interface CampaignCustomerViewInterface {
   campaignCustomerData: AllContactsData[];
@@ -40,6 +42,10 @@ const CampaignCustomerViewComponent: React.FC<
   handleEndReached,
 }) => {
   const navigation = useNavigation();
+  const [selectedCustomer, setSelectedCustomer] = useState('');
+  const [showSearch, setShowSearch] = useState<boolean>(false);
+  const addCustomerModalRef = useRef<BottomSheetModal>(null);
+
   const { channelDetailsIsLoading, getChannelDetailsByCustomer } =
     useGetChannelDetails({
       onSuccess: () => {
@@ -60,8 +66,6 @@ const CampaignCustomerViewComponent: React.FC<
       },
     });
 
-  const [selectedCustomer, setSelectedCustomer] = useState('');
-  const [showSearch, setShowSearch] = useState<boolean>(false);
   const handleChipPress = (item: ChipItem) => {
     setSelectedStatusIds(Array.isArray(item.id) ? item.id : [item.id]);
     setShowSearch(false);
@@ -84,6 +88,8 @@ const CampaignCustomerViewComponent: React.FC<
     getChannelDetailsByCustomer(id, 'C');
   };
 
+  const onAddPress = () => addCustomerModalRef.current?.present();
+
   return (
     <View style={[globalStyles.flex1]}>
       <ChipsFilterView
@@ -100,6 +106,7 @@ const CampaignCustomerViewComponent: React.FC<
           totalCustomer={totalCustomer}
           chiptItemValue={chiptItemValue}
           isloading={isLoading}
+          onAddPress={onAddPress}
         />
         {pageNo === 1 && isLoading ? (
           <CampaignCustomerLoader />
@@ -142,6 +149,10 @@ const CampaignCustomerViewComponent: React.FC<
           />
         )}
       </View>
+      <AddCampaignCustomerModal
+        ref={addCustomerModalRef}
+        closeModal={() => addCustomerModalRef.current?.close()}
+      />
     </View>
   );
 };

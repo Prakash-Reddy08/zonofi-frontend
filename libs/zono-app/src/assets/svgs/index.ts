@@ -329,8 +329,10 @@ import ThreadCampaign from './thread-campaign.svg';
 import PlusImage from './plus_image.svg';
 import DoubleTick from './double-tick.svg';
 import DoubleTickBlue from './double-tick-blue.svg';
+import AddBlackBackground from './add-black-background.svg';
 
 export const SVGS = {
+  AddBlackBackground: AddBlackBackground,
   DoubleTickBlue: DoubleTickBlue,
   DoubleTick: DoubleTick,
   ThreadCampaign: ThreadCampaign,

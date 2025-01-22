@@ -11,3 +11,4 @@ export * from './campaign-product-view';
 export * from './transform-campaign-products';
 export * from './campaign-empty-view';
 export * from './search-or-stats-card';
+export * from './add-campaign-customer-modal';

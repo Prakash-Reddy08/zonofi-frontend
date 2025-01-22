@@ -160,6 +160,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium16,
+                  globalStyles.mB4,
                   {
                     color: colors['lightTheme'].primaryTextBlack,
                     maxWidth: ACTUAL_WIDTH * 0.6,
@@ -329,7 +330,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         },
       ]}
     >
-      <View style={[globalStyles.pL10, globalStyles.pT12]}>
+      <View style={[globalStyles.pL12, globalStyles.pV12]}>
         {screen === 'product' && (
           <View
             style={[

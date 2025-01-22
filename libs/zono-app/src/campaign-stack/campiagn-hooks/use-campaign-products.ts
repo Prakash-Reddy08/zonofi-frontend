@@ -1,5 +1,5 @@
 import {
-  ProductVariantStateData,
+  ProductVariants,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
@@ -7,7 +7,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../helpers';
 import { useEffect, useState } from 'react';
-import { transformCampaignProducts } from '../campaign-details';
 import { isEmpty } from 'lodash';
 
 export const useCampaignProduct = (
@@ -22,7 +21,7 @@ export const useCampaignProduct = (
     useGetCampaignProductsMutation();
 
   const [productVariantsData, setProductVariantsData] = useState<
-    ProductVariantStateData[]
+    ProductVariants[]
   >([]);
 
   useEffect(() => {
@@ -48,12 +47,10 @@ export const useCampaignProduct = (
       !config.paginatedLoading &&
       campaignProductsResponse?.data?.data?.products
     ) {
-      const transformedData = transformCampaignProducts(
-        campaignProductsResponse?.data?.data?.products || []
-      );
-      const newVariants = transformedData.flatMap(
-        (product) => product.productVariants
-      );
+      const newVariants =
+        campaignProductsResponse?.data?.data?.products.flatMap(
+          (product) => product.productVariants
+        );
 
       setProductVariantsData((prevData) => {
         if (pageNo === 1) {

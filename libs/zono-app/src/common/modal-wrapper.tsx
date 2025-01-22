@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModalWrapper } from './bottom-sheet-modal-wrapper';
 import { Divider } from 'react-native-paper';
@@ -18,6 +17,7 @@ import { AnimatedSearchBar } from './animated-search-bar';
 import { Strings } from '../constants';
 import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { Text } from './text';
+import { GradientButton } from './gradient-button';
 
 interface ModalWrapperProps {
   title: string;
@@ -36,6 +36,11 @@ interface ModalWrapperProps {
   requireSearchBar?: boolean;
   dividerStyle?: StyleProp<ViewStyle>;
   onBackAction?: () => void;
+  requireBottomButton?: boolean;
+  bottomButtonTitle?: string;
+  onBottomButtonPress?: () => void;
+  bottomButtonLoader?: boolean;
+  isBottomButtonDisable?: boolean;
 }
 
 export const ModalWrapper = forwardRef(
@@ -57,6 +62,11 @@ export const ModalWrapper = forwardRef(
       requireSearchBar = false,
       dividerStyle,
       onBackAction,
+      requireBottomButton,
+      bottomButtonTitle = '',
+      onBottomButtonPress,
+      bottomButtonLoader,
+      isBottomButtonDisable,
     } = props;
     const { width } = useWindowDimensions();
     const insets = useSafeAreaInsets();
@@ -153,31 +163,25 @@ export const ModalWrapper = forwardRef(
                 </Text>
               </View>
 
-              {!!rightText && (
-                <>
-                  {loading ? (
-                    <ActivityIndicator
-                      size={'small'}
-                      color={colors['lightTheme'].brandiesBlue}
-                      style={[globalStyles.mR10]}
-                    />
-                  ) : (
-                    <TouchableOpacity
-                      activeOpacity={0.7}
-                      onPress={onRightPress}
+              {!!rightText &&
+                (loading ? (
+                  <ActivityIndicator
+                    size={'small'}
+                    color={colors['lightTheme'].brandiesBlue}
+                    style={[globalStyles.mR10]}
+                  />
+                ) : (
+                  <TouchableOpacity activeOpacity={0.7} onPress={onRightPress}>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesDemiBold16,
+                        { color: colors['lightTheme'].brandiesBlue },
+                      ]}
                     >
-                      <Text
-                        style={[
-                          globalStyles.ttHovesDemiBold16,
-                          { color: colors['lightTheme'].brandiesBlue },
-                        ]}
-                      >
-                        {rightText}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </>
-              )}
+                      {rightText}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
             </View>
             {requireSearchBar && (
               <AnimatedSearchBar
@@ -209,6 +213,26 @@ export const ModalWrapper = forwardRef(
           >
             {content}
           </ScrollView>
+          {requireBottomButton && (
+            <View
+              style={[
+                globalStyles.posAbsolute,
+                globalStyles.posLeft16,
+                globalStyles.posRight16,
+                globalStyles.posBottom12,
+              ]}
+            >
+              <GradientButton
+                onPress={() => onBottomButtonPress?.()}
+                text={bottomButtonTitle}
+                gradientColor={Object.values(
+                  colors.lightTheme.secondaryGradient
+                )}
+                disabled={isBottomButtonDisable}
+                isLoading={bottomButtonLoader}
+              />
+            </View>
+          )}
         </BottomSheetView>
         {!!selectedThreads.length && <BottomSelectedMessage />}
       </BottomSheetModalWrapper>

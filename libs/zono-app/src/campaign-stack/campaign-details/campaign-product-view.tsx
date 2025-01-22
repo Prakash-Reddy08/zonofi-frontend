@@ -5,13 +5,13 @@ import { getMetricValue } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { CampaignEmptyView } from './campaign-empty-view';
 import LinearGradient from 'react-native-linear-gradient';
-import { ProductListItem } from '../../buyer-to-seller-stack';
-import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
+import { ProductVariants } from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { ProductsInfoCard } from '../../quick-links-stack';
 
 interface CampaignProductsViewProps {
-  productVariantsData: ProductVariantStateData[];
+  productVariantsData: ProductVariants[];
   pageNo: number;
   isLoading?: boolean;
   isPaging?: boolean;
@@ -61,7 +61,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
           <Text
             style={[
               globalStyles.ttHovesDemiBold14,
-              globalStyles.mB12,
+              globalStyles.mB8,
               { color: colors['lightTheme'].black },
             ]}
           >
@@ -71,42 +71,42 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
           </Text>
         </ShimmerView>
       </View>
-      <FlatList
-        data={productVariantsData}
-        renderItem={({ item, index }) => {
-          return (
-            <ProductListItem
-              item={item}
-              index={index}
-              isSelected
-              needTextInput={false}
-              textContainerStyle={globalStyles.pV12}
+      <View style={[globalStyles.pH16]}>
+        <FlatList
+          data={productVariantsData}
+          renderItem={({ item, index }) => {
+            return (
+              <ProductsInfoCard
+                item={item}
+                key={index}
+                isHideAddToCartOrOrder
+              />
+            );
+          }}
+          keyExtractor={(item) => item.id?.toString()}
+          onEndReached={handleEndReached}
+          onEndReachedThreshold={0.5}
+          contentContainerStyle={[globalStyles.pB50]}
+          ListEmptyComponent={() => (
+            <CampaignEmptyView
+              title={Strings.NO_PRODUCT}
+              containerStyle={globalStyles.mH16}
             />
-          );
-        }}
-        keyExtractor={(item) => item.id?.toString()}
-        onEndReached={handleEndReached}
-        onEndReachedThreshold={0.5}
-        contentContainerStyle={[globalStyles.pB50]}
-        ListEmptyComponent={() => (
-          <CampaignEmptyView
-            title={Strings.NO_PRODUCT}
-            containerStyle={globalStyles.mH16}
-          />
-        )}
-        showsVerticalScrollIndicator={false}
-        ListFooterComponent={
-          !isEmpty(productVariantsData) && isPaging ? (
-            <ActivityIndicator
-              size={'large'}
-              color={colors['lightTheme'].secondaryBlack}
-            />
-          ) : null
-        }
-        initialNumToRender={20}
-        maxToRenderPerBatch={10}
-        windowSize={5}
-      />
+          )}
+          showsVerticalScrollIndicator={false}
+          ListFooterComponent={
+            !isEmpty(productVariantsData) && isPaging ? (
+              <ActivityIndicator
+                size={'large'}
+                color={colors['lightTheme'].secondaryBlack}
+              />
+            ) : null
+          }
+          initialNumToRender={20}
+          maxToRenderPerBatch={10}
+          windowSize={5}
+        />
+      </View>
     </>
   );
 };
