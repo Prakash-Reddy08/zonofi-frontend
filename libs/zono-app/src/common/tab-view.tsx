@@ -194,12 +194,6 @@ export const TabView: React.FC<TabViewProps> = ({
             `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
           )
       : false,
-    onFilterClick: headerProps?.showFilter
-      ? tabBarConfig?.handlePresentModalPress
-      : false,
-    onSearchClick: headerProps?.showSearch
-      ? tabBarConfig?.handlePresentSearchModalPress
-      : false,
     onCalendarClick: headerProps?.showCalender
       ? tabBarConfig?.onCalendarClick
       : false,
