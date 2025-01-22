@@ -14,7 +14,6 @@ import {
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
 
 export const Settings: React.FC = () => {
   const location = useLocation();
@@ -26,10 +25,11 @@ export const Settings: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [status, setStatus] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
-  const [erpFileUploadAPI, erpFileUploadAPIResponse] = useErpFileUploadMutation();
+  const [erpFileUploadAPI, erpFileUploadAPIResponse] =
+    useErpFileUploadMutation();
   const [productCustomerAlterId, setProductCustomerAlterId] = useState(null);
   const [vouchersAlterId, setVouchersAlterId] = useState(null);
-  const [erpColumnMapping] =useGetErpColumnMappingMutation();
+  const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [Mapped, setMapped] = useState(false);
 
@@ -90,7 +90,6 @@ export const Settings: React.FC = () => {
     setIsSaved(true);
     setChanged(false);
     localStorage.setItem('settingsSaved', 'true');
-    toast.success('Changes saved successfully!');
   };
 
   const onChangeVal = (name, value) => {
@@ -163,10 +162,11 @@ export const Settings: React.FC = () => {
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
           frequency: pref?.settings?.frequency,
+          voucherInterval: pref?.voucherInterval,
         })
       );
     });
-  }, [dispatch]);
+  }, []);
 
   // const handleCheckConfiguration = () => {
   //   erpSettings({
@@ -286,7 +286,6 @@ export const Settings: React.FC = () => {
         </div>
       ) : (
         <>
-          <ToastContainer />
           <div>
             {!Mapped && selectedErpType === 'CUSTOM' ? (
               <div className="instructions">

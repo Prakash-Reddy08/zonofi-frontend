@@ -5,6 +5,7 @@ import { DrawerWrapper } from '@zonofi/commerce-common';
 import { RemoveSegmentsAndRoutes } from './views/remove-segments-and-routes';
 import Icon from 'react-native-easy-icon';
 import {
+  AssignRouterCustomer,
   CustomerData,
   dispatch,
   getActionToastData,
@@ -17,7 +18,7 @@ export interface ICustomerSegmentDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   type: 'assign' | 'remove';
-  selectedCustomers: CustomerData[];
+  selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
 }
 export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
