@@ -6,7 +6,7 @@ import {
   getTallyStockitemRequestPayload,
   getTallyVoucherRequestPayload,
   tallyCustomersGroupRequestPayload,
-  tallyInvoicesRequestPayload,
+  tallyInvoicesGroupRequestPayload,
 } from '@zonofi/sync-components';
 
 import {
@@ -77,7 +77,7 @@ export const useApp = () => {
           VOUCHERS_ALTERID &&
           VOUCHERS_ALTERID !== undefined
         ) {
-          console.log('request payload: ', tallyInvoicesRequestPayload);
+          console.log('request payload: ', tallyInvoicesGroupRequestPayload);
           console.log('request payload: ', tallyCustomersGroupRequestPayload);
           console.log(
             'request payload: ',
@@ -95,7 +95,7 @@ export const useApp = () => {
             // @ts-ignore
             window.electron.getInvoices({
               hostname,
-              xmlReqData: tallyInvoicesRequestPayload,
+              xmlReqData: tallyInvoicesGroupRequestPayload,
             }),
             // @ts-ignore
             window.electron.getCustomerGroups({
@@ -126,7 +126,7 @@ export const useApp = () => {
             }),
           ]);
         } else {
-          console.log('request payload: ', tallyInvoicesRequestPayload);
+          console.log('request payload: ', tallyInvoicesGroupRequestPayload);
           console.log('request payload: ', tallyCustomersGroupRequestPayload);
           console.log(
             'request payload: ',
@@ -144,7 +144,7 @@ export const useApp = () => {
             // @ts-ignore
             window.electron.getInvoices({
               hostname,
-              xmlReqData: tallyInvoicesRequestPayload,
+              xmlReqData: tallyInvoicesGroupRequestPayload,
             }),
             // @ts-ignore
             window.electron.getCustomerGroups({
