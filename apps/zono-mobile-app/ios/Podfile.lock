@@ -401,6 +401,10 @@ PODS:
     - React-Core
   - react-native-color-matrix-image-filters (7.0.1):
     - React-Core
+  - react-native-config (1.5.0):
+    - react-native-config/App (= 1.5.0)
+  - react-native-config/App (1.5.0):
+    - React-Core
   - react-native-contacts (8.0.4):
     - React-Core
   - react-native-document-picker (9.3.1):
@@ -657,6 +661,7 @@ DEPENDENCIES:
   - "react-native-blur (from `../node_modules/@react-native-community/blur`)"
   - "react-native-cameraroll (from `../node_modules/@react-native-camera-roll/camera-roll`)"
   - react-native-color-matrix-image-filters (from `../node_modules/react-native-color-matrix-image-filters`)
+  - react-native-config (from `../node_modules/react-native-config`)
   - react-native-contacts (from `../node_modules/react-native-contacts`)
   - react-native-document-picker (from `../node_modules/react-native-document-picker`)
   - react-native-flipper-performance-plugin (from `../node_modules/react-native-flipper-performance-plugin`)
@@ -785,6 +790,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-camera-roll/camera-roll"
   react-native-color-matrix-image-filters:
     :path: "../node_modules/react-native-color-matrix-image-filters"
+  react-native-config:
+    :path: "../node_modules/react-native-config"
   react-native-contacts:
     :path: "../node_modules/react-native-contacts"
   react-native-document-picker:
@@ -923,6 +930,7 @@ SPEC CHECKSUMS:
   react-native-blur: db09583409bd872539bf6e915df484d792373810
   react-native-cameraroll: f067fd2a6b8e80b31307d145a118d4324a264c8a
   react-native-color-matrix-image-filters: 3947fbb896d337f5c461ac540b8d2f47f66b474a
+  react-native-config: 5330c8258265c1e5fdb8c009d2cabd6badd96727
   react-native-contacts: cdeb7709dcc626e5fd7ee3d3e3685357e877cbd5
   react-native-document-picker: 844beb44fa84b8a8e173a01344dd072c05124ba2
   react-native-flipper-performance-plugin: 42ec5017abd26e7c5a1f527f2db92c14a90cabdb

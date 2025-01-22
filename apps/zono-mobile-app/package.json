@@ -30,6 +30,7 @@
     "react-native-safe-area-context": "*",
     "react-native-localization": "*",
     "axios": "*",
+    "react-native-config": "*",
     "buffer": "*",
     "@shopify/react-native-skia": "*",
     "react-native-shimmer-placeholder": "*",
