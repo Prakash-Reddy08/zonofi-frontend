@@ -103,7 +103,11 @@ export const useCart = () => {
     sellerWorkspaceId: string,
     customerId: string
   ) => {
-    onChangeQuantity(selectedLine, 0, sellerWorkspaceId, customerId);
+    if (selectedLine.productVariantId) {
+      onChangeQuantity(selectedLine, 0, sellerWorkspaceId, customerId);
+    } else {
+      deleteUnMappedLine(selectedLine, sellerWorkspaceId, customerId);
+    }
 
     // if (selectedLine?.orderLineId) {
     //   deleteLineAPI({
@@ -126,6 +130,25 @@ export const useCart = () => {
     // }
   };
 
+  const deleteUnMappedLine = (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => {
+    editOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            poFileLineId: selectedLine?.poFileLineId,
+            quantity: '0',
+          },
+        ],
+        poFileId: selectedLine?.poFileLineId,
+      },
+    });
+  };
   const onChangeQuantity = (
     selectedLine: SelectedLine,
     qty: number,
@@ -135,13 +158,11 @@ export const useCart = () => {
     if (qty === selectedLine?.quantity) {
       return;
     }
-
     let operator = 'add';
 
     if (qty < selectedLine?.quantity) {
       operator = 'minus';
     }
-
     editOrder({
       workspaceId: sellerWorkspaceId,
       body: {
