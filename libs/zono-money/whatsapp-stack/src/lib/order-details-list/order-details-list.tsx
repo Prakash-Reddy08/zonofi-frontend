@@ -3,9 +3,10 @@ import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import {
   OrderData,
   OrderDataLine,
+  OrderStatusEnum,
   useAppSelector,
 } from '@zonofi/zono-money-helpers';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useOrderDetailsList } from './useOrderDetailsList';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
 
@@ -51,8 +52,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     openProductDetails,
     hidePrice,
   } = useOrderDetailsList(orderDetails, isCart, showImage);
-
-  console.log('quantityMap: ', quantityMap);
+  const showPrices = useMemo(
+    () =>
+      [
+        OrderStatusEnum.DRAFT,
+        OrderStatusEnum.ADDING_ITEMS,
+        OrderStatusEnum.ORDER_CREATED,
+      ].includes(orderDetails?.status as any)
+        ? showPrice
+        : true,
+    [orderDetails, showPrice]
+  );
 
   return orderDetails?.lines?.map((item, index) => {
     let showStrikeThroughPrice = item?.promotionIds?.length !== 0;
@@ -81,7 +91,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             )}
             <div className="order-details-line-item-container-info">
               <span className="font-primary">{item?.title}</span>
-              {showPrice && (
+              {showPrices && (
                 <span className="order-details-list-item-info-price-container font-primary-semibold">
                   {showStrikeThroughPrice ? (
                     <>
@@ -208,7 +218,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               ) : (
                 <></>
               )}
-              {showPrice && <span className="order-details-list-item-info-price-container-single-item font-primary-semibold">{getFormattedAmount(item?.discountedTotal)}</span>}
+              {showPrices && (
+                <span className="order-details-list-item-info-price-container-single-item font-primary-semibold">
+                  {getFormattedAmount(item?.discountedTotal)}
+                </span>
+              )}
             </span>
           </div>
         </div>
