@@ -239,7 +239,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const renderItem = React.useCallback(
     ({ item }: { item: OrderData }) => {
       return (
-        <LatestOrderCard orderItem={item} onPress={navigate} isLatest={false} />
+        <LatestOrderCard
+          orderItem={item}
+          onPress={navigateToOrderDetails}
+          isLatest={false}
+        />
       );
     },
     [navigateToOrderDetails]

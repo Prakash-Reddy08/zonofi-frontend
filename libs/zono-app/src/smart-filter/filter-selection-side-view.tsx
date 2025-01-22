@@ -141,7 +141,7 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
     sectionFilter = {},
     treeFilter = {},
     sortFilter = {},
-  } = getCleanedFiltersData(filters);
+  } = getCleanedFiltersData(filters, hideFilters);
 
   const hasSortFilters = useMemo(() => !isEmpty(sortFilter), [sortFilter]);
 
@@ -153,8 +153,8 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
           ...Object.keys(sectionFilter),
           ...Object.keys(treeFilter),
         ] as FilterSelectionItemOptions[]
-      ).filter((x) => !hideFilters.includes(x)),
-    [hideFilters, listFilter, sectionFilter, treeFilter]
+      ),
+    [ listFilter, sectionFilter, treeFilter]
   );
 
   const onSelectFilter = useCallback(

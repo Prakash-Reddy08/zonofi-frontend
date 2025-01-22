@@ -11,7 +11,7 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 interface CreateCampaignTypeProps {
   campaignTypeData: CampaignType[];
   onCampaignTypePress: (id: number) => void;
-  showLoader: boolean;
+  showLoader?: boolean;
 }
 
 export const CreateCampaignType: React.FC<CreateCampaignTypeProps> = ({

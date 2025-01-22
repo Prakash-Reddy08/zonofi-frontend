@@ -77,7 +77,6 @@ export const useCatalogScreen = () => {
     show: false,
     message: '',
   });
-  const [listView, setListView] = useState<boolean>(true);
 
   const {
     callCartAPI,
@@ -109,14 +108,6 @@ export const useCatalogScreen = () => {
   const [addItemToSubmittedOrderAPI, addItemToSubmittedOrderAPIResponse] =
     useEditOrderMutation();
   const userCatalogueView = useAppSelector(getCatalogPreference);
-
-  const isInitialLoading = useMemo(() => {
-    return (
-      cartAPIResponse?.isLoading ||
-      cartSummaryAPIResponse?.isLoading ||
-      getConfigAPIResponse?.isUninitialized
-    );
-  }, [cartAPIResponse, cartSummaryAPIResponse, getConfigAPIResponse]);
 
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
@@ -340,10 +331,6 @@ export const useCatalogScreen = () => {
     }
   };
 
-  const handleView = () => {
-    setListView((prev) => !prev);
-  };
-
   const onSuccess = () => {
     let from = 'catalog';
     if (campaignId) from = 'campaign';
@@ -549,18 +536,14 @@ export const useCatalogScreen = () => {
   const [isProductOrCampaignLoading, setIsProductOrCampaignLoading] =
     useState(false);
   useEffect(() => {
-    let timeOut: NodeJS.Timeout;
     setPageNo(1);
     setProductsList([]);
     setIsProductOrCampaignLoading(true);
     if (isCatalogue) {
-      timeOut = setTimeout(() => getProductsList(), 500);
+      getProductsList();
     } else if (isCampaign) {
-      timeOut = setTimeout(() => getCampaignProducts(), 500);
+      getCampaignProducts();
     }
-    return () => {
-      if (timeOut) clearTimeout(timeOut);
-    };
   }, [selectedCategories]);
 
   useEffect(() => {

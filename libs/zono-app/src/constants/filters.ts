@@ -5,6 +5,7 @@ import {
   SortDirection,
   SortFilterInput,
 } from '@zonofi/seller-rtk-store';
+import Strings from './strings';
 
 export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
   [ListFilterKeys.ImportSource]: {
@@ -124,4 +125,17 @@ export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =
         selected: false,
       },
     },
+  };
+
+export const CHIP_FILTER_MAP: Partial<
+  Record<MobileSiftScreen, ListFilterKeys>
+> = {
+  [MobileSiftScreen.ORDERS]: ListFilterKeys.OrderStatus,
+  [MobileSiftScreen.INVOICES]: ListFilterKeys.InvoiceStatus,
+};
+
+export const TAB_TO_SIFT_SCREEN_MAP: Partial<Record<string, MobileSiftScreen>> =
+  {
+    [Strings.ORDERS]: MobileSiftScreen.ORDERS,
+    [Strings.INVOICES]: MobileSiftScreen.INVOICES,
   };

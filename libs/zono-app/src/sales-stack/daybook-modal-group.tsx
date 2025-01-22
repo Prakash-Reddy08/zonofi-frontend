@@ -50,6 +50,10 @@ export const DaybookModalGroup = forwardRef(
             ref={filterRef}
             screen={filterScreen}
             listFilterFields={ScreenFiltersMap[filterScreen]}
+            hideFilters={[
+              ListFilterKeys.OrderStatus,
+              ListFilterKeys.InvoiceStatus,
+            ]}
           />
         )}
       </>

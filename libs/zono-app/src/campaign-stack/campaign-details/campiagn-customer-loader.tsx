@@ -7,11 +7,12 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CampaignCustomerLoaderInterface {
   containerStyle?: ViewStyle;
+  length?: number; 
 }
 
 export const CampaignCustomerLoader: React.FC<
   CampaignCustomerLoaderInterface
-> = ({ containerStyle = {} }) => {
+> = ({ containerStyle = {}, length = 8 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   const renderShimmer = (
@@ -36,7 +37,7 @@ export const CampaignCustomerLoader: React.FC<
       ]}
     >
       <View style={[globalStyles.pH16, globalStyles.pB16]}>
-        {Array.from({ length: 8 }).map((_, index) => (
+        {Array.from({ length }).map((_, index) => (
           <View
             key={index}
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mV4]}
