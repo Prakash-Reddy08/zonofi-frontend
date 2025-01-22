@@ -21479,7 +21479,7 @@ react-native-tab-view@^3.3.0:
 
 react-native-ultimate-config@^6.0.1:
   version "6.0.1"
-  resolved "https://registry.npmjs.org/react-native-ultimate-config/-/react-native-ultimate-config-6.0.1.tgz"
+  resolved "https://registry.yarnpkg.com/react-native-ultimate-config/-/react-native-ultimate-config-6.0.1.tgz#c1ed3f687a02a0f25713e88e61b4fd97644e4a2a"
   integrity sha512-fIUgqW6Yt0dAKwmpi+eqyL2B5uYNLvyZekYC2iJg2KGLapGvf6ORCeKXU5U0yLnVt7DnC7qV8TDRIKJ0+LNpwg==
   dependencies:
     dotenv "^16"
