@@ -1,5 +1,6 @@
 import {
   actionToastContent,
+  AssignRouterCustomer,
   CustomerData,
   dispatch,
   getUserData,
@@ -12,7 +13,7 @@ import {
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 const tabs = [{ tabName: 'Routes' }, { tabName: 'Customer Segments' }];
 interface UseRemoveSegmentsAndRoutesProps {
-  selectedCustomers: CustomerData[];
+  selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
 }
 export const useRemoveSegmentsAndRoutes = ({
