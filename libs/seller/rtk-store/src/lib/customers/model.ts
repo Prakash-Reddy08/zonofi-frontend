@@ -441,6 +441,71 @@ export interface AssignedTeamMember {
   roles: string[];
 }
 
+export interface AssignRouterCustomer {
+  id: string; 
+  invitedWorkspaceId?: string;
+  teamMemberId?: string;
+  phone?: string;
+  senderUserId?: string;
+  senderWorkspaceId?: string;
+  status?: string;
+  createdDate?: string;
+  updatedDate?: string;
+  gstin?: string;
+  businessPAN?: string;
+  distributorCode?: string;
+  postalCode?: string;
+  physicalAddress?: string;
+  companyName?: string;
+  stateId?: string;
+  countryId?: string;
+  mobile?: string;
+  cityName?: string;
+  name?: string;
+  email?: string;
+  spaceName?: string;
+  address?: string;
+  profilePic?: string;
+  wgstin?: string;
+  workspaceMembersCount?: number;
+  bankAccount?: BankAccount;
+  profile?: Profile;
+  sellerWorkspaceId?: string;
+  inviteId?: string;
+  city?: string;
+  totalDebit?: number;
+  totalCredit?: number;
+  outStandingBalance?: number;
+  openingBalance?: number;
+  overdueAmount?: number;
+  partyAccountBook?: CustomerPartyAccountBook;
+  lastPayment?: LastPayment;
+  dueInvoice?: DueInvoice;
+  Ledger?: LedgerListResponse;
+  dlNumber?: string | null;
+  visits?: Visits[];
+  accountDetails?: AccountDetails;
+  Invoices?: CustomerPaymentInvoices;
+  Payments?: PaymentTransactions;
+  messageHistory?: MessageHistory;
+  customerCode?: string;
+  lastPaymentDate?: Date;
+  dueDate?: Date;
+  isSelected?: boolean;
+  customerGroups?: CustomerGroups[];
+  divisionCount?: number;
+  isActive?: number;
+  cartCount?: number;
+  closingBalance?: number;
+  orderCount?: OrderCount;
+  stateName?: string;
+  isLoading?: boolean;
+  teamCustomers?: AssignedTeamMember[];
+  shippingAddress?: string;
+  customer_segment?: CustomerSegment[];
+  routes?: Route[];
+}
+
 interface OrderCount {
   Approved: string;
   SubmittedByCustomer: string;
@@ -873,7 +938,8 @@ export interface CreateCustomerDetails {
   stateCode: string;
   countryCode: string;
   cityName: string;
-  customerCode: string;
+  customerCode?: string;
+  distributorCode?: string;
   id?: string;
 }
 

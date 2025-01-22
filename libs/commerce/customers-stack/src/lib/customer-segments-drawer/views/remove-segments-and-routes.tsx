@@ -1,12 +1,12 @@
 import React from 'react';
-import { CustomerData } from '@zonofi/seller-rtk-store';
+import { AssignRouterCustomer, CustomerData } from '@zonofi/seller-rtk-store';
 import { useRemoveSegmentsAndRoutes } from '../hooks/useRemoveSegmentsAndRoutes';
 import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routes';
 import { SearchSegment } from '../components/search-segments/search-segments';
 import { Channel } from '../components/channel/channel';
 
 interface RemoveSegmentsAndRoutesProps {
-  selectedCustomers: CustomerData[];
+  selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
 }
 export const RemoveSegmentsAndRoutes: React.FC<

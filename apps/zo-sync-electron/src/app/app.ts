@@ -16,6 +16,7 @@ import {
 import * as path from 'path';
 import * as xml2js from 'xml2js';
 import cron, { ScheduledTask } from 'node-cron';
+import { blobToBase64, convertToBlob } from './helpers';
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
   // be closed automatically when the JavaScript object is garbage collected.
@@ -192,6 +193,65 @@ export default class App {
     App.application.on('activate', App.onActivate); // App is activated
 
     ipcMain.handle(
+      'getVoucherAlterIds',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('API call started');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          let minAlterId = 0;
+          let maxAlterId = 0;
+
+          if (response?.data) {
+            parser.parseString(response?.data, (err, result) => {
+              if (err) {
+                console.error('Error parsing XML:', err);
+                return;
+              }
+
+              console.log('=====> result: ', result);
+
+              // Navigate to the VOUCHER nodes
+              const vouchers =
+                result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]
+                  ?.VOUCHER;
+
+              if (vouchers) {
+                // Extract all ALTERID values
+                const alterIds = vouchers?.map((voucher) => {
+                  return parseInt(voucher?.ALTERID?.[0]?._, 10);
+                });
+
+                console.log('Voucher ALTERID Values:', alterIds);
+
+                // Find the maximum ALTERID
+                minAlterId = Math.min(...alterIds);
+                maxAlterId = Math.max(...alterIds);
+
+                console.log('Lowest ALTERID:', minAlterId);
+                console.log('Highest ALTERID:', maxAlterId);
+              }
+            });
+          }
+          return {
+            minAlterId,
+            maxAlterId,
+          };
+        } catch (error) {
+          console.error('Error fetching vouchers data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle(
       'getVouchers',
       async (event, { hostname, xmlReqData, workspaceId }) => {
         if (!xmlReqData) {
@@ -291,19 +351,19 @@ export default class App {
 
           const savedPreferences = loadPreferences();
 
-            if (
+          if (
             !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID ||
             !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] ||
             savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] <
-                latestAlterId
-            ) {
-              savePreferences({
-                ...savedPreferences,
+              latestAlterId
+          ) {
+            savePreferences({
+              ...savedPreferences,
               TEMP_PRODUCT_CUSTOMER_ALTERID: {
                 ...savedPreferences.TEMP_PRODUCT_CUSTOMER_ALTERID,
-                  [workspaceId]: latestAlterId,
-                },
-              });
+                [workspaceId]: latestAlterId,
+              },
+            });
           }
         }
       });
@@ -316,6 +376,7 @@ export default class App {
           return;
         }
         try {
+          console.log('calling customers');
           const response = await axios.post(hostname, xmlReqData, {
             headers: {
               'Content-Type': 'application/xml',
@@ -342,6 +403,7 @@ export default class App {
           return;
         }
         try {
+          console.log('calling stockitems');
           const response = await axios.post(hostname, xmlReqData, {
             headers: {
               'Content-Type': 'application/xml',
@@ -429,6 +491,7 @@ export default class App {
         return;
       }
       try {
+        console.log('calling invoices');
         const response = await axios.post(hostname, xmlReqData, {
           headers: {
             'Content-Type': 'application/xml',
@@ -456,6 +519,7 @@ export default class App {
           return;
         }
         try {
+          console.log('calling customer group');
           const response = await axios.post(hostname, xmlReqData, {
             headers: {
               'Content-Type': 'application/xml',
@@ -489,26 +553,6 @@ export default class App {
 
       return { success: true, folderPath: result.filePaths[0] };
     });
-
-    async function convertToBlob(filePath) {
-      return new Promise((resolve, reject) => {
-        readFile(filePath, (err, data) => {
-          if (err) {
-            return reject(err);
-          }
-
-          // Create a blob-like object from the file content
-          const blob = new Blob([data], { type: 'text/csv' });
-          resolve(blob);
-        });
-      });
-    }
-
-    // Convert Blob to Base64
-    async function blobToBase64(blob) {
-      const arrayBuffer = await blob.arrayBuffer();
-      return Buffer.from(arrayBuffer).toString('base64');
-    }
 
     ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
       console.log('folderPath: ', folderPath);
@@ -684,7 +728,7 @@ export default class App {
           'savedPreferences?.TEMP_VOUCHERS_ALTERID: ',
           savedPreferences?.TEMP_VOUCHERS_ALTERID
         );
-                savePreferences({
+        savePreferences({
           ...savedPreferences,
           VOUCHERS_ALTERID: {
             ...savedPreferences.VOUCHERS_ALTERID,
@@ -695,7 +739,7 @@ export default class App {
     });
 
     let currentCronJob: ScheduledTask | null = null;
-    let currentCronJobSyncNow : ScheduledTask | null = null;
+    // let currentCronJobSyncNow : ScheduledTask | null = null;
     // const savedPreferencesconfig = loadPreferences();
     // console.log('Configssss:', savedPreferencesconfig);
     // console.log('freq', savedPreferencesconfig.settings.frequency);
@@ -728,7 +772,9 @@ export default class App {
       }
 
       currentCronJob = cron.schedule(cronExpression, () => {
-        console.log(`Cron job triggered every ${frequencyInMinutes} minutes for Tally`);
+        console.log(
+          `Cron job triggered every ${frequencyInMinutes} minutes for Tally`
+        );
         notifyRendererToSyncData();
       });
 
@@ -755,14 +801,14 @@ export default class App {
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
         savedPreferencesconfig.settings.frequency > 0 &&
-        savedPreferencesconfig.settings.folderPath && savedPreferencesconfig.settings.erpSystemCode === 'CUSTOM'
+        savedPreferencesconfig.settings.folderPath 
       ) {
         initializeCronJobsSyncNow(savedPreferencesconfig.settings.frequency);
       } else {
-        if (currentCronJobSyncNow) {
+        if (currentCronJob) {
           console.log('Clearing existing cron job for Custom');
-          currentCronJobSyncNow.stop();
-          currentCronJobSyncNow = null;
+          currentCronJob.stop();
+          currentCronJob = null;
         }
       }
     }
@@ -770,15 +816,15 @@ export default class App {
     function initializeCronJobsSyncNow(frequencyInMinutes: number) {
       const cronExpression = `*/${frequencyInMinutes} * * * *`;
 
-      if (currentCronJobSyncNow) {
+      if (currentCronJob) {
         console.log(
           'Stopping existing cron job before scheduling a new one for custom'
         );
-        currentCronJobSyncNow.stop();
-        currentCronJobSyncNow = null;
+        currentCronJob.stop();
+        currentCronJob = null;
       }
 
-      currentCronJobSyncNow = cron.schedule(cronExpression, () => {
+      currentCronJob = cron.schedule(cronExpression, () => {
         console.log(`Cron job triggered every ${frequencyInMinutes} minutes for Custom`);
         notifyRendererToSyncNow();
       });

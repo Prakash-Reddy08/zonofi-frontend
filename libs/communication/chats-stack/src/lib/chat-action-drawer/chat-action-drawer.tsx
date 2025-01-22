@@ -31,6 +31,7 @@ import {
   ChatActionMessageInfoDrawer,
   ChatActionViewCampaignDrawer,
   CampaignCreateOrder,
+  ChatActionAcceptPaymentDrawer,
 } from './drawers';
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
@@ -159,6 +160,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionViewCampaignDrawer isWindowComponent={true} />;
     case ChatActionType.CREATE_ORDER:
       return <CampaignCreateOrder />;
+    case ChatActionType.ACCEPT_PAYMENT:
+      return <ChatActionAcceptPaymentDrawer /> 
     // case ChatActionType.VIEW_ORDER:
     //   return <x />;
     // case ChatActionType.VIEW_INVOICE:
@@ -169,6 +172,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatDrawerForCreateCustomer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_PAYMENT_REQUEST:
       return <ChatActionSendPaymentLink onPublishMessage={onPublishMessage} />;
+      case ChatActionType.UPLOAD_PAYMENT:
+        return <ChatActionAcceptPaymentDrawer />;  
     case ChatActionType.SEND_TEMPLATE:
       return <ChatDrawerForSendTemplate publishMessage={onPublishMessage} />;
     case ChatActionType.REVIEW_PAYMENT_INVOICE:

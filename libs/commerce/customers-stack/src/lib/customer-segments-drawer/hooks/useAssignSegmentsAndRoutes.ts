@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   actionToastContent,
+  AssignRouterCustomer,
   CustomerData,
   dispatch,
   Folder,
@@ -15,7 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 interface UseAssignSegmentsAndRoutes {
-  selectedCustomers: CustomerData[];
+  selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
 }
 export const useAssignSegmentsAndRoutes = ({
