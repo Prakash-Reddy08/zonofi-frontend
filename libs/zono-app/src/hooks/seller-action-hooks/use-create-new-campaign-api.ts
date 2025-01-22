@@ -21,7 +21,7 @@ export interface NewCreateCampaignProps {
   template: WhatsappTemplateData;
   campaignId?: string;
   ctwaInfo?: {
-    facebookAd: string;
+    adId: string;
     postId: string;
   };
   startDateTime?: string;
@@ -88,9 +88,9 @@ export const useNewCreateCampaignApi = () => {
           })),
           { name: 'template', data: JSON.stringify(template) },
           ...(campaignId ? [{ name: 'id', data: String(campaignId) }] : []),
-          ...(ctwaInfo?.facebookAd && ctwaInfo?.postId
+          ...(ctwaInfo?.adId && ctwaInfo?.postId
             ? [
-                { name: 'adId', data: String(ctwaInfo?.facebookAd) },
+                { name: 'adId', data: String(ctwaInfo?.adId) },
                 { name: 'postId', data: String(ctwaInfo?.postId) },
               ]
             : []),
