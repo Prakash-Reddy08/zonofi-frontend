@@ -63,7 +63,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         : true,
     [orderDetails, showPrice]
   );
-  console.log('quantityMap: ', quantityMap);
 
   return orderDetails?.lines?.map((item, index) => {
     let showStrikeThroughPrice = item?.promotionIds?.length !== 0;
@@ -79,11 +78,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                     ? getModifiedImageUrl(item?.productImage)
                     : SVGS.DefaultProduct
                 }
-                className="line-item-default-img"
-                style={{
-                  width: 65,
-                  height: 65,
-                }}
+                className="order-details-line-item-default-img"
                 alt=""
                 onClick={() => openProductDetails(item?.productVariantId)}
                 onError={(e) => {
@@ -95,16 +90,16 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               <></>
             )}
             <div className="order-details-line-item-container-info">
-              <span className=" font-primary-semibold">{item?.title}</span>
+              <span className="font-primary">{item?.title}</span>
               {showPrices && (
-                <span className=" font-primary-semibold">
+                <span className="order-details-list-item-info-price-container font-primary-semibold">
                   {showStrikeThroughPrice ? (
-                    <div className="order-details-list-item-info-price-container">
+                    <>
                       <span className="order-details-list-item-info-price-container-striked">
                         {getFormattedAmount(item?.price ?? 0) ?? 0}
                       </span>
                       {getFormattedAmount(item?.newPrice ?? 0) ?? 0}
-                    </div>
+                    </>
                   ) : (
                     getFormattedAmount(item?.price ?? 0) ?? 0
                   )}
@@ -137,11 +132,14 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               <div className="order-details-list-item-qty-selector-container">
                 <img
                   src={SVGS.DeleteRed}
+                  alt="delete"
                   onClick={() => onDelete(item, seller?.workspaceId, inviteId)}
+                  className="order-details-list-item-qty-selector-delete"
                 />
                 <div className="order-details-list-item-qty-selector font-primary-semibold">
                   <img
                     src={SVGS.MinusPrimaryCyan}
+                    alt="Minus"
                     onClick={() =>
                       onDecrement(item, seller?.workspaceId, inviteId)
                     }
@@ -202,6 +200,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   )}
                   <img
                     src={SVGS.PlusPrimaryCyan}
+                    alt="plus"
                     onClick={() =>
                       onIncrement(item, seller?.workspaceId, inviteId)
                     }
@@ -219,7 +218,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               ) : (
                 <></>
               )}
-              {showPrices && getFormattedAmount(item?.discountedTotal)}
+              {showPrices && (
+                <span className="order-details-list-item-info-price-container-single-item font-primary-semibold">
+                  {getFormattedAmount(item?.discountedTotal)}
+                </span>
+              )}
             </span>
           </div>
         </div>
