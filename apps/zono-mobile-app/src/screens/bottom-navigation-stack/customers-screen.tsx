@@ -335,7 +335,7 @@ export const CustomersScreen: React.FC<
       fetchCFAsLoactionResponse.data?.cfas
     ) {
       const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
-      let hasDefaultCfas = cfasDivisionData.some(
+      const hasDefaultCfas = cfasDivisionData.some(
         (item) => item.isDefault === true
       );
       setHasDefaultCfas(hasDefaultCfas);

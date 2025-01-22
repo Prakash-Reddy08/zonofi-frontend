@@ -1142,6 +1142,7 @@
   "TARGET_CUSTOMERS": "Target Customers",
   "CAMPAIGN_AD_ID": "Campaign Ad ID",
   "POST_ID": "Post ID",
+  "AD_ID": "Ad ID",
   "SCHEDULE": "Schedule",
   "START_PERIOD": "Start Date & Time",
   "END_PERIOD": "End Date & Time",
