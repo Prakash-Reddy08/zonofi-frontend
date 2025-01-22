@@ -410,8 +410,9 @@ export const DayBookScreen: React.FC<
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
-          showFilter: shouldShow,
-          showSearch: shouldShow,
+          showFilter:
+            daybookRoute !== 'payments' && daybookRoute !== 'checkins',
+          showSearch: true,
           showCalender: true,
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
@@ -420,7 +421,7 @@ export const DayBookScreen: React.FC<
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         bottomInsets={route?.params?.bottomInsets}
-        showBelowTabHeader={true}
+        showBelowTabHeader={daybookRoute !== 'checkins'}
       />
       <DaybookModalGroup
         ref={ref}
