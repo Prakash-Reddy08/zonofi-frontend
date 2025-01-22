@@ -1,4 +1,19 @@
 import { Invoice, InvoicesEntity } from '../invoice';
+
+
+export enum PaymentModeEnum {
+  CHEQUE = 'CHQ',
+  DEMAND_DRAFT = 'DD',
+  BANK_TRANSFER = 'BNTR',
+  ONLINE = 'ONLINE',
+  CASH = 'CASH',
+  UPI = 'UPI',
+  WALLET = 'WALLET',
+  NET_BANKING = 'NET_BANKING',
+  CREDIT_CARD = 'CREDIT_CARD',
+  TRANSFER = 'TF',
+  CREDIT_NOTE = 'CN',
+}
 export interface CreatePaymentResponse {
   paymentLink: string;
   orderToken: string;

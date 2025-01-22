@@ -18,3 +18,4 @@ export * from './view-issue-thread/chat-action-view-issue-thread';
 export * from './chat-action-message-info-drawer/chat-action-message-info-drawer';
 export * from './view-campaign/chat-action-view-campaign-drawer';
 export * from './campaign-create-order/campaign-create-order';
+export * from './accept-payment/chat-action-accept-payment-drawer';

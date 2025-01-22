@@ -489,6 +489,7 @@ export enum TrackEventType {
   SESSION_START = 'session_start',
   SIGN_UP = 'user_register',
   UPLOAD_INVOICE = 'upload_invoice',
+  UPLOAD_PAYMENT = 'upload_payment',
   VIEW_CLOSE_ISSUES = 'view_close_issues',
   VIEW_CUSTOMERS = 'view_customers',
   VIEW_CUSTOMERS_ENGAGED = 'view_customers_Engaged',
