@@ -1,0 +1,54 @@
+import { InputItem } from '../model.js';
+
+export const getStatusFilters = (statuses: string[]): InputItem[] => {
+  const filters: InputItem[] = statuses.map((status) => {
+    const val = getStatusValue(status);
+    return { ...val, selected: false };
+  });
+  filters.unshift({
+    id: '',
+    value: 'All',
+    selected: true,
+    isDefault: true,
+  });
+  return filters;
+};
+
+const getStatusValue = (status: string): { id: string; value: string } => {
+  const result = { id: status, value: status };
+  switch (status) {
+    case 'SubmittedByCustomer':
+      result.value = 'Submitted';
+      break;
+    case 'Approved':
+      result.value = 'Accepted';
+      break;
+    case 'WaitingForCNF':
+      result.value = 'Waiting For CNF';
+      break;
+    case 'AddingItems':
+      result.value = 'Draft';
+      break;
+    case 'PD':
+      result.value = 'Paid';
+      break;
+    case 'P':
+      result.value = 'Pending';
+      break;
+    case 'PP':
+      result.value = 'Partially paid';
+      break;
+    case 'C':
+      result.value = 'Cancelled';
+      break;
+    case 'OD':
+      result.value = 'Over due';
+      break;
+    case 'UD':
+      result.value = 'Un paid';
+      break;
+    default:
+      break;
+  }
+  return result;
+};

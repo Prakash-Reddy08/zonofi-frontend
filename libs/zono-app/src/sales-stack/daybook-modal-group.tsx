@@ -12,7 +12,7 @@ import { Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { SmartFilter } from '../smart-filter';
 import { ListFilterKeys, MobileSiftScreen } from '@zonofi/seller-rtk-store';
-import { InvoiceSearchModal } from '../quick-links-stack';
+import { InvoiceSearchModal, PaymentSearchModal } from '../quick-links-stack';
 
 interface DaybookModalGroupProps {
   daybookRoute: DaybookRoutes;
@@ -20,9 +20,10 @@ interface DaybookModalGroupProps {
   filterScreen?: MobileSiftScreen;
 }
 
-const ScreenFiltersMap: { [k in MobileSiftScreen]: ListFilterKeys[] } = {
+const ScreenFiltersMap: Partial<Record<MobileSiftScreen, ListFilterKeys[]>> = {
   [MobileSiftScreen.ORDERS]: [ListFilterKeys.ImportSource],
   [MobileSiftScreen.INVOICES]: [ListFilterKeys.InvoiceStatus],
+  [MobileSiftScreen.PAYMENTS]: [ListFilterKeys.PaymentStatus],
 };
 
 export const DaybookModalGroup = forwardRef(
@@ -53,6 +54,7 @@ export const DaybookModalGroup = forwardRef(
             hideFilters={[
               ListFilterKeys.OrderStatus,
               ListFilterKeys.InvoiceStatus,
+              ListFilterKeys.PaymentStatus,
             ]}
           />
         )}
@@ -97,6 +99,8 @@ export const DaybookSearchModal = forwardRef(
         );
       case 'invoices':
         return <InvoiceSearchModal ref={ref} dateRange={dateRange} />;
+      case 'payments':
+        return <PaymentSearchModal ref={ref} dateRange={dateRange} />;
       default:
         return null;
     }

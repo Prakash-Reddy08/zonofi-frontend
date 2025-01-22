@@ -13,7 +13,6 @@ import { PaymentCard } from './payment-card';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ZONOAPPROUTES } from '../constants';
 import { useCallback } from 'react';
-import { globalStyles } from '../styles';
 
 interface Props {
   dateRange: DateRangeInString;

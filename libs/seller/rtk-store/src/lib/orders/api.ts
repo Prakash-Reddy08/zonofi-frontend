@@ -56,6 +56,7 @@ import {
 import {
   addListInputItems,
   createFiltersData,
+  getStatusFilters,
   ListFilterKeys,
   ListInputItemOptions,
   mapDataToInputItems,
@@ -258,13 +259,10 @@ export const ordersApi = Api.injectEndpoints({
                 },
               ];
               const { listFilter = {} } = createFiltersData(data, mapping);
-              const orderStatus = data.status.map(({ status }) => ({
-                id: status,
-                value: getOrderStatus(status),
-                selected: false,
-              }));
+              const orderStatuses = data.status.map(({ status }) => status);
+              const orderStatus = getStatusFilters(orderStatuses);
               listFilter[ListFilterKeys.OrderStatus] = {
-                multiSelect: true,
+                multiSelect: false,
                 value: orderStatus,
               };
               dispatch(

@@ -23,34 +23,23 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       },
     ],
   },
-  [ListFilterKeys.InvoiceStatus]: {
+  [ListFilterKeys.PaymentStatus]: {
     multiSelect: false,
     value: [
-      { id: '', value: 'All', selected: true, isDefault: true },
-      { id: 'PD', value: 'Paid', selected: false },
       {
-        id: 'P',
-        value: 'Pending',
+        id: '',
+        value: 'All',
+        selected: true,
+        isDefault: true,
+      },
+      {
+        id: 'SNT',
+        value: 'Sent',
         selected: false,
       },
       {
-        id: 'PP',
-        value: 'Partially paid',
-        selected: false,
-      },
-      {
-        id: 'C',
-        value: 'Cancelled',
-        selected: false,
-      },
-      {
-        id: 'OD',
-        value: 'Over due',
-        selected: false,
-      },
-      {
-        id: 'UD',
-        value: 'Un paid',
+        id: 'CNF',
+        value: 'Confirmed',
         selected: false,
       },
     ],
@@ -132,10 +121,12 @@ export const CHIP_FILTER_MAP: Partial<
 > = {
   [MobileSiftScreen.ORDERS]: ListFilterKeys.OrderStatus,
   [MobileSiftScreen.INVOICES]: ListFilterKeys.InvoiceStatus,
+  [MobileSiftScreen.PAYMENTS]: ListFilterKeys.PaymentStatus,
 };
 
 export const TAB_TO_SIFT_SCREEN_MAP: Partial<Record<string, MobileSiftScreen>> =
   {
     [Strings.ORDERS]: MobileSiftScreen.ORDERS,
     [Strings.INVOICES]: MobileSiftScreen.INVOICES,
+    [Strings.PAYMENTS]: MobileSiftScreen.PAYMENTS,
   };

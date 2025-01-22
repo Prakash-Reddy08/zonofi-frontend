@@ -70,7 +70,7 @@ const NON_SALES_ROUTES: DaybookRoutes[] = [
 const FilterScreenMap: Record<DaybookRoutes, MobileSiftScreen | undefined> = {
   orders: MobileSiftScreen.ORDERS,
   invoices: MobileSiftScreen.INVOICES,
-  payments: undefined,
+  payments: MobileSiftScreen.PAYMENTS,
   checkins: undefined,
 };
 
@@ -428,15 +428,6 @@ export const DayBookScreen: React.FC<
         filterScreen={currentFilterScreen}
         dateRange={dateRange}
       />
-      {!isSales && currentTabIndex === 2 && (
-        <>
-          <PaymentSearchModal ref={searchModalRef} dateRange={dateRange} />
-          <RNSmartFilter
-            ref={filterModalRef}
-            listInputItemOptions={[ListInputItemOptions.paymentStatus]}
-          />
-        </>
-      )}
       <DatePickerModal
         locale="en"
         mode="range"
