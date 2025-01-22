@@ -330,7 +330,7 @@ export const useCatalogScreen = () => {
       });
     }
   };
-  
+
   const onSuccess = () => {
     let from = 'catalog';
     if (campaignId) from = 'campaign';
@@ -536,18 +536,14 @@ export const useCatalogScreen = () => {
   const [isProductOrCampaignLoading, setIsProductOrCampaignLoading] =
     useState(false);
   useEffect(() => {
-    let timeOut: NodeJS.Timeout;
     setPageNo(1);
     setProductsList([]);
     setIsProductOrCampaignLoading(true);
     if (isCatalogue) {
-      timeOut = setTimeout(() => getProductsList(), 500);
+      getProductsList();
     } else if (isCampaign) {
-      timeOut = setTimeout(() => getCampaignProducts(), 500);
+      getCampaignProducts();
     }
-    return () => {
-      if (timeOut) clearTimeout(timeOut);
-    };
   }, [selectedCategories]);
 
   useEffect(() => {
