@@ -33,6 +33,7 @@ import {
   nameLenValidation,
 } from '@zonofi/common';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { isEmpty } from 'lodash';
 
 interface UseCreateCustomerModalParams {
   ref: Ref<BottomSheetModal>;
@@ -226,7 +227,10 @@ export const useCreateCustomerModal = ({
   }, [fetchTeamMembersResponse, searchedKey]);
 
   useEffect(() => {
-    if (createCustomersAPIResponse.isSuccess) {
+    if (
+      createCustomersAPIResponse.data &&
+      !isEmpty(createCustomersAPIResponse?.data?.createdCustomers)
+    ) {
       dispatch(
         showToast({
           canDisplay: true,
@@ -246,12 +250,15 @@ export const useCreateCustomerModal = ({
         dispatch(updateAllSelectedItem({}));
         setModalType(MODAL_TYPES.TEAM_MEMBER);
       }, 1000);
-    } else if (createCustomersAPIResponse.isError) {
+    } else if (
+      createCustomersAPIResponse.data &&
+      !isEmpty(createCustomersAPIResponse?.data?.errors)
+    ) {
       setLoading(false);
       dispatch(
         showToast({
           canDisplay: true,
-          message: Strings.SOMETHING_WENT_WRONG,
+          message: createCustomersAPIResponse.data?.message,
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
         })
@@ -269,18 +276,22 @@ export const useCreateCustomerModal = ({
           type: ErrorVariants.SUCCESS,
         })
       );
-      setCfaDivisionData([]);
-      SetSelectedTeamMemberData([]);
-      //@ts-ignore
-      ref.current?.dismiss();
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-        screens: ZONOAPPROUTES.THREAD_SCREEN,
-      });
+
+      setTimeout(() => {
+        setCfaDivisionData([]);
+        SetSelectedTeamMemberData([]);
+        //@ts-ignore
+        ref.current?.dismiss();
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+          screens: ZONOAPPROUTES.THREAD_SCREEN,
+        });
+      }, 1000);
+    } else if (assignTeamMemberResponse.isError) {
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'User Created Successfully',
+          message: Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'Success',
           type: ErrorVariants.SUCCESS,
         })
@@ -372,14 +383,14 @@ export const useCreateCustomerModal = ({
       const newCustomer = {
         senderWorkspaceId: workspaceId,
         phone: '091' + (newCustomerInfo?.mobile || ''),
-        cfa: cfaData,
         customerDetails: customerDetails,
+        ...(cfaData.length > 1 ? { cfa: cfaData } : {}),
       };
-      const payload = {
+
+      createCustomersAPI({
         sellerWorkspaceId: workspaceId,
         customers: [newCustomer],
-      };
-      createCustomersAPI(payload);
+      });
     };
 
     const hasValidCfaData =
@@ -409,7 +420,9 @@ export const useCreateCustomerModal = ({
     const newAssignedTeam = selectedTeamMemberData.map((member) => member?.id);
     assignTeamMember({
       workspaceId: workspaceId,
-      customerIds: [createCustomersAPIResponse?.data?.customer?.id],
+      customerIds: [
+        createCustomersAPIResponse?.data?.createdCustomers[0]?.inviteId,
+      ],
       teamMemberIds: newAssignedTeam,
     });
   };

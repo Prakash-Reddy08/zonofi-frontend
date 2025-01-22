@@ -192,8 +192,8 @@ export const AddCustomerModal = forwardRef(
               isLoading={assignTeamMemberResponse.isLoading}
               customerName={
                 createCustomersAPIResponse?.data &&
-                createCustomersAPIResponse?.data?.customer?.customerDetails
-                  ?.companyName
+                createCustomersAPIResponse?.data?.createdCustomers[0]
+                  ?.customerDetails?.companyName
               }
             />
           );

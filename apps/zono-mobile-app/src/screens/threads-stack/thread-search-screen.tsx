@@ -1,3 +1,5 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Keyboard } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   RecentSearchTypes,
@@ -16,7 +18,6 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import React, { useEffect, useRef, useState } from 'react';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
@@ -55,6 +56,7 @@ export const ThreadSearchScreen: React.FC<
     navigation.canGoBack() && navigation.goBack();
   };
   const onOpenAddCustomerModal = () => {
+    Keyboard.dismiss();
     dispatch(updateSearchKey(''));
     addCustomerModalRef.current?.present();
   };
