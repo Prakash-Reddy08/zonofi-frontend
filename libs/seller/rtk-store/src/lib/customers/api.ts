@@ -76,7 +76,11 @@ export const customersApi = Api.injectEndpoints({
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
       query(params: CustomerListRequest) {
         const { workspaceId, ...paramObject } = params;
-        const param: any = { ...paramObject, sellerWorkspaceId: workspaceId };
+        const param: any = {
+          ...paramObject,
+          sellerWorkspaceId: workspaceId,
+          random: Math.random(),
+        };
         const queryParams = Object.keys(param)
           .map((key) => {
             const qString: string[] = [];
@@ -141,7 +145,7 @@ export const customersApi = Api.injectEndpoints({
             const routesData = handleConvertToTreeInput(
               data?.routes as CustomerThreadTreeTypeFilter
             );
-            console.log(routesData,"return the routessssss")
+            console.log(routesData, 'return the routessssss');
             dispatch(
               addTreeInputItems({
                 inputItems: routesData?.TreeData as TreeInput[],

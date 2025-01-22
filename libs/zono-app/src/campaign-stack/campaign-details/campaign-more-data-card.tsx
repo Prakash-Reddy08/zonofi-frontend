@@ -16,14 +16,14 @@ interface CampaignMoreDataCardInterface {
   campaignMoreData: CampaignMoreDataInterface[];
   rowContainerStyle?: ViewStyle;
   isRowFormat?: boolean;
-  isLoading: boolean;
+  isLoading?: boolean;
 }
 
 export const CampaignMoreDataCard: React.FC<CampaignMoreDataCardInterface> = ({
   campaignMoreData,
   rowContainerStyle,
   isRowFormat = true,
-  isLoading,
+  isLoading = false,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
