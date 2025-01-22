@@ -16,6 +16,7 @@ import {
   useErpFileUploadMutation,
 } from '@zonofi/sync-store';
 import { useNavigate } from 'react-router-dom';
+import { isNull } from 'lodash';
 
 export const useCompanies = () => {
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
@@ -269,45 +270,16 @@ export const useCompanies = () => {
   const SyncData = async () => {
     setIsSyncing(true);
     try {
-      // const combinedXmlDataProductsCustomers = await TallyAPIProductsCustomers({
-      //   workspaceId,
-      //   config,
-      // });
-
-      // const blob1 = new Blob([combinedXmlDataProductsCustomers], {
-      //   type: 'application/xml',
-      // });
-      // const formData1 = new FormData();
-      // formData1.append('files', blob1, 'tally.xml');
-      // await erpFileUploadAPI({
-      //   params: {
-      //     syncType: 'Automatic',
-      //     erpSystemCode,
-      //     companyCode,
-      //   },
-      //   workspaceId: SellerworkspaceId,
-      //   body: formData1,
-      // })
-      //   ?.unwrap()
-      //   ?.then((res) => {
-      //     console.log('product-customer upload file response: ', res);
-
-      //     // @ts-ignore
-      //     window.electron.setAlterId1({ workspaceId: workspaceId });
-      //     // @ts-ignore
-      //     window.electron.setAlterId2({ workspaceId: workspaceId });
-      //   });
-
-      const combinedXmlDataVouchers = await TallyAPIVouchers({
+      const combinedXmlDataProductsCustomers = await TallyAPIProductsCustomers({
         workspaceId,
         config,
       });
 
-      const blob2 = new Blob([combinedXmlDataVouchers], {
+      const blob1 = new Blob([combinedXmlDataProductsCustomers], {
         type: 'application/xml',
       });
-      const formData2 = new FormData();
-      formData2.append('files', blob2, 'tally.xml');
+      const formData1 = new FormData();
+      formData1.append('files', blob1, 'tally.xml');
       await erpFileUploadAPI({
         params: {
           syncType: 'Automatic',
@@ -315,17 +287,53 @@ export const useCompanies = () => {
           companyCode,
         },
         workspaceId: SellerworkspaceId,
-        body: formData2,
+        body: formData1,
       })
         ?.unwrap()
         ?.then((res) => {
-          console.log('voucher upload file response: ', res);
+          console.log('product-customer upload file response: ', res);
 
           // @ts-ignore
           window.electron.setAlterId1({ workspaceId: workspaceId });
           // @ts-ignore
           window.electron.setAlterId2({ workspaceId: workspaceId });
         });
+
+      const uploadVoucherDataCallback = async (data) => {
+        const blob2 = new Blob([data], {
+          type: 'application/xml',
+        });
+        const formData2 = new FormData();
+        formData2.append('files', blob2, 'tally.xml');
+        await erpFileUploadAPI({
+          params: {
+            syncType: 'Automatic',
+            erpSystemCode,
+            companyCode,
+          },
+          workspaceId: SellerworkspaceId,
+          body: formData2,
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            console.log('voucher upload file response: ', res);
+
+            // @ts-ignore
+            window.electron.setAlterId1({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setAlterId2({ workspaceId: workspaceId });
+          });
+      };
+
+      const combinedXmlDataVouchers = await TallyAPIVouchers({
+        workspaceId,
+        config,
+        uploadVoucherDataCallback
+      });
+
+      if (!isNull(combinedXmlDataVouchers)) {
+        uploadVoucherDataCallback(combinedXmlDataVouchers);
+      }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
     } finally {

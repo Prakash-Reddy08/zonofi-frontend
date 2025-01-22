@@ -2,7 +2,7 @@ import { TallyCustomerAPI } from './tally-customer-api';
 import { TallyProductAPI } from './tally-product-api';
 import { TallyVoucherAPI } from './tally-voucher-api';
 
-interface TallyAPIProps {
+interface TallyAPIProductsCustomersProps {
   workspaceId: string;
   config: {
     port: string;
@@ -13,7 +13,7 @@ interface TallyAPIProps {
 export const TallyAPIProductsCustomers = async ({
   workspaceId,
   config,
-}: TallyAPIProps) => {
+}: TallyAPIProductsCustomersProps) => {
   const { fromDate, toDate } = getTallyFinancialYearRange(config);
 
   // @ts-ignore
@@ -76,10 +76,20 @@ export const TallyAPIProductsCustomers = async ({
   return null;
 };
 
+interface TallyAPIVouchersProps {
+  workspaceId: string;
+  config: {
+    port: string;
+    ipAddress: string;
+  };
+  uploadVoucherDataCallback: (data: any) => Promise<any>;
+}
+
 export const TallyAPIVouchers = async ({
   workspaceId,
   config,
-}: TallyAPIProps) => {
+  uploadVoucherDataCallback,
+}: TallyAPIVouchersProps) => {
   const { fromDate, toDate } = getTallyFinancialYearRange(config);
 
   // @ts-ignore
@@ -99,7 +109,12 @@ export const TallyAPIVouchers = async ({
       workspaceId,
       fromDate,
       toDate,
+      uploadVoucherDataCallback,
     });
+
+    if (voucherGroupsResponse === null || vouchersResponse === null) {
+      return null;
+    }
 
     const vouchersResponses = [voucherGroupsResponse, vouchersResponse];
 

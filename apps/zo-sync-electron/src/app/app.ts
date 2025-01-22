@@ -199,13 +199,16 @@ export default class App {
           return;
         }
         try {
+          console.log('API call started');
           const response = await axios.post(hostname, xmlReqData, {
             headers: {
               'Content-Type': 'application/xml',
             },
           });
 
-          console.log('hostname: ', hostname);
+          let minAlterId = 0;
+          let maxAlterId = 0;
+
           if (response?.data) {
             parser.parseString(response?.data, (err, result) => {
               if (err) {
@@ -214,11 +217,33 @@ export default class App {
               }
 
               console.log('=====> result: ', result);
-            });
-            return response?.data;
-          }
 
-          return null;
+              // Navigate to the VOUCHER nodes
+              const vouchers =
+                result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]
+                  ?.VOUCHER;
+
+              if (vouchers) {
+                // Extract all ALTERID values
+                const alterIds = vouchers?.map((voucher) => {
+                  return parseInt(voucher?.ALTERID?.[0]?._, 10);
+                });
+
+                console.log('Voucher ALTERID Values:', alterIds);
+
+                // Find the maximum ALTERID
+                minAlterId = Math.min(...alterIds);
+                maxAlterId = Math.max(...alterIds);
+
+                console.log('Lowest ALTERID:', minAlterId);
+                console.log('Highest ALTERID:', maxAlterId);
+              }
+            });
+          }
+          return {
+            minAlterId,
+            maxAlterId,
+          };
         } catch (error) {
           console.error('Error fetching vouchers data from Tally:', error);
           return error;
