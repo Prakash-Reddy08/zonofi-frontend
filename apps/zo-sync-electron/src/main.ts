@@ -33,7 +33,7 @@ export default class Main {
     App.main(app, BrowserWindow);
     console.log('Application initialized');
 
-    App.application.on('ready', () => {
+    App.application.on('ready', () => { 
       // Setup tray after the app is ready
       Main.setupTray();
 
@@ -106,7 +106,7 @@ export default class Main {
     dialog.showMessageBox(options).then((result) => {
       console.log('result',result);
       if (result.response === 0) {
-        app.quit();
+        app.exit();
       }
     });
   }
