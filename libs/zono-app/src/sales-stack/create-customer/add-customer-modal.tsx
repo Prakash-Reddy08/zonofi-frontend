@@ -65,7 +65,7 @@ export const AddCustomerModal = forwardRef(
       selectedTeamMemberData,
       onSaveTeamMember,
       assignTeamMemberResponse,
-      createCustomerAPIResponse,
+      createCustomersAPIResponse,
       hasDefaultDivision,
     } = useCreateCustomerModal({ ref, hasDefaultCfas });
 
@@ -191,8 +191,8 @@ export const AddCustomerModal = forwardRef(
               isSaveDisabled={isEmpty(selectedTeamMemberData)}
               isLoading={assignTeamMemberResponse.isLoading}
               customerName={
-                createCustomerAPIResponse?.data &&
-                createCustomerAPIResponse?.data?.customer?.customerDetails
+                createCustomersAPIResponse?.data &&
+                createCustomersAPIResponse?.data?.customer?.customerDetails
                   ?.companyName
               }
             />

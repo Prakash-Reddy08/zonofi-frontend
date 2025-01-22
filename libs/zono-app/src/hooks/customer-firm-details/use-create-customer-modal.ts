@@ -16,7 +16,6 @@ import {
   updateShowDivisionIdsData,
   useAppSelector,
   useAssignTeamMemberOrCustomerMutation,
-  useCreateCustomerMutation,
   useLazyGetAllLocationsQuery,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetDivisionsQuery,
@@ -24,6 +23,7 @@ import {
   updateSelectedCfaDivisionDetails,
   clearShowDivisionIds,
   TeamMember,
+  useAddCustomersMutation,
 } from '@zonofi/seller-rtk-store';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -77,8 +77,8 @@ export const useCreateCustomerModal = ({
   // API Queries
   const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
     useLazyGetAllLocationsQuery();
-  const [createCustomerAPI, createCustomerAPIResponse] =
-    useCreateCustomerMutation();
+  const [createCustomersAPI, createCustomersAPIResponse] =
+    useAddCustomersMutation();
   const [fetchTeamMembers, fetchTeamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [assignTeamMember, assignTeamMemberResponse] =
@@ -226,7 +226,7 @@ export const useCreateCustomerModal = ({
   }, [fetchTeamMembersResponse, searchedKey]);
 
   useEffect(() => {
-    if (createCustomerAPIResponse.isSuccess) {
+    if (createCustomersAPIResponse.isSuccess) {
       dispatch(
         showToast({
           canDisplay: true,
@@ -246,7 +246,7 @@ export const useCreateCustomerModal = ({
         dispatch(updateAllSelectedItem({}));
         setModalType(MODAL_TYPES.TEAM_MEMBER);
       }, 1000);
-    } else if (createCustomerAPIResponse.isError) {
+    } else if (createCustomersAPIResponse.isError) {
       setLoading(false);
       dispatch(
         showToast({
@@ -257,7 +257,7 @@ export const useCreateCustomerModal = ({
         })
       );
     }
-  }, [createCustomerAPIResponse]);
+  }, [createCustomersAPIResponse]);
 
   useEffect(() => {
     if (assignTeamMemberResponse.isSuccess) {
@@ -360,24 +360,26 @@ export const useCreateCustomerModal = ({
     }));
 
     const customerDetails = {
-      telephone: '091' + newCustomerInfo?.mobile,
-      distributorCode: newCustomerInfo?.customerCode,
       name: newCustomerInfo?.contactName,
       companyName: newCustomerInfo?.firmName,
+      telephone: '091' + newCustomerInfo?.mobile,
+      customerCode: newCustomerInfo?.customerCode,
     };
 
     const handleApiCall = (
       cfaData: { cfaCode: string; divisionCodes: { code: string }[] }[]
     ) => {
-      createCustomerAPI({
-        workspaceId: workspaceId as string,
-        body: {
-          senderWorkspaceId: workspaceId as string,
-          phone: '091' + (newCustomerInfo?.mobile || ''),
-          customerDetails,
-          cfa: cfaData,
-        },
-      });
+      const newCustomer = {
+        senderWorkspaceId: workspaceId,
+        phone: '091' + (newCustomerInfo?.mobile || ''),
+        cfa: cfaData,
+        customerDetails: customerDetails,
+      };
+      const payload = {
+        sellerWorkspaceId: workspaceId,
+        customers: [newCustomer],
+      };
+      createCustomersAPI(payload);
     };
 
     const hasValidCfaData =
@@ -407,7 +409,7 @@ export const useCreateCustomerModal = ({
     const newAssignedTeam = selectedTeamMemberData.map((member) => member?.id);
     assignTeamMember({
       workspaceId: workspaceId,
-      customerIds: [createCustomerAPIResponse?.data?.customer?.id],
+      customerIds: [createCustomersAPIResponse?.data?.customer?.id],
       teamMemberIds: newAssignedTeam,
     });
   };
@@ -441,7 +443,7 @@ export const useCreateCustomerModal = ({
     selectedTeamMemberData,
     onSaveTeamMember,
     assignTeamMemberResponse,
-    createCustomerAPIResponse,
+    createCustomersAPIResponse,
     hasDefaultDivision,
   };
 };

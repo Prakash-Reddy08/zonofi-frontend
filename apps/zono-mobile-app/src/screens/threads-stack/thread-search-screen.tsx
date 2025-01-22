@@ -24,6 +24,7 @@ import { ThreadsStackNavProps } from '@zonofi/zono-app';
 export const ThreadSearchScreen: React.FC<
   ThreadsStackNavProps<'ThreadSearchScreen'>
 > = ({ navigation }) => {
+  const insets = useSafeAreaInsets();
   const [hasDefaultCfas, setHasDefaultCfas] = useState(false);
   const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
     useLazyGetAllLocationsQuery();
@@ -53,7 +54,6 @@ export const ThreadSearchScreen: React.FC<
   const onClose = () => {
     navigation.canGoBack() && navigation.goBack();
   };
-  const insets = useSafeAreaInsets();
   const onOpenAddCustomerModal = () => {
     dispatch(updateSearchKey(''));
     addCustomerModalRef.current?.present();
