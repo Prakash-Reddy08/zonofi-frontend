@@ -9,6 +9,7 @@ import _ from 'lodash';
 import { UploadToS3, ChatActionType } from '@zonofi/common';
 import { Toast } from '@zonofi/seller-design-system';
 import { useAcceptPayment } from './hooks/chat-action-accept-payment';
+import Icon from 'react-native-easy-icon';
 
 export const ChatActionAcceptPaymentDrawer: React.FC = () => {
   const {
@@ -31,7 +32,8 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
     onClosePaymenteDrawer,
     uploadedFiles,
     onPaymentAction,
-    savePaymentDetails
+    savePaymentDetails,
+    isUploadDisabled,
   } = useAcceptPayment();
 
   return (
@@ -56,7 +58,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
         <div className="header" style={{ height: 40 }}>
           <div className="title">
             <div>
-              {actionDrawer?.type === ChatActionType.CREATE_PAYMENT ? (
+              {actionDrawer?.type === ChatActionType.UPLOAD_PAYMENT ? (
                 <div
                   className="comms-font-size-medium"
                   style={{ ...theme.fontConfig.semiBold }}
@@ -92,24 +94,39 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
           uploadError={uploadError}
           isFileLoading={isPaymentIsGettingParsing}
           isPaymentIsGettingParsing={isPaymentIsGettingParsing}
+          actionDrawer={actionDrawer}
         />
         <div className="action-footer">
           <div className="action-bar">
-            {/* {view === 'default' &&
-                  invoiceDetails?.orderNumbers?.length === 1 && (
-                    <span
-                      style={{
-                        ...theme.fontConfig.semiBold,
-                        color: '#808285',
-                        borderColor: '#808285',
-                      }}
-                      onClick={onEditLines}
-                      className="action-button-custom comms-font-size-regular"
-                    >
-                      Edit Lines & Create
-                    </span>
-                  )} */}
-            {isPaymentEdit ? (
+            {actionDrawer?.type === ChatActionType.UPLOAD_PAYMENT ? (
+              <>
+                <div></div>
+                <div
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenterJcCenter,
+                    backgroundColor: isUploadDisabled ? '#999' : '#32A7E8',
+                    cursor:  isUploadDisabled ? 'default' : 'pointer'
+                  }}
+                  onClick={() => {
+                    if (!isUploadDisabled ) {
+                      savePaymentDetails();
+                    }
+                  }}
+                  className="action-button comms-font-size-regular"
+                >
+                  <span>Upload Payment</span>
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 4, marginTop: 3 }}
+                  />
+                </div>
+              </>
+            ) : isPaymentEdit ? (
               <>
                 <div
                   className="button-inline button-outline-reject secondary comms-font-size-regular"
@@ -134,7 +151,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                     width: '50%',
                   }}
                   onClick={() => {
-                    savePaymentDetails()
+                    savePaymentDetails();
                   }}
                   className="action-button comms-font-size-regular"
                 >
@@ -168,7 +185,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                         ...globalStyles.mR10,
                       }}
                       onClick={() => {
-                        onPaymentAction('reject', 'Reject Payment')
+                        onPaymentAction('reject', 'Reject Payment');
                       }}
                       className="action-button action-button-reject comms-font-size-regular"
                     >
@@ -180,7 +197,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                       ...theme.fontConfig.semiBold,
                     }}
                     onClick={() => {
-                      onPaymentAction('reject', 'Reject Payment')
+                      onPaymentAction('reject', 'Reject Payment');
                     }}
                     className="action-button comms-font-size-regular"
                   >

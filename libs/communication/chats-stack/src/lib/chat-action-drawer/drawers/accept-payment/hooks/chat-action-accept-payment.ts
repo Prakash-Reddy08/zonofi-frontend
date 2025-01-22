@@ -2,7 +2,7 @@ import {
   useGetCurrentChannelData,
   usePublishMessage,
 } from '@zonofi/chats-common';
-import { FileUploadOutput, PaymentMessage } from '@zonofi/common';
+import { ChatActionType, FileUploadOutput, PaymentMessage } from '@zonofi/common';
 import {
   PaymentActionMessage,
   closeChatActionDrawer,
@@ -115,7 +115,6 @@ export const useAcceptPayment = () => {
   };
 
   const createPaymentPayload = () => {
-    console.log('paymentDate', paymentDetails?.paymentDate)
     const payload = {
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
@@ -138,6 +137,15 @@ export const useAcceptPayment = () => {
     return payload;
   };
 
+
+  const isUploadDisabled = _.isEmpty(paymentDetails?.paymentAmount) ||
+  _.isEmpty(paymentDetails?.upiTransactionId) ||
+  _.isEmpty(paymentDetails?.paymentDate) ||
+  _.isEmpty(paymentDetails?.bankTransactionId) ||
+  _.isEmpty(paymentDetails?.paymentMode) ||
+  _.isEmpty(paymentDetails?.upiId) 
+
+
   const onCloseModal = () => {
     dispatch(
       updateSelectedMessage({
@@ -149,6 +157,13 @@ export const useAcceptPayment = () => {
     dispatch(closeChatActionDrawer());
     setIsPaymentEdit(false)
   };
+
+
+  useEffect(() => {
+     if (actionDrawer?.type === ChatActionType.UPLOAD_PAYMENT) {
+       setIsPaymentEdit(true)
+     }
+  },[actionDrawer])
 
   const onPaymentAction = async (type: 'confirm' | 'reject', text: string) => {
     const botMsgData: PaymentActionMessage = {
@@ -374,5 +389,6 @@ export const useAcceptPayment = () => {
     onClosePaymenteDrawer,
     onPaymentAction,
     savePaymentDetails,
+    isUploadDisabled
   };
 };

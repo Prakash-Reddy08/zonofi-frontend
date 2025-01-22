@@ -7,14 +7,10 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/shared';
-import {
-  Skeleton,
-} from '@mui/material';
+import { Skeleton } from '@mui/material';
 import { COMMS_SVGS } from '../../../assets';
-import {
-  FileUploadOutput,
-} from '@zonofi/common';
-import { PaymentModeEnum } from '@zonofi/seller-rtk-store';
+import { ChatActionType, FileUploadOutput } from '@zonofi/common';
+import { ActionDrawer, PaymentModeEnum } from '@zonofi/seller-rtk-store';
 import GetString from '../create-dispatch-note/components/getString';
 import { ZoDateTimePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import _ from 'lodash';
@@ -173,6 +169,7 @@ export const ChatActionCreateAndEditPaymentForm: React.FC<{
   uploadError: string;
   isFileLoading: boolean;
   isPaymentIsGettingParsing: boolean;
+  actionDrawer: ActionDrawer;
 }> = ({
   onChange,
   errorInput,
@@ -184,6 +181,7 @@ export const ChatActionCreateAndEditPaymentForm: React.FC<{
   isPaymentIsGettingParsing,
   isPaymentEdit,
   paymentDetails,
+  actionDrawer,
 }) => {
   return (
     <div
@@ -195,102 +193,108 @@ export const ChatActionCreateAndEditPaymentForm: React.FC<{
         alignItems: 'stretch',
         overflow: 'auto',
         paddingLeft: 12,
+        ...(actionDrawer?.type === ChatActionType.UPLOAD_PAYMENT
+          ? {}
+          : { height: '80vh' }),
       }}
     >
-      <div
-        style={{
-          borderRadius: 8,
-          border: '1px solid #DCDFE4',
-          boxShadow: '0px 0px 4px #0000001A',
-          padding: 12,
-          backgroundColor: 'white',
-          marginTop: 10,
-        }}
-      >
+      {actionDrawer?.type === ChatActionType.UPLOAD_PAYMENT && (
         <div
           style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'stretch',
-            overflow: 'auto',
-          }}
-        >
-          <GetString text="Payment Receipt*" fontSize="14px" />
-          {isPaymentEdit &&
-            GetString({
-              text: 'Upload your document here. Accepted file formats PNG, JPEG & PDF. Maximum file size: 5MB.',
-              fontSize: '12px',
-            })}
-
-          {errorInput === 'uploadPayment' && (
-            <GetString
-              text="Please upload Payment"
-              fontSize="14px"
-              style={{ marginTop: 5 }}
-              fontColor={colors.persianRed.color}
-            />
-          )}
-
-          {uploadError?.length !== 0 && (
-            <GetString
-              text={uploadError}
-              fontSize="14px"
-              style={{ marginTop: 5 }}
-              fontColor={colors.persianRed.color}
-            />
-          )}
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
+            borderRadius: 8,
+            border: '1px solid #DCDFE4',
+            boxShadow: '0px 0px 4px #0000001A',
+            padding: 12,
+            backgroundColor: 'white',
+            marginTop: 10,
           }}
         >
           <div
             style={{
               display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: 8,
-              backgroundColor: '#DCF0FB',
-              border: '1px dashed #56B6EC',
-              borderRadius: 4,
-              marginTop: 2,
-              marginRight: 10,
-              cursor: 'pointer',
-              marginBottom: 25,
-            }}
-            className="payment-media-preview"
-            onClick={() => {
-              onUpload();
+              flexDirection: 'column',
+              alignItems: 'stretch',
+              overflow: 'auto',
             }}
           >
-            <div className="sub-uploadImage-text">
-              <img
-                src={SHARED_SVGS.UploadIconBlue}
-                style={{ margin: 'auto' }}
-                width={13}
-                height={13}
-                alt=""
-              />
+            <GetString text="Payment Receipt*" fontSize="14px" />
+            {isPaymentEdit &&
+              GetString({
+                text: 'Upload your document here. Accepted file formats PNG, JPEG & PDF. Maximum file size: 5MB.',
+                fontSize: '12px',
+              })}
+
+            {errorInput === 'uploadPayment' && (
               <GetString
-                text="Upload file"
-                fontSize="16px"
-                style={{ marginTop: 10 }}
-                fontColor="#32A7E8"
+                text="Please upload Payment"
+                fontSize="14px"
+                style={{ marginTop: 5 }}
+                fontColor={colors.persianRed.color}
               />
+            )}
+
+            {uploadError?.length !== 0 && (
+              <GetString
+                text={uploadError}
+                fontSize="14px"
+                style={{ marginTop: 5 }}
+                fontColor={colors.persianRed.color}
+              />
+            )}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: 8,
+                backgroundColor: '#DCF0FB',
+                border: '1px dashed #56B6EC',
+                borderRadius: 4,
+                marginTop: 2,
+                marginRight: 10,
+                cursor: 'pointer',
+                marginBottom: 25,
+              }}
+              className="payment-media-preview"
+              onClick={() => {
+                onUpload();
+              }}
+            >
+              <div className="sub-uploadImage-text">
+                <img
+                  src={SHARED_SVGS.UploadIconBlue}
+                  style={{ margin: 'auto' }}
+                  width={13}
+                  height={13}
+                  alt=""
+                />
+                <GetString
+                  text="Upload file"
+                  fontSize="16px"
+                  style={{ marginTop: 10 }}
+                  fontColor="#32A7E8"
+                />
+              </div>
+            </div>
+
+            <div>
+              {MediaPreview({
+                files: uploadedFiles,
+                handleRemoveFile: handleRemoveFile,
+                isFileLoading: isFileLoading,
+              })}
             </div>
           </div>
-
-          <div>
-            {MediaPreview({
-              files: uploadedFiles,
-              handleRemoveFile: handleRemoveFile,
-              isFileLoading: isFileLoading,
-            })}
-          </div>
         </div>
-      </div>
+      )}
+
       <div
         style={{
           borderRadius: 8,
@@ -315,7 +319,7 @@ export const ChatActionCreateAndEditPaymentForm: React.FC<{
 You can also edit it manually if needed."
               fontSize="12px"
               fontColor={'#8C8C8C'}
-              style={{marginTop: 0}}
+              style={{ marginTop: 0 }}
             />
           )}
         </div>
@@ -400,7 +404,7 @@ You can also edit it manually if needed."
                     label={''}
                     error={false}
                     onChange={(val) => {
-                      onChange('startDate', val);
+                      onChange('paymentDate', val);
                     }}
                     value={paymentDetails?.paymentDate ?? ''}
                     placeholder="Select"
@@ -409,6 +413,8 @@ You can also edit it manually if needed."
                       '0px',
                       '15px'
                     )}
+                    disablePast={false}
+                    isRequired
                     inputFieldProps={{ padding: '8px 10px' }}
                     dateFeildStyleProps={{ padding: '8px 10px' }}
                   />
@@ -424,6 +430,7 @@ You can also edit it manually if needed."
                     onChange: (e) => onChange('paymentAmount', e.target.value),
                     type: 'text',
                   }}
+                  inputType={'number'}
                   placeholder="Enter"
                   startAdornment={
                     <div

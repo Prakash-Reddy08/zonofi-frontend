@@ -127,13 +127,13 @@ export const ZoDateTimePicker = (props: DateTimePickerProps) => {
       <div className="zoDatePicker font-regular" style={{ width: '100%' }}>
         {title && (
           <span
-            className={`datepicker_title ${error ? 'datepicker_title__error' : open || value ? 'datepicker_title__active' : ''}`}
-            style={{
-              color: open || value ? '#32a7e8' : '#000000',
-            }}
-          >
-            {title}
-          </span>
+          className={`input_text__title ${
+            error ? 'input_text__error' : isFocused ? 'input_text__focused' : ''
+          }`}
+        >
+          {title}
+          {isRequired  && <span className="input_text__asterisk">*</span>}
+        </span>
         )}
 
         <DateTimePicker
