@@ -21108,6 +21108,11 @@ react-native-communications@2.2.1, react-native-communications@^2.2.1:
   resolved "https://registry.npmjs.org/react-native-communications/-/react-native-communications-2.2.1.tgz"
   integrity sha512-5+C0X9mopI0+qxyQHzOPEi5v5rxNBQjxydPPiKMQSlX1RBIcJ8uTcqUPssQ9Mo8p6c1IKIWJUSqCj4jAmD0qVQ==
 
+react-native-config@1.5.0:
+  version "1.5.0"
+  resolved "https://registry.npmjs.org/react-native-config/-/react-native-config-1.5.0.tgz"
+  integrity sha512-slecooA/0tCwhb+RuWEbwLqtKirGh9vWPRpgDfH7uPAraCciqHNH2XjS9ylW+Spn4FUrHg5KWTqUGs9BdBADHg==
+
 react-native-confirmation-code-field@^7.3.1:
   version "7.4.0"
   resolved "https://registry.npmjs.org/react-native-confirmation-code-field/-/react-native-confirmation-code-field-7.4.0.tgz"
@@ -21474,7 +21479,7 @@ react-native-tab-view@^3.3.0:
 
 react-native-ultimate-config@^6.0.1:
   version "6.0.1"
-  resolved "https://registry.yarnpkg.com/react-native-ultimate-config/-/react-native-ultimate-config-6.0.1.tgz#c1ed3f687a02a0f25713e88e61b4fd97644e4a2a"
+  resolved "https://registry.npmjs.org/react-native-ultimate-config/-/react-native-ultimate-config-6.0.1.tgz"
   integrity sha512-fIUgqW6Yt0dAKwmpi+eqyL2B5uYNLvyZekYC2iJg2KGLapGvf6ORCeKXU5U0yLnVt7DnC7qV8TDRIKJ0+LNpwg==
   dependencies:
     dotenv "^16"
