@@ -162,8 +162,8 @@ export const CreateCampaignViaTemplate: React.FC<
   const ctwaInputs = useMemo(
     () => [
       {
-        key: 'facebookAd',
-        label: `${Strings.FACEBOOK_AD_ID} *`,
+        key: 'adId',
+        label: `${Strings.AD_ID} *`,
         keyboardType: InputKeyboardType.TEXT,
         validationRules: [valueRequired],
       },
