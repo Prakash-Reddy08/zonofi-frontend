@@ -335,7 +335,6 @@ export interface ChipItem {
 
 export interface CampaignDetailsDataState {
   campaignName: string;
-  description: string;
   publishedDate: string;
   createdDate: string;
   customerCount: number;

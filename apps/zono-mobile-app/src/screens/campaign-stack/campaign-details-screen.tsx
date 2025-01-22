@@ -36,7 +36,6 @@ export const CampaignDetailsScreen: React.FC<
 
   // Redux Selectors
   const userData = useAppSelector(getUserData);
-  
   const { workspaceRoles } = userData || {};
   const isAdmin = workspaceRoles?.[0] === 'adm';
 
@@ -188,9 +187,9 @@ export const CampaignDetailsScreen: React.FC<
               )
         }
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        // onMenuOptionClick={
-        //   selectedHeaderOptionId === 2 && campaignWrite && handleMenuToggle
-        // }
+        onMenuOptionClick={
+          selectedHeaderOptionId === 2 && campaignWrite && handleMenuToggle
+        }
       />
 
       <SelectionTabs
