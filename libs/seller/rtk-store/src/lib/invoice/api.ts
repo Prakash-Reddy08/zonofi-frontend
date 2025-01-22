@@ -42,6 +42,7 @@ import {
   MobileSiftScreen,
   addListInputItems,
   createFiltersData,
+  getStatusFilters,
   mapDataToInputItems,
   updateMobileFiltersByScreen,
 } from '../filter';
@@ -159,6 +160,12 @@ export const invoiceApi = Api.injectEndpoints({
                 },
               ];
               const { listFilter = {} } = createFiltersData(data, mapping);
+              const invoiceStatues = data.summary.invoiceStatus;
+              const invoiceStatus = getStatusFilters(invoiceStatues);
+              listFilter[ListFilterKeys.InvoiceStatus] = {
+                multiSelect: false,
+                value: invoiceStatus,
+              };
               dispatch(
                 updateMobileFiltersByScreen({
                   screen: MobileSiftScreen.INVOICES,

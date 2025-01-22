@@ -1,9 +1,9 @@
 import {
-  ListInputItemOptions,
+  ListFilterKeys,
+  MobileSiftScreen,
   PaymentList,
-  getAppliedFilters,
+  getMobileAppliedFilterByScreen,
   getSearchKey,
-  getSelectedFilterIds,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
@@ -13,8 +13,9 @@ import {
 import { usePagination } from '../../helpers';
 import React from 'react';
 import { isEmpty } from 'lodash';
-import { DateRangeInString } from '../../types';
+import { DateRangeInString, FilterSelectionItemOptions } from '../../types';
 import moment from 'moment';
+import { getSelectedMobileFilterIds } from '../../smart-filter';
 
 interface PaymentsParams {
   dateRange: DateRangeInString;
@@ -26,7 +27,9 @@ export const useGetPayment = (params: PaymentsParams) => {
   // redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const isDistributor = useGetLoggedInUserType() === 'distributor';
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.PAYMENTS)
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
   //    hook
@@ -35,18 +38,15 @@ export const useGetPayment = (params: PaymentsParams) => {
   // local State & variables
   const [data, setData] = React.useState<PaymentList[]>([]);
   const [refreshing, setRefreshing] = React.useState(false);
-  const sortField = appliedFilters?.sortField;
 
   /* api */
   const [fetchPayments, paymentsResponse] = useGetCustomerPaymentsMutation();
 
   //   handlers
   const getPaymentsData = (searchKey?: string) => {
-    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-    const inviteId = getSelectedIds(
-      ListInputItemOptions.cfaPrincipalCustomers
-    )[0];
-    const status = getSelectedIds(ListInputItemOptions.paymentStatus)[0];
+    const getSelectedIds = (key: FilterSelectionItemOptions) =>
+      getSelectedMobileFilterIds(appliedFilters, key);
+    const status = getSelectedIds(ListFilterKeys.PaymentStatus)[0];
     const requestObj = {
       endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
       startDate: `${moment(dateRange?.startDate).format(

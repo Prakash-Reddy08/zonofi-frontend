@@ -279,6 +279,7 @@ export enum MobileSiftScreen {
   ISSUE_THREADS = 'IssueThreads',
   ORDERS = 'Orders',
   INVOICES = 'Invoices',
+  PAYMENTS = 'Payments',
 }
 
 export enum BooleanFilterKeys {
@@ -295,6 +296,7 @@ export enum ListFilterKeys {
   OrderTags = 'Order Tags',
   ImportSource = 'Import Source',
   InvoiceStatus = 'Invoice Status',
+  PaymentStatus = 'Payment Status',
 }
 
 export enum SectionFilterKeys {
