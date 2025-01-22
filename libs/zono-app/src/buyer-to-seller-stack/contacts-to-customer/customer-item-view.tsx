@@ -27,6 +27,7 @@ interface CustomerItemView {
   containerStyle?: ViewStyle;
   loading?: boolean;
   selectedCustomer?: string;
+  needTopRadius?: boolean;
 }
 
 export const CustomerItemView: React.FC<CustomerItemView> = ({
@@ -40,6 +41,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   containerStyle,
   loading = false,
   selectedCustomer,
+  needTopRadius = false,
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
@@ -130,6 +132,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           globalStyles.pT16,
           globalStyles.pB10,
           globalStyles.pH6,
+          needTopRadius && index === 0 && globalStyles.borderRdTop12,
           index === datalength - 1 && globalStyles.borderRdBottom12,
           { backgroundColor: colors['lightTheme'].white },
           containerStyle,

@@ -11,6 +11,7 @@ import {
   AccessContactsComponent,
   BuyerToSellerStackNavProps,
   ContactToCustomerListComponent,
+  groupCustomersByInitial,
 } from '@zonofi/zono-app';
 import {
   RESULTS,
@@ -25,7 +26,6 @@ import {
   getWorkspace,
   ErrorVariants,
   useAppSelector,
-  AllContactsData,
   OrganizedContactsData,
   updatedBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
@@ -53,26 +53,6 @@ export const ContactsToCustomerScreen: React.FC<
     };
   }, []);
 
-  const organizeContacts = (contacts: AllContactsData[]) => {
-    const sections: { [key: string]: AllContactsData[] } = {};
-
-    contacts.forEach((contact: AllContactsData) => {
-      const initialChar = contact.customerDetails.name[0].toUpperCase();
-      const sectionKey = /^[A-Z]$/.test(initialChar) ? initialChar : '#';
-
-      if (!sections[sectionKey]) {
-        sections[sectionKey] = [];
-      }
-      sections[sectionKey].push(contact);
-    });
-
-    return Object.keys(sections)
-      .sort((a, b) => (a === '#' ? -1 : b === '#' ? 1 : a.localeCompare(b)))
-      .map((title) => ({
-        title,
-        data: sections[title],
-      }));
-  };
 
   const onContinuePress = async () => {
     const permissionStatus = await request(PERMISSIONS.ANDROID.READ_CONTACTS);
@@ -105,7 +85,7 @@ export const ContactsToCustomerScreen: React.FC<
               };
             }
           );
-          const organizedData = organizeContacts(allContactsData);
+          const organizedData = groupCustomersByInitial(allContactsData);
           setContactsData(organizedData);
         })
         .catch(() => {

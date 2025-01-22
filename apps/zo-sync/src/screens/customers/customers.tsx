@@ -303,9 +303,9 @@ export const Customers: React.FC = () => {
             customerId: item?.id || '-',
             name: item?.customerDetails_name || '-',
             status: item?.upload_status || '-',
-            firmName: suggestedMapping?.firmName || '-',
+            firmName: item?.customerDetails_companyName || '-',
             gstNumber: suggestedMapping?.gstin || '-',
-            mobileNumber: suggestedMapping?.phone || '-',
+            mobileNumber: item?.phone || '-',
             customerCode: suggestedMapping?.distributorCode || '-',
           };
         }) || [];
@@ -345,9 +345,9 @@ export const Customers: React.FC = () => {
                 customerId: item?.id || '-',
                 name: item?.customerDetails_name || '-',
                 status: item?.upload_status || '-',
-                firmName: suggestedMapping?.firmName || '-',
+                firmName: item?.customerDetails_companyName || '-',
                 gstNumber: suggestedMapping?.gstin || '-',
-                mobileNumber: suggestedMapping?.phone || '-',
+                mobileNumber: item?.phone || '-',
                 customerCode: suggestedMapping?.distributorCode || '-',
               };
             }) || [];
@@ -417,9 +417,9 @@ export const Customers: React.FC = () => {
           customerId: item?.id || '-',
           name: item?.customerDetails_name || '-',
           status: item?.upload_status || '-',
-          firmName: item?.mapping_suggested?.firmName || '-',
+          firmName: item?.customerDetails_companyName || '-',
           gstNumber: item?.mapping_suggested?.gstin || '-',
-          mobileNumber: item?.mapping_suggested?.phone || '-',
+          mobileNumber: item?.phone || '-',
           customerCode: item?.mapping_suggested?.distributorCode || '-',
         })) || [];
       setCustomerRecords(customers);

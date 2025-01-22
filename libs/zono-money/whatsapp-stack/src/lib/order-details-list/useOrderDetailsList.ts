@@ -91,5 +91,6 @@ export const useOrderDetailsList = (
     setQuantityMap,
     getModifiedImageUrl,
     openProductDetails,
+    hidePrice,
   };
 };

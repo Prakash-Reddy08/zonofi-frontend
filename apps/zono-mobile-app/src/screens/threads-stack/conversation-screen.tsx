@@ -280,7 +280,7 @@ export const ConversationScreen: React.FC<
   const handleMessageAction = useCallback(() => {
     switch (action) {
       case 'delete':
-      case 'confirm_payment':
+      case 'accept_payment':
       case 'reject_payment':
         ref?.current?.openWarningModal();
         break;

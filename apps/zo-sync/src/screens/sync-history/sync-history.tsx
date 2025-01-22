@@ -225,7 +225,7 @@ export const Synchistory: React.FC = () => {
         <div className="heading">
           <div className="left">
             {/* <h2>Products</h2> */}
-            <p>Sync Historys</p>
+            <p>Sync History</p>
           </div>
           <div className="right">
             {selectedErpType === 'CUSTOM' &&
