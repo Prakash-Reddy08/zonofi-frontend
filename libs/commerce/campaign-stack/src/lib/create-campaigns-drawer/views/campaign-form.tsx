@@ -40,9 +40,6 @@ interface CampaignFormProps {
   currentStep: string;
   actionType: CampaignActionType;
 }
-interface DropdownOptions {
-  [key: number]: HTMLElement | null;
-}
 
 export const CampaignForm: React.FC<CampaignFormProps> = ({
   campaignData,
@@ -59,47 +56,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   actionType,
 }) => {
   const { theme } = useContext(ThemeContext);
-
-  const handleMenuItemClick = (
-    index: number,
-    value: CampaignMessage,
-    item: {
-      id: string;
-      value: string;
-      msgId: string;
-    }
-  ) => {
-    const updatedData = campaignData?.messages?.map((x) => {
-      if (x?.msgId === item?.msgId) {
-        return {
-          ...x,
-          id: value,
-          value: value,
-        };
-      }
-      return x;
-    });
-    setData(updatedData ?? []);
-    onChange('messages', updatedData);
-  };
-
-  const CustomTextFieldProps = {
-    '& .MuiInputLabel-root': {
-      color: '#1D1D22',
-      fontSize: 14,
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      transform: 'translate(14px, 12px) scale(1)',
-      '&.Mui-focused': {
-        fontFamily: theme.fontConfig.semiBold.fontFamily,
-        color: '#1D1D22',
-        fontSize: 12,
-        transform: 'translate(14px, -6px) scale(0.75)',
-      },
-      '&.MuiInputLabel-shrink': {
-        transform: 'translate(14px, -6px) scale(0.75)',
-      },
-    },
-  };
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (

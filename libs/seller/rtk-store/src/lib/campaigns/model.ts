@@ -14,6 +14,7 @@ export enum CampaignActionType {
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
   'PREVIEW' = 'Preview',
+  'UPLOAD_CUSTOMER' = 'Upload Customer'
 }
 
 export enum SelectedTemplate {
@@ -663,4 +664,20 @@ export interface CampaignTemplate {
   template: WhatsappTemplateData;
   templateDescription: string;
   campaignTitle: string;
+}
+
+export interface CampaignCustomerUploadResponse {
+  totalRecords: number;
+  previewData: any[];
+  excelColumns: string[];
+  dbFields: {
+    field: string;
+    label: string;
+  }[];
+
+}
+export interface CampaignCustomerUploadRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: any;
 }
