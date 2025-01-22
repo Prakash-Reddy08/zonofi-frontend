@@ -1,3 +1,4 @@
+import { toast } from 'react-toastify';
 import {
   getTallyProductsWithAlterId,
   getTallyProductsWithDateRange,
@@ -18,6 +19,8 @@ export const TallyProductAPI = async ({
   fromDate,
   toDate,
 }: TallyProductAPIProps) => {
+  toast.info('Initiated fetching Products from Tally');
+
   let productsResponse = null;
   if (PRODUCT_CUSTOMER_ALTERID && PRODUCT_CUSTOMER_ALTERID !== undefined) {
     console.log(
@@ -44,6 +47,8 @@ export const TallyProductAPI = async ({
     });
     console.log('productsResponse: ', productsResponse);
   }
+
+  toast.success('Successfully fetched Products from Tally');
 
   return { productsResponse };
 };
