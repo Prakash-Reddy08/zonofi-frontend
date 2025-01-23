@@ -20,6 +20,7 @@ export const PaymentSearchView: React.FC<PaymentSearchViewProps> = ({
 }) => {
   const { data, isLoading } = useGetPayment({
     dateRange,
+    isSearchModal: true,
   });
 
   const navigation = useNavigation();

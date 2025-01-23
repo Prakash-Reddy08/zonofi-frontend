@@ -217,7 +217,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   }, []);
 
   React.useEffect(() => {
-    getOrders();
+    if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2)
+      getOrders(mobileSearch?.searchKey);
+    else getOrders();
   }, [getOrders]);
 
   React.useEffect(() => {

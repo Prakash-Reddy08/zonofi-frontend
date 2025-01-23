@@ -3,6 +3,7 @@ import {
   MobileSiftScreen,
   PaymentList,
   getMobileAppliedFilterByScreen,
+  getMobileSearchByScreen,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -21,9 +22,15 @@ interface PaymentsParams {
   dateRange: DateRangeInString;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
+  isSearchModal?: boolean;
 }
 export const useGetPayment = (params: PaymentsParams) => {
-  const { dateRange, setDatesChanged, datesChanged } = params;
+  const {
+    dateRange,
+    setDatesChanged,
+    datesChanged,
+    isSearchModal = false,
+  } = params;
   // redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const isDistributor = useGetLoggedInUserType() === 'distributor';
@@ -32,6 +39,9 @@ export const useGetPayment = (params: PaymentsParams) => {
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const mobileSearch = useAppSelector(
+    getMobileSearchByScreen(MobileSiftScreen.PAYMENTS)
+  );
   //    hook
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
@@ -43,7 +53,7 @@ export const useGetPayment = (params: PaymentsParams) => {
   const [fetchPayments, paymentsResponse] = useGetCustomerPaymentsMutation();
 
   //   handlers
-  const getPaymentsData = (searchKey?: string) => {
+  const getPaymentsData = () => {
     const getSelectedIds = (key: FilterSelectionItemOptions) =>
       getSelectedMobileFilterIds(appliedFilters, key);
     const status = getSelectedIds(ListFilterKeys.PaymentStatus)[0];
@@ -61,11 +71,21 @@ export const useGetPayment = (params: PaymentsParams) => {
       ...(selectedPrincipal?.inviteId
         ? { inviteId: selectedPrincipal.inviteId }
         : {}),
-      ...(searchKey ? { searchKey } : {}),
+      ...(isSearchModal && searchKey && searchKey?.length > 2
+        ? { searchKey }
+        : {}),
+      ...(mobileSearch?.active && mobileSearch?.searchKey?.length > 2
+        ? { searchKey: mobileSearch?.searchKey }
+        : {}),
       includeSettlement: true,
     };
 
     fetchPayments(requestObj);
+  };
+
+  const handlePaymentPage = () => {
+    if (pageNo === 1) getPaymentsData();
+    else resetPageNo();
   };
 
   const handleEndReached = () => {
@@ -87,10 +107,21 @@ export const useGetPayment = (params: PaymentsParams) => {
   }, [paymentsResponse]);
 
   React.useEffect(() => {
-    if (pageNo !== 1 && searchKey?.length > 2) {
-      resetPageNo();
-    }
+    if (searchKey && searchKey?.length > 2) handlePaymentPage();
   }, [searchKey]);
+
+  React.useEffect(() => {
+    // case 1: active but search is empty (may be previously search was there)
+    if (mobileSearch?.active && !mobileSearch?.searchKey?.length) {
+      handlePaymentPage();
+      // case 2: not active and search is also non empty (cancelling without clearing)
+    } else if (!mobileSearch?.active && mobileSearch?.searchKey?.length) {
+      handlePaymentPage();
+      // case 3: active and search length > 2 (actively searching)
+    } else if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2) {
+      handlePaymentPage();
+    }
+  }, [mobileSearch]);
 
   React.useEffect(() => {
     if (refreshing) {
@@ -106,19 +137,9 @@ export const useGetPayment = (params: PaymentsParams) => {
   }, [appliedFilters, datesChanged]);
 
   React.useEffect(() => {
-    if (searchKey && searchKey?.length > 2) {
-      getPaymentsData(searchKey);
-    } else {
-      getPaymentsData();
-    }
+    getPaymentsData();
     setDatesChanged?.(false);
-  }, [
-    searchKey,
-    appliedFilters,
-    pageNo,
-    dateRange?.startDate,
-    dateRange?.endDate,
-  ]);
+  }, [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]);
 
   React.useEffect(() => {
     if (!config.loading && !config.paginatedLoading && paymentsResponse?.data) {
