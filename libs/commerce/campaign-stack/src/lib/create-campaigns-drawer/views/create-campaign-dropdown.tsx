@@ -3,12 +3,10 @@ import React, { useState, useContext } from 'react';
 import { Pressable, Text, View } from 'react-native';
 interface CreateCampaignDropdownProps {
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  setCustomersAdded: React.Dispatch<React.SetStateAction<boolean>>;
   selectAndSearchClick: () => void,
 }
 export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
   setOpenCustomerUploadDrawer,
-  setCustomersAdded,
   selectAndSearchClick
 }) => {
 

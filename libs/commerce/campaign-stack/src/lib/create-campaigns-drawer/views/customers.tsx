@@ -30,12 +30,14 @@ interface CustomersListProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  selectAndSearchCustomersClick: () => void,
 }
 
 export const CustomersList: React.FC<CustomersListProps> = ({
   campaignData,
   onChange,
   setOpenCustomerUploadDrawer,
+  selectAndSearchCustomersClick
 }) => {
   const { customersIds, assignedCustomerIds } = campaignData;
   const {
@@ -53,7 +55,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     openCustomersDrawer,
     setOpenCustomersDrawer,
     searchAndSelectCustomersClick,
-    uploadFileClick,
     dropdownOpen,
     setDropdownOpen
   } = useCustomersList({ campaignData, onChange, assignedCustomerIds });
@@ -196,7 +197,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       ) : !customersAdded ? (
         <CreateCampaignEmptyCustomers
           setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
-          setCustomersAdded={setCustomersAdded}
+          selectAndSearchCustomersClick={selectAndSearchCustomersClick}
         />
       ) : (
         <AllInclusiveTable
