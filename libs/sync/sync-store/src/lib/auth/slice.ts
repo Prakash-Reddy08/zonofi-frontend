@@ -18,7 +18,8 @@ export interface UserAuthState {
     ipAddress: string | undefined;
     port: string | undefined;
     startDate: string | undefined;
-    VoucherstartDate: string | undefined;
+    voucherstartDate
+    : string | undefined;
     folderPath: string | undefined;
     syncType: string | undefined;
     frequency: number | undefined;
@@ -29,6 +30,8 @@ export interface UserAuthState {
       frequenncy: string | undefined;
     };
     batchSize: number | undefined;
+    isSyncMaster: boolean;
+    isSyncVoucher: boolean;
   };
 }
 
@@ -57,7 +60,7 @@ export const initialUserAuthState: UserAuthState = {
     ipAddress: undefined,
     port: undefined,
     startDate: undefined,
-    VoucherstartDate: undefined,
+    voucherstartDate: undefined,
     folderPath: undefined,
     syncType: 'Manual Sync',
     frequency: 1,
@@ -68,6 +71,8 @@ export const initialUserAuthState: UserAuthState = {
       frequenncy: undefined,
     },
     batchSize: 5000,
+    isSyncMaster: true,
+    isSyncVoucher: true
   },
 };
 
