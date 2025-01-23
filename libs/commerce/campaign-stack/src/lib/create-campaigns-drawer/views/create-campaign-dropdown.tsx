@@ -3,7 +3,7 @@ import React, { useState, useContext } from 'react';
 import { Pressable, Text, View } from 'react-native';
 interface CreateCampaignDropdownProps {
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  selectAndSearchClick: () => void,
+  selectAndSearchClick: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
   setOpenCustomerUploadDrawer,
@@ -61,7 +61,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
             borderStyle: 'solid',
           }}
         >
-          <Pressable onPress={selectAndSearchClick} style={[]}>
+          <Pressable onPress={ () => selectAndSearchClick(true)} style={[]}>
             <View style={[styles.listItem]}>
               <CustomSvg
                 svg={SVGS.SearchLarge}

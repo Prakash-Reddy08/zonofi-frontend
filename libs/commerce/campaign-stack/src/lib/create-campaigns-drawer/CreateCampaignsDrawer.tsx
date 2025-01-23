@@ -24,6 +24,7 @@ import {
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
 import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
+import { SearchSelectCustomersDrawer } from './views/search-select-customers-drawer'; 
 
 interface CreateCampaignDrawerProps {
   open: boolean;
@@ -111,6 +112,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setSelectedTemplate,
     openCustomerUploadDrawer,
     setOpenCustomerUploadDrawer,
+    openCustomersDrawer, 
+    setOpenCustomersDrawer
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -173,6 +176,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 error={error}
                 actionType={actionType}
                 setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+                setOpenCustomersDrawer={setOpenCustomersDrawer}
+                openCustomersDrawer={openCustomersDrawer}
               />
               <CampaignFooter
                 campaignData={campaignData}

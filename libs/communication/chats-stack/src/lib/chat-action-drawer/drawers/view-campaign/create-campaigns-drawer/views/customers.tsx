@@ -151,7 +151,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         }}
       />
       <AppliedSmartFilterView />
-      {customersListResponse.isLoading ? (
+      {customersListResponse?.isLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={3} />
         </div>

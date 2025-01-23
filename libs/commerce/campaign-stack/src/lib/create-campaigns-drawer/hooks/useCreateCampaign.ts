@@ -109,6 +109,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     useGetCampaignProductsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
+  const [openCustomersDrawer, setOpenCustomersDrawer] = useState<boolean>(false);
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
   const getCustomerList = () => {
@@ -639,6 +640,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       });
   };
 
+
   return {
     steps,
     currentStep,
@@ -674,5 +676,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     selectedTemplate,
     openCustomerUploadDrawer,
     setOpenCustomerUploadDrawer,
+    openCustomersDrawer, 
+    setOpenCustomersDrawer
   };
 };

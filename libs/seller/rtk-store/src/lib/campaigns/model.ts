@@ -14,7 +14,8 @@ export enum CampaignActionType {
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
   'PREVIEW' = 'Preview',
-  'UPLOAD_CUSTOMER' = 'Upload Customer'
+  'UPLOAD_CUSTOMER' = 'Upload Customer',
+  'SEARCH_AND_ADD' = 'Search And Add'
 }
 
 export enum SelectedTemplate {

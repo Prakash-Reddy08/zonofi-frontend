@@ -15,6 +15,7 @@ import { GetStatus, GetString } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import {
   clearAppliedFilter,
+  CustomerData,
   dispatch,
   ListInputItemOptions,
   SiftScreenEnum,
@@ -30,14 +31,16 @@ interface CustomersListProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  selectAndSearchCustomersClick: () => void,
+  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openCustomersDrawer: boolean;
 }
 
 export const CustomersList: React.FC<CustomersListProps> = ({
   campaignData,
   onChange,
   setOpenCustomerUploadDrawer,
-  selectAndSearchCustomersClick
+  setOpenCustomersDrawer,
+  openCustomersDrawer,
 }) => {
   const { customersIds, assignedCustomerIds } = campaignData;
   const {
@@ -50,93 +53,85 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     getStatus,
     setPageNo,
     setPageSize,
-    onClose,
-    onOpen,
-    openCustomersDrawer,
-    setOpenCustomersDrawer,
-    searchAndSelectCustomersClick,
-    dropdownOpen,
-    setDropdownOpen
   } = useCustomersList({ campaignData, onChange, assignedCustomerIds });
 
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
   }, []);
 
-  const getCustomerData = () => {
-    if (customersListResponse.isSuccess) {
-      return customersListResponse?.data?.customers?.map((item) => ({
-        firmName: {
-          title: (
-            <div className="campaign-customer-list-avatar-name">
-              <Avatar size={32} title={item.companyName} cfa={true} />
-              <div
-                style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
-              >
-                <GetString
-                  text={item.companyName || 'NA'}
-                  fontColor="#32A7E8"
-                  style={{ cursor: 'pointer' }}
-                />
-                <GetString
-                  text={`${item.name} | ${item.phone ? item.phone.slice(3) : ''
-                    }`}
-                  fontColor="#595959"
-                  fontSize="12px"
-                />
-              </div>
+  const getCustomerData = (customerList: CustomerData[]) => {
+    return customerList?.map((item) => ({
+      firmName: {
+        title: (
+          <div className="campaign-customer-list-avatar-name">
+            <Avatar size={32} title={item.companyName} cfa={true} />
+            <div
+              style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+            >
+              <GetString
+                text={item.companyName || 'NA'}
+                fontColor="#32A7E8"
+                style={{ cursor: 'pointer' }}
+              />
+              <GetString
+                text={`${item.name} | ${item.phone ? item.phone.slice(3) : ''}`}
+                fontColor="#595959"
+                fontSize="12px"
+              />
             </div>
-          ),
-          image: (
-            <img
-              src={
-                assignedCustomerIds?.includes(item.id)
-                  ? SHARED_SVGS.ChechBoxGreySVG
-                  : item?.isActive === 0
-                  ? SHARED_SVGS.NeutralGrey
-                  : customersIds?.includes(item.id)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
-              }
-              width={'15px'}
-              height={'15px'}
-              style={{
-                paddingLeft: '4px',
-                paddingRight: '12px',
-                cursor:
-                  assignedCustomerIds?.includes(item.id) || item?.isActive === 0
-                    ? 'default'
-                    : 'pointer',
-              }}
-              onClick={() => {
-                if (
-                  !assignedCustomerIds?.includes(item.id) &&
-                  item?.isActive === 1
-                ) {
-                  customersIds?.some((id) => item.id === id)
-                    ? onChange(
+          </div>
+        ),
+        image: (
+          <img
+            src={
+              assignedCustomerIds?.includes(item.id)
+                ? SHARED_SVGS.ChechBoxGreySVG
+                : item?.isActive === 0
+                ? SHARED_SVGS.NeutralGrey
+                : customersIds?.includes(item.id)
+                ? SHARED_SVGS.CheckBoxBlueSVG
+                : SHARED_SVGS.UncheckedBox
+            }
+            width={'15px'}
+            height={'15px'}
+            style={{
+              paddingLeft: '4px',
+              paddingRight: '12px',
+              cursor:
+                assignedCustomerIds?.includes(item.id) || item?.isActive === 0
+                  ? 'default'
+                  : 'pointer',
+            }}
+            onClick={() => {
+              if (
+                !assignedCustomerIds?.includes(item.id) &&
+                item?.isActive === 1
+              ) {
+                customersIds?.some((id) => item.id === id)
+                  ? onChange(
                       'customersIds',
                       customersIds?.filter((x) => x !== item?.id)
                     )
-                    : onChange('customersIds', [...customersIds, item?.id]);
-                }
-              }}
-            />
-          ),
-        },
-        status: (
-          <GetStatus
-            text={getStatus(item.isActive).text}
-            bgColor={getStatus(item.isActive).bgColor}
-            fontColor={getStatus(item.isActive).fontColor}
+                  : onChange('customersIds', [...customersIds, item?.id]);
+              }
+            }}
           />
         ),
-        city: item?.cityName || '-',
-        pincode: item?.postalCode || '-',
-      }));
-    }
+      },
+      status: (
+        <GetStatus
+          text={getStatus(item.isActive).text}
+          bgColor={getStatus(item.isActive).bgColor}
+          fontColor={getStatus(item.isActive).fontColor}
+        />
+      ),
+      city: item?.cityName || '-',
+      pincode: item?.postalCode || '-',
+    }));
+
     return [];
   };
+  
   return (
     <div className="campaign-products-list">
       <CustomHeader
@@ -184,25 +179,26 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         extraJSXElements={[
           <CreateCampaignDropdown
             setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
-            setCustomersAdded={setCustomersAdded}
-            selectAndSearchClick={searchAndSelectCustomersClick}
+            selectAndSearchClick={setOpenCustomersDrawer}
           />,
         ]}
       />
       <AppliedSmartFilterView />
-      {customersListResponse.isLoading ? (
+      {customersListResponse?.isLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={3} />
         </div>
       ) : !customersAdded ? (
         <CreateCampaignEmptyCustomers
           setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
-          selectAndSearchCustomersClick={selectAndSearchCustomersClick}
+          selectAndSearchCustomersClick={setOpenCustomersDrawer}
         />
       ) : (
         <AllInclusiveTable
           columns={columns}
-          data={getCustomerData() || []}
+          data={
+            getCustomerData(customersListResponse?.data?.customers ?? []) || []
+          }
           overrideCellWidth={true}
           customStyles={{
             borderTop: '1px solid #EEEFF2',
@@ -210,6 +206,33 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           }}
         />
       )}
+
+      <SearchSelectCustomersDrawer
+        drawerOpen={openCustomersDrawer}
+        onClose={() => {
+          setOpenCustomersDrawer(false);
+        }}
+        columns={columns}
+        getCustomerData={getCustomerData}
+        customersListResponse={customersListResponse}
+        setPageNo={setPageNo}
+        pageNo={pageNo}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        ListInputItemOptions={[
+          ListInputItemOptions.divisions,
+          ListInputItemOptions.customerStatus,
+          ListInputItemOptions.onboardingStatus,
+        ]}
+        TreeInputItemOptions={[
+          TreeInputItemOptions.threadRoutes,
+          TreeInputItemOptions.threadSegments,
+        ]}
+        StringInputItemOptions={[
+          StringInputItemOptions.customerCode,
+          StringInputItemOptions.mobileNumber,
+        ]}
+      />
     </div>
   );
 };
