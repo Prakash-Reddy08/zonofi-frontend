@@ -37,9 +37,14 @@ export const buyerToSellerSlice = createSlice({
   reducers: {
     updatedBuyerSelectedIds(
       state,
-      action: PayloadAction<string | number | null>
+      action: PayloadAction<string | number | (string | number)[] | null>
     ) {
-      if (!isNull(action.payload)) {
+      if (Array.isArray(action.payload)) {
+        const ids = action.payload.filter((id) => id != null);
+        state.buyerSelectedIds = [
+          ...new Set([...state.buyerSelectedIds, ...ids]),
+        ];
+      } else if (action.payload !== null) {
         const id = action.payload;
         const index = state.buyerSelectedIds.indexOf(id);
 

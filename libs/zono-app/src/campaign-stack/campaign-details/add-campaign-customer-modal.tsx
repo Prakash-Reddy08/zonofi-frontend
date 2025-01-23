@@ -47,6 +47,7 @@ export const AddCampaignCustomerModal = forwardRef(
                   }}
                   showSelection
                   needTopRadius
+                  isDisabled
                 />
               )}
               showsVerticalScrollIndicator={false}
