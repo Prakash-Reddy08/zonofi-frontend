@@ -55,6 +55,7 @@ import Disable from './svgs/Disabled.svg';
 import Neutral from './svgs/Neutral.svg';
 import DefaultCheck from './svgs/DefaultCheck.svg';
 import Checked from './svgs/Checked.svg';
+import Map from './svgs/MapIcon.svg';
 import { ReactComponent as DefaultCheckComponent } from './svgs/DefaultCheck.svg';
 import { ReactComponent as CheckedComponent } from './svgs/Checked.svg';
 import New from './svgs/New.svg';
@@ -209,6 +210,7 @@ export const SVGS = {
   Neutral: Neutral,
   DefaultCheck: DefaultCheck,
   Checked: Checked,
+  Map: Map,
 
   New: New,
   offer: offer,

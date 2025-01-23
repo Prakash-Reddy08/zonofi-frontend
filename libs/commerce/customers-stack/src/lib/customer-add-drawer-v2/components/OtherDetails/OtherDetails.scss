@@ -793,8 +793,9 @@ input[type='number'] {
 // }
 
 .MuiTabs-root.css-1ujnqem-MuiTabs-root {
-  padding: 0;
-  margin: 0 16px;
+  padding: 0 16px;
+  margin: 0;
+  border-bottom: 1px solid #d9d9d9;
 
   .css-1h9z7r5-MuiButtonBase-root-MuiTab-root {
     width: 50%;
@@ -823,19 +824,133 @@ input[type='number'] {
   margin: 0;
   background-color: rgb(236, 242, 247);
   height: 100vh;
+
   section {
     margin: 16px;
     background: #fff;
-    padding: 16px;
+    padding: 0px;
     box-sizing: border-box;
     border-radius: 12px;
   }
 
+  .css-1o9s3wi-MuiInputBase-input-MuiOutlinedInput-input {
+    height: 36px;
+    padding: 0px;
+  }
+
+  .MuiList-root.MuiList-padding.css-h4y409-MuiList-root {
+    padding: 16px 0 0;
+  }
+
+  .css-1isisa7-MuiTypography-root {
+    font-family: "Segoe-UI", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .title {
+    padding: 0;
+    margin: 0;
+  }
+  .icon {
+    padding: 0;
+    .locked {
+      display: inline-block;
+      font-size: 12px;
+      background: #FCEBE7;
+      padding: 2px 4px;
+      border-radius: 4px;
+      color: #DD360C;
+      img {
+        position: relative;
+        top: 3px;
+        padding-right: 2px;
+      }
+    }
+    .unlocked {
+      display: inline-block;
+      font-size: 12px;
+      background: #EAF8F2;
+      padding: 2px 4px;
+      border-radius: 4px;
+      color: #2ABB7F;
+      img {
+        position: relative;
+        top: 3px;
+        padding-right: 2px;
+      }
+    }
+  }
+
+  .MuiTypography-root.MuiTypography-body2.css-r40f8v-MuiTypography-root {
+    font-family: "Segoe-UI", sans-serif;
+    font-size: 12px;
+    color: #8C8C8C;
+    line-height: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .css-518kzi-MuiListItemSecondaryAction-root {
+    position: static;
+    transform: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .listitems_data {
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 0px;
+  }
+
+  .css-1e9lk82-MuiListItemAvatar-root {
+    min-width: inherit;
+    margin-right: 8px;
+  }
+
+  .MuiCollapse-root.MuiCollapse-vertical.MuiCollapse-entered.css-1y4xstc-MuiCollapse-root {
+    width: 100%;
+  }
+
+  .css-1pio9pq-MuiCollapse-root {
+    width: 100%;
+  }
+
+  .css-9l5vo-MuiCollapse-wrapperInner {
+    width: 100%;
+    background: #f0f0f0;
+    padding: 16px;
+    border-radius: 6px;
+
+    .division_head_sec {
+      font-family: "Segoe-UI", sans-serif;
+      font-size: 12px;
+    }
+
+    .division_items {
+      font-family: "Segoe-UI", sans-serif;
+      font-size: 12px;
+    }
+
+    .clear_division {
+      color: #DD360C;
+      font-weight: 600;
+    }
+  }
+
+
 }
 
 .css-j204z7-MuiFormControlLabel-root .MuiFormControlLabel-label {
-	font-family: "Segoe-UI", sans-serif;
-	font-size: 12px;
-	color: #000;
+  font-family: "Segoe-UI", sans-serif;
+  font-size: 12px;
+  color: #000;
   margin-left: 8px;
 }
