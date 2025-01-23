@@ -280,6 +280,7 @@ export enum MobileSiftScreen {
   ORDERS = 'Orders',
   INVOICES = 'Invoices',
   PAYMENTS = 'Payments',
+  CAMPAIGNS = 'Campaigns',
 }
 
 export enum BooleanFilterKeys {
@@ -297,6 +298,9 @@ export enum ListFilterKeys {
   ImportSource = 'Import Source',
   InvoiceStatus = 'Invoice Status',
   PaymentStatus = 'Payment Status',
+  CampaignStatus = 'By Status',
+  CampaignMode = 'By Mode',
+  CampaignType = 'By Type',
 }
 
 export enum SectionFilterKeys {
@@ -423,4 +427,5 @@ export interface Mappings<T> {
   valueKey: string;
   filterKey: ListFilterKeys;
   multiSelect?: boolean;
+  updateValues?: boolean;
 }

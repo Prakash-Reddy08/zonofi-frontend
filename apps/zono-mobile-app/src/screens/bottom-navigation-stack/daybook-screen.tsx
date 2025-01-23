@@ -410,13 +410,12 @@ export const DayBookScreen: React.FC<
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
-          showFilter:
-            daybookRoute !== 'payments' && daybookRoute !== 'checkins',
-          showSearch: true,
+          showFilter: !['payments', 'checkins'].includes(daybookRoute),
+          showSearch: daybookRoute !== 'checkins',
           showCalender: true,
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
-          showMenuOption: currentTabIndex === 0,
+          showMenuOption: daybookRoute === 'orders',
           filterScreen: currentFilterScreen,
         }}
         viewBackgroundColor={colors['lightTheme'].background}

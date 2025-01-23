@@ -67,6 +67,7 @@ export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
       <ScrollView
         horizontal
         contentContainerStyle={[globalStyles.flexRowAlFlexStart]}
+        showsHorizontalScrollIndicator={false}
       >
         <ChipFilter
           screen={screen}
