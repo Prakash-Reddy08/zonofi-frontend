@@ -35,7 +35,7 @@ export const useReorderScreen = () => {
   useEffect(() => {
     if (fetchOrderResponse.data && fetchOrderResponse.isSuccess) {
       const order = fetchOrderResponse?.data;
-      const lines = order?.lines.map((line) => ({
+      const lines = order?.lines?.map((line) => ({
         productVariantId: line?.productVariant?.id,
         quantity: line?.minOrderQty,
         operation: 'add',
