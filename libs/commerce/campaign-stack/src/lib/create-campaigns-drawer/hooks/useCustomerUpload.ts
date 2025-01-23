@@ -6,6 +6,7 @@ import {
   useAppSelector,
   useCampaignCustomerUploadMutation,
   useLazyGetCampaignCustomersQuery,
+  CampaignCustomer,
 } from '@zonofi/seller-rtk-store';
 import {
   Strings,
@@ -20,8 +21,10 @@ import _ from 'lodash';
 
 interface CustomersUploadHookProps {
   campaignData: CampaignDataProps;
-  setParsedCustomerIds: React.Dispatch<React.SetStateAction<string[]>>;
-  setSelectedCampainId: React.Dispatch<React.SetStateAction<string>>
+  setParsedCustomerData: React.Dispatch<
+    React.SetStateAction<CampaignCustomer[]>
+  >;
+  setSelectedCampainId: React.Dispatch<React.SetStateAction<string>>;
   onClose: () => void;
 }
 
@@ -180,18 +183,17 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
       campaignCustomersResponse?.data &&
       campaignCustomersResponse?.isSuccess
     ) {
-      const customerIds = campaignCustomersResponse?.data?.data?.customers?.map(
-        (x) => x?.inviteId
+      props?.setParsedCustomerData(
+        campaignCustomersResponse?.data?.data?.customers ?? []
       );
-      props?.setParsedCustomerIds(customerIds);
-      props?.onClose()
+      props?.onClose();
     }
   }, [campaignCustomersResponse]);
 
   useEffect(() => {
     if (uploadCustomerResponse?.data && uploadCustomerResponse?.isSuccess) {
       if (uploadCustomerResponse?.data?.campaign) {
-        props?.setSelectedCampainId(uploadCustomerResponse?.data?.campaign?.id)
+        props?.setSelectedCampainId(uploadCustomerResponse?.data?.campaign?.id);
         fetchCampaignCustomer({
           id: uploadCustomerResponse?.data?.campaign?.id,
           workspaceId: workspace.id,

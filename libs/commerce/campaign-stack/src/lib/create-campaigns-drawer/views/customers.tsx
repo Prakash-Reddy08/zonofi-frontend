@@ -7,21 +7,20 @@ import {
   Avatar,
   SHARED_SVGS,
   TableSkeleton,
+  TexWithTruncate,
 } from '@zonofi/shared';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
-import { GetStatus, GetString } from '@zonofi/zo-components';
-import { EmptyView } from '@zonofi/commerce-design-system';
+import { GetString } from '@zonofi/zo-components';
 import {
   clearAppliedFilter,
-  CustomerData,
   dispatch,
   ListInputItemOptions,
   SiftScreenEnum,
   StringInputItemOptions,
   TreeInputItemOptions,
-  updateAppliedFilters,
+  CampaignCustomer,
 } from '@zonofi/seller-rtk-store';
 import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers';
@@ -34,7 +33,7 @@ interface CustomersListProps {
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
-  parsedCustomerIds: string[];
+  parsedCustomerData: CampaignCustomer[];
 }
 
 export const CustomersList: React.FC<CustomersListProps> = ({
@@ -43,41 +42,49 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   setOpenCustomerUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
-  parsedCustomerIds,
+  parsedCustomerData,
 }) => {
-  const { customersIds, assignedCustomerIds } = campaignData;
+  const { customersIds, assignedCustomerIds, assignedParsedCustomerIds } =
+    campaignData;
   const {
     columns,
+    parsedColumns,
     customersListResponse,
-    customersAdded,
-    setCustomersAdded,
     pageNo,
     pageSize,
     getStatus,
     setPageNo,
     setPageSize,
-  } = useCustomersList({ campaignData, onChange, assignedCustomerIds });
+  } = useCustomersList({
+    campaignData,
+    onChange,
+    assignedCustomerIds,
+    assignedParsedCustomerIds,
+    parsedCustomerData,
+  });
 
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
   }, []);
 
-  const getCustomerData = (customerList: CustomerData[]) => {
+  const getCustomerData = (customerList: CampaignCustomer[]) => {
     return customerList?.map((item) => ({
       firmName: {
         title: (
           <div className="campaign-customer-list-avatar-name">
-            <Avatar size={32} title={item.companyName} cfa={true} />
+            <Avatar size={32} title={item.firmName} cfa={true} />
             <div
               style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
             >
               <GetString
-                text={item.companyName || 'NA'}
+                text={item.firmName || 'NA'}
                 fontColor="#32A7E8"
                 style={{ cursor: 'pointer' }}
               />
               <GetString
-                text={`${item.name} | ${item.phone ? item.phone.slice(3) : ''}`}
+                text={`${item.firstName} | ${
+                  item.phoneNumber ? item.phoneNumber.slice(3) : ''
+                }`}
                 fontColor="#595959"
                 fontSize="12px"
               />
@@ -87,11 +94,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         image: (
           <img
             src={
-              assignedCustomerIds?.includes(item.id)
+              assignedCustomerIds?.includes(item.inviteId)
                 ? SHARED_SVGS.ChechBoxGreySVG
-                : item?.isActive === 0
-                ? SHARED_SVGS.NeutralGrey
-                : customersIds?.includes(item.id)
+                : customersIds?.includes(item.inviteId)
                 ? SHARED_SVGS.CheckBoxBlueSVG
                 : SHARED_SVGS.UncheckedBox
             }
@@ -100,39 +105,35 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             style={{
               paddingLeft: '4px',
               paddingRight: '12px',
-              cursor:
-                assignedCustomerIds?.includes(item.id) || item?.isActive === 0
-                  ? 'default'
-                  : 'pointer',
+              cursor: assignedCustomerIds?.includes(item.inviteId)
+                ? 'default'
+                : 'pointer',
             }}
             onClick={() => {
-              if (
-                !assignedCustomerIds?.includes(item.id) &&
-                item?.isActive === 1
-              ) {
-                customersIds?.some((id) => item.id === id)
+              if (!assignedCustomerIds?.includes(item?.inviteId)) {
+                customersIds?.some((id) => item?.inviteId === id)
                   ? onChange(
                       'customersIds',
-                      customersIds?.filter((x) => x !== item?.id)
+                      customersIds?.filter((x) => x !== item?.inviteId)
                     )
-                  : onChange('customersIds', [...customersIds, item?.id]);
+                  : onChange('customersIds', [...customersIds, item?.inviteId]);
               }
             }}
           />
         ),
       },
-      status: (
-        <GetStatus
-          text={getStatus(item.isActive).text}
-          bgColor={getStatus(item.isActive).bgColor}
-          fontColor={getStatus(item.isActive).fontColor}
+      segment: (
+        <TexWithTruncate
+          title={
+            item?.customerChannels && !_.isEmpty(item?.customerChannels)
+              ? item?.customerChannels?.map((x) => x?.channelName)?.join(',')
+              : '-'
+          }
+          truncateValue={20}
         />
       ),
-      city: item?.cityName || '-',
-      pincode: item?.postalCode || '-',
+      routes: '-',
     }));
-
-    return [];
   };
 
   return (
@@ -191,21 +192,15 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={3} />
         </div>
-      ) : _.isEmpty(parsedCustomerIds) ? (
+      ) : _.isEmpty(parsedCustomerData) ? (
         <CreateCampaignEmptyCustomers
           setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
           selectAndSearchCustomersClick={setOpenCustomersDrawer}
         />
       ) : (
         <AllInclusiveTable
-          columns={columns}
-          data={
-            getCustomerData(
-              customersListResponse?.data?.customers?.filter((x) =>
-                parsedCustomerIds?.includes(x?.inviteId)
-              ) ?? []
-            ) || []
-          }
+          columns={parsedColumns}
+          data={getCustomerData(parsedCustomerData ?? []) || []}
           overrideCellWidth={true}
           customStyles={{
             borderTop: '1px solid #EEEFF2',
@@ -220,7 +215,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           setOpenCustomersDrawer(false);
         }}
         columns={columns}
-        getCustomerData={getCustomerData}
+        assignedCustomerIds={assignedCustomerIds}
+        getStatus={getStatus}
+        customersIds={customersIds}
+        onChange={onChange}
         customersListResponse={customersListResponse}
         setPageNo={setPageNo}
         pageNo={pageNo}

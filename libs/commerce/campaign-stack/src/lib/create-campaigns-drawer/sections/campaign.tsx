@@ -6,7 +6,7 @@ import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
-import { CampaignActionType } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, CampaignCustomer } from '@zonofi/seller-rtk-store';
 
 interface CampaignProps {
   currentStep: string;
@@ -28,7 +28,7 @@ interface CampaignProps {
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>
   openCustomersDrawer: boolean;
-  parsedCustomerIds: string[]
+  parsedCustomerData: CampaignCustomer[]
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -47,7 +47,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   setOpenCustomerUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
-  parsedCustomerIds
+  parsedCustomerData
 }) => {
   return (
     <div className="create-campaign-drawer-campaign-page">
@@ -93,7 +93,7 @@ export const Campaign: React.FC<CampaignProps> = ({
           setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
           setOpenCustomersDrawer={setOpenCustomersDrawer}
           openCustomersDrawer={openCustomersDrawer}
-          parsedCustomerIds={parsedCustomerIds}
+          parsedCustomerData={parsedCustomerData}
         />
       )}
     </div>

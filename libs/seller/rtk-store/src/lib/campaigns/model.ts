@@ -362,6 +362,11 @@ export interface CampaignDetailsRequest {
   sellerWorkspaceId: string;
   includeProducts?: boolean;
 }
+interface customerChannels {
+  channelName: string;
+  channelId: string;
+  customerId: string;
+}
 
 export interface CampaignCustomer {
   firmName: string;
@@ -372,6 +377,8 @@ export interface CampaignCustomer {
   customerCode: string;
   totalReturn: number;
   metric: MetricData;
+  customerChannels: customerChannels[];
+
 }
 export interface CampaignCustomersData {
   customers: CampaignCustomer[];

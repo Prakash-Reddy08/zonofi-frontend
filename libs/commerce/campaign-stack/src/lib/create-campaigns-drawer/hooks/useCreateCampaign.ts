@@ -16,6 +16,7 @@ import {
   CampaignTemplate,
   WhatsappTemplateData,
   CampaignMessage,
+  CampaignCustomer,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -48,6 +49,7 @@ const campaignInitialState: CampaignDataProps = {
   productsIds: [],
   assignedCustomerIds: [],
   assignedProductIds: [],
+  assignedParsedCustomerIds: [],
   campaignName: '',
   campaignDescription: '',
   templateDescription: '',
@@ -114,7 +116,10 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     useState<boolean>(false);
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
-  const [parsedCustomerIds, setParsedCustomerIds] = useState<string[]>([]);
+  const [parsedCustomerData, setParsedCustomerData] = useState<CampaignCustomer[]>([]);
+  
+
+
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
@@ -138,7 +143,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
       setCurrentStep('Details');
     }
-    setParsedCustomerIds([]);
+    setParsedCustomerData([]);
     setFileData({
       uri: '',
       type: '',
@@ -173,7 +178,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       type: '',
       data: '',
     });
-    setParsedCustomerIds([]);
+    setParsedCustomerData([]);
   };
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -692,8 +697,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setOpenCustomerUploadDrawer,
     openCustomersDrawer,
     setOpenCustomersDrawer,
-    setParsedCustomerIds,
-    parsedCustomerIds,
+    parsedCustomerData, 
+    setParsedCustomerData,
     setSelectedCampainId,
   };
 };
