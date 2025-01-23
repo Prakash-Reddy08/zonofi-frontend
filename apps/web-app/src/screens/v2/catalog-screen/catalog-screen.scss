@@ -13,6 +13,14 @@
     background-color: #fff;
   }
 
+  &-header-category-container {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    z-index: 20;
+    top: 0;
+  }
+
   &-empty-screen {
     flex: 1;
     display: flex;
@@ -102,10 +110,17 @@
   }
 }
 
+.category-container {
+  position: sticky;
+}
+
+.category-container-not-visible {
+  position: fixed;
+}
+
 .lastItemRef {
   height: 1px;
   width: 30px;
   padding: 10px 0;
   background-color: #ffffff;
-
 }

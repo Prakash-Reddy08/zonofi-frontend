@@ -122,5 +122,12 @@ export interface OrderDataLine {
   productImage?: string;
   isLoading?: boolean;
 }
+export interface FallBackScreenProps {
+  image: string;
+  message: string;
+  description: string,
+  buttonName?: string,
+  onButtonClick?: () => void
+}
 
 export type DiscountType = 'percent' | 'direct';
