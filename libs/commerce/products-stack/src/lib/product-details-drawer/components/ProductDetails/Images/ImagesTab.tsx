@@ -52,7 +52,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
     data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
 
 
-  const [toastMsg, setToastMsg] = useState<boolean>(false);
+  const [isFileError, setIsFileError] = useState<boolean>(false);
 
   const [mediaItems] = useState<MediaItem[]>([
     {
@@ -363,7 +363,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       });
     }
     if (getPresignedUrlRespnse?.isError) {
-      setToastMsg(true);
+      setIsFileError(true);
     }
   }, [getPresignedUrlRespnse]);
 
@@ -404,11 +404,11 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button> */}
             </div>
           )}
-          {toastMsg &&
+          {isFileError &&
             <p
               style={{
                 color: 'red',
-                fontSize: '10px'
+                fontSize: '12px'
               }}
             ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
 
@@ -572,7 +572,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button>
             </div>
           )}
-          {toastMsg &&
+          {isFileError &&
             <p
               style={{
                 color: 'red',
