@@ -1,12 +1,11 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  ListFilterKeys,
+  MobileSiftScreen,
   PartyAccountBook,
-  dispatch,
-  getAppliedFilters,
+  getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
-  getSelectedTransactionType,
   store,
-  updateSelectedTransactionType,
   useAppSelector,
   useGetCustomerLedgerMutation,
   useLazyGetIndividualPaymentsQuery,
@@ -18,23 +17,16 @@ import { ActivityIndicator, RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
 import {
   BottomSheetModalWrapper,
-  ChipsFilterView,
+  ChipFilter,
   EmptyStateView,
   LedgerPaymentDetails,
   ListShimmerLoader,
 } from '../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { usePagination } from '../helpers';
-import { ChipItem, DateRangeInString } from '../types';
+import { DateRangeInString } from '../types';
 import { LedgerInfoCard } from './ledger-info-card';
-
-const invoiceTypes = [
-  { id: '', value: 'All' },
-  { id: 'INV', value: 'Purchase Invoice' },
-  { id: 'DN', value: 'Debit Note' },
-  { id: 'CN', value: 'Credit Note' },
-  { id: 'PYMNT', value: 'Payment Transaction' },
-];
+import { getSelectedMobileFilterIds } from '../smart-filter';
 
 interface LedgerViewProps {
   dateRange: DateRangeInString;
@@ -73,34 +65,32 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     useLazyGetIndividualPaymentsQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const sortField = appliedFilters?.sortField;
-
-  const transactionType = useAppSelector(getSelectedTransactionType);
-  const [selectedTransactionIds, setSelectedTransactionIds] = React.useState<
-    string[]
-  >([transactionType.id]);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
+  );
+  const sortField = appliedFilters?.sortFilter;
 
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
   const listLength = useMemo(() => ledgerList.length - 1, [ledgerList]);
-  const onChipItemPress = (item: ChipItem) => {
-    resetPageNo();
-    dispatch(updateSelectedTransactionType({ id: item.id, value: item.value }));
-  };
 
   const snapPoints = React.useMemo(() => ['50%', '90%'], []);
 
   const modalRef = React.useRef(null);
 
   useEffect(() => {
+    const transactionTypeIds =
+      getSelectedMobileFilterIds(
+        appliedFilters,
+        ListFilterKeys.LedgerTransaction
+      ) || [];
     fetchLedgerApi({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
       inviteId: selectedPrincipal?.inviteId,
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-      filter: !isEmpty(transactionType.id)
+      filter: !isEmpty(transactionTypeIds)
         ? JSON.stringify({
-            transactionType: [transactionType.id],
+            transactionType: transactionTypeIds,
           })
         : '',
       pageNo: pageNo,
@@ -108,7 +98,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       sortBy: '',
       sortDirection: 'DESC',
     });
-  }, [dateRange, appliedFilters, pageNo, transactionType]);
+  }, [dateRange, appliedFilters, pageNo]);
 
   useEffect(() => {
     if (
@@ -205,7 +195,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
   useEffect(() => {
     resetPageNo();
-  }, [dateRange, appliedFilters?.listInputItem]);
+  }, [dateRange, appliedFilters?.listFilter]);
 
   useEffect(() => {
     paginate(
@@ -215,9 +205,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     );
   }, [fetchLedgerResponse]);
 
-  useEffect(() => {
-    setSelectedTransactionIds([transactionType.id]);
-  }, [transactionType]);
   const handleEndReached = () => {
     if (!_.isEmpty(fetchLedgerResponse?.data?.partyAccountBook)) {
       nextPage();
@@ -256,10 +243,9 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   return (
     <>
       {chipsRequired && (
-        <ChipsFilterView
-          selectedIds={selectedTransactionIds}
-          chipsList={invoiceTypes}
-          onPress={(item) => onChipItemPress(item)}
+        <ChipFilter
+          filterKey={ListFilterKeys.LedgerTransaction}
+          screen={MobileSiftScreen.LEDGER}
         />
       )}
       {config.loading && pageNo === 1 ? (

@@ -44,6 +44,16 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       },
     ],
   },
+  [ListFilterKeys.LedgerTransaction]: {
+    multiSelect: false,
+    value: [
+      { id: '', value: 'All', selected: true, isDefault: true },
+      { id: 'INV', value: 'Purchase Invoice', selected: false },
+      { id: 'DN', value: 'Debit Note', selected: false },
+      { id: 'CN', value: 'Credit Note', selected: false },
+      { id: 'PYMNT', value: 'Payment Transaction', selected: false },
+    ],
+  },
 };
 
 enum SortFilterKeys {
@@ -55,6 +65,8 @@ enum SortFilterKeys {
   DueDate = 'By Due Date',
   InvoiceAmount = 'By Invoice Amount',
   AmountPaid = 'By Amount Paid',
+  TransactionDate = 'By Transation Date',
+  Amount = 'By Amount',
 }
 
 const DisplaySortDate: Record<SortDirection, string> = {
@@ -119,6 +131,18 @@ export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =
         field: 'createdDate',
         display: DisplaySortDate,
         isDefault: SortDirection.DESCENDING,
+        selected: false,
+      },
+    },
+    [MobileSiftScreen.LEDGER]: {
+      [SortFilterKeys.TransactionDate]: {
+        field: 'date',
+        display: DisplaySortDate,
+        selected: false,
+      },
+      [SortFilterKeys.Amount]: {
+        field: 'balance',
+        display: DisplaySortValue,
         selected: false,
       },
     },
