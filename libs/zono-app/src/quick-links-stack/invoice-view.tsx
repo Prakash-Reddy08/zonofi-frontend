@@ -13,6 +13,8 @@ import {
   getMobileAppliedFilterByScreen,
   MobileSiftScreen,
   ListFilterKeys,
+  getMobileSearchByScreen,
+  MobileSearchValue,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
@@ -55,6 +57,9 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
   );
+  const mobileSearch = useAppSelector(
+    getMobileSearchByScreen(MobileSiftScreen.INVOICES)
+  );
 
   const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
   const sortField = appliedFilters?.sortFilter || {
@@ -69,32 +74,55 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     return Object.values(appliedFilters).some((x) => !isEmpty(x));
   }, [appliedFilters]);
 
-  const fetchInvoiceList = React.useCallback(() => {
-    const inviteIdFilter = getSelectedMobileFilterIds(
-      appliedFilters,
-      ListFilterKeys.Customers
-    )?.[0];
-    const invoiceStatusFilterId = getSelectedMobileFilterIds(
-      appliedFilters,
-      ListFilterKeys.InvoiceStatus
-    )?.[0];
-    fetchInvoice({
-      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      invoiceStatus: invoiceStatusFilterId || '',
-      inviteId: inviteIdFilter || selectedPrincipal?.inviteId || '',
-      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
-      pageNo: pageNo,
-      pageSize: 20,
-      sortBy: sortField?.field,
-      sortDirection: sortField?.direction,
-      dispatchFilter: dispatchFilter,
-    });
-  }, [dateRange, pageNo, appliedFilters]);
+  const fetchInvoiceList = React.useCallback(
+    (searchKey?: string) => {
+      const inviteIdFilter = getSelectedMobileFilterIds(
+        appliedFilters,
+        ListFilterKeys.Customers
+      )?.[0];
+      const invoiceStatusFilterId = getSelectedMobileFilterIds(
+        appliedFilters,
+        ListFilterKeys.InvoiceStatus
+      )?.[0];
+      fetchInvoice({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+        invoiceStatus: invoiceStatusFilterId || '',
+        inviteId: inviteIdFilter || selectedPrincipal?.inviteId || '',
+        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+        pageNo: pageNo,
+        pageSize: 20,
+        sortBy: sortField?.field,
+        sortDirection: sortField?.direction,
+        ...(searchKey ? { searchKey } : {}),
+        dispatchFilter: dispatchFilter,
+      });
+    },
+    [dateRange, pageNo, appliedFilters]
+  );
+
+  const handleFetchInvoiceList = React.useCallback(
+    (mobileSearch?: MobileSearchValue) => {
+      if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2) {
+        fetchInvoiceList(mobileSearch?.searchKey);
+      } else {
+        fetchInvoiceList();
+      }
+    },
+    [fetchInvoiceList]
+  );
+
+  const handleInvoicePage = () => {
+    if (pageNo === 1) {
+      handleFetchInvoiceList(mobileSearch);
+    } else {
+      resetPageNo();
+    }
+  };
 
   useEffect(() => {
-    fetchInvoiceList();
-  }, [fetchInvoiceList]);
+    handleFetchInvoiceList(mobileSearch);
+  }, [handleFetchInvoiceList]);
 
   useEffect(() => {
     resetPageNo();
@@ -102,10 +130,22 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   useEffect(() => {
     if (refreshing) {
-      if (pageNo === 1) fetchInvoiceList();
-      else resetPageNo();
+      handleInvoicePage();
     }
-  }, [refreshing, pageNo, fetchInvoiceList]);
+  }, [refreshing, pageNo, handleFetchInvoiceList]);
+
+  useEffect(() => {
+    // case 1: active but search is empty (may be previously search was there)
+    if (mobileSearch?.active && !mobileSearch?.searchKey?.length) {
+      handleInvoicePage();
+      // case 2: not active and search is also non empty (cancelling without clearing)
+    } else if (!mobileSearch?.active && mobileSearch?.searchKey?.length) {
+      handleInvoicePage();
+      // case 3: active and search length > 2 (actively searching)
+    } else if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2) {
+      handleInvoicePage();
+    }
+  }, [mobileSearch]);
 
   useEffect(() => {
     paginate(

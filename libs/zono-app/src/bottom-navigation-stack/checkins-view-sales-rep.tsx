@@ -8,13 +8,7 @@ import {
 import _, { camelCase, startCase } from 'lodash';
 import moment from 'moment';
 import React from 'react';
-import {
-  Pressable,
-  Animated as RNAnimated,
-  RefreshControl,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Avatar, EmptyStateView, ListShimmerLoader, Text } from '../common';
@@ -27,15 +21,11 @@ import { getCalculatedAmount } from '@zonofi/common';
 
 interface CheckInsViewProps {
   paddingTop?: number;
-  headerTransparentOnScroll?: RNAnimated.Value;
   dateRange?: DateRangeInString;
 }
 
-const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
-
 export const CheckInsView: React.FC<CheckInsViewProps> = ({
   paddingTop = 4,
-  headerTransparentOnScroll,
   dateRange,
 }) => {
   const teamMemberId = useAppSelector(getUserData).inviteId;
@@ -48,7 +38,7 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
   }, []);
 
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
-  const { response } = useCustomerCheckinList({
+  const { isLoading, sortedData } = useCustomerCheckinList({
     dateRange,
     isRefetch: refreshing,
     ...(isSales ? { teamMemberId } : {}),
@@ -58,52 +48,11 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
     return <VisitListItem item={item} isSales={isSales} />;
   }, []);
 
-  return response?.isLoading ||
-    response?.isFetching ||
-    response?.isUninitialized ? (
+  return isLoading ? (
     <ListShimmerLoader paddingTop={paddingTop} />
-  ) : headerTransparentOnScroll ? (
-    <AnimatedFlashList
-      data={response.data?.visits || []}
-      showsVerticalScrollIndicator={false}
-      estimatedItemSize={100}
-      contentContainerStyle={{
-        paddingTop: paddingTop,
-        paddingHorizontal: 12,
-        paddingBottom: globalStyles.pB20.paddingBottom,
-        backgroundColor: colors['lightTheme'].background,
-      }}
-      onScroll={RNAnimated.event(
-        [
-          {
-            nativeEvent: {
-              contentOffset: {
-                y: headerTransparentOnScroll,
-              },
-            },
-          },
-        ],
-        {
-          useNativeDriver: true,
-        }
-      )}
-      renderItem={renderItem}
-      ListEmptyComponent={() =>
-        !(response?.isUninitialized || response?.isLoading) &&
-        _.isEmpty(response?.data?.visits) && (
-          <EmptyStateView
-            icon={<SVGS.NoProduct />}
-            headerText={Strings.NO_VISITS_FOUND}
-          />
-        )
-      }
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-    />
   ) : (
     <FlashList
-      data={response.data?.visits || []}
+      data={sortedData || []}
       showsVerticalScrollIndicator={false}
       estimatedItemSize={100}
       contentContainerStyle={{
@@ -114,8 +63,8 @@ export const CheckInsView: React.FC<CheckInsViewProps> = ({
       }}
       renderItem={renderItem}
       ListEmptyComponent={() =>
-        !(response?.isUninitialized || response?.isLoading) &&
-        _.isEmpty(response?.data?.visits) && (
+        !isLoading &&
+        _.isEmpty(sortedData) && (
           <EmptyStateView
             icon={<SVGS.NoProduct />}
             headerText={Strings.NO_VISITS_FOUND}
@@ -280,13 +229,10 @@ const styles = StyleSheet.create({
   },
 });
 
-function formatDateTime(visitedDateTime) {
+function formatDateTime(visitedDateTime: string) {
   if (!moment.utc(visitedDateTime).isValid()) {
     return 'Invalid date and time'; // Or handle differently
   }
-
-  const utcDateTime = moment.utc(visitedDateTime);
-  const localDateTime = utcDateTime.local(); // Convert to user's locale if needed
 
   return `${moment(visitedDateTime).format('MMMM D, h:mm a')}`;
 }

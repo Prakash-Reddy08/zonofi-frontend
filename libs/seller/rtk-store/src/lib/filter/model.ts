@@ -280,6 +280,7 @@ export enum MobileSiftScreen {
   ORDERS = 'Orders',
   INVOICES = 'Invoices',
   PAYMENTS = 'Payments',
+  CHECKINS = 'Checkins',
   CAMPAIGNS = 'Campaigns',
 }
 
@@ -416,11 +417,14 @@ export type MobileSiftApplied = {
 };
 
 export type MobileSearch = {
-  [k in MobileSiftScreen]?: {
-    active: boolean;
-    searchKey: string;
-  };
+  [k in MobileSiftScreen]?: MobileSearchValue;
 };
+
+export type MobileSearchValue = {
+  active: boolean;
+  searchKey: string;
+};
+
 export interface Mappings<T> {
   dataKey: keyof T;
   idKey: string;
