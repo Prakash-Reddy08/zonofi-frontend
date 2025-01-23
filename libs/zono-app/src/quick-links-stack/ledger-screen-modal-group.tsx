@@ -1,11 +1,14 @@
 import React, { Ref, forwardRef } from 'react';
 import { LedgerSearchModal } from './ledger-search-modal';
-import { RNSmartFilter } from '../smart-filter';
+import { SmartFilter } from '../smart-filter';
 import { DownloadLedgerModal } from './download-ledger-modal';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import { ListFilterKeys, MobileSiftScreen } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DateRangeInString, ScreenHeaderModalGroupRefObject } from '../types';
-import { SortFilters } from '../constants';
+import {
+  DateRangeInString,
+  ScreenHeaderModalGroupRefObject,
+  SmartFilterRef,
+} from '../types';
 
 interface LedgerScreenModalGroupProps {
   dateRange: DateRangeInString;
@@ -19,11 +22,11 @@ export const LedgerScreenModalGroup = forwardRef(
     const { dateRange } = props;
 
     const searchRef = React.useRef<BottomSheetModal>(null);
-    const filterRef = React.useRef<BottomSheetModal>(null);
+    const filterRef = React.useRef<SmartFilterRef>(null);
     const downloadRef = React.useRef<BottomSheetModal>(null);
 
     const showFilterModal = React.useCallback(() => {
-      filterRef.current?.present();
+      filterRef.current?.openFilterModal();
     }, []);
 
     const showSearchModal = React.useCallback(() => {
@@ -43,9 +46,11 @@ export const LedgerScreenModalGroup = forwardRef(
     return (
       <React.Fragment>
         <LedgerSearchModal ref={searchRef} dateRange={dateRange} />
-        <RNSmartFilter
+        <SmartFilter
           ref={filterRef}
-          sortFilters={[SortFilters.byTransactionDate, SortFilters.byAmount]}
+          screen={MobileSiftScreen.LEDGER}
+          listFilterFields={[ListFilterKeys.LedgerTransaction]}
+          hideFilters={[ListFilterKeys.LedgerTransaction]}
         />
         <DownloadLedgerModal ref={downloadRef} dateRange={dateRange} />
       </React.Fragment>

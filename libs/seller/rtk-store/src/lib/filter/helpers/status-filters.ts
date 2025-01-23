@@ -23,7 +23,7 @@ const getStatusValue = (status: string): { id: string; value: string } => {
   const result = { id: status, value: status };
   switch (status) {
     case 'SubmittedByCustomer':
-      result.value = 'Submitted';
+      result.value = 'To be accepted';
       break;
     case 'Approved':
       result.value = 'Accepted';

@@ -282,6 +282,7 @@ export enum MobileSiftScreen {
   PAYMENTS = 'Payments',
   CHECKINS = 'Checkins',
   CAMPAIGNS = 'Campaigns',
+  LEDGER = 'Ledger',
 }
 
 export enum BooleanFilterKeys {
@@ -302,6 +303,7 @@ export enum ListFilterKeys {
   CampaignStatus = 'By Status',
   CampaignMode = 'By Mode',
   CampaignType = 'By Type',
+  LedgerTransaction = 'Ledger Transaction',
 }
 
 export enum SectionFilterKeys {
