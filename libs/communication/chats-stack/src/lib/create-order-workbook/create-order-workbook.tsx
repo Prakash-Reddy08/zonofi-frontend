@@ -7,8 +7,15 @@ import { ChatSVGS } from '@zonofi/chats-common';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
 import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-dropdown';
 import { COMMS_SVGS } from '../assets';
+import { isUndefined } from 'lodash';
 
-export const CreateOrderWorkbook: React.FC = () => {
+interface CreateOrderWorkbookProps {
+  refreshCart: boolean;
+}
+
+export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
+  refreshCart,
+}) => {
   const {
     dataRows,
     showKeys,
@@ -34,7 +41,9 @@ export const CreateOrderWorkbook: React.FC = () => {
     setShowDropdown,
     showDropdown,
     dropdownListItemsRef,
-  } = useCreateOrderWorkbook();
+  } = useCreateOrderWorkbook(refreshCart);
+
+  const inputRefs = useRef<Record<number, HTMLInputElement | null>>({});
 
   if (cartAPIResponse?.isLoading) {
     return <TableSkeleton columnCount={3} />;
@@ -109,7 +118,9 @@ export const CreateOrderWorkbook: React.FC = () => {
                     />
                   </td>
                   <td className="create-order-workbook-table-grey-text">
-                    {row?.price ? getFormattedAmount(row?.price) : ''}
+                    {!isUndefined(row?.price)
+                      ? getFormattedAmount(row?.price)
+                      : ''}
                   </td>
                   <td>{row?.discount}</td>
                   <td
@@ -138,7 +149,9 @@ export const CreateOrderWorkbook: React.FC = () => {
                     )}
                   </td>
                   <td className="create-order-workbook-table-grey-text">
-                    {row?.total ? getFormattedAmount(row?.total) : ''}
+                    {!isUndefined(row?.total)
+                      ? getFormattedAmount(row?.total)
+                      : ''}
                   </td>
                   <td className="create-order-workbook-table-delete">
                     {row?.isLoading ? (

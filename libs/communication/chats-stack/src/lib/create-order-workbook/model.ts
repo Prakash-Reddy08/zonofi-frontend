@@ -1,9 +1,9 @@
 export interface RowItem {
   productTitle: string;
-  price: any;
+  price: undefined | number;
   discount: any;
   qty: number;
-  total: any;
+  total: undefined | number;
   action: any;
   productVariantId: any;
   orderId: number;
