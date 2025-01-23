@@ -42,7 +42,7 @@ export const Settings: React.FC = () => {
     frequency: 1,
     folderPath: '',
     startDate: '',
-    VoucherstartDate: '',
+    voucherstartDate: '',
     batchSize: '',
   });
   const [isSaved, setIsSaved] = useState(false);
@@ -71,7 +71,7 @@ export const Settings: React.FC = () => {
         ipAddress: config?.ipAddress,
         port: config?.port, 
         startDate: config?.startDate,
-        VoucherstartDate: config?.VoucherstartDate,
+        voucherstartDate: config?.voucherstartDate,
         folderPath: config?.folderPath,
         syncType: config?.syncType,
         frequency: config?.frequency,
@@ -87,7 +87,7 @@ export const Settings: React.FC = () => {
           ipAddress: config?.ipAddress,
           port: config?.port,
           startDate: config?.startDate,
-          VoucherstartDate: config?.VoucherstartDate,
+          voucherstartDate: config?.voucherstartDate,
           folderPath: config?.folderPath,
           syncType: config?.syncType,
           frequency: config?.frequency,
@@ -146,7 +146,7 @@ export const Settings: React.FC = () => {
       ipAddress: getSettingsConfig?.ipAddress,
       port: getSettingsConfig?.port || '9000',
       startDate: getSettingsConfig?.startDate,
-      VoucherstartDate: getSettingsConfig?.VoucherstartDate,
+      voucherstartDate: getSettingsConfig?.voucherstartDate,
       syncType: getSettingsConfig?.syncType,
       frequency: getSettingsConfig?.frequency,
       folderPath: getSettingsConfig?.folderPath,
@@ -279,7 +279,7 @@ export const Settings: React.FC = () => {
           ipAddress: pref?.settings?.ipAddress,
           port: pref?.settings?.port || '9000',
           startDate: pref?.settings?.startDate,
-          VoucherstartDate: pref?.settings?.VoucherstartDate,
+          voucherstartDate: pref?.settings?.VoucherstartDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
           frequency: pref?.settings?.frequency,
@@ -405,11 +405,11 @@ export const Settings: React.FC = () => {
                         <label htmlFor="startDate">Voucher Start Date:</label>
                         <input
                           type="text"
-                          id="VoucherstartDate"
+                          id="voucherstartDate"
                           placeholder="DD-MM-YYYY"
-                          value={config?.VoucherstartDate}
+                          value={config?.voucherstartDate}
                           onChange={(e) =>
-                            onChangeVal('VoucherstartDate', e.target.value)
+                            onChangeVal('voucherstartDate', e.target.value)
                           }
                         />
                       </div>

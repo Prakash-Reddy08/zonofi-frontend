@@ -18,7 +18,8 @@ export interface UserAuthState {
     ipAddress: string | undefined;
     port: string | undefined;
     startDate: string | undefined;
-    VoucherstartDate: string | undefined;
+    voucherstartDate
+    : string | undefined;
     folderPath: string | undefined;
     syncType: string | undefined;
     frequency: number | undefined;
@@ -57,7 +58,7 @@ export const initialUserAuthState: UserAuthState = {
     ipAddress: undefined,
     port: undefined,
     startDate: undefined,
-    VoucherstartDate: undefined,
+    voucherstartDate: undefined,
     folderPath: undefined,
     syncType: 'Manual Sync',
     frequency: 1,
