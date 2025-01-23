@@ -64,10 +64,16 @@ export const timeDiffIs24Hrs = (timestamp: string) => {
   return is24HoursDifference;
 };
 
-export const convertUTCToIST = (dateStr: string) =>  {
+export const convertUTCToIST = (dateStr: string) => {
   const date = new Date(dateStr);
   const istOffset = 5.5 * 60 * 60 * 1000;
   const istTime = new Date(date.getTime() + istOffset);
-  const istDateStr = istTime.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
+  const istDateStr = istTime.toLocaleString('en-US', {
+    timeZone: 'Asia/Kolkata',
+  });
   return istDateStr;
-}
+};
+
+export const areDatesEqual = (date1: Date, date2: Date): boolean => {
+  return date1.getTime() === date2.getTime();
+};

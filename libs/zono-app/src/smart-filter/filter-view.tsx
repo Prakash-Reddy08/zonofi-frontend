@@ -1,4 +1,5 @@
 import {
+  DateRangeFilterItem,
   ListFilterItem,
   ListFilterKeys,
   ListInputItemOptions,
@@ -30,6 +31,7 @@ import { FiltersLoader } from './filter-loader';
 import { SectionListFilterView } from './filter-section-list';
 import { getCleanedFiltersData, updateFilterItem } from './helper';
 import { FilterSelectionItemOptions } from '../types';
+import { DateRangeFilter } from './date-range-filter';
 
 interface FilterViewProps {
   stringInputItemOptions: StringInputItemOptions[];
@@ -141,7 +143,8 @@ interface FilterDataViewProps extends FilterCommonProps {
 
 export const FilterDataView: React.FC<FilterDataViewProps> = ({
   screen,
-  currentPageIndex,hideFilters = []
+  currentPageIndex,
+  hideFilters = [],
 }) => {
   const { filters = {}, loading } =
     useAppSelector(getMobileFilterByScreen(screen)) || {};
@@ -150,6 +153,7 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
     sectionFilter = {},
     treeFilter = {},
     sortFilter = {},
+    dateRange,
   } = getCleanedFiltersData(filters, hideFilters);
 
   const onItemPress = useCallback(
@@ -161,6 +165,7 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
         | SectionFilterInputItem
         | TreeFilterInputItem
         | SortFilterInput
+        | DateRangeFilterItem
     ) => {
       updateFilterItem(screen, filters, updateKey, state);
     },
@@ -206,8 +211,21 @@ export const FilterDataView: React.FC<FilterDataViewProps> = ({
       )
     );
 
+    if (dateRange) {
+      filterPages.push(
+        <DateRangeFilter data={dateRange} onItemPress={onItemPress} />
+      );
+    }
+
     return filterPages;
-  }, [listFilter, onItemPress, sectionFilter, sortFilter, treeFilter]);
+  }, [
+    dateRange,
+    listFilter,
+    onItemPress,
+    sectionFilter,
+    sortFilter,
+    treeFilter,
+  ]);
 
   const currentPage = useMemo(
     () => pages?.[currentPageIndex],

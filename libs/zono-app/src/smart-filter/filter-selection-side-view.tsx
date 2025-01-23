@@ -11,7 +11,7 @@ import {
   store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import _, { isEmpty } from 'lodash';
+import _, { isEmpty, isUndefined } from 'lodash';
 import { Strings } from '../constants';
 import { FilterSelectionSortItem } from './filter-selection-sort-item';
 import { FilterSelectionItem, SelectFilterItem } from './filter-selection-item';
@@ -141,21 +141,26 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
     sectionFilter = {},
     treeFilter = {},
     sortFilter = {},
+    dateRange,
   } = getCleanedFiltersData(filters, hideFilters);
 
   const hasSortFilters = useMemo(() => !isEmpty(sortFilter), [sortFilter]);
-
-  const allFilters = useMemo(
-    () =>
-      (
-        [
-          ...Object.keys(listFilter),
-          ...Object.keys(sectionFilter),
-          ...Object.keys(treeFilter),
-        ] as FilterSelectionItemOptions[]
-      ),
-    [ listFilter, sectionFilter, treeFilter]
+  const hasDateRangeFilter = useMemo(
+    () => !isUndefined(dateRange),
+    [dateRange]
   );
+
+  const allFilters = useMemo(() => {
+    const filters = [
+      ...Object.keys(listFilter),
+      ...Object.keys(sectionFilter),
+      ...Object.keys(treeFilter),
+    ] as FilterSelectionItemOptions[];
+    if (hasDateRangeFilter) {
+      filters.push('Date Range');
+    }
+    return filters;
+  }, [hasDateRangeFilter, listFilter, sectionFilter, treeFilter]);
 
   const onSelectFilter = useCallback(
     (index: number) => {

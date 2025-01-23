@@ -1,4 +1,6 @@
+import { areDatesEqual } from '@zonofi/common';
 import {
+  AppliedDateRangeItem,
   AppliedFiltersData,
   AppliedListFilterItem,
   AppliedSectionFilterItem,
@@ -35,11 +37,13 @@ export const applySelectedFilters = (
     sectionFilter = {},
     treeFilter = {},
     sortFilter = {},
+    dateRange,
   } = filters;
   const appliedBoolean: BooleanFilterKeys[] = [];
   const appliedList: Partial<AppliedListFilterItem> = {};
   const appliedSection: Partial<AppliedSectionFilterItem> = {};
   const appliedTree: Partial<AppliedTreeFilterItem> = {};
+  let appliedDateRange: AppliedDateRangeItem | undefined = undefined;
 
   const selectedSort = Object.values(sortFilter).find((x) => x.selected);
 
@@ -84,6 +88,15 @@ export const applySelectedFilters = (
     appliedTree[filterKey] = selectedItems;
   }
 
+  if (dateRange) {
+    const { startDate, endDate, defaultRange } = dateRange;
+    const isDefault = defaultRange
+      ? areDatesEqual(startDate, defaultRange.startDate) &&
+        areDatesEqual(endDate, defaultRange.endDate)
+      : false;
+    appliedDateRange = { startDate, endDate, isDefault };
+  }
+
   return {
     booleanFilter: appliedBoolean,
     listFilter: appliedList,
@@ -95,5 +108,6 @@ export const applySelectedFilters = (
           direction: selectedSort.selected as SortDirection,
         }
       : undefined,
+    dateRange: appliedDateRange,
   };
 };

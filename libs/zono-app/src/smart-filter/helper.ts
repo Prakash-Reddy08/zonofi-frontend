@@ -2,6 +2,7 @@ import {
   AppliedFiltersData,
   BooleanFilterInput,
   BooleanFilterKeys,
+  DateRangeFilterItem,
   dispatch,
   FiltersData,
   ListFilterInput,
@@ -25,10 +26,16 @@ import { SORT_FILTERS } from '../constants';
 
 export const getCleanedFiltersData = (
   filters: FiltersData,
-  hideFilters: FilterSelectionItemOptions[] 
+  hideFilters: FilterSelectionItemOptions[]
 ): FiltersData => {
-  const { booleanFilter, listFilter, sectionFilter, treeFilter, sortFilter } =
-    filters || {};
+  const {
+    booleanFilter,
+    listFilter,
+    sectionFilter,
+    treeFilter,
+    sortFilter,
+    dateRange,
+  } = filters || {};
   const filteredListFilters = Object.fromEntries(
     Object.entries(listFilter || {}).filter(
       ([key, { value }]) =>
@@ -59,6 +66,7 @@ export const getCleanedFiltersData = (
     sectionFilter: filteredSectionFilters,
     treeFilter: filteredTreeFilters,
     sortFilter,
+    dateRange,
   };
 };
 
@@ -174,6 +182,7 @@ export const updateFilterItem = (
     | SectionFilterInputItem
     | TreeFilterInputItem
     | SortFilterInput
+    | DateRangeFilterItem
 ) => {
   let currentFilter = { ...filter };
   const {
@@ -222,6 +231,11 @@ export const updateFilterItem = (
       ...currentFilter,
       treeFilter: { ...treeFilter, [updateKey]: state as TreeFilterInputItem },
     };
+  } else if (updateKey === 'Date Range') {
+    currentFilter = {
+      ...currentFilter,
+      dateRange: state as DateRangeFilterItem,
+    };
   }
   dispatch(
     updateMobileFiltersByScreen({
@@ -259,13 +273,20 @@ export const hasAppliedFilters = (
   hideFilters?: FilterSelectionItemOptions[]
 ): boolean => {
   if (!appliedFilters) return false;
-  const { booleanFilter = [], sortFilter, ...restFilters } = appliedFilters;
+  const {
+    booleanFilter = [],
+    sortFilter,
+    dateRange,
+    ...restFilters
+  } = appliedFilters;
   if (booleanFilter.length) return true;
   const appliedSort = Object.values(SORT_FILTERS[screen] || {}).find(
     (x) =>
       sortFilter?.field === x.field && sortFilter?.direction !== x.isDefault
   );
   if (appliedSort) return true;
+  const appliedDateRange = !isUndefined(dateRange) && !dateRange.isDefault;
+  if (appliedDateRange) return true;
   const len = Object.values(restFilters).filter((type) =>
     Object.entries(type).some(
       ([key, value]) =>
@@ -288,6 +309,7 @@ export const clearAppliedFiltersByType = (
     sectionFilter = {},
     treeFilter = {},
     sortFilter = {},
+    dateRange,
   } = currentFilter;
 
   if (updateKey === 'Sort') {
@@ -360,6 +382,14 @@ export const clearAppliedFiltersByType = (
       ...currentFilter,
       treeFilter: { ...treeFilter, [updateKey]: item },
     };
+  } else if (updateKey === 'Date Range' && dateRange) {
+    const { defaultRange } = dateRange;
+    if (defaultRange)
+      currentFilter = {
+        ...currentFilter,
+        dateRange: { ...defaultRange, defaultRange },
+      };
+    else currentFilter = { ...currentFilter, dateRange: undefined };
   }
   dispatch(
     updateMobileFiltersByScreen({

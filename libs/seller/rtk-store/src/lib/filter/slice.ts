@@ -34,8 +34,7 @@ import { ThreadsFitlers } from '../thread';
 import {
   applySelectedFilters,
   clearSelectedFilters,
-  mergeFiltersData,
-  updateSortFilterData,
+  updateFiltersData,
 } from './helpers';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
@@ -621,13 +620,8 @@ export const filtersSlice = createSlice({
       const existingFilters = {
         ...state.mobileFilters[screen]?.filters,
       } as FiltersData;
-      const { updatedSort, hasSelectedSort, defaultSort } =
-        updateSortFilterData(
-          existingFilters.sortFilter || {},
-          filter.sortFilter || {}
-        );
-      const updatedFilter = mergeFiltersData(existingFilters, filter);
-      updatedFilter.sortFilter = updatedSort;
+      const { updatedFilter, defaultSort, hasSelectedSort, defaultDateRange } =
+        updateFiltersData(existingFilters, filter);
       state.mobileFilters[screen] = {
         loading: loading ?? state.mobileFilters[screen]?.loading ?? false,
         filters: updatedFilter,
@@ -636,6 +630,9 @@ export const filtersSlice = createSlice({
         state.appliedMobileFilters[screen] = {
           ...state.appliedMobileFilters[screen],
           sortFilter: defaultSort,
+          dateRange: defaultDateRange
+            ? { ...defaultDateRange, isDefault: true }
+            : undefined,
         };
       }
     },

@@ -23,7 +23,12 @@ import {
   updateMobileFiltersByScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { LIST_FILTERS_MAP, SORT_FILTERS, SortField } from '../constants';
+import {
+  DEFAULT_DATE_RANGE_MAP,
+  LIST_FILTERS_MAP,
+  SORT_FILTERS,
+  SortField,
+} from '../constants';
 import { useCallback } from 'react';
 
 export const useSmartFilter = () => {
@@ -361,6 +366,13 @@ export const useFilter = (screen: MobileSiftScreen) => {
         const sortFilter = SORT_FILTERS[screen];
         if (sortFilter) {
           initialFilterState.sortFilter = sortFilter;
+        }
+        const dateRange = DEFAULT_DATE_RANGE_MAP[screen];
+        if (dateRange) {
+          initialFilterState.dateRange = {
+            ...dateRange,
+            defaultRange: dateRange,
+          };
         }
         dispatch(
           updateMobileFiltersByScreen({
