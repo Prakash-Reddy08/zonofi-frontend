@@ -1,14 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   dispatch,
-  getSearchKey,
   getSelectedIds,
   useAppSelector,
-  ProductVariants,
   getCurrentChannel,
   updateSelectedIds,
-  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -17,7 +14,6 @@ import {
   globalStyles,
   ACTUAL_WIDTH,
   ACTUAL_HEIGHT,
-  usePagination,
   ZONOAPPROUTES,
   getMetricValue,
   EmptyStateView,
@@ -25,13 +21,12 @@ import {
   NextActionButton,
   ProductsInfoCard,
   useGetHeaderText,
-  useGetProductsList,
   CampaignStackNavProps,
+  useAllPaginatedProductList,
 } from '@zonofi/zono-app';
-import { isEmpty, startCase } from 'lodash';
+import { startCase } from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { useIsFocused } from '@react-navigation/native';
 
 export const CampaignProductScreen: React.FC<
   CampaignStackNavProps<'CampaignProductScreen'>
@@ -41,65 +36,15 @@ export const CampaignProductScreen: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const selectedProductIds = useAppSelector(getSelectedIds);
   const subHeaderText = useGetHeaderText().subHeaderText;
-  const searchKey = useAppSelector(getSearchKey);
+  const { channelName } = channel || {};
+  const { productsList, isLoading, isPaginatedLoading, handleEndReached } =
+    useAllPaginatedProductList();
 
-  const { channelName, customerId } = channel || {};
-  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-
-  const [productsList, setProductsList] = useState<ProductVariants[]>([]);
-  const [lastPageNo, setLastPageNo] = useState<number | null>(null);
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
-  const isFocus = useIsFocused();
 
   const onGoBack = () => {
     navigation.goBack();
   };
-
-  useEffect(() => {
-    dispatch(clearAppliedFilter());
-    resetPageNo();
-  }, []);
-
-  const { productsResponse } = useGetProductsList({
-    pageNo: pageNo,
-    resetPageNo: resetPageNo,
-    customerId: customerId,
-    ...(isFocus && searchKey ? { searchKey } : {}),
-    isSearchPaginated: true,
-  });
-
-  useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      productsResponse.isSuccess &&
-      productsResponse.data?.products
-    ) {
-      const currentPageNo = productsResponse?.originalArgs?.params?.pageNo;
-      setProductsList((prevData) => {
-        if (currentPageNo === 1) {
-          return productsResponse.data?.products ?? [];
-        } else {
-          if (currentPageNo !== lastPageNo) {
-            return [...prevData, ...(productsResponse.data?.products ?? [])];
-          } else {
-            return prevData;
-          }
-        }
-      });
-      setLastPageNo(Number(currentPageNo));
-    }
-  }, [productsResponse, config]);
-
-  const handleEndReached = () => {
-    if (!isEmpty(productsResponse?.data?.products)) {
-      nextPage();
-    }
-  };
-
-  useEffect(() => {
-    paginate(productsResponse, productsResponse?.data?.products, () => {});
-  }, [productsResponse]);
 
   const onContinuePress = () => {
     channelName
@@ -132,7 +77,7 @@ export const CampaignProductScreen: React.FC<
         }
       />
       <View style={[globalStyles.mH16, globalStyles.mT14, globalStyles.flex1]}>
-        {pageNo === 1 && config.loading ? (
+        {isLoading ? (
           Array(8)
             .fill(0)
             .map((_, index) => (
@@ -162,7 +107,7 @@ export const CampaignProductScreen: React.FC<
             )}
             showsVerticalScrollIndicator={false}
             ListFooterComponent={
-              config.paginatedLoading ? (
+              isPaginatedLoading ? (
                 <ActivityIndicator
                   size={'large'}
                   color={colors['lightTheme'].secondaryBlack}

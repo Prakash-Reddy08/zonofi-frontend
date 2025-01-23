@@ -10,7 +10,7 @@ import { isEmpty } from 'lodash';
 import { usePagination } from '../../helpers';
 import { useIsFocused } from '@react-navigation/native';
 
-export const useCustomerList = () => {
+export const useAllPaginatedCustomerList = () => {
   const endReachedRef = useRef(false);
   const isFocus = useIsFocused();
   const workspaceId = useAppSelector(getWorkspaceId) || '';

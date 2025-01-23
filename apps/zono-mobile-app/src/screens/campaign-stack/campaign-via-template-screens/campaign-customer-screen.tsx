@@ -16,7 +16,7 @@ import {
   EmptyStateView,
   getMetricValue,
   HeaderWithSteps,
-  useCustomerList,
+  useAllPaginatedCustomerList,
   useGetHeaderText,
   CustomerItemView,
   NextActionButton,
@@ -38,7 +38,7 @@ export const CampaignCustomerScreen: React.FC<
   };
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
   const { customerList, loading, paginatedLoading, handleEndReached } =
-    useCustomerList();
+    useAllPaginatedCustomerList();
 
   const onContinuePress = () => {
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE);

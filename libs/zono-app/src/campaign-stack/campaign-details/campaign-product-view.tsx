@@ -105,7 +105,9 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
       <AddCampaignProductsModal
         ref={addProductModalRef}
         closeModal={() => addProductModalRef.current?.close()}
-        onAddCampaignProuducts={() => {}}
+        onAddCampaignProuducts={(id) =>
+          console.log('onAddProductCustomer----<>>', id)
+        }
       />
     </View>
   );

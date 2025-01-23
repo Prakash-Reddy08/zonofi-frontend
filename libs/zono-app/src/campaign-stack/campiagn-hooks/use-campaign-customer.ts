@@ -183,16 +183,6 @@ export const useCampaignCustomer = ({
   }, [campaignCustomersResponse, config]);
 
   useEffect(() => {
-    if (campaignCustomerData.length > 0) {
-      const customerDataIds = campaignCustomerData
-        .map((item) => item.id)
-        .filter((id) => id != null);
-
-      dispatch(updatedBuyerSelectedIds(customerDataIds));
-    }
-  }, [campaignCustomerData]);
-
-  useEffect(() => {
     if (campaignCustomersResponse.isError) {
       setCampaignCustomerData([]);
     }
@@ -216,6 +206,16 @@ export const useCampaignCustomer = ({
       endReachedRef.current = true;
     }
   };
+
+  useEffect(() => {
+    if (campaignCustomerData.length > 0) {
+      const customerDataIds = campaignCustomerData
+        .filter((id) => id != null)
+        .map((item) => item.id);
+
+      dispatch(updatedBuyerSelectedIds(customerDataIds));
+    }
+  }, [campaignCustomerData]);
 
   return {
     campaignCustomerData,

@@ -4,7 +4,7 @@ import { SVGS } from '../../assets';
 import { Strings } from '../../constants';
 import { getMetricValue } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
-import { useCustomerList } from '../campiagn-hooks';
+import { useAllPaginatedCustomerList } from '../campiagn-hooks';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { EmptyStateView, ModalWrapper } from '../../common';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
@@ -19,7 +19,7 @@ export const AddCampaignCustomerModal = forwardRef(
   (props: AddCampaignCustomerModalProps, ref: Ref<BottomSheetModal>) => {
     const { closeModal, onAddCampaignCustomer } = props;
     const { customerList, loading, paginatedLoading, handleEndReached } =
-      useCustomerList();
+      useAllPaginatedCustomerList();
 
     const [selectedCustomerIds, setSelectedCustomerIds] = useState<string[]>(
       []
@@ -108,9 +108,10 @@ export const AddCampaignCustomerModal = forwardRef(
         loading={false}
         requireSearchBar
         requireBottomButton={selectedCustomerIds?.length > 0}
-        bottomButtonTitle={`Add ${getMetricValue(
-          selectedCustomerIds?.length
-        )} customers`}
+        bottomRightTitle={Strings.ADD}
+        bottomLeftTitle={`${getMetricValue(selectedCustomerIds?.length)} ${
+          Strings.ADD_CUSTOMER
+        }`}
         onCrossIconPress={() => {
           dispatch(updateSearchKey(''));
         }}

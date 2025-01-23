@@ -61,6 +61,8 @@ interface ProductsInfoCardProps {
   onRemoveDiscount?: (data: POLineData) => void;
   showPriceText?: boolean;
   needBorder?: boolean;
+  isDisabled?: boolean;
+  localSelectedIds?: number[];
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -84,6 +86,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onRemoveDiscount,
   showPriceText = false,
   needBorder = false,
+  isDisabled = false,
+  localSelectedIds = [],
 }) => {
   const CategoryList = useAppSelector(getCategoriesList);
   const selectedIds = useAppSelector(getSelectedIds);
@@ -106,6 +110,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   );
 
   const isSelected = selectedIds?.some(
+    (selectedItem) => selectedItem === item.productVariantId
+  );
+  const isLocalSelected = localSelectedIds?.some(
     (selectedItem) => selectedItem === item.productVariantId
   );
 
@@ -327,22 +334,30 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             needBorder && isSelected
               ? colors['lightTheme'].brandiesBlue
               : colors['lightTheme'].secondary,
+          opacity: isDisabled && isSelected ? 0.6 : 1,
         },
       ]}
+      disabled={isDisabled && isSelected}
     >
       <View style={[globalStyles.pL12, globalStyles.pV12]}>
         {screen === 'product' && (
           <View
             style={[
               globalStyles.posAbsolute,
-              { top: 10.5, left: 7.5, zIndex: 999 },
+              { top: 10, left: 10, zIndex: 999 },
             ]}
           >
             <Icon
               type={'material-community'}
-              name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+              name={
+                isSelected || isLocalSelected
+                  ? 'checkbox-marked'
+                  : 'checkbox-blank-outline'
+              }
               color={
-                isSelected
+                isDisabled && isSelected
+                  ? colors['lightTheme'].ashGray
+                  : isSelected || isLocalSelected
                   ? colors['lightTheme'].brandiesBlue
                   : colors['lightTheme'].textSecondaryGRey
               }

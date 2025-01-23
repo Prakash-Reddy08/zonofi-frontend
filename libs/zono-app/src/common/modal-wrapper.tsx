@@ -17,7 +17,7 @@ import { AnimatedSearchBar } from './animated-search-bar';
 import { Strings } from '../constants';
 import { RecentSearchTypes } from '@zonofi/seller-rtk-store';
 import { Text } from './text';
-import { GradientButton } from './gradient-button';
+import { NextActionButton } from './next-action-button';
 
 interface ModalWrapperProps {
   title: string;
@@ -37,10 +37,10 @@ interface ModalWrapperProps {
   dividerStyle?: StyleProp<ViewStyle>;
   onBackAction?: () => void;
   requireBottomButton?: boolean;
-  bottomButtonTitle?: string;
+  bottomRightTitle?: string;
+  bottomLeftTitle?: string;
   onBottomButtonPress?: () => void;
   bottomButtonLoader?: boolean;
-  isBottomButtonDisable?: boolean;
 }
 
 export const ModalWrapper = forwardRef(
@@ -63,10 +63,10 @@ export const ModalWrapper = forwardRef(
       dividerStyle,
       onBackAction,
       requireBottomButton,
-      bottomButtonTitle = '',
+      bottomRightTitle = '',
       onBottomButtonPress,
       bottomButtonLoader,
-      isBottomButtonDisable,
+      bottomLeftTitle = '',
     } = props;
     const { width } = useWindowDimensions();
     const insets = useSafeAreaInsets();
@@ -214,22 +214,12 @@ export const ModalWrapper = forwardRef(
             {content}
           </ScrollView>
           {requireBottomButton && (
-            <View
-              style={[
-                globalStyles.posAbsolute,
-                globalStyles.posLeft16,
-                globalStyles.posRight16,
-                globalStyles.posBottom12,
-              ]}
-            >
-              <GradientButton
-                onPress={() => onBottomButtonPress?.()}
-                text={bottomButtonTitle}
-                gradientColor={Object.values(
-                  colors.lightTheme.secondaryGradient
-                )}
-                disabled={isBottomButtonDisable}
-                isLoading={bottomButtonLoader}
+            <View style={[globalStyles.pB16]}>
+              <NextActionButton
+                rightActionText={bottomRightTitle}
+                leftText={bottomLeftTitle}
+                onNextActionPress={() => onBottomButtonPress?.()}
+                showLoader={bottomButtonLoader}
               />
             </View>
           )}

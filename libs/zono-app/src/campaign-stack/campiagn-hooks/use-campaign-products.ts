@@ -1,8 +1,10 @@
 import {
   ProductVariants,
+  dispatch,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  updateSelectedIds,
   useAppSelector,
   useGetCampaignProductsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -77,6 +79,16 @@ export const useCampaignProduct = (
       nextPage();
     }
   };
+
+  useEffect(() => {
+    if (productVariantsData.length > 0) {
+      const productDataIds = productVariantsData
+        .filter((item) => item.productVariantId != null)
+        .map((item) => item.productVariantId as number);
+
+      dispatch(updateSelectedIds(productDataIds));
+    }
+  }, [productVariantsData]);
 
   return {
     productVariantsData,
