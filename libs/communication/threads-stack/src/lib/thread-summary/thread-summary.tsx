@@ -64,9 +64,11 @@ export const ThreadSummary: React.FC = () => {
     useGetCustomerPaymentsMutation();
 
   const channel = useAppSelector(getCurrentChannel);
-  console.log(channel, 'return the channel ');
+
+  const customerSegment = channel?.customerInfo?.customer_segment;
+  const customerRoutes = channel?.customerInfo?.routes;
   const channelId = useAppSelector(getCurrentChannelId);
-  const customerIdObj = [{ id: channelId }];
+  const customerIdObj = [{ id: channel?.customerId }];
   const customer = channel?.customerInfo;
 
   const title = titleTruncate(
@@ -385,6 +387,7 @@ export const ThreadSummary: React.FC = () => {
           8
         )}
         {renderDetailItem(customerDetails?.email, SHARED_SVGS.Email, 3, 8.6, 0)}
+
         <div
           style={{
             display: 'flex',
@@ -395,8 +398,21 @@ export const ThreadSummary: React.FC = () => {
             margin: 4,
           }}
         >
-          <span>Routes</span>
-          <button onClick={() => setSegmentDrawerType('assign')}>+ Add</button>
+          <span className="summary-route-header">segment</span>
+          <div style={{ display: 'flex' }}>
+            {customerSegment?.map((each) => (
+              <div className="summary-route-container">
+                <span className="summary-route-each">{each?.channelName}</span>
+              </div>
+            ))}
+            <button
+              onClick={() => setSegmentDrawerType('assign')}
+              className="summary-route-button"
+            >
+              <span style={{ width: 12, height: 12 }}>+</span>
+              <p className="summary-route-add">Add</p>
+            </button>
+          </div>
         </div>
         <div
           style={{
@@ -408,8 +424,21 @@ export const ThreadSummary: React.FC = () => {
             margin: 4,
           }}
         >
-          <span>Segment</span>
-          <button onClick={() => setSegmentDrawerType('assign')}>+ Add</button>
+          <span className="summary-route-header">Routes</span>
+          <div style={{ display: 'flex' }}>
+            {customerRoutes?.map((each) => (
+              <div className="summary-route-container">
+                <span className="summary-route-each">{each?.channelName}</span>
+              </div>
+            ))}
+            <button
+              onClick={() => setSegmentDrawerType('assign')}
+              className="summary-route-button"
+            >
+              <span style={{ width: 12, height: 12 }}>+</span>
+              <p className="summary-route-add">Add</p>
+            </button>
+          </div>
         </div>
       </div>
 
