@@ -1,6 +1,12 @@
 import { Button } from '@mui/material';
 import React, { useContext } from 'react';
-import { Font, ThemeContext } from '@zonofi/shared';
+import {
+  Font,
+  SHARED_SVGS,
+  ThemeContext,
+  CustomSvg,
+  LoadingSpinner,
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
 interface ButtonProps {
@@ -42,12 +48,15 @@ interface ButtonProps {
   icon?: any;
   styles?: React.CSSProperties;
   font?: 'regular' | 'semibold' | 'bold';
+  isLoading?: boolean;
+  loadingText?: string;
 }
 
 interface DualButtonProps {
   primary: ButtonProps;
   secondary?: ButtonProps;
   showArrow?: boolean;
+  buttonStyles?: React.CSSProperties;
 }
 
 export const DualButton = (props: DualButtonProps) => {
@@ -60,7 +69,15 @@ export const DualButton = (props: DualButtonProps) => {
       ? theme.fontConfig.semiBold
       : theme.fontConfig.bold;
   return (
-    <div style={{ display: 'flex', gap: '12px' }}>
+    <div
+      style={{
+        display: 'flex',
+        gap: '12px',
+        ...(props?.buttonStyles ? props?.buttonStyles : {}),
+      }}
+    >
+      {/* {primary.isLoading  && <LoadingSpinner size={'small'} /> } */}
+      {/* uploading customers */}
       <Button
         onClick={() => {
           primary.onClick();
@@ -82,18 +99,30 @@ export const DualButton = (props: DualButtonProps) => {
         disabled={primary.disabled}
         endIcon={
           props?.showArrow && (
-            <Icon
-              type={'font-awesome'}
-              name={'arrow-circle-right'}
-              color={'white'}
-              size={16}
-              style={{ marginLeft: 4, marginTop: 3 }}
-            />
+            <div style={{ marginLeft: 4, marginTop: 3 }}>
+              <CustomSvg
+                svg={SHARED_SVGS?.Right}
+                colors={{
+                  fill: '#fff',
+                }}
+              />
+            </div>
           )
         }
       >
-        {primary.icon && primary.icon}
-        {primary.text}
+        {primary.isLoading ? (
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <LoadingSpinner size={'small'} />
+            <div style={{ ...theme.fontConfig.regular, fontSize: 14 }}>
+              {primary?.loadingText}
+            </div>
+          </div>
+        ) : (
+          <>
+            {primary.icon && primary.icon}
+            {primary.text}
+          </>
+        )}
       </Button>
       {secondary && (
         <Button

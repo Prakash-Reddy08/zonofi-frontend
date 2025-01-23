@@ -4,10 +4,12 @@ import {
   globalStyles,
   ScreenStepper,
   SHARED_SVGS,
+  TexWithTruncate,
 } from '@zonofi/shared';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
 import { fileData } from '../hooks/useCustomerUpload';
+import _ from 'lodash';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -23,6 +25,7 @@ interface CampaignHeaderProps {
     unit: string;
   };
   setWarningModal?: React.Dispatch<React.SetStateAction<boolean>>;
+  isFileParsed?: boolean;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -35,6 +38,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   fileData,
   fileSize,
   setWarningModal,
+  isFileParsed,
 }) => {
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
@@ -88,8 +92,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         </>
       ) : (
         <div style={{ display: 'flex', alignItems: 'center' }}>
-          {actionType === CampaignActionType.UPLOAD_CUSTOMER &&
-            renderColseIcon()}
+          {actionType === CampaignActionType.UPLOAD_CUSTOMER && (
+            <div style={{ ...globalStyles.mR10 }}>{renderColseIcon()}</div>
+          )}
           <GetString
             text={
               actionType === CampaignActionType.UPLOAD_CUSTOMER
@@ -117,7 +122,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         </div>
       )}
 
-      {actionType === CampaignActionType.UPLOAD_CUSTOMER && fileData ? (
+      {actionType === CampaignActionType.UPLOAD_CUSTOMER && isFileParsed ? (
         <div className="create-campaign-drawer-header-upload-preview">
           <div
             style={{
@@ -129,17 +134,18 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             <div
               style={{
                 ...globalStyles.displayFlex,
-                ...globalStyles.flexColAlCenterJcCenter,
+                ...globalStyles.flexColumn,
+                ...globalStyles.mR4
               }}
             >
-              <GetString
-                text={`${fileData?.fileName}`}
-                fontStyle="semibold"
-                fontSize="12px"
-                style={{ marginTop: 0 }}
+              <TexWithTruncate
+                title={fileData?.fileName ?? '-'}
+                truncateValue={26}
+                fontSize={12}
+                fontStyle={'semibold'}
               />
               <GetString
-                text={`${fileData?.fileName}`}
+                text={`${fileSize?.size}${fileSize?.unit}`}
                 fontColor="#8C8C8C"
                 fontSize="10px"
                 style={{ marginTop: 0 }}
@@ -163,7 +169,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           </div>
         </div>
       ) : (
-        renderColseIcon()
+        actionType !== CampaignActionType.UPLOAD_CUSTOMER && renderColseIcon()
       )}
     </div>
   );

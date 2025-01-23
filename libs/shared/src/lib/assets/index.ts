@@ -184,6 +184,7 @@ import orderTagIcon from './svgs/orderTag-icon.svg';
 import { ReactComponent as TagIcon } from './svgs/orderTag-icon.svg';
 import iconInfo from './svgs/icon-info.svg';
 import Rupee from './svgs/rupee.svg';
+import ColumnIcon from './svgs/column-icon.svg';
 
 import { ReactComponent as CloseCross } from './svgs/close.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
@@ -283,6 +284,7 @@ import Click from './svgs/click-icon.svg';
 import OrderIcon_ from './svgs/order-icon.svg';
 import RightBlack from './svgs/right-black.svg';
 import RightBlue from './svgs/right-blue.svg';
+import { ReactComponent as Right } from './svgs/right.svg';
 import Roi from './svgs/roi.svg';
 import ViewIcon from './svgs/view.svg';
 import { ReactComponent as CustomersIcon } from './svgs/customersTabIcon.svg';
@@ -318,15 +320,17 @@ import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
+
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
-  ThreadsNoView: ThreadsNoView
+  ThreadsNoView: ThreadsNoView,
 };
 
 export const SHARED_SVGS = {
   ClickIcon: ClickIcon,
+  ColumnIcon: ColumnIcon,
   RoiIcon: RoiIcon,
   DownArrowBlue: DownArrowBlue,
   ListView: ListView,
@@ -636,5 +640,6 @@ export const SHARED_SVGS = {
   NeutralCheckboxNew,
   Rupee,
   FileNew,
-  FileUpload
+  FileUpload,
+  Right
 };

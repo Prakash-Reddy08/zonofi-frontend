@@ -38,6 +38,10 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
     data: '',
     fileName: '',
   });
+  const [selectedColumn, setSelectedColumn] = useState({
+    fileCoumn: '',
+    dbColumn: '',
+  })
   const [warningModal, setWarningModal] = useState(false);
   const [isFileParsed, setIsFileParsed] =  useState(false)
   const { theme } = useContext(ThemeContext);
@@ -61,22 +65,14 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
   });
   const workspace = useAppSelector(getWorkspace);
 
-  const customersList: Record<any, ColumnConfig> = {
-    firmName: {
-      name: 'Firm Name',
-      isCheckboxField: true,
-      field: 'checkboxText',
-    },
-    status: {
-      name: 'Status',
-      field: 'component',
-    },
-    city: {
-      name: 'City',
-    },
-    pincode: {
-      name: 'Pincode',
-    },
+
+  const onChange = (key: string, val: any) => {
+    setSelectedColumn((prevState) => {
+      return {
+        ...prevState,
+        [key]: val,
+      };
+    });
   };
 
   const ALLOWED_MIME_TYPES = [
@@ -113,6 +109,21 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
       });
     }
   };
+
+  const mapCustomers = () => {
+    if (uploadedFileDetails) {
+      const formData = new FormData();
+      console.log('uploadedFileDetails', uploadedFileDetails)
+      formData?.append('customerFile', uploadedFileDetails);
+      formData?.append('selectedExcelColumn', selectedColumn?.fileCoumn);
+      formData?.append('mappedToField', selectedColumn?.dbColumn);
+      uploadCustomer({
+        workspaceId: workspace.id,
+        sellerWorkspaceId: workspace.id,
+        body: formData,
+      });
+    }
+  }
 
   const isUploadDisabled = _.isEmpty(fileData?.uri) || !_.isEmpty(error);
 
@@ -186,7 +197,6 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
   return {
     parsedColumns,
     openFileSelector,
-    customersList,
     fileUploaded,
     error,
     fileSize,
@@ -199,6 +209,9 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
     isParseLoading: uploadCustomerResponse?.isLoading,
     isFileParsed,
     warningModal, 
-    setWarningModal
+    setWarningModal,
+    onChange,
+    selectedColumn,
+    mapCustomers
   };
 };

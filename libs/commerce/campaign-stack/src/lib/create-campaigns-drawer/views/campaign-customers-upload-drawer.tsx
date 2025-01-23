@@ -16,6 +16,8 @@ import {
 } from '@zonofi/shared';
 import { getConfigValue } from '@zonofi/common';
 import { EmptyView } from '@zonofi/commerce-design-system';
+import { CustomerUploadFooter } from '../sections/upload-footer';
+import './campaign-customers-upload-drawer.scss';
 
 interface CampaignCustomerUploadProps {
   open: boolean;
@@ -29,7 +31,6 @@ export const CampaignCustomerUploadDrawer: React.FC<
   const {
     parsedColumns,
     openFileSelector,
-    customersList,
     fileUploaded,
     error,
     fileSize,
@@ -41,8 +42,11 @@ export const CampaignCustomerUploadDrawer: React.FC<
     theme,
     columnData,
     isFileParsed,
-    warningModal, 
-    setWarningModal
+    warningModal,
+    setWarningModal,
+    onChange,
+    selectedColumn,
+    mapCustomers
   } = useCustomersUpload({});
   const textStyle = {
     color: theme.text.primary,
@@ -65,6 +69,7 @@ export const CampaignCustomerUploadDrawer: React.FC<
             fileData={fileData}
             fileSize={fileSize}
             setActionType={setActionType}
+            isFileParsed={isFileParsed}
             setWarningModal={setWarningModal}
           />
           {isFileParsed || isParseLoading ? (
@@ -75,28 +80,33 @@ export const CampaignCustomerUploadDrawer: React.FC<
             ) : _.isEmpty(columnData?.previewData) ? (
               <EmptyView header={'Customers not found'} />
             ) : (
-              <AllInclusiveTable
-                columns={columnData?.fileConfig}
-                data={columnData?.previewData}
-                overrideCellWidth={true}
-                customStyles={{
-                  borderTop: '1px solid #EEEFF2',
-                  borderBottom: '1px solid #EEEFF2',
-                }}
-              />
+              <div style={{ margin: '12px 16px', borderRadius: 8 }}>
+                <AllInclusiveTable
+                  columns={parsedColumns}
+                  data={columnData?.previewData ?? []}
+                  overrideCellWidth={true}
+                  customStyles={{
+                    borderTop: '1px solid #EEEFF2',
+                    borderBottom: '1px solid #EEEFF2',
+                  }}
+                />
+              </div>
             )
           ) : (
-            <div className="campaign-customer-upload-drawer">
-              <div className="campaign-customer-upload-drawer-content-container">
+            <div className="campaign-customer-upload-drawer-view">
+              <div className="campaign-customer-upload-drawer-view-content-container">
                 <div
                   style={{
                     ...globalStyles.displayFlex,
-                    ...globalStyles.flexRowAlCenter,
                   }}
                 >
                   <img
                     src={SHARED_SVGS.InfoIcon}
-                    style={{ ...globalStyles.mR4 }}
+                    style={{
+                      ...globalStyles.mR6,
+                      ...globalStyles.mT2,
+                      height: 20,
+                    }}
                   />
                   <div
                     style={{
@@ -113,33 +123,40 @@ export const CampaignCustomerUploadDrawer: React.FC<
                     <>
                       <div
                         style={{
-                          fontSize: '14px',
-                          ...theme.fontConfig.regular,
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexRowAlCenter,
                         }}
                       >
-                        1. Download the CSV file format here.
-                      </div>
+                        <div
+                          style={{
+                            fontSize: '14px',
+                            ...theme.fontConfig.regular,
+                          }}
+                        >
+                          1. Download the CSV file format here.
+                        </div>
 
-                      <span
-                        style={{
-                          color: '#33A7E8',
-                          fontSize: '14px',
-                          ...theme.fontConfig.regular,
-                          marginLeft: '3px',
-                          fontFamily: theme.fontConfig.semiBold.fontFamily,
-                          cursor: 'pointer',
-                          textDecoration: 'underline',
-                        }}
-                        onClick={() => {
-                          const customer_sample_file_url =
-                            getConfigValue(
-                              'BULK_UPLOAD_SAMPLE_FILE_URL_CUSTOMERS'
-                            ) || '';
-                          window.open(customer_sample_file_url, '_blank');
-                        }}
-                      >
-                        Download CSV
-                      </span>
+                        <span
+                          style={{
+                            color: '#33A7E8',
+                            fontSize: '14px',
+                            ...theme.fontConfig.regular,
+                            marginLeft: '3px',
+                            fontFamily: theme.fontConfig.semiBold.fontFamily,
+                            cursor: 'pointer',
+                            textDecoration: 'underline',
+                          }}
+                          onClick={() => {
+                            const customer_sample_file_url =
+                              getConfigValue(
+                                'BULK_UPLOAD_SAMPLE_FILE_URL_CUSTOMERS'
+                              ) || '';
+                            window.open(customer_sample_file_url, '_blank');
+                          }}
+                        >
+                          Download CSV
+                        </span>
+                      </div>
 
                       <div
                         style={{
@@ -165,19 +182,19 @@ export const CampaignCustomerUploadDrawer: React.FC<
                 </div>
               </div>
 
-              <div>
+              <>
                 {fileUploaded ? (
                   <div
                     style={{
                       backgroundColor: '#33A7E814',
-                      height: '18vh',
                       marginBottom: '20px',
                       borderRadius: '3px',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
-                      width: '50%',
-                      padding: '10px',
+                      width: '49%',
+                      border: '2px dashed rgb(213, 219, 232)',
+                      padding: '16px',
                     }}
                   >
                     <div
@@ -232,6 +249,7 @@ export const CampaignCustomerUploadDrawer: React.FC<
                       </div>
                       <div
                         style={{
+                          ...theme.fontConfig.regular,
                           color: !_.isEmpty(error)
                             ? theme.status.danger
                             : theme.status.success,
@@ -240,18 +258,6 @@ export const CampaignCustomerUploadDrawer: React.FC<
                         {!_.isEmpty(error) ? error : `Uploaded`}
                       </div>
                     </div>
-                    <div
-                      style={{
-                        backgroundColor: !_.isEmpty(error)
-                          ? theme.status.danger
-                          : theme.status.success,
-                        height: '3px',
-                        borderRadius: '5px',
-                        width: '150px',
-                        alignSelf: 'center',
-                        margin: '10px 0',
-                      }}
-                    />
                     {!_.isEmpty(error) ? (
                       <div
                         style={{
@@ -269,7 +275,7 @@ export const CampaignCustomerUploadDrawer: React.FC<
                       <div
                         style={{
                           ...theme.fontConfig.semiBold,
-                          color: colors.steelBlue.color,
+                          color: theme.status.danger,
                           fontSize: '14px',
                           cursor: 'pointer',
                           textAlign: 'center',
@@ -294,6 +300,9 @@ export const CampaignCustomerUploadDrawer: React.FC<
                       justifyContent: 'center',
                       alignItems: 'center',
                       cursor: 'pointer',
+                      padding: '16px',
+                      width: '49%',
+                      border: '2px dashed rgb(213, 219, 232)',
                     }}
                     onClick={openFileSelector}
                   >
@@ -333,37 +342,45 @@ export const CampaignCustomerUploadDrawer: React.FC<
                     onClick: () => {
                       uploadCustomers();
                     },
-                    width: '50%',
                     disabled: isUploadDisabled,
                     backgroundColor: isUploadDisabled ? '#999' : '#32A7E8',
                     borderRadius: '4px',
+                    width: '100%',
                   }}
+                  buttonStyles={{ width: '54%' }}
                 />
-              </div>
+              </>
             </div>
           )}
         </div>
+        {isFileParsed && (
+          <CustomerUploadFooter
+            onChange={onChange}
+            selectedColumn={selectedColumn}
+            fileCoumn={columnData?.fileCoumn}
+            dbColumn={columnData?.dbColumn}
+            mapCustomers={mapCustomers}
+            isParseLoading={isParseLoading}
+          />
+        )}
+
         <WarningModal
-        open={warningModal}
-        onClose={() => setWarningModal(false)}
-        heading={
-           'Discard Customer Upload'
-        }
-        content={
-          'All unsaved changes will be lost'
-        }
-        primaryButton={{
-          text: 'Discard',
-          onPress: () => {
-            cancelUpload()
-            setWarningModal(false);
-          },
-        }}
-        cancelButton={{
-          text: 'Cancel',
-          onPress: () => setWarningModal(false),
-        }}
-      />
+          open={warningModal}
+          onClose={() => setWarningModal(false)}
+          heading={'Discard Customer Upload'}
+          content={'All unsaved changes will be lost'}
+          primaryButton={{
+            text: 'Discard',
+            onPress: () => {
+              cancelUpload();
+              setWarningModal(false);
+            },
+          }}
+          cancelButton={{
+            text: 'Cancel',
+            onPress: () => setWarningModal(false),
+          }}
+        />
       </DrawerWrapperNew>
     </>
   );
