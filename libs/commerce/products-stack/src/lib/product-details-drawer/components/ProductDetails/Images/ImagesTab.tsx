@@ -380,6 +380,18 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         </p>
 
         <div className="dropdown-wrapper">
+          {!isFileError &&
+            <p
+              className='primary-font-regular'
+              style={{
+                fontSize: '12px',
+                color: '#000000',
+                marginTop: '0px'
+              }}
+            >
+              Accepted file formats <b>JPEG, PNG</b>
+            </p>
+          }
           <button
             className="add-image-btn"
             onClick={() => {
@@ -544,8 +556,21 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             width: '100%',
             position: 'relative',
             marginTop: '10px',
+            color: 'red',
           }}
         >
+          {!isFileError &&
+            <p
+              className='primary-font-regular'
+              style={{
+                fontSize: '12px',
+                color: '#000000',
+                marginTop: '0px'
+              }}
+            >
+              Accepted file formats <b>JPEG, PNG</b>
+            </p>
+          }
           <button
             className="add-image-btn"
             onClick={() => {
