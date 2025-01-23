@@ -22,6 +22,8 @@ import {
   TreeInputItemOptions,
   updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
+import { CreateCampaignDropdown } from './create-campaign-dropdown';
+import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers';
 
 interface CustomersListProps {
   campaignData: CampaignDataProps;
@@ -36,6 +38,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   const {
     columns,
     customersListResponse,
+    customersAdded,
+    setCustomersAdded,
     pageNo,
     pageSize,
     getStatus,
@@ -128,8 +132,13 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     <div className="campaign-products-list">
       <CustomHeader
         left={['heading']}
-        right={['search', 'filter', 'break', 'pagination']}
-        heading={{ text: 'Select Customers', fontSize: 14 }}
+        right={['other', 'break', 'pagination']}
+        heading={{ text: 'Customers', fontSize: 16,  }}
+        subHeading={{ 
+          text: 'Below selected customers will receive the campaign',
+          fontSize: 12,
+        }}
+        customHeight={64}
         pagination={{
           startRecord: customersListResponse?.data?.startRecord || 0,
           endRecord: customersListResponse?.data?.endRecord || 0,
@@ -163,14 +172,16 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             StringInputItemOptions.mobileNumber,
           ],
         }}
+        extraJSXElements={[<CreateCampaignDropdown/>]}
+        
       />
       <AppliedSmartFilterView />
       {customersListResponse.isLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={3} />
         </div>
-      ) : customersListResponse.data?.customers?.length === 0 ? (
-        <EmptyView header={'Customer not found'} />
+      ) : !customersAdded ? (
+        <CreateCampaignEmptyCustomers/>
       ) : (
         <AllInclusiveTable
           columns={columns}
