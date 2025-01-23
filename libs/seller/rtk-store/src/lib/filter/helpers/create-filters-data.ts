@@ -8,6 +8,7 @@ import {
   SortField,
   SortFilterInput,
 } from '../model';
+import { getStatusFilters } from './status-filters';
 
 export const createFiltersData = <T>(
   data: T,
@@ -15,27 +16,36 @@ export const createFiltersData = <T>(
 ): FiltersData => {
   const listFilter: Partial<ListFilterInput> = {};
 
-  mappings.forEach(({ dataKey, idKey, valueKey, filterKey, multiSelect }) => {
-    const items = data[dataKey];
-    if (Array.isArray(items)) {
-      const inputItems: InputItem[] = [];
-      if (typeof items[0] === 'string') {
-        inputItems.push(...mapStringInput(items));
-      } else {
-        inputItems.push(
-          ...mapInputItems(
-            items,
-            idKey as keyof typeof items[0],
-            valueKey as keyof typeof items[0]
-          )
-        );
+  mappings.forEach(
+    ({
+      dataKey,
+      idKey,
+      valueKey,
+      filterKey,
+      multiSelect,
+      updateValues = false,
+    }) => {
+      const items = data[dataKey];
+      if (Array.isArray(items)) {
+        const inputItems: InputItem[] = [];
+        if (typeof items[0] === 'string') {
+          inputItems.push(...mapStringInput(items, updateValues));
+        } else {
+          inputItems.push(
+            ...mapInputItems(
+              items,
+              idKey as keyof typeof items[0],
+              valueKey as keyof typeof items[0]
+            )
+          );
+        }
+        listFilter[filterKey as ListFilterKeys] = {
+          multiSelect: multiSelect ?? true,
+          value: inputItems,
+        };
       }
-      listFilter[filterKey as ListFilterKeys] = {
-        multiSelect: multiSelect ?? true,
-        value: inputItems,
-      };
     }
-  });
+  );
 
   return { listFilter };
 };
@@ -54,7 +64,9 @@ const mapInputItems = <T>(
     .filter(({ value }) => !['', 'null', 'undefined'].includes(value));
 };
 
-const mapStringInput = (data: string[]): InputItem[] => {
+const mapStringInput = (data: string[], updateValues: boolean): InputItem[] => {
+  if (updateValues)
+    return getStatusFilters(data, false).filter(({ value }) => !isEmpty(value));
   return data
     .map((x) => ({
       id: x,
@@ -116,5 +128,6 @@ export const mergeFiltersData = (
     listFilter: { ...listFilter, ...newData.listFilter },
     sectionFilter: { ...sectionFilter, ...newData.sectionFilter },
     treeFilter: { ...treeFilter, ...newData.treeFilter },
+    dateRange: newData.dateRange,
   };
 };

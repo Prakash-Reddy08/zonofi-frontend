@@ -1,16 +1,21 @@
 import { InputItem } from '../model.js';
 
-export const getStatusFilters = (statuses: string[]): InputItem[] => {
+export const getStatusFilters = (
+  statuses: string[],
+  includeAll: boolean = true
+): InputItem[] => {
   const filters: InputItem[] = statuses.map((status) => {
     const val = getStatusValue(status);
     return { ...val, selected: false };
   });
-  filters.unshift({
-    id: '',
-    value: 'All',
-    selected: true,
-    isDefault: true,
-  });
+  if (includeAll) {
+    filters.unshift({
+      id: '',
+      value: 'All',
+      selected: true,
+      isDefault: true,
+    });
+  }
   return filters;
 };
 
@@ -46,6 +51,12 @@ const getStatusValue = (status: string): { id: string; value: string } => {
       break;
     case 'UD':
       result.value = 'Un paid';
+      break;
+    case 'LIST':
+      result.value = 'One Frame';
+      break;
+    case 'GALLERY':
+      result.value = 'Carousel';
       break;
     default:
       break;

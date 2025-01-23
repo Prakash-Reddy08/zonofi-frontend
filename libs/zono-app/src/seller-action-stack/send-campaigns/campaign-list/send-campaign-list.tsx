@@ -6,12 +6,12 @@ import {
   useAppSelector,
   getWorkspaceId,
   removeSelectedIds,
-  getAppliedFilters,
-  ListInputItemOptions,
-  getSelectedFilterIds,
   updateCampaignsProductData,
   useGetAllCampaignsMutation,
   getSelectedPrincipalAccount,
+  getMobileAppliedFilterByScreen,
+  MobileSiftScreen,
+  ListFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import {
   Strings,
@@ -30,6 +30,7 @@ import { CampaignItemView } from './campaign-item-view';
 import { useFocusEffect } from '@react-navigation/native';
 import { EmptyStateView, ListShimmerLoader } from '../../../common';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
+import { getSelectedMobileFilterIds } from '../../../smart-filter';
 
 interface SendCampaignListProps {
   onCreateCampaign?: () => void;
@@ -55,7 +56,9 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGNS)
+  );
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchCampaigns, campaignsResponse] = useGetAllCampaignsMutation();
@@ -63,17 +66,17 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
   const [campaignData, setCampaignData] = useState<CampaignItem[]>([]);
   const campaignWrite = useGetIsUserPermitted(['campaign_write']);
 
-  const status = getSelectedFilterIds(
+  const status = getSelectedMobileFilterIds(
     appliedFilters,
-    ListInputItemOptions.promotionsbyStatus
+    ListFilterKeys.CampaignStatus
   );
-  const imagePreview = getSelectedFilterIds(
+  const imagePreview = getSelectedMobileFilterIds(
     appliedFilters,
-    ListInputItemOptions.promotionsbyMode
+    ListFilterKeys.CampaignMode
   );
-  const type = getSelectedFilterIds(
+  const type = getSelectedMobileFilterIds(
     appliedFilters,
-    ListInputItemOptions.promotionsbyType
+    ListFilterKeys.CampaignType
   );
 
   const onRefresh = useCallback(() => {
@@ -82,7 +85,7 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     setTimeout(() => {
       setRefreshing(false);
     }, 2000);
-  }, []);
+  }, [appliedFilters]);
 
   useEffect(() => {
     resetPageNo();
@@ -93,11 +96,11 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
   }, [appliedFilters]);
 
   const sortField = useMemo(() => {
-    if (appliedFilters?.sortField?.field === '') {
+    if (appliedFilters?.sortFilter?.field === '') {
       return InitialSortValues.initialCampaignSort;
     }
-    return appliedFilters?.sortField;
-  }, [appliedFilters?.sortField]);
+    return appliedFilters?.sortFilter;
+  }, [appliedFilters?.sortFilter]);
 
   const fetchCampaignsApiCall = () => {
     fetchCampaigns({

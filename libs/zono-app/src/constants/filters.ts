@@ -114,6 +114,14 @@ export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =
         selected: false,
       },
     },
+    [MobileSiftScreen.CAMPAIGNS]: {
+      [SortFilterKeys.Date]: {
+        field: 'createdDate',
+        display: DisplaySortDate,
+        isDefault: SortDirection.DESCENDING,
+        selected: false,
+      },
+    },
   };
 
 export const CHIP_FILTER_MAP: Partial<

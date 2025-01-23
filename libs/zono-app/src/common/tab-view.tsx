@@ -205,6 +205,16 @@ export const TabView: React.FC<TabViewProps> = ({
     onPlusIconPress: headerProps?.showAddIcon
       ? tabBarConfig?.onPlusIconPress
       : false,
+    ...(!showBelowTabHeader
+      ? {
+          onFilterClick: headerProps?.showFilter
+            ? tabBarConfig?.handlePresentModalPress
+            : false,
+          onSearchClick: headerProps?.showSearch
+            ? tabBarConfig?.handlePresentSearchModalPress
+            : false,
+        }
+      : {}),
   };
 
   return (
