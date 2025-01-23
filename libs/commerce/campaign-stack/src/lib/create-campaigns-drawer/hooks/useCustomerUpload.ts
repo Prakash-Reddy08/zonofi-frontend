@@ -113,7 +113,6 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
   const mapCustomers = () => {
     if (uploadedFileDetails) {
       const formData = new FormData();
-      console.log('uploadedFileDetails', uploadedFileDetails)
       formData?.append('customerFile', uploadedFileDetails);
       formData?.append('selectedExcelColumn', selectedColumn?.fileCoumn);
       formData?.append('mappedToField', selectedColumn?.dbColumn);

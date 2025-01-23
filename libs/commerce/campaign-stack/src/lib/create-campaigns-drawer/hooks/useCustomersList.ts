@@ -43,6 +43,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [pageNo, setPageNo] = useState(1);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const [customersAdded, setCustomersAdded] = useState<boolean>(false);
+  const [openCustomersDrawer, setOpenCustomersDrawer] = useState<boolean>(false);
   const flattenSelectedTreeData = (treeData, parentId = null) => {
     const selectedItems = [];
 
@@ -62,6 +64,14 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
     return selectedItems;
   };
+
+  const onOpen = () => {
+    setOpenCustomersDrawer(true);
+  }
+
+  const onClose = () => {
+    setOpenCustomersDrawer(false);
+  }
 
   const checkboxData = {
     checkboxIcon: (() => {
@@ -370,11 +380,15 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   return {
     columns,
+    customersAdded,
+    setCustomersAdded,
     customersListResponse,
     pageNo,
     pageSize,
     setPageNo,
     setPageSize,
     getStatus,
+    onOpen,
+    onClose
   };
 };
