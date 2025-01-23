@@ -129,7 +129,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   return (
     <View>
       <TouchableOpacity
-        disabled={isDisabled && (isSelected || !customerDetails?.isActive)}
+        disabled={(isDisabled && isSelected) || !customerDetails?.isActive}
         activeOpacity={0.8}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -140,7 +140,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           index === datalength - 1 && globalStyles.borderRdBottom12,
           {
             backgroundColor:
-              isDisabled && (isSelected || !customerDetails?.isActive)
+              (isDisabled && isSelected) || !customerDetails?.isActive
                 ? colors['lightTheme'].snowColor
                 : colors['lightTheme'].white,
           },
