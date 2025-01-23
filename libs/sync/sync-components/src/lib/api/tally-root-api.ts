@@ -170,14 +170,14 @@ const getTallyFinancialYearRange = (
   //   : new Date(currentYear, 3, 1);
 
   if (type === 'MASTER') {
-    startDate = config.startDate
-      ? parseDate(config.startDate)
+    startDate = config?.startDate
+      ? parseDate(config?.startDate)
       : today.getMonth() < 3
       ? new Date(currentYear - 1, 3, 1)
       : new Date(currentYear, 3, 1);
   } else {
-    startDate = config.voucherStartDate
-      ? parseDate(config.voucherStartDate)
+    startDate = config?.voucherStartDate
+      ? parseDate(config?.voucherStartDate)
       : today.getMonth() < 3
       ? new Date(currentYear - 1, 3, 1)
       : new Date(currentYear, 3, 1);
