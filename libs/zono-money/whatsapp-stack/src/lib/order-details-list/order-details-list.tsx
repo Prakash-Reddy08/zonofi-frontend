@@ -123,7 +123,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               ) : (
                 <></>
               )}
-              {item?.promotionIds?.length && item?.promotionIds?.length !== 0 && (
+              {item?.promotionIds && item?.promotionIds?.length !== 0 && (
                 <div className="catalog-list-item-promotion">
                   <img src={SVGS.DiscountIcon} />
                   <span className="catalog-list-item-promotion-text font-primary-semibold">
