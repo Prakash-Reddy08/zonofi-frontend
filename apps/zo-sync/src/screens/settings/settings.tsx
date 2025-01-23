@@ -510,9 +510,6 @@ export const Settings: React.FC = () => {
                     <input
                       type="checkbox"
                       checked={masterdataChecked}
-                      onChange={(e) =>
-                        handleCheckboxChange('masterdata', e.target.checked)
-                      }
                     /> 
                 </div>
                 <div className="custom-checkbox">
@@ -520,9 +517,6 @@ export const Settings: React.FC = () => {
                     <input
                       type="checkbox"
                       checked={vouchersChecked}
-                      onChange={(e) =>
-                        handleCheckboxChange('vouchers', e.target.checked)
-                      }
                     />
                 </div>
 
