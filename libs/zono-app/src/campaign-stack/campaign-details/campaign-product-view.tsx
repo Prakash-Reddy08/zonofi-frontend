@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import { isEmpty } from 'lodash';
 import { colors, globalStyles } from '../../styles';
@@ -8,7 +8,9 @@ import { ProductVariants } from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { ProductsInfoCard } from '../../quick-links-stack';
-import { CustomerProductSearchCard } from './customer-product-search-card';
+import { CommonSearchCard } from './common-search-card';
+import { getMetricValue } from '../../helpers';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface CampaignProductsViewProps {
   productVariantsData: ProductVariants[];
@@ -29,20 +31,24 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [showSearch, setShowSearch] = useState<boolean>(false);
+  const addProductModalRef = useRef<BottomSheetModal>(null);
 
   const onSearchPress = () => setShowSearch(!showSearch);
-  const onAddPress = () => {};
+  const onAddPress = () => addProductModalRef.current?.present();
 
   return (
     <View style={[globalStyles.flex1]}>
-      <CustomerProductSearchCard
+      <CommonSearchCard
         showSearch={showSearch}
         onSearchPress={onSearchPress}
-        productCount={productCount}
         isLoading={isLoading}
+        placeholderText={Strings.SEARCH_PRODUCTS}
+        metricLabel={`${getMetricValue(Number(productCount))} ${
+          Number(productCount) > 9 ? Strings.PRODUCTS : Strings.PRODUCT
+        }`}
         onAddPress={onAddPress}
+        parentStyle={{ marginHorizontal: 16, marginTop: 12, borderRadius: 12 }}
       />
-
       {pageNo === 1 && isLoading ? (
         Array.from({ length: 6 }).map((_, index) => (
           <ShimmerView

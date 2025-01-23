@@ -6,13 +6,14 @@ import { ChipItem, ErrorVariants } from '../../types';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import { CampaignEmptyView } from './campaign-empty-view';
-import { CustomerSearchOrStatsCard } from './customer-search-or-stats-card';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
 import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
 import { AddCampaignCustomerModal } from './add-campaign-customer-modal';
 import { AllContactsData, dispatch, showToast } from '@zonofi/seller-rtk-store';
+import { CommonSearchCard } from './common-search-card';
+import { getMetricValue } from '../../helpers';
 
 interface CampaignCustomerViewInterface {
   campaignCustomerData: AllContactsData[];
@@ -97,16 +98,32 @@ const CampaignCustomerViewComponent: React.FC<
         onPress={handleChipPress}
         chipsList={customerStatsFilter}
       />
-      <View style={[globalStyles.mH16, globalStyles.flex1, { elevation: 3 }]}>
-        <CustomerSearchOrStatsCard
+      <View style={[globalStyles.mH16, globalStyles.flex1]}>
+        <CommonSearchCard
           showSearch={showSearch}
           onSearchPress={onSearchPress}
-          campaignCustomerDataLength={campaignCustomerData?.length}
-          selectedStatsIds={selectedStatsIds}
-          totalCustomer={totalCustomer}
-          chiptItemValue={chiptItemValue}
-          isloading={isLoading}
           onAddPress={onAddPress}
+          isLoading={isLoading}
+          placeholderText={Strings.SEARCH_CUSTOMER}
+          metricLabel={
+            selectedStatsIds[0] === ''
+              ? `${getMetricValue(campaignCustomerData?.length)} ${
+                  Strings.CUSTOMERS
+                }`
+              : `${getMetricValue(
+                  campaignCustomerData?.length
+                )}/${getMetricValue(Number(totalCustomer))} ${chiptItemValue}`
+          }
+          childStyle={{
+            paddingBottom: 10,
+            borderTopLeftRadius: 12,
+            borderTopRightRadius: 12,
+            backgroundColor: colors['lightTheme'].white,
+          }}
+          parentStyle={{
+            borderTopLeftRadius: 12,
+            borderTopRightRadius: 12,
+          }}
         />
         {pageNo === 1 && isLoading ? (
           <CampaignCustomerLoader />
