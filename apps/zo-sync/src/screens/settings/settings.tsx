@@ -33,8 +33,6 @@ export const Settings: React.FC = () => {
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [Mapped, setMapped] = useState(false);
-  const [masterdataChecked, setMasterdataChecked] = useState(true);
-  const [vouchersChecked, setVouchersChecked] = useState(true);
 
   const [config, setConfig] = useState({
     ipAddress: '',
@@ -387,7 +385,6 @@ export const Settings: React.FC = () => {
                         }
                       />
                     </div>
-
                     <div className="form-group">
                       <label htmlFor="port">Port:</label>
                       <input
@@ -398,7 +395,7 @@ export const Settings: React.FC = () => {
                         onChange={(e) => onChangeVal('port', e.target.value)}
                       />
                     </div>
-                    {!productCustomerAlterId && !vouchersAlterId && (
+                    {!productCustomerAlterId && (
                       <div className="form-group">
                         <label htmlFor="startDate">Master Start Date:</label>
                         <input
@@ -412,18 +409,21 @@ export const Settings: React.FC = () => {
                         />
                       </div>
                     )}
-                    <div className="form-group">
-                      <label htmlFor="startDate">Voucher Start Date:</label>
-                      <input
-                        type="text"
-                        id="voucherstartDate"
-                        placeholder="DD-MM-YYYY"
-                        value={config?.voucherstartDate}
-                        onChange={(e) =>
-                          onChangeVal('voucherstartDate', e.target.value)
-                        }
-                      />
-                    </div>
+
+                    {!vouchersAlterId && (
+                      <div className="form-group">
+                        <label htmlFor="startDate">Voucher Start Date:</label>
+                        <input
+                          type="text"
+                          id="voucherstartDate"
+                          placeholder="DD-MM-YYYY"
+                          value={config?.voucherstartDate}
+                          onChange={(e) =>
+                            onChangeVal('voucherstartDate', e.target.value)
+                          }
+                        />
+                      </div>
+                    )}
                   </>
                 ) : (
                   <div>
