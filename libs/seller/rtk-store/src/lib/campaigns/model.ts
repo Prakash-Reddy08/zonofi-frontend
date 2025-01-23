@@ -666,6 +666,21 @@ export interface CampaignTemplate {
   campaignTitle: string;
 }
 
+const njn = {
+  "success": true,
+  "campaign": {
+      "id": "211507cf-a429-4154-9275-184a9865a10b",
+      "name": "ferwgreg",
+      "isNew": true
+  },
+  "stats": {
+      "totalRecords": 8,
+      "processedRecords": 8,
+      "matchedCustomers": 0,
+      "addedToCampaign": 0
+  }
+}
+
 export interface CampaignCustomerUploadResponse {
   totalRecords: number;
   previewData: any[];
@@ -674,6 +689,19 @@ export interface CampaignCustomerUploadResponse {
     field: string;
     label: string;
   }[];
+  success: boolean;
+  campaign: {
+      id: string;
+      name: string;
+      isNew: boolean;
+  };
+  stats: {
+      totalRecords: number;
+      processedRecords: number;
+      matchedCustomers: number;
+      addedToCampaign: number;
+  };
+  
 
 }
 export interface CampaignCustomerUploadRequest {

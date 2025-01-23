@@ -144,6 +144,7 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
 
       formData?.append('selectedExcelColumn', selectedColumn?.fileCoumn);
       formData?.append('mappedToField', selectedColumn?.dbColumn);
+      
       uploadCustomer({
         workspaceId: workspace.id,
         sellerWorkspaceId: workspace.id,
@@ -167,26 +168,32 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
 
   useEffect(() => {
     if (uploadCustomerResponse?.data && uploadCustomerResponse?.isSuccess) {
-      setIsFileParsed(true)
-      const fileCoumn =
-        uploadCustomerResponse?.data?.excelColumns?.map((x) => ({
-          field: x,
-          label: x,
-        })) ?? [];
 
-      const fileConfig = uploadCustomerResponse?.data?.excelColumns
-        ? uploadCustomerResponse?.data?.excelColumns.reduce((acc, item) => {
-            acc[item] = { name: item };
-            return acc;
-          }, {} as Record<string, { name: string }>)
-        : {};
+      if (uploadCustomerResponse?.data?.campaign) {
+          
+      } else {
+        setIsFileParsed(true)
+        const fileCoumn =
+          uploadCustomerResponse?.data?.excelColumns?.map((x) => ({
+            field: x,
+            label: x,
+          })) ?? [];
+  
+        const fileConfig = uploadCustomerResponse?.data?.excelColumns
+          ? uploadCustomerResponse?.data?.excelColumns.reduce((acc, item) => {
+              acc[item] = { name: item };
+              return acc;
+            }, {} as Record<string, { name: string }>)
+          : {};
+  
+        setColumnData({
+          fileCoumn: fileCoumn,
+          dbColumn: uploadCustomerResponse?.data?.dbFields,
+          previewData: uploadCustomerResponse?.data?.previewData,
+          fileConfig,
+        });
+      }
 
-      setColumnData({
-        fileCoumn: fileCoumn,
-        dbColumn: uploadCustomerResponse?.data?.dbFields,
-        previewData: uploadCustomerResponse?.data?.previewData,
-        fileConfig,
-      });
     }
   }, [uploadCustomerResponse]);
 
