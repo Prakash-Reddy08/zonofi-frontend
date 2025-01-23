@@ -1,18 +1,18 @@
 import { useMemo, useState, memo, useRef } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
-import { ChipItem, ErrorVariants } from '../../types';
 import { ChipsFilterView } from '../../common';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
+import { ChipItem, ErrorVariants } from '../../types';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useNavigation } from '@react-navigation/native';
 import { CampaignEmptyView } from './campaign-empty-view';
-import { AllContactsData, dispatch, showToast } from '@zonofi/seller-rtk-store';
 import { SearchOrStatsCard } from './search-or-stats-card';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
-import { useGetChannelDetails } from '@zonofi/chats-common';
-import { useNavigation } from '@react-navigation/native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
 import { AddCampaignCustomerModal } from './add-campaign-customer-modal';
+import { AllContactsData, dispatch, showToast } from '@zonofi/seller-rtk-store';
 
 interface CampaignCustomerViewInterface {
   campaignCustomerData: AllContactsData[];
@@ -152,6 +152,9 @@ const CampaignCustomerViewComponent: React.FC<
       <AddCampaignCustomerModal
         ref={addCustomerModalRef}
         closeModal={() => addCustomerModalRef.current?.close()}
+        onAddCampaignCustomer={(ids) =>
+          console.log('onAddCampaignCustomer----<>>', ids)
+        }
       />
     </View>
   );

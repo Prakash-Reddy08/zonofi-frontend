@@ -1,21 +1,21 @@
 import {
-  ActivityIndicator,
-  TouchableOpacity,
   View,
   ViewStyle,
+  TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 import {
+  useAppSelector,
   AllContactsData,
   getBuyerSelectedIds,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import Icon from 'react-native-easy-icon';
 import { Strings } from '../../constants';
 import { LOTTIE, SVGS } from '../../assets';
 import LottieView from 'lottie-react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Divider, Text } from '../../common';
 import { CampaignaCustomerStatus } from '../../types';
-import Icon from 'react-native-easy-icon';
 
 interface CustomerItemView {
   item: AllContactsData;
@@ -44,11 +44,12 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   loading = false,
   selectedCustomer,
   needTopRadius = false,
-  localSelectedIds=[]
+  localSelectedIds = [],
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
   const { customerDetails } = item || {};
+  const localSelected = localSelectedIds?.includes(item?.id);
 
   const messageStatusComponents: Record<
     CampaignaCustomerStatus,
@@ -128,9 +129,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   return (
     <View>
       <TouchableOpacity
-        disabled={
-          isDisabled && (isSelected || !customerDetails?.isActive)
-        }
+        disabled={isDisabled && (isSelected || !customerDetails?.isActive)}
         activeOpacity={0.8}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -202,7 +201,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
                 color={colors['lightTheme'].ashGray}
                 size={22}
               />
-            ) : isSelected ? (
+            ) : isSelected || localSelected ? (
               <Icon
                 type={'material'}
                 name={'check-circle'}

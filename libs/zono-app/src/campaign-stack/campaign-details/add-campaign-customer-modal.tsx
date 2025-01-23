@@ -1,20 +1,23 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Ref, forwardRef, useState } from 'react';
-import { EmptyStateView, ModalWrapper } from '../../common';
+import { ActivityIndicator, FlatList, View } from 'react-native';
+import { SVGS } from '../../assets';
 import { Strings } from '../../constants';
+import { getMetricValue } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { useCustomerList } from '../campiagn-hooks';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { EmptyStateView, ModalWrapper } from '../../common';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
-import { SVGS } from '../../assets';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 
 interface AddCampaignCustomerModalProps {
   closeModal: () => void;
+  onAddCampaignCustomer: (ids: string[]) => void;
 }
 export const AddCampaignCustomerModal = forwardRef(
   (props: AddCampaignCustomerModalProps, ref: Ref<BottomSheetModal>) => {
-    const { closeModal } = props;
+    const { closeModal, onAddCampaignCustomer } = props;
     const { customerList, loading, paginatedLoading, handleEndReached } =
       useCustomerList();
 
@@ -94,19 +97,24 @@ export const AddCampaignCustomerModal = forwardRef(
         title={Strings.ADD_CUSTOMER}
         leftText={Strings.CLOSE}
         onLeftPress={() => {
+          setSelectedCustomerIds([]);
           closeModal();
         }}
         onBackdropPress={closeModal}
         content={renderContent()}
-        onActionPress={() => {
-          closeModal();
-        }}
+        onActionPress={() => closeModal()}
         rightText={Strings.CLEAR_ALL}
-        onRightPress={() => {}}
+        onRightPress={() => setSelectedCustomerIds([])}
         loading={false}
-        dividerStyle={globalStyles.mT25}
-        requireBottomButton
-        bottomButtonTitle={'Add customers'}
+        requireSearchBar
+        requireBottomButton={selectedCustomerIds?.length > 0}
+        bottomButtonTitle={`Add ${getMetricValue(
+          selectedCustomerIds?.length
+        )} customers`}
+        onCrossIconPress={() => {
+          dispatch(updateSearchKey(''));
+        }}
+        onBottomButtonPress={() => onAddCampaignCustomer(selectedCustomerIds)}
       />
     );
   }
