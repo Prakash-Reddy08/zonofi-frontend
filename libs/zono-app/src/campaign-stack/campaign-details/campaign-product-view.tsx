@@ -11,6 +11,7 @@ import { ProductsInfoCard } from '../../quick-links-stack';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { AddCampaignProductsModal } from './add-campaign-products-modal';
 
 interface CampaignProductsViewProps {
   productVariantsData: ProductVariants[];
@@ -101,6 +102,11 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
           />
         </View>
       )}
+      <AddCampaignProductsModal
+        ref={addProductModalRef}
+        closeModal={() => addProductModalRef.current?.close()}
+        onAddCampaignProuducts={() => {}}
+      />
     </View>
   );
 };

@@ -79,20 +79,27 @@ export const CommonSearchCard: React.FC<CommonSearchCardProps> = ({
               {metricLabel}
             </Text>
           </ShimmerView>
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <TouchableOpacity activeOpacity={0.7} onPress={onSearchPress}>
-              <SVGS.SearchIconBold />
-            </TouchableOpacity>
-            {onAddPress && (
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={onAddPress}
-                style={[globalStyles.mL16]}
-              >
-                <SVGS.AddBlackBackground width={25} height={25} />
+          <ShimmerView
+            height={ACTUAL_HEIGHT * 0.03}
+            width={ACTUAL_WIDTH * 0.2}
+            visible={!isLoading}
+            shimmerStyle={[globalStyles.borderRd6]}
+          >
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <TouchableOpacity activeOpacity={0.7} onPress={onSearchPress}>
+                <SVGS.SearchIconBold />
               </TouchableOpacity>
-            )}
-          </View>
+              {onAddPress && (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={onAddPress}
+                  style={[globalStyles.mL16]}
+                >
+                  <SVGS.AddBlackBackground width={25} height={25} />
+                </TouchableOpacity>
+              )}
+            </View>
+          </ShimmerView>
         </View>
       )}
     </View>
