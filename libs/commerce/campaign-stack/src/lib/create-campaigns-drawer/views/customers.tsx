@@ -24,6 +24,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers';
+import { SearchSelectCustomersDrawer } from './search-select-customers-drawer';
 
 interface CustomersListProps {
   campaignData: CampaignDataProps;
@@ -47,6 +48,14 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     getStatus,
     setPageNo,
     setPageSize,
+    onClose,
+    onOpen,
+    openCustomersDrawer,
+    setOpenCustomersDrawer,
+    searchAndSelectCustomersClick,
+    uploadFileClick,
+    dropdownOpen,
+    setDropdownOpen
   } = useCustomersList({ campaignData, onChange, assignedCustomerIds });
 
   React.useEffect(() => {
@@ -69,9 +78,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                   style={{ cursor: 'pointer' }}
                 />
                 <GetString
-                  text={`${item.name} | ${
-                    item.phone ? item.phone.slice(3) : ''
-                  }`}
+                  text={`${item.name} | ${item.phone ? item.phone.slice(3) : ''
+                    }`}
                   fontColor="#595959"
                   fontSize="12px"
                 />
@@ -106,9 +114,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 ) {
                   customersIds?.some((id) => item.id === id)
                     ? onChange(
-                        'customersIds',
-                        customersIds?.filter((x) => x !== item?.id)
-                      )
+                      'customersIds',
+                      customersIds?.filter((x) => x !== item?.id)
+                    )
                     : onChange('customersIds', [...customersIds, item?.id]);
                 }
               }}
@@ -176,6 +184,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           <CreateCampaignDropdown
             setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
             setCustomersAdded={setCustomersAdded}
+            selectAndSearchClick={searchAndSelectCustomersClick}
           />,
         ]}
       />

@@ -6,10 +6,11 @@ import { PNGS } from '@zonofi/commerce-design-system';
 interface CreateCampaignEmptyCustomersProps {
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   setCustomersAdded: React.Dispatch<React.SetStateAction<boolean>>
+  selectAndSearchCustomersClick: () => void,
 }
 export const CreateCampaignEmptyCustomers: React.FC<
   CreateCampaignEmptyCustomersProps
-> = ({ setOpenCustomerUploadDrawer, setCustomersAdded }) => {
+> = ({ setOpenCustomerUploadDrawer, setCustomersAdded, selectAndSearchCustomersClick }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -58,6 +59,7 @@ export const CreateCampaignEmptyCustomers: React.FC<
       <CreateCampaignDropdown
         setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
         setCustomersAdded={setCustomersAdded}
+        selectAndSearchClick={selectAndSearchCustomersClick}
       />
     </div>
   );
