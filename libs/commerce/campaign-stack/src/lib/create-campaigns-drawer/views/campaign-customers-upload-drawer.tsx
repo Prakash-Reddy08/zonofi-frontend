@@ -18,16 +18,18 @@ import { getConfigValue } from '@zonofi/common';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { CustomerUploadFooter } from '../sections/upload-footer';
 import './campaign-customers-upload-drawer.scss';
+import { CampaignDataProps } from '../CreateCampaignsDrawer';
 
 interface CampaignCustomerUploadProps {
   open: boolean;
   onClose: () => void;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
+  campaignData: CampaignDataProps;
 }
 
 export const CampaignCustomerUploadDrawer: React.FC<
   CampaignCustomerUploadProps
-> = ({ open, onClose, setActionType }) => {
+> = ({ open, onClose, setActionType, campaignData }) => {
   const {
     parsedColumns,
     openFileSelector,
@@ -46,8 +48,8 @@ export const CampaignCustomerUploadDrawer: React.FC<
     setWarningModal,
     onChange,
     selectedColumn,
-    mapCustomers
-  } = useCustomersUpload({});
+    mapCustomers,
+  } = useCustomersUpload({ campaignData });
   const textStyle = {
     color: theme.text.primary,
   };
@@ -80,7 +82,9 @@ export const CampaignCustomerUploadDrawer: React.FC<
             ) : _.isEmpty(columnData?.previewData) ? (
               <EmptyView header={'Customers not found'} />
             ) : (
-              <div style={{ margin: '12px 16px', borderRadius: 8 }}>
+              <div
+                style={{ margin: '12px 16px', borderRadius: 8, height: '88%' }}
+              >
                 <AllInclusiveTable
                   columns={parsedColumns}
                   data={columnData?.previewData ?? []}

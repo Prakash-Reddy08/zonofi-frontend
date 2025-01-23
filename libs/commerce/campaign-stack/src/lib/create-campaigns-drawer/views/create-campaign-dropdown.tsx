@@ -1,8 +1,14 @@
 import { CustomPopUp, CustomSvg, ThemeContext, colors, Environment } from '@zonofi/shared';
 import React, { useState, useContext } from 'react';
 import { Pressable, Text, View } from 'react-native';
-
-export const CreateCampaignDropdown: React.FC = () => {
+interface CreateCampaignDropdownProps {
+  setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setCustomersAdded: React.Dispatch<React.SetStateAction<boolean>>;
+}
+export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
+  setOpenCustomerUploadDrawer,
+  setCustomersAdded
+}) => {
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -55,7 +61,9 @@ export const CreateCampaignDropdown: React.FC = () => {
             borderStyle: 'solid',
           }}
         >
-          <Pressable onPress={() => { }} style={[]}>
+          <Pressable onPress={() => {
+            setCustomersAdded(true)
+           }} style={[]}>
             <View style={[styles.listItem]}>
               <CustomSvg
                 svg={SVGS.SearchLarge}
@@ -77,7 +85,9 @@ export const CreateCampaignDropdown: React.FC = () => {
             </View>
           </Pressable>
 
-          <Pressable onPress={() => { }} style={[]}>
+          <Pressable onPress={() => {
+            setOpenCustomerUploadDrawer(true)
+           }} style={[]}>
             <View style={[styles.listItem]}>
               <CustomSvg
                 svg={SVGS.UploadIcon}

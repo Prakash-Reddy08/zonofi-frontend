@@ -96,7 +96,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const [error, setError] = useState('');
   const [base64Uri, setBase64Uri] = useState<string>('');
   const [openCustomerUploadDrawer, setOpenCustomerUploadDrawer] =
-    useState(true);
+    useState(false);
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',

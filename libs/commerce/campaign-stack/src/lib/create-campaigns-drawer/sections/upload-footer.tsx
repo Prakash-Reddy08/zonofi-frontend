@@ -71,6 +71,9 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
               color: '#8C8C8C',
               fontSize: '14px',
             }}
+            selectInputStyle={{
+              paddingLeft: '0px',
+            }}
             startAdornment={
               <div
                 style={{
@@ -128,6 +131,9 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
               maxWidth: '232px',
               color: '#8C8C8C',
               fontSize: '14px',
+            }}
+            selectInputStyle={{
+              paddingLeft: '0px',
             }}
             startAdornment={
               <div

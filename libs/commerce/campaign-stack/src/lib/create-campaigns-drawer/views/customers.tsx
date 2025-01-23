@@ -28,11 +28,13 @@ import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers'
 interface CustomersListProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
+  setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const CustomersList: React.FC<CustomersListProps> = ({
   campaignData,
   onChange,
+  setOpenCustomerUploadDrawer,
 }) => {
   const { customersIds, assignedCustomerIds } = campaignData;
   const {
@@ -79,15 +81,13 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           image: (
             <img
               src={
-                assignedCustomerIds?.includes(item.id) ? (
-                  SHARED_SVGS.ChechBoxGreySVG
-                ) : item?.isActive === 0 ? (
-                  SHARED_SVGS.NeutralGrey
-                ) : customersIds?.includes(item.id) ? (
-                  SHARED_SVGS.CheckBoxBlueSVG
-                ) : (
-                  SHARED_SVGS.UncheckedBox
-                )
+                assignedCustomerIds?.includes(item.id)
+                  ? SHARED_SVGS.ChechBoxGreySVG
+                  : item?.isActive === 0
+                  ? SHARED_SVGS.NeutralGrey
+                  : customersIds?.includes(item.id)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
               }
               width={'15px'}
               height={'15px'}
@@ -133,8 +133,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       <CustomHeader
         left={['heading']}
         right={['other', 'break', 'pagination']}
-        heading={{ text: 'Customers', fontSize: 16,  }}
-        subHeading={{ 
+        heading={{ text: 'Customers', fontSize: 16 }}
+        subHeading={{
           text: 'Below selected customers will receive the campaign',
           fontSize: 12,
         }}
@@ -172,8 +172,12 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             StringInputItemOptions.mobileNumber,
           ],
         }}
-        extraJSXElements={[<CreateCampaignDropdown/>]}
-        
+        extraJSXElements={[
+          <CreateCampaignDropdown
+            setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+            setCustomersAdded={setCustomersAdded}
+          />,
+        ]}
       />
       <AppliedSmartFilterView />
       {customersListResponse.isLoading ? (
@@ -181,7 +185,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           <TableSkeleton columnCount={3} />
         </div>
       ) : !customersAdded ? (
-        <CreateCampaignEmptyCustomers/>
+        <CreateCampaignEmptyCustomers
+          setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+          setCustomersAdded={setCustomersAdded}
+        />
       ) : (
         <AllInclusiveTable
           columns={columns}

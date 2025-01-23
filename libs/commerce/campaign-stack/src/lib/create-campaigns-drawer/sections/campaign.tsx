@@ -25,6 +25,7 @@ interface CampaignProps {
   openFileSelector: () => void;
   cancelUpload: () => void;
   actionType: CampaignActionType;
+  setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -40,6 +41,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   openFileSelector,
   cancelUpload,
   actionType,
+  setOpenCustomerUploadDrawer,
 }) => {
   return (
     <div className="create-campaign-drawer-campaign-page">
@@ -76,13 +78,14 @@ export const Campaign: React.FC<CampaignProps> = ({
         </div>
       )}
       {currentStep === 'Products' && (
-        <ProductsList
-          campaignData={campaignData}
-          onChange={onChange}
-        />
+        <ProductsList campaignData={campaignData} onChange={onChange} />
       )}
       {currentStep === 'Customers' && (
-        <CustomersList campaignData={campaignData} onChange={onChange} />
+        <CustomersList
+          campaignData={campaignData}
+          onChange={onChange}
+          setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+        />
       )}
     </div>
   );

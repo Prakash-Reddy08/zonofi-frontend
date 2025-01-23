@@ -85,6 +85,7 @@ interface SingleSelectProps {
   onBlur?: (val: string) => void;
   focusInput?: boolean;
   startAdornment?: React.JSX.Element;
+  selectInputStyle?:  React.CSSProperties;
 }
 
 const uncheckedIcon = (
@@ -162,6 +163,7 @@ export function ZoSelect(props: SingleSelectProps) {
     onSelectValue,
     customInputStyle,
     customMultiSelectStyle,
+    selectInputStyle,
     setAvatar,
     showAvatar = false,
     singleSelect = false,
@@ -173,6 +175,7 @@ export function ZoSelect(props: SingleSelectProps) {
     onBlur,
     focusInput,
     startAdornment = null
+
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -274,9 +277,9 @@ export function ZoSelect(props: SingleSelectProps) {
             color: val ? '#8C8C8C' : '#bfbfbf', // Black if value is selected, gray for placeholder
             fontSize: '16px',
             padding: '10px',
-            paddingLeft: '0px',
             paddingRight: '0px',
             zIndex: 99,
+            ...selectInputStyle
           },
           borderRadius: '6px',
           // Apply customInputStyle if provided, otherwise use default styles

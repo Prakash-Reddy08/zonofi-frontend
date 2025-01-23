@@ -14,9 +14,12 @@ import {
 } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import _ from 'lodash';
 
-interface CustomersUploadHookProps {}
+interface CustomersUploadHookProps {
+  campaignData: CampaignDataProps;
+}
 
 export interface fileData {
   uri: string;
@@ -113,7 +116,32 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
   const mapCustomers = () => {
     if (uploadedFileDetails) {
       const formData = new FormData();
+      const campaignData = props?.campaignData;
+
+      formData.append('campaign[name]', campaignData?.campaignName);
+
+      formData.append('campaign[type]', campaignData?.campaignType);
+      formData.append('campaign[template]', JSON.stringify(campaignData?.template));
+      formData.append('campaign[imagePreview]', campaignData?.productView);
       formData?.append('customerFile', uploadedFileDetails);
+      //@ts-ignore
+      formData.append('sendNow', false);
+
+      const newProductIds = campaignData.productsIds?.filter(
+        (id) => !campaignData.assignedProductIds?.includes(id)
+      );
+  
+      if (newProductIds && !_.isEmpty(newProductIds)) {
+        newProductIds.forEach((id) => {
+          formData.append('campaign[productVariants][]', id);
+        });
+      }
+
+      if (campaignData?.whatsAddEnabled) {
+        formData.append('adId', campaignData?.AddId || '');
+        formData.append('postId', campaignData?.postId || '');
+      }
+
       formData?.append('selectedExcelColumn', selectedColumn?.fileCoumn);
       formData?.append('mappedToField', selectedColumn?.dbColumn);
       uploadCustomer({
