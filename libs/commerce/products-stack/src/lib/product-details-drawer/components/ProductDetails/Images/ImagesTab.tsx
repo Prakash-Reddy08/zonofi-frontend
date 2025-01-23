@@ -22,7 +22,6 @@ import {
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import { getDocumentAsync } from '@zonofi/shared';
 import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
-import { Toast } from '@zonofi/seller-design-system';
 
 interface ProductImagesProps {
   images: any[];
@@ -406,6 +405,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           )}
           {isFileError &&
             <p
+              className='primary-font-regular'
               style={{
                 color: 'red',
                 fontSize: '12px'
@@ -539,6 +539,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           style={{
             display: 'flex',
             justifyContent: 'flex-end',
+            alignItems: 'center',
+            flexDirection: 'column',
             width: '100%',
             position: 'relative',
             marginTop: '10px',
@@ -574,6 +576,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           )}
           {isFileError &&
             <p
+              className='primary-font-regular'
               style={{
                 color: 'red',
                 fontSize: '12px'
