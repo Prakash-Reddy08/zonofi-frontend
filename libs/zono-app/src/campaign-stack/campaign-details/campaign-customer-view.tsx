@@ -6,7 +6,7 @@ import { ChipItem, ErrorVariants } from '../../types';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import { CampaignEmptyView } from './campaign-empty-view';
-import { SearchOrStatsCard } from './search-or-stats-card';
+import { CustomerSearchOrStatsCard } from './customer-search-or-stats-card';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
@@ -98,7 +98,7 @@ const CampaignCustomerViewComponent: React.FC<
         chipsList={customerStatsFilter}
       />
       <View style={[globalStyles.mH16, globalStyles.flex1, { elevation: 3 }]}>
-        <SearchOrStatsCard
+        <CustomerSearchOrStatsCard
           showSearch={showSearch}
           onSearchPress={onSearchPress}
           campaignCustomerDataLength={campaignCustomerData?.length}

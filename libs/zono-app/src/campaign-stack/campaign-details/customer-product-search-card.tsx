@@ -1,47 +1,37 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { AnimatedSearchBar, Text } from '../../common';
-import { getMetricValue } from '../../helpers';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
-import { SVGS } from '../../assets';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { getMetricValue } from '../../helpers';
+import { SVGS } from '../../assets';
 
-interface SearchOrStatsCardProps {
+interface CustomerProductSearchCardProps {
   showSearch: boolean;
   onSearchPress: () => void;
   onAddPress?: () => void;
-  campaignCustomerDataLength: number;
-  selectedStatsIds: string[];
-  totalCustomer?: number;
-  chiptItemValue?: string;
-  isloading: boolean;
+  productCount: number;
+  isLoading: boolean;
 }
 
-export const SearchOrStatsCard: React.FC<SearchOrStatsCardProps> = ({
-  showSearch,
-  onSearchPress,
-  onAddPress,
-  campaignCustomerDataLength,
-  selectedStatsIds,
-  totalCustomer,
-  chiptItemValue,
-  isloading,
-}) => {
+export const CustomerProductSearchCard: React.FC<
+  CustomerProductSearchCardProps
+> = ({ showSearch, onSearchPress, onAddPress, productCount, isLoading }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   return (
     <View>
       {showSearch ? (
         <AnimatedSearchBar
-          placeholder={Strings.SEARCH_CUSTOMER}
+          placeholder={Strings.SEARCH_PRODUCTS}
           showSearchIcon
           iconColor={colors['lightTheme'].secondaryBlack}
           placeholderTextColor={colors['lightTheme'].textSecondary}
           placeHolderStyle={[
             globalStyles.ttHovesRegular16,
-            globalStyles.height47,
+            globalStyles.height40,
             globalStyles.pV0,
           ]}
           ICON_SIZE={16}
@@ -50,8 +40,9 @@ export const SearchOrStatsCard: React.FC<SearchOrStatsCardProps> = ({
           searchParentViewStyle={{
             backgroundColor: colors['lightTheme'].white,
             paddingVertical: 10,
-            borderTopLeftRadius: 12,
-            borderTopRightRadius: 12,
+            borderRadius: 12,
+            marginHorizontal: 16,
+            marginTop: 12,
             gap: 0,
           }}
           hideVerticalSpace={true}
@@ -59,19 +50,17 @@ export const SearchOrStatsCard: React.FC<SearchOrStatsCardProps> = ({
       ) : (
         <View
           style={[
-            globalStyles.pH16,
-            globalStyles.pT16,
-            globalStyles.pB10,
-            globalStyles.borderRdTop12,
-            globalStyles.flexRowAlFlexEndJcSpaceBetn,
-            { backgroundColor: colors['lightTheme'].white },
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.mT16,
+            globalStyles.mH16,
+            globalStyles.mB8,
           ]}
         >
           <ShimmerView
-            height={ACTUAL_HEIGHT * 0.021}
+            height={ACTUAL_HEIGHT * 0.025}
             width={ACTUAL_WIDTH * 0.3}
-            visible={!isloading}
-            shimmerStyle={[globalStyles.borderRd6]}
+            visible={!isLoading}
+            shimmerStyle={[globalStyles.borderRd8]}
           >
             <Text
               style={[
@@ -79,15 +68,9 @@ export const SearchOrStatsCard: React.FC<SearchOrStatsCardProps> = ({
                 { color: colors['lightTheme'].black },
               ]}
             >
-              {selectedStatsIds[0] === ''
-                ? `${getMetricValue(campaignCustomerDataLength)} ${
-                    Strings.CUSTOMERS
-                  }`
-                : `${getMetricValue(
-                    campaignCustomerDataLength
-                  )}/${getMetricValue(
-                    Number(totalCustomer)
-                  )} ${chiptItemValue}`}
+              {`${getMetricValue(Number(productCount))} ${
+                Number(productCount) > 9 ? Strings.PRODUCTS : Strings.PRODUCT
+              }`}
             </Text>
           </ShimmerView>
           <View style={[globalStyles.flexRowAlCenter]}>

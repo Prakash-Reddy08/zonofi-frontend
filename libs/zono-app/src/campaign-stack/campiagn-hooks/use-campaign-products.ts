@@ -1,5 +1,6 @@
 import {
   ProductVariants,
+  getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
@@ -15,7 +16,7 @@ export const useCampaignProduct = (
 ) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
+  const searchKey = useAppSelector(getSearchKey);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
@@ -26,7 +27,7 @@ export const useCampaignProduct = (
 
   useEffect(() => {
     resetPageNo();
-  }, []);
+  }, [searchKey]);
 
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
@@ -37,9 +38,10 @@ export const useCampaignProduct = (
         pageSize: 20,
         sellerWorkspaceId:
           selectedPrincipal?.principalWorkspaceId || workspaceId,
+        ...(searchKey ? { searchKey } : {}),
       });
     }
-  }, [campaignId, selectedHeaderOptionId]);
+  }, [pageNo, campaignId, searchKey, selectedHeaderOptionId]);
 
   useEffect(() => {
     if (
