@@ -25,6 +25,10 @@ interface CampaignProps {
   openFileSelector: () => void;
   cancelUpload: () => void;
   actionType: CampaignActionType;
+  setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>
+  openCustomersDrawer: boolean;
+  parsedCustomerIds: string[]
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -40,6 +44,10 @@ export const Campaign: React.FC<CampaignProps> = ({
   openFileSelector,
   cancelUpload,
   actionType,
+  setOpenCustomerUploadDrawer,
+  setOpenCustomersDrawer,
+  openCustomersDrawer,
+  parsedCustomerIds
 }) => {
   return (
     <div className="create-campaign-drawer-campaign-page">
@@ -76,13 +84,17 @@ export const Campaign: React.FC<CampaignProps> = ({
         </div>
       )}
       {currentStep === 'Products' && (
-        <ProductsList
-          campaignData={campaignData}
-          onChange={onChange}
-        />
+        <ProductsList campaignData={campaignData} onChange={onChange} />
       )}
       {currentStep === 'Customers' && (
-        <CustomersList campaignData={campaignData} onChange={onChange} />
+        <CustomersList
+          campaignData={campaignData}
+          onChange={onChange}
+          setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+          setOpenCustomersDrawer={setOpenCustomersDrawer}
+          openCustomersDrawer={openCustomersDrawer}
+          parsedCustomerIds={parsedCustomerIds}
+        />
       )}
     </div>
   );
