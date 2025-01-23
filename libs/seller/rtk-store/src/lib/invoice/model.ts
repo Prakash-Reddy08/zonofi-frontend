@@ -31,6 +31,7 @@ export interface InvoiceLine {
   listPrice: number;
   listPriceWithTax: number;
   lineTotalWithTax: number;
+  lineTotal: number;
   SGSTAmount: number;
   CGSTAmount: number;
   IGSTAmount: number;
