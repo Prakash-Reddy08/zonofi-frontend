@@ -103,15 +103,19 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     type: '',
     data: '',
   });
+  const [selectedCampaignId, setSelectedCampainId] = useState<string>('');
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
-  const [openCustomersDrawer, setOpenCustomersDrawer] = useState<boolean>(false);
+  const [openCustomersDrawer, setOpenCustomersDrawer] =
+    useState<boolean>(false);
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
+  const [parsedCustomerIds, setParsedCustomerIds] = useState<string[]>([]);
+
   const getCustomerList = () => {
     fetchCampaignCustomer({
       id: campaignId,
@@ -134,6 +138,13 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
       setCurrentStep('Details');
     }
+    setParsedCustomerIds([]);
+    setFileData({
+      uri: '',
+      type: '',
+      data: '',
+    });
+    setOpenCustomerUploadDrawer(false);
     onClose && onClose();
   };
 
@@ -162,6 +173,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       type: '',
       data: '',
     });
+    setParsedCustomerIds([]);
   };
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -518,8 +530,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       });
     }
 
-    if (!(actionType === CampaignActionType.CREATE_CAMPAIGN)) {
-      formData.append('id', campaignId);
+    if (
+      !(actionType === CampaignActionType.CREATE_CAMPAIGN) ||
+      !_.isEmpty(selectedCampaignId)
+    ) {
+      formData.append('id', campaignId || selectedCampaignId);
     }
 
     if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
@@ -640,7 +655,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       });
   };
 
-
   return {
     steps,
     currentStep,
@@ -676,7 +690,10 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     selectedTemplate,
     openCustomerUploadDrawer,
     setOpenCustomerUploadDrawer,
-    openCustomersDrawer, 
-    setOpenCustomersDrawer
+    openCustomersDrawer,
+    setOpenCustomersDrawer,
+    setParsedCustomerIds,
+    parsedCustomerIds,
+    setSelectedCampainId,
   };
 };

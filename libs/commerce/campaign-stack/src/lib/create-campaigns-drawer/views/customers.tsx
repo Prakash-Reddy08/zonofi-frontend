@@ -26,6 +26,7 @@ import {
 import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers';
 import { SearchSelectCustomersDrawer } from './search-select-customers-drawer';
+import _ from 'lodash';
 
 interface CustomersListProps {
   campaignData: CampaignDataProps;
@@ -33,6 +34,7 @@ interface CustomersListProps {
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
+  parsedCustomerIds: string[];
 }
 
 export const CustomersList: React.FC<CustomersListProps> = ({
@@ -41,6 +43,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   setOpenCustomerUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
+  parsedCustomerIds,
 }) => {
   const { customersIds, assignedCustomerIds } = campaignData;
   const {
@@ -131,7 +134,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
 
     return [];
   };
-  
+
   return (
     <div className="campaign-products-list">
       <CustomHeader
@@ -188,7 +191,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={3} />
         </div>
-      ) : !customersAdded ? (
+      ) : _.isEmpty(parsedCustomerIds) ? (
         <CreateCampaignEmptyCustomers
           setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
           selectAndSearchCustomersClick={setOpenCustomersDrawer}
@@ -197,7 +200,11 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         <AllInclusiveTable
           columns={columns}
           data={
-            getCustomerData(customersListResponse?.data?.customers ?? []) || []
+            getCustomerData(
+              customersListResponse?.data?.customers?.filter((x) =>
+                parsedCustomerIds?.includes(x?.inviteId)
+              ) ?? []
+            ) || []
           }
           overrideCellWidth={true}
           customStyles={{

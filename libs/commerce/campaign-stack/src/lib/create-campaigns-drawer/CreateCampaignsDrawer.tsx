@@ -113,7 +113,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     openCustomerUploadDrawer,
     setOpenCustomerUploadDrawer,
     openCustomersDrawer, 
-    setOpenCustomersDrawer
+    setOpenCustomersDrawer,
+    setParsedCustomerIds,
+    parsedCustomerIds,
+    setSelectedCampainId
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -178,6 +181,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
                 setOpenCustomersDrawer={setOpenCustomersDrawer}
                 openCustomersDrawer={openCustomersDrawer}
+                parsedCustomerIds={parsedCustomerIds}
               />
               <CampaignFooter
                 campaignData={campaignData}
@@ -339,6 +343,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         }}
         campaignData={campaignData}
         setActionType={setActionType}
+        setParsedCustomerIds={setParsedCustomerIds}
+        setSelectedCampainId={setSelectedCampainId}
       />
     </>
   );

@@ -28,6 +28,7 @@ interface CampaignProps {
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>
   openCustomersDrawer: boolean;
+  parsedCustomerIds: string[]
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -45,7 +46,8 @@ export const Campaign: React.FC<CampaignProps> = ({
   actionType,
   setOpenCustomerUploadDrawer,
   setOpenCustomersDrawer,
-  openCustomersDrawer
+  openCustomersDrawer,
+  parsedCustomerIds
 }) => {
   return (
     <div className="create-campaign-drawer-campaign-page">
@@ -91,6 +93,7 @@ export const Campaign: React.FC<CampaignProps> = ({
           setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
           setOpenCustomersDrawer={setOpenCustomersDrawer}
           openCustomersDrawer={openCustomersDrawer}
+          parsedCustomerIds={parsedCustomerIds}
         />
       )}
     </div>
