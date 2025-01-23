@@ -32,6 +32,8 @@ export const Settings: React.FC = () => {
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [Mapped, setMapped] = useState(false);
+  const [masterdataChecked, setMasterdataChecked] = useState(true);
+  const [vouchersChecked, setVouchersChecked] = useState(true);
 
   const [config, setConfig] = useState({
     ipAddress: '',
@@ -40,6 +42,7 @@ export const Settings: React.FC = () => {
     frequency: 1,
     folderPath: '',
     startDate: '',
+    VoucherstartDate: '',
     batchSize: '',
   });
   const [isSaved, setIsSaved] = useState(false);
@@ -66,8 +69,9 @@ export const Settings: React.FC = () => {
     dispatch(
       updatePreferences({
         ipAddress: config?.ipAddress,
-        port: config?.port,
+        port: config?.port, 
         startDate: config?.startDate,
+        VoucherstartDate: config?.VoucherstartDate,
         folderPath: config?.folderPath,
         syncType: config?.syncType,
         frequency: config?.frequency,
@@ -83,6 +87,7 @@ export const Settings: React.FC = () => {
           ipAddress: config?.ipAddress,
           port: config?.port,
           startDate: config?.startDate,
+          VoucherstartDate: config?.VoucherstartDate,
           folderPath: config?.folderPath,
           syncType: config?.syncType,
           frequency: config?.frequency,
@@ -141,6 +146,7 @@ export const Settings: React.FC = () => {
       ipAddress: getSettingsConfig?.ipAddress,
       port: getSettingsConfig?.port || '9000',
       startDate: getSettingsConfig?.startDate,
+      VoucherstartDate: getSettingsConfig?.VoucherstartDate,
       syncType: getSettingsConfig?.syncType,
       frequency: getSettingsConfig?.frequency,
       folderPath: getSettingsConfig?.folderPath,
@@ -273,6 +279,7 @@ export const Settings: React.FC = () => {
           ipAddress: pref?.settings?.ipAddress,
           port: pref?.settings?.port || '9000',
           startDate: pref?.settings?.startDate,
+          VoucherstartDate: pref?.settings?.VoucherstartDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
           frequency: pref?.settings?.frequency,
@@ -289,219 +296,244 @@ export const Settings: React.FC = () => {
           <div className="loading-spinner" />
         </div>
       ) : (
-        <>
-          <div>
-            {!Mapped && selectedErpType === 'CUSTOM' ? (
-              <div className="instructions">
-                <div className="setting_top_sec">
-                  <h2>Settings</h2>
-                  <p>
-                    Choose a folder on your system to sync files, set frequency
-                    and type of sync.
-                  </p>
-                </div>
-                <div className="errormsg">
-                  Column mapping configuration is not set up for your account!
-                  To proceed with file synchronization, complete the required
-                  setup in the web app.
-                </div>
-                <div className="inst_steps">
-                  <h3>Step-by-Step Instructions:</h3>
-                  <h5>Step 1:</h5>
-                  <p>
-                    Go to the web app:{' '}
-                    <a href="https://app-prod.zono.digital" target="_blank">
-                      https://app-prod.zono.digital/
-                    </a>{' '}
-                    and configure column mapping settings.
-                    <br />
-                    Location: Setting / Import / ERP Data Sync / New Data Sync
-                  </p>
-                  <h5>Step 2: Upload the following Master files</h5>
-                  <ul>
-                    <li>Customers</li>
-                    <li>Products</li>
-                    <li>Ledger</li>
-                  </ul>
-                  <h5>Step 3:</h5>
-                  <p>
-                    Once configuration is complete, return to this extension to
-                    start syncing files from the selected local folder.
-                  </p>
-                  <div className="btn_sec">
-                    <button
-                      type="button"
-                      className="goToWebApp"
-                      onClick={handleGoToWebApp}
-                    >
-                      Go to Web App
-                    </button>
-                    <button
-                      type="button"
-                      className="checkConfiguration"
-                      onClick={handleCheckConfiguration}
-                    >
-                      Check Configuration
-                    </button>
-                  </div>
+        <div>
+          {!Mapped && selectedErpType === 'CUSTOM' ? (
+            <div className="instructions">
+              <div className="setting_top_sec">
+                <h2>Settings</h2>
+                <p>
+                  Choose a folder on your system to sync files, set frequency
+                  and type of sync.
+                </p>
+              </div>
+              <div className="errormsg">
+                Column mapping configuration is not set up for your account! To
+                proceed with file synchronization, complete the required setup
+                in the web app.
+              </div>
+              <div className="inst_steps">
+                <h3>Step-by-Step Instructions:</h3>
+                <h5>Step 1:</h5>
+                <p>
+                  Go to the web app:{' '}
+                  <a href="https://app-prod.zono.digital" target="_blank">
+                    https://app-prod.zono.digital/
+                  </a>{' '}
+                  and configure column mapping settings.
+                  <br />
+                  Location: Setting / Import / ERP Data Sync / New Data Sync
+                </p>
+                <h5>Step 2: Upload the following Master files</h5>
+                <ul>
+                  <li>Customers</li>
+                  <li>Products</li>
+                  <li>Ledger</li>
+                </ul>
+                <h5>Step 3:</h5>
+                <p>
+                  Once configuration is complete, return to this extension to
+                  start syncing files from the selected local folder.
+                </p>
+                <div className="btn_sec">
+                  <button
+                    type="button"
+                    className="goToWebApp"
+                    onClick={handleGoToWebApp}
+                  >
+                    Go to Web App
+                  </button>
+                  <button
+                    type="button"
+                    className="checkConfiguration"
+                    onClick={handleCheckConfiguration}
+                  >
+                    Check Configuration
+                  </button>
                 </div>
               </div>
-            ) : (
-              <div>
-                <div className="setting_top_sec">
-                  <h2>Settings</h2>
-                  <p>
-                    Setup host & port, sync frequency, which kind of vouchers to
-                    sync
-                  </p>
-                </div>
-                <form onSubmit={handleSubmit}>
-                  {selectedErpType === 'TALLY' ? (
-                    <>
-                      <div className="form-group">
-                        <label htmlFor="ipAddress">IP Address:</label>
-                        <input
-                          type="text"
-                          id="ipAddress"
-                          placeholder="Enter the IP address"
-                          value={config?.ipAddress}
-                          onChange={(e) =>
-                            onChangeVal('ipAddress', e.target.value)
-                          }
-                        />
-                      </div>
-
-                      <div className="form-group">
-                        <label htmlFor="port">Port:</label>
-                        <input
-                          type="text"
-                          id="port"
-                          placeholder="Enter the port number (Ex : 9000)"
-                          value={config?.port}
-                          onChange={(e) => onChangeVal('port', e.target.value)}
-                        />
-                      </div>
-                      {!productCustomerAlterId && !vouchersAlterId && (
-                        <div className="form-group">
-                          <label htmlFor="startDate">Start Date:</label>
-                          <input
-                            type="text"
-                            id="startDate"
-                            placeholder="DD-MM-YYYY"
-                            value={config?.startDate}
-                            onChange={(e) =>
-                              onChangeVal('startDate', e.target.value)
-                            }
-                          />
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <div>
-                      <div className="form-group">
-                        <label htmlFor="port">Folder Path:</label>
-                        <input
-                          type="text"
-                          id="path"
-                          placeholder="Ex: D:/Documents/UserName/Desktop/Tally"
-                          value={config?.folderPath}
-                          onChange={(e) =>
-                            onChangeVal('folderPath', e.target.value)
-                          }
-                        />
-                        <button
-                          onClick={handleSelectFolder}
-                          className="select-folder-btn"
-                          disabled={isSyncing}
-                        >
-                          <span>Select Folder</span>
-                        </button>
-                      </div>
+            </div>
+          ) : (
+            <div>
+              <div className="setting_top_sec">
+                <h2>Settings</h2>
+                <p>
+                  Setup host & port, sync frequency, which kind of vouchers to
+                  sync
+                </p>
+              </div>
+              <form onSubmit={handleSubmit}>
+                {selectedErpType === 'TALLY' ? (
+                  <>
+                    <div className="form-group">
+                      <label htmlFor="ipAddress">IP Address:</label>
+                      <input
+                        type="text"
+                        id="ipAddress"
+                        placeholder="Enter the IP address"
+                        value={config?.ipAddress}
+                        onChange={(e) =>
+                          onChangeVal('ipAddress', e.target.value)
+                        }
+                      />
                     </div>
-                  )}
 
-                  <div className="form-group">
-                    <label>Sync Type:</label>
-                    <div className="radio-group">
-                      <label
-                        className={`custom-radio ${
-                          config?.syncType === 'Automatic Sync' ? 'select' : ''
-                        }`}
-                      >
+                    <div className="form-group">
+                      <label htmlFor="port">Port:</label>
+                      <input
+                        type="text"
+                        id="port"
+                        placeholder="Enter the port number (Ex : 9000)"
+                        value={config?.port}
+                        onChange={(e) => onChangeVal('port', e.target.value)}
+                      />
+                    </div>
+                    {!productCustomerAlterId && !vouchersAlterId && (
+                      <div className="form-group">
+                        <label htmlFor="startDate">Master Start Date:</label>
                         <input
-                          type="radio"
-                          name="syncType"
-                          value="Automatic Sync"
-                          checked={config?.syncType === 'Automatic Sync'}
+                          type="text"
+                          id="startDate"
+                          placeholder="DD-MM-YYYY"
+                          value={config?.startDate}
                           onChange={(e) =>
-                            onChangeVal('syncType', e.target.value)
+                            onChangeVal('startDate', e.target.value)
                           }
                         />
-                        <span className="radio-icon"></span>
-                        Automatic Sync
-                      </label>
-                      <label
-                        className={`custom-radio ${
-                          config?.syncType === 'Manual Sync' ? 'select' : ''
-                        }`}
-                      >
+                      </div>                   
+                    )}
+                     <div className="form-group">
+                        <label htmlFor="startDate">Voucher Start Date:</label>
                         <input
-                          type="radio"
-                          name="syncType"
-                          value="Manual Sync"
-                          checked={config?.syncType === 'Manual Sync'}
+                          type="text"
+                          id="VoucherstartDate"
+                          placeholder="DD-MM-YYYY"
+                          value={config?.VoucherstartDate}
                           onChange={(e) =>
-                            onChangeVal('syncType', e.target.value)
+                            onChangeVal('VoucherstartDate', e.target.value)
                           }
                         />
-                        <span className="radio-icon"></span>
-                        Manual Sync
-                      </label>
+                      </div>
+                  </>
+                ) : (
+                  <div>
+                    <div className="form-group">
+                      <label htmlFor="port">Folder Path:</label>
+                      <input
+                        type="text"
+                        id="path"
+                        placeholder="Ex: D:/Documents/UserName/Desktop/Tally"
+                        value={config?.folderPath}
+                        onChange={(e) =>
+                          onChangeVal('folderPath', e.target.value)
+                        }
+                      />
+                      <button
+                        onClick={handleSelectFolder}
+                        className="select-folder-btn"
+                        disabled={isSyncing}
+                      >
+                        <span>Select Folder</span>
+                      </button>
                     </div>
                   </div>
+                )}
 
-                  <div className="form-group arrow">
-                    <label htmlFor="syncFrequency">Sync Frequency:</label>
-                    <select
-                      id="syncFrequency"
-                      value={config?.frequency}
-                      onChange={(e) => onChangeVal('frequency', e.target.value)}
-                      disabled={config?.syncType === 'Manual Sync'}
+                <div className="form-group">
+                  <label>Sync Type:</label>
+                  <div className="radio-group">
+                    <label
+                      className={`custom-radio ${
+                        config?.syncType === 'Automatic Sync' ? 'select' : ''
+                      }`}
                     >
-                      <option value="1">Every 1 Minutes</option>
-                      <option value="5">Every 5 Minutes</option>
-                      <option value="30">Every 30 Minutes</option>
-                      <option value="45">Every 45 Minutes</option>
-                      <option value="60">Every 60 Minutes</option>
-                    </select>
+                      <input
+                        type="radio"
+                        name="syncType"
+                        value="Automatic Sync"
+                        checked={config?.syncType === 'Automatic Sync'}
+                        onChange={(e) =>
+                          onChangeVal('syncType', e.target.value)
+                        }
+                      />
+                      <span className="radio-icon"></span>
+                      Automatic Sync
+                    </label>
+                    <label
+                      className={`custom-radio ${
+                        config?.syncType === 'Manual Sync' ? 'select' : ''
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="syncType"
+                        value="Manual Sync"
+                        checked={config?.syncType === 'Manual Sync'}
+                        onChange={(e) =>
+                          onChangeVal('syncType', e.target.value)
+                        }
+                      />
+                      <span className="radio-icon"></span>
+                      Manual Sync
+                    </label>
                   </div>
+                </div>
 
-                  <div className="form-group">
-                    <label htmlFor="batchSize">Batch Size:</label>
+                <div className="form-group arrow">
+                  <label htmlFor="syncFrequency">Sync Frequency:</label>
+                  <select
+                    id="syncFrequency"
+                    value={config?.frequency}
+                    onChange={(e) => onChangeVal('frequency', e.target.value)}
+                    disabled={config?.syncType === 'Manual Sync'}
+                  >
+                    <option value="1">Every 1 Minutes</option>
+                    <option value="5">Every 5 Minutes</option>
+                    <option value="30">Every 30 Minutes</option>
+                    <option value="45">Every 45 Minutes</option>
+                    <option value="60">Every 60 Minutes</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="batchSize">Batch Size:</label>
+                  <input
+                    type="number"
+                    id="batchSize"
+                    placeholder="Enter the batch size (Ex : 5000)"
+                    value={config?.batchSize}
+                    onChange={(e) => onChangeVal('batchSize', e.target.value)}
+                  />
+                </div>
+
+                <div className="custom-checkbox">
+                  <label htmlFor="batchSize">Sync Master Data:</label>
                     <input
-                      type="number"
-                      id="batchSize"
-                      placeholder="Enter the batch size (Ex : 5000)"
-                      value={config?.batchSize}
-                      onChange={(e) => onChangeVal('batchSize', e.target.value)}
+                      type="checkbox"
+                      checked={masterdataChecked}
+                    /> 
+                </div>
+                <div className="custom-checkbox">
+                  <label htmlFor="batchSize">Sync Voucher Data: </label>
+                    <input
+                      type="checkbox"
+                      checked={vouchersChecked}
                     />
-                  </div>
+                </div>
 
-                  <div className="savebutton">
-                    <button
-                      type="submit"
-                      className="save-btn"
-                      disabled={!isChanged}
-                      onClick={SaveChangesNavigation}
-                    >
-                      Save Changes
-                    </button>
-                  </div>
-                </form>
-              </div>
-            )}
-          </div>
-        </>
+                <div className="savebutton">
+                  <button
+                    type="submit"
+                    className="save-btn"
+                    disabled={!isChanged}
+                    onClick={SaveChangesNavigation}
+                  >
+                    Save Changes
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

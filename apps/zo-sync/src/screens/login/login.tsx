@@ -54,7 +54,7 @@ export const Login: React.FC = () => {
     isMobile
       ? await post({ authChannel: 'mobile', mobile: `091${value}` })
       : await post({ authChannel: 'email', email: value });
-
+      
     setShowResendOtpButton(true);
     setTimer(120);
     setResendEnabled(false);
@@ -368,6 +368,8 @@ export const Login: React.FC = () => {
     setOtpStep(false);
     setIsButtonDisabled(true);
     setShow(false);
+    setWorkError('');
+    setLocked(false);
   };
 
   return (
