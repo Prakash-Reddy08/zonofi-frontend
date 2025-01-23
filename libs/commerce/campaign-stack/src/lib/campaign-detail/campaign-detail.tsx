@@ -43,9 +43,6 @@ interface Customer {
 export const CampaignDetail = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [removalSuccess, setRemovalSuccess] = useState(false);
-  const [segmentDrawerType, setSegmentDrawerType] = useState<
-    null | 'remove' | 'assign'
-  >(null);
 
   const [selectedCustomersId, setSelectedCustomersId] = useState<Customer[]>(
     []
@@ -88,7 +85,9 @@ export const CampaignDetail = () => {
     setWarningModal,
   });
 
-  console.log(selectedCustomersId, 'return theSelectedCustomersIds');
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
 
   const handleCustomersObj = async () => {
     const result = await customersData?.selectedIds.map((id) => ({ id }));
@@ -130,6 +129,11 @@ export const CampaignDetail = () => {
   function refreshCustomerScreen(): void {
     throw new Error('Function not implemented.');
   }
+
+  const selectedCustomers =
+    selectedCustomersId.length > 0
+      ? selectedCustomersId
+      : customersData?.activeItem;
 
   return (
     <div className="campaign-detail">
@@ -445,12 +449,15 @@ export const CampaignDetail = () => {
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
       />
-      {segmentDrawerType !== null && (
+      {(customersData?.segmentType || segmentDrawerType) && (
         <CustomerSegmentDrawer
-          isOpen={segmentDrawerType !== null}
-          onClose={() => setSegmentDrawerType(null)}
-          type={segmentDrawerType}
-          selectedCustomers={selectedCustomersId}
+          isOpen={customersData?.segmentType || segmentDrawerType !== null}
+          onClose={() => {
+            customersData?.setSegmentType(false);
+            setSegmentDrawerType(null);
+          }}
+          type="assign"
+          selectedCustomers={selectedCustomers}
           refreshCustomerScreen={refreshCustomerScreen}
         />
       )}
