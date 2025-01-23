@@ -37,7 +37,7 @@ export const AddSegment: React.FC<AddSegmentProps> = ({
               if (isAdding) return;
               onSave(value);
             }}
-            className={'save'}
+            className={`save ${value.length === 0 ? 'disabled' : ''}`}
           >
             Save
           </div>

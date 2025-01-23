@@ -7,6 +7,8 @@ interface TallyAPIProductsCustomersProps {
   config: {
     port: string;
     ipAddress: string;
+    isSyncMaster: boolean;
+    isSyncVoucher: boolean;
   };
 }
 
@@ -14,7 +16,7 @@ export const TallyAPIProductsCustomers = async ({
   workspaceId,
   config,
 }: TallyAPIProductsCustomersProps) => {
-  const { fromDate, toDate } = getTallyFinancialYearRange(config);
+  const { fromDate, toDate } = getTallyFinancialYearRange(config, 'MASTER');
 
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
@@ -23,7 +25,7 @@ export const TallyAPIProductsCustomers = async ({
     preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
   console.log('PRODUCT_CUSTOMER_ALTERID: ', PRODUCT_CUSTOMER_ALTERID);
 
-  if (config?.port) {
+  if (config?.port && config?.isSyncMaster) {
     const hostname = config?.ipAddress
       ? `http://${config.ipAddress}:${config.port}`
       : `http://localhost:${config.port}`;
@@ -82,6 +84,8 @@ interface TallyAPIVouchersProps {
     port: string;
     ipAddress: string;
     batchSize: number;
+    isSyncMaster: boolean;
+    isSyncVoucher: boolean;
   };
   uploadVoucherDataCallback: (data: any) => Promise<any>;
 }
@@ -91,7 +95,7 @@ export const TallyAPIVouchers = async ({
   config,
   uploadVoucherDataCallback,
 }: TallyAPIVouchersProps) => {
-  const { fromDate, toDate } = getTallyFinancialYearRange(config);
+  const { fromDate, toDate } = getTallyFinancialYearRange(config, 'VOUCHER');
 
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
@@ -99,7 +103,7 @@ export const TallyAPIVouchers = async ({
   const VOUCHERS_ALTERID = preferences?.VOUCHERS_ALTERID?.[workspaceId];
   console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
 
-  if (config?.port) {
+  if (config?.port && config?.isSyncVoucher) {
     const hostname = config?.ipAddress
       ? `http://${config.ipAddress}:${config.port}`
       : `http://localhost:${config.port}`;
@@ -145,7 +149,10 @@ export const TallyAPIVouchers = async ({
   return null;
 };
 
-const getTallyFinancialYearRange = (config: any) => {
+const getTallyFinancialYearRange = (
+  config: any,
+  type: 'VOUCHER' | 'MASTER'
+) => {
   const today = new Date(),
     currentYear = today.getFullYear();
 
@@ -154,11 +161,27 @@ const getTallyFinancialYearRange = (config: any) => {
     return new Date(year, month - 1, day);
   };
 
-  const startDate = config.startDate
-    ? parseDate(config.startDate)
-    : today.getMonth() < 3
-    ? new Date(currentYear - 1, 3, 1)
-    : new Date(currentYear, 3, 1);
+  let startDate;
+
+  // config.startDate
+  //   ? parseDate(config.startDate)
+  //   : today.getMonth() < 3
+  //   ? new Date(currentYear - 1, 3, 1)
+  //   : new Date(currentYear, 3, 1);
+
+  if (type === 'MASTER') {
+    startDate = config.startDate
+      ? parseDate(config.startDate)
+      : today.getMonth() < 3
+      ? new Date(currentYear - 1, 3, 1)
+      : new Date(currentYear, 3, 1);
+  } else {
+    startDate = config.voucherStartDate
+      ? parseDate(config.voucherStartDate)
+      : today.getMonth() < 3
+      ? new Date(currentYear - 1, 3, 1)
+      : new Date(currentYear, 3, 1);
+  }
 
   // const formatDate = (d) =>
   //   `${String(d.getDate()).padStart(2, '0')}-${String(

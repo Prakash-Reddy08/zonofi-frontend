@@ -276,32 +276,34 @@ export const useCompanies = () => {
         config,
       });
 
-      const blob1 = new Blob([combinedXmlDataProductsCustomers], {
-        type: 'application/xml',
-      });
-      const formData1 = new FormData();
-      formData1.append('files', blob1, 'tally.xml');
-      toast.info('Initiated uploading Products & Customers');
-      await erpFileUploadAPI({
-        params: {
-          syncType: 'Automatic',
-          erpSystemCode,
-          companyCode,
-        },
-        workspaceId: SellerworkspaceId,
-        body: formData1,
-      })
-        ?.unwrap()
-        ?.then((res) => {
-          console.log('product-customer upload file response: ', res);
-
-          toast.success('Successfully synced Products & Customers');
-
-          // @ts-ignore
-          window.electron.setAlterId1({ workspaceId: workspaceId });
-          // @ts-ignore
-          window.electron.setAlterId2({ workspaceId: workspaceId });
+      if (!isNull(combinedXmlDataProductsCustomers)) {
+        const blob1 = new Blob([combinedXmlDataProductsCustomers], {
+          type: 'application/xml',
         });
+        const formData1 = new FormData();
+        formData1.append('files', blob1, 'tally.xml');
+        toast.info('Initiated uploading Products & Customers');
+        await erpFileUploadAPI({
+          params: {
+            syncType: 'Automatic',
+            erpSystemCode,
+            companyCode,
+          },
+          workspaceId: SellerworkspaceId,
+          body: formData1,
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            console.log('product-customer upload file response: ', res);
+
+            toast.success('Successfully synced Products & Customers');
+
+            // @ts-ignore
+            window.electron.setAlterId1({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setAlterId2({ workspaceId: workspaceId });
+          });
+      }
 
       const uploadVoucherDataCallback = async (data) => {
         const blob2 = new Blob([data], {

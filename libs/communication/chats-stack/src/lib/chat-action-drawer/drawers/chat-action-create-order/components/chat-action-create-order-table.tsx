@@ -2,7 +2,7 @@ import { ThemeContext } from '@zonofi/shared';
 import React from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 
-export const CampaignCreateOrderTable: React.FC<any> = ({
+export const ChatActionCreateOrderTable: React.FC<any> = ({
   filteredResults,
   handleKeyDown,
   tableRefs,

@@ -106,7 +106,7 @@ export const useRemoveSegmentsAndRoutes = ({
       );
       const actionToastContentData = actionToastContent({
         actionPerformed: 'removed',
-        entity: 'segments',
+        entity: 'segments/routes',
       });
       dispatch(
         updateActionToastData({
