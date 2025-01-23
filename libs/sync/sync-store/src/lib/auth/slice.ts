@@ -30,6 +30,8 @@ export interface UserAuthState {
       frequenncy: string | undefined;
     };
     batchSize: number | undefined;
+    isSyncMaster: boolean;
+    isSyncVoucher: boolean;
   };
 }
 
@@ -69,6 +71,8 @@ export const initialUserAuthState: UserAuthState = {
       frequenncy: undefined,
     },
     batchSize: 5000,
+    isSyncMaster: true,
+    isSyncVoucher: true
   },
 };
 

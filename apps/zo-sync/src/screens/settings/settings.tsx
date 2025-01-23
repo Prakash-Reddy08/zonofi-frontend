@@ -14,6 +14,7 @@ import {
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { boolean } from 'zod';
 
 export const Settings: React.FC = () => {
   const location = useLocation();
@@ -44,6 +45,8 @@ export const Settings: React.FC = () => {
     startDate: '',
     voucherstartDate: '',
     batchSize: '',
+    isSyncMaster: true,
+    isSyncVoucher: true,
   });
   const [isSaved, setIsSaved] = useState(false);
   const [isChanged, setChanged] = useState(false);
@@ -69,13 +72,15 @@ export const Settings: React.FC = () => {
     dispatch(
       updatePreferences({
         ipAddress: config?.ipAddress,
-        port: config?.port, 
+        port: config?.port,
         startDate: config?.startDate,
         voucherstartDate: config?.voucherstartDate,
         folderPath: config?.folderPath,
         syncType: config?.syncType,
         frequency: config?.frequency,
         batchSize: config?.batchSize,
+        isSyncMaster: config.isSyncMaster,
+        isSyncVoucher: config.isSyncVoucher,
       })
     );
     // @ts-ignore
@@ -92,6 +97,8 @@ export const Settings: React.FC = () => {
           syncType: config?.syncType,
           frequency: config?.frequency,
           batchSize: config?.batchSize,
+          isSyncMaster: config.isSyncMaster,
+          isSyncVoucher: config.isSyncVoucher,
         },
       });
     });
@@ -151,6 +158,8 @@ export const Settings: React.FC = () => {
       frequency: getSettingsConfig?.frequency,
       folderPath: getSettingsConfig?.folderPath,
       batchSize: getSettingsConfig?.batchSize?.toString(),
+      isSyncMaster: getSettingsConfig.isSyncMaster,
+      isSyncVoucher: getSettingsConfig.isSyncVoucher,
     });
   }, [getSettingsConfig, location?.pathname]);
 
@@ -284,6 +293,8 @@ export const Settings: React.FC = () => {
           syncType: pref?.settings?.syncType,
           frequency: pref?.settings?.frequency,
           batchSize: pref?.settings?.batchSize,
+          isSyncMaster: pref?.settings?.isSyncMaster,
+          isSyncVoucher: pref?.settings?.isSyncVoucher,
         })
       );
     });
@@ -399,20 +410,20 @@ export const Settings: React.FC = () => {
                             onChangeVal('startDate', e.target.value)
                           }
                         />
-                      </div>                   
-                    )}
-                     <div className="form-group">
-                        <label htmlFor="startDate">Voucher Start Date:</label>
-                        <input
-                          type="text"
-                          id="voucherstartDate"
-                          placeholder="DD-MM-YYYY"
-                          value={config?.voucherstartDate}
-                          onChange={(e) =>
-                            onChangeVal('voucherstartDate', e.target.value)
-                          }
-                        />
                       </div>
+                    )}
+                    <div className="form-group">
+                      <label htmlFor="startDate">Voucher Start Date:</label>
+                      <input
+                        type="text"
+                        id="voucherstartDate"
+                        placeholder="DD-MM-YYYY"
+                        value={config?.voucherstartDate}
+                        onChange={(e) =>
+                          onChangeVal('voucherstartDate', e.target.value)
+                        }
+                      />
+                    </div>
                   </>
                 ) : (
                   <div>
@@ -507,17 +518,23 @@ export const Settings: React.FC = () => {
 
                 <div className="custom-checkbox">
                   <label htmlFor="batchSize">Sync Master Data:</label>
-                    <input
-                      type="checkbox"
-                      checked={masterdataChecked}
-                    /> 
+                  <input
+                    type="checkbox"
+                    checked={config.isSyncMaster}
+                    onChange={(e) =>
+                      onChangeVal('isSyncMaster', e.target.checked)
+                    }
+                  />
                 </div>
                 <div className="custom-checkbox">
                   <label htmlFor="batchSize">Sync Voucher Data: </label>
-                    <input
-                      type="checkbox"
-                      checked={vouchersChecked}
-                    />
+                  <input
+                    type="checkbox"
+                    checked={config.isSyncVoucher}
+                    onChange={(e) =>
+                      onChangeVal('isSyncVoucher', e.target.checked)
+                    }
+                  />
                 </div>
 
                 <div className="savebutton">
