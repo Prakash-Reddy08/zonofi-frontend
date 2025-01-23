@@ -4,9 +4,18 @@ import {
   EmptyView,
 } from '@zonofi/seller-design-system';
 import React from 'react';
-import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  Avatar,
+  SHARED_SVGS,
+  TableSkeleton,
+} from '@zonofi/shared';
 import { DrawerWrapper } from 'libs/communication/chats-stack/src/lib/chat-action-drawer/drawer-wrapper';
-import { DrawerWrapperNew } from '@zonofi/zo-components';
+import {
+  DrawerWrapperNew,
+  GetStatus,
+  GetString,
+} from '@zonofi/zo-components';
 import { CampaignActionType, CustomerData } from '@zonofi/seller-rtk-store';
 import { CampaignHeader } from '../sections/header';
 
@@ -22,7 +31,14 @@ interface SearchSelectCustomeersDrawerProps {
   ListInputItemOptions: any;
   TreeInputItemOptions: any;
   StringInputItemOptions: any;
-  getCustomerData: (customerList: CustomerData[]) => any[];
+  assignedCustomerIds?: string[];
+  getStatus: (status: number | undefined) => {
+    text: string;
+    bgColor: string;
+    fontColor: string;
+  };
+  onChange: (key: string, val: any) => void;
+  customersIds?: string[];
 }
 
 export const SearchSelectCustomersDrawer: React.FC<
@@ -39,8 +55,84 @@ export const SearchSelectCustomersDrawer: React.FC<
   ListInputItemOptions,
   TreeInputItemOptions,
   StringInputItemOptions,
-  getCustomerData,
+  assignedCustomerIds,
+  getStatus,
+  onChange,
+  customersIds,
 }) => {
+  const getCustomerData = (customerList: CustomerData[]) => {
+    return customerList?.map((item) => ({
+      firmName: {
+        title: (
+          <div className="campaign-customer-list-avatar-name">
+            <Avatar size={32} title={item.companyName} cfa={true} />
+            <div
+              style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+            >
+              <GetString
+                text={item.companyName || 'NA'}
+                fontColor="#32A7E8"
+                style={{ cursor: 'pointer' }}
+              />
+              <GetString
+                text={`${item.name} | ${item.phone ? item.phone.slice(3) : ''}`}
+                fontColor="#595959"
+                fontSize="12px"
+              />
+            </div>
+          </div>
+        ),
+        image: (
+          <img
+            src={
+              assignedCustomerIds?.includes(item.id)
+                ? SHARED_SVGS.ChechBoxGreySVG
+                : item?.isActive === 0
+                ? SHARED_SVGS.NeutralGrey
+                : customersIds?.includes(item.id)
+                ? SHARED_SVGS.CheckBoxBlueSVG
+                : SHARED_SVGS.UncheckedBox
+            }
+            width={'15px'}
+            height={'15px'}
+            style={{
+              paddingLeft: '4px',
+              paddingRight: '12px',
+              cursor:
+                assignedCustomerIds?.includes(item.id) || item?.isActive === 0
+                  ? 'default'
+                  : 'pointer',
+            }}
+            onClick={() => {
+              if (
+                !assignedCustomerIds?.includes(item.id) &&
+                item?.isActive === 1
+              ) {
+                customersIds?.some((id) => item.id === id)
+                  ? onChange(
+                      'customersIds',
+                      customersIds?.filter((x) => x !== item?.id)
+                    )
+                  : onChange('customersIds', [...customersIds, item?.id]);
+              }
+            }}
+          />
+        ),
+      },
+      status: (
+        <GetStatus
+          text={getStatus(item.isActive).text}
+          bgColor={getStatus(item.isActive).bgColor}
+          fontColor={getStatus(item.isActive).fontColor}
+        />
+      ),
+      city: item?.cityName || '-',
+      pincode: item?.postalCode || '-',
+    }));
+
+    return [];
+  };
+
   return (
     <DrawerWrapperNew
       width="auto"
@@ -107,7 +199,7 @@ export const SearchSelectCustomersDrawer: React.FC<
         </div>
 
         <AppliedSmartFilterView />
-        <div style={{ margin: '12px 16px', height: '90%'  }}>
+        <div style={{ margin: '12px 16px', height: '90%' }}>
           {customersListResponse?.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>
               <TableSkeleton columnCount={3} />

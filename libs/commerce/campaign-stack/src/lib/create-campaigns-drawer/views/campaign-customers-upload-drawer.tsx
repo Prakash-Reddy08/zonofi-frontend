@@ -2,7 +2,7 @@ import React from 'react';
 import { useCustomersUpload } from '../hooks/useCustomerUpload';
 import { DrawerWrapperNew, DualButton, GetString } from '@zonofi/zo-components';
 import { CampaignHeader } from '../sections/header';
-import { CampaignActionType } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, CampaignCustomer } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import {
@@ -25,13 +25,13 @@ interface CampaignCustomerUploadProps {
   onClose: () => void;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   campaignData: CampaignDataProps;
-  setParsedCustomerIds: React.Dispatch<React.SetStateAction<string[]>>
+  setParsedCustomerData: React.Dispatch<React.SetStateAction<CampaignCustomer[]>>
   setSelectedCampainId: React.Dispatch<React.SetStateAction<string>>
 }
 
 export const CampaignCustomerUploadDrawer: React.FC<
   CampaignCustomerUploadProps
-> = ({ open, onClose, setActionType, campaignData, setParsedCustomerIds,  setSelectedCampainId }) => {
+> = ({ open, onClose, setActionType, campaignData, setParsedCustomerData,  setSelectedCampainId }) => {
   const {
     parsedColumns,
     openFileSelector,
@@ -51,7 +51,7 @@ export const CampaignCustomerUploadDrawer: React.FC<
     onChange,
     selectedColumn,
     mapCustomers,
-  } = useCustomersUpload({ campaignData, setParsedCustomerIds, onClose, setSelectedCampainId });
+  } = useCustomersUpload({ campaignData, setParsedCustomerData, onClose, setSelectedCampainId });
   const textStyle = {
     color: theme.text.primary,
   };

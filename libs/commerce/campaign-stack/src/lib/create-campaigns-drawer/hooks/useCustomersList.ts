@@ -1,5 +1,6 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { customersList } from '../configs/customers';
+import { parsedCustomersList } from '../configs/parsedCustomers';
 import { SHARED_SVGS } from '@zonofi/shared';
 import {
   getAppliedFilters,
@@ -15,6 +16,7 @@ import {
   useLazyGetCustomerFilterQuery,
   TreeInputItemOptions,
   useLazyGetCustomerListQuery,
+  CampaignCustomer
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -24,13 +26,16 @@ interface CustomersListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   assignedCustomerIds?: string[];
+  assignedParsedCustomerIds?: string[];
+  parsedCustomerData: CampaignCustomer[];
 }
 
 export const useCustomersList = (props: CustomersListHookProps) => {
-  const { campaignData, onChange, assignedCustomerIds } = props;
+  const { campaignData, onChange, assignedCustomerIds, assignedParsedCustomerIds, parsedCustomerData } = props;
   const { customersIds } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
+
   const [sortBy, setSortBy] = useState('');
   const [customerFilter] = useLazyGetCustomerFilterQuery();
   const cfaView =
@@ -125,6 +130,65 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       }
     },
   };
+
+  const parsedCheckboxData = {
+    checkboxIcon: (() => {
+      if (!customersIds?.length) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+
+      const currentPageIds =
+      parsedCustomerData
+          ?.filter(
+            (x) => !assignedParsedCustomerIds?.includes(x?.inviteId)
+          )
+          ?.map((item) => item.inviteId) || [];
+
+      const currentPageSelectedCount = currentPageIds.filter((id) =>
+        customersIds.includes(id)
+      ).length;
+
+      if (currentPageSelectedCount === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+      if (currentPageSelectedCount === currentPageIds.length) {
+        return SHARED_SVGS.CheckBoxZonoBlue;
+      }
+      return SHARED_SVGS.Neutral;
+    })(),
+    handleCheckboxClick: () => {
+      const currentPageIds =
+      parsedCustomerData
+          ?.filter(
+            (x) => !assignedParsedCustomerIds?.includes(x?.inviteId)
+          )
+          ?.map((item) => item?.inviteId) || [];
+
+      if (currentPageIds?.every((id) => customersIds?.includes(id))) {
+        // Deselect only the customers from current page
+        const currentPageIds = parsedCustomerData?.filter(
+            (x) => !assignedParsedCustomerIds?.includes(x?.inviteId) 
+          )
+          ?.map((item) => item.inviteId);
+        const newSelectedIds = customersIds?.filter(
+          (id) => !currentPageIds?.includes(id)
+        );
+        onChange('customersIds', newSelectedIds);
+      } else {
+        // Add current page customers to existing selection
+        const currentPageIds =
+        parsedCustomerData
+            ?.filter(
+              (x) =>
+                !assignedParsedCustomerIds?.includes(x?.inviteId) 
+            )
+            ?.map((item) => item.inviteId) ?? [];
+        const newSelectedIds = [...(customersIds ?? []), ...currentPageIds];
+
+        onChange('customersIds', newSelectedIds);
+      }
+    },
+  }
 
   const statusCode: InputItem[] =
     appliedFilters?.listInputItem &&
@@ -337,6 +401,18 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     checkboxData
   );
 
+  const parsedColumns = useReactTableCell(
+    parsedCustomersList,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    parsedCheckboxData
+  );
+
+  
+
   const getCustomerList = () => {
     FetchCustomerList({
       workspaceId: workspace.id,
@@ -373,6 +449,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   return {
     columns,
+    parsedColumns,
     customersAdded,
     setCustomersAdded,
     customersListResponse,
