@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  codeToMaster,
   dispatch,
   getSelectedErpType,
   getSettingsPreference,
@@ -10,11 +9,9 @@ import {
   useAppSelector,
   useErpFileUploadMutation,
   useGetErpColumnMappingMutation,
-  useLazyGetErpSyncSettingsQuery,
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { boolean } from 'zod';
 
 export const Settings: React.FC = () => {
   const location = useLocation();
@@ -41,7 +38,7 @@ export const Settings: React.FC = () => {
     frequency: 1,
     folderPath: '',
     startDate: '',
-    voucherstartDate: '',
+    voucherStartDate: '',
     batchSize: '',
     isSyncMaster: true,
     isSyncVoucher: true,
@@ -72,7 +69,7 @@ export const Settings: React.FC = () => {
         ipAddress: config?.ipAddress,
         port: config?.port,
         startDate: config?.startDate,
-        voucherstartDate: config?.voucherstartDate,
+        voucherStartDate: config?.voucherStartDate,
         folderPath: config?.folderPath,
         syncType: config?.syncType,
         frequency: config?.frequency,
@@ -90,7 +87,7 @@ export const Settings: React.FC = () => {
           ipAddress: config?.ipAddress,
           port: config?.port,
           startDate: config?.startDate,
-          voucherstartDate: config?.voucherstartDate,
+          voucherStartDate: config?.voucherStartDate,
           folderPath: config?.folderPath,
           syncType: config?.syncType,
           frequency: config?.frequency,
@@ -151,7 +148,7 @@ export const Settings: React.FC = () => {
       ipAddress: getSettingsConfig?.ipAddress,
       port: getSettingsConfig?.port || '9000',
       startDate: getSettingsConfig?.startDate,
-      voucherstartDate: getSettingsConfig?.voucherstartDate,
+      voucherStartDate: getSettingsConfig?.voucherStartDate,
       syncType: getSettingsConfig?.syncType,
       frequency: getSettingsConfig?.frequency,
       folderPath: getSettingsConfig?.folderPath,
@@ -286,7 +283,7 @@ export const Settings: React.FC = () => {
           ipAddress: pref?.settings?.ipAddress,
           port: pref?.settings?.port || '9000',
           startDate: pref?.settings?.startDate,
-          voucherstartDate: pref?.settings?.VoucherstartDate,
+          voucherStartDate: pref?.settings?.voucherStartDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
           frequency: pref?.settings?.frequency,
@@ -415,11 +412,11 @@ export const Settings: React.FC = () => {
                         <label htmlFor="startDate">Voucher Start Date:</label>
                         <input
                           type="text"
-                          id="voucherstartDate"
+                          id="voucherStartDate"
                           placeholder="DD-MM-YYYY"
-                          value={config?.voucherstartDate}
+                          value={config?.voucherStartDate}
                           onChange={(e) =>
-                            onChangeVal('voucherstartDate', e.target.value)
+                            onChangeVal('voucherStartDate', e.target.value)
                           }
                         />
                       </div>
