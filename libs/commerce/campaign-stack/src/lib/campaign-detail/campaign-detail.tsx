@@ -343,7 +343,7 @@ export const CampaignDetail = () => {
                   selectedTab === 'Customers' &&
                   campaginDetails?.data?.status !== PublishStatus.NOT_PUBLISHED
                     ? {
-                        text: 'Resend Champaign',
+                        text: 'Resend Campaign',
                         onClick: () => {
                           onClickPublish(false, customersData?.selectedIds);
                           customersData?.setSelectedIds([]);

@@ -48,6 +48,7 @@ import _, { isEmpty } from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
 import { Avatar } from '@zonofi/chats-web';
 import { CustomerSegmentDrawer } from '@zonofi/seller-design-system';
+import { Chips } from '@zonofi/seller-components';
 
 export const ThreadSummary: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -66,7 +67,15 @@ export const ThreadSummary: React.FC = () => {
   const channel = useAppSelector(getCurrentChannel);
 
   const customerSegment = channel?.customerInfo?.customer_segment;
+  const updatedChipSegment = customerSegment?.map((each) => ({
+    text: each?.channelName,
+  }));
+ 
+
   const customerRoutes = channel?.customerInfo?.routes;
+  const updatedChipRoute=customerRoutes?.map((each) => ({
+    text: each?.channelName,
+  }));
   const channelId = useAppSelector(getCurrentChannelId);
   const customerIdObj = [{ id: channel?.customerId }];
   const customer = channel?.customerInfo;
@@ -394,23 +403,42 @@ export const ThreadSummary: React.FC = () => {
             flexDirection: 'column',
             alignItems: 'flex-start',
             gap: '4px',
+            fontFamily: 'Segoe UI',
             alignSelf: 'stretch',
             margin: 4,
           }}
         >
-          <span className="summary-route-header">segment</span>
-          <div style={{ display: 'flex' }}>
-            {customerSegment?.map((each) => (
-              <div className="summary-route-container">
-                <span className="summary-route-each">{each?.channelName}</span>
-              </div>
-            ))}
+          <span
+            className="summary-route-header"
+            style={{ fontFamily: 'Segoe UI' }}
+          >
+            segments
+          </span>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              maxHeight: 'calc(2 * 1.5em)',
+              overflow: 'hidden',
+            }}
+          >
+            <Chips tags={updatedChipSegment} />
             <button
               onClick={() => setSegmentDrawerType('assign')}
               className="summary-route-button"
             >
-              <span style={{ width: 12, height: 12 }}>+</span>
-              <p className="summary-route-add">Add</p>
+              <img
+                src={SHARED_SVGS?.AddCircleIcon}
+                alt="AddCircle"
+                width={12}
+                height={12}
+              />
+              <p
+                className="summary-route-add"
+                style={{ fontFamily: 'Segoe UI' }}
+              >
+                Add
+              </p>
             </button>
           </div>
         </div>
@@ -420,23 +448,35 @@ export const ThreadSummary: React.FC = () => {
             flexDirection: 'column',
             alignItems: 'flex-start',
             gap: '4px',
+            fontFamily: 'Segoe UI',
             alignSelf: 'stretch',
             margin: 4,
           }}
         >
-          <span className="summary-route-header">Routes</span>
-          <div style={{ display: 'flex' }}>
-            {customerRoutes?.map((each) => (
-              <div className="summary-route-container">
-                <span className="summary-route-each">{each?.channelName}</span>
-              </div>
-            ))}
+          <span
+            className="summary-route-header"
+            style={{ fontFamily: 'Segoe UI' }}
+          >
+            routes
+          </span>
+          <div>
+            <Chips tags={updatedChipRoute} />
             <button
               onClick={() => setSegmentDrawerType('assign')}
               className="summary-route-button"
             >
-              <span style={{ width: 12, height: 12 }}>+</span>
-              <p className="summary-route-add">Add</p>
+              <img
+                src={SHARED_SVGS?.AddCircleIcon}
+                alt="AddCircle"
+                width={12}
+                height={12}
+              />
+              <p
+                className="summary-route-add"
+                style={{ fontFamily: 'Segoe UI' }}
+              >
+                Add
+              </p>
             </button>
           </div>
         </div>
