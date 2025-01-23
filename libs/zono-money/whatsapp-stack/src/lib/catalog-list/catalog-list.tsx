@@ -105,7 +105,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                       ? item?.productImage
                       : SVGS.DefaultProduct
                   }
-                  alt="default-product"
+                  alt=""
                   className={`catalog-list-item${listView ? '-grid-' : '-'}img`}
                 />
                 {listView && (

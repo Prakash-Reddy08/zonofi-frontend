@@ -40,6 +40,7 @@ export const Settings: React.FC = () => {
     frequency: 1,
     folderPath: '',
     startDate: '',
+    batchSize: '',
   });
   const [isSaved, setIsSaved] = useState(false);
   const [isChanged, setChanged] = useState(false);
@@ -70,6 +71,7 @@ export const Settings: React.FC = () => {
         folderPath: config?.folderPath,
         syncType: config?.syncType,
         frequency: config?.frequency,
+        batchSize: config?.batchSize,
       })
     );
     // @ts-ignore
@@ -84,6 +86,7 @@ export const Settings: React.FC = () => {
           folderPath: config?.folderPath,
           syncType: config?.syncType,
           frequency: config?.frequency,
+          batchSize: config?.batchSize,
         },
       });
     });
@@ -141,32 +144,9 @@ export const Settings: React.FC = () => {
       syncType: getSettingsConfig?.syncType,
       frequency: getSettingsConfig?.frequency,
       folderPath: getSettingsConfig?.folderPath,
+      batchSize: getSettingsConfig?.batchSize?.toString(),
     });
-  }, [location?.pathname]);
-
-  useEffect(() => {
-    // @ts-ignore
-    window.electron?.getPreferences()?.then((pref) => {
-      console.log('Preferences Response:', pref);
-
-      setProductCustomerAlterId(
-        pref?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId] || null
-      );
-      setVouchersAlterId(pref?.VOUCHERS_ALTERID?.[workspaceId] || null);
-
-      dispatch(
-        updatePreferences({
-          ipAddress: pref?.settings?.ipAddress,
-          port: pref?.settings?.port || '9000',
-          startDate: pref?.settings?.startDate,
-          folderPath: pref?.settings?.folderPath,
-          syncType: pref?.settings?.syncType,
-          frequency: pref?.settings?.frequency,
-          voucherInterval: pref?.voucherInterval,
-        })
-      );
-    });
-  }, []);
+  }, [getSettingsConfig, location?.pathname]);
 
   // const handleCheckConfiguration = () => {
   //   erpSettings({
@@ -277,6 +257,30 @@ export const Settings: React.FC = () => {
   //   };
   //   fetchBatchDetails();
   // }, [workspaceId]);
+
+  useEffect(() => {
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
+
+      setProductCustomerAlterId(
+        pref?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId] || null
+      );
+      setVouchersAlterId(pref?.VOUCHERS_ALTERID?.[workspaceId] || null);
+
+      dispatch(
+        updatePreferences({
+          ipAddress: pref?.settings?.ipAddress,
+          port: pref?.settings?.port || '9000',
+          startDate: pref?.settings?.startDate,
+          folderPath: pref?.settings?.folderPath,
+          syncType: pref?.settings?.syncType,
+          frequency: pref?.settings?.frequency,
+          batchSize: pref?.settings?.batchSize,
+        })
+      );
+    });
+  }, [workspaceId]);
 
   return (
     <div className="settings">
@@ -470,6 +474,17 @@ export const Settings: React.FC = () => {
                       <option value="45">Every 45 Minutes</option>
                       <option value="60">Every 60 Minutes</option>
                     </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="batchSize">Batch Size:</label>
+                    <input
+                      type="number"
+                      id="batchSize"
+                      placeholder="Enter the batch size (Ex : 5000)"
+                      value={config?.batchSize}
+                      onChange={(e) => onChangeVal('batchSize', e.target.value)}
+                    />
                   </div>
 
                   <div className="savebutton">
