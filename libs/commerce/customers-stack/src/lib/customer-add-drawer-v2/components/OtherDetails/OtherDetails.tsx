@@ -42,6 +42,7 @@ import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import { number } from 'prop-types';
 import { CustomerDrawerCfaAccordionSection } from '../../customer-drawer-cfa-accordion-section';
 import CfaDivision from './CfaDivision';
+import { textTransform } from '@mui/system';
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
@@ -552,16 +553,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 />
               </div>
             </div>
-            <div style={{padding:'16px', paddingTop:'0px'}}>
-            <FormControlLabel
-              control={
-                <IOSSwitch
-                  checked={isSwitchOn}
-                  onChange={handleSwitchChange}
-                />
-              }
-              label="Shipping address is same as physical address"
-            />
+            <div style={{ padding: '16px', paddingTop: '0px' }}>
+              <FormControlLabel
+                control={
+                  <IOSSwitch
+                    checked={isSwitchOn}
+                    onChange={handleSwitchChange}
+                  />
+                }
+                label="Shipping address is same as physical address"
+              />
             </div>
             {!isSwitchOn && (
               <div className='shipping_address_sec'>
@@ -721,7 +722,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     value: formData.gst,
                     onChange: (e: { target: { value: string } }) =>
                       handleInputChange('gst', e.target.value),
+                    maxLength: 15,
+                    style: {
+                      textTransform: 'uppercase',
+                    }
                   }}
+                  endAdornment={
+                    <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
+                      {formData.gst?.length || 0}/15
+                    </span>
+                  }
                   name={''}
                 />
               </div>
@@ -751,7 +761,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       )}
       {selectedTab === 1 && (
         <div className="cfa_division">
-          <section>
+          <section style={{background:'none'}}>
             {/* <div>
               <input title='Search Cfa' placeholder='Search to add CFA' onChange={(e) => handleCfaSearch(e.target.value)} />
             </div>
@@ -783,10 +793,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           display: 'flex',
           justifyContent: 'space-around',
           zIndex: 100,
+          margin: 0,
+          width: '100%',
+          boxSizing: 'border-box',
         }}
       >
         <ZoButton className='font-semiBold'
-          style={{ width: '40%', marginLeft: 24, }}
+          style={{ width: '48%' }}
           label="Cancel"
           variant="secondaryDanger"
           size='medium'
@@ -798,7 +811,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
 
         <ZoButton className='font-semiBold'
-          style={{ width: '40%', marginRight: 24, }}
+          style={{ width: '48%' }}
           label="Add Customer"
           variant="primary"
           size="medium"

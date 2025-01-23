@@ -188,6 +188,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   value: formData.firmName,
                   onChange: (e: { target: { value: string } }) =>
                     handleInputChange('firmName', e.target.value),
+                  style: {
+                    textTransform: 'capitalize',
+                  },
                 }}
                 name={''}
               />
@@ -204,10 +207,13 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 inputFieldProps={{
-                  name: 'firmName',
-                  value: formData.firmName,
+                  name: 'name',
+                  value: formData.name,
                   onChange: (e: { target: { value: string } }) =>
-                    handleInputChange('firmName', e.target.value),
+                    handleInputChange('name', e.target.value),
+                  style: {
+                    textTransform: 'capitalize',
+                  },
                 }}
                 name={''}
               />
@@ -293,6 +299,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   onChange: (e: { target: { value: string } }) =>
                     handleInputChange('code', e.target.value),
                   maxLength: 10,
+                  style: {
+                    textTransform: 'uppercase',
+                  },
                 }}
                 required={true}
                 onFocus={() => setIsFocused(true)}
@@ -360,21 +369,14 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             display: 'flex',
             justifyContent: 'space-around',
             zIndex: 10,
+            margin: 0,
+            width: '100%',
+            boxSizing: 'border-box',
           }}
         >
-          {/* <button
-            style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
-            type="button"
-            className="cancel-button"
-            onClick={onCancel}
-          >
-            <X size={18} color="#DD360C" />
-            Cancel
-          </button> */}
-
           <ZoButton
             className="font-semiBold"
-            style={{ width: '40%', marginLeft: 24 }}
+            style={{ width: '48%' }}
             label="Cancel"
             variant="secondaryDanger"
             size="medium"
@@ -384,28 +386,15 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             onClick={onCancel}
           />
 
-          {/* <button
-            style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
-            type="submit"
-            className="submit-button"
-            disabled={isLoading}
-          >
-            <Check size={18} />
-            {isLoading
-              ? 'Adding...'
-              : isEdit
-                ? 'Update Product'
-                : 'Add Product'}
-          </button> */}
           <ZoButton
             className="font-semiBold"
-            style={{ width: '40%', marginRight: 24 }}
+            style={{ width: '48%' }}
             label={
               isLoading
                 ? 'Adding...'
                 : isEdit
-                ? 'Update Customer'
-                : 'Add Customer'
+                  ? 'Update Customer'
+                  : 'Add Customer'
             }
             variant="primary"
             size="medium"

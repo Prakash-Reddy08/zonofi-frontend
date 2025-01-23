@@ -3,6 +3,7 @@ import {
   Box,
   TextField,
   InputAdornment,
+  Button,
   Checkbox,
   Avatar,
   Typography,
@@ -12,12 +13,57 @@ import {
   ListItemText,
   ListItemSecondaryAction,
   IconButton,
+  Collapse,
+  Switch,
+  FormControlLabel,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
-import MapIcon from "@mui/icons-material/Map";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import { SVGS } from "@zonofi/commerce-design-system";
+import { SHARED_SVGS } from '@zonofi/shared';
+import { styled } from "@mui/system";
+
+const IOSSwitch = styled(Switch)(({ theme }) => ({
+  width: 42,
+  height: 26,
+  padding: 0,
+  "& .MuiSwitch-switchBase": {
+    padding: 0,
+    margin: 2,
+    transitionDuration: "300ms",
+    "&.Mui-checked": {
+      transform: "translateX(16px)",
+      color: "#fff",
+      "& + .MuiSwitch-track": {
+        backgroundColor: theme.palette.mode === "dark" ? "#2ECA45" : "#65C466",
+        opacity: 1,
+        border: 0,
+      },
+    },
+  },
+  "& .MuiSwitch-thumb": {
+    boxSizing: "border-box",
+    width: 22,
+    height: 22,
+  },
+  "& .MuiSwitch-track": {
+    borderRadius: 26 / 2,
+    backgroundColor: theme.palette.mode === "dark" ? "#39393D" : "#E9E9EA",
+    opacity: 1,
+    // transition: theme.transitions.create(["background-color"], {
+    //   duration: 500,
+    // }),
+  },
+}));
 
 const CfaDivision = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [expandedSupplier, setExpandedSupplier] = useState<number | null>(null);
+  const [selectedDivisions, setSelectedDivisions] = useState<{ [key: number]: string[] }>({});
+  const [activeFilter, setActiveFilter] = useState("all"); // "all", "unlocked", "locked"
+  const [selectedSuppliers, setSelectedSuppliers] = useState<number>(0);
+  const [isSwitchEnabled, setIsSwitchEnabled] = useState<boolean>(true);
 
   // Sample data
   const suppliers = [
@@ -25,85 +71,447 @@ const CfaDivision = () => {
       id: 1,
       name: "Hyderabad Malakpet 3833",
       mobile: "+91 6782349160",
-      backgroundColor: "#FFEB3B", // yellow
+      backgroundColor: "#F9D5FE",
+      isLocked: true,
+      divisions: ["Beauty", "Masala", "Healthcare", "Interiors", "Electronics", "Clothing", "Foods", "Chocolates", "Cars", "Bikes", "Accessories", "Appliences", "Musics", "Utensils", "Spacies", "Dry fruits", "Vegetables"],
     },
     {
       id: 2,
       name: "Hyderabad Dilsukhnagar 2022",
       mobile: "+91 7893541123",
-      backgroundColor: "#4CAF50", // green
+      backgroundColor: "#FDF7BC",
+      isLocked: false,
+      divisions: ["Masala", "Healthcare", "Electronics", "Clothing", "Foods", "Chocolates", "Cars", "Bikes", "Healthcare", "Interiors", "Dry fruits", "Vegetables"],
     },
     {
       id: 3,
-      name: "Hyderabad Ammerpet 4034",
+      name: "Hyderabad Ameerpet 4034",
       mobile: "+91 9876543210",
-      backgroundColor: "#2196F3", // blue
+      backgroundColor: "#FFE1D9",
+      isLocked: true,
+      divisions: ["Accessories", "Appliences", "Musics", "Utensils", "Spacies", "Dry fruits", "Vegetables", "Healthcare", "Interiors", "Electronics"],
+    },
+    {
+      id: 4,
+      name: "Hyderabad Kukatpally 6887",
+      mobile: "+91 9876543210",
+      backgroundColor: "#E5EFFF",
+      isLocked: true,
+      divisions: ["Foods", "Chocolates", "Cars", "Bikes", "Accessories", "Appliances", "Music", "Dry fruits", "Vegetables"],
+    },
+    {
+      id: 5,
+      name: "Hyderabad Gachibowli 5423",
+      mobile: "+91 9876543210",
+      backgroundColor: "#FEE2BE",
+      isLocked: false,
+      divisions: ["Dry fruits", "Vegetables", "Utensils", "Spices", "Dry Fruits", "Vegetables", "Cars", "Bikes"],
+    },
+    {
+      id: 6,
+      name: "Hyderabad Secunderabad 6623",
+      mobile: "+91 9876546650",
+      backgroundColor: "#F9D5FE",
+      isLocked: false,
+      divisions: ["Accessories", "Appliences", "Musics", "Dry fruits", "Vegetables", "Utensils", "Spices", "Dry Fruits", "Vegetables", "Cars", "Bikes"],
+    },
+    {
+      id: 7,
+      name: "Hyderabad Madhapur 7723",
+      mobile: "+91 9876544440",
+      backgroundColor: "#FDF7BC",
+      isLocked: false,
+      divisions: ["Dry fruits", "Vegetables", "Utensils", "Spices", "Dry Fruits", "Vegetables", "Cars", "Bikes", "Accessories", "Appliences", "Musics"],
     },
   ];
 
+  // Handle toggle of IOSSwitch
+  const handleSwitchToggle = () => {
+    setIsSwitchEnabled((prev) => !prev);
+    if (!isSwitchEnabled) {
+      setSelectedSuppliers(0);
+    }
+  };
+
+  // Handle checkbox selection
+  const handleSupplierSelect = (isSelected: boolean) => {
+    setSelectedSuppliers((prevCount) => (isSelected ? prevCount + 1 : prevCount - 1));
+  };
+
+  // Filter suppliers based on the active filter
+  const filteredSuppliers = suppliers.filter((supplier) => {
+    if (activeFilter === "all") return true;
+    if (activeFilter === "unlocked") return !supplier.isLocked;
+    if (activeFilter === "locked") return supplier.isLocked;
+    return true;
+  });
+
   // Filter suppliers based on the search term
-  const filteredSuppliers = suppliers.filter((supplier) =>
+  const searchFilteredSuppliers = filteredSuppliers.filter((supplier) =>
     supplier.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  // Count suppliers based on the filter
+  const allCount = suppliers.length;
+  const unlockedCount = suppliers.filter((supplier) => !supplier.isLocked).length;
+  const lockedCount = suppliers.filter((supplier) => supplier.isLocked).length;
+
+  // Handle toggle for dropdown
+  const handleToggle = (id: number) => {
+    setExpandedSupplier(expandedSupplier === id ? null : id);
+  };
+
+  // Handle division selection
+  const handleDivisionClick = (supplierId: number, division: string) => {
+    setSelectedDivisions((prevState) => {
+      const supplierSelections = prevState[supplierId] || [];
+      const isSelected = supplierSelections.includes(division);
+
+      const updatedSelections = isSelected
+        ? supplierSelections.filter((item) => item !== division) // Remove if selected
+        : [...supplierSelections, division]; // Add if not selected
+
+      return {
+        ...prevState,
+        [supplierId]: updatedSelections,
+      };
+    });
+  };
+
+  const handleSelectAllClick = (supplierId: number, allDivisions: string[]) => {
+    setSelectedDivisions((prevState) => {
+      const supplierSelections = prevState[supplierId] || [];
+      const allSelected = allDivisions.every((division) =>
+        supplierSelections.includes(division)
+      );
+
+      return {
+        ...prevState,
+        [supplierId]: allSelected ? [] : allDivisions,
+      };
+    });
+  };
+
+  // Clear selections
+  const clearSelections = (supplierId: number) => {
+    setSelectedDivisions((prevState) => ({
+      ...prevState,
+      [supplierId]: [],
+    }));
+  };
+
+  const handleCheckboxClick = (supplierId: number, allDivisions: string[]) => {
+    // Expand the dropdown if not already expanded
+    if (expandedSupplier !== supplierId) {
+      setExpandedSupplier(supplierId);
+    }
+
+    setSelectedDivisions((prev) => {
+      const supplierSelections = prev[supplierId] || [];
+      const allSelected = allDivisions.every((division) =>
+        supplierSelections.includes(division)
+      );
+
+      return {
+        ...prev,
+        [supplierId]: allSelected ? [] : allDivisions, // Toggle select all or deselect all
+      };
+    });
+  };
+
   return (
-    <Box sx={{ p: 2, width: 400 }}>
-      {/* Search Input */}
-      <TextField
-        variant="outlined"
-        fullWidth
-        placeholder="Search..."
-        onChange={(e) => setSearchTerm(e.target.value)}
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              <SearchIcon />
-            </InputAdornment>
-          ),
-        }}
-      />
+    <div id="cfa_division">
+      <Box sx={{ display: "flex", gap: "8px", pb: 2, bgcolor: 'rgb(236, 242, 247)' }}>
+        <Button
+          onClick={() => setActiveFilter("all")}
+          sx={{
+            bgcolor: activeFilter === "all" ? "#CEEAF9" : "#FFFFFF",
+            border: `1px solid ${activeFilter === "all" ? "#32A7E8" : "#D9D9D9"}`,
+            fontSize: "12px",
+            color: activeFilter === "all" ? "#000000" : "#454545",
+            textTransform: "capitalize",
+            borderRadius: "50px",
+            padding: "4px 12px",
+            lineHeight: "20px",
+            "&:hover": {
+              bgcolor: "#CEEAF9",
+              borderColor: "#32A7E8",
+            },
+          }}
+        >
+          All ({allCount})
+        </Button>
+        <Button
+          onClick={() => setActiveFilter("unlocked")}
+          sx={{
+            bgcolor: activeFilter === "unlocked" ? "#CEEAF9" : "#FFFFFF",
+            border: `1px solid ${activeFilter === "unlocked" ? "#32A7E8" : "#D9D9D9"}`,
+            fontSize: "12px",
+            color: activeFilter === "unlocked" ? "#000000" : "#454545",
+            textTransform: "capitalize",
+            borderRadius: "50px",
+            padding: "4px 12px",
+            lineHeight: "20px",
+            "&:hover": {
+              bgcolor: "#CEEAF9",
+              borderColor: "#32A7E8",
+            },
+          }}
+        >
+          Unlocked ({unlockedCount})
+        </Button>
+        <Button
+          onClick={() => setActiveFilter("locked")}
+          sx={{
+            bgcolor: activeFilter === "locked" ? "#CEEAF9" : "#FFFFFF",
+            border: `1px solid ${activeFilter === "locked" ? "#32A7E8" : "#D9D9D9"}`,
+            fontSize: "12px",
+            color: activeFilter === "locked" ? "#000000" : "#454545",
+            textTransform: "capitalize",
+            borderRadius: "50px",
+            padding: "4px 12px",
+            lineHeight: "20px",
+            "&:hover": {
+              bgcolor: "#CEEAF9",
+              borderColor: "#32A7E8",
+            },
+          }}
+        >
+          Locked ({lockedCount})
+        </Button>
 
-      {/* Supplier List */}
-      <List>
-        {filteredSuppliers.map((supplier) => (
-          <ListItem
-            key={supplier.id}
-            sx={{ alignItems: "flex-start", mb: 1, borderBottom: "1px solid #ddd" }}
-          >
-            {/* Checkbox */}
-            <Checkbox edge="start" />
+        <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
+          <FormControlLabel
+            control={<IOSSwitch checked={isSwitchEnabled} onChange={handleSwitchToggle} />}
+            label={isSwitchEnabled ? `${selectedSuppliers} Selected` : "None Selected"}
+          />
+        </Box>
+      </Box>
 
-            {/* Avatar */}
-            <ListItemAvatar>
-              <Avatar sx={{ bgcolor: supplier.backgroundColor }}>
-                <MapIcon />
-              </Avatar>
-            </ListItemAvatar>
+      {isSwitchEnabled && (
+        <Box sx={{ p: 2, width: "100%", boxSizing: "border-box", background:'#ffffff', borderRadius:'8px' }}>
+          {/* Search Input */}
+          <TextField
+            variant="outlined"
+            fullWidth
+            placeholder="Search"
+            onChange={(e) => setSearchTerm(e.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            }}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                height: "36px",
+                fontFamily: "'Segoe UI', sans-serif",
+                fontSize: "14px",
+                borderColor: "#d9d9d9",
+              },
+              "& .MuiOutlinedInput-notchedOutline": {
+                borderColor: "#d9d9d9",
+              },
+              "&:hover .MuiOutlinedInput-notchedOutline": {
+                borderColor: "#b3b3b3",
+              },
+              "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                borderColor: "#32A7E8",
+              },
+            }}
+          />
 
-            {/* Supplier Details */}
-            <ListItemText
-              primary={
-                <Typography variant="subtitle1" fontWeight="bold">
-                  {supplier.name}
-                </Typography>
-              }
-              secondary={
-                <Typography variant="body2" color="text.secondary">
-                  {supplier.mobile}
-                </Typography>
-              }
-            />
+          {/* Supplier List */}
+          <List>
+            {searchFilteredSuppliers.map((supplier) => (
+              <div key={supplier.id}>
+                <ListItem
+                  sx={{
+                    alignItems: "center",
+                    mb: 1,
+                    border: "1px solid #d9d9d9",
+                    borderRadius: "6px",
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                    paddingBottom: '12px',
+                  }}
+                >
+                  <div className="listitems_data">
+                    <Checkbox
+                      edge="start"
+                      checked={
+                        selectedDivisions[supplier.id]?.length === supplier.divisions.length
+                      }
+                      indeterminate={
+                        selectedDivisions[supplier.id]?.length > 0 &&
+                        selectedDivisions[supplier.id]?.length < supplier.divisions.length
+                      }
+                      onChange={() => handleCheckboxClick(supplier.id, supplier.divisions)}
+                      sx={{
+                        color: "#CCCCCC", // Border color for unchecked state
+                        "&.MuiCheckbox-indeterminate": {
+                          color: "#32A7E8", // Custom background color for indeterminate
+                        },
+                        "&.Mui-checked": {
+                          color: "#32A7E8", // Background color for checked state
+                        },
+                        "&.MuiCheckbox-root": {
+                          borderRadius: "6px", // Apply border radius
+                        },
+                      }}
+                    />
 
-            {/* Optional actions */}
-            <ListItemSecondaryAction>
-              <IconButton>
-                <MapIcon />
-              </IconButton>
-            </ListItemSecondaryAction>
-          </ListItem>
-        ))}
-      </List>
-    </Box>
+                    {/* Avatar */}
+                    <ListItemAvatar>
+                      <Avatar sx={{ bgcolor: supplier.backgroundColor }}>
+                        <img src={SVGS.Map} width={18} />
+                      </Avatar>
+                    </ListItemAvatar>
+
+                    {/* Supplier Details */}
+                    <ListItemText
+                      primary={
+                        <Typography variant="subtitle1" fontWeight="bold">
+                          <span className="title">
+                            {supplier.name}
+                          </span>
+                          <span title={supplier.isLocked ? 'Locked' : 'Unlocked'}>
+                            <span className='icon' style={{ marginLeft: '8px' }}>
+                              {supplier.isLocked ? (
+                                <span className="locked">
+                                  <img src={SHARED_SVGS.LockIconNew} />
+                                  Locked
+                                </span>
+                              ) : (
+                                <span className="unlocked">
+                                  <img src={SHARED_SVGS.UnLockIconNew} />
+                                  Unlocked
+                                </span>
+                              )}
+                            </span>
+                          </span>
+                        </Typography>
+                      }
+                      secondary={
+                        <Typography variant="body2" color="text.secondary">
+                          <span className="mobile">{supplier.mobile}</span>
+                          <span className="pointer">•</span>
+                          <span className="divisionnumber">
+                            {supplier.divisions.length} Divisions
+                          </span>
+                        </Typography>
+                      }
+                    />
+
+
+                    {/* Dropdown Icon */}
+                    <ListItemSecondaryAction>
+                      <IconButton onClick={() => handleToggle(supplier.id)}>
+                        {expandedSupplier === supplier.id ? (
+                          <ExpandLessIcon />
+                        ) : (
+                          <ExpandMoreIcon />
+                        )}
+                      </IconButton>
+                    </ListItemSecondaryAction>
+                  </div>
+
+                  {/* Division Data */}
+                  <Collapse
+                    in={expandedSupplier === supplier.id}
+                    timeout="auto"
+                    unmountOnExit
+                    sx={{
+                      "& .division_head_sec": {
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        padding: "0px",
+                        paddingBottom: '12px',
+                      },
+                      "& .supplier_division_sec": {
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: '8px',
+                      },
+                      "& .division_items": {
+                        display: "inline-block",
+                        padding: "4px 8px",
+                        border: "1px solid #d9d9d9",
+                        borderRadius: "50px",
+                        backgroundColor: "#fff",
+                        cursor: 'pointer',
+                        "&.selected": {
+                          backgroundColor: "#CEEAF9",
+                          color: "#000",
+                          border: "1px solid #32A7E8",
+                        },
+                      },
+                    }}
+                  >
+                    <div className="division_head_sec">
+                      <span className="select-division-title">
+                        Select Divisions ({selectedDivisions[supplier.id]?.length || 0}/
+                        {supplier.divisions.length})
+                      </span>
+                      {selectedDivisions[supplier.id]?.length > 0 && (
+                        <span
+                          className="clear_division"
+                          onClick={() => clearSelections(supplier.id)}
+                          style={{ cursor: "pointer", color: "#DD360C" }}
+                        >
+                          Clear Selection
+                        </span>
+                      )}
+                    </div>
+                    <div className="supplier_division_sec" style={{ paddingLeft: 0 }}>
+                      <div
+                        className={`division_items ${selectedDivisions[supplier.id]?.length ===
+                          supplier.divisions.length
+                          ? "selected"
+                          : ""
+                          }`}
+                        onClick={() =>
+                          handleSelectAllClick(supplier.id, supplier.divisions)
+                        }
+                        style={{
+                          cursor: "pointer",
+                        }}
+                      >
+                        Select All
+                      </div>
+                      {supplier.divisions.map((division, index) => {
+                        const isSelected =
+                          selectedDivisions[supplier.id]?.includes(division) || false;
+
+                        return (
+                          <div
+                            key={index}
+                            className={`division_items ${isSelected ? "selected" : ""}`}
+                            onClick={() => handleDivisionClick(supplier.id, division)}
+                          >
+                            <span className="item">{division}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </Collapse>
+                </ListItem>
+
+
+              </div>
+            ))}
+          </List>
+        </Box>
+      )}
+      {!isSwitchEnabled && (
+        <Box sx={{ textAlign: "center", mt: 2 }}>
+          <Typography variant="body1">No suppliers available.</Typography>
+        </Box>
+      )}
+    </div>
   );
 };
 
