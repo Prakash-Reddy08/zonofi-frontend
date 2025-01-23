@@ -22,12 +22,12 @@ export const useReorderScreen = () => {
       workspaceId: seller?.workspaceId,
       orderId: Number(orderId),
       body: {
-        includeInvoice: true,
-        includeTax: true,
-        includeCustomer: true,
-        includePromotions: true,
+        includeInvoice: false,
+        includeTax: false,
+        includeCustomer: false,
+        includePromotions: false,
         customerId: inviteId,
-        includePromotionData: true,
+        includePromotionData: false,
       },
     });
   }, [inviteId, orderId, seller]);
