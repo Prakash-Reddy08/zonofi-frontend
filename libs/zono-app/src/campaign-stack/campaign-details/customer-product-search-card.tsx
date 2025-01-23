@@ -51,9 +51,9 @@ export const CustomerProductSearchCard: React.FC<
         <View
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.mT16,
-            globalStyles.mH16,
-            globalStyles.mB8,
+            globalStyles.pT16,
+            globalStyles.pH16,
+            globalStyles.pB8,
           ]}
         >
           <ShimmerView
