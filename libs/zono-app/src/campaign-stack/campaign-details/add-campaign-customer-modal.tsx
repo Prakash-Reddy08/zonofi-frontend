@@ -1,5 +1,5 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Ref, forwardRef } from 'react';
+import { Ref, forwardRef, useState } from 'react';
 import { EmptyStateView, ModalWrapper } from '../../common';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
@@ -17,6 +17,20 @@ export const AddCampaignCustomerModal = forwardRef(
     const { closeModal } = props;
     const { customerList, loading, paginatedLoading, handleEndReached } =
       useCustomerList();
+
+    const [selectedCustomerIds, setSelectedCustomerIds] = useState<string[]>(
+      []
+    );
+
+    const onCustomerPress = (id: string) => {
+      setSelectedCustomerIds((prevSelectedIds) => {
+        if (prevSelectedIds.includes(id)) {
+          return prevSelectedIds.filter((customerId) => customerId !== id);
+        } else {
+          return [...prevSelectedIds, id];
+        }
+      });
+    };
 
     const renderContent = () => {
       return (
@@ -42,12 +56,11 @@ export const AddCampaignCustomerModal = forwardRef(
                   item={item}
                   index={index}
                   datalength={customerList?.length}
-                  onCustomerPress={(id: string) => {
-                    // dispatch(updatedBuyerSelectedIds(id))
-                  }}
+                  onCustomerPress={onCustomerPress}
                   showSelection
                   needTopRadius
                   isDisabled
+                  localSelectedIds={selectedCustomerIds}
                 />
               )}
               showsVerticalScrollIndicator={false}

@@ -35,6 +35,7 @@ export const useCustomerList = () => {
         customerCode: customer?.distributorCode || '',
         email: customer?.email || '',
         status: customer?.status || '',
+        isActive: customer?.isActive === 1 ? true : false,
       },
     }));
 
@@ -66,17 +67,15 @@ export const useCustomerList = () => {
           return transformCustomerData(
             fetchCustomersResponse.data?.customers as CustomerData[]
           );
+        } else if (currentPageNo !== lastPageNo) {
+          return [
+            ...prevData,
+            ...transformCustomerData(
+              fetchCustomersResponse.data?.customers as CustomerData[]
+            ),
+          ];
         } else {
-          if (currentPageNo !== lastPageNo) {
-            return [
-              ...prevData,
-              ...transformCustomerData(
-                fetchCustomersResponse.data?.customers as CustomerData[]
-              ),
-            ];
-          } else {
-            return prevData;
-          }
+          return prevData;
         }
       });
       setLastPageNo(currentPageNo);
@@ -94,13 +93,21 @@ export const useCustomerList = () => {
   const handleEndReached = () => {
     if (
       !endReachedRef.current &&
+      !config.loading &&
+      !config.paginatedLoading &&
       !isEmpty(fetchCustomersResponse?.data?.customers)
     ) {
       nextPage();
-    } else {
+    } else if (isEmpty(fetchCustomersResponse?.data?.customers)) {
       endReachedRef.current = true;
     }
   };
+
+  useEffect(() => {
+    if (!fetchCustomersResponse.isFetching) {
+      endReachedRef.current = false;
+    }
+  }, [fetchCustomersResponse.isFetching]);
 
   return {
     customerList,

@@ -15,6 +15,7 @@ import LottieView from 'lottie-react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Divider, Text } from '../../common';
 import { CampaignaCustomerStatus } from '../../types';
+import Icon from 'react-native-easy-icon';
 
 interface CustomerItemView {
   item: AllContactsData;
@@ -28,6 +29,7 @@ interface CustomerItemView {
   loading?: boolean;
   selectedCustomer?: string;
   needTopRadius?: boolean;
+  localSelectedIds?: (string | number)[];
 }
 
 export const CustomerItemView: React.FC<CustomerItemView> = ({
@@ -42,6 +44,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   loading = false,
   selectedCustomer,
   needTopRadius = false,
+  localSelectedIds=[]
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
@@ -125,7 +128,9 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   return (
     <View>
       <TouchableOpacity
-        disabled={isDisabled && isSelected}
+        disabled={
+          isDisabled && (isSelected || !customerDetails?.isActive)
+        }
         activeOpacity={0.8}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -134,7 +139,12 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           globalStyles.pH6,
           needTopRadius && index === 0 && globalStyles.borderRdTop12,
           index === datalength - 1 && globalStyles.borderRdBottom12,
-          { backgroundColor: colors['lightTheme'].white },
+          {
+            backgroundColor:
+              isDisabled && (isSelected || !customerDetails?.isActive)
+                ? colors['lightTheme'].snowColor
+                : colors['lightTheme'].white,
+          },
           containerStyle,
         ]}
         onPress={() => onCustomerPress?.(item?.id)}
@@ -150,14 +160,21 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
             <Avatar profileUrl="" title={customerDetails?.name} size={38} />
           )}
           <View>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {customerDetails?.name}
-            </Text>
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  { color: colors['lightTheme'].black },
+                ]}
+              >
+                {customerDetails?.name}
+              </Text>
+              {!customerDetails?.isActive && (
+                <View style={[globalStyles.mL5]}>
+                  <SVGS.LockIcon width={12} height={12} />
+                </View>
+              )}
+            </View>
             <Text
               style={[
                 globalStyles.ttHovesRegular12,
@@ -170,9 +187,39 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
         </View>
         {showSelection && (
           <View style={[globalStyles.mR10]}>
-            {isSelected ? <SVGS.SelectedCheck /> : <SVGS.UnselectedCheck />}
+            {!customerDetails?.isActive ? (
+              <Icon
+                type={'antdesign'}
+                name={'minuscircle'}
+                color={colors['lightTheme'].ashGray}
+                size={18}
+                style={[globalStyles.mR2]}
+              />
+            ) : isDisabled && isSelected ? (
+              <Icon
+                type={'material'}
+                name={'check-circle'}
+                color={colors['lightTheme'].ashGray}
+                size={22}
+              />
+            ) : isSelected ? (
+              <Icon
+                type={'material'}
+                name={'check-circle'}
+                color={colors['lightTheme'].brandiesBlue}
+                size={22}
+              />
+            ) : (
+              <Icon
+                type={'material'}
+                name={'radio-button-unchecked'}
+                color={colors['lightTheme'].ashGray}
+                size={22}
+              />
+            )}
           </View>
         )}
+
         {showStatus && (
           <View style={[globalStyles.mR10]}>
             {messageSentStatus(String(customerDetails?.status))}

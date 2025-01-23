@@ -104,6 +104,7 @@ export const useCampaignCustomer = ({
             companyName: firmName || '',
             status: isPublished ? mapStatusValue(metric) : '',
             customerCode: customerCode || '',
+            isActive: true,
           },
         };
       });
