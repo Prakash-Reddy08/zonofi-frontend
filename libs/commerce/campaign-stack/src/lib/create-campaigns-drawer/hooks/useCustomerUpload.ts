@@ -186,6 +186,7 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
       props?.setParsedCustomerData(
         campaignCustomersResponse?.data?.data?.customers ?? []
       );
+
       props?.onClose();
     }
   }, [campaignCustomersResponse]);
