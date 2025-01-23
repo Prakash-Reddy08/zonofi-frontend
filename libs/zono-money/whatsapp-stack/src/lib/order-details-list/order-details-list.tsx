@@ -52,7 +52,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     setQuantityMap,
     openProductDetails,
     hidePrice,
-  } = useOrderDetailsList(orderDetails, isCart, showImage);
+  } = useOrderDetailsList(orderDetails, isCart, showImage, showPrice);
   const showPrices = useMemo(
     () =>
       [

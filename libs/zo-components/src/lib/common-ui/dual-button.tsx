@@ -142,6 +142,7 @@ export const DualButton = (props: DualButtonProps) => {
           }}
           disabled={secondary.disabled}
         >
+          {secondary.icon && secondary.icon}
           {secondary.text}
         </Button>
       )}

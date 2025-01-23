@@ -50,6 +50,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   const showEmptyState =
     data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
 
+
+  const [isFileError, setIsFileError] = useState<boolean>(false);
+
   const [mediaItems] = useState<MediaItem[]>([
     {
       id: '1',
@@ -358,6 +361,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         sequenceNo: reuploadSequenceNo,
       });
     }
+    if (getPresignedUrlRespnse?.isError) {
+      setIsFileError(true);
+    }
   }, [getPresignedUrlRespnse]);
 
   const emptyStateRender = () => {
@@ -397,6 +403,16 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button> */}
             </div>
           )}
+          {isFileError &&
+            <p
+              className='primary-font-regular'
+              style={{
+                color: 'red',
+                fontSize: '12px'
+              }}
+            ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
+
+          }
         </div>
       </div>
     );
@@ -523,6 +539,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           style={{
             display: 'flex',
             justifyContent: 'flex-end',
+            alignItems: 'center',
+            flexDirection: 'column',
             width: '100%',
             position: 'relative',
             marginTop: '10px',
@@ -556,6 +574,16 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button>
             </div>
           )}
+          {isFileError &&
+            <p
+              className='primary-font-regular'
+              style={{
+                color: 'red',
+                fontSize: '12px'
+              }}
+            ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
+
+          }
         </div>
       </div>
     );

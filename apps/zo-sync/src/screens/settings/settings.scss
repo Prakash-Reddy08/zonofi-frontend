@@ -295,3 +295,35 @@ input[type='number']::-webkit-outer-spin-button {
 input[type='number'] {
   -moz-appearance: textfield;
 }
+
+/* Container for the checkboxes */
+.custom-checkbox-container {
+  display: flex;
+  gap: 20px; /* Adjust the gap between checkboxes */
+  align-items: center; /* Aligns items vertically in the center */
+}
+
+/* Custom checkbox styles */
+.custom-checkbox {
+  display: flex;
+  align-items: center;
+}
+
+.custom-checkbox input[type="checkbox"] {
+  margin-right: 8px; /* Spacing between checkbox and label */
+  width: 18px;
+  height: 18px;
+  accent-color: #4481b4; /* Custom checkbox color */
+  cursor: pointer;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Label styling */
+.custom-checkbox label {
+  font-size: 16px;
+  color: #333;
+  cursor: pointer;
+}
+

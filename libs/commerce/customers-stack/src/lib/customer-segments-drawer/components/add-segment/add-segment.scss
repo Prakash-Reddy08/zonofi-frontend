@@ -25,6 +25,10 @@
     cursor: pointer;
     color: #32a7e8;
     font-size: 12px;
+    &.disabled {
+      color: #999;
+      cursor: not-allowed;
+    }
   }
   .cancel {
     cursor: pointer;
