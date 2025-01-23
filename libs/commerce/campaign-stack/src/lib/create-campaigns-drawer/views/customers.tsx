@@ -24,6 +24,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers';
+import { SearchSelectCustomersDrawer } from './search-select-customers-drawer';
 
 interface CustomersListProps {
   campaignData: CampaignDataProps;
@@ -45,6 +46,14 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     getStatus,
     setPageNo,
     setPageSize,
+    onClose,
+    onOpen,
+    openCustomersDrawer,
+    setOpenCustomersDrawer,
+    searchAndSelectCustomersClick,
+    uploadFileClick,
+    dropdownOpen,
+    setDropdownOpen
   } = useCustomersList({ campaignData, onChange, assignedCustomerIds });
 
   React.useEffect(() => {
@@ -67,9 +76,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                   style={{ cursor: 'pointer' }}
                 />
                 <GetString
-                  text={`${item.name} | ${
-                    item.phone ? item.phone.slice(3) : ''
-                  }`}
+                  text={`${item.name} | ${item.phone ? item.phone.slice(3) : ''
+                    }`}
                   fontColor="#595959"
                   fontSize="12px"
                 />
@@ -106,9 +114,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 ) {
                   customersIds?.some((id) => item.id === id)
                     ? onChange(
-                        'customersIds',
-                        customersIds?.filter((x) => x !== item?.id)
-                      )
+                      'customersIds',
+                      customersIds?.filter((x) => x !== item?.id)
+                    )
                     : onChange('customersIds', [...customersIds, item?.id]);
                 }
               }}
@@ -129,70 +137,117 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     return [];
   };
   return (
-    <div className="campaign-products-list">
-      <CustomHeader
-        left={['heading']}
-        right={['other', 'break', 'pagination']}
-        heading={{ text: 'Customers', fontSize: 16,  }}
-        subHeading={{ 
-          text: 'Below selected customers will receive the campaign',
-          fontSize: 12,
-        }}
-        customHeight={64}
-        pagination={{
-          startRecord: customersListResponse?.data?.startRecord || 0,
-          endRecord: customersListResponse?.data?.endRecord || 0,
-          totalRecords: customersListResponse?.data?.totalCount || 0,
-          setPageNo: setPageNo,
-          pageNo: pageNo,
-          lastPage: Math.ceil(
-            (customersListResponse?.data?.totalCount || 0) / pageSize
-          ),
-          setPageSize: setPageSize,
-          pageSize: pageSize,
-        }}
-        SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
-        search={{
-          searchActiveScreen: 'campaignAddCustomers',
-          placeholderText: 'Search by Firm Name',
-        }}
-        filter={{
-          listInputItemOptions: [
-            ListInputItemOptions.divisions,
-            // ListInputItemOptions.groups,
-            ListInputItemOptions.customerStatus,
-            ListInputItemOptions.onboardingStatus,
-          ],
-          treeInputItemOptions: [
-            TreeInputItemOptions.threadRoutes,
-            TreeInputItemOptions.threadSegments,
-          ],
-          stringInputItemOptions: [
-            StringInputItemOptions.customerCode,
-            StringInputItemOptions.mobileNumber,
-          ],
-        }}
-        extraJSXElements={[<CreateCampaignDropdown/>]}
-        
-      />
-      <AppliedSmartFilterView />
-      {customersListResponse.isLoading ? (
-        <div style={{ flex: 1, display: 'flex' }}>
-          <TableSkeleton columnCount={3} />
-        </div>
-      ) : !customersAdded ? (
-        <CreateCampaignEmptyCustomers/>
-      ) : (
-        <AllInclusiveTable
-          columns={columns}
-          data={getCustomerData() || []}
-          overrideCellWidth={true}
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
+    <>
+      <div className="campaign-products-list">
+        <CustomHeader
+          left={['heading']}
+          right={['other', 'break', 'pagination']}
+          heading={{ text: 'Customers', fontSize: 16, }}
+          subHeading={{
+            text: 'Below selected customers will receive the campaign',
+            fontSize: 12,
           }}
+          customHeight={64}
+          pagination={{
+            startRecord: customersListResponse?.data?.startRecord || 0,
+            endRecord: customersListResponse?.data?.endRecord || 0,
+            totalRecords: customersListResponse?.data?.totalCount || 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              (customersListResponse?.data?.totalCount || 0) / pageSize
+            ),
+            setPageSize: setPageSize,
+            pageSize: pageSize,
+          }}
+          SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
+          search={{
+            searchActiveScreen: 'campaignAddCustomers',
+            placeholderText: 'Search by Firm Name',
+          }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.divisions,
+              // ListInputItemOptions.groups,
+              ListInputItemOptions.customerStatus,
+              ListInputItemOptions.onboardingStatus,
+            ],
+            treeInputItemOptions: [
+              TreeInputItemOptions.threadRoutes,
+              TreeInputItemOptions.threadSegments,
+            ],
+            stringInputItemOptions: [
+              StringInputItemOptions.customerCode,
+              StringInputItemOptions.mobileNumber,
+            ],
+          }}
+          extraJSXElements={[
+            <CreateCampaignDropdown
+              dropdownOpen={dropdownOpen}
+              setDropdownOpen={setDropdownOpen}
+              selectAndSearchClick={searchAndSelectCustomersClick}
+              uploadFileClick={uploadFileClick}
+            />]}
+
         />
-      )}
-    </div>
+        <AppliedSmartFilterView />
+        {customersListResponse.isLoading ? (
+          <div style={{ flex: 1, display: 'flex' }}>
+            <TableSkeleton columnCount={3} />
+          </div>
+        ) : customersListResponse.data?.customers?.length === 0 ? (
+          <CreateCampaignEmptyCustomers
+            dropdownOpen={dropdownOpen}
+            setDropdownOpen={setDropdownOpen}
+            selectAndSearchCustomersClick={searchAndSelectCustomersClick}
+            uploadFileClick={uploadFileClick}
+          />
+        ) : (
+          <SearchSelectCustomersDrawer
+            columns={columns}
+            data={getCustomerData() || []}
+            drawerOpen={openCustomersDrawer}
+            onOpen={onOpen}
+            onClose={onClose}
+            customersListResponse={customersListResponse}
+            setPageNo={setPageNo}
+            pageNo={pageNo}
+            pageSize={pageSize}
+            setPageSize={setPageSize}
+            ListInputItemOptions={ListInputItemOptions}
+            TreeInputItemOptions={TreeInputItemOptions}
+            StringInputItemOptions={StringInputItemOptions}
+
+
+          />
+          // <AllInclusiveTable
+          //   columns={columns}
+          //   data={getCustomerData() || []}
+          //   overrideCellWidth={true}
+          //   customStyles={{
+          //     borderTop: '1px solid #EEEFF2',
+          //     borderBottom: '1px solid #EEEFF2',
+          //   }}
+          // />
+        )}
+      </div>
+      <SearchSelectCustomersDrawer
+        columns={columns}
+        data={getCustomerData() || []}
+        drawerOpen={openCustomersDrawer}
+        onOpen={onOpen}
+        onClose={onClose}
+        customersListResponse={customersListResponse}
+        setPageNo={setPageNo}
+        pageNo={pageNo}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        ListInputItemOptions={ListInputItemOptions}
+        TreeInputItemOptions={TreeInputItemOptions}
+        StringInputItemOptions={StringInputItemOptions}
+
+
+      />
+    </>
   );
 };

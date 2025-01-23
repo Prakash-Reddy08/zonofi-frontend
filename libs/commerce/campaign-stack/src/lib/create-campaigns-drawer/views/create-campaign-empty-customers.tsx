@@ -4,7 +4,19 @@ import { ThemeContext } from '@zonofi/shared';
 import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { PNGS } from '@zonofi/commerce-design-system';
 
-export const CreateCampaignEmptyCustomers: React.FC = () => {
+interface CreateCampaignEmptyCustomersProps {
+  dropdownOpen: boolean,
+  setDropdownOpen: React.Dispatch<React.SetStateAction<boolean>>,
+  selectAndSearchCustomersClick: () => void,
+  uploadFileClick: () => void
+}
+
+export const CreateCampaignEmptyCustomers: React.FC<CreateCampaignEmptyCustomersProps> = ({
+  dropdownOpen,
+  setDropdownOpen,
+  selectAndSearchCustomersClick,
+  uploadFileClick
+}) => {
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -51,7 +63,12 @@ export const CreateCampaignEmptyCustomers: React.FC = () => {
           Select Customers and add to the campaign
         </Text>
       </div>
-      <CreateCampaignDropdown/>
+      <CreateCampaignDropdown
+        dropdownOpen={dropdownOpen}
+        setDropdownOpen={setDropdownOpen}
+        selectAndSearchClick={selectAndSearchCustomersClick}
+        uploadFileClick={uploadFileClick}
+      />
     </div>
   );
 };

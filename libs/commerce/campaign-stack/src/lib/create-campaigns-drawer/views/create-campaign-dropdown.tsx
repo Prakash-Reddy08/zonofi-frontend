@@ -2,7 +2,19 @@ import { CustomPopUp, CustomSvg, ThemeContext, colors, Environment } from '@zono
 import React, { useState, useContext } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-export const CreateCampaignDropdown: React.FC = () => {
+interface CreateCampaignDropdownProps {
+  dropdownOpen: boolean,
+  setDropdownOpen: React.Dispatch<React.SetStateAction<boolean>>,
+  selectAndSearchClick: () => void,
+  uploadFileClick: () => void
+}
+
+export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
+  setDropdownOpen,
+  dropdownOpen,
+  selectAndSearchClick,
+  uploadFileClick
+}) => {
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -55,7 +67,7 @@ export const CreateCampaignDropdown: React.FC = () => {
             borderStyle: 'solid',
           }}
         >
-          <Pressable onPress={() => { }} style={[]}>
+          <Pressable onPress={selectAndSearchClick} style={[]}>
             <View style={[styles.listItem]}>
               <CustomSvg
                 svg={SVGS.SearchLarge}
@@ -77,7 +89,7 @@ export const CreateCampaignDropdown: React.FC = () => {
             </View>
           </Pressable>
 
-          <Pressable onPress={() => { }} style={[]}>
+          <Pressable onPress={uploadFileClick} style={[]}>
             <View style={[styles.listItem]}>
               <CustomSvg
                 svg={SVGS.UploadIcon}
