@@ -3,6 +3,7 @@ import {
   getTallyCustomerWithDateRange,
   getTallyCustomersWithAlterId,
 } from '../helpers/tally-customer-payload';
+import { toast } from 'react-toastify';
 
 interface TallyCustomerAPIProps {
   PRODUCT_CUSTOMER_ALTERID: string;
@@ -19,6 +20,8 @@ export const TallyCustomerAPI = async ({
   fromDate,
   toDate,
 }: TallyCustomerAPIProps) => {
+  toast.info('Initiated fetching Customers from Tally');
+
   let customerGroupsResponse = null;
   let customersResponse = null;
   if (PRODUCT_CUSTOMER_ALTERID && PRODUCT_CUSTOMER_ALTERID !== undefined) {
@@ -69,6 +72,8 @@ export const TallyCustomerAPI = async ({
     });
     console.log('customersResponse: ', customersResponse);
   }
+
+  toast.success('Successfully fetched Customers from Tally');
 
   return {
     customerGroupsResponse,

@@ -102,22 +102,36 @@
 .order-details-line-items {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 8px;
 }
 
 .order-details-line-item {
   display: flex;
   justify-content: space-between;
+  height: 76px;
+
+  &-default-img {
+    width: 65px;
+    height: 65px;
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+  }
 }
 
 .order-details-line-item-container {
   display: flex;
   gap: 10px;
+  font-weight: 400;
+  line-height: 14px;
+  font-size: 12px;
 
   &-info {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    &-unmapped-product {
+      color: #e04721;
+    }
   }
 }
 
@@ -145,6 +159,13 @@
   &-info-price-container {
     display: flex;
     gap: 5px;
+    font-size: 16px;
+    line-height: 20px;
+
+    &-single-item {
+      font-size: 14px;
+      line-height: 20px;
+    }
 
     &-striked {
       text-decoration: line-through;
@@ -155,14 +176,13 @@
   &-qty-root {
     display: flex;
     flex-direction: column;
-    gap: 5px;
     align-items: end;
   }
 
   &-qty-selector-container {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
   }
 
   &-qty-selector {
@@ -171,12 +191,26 @@
     border-bottom-width: 3px;
     border-radius: 6px;
     font-size: 14px;
-    height: 35px;
-    width: 90px;
+    height: 34px;
+    width: 88px;
     text-align: center;
     align-items: center;
     display: flex;
-    justify-content: space-around;
+    justify-content: space-between;
+    padding: 6px 8px;
+    box-sizing: border-box;
+
+    &-delete {
+      display: flex;
+      width: 36px;
+      height: 34px;
+      justify-content: center;
+      align-items: center;
+      background-color: #ffffff;
+      padding: 7px 8px;
+      box-sizing: border-box;
+      border-radius: 6px;
+    }
   }
 
   &-qty-selector-loader {

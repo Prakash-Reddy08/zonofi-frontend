@@ -81,6 +81,7 @@ interface TallyAPIVouchersProps {
   config: {
     port: string;
     ipAddress: string;
+    batchSize: number;
   };
   uploadVoucherDataCallback: (data: any) => Promise<any>;
 }
@@ -110,6 +111,7 @@ export const TallyAPIVouchers = async ({
       fromDate,
       toDate,
       uploadVoucherDataCallback,
+      voucherInterval: Number(config?.batchSize),
     });
 
     if (voucherGroupsResponse === null || vouchersResponse === null) {
