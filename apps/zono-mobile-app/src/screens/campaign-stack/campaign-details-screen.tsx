@@ -75,7 +75,11 @@ export const CampaignDetailsScreen: React.FC<
     pageNo: productPageNo,
     config: productConfig,
     handleProductEndReached,
+    productCategories,
     productCount,
+    setSelectedCategoryIds,
+    selectedCategoryIds,
+    resetProductPage,
   } = useCampaignProduct(campaignId, selectedHeaderOptionId);
 
   const {
@@ -86,7 +90,7 @@ export const CampaignDetailsScreen: React.FC<
     selectedStatsIds,
     pageNo: customerPageNo,
     config: customerConfig,
-    resetPageNo,
+    resetCustomerPage,
   } = useCampaignCustomer({
     campaignId,
     selectedHeaderOptionId,
@@ -203,7 +207,7 @@ export const CampaignDetailsScreen: React.FC<
           selectedStatsIds={selectedStatsIds}
           setSelectedStatusIds={setSelectedStatusIds}
           customerStatsFilter={customerStatsFilter}
-          resetPageNo={resetPageNo}
+          resetPageNo={resetCustomerPage}
           handleEndReached={handleCustomerEndReached}
           isLoading={customerConfig?.loading}
           isPaging={customerConfig?.paginatedLoading}
@@ -216,6 +220,10 @@ export const CampaignDetailsScreen: React.FC<
           isLoading={productConfig?.loading}
           isPaging={productConfig?.paginatedLoading}
           handleEndReached={handleProductEndReached}
+          productCategories={productCategories}
+          selectedCategoryIds={selectedCategoryIds}
+          setSelectedCategoryIds={setSelectedCategoryIds}
+          resetPageNo={resetProductPage}
         />
       ) : (
         <CampaignDetailsView

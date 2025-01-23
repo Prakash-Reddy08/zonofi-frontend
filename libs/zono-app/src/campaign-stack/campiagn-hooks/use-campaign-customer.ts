@@ -224,7 +224,7 @@ export const useCampaignCustomer = ({
     setSelectedStatusIds,
     selectedStatsIds,
     pageNo,
-    resetPageNo,
+    resetCustomerPage: resetPageNo,
     config,
   };
 };

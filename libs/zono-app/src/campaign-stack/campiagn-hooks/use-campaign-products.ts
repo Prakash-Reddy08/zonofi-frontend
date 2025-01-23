@@ -1,5 +1,6 @@
 import {
   ProductVariants,
+  TrackEventType,
   dispatch,
   getSearchKey,
   getSelectedPrincipalAccount,
@@ -11,6 +12,7 @@ import {
 import { usePagination } from '../../helpers';
 import { useEffect, useState } from 'react';
 import { isEmpty } from 'lodash';
+import { ChipItem } from '../../types';
 
 export const useCampaignProduct = (
   campaignId: string,
@@ -19,13 +21,18 @@ export const useCampaignProduct = (
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
-  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-  const [fetchCampaignProduct, campaignProductsResponse] =
-    useGetCampaignProductsMutation();
 
+  const [productCategories, setProductCategories] = useState<ChipItem[]>([]);
   const [productVariantsData, setProductVariantsData] = useState<
     ProductVariants[]
   >([]);
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([
+    '',
+  ]);
+
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+  const [fetchCampaignProduct, campaignProductsResponse] =
+    useGetCampaignProductsMutation();
 
   useEffect(() => {
     resetPageNo();
@@ -41,9 +48,18 @@ export const useCampaignProduct = (
         sellerWorkspaceId:
           selectedPrincipal?.principalWorkspaceId || workspaceId,
         ...(searchKey ? { searchKey } : {}),
+        ...(!isEmpty(selectedCategoryIds?.[0])
+          ? { categoryCodes: selectedCategoryIds }
+          : {}),
       });
     }
-  }, [pageNo, campaignId, searchKey, selectedHeaderOptionId]);
+  }, [
+    pageNo,
+    campaignId,
+    searchKey,
+    selectedHeaderOptionId,
+    selectedCategoryIds,
+  ]);
 
   useEffect(() => {
     if (
@@ -55,6 +71,8 @@ export const useCampaignProduct = (
         campaignProductsResponse?.data?.data?.products.flatMap(
           (product) => product.productVariants
         );
+      const categoryCodes =
+        campaignProductsResponse.data?.data?.categoryCodes ?? [];
 
       setProductVariantsData((prevData) => {
         if (pageNo === 1) {
@@ -63,6 +81,23 @@ export const useCampaignProduct = (
           return [...prevData, ...(newVariants ?? [])];
         }
       });
+
+      if (isEmpty(productCategories)) {
+        const categoryChipItems = categoryCodes?.reduce((acc, filterItem) => {
+          return [
+            ...acc,
+            {
+              id: filterItem.categoryCode,
+              value: filterItem.categoryName,
+              eventType:
+                `view_product_${filterItem.categoryName.toLowerCase()}` as TrackEventType,
+            },
+          ];
+        }, [] as ChipItem[]);
+
+        const updatedFilter = [{ id: '', value: 'All' }, ...categoryChipItems];
+        setProductCategories(updatedFilter);
+      }
     }
   }, [campaignProductsResponse, config]);
 
@@ -94,7 +129,11 @@ export const useCampaignProduct = (
     productVariantsData,
     pageNo,
     config,
+    productCategories,
     handleProductEndReached,
     productCount: campaignProductsResponse?.data?.data?.total ?? 0,
+    setSelectedCategoryIds,
+    selectedCategoryIds,
+    resetProductPage: resetPageNo,
   };
 };

@@ -12,6 +12,8 @@ import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { AddCampaignProductsModal } from './add-campaign-products-modal';
+import { ChipItem } from '../../types';
+import { ChipsFilterView } from '../../common';
 
 interface CampaignProductsViewProps {
   productVariantsData: ProductVariants[];
@@ -20,6 +22,10 @@ interface CampaignProductsViewProps {
   isPaging?: boolean;
   productCount: number;
   handleEndReached: () => void;
+  productCategories: ChipItem[];
+  selectedCategoryIds: string[];
+  setSelectedCategoryIds: React.Dispatch<React.SetStateAction<string[]>>;
+  resetPageNo: () => void;
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
@@ -29,6 +35,10 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   isPaging = false,
   productCount = 0,
   handleEndReached,
+  productCategories = [],
+  setSelectedCategoryIds,
+  selectedCategoryIds,
+  resetPageNo,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [showSearch, setShowSearch] = useState<boolean>(false);
@@ -37,8 +47,22 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   const onSearchPress = () => setShowSearch(!showSearch);
   const onAddPress = () => addProductModalRef.current?.present();
 
+  const handleChipPress = (item: ChipItem) => {
+    setSelectedCategoryIds(Array.isArray(item.id) ? item.id : [item.id]);
+    setShowSearch(false);
+    resetPageNo();
+  };
+
   return (
-    <View style={[globalStyles.flex1]}>
+    <View style={[globalStyles.flex1, globalStyles.pB50]}>
+      {productCategories?.length > 0 && (
+        <ChipsFilterView
+          selectedIds={selectedCategoryIds}
+          onPress={handleChipPress}
+          chipsList={productCategories}
+        />
+      )}
+
       <CommonSearchCard
         showSearch={showSearch}
         onSearchPress={onSearchPress}
@@ -84,7 +108,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
             ListEmptyComponent={() => (
               <CampaignEmptyView
                 title={Strings.NO_PRODUCT}
-                containerStyle={globalStyles.mH16}
+                emptyViewHeight={ACTUAL_HEIGHT * 0.65}
               />
             )}
             showsVerticalScrollIndicator={false}

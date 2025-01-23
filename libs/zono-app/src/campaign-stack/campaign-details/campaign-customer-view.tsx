@@ -93,11 +93,14 @@ const CampaignCustomerViewComponent: React.FC<
 
   return (
     <View style={[globalStyles.flex1]}>
-      <ChipsFilterView
-        selectedIds={selectedStatsIds}
-        onPress={handleChipPress}
-        chipsList={customerStatsFilter}
-      />
+      {customerStatsFilter.length > 0 && (
+        <ChipsFilterView
+          selectedIds={selectedStatsIds}
+          onPress={handleChipPress}
+          chipsList={customerStatsFilter}
+        />
+      )}
+
       <View style={[globalStyles.mH16, globalStyles.flex1]}>
         <CommonSearchCard
           showSearch={showSearch}

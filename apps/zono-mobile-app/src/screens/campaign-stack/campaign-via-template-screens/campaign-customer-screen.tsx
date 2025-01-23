@@ -16,12 +16,12 @@ import {
   EmptyStateView,
   getMetricValue,
   HeaderWithSteps,
-  useAllPaginatedCustomerList,
   useGetHeaderText,
   CustomerItemView,
   NextActionButton,
   CampaignStackNavProps,
   CampaignCustomerLoader,
+  useAllPaginatedCustomerList,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
 
