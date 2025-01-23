@@ -31,7 +31,7 @@ interface CampaignCustomerUploadProps {
 
 export const CampaignCustomerUploadDrawer: React.FC<
   CampaignCustomerUploadProps
-> = ({ open, onClose, setActionType, campaignData, setParsedCustomerIds }) => {
+> = ({ open, onClose, setActionType, campaignData, setParsedCustomerIds,  setSelectedCampainId }) => {
   const {
     parsedColumns,
     openFileSelector,
