@@ -1,5 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { ScrollView, View, ViewStyle, StyleProp } from 'react-native';
+import {
+  ScrollView,
+  View,
+  ViewStyle,
+  StyleProp,
+} from 'react-native';
 import { ChipItem, FilterSelectionItemOptions } from '../types';
 import { IconTextChip } from './icon-text-chip';
 import { colors, globalStyles } from '../styles';
@@ -18,7 +23,11 @@ import {
   updateFilterItem,
 } from '../smart-filter';
 import { isEmpty } from 'lodash';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface ChipsFilterView {
   selectedIds: string[];
   chipsList: ChipItem[];
@@ -95,7 +104,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
 }) => {
   const scrollViewRef = useRef<ScrollView>(null);
 
-  const { filters } = useAppSelector(getMobileFilterByScreen(screen));
+  const { filters, loading } = useAppSelector(getMobileFilterByScreen(screen));
   const applied = useAppSelector(getMobileAppliedFilterByScreen(screen));
   const isAnyAppliedFilterActive = hasAppliedFilters(screen, applied, [
     filterKey,
@@ -160,7 +169,9 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
     [isAnyAppliedFilterActive, selectedIds.length]
   );
 
-  return (
+  return loading ? (
+    <ChipFilterLoader />
+  ) : (
     isShowChipFilters && (
       <View
         style={[
@@ -194,3 +205,15 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
     )
   );
 };
+
+export const ChipFilterLoader = () =>
+  Array(3)
+    .fill(0)
+    .map((_) => (
+      <ShimmerView
+        height={ACTUAL_HEIGHT * 0.04}
+        width={ACTUAL_WIDTH * 0.206}
+        visible={false}
+        shimmerStyle={[globalStyles.borderRd24, globalStyles.mH4]}
+      />
+    ));

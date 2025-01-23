@@ -119,6 +119,13 @@ export const ordersApi = Api.injectEndpoints({
         body: args,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.ORDERS,
+            filter: {},
+            loading: true,
+          })
+        );
         queryFulfilled
           .then((response) => {
             const { data } = response;
@@ -274,7 +281,16 @@ export const ordersApi = Api.injectEndpoints({
               );
             }
           })
-          .catch((error) => console.log(error));
+          .catch((error) => console.log(error))
+          .finally(() =>
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: MobileSiftScreen.ORDERS,
+                filter: {},
+                loading: false,
+              })
+            )
+          );
       },
     }),
     listPoOrders: builder.mutation<

@@ -131,51 +131,70 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          const { data } = response;
-          if (request?.dispatchFilter) {
-            if (isWeb()) {
-              const customerInputItems = response?.data?.customers?.map(
-                (x) => ({
-                  id: x?.customerId,
-                  value: x?.name,
-                  selected: false,
-                  eitherOr: true,
-                })
-              );
-              dispatch(
-                addListInputItems({
-                  inputItems: customerInputItems,
-                  key: ListInputItemOptions.cfaPrincipalCustomers,
-                })
-              );
-            } else {
-              const mapping: Mappings<InvoiceList>[] = [
-                {
-                  dataKey: 'customers',
-                  idKey: 'customerId',
-                  valueKey: 'name',
-                  filterKey: ListFilterKeys.Customers,
+        if (request.dispatchFilter)
+          dispatch(
+            updateMobileFiltersByScreen({
+              screen: MobileSiftScreen.INVOICES,
+              filter: {},
+              loading: true,
+            })
+          );
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            if (request?.dispatchFilter) {
+              if (isWeb()) {
+                const customerInputItems = response?.data?.customers?.map(
+                  (x) => ({
+                    id: x?.customerId,
+                    value: x?.name,
+                    selected: false,
+                    eitherOr: true,
+                  })
+                );
+                dispatch(
+                  addListInputItems({
+                    inputItems: customerInputItems,
+                    key: ListInputItemOptions.cfaPrincipalCustomers,
+                  })
+                );
+              } else {
+                const mapping: Mappings<InvoiceList>[] = [
+                  {
+                    dataKey: 'customers',
+                    idKey: 'customerId',
+                    valueKey: 'name',
+                    filterKey: ListFilterKeys.Customers,
+                    multiSelect: false,
+                  },
+                ];
+                const { listFilter = {} } = createFiltersData(data, mapping);
+                const invoiceStatues = data.summary.invoiceStatus;
+                const invoiceStatus = getStatusFilters(invoiceStatues);
+                listFilter[ListFilterKeys.InvoiceStatus] = {
                   multiSelect: false,
-                },
-              ];
-              const { listFilter = {} } = createFiltersData(data, mapping);
-              const invoiceStatues = data.summary.invoiceStatus;
-              const invoiceStatus = getStatusFilters(invoiceStatues);
-              listFilter[ListFilterKeys.InvoiceStatus] = {
-                multiSelect: false,
-                value: invoiceStatus,
-              };
+                  value: invoiceStatus,
+                };
+                dispatch(
+                  updateMobileFiltersByScreen({
+                    screen: MobileSiftScreen.INVOICES,
+                    loading: false,
+                    filter: { listFilter },
+                  })
+                );
+              }
+            }
+          })
+          .finally(() => {
+            if (request.dispatchFilter)
               dispatch(
                 updateMobileFiltersByScreen({
                   screen: MobileSiftScreen.INVOICES,
+                  filter: {},
                   loading: false,
-                  filter: { listFilter },
                 })
               );
-            }
-          }
-        });
+          });
       },
     }),
     getCommunicationTemplate: builder.query<
