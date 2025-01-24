@@ -16,23 +16,39 @@ import {
   useLazyGetCustomerFilterQuery,
   TreeInputItemOptions,
   useLazyGetCustomerListQuery,
-  CampaignCustomer
+  CampaignCustomer,
+  useLazyGetCampaignCustomersQuery,
+  useCreateCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { debounce } from 'lodash';
+import _ from 'lodash';
 
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
-  assignedCustomerIds?: string[];
-  assignedParsedCustomerIds?: string[];
   parsedCustomerData: CampaignCustomer[];
+  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setParsedCustomerData: React.Dispatch<
+    React.SetStateAction<CampaignCustomer[]>
+  >;
 }
 
 export const useCustomersList = (props: CustomersListHookProps) => {
-  const { campaignData, onChange, assignedCustomerIds, assignedParsedCustomerIds, parsedCustomerData } = props;
-  const { customersIds } = campaignData;
+  const {
+    campaignData,
+    onChange,
+    parsedCustomerData,
+    setParsedCustomerData,
+    setOpenCustomersDrawer,
+  } = props;
+  const {
+    customersIds,
+    draftCustomerIds,
+    assignedCustomerIds,
+    assignedParsedCustomerIds,
+  } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
 
@@ -49,6 +65,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const [customersAdded, setCustomersAdded] = useState<boolean>(false);
+  const [fetchCampaignCustomer, campaignCustomersResponse] =
+    useLazyGetCampaignCustomersQuery();
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
   const flattenSelectedTreeData = (treeData, parentId = null) => {
     const selectedItems = [];
@@ -70,10 +89,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     return selectedItems;
   };
 
-
   const checkboxData = {
     checkboxIcon: (() => {
-      if (!customersIds?.length) {
+      if (!draftCustomerIds?.length) {
         return SHARED_SVGS.CheckBoxDefault;
       }
 
@@ -104,17 +122,17 @@ export const useCustomersList = (props: CustomersListHookProps) => {
           )
           ?.map((item) => item.id) || [];
 
-      if (currentPageIds?.every((id) => customersIds?.includes(id))) {
+      if (currentPageIds?.every((id) => draftCustomerIds?.includes(id))) {
         // Deselect only the customers from current page
         const currentPageIds = customersListResponse?.data?.customers
           ?.filter(
             (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
           )
           ?.map((item) => item.id);
-        const newSelectedIds = customersIds?.filter(
+        const newSelectedIds = draftCustomerIds?.filter(
           (id) => !currentPageIds?.includes(id)
         );
-        onChange('customersIds', newSelectedIds);
+        onChange('draftCustomerIds', newSelectedIds);
       } else {
         // Add current page customers to existing selection
         const currentPageIds =
@@ -124,12 +142,79 @@ export const useCustomersList = (props: CustomersListHookProps) => {
                 !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
             )
             ?.map((item) => item.id) ?? [];
-        const newSelectedIds = [...(customersIds ?? []), ...currentPageIds];
+        const newSelectedIds = [...(draftCustomerIds ?? []), ...currentPageIds];
 
-        onChange('customersIds', newSelectedIds);
+        onChange('draftCustomerIds', newSelectedIds);
       }
     },
   };
+
+  const onAddCustomersToCampaign = async (
+    customerIds: string[],
+    campaignId: string
+  ) => {
+    const formData = new FormData();
+    //@ts-ignore
+    formData.append('sendNow', false);
+    customerIds.forEach((id) => {
+      formData.append('customerIds[]', id);
+    });
+    formData.append('id', campaignId);
+
+    await createCampaign({
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+      body: formData,
+    });
+  };
+
+  useEffect(() => {
+    if (createCampaignResponse.isSuccess) {
+      fetchCampaignCustomer({
+        id: campaignData?.selectedCampaignId ?? '',
+        workspaceId: workspace.id,
+        pageNo: 1,
+        pageSize: 100,
+        sellerWorkspaceId: workspace.id,
+      });
+    }
+  }, [createCampaignResponse]);
+
+  const searchAddCustomers = () => {
+    if (_.isEmpty(campaignData?.selectedCampaignId)) {
+      const customers =
+        customersListResponse?.data?.customers
+          ?.filter((s) => draftCustomerIds?.includes(s?.id))
+          ?.map((x) => ({
+            firmName: x?.companyName ?? '',
+            phoneNumber: x?.phone ?? '',
+            inviteId: x?.id,
+            lastName: '',
+            firstName: x?.name ?? '',
+            customerCode: x?.customerCode ?? '',
+            totalReturn: 0,
+            customerChannels: x?.customer_segment ?? [],
+          })) ?? [];
+      setParsedCustomerData(customers);
+      setOpenCustomersDrawer(false);
+    } else if (!_.isEmpty(campaignData?.selectedCampaignId)) {
+      onAddCustomersToCampaign(
+        draftCustomerIds ?? [],
+        campaignData?.selectedCampaignId ?? ''
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (
+      campaignCustomersResponse?.data &&
+      campaignCustomersResponse?.isSuccess
+    ) {
+      const customersData = campaignCustomersResponse?.data?.data?.customers;
+      setParsedCustomerData((prevState) => [...prevState, ...customersData]);
+      setOpenCustomersDrawer(false);
+    }
+  }, [campaignCustomersResponse]);
 
   const parsedCheckboxData = {
     checkboxIcon: (() => {
@@ -138,10 +223,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       }
 
       const currentPageIds =
-      parsedCustomerData
-          ?.filter(
-            (x) => !assignedParsedCustomerIds?.includes(x?.inviteId)
-          )
+        parsedCustomerData
+          ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
           ?.map((item) => item.inviteId) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
@@ -158,17 +241,14 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     })(),
     handleCheckboxClick: () => {
       const currentPageIds =
-      parsedCustomerData
-          ?.filter(
-            (x) => !assignedParsedCustomerIds?.includes(x?.inviteId)
-          )
+        parsedCustomerData
+          ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
           ?.map((item) => item?.inviteId) || [];
 
       if (currentPageIds?.every((id) => customersIds?.includes(id))) {
         // Deselect only the customers from current page
-        const currentPageIds = parsedCustomerData?.filter(
-            (x) => !assignedParsedCustomerIds?.includes(x?.inviteId) 
-          )
+        const currentPageIds = parsedCustomerData
+          ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
           ?.map((item) => item.inviteId);
         const newSelectedIds = customersIds?.filter(
           (id) => !currentPageIds?.includes(id)
@@ -177,18 +257,15 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       } else {
         // Add current page customers to existing selection
         const currentPageIds =
-        parsedCustomerData
-            ?.filter(
-              (x) =>
-                !assignedParsedCustomerIds?.includes(x?.inviteId) 
-            )
+          parsedCustomerData
+            ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
             ?.map((item) => item.inviteId) ?? [];
         const newSelectedIds = [...(customersIds ?? []), ...currentPageIds];
 
         onChange('customersIds', newSelectedIds);
       }
     },
-  }
+  };
 
   const statusCode: InputItem[] =
     appliedFilters?.listInputItem &&
@@ -352,13 +429,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     if (onboardingStatus) {
       payloadObj = { ...payloadObj, onboardingStatus };
     }
-    // if (sortBy) {
-    //   payloadObj = {
-    //     ...payloadObj,
-    //     sortBy: sortBy?.sortBy,
-    //     sortDirection: sortBy?.sortDirection,
-    //   };
-    // }
+
     customerFilter({
       sellerWorkspaceId: workspace?.id,
     });
@@ -411,8 +482,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     parsedCheckboxData
   );
 
-  
-
   const getCustomerList = () => {
     FetchCustomerList({
       workspaceId: workspace.id,
@@ -458,5 +527,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     setPageNo,
     setPageSize,
     getStatus,
+    searchAddCustomers,
+    isMappingLoading:
+      createCampaignResponse?.isLoading || campaignCustomersResponse?.isLoading,
   };
 };

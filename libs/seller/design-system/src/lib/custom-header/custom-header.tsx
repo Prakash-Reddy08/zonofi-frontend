@@ -44,10 +44,10 @@ import AddMembersButton from './add-members-button';
 import './custom-header.css';
 import { ColumnFilter } from '../column-filter/column-filter';
 import { Hoverable } from 'react-native-web-hover';
-import { StyleProp } from 'react-native';
 import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
 
 export type HeaderFeatures =
+  | 'action'
   | 'heading'
   | 'tabs'
   | 'newTabs'
@@ -162,6 +162,7 @@ export interface CustomHeaderProps {
   onScheduleOpen?: () => void;
   SiftScreenType?: SiftScreenEnum;
   onAddAction?: () => void;
+  actionJsxElement?: JSX.Element;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -195,6 +196,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   SiftScreenType,
   customHeading,
   onAddAction,
+  actionJsxElement
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -302,6 +304,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           )}
         </View>
       ) : null,
+    },
+    {
+      id: 'action',
+      content:  actionJsxElement,
+      
     },
     {
       id: 'add',
