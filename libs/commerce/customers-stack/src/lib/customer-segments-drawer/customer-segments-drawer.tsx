@@ -1,11 +1,8 @@
 import React from 'react';
-import './customer-segments-drawer.scss';
 import { AssignSegmentsAndRoutes } from './views/assign-segments-and-routes';
 import { RemoveSegmentsAndRoutes } from './views/remove-segments-and-routes';
-import Icon from 'react-native-easy-icon';
 import {
   AssignRouterCustomer,
-  CustomerData,
   dispatch,
   getActionToastData,
   updateActionToastDataVisibility,

@@ -27,7 +27,7 @@ export const ChatActionCreateOrderTable: React.FC<any> = ({
           <tbody onKeyDown={handleKeyDown}>
             {filteredResults.map((product, index) => (
               <tr
-                key={product.id}
+                key={product?.id}
                 ref={(el) => (tableRefs.current[index] = el)}
                 tabIndex={0}
                 onKeyDown={handleKeyDown}
@@ -43,10 +43,10 @@ export const ChatActionCreateOrderTable: React.FC<any> = ({
                         className="product-title"
                         style={theme.fontConfig.semiBold}
                       >
-                        {product.title}
+                        {product?.title}
                       </div>
                       <div className="product-category-section">
-                        {product.category.map((cat, index) => {
+                        {product?.category.map((cat, index) => {
                           const { backgroundColor, color } =
                             getCategoryStyles(cat);
                           return (
@@ -65,15 +65,15 @@ export const ChatActionCreateOrderTable: React.FC<any> = ({
                         })}
                       </div>
                       <div className="product-offer">
-                        {product.offer ? (
+                        {product?.offer ? (
                           <>
                             <COMMS_SVGS.FreeOffer />
-                            <span className="offer">{product.offer}</span>
+                            <span className="offer">{product?.offer}</span>
                           </>
-                        ) : product.discount ? (
+                        ) : product?.discount ? (
                           <>
                             <COMMS_SVGS.DiscountOffer />
-                            <span className="discount">{product.discount}</span>
+                            <span className="discount">{product?.discount}</span>
                           </>
                         ) : null}
                       </div>
@@ -81,10 +81,10 @@ export const ChatActionCreateOrderTable: React.FC<any> = ({
                   </div>
                 </td>
                 <td className="product-price" style={theme.fontConfig.semiBold}>
-                  ₹{product.price}
+                  ₹{product?.price}
                 </td>
                 <td className="product-action">
-                  {!cartItems.find((item) => item.id === product.id) ? (
+                  {!cartItems.find((item) => item.id === product?.id) ? (
                     <button
                       onClick={() => handleAddToCart(product)}
                       className="add-to-cart-btn"

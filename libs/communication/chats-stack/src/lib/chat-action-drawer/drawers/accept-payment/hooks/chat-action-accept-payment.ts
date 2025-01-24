@@ -9,6 +9,7 @@ import {
 } from '@zonofi/common';
 import {
   PaymentActionMessage,
+  PaymentModeEnum,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
@@ -48,6 +49,13 @@ export interface PaymentDetails {
   paymentMode: string;
   paymentDate: any;
   upiId: string;
+  narration?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  instrumentNumber?: string;
+  bankReference?: string;
+  paymentRefCode?: string;
+  billNumber?: string;
 }
 
 export const paymentIntitalProps = {
@@ -119,6 +127,9 @@ export const useAcceptPayment = () => {
   };
 
   const createPaymentPayload = () => {
+    const requiredFields =
+      fieldPaymentModeMapping[paymentDetails?.paymentMode as PaymentModeEnum] ||
+      [];
     const payload = {
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
@@ -127,27 +138,117 @@ export const useAcceptPayment = () => {
       paymentDate: convertToUTC(paymentDetails?.paymentDate),
       amountPaid: Number(paymentDetails?.paymentAmount),
       allocatedAmount: response?.data?.allocatedAmount,
-      currencyCode: '',
+      currencyCode: 'INR',
       paymentMode: paymentDetails?.paymentMode,
-      bankReference: paymentDetails?.upiTransactionId,
-      paymentRefCode: paymentDetails?.bankTransactionId,
-      bankName: '',
-      bankAccountNumber: '',
-      upiId: paymentDetails?.upiId,
       paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
-      instrumentNumber: '',
       doctype: 'PYMNT',
+      paymentRefCode: paymentDetails?.paymentRefCode || paymentDetails?.upiTransactionId || paymentDetails?.bankReference || '',
     };
+
+    // Add fields based on the required fields mapping
+    requiredFields.forEach((field) => {
+      //@ts-ignore
+      payload[field.fieldKey] = paymentDetails[field.fieldKey];
+    });
+
     return payload;
   };
 
-  const isUploadDisabled =
-    _.isEmpty(paymentDetails?.paymentAmount) ||
-    _.isEmpty(paymentDetails?.upiTransactionId) ||
-    _.isEmpty(paymentDetails?.paymentDate) ||
-    _.isEmpty(paymentDetails?.bankTransactionId) ||
-    _.isEmpty(paymentDetails?.paymentMode) ||
-    _.isEmpty(paymentDetails?.upiId);
+  interface PaymentField {
+    fieldName: string;
+    fieldKey: keyof PaymentDetails;
+  }
+
+  const fieldPaymentModeMapping: Record<PaymentModeEnum, PaymentField[]> = {
+    [PaymentModeEnum.CASH]: [
+      { fieldName: 'Reference Number', fieldKey: 'billNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    [PaymentModeEnum.ONLINE]: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    [PaymentModeEnum.UPI]: [
+      { fieldName: 'UPI ID', fieldKey: 'upiId' },
+      { fieldName: 'UTR No', fieldKey: 'bankReference' },
+      { fieldName: 'Reference Number', fieldKey: 'bankReference' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    [PaymentModeEnum.WALLET]: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    [PaymentModeEnum.NET_BANKING]: [
+      { fieldName: 'Reference Number', fieldKey: 'bankReference' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    [PaymentModeEnum.CREDIT_CARD]: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    //@ts-ignore
+    CHEQUE: [
+      { fieldName: 'Reference Number', fieldKey: 'instrumentNumber' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    //@ts-ignore
+    DEMAND_DRAFT: [
+      { fieldName: 'Reference Number', fieldKey: 'instrumentNumber' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    //@ts-ignore
+    BANK_TRANSFER: [
+      { fieldName: 'Reference Number', fieldKey: 'bankReference' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    //@ts-ignore
+    CREDIT_NOTE: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    [PaymentModeEnum.TRANSFER]: [],
+  };
+
+  const isUploadDisabled = useMemo(() => {
+    if (
+      _.isEmpty(paymentDetails?.paymentAmount) ||
+      _.isEmpty(paymentDetails?.paymentDate) ||
+      _.isEmpty(paymentDetails?.paymentMode)
+    ) {
+      return true;
+    }
+
+    const currentPaymentMode =
+      paymentDetails.paymentMode as keyof typeof fieldPaymentModeMapping;
+    const requiredFields = fieldPaymentModeMapping[currentPaymentMode] || [];
+
+    return requiredFields.some((field) => {
+      const fieldValue = paymentDetails[field.fieldKey];
+      return _.isEmpty(fieldValue);
+    });
+  }, [paymentDetails]);
+
+  console.log(
+    paymentDetails,
+    fieldPaymentModeMapping,
+    '==============================================>'
+  );
 
   const onCloseModal = () => {
     dispatch(
@@ -392,5 +493,6 @@ export const useAcceptPayment = () => {
     onPaymentAction,
     savePaymentDetails,
     isUploadDisabled,
+    fieldPaymentModeMapping,
   };
 };

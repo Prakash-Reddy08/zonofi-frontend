@@ -1683,6 +1683,7 @@ export const globalStyles = StyleSheet.create({
     width: ACTUAL_WIDTH * 0.28,
   },
   hitSlopStyle: { left: 10, right: 10, top: 10, bottom: 10 },
+  campaignTemplateHitslop: { left: 10, right: 25, top: 15, bottom: 15 },
   campaignImage: { width: 80, height: 78, borderRadius: 6 },
   bSheetHandleStyle: {
     marginBottom: 12,
