@@ -243,7 +243,16 @@ const ProductInputField = ({
         if (val?.length !== 0 && e.key === 'ArrowDown') {
           ref?.current?.blur();
         }
-        handleKeyPress(e);
+        const input = e.target as HTMLInputElement;
+        const cursorAtStart = input.selectionStart === 0;
+        const cursorAtEnd = input.selectionStart === input.value.length;
+        if (e.key === 'ArrowLeft' && cursorAtStart) {
+          handleKeyPress(e);
+        } else if (e.key === 'ArrowRight' && cursorAtEnd) {
+          handleKeyPress(e);
+        } else if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+          handleKeyPress(e);
+        }
       }}
       onChange={(e) => {
         setVal(e?.target?.value);
@@ -293,6 +302,7 @@ const QtyInputField = ({
       key={rowIndex}
       ref={ref}
       value={val}
+      type="input"
       className="create-order-workbook-table-input"
       onKeyDown={(e) => {
         if (
@@ -302,10 +312,25 @@ const QtyInputField = ({
         ) {
           e.preventDefault();
         }
-        handleKeyPress(e);
+        const input = e.target as HTMLInputElement;
+        const cursorAtStart = input.selectionStart === 0;
+        const cursorAtEnd = input.selectionStart === input.value.length;
+        if (e.key === 'ArrowLeft' && cursorAtStart) {
+          handleKeyPress(e);
+        } else if (e.key === 'ArrowRight' && cursorAtEnd) {
+          handleKeyPress(e);
+        } else if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+          handleKeyPress(e);
+        }
       }}
       onChange={(e) => {
-        setVal(e?.target?.value);
+        const newValue = e.target.value.replace(/[^0-9]/g, '');
+        if (Number(newValue) < 0) {
+          setVal(0);
+        } else {
+          setVal(Number(newValue));
+        }
+        e.target.value = newValue;
         onChange(e);
       }}
       onFocus={(e) => {
