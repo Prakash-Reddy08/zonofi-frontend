@@ -1,7 +1,6 @@
 import { useMemo, useState, memo } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import { ChipItem, ErrorVariants } from '../../types';
-import { ChipsFilterView } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
 import { CampaignEmptyView } from './campaign-empty-view';
@@ -11,6 +10,7 @@ import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { useNavigation } from '@react-navigation/native';
+import { ChipsFilterView } from '../../smart-filter';
 
 interface CampaignCustomerViewInterface {
   campaignCustomerData: AllContactsData[];
