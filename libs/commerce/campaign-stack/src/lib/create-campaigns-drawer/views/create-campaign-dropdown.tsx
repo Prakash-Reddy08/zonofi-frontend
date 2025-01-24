@@ -46,6 +46,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
         </View>
       )
       }
+      open={isOpen}
       event="click"
       onOpen={() => setIsOpen(true)}
       onClose={() => setIsOpen(false)}

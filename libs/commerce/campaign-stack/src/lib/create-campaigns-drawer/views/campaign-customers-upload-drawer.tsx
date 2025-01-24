@@ -141,11 +141,7 @@ export const CampaignCustomerUploadDrawer: React.FC<
                     />
 
                     <>
-                      <div
-                        style={{
-                          ...globalStyles.displayFlex,
-                        }}
-                      >
+                      <div>
                         <span
                           style={{
                             fontSize: '14px',
