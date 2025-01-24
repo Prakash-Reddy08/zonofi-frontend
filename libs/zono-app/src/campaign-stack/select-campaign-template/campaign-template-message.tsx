@@ -1,4 +1,4 @@
-import { StyleSheet, TextStyle } from 'react-native';
+import { StyleSheet, TextStyle, TouchableOpacity } from 'react-native';
 import { Text } from '../../common';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
@@ -40,24 +40,30 @@ export const CampaignTemplateMessageBody: React.FC<
           if (matchingData?.label === 'custom_message') {
             if (matchingData.value !== 'Custom Message') {
               return (
-                <Text
+                <TouchableOpacity
                   key={index}
-                  style={[styles.highlight, customStyles?.highlight]}
                   onPress={() => onMessagePartPress?.(part)}
+                  hitSlop={globalStyles.campaignTemplateHitslop}
+                  activeOpacity={0.7}
                 >
-                  {`${matchingData.value}`}
-                </Text>
+                  <Text style={[styles.highlight, customStyles?.highlight]}>
+                    {`${matchingData.value}`}
+                  </Text>
+                </TouchableOpacity>
               );
             } else {
               return (
-                <Text
+                <TouchableOpacity
                   key={index}
-                  style={[styles.highlight, customStyles?.highlight]}
                   onPress={() => onMessagePartPress?.(part)}
+                  hitSlop={globalStyles.campaignTemplateHitslop}
+                  activeOpacity={0.7}
                 >
-                  {renderTextWithLinks(part)}
-                  {needInstruction && ` ${Strings.CLICK_ADD_TEXT} `}
-                </Text>
+                  <Text style={[styles.highlight, customStyles?.highlight]}>
+                    {renderTextWithLinks(part)}
+                    {needInstruction && ` ${Strings.CLICK_ADD_TEXT} `}
+                  </Text>
+                </TouchableOpacity>
               );
             }
           }
@@ -65,26 +71,32 @@ export const CampaignTemplateMessageBody: React.FC<
           // Render the part if it has a label (excluding custom_message case)
           if (matchingData?.label) {
             return (
-              <Text
+              <TouchableOpacity
                 key={index}
-                style={[styles.highlight, customStyles?.highlight]}
                 onPress={() => onMessagePartPress?.(part)}
+                hitSlop={globalStyles.campaignTemplateHitslop}
+                activeOpacity={0.7}
               >
-                {`{[${matchingData.label}]}`}
-              </Text>
+                <Text style={[styles.highlight, customStyles?.highlight]}>
+                  {`{[${matchingData.label}]}`}
+                </Text>
+              </TouchableOpacity>
             );
           }
 
           // Default rendering if no label
           return (
-            <Text
+            <TouchableOpacity
               key={index}
-              style={[styles.highlight, customStyles?.highlight]}
               onPress={() => onMessagePartPress?.(part)}
+              hitSlop={globalStyles.campaignTemplateHitslop}
+              activeOpacity={0.7}
             >
-              {renderTextWithLinks(part)}
-              {needInstruction && ` ${Strings.CLICK_ADD_TEXT} `}
-            </Text>
+              <Text style={[styles.highlight, customStyles?.highlight]}>
+                {renderTextWithLinks(part)}
+                {needInstruction && ` ${Strings.CLICK_ADD_TEXT} `}
+              </Text>
+            </TouchableOpacity>
           );
         } else {
           return (

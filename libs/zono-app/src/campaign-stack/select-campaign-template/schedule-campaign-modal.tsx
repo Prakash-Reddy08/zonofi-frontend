@@ -191,12 +191,22 @@ export const ScheduleCampaignModal = forwardRef(
             <Divider
               style={{ backgroundColor: colors['lightTheme'].mistGray }}
             />
-            <View style={[globalStyles.pH16, globalStyles.pV31]}>
+            <View style={[globalStyles.pH16, globalStyles.pV20]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium13,
+                  globalStyles.mB15,
+                  { color: colors['lightTheme'].textSecondary },
+                ]}
+              >
+                {Strings.SCHEDULE_CAMPAIGN_INTERVAL}
+              </Text>
+
               {['Start', 'End'].map((type) => (
                 <View key={type}>
                   <Text
                     style={[
-                      globalStyles.ttHovesMedium12,
+                      globalStyles.ttHovesMedium14,
                       globalStyles.mB4,
                       { color: colors['lightTheme'].textSecondary },
                     ]}
@@ -276,8 +286,12 @@ export const ScheduleCampaignModal = forwardRef(
               visible={modalState.isTimeModalVisible}
               onDismiss={() => toggleTimeModal(false)}
               onConfirm={onConfirmTime}
-              hours={new Date().getHours()}
-              minutes={new Date().getMinutes()}
+              hours={
+                new Date().getMinutes() > 30
+                  ? new Date().getHours() + 1
+                  : new Date().getHours()
+              }
+              minutes={new Date().getMinutes() > 30 ? 0 : 30}
               confirmLabel="apply"
               animationType="slide"
               minutesInterval={30}

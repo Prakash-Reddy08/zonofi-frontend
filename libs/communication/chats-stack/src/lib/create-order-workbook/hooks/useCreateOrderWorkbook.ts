@@ -12,7 +12,25 @@ import { useCart } from '@zonofi/seller-utilities';
 import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
 
-export const useCreateOrderWorkbook = (refreshCart: boolean) => {
+interface useCreateOrderWorkbookProps {
+  refreshCart: boolean;
+  callCartAPI: any;
+  productsInCart: any;
+  cartAPIResponse: any;
+  onDelete: any;
+  onChangeQuantity: any;
+  editOrderResponse: any;
+}
+
+export const useCreateOrderWorkbook = ({
+  refreshCart,
+  callCartAPI,
+  productsInCart,
+  cartAPIResponse,
+  onDelete,
+  onChangeQuantity,
+  editOrderResponse,
+}: useCreateOrderWorkbookProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const dropdownListItemsRef = useRef<any[]>([]);
@@ -27,14 +45,6 @@ export const useCreateOrderWorkbook = (refreshCart: boolean) => {
   const [activeRow, setActiveRow] = useState<number>(0);
   const [dataRows, setDataRows] = useState<RowItem[]>([]);
   const [activeProductItem, setActiveProductItem] = useState(-1);
-  const {
-    callCartAPI,
-    productsInCart,
-    cartAPIResponse,
-    onDelete,
-    onChangeQuantity,
-    editOrderResponse,
-  } = useCart();
 
   const [listProductsAPI, listProductsAPIResponse] =
     useGetCfaProductsListMutation();
@@ -293,7 +303,7 @@ export const useCreateOrderWorkbook = (refreshCart: boolean) => {
         sellerWorkspaceId: workspaceId,
       });
     }
-  }, [workspaceId]);
+  }, [workspaceId, refreshCart]);
 
   useEffect(() => {
     const lines = productsInCart?.map((line) => {
@@ -379,14 +389,6 @@ export const useCreateOrderWorkbook = (refreshCart: boolean) => {
       document.removeEventListener('keydown', dropdownKeyboardHandler);
     };
   }, [activeProductItem]);
-
-  useEffect(() => {
-    callCartAPI({
-      workspaceId,
-      customerId: currentChannel?.customerId || '',
-      sellerWorkspaceId: workspaceId,
-    });
-  }, [refreshCart]);
 
   useEffect(() => {
     if (cartAPIResponse?.isSuccess) {

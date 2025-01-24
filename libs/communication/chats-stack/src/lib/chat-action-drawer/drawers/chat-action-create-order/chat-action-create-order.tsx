@@ -1,13 +1,11 @@
 import React from 'react';
 import { DrawerWrapper } from '../../drawer-wrapper';
-import { ThemeContext } from '@zonofi/shared';
 import './chat-action-create-order.scss';
 import { CreateOrderWorkbook } from '../../../create-order-workbook/create-order-workbook';
 import { ChatActionCreateOrderFooter } from './components/chat-action-create-order-footer';
 import { ChatActionCreateOrderHeader } from './components/chat-action-create-order-header';
 import { useChatActionCreateOrder } from './hooks/use-chat-action-create-order';
 import { ChatActionCreateOrderAllProducts } from './tabs/all-products';
-import { ChatActionCreateOrderRecommended } from './tabs/recommended-products';
 
 const getCategoryStyles = (category: string) => {
   switch (category) {
@@ -23,21 +21,14 @@ const getCategoryStyles = (category: string) => {
 };
 
 export const ChatActionCreateOrder: React.FC = () => {
-  const { theme } = React.useContext(ThemeContext);
-
   const {
-    productsList,
-    campaignName,
     isOpen,
     tabs,
     tab,
     setTab,
     isSearchBoxVisible,
-    searchQuery,
-    handleSearchInputChange,
     setIsSearchBoxVisible,
     toggleSearchBox,
-    filteredResults,
     isMicrophonePopupVisible,
     closeMicrophonePopup,
     toggleMicrophonePopup,
@@ -47,20 +38,19 @@ export const ChatActionCreateOrder: React.FC = () => {
     inputRef,
     onCloseDrawer,
     refreshCart,
-    fetchProductsResponse,
-    setPageNo,
-    pageNo,
-    pageSize,
-    setPageSize,
-    handleKeyDown,
-    tableRefs,
-    activeRow,
-    cartItems,
-    handleAddToCart,
-    handleRemoveFromCart,
     onCheckout,
     isCheckingOut,
     orderSummary,
+
+    callCartAPI,
+    productsInCart,
+    cartAPIResponse,
+    onDelete,
+    onChangeQuantity,
+    editOrderResponse,
+    handleAddToCart,
+    handleRemoveFromCart,
+    handleChangeQuantity,
   } = useChatActionCreateOrder();
 
   return (
@@ -74,11 +64,11 @@ export const ChatActionCreateOrder: React.FC = () => {
           tab={tab}
           setTab={setTab}
           isSearchBoxVisible={isSearchBoxVisible}
-          searchQuery={searchQuery}
-          handleSearchInputChange={handleSearchInputChange}
+          searchQuery={''}
+          handleSearchInputChange={() => {}}
           setIsSearchBoxVisible={setIsSearchBoxVisible}
           toggleSearchBox={toggleSearchBox}
-          filteredResults={filteredResults}
+          filteredResults={[]}
           isMicrophonePopupVisible={isMicrophonePopupVisible}
           closeMicrophonePopup={closeMicrophonePopup}
           toggleMicrophonePopup={toggleMicrophonePopup}
@@ -90,44 +80,22 @@ export const ChatActionCreateOrder: React.FC = () => {
         />
         <div className="divider" />
         {tab === 0 ? (
-          <CreateOrderWorkbook refreshCart={refreshCart} />
-        ) : tab === 1 ? (
-          <ChatActionCreateOrderRecommended
-            filteredResults={filteredResults}
-            handleKeyDown={handleKeyDown}
-            tableRefs={tableRefs}
-            activeRow={activeRow}
-            getCategoryStyles={getCategoryStyles}
-            cartItems={cartItems}
-            handleAddToCart={handleAddToCart}
-            handleRemoveFromCart={handleRemoveFromCart}
-            campaignName={campaignName}
-            startRecord={fetchProductsResponse?.data?.startRecord}
-            endRecord={fetchProductsResponse?.data?.endRecord}
-            total={fetchProductsResponse?.data?.total}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            pageSize={pageSize}
-            setPageSize={setPageSize}
+          <CreateOrderWorkbook
+            refreshCart={refreshCart}
+            callCartAPI={callCartAPI}
+            productsInCart={productsInCart}
+            cartAPIResponse={cartAPIResponse}
+            onDelete={onDelete}
+            onChangeQuantity={onChangeQuantity}
+            editOrderResponse={editOrderResponse}
           />
         ) : (
           <ChatActionCreateOrderAllProducts
-            filteredResults={filteredResults}
-            handleKeyDown={handleKeyDown}
-            tableRefs={tableRefs}
-            activeRow={activeRow}
             getCategoryStyles={getCategoryStyles}
-            cartItems={cartItems}
+            productsInCart={productsInCart}
             handleAddToCart={handleAddToCart}
             handleRemoveFromCart={handleRemoveFromCart}
-            campaignName={campaignName}
-            startRecord={fetchProductsResponse?.data?.startRecord}
-            endRecord={fetchProductsResponse?.data?.endRecord}
-            total={fetchProductsResponse?.data?.total}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            pageSize={pageSize}
-            setPageSize={setPageSize}
+            handleChangeQuantity={handleChangeQuantity}
           />
         )}
         <ChatActionCreateOrderFooter

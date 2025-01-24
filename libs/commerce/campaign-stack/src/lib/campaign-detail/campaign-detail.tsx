@@ -43,9 +43,6 @@ interface Customer {
 export const CampaignDetail = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [removalSuccess, setRemovalSuccess] = useState(false);
-  const [segmentDrawerType, setSegmentDrawerType] = useState<
-    null | 'remove' | 'assign'
-  >(null);
 
   const [selectedCustomersId, setSelectedCustomersId] = useState<Customer[]>(
     []
@@ -88,7 +85,9 @@ export const CampaignDetail = () => {
     setWarningModal,
   });
 
-  console.log(selectedCustomersId, 'return theSelectedCustomersIds');
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
 
   const handleCustomersObj = async () => {
     const result = await customersData?.selectedIds.map((id) => ({ id }));
@@ -96,7 +95,11 @@ export const CampaignDetail = () => {
     setSegmentDrawerType('assign');
   };
 
-  console.log(customersData, 'return the customerData');
+  console.log(
+    segmentDrawerType,
+    customersData?.segmentType,
+    'returnt the customerDAAsA'
+  );
 
   React.useEffect(() => {
     if (customersData?.isSuccess || productsdata?.isSuccess) {
@@ -128,8 +131,14 @@ export const CampaignDetail = () => {
   }, [selectedTab]);
 
   function refreshCustomerScreen(): void {
-    throw new Error('Function not implemented.');
+    customersData?.setSegmentType(false);
+    setSegmentDrawerType(null);
   }
+
+  const selectedCustomers =
+    selectedCustomersId.length > 0
+      ? selectedCustomersId
+      : customersData?.activeItem;
 
   return (
     <div className="campaign-detail">
@@ -260,7 +269,10 @@ export const CampaignDetail = () => {
                 className="custom-footer-assign-button"
               >
                 <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
-                <span className="custom-footer-button-text">
+                <span
+                  className="custom-footer-button-text"
+                  style={{ fontFamily: ' Segoe-UI' }}
+                >
                   Assign Segments/Routes
                 </span>
               </button>
@@ -445,12 +457,16 @@ export const CampaignDetail = () => {
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
       />
-      {segmentDrawerType !== null && (
+      {(customersData?.segmentType || segmentDrawerType) && (
         <CustomerSegmentDrawer
-          isOpen={segmentDrawerType !== null}
-          onClose={() => setSegmentDrawerType(null)}
-          type={segmentDrawerType}
-          selectedCustomers={selectedCustomersId}
+          isOpen={customersData?.segmentType || segmentDrawerType !== null}
+          onClose={() => {
+            console.log('onClick Event');
+            customersData?.setSegmentType(false);
+            setSegmentDrawerType(null);
+          }}
+          type="assign"
+          selectedCustomers={selectedCustomers}
           refreshCustomerScreen={refreshCustomerScreen}
         />
       )}

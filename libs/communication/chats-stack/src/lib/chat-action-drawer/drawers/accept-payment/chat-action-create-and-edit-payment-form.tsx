@@ -14,6 +14,7 @@ import { ActionDrawer, PaymentModeEnum } from '@zonofi/seller-rtk-store';
 import GetString from '../create-dispatch-note/components/getString';
 import { ZoDateTimePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import _ from 'lodash';
+import { PaymentEditForm } from './components/payment-edit-form';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -170,6 +171,7 @@ export const ChatActionCreateAndEditPaymentForm: React.FC<{
   isFileLoading: boolean;
   isPaymentIsGettingParsing: boolean;
   actionDrawer: ActionDrawer;
+  fieldPaymentModeMapping: Record<PaymentModeEnum, any>;
 }> = ({
   onChange,
   errorInput,
@@ -182,6 +184,7 @@ export const ChatActionCreateAndEditPaymentForm: React.FC<{
   isPaymentEdit,
   paymentDetails,
   actionDrawer,
+  fieldPaymentModeMapping,
 }) => {
   return (
     <div
@@ -372,145 +375,11 @@ You can also edit it manually if needed."
               />{' '}
             </>
           ) : isPaymentEdit ? (
-            <div>
-              <ZoSelect
-                title="Payment Mode"
-                value={paymentDetails?.paymentMode}
-                options={Object.keys(PaymentModeEnum)?.map((option, index) => ({
-                  value: option,
-                  label: Object.fromEntries(Object.entries(PaymentModeEnum))[
-                    option
-                  ],
-                }))}
-                placeholder="Select"
-                onSelectValue={(value) => {
-                  onChange('paymentMode', value);
-                }}
-                singleSelect={true}
-                required={true}
-                disabled={false}
-                customInputStyle={{ marginBottom: '16px' }}
-              />
-              <div
-                style={{
-                  ...globalStyles.displayFlex,
-                  ...globalStyles.flexRowAlCenter,
-                  ...globalStyles.mB16,
-                }}
-              >
-                <div style={{ ...globalStyles.mR10, width: '95%' }}>
-                  <ZoDateTimePicker
-                    title={'Payment Date and Time'}
-                    label={''}
-                    error={false}
-                    onChange={(val) => {
-                      onChange('paymentDate', val);
-                    }}
-                    value={paymentDetails?.paymentDate ?? ''}
-                    placeholder="Select"
-                    endAdornment={getImageIcon(
-                      SHARED_SVGS.CalendarIcon,
-                      '0px',
-                      '15px'
-                    )}
-                    disablePast={false}
-                    isRequired
-                    inputFieldProps={{ padding: '8px 10px' }}
-                    dateFeildStyleProps={{ padding: '8px 10px' }}
-                  />
-                </div>
-
-                <ZoInputText
-                  name="Payment Amount"
-                  title="Payment Amount"
-                  value={paymentDetails?.paymentMode}
-                  inputFieldProps={{
-                    name: 'Payment Amount',
-                    value: paymentDetails?.paymentAmount,
-                    onChange: (e) => onChange('paymentAmount', e.target.value),
-                    type: 'text',
-                  }}
-                  inputType={'number'}
-                  placeholder="Enter"
-                  startAdornment={
-                    <div
-                      style={{
-                        display: 'flex',
-                        ...globalStyles.flexRowAlCenter,
-                      }}
-                    >
-                      <img
-                        src={SHARED_SVGS.Rupee}
-                        style={{ width: 20, height: 13, ...globalStyles.mR4 }}
-                      />
-                      <div
-                        style={{
-                          backgroundColor: '#D9D9D9',
-                          height: '100%',
-                          width: 1,
-                        }}
-                      />
-                    </div>
-                  }
-                  required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
-                />
-              </div>
-              <div style={{ ...globalStyles.mB16 }}>
-                <ZoInputText
-                  name="Bank Transaction ID"
-                  title="Bank Transaction ID"
-                  value={paymentDetails?.paymentMode}
-                  inputFieldProps={{
-                    name: 'Bank Transaction ID',
-                    value: paymentDetails?.bankTransactionId,
-                    onChange: (e) =>
-                      onChange('bankTransactionId', e.target.value),
-                    type: 'text',
-                  }}
-                  placeholder="Enter"
-                  required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
-                />
-              </div>
-              <div style={{ ...globalStyles.mB16 }}>
-                <ZoInputText
-                  name="UPI ID"
-                  title="UPI ID"
-                  value={paymentDetails?.paymentMode}
-                  inputFieldProps={{
-                    name: 'UPI ID',
-                    value: paymentDetails?.upiId,
-                    onChange: (e) => onChange('upiId', e.target.value),
-                    type: 'text',
-                  }}
-                  placeholder="Enter"
-                  required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
-                />
-              </div>
-              <div style={{ ...globalStyles.mB16 }}>
-                <ZoInputText
-                  name="UPI Transaction ID"
-                  title="UPI Transaction ID"
-                  value={paymentDetails?.paymentMode}
-                  inputFieldProps={{
-                    name: 'UPI Transaction ID',
-                    value: paymentDetails?.upiTransactionId,
-                    onChange: (e) =>
-                      onChange('upiTransactionId', e.target.value),
-                    type: 'text',
-                  }}
-                  placeholder="Enter"
-                  required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
-                />
-              </div>
-            </div>
+            <PaymentEditForm 
+              paymentDetails={paymentDetails}
+              onChange={onChange}
+              fieldPaymentModeMapping={fieldPaymentModeMapping}
+            />
           ) : (
             <div>
               {getContent('Payment Mode', paymentDetails?.paymentMode)}
@@ -528,14 +397,9 @@ You can also edit it manually if needed."
                 )}
                 {getContent('Payment Amount*', paymentDetails?.paymentAmount)}
               </div>
-              {getContent(
-                'Bank Transaction ID*',
-                paymentDetails?.bankTransactionId
-              )}
-              {getContent('UPI ID*', paymentDetails?.upiId)}
-              {getContent(
-                'UPI Transaction ID*',
-                paymentDetails?.upiTransactionId
+              {/* Display fields based on payment mode */}
+              {fieldPaymentModeMapping[paymentDetails?.paymentMode]?.map(
+                (field: any) => getContent(field.label, paymentDetails[field.key])
               )}
             </div>
           )}
