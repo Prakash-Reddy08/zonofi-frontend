@@ -123,7 +123,7 @@ export const useAcceptPayment = () => {
       paymentDate: convertToUTC(paymentDetails?.paymentDate),
       amountPaid: Number(paymentDetails?.paymentAmount),
       allocatedAmount: response?.data?.allocatedAmount,
-      currencyCode: '',
+      currencyCode: 'INR',
       paymentMode: paymentDetails?.paymentMode,
       bankReference: paymentDetails?.upiTransactionId,
       paymentRefCode: paymentDetails?.bankTransactionId,
@@ -132,7 +132,7 @@ export const useAcceptPayment = () => {
       upiId: paymentDetails?.upiId,
       paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
       instrumentNumber: '',
-      docType: 'PYMNT',
+      doctype: 'PYMNT',
     };
     return payload;
   };

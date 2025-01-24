@@ -1444,7 +1444,7 @@ export interface CreatePaymentTransactionRequest {
   paymentTransactionId?: string;
   isConfirmed?: boolean;
   instrumentNumber?: string;
-  docType: string;
+  doctype: string;
 }
 
 export interface CreatePaymentTransactionResponse {
