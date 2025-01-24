@@ -2,7 +2,11 @@ import {
   useGetCurrentChannelData,
   usePublishMessage,
 } from '@zonofi/chats-common';
-import { ChatActionType, FileUploadOutput, PaymentMessage } from '@zonofi/common';
+import {
+  ChatActionType,
+  FileUploadOutput,
+  PaymentMessage,
+} from '@zonofi/common';
 import {
   PaymentActionMessage,
   closeChatActionDrawer,
@@ -132,19 +136,18 @@ export const useAcceptPayment = () => {
       upiId: paymentDetails?.upiId,
       paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
       instrumentNumber: '',
-      docType: 'PYMNT',
+      doctype: 'PYMNT',
     };
     return payload;
   };
 
-
-  const isUploadDisabled = _.isEmpty(paymentDetails?.paymentAmount) ||
-  _.isEmpty(paymentDetails?.upiTransactionId) ||
-  _.isEmpty(paymentDetails?.paymentDate) ||
-  _.isEmpty(paymentDetails?.bankTransactionId) ||
-  _.isEmpty(paymentDetails?.paymentMode) ||
-  _.isEmpty(paymentDetails?.upiId) 
-
+  const isUploadDisabled =
+    _.isEmpty(paymentDetails?.paymentAmount) ||
+    _.isEmpty(paymentDetails?.upiTransactionId) ||
+    _.isEmpty(paymentDetails?.paymentDate) ||
+    _.isEmpty(paymentDetails?.bankTransactionId) ||
+    _.isEmpty(paymentDetails?.paymentMode) ||
+    _.isEmpty(paymentDetails?.upiId);
 
   const onCloseModal = () => {
     dispatch(
@@ -155,15 +158,14 @@ export const useAcceptPayment = () => {
       })
     );
     dispatch(closeChatActionDrawer());
-    setIsPaymentEdit(false)
+    setIsPaymentEdit(false);
   };
 
-
   useEffect(() => {
-     if (actionDrawer?.type === ChatActionType.UPLOAD_PAYMENT) {
-       setIsPaymentEdit(true)
-     }
-  },[actionDrawer])
+    if (actionDrawer?.type === ChatActionType.UPLOAD_PAYMENT) {
+      setIsPaymentEdit(true);
+    }
+  }, [actionDrawer]);
 
   const onPaymentAction = async (type: 'confirm' | 'reject', text: string) => {
     const botMsgData: PaymentActionMessage = {
@@ -389,6 +391,6 @@ export const useAcceptPayment = () => {
     onClosePaymenteDrawer,
     onPaymentAction,
     savePaymentDetails,
-    isUploadDisabled
+    isUploadDisabled,
   };
 };

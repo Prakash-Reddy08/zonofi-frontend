@@ -185,9 +185,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         condition: formData?.conditions,
         facets: [],
         MRP: Number(formData?.mrp) * 100,
-        PTR: 0, // Add if needed
+      
         price: Number(formData?.price) * 100,
-        ptr: Number(formData?.ptr) * 100,
+        PTR: Number(formData?.ptr) * 100,
         upcCode: formData?.upc,
         stock: 0, // Add if needed
         ZINS: false, // Add if needed
