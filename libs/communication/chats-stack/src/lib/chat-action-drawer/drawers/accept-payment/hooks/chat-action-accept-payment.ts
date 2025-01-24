@@ -127,7 +127,7 @@ export const useAcceptPayment = () => {
       paymentDate: convertToUTC(paymentDetails?.paymentDate),
       amountPaid: Number(paymentDetails?.paymentAmount),
       allocatedAmount: response?.data?.allocatedAmount,
-      currencyCode: '',
+      currencyCode: 'INR',
       paymentMode: paymentDetails?.paymentMode,
       bankReference: paymentDetails?.upiTransactionId,
       paymentRefCode: paymentDetails?.bankTransactionId,
