@@ -25,10 +25,8 @@ interface CampaignCustomerUploadProps {
   onClose: () => void;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   campaignData: CampaignDataProps;
-  setParsedCustomerData: React.Dispatch<
-    React.SetStateAction<CampaignCustomer[]>
-  >;
   onChangeCampaign: (key: string, val: any) => void;
+  parsedCustomerData: CampaignCustomer[];
 }
 
 export const CampaignCustomerUploadDrawer: React.FC<
@@ -38,7 +36,7 @@ export const CampaignCustomerUploadDrawer: React.FC<
   onClose,
   setActionType,
   campaignData,
-  setParsedCustomerData,
+  parsedCustomerData,
   onChangeCampaign,
 }) => {
   const {
@@ -60,9 +58,10 @@ export const CampaignCustomerUploadDrawer: React.FC<
     onChange,
     selectedColumn,
     mapCustomers,
+    isMappingLoading,
   } = useCustomersUpload({
     campaignData,
-    setParsedCustomerData,
+    parsedCustomerData,
     onClose,
     onChangeCampaign,
   });
@@ -383,7 +382,7 @@ export const CampaignCustomerUploadDrawer: React.FC<
             fileCoumn={columnData?.fileCoumn}
             dbColumn={columnData?.dbColumn}
             mapCustomers={mapCustomers}
-            isParseLoading={isParseLoading}
+            isMappingLoading={isMappingLoading}
           />
         )}
 

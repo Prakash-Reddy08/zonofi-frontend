@@ -26,6 +26,7 @@ interface CampaignProps {
   cancelUpload: () => void;
   actionType: CampaignActionType;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openCustomerUploadDrawer: boolean;
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>
   openCustomersDrawer: boolean;
   parsedCustomerData: CampaignCustomer[];
@@ -46,6 +47,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   cancelUpload,
   actionType,
   setOpenCustomerUploadDrawer,
+  openCustomerUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
   parsedCustomerData,
@@ -93,6 +95,7 @@ export const Campaign: React.FC<CampaignProps> = ({
           campaignData={campaignData}
           onChange={onChange}
           setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+          openCustomerUploadDrawer={openCustomerUploadDrawer}
           setOpenCustomersDrawer={setOpenCustomersDrawer}
           openCustomersDrawer={openCustomersDrawer}
           parsedCustomerData={parsedCustomerData}

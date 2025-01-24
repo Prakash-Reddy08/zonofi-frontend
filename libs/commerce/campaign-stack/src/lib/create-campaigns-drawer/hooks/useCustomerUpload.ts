@@ -21,9 +21,7 @@ import _ from 'lodash';
 
 interface CustomersUploadHookProps {
   campaignData: CampaignDataProps;
-  setParsedCustomerData: React.Dispatch<
-    React.SetStateAction<CampaignCustomer[]>
-  >;
+  parsedCustomerData: CampaignCustomer[];
   onChangeCampaign: (key: string, val: any) => void;
   onClose: () => void;
 }
@@ -36,14 +34,15 @@ export interface fileData {
 }
 
 export const useCustomersUpload = (props: CustomersUploadHookProps) => {
+  const { parsedCustomerData, onClose, onChangeCampaign, campaignData } = props;
   const [uploadCustomer, uploadCustomerResponse] =
+    useCampaignCustomerUploadMutation();
+  const [mapCustomer, mapCustomerResponse] =
     useCampaignCustomerUploadMutation();
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [fileUploaded, setFileUploaded] = useState(false);
   const [error, setError] = useState('');
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
-  const [fetchCampaignCustomer, campaignCustomersResponse] =
-    useLazyGetCampaignCustomersQuery();
 
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -125,7 +124,6 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
   const mapCustomers = () => {
     if (uploadedFileDetails) {
       const formData = new FormData();
-      const campaignData = props?.campaignData;
 
       formData.append('campaign[name]', campaignData?.campaignName);
 
@@ -156,8 +154,19 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
 
       formData?.append('selectedExcelColumn', selectedColumn?.fileCoumn);
       formData?.append('mappedToField', selectedColumn?.dbColumn);
+      parsedCustomerData
+        ?.map((x) => x?.inviteId)
+        ?.map((y) => {
+          formData?.append('campaign[customerIds][]', y);
+        });
+      if (
+        campaignData?.selectedCampaignId &&
+        !_.isEmpty(campaignData?.selectedCampaignId)
+      ) {
+        formData?.append('campaign[id]', campaignData?.selectedCampaignId);
+      }
 
-      uploadCustomer({
+      mapCustomer({
         workspaceId: workspace.id,
         sellerWorkspaceId: workspace.id,
         body: formData,
@@ -179,57 +188,41 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
   };
 
   useEffect(() => {
-    if (
-      campaignCustomersResponse?.data &&
-      campaignCustomersResponse?.isSuccess
-    ) {
-      props?.setParsedCustomerData((prevData) => [
-        ...prevData,
-        ...(campaignCustomersResponse?.data?.data?.customers ?? []),
-      ]);
-      setIsFileParsed(false);
-      props?.onClose();
-    }
-  }, [campaignCustomersResponse]);
-
-  useEffect(() => {
     if (uploadCustomerResponse?.data && uploadCustomerResponse?.isSuccess) {
-      if (uploadCustomerResponse?.data?.campaign) {
-        props?.onChangeCampaign(
-          'selectedCampaignId',
-          uploadCustomerResponse?.data?.campaign?.id
-        );
-        fetchCampaignCustomer({
-          id: uploadCustomerResponse?.data?.campaign?.id,
-          workspaceId: workspace.id,
-          sellerWorkspaceId: workspace.id,
-          pageNo: 1,
-          pageSize: 100,
-        });
-      } else {
-        setIsFileParsed(true);
-        const fileCoumn =
-          uploadCustomerResponse?.data?.excelColumns?.map((x) => ({
-            field: x,
-            label: x,
-          })) ?? [];
+      setIsFileParsed(true);
+      const fileCoumn =
+        uploadCustomerResponse?.data?.excelColumns?.map((x) => ({
+          field: x,
+          label: x,
+        })) ?? [];
 
-        const fileConfig = uploadCustomerResponse?.data?.excelColumns
-          ? uploadCustomerResponse?.data?.excelColumns.reduce((acc, item) => {
-              acc[item] = { name: item };
-              return acc;
-            }, {} as Record<string, { name: string }>)
-          : {};
+      const fileConfig = uploadCustomerResponse?.data?.excelColumns
+        ? uploadCustomerResponse?.data?.excelColumns.reduce((acc, item) => {
+            acc[item] = { name: item };
+            return acc;
+          }, {} as Record<string, { name: string }>)
+        : {};
 
-        setColumnData({
-          fileCoumn: fileCoumn,
-          dbColumn: uploadCustomerResponse?.data?.dbFields,
-          previewData: uploadCustomerResponse?.data?.previewData,
-          fileConfig,
-        });
-      }
+      setColumnData({
+        fileCoumn: fileCoumn,
+        dbColumn: uploadCustomerResponse?.data?.dbFields,
+        previewData: uploadCustomerResponse?.data?.previewData,
+        fileConfig,
+      });
     }
   }, [uploadCustomerResponse]);
+
+  useEffect(() => {
+    if (mapCustomerResponse?.isSuccess && mapCustomerResponse?.data) {
+      onChangeCampaign(
+        'selectedCampaignId',
+        mapCustomerResponse?.data?.campaign?.id
+      );
+      setIsFileParsed(false);
+      setFileUploaded(false);
+      onClose();
+    }
+  }, [mapCustomerResponse]);
 
   const openFileSelector = () => {
     getDocumentAsync({})
@@ -275,6 +268,7 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
     columnData,
     theme,
     isParseLoading: uploadCustomerResponse?.isLoading,
+    isMappingLoading: mapCustomerResponse?.isLoading,
     isFileParsed,
     warningModal,
     setWarningModal,
