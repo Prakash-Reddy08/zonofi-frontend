@@ -7,12 +7,14 @@ import {
   useAddItemToActiveOrderMutation,
 } from '@zonofi/zono-money-store';
 import { useAppSelector, useCart } from '@zonofi/zono-money-helpers';
+import { useSearchParams } from 'react-router-dom';
 
 export const useCatalogImageSearchResult = (
   parseProductResponse: PIMatch[]
 ) => {
   const { seller, inviteId } = useAppSelector(getCustomerInvite);
-
+  const [queryParams] = useSearchParams();
+  const hidePrice = queryParams.get('hp') === 'true';
   const [parsedProducts, setParsedProducts] = useState<PIMatch[]>([]);
   const [quantityMap, setQuantityMap] = useState<Record<number, any>>({});
 
@@ -201,5 +203,6 @@ export const useCatalogImageSearchResult = (
     parsedProducts,
     onAddToCart,
     setQuantityMap,
+    hidePrice,
   };
 };

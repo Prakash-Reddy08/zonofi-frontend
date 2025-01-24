@@ -12,6 +12,7 @@ import {
   CampaignDetails,
   PublishStatus,
   dispatch,
+  getCurrentChannel,
   getCurrentChannelId,
   updateChatActionDrawer,
   useAppSelector,
@@ -52,8 +53,8 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
       : false,
   });
 
-  const channelId = useAppSelector(getCurrentChannelId);
-  const customerIdObj = [{ id: channelId }];
+  const channel = useAppSelector(getCurrentChannel);
+  const customerIdObj = [{ id: channel?.customerId }];
 
   function refreshCustomerScreen(): void {
     throw new Error('Function not implemented.');

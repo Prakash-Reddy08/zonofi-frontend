@@ -92,6 +92,7 @@ export const WEBROUTES = {
   CATALOGUE_IMAGE_SEARCH: '/v2/catalogue/search/image',
   CART: '/cart',
   PRODUCT_DETAILS: '/product',
+  REORDER: '/reorder',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {

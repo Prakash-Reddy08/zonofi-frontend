@@ -1,0 +1,226 @@
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  EmptyView,
+} from '@zonofi/seller-design-system';
+import React from 'react';
+import {
+  AllInclusiveTable,
+  Avatar,
+  SHARED_SVGS,
+  TableSkeleton,
+} from '@zonofi/shared';
+import { DrawerWrapper } from 'libs/communication/chats-stack/src/lib/chat-action-drawer/drawer-wrapper';
+import {
+  DrawerWrapperNew,
+  GetStatus,
+  GetString,
+} from '@zonofi/zo-components';
+import { CampaignActionType, CustomerData } from '@zonofi/seller-rtk-store';
+import { CampaignHeader } from '../sections/header';
+
+interface SearchSelectCustomeersDrawerProps {
+  drawerOpen: boolean;
+  onClose: () => void;
+  columns: any;
+  customersListResponse: any;
+  setPageNo: React.Dispatch<React.SetStateAction<number>>;
+  pageNo: number;
+  pageSize: number;
+  setPageSize: React.Dispatch<React.SetStateAction<number>>;
+  ListInputItemOptions: any;
+  TreeInputItemOptions: any;
+  StringInputItemOptions: any;
+  assignedCustomerIds?: string[];
+  getStatus: (status: number | undefined) => {
+    text: string;
+    bgColor: string;
+    fontColor: string;
+  };
+  onChange: (key: string, val: any) => void;
+  customersIds?: string[];
+}
+
+export const SearchSelectCustomersDrawer: React.FC<
+  SearchSelectCustomeersDrawerProps
+> = ({
+  drawerOpen,
+  onClose,
+  columns,
+  customersListResponse,
+  setPageNo,
+  pageNo,
+  pageSize,
+  setPageSize,
+  ListInputItemOptions,
+  TreeInputItemOptions,
+  StringInputItemOptions,
+  assignedCustomerIds,
+  getStatus,
+  onChange,
+  customersIds,
+}) => {
+  const getCustomerData = (customerList: CustomerData[]) => {
+    return customerList?.map((item) => ({
+      firmName: {
+        title: (
+          <div className="campaign-customer-list-avatar-name">
+            <Avatar size={32} title={item.companyName} cfa={true} />
+            <div
+              style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+            >
+              <GetString
+                text={item.companyName || 'NA'}
+                fontColor="#32A7E8"
+                style={{ cursor: 'pointer' }}
+              />
+              <GetString
+                text={`${item.name} | ${item.phone ? item.phone.slice(3) : ''}`}
+                fontColor="#595959"
+                fontSize="12px"
+              />
+            </div>
+          </div>
+        ),
+        image: (
+          <img
+            src={
+              assignedCustomerIds?.includes(item.id)
+                ? SHARED_SVGS.ChechBoxGreySVG
+                : item?.isActive === 0
+                ? SHARED_SVGS.NeutralGrey
+                : customersIds?.includes(item.id)
+                ? SHARED_SVGS.CheckBoxBlueSVG
+                : SHARED_SVGS.UncheckedBox
+            }
+            width={'15px'}
+            height={'15px'}
+            style={{
+              paddingLeft: '4px',
+              paddingRight: '12px',
+              cursor:
+                assignedCustomerIds?.includes(item.id) || item?.isActive === 0
+                  ? 'default'
+                  : 'pointer',
+            }}
+            onClick={() => {
+              if (
+                !assignedCustomerIds?.includes(item.id) &&
+                item?.isActive === 1
+              ) {
+                customersIds?.some((id) => item.id === id)
+                  ? onChange(
+                      'customersIds',
+                      customersIds?.filter((x) => x !== item?.id)
+                    )
+                  : onChange('customersIds', [...customersIds, item?.id]);
+              }
+            }}
+          />
+        ),
+      },
+      status: (
+        <GetStatus
+          text={getStatus(item.isActive).text}
+          bgColor={getStatus(item.isActive).bgColor}
+          fontColor={getStatus(item.isActive).fontColor}
+        />
+      ),
+      city: item?.cityName || '-',
+      pincode: item?.postalCode || '-',
+    }));
+
+    return [];
+  };
+
+  return (
+    <DrawerWrapperNew
+      width="auto"
+      open={drawerOpen}
+      onClose={onClose}
+      variant="default"
+    >
+      <div className="campaign-customer-upload-drawer campaign-customer-upload-drawer">
+        <div
+          style={{
+            height: 60,
+            backgroundColor: '#fff',
+            display: 'flex',
+            alignItems: 'center',
+            paddingLeft: 18,
+            paddingRight: 18,
+          }}
+        >
+          <CustomHeader
+            left={['heading']}
+            right={['search', 'filter', 'break', 'pagination']}
+            heading={{
+              text: 'Search and select customers',
+              fontSize: 14,
+            }}
+            subHeading={{
+              text: 'Search customers and add to the campaign ',
+              fontSize: 12,
+            }}
+            pagination={{
+              startRecord: customersListResponse?.data?.startRecord || 0,
+              endRecord: customersListResponse?.data?.endRecord || 0,
+              totalRecords: customersListResponse?.data?.totalCount || 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                (customersListResponse?.data?.totalCount || 0) / pageSize
+              ),
+              setPageSize: setPageSize,
+              pageSize: pageSize,
+            }}
+            // SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
+            search={{
+              searchActiveScreen: 'campaignAddCustomers',
+              placeholderText: 'Search by Firm Name',
+            }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.divisions,
+                // ListInputItemOptions.groups,
+                ListInputItemOptions.customerStatus,
+                ListInputItemOptions.onboardingStatus,
+              ],
+              treeInputItemOptions: [
+                TreeInputItemOptions.threadRoutes,
+                TreeInputItemOptions.threadSegments,
+              ],
+              stringInputItemOptions: [
+                StringInputItemOptions.customerCode,
+                StringInputItemOptions.mobileNumber,
+              ],
+            }}
+          />
+        </div>
+
+        <AppliedSmartFilterView />
+        <div style={{ margin: '12px 16px', height: '90%' }}>
+          {customersListResponse?.isLoading ? (
+            <div style={{ flex: 1, display: 'flex' }}>
+              <TableSkeleton columnCount={3} />
+            </div>
+          ) : customersListResponse?.data?.customers?.length === 0 ? (
+            <EmptyView header={'Customer not found'} image={''} />
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={getCustomerData(
+                customersListResponse?.data?.customers ?? []
+              )}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+              }}
+            />
+          )}
+        </div>
+      </div>
+    </DrawerWrapperNew>
+  );
+};
