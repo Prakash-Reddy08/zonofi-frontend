@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Box,
   TextField,
@@ -219,77 +219,103 @@ const CfaDivision = () => {
     });
   };
 
+  // // Calculate total selected divisions
+  // const totalSelectedDivisions = Object.values(selectedDivisions).reduce(
+  //   (total, current) => total + current.length,
+  //   0
+  // );
+
+  const totalSelectedSuppliers = useMemo(() => {
+    let total = 0;
+    for (let key in selectedDivisions) {
+      if (selectedDivisions[key].length > 0) ++total;
+    }
+    return total;
+  }, [selectedDivisions])
+
   return (
     <div id="cfa_division">
-      <Box sx={{ display: "flex", gap: "8px", pb: 2, bgcolor: 'rgb(236, 242, 247)' }}>
-        <Button
-          onClick={() => setActiveFilter("all")}
-          sx={{
-            bgcolor: activeFilter === "all" ? "#CEEAF9" : "#FFFFFF",
-            border: `1px solid ${activeFilter === "all" ? "#32A7E8" : "#D9D9D9"}`,
-            fontSize: "12px",
-            color: activeFilter === "all" ? "#000000" : "#454545",
-            textTransform: "capitalize",
-            borderRadius: "50px",
-            padding: "4px 12px",
-            lineHeight: "20px",
-            "&:hover": {
-              bgcolor: "#CEEAF9",
-              borderColor: "#32A7E8",
-            },
-          }}
-        >
-          All ({allCount})
-        </Button>
-        <Button
-          onClick={() => setActiveFilter("unlocked")}
-          sx={{
-            bgcolor: activeFilter === "unlocked" ? "#CEEAF9" : "#FFFFFF",
-            border: `1px solid ${activeFilter === "unlocked" ? "#32A7E8" : "#D9D9D9"}`,
-            fontSize: "12px",
-            color: activeFilter === "unlocked" ? "#000000" : "#454545",
-            textTransform: "capitalize",
-            borderRadius: "50px",
-            padding: "4px 12px",
-            lineHeight: "20px",
-            "&:hover": {
-              bgcolor: "#CEEAF9",
-              borderColor: "#32A7E8",
-            },
-          }}
-        >
-          Unlocked ({unlockedCount})
-        </Button>
-        <Button
-          onClick={() => setActiveFilter("locked")}
-          sx={{
-            bgcolor: activeFilter === "locked" ? "#CEEAF9" : "#FFFFFF",
-            border: `1px solid ${activeFilter === "locked" ? "#32A7E8" : "#D9D9D9"}`,
-            fontSize: "12px",
-            color: activeFilter === "locked" ? "#000000" : "#454545",
-            textTransform: "capitalize",
-            borderRadius: "50px",
-            padding: "4px 12px",
-            lineHeight: "20px",
-            "&:hover": {
-              bgcolor: "#CEEAF9",
-              borderColor: "#32A7E8",
-            },
-          }}
-        >
-          Locked ({lockedCount})
-        </Button>
-
-        <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
+      <Box sx={{ display: "flex", justifyContent: 'space-between', gap: "8px", pb: 2, bgcolor: 'rgb(236, 242, 247)' }}>
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <Button
+            onClick={() => setActiveFilter("all")}
+            sx={{
+              bgcolor: activeFilter === "all" ? "#CEEAF9" : "#FFFFFF",
+              border: `1px solid ${activeFilter === "all" ? "#32A7E8" : "#D9D9D9"}`,
+              fontSize: "12px",
+              color: activeFilter === "all" ? "#000000" : "#454545",
+              textTransform: "capitalize",
+              borderRadius: "50px",
+              padding: "4px 12px",
+              lineHeight: "20px",
+              "&:hover": {
+                bgcolor: "#CEEAF9",
+                borderColor: "#32A7E8",
+              },
+            }}
+          >
+            All ({allCount})
+          </Button>
+          <Button
+            onClick={() => setActiveFilter("unlocked")}
+            sx={{
+              bgcolor: activeFilter === "unlocked" ? "#CEEAF9" : "#FFFFFF",
+              border: `1px solid ${activeFilter === "unlocked" ? "#32A7E8" : "#D9D9D9"}`,
+              fontSize: "12px",
+              color: activeFilter === "unlocked" ? "#000000" : "#454545",
+              textTransform: "capitalize",
+              borderRadius: "50px",
+              padding: "4px 12px",
+              lineHeight: "20px",
+              "&:hover": {
+                bgcolor: "#CEEAF9",
+                borderColor: "#32A7E8",
+              },
+            }}
+          >
+            Unlocked ({unlockedCount})
+          </Button>
+          <Button
+            onClick={() => setActiveFilter("locked")}
+            sx={{
+              bgcolor: activeFilter === "locked" ? "#CEEAF9" : "#FFFFFF",
+              border: `1px solid ${activeFilter === "locked" ? "#32A7E8" : "#D9D9D9"}`,
+              fontSize: "12px",
+              color: activeFilter === "locked" ? "#000000" : "#454545",
+              textTransform: "capitalize",
+              borderRadius: "50px",
+              padding: "4px 12px",
+              lineHeight: "20px",
+              "&:hover": {
+                bgcolor: "#CEEAF9",
+                borderColor: "#32A7E8",
+              },
+            }}
+          >
+            Locked ({lockedCount})
+          </Button>
+        </div>
+        <div className="supplierswitch_icon" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           <FormControlLabel
-            control={<IOSSwitch checked={isSwitchEnabled} onChange={handleSwitchToggle} />}
-            label={isSwitchEnabled ? `${selectedSuppliers} Selected` : "None Selected"}
+            control={
+              <IOSSwitch
+                checked={isSwitchEnabled}
+                onChange={handleSwitchToggle}
+              />
+            }
+            label={
+              isSwitchEnabled
+                ? `${totalSelectedSuppliers} Selected`
+                : "0 Selected"
+            }
+            labelPlacement="start"
+            style={{ display: 'flex', gap: '8px', marginRight: '16px', fontSize: '12px', color: '#000' }}
           />
-        </Box>
+        </div>
       </Box>
 
       {isSwitchEnabled && (
-        <Box sx={{ p: 2, width: "100%", boxSizing: "border-box", background:'#ffffff', borderRadius:'8px' }}>
+        <Box sx={{ p: 2, width: "100%", boxSizing: "border-box", background: '#ffffff', borderRadius: '8px' }}>
           {/* Search Input */}
           <TextField
             variant="outlined"
@@ -507,8 +533,12 @@ const CfaDivision = () => {
         </Box>
       )}
       {!isSwitchEnabled && (
-        <Box sx={{ textAlign: "center", mt: 2 }}>
-          <Typography variant="body1">No suppliers available.</Typography>
+        <Box sx={{ textAlign: "center", mt: 2, backgroundColor: '#fff', height: '76vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+
+          <Typography variant="body1" style={{display:'flex', flexDirection: 'column', gap:'8px', justifyContent:'center', alignItems:'center'}}>
+            <img src={SHARED_SVGS.NonSelectIcon} width={52} />
+            <span style={{fontSize:'12px', color:'#454545'}}>None Selected</span>
+          </Typography>
         </Box>
       )}
     </div>
