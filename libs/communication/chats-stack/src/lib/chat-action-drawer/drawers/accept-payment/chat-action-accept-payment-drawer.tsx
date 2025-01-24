@@ -96,6 +96,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
           isFileLoading={isPaymentIsGettingParsing}
           isPaymentIsGettingParsing={isPaymentIsGettingParsing}
           actionDrawer={actionDrawer}
+          //@ts-ignore
           fieldPaymentModeMapping={fieldPaymentModeMapping}
         />
         <div className="action-footer">
