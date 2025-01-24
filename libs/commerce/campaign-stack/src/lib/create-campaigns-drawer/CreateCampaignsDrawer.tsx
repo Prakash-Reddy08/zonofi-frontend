@@ -114,7 +114,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setSelectedTemplate,
     openCustomerUploadDrawer,
     setOpenCustomerUploadDrawer,
-    openCustomersDrawer, 
+    openCustomersDrawer,
     setOpenCustomersDrawer,
     setParsedCustomerData,
     parsedCustomerData,
