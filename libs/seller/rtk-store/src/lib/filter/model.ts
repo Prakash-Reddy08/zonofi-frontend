@@ -283,6 +283,9 @@ export enum MobileSiftScreen {
   CHECKINS = 'Checkins',
   CAMPAIGNS = 'Campaigns',
   LEDGER = 'Ledger',
+  PRODUCTS = 'Products',
+  SCHEMES = 'Schemes',
+  CAMPAIGN_TEMPLATES = 'Campaign Templates',
 }
 
 export enum BooleanFilterKeys {
@@ -304,6 +307,8 @@ export enum ListFilterKeys {
   CampaignMode = 'By Mode',
   CampaignType = 'By Type',
   LedgerTransaction = 'Ledger Transaction',
+  SchemeType = 'Scheme Type',
+  TemplateType = 'Template Type',
 }
 
 export enum SectionFilterKeys {
@@ -313,6 +318,7 @@ export enum SectionFilterKeys {
 export enum TreeFilterKeys {
   Routes = 'Routes',
   Segments = 'Segments',
+  Categories = 'Categories',
 }
 
 export type BooleanFilterInput = {
