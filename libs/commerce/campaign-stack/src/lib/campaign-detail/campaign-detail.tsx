@@ -30,8 +30,11 @@ import {
   WarningModal,
 } from '@zonofi/shared';
 import { DualButton, GetString } from '@zonofi/zo-components';
-import { MultiToast } from '@zonofi/seller-design-system';
-import { CustomerSegmentDrawer } from 'libs/commerce/customers-stack/src/lib/customer-segments-drawer/customer-segments-drawer';
+
+import {
+  CustomerSegmentDrawer,
+  MultiToast,
+} from '@zonofi/seller-design-system';
 
 interface Customer {
   id: string;
@@ -225,7 +228,7 @@ export const CampaignDetail = () => {
                     ? `${customersData?.selectedIds?.length} Customers  Selected`
                     : `${productsdata?.selectedIds?.length} Products Selected`
                 }
-                fontColor="#595959"
+                fontColor="#FFFFFF"
                 fontSize="14px"
                 fontStyle="regular"
                 style={{ marginRight: 6 }}
@@ -256,7 +259,10 @@ export const CampaignDetail = () => {
                 onClick={handleCustomersObj}
                 className="custom-footer-assign-button"
               >
-                <span>Assign Segments/Routes</span>
+                <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
+                <span className="custom-footer-button-text">
+                  Assign Segments/Routes
+                </span>
               </button>
               <DualButton
                 primary={{
@@ -264,12 +270,12 @@ export const CampaignDetail = () => {
                     selectedTab === 'Customers'
                       ? customersData?.selectedIds?.length ===
                         customersData?.customerIds?.length
-                        ? 'Delete All'
-                        : 'Delete'
+                        ? 'Remove All'
+                        : 'Remove'
                       : productsdata?.selectedIds?.length ===
                         productsdata?.productIds?.length
-                      ? ' Delete All'
-                      : ' Delete'
+                      ? ' Remove All'
+                      : ' Remove'
                   }`,
                   styles: { fontWeight: '600' },
                   onClick: () => {
@@ -315,17 +321,18 @@ export const CampaignDetail = () => {
                     });
                   },
                   disabled: false,
-                  backgroundColor: '#fff',
+                  backgroundColor: '#DD360C',
                   width: '122px',
-                  fontColor: '#DD360C',
+                  fontColor: 'white',
                   border: '1px solid #DD360C',
                   borderRadius: '4px',
                   height: '44px',
+
                   icon: (
                     <CustomSvg
-                      svg={SHARED_SVGS?.DeleteIconComponent}
+                      svg={SHARED_SVGS?.minusComponent}
                       colors={{
-                        fill: '#DD360C',
+                        fill: 'white',
                       }}
                       height={20}
                       width={20}
@@ -336,24 +343,21 @@ export const CampaignDetail = () => {
                   selectedTab === 'Customers' &&
                   campaginDetails?.data?.status !== PublishStatus.NOT_PUBLISHED
                     ? {
-                        text: 'Publish',
+                        text: 'Resend Campaign',
                         onClick: () => {
                           onClickPublish(false, customersData?.selectedIds);
                           customersData?.setSelectedIds([]);
                         },
                         disabled: false,
                         backgroundColor: '#32A7E8',
-                        width: '122px',
+                        width: '183px',
                         height: '44px',
                         borderRadius: '4px',
                         icon: (
-                          <CustomSvg
-                            svg={SHARED_SVGS?.RightIcon}
-                            colors={{
-                              fill: '#fff',
-                            }}
-                            height={20}
-                            width={20}
+                          <img
+                            src={SHARED_SVGS?.VectorIcon}
+                            alt="vectorIcon"
+                            style={{ marginRight: '4px' }}
                           />
                         ),
                       }

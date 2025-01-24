@@ -172,7 +172,7 @@ export const useAssignSegmentsAndRoutes = ({
       await addMembersAndCustomersToChannel(channelIds, selectedCustomerIds);
       const actionToastContentData = actionToastContent({
         actionPerformed: 'assigned',
-        entity: 'segments',
+        entity: 'segments/routes',
       });
       dispatch(
         updateActionToastData({

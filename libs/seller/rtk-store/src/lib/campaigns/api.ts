@@ -38,6 +38,8 @@ import {
   CampaignFiltersRequest,
   PublishCampaignResponse,
   PublishCampaignRequest,
+  CampaignCustomerUploadResponse,
+  CampaignCustomerUploadRequest,
 } from './model';
 import { isWeb } from '@zonofi/common';
 
@@ -334,6 +336,21 @@ export const campaginsApi = Api.injectEndpoints({
         });
       },
     }),
+
+    CampaignCustomerUpload: builder.mutation<
+      CampaignCustomerUploadResponse,
+      CampaignCustomerUploadRequest
+    >({
+      query({ workspaceId, sellerWorkspaceId, body }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/details/customers/upload/${workspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
+
   }),
 });
 
@@ -352,4 +369,5 @@ export const {
   useGetCampaignProductsMutation,
   useLazyGetCampaignFiltersQuery,
   usePublishCampaignMutation,
+  useCampaignCustomerUploadMutation,
 } = campaginsApi;
