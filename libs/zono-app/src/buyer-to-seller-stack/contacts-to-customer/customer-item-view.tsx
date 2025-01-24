@@ -10,12 +10,12 @@ import {
   getBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../../constants';
 import { LOTTIE, SVGS } from '../../assets';
 import LottieView from 'lottie-react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Divider, Text } from '../../common';
 import { CampaignaCustomerStatus } from '../../types';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 
 interface CustomerItemView {
   item: AllContactsData;
@@ -141,7 +141,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           {
             backgroundColor:
               (isDisabled && isSelected) || !customerDetails?.isActive
-                ? colors['lightTheme'].snowColor
+                ? colors['lightTheme'].lightGray
                 : colors['lightTheme'].white,
           },
           containerStyle,
@@ -156,17 +156,31 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
               style={[globalStyles.mH12]}
             />
           ) : (
-            <Avatar profileUrl="" title={customerDetails?.name} size={38} />
+            <Avatar
+              profileUrl=""
+              title={
+                customerDetails?.name
+                  ? customerDetails?.name
+                  : customerDetails?.companyName
+              }
+              size={38}
+            />
           )}
           <View>
             <View style={[globalStyles.flexRowAlCenter]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium14,
-                  { color: colors['lightTheme'].black },
+                  {
+                    color: colors['lightTheme'].black,
+                    maxWidth: ACTUAL_WIDTH * 0.5,
+                  },
                 ]}
+                numberOfLines={2}
               >
-                {customerDetails?.name}
+                {customerDetails?.name
+                  ? customerDetails?.name
+                  : customerDetails?.companyName}
               </Text>
               {!customerDetails?.isActive && (
                 <View style={[globalStyles.mL5]}>
@@ -174,6 +188,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
                 </View>
               )}
             </View>
+
             <Text
               style={[
                 globalStyles.ttHovesRegular12,
@@ -184,35 +199,34 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
             </Text>
           </View>
         </View>
+
         {showSelection && (
           <View style={[globalStyles.mR10]}>
             {!customerDetails?.isActive ? (
               <Icon
-                type={'antdesign'}
-                name={'minuscircle'}
+                type="antdesign"
+                name="minuscircle"
                 color={colors['lightTheme'].ashGray}
                 size={18}
                 style={[globalStyles.mR2]}
               />
-            ) : isDisabled && isSelected ? (
-              <Icon
-                type={'material'}
-                name={'check-circle'}
-                color={colors['lightTheme'].ashGray}
-                size={22}
-              />
-            ) : isSelected || localSelected ? (
-              <Icon
-                type={'material'}
-                name={'check-circle'}
-                color={colors['lightTheme'].brandiesBlue}
-                size={22}
-              />
             ) : (
               <Icon
-                type={'material'}
-                name={'radio-button-unchecked'}
-                color={colors['lightTheme'].ashGray}
+                type="material"
+                name={
+                  isDisabled && isSelected
+                    ? 'check-circle'
+                    : isSelected || localSelected
+                    ? 'check-circle'
+                    : 'radio-button-unchecked'
+                }
+                color={
+                  isDisabled && isSelected
+                    ? colors['lightTheme'].ashGray
+                    : isSelected || localSelected
+                    ? colors['lightTheme'].brandiesBlue
+                    : colors['lightTheme'].ashGray
+                }
                 size={22}
               />
             )}

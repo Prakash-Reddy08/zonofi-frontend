@@ -32,8 +32,8 @@ export const RemoveSegmentsAndRoutes: React.FC<
   return (
     <SegmentsAndRoutes
       tabs={tabs}
-      selectedRoutes={selectedRouteChannels.length}
-      selectedCustomerSegments={selectedCustomerSegmentChannels.length}
+      selectedRoutes={selectedRouteChannels?.length}
+      selectedCustomerSegments={selectedCustomerSegmentChannels?.length}
       selectedTab={selectedTab}
       setSelectedTab={setSelectedTab}
       onClearSelection={clearAllSelected}

@@ -1,6 +1,5 @@
 import { Invoice, InvoicesEntity } from '../invoice';
 
-
 export enum PaymentModeEnum {
   CHEQUE = 'CHQ',
   DEMAND_DRAFT = 'DD',
@@ -1444,7 +1443,7 @@ export interface CreatePaymentTransactionRequest {
   paymentTransactionId?: string;
   isConfirmed?: boolean;
   instrumentNumber?: string;
-  docType: string;
+  doctype: string;
 }
 
 export interface CreatePaymentTransactionResponse {
