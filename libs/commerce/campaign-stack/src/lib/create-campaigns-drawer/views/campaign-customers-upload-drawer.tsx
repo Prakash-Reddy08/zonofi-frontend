@@ -139,7 +139,7 @@ export const CampaignCustomerUploadDrawer: React.FC<
                             ...theme.fontConfig.regular,
                           }}
                         >
-                          1. Download the CSV file format here.
+                       Download the customers CSV file format here. Download CSV
                         </div>
 
                         <span
@@ -162,7 +162,14 @@ export const CampaignCustomerUploadDrawer: React.FC<
                         >
                           Download CSV
                         </span>
+                        <div style={{
+                            fontSize: '14px',
+                            ...theme.fontConfig.regular,
+                          }}>
+                        or use your own file.
+                        </div>
                       </div>
+
 
                       <div
                         style={{
