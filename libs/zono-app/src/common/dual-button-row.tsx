@@ -40,14 +40,13 @@ export const DualButtonRow: React.FC<DualButtonRowProps> = ({
       <TouchableOpacity
         activeOpacity={0.7}
         style={[
-          globalStyles.pH40,
           globalStyles.pV15,
           globalStyles.borderRd10,
           globalStyles.borderWidth1,
           {
             borderColor: colors['lightTheme'].black,
             backgroundColor: colors['lightTheme'].cloudedPearl,
-            width: ACTUAL_WIDTH * 0.45,
+            width: ACTUAL_WIDTH * 0.44,
             ...leftButtonStyle,
           },
         ]}
@@ -62,6 +61,7 @@ export const DualButtonRow: React.FC<DualButtonRowProps> = ({
           <Text
             style={[
               globalStyles.ttHovesDemiBold16,
+              globalStyles.textAlignCenter,
               { color: colors['lightTheme'].black },
               leftTextStyle,
             ]}
@@ -74,12 +74,11 @@ export const DualButtonRow: React.FC<DualButtonRowProps> = ({
       <TouchableOpacity
         activeOpacity={0.7}
         style={[
-          globalStyles.pH40,
           globalStyles.pV15,
           globalStyles.borderRd10,
           {
             backgroundColor: colors['lightTheme'].black,
-            width: ACTUAL_WIDTH * 0.45,
+            width: ACTUAL_WIDTH * 0.44,
             ...rightButtonStyle,
           },
         ]}
@@ -94,6 +93,7 @@ export const DualButtonRow: React.FC<DualButtonRowProps> = ({
           <Text
             style={[
               globalStyles.ttHovesDemiBold16,
+              globalStyles.textAlignCenter,
               { color: colors['lightTheme'].white },
               rightTextStyle,
             ]}
