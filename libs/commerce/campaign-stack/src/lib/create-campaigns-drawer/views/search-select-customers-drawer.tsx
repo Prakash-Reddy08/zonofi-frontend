@@ -9,16 +9,18 @@ import {
   Avatar,
   SHARED_SVGS,
   TableSkeleton,
+  globalStyles,
 } from '@zonofi/shared';
-import { DrawerWrapper } from 'libs/communication/chats-stack/src/lib/chat-action-drawer/drawer-wrapper';
+import { DrawerWrapperNew, GetStatus, GetString } from '@zonofi/zo-components';
 import {
-  DrawerWrapperNew,
-  GetStatus,
-  GetString,
-} from '@zonofi/zo-components';
-import { CampaignActionType, CustomerData } from '@zonofi/seller-rtk-store';
-import { CampaignHeader } from '../sections/header';
-
+  CustomerData,
+  ListInputItemOptions,
+  SiftScreenEnum,
+  StringInputItemOptions,
+  TreeInputItemOptions,
+} from '@zonofi/seller-rtk-store';
+import { CustomerSearchFooter } from '../sections/search-footer';
+import './search-select-customers-drawer.scss';
 interface SearchSelectCustomeersDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
@@ -28,9 +30,6 @@ interface SearchSelectCustomeersDrawerProps {
   pageNo: number;
   pageSize: number;
   setPageSize: React.Dispatch<React.SetStateAction<number>>;
-  ListInputItemOptions: any;
-  TreeInputItemOptions: any;
-  StringInputItemOptions: any;
   assignedCustomerIds?: string[];
   getStatus: (status: number | undefined) => {
     text: string;
@@ -39,6 +38,8 @@ interface SearchSelectCustomeersDrawerProps {
   };
   onChange: (key: string, val: any) => void;
   customersIds?: string[];
+  searchAddCustomers: () => void;
+  isMappingLoading: boolean;
 }
 
 export const SearchSelectCustomersDrawer: React.FC<
@@ -52,13 +53,12 @@ export const SearchSelectCustomersDrawer: React.FC<
   pageNo,
   pageSize,
   setPageSize,
-  ListInputItemOptions,
-  TreeInputItemOptions,
-  StringInputItemOptions,
   assignedCustomerIds,
   getStatus,
   onChange,
   customersIds,
+  searchAddCustomers,
+  isMappingLoading,
 }) => {
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item) => ({
@@ -110,10 +110,10 @@ export const SearchSelectCustomersDrawer: React.FC<
               ) {
                 customersIds?.some((id) => item.id === id)
                   ? onChange(
-                      'customersIds',
+                      'draftCustomerIds',
                       customersIds?.filter((x) => x !== item?.id)
                     )
-                  : onChange('customersIds', [...customersIds, item?.id]);
+                  : onChange('draftCustomerIds', [...customersIds, item?.id]);
               }
             }}
           />
@@ -133,6 +133,18 @@ export const SearchSelectCustomersDrawer: React.FC<
     return [];
   };
 
+  const renderColseIcon = () => (
+    <div
+      className="create-campaign-drawer-header-coin-close-btn"
+      style={{ ...globalStyles.mR14 }}
+    >
+      <SHARED_SVGS.CloseCross
+        onClick={() => onClose()}
+        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+      />
+    </div>
+  );
+
   return (
     <DrawerWrapperNew
       width="auto"
@@ -140,7 +152,7 @@ export const SearchSelectCustomersDrawer: React.FC<
       onClose={onClose}
       variant="default"
     >
-      <div className="campaign-customer-upload-drawer campaign-customer-upload-drawer">
+      <div className="search-select-customer-drawer">
         <div
           style={{
             height: 60,
@@ -152,7 +164,7 @@ export const SearchSelectCustomersDrawer: React.FC<
           }}
         >
           <CustomHeader
-            left={['heading']}
+            left={['action', 'heading']}
             right={['search', 'filter', 'break', 'pagination']}
             heading={{
               text: 'Search and select customers',
@@ -174,11 +186,13 @@ export const SearchSelectCustomersDrawer: React.FC<
               setPageSize: setPageSize,
               pageSize: pageSize,
             }}
+            actionJsxElement={renderColseIcon()}
             // SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             search={{
               searchActiveScreen: 'campaignAddCustomers',
               placeholderText: 'Search by Firm Name',
             }}
+            SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.divisions,
@@ -221,6 +235,11 @@ export const SearchSelectCustomersDrawer: React.FC<
           )}
         </div>
       </div>
+      <CustomerSearchFooter
+        selectedIds={customersIds ?? []}
+        searchAddCustomers={searchAddCustomers}
+        isMappingLoading={isMappingLoading}
+      />
     </DrawerWrapperNew>
   );
 };

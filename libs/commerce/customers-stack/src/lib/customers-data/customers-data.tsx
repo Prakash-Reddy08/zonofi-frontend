@@ -968,10 +968,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     });
   };
 
-  //   useEffect(() => {
-  //     setSelectedRows([]);
-  //   }, [customersList]);
-
   useEffect(() => {
     if (customerStatusRes?.data?.success) {
       buildData();
@@ -1115,10 +1111,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               setSegmentDrawerType('remove');
             }
           }}
-          selectedCountText={`${selectedRows.length} Customers Selected`}
+          selectedCountText={`${selectedRows?.length} Customers Selected`}
           primaryBtnIcon="arrowright"
           primaryBtnText="Select"
-          selectedSegments={selectedRows.length}
+          selectedSegments={selectedRows?.length}
           primaryBtnStyles={{
             width: '120px',
             minHeight: '44px',
@@ -1132,7 +1128,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           onClose={() => setSegmentDrawerType(null)}
           type={segmentDrawerType}
           selectedCustomers={selectedRows}
-          refreshCustomerScreen={refreshCustomerScreen}
+          refreshCustomerScreen={() => {
+            refreshCustomerScreen?.();
+            setSelectedRows([]);
+          }}
         />
       )}
     </>

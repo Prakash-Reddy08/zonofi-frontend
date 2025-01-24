@@ -1,6 +1,7 @@
 import { CustomHeader } from '@zonofi/seller-design-system';
 import React from 'react';
 import { ChatActionCreateOrderTable } from '../components/chat-action-create-order-table';
+import { getChatActionDrawer, useAppSelector, useLazyGetCampaignDetailsV2Query } from '@zonofi/seller-rtk-store';
 
 export const ChatActionCreateOrderRecommended: React.FC<any> = ({
   filteredResults,
@@ -20,6 +21,12 @@ export const ChatActionCreateOrderRecommended: React.FC<any> = ({
   pageSize,
   setPageSize,
 }) => {
+
+  const campaignId = useAppSelector(getChatActionDrawer)?.entityId || '';
+
+  const [getCampaigDetails, getCampaigDetailsResponse] =
+    useLazyGetCampaignDetailsV2Query();
+
   return (
     <>
       <div className="create-order-product-list-header">

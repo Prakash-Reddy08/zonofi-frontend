@@ -215,6 +215,15 @@ export const ChatActionCreateOrderHeader: React.FC<any> = ({
           </div>
         </div>
       )}
+      {tab !== 2 && (
+        <div className="close">
+          <COMMS_SVGS.CloseCross
+            // color={colors.gray.primary}
+            onClick={onCloseDrawer}
+            style={{ cursor: 'pointer' }}
+          />
+        </div>
+      )}
     </div>
   );
 };

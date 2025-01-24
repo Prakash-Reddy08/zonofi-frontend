@@ -25,13 +25,22 @@ interface CampaignCustomerUploadProps {
   onClose: () => void;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   campaignData: CampaignDataProps;
-  setParsedCustomerData: React.Dispatch<React.SetStateAction<CampaignCustomer[]>>
-  setSelectedCampainId: React.Dispatch<React.SetStateAction<string>>
+  setParsedCustomerData: React.Dispatch<
+    React.SetStateAction<CampaignCustomer[]>
+  >;
+  onChangeCampaign: (key: string, val: any) => void;
 }
 
 export const CampaignCustomerUploadDrawer: React.FC<
   CampaignCustomerUploadProps
-> = ({ open, onClose, setActionType, campaignData, setParsedCustomerData,  setSelectedCampainId }) => {
+> = ({
+  open,
+  onClose,
+  setActionType,
+  campaignData,
+  setParsedCustomerData,
+  onChangeCampaign,
+}) => {
   const {
     parsedColumns,
     openFileSelector,
@@ -51,7 +60,12 @@ export const CampaignCustomerUploadDrawer: React.FC<
     onChange,
     selectedColumn,
     mapCustomers,
-  } = useCustomersUpload({ campaignData, setParsedCustomerData, onClose, setSelectedCampainId });
+  } = useCustomersUpload({
+    campaignData,
+    setParsedCustomerData,
+    onClose,
+    onChangeCampaign,
+  });
   const textStyle = {
     color: theme.text.primary,
   };
@@ -139,7 +153,7 @@ export const CampaignCustomerUploadDrawer: React.FC<
                             ...theme.fontConfig.regular,
                           }}
                         >
-                          1. Download the CSV file format here.
+                       Download the customers CSV file format here. Download CSV
                         </div>
 
                         <span
@@ -162,7 +176,14 @@ export const CampaignCustomerUploadDrawer: React.FC<
                         >
                           Download CSV
                         </span>
+                        <div style={{
+                            fontSize: '14px',
+                            ...theme.fontConfig.regular,
+                          }}>
+                        or use your own file.
+                        </div>
                       </div>
+
 
                       <div
                         style={{

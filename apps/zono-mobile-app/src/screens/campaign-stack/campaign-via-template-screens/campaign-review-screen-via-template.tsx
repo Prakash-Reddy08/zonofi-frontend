@@ -30,6 +30,7 @@ import {
   ErrorVariants,
   getSelectedIds,
   useAppSelector,
+  getScreenRoute,
   getTemplateData,
   getCampaignName,
   getCampaignType,
@@ -38,7 +39,6 @@ import {
   getBuyerSelectedIds,
   WhatsappTemplateData,
   getTemplateCampaignType,
-  getScreenRoute,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase, upperCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -340,14 +340,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         )}
       </ScrollView>
 
-      <View
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posBottom12,
-          globalStyles.posLeft12,
-          globalStyles.posRight12,
-        ]}
-      >
+      <View style={[globalStyles.pH16, globalStyles.posBottom10]}>
         <DualButtonRow
           leftButtonText={Strings.PUBLISH_LATER}
           leftOnPress={onPublishLater}

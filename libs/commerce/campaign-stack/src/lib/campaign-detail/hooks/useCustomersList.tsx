@@ -77,16 +77,16 @@ export const useCustomersList = (props: CustomersListProps) => {
   const [activeItem, setActiveItem] = useState([{ id: '' }]);
 
   const optionsAction = [
-    {
-      text: 'Regularize Customer',
-      icon: SHARED_SVGS?.ShareIcon,
-      onClick: () => {},
-    },
-    {
-      text: 'Resend Campaign',
-      icon: SHARED_SVGS?.ResendIcon,
-      onClick: () => {},
-    },
+    // {
+    //   text: 'Regularize Customer',
+    //   icon: SHARED_SVGS?.ShareIcon,
+    //   onClick: () => {},
+    // },
+    // {
+    //   text: 'Resend Campaign',
+    //   icon: SHARED_SVGS?.ResendIcon,
+    //   onClick: () => {},
+    // },
     {
       text: 'Assign Segment/Routes',
       icon: SHARED_SVGS?.PlusIconBlack,

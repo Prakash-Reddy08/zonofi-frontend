@@ -24,7 +24,7 @@ interface CustomersUploadHookProps {
   setParsedCustomerData: React.Dispatch<
     React.SetStateAction<CampaignCustomer[]>
   >;
-  setSelectedCampainId: React.Dispatch<React.SetStateAction<string>>;
+  onChangeCampaign: (key: string, val: any) => void;
   onClose: () => void;
 }
 
@@ -194,7 +194,10 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
   useEffect(() => {
     if (uploadCustomerResponse?.data && uploadCustomerResponse?.isSuccess) {
       if (uploadCustomerResponse?.data?.campaign) {
-        props?.setSelectedCampainId(uploadCustomerResponse?.data?.campaign?.id);
+        props?.onChangeCampaign(
+          'selectedCampaignId',
+          uploadCustomerResponse?.data?.campaign?.id
+        );
         fetchCampaignCustomer({
           id: uploadCustomerResponse?.data?.campaign?.id,
           workspaceId: workspace.id,
