@@ -144,17 +144,16 @@ export const CampaignCustomerUploadDrawer: React.FC<
                       <div
                         style={{
                           ...globalStyles.displayFlex,
-                          ...globalStyles.flexRowAlCenter,
                         }}
                       >
-                        <div
+                        <span
                           style={{
                             fontSize: '14px',
                             ...theme.fontConfig.regular,
                           }}
                         >
-                       Download the customers CSV file format here. Download CSV
-                        </div>
+                          1. Download the CSV file format here.
+                        </span>
 
                         <span
                           style={{
@@ -176,14 +175,15 @@ export const CampaignCustomerUploadDrawer: React.FC<
                         >
                           Download CSV
                         </span>
-                        <div style={{
+                        <span
+                          style={{
                             fontSize: '14px',
                             ...theme.fontConfig.regular,
-                          }}>
-                        or use your own file.
-                        </div>
+                          }}
+                        >
+                          {' or use your own file(csv, xlsx).'}
+                        </span>
                       </div>
-
 
                       <div
                         style={{
@@ -202,7 +202,7 @@ export const CampaignCustomerUploadDrawer: React.FC<
                         }}
                       >
                         3. Once the file is uploaded and processed, the
-                        customers will be automatically added to your selection
+                        customers will be automatically added to your selection.
                       </div>
                     </>
                   </div>
