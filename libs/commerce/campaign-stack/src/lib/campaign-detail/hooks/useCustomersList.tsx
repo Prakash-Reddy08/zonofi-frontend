@@ -2,6 +2,7 @@ import {
   useGetIsUserPermitted,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
+import '../../campaign-detail/campaign-detail.scss';
 import { customersList } from '../configs/customers';
 import {
   getPaginationKey,
@@ -29,11 +30,19 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounce, isError } from 'lodash';
 import { useSearchParams } from 'react-router-dom';
-import { CustomSvg, SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  CustomSvg,
+  SHARED_SVGS,
+  TexWithTruncate,
+} from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
-import { GetString } from '@zonofi/zo-components';
+import { GetString, KebabMenu } from '@zonofi/zo-components';
 import _ from 'lodash';
+import Popup from 'reactjs-popup';
+import { on } from 'events';
+import { CustomerKebabMenu } from '@zonofi/seller-components';
 
 interface CustomersListProps {
   setWarningModal: React.Dispatch<
@@ -64,10 +73,47 @@ export const useCustomersList = (props: CustomersListProps) => {
   const [filterTab, setFilterTab] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const [segmentType, setSegmentType] = useState(false);
+  const [activeItem, setActiveItem] = useState([{ id: '' }]);
 
+  const optionsAction = [
+    {
+      text: 'Regularize Customer',
+      icon: SHARED_SVGS?.ShareIcon,
+      onClick: () => {},
+    },
+    {
+      text: 'Resend Campaign',
+      icon: SHARED_SVGS?.ResendIcon,
+      onClick: () => {},
+    },
+    {
+      text: 'Assign Segment/Routes',
+      icon: SHARED_SVGS?.PlusIconBlack,
+      onClick: (item) => {
+        setSegmentType(true);
+        setActiveItem([{ id: item?.inviteId }]);
+      },
+    },
+    {
+      text: 'Remove Customer',
+      icon: SHARED_SVGS?.Minus,
+      onClick: (item) => {
+        setWarningModal({
+          open: true,
+          heading: `Delete Customer`,
+          description: `${item?.firmName} will be removed from the campaign`,
+          onClick: () => {
+            removeCustomer([item?.inviteId]);
+          },
+        });
+      },
+    },
+  ];
   const getCustomerList = (searchKey?: string) => {
     const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(',');
-    const channelId = getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
+    const channelId =
+      getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
     fetchCampaignCustomer({
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
@@ -75,7 +121,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       pageNo: pageNo,
       pageSize,
       ...(stats ? { stats } : {}),
-      ...( !_.isEmpty(channelId) ? {'channelIds[]': channelId} : {}),
+      ...(!_.isEmpty(channelId) ? { 'channelIds[]': channelId } : {}),
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -364,28 +410,32 @@ export const useCustomersList = (props: CustomersListProps) => {
       ordered: item?.metric?.ordered ? renderTickIcon() : '-',
       roi: '-',
       actions: (
-        <div
-          style={{ cursor: 'pointer' }}
-          onClick={() => {
-            setWarningModal({
-              open: true,
-              heading: `Delete Customer`,
-              description: `${item?.firmName} will be removed from the campaign`,
-              onClick: () => {
-                removeCustomer([item?.inviteId]);
-              },
-            });
-          }}
-        >
-          <CustomSvg
-            svg={SHARED_SVGS?.DeleteIconComponent}
-            colors={{
-              fill: '#DD360C',
-            }}
-            height={20}
-            width={20}
-          />
+        <div>
+          <CustomerKebabMenu options={optionsAction} CamId="" item={item} />
         </div>
+
+        // <div
+        //   style={{ cursor: 'pointer' }}
+        //   onClick={() => {
+        //     setWarningModal({
+        //       open: true,
+        //       heading: `Delete Customer`,
+        //       description: `${item?.firmName} will be removed from the campaign`,
+        //       onClick: () => {
+        //         removeCustomer([item?.inviteId]);
+        //       },
+        //     });
+        //   }}
+        // >
+        //   <CustomSvg
+        //     svg={SHARED_SVGS?.DeleteIconComponent}
+        //     colors={{
+        //       fill: '#DD360C',
+        //     }}
+        //     height={20}
+        //     width={20}
+        //   />
+        // </div>
       ),
     }));
   };
@@ -443,6 +493,9 @@ export const useCustomersList = (props: CustomersListProps) => {
     filterTab,
     setFilterTab,
     isSuccess: removeCustomerFromCampaignResponse?.isSuccess,
+    segmentType,
+    setSegmentType,
+    activeItem,
   };
 
   return {
