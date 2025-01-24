@@ -17,19 +17,19 @@ import { ActivityIndicator, RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
 import {
   BottomSheetModalWrapper,
-  ChipFilter,
   EmptyStateView,
   LedgerPaymentDetails,
-  ListShimmerLoader,
+  ListShimmerLoader
 } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH
+} from '../constants';
 import { usePagination } from '../helpers';
+import { getSelectedMobileFilterIds } from '../smart-filter';
 import { DateRangeInString } from '../types';
 import { LedgerInfoCard } from './ledger-info-card';
-import { getSelectedMobileFilterIds } from '../smart-filter';
-
 interface LedgerViewProps {
-  dateRange: DateRangeInString;
   paddingTop?: number;
   shimmerWidth?: number;
   shimmerHeight?: number;
@@ -37,6 +37,7 @@ interface LedgerViewProps {
   chipsRequired?: boolean;
   screen?: string;
   onLedgerListUpdate?: (ledgerList: PartyAccountBook[]) => void;
+  dateRange?: DateRangeInString;
 }
 
 export const LedgerView: React.FC<LedgerViewProps> = ({
@@ -45,7 +46,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   shimmerWidth = ACTUAL_WIDTH * 0.95,
   shimmerHeight = ACTUAL_HEIGHT * 0.1,
   containerStyle,
-  chipsRequired = true,
   screen = '',
   onLedgerListUpdate = () => {},
 }) => {
@@ -195,7 +195,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
   useEffect(() => {
     resetPageNo();
-  }, [dateRange, appliedFilters?.listFilter]);
+  }, [appliedFilters]);
 
   useEffect(() => {
     paginate(
@@ -242,12 +242,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
   return (
     <>
-      {chipsRequired && (
-        <ChipFilter
-          filterKey={ListFilterKeys.LedgerTransaction}
-          screen={MobileSiftScreen.LEDGER}
-        />
-      )}
       {config.loading && pageNo === 1 ? (
         <ListShimmerLoader
           paddingTop={paddingTop}

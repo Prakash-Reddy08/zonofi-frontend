@@ -30,7 +30,6 @@ import { useNavigation } from '@react-navigation/native';
 import { getSelectedMobileFilterIds } from '../smart-filter';
 
 interface InvoiceViewProps {
-  dateRange: DateRangeInString;
   paddingTop?: number;
   screen?: string;
 }
@@ -56,7 +55,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
   );
-  
+
   const dateRange = React.useMemo(
     () =>
       appliedFilters?.dateRange ||
@@ -226,48 +225,38 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     }, [])
   );
 
-  return (
-    <>
-      {screen !== 'Daybook' && (
-        <ChipFilter
-          screen={MobileSiftScreen.INVOICES}
-          filterKey={ListFilterKeys.InvoiceStatus}
+  return pageNo === 1 && config?.loading ? (
+    <ListShimmerLoader paddingTop={paddingTop} />
+  ) : (
+    <FlashList
+      data={invoiceList}
+      estimatedItemSize={90}
+      renderItem={renderItem}
+      onEndReached={handleEndReached}
+      onEndReachedThreshold={0.2}
+      ListFooterComponent={
+        config.paginatedLoading ? (
+          <ActivityIndicator
+            size={'large'}
+            color={colors['lightTheme'].black}
+          />
+        ) : null
+      }
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{
+        paddingTop: paddingTop,
+        ...globalStyles.pH12,
+        paddingBottom: screen === 'payment' ? 200 : 20,
+      }}
+      ListEmptyComponent={() => (
+        <EmptyStateView
+          icon={<SVGS.NoProduct />}
+          headerText="No Invoices Found"
         />
       )}
-      {pageNo === 1 && config?.loading ? (
-        <ListShimmerLoader paddingTop={paddingTop} />
-      ) : (
-        <FlashList
-          data={invoiceList}
-          estimatedItemSize={90}
-          renderItem={renderItem}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.2}
-          ListFooterComponent={
-            config.paginatedLoading ? (
-              <ActivityIndicator
-                size={'large'}
-                color={colors['lightTheme'].black}
-              />
-            ) : null
-          }
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingTop: paddingTop,
-            ...globalStyles.pH12,
-            paddingBottom: screen === 'payment' ? 200 : 20,
-          }}
-          ListEmptyComponent={() => (
-            <EmptyStateView
-              icon={<SVGS.NoProduct />}
-              headerText="No Invoices Found"
-            />
-          )}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-        />
-      )}
-    </>
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+    />
   );
 };
