@@ -14,28 +14,23 @@ import {
 import { usePagination } from '../../helpers';
 import React from 'react';
 import { isEmpty } from 'lodash';
-import { DateRangeInString, FilterSelectionItemOptions } from '../../types';
+import { FilterSelectionItemOptions } from '../../types';
 import moment from 'moment';
 import { getSelectedMobileFilterIds } from '../../smart-filter';
+import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
 
-interface PaymentsParams {
-  dateRange: DateRangeInString;
-  setDatesChanged?: (val: boolean) => void;
-  datesChanged?: boolean;
-  isSearchModal?: boolean;
-}
-export const useGetPayment = (params: PaymentsParams) => {
-  const {
-    dateRange,
-    setDatesChanged,
-    datesChanged,
-    isSearchModal = false,
-  } = params;
+export const useGetPayment = (isSearchModal?: boolean) => {
   // redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const isDistributor = useGetLoggedInUserType() === 'distributor';
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.PAYMENTS)
+  );
+  const dateRange = React.useMemo(
+    () =>
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.PAYMENTS],
+    [appliedFilters?.dateRange]
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
@@ -134,12 +129,11 @@ export const useGetPayment = (params: PaymentsParams) => {
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters, datesChanged]);
+  }, [appliedFilters]);
 
   React.useEffect(() => {
     getPaymentsData();
-    setDatesChanged?.(false);
-  }, [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]);
+  }, [appliedFilters, pageNo]);
 
   React.useEffect(() => {
     if (!config.loading && !config.paginatedLoading && paymentsResponse?.data) {

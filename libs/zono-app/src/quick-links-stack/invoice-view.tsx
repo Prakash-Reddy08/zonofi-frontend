@@ -25,7 +25,7 @@ import { ChipFilter, EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import { useFocusEffect } from '@react-navigation/native';
-import { ZONOAPPROUTES } from '../constants';
+import { DEFAULT_DATE_RANGE_MAP, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { getSelectedMobileFilterIds } from '../smart-filter';
 
@@ -37,7 +37,6 @@ interface InvoiceViewProps {
 
 export const InvoiceView: React.FC<InvoiceViewProps> = ({
   paddingTop = 4,
-  dateRange,
   screen = '',
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
@@ -57,6 +56,14 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
   );
+  
+  const dateRange = React.useMemo(
+    () =>
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.INVOICES],
+    [appliedFilters?.dateRange]
+  );
+
   const mobileSearch = useAppSelector(
     getMobileSearchByScreen(MobileSiftScreen.INVOICES)
   );

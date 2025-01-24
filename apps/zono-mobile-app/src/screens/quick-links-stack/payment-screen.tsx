@@ -1,61 +1,35 @@
-import { ScrollView, View } from 'react-native';
-import { DatePickerModal, QuickLinksStackNavProps } from '@zonofi/zono-app';
-import React from 'react';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  AppliedFilters,
+  getSelectedPrincipalAccount,
+  ListFilterKeys,
+  MobileSiftScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
   colors,
-  DateRangeButton,
   globalStyles,
   PaymentSearchModal,
   PaymentSummary,
   PaymentView,
-  RNSmartFilter,
+  QuickLinksStackNavProps,
+  SearchFilterHeader,
+  SmartFilter,
+  SmartFilterRef,
   Strings,
-  Text,
   TopHeader,
 } from '@zonofi/zono-app';
-import moment from 'moment';
-import {
-  getSelectedPrincipalAccount,
-  ListInputItemOptions,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import { SafeAreaView } from 'react-native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import React from 'react';
+import { SafeAreaView, ScrollView, View } from 'react-native';
 
 export const PaymentScreen: React.FC<
   QuickLinksStackNavProps<'PaymentScreen'>
 > = ({ navigation }) => {
   const searchModalRef = React.useRef<BottomSheetModal>(null);
-  const filterModalRef = React.useRef<BottomSheetModal>(null);
+  const filterModalRef = React.useRef<SmartFilterRef>(null);
 
   const showSearchModal = () => searchModalRef?.current?.present();
-  const showFilter = () => filterModalRef?.current?.present();
-  const [datesChanged, setDatesChanged] = React.useState(false);
-  const [dateRange, setDateRange] = React.useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
-  const [openDateRange, setOpenDateRange] = React.useState(false);
-
+  const showFilter = () => filterModalRef?.current?.openFilterModal();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
-  const onDismiss = React.useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onConfirm = React.useCallback(
-    ({ startDate, endDate }) => {
-      setOpenDateRange(false);
-      setDatesChanged(true);
-      setDateRange({ startDate: startDate, endDate: endDate });
-    },
-    [setOpenDateRange, setDateRange]
-  );
-
   return (
     <SafeAreaView
       style={[
@@ -70,7 +44,6 @@ export const PaymentScreen: React.FC<
           navigation?.canGoBack() && navigation?.goBack();
         }}
         onSearchClick={showSearchModal}
-        onFilterClick={showFilter}
       />
       <View style={{ height: 'auto' }}>
         <ScrollView
@@ -86,18 +59,16 @@ export const PaymentScreen: React.FC<
               globalStyles.mB8,
             ]}
           >
-            <DateRangeButton
-              dateRange={dateRange}
-              onPress={() => {
-                setOpenDateRange(true);
-              }}
+            <SearchFilterHeader
+              openFilters={showFilter}
+              screen={MobileSiftScreen.PAYMENTS}
+              chipfilterKey={ListFilterKeys.PaymentStatus}
             />
-            <AppliedFilters openFilters={showFilter} />
           </View>
         </ScrollView>
       </View>
       <View style={[globalStyles.mV6]}>
-        <PaymentSummary dateRange={dateRange} />
+        <PaymentSummary />
       </View>
       {/* <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
         <Text
@@ -109,25 +80,13 @@ export const PaymentScreen: React.FC<
           {Strings.PAYMENTS}
         </Text>
       </View> */}
-      <PaymentView
-        dateRange={dateRange}
-        datesChanged={datesChanged}
-        setDatesChanged={setDatesChanged}
-      />
-      <PaymentSearchModal ref={searchModalRef} dateRange={dateRange} />
-      <RNSmartFilter
+      <PaymentView />
+      <PaymentSearchModal ref={searchModalRef} />
+      <SmartFilter
         ref={filterModalRef}
-        listInputItemOptions={[ListInputItemOptions.paymentStatus]}
-      />
-      <DatePickerModal
-        locale="en"
-        mode="range"
-        visible={openDateRange}
-        onDismiss={onDismiss}
-        startDate={moment(dateRange.startDate).toDate()}
-        endDate={moment(dateRange.endDate).toDate()}
-        onConfirm={onConfirm}
-        saveLabel="apply"
+        listFilterFields={[ListFilterKeys.PaymentStatus]}
+        hideFilters={[ListFilterKeys.PaymentStatus]}
+        screen={MobileSiftScreen.PAYMENTS}
       />
     </SafeAreaView>
   );

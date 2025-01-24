@@ -256,11 +256,6 @@ export const TabView: React.FC<TabViewProps> = ({
                     ? tabBarConfig?.handlePresentModalPress
                     : false
                 }
-                onSearchPress={
-                  headerProps?.showSearch
-                    ? tabBarConfig?.handlePresentSearchModalPress
-                    : false
-                }
                 openFilters={tabBarConfig?.handlePresentModalPress}
                 screen={
                   TAB_TO_SIFT_SCREEN_MAP[

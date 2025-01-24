@@ -19,19 +19,19 @@ import SearchComponent from './search/search-component';
 import { useCallback } from 'react';
 
 interface SearchFilterHeaderProps {
-  onSearchPress: (() => void) | false;
-  onFilterPress: (() => void) | false;
+  isShowSearch?: boolean;
+  onFilterPress?: (() => void) | false;
   screen: MobileSiftScreen;
   openFilters: (filter: FilterSelectionItemOptions) => void;
   chipfilterKey: FilterSelectionItemOptions;
 }
 
 export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
-  onSearchPress,
   onFilterPress,
   screen,
   openFilters,
   chipfilterKey,
+  isShowSearch = true,
 }) => {
   const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
   const mobileSearch = useAppSelector(getMobileSearchByScreen(screen));
@@ -60,9 +60,14 @@ export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
         globalStyles.gap9,
       ]}
     >
-      <TouchableEvent onPress={onSearchClick} eventType={TrackEventType.SEARCH}>
-        <SVGS.SearchCircle />
-      </TouchableEvent>
+      {isShowSearch && (
+        <TouchableEvent
+          onPress={onSearchClick}
+          eventType={TrackEventType.SEARCH}
+        >
+          <SVGS.SearchCircle />
+        </TouchableEvent>
+      )}
 
       <ScrollView
         horizontal
