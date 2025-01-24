@@ -198,6 +198,7 @@ export const Container: React.FC<ContainerProps> = ({
       <ApplyFilters
         screen={screen}
         handleCloseModalPress={handleCloseModalPress}
+        hideFilters={hideFilters}
       />
     </View>
   );

@@ -166,6 +166,17 @@ export const useAssignSegmentsAndRoutes = ({
   };
   const addCustomersToChannels = async () => {
     const channelIds = [...selectedCustomerSegments, ...selectedRouteSegments];
+    let description = '';
+    if (
+      selectedCustomerSegments.length > 0 &&
+      selectedRouteSegments.length > 0
+    ) {
+      description = `Successfully assigned ${selectedCustomerSegments.length} segments and ${selectedRouteSegments.length} routes to ${selectedCustomers.length} customers.`;
+    } else if (selectedCustomerSegments.length > 0) {
+      description = `Successfully assigned ${selectedCustomerSegments.length} segments to ${selectedCustomers.length} customers.`;
+    } else if (selectedRouteSegments.length > 0) {
+      description = `Successfully assigned ${selectedRouteSegments.length} routes to ${selectedCustomers.length} customers.`;
+    }
     try {
       setIsAssigningCustomers(true);
       const selectedCustomerIds = selectedCustomers.map((c) => c.id);
@@ -178,7 +189,7 @@ export const useAssignSegmentsAndRoutes = ({
         updateActionToastData({
           visibility: true,
           title: actionToastContentData.title,
-          description: `Successfully assigned ${channelIds.length} new segments to ${selectedCustomerIds.length} customers.`,
+          description,
           type: MultiToastType.SUCCESS,
         })
       );

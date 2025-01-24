@@ -4,7 +4,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback } from 'react';
 import { GestureResponderEvent, TouchableOpacity } from 'react-native';
-import { TouchableOpacityProps } from 'react-native';
+import { TouchableOpacityProps, Platform } from 'react-native';
 
 interface TouchableEventProps
   extends TouchableOpacityProps,
@@ -21,7 +21,7 @@ export const TouchableEvent: React.FC<TouchableEventProps> = ({
   const handlePress = useCallback(
     (event: GestureResponderEvent) => {
       onPress && onPress(event);
-      eventType && trackEventAPI({ eventType });
+      eventType && trackEventAPI({ eventType: `${Platform.OS}_${eventType}` });
     },
     [onPress, eventType, trackEventAPI]
   );

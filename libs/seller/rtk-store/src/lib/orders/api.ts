@@ -55,7 +55,7 @@ import {
 } from './model';
 import {
   addListInputItems,
-  createFiltersData,
+  createListFiltersData,
   getStatusFilters,
   ListFilterKeys,
   ListInputItemOptions,
@@ -265,7 +265,7 @@ export const ordersApi = Api.injectEndpoints({
                   filterKey: ListFilterKeys.Customers,
                 },
               ];
-              const { listFilter = {} } = createFiltersData(data, mapping);
+              const listFilter = createListFiltersData(data, mapping) || {};
               const orderStatuses = data.status.map(({ status }) => status);
               const orderStatus = getStatusFilters(orderStatuses);
               listFilter[ListFilterKeys.OrderStatus] = {

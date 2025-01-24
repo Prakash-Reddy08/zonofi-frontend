@@ -325,7 +325,10 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
         const item = listFilter[filterKey];
         if (item?.length) {
           filterItems.push({
-            text: itemKey,
+            text:
+              item.length === 1
+                ? `${itemKey}: ${item[0].value}`
+                : `${itemKey}: ${item.length}`,
             onOpen: () => openFilters(filterKey),
             onClear: () =>
               clearAppliedFiltersByType(screen, filters, filterKey),
@@ -339,7 +342,10 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
         const item = sectionFilter[filterKey];
         if (item?.length) {
           filterItems.push({
-            text: itemKey,
+            text:
+              item.length === 1
+                ? `${itemKey}: ${item[0].value}`
+                : `${itemKey}: ${item.length}`,
             onOpen: () => openFilters(filterKey),
             onClear: () =>
               clearAppliedFiltersByType(screen, filters, filterKey),
@@ -353,7 +359,10 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
         const item = treeFilter[filterKey];
         if (item?.length) {
           filterItems.push({
-            text: itemKey,
+            text:
+              item.length === 1
+                ? `${itemKey}: ${item[0].value}`
+                : `${itemKey}: ${item.length}`,
             onOpen: () => openFilters(filterKey),
             onClear: () =>
               clearAppliedFiltersByType(screen, filters, filterKey),

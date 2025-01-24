@@ -60,13 +60,17 @@ export const getCleanedFiltersData = (
         !isEmpty(value)
     )
   ) as Partial<TreeFilterInput>;
+  const hasValidDateRange = dateRange
+    ? Boolean(hasSelectedDateRange(dateRange))
+    : true;
+
   return {
     booleanFilter,
     listFilter: filteredListFilters,
     sectionFilter: filteredSectionFilters,
     treeFilter: filteredTreeFilters,
     sortFilter,
-    dateRange,
+    dateRange: hasValidDateRange ? dateRange : undefined,
   };
 };
 
@@ -89,6 +93,18 @@ export function isTreeFilterKey(item: string): item is TreeFilterKeys {
 export const hasSelectedSort = (sortFilter: SortFilterInput): number => {
   const selectedSort = Object.values(sortFilter).find((x) => x.selected);
   return Number(Boolean(selectedSort));
+};
+
+function isValidDate(dateString: Date): boolean {
+  const date = new Date(dateString);
+  return !isNaN(date.getTime());
+}
+export const hasSelectedDateRange = (
+  dateRange: DateRangeFilterItem
+): number => {
+  return Number(
+    isValidDate(dateRange.startDate) && isValidDate(dateRange.endDate)
+  );
 };
 
 export const countSelectedBooleanFilter = (
@@ -144,9 +160,11 @@ export const getTotalSelectedFiltersCount = (filter: FiltersData): number => {
     sectionFilter = {},
     treeFilter = {},
     sortFilter = {},
+    dateRange,
   } = filter;
   let count = 0;
   count += hasSelectedSort(sortFilter);
+  if (dateRange) count += hasSelectedDateRange(dateRange);
   Object.keys(booleanFilter).forEach(
     (item) =>
       (count += countSelectedBooleanFilter(

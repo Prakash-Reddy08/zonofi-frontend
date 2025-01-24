@@ -41,7 +41,7 @@ import {
   Mappings,
   MobileSiftScreen,
   addListInputItems,
-  createFiltersData,
+  createListFiltersData,
   getStatusFilters,
   mapDataToInputItems,
   updateMobileFiltersByScreen,
@@ -168,7 +168,7 @@ export const invoiceApi = Api.injectEndpoints({
                     multiSelect: false,
                   },
                 ];
-                const { listFilter = {} } = createFiltersData(data, mapping);
+                const listFilter = createListFiltersData(data, mapping) || {};
                 const invoiceStatues = data.summary.invoiceStatus;
                 const invoiceStatus = getStatusFilters(invoiceStatues);
                 listFilter[ListFilterKeys.InvoiceStatus] = {

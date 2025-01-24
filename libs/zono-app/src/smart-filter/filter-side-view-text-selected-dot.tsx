@@ -16,6 +16,7 @@ import {
   countSelectedListFilter,
   countSelectedSectionFilter,
   countSelectedTreeFilter,
+  hasSelectedDateRange,
   hasSelectedSort,
   isListFilterKey,
   isSectionFilterKey,
@@ -131,11 +132,15 @@ export const FilterSelectionDot: React.FC<FilterSelectionOptionProps> = ({
     sectionFilter = {},
     treeFilter = {},
     sortFilter = {},
+    dateRange,
   } = filters || {};
 
   const count = useMemo(() => {
     if (item === 'Sort') {
       return hasSelectedSort(sortFilter);
+    }
+    if (item === 'Date Range' && dateRange) {
+      return hasSelectedDateRange(dateRange);
     }
     if (isListFilterKey(item)) {
       return countSelectedListFilter(listFilter, item);
@@ -147,7 +152,7 @@ export const FilterSelectionDot: React.FC<FilterSelectionOptionProps> = ({
       return countSelectedTreeFilter(treeFilter, item);
     }
     return 0;
-  }, [item, listFilter, sectionFilter, sortFilter, treeFilter]);
+  }, [dateRange, item, listFilter, sectionFilter, sortFilter, treeFilter]);
 
   return (
     count > 0 && (
