@@ -345,7 +345,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         }}
         campaignData={campaignData}
         setActionType={setActionType}
-        setParsedCustomerData={setParsedCustomerData}
+        parsedCustomerData={parsedCustomerData}
         onChangeCampaign={onChange}
       />
     </>

@@ -5,6 +5,7 @@ import {
 import {
   AllInclusiveTable,
   Avatar,
+  CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
   TexWithTruncate,
@@ -34,7 +35,9 @@ interface CustomersListProps {
   openCustomersDrawer: boolean;
   parsedCustomerData: CampaignCustomer[];
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  setParsedCustomerData: React.Dispatch<React.SetStateAction<CampaignCustomer[]>>
+  setParsedCustomerData: React.Dispatch<
+    React.SetStateAction<CampaignCustomer[]>
+  >;
 }
 
 export const CustomersList: React.FC<CustomersListProps> = ({
@@ -44,10 +47,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   setOpenCustomersDrawer,
   openCustomersDrawer,
   parsedCustomerData,
-  setParsedCustomerData
+  setParsedCustomerData,
 }) => {
-  const { customersIds, draftCustomerIds, assignedCustomerIds, } =
-    campaignData;
+  const { customersIds, draftCustomerIds, assignedCustomerIds } = campaignData;
   const {
     columns,
     parsedColumns,
@@ -59,12 +61,15 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     setPageSize,
     searchAddCustomers,
     isMappingLoading,
+    customersData,
+    campaignCustomersResponse,
+    handleKeyEnter
   } = useCustomersList({
     campaignData,
     onChange,
     parsedCustomerData,
     setParsedCustomerData,
-    setOpenCustomersDrawer
+    setOpenCustomersDrawer,
   });
 
   React.useEffect(() => {
@@ -137,6 +142,25 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         />
       ),
       routes: '-',
+      action: (
+        <div
+          style={{ cursor: 'pointer' }}
+          onClick={() => {
+            onChange('customersIds', [
+              ...customersIds?.filter((x) => x !== item?.inviteId),
+            ]);
+          }}
+        >
+          <CustomSvg
+            svg={SHARED_SVGS?.DeleteIconComponent}
+            colors={{
+              fill: '#DD360C',
+            }}
+            height={20}
+            width={20}
+          />
+        </div>
+      ),
     }));
   };
 
@@ -144,7 +168,11 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     <div className="campaign-products-list">
       <CustomHeader
         left={['heading']}
-        right={['other', 'break', 'pagination']}
+        right={
+          _.isEmpty(customersData)
+            ? []
+            : ['other', 'break', 'pagination']
+        }
         heading={{ text: 'Customers', fontSize: 16 }}
         subHeading={{
           text: 'Below selected customers will receive the campaign',
@@ -152,19 +180,30 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         }}
         customHeight={64}
         pagination={{
-          startRecord: customersListResponse?.data?.startRecord || 0,
-          endRecord: customersListResponse?.data?.endRecord || 0,
-          totalRecords: customersListResponse?.data?.totalCount || 0,
+          startRecord:
+            campaignCustomersResponse?.data?.data?.startRecord ||
+            !_.isEmpty(parsedCustomerData)
+              ? 1
+              : 0,
+          endRecord:
+            campaignCustomersResponse?.data?.data?.endRecord ||
+            parsedCustomerData?.length,
+          totalRecords:
+            (campaignCustomersResponse?.data?.data?.totalItems ??
+              parsedCustomerData?.length) ||
+            0,
           setPageNo: setPageNo,
           pageNo: pageNo,
           lastPage: Math.ceil(
-            (customersListResponse?.data?.totalCount || 0) / pageSize
+            (campaignCustomersResponse?.data?.data?.totalItems || 0) / pageSize
           ),
           setPageSize: setPageSize,
           pageSize: pageSize,
         }}
         SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
         search={{
+          handleKeyEnter: handleKeyEnter,
+          searchData: campaignCustomersResponse?.data?.data?.customers ?? [],
           searchActiveScreen: 'campaignAddCustomers',
           placeholderText: 'Search by Firm Name',
         }}
@@ -192,11 +231,11 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         ]}
       />
       <AppliedSmartFilterView />
-      {customersListResponse?.isLoading ? (
+      {campaignCustomersResponse?.isLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={3} />
         </div>
-      ) : _.isEmpty(parsedCustomerData) ? (
+      ) : _.isEmpty(customersData) ? (
         <CreateCampaignEmptyCustomers
           setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
           selectAndSearchCustomersClick={setOpenCustomersDrawer}
@@ -204,7 +243,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       ) : (
         <AllInclusiveTable
           columns={parsedColumns}
-          data={getCustomerData(parsedCustomerData ?? []) || []}
+          data={getCustomerData(customersData ?? []) || []}
           overrideCellWidth={true}
           customStyles={{
             borderTop: '1px solid #EEEFF2',
@@ -218,7 +257,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         onClose={() => {
           setOpenCustomersDrawer(false);
         }}
-        
         columns={columns}
         assignedCustomerIds={assignedCustomerIds}
         getStatus={getStatus}

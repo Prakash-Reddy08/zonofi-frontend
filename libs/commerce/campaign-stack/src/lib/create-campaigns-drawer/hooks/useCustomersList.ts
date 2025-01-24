@@ -52,6 +52,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
 
+  const [searchCustomerData, setSearchCustomerData] = useState([])  
+
   const [sortBy, setSortBy] = useState('');
   const [customerFilter] = useLazyGetCustomerFilterQuery();
   const cfaView =
@@ -168,17 +170,29 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     });
   };
 
+  const getCampaignCustomer = () => {
+    fetchCampaignCustomer({
+      id: campaignData?.selectedCampaignId ?? '',
+      workspaceId: workspace.id,
+      ...(!_.isEmpty(searchKey) ? {searchKey} : {}),
+      pageNo: pageNo,
+      pageSize: pageSize,
+      sellerWorkspaceId: workspace.id,
+    });
+  };
+
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
-      fetchCampaignCustomer({
-        id: campaignData?.selectedCampaignId ?? '',
-        workspaceId: workspace.id,
-        pageNo: 1,
-        pageSize: 100,
-        sellerWorkspaceId: workspace.id,
-      });
+      getCampaignCustomer();
     }
   }, [createCampaignResponse]);
+
+  useEffect(() => {
+    getCampaignCustomer();
+    if(!_.isEmpty(campaignData?.selectedCampaignId)){
+      setParsedCustomerData([])
+    }
+  }, [campaignData?.selectedCampaignId, pageSize, pageNo]);
 
   const searchAddCustomers = () => {
     if (_.isEmpty(campaignData?.selectedCampaignId)) {
@@ -196,7 +210,10 @@ export const useCustomersList = (props: CustomersListHookProps) => {
             customerChannels: x?.customer_segment ?? [],
           })) ?? [];
       setParsedCustomerData(customers);
-      onChange('customersIds',  customers?.map((x) => x?.inviteId));
+      onChange(
+        'customersIds',
+        customers?.map((x) => x?.inviteId)
+      );
       setOpenCustomersDrawer(false);
     } else if (!_.isEmpty(campaignData?.selectedCampaignId)) {
       onAddCustomersToCampaign(
@@ -212,11 +229,18 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       campaignCustomersResponse?.isSuccess
     ) {
       const customersData = campaignCustomersResponse?.data?.data?.customers;
-      setParsedCustomerData((prevState) => [...prevState, ...customersData]);
       setOpenCustomersDrawer(false);
-      onChange('customersIds',  customersData?.map((x) => x?.inviteId));
+      onChange(
+        'customersIds',
+        customersData?.map((x) => x?.inviteId)
+      );
     }
   }, [campaignCustomersResponse]);
+
+  const customersData = [
+    ...parsedCustomerData,
+    ...(campaignCustomersResponse?.data?.data?.customers ?? []),
+  ];
 
   const parsedCheckboxData = {
     checkboxIcon: (() => {
@@ -225,7 +249,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       }
 
       const currentPageIds =
-        parsedCustomerData
+        customersData
           ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
           ?.map((item) => item.inviteId) || [];
 
@@ -243,13 +267,13 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     })(),
     handleCheckboxClick: () => {
       const currentPageIds =
-        parsedCustomerData
+        customersData
           ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
           ?.map((item) => item?.inviteId) || [];
 
       if (currentPageIds?.every((id) => customersIds?.includes(id))) {
         // Deselect only the customers from current page
-        const currentPageIds = parsedCustomerData
+        const currentPageIds = customersData
           ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
           ?.map((item) => item.inviteId);
         const newSelectedIds = customersIds?.filter(
@@ -259,7 +283,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       } else {
         // Add current page customers to existing selection
         const currentPageIds =
-          parsedCustomerData
+          customersData
             ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
             ?.map((item) => item.inviteId) ?? [];
         const newSelectedIds = [...(customersIds ?? []), ...currentPageIds];
@@ -507,9 +531,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   useEffect(() => {
     if (searchKey !== '') {
       debounceSearch(searchKey);
+      getCustomerList();
     }
 
     if (searchKey?.length === 0) {
+      getCampaignCustomer()
       getCustomerList();
     }
 
@@ -518,18 +544,26 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     };
   }, [searchKey]);
 
+  const handleKeyEnter = () => {
+    getCampaignCustomer()
+  }
+
+
   return {
     columns,
     parsedColumns,
     customersAdded,
     setCustomersAdded,
     customersListResponse,
+    campaignCustomersResponse,
+    customersData: customersData,
     pageNo,
     pageSize,
     setPageNo,
     setPageSize,
     getStatus,
     searchAddCustomers,
+    handleKeyEnter,
     isMappingLoading:
       createCampaignResponse?.isLoading || campaignCustomersResponse?.isLoading,
   };
