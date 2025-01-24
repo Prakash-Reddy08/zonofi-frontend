@@ -12,11 +12,8 @@ import {
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
-<<<<<<< Updated upstream
-=======
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
->>>>>>> Stashed changes
 
 export const Settings: React.FC = () => {
   const location = useLocation();
@@ -424,36 +421,18 @@ export const Settings: React.FC = () => {
                         />
                       </div>
                     )}
-<<<<<<< Updated upstream
-
-                    {!vouchersAlterId && (
-                      <div className="form-group">
-                        <label htmlFor="startDate">Voucher Start Date:</label>
-                        <input
-                          type="text"
-                          id="voucherStartDate"
-                          placeholder="DD-MM-YYYY"
-                          value={config?.voucherStartDate}
-                          onChange={(e) =>
-                            onChangeVal('voucherStartDate', e.target.value)
-                          }
-                        />
-                      </div>
-                    )}
-=======
                     <div className="form-group">
                       <label htmlFor="startDate">Voucher Start Date:</label>
                       <input
                         type="text"
                         id="voucherstartDate"
                         placeholder="YYYYMMDD"
-                        value={config?.voucherstartDate}
+                        value={config?.voucherStartDate}
                         onChange={(e) =>
                           onChangeVal('voucherstartDate', e.target.value)
                         }
                       />
                     </div>
->>>>>>> Stashed changes
                   </>
                 ) : (
                   <div>
