@@ -36,6 +36,7 @@ export const CatalogImageSearchResult: React.FC<
     parsedProducts,
     onAddToCart,
     setQuantityMap,
+    hidePrice,
   } = useCatalogImageSearchResult(parseProductResponse);
 
   return (
@@ -94,7 +95,7 @@ export const CatalogImageSearchResult: React.FC<
                             {matchedProduct?.title}
                           </span>
 
-                          {true && (
+                          {!hidePrice && (
                             <span className=" font-primary-semibold">
                               {false ? (
                                 <div className="catalog-list-item-info-price-container">

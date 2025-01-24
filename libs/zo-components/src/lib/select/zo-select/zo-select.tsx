@@ -5,7 +5,7 @@ import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
 import Icon from 'react-native-easy-icon';
-import { Chip, ListItemText, OutlinedInput } from '@mui/material';
+import { Chip, InputAdornment, ListItemText, OutlinedInput } from '@mui/material';
 import './zo-select.scss';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
@@ -84,6 +84,8 @@ interface SingleSelectProps {
   ) => any;
   onBlur?: (val: string) => void;
   focusInput?: boolean;
+  startAdornment?: React.JSX.Element;
+  selectInputStyle?:  React.CSSProperties;
 }
 
 const uncheckedIcon = (
@@ -161,6 +163,7 @@ export function ZoSelect(props: SingleSelectProps) {
     onSelectValue,
     customInputStyle,
     customMultiSelectStyle,
+    selectInputStyle,
     setAvatar,
     showAvatar = false,
     singleSelect = false,
@@ -171,6 +174,8 @@ export function ZoSelect(props: SingleSelectProps) {
     onFocus,
     onBlur,
     focusInput,
+    startAdornment = null
+
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -235,6 +240,12 @@ export function ZoSelect(props: SingleSelectProps) {
         onFocus={(e) => {
           onFocus && onFocus(e);
         }}
+        startAdornment={
+          startAdornment ? (
+            <InputAdornment position="start">{startAdornment}</InputAdornment>
+          ) : null
+        }
+
         onBlur={(e) => {
           onBlur && onBlur(e?.target?.value);
         }}
@@ -268,6 +279,7 @@ export function ZoSelect(props: SingleSelectProps) {
             padding: '10px',
             paddingRight: '0px',
             zIndex: 99,
+            ...selectInputStyle
           },
           borderRadius: '6px',
           // Apply customInputStyle if provided, otherwise use default styles
