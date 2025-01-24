@@ -26,6 +26,7 @@ import { GstScreen } from '../../screens/v1/whatsapp-flow-stack/gst-kyc-screen/g
 import { UnauthorizedScreen } from '../../screens/v2/unauthorized-screen/unauthorized-screee';
 import { ErrorScreenV2 } from '../../screens/v2/error-screen/error-screen';
 import { ProductDetailsScreen } from '../../screens/v2/product-details-screen/product-details-screen';
+import { ReorderScreen } from '../../screens/v2/reorder-screen/reorder-screen';
 
 export const AppNavigator = () => {
   return (
@@ -82,6 +83,9 @@ export const AppNavigator = () => {
             element={<CatalogueScreen />}
           />
           <Route path={WEBROUTES.CATALOGUE} element={<CatalogScreen />} />
+          <Route path={WEBROUTES.REORDER} element={<ReorderScreen />}>
+            <Route path=":orderId" element={<ReorderScreen />} />
+          </Route>
           <Route
             path={WEBROUTES.CATALOGUE_IMAGE_SEARCH}
             element={<CatalogImageSearchScreen />}

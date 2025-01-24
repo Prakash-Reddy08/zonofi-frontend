@@ -1,4 +1,5 @@
 import {
+  DateRangeItem,
   ListFilterInput,
   ListFilterKeys,
   MobileSiftScreen,
@@ -148,6 +149,55 @@ export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =
     },
   };
 
+export enum DateRangeKeys {
+  Today = 'Today',
+  Yesterday = 'Yesterday',
+  ThisWeek = 'This Week',
+  LastWeek = 'Last Week',
+  ThisMonth = 'This Month',
+  Last3Months = 'Last 3 Months',
+}
+
+const getDate = (diff: number = 0) => {
+  const date = new Date();
+  const diffDays = date.getDate() - diff;
+  return new Date(date.setDate(diffDays));
+};
+
+const formatDate = (date: Date) =>
+  new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+
+export const DATE_RANGE_FILTER_STATES: Record<DateRangeKeys, DateRangeItem> = {
+  [DateRangeKeys.Today]: {
+    startDate: formatDate(getDate()),
+    endDate: formatDate(getDate()),
+  },
+  [DateRangeKeys.Yesterday]: {
+    startDate: formatDate(getDate(1)),
+    endDate: formatDate(getDate(1)),
+  },
+  [DateRangeKeys.ThisWeek]: {
+    startDate: formatDate(getDate(new Date().getDay())),
+    endDate: formatDate(getDate()),
+  },
+  [DateRangeKeys.LastWeek]: {
+    startDate: formatDate(getDate(new Date().getDay() + 8)),
+    endDate: formatDate(formatDate(getDate(new Date().getDay() + 1))),
+  },
+  [DateRangeKeys.ThisMonth]: {
+    startDate: formatDate(
+      new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+    ),
+    endDate: formatDate(getDate()),
+  },
+  [DateRangeKeys.Last3Months]: {
+    startDate: formatDate(
+      new Date(new Date().getFullYear(), new Date().getMonth() - 3, 1)
+    ),
+    endDate: formatDate(getDate()),
+  },
+};
+
 export const CHIP_FILTER_MAP: Partial<
   Record<MobileSiftScreen, ListFilterKeys>
 > = {
@@ -162,3 +212,9 @@ export const TAB_TO_SIFT_SCREEN_MAP: Partial<Record<string, MobileSiftScreen>> =
     [Strings.INVOICES]: MobileSiftScreen.INVOICES,
     [Strings.PAYMENTS]: MobileSiftScreen.PAYMENTS,
   };
+
+export const DEFAULT_DATE_RANGE_MAP: Partial<
+  Record<MobileSiftScreen, DateRangeItem>
+> = {
+  [MobileSiftScreen.ORDERS]: DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
+};

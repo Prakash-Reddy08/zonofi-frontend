@@ -222,7 +222,9 @@ export const useCatalogScreen = () => {
   }, [getConfigAPIResponse]);
 
   const onOpenMediaSearch = () => {
-    navigate(WEBROUTES.CATALOGUE_IMAGE_SEARCH);
+    navigate(
+      `${WEBROUTES.CATALOGUE_IMAGE_SEARCH}${showPrice ? '' : '?hp=true'}`
+    );
   };
 
   const onScroll = () => {

@@ -29,6 +29,7 @@ import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  DEFAULT_DATE_RANGE_MAP,
   Strings,
   ZONOAPPROUTES,
 } from '../constants';
@@ -46,7 +47,6 @@ interface OrdersViewProps {
 }
 
 export const OrdersView: React.FC<OrdersViewProps> = ({
-  dateRange,
   datesChanged,
   setDatesChanged,
   paddingTop = 0,
@@ -72,6 +72,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const sortField = appliedFilters?.sortFilter;
+  const dateRange =
+    appliedFilters?.dateRange ||
+    DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.ORDERS];
   const pageSize = 20;
 
   const [ordersData, setOrdersData] = useState<OrderData[]>();
@@ -202,17 +205,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   React.useEffect(() => {
     fetchOrderFilters({
       workspaceId: sellerWorkspaceId,
-      customerId: customerId,
-      startDate: moment(dateRange?.startDate?.toString()).format().toString(),
-      endDate: moment(dateRange?.endDate?.toString()).format().toString(),
-      filterModel: {
-        divisionIds,
-        cfaIds,
-        status,
-        customerIds,
-        importSource,
-        tagIds,
-      },
+      customerId: selectedPrincipal?.inviteId ?? '',
+      startDate: moment(dateRange?.startDate).format().toString(),
+      endDate: moment(dateRange?.endDate).format().toString(),
     });
   }, []);
 

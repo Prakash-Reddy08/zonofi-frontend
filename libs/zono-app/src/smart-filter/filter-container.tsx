@@ -189,9 +189,11 @@ export const Container: React.FC<ContainerProps> = ({
           hideFilters={hideFilters}
         />
         <Divider style={[{ height: ACTUAL_HEIGHT * 0.63, width: 1 }]} />
-        <FilterDataView screen={screen} currentPageIndex={currentPageIndex} 
+        <FilterDataView
+          screen={screen}
+          currentPageIndex={currentPageIndex}
           hideFilters={hideFilters}
-          />
+        />
       </View>
       <ApplyFilters
         screen={screen}

@@ -29,6 +29,14 @@ export interface KebabMenuCampaignProps {
   CamId?: string;
 }
 
+export interface KebabMenuCamapaignDetailsProps{
+  options:{
+    text:string;
+    icon?:string;
+    onClick: ([campaignId]: string, name: string) => void;
+  }
+}
+
 export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   options,
   CamId,
@@ -104,3 +112,5 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
     </div>
   );
 };
+
+

@@ -366,12 +366,22 @@ export type SortFilterInput = {
   [k: string]: SortFilterItem;
 };
 
+export interface DateRangeItem {
+  startDate: Date;
+  endDate: Date;
+}
+
+export interface DateRangeFilterItem extends DateRangeItem {
+  defaultRange?: DateRangeItem;
+}
+
 export interface FiltersData {
   booleanFilter?: Partial<BooleanFilterInput>;
   listFilter?: Partial<ListFilterInput>;
   sectionFilter?: Partial<SectionFilterInput>;
   treeFilter?: Partial<TreeFilterInput>;
   sortFilter?: SortFilterInput;
+  dateRange?: DateRangeFilterItem;
 }
 
 export interface ListAppliedItem {
@@ -395,16 +405,17 @@ export type AppliedTreeFilterItem = {
   [k in TreeFilterKeys]: ListAppliedItem[];
 };
 
+export interface AppliedDateRangeItem extends DateRangeItem {
+  isDefault: boolean;
+}
+
 export interface AppliedFiltersData {
   booleanFilter?: BooleanFilterKeys[];
   listFilter?: Partial<AppliedListFilterItem>;
   sectionFilter?: Partial<AppliedSectionFilterItem>;
   treeFilter?: Partial<AppliedTreeFilterItem>;
   sortFilter?: SortField;
-  searchFilter?: {
-    active: boolean;
-    searchKey: string;
-  };
+  dateRange?: AppliedDateRangeItem;
 }
 
 export type MobileSift = {

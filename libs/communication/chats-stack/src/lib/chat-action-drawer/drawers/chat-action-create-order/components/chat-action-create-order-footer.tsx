@@ -1,51 +1,17 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { ZoButton } from '@zonofi/zo-components';
 import { getFormattedAmount } from '@zonofi/common';
-import {
-  getCartSummary,
-  getCurrentChannel,
-  getPrincipalWorkspaceDetails,
-  useAppSelector,
-  useCheckoutOrdersMutation,
-  useLazyGetCartQuery,
-} from '@zonofi/seller-rtk-store';
+import { cartSummary } from '@zonofi/seller-rtk-store';
 
-export const CampaignCreateOrderFooter: React.FC = () => {
-  const orderSummary = useAppSelector(getCartSummary);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const currentChannel = useAppSelector(getCurrentChannel);
+interface ChatActionCreateOrderFooterProps {
+  orderSummary: cartSummary;
+  onCheckout: () => void;
+  isCheckingOut: boolean;
+}
 
-  const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
-  const [checkoutOrderAPI, checkoutOrderAPIResponse] =
-    useCheckoutOrdersMutation();
-
-  const onCheckout = () => {
-    getCartAPI({
-      workspaceId: selectedPrincipal?.sellerId,
-      params: {
-        customerId: currentChannel?.customerId || '',
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-      },
-    })
-      ?.unwrap()
-      ?.then((res) => {
-        let poFileIds = res?.files?.map((i) => {
-          return i?.id;
-        });
-        if (poFileIds && poFileIds?.length !== 0) {
-          checkoutOrderAPI({
-            customerId: currentChannel?.customerId || '',
-            sellerWorkspaceId: selectedPrincipal?.sellerId,
-            poFileIds: poFileIds,
-          });
-        }
-      });
-  };
-
-  const isCheckingOut = useMemo(() => {
-    return getCartAPIResponse?.isLoading || checkoutOrderAPIResponse?.isLoading;
-  }, [getCartAPIResponse, checkoutOrderAPIResponse]);
-
+export const ChatActionCreateOrderFooter: React.FC<
+  ChatActionCreateOrderFooterProps
+> = ({ orderSummary, onCheckout, isCheckingOut }) => {
   return (
     <div className="footer-container primary-font-regular">
       <div className="footerLeftContent">

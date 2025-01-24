@@ -1,8 +1,10 @@
 import {
   BooleanFilterKeys,
+  DateRangeFilterItem,
   FiltersData,
   ListFilterKeys,
   SectionFilterKeys,
+  SortDirection,
   TreeFilterKeys,
   TreeInputData,
 } from '../model';
@@ -23,14 +25,27 @@ export const clearSelectedFilters = (filters: FiltersData): FiltersData => {
     sectionFilter = {},
     treeFilter = {},
     sortFilter: appliedSort = {},
+    dateRange: appliedDateRange,
   } = filters;
 
   const sortFilter = Object.fromEntries(
     Object.entries(appliedSort).map(([key, value]) => [
       key,
-      { ...value, selected: value?.isDefault ?? false },
+      {
+        ...value,
+        selected: (value?.isDefault ?? false) as SortDirection | false,
+      },
     ])
   );
+  let dateRange: DateRangeFilterItem | undefined = undefined;
+  if (appliedDateRange && appliedDateRange.defaultRange) {
+    const { startDate, endDate } = appliedDateRange.defaultRange;
+    dateRange = {
+      startDate,
+      endDate,
+      defaultRange: appliedDateRange.defaultRange,
+    };
+  }
 
   for (const item in booleanFilter) {
     const filterKey = item as BooleanFilterKeys;
@@ -69,5 +84,12 @@ export const clearSelectedFilters = (filters: FiltersData): FiltersData => {
     }
   }
 
-  return { booleanFilter, listFilter, sectionFilter, treeFilter, sortFilter };
+  return {
+    booleanFilter,
+    listFilter,
+    sectionFilter,
+    treeFilter,
+    sortFilter,
+    dateRange,
+  };
 };

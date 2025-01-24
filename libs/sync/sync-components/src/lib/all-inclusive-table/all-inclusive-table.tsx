@@ -1,15 +1,6 @@
 import React from 'react';
 import './all-inclusive-table.scss';
 
-interface History {
-  date: string;
-  company: string;
-  products: string;
-  customers: string;
-  vouchers: string;
-  status: string;
-}
-
 interface AllInclusiveTable {
   columns: {
     headerLabels: string[];
@@ -22,49 +13,6 @@ export const AllInclusiveTable: React.FC<AllInclusiveTable> = ({
   columns,
   data,
 }) => {
-  const historys: History[] = [
-    {
-      date: '10/10/2024 10:32 AM',
-      company: 'Tally_account_connection 1',
-      products: '10/10',
-      customers: '10/10',
-      vouchers: '10/10',
-      status: 'Processing...',
-    },
-    {
-      date: '10/10/2024 10:32 AM',
-      company: 'Tally_account_connection 2',
-      products: '10/10',
-      customers: '10/10',
-      vouchers: '10/10',
-      status: 'Processed',
-    },
-    {
-      date: '10/10/2024 10:32 AM',
-      company: 'Tally_account_connection 3',
-      products: '10/10',
-      customers: '10/10',
-      vouchers: '10/10',
-      status: 'Processed',
-    },
-    {
-      date: '10/10/2024 10:32 AM',
-      company: 'Tally_account_connection 4',
-      products: '10/10',
-      customers: '10/10',
-      vouchers: '10/10',
-      status: 'Processed',
-    },
-    {
-      date: '10/10/2024 10:32 AM',
-      company: 'Tally_account_connection 5',
-      products: '10/10',
-      customers: '10/10',
-      vouchers: '10/10',
-      status: 'Processed',
-    },
-  ];
-
   return (
     <div className="all-inclusive-table">
       <table cellPadding={0} cellSpacing={0}>
@@ -78,7 +26,11 @@ export const AllInclusiveTable: React.FC<AllInclusiveTable> = ({
           <tr className="all-inclusive-table-header-row">
             {columns?.headerLabels?.map((i, index) => {
               return (
-                <th className="" style={index === 0 ? { paddingLeft: 20 } : {}}>
+                <th
+                  className=""
+                  style={index === 0 ? { paddingLeft: 20 } : {}}
+                  key={index}
+                >
                   {i}
                 </th>
               );
@@ -91,7 +43,10 @@ export const AllInclusiveTable: React.FC<AllInclusiveTable> = ({
             <tr>
               {Object?.keys(item)?.map((i, index) => {
                 return (
-                  <td style={index === 0 ? { paddingLeft: 20 } : {}}>
+                  <td
+                    style={index === 0 ? { paddingLeft: 20 } : {}}
+                    key={index}
+                  >
                     {item[i]}
                   </td>
                 );

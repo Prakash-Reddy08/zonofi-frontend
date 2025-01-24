@@ -369,7 +369,8 @@ export type FilterSelectionItemOptions =
   | ListFilterKeys
   | SectionFilterKeys
   | TreeFilterKeys
-  | 'Sort';
+  | 'Sort'
+  | 'Date Range';
 
 export interface DaybookScreenModalRef {
   onShowSearchModal: () => void;

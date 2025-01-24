@@ -104,6 +104,8 @@ export const InviteLoadingScreen: React.FC = () => {
           }
           dispatch(onSuccess(storeData));
           if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
+          else if (target === 'reorder')
+            navigate(`${WEBROUTES.REORDER}/${orderId}`);
           else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
           else if (docNumbers.length > 0)
             navigate(

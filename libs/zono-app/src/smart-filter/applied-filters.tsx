@@ -21,7 +21,7 @@ import {
   SectionFilterKeys,
   TreeFilterKeys,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { isUndefined } from 'lodash';
 import {
   InitialSortValues,
   SORT_FILTERS,
@@ -34,6 +34,8 @@ import { Text } from '../common/text';
 import { FilterCommonProps } from './interface';
 import { FilterSelectionItemOptions } from '../types';
 import { clearAppliedFiltersByType } from './helper';
+import { areDatesEqual } from '@zonofi/common';
+import moment from 'moment';
 
 interface FilterChipProps {
   filterText: string;
@@ -259,8 +261,14 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
 }) => {
   const { filters } = useAppSelector(getMobileFilterByScreen(screen));
   const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
-  const { booleanFilter, listFilter, sectionFilter, sortFilter, treeFilter } =
-    appliedFilters || {};
+  const {
+    booleanFilter,
+    listFilter,
+    sectionFilter,
+    sortFilter,
+    treeFilter,
+    dateRange,
+  } = appliedFilters || {};
 
   const items: FilterItemChipProps[] = useMemo(() => {
     const filterItems: FilterItemChipProps[] = [];
@@ -277,6 +285,27 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
           }`,
           onOpen: () => openFilters('Sort'),
           onClear: () => clearAppliedFiltersByType(screen, filters, 'Sort'),
+        });
+      }
+    }
+    if (dateRange) {
+      const defaultRange = filters.dateRange?.defaultRange;
+      const updated =
+        isUndefined(defaultRange) ||
+        !(
+          areDatesEqual(dateRange.startDate, defaultRange.startDate) &&
+          areDatesEqual(dateRange.endDate, defaultRange.endDate)
+        );
+      if (updated) {
+        filterItems.push({
+          text: areDatesEqual(dateRange.startDate, dateRange.endDate)
+            ? `${moment(dateRange.startDate).format('D MMM')}`
+            : `${moment(dateRange.startDate).format('D MMM')} - ${moment(
+                dateRange.endDate
+              ).format('D MMM')}`,
+          onOpen: () => openFilters('Date Range'),
+          onClear: () =>
+            clearAppliedFiltersByType(screen, filters, 'Date Range'),
         });
       }
     }
@@ -335,7 +364,9 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
     return filterItems;
   }, [
     booleanFilter,
+    dateRange,
     filters,
+    hideFilters,
     listFilter,
     openFilters,
     screen,

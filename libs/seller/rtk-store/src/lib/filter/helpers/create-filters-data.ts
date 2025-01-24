@@ -1,5 +1,7 @@
 import { camelCase, isEmpty, startCase } from 'lodash';
 import {
+  DateRangeFilterItem,
+  DateRangeItem,
   FiltersData,
   InputItem,
   ListFilterInput,
@@ -9,6 +11,7 @@ import {
   SortFilterInput,
 } from '../model';
 import { getStatusFilters } from './status-filters';
+import { areDatesEqual } from '@zonofi/common';
 
 export const createFiltersData = <T>(
   data: T,
@@ -76,7 +79,7 @@ const mapStringInput = (data: string[], updateValues: boolean): InputItem[] => {
     .filter(({ value }) => !isEmpty(value));
 };
 
-export const updateSortFilterData = (
+const updateSortFilterData = (
   oldSort: SortFilterInput,
   newSort: SortFilterInput
 ): {
@@ -117,7 +120,38 @@ export const updateSortFilterData = (
   };
 };
 
-export const mergeFiltersData = (
+const updateDateRangeFilterData = (
+  oldDateRange?: DateRangeFilterItem,
+  newDateRange?: DateRangeFilterItem
+): {
+  defaultDateRange: DateRangeItem | undefined;
+  dateRangeFilter?: DateRangeFilterItem;
+} => {
+  if (!oldDateRange && !newDateRange) {
+    return { defaultDateRange: undefined, dateRangeFilter: undefined };
+  }
+  const dateRangeFilter: DateRangeFilterItem = {
+    defaultRange: newDateRange?.defaultRange || oldDateRange?.defaultRange,
+    startDate: newDateRange?.startDate ?? oldDateRange?.startDate ?? new Date(),
+    endDate: newDateRange?.endDate ?? oldDateRange?.endDate ?? new Date(),
+  };
+  let defaultDateRange: DateRangeItem | undefined = undefined;
+  if (dateRangeFilter) {
+    const { defaultRange } = dateRangeFilter;
+    if (defaultRange) {
+      const { startDate, endDate } = defaultRange;
+      if (
+        areDatesEqual(startDate, dateRangeFilter.startDate) &&
+        areDatesEqual(endDate, dateRangeFilter.endDate)
+      ) {
+        defaultDateRange = defaultRange;
+      }
+    }
+  }
+  return { defaultDateRange, dateRangeFilter };
+};
+
+const mergeFiltersData = (
   oldData: FiltersData,
   newData: FiltersData
 ): FiltersData => {
@@ -128,6 +162,39 @@ export const mergeFiltersData = (
     listFilter: { ...listFilter, ...newData.listFilter },
     sectionFilter: { ...sectionFilter, ...newData.sectionFilter },
     treeFilter: { ...treeFilter, ...newData.treeFilter },
-    dateRange: newData.dateRange,
   };
+};
+
+export const updateFiltersData = (
+  oldData: FiltersData,
+  newData: FiltersData
+): {
+  updatedFilter: FiltersData;
+  hasSelectedSort: boolean;
+  defaultSort?: SortField;
+  defaultDateRange?: DateRangeItem;
+} => {
+  const {
+    sortFilter: oldSort,
+    dateRange: oldDateRange,
+    ...oldFilters
+  } = oldData;
+  const {
+    sortFilter: newSort,
+    dateRange: newDateRange,
+    ...newFilters
+  } = newData;
+  const { updatedSort, hasSelectedSort, defaultSort } = updateSortFilterData(
+    oldSort || {},
+    newSort || {}
+  );
+  const { defaultDateRange, dateRangeFilter } = updateDateRangeFilterData(
+    oldDateRange,
+    newDateRange
+  );
+  const updatedFilter = mergeFiltersData(oldFilters, newFilters);
+  updatedFilter.sortFilter = updatedSort;
+  updatedFilter.dateRange = dateRangeFilter;
+
+  return { hasSelectedSort, defaultSort, updatedFilter, defaultDateRange };
 };
