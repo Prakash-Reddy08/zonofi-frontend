@@ -142,6 +142,7 @@ export const useAcceptPayment = () => {
       paymentMode: paymentDetails?.paymentMode,
       paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
       doctype: 'PYMNT',
+      paymentRefCode: paymentDetails?.paymentRefCode || paymentDetails?.upiTransactionId || paymentDetails?.bankReference || '',
     };
 
     // Add fields based on the required fields mapping
@@ -149,9 +150,6 @@ export const useAcceptPayment = () => {
       //@ts-ignore
       payload[field.fieldKey] = paymentDetails[field.fieldKey];
     });
-
-    //@ts-ignore
-    payload[paymentRefCode] = paymentDetails?.upiTransactionId;
 
     return payload;
   };
