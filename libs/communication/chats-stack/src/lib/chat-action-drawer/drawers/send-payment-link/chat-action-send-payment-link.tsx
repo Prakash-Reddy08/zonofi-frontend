@@ -1,11 +1,15 @@
 import {
   BotMessage,
+  ChannelTypeEnum,
   SignedUrlResponse,
   closeChatActionDrawer,
   dispatch,
+  getAllChannelsAndThreads,
   getChatActionDrawer,
   getCurrentChannel,
+  getCurrentChannelId,
   getWorkspaceId,
+  store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
@@ -62,6 +66,12 @@ export const ChatActionSendPaymentLink: React.FC<
     title: '',
     msg: '',
   });
+  const channelId = useAppSelector(getCurrentChannelId);
+  const currentChannelRes = getAllChannelsAndThreads(store.getState())[
+    channelId
+  ];
+  const { type } = currentChannelRes || {};
+  const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
   const [openCard, setOpenCard] = useState(0);
   const [mode, setMode] = useState<{
@@ -135,6 +145,7 @@ export const ChatActionSendPaymentLink: React.FC<
     const data: SendPaymentRequestMessage = {
       type: 'PaymentRequest',
       intent: 'PaymentRequest',
+      ...(isIssue && { channelType: 'issue' }),
       conversation: { id: currentChannel?.customerId || '' },
       channelId: currentChannel?.id,
       inviteId: currentChannel?.customerId || '',
