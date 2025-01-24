@@ -68,7 +68,7 @@ export const CustomerKebabMenu: React.FC<
             style: {
               width: '200px',
               left: '780px',
-              height: '240px',
+              height: '120px',
             },
           },
         }}
@@ -90,6 +90,7 @@ export const CustomerKebabMenu: React.FC<
               className="customer-kebab-menu-option"
               text={option.text}
               icon={option.icon}
+              fontColor={option.text === 'Remove Customer' ? 'red' : 'black'}
             />
           </MenuItem>
         ))}
