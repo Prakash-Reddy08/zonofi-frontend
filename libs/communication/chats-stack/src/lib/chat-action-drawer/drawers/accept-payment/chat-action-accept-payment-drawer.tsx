@@ -39,7 +39,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
   return (
     <Drawer
       open={actionDrawer?.open}
-      onClose={(e, reason) => {}}
+      onClose={onClosePaymenteDrawer}
       anchor="right"
       PaperProps={{
         sx: {
@@ -112,6 +112,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                   onClick={() => {
                     if (!isUploadDisabled ) {
                       savePaymentDetails();
+                      onClosePaymenteDrawer();
                     }
                   }}
                   className="action-button comms-font-size-regular"
@@ -139,6 +140,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                   }}
                   onClick={() => {
                     setIsPaymentEdit(false);
+                    onClosePaymenteDrawer();
                   }}
                 >
                   <span>Cancel Edit</span>
@@ -152,6 +154,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                   }}
                   onClick={() => {
                     savePaymentDetails();
+                    onClosePaymenteDrawer();
                   }}
                   className="action-button comms-font-size-regular"
                 >
