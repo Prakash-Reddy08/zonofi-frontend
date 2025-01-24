@@ -9,9 +9,16 @@ import {
   Avatar,
   SHARED_SVGS,
   TableSkeleton,
+  globalStyles,
 } from '@zonofi/shared';
 import { DrawerWrapperNew, GetStatus, GetString } from '@zonofi/zo-components';
-import { CustomerData } from '@zonofi/seller-rtk-store';
+import {
+  CustomerData,
+  ListInputItemOptions,
+  SiftScreenEnum,
+  StringInputItemOptions,
+  TreeInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 import { CustomerSearchFooter } from '../sections/search-footer';
 import './search-select-customers-drawer.scss';
 interface SearchSelectCustomeersDrawerProps {
@@ -23,9 +30,6 @@ interface SearchSelectCustomeersDrawerProps {
   pageNo: number;
   pageSize: number;
   setPageSize: React.Dispatch<React.SetStateAction<number>>;
-  ListInputItemOptions: any;
-  TreeInputItemOptions: any;
-  StringInputItemOptions: any;
   assignedCustomerIds?: string[];
   getStatus: (status: number | undefined) => {
     text: string;
@@ -49,9 +53,6 @@ export const SearchSelectCustomersDrawer: React.FC<
   pageNo,
   pageSize,
   setPageSize,
-  ListInputItemOptions,
-  TreeInputItemOptions,
-  StringInputItemOptions,
   assignedCustomerIds,
   getStatus,
   onChange,
@@ -133,7 +134,10 @@ export const SearchSelectCustomersDrawer: React.FC<
   };
 
   const renderColseIcon = () => (
-    <div className="create-campaign-drawer-header-coin-close-btn">
+    <div
+      className="create-campaign-drawer-header-coin-close-btn"
+      style={{ ...globalStyles.mR14 }}
+    >
       <SHARED_SVGS.CloseCross
         onClick={() => onClose()}
         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
@@ -188,6 +192,7 @@ export const SearchSelectCustomersDrawer: React.FC<
               searchActiveScreen: 'campaignAddCustomers',
               placeholderText: 'Search by Firm Name',
             }}
+            SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.divisions,

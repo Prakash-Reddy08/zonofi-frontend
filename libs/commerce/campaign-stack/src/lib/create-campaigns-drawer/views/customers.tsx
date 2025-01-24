@@ -231,19 +231,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         setPageSize={setPageSize}
         searchAddCustomers={searchAddCustomers}
         isMappingLoading={isMappingLoading}
-        ListInputItemOptions={[
-          ListInputItemOptions.divisions,
-          ListInputItemOptions.customerStatus,
-          ListInputItemOptions.onboardingStatus,
-        ]}
-        TreeInputItemOptions={[
-          TreeInputItemOptions.threadRoutes,
-          TreeInputItemOptions.threadSegments,
-        ]}
-        StringInputItemOptions={[
-          StringInputItemOptions.customerCode,
-          StringInputItemOptions.mobileNumber,
-        ]}
       />
     </div>
   );
