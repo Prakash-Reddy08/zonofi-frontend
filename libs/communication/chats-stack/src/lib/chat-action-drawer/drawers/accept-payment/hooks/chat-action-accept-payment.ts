@@ -196,25 +196,29 @@ export const useAcceptPayment = () => {
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
       { fieldName: 'Narration', fieldKey: 'narration' },
     ],
-    CHQ: [
+    //@ts-ignore
+    CHEQUE: [
       { fieldName: 'Reference Number', fieldKey: 'instrumentNumber' },
       { fieldName: 'Bank Name', fieldKey: 'bankName' },
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
       { fieldName: 'Narration', fieldKey: 'narration' },
     ],
-    DD: [
+    //@ts-ignore
+    DEMAND_DRAFT: [
       { fieldName: 'Reference Number', fieldKey: 'instrumentNumber' },
       { fieldName: 'Bank Name', fieldKey: 'bankName' },
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
       { fieldName: 'Narration', fieldKey: 'narration' },
     ],
-    BNTR: [
+    //@ts-ignore
+    BANK_TRANSFER: [
       { fieldName: 'Reference Number', fieldKey: 'bankReference' },
       { fieldName: 'Bank Name', fieldKey: 'bankName' },
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
       { fieldName: 'Narration', fieldKey: 'narration' },
     ],
-    CN: [
+    //@ts-ignore
+    CREDIT_NOTE: [
       { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
       { fieldName: 'Bank Name', fieldKey: 'bankName' },
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
