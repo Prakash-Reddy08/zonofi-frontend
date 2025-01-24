@@ -1,5 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
   ListFilterKeys,
   MobileSiftScreen,
@@ -7,7 +8,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
+  FilterSelectionItemOptions,
   globalStyles,
+  hasAppliedFilters,
   PaymentSearchModal,
   PaymentSummary,
   PaymentView,
@@ -16,10 +19,11 @@ import {
   SmartFilter,
   SmartFilterRef,
   Strings,
+  Text,
   TopHeader,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { SafeAreaView, ScrollView, View } from 'react-native';
+import { SafeAreaView, View } from 'react-native';
 
 export const PaymentScreen: React.FC<
   QuickLinksStackNavProps<'PaymentScreen'>
@@ -29,6 +33,21 @@ export const PaymentScreen: React.FC<
 
   const showSearchModal = () => searchModalRef?.current?.present();
   const showFilter = () => filterModalRef?.current?.openFilterModal();
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.PAYMENTS)
+  );
+
+  const openAppliedFilter = (filter: FilterSelectionItemOptions) => {
+    filterModalRef?.current?.openFilterModal();
+    filterModalRef?.current?.setFilterPage(filter);
+  };
+
+  const isFilterApplied = hasAppliedFilters(
+    MobileSiftScreen.PAYMENTS,
+    appliedFilters,
+    [ListFilterKeys.PaymentStatus]
+  );
+
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   return (
     <SafeAreaView
@@ -44,33 +63,12 @@ export const PaymentScreen: React.FC<
           navigation?.canGoBack() && navigation?.goBack();
         }}
         onSearchClick={showSearchModal}
+        onFilterClick={showFilter}
       />
-      <View style={{ height: 'auto' }}>
-        <ScrollView
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[globalStyles.flexRow]}
-        >
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.mH12,
-              globalStyles.mT16,
-              globalStyles.mB8,
-            ]}
-          >
-            <SearchFilterHeader
-              openFilters={showFilter}
-              screen={MobileSiftScreen.PAYMENTS}
-              chipfilterKey={ListFilterKeys.PaymentStatus}
-            />
-          </View>
-        </ScrollView>
-      </View>
-      <View style={[globalStyles.mV6]}>
+      <View>
         <PaymentSummary />
       </View>
-      {/* <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
+      <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
@@ -79,13 +77,19 @@ export const PaymentScreen: React.FC<
         >
           {Strings.PAYMENTS}
         </Text>
-      </View> */}
+        <SearchFilterHeader
+          isShowSearch={false}
+          openFilters={openAppliedFilter}
+          screen={MobileSiftScreen.PAYMENTS}
+          chipfilterKey={ListFilterKeys.PaymentStatus}
+        />
+      </View>
       <PaymentView />
       <PaymentSearchModal ref={searchModalRef} />
       <SmartFilter
         ref={filterModalRef}
         listFilterFields={[ListFilterKeys.PaymentStatus]}
-        hideFilters={[ListFilterKeys.PaymentStatus]}
+        hideFilters={isFilterApplied ? [] : [ListFilterKeys.PaymentStatus]}
         screen={MobileSiftScreen.PAYMENTS}
       />
     </SafeAreaView>

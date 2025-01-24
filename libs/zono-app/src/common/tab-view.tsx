@@ -3,7 +3,7 @@ import { colors, globalStyles } from '../styles';
 import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
 import React from 'react';
-import { DateRangeInString, Route } from '../types';
+import { DateRangeInString, FilterSelectionItemOptions, Route } from '../types';
 import { SceneView } from './scene-view';
 import {
   DrawerActions,
@@ -62,6 +62,7 @@ interface TabViewProps {
     textStyle?: StyleProp<TextStyle>;
     showHeader?: boolean;
     dateRange?: DateRangeInString;
+    handleAppliedFilterPress?: (filter: FilterSelectionItemOptions) => void;
   };
   showTabHeader?: boolean;
   showBelowTabHeader?: boolean;
@@ -256,7 +257,7 @@ export const TabView: React.FC<TabViewProps> = ({
                     ? tabBarConfig?.handlePresentModalPress
                     : false
                 }
-                openFilters={tabBarConfig?.handlePresentModalPress}
+                openFilters={tabBarConfig?.handleAppliedFilterPress}
                 screen={
                   TAB_TO_SIFT_SCREEN_MAP[
                     SceneList[activeTabIndex].title
