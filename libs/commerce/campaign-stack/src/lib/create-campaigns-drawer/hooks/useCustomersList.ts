@@ -34,6 +34,7 @@ interface CustomersListHookProps {
   setParsedCustomerData: React.Dispatch<
     React.SetStateAction<CampaignCustomer[]>
   >;
+  openCustomerUploadDrawer: boolean;
 }
 
 export const useCustomersList = (props: CustomersListHookProps) => {
@@ -43,6 +44,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     parsedCustomerData,
     setParsedCustomerData,
     setOpenCustomersDrawer,
+    openCustomerUploadDrawer,
   } = props;
   const {
     customersIds,
@@ -155,7 +157,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     },
   };
 
-
   const onAddCustomersToCampaign = async (
     customerIds: string[],
     campaignId: string
@@ -188,9 +189,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   useEffect(() => {
     if (removeCustomerFromCampaignResponse?.isSuccess) {
-      getCampaignCustomer()
+      getCampaignCustomer();
     }
-},[removeCustomerFromCampaignResponse])
+  }, [removeCustomerFromCampaignResponse]);
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
@@ -203,7 +204,12 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     if (!_.isEmpty(campaignData?.selectedCampaignId)) {
       setParsedCustomerData([]);
     }
-  }, [campaignData?.selectedCampaignId, pageSize, pageNo]);
+  }, [
+    campaignData?.selectedCampaignId,
+    openCustomerUploadDrawer,
+    pageSize,
+    pageNo,
+  ]);
 
   const searchAddCustomers = () => {
     if (_.isEmpty(campaignData?.selectedCampaignId)) {
@@ -571,8 +577,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       });
     } else {
       setParsedCustomerData((prevState) => {
-        return prevState?.filter((x) => !customerIds?.includes(x?.inviteId))
-      })
+        return prevState?.filter((x) => !customerIds?.includes(x?.inviteId));
+      });
     }
   };
 

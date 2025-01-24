@@ -33,6 +33,7 @@ interface CustomersListProps {
   onChange: (key: string, val: any) => void;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
+  openCustomerUploadDrawer: boolean;
   parsedCustomerData: CampaignCustomer[];
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   setParsedCustomerData: React.Dispatch<
@@ -44,6 +45,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   campaignData,
   onChange,
   setOpenCustomerUploadDrawer,
+  openCustomerUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
   parsedCustomerData,
@@ -71,6 +73,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     parsedCustomerData,
     setParsedCustomerData,
     setOpenCustomersDrawer,
+    openCustomerUploadDrawer
   });
 
   React.useEffect(() => {
