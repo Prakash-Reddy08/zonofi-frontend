@@ -162,7 +162,7 @@ export const useAcceptPayment = () => {
 
   const fieldPaymentModeMapping = useMemo(() => ({
     [PaymentModeEnum.CASH]: [
-      { fieldName: 'Reference Number', fieldKey: 'tran' },
+      { fieldName: 'Reference Number', fieldKey: 'referenceTransactionNumber' },
       { fieldName: 'Narration', fieldKey: 'narration' },
     ],
     [PaymentModeEnum.UPI]: [
