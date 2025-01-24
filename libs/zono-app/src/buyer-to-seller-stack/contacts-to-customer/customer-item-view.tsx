@@ -9,7 +9,7 @@ import {
   getBuyerSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { LOTTIE, SVGS } from '../../assets';
 import LottieView from 'lottie-react-native';
 import { colors, globalStyles } from '../../styles';
@@ -147,16 +147,30 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
               style={[globalStyles.mH12]}
             />
           ) : (
-            <Avatar profileUrl="" title={customerDetails?.name} size={38} />
+            <Avatar
+              profileUrl=""
+              title={
+                customerDetails?.name
+                  ? customerDetails?.name
+                  : customerDetails?.companyName
+              }
+              size={38}
+            />
           )}
           <View>
             <Text
               style={[
                 globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].black },
+                {
+                  color: colors['lightTheme'].black,
+                  maxWidth: ACTUAL_WIDTH * 0.5,
+                },
               ]}
+              numberOfLines={2}
             >
-              {customerDetails?.name}
+              {customerDetails?.name
+                ? customerDetails?.name
+                : customerDetails?.companyName}
             </Text>
             <Text
               style={[
