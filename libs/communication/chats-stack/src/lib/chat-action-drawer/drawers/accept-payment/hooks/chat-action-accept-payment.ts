@@ -429,7 +429,19 @@ export const useAcceptPayment = () => {
             ? dayjs(paymentParsedDataResponse?.data?.paymentDate, 'YYYY-MM-DD')
             : '',
         });
-      }
+      } else {
+        setPaymentDetails({
+          bankTransactionId: '',
+          upiTransactionId: '',
+          bankReference: paymentParsedDataResponse?.data?.bankReference,
+          paymentAmount: Number(paymentParsedDataResponse?.data?.amountPaid) ,
+          upiId: paymentParsedDataResponse?.data?.upiId,
+          paymentMode: paymentParsedDataResponse?.data?.paymentMode,
+          paymentDate: !_.isEmpty(paymentParsedDataResponse?.data?.paymentDate)
+            ? dayjs(paymentParsedDataResponse?.data?.paymentDate, 'YYYY-MM-DD')
+            : '',
+        });
+      } 
     }
   }, [paymentParsedDataResponse]);
 
@@ -438,6 +450,18 @@ export const useAcceptPayment = () => {
     if (response?.data && response?.isSuccess) {
     
       if(response?.data?.paymentMode === 'UPI') {
+        setPaymentDetails({
+          bankTransactionId: '',
+          upiTransactionId: '',
+          bankReference: response?.data?.bankReference,
+          paymentAmount: response?.data?.amountPaid,
+          paymentMode: response?.data?.paymentMode,
+          paymentDate: !_.isEmpty(response?.data?.paymentDate)
+            ? dayjs(response?.data?.paymentDate, 'YYYY-MM-DD')
+            : '',
+          upiId: '',
+        });
+      } else {
         setPaymentDetails({
           bankTransactionId: '',
           upiTransactionId: '',
