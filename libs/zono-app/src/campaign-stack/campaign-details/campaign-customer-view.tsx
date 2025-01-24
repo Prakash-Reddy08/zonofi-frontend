@@ -1,16 +1,22 @@
-import { useMemo, useState, memo } from 'react';
+import { useState, memo } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
-import { ChipItem, ErrorVariants } from '../../types';
+import { ErrorVariants } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
 import { CampaignEmptyView } from './campaign-empty-view';
-import { AllContactsData, dispatch, showToast } from '@zonofi/seller-rtk-store';
+import {
+  AllContactsData,
+  dispatch,
+  ListFilterKeys,
+  MobileSiftScreen,
+  showToast,
+} from '@zonofi/seller-rtk-store';
 import { SearchOrStatsCard } from './search-or-stats-card';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { useNavigation } from '@react-navigation/native';
-import { ChipsFilterView } from '../../smart-filter';
+import { ChipFilter } from '../../smart-filter';
 
 interface CampaignCustomerViewInterface {
   campaignCustomerData: AllContactsData[];
@@ -18,10 +24,6 @@ interface CampaignCustomerViewInterface {
   isPaging?: boolean;
   isLoading?: boolean;
   pageNo: number;
-  selectedStatsIds: string[];
-  setSelectedStatusIds: React.Dispatch<React.SetStateAction<string[]>>;
-  customerStatsFilter: ChipItem[];
-  resetPageNo: () => void;
   handleEndReached: () => void;
 }
 
@@ -33,10 +35,6 @@ const CampaignCustomerViewComponent: React.FC<
   isPaging = false,
   isLoading = false,
   pageNo,
-  selectedStatsIds,
-  setSelectedStatusIds,
-  customerStatsFilter,
-  resetPageNo,
   handleEndReached,
 }) => {
   const navigation = useNavigation();
@@ -62,20 +60,6 @@ const CampaignCustomerViewComponent: React.FC<
 
   const [selectedCustomer, setSelectedCustomer] = useState('');
   const [showSearch, setShowSearch] = useState<boolean>(false);
-  const handleChipPress = (item: ChipItem) => {
-    setSelectedStatusIds(Array.isArray(item.id) ? item.id : [item.id]);
-    setShowSearch(false);
-    resetPageNo();
-  };
-
-  const chiptItemValue = useMemo(() => {
-    return customerStatsFilter?.filter((chipItem) => {
-      if (Array.isArray(chipItem.id)) {
-        return chipItem.id.some((id) => selectedStatsIds[0].includes(id));
-      }
-      return selectedStatsIds[0] === chipItem?.id;
-    })[0]?.value;
-  }, [selectedStatsIds, customerStatsFilter]);
 
   const onSearchPress = () => setShowSearch(!showSearch);
 
@@ -86,19 +70,16 @@ const CampaignCustomerViewComponent: React.FC<
 
   return (
     <View style={[globalStyles.flex1]}>
-      <ChipsFilterView
-        selectedIds={selectedStatsIds}
-        onPress={handleChipPress}
-        chipsList={customerStatsFilter}
+      <ChipFilter
+        screen={MobileSiftScreen.CAMPAIGN_CUSTOMERS}
+        filterKey={ListFilterKeys.CampaignMetrics}
       />
       <View style={[globalStyles.mH16, globalStyles.flex1, { elevation: 3 }]}>
         <SearchOrStatsCard
           showSearch={showSearch}
           onSearchPress={onSearchPress}
           campaignCustomerDataLength={campaignCustomerData?.length}
-          selectedStatsIds={selectedStatsIds}
           totalCustomer={totalCustomer}
-          chiptItemValue={chiptItemValue}
           isloading={isLoading}
         />
         {pageNo === 1 && isLoading ? (

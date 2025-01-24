@@ -285,6 +285,28 @@ export const getSelectedMobileFilterIds = (
   return [];
 };
 
+export const getSelectedMobileFilterValues = (
+  appliedFilters: AppliedFiltersData | undefined,
+  filterKey: FilterSelectionItemOptions
+): string[] => {
+  if (!appliedFilters) return [];
+  const {
+    listFilter = {},
+    sectionFilter = {},
+    treeFilter = {},
+  } = appliedFilters;
+  if (isListFilterKey(filterKey) && listFilter[filterKey]) {
+    return listFilter[filterKey].map(({ value }) => value);
+  }
+  if (isSectionFilterKey(filterKey) && sectionFilter[filterKey]) {
+    return sectionFilter[filterKey].map(({ value }) => value);
+  }
+  if (isTreeFilterKey(filterKey) && treeFilter[filterKey]) {
+    return treeFilter[filterKey].map(({ value }) => value);
+  }
+  return [];
+};
+
 export const hasAppliedFilters = (
   screen: MobileSiftScreen,
   appliedFilters: AppliedFiltersData | undefined,

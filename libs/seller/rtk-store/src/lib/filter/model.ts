@@ -1,3 +1,5 @@
+import { TrackEventType } from '../auth';
+
 export enum ListInputItemOptions {
   campaignStatus = 'Campaign Status',
   dispatchStatus = 'Dispatch Status',
@@ -162,6 +164,7 @@ export interface InputItem {
   selected: boolean;
   eitherOr?: boolean;
   isDefault?: boolean;
+  eventType?: TrackEventType;
 }
 
 export interface TreeInput {
@@ -286,6 +289,7 @@ export enum MobileSiftScreen {
   PRODUCTS = 'Products',
   SCHEMES = 'Schemes',
   CAMPAIGN_TEMPLATES = 'Campaign Templates',
+  CAMPAIGN_CUSTOMERS = 'Campaign Customers',
 }
 
 export enum BooleanFilterKeys {
@@ -309,6 +313,7 @@ export enum ListFilterKeys {
   LedgerTransaction = 'Ledger Transaction',
   SchemeType = 'Scheme Type',
   TemplateType = 'Template Type',
+  CampaignMetrics = 'Campaign Metrics',
 }
 
 export enum SectionFilterKeys {
