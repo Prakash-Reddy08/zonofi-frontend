@@ -104,6 +104,7 @@ export interface ScreenHeaderModalGroupRefObject {
   showSearchModal: () => void;
   showFilterModal: () => void;
   showDownloadModal: () => void;
+  showAppliedFilterModal: (filter: FilterSelectionItemOptions) => void;
 }
 
 export interface AuthErrorState {

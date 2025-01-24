@@ -5,26 +5,22 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { Strings } from '../constants';
+import { DEFAULT_DATE_RANGE_MAP, Strings } from '../constants';
 import { DownloadFileUrlData } from '../hooks';
 import moment from 'moment';
 import {
+  getMobileAppliedFilterByScreen,
   getQueryParams,
   getSelectedPrincipalAccount,
+  MobileSiftScreen,
   store,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { globalStyles } from '../styles';
 
-interface DownloadLedgerModalProps {
-  dateRange: {
-    startDate: string;
-    endDate: string;
-  };
-}
+interface DownloadLedgerModalProps {}
 export const DownloadLedgerModal = forwardRef(
   (props: DownloadLedgerModalProps, ref: Ref<BottomSheetModal>) => {
-    const { dateRange } = props;
-
     const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -36,19 +32,27 @@ export const DownloadLedgerModal = forwardRef(
     const onClose = () => {
       ref?.current?.close();
     };
-
+    const appliedFilters = useAppSelector(
+      getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
+    );
+    const dateRange = React.useMemo(
+      () =>
+        appliedFilters?.dateRange ||
+        DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.LEDGER],
+      [appliedFilters?.dateRange]
+    );
     const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-    const fileName = `ledger_${moment(dateRange.startDate).format(
+    const fileName = `ledger_${moment(dateRange?.startDate).format(
       'DDMMYY'
-    )}_${moment(dateRange.endDate).format('DDMMYY')}`;
+    )}_${moment(dateRange?.endDate).format('DDMMYY')}`;
     const subText = `${Strings.STATEMEMT_FROM} ${moment(
-      dateRange.startDate
-    ).format('DD MMMM')} - ${moment(dateRange.endDate).format('DD MMMM')}`;
+      dateRange?.startDate
+    ).format('DD MMMM')} - ${moment(dateRange?.endDate).format('DD MMMM')}`;
     const params = {
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
       inviteId: selectedPrincipal?.inviteId,
-      startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
-      endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
       downloadContentType: 'csv',
     };
 

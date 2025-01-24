@@ -217,4 +217,8 @@ export const DEFAULT_DATE_RANGE_MAP: Partial<
   Record<MobileSiftScreen, DateRangeItem>
 > = {
   [MobileSiftScreen.ORDERS]: DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
+  [MobileSiftScreen.INVOICES]:
+    DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
+  [MobileSiftScreen.PAYMENTS]:
+    DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
 };

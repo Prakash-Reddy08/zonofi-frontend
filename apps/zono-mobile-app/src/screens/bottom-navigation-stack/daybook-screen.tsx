@@ -1,42 +1,7 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  AppliedFiltersView,
-  BottomNavigationStackNavProps,
-  DaybookModalGroup,
-  DaybookRoutes,
-  DaybookScreenModalRef,
-  FilterSelectionItemOptions,
-  getSelectedMobileFilterIds,
-  DatePickerModal,
-} from '@zonofi/zono-app';
-import { View, ActivityIndicator } from 'react-native';
-import {
-  AppliedFilters,
-  CheckInsView,
-  DateRangeInString,
-  InitialSortValues,
-  InviteUserType,
-  InvoiceView,
-  MoreOptionToolTipItem,
-  MoreOptionTootlip,
-  OrdersView,
-  PaymentSearchModal,
-  PaymentView,
-  RNSmartFilter,
-  Route,
-  SVGS,
-  SceneMap,
-  Strings,
-  TabView,
-  ZONOAPPROUTES,
-  colors,
-  globalStyles,
-  useDownloadFile,
-  useGetHeaderText,
-} from '@zonofi/zono-app';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   ListFilterKeys,
-  ListInputItemOptions,
   MobileSiftScreen,
   TrackEventType,
   dispatch,
@@ -49,9 +14,36 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import {
+  BottomNavigationStackNavProps,
+  CheckInsView,
+  DatePickerModal,
+  DateRangeInString,
+  DaybookModalGroup,
+  DaybookRoutes,
+  DaybookScreenModalRef,
+  FilterSelectionItemOptions,
+  InviteUserType,
+  InvoiceView,
+  MoreOptionToolTipItem,
+  MoreOptionTootlip,
+  OrdersView,
+  PaymentView,
+  Route,
+  SVGS,
+  SceneMap,
+  Strings,
+  TabView,
+  ZONOAPPROUTES,
+  colors,
+  getSelectedMobileFilterIds,
+  globalStyles,
+  useDownloadFile,
+  useGetHeaderText,
+} from '@zonofi/zono-app';
 import moment from 'moment';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Icon from 'react-native-easy-icon';
 
@@ -108,7 +100,6 @@ export const DayBookScreen: React.FC<
   const [datesChanged, setDatesChanged] = useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
   const searchModalRef = useRef<BottomSheetModal>(null);
-  const filterModalRef = useRef<BottomSheetModal>(null);
 
   const { subHeaderText } = useGetHeaderText();
   const downloadDirPath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
@@ -213,7 +204,6 @@ export const DayBookScreen: React.FC<
 
   const handlePresentModalPress = useCallback(() => {
     if (currentFilterScreen) ref.current?.onShowFilterModal();
-    else filterModalRef.current?.present();
   }, [currentFilterScreen]);
 
   const handlePresentSearchModalPress = useCallback(() => {
@@ -285,16 +275,7 @@ export const DayBookScreen: React.FC<
     [dateRange]
   );
 
-  const PaymentsRoute = React.useCallback(
-    (props: { absoluteHeaderHeight: number }) => (
-      <PaymentView
-        dateRange={dateRange}
-        datesChanged={datesChanged}
-        setDatesChanged={setDatesChanged}
-      />
-    ),
-    [dateRange, datesChanged]
-  );
+  const PaymentsRoute = React.useCallback(() => <PaymentView />, []);
 
   const CheckInsRoute = React.useCallback(
     (props: { absoluteHeaderHeight: number }) => {
@@ -342,36 +323,6 @@ export const DayBookScreen: React.FC<
     return SceneMap(scenes);
   }, [RouteComponentMap, RoutesArray, routeKeys]);
 
-  const shouldShow =
-    (isSales && currentTabIndex === 0) ||
-    (!isSales && currentTabIndex !== scenelist.length - 1);
-
-  const appliedFilterComponent = useCallback(() => {
-    return currentFilterScreen ? (
-      <AppliedFiltersView
-        screen={currentFilterScreen}
-        openFilters={handleAppliedFilterPress}
-      />
-    ) : (
-      <AppliedFilters
-        openFilters={() => {
-          handlePresentModalPress();
-        }}
-        initialSortValue={InitialSortValues.initialOrderSort}
-      />
-    );
-  }, [currentFilterScreen, handleAppliedFilterPress, handlePresentModalPress]);
-
-  const isShowAppliedFilter = React.useMemo(
-    () =>
-      isSales
-        ? currentTabIndex === 0
-        : currentTabIndex === 0 ||
-          currentTabIndex === 1 ||
-          currentTabIndex === 2,
-    [currentTabIndex, isSales]
-  );
-
   const onMenuOptionClick = React.useCallback(() => {
     setMoreOptionsOpen((prev) => !prev);
   }, []);
@@ -402,10 +353,8 @@ export const DayBookScreen: React.FC<
           handlePresentModalPress,
           handlePresentSearchModalPress,
           onCalendarClick,
-          appliedFilterComponent: isShowAppliedFilter
-            ? appliedFilterComponent
-            : undefined,
           onMenuOptionClick,
+          handleAppliedFilterPress,
           dateRange,
         }}
         headerProps={{
