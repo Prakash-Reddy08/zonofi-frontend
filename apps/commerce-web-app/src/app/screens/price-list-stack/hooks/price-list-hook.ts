@@ -262,8 +262,20 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
 
         setModifiedProductsData(modifiedProducts);
       }
+      if (page === 3) {
+        const newData = [];
+        filteredData.forEach((data) => {
+          const modItem = modifiedArr.find((item) => item.id === data.id);
+          if (modItem) {
+            newData.push({ ...modItem });
+          } else {
+            newData.push({ ...data });
+          }
+        });
+        setFilteredData(newData);
+      }
     },
-    [allInputData, modifiedData, setAllInputData, setModifiedData]
+    [allInputData, filteredData, modifiedData, modifiedProductsData, page]
   );
 
   const keyboardHandler = (
@@ -349,11 +361,14 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         }),
         criteria: getCriteria(),
         sellerWorkspaceId: selectedPrincipal,
-        priceListItems: priceListData?.modifiedList?.map((item) => ({
-          productVariantId: Number(item.id),
-          pts: Number(item.price),
-          ptr: Number(item.ptr),
-        })),
+        priceListItems: priceListData?.modifiedList?.map((item) => {
+          const modData = filteredData.find((data) => data.id === item.id);
+          return {
+            productVariantId: Number(item.id),
+            pts: Number(modData?.price ? modData?.price : item.price),
+            ptr: Number(modData?.ptr ? modData?.ptr : item.ptr),
+          };
+        }),
         priceConditions: {
           ...(!_.isEmpty(priceListData?.cfaIds)
             ? { cfaIds: priceListData?.cfaIds }
@@ -389,7 +404,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             { toggleColumn: 'sellingPrice', isVisible: true },
             { toggleColumn: 'newBuyingPrice', isVisible: false },
             { toggleColumn: 'newSellingPrice', isVisible: false },
-            { toggleColumn: 'marginPrice', isVisible: true }
+            { toggleColumn: 'marginPrice', isVisible: true },
           ],
         })
       );
@@ -458,9 +473,9 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               .includes(searchKey.toLowerCase()) ||
             item?.skuCode.toLowerCase().includes(searchKey.toLowerCase())
         );
-        setFilteredData(tempData);
+        setFilteredData([...(tempData || [])]);
       } else {
-        setFilteredData(modifiedColumns);
+        setFilteredData([...(modifiedColumns || [])]);
       }
     }
   }, [searchKey, modifiedColumns, page]);
