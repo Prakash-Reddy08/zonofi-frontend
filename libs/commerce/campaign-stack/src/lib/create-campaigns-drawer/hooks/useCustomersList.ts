@@ -196,6 +196,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
             customerChannels: x?.customer_segment ?? [],
           })) ?? [];
       setParsedCustomerData(customers);
+      onChange('customersIds',  customers?.map((x) => x?.inviteId));
       setOpenCustomersDrawer(false);
     } else if (!_.isEmpty(campaignData?.selectedCampaignId)) {
       onAddCustomersToCampaign(
@@ -213,6 +214,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       const customersData = campaignCustomersResponse?.data?.data?.customers;
       setParsedCustomerData((prevState) => [...prevState, ...customersData]);
       setOpenCustomersDrawer(false);
+      onChange('customersIds',  customersData?.map((x) => x?.inviteId));
     }
   }, [campaignCustomersResponse]);
 
