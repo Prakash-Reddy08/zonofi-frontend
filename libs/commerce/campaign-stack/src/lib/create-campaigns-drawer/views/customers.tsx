@@ -63,7 +63,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     isMappingLoading,
     customersData,
     campaignCustomersResponse,
-    handleKeyEnter
+    handleKeyEnter,
+    removeCustomer
   } = useCustomersList({
     campaignData,
     onChange,
@@ -149,6 +150,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             onChange('customersIds', [
               ...customersIds?.filter((x) => x !== item?.inviteId),
             ]);
+            removeCustomer([item?.inviteId])
           }}
         >
           <CustomSvg
@@ -171,7 +173,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         right={
           _.isEmpty(customersData)
             ? []
-            : ['other', 'break', 'pagination']
+            : ['search', 'other', 'break', 'pagination']
         }
         heading={{ text: 'Customers', fontSize: 16 }}
         subHeading={{

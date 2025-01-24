@@ -19,6 +19,7 @@ import {
   CampaignCustomer,
   useLazyGetCampaignCustomersQuery,
   useCreateCampaignMutation,
+  useRemoveCustomerFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -52,7 +53,10 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
 
-  const [searchCustomerData, setSearchCustomerData] = useState([])  
+  const [searchCustomerData, setSearchCustomerData] = useState([]);
+
+  const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
+    useRemoveCustomerFromCampaignMutation();
 
   const [sortBy, setSortBy] = useState('');
   const [customerFilter] = useLazyGetCustomerFilterQuery();
@@ -151,6 +155,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     },
   };
 
+
   const onAddCustomersToCampaign = async (
     customerIds: string[],
     campaignId: string
@@ -174,12 +179,18 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     fetchCampaignCustomer({
       id: campaignData?.selectedCampaignId ?? '',
       workspaceId: workspace.id,
-      ...(!_.isEmpty(searchKey) ? {searchKey} : {}),
+      ...(!_.isEmpty(searchKey) ? { searchKey } : {}),
       pageNo: pageNo,
       pageSize: pageSize,
       sellerWorkspaceId: workspace.id,
     });
   };
+
+  useEffect(() => {
+    if (removeCustomerFromCampaignResponse?.isSuccess) {
+      getCampaignCustomer()
+    }
+},[removeCustomerFromCampaignResponse])
 
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
@@ -189,8 +200,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   useEffect(() => {
     getCampaignCustomer();
-    if(!_.isEmpty(campaignData?.selectedCampaignId)){
-      setParsedCustomerData([])
+    if (!_.isEmpty(campaignData?.selectedCampaignId)) {
+      setParsedCustomerData([]);
     }
   }, [campaignData?.selectedCampaignId, pageSize, pageNo]);
 
@@ -535,7 +546,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     }
 
     if (searchKey?.length === 0) {
-      getCampaignCustomer()
+      getCampaignCustomer();
       getCustomerList();
     }
 
@@ -545,9 +556,25 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   }, [searchKey]);
 
   const handleKeyEnter = () => {
-    getCampaignCustomer()
-  }
+    getCampaignCustomer();
+  };
 
+  const removeCustomer = (customerIds: string[]) => {
+    if (
+      campaignData?.selectedCampaignId &&
+      !_.isEmpty(campaignData?.selectedCampaignId)
+    ) {
+      removeCustomerFromCampaign({
+        campaignId: campaignData?.selectedCampaignId,
+        sellerWorkspaceId: workspace.id,
+        customerIds,
+      });
+    } else {
+      setParsedCustomerData((prevState) => {
+        return prevState?.filter((x) => !customerIds?.includes(x?.inviteId))
+      })
+    }
+  };
 
   return {
     columns,
@@ -564,6 +591,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     getStatus,
     searchAddCustomers,
     handleKeyEnter,
+    removeCustomer,
     isMappingLoading:
       createCampaignResponse?.isLoading || campaignCustomersResponse?.isLoading,
   };
