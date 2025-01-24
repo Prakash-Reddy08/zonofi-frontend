@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './sync-history.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import { useSyncHistory } from './hooks/useSyncHistory';
 import { AllInclusiveTable } from '@zonofi/sync-components';
+import { DateRange } from 'react-date-range';
+import 'react-date-range/dist/styles.css';
+import 'react-date-range/dist/theme/default.css';
 import {
   getSelectedErpType,
   getSettingsPreference,
@@ -11,7 +14,9 @@ import {
   getWorkspaceId,
   useAppSelector,
   useErpFileUploadMutation,
+  useListErpUploadsMutation,
 } from '@zonofi/sync-store';
+import { width } from '@mui/system';
 
 interface History {
   date: string;
@@ -25,8 +30,26 @@ interface History {
 export const Synchistory: React.FC = () => {
   const [syncFrequency, setSyncFrequency] = useState<string>('Todays Sync');
   const ErpSystemCode = useAppSelector(getSelectedErpType);
-  const { isPageLoading, listErpHistoryAPIResponse, columns, tableData, fetchData, Refreshing } =
-    useSyncHistory();
+  const [state, setState] = useState([
+    {
+      startDate: new Date(),
+      endDate: new Date(),
+      key: 'selection',
+    },
+  ]);
+  const {
+    isPageLoading,
+    listErpHistoryAPIResponse,
+    columns,
+    tableData,
+    fetchData,
+    Refreshing,
+    isCalendarOpen,
+    handleClear,
+    handleDone,
+    handleIconClick,
+    appliedFilters,
+  } = useSyncHistory({ state, setState });
   const workspaceId = useAppSelector(getWorkspaceId);
   const config = useAppSelector(getSettingsPreference);
   const [status, setStatus] = useState('');
@@ -34,27 +57,34 @@ export const Synchistory: React.FC = () => {
   const [isSyncing, setIsSyncing] = useState(false);
   const selectedErpType = useAppSelector(getSelectedErpType);
   const companyCode = useAppSelector(getWorkspace)?.code;
+  const calendarRef = useRef<HTMLDivElement>(null);
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
 
-    useEffect(() => {
+  const handleSelect = (ranges) => {
+    setState([ranges.selection]);
+    console.log('Start Date:', ranges.selection.startDate);
+    console.log('End Date:', ranges.selection.endDate);
+  };
+
+  useEffect(() => {
+    // @ts-ignore
+    if (window.electron) {
+      console.log('window.electron is available');
+      console.log('electron called ', Math.random());
+      // @ts-ignore
+      window.electron.onSyncNow(syncNow);
+    } else {
+      console.error('window.electron is not available!');
+    }
+    return () => {
       // @ts-ignore
       if (window.electron) {
-        console.log('window.electron is available');
-        console.log('electron called ', Math.random());
         // @ts-ignore
-        window.electron.onSyncNow(syncNow);
-      } else {
-        console.error('window.electron is not available!');
+        window.electron.removeSyncDataListenerSyncNow(syncNow);
       }
-      return () => {
-        // @ts-ignore
-        if (window.electron) {
-          // @ts-ignore
-          window.electron.removeSyncDataListenerSyncNow(syncNow);
-        }
-      };
-    }, []);  
+    };
+  }, []);
 
   useEffect(() => {
     const updateOnlineStatus = () => {
@@ -141,24 +171,23 @@ export const Synchistory: React.FC = () => {
     }
   }, [erpFileUploadAPIResponse?.isLoading]);
 
-
-    useEffect(() => {
-      if (erpFileUploadAPIResponse?.isSuccess) {
-        console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
-        //@ts-ignore
-        window.electron
-          .moveLocalFiles({
-            folderPath: config?.folderPath,
-          })
-          .then((response: { success: boolean; message: string }) => {
-            setIsSyncing(false);
-          })
-          .catch((err) => {
-            setIsSyncing(false);
-          });
-      }
-      console.log('folderpathss');
-    }, [erpFileUploadAPIResponse]);
+  useEffect(() => {
+    if (erpFileUploadAPIResponse?.isSuccess) {
+      console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
+      //@ts-ignore
+      window.electron
+        .moveLocalFiles({
+          folderPath: config?.folderPath,
+        })
+        .then((response: { success: boolean; message: string }) => {
+          setIsSyncing(false);
+        })
+        .catch((err) => {
+          setIsSyncing(false);
+        });
+    }
+    console.log('folderpathss');
+  }, [erpFileUploadAPIResponse]);
 
   return (
     <div className="masters">
@@ -227,7 +256,47 @@ export const Synchistory: React.FC = () => {
             {/* <h2>Products</h2> */}
             <p>Sync History</p>
           </div>
+          {appliedFilters && (
+            <div>
+              <span className="applied-filters-text">
+                Applied Filters: {appliedFilters.startDate} -{' '}
+                {appliedFilters.endDate}
+              </span>
+              <span onClick={handleClear} className="clear-filters-text">
+                Clear Filters
+              </span>
+            </div>
+          )}
           <div className="right">
+            <div className="calender-container">
+              <div className="calendar-icon-container">
+                <img
+                  src={ZO_SVGS.Calendar} width={'25px'}
+                  alt="Calendar Icon"
+                  onClick={handleIconClick}
+                  style={{ cursor: 'pointer',marginTop:'5px'}}
+                />
+              </div>
+              {isCalendarOpen && (
+                <div className="calendar-container">
+                  <DateRange
+                    editableDateInputs={true}
+                    onChange={handleSelect}
+                    moveRangeOnFirstSelection={false}
+                    ranges={state}
+                  />
+                  <div className="calendar-buttons">
+                    <button onClick={handleClear} className="clear-button">
+                      Clear
+                    </button>
+
+                    <button onClick={handleDone} className="done-button">
+                      Done
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
             {selectedErpType === 'CUSTOM' &&
               config?.syncType === 'Manual Sync' && (
                 <button
@@ -238,20 +307,14 @@ export const Synchistory: React.FC = () => {
                   {isSyncing ? 'Syncing...' : 'Sync Now'}
                 </button>
               )}
-            <li className="refresh">
-              <button onClick={fetchData}
-              title="Click to get latest Sync history">
-              {Refreshing ? 'Refreshing...' : 'Refresh'}
+            <div className="refresh">
+              <button
+                onClick={fetchData}
+                title="Click to get latest Sync history"
+              >
+                {Refreshing ? 'Refreshing...' : 'Refresh'}
               </button>
-            </li>
-            <select
-              id="syncFrequency"
-              value={syncFrequency}
-              onChange={(e) => setSyncFrequency(e.target.value)}
-            >
-              <option value="Todays Sync">Todays Sync</option>
-              <option value="Yesterday Sync">Yesterday Sync</option>
-            </select>
+            </div>
           </div>
         </div>
         {isPageLoading ? (

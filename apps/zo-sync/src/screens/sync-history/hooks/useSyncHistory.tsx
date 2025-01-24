@@ -8,11 +8,17 @@ import {
 import React, { useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
 
-export const useSyncHistory = () => {
+export const useSyncHistory = ({ state, setState }) => {
+  console.log('state', state);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [Refreshing, setRefreshing] = useState(false);
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [appliedFilters, setAppliedFilters] = useState<{
+    startDate: string;
+    endDate: string;
+  } | null>(null);
 
   const isPageLoading = useMemo(() => {
     return listErpHistoryAPIResponse?.isLoading;
@@ -106,6 +112,65 @@ export const useSyncHistory = () => {
     ],
   };
 
+  const handleIconClick = () => {
+    setIsCalendarOpen((prev) => !prev);
+  };
+
+  const handleClear = () => {
+    setAppliedFilters(null);
+    console.log('Clear button clicked. Fetching data without body.');
+
+    listErpHistoryAPI({
+      workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: 40,
+        ...(erpSystemCode && { erpSystemCode }),
+      },
+    });
+    setState([
+      {
+        startDate: new Date(),
+        endDate: new Date(),
+        key: 'selection',
+      },
+    ]);
+
+    setIsCalendarOpen(false);
+  };
+
+  const handleDone = () => {
+    const { startDate, endDate } = state[0];
+
+    const formattedStartDate = startDate.toISOString().split('T')[0];
+    const formattedEndDate = endDate.toISOString().split('T')[0];
+    setAppliedFilters({
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
+    });
+
+    console.log('Formatted Dates: ', formattedStartDate, formattedEndDate);
+
+    // Call the API to fetch the ERP history data
+    listErpHistoryAPI({
+      workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: 40,
+        ...(erpSystemCode && { erpSystemCode }),
+      },
+      body: {
+        date: {
+          createdAt: {
+            startDate: formattedStartDate,
+            endDate: formattedEndDate,
+          },
+        },
+      },
+    });
+    setIsCalendarOpen(false);
+  };
+
   const tableData = useMemo(() => {
     if (listErpHistoryAPIResponse?.isSuccess) {
       const sortedData = listErpHistoryAPIResponse?.data?.records
@@ -154,9 +219,10 @@ export const useSyncHistory = () => {
             ? `${invoiceStats.processedRecords}/${invoiceStats.totalRecords}`
             : '-',
           failed,
-          notProcessed: item?.notProcessedRecords && item?.totalRecords
-          ? `${item.notProcessedRecords}/${item.totalRecords}`
-          : '-',        
+          notProcessed:
+            item?.notProcessedRecords && item?.totalRecords
+              ? `${item.notProcessedRecords}/${item.totalRecords}`
+              : '-',
           status: item?.status ? getStatusTag(item?.status) : '-',
         };
       });
@@ -203,5 +269,11 @@ export const useSyncHistory = () => {
     tableData,
     fetchData,
     Refreshing,
+    erpSystemCode,
+    handleClear,
+    handleDone,
+    isCalendarOpen,
+    handleIconClick,
+    appliedFilters,
   };
 };
