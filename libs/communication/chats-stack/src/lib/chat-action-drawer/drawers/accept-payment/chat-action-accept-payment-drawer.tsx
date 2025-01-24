@@ -202,7 +202,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                       ...theme.fontConfig.semiBold,
                     }}
                     onClick={() => {
-                      onPaymentAction('reject', 'Reject Payment');
+                      onPaymentAction('accept', 'Accept Payment');
                     }}
                     className="action-button comms-font-size-regular"
                   >
