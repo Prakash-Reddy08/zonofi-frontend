@@ -91,6 +91,18 @@ export const hasSelectedSort = (sortFilter: SortFilterInput): number => {
   return Number(Boolean(selectedSort));
 };
 
+function isValidDate(dateString: Date): boolean {
+  const date = new Date(dateString);
+  return !isNaN(date.getTime());
+}
+export const hasSelectedDateRange = (
+  dateRange: DateRangeFilterItem
+): number => {
+  return Number(
+    isValidDate(dateRange.startDate) && isValidDate(dateRange.endDate)
+  );
+};
+
 export const countSelectedBooleanFilter = (
   booleanFilter: Partial<BooleanFilterInput>,
   item: BooleanFilterKeys
@@ -144,9 +156,11 @@ export const getTotalSelectedFiltersCount = (filter: FiltersData): number => {
     sectionFilter = {},
     treeFilter = {},
     sortFilter = {},
+    dateRange,
   } = filter;
   let count = 0;
   count += hasSelectedSort(sortFilter);
+  if (dateRange) count += hasSelectedDateRange(dateRange);
   Object.keys(booleanFilter).forEach(
     (item) =>
       (count += countSelectedBooleanFilter(

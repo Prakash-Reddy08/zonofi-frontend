@@ -13,10 +13,10 @@ import {
 import { getStatusFilters } from './status-filters';
 import { areDatesEqual } from '@zonofi/common';
 
-export const createFiltersData = <T>(
+export const createListFiltersData = <T>(
   data: T,
   mappings: Mappings<T>[]
-): FiltersData => {
+): Partial<ListFilterInput> | undefined => {
   const listFilter: Partial<ListFilterInput> = {};
 
   mappings.forEach(
@@ -50,7 +50,7 @@ export const createFiltersData = <T>(
     }
   );
 
-  return { listFilter };
+  return listFilter;
 };
 
 const mapInputItems = <T>(

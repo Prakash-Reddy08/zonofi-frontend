@@ -2,7 +2,7 @@ import _ from 'lodash';
 import { Api } from '../api';
 import {
   addListInputItems,
-  createFiltersData,
+  createListFiltersData,
   ListFilterKeys,
   ListInputItemOptions,
   mapDataToInputItems,
@@ -325,7 +325,7 @@ export const campaginsApi = Api.injectEndpoints({
                 filterKey: ListFilterKeys.CampaignType,
               },
             ];
-            const { listFilter } = createFiltersData(data, mappings);
+            const listFilter = createListFiltersData(data, mappings);
             dispatch(
               updateMobileFiltersByScreen({
                 screen: MobileSiftScreen.CAMPAIGNS,
@@ -350,14 +350,12 @@ export const campaginsApi = Api.injectEndpoints({
         };
       },
     }),
-
   }),
 });
 
 export const {
   useCreateCampaignMutation,
   useGetAllCampaignsMutation,
-  // useLazyGetAllCampaignsQuery,
   useLazyGetCampaignByIdQuery,
   useUpdateCampaignMutation,
   useSendChannelCampaignMutation,

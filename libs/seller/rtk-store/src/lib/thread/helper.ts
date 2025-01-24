@@ -1,13 +1,14 @@
 import { camelCase, isEmpty, startCase } from 'lodash';
 import {
-  createFiltersData,
+  createListFiltersData,
   FiltersData,
-  InputItem,
   ListFilterKeys,
   Mappings,
   MobileSiftScreen,
+  SectionFilterInput,
   SectionFilterKeys,
   SectionInputItem,
+  TreeFilterInput,
   TreeFilterKeys,
   TreeInputData,
 } from '../filter';
@@ -142,7 +143,6 @@ export const getThreadFilterItems = (
       dataKey: 'cfas',
       idKey: 'id',
       valueKey: 'name',
-      filterType: 'list',
       filterKey: ListFilterKeys.Cfa,
       filterScreen: [MobileSiftScreen.CUSTOMER_THREADS],
     },
@@ -150,7 +150,6 @@ export const getThreadFilterItems = (
       dataKey: 'members',
       idKey: 'inviteId',
       valueKey: 'employeeName',
-      filterType: 'list',
       filterKey: ListFilterKeys.TeamMembers,
       filterScreen: [
         MobileSiftScreen.CUSTOMER_THREADS,
@@ -161,7 +160,6 @@ export const getThreadFilterItems = (
       dataKey: 'divisions',
       idKey: 'id',
       valueKey: 'name',
-      filterType: 'list',
       filterKey: ListFilterKeys.Divisions,
       filterScreen: [MobileSiftScreen.CUSTOMER_THREADS],
     },
@@ -169,7 +167,6 @@ export const getThreadFilterItems = (
       dataKey: 'customers',
       idKey: 'inviteId',
       valueKey: 'name',
-      filterType: 'list',
       filterKey: ListFilterKeys.Customers,
       filterScreen: [MobileSiftScreen.ISSUE_THREADS],
     },
@@ -178,7 +175,6 @@ export const getThreadFilterItems = (
       idKey: '',
       valueKey: '',
       filterKey: ListFilterKeys.IssueType,
-      filterType: 'list',
       filterScreen: [MobileSiftScreen.ISSUE_THREADS],
     },
   ];
@@ -202,11 +198,9 @@ export const getThreadFilterItems = (
       ({ filterScreen, ...mapping }) =>
         mapping as Mappings<GetThreadFiltersResponse>
     );
-  const {
-    listFilter = {},
-    sectionFilter = {},
-    treeFilter = {},
-  } = createFiltersData(data, screenMappings);
+  const listFilter = createListFiltersData(data, screenMappings) || {};
+  const sectionFilter: Partial<SectionFilterInput> = {};
+  const treeFilter: Partial<TreeFilterInput> = {};
 
   if (screen === MobileSiftScreen.CUSTOMER_THREADS) {
     const customerStatus = data?.status;

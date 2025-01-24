@@ -3,15 +3,14 @@ import { StyleProp } from 'react-native';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text, TouchableEvent } from '.';
-import { ChipItem } from '../types';
-import { ListFilterKeys } from '@zonofi/seller-rtk-store';
+import { ChipItem, FilterSelectionItemOptions } from '../types';
 
 interface IconTextChipProps {
   containerStyle?: StyleProp<ViewStyle>;
   item: ChipItem;
   isSelected: boolean;
   onPress: (item: ChipItem) => void;
-  filterKey?: ListFilterKeys;
+  filterKey?: FilterSelectionItemOptions;
 }
 
 export const IconTextChip: React.FC<IconTextChipProps> = (props) => {

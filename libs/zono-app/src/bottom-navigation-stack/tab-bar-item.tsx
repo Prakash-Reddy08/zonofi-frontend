@@ -20,7 +20,6 @@ interface TabBarItemProps {
 
 const RouteIcons: Record<string, string> = {
   [ZONOAPPROUTES.HOME_SCREEN]: SVGS.ZotokCircleDarkGrey,
-  [ZONOAPPROUTES.CUSTOMERS_SCREEN]: SVGS.Customers,
   [ZONOAPPROUTES.THREAD_SCREEN]: SVGS.Threads,
   [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]: SVGS.Buy,
   [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS.Daybook,
@@ -30,7 +29,6 @@ const RouteIcons: Record<string, string> = {
 
 const tabItemEventType: Record<string, TrackEventType | undefined> = {
   [ZONOAPPROUTES.HOME_SCREEN]: TrackEventType.CLICK_HOME,
-  [ZONOAPPROUTES.CUSTOMERS_SCREEN]: undefined,
   [ZONOAPPROUTES.THREAD_SCREEN]: TrackEventType.CLICK_THREADS,
   [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]: undefined,
   [ZONOAPPROUTES.DAYBOOK_SCREEN]: TrackEventType.CLICK_ON_DAYBOOK,
@@ -50,7 +48,6 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
 
   const RoutesToRender: Record<string, boolean> = {
     [ZONOAPPROUTES.HOME_SCREEN]: true,
-    [ZONOAPPROUTES.CUSTOMERS_SCREEN]: loggedInUserType === 'sales',
     [ZONOAPPROUTES.THREAD_SCREEN]: true,
     [ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN]:
       loggedInUserType === 'distributor',
