@@ -5,6 +5,7 @@ import { TailSpin } from 'react-loader-spinner';
 import Parser from 'html-react-parser';
 import { Product } from '@zonofi/seller-rtk-store';
 import { RowItem } from '../model';
+import './create-order-workbook-dropdown.scss';
 
 interface CreateOrderWorkbookDropdownProps {
   dropdownRef: RefObject<HTMLDivElement>;
@@ -17,6 +18,7 @@ interface CreateOrderWorkbookDropdownProps {
   pvidAddingToCart: number | undefined;
   dataRows: RowItem[];
   activeProductItem: number;
+  dropdownListItemsRef: any;
 }
 
 export const CreateOrderWorkbookDropdown: React.FC<
@@ -32,6 +34,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
   pvidAddingToCart,
   dataRows,
   activeProductItem,
+  dropdownListItemsRef,
 }) => {
   const isProductAlreadyAdded = (productVariantId: number) => {
     return dataRows?.find((i) => i?.productVariantId === productVariantId);
@@ -54,6 +57,11 @@ export const CreateOrderWorkbookDropdown: React.FC<
             </div>
           </div>
           <div className="create-order-workbook-table-dropdown-result-list">
+            {productsList?.length === 0 && (
+              <div className="create-order-workbook-table-dropdown-no-result">
+                <span className="primary-font-regular">No products found</span>
+              </div>
+            )}
             {productsList?.map((item, index) => {
               const isAddingToCart =
                 pvidAddingToCart ===
@@ -72,8 +80,13 @@ export const CreateOrderWorkbookDropdown: React.FC<
                       ? 'create-order-workbook-table-dropdown-result-list-active'
                       : ''
                   }`}
-                  onClick={() => (isAddingToCart ? {} : onSelectProduct(item))}
+                  onClick={() =>
+                    isAddingToCart || isAddedAlready
+                      ? {}
+                      : onSelectProduct(item)
+                  }
                   aria-disabled={isAddingToCart}
+                  ref={(ref) => (dropdownListItemsRef.current[index] = ref)}
                 >
                   <div className="create-order-workbook-table-dropdown-result-list-item-left">
                     <span className="font-primary">
@@ -86,9 +99,12 @@ export const CreateOrderWorkbookDropdown: React.FC<
                   <span className="create-order-workbook-table-dropdown-result-list-item-right">
                     {isAddingToCart && <TailSpin height={20} width={20} />}
                     {isAddedAlready ? (
-                      <span className="create-order-workbook-table-dropdown-result-list-item-right-text primary-font-italic">
-                        Added
-                      </span>
+                      <>
+                        <span className="create-order-workbook-table-dropdown-result-list-item-right-text primary-font-italic">
+                          Added
+                        </span>
+                        <div className="dot" />
+                      </>
                     ) : (
                       <></>
                     )}

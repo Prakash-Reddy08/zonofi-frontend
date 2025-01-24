@@ -26,6 +26,7 @@ import {
 } from '../invoice-download-action/invoice-download-action';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getFormattedAmount } from '@zonofi/common';
 interface Loaders {
   pdf: boolean;
   message: boolean;
@@ -48,9 +49,6 @@ export interface ToastObj {
   title: ToastType;
   message: string;
 }
-
-
-
 
 export const InvoicesList: React.FC<InvoicesListProps> = ({
   invoicesList,
@@ -184,7 +182,12 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       return {
         invoiceNumber: (
           <CheckboxNavigate
-            title={item?.referenceInvoiceNumber}
+            title={
+              item?.referenceInvoiceNumber &&
+              !_.isEmpty(item?.referenceInvoiceNumber)
+                ? item?.referenceInvoiceNumber
+                : item?.docNumber
+            }
             textOverflowLimit={25}
             image={
               <TouchableOpacity
@@ -195,7 +198,14 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                       )
                     : setSelectedIds([
                         ...selectedIds,
-                        { id: item?.id, docNumber: item?.docNumber },
+                        {
+                          id: item?.id,
+                          docNumber:
+                            item?.referenceInvoiceNumber &&
+                            !_.isEmpty(item?.referenceInvoiceNumber)
+                              ? item?.referenceInvoiceNumber
+                              : item?.docNumber,
+                        },
                       ]);
                 }}
                 style={{
@@ -224,13 +234,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         ),
         invoiceDate: moment(item?.invoiceDate).format('Do MMM, YYYY'),
         coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
-        status: (
-          <InvoiceStatusTags
-            invoiceStatus={item?.invoiceStatus}
-          />
-        ),
+        status: <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />,
         customerName: {
-          companyName:  item?.customerName? item.customerName : "-",
+          companyName: item?.customerName ? item.customerName : '-',
           profilePic: '',
           status: '',
           isHyperLink: false,
@@ -240,8 +246,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         dueDate: !_.isNull(item?.dueDate)
           ? moment(item?.dueDate).format('Do MMM, YYYY')
           : '-',
-        invoiceAmount: item?.invoiceAmount,
-        amountPaid: item?.paidAmount,
+        invoiceAmount: getFormattedAmount(item?.invoiceAmount),
+        amountPaid: getFormattedAmount(item?.paidAmount),
         paymentId:
           item?.payments?.length > 0
             ? renderListItems(
@@ -287,7 +293,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
     />
   );
 };
-
 
 const styles = EStyleSheet.create({
   flexColumn: {

@@ -7,6 +7,7 @@ import {
 } from '@zonofi/zono-money-helpers';
 import {
   getCustomerInvite,
+  ProductPromotion,
   ProductVariantCategory,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
@@ -32,12 +33,14 @@ interface ProductDetails {
     orderId: number;
   };
   productVariantId: number;
+  promotions: ProductPromotion[] | undefined;
 }
 
 export const useProductDetails = () => {
   const [searchParams] = useSearchParams();
   const fromSource = searchParams.get('source');
   const sourceOrderId = searchParams.get('orderId');
+  const hideImages = searchParams.get('hImg') === 'true';
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
@@ -59,11 +62,13 @@ export const useProductDetails = () => {
       margin: '',
       moq: 0,
     },
+    promotions: [],
     images: [],
     itemInCart: undefined,
     productVariantId: 0,
   });
   const [addedToCart, setAddedToCart] = useState(false);
+  const [showImageGallery, setShowImageGallery] = useState(false);
   const {
     callCartAPI,
     cartAPIResponse,
@@ -154,6 +159,7 @@ export const useProductDetails = () => {
         price: product?.price / 100,
         tags: product?.categories || [],
         description: product?.shortDescription,
+        promotions: product?.promotions,
         details: {
           ptr: `${(product?.PTR / 100).toFixed(2)}`,
           margin: `${(product?.PTR / 100 - product?.price / 100).toFixed(2)}`,
@@ -303,5 +309,8 @@ export const useProductDetails = () => {
     hidePrice,
     addedToCart,
     isMoqError,
+    showImageGallery,
+    setShowImageGallery,
+    hideImages,
   };
 };

@@ -303,9 +303,9 @@ export const Customers: React.FC = () => {
             customerId: item?.id || '-',
             name: item?.customerDetails_name || '-',
             status: item?.upload_status || '-',
-            firmName: suggestedMapping?.firmName || '-',
+            firmName: item?.customerDetails_companyName || '-',
             gstNumber: suggestedMapping?.gstin || '-',
-            mobileNumber: suggestedMapping?.phone || '-',
+            mobileNumber: item?.phone || '-',
             customerCode: suggestedMapping?.distributorCode || '-',
           };
         }) || [];
@@ -345,9 +345,9 @@ export const Customers: React.FC = () => {
                 customerId: item?.id || '-',
                 name: item?.customerDetails_name || '-',
                 status: item?.upload_status || '-',
-                firmName: suggestedMapping?.firmName || '-',
+                firmName: item?.customerDetails_companyName || '-',
                 gstNumber: suggestedMapping?.gstin || '-',
-                mobileNumber: suggestedMapping?.phone || '-',
+                mobileNumber: item?.phone || '-',
                 customerCode: suggestedMapping?.distributorCode || '-',
               };
             }) || [];
@@ -417,9 +417,9 @@ export const Customers: React.FC = () => {
           customerId: item?.id || '-',
           name: item?.customerDetails_name || '-',
           status: item?.upload_status || '-',
-          firmName: item?.mapping_suggested?.firmName || '-',
+          firmName: item?.customerDetails_companyName || '-',
           gstNumber: item?.mapping_suggested?.gstin || '-',
-          mobileNumber: item?.mapping_suggested?.phone || '-',
+          mobileNumber: item?.phone || '-',
           customerCode: item?.mapping_suggested?.distributorCode || '-',
         })) || [];
       setCustomerRecords(customers);
@@ -600,7 +600,7 @@ export const Customers: React.FC = () => {
             {loading && (
               <tbody>
                 <tr>
-                  <td colSpan={5}>
+                  <td colSpan={7}>
                     <div className="page-loading-container">
                       <div className="loading-spinner"></div>
                     </div>
@@ -627,7 +627,7 @@ export const Customers: React.FC = () => {
             {!loading && filteredProductRecords.length === 0 && (
               <tbody>
                 <tr>
-                  <td className="nocustomer_found" colSpan={5}>
+                  <td className="nocustomer_found" colSpan={7}>
                     <span className="icon">
                       <img src={ZO_SVGS.NoCustomersIcon} alt="No Customers" />
                     </span>

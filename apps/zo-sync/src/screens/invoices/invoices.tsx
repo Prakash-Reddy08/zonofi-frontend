@@ -653,7 +653,7 @@ export const Invoices: React.FC = () => {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6}>
+                  <td colSpan={7}>
                     <div className="page-loading-container">
                       <div className="loading-spinner"></div>
                     </div>
@@ -675,7 +675,7 @@ export const Invoices: React.FC = () => {
                 ))
               ) : (
                 <tr>
-                  <td className="noinvoice_found" colSpan={6}>
+                  <td className="noinvoice_found" colSpan={7}>
                     <span className="icon">
                       <img
                         width={30}

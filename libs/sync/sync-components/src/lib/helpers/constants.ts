@@ -252,7 +252,7 @@ export const tallyActiveCompanyRequestPayload = `
   </BODY>
 </ENVELOPE>`;
 
-export const tallyInvoicesRequestPayload = `
+export const tallyInvoicesGroupRequestPayload = `
 <ENVELOPE>
     <HEADER>
         <VERSION>1</VERSION>

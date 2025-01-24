@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   actionToastContent,
+  AssignRouterCustomer,
   CustomerData,
   dispatch,
   Folder,
@@ -15,7 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 interface UseAssignSegmentsAndRoutes {
-  selectedCustomers: CustomerData[];
+  selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
 }
 export const useAssignSegmentsAndRoutes = ({
@@ -165,19 +166,30 @@ export const useAssignSegmentsAndRoutes = ({
   };
   const addCustomersToChannels = async () => {
     const channelIds = [...selectedCustomerSegments, ...selectedRouteSegments];
+    let description = '';
+    if (
+      selectedCustomerSegments.length > 0 &&
+      selectedRouteSegments.length > 0
+    ) {
+      description = `Successfully assigned ${selectedCustomerSegments.length} segments and ${selectedRouteSegments.length} routes to ${selectedCustomers.length} customers.`;
+    } else if (selectedCustomerSegments.length > 0) {
+      description = `Successfully assigned ${selectedCustomerSegments.length} segments to ${selectedCustomers.length} customers.`;
+    } else if (selectedRouteSegments.length > 0) {
+      description = `Successfully assigned ${selectedRouteSegments.length} routes to ${selectedCustomers.length} customers.`;
+    }
     try {
       setIsAssigningCustomers(true);
       const selectedCustomerIds = selectedCustomers.map((c) => c.id);
       await addMembersAndCustomersToChannel(channelIds, selectedCustomerIds);
       const actionToastContentData = actionToastContent({
         actionPerformed: 'assigned',
-        entity: 'segments',
+        entity: 'segments/routes',
       });
       dispatch(
         updateActionToastData({
           visibility: true,
           title: actionToastContentData.title,
-          description: `Successfully assigned ${channelIds.length} new segments to ${selectedCustomerIds.length} customers.`,
+          description,
           type: MultiToastType.SUCCESS,
         })
       );

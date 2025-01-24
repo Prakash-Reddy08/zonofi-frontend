@@ -64,7 +64,7 @@ export const useCreateCampaign = ({
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
   const [publishCampaignAPI, publishCampaignAPIResponse] =
     usePublishCampaignMutation();
-  const { createCampaign, isLoading } = useNewCreateCampaignApi();
+  const { createCampaignViaTemplate, isLoading } = useNewCreateCampaignApi();
 
   // Local state management
   const [sendCampaignLoader, setSendCampaignLoader] = useState(false);
@@ -158,30 +158,29 @@ export const useCreateCampaign = ({
   }, []);
 
   const onCreateNewCampaign = async () => {
-    const selectedCampaignType = campaignTypeData.find(
-      (item) => item.selected
-    )?.value;
-
-    createCampaign(
-      {
-        mediafile: mediafile,
-        inputs: inputs,
-        campaignType: String(selectedCampaignType),
-        productIds: productIds,
-        customerIds: [String(customerId)],
-        sendNow: sendNow,
-        imagePreview: imagePreview,
-      },
-      (response) => {
-        if (!isEmpty(response)) {
-          // @ts-ignore
-          navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-        }
-      },
-      (error) => {
-        showErrorToast();
-      }
-    );
+    // const selectedCampaignType = campaignTypeData.find(
+    //   (item) => item.selected
+    // )?.value;
+    // createCampaignViaTemplate(
+    //   {
+    //     mediafile: mediafile,
+    //     inputs: inputs,
+    //     campaignType: String(selectedCampaignType),
+    //     productIds: productIds,
+    //     customerIds: [String(customerId)],
+    //     sendNow: sendNow,
+    //     imagePreview: imagePreview,
+    //   },
+    //   (response) => {
+    //     if (!isEmpty(response)) {
+    //       // @ts-ignore
+    //       navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+    //     }
+    //   },
+    //   (error) => {
+    //     showErrorToast();
+    //   }
+    // );
   };
 
   const onUpdateCampaign = () => {

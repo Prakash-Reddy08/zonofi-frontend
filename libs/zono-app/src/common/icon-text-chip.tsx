@@ -1,8 +1,8 @@
-import { TouchableOpacity, ViewStyle } from 'react-native';
+import { ViewStyle } from 'react-native';
 import { StyleProp } from 'react-native';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Text } from '.';
+import { Text, TouchableEvent } from '.';
 import { ChipItem } from '../types';
 
 interface IconTextChipProps {
@@ -16,7 +16,7 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
   const { containerStyle, isSelected = false, onPress, item } = props;
 
   return (
-    <TouchableOpacity
+    <TouchableEvent
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.p8,
@@ -32,6 +32,7 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
         containerStyle,
       ]}
       onPress={() => onPress(item)}
+      eventType={item.eventType}
     >
       {item?.icon && item.icon}
       <View style={[item.value !== 'All' && globalStyles.mL4]}>
@@ -48,6 +49,6 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
           {item.value}
         </Text>
       </View>
-    </TouchableOpacity>
+    </TouchableEvent>
   );
 };
