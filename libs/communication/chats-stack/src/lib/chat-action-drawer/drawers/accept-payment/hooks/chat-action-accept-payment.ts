@@ -171,7 +171,7 @@ export const useAcceptPayment = () => {
       { fieldName: 'Reference Number', fieldKey: 'referenceTransactionNumber' },
       { fieldName: 'Narration', fieldKey: 'narration' },
     ],
-    [PaymentModeEnum.BANK_TRANSFER]: [
+    BANK_TRANSFER: [
       { fieldName: 'Reference Number', fieldKey: 'bankReference' },
       { fieldName: 'Bank Name', fieldKey: 'bankName' },
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
