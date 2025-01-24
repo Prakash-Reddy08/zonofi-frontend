@@ -61,7 +61,12 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
             borderStyle: 'solid',
           }}
         >
-          <Pressable onPress={ () => selectAndSearchClick(true)} style={[]}>
+          <Pressable onPress={ () => {
+            
+            
+            selectAndSearchClick(true)
+            setIsOpen(false)
+            }} style={[]}>
             <View style={[styles.listItem]}>
               <CustomSvg
                 svg={SVGS.SearchLarge}
@@ -85,6 +90,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
 
           <Pressable onPress={() => {
             setOpenCustomerUploadDrawer(true)
+            setIsOpen(false)
            }} style={[]}>
             <View style={[styles.listItem]}>
               <CustomSvg

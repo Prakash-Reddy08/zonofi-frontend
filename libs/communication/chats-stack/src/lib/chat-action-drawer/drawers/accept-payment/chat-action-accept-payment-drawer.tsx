@@ -34,6 +34,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
     onPaymentAction,
     savePaymentDetails,
     isUploadDisabled,
+    fieldPaymentModeMapping
   } = useAcceptPayment();
 
   return (
@@ -95,6 +96,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
           isFileLoading={isPaymentIsGettingParsing}
           isPaymentIsGettingParsing={isPaymentIsGettingParsing}
           actionDrawer={actionDrawer}
+          fieldPaymentModeMapping={fieldPaymentModeMapping}
         />
         <div className="action-footer">
           <div className="action-bar">
