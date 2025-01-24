@@ -13,7 +13,6 @@ import {
 } from '@zonofi/shared';
 import { DrawerWrapperNew, GetStatus, GetString } from '@zonofi/zo-components';
 import {
-  CampaignCustomer,
   CustomerData,
   ListInputItemOptions,
   SiftScreenEnum,
@@ -61,24 +60,22 @@ export const SearchSelectCustomersDrawer: React.FC<
   searchAddCustomers,
   isMappingLoading,
 }) => {
-  const getCustomerData = (customerList: CampaignCustomer[]) => {
+  const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item) => ({
       firmName: {
         title: (
           <div className="campaign-customer-list-avatar-name">
-            <Avatar size={32} title={item.firmName} cfa={true} />
+            <Avatar size={32} title={item.companyName} cfa={true} />
             <div
               style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
             >
               <GetString
-                text={item.firmName || 'NA'}
+                text={item.companyName || 'NA'}
                 fontColor="#32A7E8"
                 style={{ cursor: 'pointer' }}
               />
               <GetString
-                text={`${item.firstName} | ${
-                  item.phoneNumber ? item.phoneNumber.slice(3) : ''
-                }`}
+                text={`${item.name} | ${item.phone ? item.phone.slice(3) : ''}`}
                 fontColor="#595959"
                 fontSize="12px"
               />
@@ -88,9 +85,11 @@ export const SearchSelectCustomersDrawer: React.FC<
         image: (
           <img
             src={
-              assignedCustomerIds?.includes(item.inviteId)
+              assignedCustomerIds?.includes(item.id)
                 ? SHARED_SVGS.ChechBoxGreySVG
-                : customersIds?.includes(item.inviteId)
+                : item?.isActive === 0
+                ? SHARED_SVGS.NeutralGrey
+                : customersIds?.includes(item.id)
                 ? SHARED_SVGS.CheckBoxBlueSVG
                 : SHARED_SVGS.UncheckedBox
             }
@@ -99,56 +98,41 @@ export const SearchSelectCustomersDrawer: React.FC<
             style={{
               paddingLeft: '4px',
               paddingRight: '12px',
-              cursor: assignedCustomerIds?.includes(item.inviteId)
-                ? 'default'
-                : 'pointer',
+              cursor:
+                assignedCustomerIds?.includes(item.id) || item?.isActive === 0
+                  ? 'default'
+                  : 'pointer',
             }}
             onClick={() => {
-              if (!assignedCustomerIds?.includes(item?.inviteId)) {
-                customersIds?.some((id) => item?.inviteId === id)
+              if (
+                !assignedCustomerIds?.includes(item.id) &&
+                item?.isActive === 1
+              ) {
+                customersIds?.some((id) => item.id === id)
                   ? onChange(
-                      'customersIds',
-                      customersIds?.filter((x) => x !== item?.inviteId)
+                      'draftCustomerIds',
+                      customersIds?.filter((x) => x !== item?.id)
                     )
-                  : onChange('customersIds', [...customersIds, item?.inviteId]);
+                  : onChange('draftCustomerIds', [...customersIds, item?.id]);
               }
             }}
           />
         ),
       },
-      segment: (
-        <TexWithTruncate
-          title={
-            item?.customerChannels && !_.isEmpty(item?.customerChannels)
-              ? item?.customerChannels?.map((x) => x?.channelName)?.join(',')
-              : '-'
-          }
-          truncateValue={20}
+      status: (
+        <GetStatus
+          text={getStatus(item.isActive).text}
+          bgColor={getStatus(item.isActive).bgColor}
+          fontColor={getStatus(item.isActive).fontColor}
         />
       ),
-      routes: '-',
-      action: (
-        <div
-          style={{ cursor: 'pointer' }}
-          onClick={() => {
-            onChange('customersIds', [
-              ...customersIds?.filter((x) => x !== item?.inviteId),
-            ]);
-            removeCustomer([item?.inviteId])
-          }}
-        >
-          <CustomSvg
-            svg={SHARED_SVGS?.DeleteIconComponent}
-            colors={{
-              fill: '#DD360C',
-            }}
-            height={20}
-            width={20}
-          />
-        </div>
-      ),
+      city: item?.cityName || '-',
+      pincode: item?.postalCode || '-',
     }));
+
+    return [];
   };
+
   const renderColseIcon = () => (
     <div
       className="create-campaign-drawer-header-coin-close-btn"
