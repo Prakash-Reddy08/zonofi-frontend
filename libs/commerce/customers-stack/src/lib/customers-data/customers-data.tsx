@@ -1128,7 +1128,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           onClose={() => setSegmentDrawerType(null)}
           type={segmentDrawerType}
           selectedCustomers={selectedRows}
-          refreshCustomerScreen={refreshCustomerScreen}
+          refreshCustomerScreen={() => {
+            refreshCustomerScreen?.();
+            setSelectedRows([]);
+          }}
         />
       )}
     </>
