@@ -60,13 +60,17 @@ export const getCleanedFiltersData = (
         !isEmpty(value)
     )
   ) as Partial<TreeFilterInput>;
+  const hasValidDateRange = dateRange
+    ? Boolean(hasSelectedDateRange(dateRange))
+    : true;
+
   return {
     booleanFilter,
     listFilter: filteredListFilters,
     sectionFilter: filteredSectionFilters,
     treeFilter: filteredTreeFilters,
     sortFilter,
-    dateRange,
+    dateRange: hasValidDateRange ? dateRange : undefined,
   };
 };
 

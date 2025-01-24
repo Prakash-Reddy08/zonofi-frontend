@@ -20,7 +20,7 @@ import _ from 'lodash';
 import { GradientButton } from '../common';
 import { checkIfAnyItemSelected } from './recursive-tree-helper-functions';
 import { FilterCommonProps } from './interface';
-import { getTotalSelectedFiltersCount, hasSelectedDateRange } from './helper';
+import { getCleanedFiltersData, getTotalSelectedFiltersCount } from './helper';
 
 interface ApplyFilterButtonProps {
   handleCloseModalPress: () => void;
@@ -179,14 +179,12 @@ interface ApplyFiltersProps extends FilterCommonProps {
 export const ApplyFilters: React.FC<ApplyFiltersProps> = ({
   screen,
   handleCloseModalPress,
+  hideFilters = [],
 }) => {
   const { filters = {} } =
     useAppSelector(getMobileFilterByScreen(screen)) || {};
-  const selectedFilterCount = getTotalSelectedFiltersCount(filters);
-  const { dateRange } = filters;
-  const hasValidDateRange = dateRange
-    ? Boolean(hasSelectedDateRange(dateRange))
-    : true;
+  const cleanedFilters = getCleanedFiltersData(filters, hideFilters);
+  const selectedFilterCount = getTotalSelectedFiltersCount(cleanedFilters);
 
   const buttonText = React.useMemo(() => {
     let temp = Strings.APPLY_FILTER;
@@ -207,7 +205,7 @@ export const ApplyFilters: React.FC<ApplyFiltersProps> = ({
           handleCloseModalPress();
         }}
         text={buttonText}
-        disabled={selectedFilterCount === 0 && hasValidDateRange}
+        disabled={selectedFilterCount === 0}
         gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
       />
     </View>
