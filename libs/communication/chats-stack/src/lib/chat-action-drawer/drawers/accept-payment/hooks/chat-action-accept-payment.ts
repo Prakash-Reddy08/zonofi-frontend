@@ -177,7 +177,7 @@ export const useAcceptPayment = () => {
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
       { fieldName: 'Narration', fieldKey: 'narration' },
     ],
-    [PaymentModeEnum.TRANSFER]: [],
+    // [PaymentModeEnum.TRANSFER]: [],
   }), []);
 
   const isUploadDisabled = useMemo(() => {
