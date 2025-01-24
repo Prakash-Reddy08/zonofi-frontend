@@ -8,13 +8,28 @@ import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
 import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-dropdown';
 import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
+import { POLineData } from '@zonofi/seller-rtk-store';
 
 interface CreateOrderWorkbookProps {
   refreshCart: boolean;
+
+  callCartAPI: any;
+  productsInCart: POLineData[];
+  cartAPIResponse: any;
+  onDelete: any;
+  onChangeQuantity: any;
+  editOrderResponse: any;
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   refreshCart,
+
+  callCartAPI,
+  productsInCart,
+  cartAPIResponse,
+  onDelete,
+  onChangeQuantity,
+  editOrderResponse,
 }) => {
   const {
     dataRows,
@@ -35,15 +50,20 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     handleKeyPress,
     onProductTitleChange,
     onQtyChange,
-    cartAPIResponse,
     dropdownRef,
     activeProductItem,
     setShowDropdown,
     showDropdown,
     dropdownListItemsRef,
-  } = useCreateOrderWorkbook(refreshCart);
-
-  const inputRefs = useRef<Record<number, HTMLInputElement | null>>({});
+  } = useCreateOrderWorkbook({
+    refreshCart,
+    callCartAPI,
+    productsInCart,
+    cartAPIResponse,
+    onDelete,
+    onChangeQuantity,
+    editOrderResponse,
+  });
 
   if (cartAPIResponse?.isLoading) {
     return <TableSkeleton columnCount={3} />;
