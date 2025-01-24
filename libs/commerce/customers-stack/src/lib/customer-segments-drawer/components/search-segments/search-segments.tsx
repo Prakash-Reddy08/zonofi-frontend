@@ -12,7 +12,7 @@ export const SearchSegment: React.FC<SearchSegmentProps> = ({
   placeHolder,
 }) => {
   return (
-    <div className="search-input-container">
+    <div className="customers-segments-routes-search-input-container">
       <Icon name="search1" type="antdesign" size={15} />
       <input
         type="text"

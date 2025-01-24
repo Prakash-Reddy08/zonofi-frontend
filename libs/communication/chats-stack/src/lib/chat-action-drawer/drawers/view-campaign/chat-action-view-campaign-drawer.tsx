@@ -26,19 +26,27 @@ import {
   CustomSvg,
   SHARED_SVGS,
   SuccessModal,
+  ThemeContext,
   WarningModal,
 } from '@zonofi/shared';
 import './chat-action-view-campaign-drawer.scss';
 import { DualButton, GetString } from '@zonofi/zo-components';
-import { MultiToast } from '@zonofi/seller-design-system';
+import {
+  CustomerSegmentDrawer,
+  MultiToast,
+} from '@zonofi/seller-design-system';
+
+interface Customer {
+  id: string;
+}
 
 export const ChatActionViewCampaignDrawer: React.FC<{
   isWindowComponent?: boolean;
   onCloseCampaignDetailsWindow?: () => void;
 }> = ({ isWindowComponent, onCloseCampaignDetailsWindow }) => {
-
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { open, entityId } = actionDrawer;
+  const { theme } = useContext(ThemeContext);
   const {
     campaginDetails,
     openCampaignDrawer,
@@ -60,12 +68,20 @@ export const ChatActionViewCampaignDrawer: React.FC<{
     getCampaignDetails,
     setIsDetailsUpdated,
     isDetailsUpdated,
-    isRefreshing, 
+    isRefreshing,
     setIsRefreshing,
-    setRemovalSuccess
+    setRemovalSuccess,
   } = useChatActionViewCampaignDrawer({
     campaignId: entityId || '',
   });
+
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
+
+  const [selectedCustomersId, setSelectedCustomersId] = useState<Customer[]>(
+    []
+  );
 
   const { customersData } = useCustomersList({
     setWarningModal,
@@ -77,7 +93,6 @@ export const ChatActionViewCampaignDrawer: React.FC<{
     setRemovalSuccess,
     campaignId: entityId || '',
   });
-
 
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -92,14 +107,19 @@ export const ChatActionViewCampaignDrawer: React.FC<{
   };
 
   const actionToastData = useAppSelector(getActionToastData);
-
+  function refreshCustomerScreen(): void {
+    setSegmentDrawerType(null);
+  }
 
   const drawerComponent = (mainComponent: any) => {
     return (
-      <DrawerWrapper open={open} onClose={() => {
-        dispatch(closeChatActionDrawer());
-        onCloseCampaignDetailsWindow && onCloseCampaignDetailsWindow();
-      }}>
+      <DrawerWrapper
+        open={open}
+        onClose={() => {
+          dispatch(closeChatActionDrawer());
+          onCloseCampaignDetailsWindow && onCloseCampaignDetailsWindow();
+        }}
+      >
         {mainComponent}
       </DrawerWrapper>
     );
@@ -107,6 +127,12 @@ export const ChatActionViewCampaignDrawer: React.FC<{
 
   const windowComponent = (mainComponent: any) => {
     return mainComponent;
+  };
+
+  const handleCustomersObj = async () => {
+    const result = await customersData?.selectedIds.map((id) => ({ id }));
+    setSelectedCustomersId(result);
+    setSegmentDrawerType('assign');
   };
 
   const mainComponent = (
@@ -192,7 +218,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                       ? `${customersData?.selectedIds?.length} Customers  Selected`
                       : `${productsdata?.selectedIds?.length} Products Selected`
                   }
-                  fontColor="#595959"
+                  fontColor="#FFFFFF"
                   fontSize="14px"
                   fontStyle="regular"
                   style={{ marginRight: 6 }}
@@ -218,108 +244,122 @@ export const ChatActionViewCampaignDrawer: React.FC<{
               </div>
             }
             right={
-              <DualButton
-                primary={{
-                  text: `${
-                    selectedTab === 'Customers'
-                      ? customersData?.selectedIds?.length ===
-                        customersData?.customerIds?.length
-                        ? 'Delete All'
-                        : 'Delete'
-                      : productsdata?.selectedIds?.length ===
-                        productsdata?.productIds?.length
-                      ? ' Delete All'
-                      : ' Delete'
-                  }`,
-                  styles: { fontWeight: '600' },
-                  onClick: () => {
-                    setWarningModal({
-                      open: true,
-                      heading: `${
-                        selectedTab === 'Customers'
-                          ? customersData?.selectedIds?.length ===
-                            customersData?.customerIds?.length
+              <div className="view-campaign-footer-container">
+                <button
+                  onClick={handleCustomersObj}
+                  className="view-campaign-custom-footer-assign-button"
+                >
+                  <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
+                  <span
+                    className="view-campaign-custom-footer-button-text"
+                    style={{ ...theme.fontConfig.regular, fontSize: 14 }}
+                  >
+                    Assign Segments/Routes
+                  </span>
+                </button>
+                <DualButton
+                  primary={{
+                    text: `${
+                      selectedTab === 'Customers'
+                        ? customersData?.selectedIds?.length ===
+                          customersData?.customerIds?.length
+                          ? 'Remove All'
+                          : 'Remove'
+                        : productsdata?.selectedIds?.length ===
+                          productsdata?.productIds?.length
+                        ? ' Delete All'
+                        : ' Delete'
+                    }`,
+                    styles: { fontWeight: '600' },
+                    onClick: () => {
+                      setWarningModal({
+                        open: true,
+                        heading: `${
+                          selectedTab === 'Customers'
+                            ? customersData?.selectedIds?.length ===
+                              customersData?.customerIds?.length
+                              ? `“All” Delete ${selectedTab}`
+                              : `Delete ${selectedTab}`
+                            : productsdata?.selectedIds?.length ===
+                              productsdata?.productIds?.length
                             ? `“All” Delete ${selectedTab}`
                             : `Delete ${selectedTab}`
-                          : productsdata?.selectedIds?.length ===
-                            productsdata?.productIds?.length
-                          ? `“All” Delete ${selectedTab}`
-                          : `Delete ${selectedTab}`
-                      }`,
-                      description: `${
-                        selectedTab === 'Customers'
-                          ? customersData?.selectedIds?.every((x) =>
-                              customersData?.customerIds?.includes(x)
-                            )
-                            ? `${customersData?.selectedIds?.length}`
-                            : `${customersData?.selectedIds?.length}`
-                          : productsdata?.selectedIds?.every((x) =>
-                              productsdata?.productIds?.includes(x?.toString())
-                            )
-                          ? `${productsdata?.selectedIds?.length}`
-                          : `${productsdata?.selectedIds?.length}`
-                      }  ${selectedTab} will be removed from the campaign`,
-                      onClick: () => {
-                        if (selectedTab === 'Customers') {
-                          customersData?.removeCustomer(
-                            customersData?.selectedIds
-                          );
-                          customersData?.setSelectedIds([]);
-                        } else {
-                          productsdata?.removeProduct(
-                            productsdata?.selectedIds
-                          );
-                          productsdata?.setSelectedIds([]);
-                        }
-                      },
-                    });
-                  },
-                  disabled: false,
-                  backgroundColor: '#fff',
-                  width: '122px',
-                  fontColor: '#DD360C',
-                  border: '1px solid #DD360C',
-                  borderRadius: '4px',
-                  height: '44px',
-                  icon: (
-                    <CustomSvg
-                      svg={SHARED_SVGS?.DeleteIconComponent}
-                      colors={{
-                        fill: '#DD360C',
-                      }}
-                      height={20}
-                      width={20}
-                    />
-                  ),
-                }}
-                secondary={
-                  selectedTab === 'Customers' &&
-                  campaginDetails?.data?.status !== PublishStatus.NOT_PUBLISHED
-                    ? {
-                        text: 'Publish',
+                        }`,
+                        description: `${
+                          selectedTab === 'Customers'
+                            ? customersData?.selectedIds?.every((x) =>
+                                customersData?.customerIds?.includes(x)
+                              )
+                              ? `${customersData?.selectedIds?.length}`
+                              : `${customersData?.selectedIds?.length}`
+                            : productsdata?.selectedIds?.every((x) =>
+                                productsdata?.productIds?.includes(
+                                  x?.toString()
+                                )
+                              )
+                            ? `${productsdata?.selectedIds?.length}`
+                            : `${productsdata?.selectedIds?.length}`
+                        }  ${selectedTab} will be removed from the campaign`,
                         onClick: () => {
-                          onClickPublish(false, customersData?.selectedIds);
-                          customersData?.setSelectedIds([]);
+                          if (selectedTab === 'Customers') {
+                            customersData?.removeCustomer(
+                              customersData?.selectedIds
+                            );
+                            customersData?.setSelectedIds([]);
+                          } else {
+                            productsdata?.removeProduct(
+                              productsdata?.selectedIds
+                            );
+                            productsdata?.setSelectedIds([]);
+                          }
                         },
-                        disabled: false,
-                        backgroundColor: '#32A7E8',
-                        width: '122px',
-                        height: '44px',
-                        borderRadius: '4px',
-                        icon: (
-                          <CustomSvg
-                            svg={SHARED_SVGS?.RightIcon}
-                            colors={{
-                              fill: '#fff',
-                            }}
-                            height={20}
-                            width={20}
-                          />
-                        ),
-                      }
-                    : undefined
-                }
-              />
+                      });
+                    },
+                    disabled: false,
+                    backgroundColor: '#DD360C',
+                    width: '122px',
+                    fontColor: 'white',
+                    border: '1px solid #DD360C',
+                    borderRadius: '4px',
+                    height: '44px',
+                    icon: (
+                      <CustomSvg
+                        svg={SHARED_SVGS?.minusComponent}
+                        colors={{
+                          fill: 'white',
+                        }}
+                        height={20}
+                        width={20}
+                      />
+                    ),
+                  }}
+                  secondary={
+                    selectedTab === 'Customers' &&
+                    campaginDetails?.data?.status !==
+                      PublishStatus.NOT_PUBLISHED
+                      ? {
+                          text: 'Publish',
+                          onClick: () => {
+                            onClickPublish(false, customersData?.selectedIds);
+                            customersData?.setSelectedIds([]);
+                          },
+                          disabled: false,
+                          backgroundColor: '#32A7E8',
+                          width: '122px',
+                          height: '44px',
+                          borderRadius: '4px',
+                          icon: (
+                            <img
+                              src={SHARED_SVGS?.VectorIcon}
+                              alt="vectorIcon"
+                              style={{ marginRight: '4px' }}
+                            />
+                          ),
+                        }
+                      : undefined
+                  }
+                />
+              </div>
             }
           />
         )}
@@ -385,6 +425,15 @@ export const ChatActionViewCampaignDrawer: React.FC<{
             <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
           }
         />
+        {segmentDrawerType !== null && (
+          <CustomerSegmentDrawer
+            isOpen={segmentDrawerType !== null}
+            onClose={() => setSegmentDrawerType(null)}
+            type={segmentDrawerType}
+            selectedCustomers={selectedCustomersId}
+            refreshCustomerScreen={refreshCustomerScreen}
+          />
+        )}
       </div>
       <CreateCampaignDrawer
         open={openCampaignDrawer}

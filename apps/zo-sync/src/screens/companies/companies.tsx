@@ -62,7 +62,7 @@ export const Companies: React.FC = () => {
                   title={
                     Syncing
                       ? 'Syncing in progress, please wait...'
-                      : 'Click to sync data'
+                      : 'Click to sync data from connected company'
                   }
                 >
                   {Syncing ? 'Syncing...' : 'Sync Now'}
@@ -73,7 +73,7 @@ export const Companies: React.FC = () => {
               <li className="refresh">
                 <button
                   onClick={fetchCompaniesData}
-                  title="Click to get active companies"
+                  title="Click to get available company"
                 >
                   {Refreshing ? 'Refreshing...' : 'Refresh'}
                 </button>

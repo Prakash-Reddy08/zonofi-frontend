@@ -1,7 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { theme } from '@zonofi/common';
-import { Animated, Pressable } from 'react-native';
+import { Animated } from 'react-native';
+import { TouchableEvent } from '../touchable-event';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
 
 interface ChatActionsButtonProps {
   isRotated: boolean;
@@ -36,7 +38,11 @@ export const ChatActionsButton: React.FC<ChatActionsButtonProps> = ({
   }, [isRotated]);
 
   return (
-    <Pressable onPress={() => setIsRotated(!isRotated)}>
+    <TouchableEvent
+      activeOpacity={1}
+      onPress={() => setIsRotated(!isRotated)}
+      eventType={isRotated ? undefined : TrackEventType.CLICK_PLUS}
+    >
       <Animated.View style={animatedStyle}>
         <ChatSVGS.AddButton
           width={28}
@@ -44,6 +50,6 @@ export const ChatActionsButton: React.FC<ChatActionsButtonProps> = ({
           color={theme.text.highlight}
         />
       </Animated.View>
-    </Pressable>
+    </TouchableEvent>
   );
 };

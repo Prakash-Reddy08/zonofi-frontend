@@ -283,7 +283,7 @@ export const OnboardingScreen: React.FC = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate(ALL_ROUTES.HOME_PAGE.path, {
+      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path, {
         state: { runTour: true },
       });
     }

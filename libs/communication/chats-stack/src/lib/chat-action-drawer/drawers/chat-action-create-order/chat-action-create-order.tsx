@@ -1,0 +1,109 @@
+import React from 'react';
+import { DrawerWrapper } from '../../drawer-wrapper';
+import './chat-action-create-order.scss';
+import { CreateOrderWorkbook } from '../../../create-order-workbook/create-order-workbook';
+import { ChatActionCreateOrderFooter } from './components/chat-action-create-order-footer';
+import { ChatActionCreateOrderHeader } from './components/chat-action-create-order-header';
+import { useChatActionCreateOrder } from './hooks/use-chat-action-create-order';
+import { ChatActionCreateOrderAllProducts } from './tabs/all-products';
+
+const getCategoryStyles = (category: string) => {
+  switch (category) {
+    case 'Masala':
+      return { backgroundColor: '#ceeaf9', color: '#164b68' };
+    case 'Sprinkler':
+      return { backgroundColor: '#e3d0ff', color: '#3f1b73' };
+    case 'Chaat':
+      return { backgroundColor: '#ffebc2', color: '#734d00' };
+    default:
+      return { backgroundColor: '#D3D3D3', color: '#333333' };
+  }
+};
+
+export const ChatActionCreateOrder: React.FC = () => {
+  const {
+    isOpen,
+    tabs,
+    tab,
+    setTab,
+    isSearchBoxVisible,
+    setIsSearchBoxVisible,
+    toggleSearchBox,
+    isMicrophonePopupVisible,
+    closeMicrophonePopup,
+    toggleMicrophonePopup,
+    isDropdownVisible,
+    dropdownRef,
+    handleDropdownToggle,
+    inputRef,
+    onCloseDrawer,
+    refreshCart,
+    onCheckout,
+    isCheckingOut,
+    orderSummary,
+
+    callCartAPI,
+    productsInCart,
+    cartAPIResponse,
+    onDelete,
+    onChangeQuantity,
+    editOrderResponse,
+    handleAddToCart,
+    handleRemoveFromCart,
+    handleChangeQuantity,
+  } = useChatActionCreateOrder();
+
+  return (
+    <DrawerWrapper open={isOpen} onClose={onCloseDrawer} width={'62%'}>
+      <div
+        className="chat-drawer-main create-order-product-list-section"
+        style={{ background: '#ECF0F4' }}
+      >
+        <ChatActionCreateOrderHeader
+          tabs={tabs}
+          tab={tab}
+          setTab={setTab}
+          isSearchBoxVisible={isSearchBoxVisible}
+          searchQuery={''}
+          handleSearchInputChange={() => {}}
+          setIsSearchBoxVisible={setIsSearchBoxVisible}
+          toggleSearchBox={toggleSearchBox}
+          filteredResults={[]}
+          isMicrophonePopupVisible={isMicrophonePopupVisible}
+          closeMicrophonePopup={closeMicrophonePopup}
+          toggleMicrophonePopup={toggleMicrophonePopup}
+          isDropdownVisible={isDropdownVisible}
+          dropdownRef={dropdownRef}
+          handleDropdownToggle={handleDropdownToggle}
+          inputRef={inputRef}
+          onCloseDrawer={onCloseDrawer}
+        />
+        <div className="divider" />
+        {tab === 0 ? (
+          <CreateOrderWorkbook
+            refreshCart={refreshCart}
+            callCartAPI={callCartAPI}
+            productsInCart={productsInCart}
+            cartAPIResponse={cartAPIResponse}
+            onDelete={onDelete}
+            onChangeQuantity={onChangeQuantity}
+            editOrderResponse={editOrderResponse}
+          />
+        ) : (
+          <ChatActionCreateOrderAllProducts
+            getCategoryStyles={getCategoryStyles}
+            productsInCart={productsInCart}
+            handleAddToCart={handleAddToCart}
+            handleRemoveFromCart={handleRemoveFromCart}
+            handleChangeQuantity={handleChangeQuantity}
+          />
+        )}
+        <ChatActionCreateOrderFooter
+          onCheckout={onCheckout}
+          isCheckingOut={isCheckingOut}
+          orderSummary={orderSummary}
+        />
+      </div>
+    </DrawerWrapper>
+  );
+};

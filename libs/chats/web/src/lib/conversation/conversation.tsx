@@ -52,7 +52,9 @@ export const Conversation: React.FC<ConversationWebProps> = ({
     >
       <img src={SHARED_PNGS.ThreadsNoView} style={globalStyles.mB10} />
       <div className="comms-font-size-medium" style={theme.fontConfig.semiBold}>
-        No thread selected
+        {`No ${
+          location?.pathname?.includes('thread') ? 'thread' : 'channel'
+        } selected`}
       </div>
       <div
         className="comms-font-size-medium"
@@ -62,7 +64,9 @@ export const Conversation: React.FC<ConversationWebProps> = ({
           textAlign: 'center',
         }}
       >
-        Please select one message from the threads bar.
+        {`Please select one message from the ${
+          location?.pathname?.includes('thread') ? 'thread' : 'channel'
+        } bar.`}
       </div>
     </div>
   ) : (

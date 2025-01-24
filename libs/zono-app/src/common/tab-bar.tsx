@@ -1,21 +1,15 @@
 import { dispatch, updateTabsCurrentIndex } from '@zonofi/seller-rtk-store';
 import React, { forwardRef, Ref } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleProp,
-  TextStyle,
-  View,
-  ViewStyle,
-} from 'react-native';
-import { Text } from '../common';
+import { ScrollView, StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { Text, TouchableEvent } from '../common';
 import { ACTUAL_WIDTH } from '../constants';
 import { colors, globalStyles } from '../styles';
+import { Route } from '../types';
 
 const MAX_TAB_WIDTH = 150;
 
 interface TabBarProps {
-  texts: string[];
+  tabsData: Route[];
   slideTextColor?: string;
   sliderTextColor?: string;
   containerStyle?: StyleProp<ViewStyle>;
@@ -31,7 +25,7 @@ interface TabBarRefObject {
 export const TabBar = forwardRef(
   (props: TabBarProps, ref: Ref<TabBarRefObject>) => {
     const {
-      texts,
+      tabsData,
       slideTextColor = colors['lightTheme'].grey,
       sliderTextColor = colors['lightTheme'].textPrimary,
       textStyle = globalStyles.ttHovesMedium16,
@@ -45,7 +39,6 @@ export const TabBar = forwardRef(
       onTabScroll,
     }));
 
-    const pressableRef = React.useRef<View>(null);
     const tabBarRef = React.useRef<ScrollView>(null);
 
     const onTabScroll = (tabIndex: number) => {
@@ -104,13 +97,13 @@ export const TabBar = forwardRef(
         ]}
         showsHorizontalScrollIndicator={false}
       >
-        {texts.map((val, index) => (
-          <Pressable
-            ref={pressableRef}
+        {tabsData.map((tab, index) => (
+          <TouchableEvent
             key={Math.random() * index}
             onPress={() => {
               onTabPress(index);
             }}
+            eventType={tab.eventType}
             style={[
               globalStyles.pH8,
               globalStyles.pB16,
@@ -130,9 +123,9 @@ export const TabBar = forwardRef(
                 textStyle,
               ]}
             >
-              {val}
+              {tab.title}
             </Text>
-          </Pressable>
+          </TouchableEvent>
         ))}
       </ScrollView>
     );

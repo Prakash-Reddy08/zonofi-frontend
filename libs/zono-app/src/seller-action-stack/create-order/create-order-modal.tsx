@@ -1,6 +1,7 @@
 import React, { Ref, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  TrackEventType,
   dispatch,
   getCurrentChannel,
   getUserData,
@@ -182,18 +183,21 @@ export const CreateOrderModal = React.forwardRef(
         icon: <SVGS.PhotoBlack />,
         text: Strings.CHOOSE_FROM_DEVICE,
         onPress: onChooseFromDevice,
+        eventType: TrackEventType.SELECTS_CHOOSE_FROM_DEVICE,
         showLoader: false,
       },
       {
         icon: <SVGS.CameraBlack />,
         text: Strings.TAKE_PHOTO,
         onPress: onTakePhoto,
+        eventType: TrackEventType.SELECTS_TAKE_PHOTO,
         showLoader: false,
       },
       {
         icon: <SVGS.CSVfile />,
         text: Strings.UPLOAD_CSV,
         onPress: onCSVFilePRess,
+        eventType: TrackEventType.SELECTS_UPLOAD_CSV_FILE,
         showLoader: loading,
       },
       {
@@ -204,6 +208,7 @@ export const CreateOrderModal = React.forwardRef(
           dispatch(updatefromSellerAction(true));
           onBrowseCataloguePress();
         },
+        eventType: TrackEventType.SELECTS_CATALOGUE_AND_ORDER,
         showLoader: false,
       },
     ];

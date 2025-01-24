@@ -20,7 +20,11 @@ import {
   useGetIsUserPermitted,
   useCreateCampaign,
 } from '@zonofi/zono-app';
-import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getUserData,
+  TrackEventType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { camelCase, isEmpty, startCase } from 'lodash';
 
@@ -32,6 +36,7 @@ export const CampaignDetailsScreen: React.FC<
 
   // Redux Selectors
   const userData = useAppSelector(getUserData);
+  
   const { workspaceRoles } = userData || {};
   const isAdmin = workspaceRoles?.[0] === 'adm';
 
@@ -40,12 +45,23 @@ export const CampaignDetailsScreen: React.FC<
 
   const [menuOptionsOpen, setMenuOptionsOpen] = useState(false);
   const [headerSelectionTab, setHeaderOptions] = useState([
-    { id: 0, title: Strings.CUSTOMERS, isSelected: true },
-    { id: 1, title: Strings.PRODUCTS, isSelected: false },
+    {
+      id: 0,
+      title: Strings.CUSTOMERS,
+      isSelected: true,
+      eventType: TrackEventType.VIEW_CUSTOMERS,
+    },
+    {
+      id: 1,
+      title: Strings.PRODUCTS,
+      isSelected: false,
+      eventType: TrackEventType.CAMPAIGN_PRODUCT_LIST,
+    },
     {
       id: 2,
       title: Strings.DETAILS,
       isSelected: false,
+      eventType: TrackEventType.CAMPAIGN_DETAILS,
     },
   ]);
   const [selectedHeaderOptionId, setSelectedHeaderOptionId] = useState(0);
@@ -207,7 +223,7 @@ export const CampaignDetailsScreen: React.FC<
       ) : (
         <CampaignDetailsView
           isAdmin={isAdmin}
-          campaignPublish={campaignPublish}
+          campaignPublishAllowed={campaignPublish}
           campaignDetails={campaignDetails}
           showLoader={allSendCampaignApiLoading}
           onCampaignPublishPress={onCampaignPublishPress}
