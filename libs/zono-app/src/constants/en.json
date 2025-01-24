@@ -1182,5 +1182,6 @@
   "CAMPAIGN_NAME_ERROR": "Campaign name should have atleast 3 letters",
   "END_START_DATE_ERROR": "End date or time cannot be earlier than start date or time",
   "CUSTOME_MESSAGE": "Custom Message",
-  "ORDER_AND_SUBMITTED": "Order & Submitted"
+  "ORDER_AND_SUBMITTED": "Order & Submitted",
+  "SCHEDULE_CAMPAIGN_INTERVAL": "**There is a 30-minute interval between scheduling campaigns."
 }
