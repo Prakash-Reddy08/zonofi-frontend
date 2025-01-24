@@ -457,14 +457,16 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 id: item?.id,
                 companyName:
                   !_.isUndefined(item?.companyName) &&
-                  !_.isEmpty(item?.companyName) &&
-                  !_.isNull(item?.companyName)
+                    !_.isEmpty(item?.companyName) &&
+                    !_.isNull(item?.companyName)
                     ? item?.companyName
                     : renderAddFirmName(item?.id),
                 customerName: item?.name || 'N/A',
                 mobileNumber: item?.phone || '+91 XXXXX XXXXX',
                 address: item?.address || 'Address not available',
                 invitationNotSent: item?.status === 'N' ?? false,
+                invitationSent: item?.status === 'P' ?? false,
+                newEntry: item?.status === 'M' ?? false,
                 isLocked: item?.isActive === 0,
               }}
               onClick={() => {
@@ -555,7 +557,45 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         status: {
           isActive: item.isActive,
         },
-        customerCode: item?.distributorCode,
+        // customerCode: (<div style={{width:'100px',overflow:"hidden", textOverflow:'ellipsis'}}>{item?.distributorCode}</div>),
+        customerCode: (
+          <div className='customercode_data' style={{ position: 'relative', display: 'inline-block', width: '100px' }}>
+            <div
+              style={{
+                width: '100%',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                cursor: 'pointer',
+              }}
+            >
+              {item?.distributorCode}
+            </div>
+            {item?.distributorCode.length > 10 && <span
+              style={{
+                visibility: 'hidden',
+                backgroundColor: '#fff',
+                color: '#000',
+                padding: '6px 16px',
+                border: '1px solid #ccc',
+                borderRadius: '6px',
+                position: 'absolute',
+                bottom: '0',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                zIndex: 1,
+                whiteSpace: 'nowrap',
+                fontSize: '14px',
+                boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)', // Optional for subtle shadow
+              }}
+              className="tooltip-text"
+            >
+              {item?.distributorCode}
+            </span>}
+          </div>
+        ),
+        
+
         routes: <Chips tags={routeChips} />,
         segments: <Chips tags={segmentsChips} />,
         mobileNumber: item?.phone,
@@ -621,7 +661,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             />
           ),
           isHyperLink: true,
-          navigate: () => {},
+          navigate: () => { },
         },
         action: {
           rowData: item,
@@ -720,8 +760,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           title: isLedgerFlow
             ? 'Go to Ledger'
             : isCfaReturnsToManualOrUploadReturnFlow
-            ? 'Place Return'
-            : 'Place Order',
+              ? 'Place Return'
+              : 'Place Order',
           image: (
             <Icon
               type="font-awesome5"
@@ -774,9 +814,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const shareInviteUrllink = React.useMemo(() => {
     const protocol =
       window.location.hostname === 'localhost' ? 'http' : 'https';
-    return `${protocol}://${window.location.host}/onboarding?inviteId=${
-      shareInviteResponse?.data?.inviteId ?? ''
-    }`;
+    return `${protocol}://${window.location.host}/onboarding?inviteId=${shareInviteResponse?.data?.inviteId ?? ''
+      }`;
   }, [shareInviteResponse]);
 
   const shareLinkedInputStyle = {
@@ -910,8 +949,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       selectedRows?.length === customersList?.length
         ? SVGS.Checked
         : selectedRows?.length > 0
-        ? SVGS.Neutral
-        : SVGS.DefaultCheck,
+          ? SVGS.Neutral
+          : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       if (selectedRows?.length > 0) {
         setSelectedRows([]);
@@ -934,7 +973,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.sortbyIcon,
-    () => {},
+    () => { },
     bulkInvite || assignSegments || removeSegments ? checkboxData : undefined
   );
 
