@@ -10,7 +10,6 @@ import {
   updateSelectedPrincipal,
   useAppSelector,
   useCreateThreadMutation,
-  useGetLoggedInUserType,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
 import { Strings, ZONOAPPROUTES } from '../constants';
@@ -21,8 +20,8 @@ import {
   ThreadDetailSection,
   ThreadSectionProps,
 } from './thread-detail-section';
-import { InviteUserType } from '../types';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { useGetIsUserPermitted } from '../hooks';
 
 interface ThreadSearchViewProps {
   navigation: any;
@@ -50,10 +49,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       setLoadingUserId('');
     },
   });
-  const loggedInUserType = useGetLoggedInUserType();
-  const isPrincipalOrIsCfa =
-    loggedInUserType === InviteUserType.PRINCIPAL ||
-    loggedInUserType === InviteUserType.CFA_LOWER;
+  const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
 
   const onCreateThread = (inviteId: string) => {
     setLoader(true);
@@ -149,7 +145,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
           loadingUserId ===
             (thread?.channelId ? thread.channelId : thread.inviteId),
       })) || []),
-      ...(isPrincipalOrIsCfa ? [addCustomer] : []),
+      ...(isUserAllowedToAddCustomer ? [addCustomer] : []),
     ],
     [searchThreadsRes.data, loader]
   );
