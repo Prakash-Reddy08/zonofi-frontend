@@ -12,6 +12,9 @@ interface HeaderProps {
 export const useHeader = (props: HeaderProps) => {
   const { onPublish, isPublished } = props;
   const [openAction, setOpenAction] = useState(false);
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
   const [params] = useSearchParams();
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
@@ -72,6 +75,13 @@ export const useHeader = (props: HeaderProps) => {
         },
         icon: SHARED_SVGS.ShareIcon,
       },
+      {
+        text: 'Assign Routes and Segments',
+        onClick: () => {
+          setSegmentDrawerType('assign');
+        },
+        icon: SHARED_SVGS.AddCircleIcon,
+      },
     ],
   };
 
@@ -79,6 +89,8 @@ export const useHeader = (props: HeaderProps) => {
     openAction,
     actionButtonOptions,
     setOpenAction,
+    segmentDrawerType,
+    setSegmentDrawerType,
     getColor,
   };
 };

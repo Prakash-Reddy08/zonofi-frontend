@@ -8,10 +8,12 @@ import { Channel } from '../components/channel/channel';
 interface RemoveSegmentsAndRoutesProps {
   selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
+  type: 'assign' | 'remove';
+  onClose: () => void;
 }
 export const RemoveSegmentsAndRoutes: React.FC<
   RemoveSegmentsAndRoutesProps
-> = ({ selectedCustomers, refreshCustomerScreen }) => {
+> = ({ selectedCustomers, refreshCustomerScreen, onClose, type }) => {
   const {
     clearAllSelected,
     selectedTab,
@@ -30,15 +32,16 @@ export const RemoveSegmentsAndRoutes: React.FC<
   return (
     <SegmentsAndRoutes
       tabs={tabs}
-      selectedSegments={
-        selectedCustomerSegmentChannels.length + selectedRouteChannels.length
-      }
+      selectedRoutes={selectedRouteChannels?.length}
+      selectedCustomerSegments={selectedCustomerSegmentChannels?.length}
       selectedTab={selectedTab}
       setSelectedTab={setSelectedTab}
       onClearSelection={clearAllSelected}
       primaryBtnAction={removeCustomersFromChannel}
       isLoading={isRemovingCustomers}
       actionScreen="Remove"
+      onClose={onClose}
+      type={type}
     >
       <SearchSegment
         onChange={onSearch}

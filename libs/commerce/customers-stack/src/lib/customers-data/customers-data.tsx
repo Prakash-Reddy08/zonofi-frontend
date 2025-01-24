@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   TouchableOpacity,
   View,
@@ -96,6 +96,8 @@ interface CustomerListProps {
   refreshCustomerScreen?: () => void;
   setSelectedAction?: React.Dispatch<React.SetStateAction<string>>;
   invitationSent?: boolean;
+  selectedRows: CustomerData[];
+  setSelectedRows: React.Dispatch<React.SetStateAction<CustomerData[]>>;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -124,6 +126,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   refreshCustomerScreen,
   setSelectedAction,
   invitationSent,
+  selectedRows,
+  setSelectedRows,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -136,7 +140,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [data, setData] = useState<CustomerData>();
   const [editGroupModal, setEditGroupModal] = useState(false);
   const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
-  const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
   const [segmentDrawerType, setSegmentDrawerType] = useState<
     null | 'remove' | 'assign'
   >(null);
@@ -147,6 +150,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const { theme } = currentTheme;
   const navigateTo = useNavigate();
   const location = useLocation();
+  const selectedRowIds = useMemo(() => {
+    return selectedRows?.map((item) => item?.id) || [];
+  }, [selectedRows]);
   const showPopupUser = (item: CustomerData) => {
     const id = item?.id;
     const invitedUser = item?.id;
@@ -403,6 +409,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData, index: number) => {
       console.log(item, 'each customerStastu');
+      const isChecked = selectedRowIds?.includes(item?.id);
       const notInvited = item?.status === 'N';
       const segmentsChips: ChipsListItem[] =
         item.customer_segment?.map((segment) => {
@@ -473,7 +480,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             <TouchableOpacity
               onPress={() => {
                 if (notInvited) {
-                  if (selectedRows?.includes(item)) {
+                  if (isChecked) {
                     setSelectedRows(
                       selectedRows?.filter((x) => x?.id !== item?.id)
                     );
@@ -492,7 +499,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 source={{
                   uri: !notInvited
                     ? SVGS.CheckBoxGrey
-                    : selectedRows?.includes(item)
+                    : isChecked
                     ? SVGS.Checked
                     : SVGS.DefaultCheck,
                 }}
@@ -507,7 +514,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ) : assignSegments || removeSegments ? (
             <div
               onClick={() => {
-                if (selectedRows?.includes(item)) {
+                if (isChecked) {
                   setSelectedRows(
                     selectedRows?.filter((x) => x?.id !== item?.id)
                   );
@@ -522,9 +529,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             >
               <Image
                 source={{
-                  uri: selectedRows?.includes(item)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
+                  uri: isChecked ? SVGS.Checked : SVGS.DefaultCheck,
                 }}
                 style={[
                   {
@@ -964,10 +969,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   };
 
   useEffect(() => {
-    setSelectedRows([]);
-  }, [customersList]);
-
-  useEffect(() => {
     if (customerStatusRes?.data?.success) {
       buildData();
     }
@@ -1110,10 +1111,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               setSegmentDrawerType('remove');
             }
           }}
-          selectedCountText={`${selectedRows.length} Customers Selected`}
+          selectedCountText={`${selectedRows?.length} Customers Selected`}
           primaryBtnIcon="arrowright"
           primaryBtnText="Select"
-          selectedSegments={selectedRows.length}
+          selectedSegments={selectedRows?.length}
           primaryBtnStyles={{
             width: '120px',
             minHeight: '44px',
@@ -1127,7 +1128,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           onClose={() => setSegmentDrawerType(null)}
           type={segmentDrawerType}
           selectedCustomers={selectedRows}
-          refreshCustomerScreen={refreshCustomerScreen}
+          refreshCustomerScreen={() => {
+            refreshCustomerScreen?.();
+            setSelectedRows([]);
+          }}
         />
       )}
     </>

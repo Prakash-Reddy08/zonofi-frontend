@@ -13,6 +13,7 @@ import {
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import {
+  CustomerData,
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
@@ -55,7 +56,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC = () => {
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const cfaView = pricipalWorkspaceDetails.isCfa;
-
+  const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
@@ -400,6 +401,8 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC = () => {
               setSortDirection={setSortDirection}
               navigate={navigate}
               showPlaceOrderColumn={true}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
             />
           )}
         </View>

@@ -5,6 +5,7 @@ import People from './pngs/people.png';
 import Upload from './pngs/upload.png';
 import Upload2X from './pngs/Upload2x.png';
 import LeftArrow from './pngs/icon-left-back-grey.png';
+import SelectCustomersImage from './pngs/select-customers-image.png';
 
 import DownloadCircle from './svgs/downloadCircle.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
@@ -150,6 +151,8 @@ import { ReactComponent as DownloadInprogress } from './svgs/downloadInprogress.
 import SchemeDiscount from './svgs/scheme-discount.svg';
 import SchemeFreeProduct from './svgs/scheme-free-product.svg';
 import CfaDivision from './svgs/cfaDivision.svg';
+import DropdownDownArrow from './svgs/arrow_down.svg';
+import DropdownUpArrow from './svgs/arrow_up.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -297,6 +300,8 @@ export const SVGS = {
   CfaDivision,
   DefaultCheckComponent,
   CheckedComponent,
+  DropdownDownArrow,
+  DropdownUpArrow
 };
 
 export const PNGS = {
@@ -307,4 +312,5 @@ export const PNGS = {
   Upload: Upload,
   Upload2X: Upload2X,
   LeftArrow,
+  SelectCustomersImage
 };

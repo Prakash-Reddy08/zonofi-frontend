@@ -98,7 +98,7 @@ export const TallyVoucherAPI = async ({
       if (numberOfAlterIds > 0) {
         let interval = voucherInterval || 5000;
 
-        let chunks = Math.round(numberOfAlterIds / interval);
+        let chunks = Math.ceil(numberOfAlterIds / interval);
 
         if (chunks > 0) {
           let ranges = generateRanges(minId, maxId, interval);
