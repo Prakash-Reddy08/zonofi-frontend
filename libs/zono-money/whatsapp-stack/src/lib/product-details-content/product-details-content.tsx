@@ -1,14 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { CategoryTag } from '../catalog-list/category-tag';
 import { isNumber } from 'lodash';
-import { ProductVariantCategory } from '@zonofi/zono-money-store';
+import { ProductPromotion, ProductVariantCategory, SchemeTypes } from '@zonofi/zono-money-store';
 import './product-details-content.scss';
+import { SVGS } from '@zonofi/zono-money-design-system';
 interface ProductDetailsContentProps {
   productDetails: {
     title: string;
     price: number;
     tags: ProductVariantCategory[];
     description: string;
+    promotions: ProductPromotion[];
     details: {
       ptr: string;
       margin: string;
@@ -22,10 +24,12 @@ interface ProductDetailsContentProps {
     productVariantId: number;
   };
   hidePrice: boolean;
+  hideImages: boolean;
 }
 export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
   productDetails,
   hidePrice,
+  hideImages,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -43,13 +47,16 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
       Number(productDetails.details.ptr) > 1,
     [productDetails]
   );
-  console.log('ptrP', productDetails.details.ptr);
   const toggleReadMore = () => {
     setIsExpanded(!isExpanded);
   };
   return (
-    <div className="product-details-content">
-      <div className="product-details-content-info">
+    <div className={'product-details-content'}>
+      <div
+        className={`product-details-content-info ${
+          hideImages ? 'append-margin' : ''
+        }`}
+      >
         <div className="product-title-description">
           <div className="product-header">
             <div className="product-details-categories">
@@ -60,8 +67,18 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
             <div className="product-title font-primary-semibold">
               {productDetails.title}
             </div>
+            {productDetails?.promotions && productDetails?.promotions?.length !== 0 && (
+              <div className="catalog-list-item-promotion">
+                <img src={SVGS.DiscountIcon} alt="discount" />
+                <span className="catalog-list-item-promotion-text font-primary-semibold">
+                  {productDetails?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
+                    ? `Buy ${productDetails?.promotions?.[0]?.minQtyASC} Qty, get ${productDetails?.promotions?.[0]?.freeQtyASC} free`
+                    : `Buy ${productDetails?.promotions?.[0]?.minQtyASC} Qty, get ${productDetails?.promotions?.[0]?.discount} % off`}
+                </span>
+              </div>
+            )}
             <div className="product-price font-primary-bold">
-              ₹{productDetails.price.toFixed(2)}
+              {hidePrice ? '-' : `₹${productDetails.price.toFixed(2)}`}
             </div>
           </div>
 

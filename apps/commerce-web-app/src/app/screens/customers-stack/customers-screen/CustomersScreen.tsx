@@ -106,6 +106,8 @@ interface TostMsg {
 }
 
 const Customers: React.FC = () => {
+  const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
+
   const location = useLocation();
   const parentPath = location.state && location.state.parentPath;
   const navigate = useNavigate();
@@ -139,8 +141,7 @@ const Customers: React.FC = () => {
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
-  const [customerFilter] =
-    useLazyGetCustomerFilterQuery();
+  const [customerFilter] = useLazyGetCustomerFilterQuery();
   const [fetchCustomerSearchEnterList, customerSearchEnterListRes] =
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
@@ -412,8 +413,6 @@ const Customers: React.FC = () => {
           return [...topLevelSelection, ...treeDataSelection];
         }
       );
-    console.log(selectRoutes,"return the selectedRoutes")
-
     const selectedSegement: any =
       appliedFilters?.treeInputItem &&
       appliedFilters?.treeInputItem[
@@ -602,6 +601,8 @@ const Customers: React.FC = () => {
     selectedConfig = cfaSelectCustomerConfig;
   } else if (cfaView) {
     selectedConfig = cfaColumnConfig;
+  } else if (loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow) {
+    selectedConfig = cfaSelectCustomerConfig;
   }
 
   useEffect(() => {
@@ -617,6 +618,8 @@ const Customers: React.FC = () => {
     ) {
       return;
     } else if (cfaView) {
+      return;
+    } else if (loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow) {
       return;
     } else {
       const updatedConfig = {
@@ -1555,6 +1558,8 @@ const Customers: React.FC = () => {
                 setRemoveSegments(false);
               }}
               setSelectedAction={setSelectedAction}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
             />
           </View>
         )}

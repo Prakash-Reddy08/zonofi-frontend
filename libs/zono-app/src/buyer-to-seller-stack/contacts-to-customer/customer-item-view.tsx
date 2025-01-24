@@ -9,7 +9,7 @@ import {
   getBuyerSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { LOTTIE, SVGS } from '../../assets';
 import LottieView from 'lottie-react-native';
 import { colors, globalStyles } from '../../styles';
@@ -27,6 +27,7 @@ interface CustomerItemView {
   containerStyle?: ViewStyle;
   loading?: boolean;
   selectedCustomer?: string;
+  needTopRadius?: boolean;
 }
 
 export const CustomerItemView: React.FC<CustomerItemView> = ({
@@ -40,6 +41,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   containerStyle,
   loading = false,
   selectedCustomer,
+  needTopRadius = false,
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
@@ -130,6 +132,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           globalStyles.pT16,
           globalStyles.pB10,
           globalStyles.pH6,
+          needTopRadius && index === 0 && globalStyles.borderRdTop12,
           index === datalength - 1 && globalStyles.borderRdBottom12,
           { backgroundColor: colors['lightTheme'].white },
           containerStyle,
@@ -144,16 +147,30 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
               style={[globalStyles.mH12]}
             />
           ) : (
-            <Avatar profileUrl="" title={customerDetails?.name} size={38} />
+            <Avatar
+              profileUrl=""
+              title={
+                customerDetails?.name
+                  ? customerDetails?.name
+                  : customerDetails?.companyName
+              }
+              size={38}
+            />
           )}
           <View>
             <Text
               style={[
                 globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].black },
+                {
+                  color: colors['lightTheme'].black,
+                  maxWidth: ACTUAL_WIDTH * 0.5,
+                },
               ]}
+              numberOfLines={2}
             >
-              {customerDetails?.name}
+              {customerDetails?.name
+                ? customerDetails?.name
+                : customerDetails?.companyName}
             </Text>
             <Text
               style={[

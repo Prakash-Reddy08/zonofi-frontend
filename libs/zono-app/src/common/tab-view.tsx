@@ -1,10 +1,4 @@
-import {
-  StyleProp,
-  TextStyle,
-  View,
-  ViewStyle,
-  Linking,
-} from 'react-native';
+import { StyleProp, TextStyle, View, ViewStyle, Linking } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
@@ -56,6 +50,7 @@ interface TabViewProps {
     handlePresentSearchModalPress?: () => void;
     onCalendarClick?: (() => void) | false;
     onMenuOptionClick?: (() => void) | false;
+    onPlusIconPress?: (() => void) | false;
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
     showHeader?: boolean;
@@ -82,6 +77,7 @@ interface headerProp extends TopHeaderProps {
   showWhatsapp?: boolean;
   showCart?: boolean;
   showFeeds?: boolean;
+  showAddIcon?: boolean;
   showCalender?: boolean;
   showImageSearch?: boolean;
   showMenuOption?: boolean;
@@ -108,7 +104,6 @@ export const TabView: React.FC<TabViewProps> = ({
   const navigation = useNavigation();
   const pagerRef = React.useRef<PagerView>(null);
   const tabBarRef = React.useRef<TabBarRefObject>();
-  const texts = SceneList.map((val) => val.title);
   const defaultAllCategory = useAppSelector(getDefaultCategory);
 
   const userData = getUserData(store.getState());
@@ -154,7 +149,7 @@ export const TabView: React.FC<TabViewProps> = ({
         if (initialPagePosition !== activeTabIndex)
           activeTabHandle(initialPagePosition);
       };
-    }, [activeTabHandle, initialPagePosition, activeTabIndex])
+    }, [activeTabHandle, initialPagePosition])
   );
 
   const goBack = () => {
@@ -204,6 +199,9 @@ export const TabView: React.FC<TabViewProps> = ({
       ? tabBarConfig?.onMenuOptionClick
       : false,
     onImageSearchClick: headerProps?.onImageSearchClick,
+    onPlusIconPress: headerProps?.showAddIcon
+      ? tabBarConfig?.onPlusIconPress
+      : false,
   };
 
   return (
@@ -231,7 +229,7 @@ export const TabView: React.FC<TabViewProps> = ({
             ref={tabBarRef}
             activeTabIndex={activeTabIndex}
             activeTabHandle={activeTabHandle}
-            texts={texts}
+            tabsData={SceneList}
             containerStyle={tabBarConfig?.tabContainerStyle}
             slideTextColor={tabBarConfig?.tabViewTextColor}
             sliderTextColor={tabBarConfig?.tabSliderTextColor}

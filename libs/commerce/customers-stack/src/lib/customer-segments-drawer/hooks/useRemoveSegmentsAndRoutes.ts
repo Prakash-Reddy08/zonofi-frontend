@@ -1,5 +1,6 @@
 import {
   actionToastContent,
+  AssignRouterCustomer,
   CustomerData,
   dispatch,
   getUserData,
@@ -10,9 +11,8 @@ import {
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-const tabs = [{ tabName: 'Routes' }, { tabName: 'Customer Segments' }];
 interface UseRemoveSegmentsAndRoutesProps {
-  selectedCustomers: CustomerData[];
+  selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
 }
 export const useRemoveSegmentsAndRoutes = ({
@@ -88,6 +88,17 @@ export const useRemoveSegmentsAndRoutes = ({
         ...selectedCustomerSegmentChannels,
         ...selectedRouteChannels,
       ];
+      let description = '';
+      if (
+        selectedCustomerSegmentChannels.length > 0 &&
+        selectedRouteChannels.length > 0
+      ) {
+        description = `Successfully assigned ${selectedCustomerSegmentChannels.length} segments and ${selectedRouteChannels.length} routes to ${selectedCustomers.length} customers.`;
+      } else if (selectedCustomerSegmentChannels.length > 0) {
+        description = `Successfully assigned ${selectedCustomerSegmentChannels.length} segments to ${selectedCustomers.length} customers.`;
+      } else if (selectedRouteChannels.length > 0) {
+        description = `Successfully assigned ${selectedRouteChannels.length} routes to ${selectedCustomers.length} customers.`;
+      }
       setIsRemovingCustomers(true);
       const selectedCustomerIds = selectedCustomers.map((c) => c.id);
       await Promise.all(
@@ -111,7 +122,7 @@ export const useRemoveSegmentsAndRoutes = ({
         updateActionToastData({
           visibility: true,
           title: actionToastContentData.title,
-          description: `Successfully removed ${selectedChannelIds.length} new segments to ${selectedCustomerIds.length} customers.`,
+          description,
           type: MultiToastType.SUCCESS,
         })
       );

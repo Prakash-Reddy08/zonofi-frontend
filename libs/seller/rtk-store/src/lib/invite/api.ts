@@ -93,8 +93,9 @@ export const inviteApi = Api.injectEndpoints({
     >({
       query(params) {
         return {
-          url: `accept/principalinvite/${params.inviteId}`,
+          url: `hub/orgs/api/customer/accept-invite/${params.inviteId}`,
           method: 'PUT',
+          params: { sellerWorkspaceId: params.workspaceId },
           body: {
             invitedWorkspaceId: params.workspaceId,
             phoneNumber: params.phoneNumber,

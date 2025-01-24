@@ -31,6 +31,7 @@ export interface InvoiceLine {
   listPrice: number;
   listPriceWithTax: number;
   lineTotalWithTax: number;
+  lineTotal: number;
   SGSTAmount: number;
   CGSTAmount: number;
   IGSTAmount: number;
@@ -725,6 +726,11 @@ export interface InvoiceParsedDataResponse {
   SenderGstin: string;
   irn: string;
   eWayBillNumber: string;
+  paymentMode: string;
+  upiId: string;
+  bankReference: string;
+  amountPaid: string;
+  paymentDate: string;
 }
 
 export interface createDispatchNoteReq {

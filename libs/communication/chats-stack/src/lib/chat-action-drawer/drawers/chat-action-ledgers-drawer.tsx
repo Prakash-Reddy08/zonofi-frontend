@@ -25,6 +25,11 @@ import {
   actionToastContent,
   updateActionToastData,
   MultiToastType,
+  getAllChannelsAndThreads,
+  getCurrentChannelId,
+  store,
+  ChannelType,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
@@ -51,6 +56,12 @@ export const ChatActionsLedgersDrawer: React.FC<
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const channelId = useAppSelector(getCurrentChannelId);
+  const currentChannelRes = getAllChannelsAndThreads(store.getState())[
+    channelId
+  ];
+  const { type } = currentChannelRes || {};
+  const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
   const [openCalender, setOpenCalender] = useState(false);
   const [listOptions, setListOptions] = useState<PartyAccountBook[]>([]);
@@ -294,6 +305,7 @@ export const ChatActionsLedgersDrawer: React.FC<
                   JSON.stringify({
                     type: 'send',
                     intent: 'ledger',
+                    ...(isIssue && { channelType: 'issue' }),
                     conversation: { id: uuid.v4() },
                     channelId: currentChannel?.id,
                     inviteId: currentChannel?.customerId,
@@ -405,7 +417,7 @@ export const ChatActionsLedgersDrawer: React.FC<
       value: Math.abs(summaryData?.outStandingBalance ?? 0),
       color,
       isButton: true,
-      buttonAction: () => { },
+      buttonAction: () => {},
     };
   }, [summaryData]);
 
@@ -421,14 +433,14 @@ export const ChatActionsLedgersDrawer: React.FC<
       value: summaryData?.creditAmount ?? 0,
       color: colors.mariGold.color,
       isButton: true,
-      buttonAction: () => { },
+      buttonAction: () => {},
     },
     {
       heading: 'Debited',
       value: summaryData?.debitAmount ?? 0,
       color: colors.middleGreen.color,
       isButton: true,
-      buttonAction: () => { },
+      buttonAction: () => {},
     },
     firstCardConfig,
   ];

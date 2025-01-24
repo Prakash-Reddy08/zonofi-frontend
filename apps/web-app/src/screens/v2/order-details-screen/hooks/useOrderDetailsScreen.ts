@@ -63,6 +63,7 @@ export const useOrderDetailsScreen = () => {
     show: false,
     msg: '',
   });
+  const [moqError, setMoqError] = useState({ isError: false, quantity: 0 });
   const [orderDetails, setOrderDetails] = useState<OrderData>();
   const {
     callCartAPI,
@@ -422,6 +423,16 @@ export const useOrderDetailsScreen = () => {
         (editOrderResponse?.error as any)?.data?.message?.message ===
         'Quantity cannot be below the Minimum Order Quantity (MOQ)'
       ) {
+        const product = orderDetails.lines.find(
+          (line) =>
+            line.productVariantId ===
+            (editOrderResponse?.error as any)?.data?.message?.body?.lines?.[0]
+              ?.productVariantId
+        );
+        setMoqError({
+          isError: true,
+          quantity: product?.moq || 0,
+        });
         setOrderDetails((prevState) => {
           let lines = prevState?.lines?.map((line) => {
             if (
@@ -457,6 +468,12 @@ export const useOrderDetailsScreen = () => {
   // Function to clear errors every 2 seconds
   useEffect(() => {
     const interval = setInterval(() => {
+      if (moqError.isError) {
+        setMoqError({
+          isError: false,
+          quantity: 0,
+        });
+      }
       if (orderDetails?.lines?.some((item) => item?.moqError === true)) {
         setOrderDetails((prevItems) => {
           let lines = prevItems?.lines?.map((line) => {
@@ -474,7 +491,7 @@ export const useOrderDetailsScreen = () => {
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [orderDetails]);
+  }, [orderDetails, moqError]);
 
   useEffect(() => {
     getConfigAPI({
@@ -493,8 +510,6 @@ export const useOrderDetailsScreen = () => {
       setOrderDetails(data);
     }
   }, [cartAPIResponse, cartSummaryAPIResponse]);
-
-  console.log('orderDetails: ', orderDetails);
 
   return {
     orderDetails,
@@ -519,5 +534,6 @@ export const useOrderDetailsScreen = () => {
     error,
     setError,
     onBackBtnClick,
+    moqError,
   };
 };

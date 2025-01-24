@@ -149,6 +149,7 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
         sNo: getInvoicesPreviewAPIResponse?.data?.startRecord + index,
         updateData: renderCheckbox(item, false),
         invoiceNumber: item?.docNumber || '-',
+        documentNumber: item?.referenceInvoiceNumber || '-',
         invoiceDate: item?.invoiceDate || '-',
         coNumber: '-',
         customerName: item?.customerName || '-',

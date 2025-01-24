@@ -112,6 +112,13 @@ import CheckGreenIcon from './svgs/tick_done_check.svg';
 import ListView from './svgs/list_view.svg';
 import GridView from './svgs/grid_view.svg';
 import ErrorIconRed from './svgs/error-icon-red.svg';
+import ChantIconBlack from './svgs/chat-black.svg';
+import CartIconWhite from './svgs/cart-icon-white.svg';
+import ViewToggleDisabled from './svgs/title-view-disabled.svg';
+import EmptySearch from './svgs/empty-search.svg';
+import EmptyCart from './svgs/empty-cart.svg';
+import CloseIconBlack from './svgs/close-icon-black.svg';
+import VideoPlayIcon from './svgs/video-play.svg';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -139,7 +146,9 @@ export const SVGS = {
   CreditedArrowTransaction: CreditedArrowTransaction,
   DebitedArrowTransaction: DebitedArrowTransaction,
   ErrorSVG: ErrorSVG,
+  EmptySearch: EmptySearch,
   ErrorScreenImage: ErrorScreenImage,
+  EmptyCart: EmptyCart,
   Share: Share,
   UserLogin: UserLogin,
   Promo: Promo,
@@ -220,6 +229,11 @@ export const SVGS = {
   Restricted,
   CheckGreenIcon,
   ErrorIconRed,
+  ChantIconBlack,
+  CartIconWhite,
+  ViewToggleDisabled,
+  CloseIconBlack,
+  VideoPlayIcon,
 };
 
 export const PNGS = {

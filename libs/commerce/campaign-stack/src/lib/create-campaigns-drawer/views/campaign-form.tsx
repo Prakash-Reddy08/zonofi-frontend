@@ -7,20 +7,13 @@ import {
   ZoTimePicker,
 } from '@zonofi/zo-components';
 import {
-  InputText,
   SHARED_SVGS,
   ThemeContext,
   colors,
   globalStyles,
 } from '@zonofi/shared';
 import {
-  MenuItem,
-  OutlinedInput,
   Radio,
-  Select,
-  TextField,
-  Box,
-  Menu,
 } from '@mui/material';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { fileData } from '../hooks/useCreateCampaign';
@@ -28,7 +21,6 @@ import _ from 'lodash';
 import './image-upload-modal-content.scss';
 import Switch from 'react-js-switch';
 import { CampaignActionType, CampaignMessage } from '@zonofi/seller-rtk-store';
-import { convertCamelCaseToRegularCase } from '@zonofi/common';
 import { CampaignTemplateDropDown } from './campaign-template-dropdown';
 
 interface CampaignFormProps {
@@ -48,9 +40,6 @@ interface CampaignFormProps {
   currentStep: string;
   actionType: CampaignActionType;
 }
-interface DropdownOptions {
-  [key: number]: HTMLElement | null;
-}
 
 export const CampaignForm: React.FC<CampaignFormProps> = ({
   campaignData,
@@ -67,47 +56,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   actionType,
 }) => {
   const { theme } = useContext(ThemeContext);
-
-  const handleMenuItemClick = (
-    index: number,
-    value: CampaignMessage,
-    item: {
-      id: string;
-      value: string;
-      msgId: string;
-    }
-  ) => {
-    const updatedData = campaignData?.messages?.map((x) => {
-      if (x?.msgId === item?.msgId) {
-        return {
-          ...x,
-          id: value,
-          value: value,
-        };
-      }
-      return x;
-    });
-    setData(updatedData ?? []);
-    onChange('messages', updatedData);
-  };
-
-  const CustomTextFieldProps = {
-    '& .MuiInputLabel-root': {
-      color: '#1D1D22',
-      fontSize: 14,
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      transform: 'translate(14px, 12px) scale(1)',
-      '&.Mui-focused': {
-        fontFamily: theme.fontConfig.semiBold.fontFamily,
-        color: '#1D1D22',
-        fontSize: 12,
-        transform: 'translate(14px, -6px) scale(0.75)',
-      },
-      '&.MuiInputLabel-shrink': {
-        transform: 'translate(14px, -6px) scale(0.75)',
-      },
-    },
-  };
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (

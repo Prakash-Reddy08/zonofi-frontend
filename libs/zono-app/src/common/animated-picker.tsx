@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, StyleProp, ViewStyle, ColorValue } from 'react-native';
 import Animated, {
   Easing,

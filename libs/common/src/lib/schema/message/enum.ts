@@ -49,6 +49,7 @@ export enum PnGcmMessageType {
 
 export enum ChatActionType {
   // SEND_PRICES = 'Send Prices',
+  ACCEPT_PAYMENT = 'ACCEPT PAYMENT',
   CREATE_DISPATCH_NOTES = 'Create Dispatch Note',
   SEND_PRICE_LIST = 'Send Price List',
   SEND_SCHEMES = 'Send Schemes',
@@ -75,6 +76,8 @@ export enum ChatActionType {
   SEND_CAMPAIGNS = 'Send Campaigns',
   VIEW_CAMPAIGN = 'View Campaign',
   CREATE_ORDER = 'Create Order',
+  UPLOAD_PAYMENT = 'Upload Payment',
+  CREATE_PAYMENT = 'Create Payment',
   VIEW_ISSUE_THREAD = 'View Issue Thread',
   VIEW_DISPATCH_NOTE = 'View Dispatch Note',
   COLLECT_PAYMENT = 'Collect Payment',
@@ -88,6 +91,6 @@ export type MessageActionType =
   | 'forward'
   | 'issue'
   | 'download_invoice'
-  | 'confirm_payment'
+  | 'accept_payment'
   | 'reject_payment'
   | 'create_customer';
