@@ -83,7 +83,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
                   },
                 ]}
               >
-                Search and Add Products
+                Search and Add Customers
               </Text>
             </View>
           </Pressable>

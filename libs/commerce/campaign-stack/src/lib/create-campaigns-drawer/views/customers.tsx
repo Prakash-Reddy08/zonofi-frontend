@@ -31,9 +31,10 @@ interface CustomersListProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
   parsedCustomerData: CampaignCustomer[];
+  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setParsedCustomerData: React.Dispatch<React.SetStateAction<CampaignCustomer[]>>
 }
 
 export const CustomersList: React.FC<CustomersListProps> = ({
@@ -43,8 +44,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   setOpenCustomersDrawer,
   openCustomersDrawer,
   parsedCustomerData,
+  setParsedCustomerData
 }) => {
-  const { customersIds, assignedCustomerIds, assignedParsedCustomerIds } =
+  const { customersIds, draftCustomerIds, assignedCustomerIds, } =
     campaignData;
   const {
     columns,
@@ -55,12 +57,14 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     getStatus,
     setPageNo,
     setPageSize,
+    searchAddCustomers,
+    isMappingLoading,
   } = useCustomersList({
     campaignData,
     onChange,
-    assignedCustomerIds,
-    assignedParsedCustomerIds,
     parsedCustomerData,
+    setParsedCustomerData,
+    setOpenCustomersDrawer
   });
 
   React.useEffect(() => {
@@ -214,29 +218,19 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         onClose={() => {
           setOpenCustomersDrawer(false);
         }}
+        
         columns={columns}
         assignedCustomerIds={assignedCustomerIds}
         getStatus={getStatus}
-        customersIds={customersIds}
+        customersIds={draftCustomerIds}
         onChange={onChange}
         customersListResponse={customersListResponse}
         setPageNo={setPageNo}
         pageNo={pageNo}
         pageSize={pageSize}
         setPageSize={setPageSize}
-        ListInputItemOptions={[
-          ListInputItemOptions.divisions,
-          ListInputItemOptions.customerStatus,
-          ListInputItemOptions.onboardingStatus,
-        ]}
-        TreeInputItemOptions={[
-          TreeInputItemOptions.threadRoutes,
-          TreeInputItemOptions.threadSegments,
-        ]}
-        StringInputItemOptions={[
-          StringInputItemOptions.customerCode,
-          StringInputItemOptions.mobileNumber,
-        ]}
+        searchAddCustomers={searchAddCustomers}
+        isMappingLoading={isMappingLoading}
       />
     </div>
   );

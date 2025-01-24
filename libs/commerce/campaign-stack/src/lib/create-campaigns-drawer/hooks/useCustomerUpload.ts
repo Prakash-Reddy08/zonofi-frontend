@@ -24,7 +24,7 @@ interface CustomersUploadHookProps {
   setParsedCustomerData: React.Dispatch<
     React.SetStateAction<CampaignCustomer[]>
   >;
-  setSelectedCampainId: React.Dispatch<React.SetStateAction<string>>;
+  onChangeCampaign: (key: string, val: any) => void;
   onClose: () => void;
 }
 
@@ -183,10 +183,11 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
       campaignCustomersResponse?.data &&
       campaignCustomersResponse?.isSuccess
     ) {
-      props?.setParsedCustomerData(
-        campaignCustomersResponse?.data?.data?.customers ?? []
-      );
-
+      props?.setParsedCustomerData((prevData) => [
+        ...prevData,
+        ...(campaignCustomersResponse?.data?.data?.customers ?? []),
+      ]);
+      setIsFileParsed(false);
       props?.onClose();
     }
   }, [campaignCustomersResponse]);
@@ -194,7 +195,10 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
   useEffect(() => {
     if (uploadCustomerResponse?.data && uploadCustomerResponse?.isSuccess) {
       if (uploadCustomerResponse?.data?.campaign) {
-        props?.setSelectedCampainId(uploadCustomerResponse?.data?.campaign?.id);
+        props?.onChangeCampaign(
+          'selectedCampaignId',
+          uploadCustomerResponse?.data?.campaign?.id
+        );
         fetchCampaignCustomer({
           id: uploadCustomerResponse?.data?.campaign?.id,
           workspaceId: workspace.id,

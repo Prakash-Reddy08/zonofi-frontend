@@ -5,43 +5,40 @@ import _ from 'lodash';
 
 interface CustomerSearchFooterProps {
   selectedIds: string[];
-  setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
-
+  searchAddCustomers: () => void;
+  isMappingLoading: boolean;
 }
 
 export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
   selectedIds,
-  setSelectedIds
+  searchAddCustomers,
+  isMappingLoading
 }) => {
   const isContinueDisabled =
     _.isEmpty(selectedIds);
   return (
-    <div className="campaign-customer-upload-drawer-footer">
+    <div className="search-select-customer-drawer-footer">
       <div style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}>
         <GetString
           text={
-            'Select a column from file and select a column of ZoTok to map the customer data'
+            `${selectedIds?.length} Customers Selected`
           }
           fontColor="#fff"
           fontSize="12px"
-          style={{ ...globalStyles.mT10 }}
         />
       </div>
       <DualButton
         primary={{
-          text: `${'Continue to Map Customers'}`,
+          text: 'Add to Selected List',
           onClick: () => {
-            mapCustomers();
+            searchAddCustomers();
           },
-          disabled: isParseLoading || isContinueDisabled ? true : false,
+          disabled: isMappingLoading || isContinueDisabled ? true : false,
           backgroundColor: isContinueDisabled ? '#999' : '#32A7E8',
           borderRadius: '4px',
           height: '43px',
-          isLoading: isParseLoading,
+          isLoading: isMappingLoading,
           loadingText: 'Mapping Customers...'
-        }}
-        buttonStyles={{
-          ...globalStyles.mT20
         }}
         showArrow={true}
       />

@@ -689,6 +689,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         isVersionTwo: true,
         dontPublishEvent: true,
         docs: '',
+        docType: 'INV',
       });
     } else {
       createInvoice({
@@ -708,6 +709,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         ],
         dontPublishEvent: true,
         docs: '',
+        docType: 'INV',
       });
     }
   };

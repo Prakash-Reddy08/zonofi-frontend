@@ -3,14 +3,26 @@ import React from 'react';
 import { useAllProducts } from '../hooks/use-all-products';
 import { COMMS_SVGS } from '../../../../assets';
 import { getFormattedAmount } from '@zonofi/common';
+import { ProductImage, TableSkeleton } from '@zonofi/shared';
+import { SelectedProduct } from '../hooks/interface';
+import { POLineData } from '@zonofi/seller-rtk-store';
 
-export const ChatActionCreateOrderAllProducts: React.FC<any> = ({
-  handleKeyDown,
-  tableRefs,
-  activeRow,
+interface ChatActionCreateOrderAllProductsProps {
+  getCategoryStyles: any;
+  productsInCart: POLineData[];
+  handleAddToCart: (selectedProduct: SelectedProduct) => void;
+  handleRemoveFromCart: (selectedProduct: SelectedProduct) => void;
+  handleChangeQuantity: (selectedProduct: SelectedProduct) => void;
+}
+
+export const ChatActionCreateOrderAllProducts: React.FC<
+  ChatActionCreateOrderAllProductsProps
+> = ({
   getCategoryStyles,
+  productsInCart,
   handleAddToCart,
   handleRemoveFromCart,
+  handleChangeQuantity,
 }) => {
   const {
     pageNo,
@@ -21,6 +33,14 @@ export const ChatActionCreateOrderAllProducts: React.FC<any> = ({
     setSearchQuery,
     fetchProductsResponse,
   } = useAllProducts();
+
+  if (fetchProductsResponse?.isLoading) {
+    return (
+      <div className="create-order-loading">
+        <TableSkeleton columnCount={5} />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -45,7 +65,6 @@ export const ChatActionCreateOrderAllProducts: React.FC<any> = ({
             },
           }}
         />
-        {/* <span className="dhamakaSale"> <COMMS_SVGS.CampaignSaleIcon /> {campaignName}</span> */}
       </div>
 
       <div style={{ width: '100%', height: '100%', overflow: 'auto' }}>
@@ -58,23 +77,21 @@ export const ChatActionCreateOrderAllProducts: React.FC<any> = ({
                 <th style={{ paddingLeft: 28 }}>Action</th>
               </tr>
             </thead>
-            <tbody onKeyDown={handleKeyDown}>
+            <tbody>
               {fetchProductsResponse?.data?.products?.map((product, index) => {
                 const productVariant = product?.productVariants?.[0];
-                const isAddedToCart = false;
+                const isAddedToCart = productsInCart?.find(
+                  (i) => i?.productVariantId === productVariant?.id
+                );
                 return (
-                  <tr
-                    key={product?.id}
-                    ref={(el) => (tableRefs.current[index] = el)}
-                    tabIndex={0}
-                    onKeyDown={handleKeyDown}
-                    className={activeRow === index ? 'active-row' : ''}
-                  >
+                  <tr key={product?.id} tabIndex={0}>
                     <td>
                       <div className="product-info">
-                        <span className="product-image">
-                          <COMMS_SVGS.ProductImage />
-                        </span>
+                        <ProductImage
+                          productImage={
+                            productVariant?.assets?.[0]?.redirectUrl
+                          }
+                        />
                         <div className="product-content-section">
                           <div className="product-title">
                             {productVariant?.name}
@@ -107,7 +124,15 @@ export const ChatActionCreateOrderAllProducts: React.FC<any> = ({
                     <td className="product-action">
                       {isAddedToCart ? (
                         <button
-                          onClick={() => handleRemoveFromCart(product)}
+                          onClick={() =>
+                            handleRemoveFromCart({
+                              productVariantId:
+                                product?.productVariants?.[0]?.id,
+                              minOrderQty:
+                                product?.productVariants?.[0]?.minOrderQty,
+                              qty: 0,
+                            })
+                          }
                           className="add-to-cart-btn"
                         >
                           Remove
@@ -117,16 +142,19 @@ export const ChatActionCreateOrderAllProducts: React.FC<any> = ({
                         </button>
                       ) : (
                         <button
-                          onClick={() => handleAddToCart(product)}
+                          onClick={() =>
+                            handleAddToCart({
+                              productVariantId:
+                                product?.productVariants?.[0]?.id,
+                              minOrderQty:
+                                product?.productVariants?.[0]?.minOrderQty,
+                            })
+                          }
                           className="add-to-cart-btn"
                         >
                           Add to Cart
                           <span className="carticon">
-                            {activeRow === index ? (
-                              <COMMS_SVGS.Rightarrow />
-                            ) : (
-                              <COMMS_SVGS.RightArrowCart />
-                            )}
+                            <COMMS_SVGS.RightArrowCart />
                           </span>
                         </button>
                       )}
