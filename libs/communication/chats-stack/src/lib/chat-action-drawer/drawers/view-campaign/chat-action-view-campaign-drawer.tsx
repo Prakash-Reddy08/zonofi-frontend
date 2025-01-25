@@ -107,6 +107,9 @@ export const ChatActionViewCampaignDrawer: React.FC<{
   };
 
   const actionToastData = useAppSelector(getActionToastData);
+  function refreshCustomerScreen(): void {
+    setSegmentDrawerType(null);
+  }
 
   const drawerComponent = (mainComponent: any) => {
     return (
@@ -455,6 +458,3 @@ export const ChatActionViewCampaignDrawer: React.FC<{
   }
   return drawerComponent(mainComponent);
 };
-function refreshCustomerScreen(): void {
-  throw new Error('Function not implemented.');
-}

@@ -2,6 +2,7 @@
   display: flex;
   gap: 4px;
   flex-direction: row;
+  margin-bottom: 5px;
 }
 
 .seller-chip-tag {
@@ -14,6 +15,7 @@
   display: flex;
   gap: 2px;
   font-weight: 400 !important;
+  height: 20px;
 }
 
 .seller-more-chip-tags-count {

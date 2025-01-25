@@ -34,6 +34,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
     onPaymentAction,
     savePaymentDetails,
     isUploadDisabled,
+    fieldPaymentModeMapping
   } = useAcceptPayment();
 
   return (
@@ -95,6 +96,8 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
           isFileLoading={isPaymentIsGettingParsing}
           isPaymentIsGettingParsing={isPaymentIsGettingParsing}
           actionDrawer={actionDrawer}
+          //@ts-ignore
+          fieldPaymentModeMapping={fieldPaymentModeMapping}
         />
         <div className="action-footer">
           <div className="action-bar">
@@ -200,7 +203,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                       ...theme.fontConfig.semiBold,
                     }}
                     onClick={() => {
-                      onPaymentAction('reject', 'Reject Payment');
+                      onPaymentAction('confirm', 'Confirm Payment');
                     }}
                     className="action-button comms-font-size-regular"
                   >

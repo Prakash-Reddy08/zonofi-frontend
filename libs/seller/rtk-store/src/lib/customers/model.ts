@@ -431,6 +431,7 @@ export interface CustomerSegment {
   channelId: string;
   channelName: string;
   folderType: string;
+  
 }
 export interface AssignedTeamMember {
   id: string;

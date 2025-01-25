@@ -201,7 +201,7 @@ export const ScheduleCampaignModal = forwardRef(
               >
                 {Strings.SCHEDULE_CAMPAIGN_INTERVAL}
               </Text>
-              
+
               {['Start', 'End'].map((type) => (
                 <View key={type}>
                   <Text
@@ -286,8 +286,12 @@ export const ScheduleCampaignModal = forwardRef(
               visible={modalState.isTimeModalVisible}
               onDismiss={() => toggleTimeModal(false)}
               onConfirm={onConfirmTime}
-              hours={new Date().getHours()}
-              minutes={new Date().getMinutes()}
+              hours={
+                new Date().getMinutes() > 30
+                  ? new Date().getHours() + 1
+                  : new Date().getHours()
+              }
+              minutes={new Date().getMinutes() > 30 ? 0 : 30}
               confirmLabel="apply"
               animationType="slide"
               minutesInterval={30}
