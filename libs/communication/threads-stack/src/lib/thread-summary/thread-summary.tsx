@@ -49,6 +49,7 @@ import { TailSpin } from 'react-loader-spinner';
 import { Avatar } from '@zonofi/chats-web';
 import { CustomerSegmentDrawer } from '@zonofi/seller-design-system';
 import { Chips } from '@zonofi/seller-components';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export const ThreadSummary: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -63,17 +64,16 @@ export const ThreadSummary: React.FC = () => {
     useLazyGetInvoiceListQuery();
   const [fetchPayments, latestPaymentsResponse] =
     useGetCustomerPaymentsMutation();
-
+  const { getChannelDetails } = useGetChannelDetails({});
   const channel = useAppSelector(getCurrentChannel);
 
   const customerSegment = channel?.customerInfo?.customer_segment;
   const updatedChipSegment = customerSegment?.map((each) => ({
     text: each?.channelName,
   }));
- 
 
   const customerRoutes = channel?.customerInfo?.routes;
-  const updatedChipRoute=customerRoutes?.map((each) => ({
+  const updatedChipRoute = customerRoutes?.map((each) => ({
     text: each?.channelName,
   }));
   const channelId = useAppSelector(getCurrentChannelId);
@@ -84,6 +84,10 @@ export const ThreadSummary: React.FC = () => {
     channel?.channelName ?? channel?.customerName ?? '',
     50
   );
+  function refreshCustomerScreen(): void {
+    setSegmentDrawerType(null);
+    getChannelDetails(channel?.id);
+  }
 
   useEffect(() => {
     if (channel?.customerId) {
@@ -312,10 +316,6 @@ export const ThreadSummary: React.FC = () => {
             parseInt(a?.paymentDate?.slice(-3))
       )
       ?.slice(0, 2) ?? [];
-
-  function refreshCustomerScreen(): void {
-    setSegmentDrawerType(null)
-  }
 
   return (
     <div
