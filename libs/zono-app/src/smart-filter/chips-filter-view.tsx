@@ -1,12 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import {
-  ScrollView,
-  View,
-  ViewStyle,
-  StyleProp,
-} from 'react-native';
+import { ScrollView, View, ViewStyle, StyleProp } from 'react-native';
 import { ChipItem, FilterSelectionItemOptions } from '../types';
-import { IconTextChip } from './icon-text-chip';
+import { IconTextChip } from '../common/icon-text-chip';
 import { colors, globalStyles } from '../styles';
 import {
   dispatch,
@@ -20,12 +15,15 @@ import {
   getSelectedMobileFilterIds,
   hasAppliedFilters,
   isListFilterKey,
+  isTreeFilterKey,
   updateFilterItem,
-} from '../smart-filter';
+} from '.';
 import { isEmpty } from 'lodash';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import { InitializeFiltersInput, useFilter } from './use-smart-filter';
+import { useFocusEffect } from '@react-navigation/native';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface ChipsFilterView {
@@ -97,11 +95,31 @@ interface ChipFilterProps {
   containerStyle?: StyleProp<ViewStyle>;
 }
 
+const convertFilterKeyToInput = (
+  filterKey: FilterSelectionItemOptions
+): InitializeFiltersInput => {
+  const input: InitializeFiltersInput = {};
+  if (isListFilterKey(filterKey)) {
+    input.listFilterFields = [filterKey];
+  }
+  return input;
+};
+
 export const ChipFilter: React.FC<ChipFilterProps> = ({
   screen,
   filterKey,
   containerStyle,
 }) => {
+  const { initializeFilters } = useFilter(screen);
+
+  const initializeFilterInput = convertFilterKeyToInput(filterKey);
+
+  useFocusEffect(
+    useCallback(() => {
+      initializeFilters(initializeFilterInput);
+    }, [screen])
+  );
+
   const scrollViewRef = useRef<ScrollView>(null);
 
   const { filters, loading } = useAppSelector(getMobileFilterByScreen(screen));
@@ -114,19 +132,19 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
     if (isListFilterKey(filterKey)) {
       return filters?.listFilter?.[filterKey];
     }
+    if (isTreeFilterKey(filterKey)) {
+      return filters?.treeFilter?.[filterKey];
+    }
   }, [filterKey, filters]);
 
   const items: ChipItem[] = useMemo(() => {
-    if (isListFilterKey(filterKey)) {
-      return (
-        filterInputs?.value?.map(({ id, value }) => ({
-          id,
-          value,
-        })) || []
-      );
-    }
-    return [];
-  }, [filterInputs, filterKey]);
+    return (
+      filterInputs?.value?.map(({ id, value }) => ({
+        id,
+        value,
+      })) || []
+    );
+  }, [filterInputs]);
 
   const selectedIds: string[] = useMemo(() => {
     const selected = getSelectedMobileFilterIds(applied, filterKey);

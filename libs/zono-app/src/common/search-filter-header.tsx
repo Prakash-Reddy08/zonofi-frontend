@@ -13,7 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { FilterSelectionItemOptions } from '../types';
 import { TouchableEvent } from './touchable-event';
-import { ChipFilter } from './chips-filter-view';
+import { ChipFilter } from '../smart-filter';
 import Icon from 'react-native-easy-icon';
 import SearchComponent from './search/search-component';
 import { useCallback } from 'react';

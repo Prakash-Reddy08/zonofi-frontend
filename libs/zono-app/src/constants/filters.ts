@@ -7,6 +7,7 @@ import {
   SortFilterInput,
 } from '@zonofi/seller-rtk-store';
 import Strings from './strings';
+import { TemplateTypeEnum } from '../types';
 
 export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
   [ListFilterKeys.ImportSource]: {
@@ -53,6 +54,34 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       { id: 'DN', value: 'Debit Note', selected: false },
       { id: 'CN', value: 'Credit Note', selected: false },
       { id: 'PYMNT', value: 'Payment Transaction', selected: false },
+    ],
+  },
+  [ListFilterKeys.SchemeType]: {
+    multiSelect: true,
+    value: [
+      { id: 'buy_x_get_y_free', value: 'Free Product', selected: false },
+      { id: 'product_discount', value: 'Offer', selected: false },
+    ],
+  },
+  [ListFilterKeys.TemplateType]: {
+    multiSelect: false,
+    value: [
+      {
+        id: TemplateTypeEnum.ALL,
+        value: TemplateTypeEnum.ALL,
+        selected: true,
+        isDefault: true,
+      },
+      {
+        id: TemplateTypeEnum.ONE_FORM,
+        value: TemplateTypeEnum.ONE_FORM,
+        selected: false,
+      },
+      {
+        id: TemplateTypeEnum.CAROUSAL,
+        value: TemplateTypeEnum.CAROUSAL,
+        selected: false,
+      },
     ],
   },
 };

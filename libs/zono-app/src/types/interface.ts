@@ -385,3 +385,15 @@ export interface SmartFilterRef {
   openFilterModal: () => void;
   setFilterPage: (page: FilterSelectionItemOptions) => void;
 }
+
+export interface ProductsModalRef {
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showImageSearchModal: () => void;
+}
+
+export enum TemplateTypeEnum {
+  ALL = 'All',
+  ONE_FORM = 'One Form',
+  CAROUSAL = 'Carousal',
+}
