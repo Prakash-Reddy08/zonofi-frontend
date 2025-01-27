@@ -47,6 +47,7 @@ const imagePickerConfig = {
 export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
 > = ({ navigation, route }) => {
+  // const campaignId = route?.params?.campaignId || '';
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const template = useAppSelector(getTemplateData);
