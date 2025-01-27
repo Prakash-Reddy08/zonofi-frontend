@@ -594,7 +594,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
         setIsDetailsUpdated && setIsDetailsUpdated(false);
       }
-      if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+      if (createCampaignResponse?.data?.id) {
+
         onChange('selectedCampaignId', createCampaignResponse?.data?.id);
       }
       if (actionType === CampaignActionType.PREVIEW) {

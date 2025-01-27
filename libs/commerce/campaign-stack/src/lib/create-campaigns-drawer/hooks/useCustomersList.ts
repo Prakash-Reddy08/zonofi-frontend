@@ -212,6 +212,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   ]);
 
   const searchAddCustomers = () => {
+    console.log('triggered', campaignData?.selectedCampaignId)
     if (!_.isEmpty(campaignData?.selectedCampaignId)) {
       onAddCustomersToCampaign(
         draftCustomerIds ?? [],
