@@ -3,44 +3,40 @@ import { ActivityIndicator, RefreshControl, StatusBar } from 'react-native';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
 import { colors, globalStyles } from '../styles';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import {
   Scheme,
   clearAppliedFilter,
   dispatch,
-  getActivePoOrderFiles,
   getSelectedPrincipalAccount,
   store,
-  useAppSelector,
   useGetAllSchemesMutation,
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
-import { useFocusEffect } from '@react-navigation/native';
+import {
+  RouteProp,
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { SVGS } from '../assets';
-import { ImportSourceEnum } from '../types';
-import { ViewCart } from '../common/bottom-view-cart-card';
-import { getFormattedAmount } from '@zonofi/common';
 import { useGetSchemesList } from '../hooks';
 import { FlashList } from '@shopify/flash-list/src';
+import { QuickLinksStackParamList } from '../navigation';
 
 interface SchemesViewProps {
-  navigation: any;
-  route?: any;
   absoluteHeaderHeight?: number;
 }
 
 export const SchemesView: React.FC<SchemesViewProps> = ({
-  navigation,
-  route,
   absoluteHeaderHeight,
 }) => {
+  const navigation = useNavigation();
+  const route =
+    useRoute<RouteProp<QuickLinksStackParamList, 'ProductsScreen'>>();
+
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -59,27 +55,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     store.getState()
   );
 
-  const cartData = useAppSelector(getActivePoOrderFiles)?.filter(
-    (file) => file.importSource === ImportSourceEnum.MANUAL
-  );
-
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-
-  const totalSkuCounts = cartData?.reduce(
-    (curSkuCount, order) => curSkuCount + (order?.lines?.length || 0),
-    0
-  );
-
-  const totalOrderValue = cartData?.reduce(
-    (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
-    0
-  );
-
-  const navigateToCart = () => {
-    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-      screen: ZONOAPPROUTES.CART_SCREEN,
-    });
-  };
 
   useGetSchemesList({
     fetchSchemes,
@@ -155,15 +131,6 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     }, [])
   );
 
-  const getSchemeSavings = () => {
-    let schemeSavings = 0;
-    cartData?.[0]?.lines?.map(
-      (i) =>
-        (schemeSavings += Number(i?.linePrice) - Number(i?.discountedLinePrice))
-    );
-    return schemeSavings;
-  };
-
   return config.loading ? (
     <ListShimmerLoader
       height={ACTUAL_HEIGHT * 0.2}
@@ -177,10 +144,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
         style={[globalStyles.mH12]}
         estimatedItemSize={100}
         contentContainerStyle={{
-          paddingBottom:
-            totalSkuCounts > 0
-              ? globalStyles.pB70.paddingBottom
-              : globalStyles.pB20.paddingBottom,
+          paddingBottom: globalStyles.pB20.paddingBottom,
           paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
           backgroundColor: colors['lightTheme'].background,
         }}
@@ -189,6 +153,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
           <SchemesInfoCard
             route={route}
             onPress={(id) => {
+              // @ts-ignore
               navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
                 screen: ZONOAPPROUTES.SCHEME_DETAILS_SCREEN,
                 params: {
@@ -217,24 +182,6 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       />
-      {totalSkuCounts > 0 && (
-        <ViewCart
-          totalSkuCounts={totalSkuCounts}
-          totalOrderValue={totalOrderValue.toFixed(2)}
-          onPress={navigateToCart}
-          schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
-          disabled={totalSkuCounts === 0}
-          buttonText={Strings.VIEW_CART}
-          gradientColors={Object.values(
-            colors['lightTheme'].shadowGreenGradient
-          )}
-          gradientStyles={[
-            {
-              bottom: 2,
-            },
-          ]}
-        />
-      )}
     </>
   );
 };

@@ -4,6 +4,8 @@ import {
   ProductsModalGroup,
   ProductsModalRef,
   QuickLinksStackNavProps,
+  useGetCartData,
+  ViewCart,
 } from '@zonofi/zono-app';
 import {
   ProductsView,
@@ -29,6 +31,7 @@ import {
   ListFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
+import { View } from 'react-native';
 
 export const ProductsScreen: React.FC<
   QuickLinksStackNavProps<'ProductsScreen'>
@@ -40,9 +43,7 @@ export const ProductsScreen: React.FC<
   const FirstRoute = () => {
     return <ProductsView shimmerHeight={ACTUAL_HEIGHT * 0.15} />;
   };
-  const SecondRoute = () => (
-    <SchemesView route={route} navigation={navigation} />
-  );
+  const SecondRoute = () => <SchemesView />;
 
   const handlePresentModalPress = React.useCallback(() => {
     ref.current?.showFilterModal();
@@ -107,6 +108,15 @@ export const ProductsScreen: React.FC<
     }, [])
   );
 
+  const { totalOrderValue, schemeSavings, totalSkuCounts } = useGetCartData();
+
+  const navigateToCart = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+      screen: ZONOAPPROUTES.CART_SCREEN,
+    });
+  };
+
   return (
     <React.Fragment>
       <TabView
@@ -146,6 +156,20 @@ export const ProductsScreen: React.FC<
           showHeader: true,
         }}
       />
+      {totalSkuCounts > 0 && (
+        <>
+          <ViewCart
+            totalSkuCounts={totalSkuCounts}
+            totalOrderValue={totalOrderValue}
+            schemeSavings={schemeSavings}
+            onPress={navigateToCart}
+            disabled={totalSkuCounts === 0}
+            buttonText={Strings.VIEW_CART}
+            gradientStyles={[{ bottom: 2 }]}
+          />
+          <View style={{ height: 70 }} />
+        </>
+      )}
       <ProductsModalGroup ref={ref} />
     </React.Fragment>
   );

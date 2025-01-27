@@ -1302,6 +1302,9 @@ export const globalStyles = StyleSheet.create({
   posAbsolute: {
     position: 'absolute',
   },
+  posRelative: {
+    position: 'relative',
+  },
   posTopMinus2: {
     top: -2,
   },

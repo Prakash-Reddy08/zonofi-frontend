@@ -2,20 +2,17 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   CatalogueView,
   ProductVariants,
   clearAppliedFilter,
   dispatch,
-  getActivePoOrderFiles,
   getCatalogConfig,
-  getCategoriesList,
   getSelectedPrincipalAccount,
   store,
   updateAllSelectedItem,
-  updateCategoriesChipList,
   useAppSelector,
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
@@ -30,8 +27,6 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import { StatusBar } from 'react-native';
-import { ViewCart } from '../common/bottom-view-cart-card';
-import { getFormattedAmount } from '@zonofi/common';
 import { useGetProductsList } from '../hooks';
 import { QuickLinksStackParamList } from '../navigation';
 
@@ -79,40 +74,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
 
-  const cartData = useAppSelector(getActivePoOrderFiles);
-
-  const CategoryList = useAppSelector(getCategoriesList);
-  const totalSkuCounts = cartData?.reduce(
-    (curSkuCount, order) => curSkuCount + (order?.lines?.length || 0),
-    0
-  );
-
-  const totalOrderValue = cartData?.reduce(
-    (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
-    0
-  );
-
   const { productsResponse } = useGetProductsList({
     pageNo: pageNo,
     resetPageNo: resetPageNo,
     screen: screen,
   });
-
-  const navigateToCart = () => {
-    // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
-      screen: ZONOAPPROUTES.CART_SCREEN,
-    });
-  };
-
-  const getSchemeSavings = () => {
-    let schemeSavings = 0;
-    cartData?.[0]?.lines?.map(
-      (i) =>
-        (schemeSavings += Number(i?.linePrice) - Number(i?.discountedLinePrice))
-    );
-    return schemeSavings;
-  };
 
   const getCartList = () => {
     if (
@@ -228,8 +194,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           paddingBottom:
             paddingbottom !== undefined
               ? paddingbottom
-              : totalSkuCounts > 0
-              ? globalStyles.pB70.paddingBottom
               : globalStyles.pB20.paddingBottom,
           backgroundColor: colors['lightTheme'].background,
         }}
@@ -250,25 +214,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       />
-
-      {totalSkuCounts > 0 && (
-        <ViewCart
-          totalSkuCounts={totalSkuCounts}
-          totalOrderValue={totalOrderValue?.toFixed(2)}
-          schemeSavings={getFormattedAmount(getSchemeSavings()) ?? '0'}
-          onPress={navigateToCart}
-          disabled={totalSkuCounts === 0}
-          buttonText={Strings.VIEW_CART}
-          gradientColors={Object.values(
-            colors['lightTheme'].shadowGreenGradient
-          )}
-          gradientStyles={[
-            {
-              bottom: 2,
-            },
-          ]}
-        />
-      )}
     </>
   );
 };
