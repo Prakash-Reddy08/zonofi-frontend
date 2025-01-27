@@ -20,4 +20,4 @@ export * from './threads';
 export * from './cancel-order';
 export * from './success-order';
 export * from './products';
-export * from './orderd-details';
+export * from './order-details';
