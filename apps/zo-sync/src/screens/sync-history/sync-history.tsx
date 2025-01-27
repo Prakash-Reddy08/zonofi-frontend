@@ -269,13 +269,7 @@ export const Synchistory: React.FC = () => {
 
       <div className="history_list_sec">
         <div className="heading">
-          <div
-            style={{
-              display: 'flex',
-              gap: '16px',
-              alignItems: 'center',
-            }}
-          >
+          <div className="sync-history-container">
             <div className="left">
               <p>Sync History</p>
             </div>
