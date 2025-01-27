@@ -130,14 +130,13 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                     : 'Save & Schedule'
                   : 'Publish Now',
               onClick: () => {
-                if (currentStep === 'Preview') {
-                  if (_.isEmpty(campaignData.startDate)) {
-                    onChange('publishNow', true);
-                    onClickPublish(true);
-                  } else {
-                    onChange('publishNow', false);
-                    onClickPublish(false);
-                  }
+                if (currentStep === 'Details' || currentStep === 'Products') {
+                  onClickPublish(false);
+                  onClick();
+                } else if (currentStep === 'Preview') {
+                  onClickPublish(
+                    _.isEmpty(campaignData.startDate) ? true : false
+                  );
                 } else {
                   onClick();
                 }
