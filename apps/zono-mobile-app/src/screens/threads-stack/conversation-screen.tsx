@@ -259,6 +259,12 @@ export const ConversationScreen: React.FC<
           },
         });
         break;
+      case ChatActionType.CREATE_DISPATCH_NOTES:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.UPLOAD_DISPATCH_SCREEN,
+        });
+        break;
       default:
         break;
     }

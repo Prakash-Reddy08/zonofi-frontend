@@ -119,12 +119,11 @@ export const useGetChatActions = (
       hideInWeb: false,
     },
     dispatch: {
-      title: 'Upload Dispatch Note',
+      title: isWeb() ? 'Upload Dispatch Note' : 'Upload Dispatch',
       icon: 'Dispatch',
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
       color: colors.veryPaleOrange,
       disabled: isMember,
-      hideInMobile: true,
     },
     uploadInvoice: {
       title: 'Upload Invoice',
