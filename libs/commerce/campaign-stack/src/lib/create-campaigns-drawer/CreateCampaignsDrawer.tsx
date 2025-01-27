@@ -24,7 +24,6 @@ import {
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
 import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
-import { SearchSelectCustomersDrawer } from './views/search-select-customers-drawer'; 
 
 interface CreateCampaignDrawerProps {
   open: boolean;
@@ -45,7 +44,9 @@ export interface CampaignDataProps {
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
   assignedParsedCustomerIds?: string[];
+  selectedCampaignId?: string;
   customersIds?: string[];
+  draftCustomerIds?: string[];
   uri?: string;
   imageUri?: string;
   fileError?: boolean;
@@ -113,11 +114,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setSelectedTemplate,
     openCustomerUploadDrawer,
     setOpenCustomerUploadDrawer,
-    openCustomersDrawer, 
+    openCustomersDrawer,
     setOpenCustomersDrawer,
     setParsedCustomerData,
     parsedCustomerData,
-    setSelectedCampainId
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -175,6 +175,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 openUploadModal={openUploadModal}
                 openFileSelector={openFileSelector}
                 uploadedFileDetails={uploadedFileDetails}
+                openCustomerUploadDrawer={openCustomerUploadDrawer}
                 cancelUpload={cancelUpload}
                 fileSize={fileSize}
                 error={error}
@@ -183,6 +184,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 setOpenCustomersDrawer={setOpenCustomersDrawer}
                 openCustomersDrawer={openCustomersDrawer}
                 parsedCustomerData={parsedCustomerData}
+                setParsedCustomerData={setParsedCustomerData}
               />
               <CampaignFooter
                 campaignData={campaignData}
@@ -344,8 +346,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         }}
         campaignData={campaignData}
         setActionType={setActionType}
-        setParsedCustomerData={setParsedCustomerData}
-        setSelectedCampainId={setSelectedCampainId}
+        parsedCustomerData={parsedCustomerData}
+        onChangeCampaign={onChange}
       />
     </>
   );

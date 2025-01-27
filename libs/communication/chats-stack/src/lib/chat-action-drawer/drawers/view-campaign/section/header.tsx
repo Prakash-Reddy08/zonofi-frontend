@@ -57,7 +57,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   const customerIdObj = [{ id: channel?.customerId }];
 
   function refreshCustomerScreen(): void {
-    throw new Error('Function not implemented.');
+    setSegmentDrawerType(null);
   }
 
   return (

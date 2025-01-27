@@ -46,6 +46,8 @@ export interface fileData {
 
 const campaignInitialState: CampaignDataProps = {
   customersIds: [],
+  selectedCampaignId: '',
+  draftCustomerIds: [],
   productsIds: [],
   assignedCustomerIds: [],
   assignedProductIds: [],
@@ -105,7 +107,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     type: '',
     data: '',
   });
-  const [selectedCampaignId, setSelectedCampainId] = useState<string>('');
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
   const [fetchCampaignProduct, campaignProductsResponse] =
@@ -116,10 +117,9 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     useState<boolean>(false);
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
-  const [parsedCustomerData, setParsedCustomerData] = useState<CampaignCustomer[]>([]);
-  
-
-
+  const [parsedCustomerData, setParsedCustomerData] = useState<
+    CampaignCustomer[]
+  >([]);
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
@@ -412,6 +412,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         endDate: '',
         startTime: '',
         endTime: '',
+        selectedCampaignId: '',
       });
     }
   }, [selectedTemplate]);
@@ -425,7 +426,15 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         campaignCustomersResponse?.data?.data?.customers?.map(
           (x) => x?.inviteId
         );
-      setCampaignData({ ...campaignData, assignedCustomerIds });
+      const assignedParsedCustomerIds =
+        campaignCustomersResponse?.data?.data?.customers?.map(
+          (x) => x?.inviteId
+        );
+      setCampaignData({
+        ...campaignData,
+        assignedCustomerIds,
+        assignedParsedCustomerIds,
+      });
     }
   }, [campaignCustomersResponse]);
 
@@ -537,9 +546,12 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
     if (
       !(actionType === CampaignActionType.CREATE_CAMPAIGN) ||
-      !_.isEmpty(selectedCampaignId)
+      !_.isEmpty(campaignData?.selectedCampaignId)
     ) {
-      formData.append('id', campaignId || selectedCampaignId);
+      formData.append(
+        'id',
+        campaignId || campaignData?.selectedCampaignId || ''
+      );
     }
 
     if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
@@ -586,6 +598,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         setIsDetailsUpdated && setIsDetailsUpdated(false);
       }
       if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+        onChange('selectedCampaignId','')
         setSuccessModal(true);
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
@@ -637,6 +650,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
           })
         );
       }
+      onChange('selectedCampaignId','')
       cancelUpload();
     }
   }, [createCampaignResponse]);
@@ -697,8 +711,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setOpenCustomerUploadDrawer,
     openCustomersDrawer,
     setOpenCustomersDrawer,
-    parsedCustomerData, 
+    parsedCustomerData,
     setParsedCustomerData,
-    setSelectedCampainId,
   };
 };

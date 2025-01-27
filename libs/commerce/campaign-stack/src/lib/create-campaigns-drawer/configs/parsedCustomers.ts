@@ -12,5 +12,10 @@ export const parsedCustomersList: Record<any, ColumnConfig> = {
   },
   routes: {
     name: 'routes',
-  }
+  },
+  action: {
+    name: '',
+    alignment: 'flex-end',
+    isComponent: true
+  },
 };
