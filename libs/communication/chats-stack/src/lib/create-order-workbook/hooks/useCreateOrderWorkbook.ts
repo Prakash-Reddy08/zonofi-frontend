@@ -1,4 +1,4 @@
-import { MutableRefObject, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   POLineData,
   Product,
@@ -9,7 +9,6 @@ import {
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined } from 'lodash';
-import { useCart } from '@zonofi/seller-utilities';
 import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
 
@@ -205,7 +204,7 @@ export const useCreateOrderWorkbook = ({
     }
   };
 
-  const dropdownKeyboardHandler = (e: KeyboardEvent) => {
+  const mainWindowKeyboardHandler = (e: KeyboardEvent) => {
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (activeProductItem === 0) {
@@ -256,8 +255,40 @@ export const useCreateOrderWorkbook = ({
         }
       }
     } else if (e.key === 'Escape') {
+      e.preventDefault();
       setShowDropdown(false);
       setActiveProductItem(-1);
+    } else if (e.shiftKey && e.key === 'Tab') {
+      e.preventDefault();
+      console.log('shift tab pressed');
+      if (activeCell === 4) {
+        setActiveCell(1);
+      } else {
+        if (activeRow === 0) {
+          return;
+        }
+        const nextIndex = activeRow - 1;
+        setActiveRow(nextIndex);
+        setActiveCell(4);
+      }
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      console.log('tab pressed main');
+      console.log('activeCell: ', activeCell);
+      console.log('activeRow: ', activeRow);
+      if (activeCell === 4) {
+        setActiveCell(1);
+        if (activeRow === dataRows?.length - 1) {
+          return;
+        } else {
+          let nextIndex = activeRow + 1;
+          setActiveRow(nextIndex);
+        }
+      } else {
+        if (dataRows?.[activeRow]?.productVariantId) {
+          setActiveCell(4);
+        }
+      }
     }
   };
 
@@ -394,11 +425,11 @@ export const useCreateOrderWorkbook = ({
   }, [editOrderResponse]);
 
   useEffect(() => {
-    document.addEventListener('keydown', dropdownKeyboardHandler);
+    document.addEventListener('keydown', mainWindowKeyboardHandler);
     return () => {
-      document.removeEventListener('keydown', dropdownKeyboardHandler);
+      document.removeEventListener('keydown', mainWindowKeyboardHandler);
     };
-  }, [activeProductItem]);
+  }, [activeProductItem, activeCell, activeRow]);
 
   useEffect(() => {
     if (cartAPIResponse?.isSuccess) {
