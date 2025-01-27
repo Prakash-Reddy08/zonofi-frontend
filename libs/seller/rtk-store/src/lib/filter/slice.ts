@@ -630,9 +630,12 @@ export const filtersSlice = createSlice({
         state.appliedMobileFilters[screen] = {
           ...state.appliedMobileFilters[screen],
           sortFilter: defaultSort,
-          dateRange: defaultDateRange
-            ? { ...defaultDateRange, isDefault: true }
-            : undefined,
+        };
+      }
+      if (defaultDateRange) {
+        state.appliedMobileFilters[screen] = {
+          ...state.appliedMobileFilters[screen],
+          dateRange: { ...defaultDateRange, isDefault: true },
         };
       }
     },

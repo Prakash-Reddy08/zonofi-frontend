@@ -98,6 +98,8 @@ interface ChipFilterProps {
   screen: MobileSiftScreen;
   filterKey: FilterSelectionItemOptions;
   containerStyle?: StyleProp<ViewStyle>;
+  hideUnselectedFilters?: boolean;
+  openFilters?: (filter: FilterSelectionItemOptions) => void;
 }
 
 const convertFilterKeyToInput = (
@@ -114,6 +116,8 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
   screen,
   filterKey,
   containerStyle,
+  hideUnselectedFilters = false,
+  openFilters,
 }) => {
   const { initializeFilters } = useFilter(screen);
 
@@ -167,70 +171,70 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
     return selected;
   }, [applied, filterInputs, filterKey]);
 
+  const isShowChipFilters = React.useMemo(
+    () => hideUnselectedFilters && !isAnyAppliedFilterActive,
+    [hideUnselectedFilters, isAnyAppliedFilterActive]
+  );
+
   const onPress = useCallback(
     (item: ChipItem) => {
-      if (filterInputs) {
-        let updatedItems = [...filterInputs.value];
-        updatedItems = updatedItems.map((element) => ({
-          ...element,
-          selected: element.id === item.id,
-        }));
-        updateFilterItem(screen, filters, filterKey, {
-          ...filterInputs,
-          value: updatedItems,
-        });
+      if (isShowChipFilters) {
+        if (filterInputs) {
+          let updatedItems = [...filterInputs.value];
+          updatedItems = updatedItems.map((element) => ({
+            ...element,
+            selected: element.id === item.id,
+          }));
+          updateFilterItem(screen, filters, filterKey, {
+            ...filterInputs,
+            value: updatedItems,
+          });
+        }
+        dispatch(updateMobileAppliedFiltersByScreen({ screen }));
+      } else if (openFilters) {
+        openFilters(filterKey);
       }
-      dispatch(updateMobileAppliedFiltersByScreen({ screen }));
     },
-    [filterInputs, filterKey, filters, screen]
+    [filterInputs, filterKey, filters, isShowChipFilters, openFilters, screen]
   );
 
   const isSelected = useCallback(
-    (item: ChipItem) =>
-      Array.isArray(item.id)
-        ? item.id.some((id) => selectedIds.includes(id))
-        : selectedIds.includes(item.id),
+    (item: ChipItem) => selectedIds.includes(item.id),
     [selectedIds]
-  );
-  const isShowChipFilters = React.useMemo(
-    () => !isAnyAppliedFilterActive || !!selectedIds.length,
-    [isAnyAppliedFilterActive, selectedIds.length]
   );
 
   return loading ? (
     <ChipFilterLoader />
   ) : (
-    isShowChipFilters && (
-      <View
-        style={[
-          { backgroundColor: colors['lightTheme'].background },
-          globalStyles.pH12,
-          globalStyles.pV10,
-          globalStyles.pT12,
-          containerStyle,
-        ]}
+    <View
+      style={[
+        { backgroundColor: colors['lightTheme'].background },
+        globalStyles.pH12,
+        globalStyles.pV10,
+        globalStyles.pT12,
+        containerStyle,
+      ]}
+    >
+      <ScrollView
+        ref={scrollViewRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={[globalStyles.flexRowAlCenter]}
       >
-        <ScrollView
-          ref={scrollViewRef}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[globalStyles.flexRowAlCenter]}
-        >
-          {items
-            .filter((item) => !isAnyAppliedFilterActive || isSelected(item))
-            .map((item) => (
-              <IconTextChip
-                key={item.value}
-                item={item}
-                isSelected={isSelected(item)}
-                containerStyle={[globalStyles.mH4]}
-                onPress={onPress}
-                filterKey={isAnyAppliedFilterActive ? filterKey : undefined}
-              />
-            ))}
-        </ScrollView>
-      </View>
-    )
+        {items
+          .filter((item) => isShowChipFilters || isSelected(item))
+          .map((item) => (
+            <IconTextChip
+              key={item.value}
+              item={item}
+              isSelected={isSelected(item)}
+              containerStyle={[globalStyles.mH4]}
+              onPress={onPress}
+              filterKey={!isShowChipFilters ? filterKey : undefined}
+            />
+          ))}
+      </ScrollView>
+    </View>
   );
 };
 

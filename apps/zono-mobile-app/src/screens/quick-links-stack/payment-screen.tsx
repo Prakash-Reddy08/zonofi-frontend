@@ -38,7 +38,6 @@ export const PaymentScreen: React.FC<
   );
 
   const openAppliedFilter = (filter: FilterSelectionItemOptions) => {
-    filterModalRef?.current?.openFilterModal();
     filterModalRef?.current?.setFilterPage(filter);
   };
 

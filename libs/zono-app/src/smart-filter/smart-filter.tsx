@@ -129,7 +129,10 @@ export const SmartFilter = forwardRef(
 
     useImperativeHandle(ref, () => ({
       openFilterModal: () => modalRef?.current?.present(),
-      setFilterPage: (page: FilterSelectionItemOptions) => setFilterPage(page),
+      setFilterPage: (page: FilterSelectionItemOptions) => {
+        modalRef?.current?.present();
+        setFilterPage(page);
+      },
     }));
 
     return (

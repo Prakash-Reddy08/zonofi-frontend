@@ -5,6 +5,7 @@ import {
   MobileSiftScreen,
   SortDirection,
   SortFilterInput,
+  TreeFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import Strings from './strings';
 import { FilterSelectionItemOptions, TemplateTypeEnum } from '../types';
@@ -136,6 +137,9 @@ enum SortFilterKeys {
   AmountPaid = 'By Amount Paid',
   TransactionDate = 'By Transation Date',
   Amount = 'By Amount',
+  Pts = 'By Pts',
+  Discount = 'By Discount',
+  FreeQuantity = 'By Free Quantity',
 }
 
 const DisplaySortDate: Record<SortDirection, string> = {
@@ -215,6 +219,30 @@ export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =
         selected: false,
       },
     },
+    [MobileSiftScreen.SCHEMES]: {
+      [SortFilterKeys.Pts]: {
+        field: 'ProductPrice',
+        display: DisplaySortValue,
+        selected: false,
+      },
+      [SortFilterKeys.Discount]: {
+        field: 'discount',
+        display: DisplaySortValue,
+        selected: false,
+      },
+      [SortFilterKeys.FreeQuantity]: {
+        field: 'freeQty',
+        display: DisplaySortValue,
+        selected: false,
+      },
+    },
+    [MobileSiftScreen.PRODUCTS]: {
+      [SortFilterKeys.Pts]: {
+        field: 'price',
+        display: DisplaySortValue,
+        selected: false,
+      },
+    },
   };
 
 export enum DateRangeKeys {
@@ -267,11 +295,13 @@ export const DATE_RANGE_FILTER_STATES: Record<DateRangeKeys, DateRangeItem> = {
 };
 
 export const CHIP_FILTER_MAP: Partial<
-  Record<MobileSiftScreen, ListFilterKeys>
+  Record<MobileSiftScreen, FilterSelectionItemOptions>
 > = {
   [MobileSiftScreen.ORDERS]: ListFilterKeys.OrderStatus,
   [MobileSiftScreen.INVOICES]: ListFilterKeys.InvoiceStatus,
   [MobileSiftScreen.PAYMENTS]: ListFilterKeys.PaymentStatus,
+  [MobileSiftScreen.PRODUCTS]: TreeFilterKeys.Categories,
+  [MobileSiftScreen.SCHEMES]: ListFilterKeys.SchemeStatus,
 };
 
 export const TAB_TO_SIFT_SCREEN_MAP: Partial<Record<string, MobileSiftScreen>> =
@@ -279,6 +309,8 @@ export const TAB_TO_SIFT_SCREEN_MAP: Partial<Record<string, MobileSiftScreen>> =
     [Strings.ORDERS]: MobileSiftScreen.ORDERS,
     [Strings.INVOICES]: MobileSiftScreen.INVOICES,
     [Strings.PAYMENTS]: MobileSiftScreen.PAYMENTS,
+    [Strings.PRODUCTS]: MobileSiftScreen.PRODUCTS,
+    [Strings.SCHEMES]: MobileSiftScreen.SCHEMES,
   };
 
 export const DEFAULT_DATE_RANGE_MAP: Partial<

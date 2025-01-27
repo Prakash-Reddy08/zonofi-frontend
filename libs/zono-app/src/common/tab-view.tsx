@@ -50,9 +50,6 @@ interface TabViewProps {
     tabContainerStyle?: StyleProp<ViewStyle>;
     tabItemInternalPadding?: number;
     internalItemPaddingHorizontal?: number;
-    appliedFilterComponent?: () => React.ReactNode;
-    categoryComponent?: () => React.ReactNode;
-    SchemeFilterComponent?: () => React.ReactNode;
     handlePresentModalPress?: () => void;
     handlePresentSearchModalPress?: () => void;
     onCalendarClick?: (() => void) | false;
@@ -133,18 +130,6 @@ export const TabView: React.FC<TabViewProps> = ({
       screen: ZONOAPPROUTES.CART_SCREEN,
     });
   };
-
-  const AppliedFilterComponent = React.memo(() =>
-    tabBarConfig?.appliedFilterComponent?.()
-  );
-
-  const CategoryFilterComponent = React.memo(() =>
-    tabBarConfig?.categoryComponent?.()
-  );
-
-  const SchemeFilterComponent = React.memo(() =>
-    tabBarConfig?.SchemeFilterComponent?.()
-  );
 
   React.useLayoutEffect(() => {
     if (!isUndefined(initialPagePosition)) {
@@ -258,11 +243,7 @@ export const TabView: React.FC<TabViewProps> = ({
                     : false
                 }
                 openFilters={tabBarConfig?.handleAppliedFilterPress}
-                screen={
-                  TAB_TO_SIFT_SCREEN_MAP[
-                    SceneList[activeTabIndex].title
-                  ] as MobileSiftScreen
-                }
+                screen={topHeaderProps.filterScreen as MobileSiftScreen}
                 chipfilterKey={
                   CHIP_FILTER_MAP[
                     TAB_TO_SIFT_SCREEN_MAP[
@@ -270,16 +251,8 @@ export const TabView: React.FC<TabViewProps> = ({
                     ] as MobileSiftScreen
                   ] as ListFilterKeys
                 }
+                handleSearch={tabBarConfig?.handlePresentSearchModalPress}
               />
-            ) : (
-              <AppliedFilterComponent />
-            )}
-            {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN ? (
-              activeTabIndex === 0 ? (
-                <CategoryFilterComponent />
-              ) : (
-                <SchemeFilterComponent />
-              )
             ) : null}
           </View>
         </View>

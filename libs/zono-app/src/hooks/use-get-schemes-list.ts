@@ -1,158 +1,140 @@
 import {
-  FetchSchemesParams,
-  FetchSchemesSearchParams,
   getSelectedPrincipalAccount,
   useAppSelector,
   getMobileAppliedFilterByScreen,
   MobileSiftScreen,
   getWorkspaceId,
-  useGetLoggedInUserType,
   Scheme,
   ListFilterKeys,
+  useGetAllSchemesMutation,
+  SchemesRequest,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getSelectedMobileFilterIds } from '../smart-filter';
+import { usePagination } from '../helpers';
+import { isEmpty, isUndefined } from 'lodash';
 
-interface useGetSchemesListProps {
-  fetchSchemes: (
-    options: FetchSchemesParams | FetchSchemesSearchParams
-  ) => void;
-  fetchSchemesResponse: any;
-  pageNo: number;
-  resetPageNo: () => void;
-  searchKey?: string;
-  isSearchPaginated?: boolean;
-}
-export const useGetSchemesList = ({
-  fetchSchemes,
-  fetchSchemesResponse,
-  pageNo,
-  resetPageNo,
-  searchKey = '',
-  isSearchPaginated = false,
-}: useGetSchemesListProps) => {
+export const useGetSchemesList = ({ searchKey }: { searchKey?: string }) => {
+  const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const appliedFilters =
-    useAppSelector(getMobileAppliedFilterByScreen(MobileSiftScreen.SCHEMES)) ||
-    {};
   const workspaceId = useAppSelector(getWorkspaceId);
-  const loggedInUserType = useGetLoggedInUserType();
-  const isSalesOrPrincipal = loggedInUserType !== 'distributor';
-  const selectedSortField = appliedFilters?.sortFilter;
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.SCHEMES)
+  );
   const pageSize = 20;
-  const [schemesData, setSchemesData] = useState<Scheme[]>([]);
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+  const [schemesList, setSchemesList] = useState<Scheme[]>([]);
 
-  const getData = (
-    filter: {
-      promotionType: string;
-      status: string;
-    },
-    divisionFilter: string[],
-    cfaFilter: string[],
-    startDate?: Date,
-    endDate?: Date
-  ) => {
-    if (selectedSortField?.field === 'freeQty') {
-      filter.promotionType = 'buy_x_get_y_free';
-    } else if (selectedSortField?.field === 'discount') {
-      filter.promotionType = 'product_discount';
-    }
-    fetchSchemes({
-      principalWorkspaceId: isSalesOrPrincipal
-        ? workspaceId
-        : selectedPrincipal?.principalWorkspaceId || '',
-      params: {
-        customerId: selectedPrincipal?.inviteId || '',
-        pageNo: pageNo,
-        pageSize: pageSize || 0,
-        skuCode: '',
-        sortDirection: selectedSortField?.field
-          ? selectedSortField?.direction
-          : '',
-        sortBy: selectedSortField?.field || '',
-        startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
-        endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
-        dispatchFilters:
-          Object.keys(appliedFilters)?.length === 0 ? true : false,
-        body: {
-          cfaFilter: cfaFilter,
-          divisionFilter: divisionFilter,
-        },
-        ...filter,
-      },
-    });
-  };
-
-  const getSelectedIds = (key: ListFilterKeys): string[] => {
-    const values = getSelectedMobileFilterIds(appliedFilters, key);
-    return values;
-  };
-
-  const applySchemeFilters = () => {
-    const { dateRange } = appliedFilters || {};
-    const startDate = dateRange
-      ? dateRange?.startDate
-      : moment().subtract(30, 'days').toDate();
-    const endDate = dateRange ? dateRange?.endDate : moment().toDate();
-
-    const selectedDivisions = getSelectedIds(ListFilterKeys.Divisions);
-    const selectedCFAs = getSelectedIds(ListFilterKeys.Cfa);
-    const selectedStatus = getSelectedIds(ListFilterKeys.SchemeStatus)[0];
-    const selectedSchemeType = getSelectedIds(ListFilterKeys.SchemeType)[0];
-
-    const filterResult = {
-      status: selectedStatus,
-      promotionType: selectedSchemeType,
-    };
-
-    getData(
-      filterResult,
-      selectedDivisions,
-      selectedCFAs || [],
-      startDate,
-      endDate
+  const payload: SchemesRequest = useMemo(() => {
+    const { sortFilter, dateRange } = appliedFilters || {};
+    const promotionType =
+      sortFilter?.field === 'freeQty'
+        ? 'buy_x_get_y_free'
+        : sortFilter?.field === 'discount'
+        ? 'product_discount'
+        : '';
+    const cfaFilter = getSelectedMobileFilterIds(
+      appliedFilters,
+      ListFilterKeys.Cfa
     );
-  };
+    const divisionFilter = getSelectedMobileFilterIds(
+      appliedFilters,
+      ListFilterKeys.Divisions
+    );
+    const status = getSelectedMobileFilterIds(
+      appliedFilters,
+      ListFilterKeys.SchemeStatus
+    )[0];
+    const dispatchFilters = [
+      promotionType,
+      cfaFilter,
+      divisionFilter,
+      status,
+    ].every((x) => isUndefined(x) || isEmpty(x));
 
-  const getSearchedSchemes = (searchKey: string) => {
+    if (searchKey) {
+      return { pageNo, pageSize, searchKey };
+    } else {
+      return {
+        pageNo,
+        pageSize,
+        skuCode: '',
+        sortDirection: sortFilter?.direction || '',
+        sortBy: sortFilter?.field || '',
+        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+        dispatchFilters: dispatchFilters,
+        body: {
+          cfaFilter,
+          divisionFilter,
+        },
+        promotionType,
+        status,
+        includeCFA: true,
+      };
+    }
+  }, [pageNo, searchKey, JSON.stringify(appliedFilters)]);
+
+  useEffect(() => {
     fetchSchemes({
       principalWorkspaceId:
-        selectedPrincipal?.principalWorkspaceId || workspaceId,
-      params: {
-        pageNo: pageNo,
-        pageSize: 20,
-        searchKey: searchKey || '',
-      },
+        selectedPrincipal?.principalWorkspaceId || workspaceId || '',
+      params: payload,
     });
-  };
+  }, [payload, selectedPrincipal?.principalWorkspaceId, workspaceId]);
+
+  useEffect(() => {
+    if (searchKey) resetPageNo();
+  }, [searchKey]);
+
+  const handleEndReached = useCallback(() => {
+    if (
+      !isEmpty(fetchSchemesResponse?.data?.promotions) &&
+      fetchSchemesResponse?.data?.promotions.length === pageSize
+    ) {
+      nextPage();
+    }
+  }, [fetchSchemesResponse?.data?.promotions, nextPage]);
 
   useEffect(() => {
     if (pageNo !== 1) {
-      resetPageNo && resetPageNo();
+      resetPageNo();
     }
   }, [appliedFilters]);
 
   useEffect(() => {
-    if (searchKey === '') {
-      applySchemeFilters();
-    } else {
-      getSearchedSchemes(searchKey);
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      fetchSchemesResponse?.data &&
+      fetchSchemesResponse.originalArgs?.params?.pageNo === pageNo
+    ) {
+      if (pageNo === 1) {
+        setSchemesList(fetchSchemesResponse?.data?.promotions);
+      } else {
+        setSchemesList((prevData) => [
+          ...prevData,
+          ...(fetchSchemesResponse?.data?.promotions || []),
+        ]);
+      }
     }
-  }, [pageNo, selectedSortField, searchKey, appliedFilters]);
+  }, [config.loading, config.paginatedLoading, fetchSchemesResponse, pageNo]);
 
   useEffect(() => {
-    if (searchKey && isSearchPaginated) resetPageNo();
-  }, [searchKey]);
-
-  useEffect(() => {
-    if (fetchSchemesResponse?.data && fetchSchemesResponse?.data?.promotions) {
-      setSchemesData(fetchSchemesResponse?.data?.promotions);
-    }
+    paginate(
+      fetchSchemesResponse,
+      fetchSchemesResponse?.data?.promotions,
+      () => {}
+    );
   }, [fetchSchemesResponse]);
 
   return {
-    schemesData,
-    totalSchemes: fetchSchemesResponse?.data?.totalRecords,
+    schemesList,
+    resetPageNo,
+    isLoading: config.loading && pageNo === 1,
+    handleEndReached,
+    paginatedLoading: config.paginatedLoading,
+    totalSchemes: fetchSchemesResponse.data?.totalRecords,
   };
 };

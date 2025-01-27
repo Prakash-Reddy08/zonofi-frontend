@@ -1,12 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { ActivityIndicator, RefreshControl, StatusBar } from 'react-native';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
-import { Scheme, useGetAllSchemesMutation } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
-import { usePagination } from '../helpers';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { SVGS } from '../assets';
 import { useGetSchemesList } from '../hooks';
@@ -28,18 +25,13 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   const route =
     useRoute<RouteProp<QuickLinksStackParamList, 'ProductsScreen'>>();
 
-  const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
-
-  const [schemesList, setSchemesList] = useState<Scheme[]>([]);
-
-  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-
-  useGetSchemesList({
-    fetchSchemes,
-    fetchSchemesResponse,
-    pageNo: pageNo,
-    resetPageNo: resetPageNo,
-  });
+  const {
+    schemesList,
+    isLoading,
+    resetPageNo,
+    handleEndReached,
+    paginatedLoading,
+  } = useGetSchemesList({});
 
   useEffect(() => {
     if (refreshing) {
@@ -47,38 +39,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     }
   }, [refreshing]);
 
-  const handleEndReached = () => {
-    if (!_.isEmpty(fetchSchemesResponse?.data?.promotions)) {
-      nextPage();
-    }
-  };
-
-  useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      fetchSchemesResponse?.data
-    ) {
-      if (pageNo === 1) {
-        setSchemesList(fetchSchemesResponse?.data?.promotions);
-      } else {
-        setSchemesList((prevData) => [
-          ...prevData,
-          ...(fetchSchemesResponse?.data?.promotions || []),
-        ]);
-      }
-    }
-  }, [fetchSchemesResponse]);
-
-  useEffect(() => {
-    paginate(
-      fetchSchemesResponse,
-      fetchSchemesResponse?.data?.promotions,
-      () => {}
-    );
-  }, [fetchSchemesResponse]);
-
-  return config.loading ? (
+  return isLoading ? (
     <ListShimmerLoader
       height={ACTUAL_HEIGHT * 0.2}
       width={ACTUAL_WIDTH * 0.9}
@@ -112,11 +73,11 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
             isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
           />
         )}
-        keyExtractor={(item, index) => index.toString()}
+        keyExtractor={(_, index) => index.toString()}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.001}
         ListFooterComponent={
-          config.paginatedLoading ? <ActivityIndicator size={'large'} /> : null
+          paginatedLoading ? <ActivityIndicator size={'large'} /> : null
         }
         ListEmptyComponent={() => (
           <EmptyStateView

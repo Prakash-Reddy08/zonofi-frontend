@@ -361,7 +361,6 @@ export const DayBookScreen: React.FC<
           headerText: Strings.DAYBOOK,
           showFilter: !['payments', 'checkins'].includes(daybookRoute),
           showSearch: daybookRoute !== 'checkins',
-          showCalender: true,
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
           showMenuOption: daybookRoute === 'orders',

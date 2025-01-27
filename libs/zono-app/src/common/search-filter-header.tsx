@@ -1,7 +1,7 @@
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { AppliedFiltersView, hasAppliedFilters } from '../smart-filter';
+import { ChipWithAppliedFilters, hasAppliedFilters } from '../smart-filter';
 import {
   dispatch,
   getMobileAppliedFilterByScreen,
@@ -13,7 +13,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { FilterSelectionItemOptions } from '../types';
 import { TouchableEvent } from './touchable-event';
-import { ChipFilter } from '../smart-filter';
 import Icon from 'react-native-easy-icon';
 import SearchComponent from './search/search-component';
 import { useCallback } from 'react';
@@ -24,6 +23,7 @@ interface SearchFilterHeaderProps {
   screen: MobileSiftScreen;
   openFilters: (filter: FilterSelectionItemOptions) => void;
   chipfilterKey: FilterSelectionItemOptions;
+  handleSearch?: () => void;
 }
 
 export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
@@ -32,6 +32,7 @@ export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
   openFilters,
   chipfilterKey,
   isShowSearch = true,
+  handleSearch,
 }) => {
   const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
   const mobileSearch = useAppSelector(getMobileSearchByScreen(screen));
@@ -41,13 +42,15 @@ export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
   ]);
 
   const onSearchClick = useCallback(() => {
-    dispatch(
-      updateMobileSearchByScreen({
-        screen,
-        active: true,
-      })
-    );
-  }, [screen]);
+    if (handleSearch) handleSearch();
+    else
+      dispatch(
+        updateMobileSearchByScreen({
+          screen,
+          active: true,
+        })
+      );
+  }, [handleSearch, screen]);
 
   return isSearchActive ? (
     <SearchComponent screen={screen} />
@@ -68,30 +71,11 @@ export const SearchFilterHeader: React.FC<SearchFilterHeaderProps> = ({
           <SVGS.SearchCircle />
         </TouchableEvent>
       )}
-
-      <ScrollView
-        horizontal
-        contentContainerStyle={[globalStyles.flexRowAlFlexStart]}
-        showsHorizontalScrollIndicator={false}
-      >
-        <ChipFilter
-          screen={screen}
-          filterKey={chipfilterKey}
-          containerStyle={[
-            { backgroundColor: 'transparent' },
-            globalStyles.pH0,
-            globalStyles.pV0,
-            globalStyles.pT0,
-          ]}
-        />
-
-        <AppliedFiltersView
-          screen={screen}
-          openFilters={openFilters}
-          hideFilters={[chipfilterKey]}
-        />
-      </ScrollView>
-
+      <ChipWithAppliedFilters
+        screen={screen}
+        openFilters={openFilters}
+        filterKey={chipfilterKey}
+      />
       {onFilterPress && (
         <TouchableEvent onPress={onFilterPress}>
           {hasAppliedFilter && (

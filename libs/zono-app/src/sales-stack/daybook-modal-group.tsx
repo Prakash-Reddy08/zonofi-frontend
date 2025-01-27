@@ -10,8 +10,13 @@ import { OrdersScreenSearchModal } from '../bottom-navigation-stack';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
-import { SmartFilter } from '../smart-filter';
-import { ListFilterKeys, MobileSiftScreen } from '@zonofi/seller-rtk-store';
+import { hasAppliedFilters, SmartFilter } from '../smart-filter';
+import {
+  ListFilterKeys,
+  MobileSiftScreen,
+  useAppSelector,
+  getMobileAppliedFilterByScreen,
+} from '@zonofi/seller-rtk-store';
 import { InvoiceSearchModal, PaymentSearchModal } from '../quick-links-stack';
 
 interface DaybookModalGroupProps {
@@ -33,15 +38,27 @@ export const DaybookModalGroup = forwardRef(
   ) => {
     const searchModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<SmartFilterRef>(null);
+    const appliedFilters = useAppSelector(
+      getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
+    );
 
     React.useImperativeHandle(ref, () => ({
       onShowSearchModal: () => searchModalRef?.current?.present(),
       onShowFilterModal: () => filterRef?.current?.openFilterModal(),
       openAppliedFilter: (filter: FilterSelectionItemOptions) => {
-        filterRef?.current?.openFilterModal();
         filterRef?.current?.setFilterPage(filter);
       },
     }));
+
+    const isFilterApplied = hasAppliedFilters(
+      filterScreen as MobileSiftScreen,
+      appliedFilters,
+      [
+        ListFilterKeys.OrderStatus,
+        ListFilterKeys.InvoiceStatus,
+        ListFilterKeys.PaymentStatus,
+      ]
+    );
 
     return (
       <>
@@ -51,11 +68,15 @@ export const DaybookModalGroup = forwardRef(
             ref={filterRef}
             screen={filterScreen}
             listFilterFields={ScreenFiltersMap[filterScreen]}
-            hideFilters={[
-              ListFilterKeys.OrderStatus,
-              ListFilterKeys.InvoiceStatus,
-              ListFilterKeys.PaymentStatus,
-            ]}
+            hideFilters={
+              isFilterApplied
+                ? []
+                : [
+                    ListFilterKeys.OrderStatus,
+                    ListFilterKeys.InvoiceStatus,
+                    ListFilterKeys.PaymentStatus,
+                  ]
+            }
           />
         )}
       </>

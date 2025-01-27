@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import {
   ChipFilter,
+  FilterSelectionItemOptions,
   ProductsModalGroup,
   ProductsModalRef,
   QuickLinksStackNavProps,
@@ -150,6 +151,13 @@ export const ProductsScreen: React.FC<
     });
   };
 
+  const handleAppliedFilterPress = useCallback(
+    (filter: FilterSelectionItemOptions) => {
+      ref.current?.openAppliedFilter(filter);
+    },
+    []
+  );
+
   return (
     <React.Fragment>
       <TabView
@@ -164,6 +172,10 @@ export const ProductsScreen: React.FC<
           showCart: isDistributorFlow,
           subHeaderText: selectedPrincipal?.spaceName,
           onImageSearchClick: handlePresentSearchWithImagePress,
+          filterScreen:
+            currentTabIndex === 1
+              ? MobileSiftScreen.SCHEMES
+              : MobileSiftScreen.PRODUCTS,
         }}
         initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
@@ -180,14 +192,13 @@ export const ProductsScreen: React.FC<
             colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
-          appliedFilterComponent: appliedFilterComponent,
           handlePresentModalPress: handlePresentModalPress,
-          categoryComponent: CategoryComponent,
-          SchemeFilterComponent: SchemeChipFilter,
           handlePresentSearchModalPress: handlePresentSearchModalPress,
+          handleAppliedFilterPress: handleAppliedFilterPress,
           showBack: true,
           showHeader: true,
         }}
+        showBelowTabHeader={true}
       />
       {totalSkuCounts > 0 && (
         <>

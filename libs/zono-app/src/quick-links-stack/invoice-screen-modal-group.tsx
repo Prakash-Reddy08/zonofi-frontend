@@ -38,7 +38,6 @@ export const InvoiceScreenModalGroup = forwardRef(
 
     const showAppliedFilterModal = React.useCallback(
       (filter: FilterSelectionItemOptions) => {
-        filterRef.current?.setFilterPage(filter);
         filterRef.current?.openFilterModal();
       },
       []

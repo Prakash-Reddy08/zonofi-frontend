@@ -21,6 +21,7 @@ export const ProductsModalGroup = forwardRef(
       showFilterModal: () => filterRef.current?.openFilterModal(),
       showImageSearchModal: () => imageSearchRef.current?.present(),
       showSearchModal: () => searchRef.current?.present(),
+      openAppliedFilter: (filter) => filterRef.current?.setFilterPage(filter),
     }));
 
     return (

@@ -164,7 +164,6 @@ export const PromotionsListScreen: React.FC<
   };
 
   const openAppliedFilter = (filter: FilterSelectionItemOptions) => {
-    filterModalRef.current?.openFilterModal();
     filterModalRef.current?.setFilterPage(filter);
   };
 

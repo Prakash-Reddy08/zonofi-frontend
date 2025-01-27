@@ -3,9 +3,11 @@ import {
   MobileSiftScreen,
   getTabsCurrentIndex,
   useAppSelector,
+  getMobileAppliedFilterByScreen,
+  TreeFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import { Ref, forwardRef, useMemo } from 'react';
-import { SmartFilter } from '../smart-filter';
+import { hasAppliedFilters, SmartFilter } from '../smart-filter';
 import { ZONOAPPROUTES } from '../constants';
 import { SmartFilterRef } from '../types';
 
@@ -25,11 +27,21 @@ export const ProductsScreenFilterModal = forwardRef(
       [currentTabIndex]
     );
 
+    const appliedFilters = useAppSelector(
+      getMobileAppliedFilterByScreen(filterScreen)
+    );
+
+    const isFilterApplied = hasAppliedFilters(filterScreen, appliedFilters, [
+      ListFilterKeys.SchemeStatus,
+      TreeFilterKeys.Categories,
+    ]);
+
     return (
       <SmartFilter
         ref={ref}
         screen={filterScreen}
         listFilterFields={[ListFilterKeys.SchemeType]}
+        hideFilters={isFilterApplied ? [] : [ListFilterKeys.SchemeStatus]}
       />
     );
   }

@@ -390,6 +390,7 @@ export interface ProductsModalRef {
   showSearchModal: () => void;
   showFilterModal: () => void;
   showImageSearchModal: () => void;
+  openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
 }
 
 export enum TemplateTypeEnum {

@@ -55,7 +55,6 @@ export const OrdersScreen: React.FC<
   }, []);
 
   const handleAppliedFilterPress = (filter: FilterSelectionItemOptions) => {
-    filterRef?.current?.openFilterModal();
     filterRef?.current?.setFilterPage(filter);
   };
 
