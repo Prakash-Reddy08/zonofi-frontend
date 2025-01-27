@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { OnboardingForm } from './OnboardingForm';
 import {
   ThemeContext,
@@ -11,6 +11,7 @@ import { SuccessScreen } from './SuccessScreen';
 import { OnboardingSuccessModalCotent } from './SuccessModal';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import './style.scss';
+import { WhatsappAddWabaAccountDrawer } from '@zonofi/commerce-sales-settings-stack';
 
 interface Props {}
 
@@ -40,12 +41,18 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
 });
 
 export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
-  const { theme } = React.useContext(ThemeContext);
+  const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
-  const [isOnboarded, setIsOnboarded] = React.useState(false);
-  const [isOpen, setIsOpen] = React.useState(false);
-  const [isToastOpen, setIsToastOpen] = React.useState(false);
-  const [isShowBackgroundBlur, setIsShowBackGroundBlur] = React.useState(false);
+  const [isOnboarded, setIsOnboarded] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isToastOpen, setIsToastOpen] = useState(false);
+
+  // Whatsapp-WABA-Drawer States
+  const [isShowBackgroundBlur, setIsShowBackGroundBlur] = useState(false);
+  const [isAddWabaDrawerOpen, setIsWabaDrawerOpen] = useState(true);
+  const [value, setValue] = useState<any>('Redington');
+  const [disabled, isDisabled] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const handleError = () => {
     setIsShowBackGroundBlur(false);
@@ -59,6 +66,11 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setIsOpen(true);
   };
 
+  // Whatsapp-WABA-Drawer-Handler-Functions
+  const handleDrawerOpen = () => {
+    setIsWabaDrawerOpen(false);
+  };
+
   const onClose = () => {
     setIsOpen(false);
   };
@@ -67,7 +79,24 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setTimeout(() => setIsShowBackGroundBlur(true), 100);
   };
 
-  React.useEffect(() => {
+  const options = [
+    {
+      label: 'Redington',
+      value: 'Redington',
+    },
+    {
+      label: 'example',
+      value: 'example',
+    },
+  ];
+
+  const handleConnectWabaAccount = () => {
+    setIsLoading((prev) => !prev);
+  };
+
+  const handleCreateProject = () => {};
+
+  useEffect(() => {
     const baseLayoutComponent = document.getElementById('base-layout');
     if (isShowBackgroundBlur)
       baseLayoutComponent.style.setProperty('filter', 'blur(4px)');
@@ -108,6 +137,17 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
           paddingBottom: 40,
         }}
         modalContent={<OnboardingSuccessModalCotent onPress={onClose} />}
+      />
+      <WhatsappAddWabaAccountDrawer
+        disabled={disabled}
+        handleConnect={handleConnectWabaAccount}
+        handleCreate={handleCreateProject}
+        isLoading={isLoading}
+        isOpen={isAddWabaDrawerOpen}
+        onClose={handleDrawerOpen}
+        options={options}
+        value={value}
+        width="56%"
       />
       {/* <Toast
         open={isToastOpen}

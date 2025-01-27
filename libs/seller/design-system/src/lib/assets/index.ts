@@ -203,6 +203,8 @@ import NewCustomer from './svgs/newCustomer.svg';
 import NewProduct from './svgs/fileOk.svg';
 import XLSFile from './svgs/xls-file.svg';
 import SearchEnter from './svgs/search-enter.svg';
+import DrawerClose from './svgs/drawerClose.svg';
+import Eye from './svgs/Eye.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -218,9 +220,11 @@ export const Z_SVGS = {
   PaytmLogo: PaytmLogo,
   BhimUpi: BhimUpi,
   GooglePay: GooglePay,
+  Eye: Eye,
   PhonePeLogo: PhonePeLogo,
   Copy: Copy,
   Delivery: Delivery,
+  DrawerClose: DrawerClose,
   Money: Money,
   Paper: Paper,
   BarChart: BarChart,
