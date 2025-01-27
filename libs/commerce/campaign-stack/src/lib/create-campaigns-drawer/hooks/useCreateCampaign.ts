@@ -595,7 +595,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         setIsDetailsUpdated && setIsDetailsUpdated(false);
       }
       if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
-        console.log('triggered', createCampaignResponse?.data?.id);
         onChange('selectedCampaignId', createCampaignResponse?.data?.id);
       }
       if (actionType === CampaignActionType.PREVIEW) {
