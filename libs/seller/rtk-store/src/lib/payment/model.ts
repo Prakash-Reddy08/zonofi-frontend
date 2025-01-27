@@ -1,8 +1,8 @@
 import { Invoice, InvoicesEntity } from '../invoice';
 
 export enum PaymentModeEnum {
-//   CHEQUE = 'CHQ',
-//   DEMAND_DRAFT = 'DD',
+  //   CHEQUE = 'CHQ',
+  //   DEMAND_DRAFT = 'DD',
   BANK_TRANSFER = 'BNTR',
   // ONLINE = 'ONLINE',
   CASH = 'CASH',
@@ -226,6 +226,7 @@ export interface PaymentList {
   teamMemberName: string;
   source: string;
   invoices: PaymentInvoices[];
+  doctype: string;
 }
 
 export interface OfflinePaymentDetails {
