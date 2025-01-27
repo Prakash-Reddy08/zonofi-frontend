@@ -87,6 +87,23 @@ export const Synchistory: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        calendarRef.current &&
+        !calendarRef.current.contains(event.target as Node)
+      ) {
+        handleIconClick();
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  useEffect(() => {
     const updateOnlineStatus = () => {
       setIsOnline(navigator.onLine);
     };
@@ -252,14 +269,25 @@ export const Synchistory: React.FC = () => {
 
       <div className="history_list_sec">
         <div className="heading">
+          <div style={{
+            display: 'flex',
+            gap: '16px',
+            alignItems: 'center',
+          }}>
           <div className="left">
             {/* <h2>Products</h2> */}
             <p>Sync History</p>
           </div>
           {appliedFilters && (
-            <div>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
+            }}>
               <span className="applied-filters-text">
-                Applied Filters: {appliedFilters.startDate} -{' '}
+                Applied Filters : 
+                <span style={{ marginLeft: '8px' }}></span>
+                {appliedFilters.startDate} -{' '}
                 {appliedFilters.endDate}
               </span>
               <span onClick={handleClear} className="clear-filters-text">
@@ -267,34 +295,36 @@ export const Synchistory: React.FC = () => {
               </span>
             </div>
           )}
+          </div>
           <div className="right">
             <div className="calender-container">
               <div className="calendar-icon-container">
                 <img
-                  src={ZO_SVGS.Calendar} width={'25px'}
+                  src={ZO_SVGS.Calendar}
+                  width={'25px'}
                   alt="Calendar Icon"
                   onClick={handleIconClick}
-                  style={{ cursor: 'pointer',marginTop:'5px'}}
+                  style={{ cursor: 'pointer', marginTop: '5px' }}
                 />
               </div>
               {isCalendarOpen && (
-                <div className="calendar-container">
-                  <DateRange
-                    editableDateInputs={true}
-                    onChange={handleSelect}
-                    moveRangeOnFirstSelection={false}
-                    ranges={state}
-                  />
-                  <div className="calendar-buttons">
-                    <button onClick={handleClear} className="clear-button">
-                      Clear
-                    </button>
+                  <div ref={calendarRef} className="calendar-container">
+                    <DateRange
+                      editableDateInputs={true}
+                      onChange={handleSelect}
+                      moveRangeOnFirstSelection={false}
+                      ranges={state}
+                    />
+                    <div className="calendar-buttons">
+                      <button onClick={handleClear} className="clear-button">
+                        Clear
+                      </button>
 
-                    <button onClick={handleDone} className="done-button">
-                      Done
-                    </button>
+                      <button onClick={handleDone} className="done-button">
+                        Done
+                      </button>
+                    </div>
                   </div>
-                </div>
               )}
             </div>
             {selectedErpType === 'CUSTOM' &&
