@@ -43,7 +43,7 @@ export const Synchistory: React.FC = () => {
     columns,
     tableData,
     fetchData,
-    Refreshing,
+    refreshing,
     isCalendarOpen,
     handleClear,
     handleDone,
@@ -269,32 +269,28 @@ export const Synchistory: React.FC = () => {
 
       <div className="history_list_sec">
         <div className="heading">
-          <div style={{
-            display: 'flex',
-            gap: '16px',
-            alignItems: 'center',
-          }}>
-          <div className="left">
-            {/* <h2>Products</h2> */}
-            <p>Sync History</p>
-          </div>
-          {appliedFilters && (
-            <div style={{
+          <div
+            style={{
               display: 'flex',
-              alignItems: 'center',
               gap: '16px',
-            }}>
-              <span className="applied-filters-text">
-                Applied Filters : 
-                <span style={{ marginLeft: '8px' }}></span>
-                {appliedFilters.startDate} -{' '}
-                {appliedFilters.endDate}
-              </span>
-              <span onClick={handleClear} className="clear-filters-text">
-                Clear Filters
-              </span>
+              alignItems: 'center',
+            }}
+          >
+            <div className="left">
+              <p>Sync History</p>
             </div>
-          )}
+            {appliedFilters && (
+              <div className="applied-filters-container">
+                <span className="applied-filters-text">
+                  Applied Filters:
+                  <span className="filters-spacing"></span>
+                  {appliedFilters.startDate} - {appliedFilters.endDate}
+                </span>
+                <span onClick={handleClear} className="clear-filters-text">
+                  Clear Filters
+                </span>
+              </div>
+            )}
           </div>
           <div className="right">
             <div className="calender-container">
@@ -308,23 +304,23 @@ export const Synchistory: React.FC = () => {
                 />
               </div>
               {isCalendarOpen && (
-                  <div ref={calendarRef} className="calendar-container">
-                    <DateRange
-                      editableDateInputs={true}
-                      onChange={handleSelect}
-                      moveRangeOnFirstSelection={false}
-                      ranges={state}
-                    />
-                    <div className="calendar-buttons">
-                      <button onClick={handleClear} className="clear-button">
-                        Clear
-                      </button>
+                <div ref={calendarRef} className="calendar-container">
+                  <DateRange
+                    editableDateInputs={true}
+                    onChange={handleSelect}
+                    moveRangeOnFirstSelection={false}
+                    ranges={state}
+                  />
+                  <div className="calendar-buttons">
+                    <button onClick={handleClear} className="clear-button">
+                      Clear
+                    </button>
 
-                      <button onClick={handleDone} className="done-button">
-                        Done
-                      </button>
-                    </div>
+                    <button onClick={handleDone} className="done-button">
+                      Done
+                    </button>
                   </div>
+                </div>
               )}
             </div>
             {selectedErpType === 'CUSTOM' &&
@@ -342,7 +338,7 @@ export const Synchistory: React.FC = () => {
                 onClick={fetchData}
                 title="Click to get latest Sync history"
               >
-                {Refreshing ? 'Refreshing...' : 'Refresh'}
+                {refreshing ? 'Refreshing...' : 'Refresh'}
               </button>
             </div>
           </div>

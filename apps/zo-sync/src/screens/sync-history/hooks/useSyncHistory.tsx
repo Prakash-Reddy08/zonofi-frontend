@@ -11,7 +11,7 @@ import moment from 'moment';
 export const useSyncHistory = ({ state, setState }) => {
   console.log('state', state);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [Refreshing, setRefreshing] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -268,7 +268,7 @@ export const useSyncHistory = ({ state, setState }) => {
     columns,
     tableData,
     fetchData,
-    Refreshing,
+    refreshing,
     erpSystemCode,
     handleClear,
     handleDone,

@@ -56,6 +56,14 @@ export const Settings: React.FC = () => {
     }
   }, []);
 
+  const SaveChangesNavigation = () => {
+    if (selectedErpType === 'TALLY') {
+      navigate('/home?screen=companies');
+    } else {
+      navigate('/home?screen=syncHistory');
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!config.isSyncMaster && !config.isSyncVoucher) {
@@ -68,14 +76,6 @@ export const Settings: React.FC = () => {
       );
       return;
     }
-
-    const SaveChangesNavigation = () => {
-      if (selectedErpType === 'TALLY') {
-        navigate('/home?screen=companies');
-      } else {
-        navigate('/home?screen=syncHistory');
-      }
-    };
 
     dispatch(
       updatePreferences({
@@ -421,18 +421,20 @@ export const Settings: React.FC = () => {
                         />
                       </div>
                     )}
-                    <div className="form-group">
-                      <label htmlFor="startDate">Voucher Start Date:</label>
-                      <input
-                        type="text"
-                        id="voucherstartDate"
+                   {!vouchersAlterId && (
+                      <div className="form-group">
+                        <label htmlFor="startDate">Voucher Start Date:</label>
+                        <input
+                          type="text"
+                          id="voucherstartDate"
                         placeholder="YYYYMMDD"
-                        value={config?.voucherStartDate}
-                        onChange={(e) =>
-                          onChangeVal('voucherstartDate', e.target.value)
-                        }
-                      />
-                    </div>
+                          value={config?.voucherStartDate}
+                          onChange={(e) =>
+                            onChangeVal('voucherstartDate', e.target.value)
+                          }
+                        />
+                      </div>
+                    )}
                   </>
                 ) : (
                   <div>

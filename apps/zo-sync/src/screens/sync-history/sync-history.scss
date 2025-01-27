@@ -347,4 +347,14 @@ li.refresh{
     font-size: 14px;
     margin-top: 2px;
   } 
+
+  .applied-filters-container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  
+  .filters-spacing {
+    margin-left: 8px;
+  }
 }
