@@ -314,7 +314,7 @@ export const ThreadSummary: React.FC = () => {
       ?.slice(0, 2) ?? [];
 
   function refreshCustomerScreen(): void {
-    throw new Error('Function not implemented.');
+    setSegmentDrawerType(null)
   }
 
   return (

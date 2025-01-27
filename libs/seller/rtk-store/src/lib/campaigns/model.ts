@@ -1,6 +1,7 @@
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
 import { Product, Promotion } from '../products';
 import { WhatsappTemplateData } from '../channel';
+import { CustomerSegment } from '../customers';
 
 export enum PublishStatus {
   PUBLISHED = 'Published',
@@ -362,11 +363,6 @@ export interface CampaignDetailsRequest {
   sellerWorkspaceId: string;
   includeProducts?: boolean;
 }
-interface customerChannels {
-  channelName: string;
-  channelId: string;
-  customerId: string;
-}
 
 export interface CampaignCustomer {
   firmName: string;
@@ -376,9 +372,8 @@ export interface CampaignCustomer {
   firstName: string;
   customerCode: string;
   totalReturn: number;
-  metric: MetricData;
-  customerChannels: customerChannels[];
-
+  metric?: MetricData;
+  customerChannels: CustomerSegment[];
 }
 export interface CampaignCustomersData {
   customers: CampaignCustomer[];

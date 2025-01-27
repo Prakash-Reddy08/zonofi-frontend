@@ -195,6 +195,7 @@ export const useGetChatActions = (
       color: colors.lemonChiffon,
       disabled: isMember,
       eventType: TrackEventType.UPLOAD_PAYMENT,
+      hideInMobile: true,
     },
     collectPayment: {
       title: 'Collect Payment',

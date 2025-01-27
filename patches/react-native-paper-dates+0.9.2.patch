@@ -11,7 +11,7 @@ index 5b3af23..a537aad 100644
  declare const _default: React.MemoExoticComponent<typeof TimePickerModal>;
  export default _default;
 diff --git a/node_modules/react-native-paper-dates/src/Time/TimePickerModal.tsx b/node_modules/react-native-paper-dates/src/Time/TimePickerModal.tsx
-index 2870eea..054c8c2 100644
+index 2870eea..8233dcf 100644
 --- a/node_modules/react-native-paper-dates/src/Time/TimePickerModal.tsx
 +++ b/node_modules/react-native-paper-dates/src/Time/TimePickerModal.tsx
 @@ -42,6 +42,7 @@ export function TimePickerModal({
@@ -50,22 +50,26 @@ index 2870eea..054c8c2 100644
      },
      [setFocused, setLocalHours, setLocalMinutes]
    )
-@@ -194,7 +200,14 @@ function getMinutes(minutes: number | undefined | null): number {
+@@ -194,6 +200,19 @@ function getMinutes(minutes: number | undefined | null): number {
  function getHours(hours: number | undefined | null): number {
    return hours === undefined || hours === null ? new Date().getHours() : hours
  }
--
 +function isValidMinuteInterval(interval: number): boolean {
 +  return interval >= 1 && interval <= 30 && 60 % interval === 0;
 +}
 +function snapRealMinutesToInterval(realMinutes: number, timePickerInterval: number): number {
-+  const stepsInMinutes = realMinutes / timePickerInterval;
-+  const rounded = Math.round(stepsInMinutes) * timePickerInterval;
-+  return rounded === 60 ? rounded - timePickerInterval : rounded;
++  const halfInterval = timePickerInterval / 2;
++
++  if (realMinutes >= halfInterval && realMinutes < timePickerInterval + halfInterval) {
++    return timePickerInterval;
++  } else {
++    return 0;
++  }
 +}
++
+ 
  const styles = StyleSheet.create({
    modalRoot: {
-     justifyContent: 'center',
 diff --git a/node_modules/react-native-paper-dates/src/Time/timeUtils.ts b/node_modules/react-native-paper-dates/src/Time/timeUtils.ts
 index 2c0200e..9aba1d0 100644
 --- a/node_modules/react-native-paper-dates/src/Time/timeUtils.ts
