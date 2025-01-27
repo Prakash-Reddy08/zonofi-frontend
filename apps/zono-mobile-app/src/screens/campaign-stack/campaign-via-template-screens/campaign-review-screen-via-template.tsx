@@ -34,7 +34,6 @@ import {
   getTemplateData,
   getCampaignName,
   getCampaignType,
-  updateSelectedIds,
   getCurrentChannel,
   updateTemplateData,
   getBodyPartKeysData,
@@ -42,7 +41,8 @@ import {
   WhatsappTemplateData,
   getTemplateCampaignType,
   updateTemplateCampaignData,
-  updateTemplateCampaignType,
+  removeSelectedIds,
+  updatedBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase, upperCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -150,9 +150,9 @@ export const CampaignReviewScreenViaTemplate: React.FC<
       publishLoader: false,
     }));
     dispatch(updateTemplateCampaignData({}));
-    dispatch(updateSelectedIds([]));
+    dispatch(removeSelectedIds());
     dispatch(updateTemplateData(null));
-    dispatch(updateTemplateCampaignType(''));
+    dispatch(updatedBuyerSelectedIds(null));
     if (screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN) {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {

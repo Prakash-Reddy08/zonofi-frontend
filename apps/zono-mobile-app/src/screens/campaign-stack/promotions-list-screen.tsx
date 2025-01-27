@@ -36,6 +36,8 @@ import {
   updatedBuyerSelectedIds,
   getSelectedPrincipalAccount,
   useLazyGetCampaignFiltersQuery,
+  updateTemplateCampaignData,
+  updateTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
@@ -155,6 +157,8 @@ export const PromotionsListScreen: React.FC<
 
   const onPlusIconPress = () => {
     dispatch(updateScreenRoute(ZONOAPPROUTES.PROMOTION_LIST_SCREEN));
+    dispatch(updateTemplateCampaignData({}));
+    dispatch(updateTemplateData(null));
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
       screen: ZONOAPPROUTES.SELECT_CAMPAIGN_TEMPLATE_SCREEN,

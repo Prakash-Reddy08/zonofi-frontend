@@ -50,6 +50,12 @@ export const CreateCampaignViaTemplate: React.FC<
     navigation.goBack();
   };
 
+  useEffect(() => {
+    return () => {
+      dispatch(updateTemplateCampaignData({}));
+    };
+  });
+
   const { campaignDetails } = useFetchCampaignDetails(campaignId);
   const { templateBodyPart } = useTemplateBody(campaignDetails);
 
