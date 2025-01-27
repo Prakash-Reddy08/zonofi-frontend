@@ -132,9 +132,9 @@ export const CampaignDetailsScreen: React.FC<
         onPress: () => {
           setMenuOptionsOpen(false);
           //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN,
-            params: { id: campaignId },
+          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+            screen: ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE,
+            params: { campaignId },
           });
         },
       },

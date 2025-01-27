@@ -39,7 +39,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
 > = ({ navigation, route }) => {
-  // const campaignId = route?.params?.campaignId || '';
+  const campaignId = route?.params?.campaignId ?? '';
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const template = useAppSelector(getTemplateData);
@@ -48,7 +48,6 @@ export const CreateCampaignViaTemplate: React.FC<
   const textInputRef = useRef<TextInput>(null);
   const templateType = useAppSelector(getTemplateCampaignType);
   const subHeaderText = useGetHeaderText().subHeaderText;
-
   const onGoBack = () => {
     navigation.goBack();
   };
