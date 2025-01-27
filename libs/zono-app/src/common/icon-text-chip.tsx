@@ -22,12 +22,14 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
     filterKey,
   } = props;
 
+  const { id, value, eventType, icon } = item;
+
   return (
     <TouchableEvent
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.p7,
-        item.value === 'All' ? globalStyles.pH18 : globalStyles.pH12,
+        id === '' ? globalStyles.pH18 : globalStyles.pH12,
         {
           borderColor: colors['lightTheme'].textPrimaryGrey,
           backgroundColor: isSelected
@@ -39,10 +41,10 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
         containerStyle,
       ]}
       onPress={() => onPress(item)}
-      eventType={item.eventType}
+      eventType={eventType}
     >
-      {item?.icon && item.icon}
-      <View style={[item.value !== 'All' && globalStyles.mL4]}>
+      {icon}
+      <View style={[id !== '' && globalStyles.mL4]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold14,
@@ -53,7 +55,7 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
             },
           ]}
         >
-          {`${filterKey ? `${filterKey + ': ' + item.value}` : item.value}`}
+          {`${filterKey ? `${filterKey + ': ' + value}` : value}`}
         </Text>
       </View>
     </TouchableEvent>

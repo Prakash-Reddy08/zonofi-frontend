@@ -1,16 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  Animated as RNAnimated,
-} from 'react-native';
+import { ActivityIndicator, RefreshControl } from 'react-native';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   CatalogueView,
-  CategoryChildren,
   ProductVariants,
   clearAppliedFilter,
   dispatch,
@@ -24,21 +19,23 @@ import {
   useAppSelector,
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
-import _, { isUndefined } from 'lodash';
+import _ from 'lodash';
 import { usePagination } from '../helpers';
 import { FlashList } from '@shopify/flash-list/src';
 import { colors, globalStyles } from '../styles';
-import { useFocusEffect } from '@react-navigation/native';
+import {
+  RouteProp,
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { StatusBar } from 'react-native';
-import { ImportSourceEnum } from '../types';
 import { ViewCart } from '../common/bottom-view-cart-card';
 import { getFormattedAmount } from '@zonofi/common';
 import { useGetProductsList } from '../hooks';
+import { QuickLinksStackParamList } from '../navigation';
 
 interface ProductsViewProps {
-  navigation: any;
-  route?: any;
-  headerTransparentOnScroll?: RNAnimated.Value;
   absoluteHeaderHeight?: number;
   paddingbottom?: number;
   paddingTop?: number;
@@ -48,12 +45,7 @@ interface ProductsViewProps {
   onTotalProductUpdate?: (totalProduct: number) => void;
 }
 
-const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
-
 export const ProductsView: React.FC<ProductsViewProps> = ({
-  navigation,
-  route,
-  headerTransparentOnScroll,
   absoluteHeaderHeight,
   paddingbottom,
   paddingTop = 0,
@@ -62,6 +54,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   screen = '',
   onTotalProductUpdate = () => {},
 }) => {
+  const navigation = useNavigation();
+  const route =
+    useRoute<RouteProp<QuickLinksStackParamList, 'ProductsScreen'>>();
+
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -103,6 +99,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   });
 
   const navigateToCart = () => {
+    // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
       screen: ZONOAPPROUTES.CART_SCREEN,
     });
@@ -116,29 +113,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     );
     return schemeSavings;
   };
-
-  useEffect(() => {
-    if (CategoryList?.length === 0) {
-      const rootCategoryChildren =
-        productsResponse?.data?.categoryTree?.find(
-          (category) => category.categoryCode === '__root_category__'
-        )?.children || [];
-
-      const allCategories: CategoryChildren[] = rootCategoryChildren.length
-        ? [
-            {
-              id: '',
-              name: 'All',
-              categoryCode: '',
-              children: [],
-            },
-            ...rootCategoryChildren,
-          ]
-        : [];
-
-      dispatch(updateCategoriesChipList(allCategories));
-    }
-  }, [productsResponse]);
 
   const getCartList = () => {
     if (
@@ -201,6 +175,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   }, []);
 
   const onProductCardPress = (id: number) => {
+    // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
       screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
       params: { id: id },
@@ -223,7 +198,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
             }
           />
         ),
-    [screen, catalogueConfg, route]
+    [route?.params?.isHideAddToCartOrOrder, screen, catalogueConfg]
   );
 
   useFocusEffect(
@@ -243,23 +218,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   ) : (
     <>
       <StatusBar translucent backgroundColor={'transparent'} />
-      <AnimatedFlashList
+      <FlashList
         extraData={productsList}
         data={productsList}
-        onScroll={RNAnimated.event(
-          [
-            {
-              nativeEvent: {
-                contentOffset: {
-                  y: headerTransparentOnScroll,
-                },
-              },
-            },
-          ],
-          {
-            useNativeDriver: true,
-          }
-        )}
         estimatedItemSize={180}
         contentContainerStyle={{
           paddingHorizontal: 14,
@@ -277,7 +238,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.0001}
         ListFooterComponent={
-          config.paginatedLoading ? <ActivityIndicator size={'large'} /> : <></>
+          config.paginatedLoading ? <ActivityIndicator size={'large'} /> : null
         }
         ListEmptyComponent={() => (
           <EmptyStateView

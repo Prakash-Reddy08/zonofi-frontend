@@ -1,10 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  Animated as RNAnimated,
-  StatusBar,
-} from 'react-native';
+import { ActivityIndicator, RefreshControl, StatusBar } from 'react-native';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
 import { colors, globalStyles } from '../styles';
@@ -23,7 +18,6 @@ import {
   store,
   useAppSelector,
   useGetAllSchemesMutation,
-  useGetSchemesList,
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -33,19 +27,19 @@ import { SVGS } from '../assets';
 import { ImportSourceEnum } from '../types';
 import { ViewCart } from '../common/bottom-view-cart-card';
 import { getFormattedAmount } from '@zonofi/common';
+import { useGetSchemesList } from '../hooks';
+import { FlashList } from '@shopify/flash-list/src';
 
 interface SchemesViewProps {
   navigation: any;
   route?: any;
   absoluteHeaderHeight?: number;
-  headerTransparentOnScroll?: RNAnimated.Value;
 }
 
 export const SchemesView: React.FC<SchemesViewProps> = ({
   navigation,
   route,
   absoluteHeaderHeight,
-  headerTransparentOnScroll,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
@@ -87,7 +81,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     });
   };
 
-  const { schemesData } = useGetSchemesList({
+  useGetSchemesList({
     fetchSchemes,
     fetchSchemesResponse,
     pageNo: pageNo,
@@ -131,12 +125,15 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
       fetchSchemesResponse?.data
     ) {
       if (pageNo === 1) {
-        setSchemesList(schemesData);
+        setSchemesList(fetchSchemesResponse?.data?.promotions);
       } else {
-        setSchemesList((prevData) => [...prevData, ...schemesData]);
+        setSchemesList((prevData) => [
+          ...prevData,
+          ...(fetchSchemesResponse?.data?.promotions || []),
+        ]);
       }
     }
-  }, [schemesData]);
+  }, [fetchSchemesResponse]);
 
   useEffect(() => {
     paginate(
@@ -175,23 +172,10 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   ) : (
     <>
       <StatusBar translucent backgroundColor={colors['lightTheme'].white} />
-      <RNAnimated.FlatList
+      <FlashList
         data={schemesList}
         style={[globalStyles.mH12]}
-        onScroll={RNAnimated.event(
-          [
-            {
-              nativeEvent: {
-                contentOffset: {
-                  y: headerTransparentOnScroll,
-                },
-              },
-            },
-          ],
-          {
-            useNativeDriver: true,
-          }
-        )}
+        estimatedItemSize={100}
         contentContainerStyle={{
           paddingBottom:
             totalSkuCounts > 0
@@ -221,7 +205,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.001}
         ListFooterComponent={
-          config.paginatedLoading && <ActivityIndicator size={'large'} />
+          config.paginatedLoading ? <ActivityIndicator size={'large'} /> : null
         }
         ListEmptyComponent={() => (
           <EmptyStateView

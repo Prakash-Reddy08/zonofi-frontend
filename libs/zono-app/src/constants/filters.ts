@@ -7,7 +7,7 @@ import {
   SortFilterInput,
 } from '@zonofi/seller-rtk-store';
 import Strings from './strings';
-import { TemplateTypeEnum } from '../types';
+import { FilterSelectionItemOptions, TemplateTypeEnum } from '../types';
 
 export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
   [ListFilterKeys.ImportSource]: {
@@ -99,6 +99,28 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       { id: 'P', value: 'Invited', selected: false },
       { id: 'A', value: 'Accepted', selected: false },
       { id: 'M', value: 'New Entry', selected: false },
+    ],
+  },
+  [ListFilterKeys.SchemeStatus]: {
+    multiSelect: false,
+    value: [
+      {
+        id: '',
+        value: 'All',
+        selected: true,
+        isDefault: true,
+      },
+      { id: 'ACTIVE', value: 'Active', selected: false },
+      {
+        id: 'COMING_SOON',
+        value: 'Coming Soon',
+        selected: false,
+      },
+      {
+        id: 'EXPIRED',
+        value: 'Expired',
+        selected: false,
+      },
     ],
   },
 };
@@ -267,4 +289,15 @@ export const DEFAULT_DATE_RANGE_MAP: Partial<
     DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
   [MobileSiftScreen.PAYMENTS]:
     DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
+  [MobileSiftScreen.SCHEMES]: DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
+};
+
+export const CHIP_FILTER_ICON_MAP: Partial<
+  Record<FilterSelectionItemOptions, { [k: string]: string }>
+> = {
+  [ListFilterKeys.SchemeStatus]: {
+    ACTIVE: 'Active',
+    COMING_SOON: 'ExpiringSoon',
+    EXPIRED: 'Expired',
+  },
 };

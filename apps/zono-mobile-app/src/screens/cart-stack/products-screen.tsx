@@ -1,9 +1,10 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef } from 'react';
 import {
-  ProductSearchWithImageModal,
+  ChipFilter,
+  ProductsModalGroup,
+  ProductsModalRef,
   QuickLinksStackNavProps,
 } from '@zonofi/zono-app';
-import { Animated as RNAnimated } from 'react-native';
 import {
   ProductsView,
   Route,
@@ -15,8 +16,6 @@ import {
   ZONOAPPROUTES,
   colors,
   AppliedFilters,
-  CategoriesComponent,
-  SchemeChipsComponent,
   ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
@@ -25,63 +24,54 @@ import {
   useAppSelector,
   getSelectedPrincipalAccount,
   getIsDistributorFlow,
+  MobileSiftScreen,
+  TreeFilterKeys,
+  ListFilterKeys,
 } from '@zonofi/seller-rtk-store';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import {
-  ProductsScreenFilterModal,
-  ProductsScreenSearchFilterModal,
-} from '@zonofi/zono-app';
 import { useFocusEffect } from '@react-navigation/native';
 
 export const ProductsScreen: React.FC<
   QuickLinksStackNavProps<'ProductsScreen'>
 > = ({ navigation, route }) => {
-  const productsScreenFilterBottomSheetModalRef =
-    React.useRef<BottomSheetModal>(null);
-
-  const productsScreenSearchFilterBottomSheetModalRef =
-    React.useRef<BottomSheetModal>(null);
-  const productSearchWithImageModalRef = React.useRef<BottomSheetModal>(null);
-  const forceRender = new RNAnimated.Value(0);
+  const ref = useRef<ProductsModalRef>(null);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
 
   const FirstRoute = () => {
-    return (
-      <ProductsView
-        navigation={navigation}
-        route={route}
-        headerTransparentOnScroll={forceRender}
-        shimmerHeight={ACTUAL_HEIGHT * 0.15}
-      />
-    );
+    return <ProductsView shimmerHeight={ACTUAL_HEIGHT * 0.15} />;
   };
   const SecondRoute = () => (
-    <SchemesView
-      route={route}
-      navigation={navigation}
-      headerTransparentOnScroll={forceRender}
-    />
+    <SchemesView route={route} navigation={navigation} />
   );
 
   const handlePresentModalPress = React.useCallback(() => {
-    productsScreenFilterBottomSheetModalRef.current?.present();
+    ref.current?.showFilterModal();
   }, []);
 
   const handlePresentSearchModalPress = React.useCallback(() => {
-    productsScreenSearchFilterBottomSheetModalRef?.current?.present();
+    ref.current?.showSearchModal();
   }, []);
 
   const handlePresentSearchWithImagePress = React.useCallback(() => {
-    productSearchWithImageModalRef?.current?.present();
+    ref.current?.showImageSearchModal();
   }, []);
 
   const CategoryComponent = () => {
-    return <CategoriesComponent />;
+    return (
+      <ChipFilter
+        screen={MobileSiftScreen.PRODUCTS}
+        filterKey={TreeFilterKeys.Categories}
+      />
+    );
   };
 
   const SchemeChipFilter = () => {
-    return <SchemeChipsComponent />;
+    return (
+      <ChipFilter
+        screen={MobileSiftScreen.SCHEMES}
+        filterKey={ListFilterKeys.SchemeStatus}
+      />
+    );
   };
 
   const appliedFilterComponent = () => {
@@ -123,7 +113,6 @@ export const ProductsScreen: React.FC<
         currScreenName={ZONOAPPROUTES.PRODUCTS_SCREEN}
         SceneList={sceneList}
         renderScene={renderScene}
-        headerTransparentOnScroll={forceRender}
         headerProps={{
           headerText: Strings.PRODUCTS,
           showNavigator: true,
@@ -157,19 +146,7 @@ export const ProductsScreen: React.FC<
           showHeader: true,
         }}
       />
-      <ProductsScreenFilterModal
-        ref={productsScreenFilterBottomSheetModalRef}
-      />
-      <ProductsScreenSearchFilterModal
-        ref={productsScreenSearchFilterBottomSheetModalRef}
-        navigation={navigation}
-        route={route}
-        isShowInitialData={true}
-      />
-      <ProductSearchWithImageModal
-        ref={productSearchWithImageModalRef}
-        onCloseHandler={handlePresentSearchModalPress}
-      />
+      <ProductsModalGroup ref={ref} />
     </React.Fragment>
   );
 };

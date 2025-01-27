@@ -332,7 +332,7 @@ export interface AddProductGroupModalRef {
 }
 
 export interface ChipItem {
-  id: string | string[];
+  id: string;
   value: string;
   icon?: JSX.Element;
   eventType?: TrackEventType;

@@ -317,6 +317,7 @@ export enum ListFilterKeys {
   CampaignMetrics = 'Campaign Metrics',
   CustomerStatus = 'Customer Status',
   OnboardingStatus = 'Onboarding Status',
+  SchemeStatus = 'Scheme Status',
 }
 
 export enum SectionFilterKeys {

@@ -15,3 +15,4 @@ export * from './products-screen-search-modal';
 export * from './checkout-button';
 export * from './cart-count-buton';
 export * from './products-screen-search-view';
+export * from './products-modal-group';

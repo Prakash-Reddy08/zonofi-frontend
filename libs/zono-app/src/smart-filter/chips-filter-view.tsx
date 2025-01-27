@@ -21,9 +21,14 @@ import {
 import { isEmpty } from 'lodash';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  CHIP_FILTER_ICON_MAP,
+} from '../constants';
 import { InitializeFiltersInput, useFilter } from './use-smart-filter';
 import { useFocusEffect } from '@react-navigation/native';
+import { SVGS } from '../assets';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface ChipsFilterView {
@@ -139,10 +144,15 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
 
   const items: ChipItem[] = useMemo(() => {
     return (
-      filterInputs?.value?.map(({ id, value }) => ({
-        id,
-        value,
-      })) || []
+      filterInputs?.value?.map(({ id, value }) => {
+        const iconName = CHIP_FILTER_ICON_MAP?.[filterKey]?.[id];
+        const Icon = iconName ? SVGS[iconName as keyof typeof SVGS] : undefined;
+        return {
+          id,
+          value,
+          icon: Icon ? <Icon /> : undefined,
+        };
+      }) || []
     );
   }, [filterInputs]);
 
