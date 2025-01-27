@@ -25,7 +25,6 @@ interface CampaignCustomerUploadProps {
   onClose: () => void;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   campaignData: CampaignDataProps;
-  onChangeCampaign: (key: string, val: any) => void;
   parsedCustomerData: CampaignCustomer[];
 }
 
@@ -37,7 +36,6 @@ export const CampaignCustomerUploadDrawer: React.FC<
   setActionType,
   campaignData,
   parsedCustomerData,
-  onChangeCampaign,
 }) => {
   const {
     parsedColumns,
@@ -63,7 +61,6 @@ export const CampaignCustomerUploadDrawer: React.FC<
     campaignData,
     parsedCustomerData,
     onClose,
-    onChangeCampaign,
   });
   const textStyle = {
     color: theme.text.primary,

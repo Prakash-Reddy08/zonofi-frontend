@@ -226,6 +226,7 @@ export interface PaymentList {
   teamMemberName: string;
   source: string;
   invoices: PaymentInvoices[];
+  doctype: string;
 }
 
 export interface OfflinePaymentDetails {

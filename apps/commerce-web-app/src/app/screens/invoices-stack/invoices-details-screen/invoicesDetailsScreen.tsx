@@ -31,7 +31,7 @@ export interface InvoiceDetailsProps {}
 export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   const columnConfig = useAppSelector(getConfigByTableKey('invoiceDetails'));
   const [getPaymentInvoiceById, response] = useLazyGetInvoiceDetailsQuery();
-  
+
   const [sortBy, setSortBy] = useState('invoiceDate');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -45,7 +45,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [sortDirection, setSortDirection] = useState('DESC');
   const invoiceId = searchParams.get('id') ?? '';
-
 
   const getData = () => {
     const inviteId = searchParams.get('inviteId');
@@ -90,7 +89,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
       style={{ flex: 1, marginHorizontal: 10, height: '100%' }}
     >
       <InvoiceDetailsHeader
-        title={response?.data?.docNumber}
+        title={response?.data?.referenceInvoiceNumber}
         goBack={() => {
           if (loggedInUserType === 'distributor') {
             navigate(

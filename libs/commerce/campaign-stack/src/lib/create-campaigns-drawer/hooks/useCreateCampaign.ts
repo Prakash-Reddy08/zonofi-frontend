@@ -86,7 +86,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setIsScheduled,
   } = props;
   const workspace = useAppSelector(getWorkspace);
-  const [currentStep, setCurrentStep] = useState<string>();
+  const [currentStep, setCurrentStep] = useState<string>(steps[0]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
@@ -123,7 +123,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
-      id: campaignId,
+      id: campaignId || campaignData?.selectedCampaignId || '',
       workspaceId: workspace.id,
       pageNo: 1,
       pageSize: 2000,
@@ -133,7 +133,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
   const getProductList = () => {
     fetchCampaignProduct({
-      campaignId,
+      campaignId: campaignId || campaignData?.selectedCampaignId || '',
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
     });
@@ -483,14 +483,31 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
-      actionType === CampaignActionType.CREATE_CAMPAIGN
+      currentStep === 'Details'
     ) {
       const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
       formData.append('name', campaignData?.campaignName);
-
       formData.append('type', campaignData?.campaignType);
+      formData.append('template', JSON.stringify(campaignData?.template));
+      formData.append('imagePreview', campaignData?.productView);
+      if (campaignData?.whatsAddEnabled) {
+        formData.append('adId', campaignData?.AddId || '');
+        formData.append('postId', campaignData?.postId || '');
+      }
+      if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
+        const file = base64ToFile(
+          fileData?.uri,
+          uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+        );
+        formData.append('files', file);
+      }
+    }
 
+    if (
+      currentStep === 'Preview' ||
+      actionType === CampaignActionType.CAMPAIGN_EDIT
+    ) {
       if (campaignData?.scheduleEnable) {
         if (!_.isEmpty(campaignData?.startDate)) {
           formData.append(
@@ -514,38 +531,37 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
           );
         }
       }
-
-      formData.append('template', JSON.stringify(campaignData?.template));
-      formData.append('imagePreview', campaignData?.productView);
     }
 
-    //@ts-ignore
-    formData.append('sendNow', publishedNow);
-
-    // Filter out already assigned customer IDs
-    const newCustomerIds = campaignData.customersIds?.filter(
-      (id) => !campaignData.assignedCustomerIds?.includes(id)
-    );
-
-    if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-      newCustomerIds.forEach((id) => {
-        formData.append('customerIds[]', id);
-      });
-    }
-
-    // Filter out already assigned product IDs
-    const newProductIds = campaignData.productsIds?.filter(
-      (id) => !campaignData.assignedProductIds?.includes(id)
-    );
-
-    if (newProductIds && !_.isEmpty(newProductIds)) {
-      newProductIds.forEach((id) => {
-        formData.append('productVariants[]', id);
-      });
+    if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+      // Filter out already assigned customer IDs
+      const newCustomerIds = campaignData.customersIds?.filter(
+        (id) => !campaignData.assignedCustomerIds?.includes(id)
+      );
+      if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
+        newCustomerIds.forEach((id) => {
+          formData.append('customerIds[]', id);
+        });
+      }
     }
 
     if (
-      !(actionType === CampaignActionType.CREATE_CAMPAIGN) ||
+      actionType === CampaignActionType.PRODUCT_EDIT ||
+      currentStep === 'Products'
+    ) {
+      // Filter out already assigned product IDs
+      const newProductIds = campaignData.productsIds?.filter(
+        (id) => !campaignData.assignedProductIds?.includes(id)
+      );
+      if (newProductIds && !_.isEmpty(newProductIds)) {
+        newProductIds.forEach((id) => {
+          formData.append('productVariants[]', id);
+        });
+      }
+    }
+
+    if (
+      actionType === CampaignActionType.CAMPAIGN_EDIT ||
       !_.isEmpty(campaignData?.selectedCampaignId)
     ) {
       formData.append(
@@ -554,27 +570,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       );
     }
 
-    if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
-      const file = base64ToFile(
-        fileData?.uri,
-        uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-      );
-      formData.append('files', file);
-      // else {
-      //   await urlToBase64(campaignData?.imageUri ?? '').then((base64Uri) => {
-      //     const file = base64ToFile(
-      //       base64Uri as string,
-      //       uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-      //     );
-      //     formData.append('files', file);
-      //   });
-      // }
-    }
-
-    if (campaignData?.whatsAddEnabled) {
-      formData.append('adId', campaignData?.AddId || '');
-      formData.append('postId', campaignData?.postId || '');
-    }
+    //@ts-ignore
+    formData.append('sendNow', publishedNow);
 
     await createCampaign({
       workspaceId: workspace.id,
@@ -597,8 +594,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
         setIsDetailsUpdated && setIsDetailsUpdated(false);
       }
-      if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
-        onChange('selectedCampaignId','')
+      if (createCampaignResponse?.data?.id) {
+
+        onChange('selectedCampaignId', createCampaignResponse?.data?.id);
+      }
+      if (actionType === CampaignActionType.PREVIEW) {
         setSuccessModal(true);
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
@@ -650,7 +650,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
           })
         );
       }
-      onChange('selectedCampaignId','')
       cancelUpload();
     }
   }, [createCampaignResponse]);

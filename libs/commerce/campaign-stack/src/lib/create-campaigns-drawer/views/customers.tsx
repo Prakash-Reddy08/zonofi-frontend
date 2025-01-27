@@ -150,9 +150,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         <div
           style={{ cursor: 'pointer' }}
           onClick={() => {
-            onChange('customersIds', [
-              ...customersIds?.filter((x) => x !== item?.inviteId),
-            ]);
             removeCustomer([item?.inviteId])
           }}
         >
