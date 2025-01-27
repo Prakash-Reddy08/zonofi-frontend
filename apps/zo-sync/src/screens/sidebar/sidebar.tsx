@@ -6,6 +6,7 @@ import {
   dispatch,
   getSelectedErpType,
   getUserData,
+  getWorkspace,
   logOut,
   useAppSelector,
 } from '@zonofi/sync-store';
@@ -17,6 +18,7 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   const navigate = useNavigate();
   const userData = useAppSelector(getUserData);
+   const spaceName = useAppSelector(getWorkspace)?.spaceName;
   const location = useLocation();
   const erpSystemCode = useAppSelector(getSelectedErpType);
 
@@ -67,14 +69,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         <div className="sidebat_top_sec">
           <ul>
             <li>
-              <span className="icon">
+              {/* <span className="icon">
                 <img
                   src={ZO_SVGS.BackArrow}
                   alt="Back to Syncfile"
                   onClick={() => navigate('/syncfile')}
                   style={{ cursor: 'pointer' }}
                 />
-              </span>
+              </span> */}
               {erpSystemCode === 'TALLY' ? 'Tally Sync Setup' : 'Custom Setup'}
             </li>
           </ul>
@@ -87,7 +89,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 : 'U'}
             </div>
           </div>
-          <h3 className="name">{userData.firstName || userData.lastName}</h3>
+          <h3 className="name">{spaceName || userData.firstName}</h3>
           <p className="email">{userData.email}</p>
           <p className="mobile">{userData.mobile?.replace(/^0/, '+')}</p>
         </div>

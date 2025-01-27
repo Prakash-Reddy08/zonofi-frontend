@@ -1,22 +1,31 @@
 import { useState, useCallback } from 'react';
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import { getConfigValue } from '@zonofi/common';
 import {
-  getSelectedPrincipalAccount,
+  store,
   getToken,
   getWorkspaceId,
-  store,
   useAppSelector,
+  WhatsappTemplateData,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export interface NewCreateCampaignProps {
   mediafile: { path: string; type: string } | null;
-  inputs: { title: string; description: string };
+  campaignName: string;
   campaignType: string;
   productIds: number[];
   customerIds: string[];
   sendNow: boolean;
   imagePreview: string;
+  template: WhatsappTemplateData;
+  campaignId?: string;
+  ctwaInfo?: {
+    adId: string;
+    postId: string;
+  };
+  startDateTime?: string;
+  endDateTime?: string;
 }
 
 export const useNewCreateCampaignApi = () => {
@@ -25,16 +34,21 @@ export const useNewCreateCampaignApi = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const createCampaign = useCallback(
+  const createCampaignViaTemplate = useCallback(
     async (
       {
         mediafile,
-        inputs,
+        campaignName,
         campaignType,
         productIds,
         customerIds,
         sendNow,
         imagePreview,
+        template,
+        campaignId,
+        ctwaInfo,
+        startDateTime,
+        endDateTime,
       }: NewCreateCampaignProps,
       onSuccess: (response: any) => void,
       onError: (error: any) => void
@@ -46,22 +60,24 @@ export const useNewCreateCampaignApi = () => {
         selectedPrincipal?.principalWorkspaceId || workspaceId
       }`;
 
-      const cntType = mediafile?.type;
-      const filePath = mediafile?.path?.replace('file://', '');
-
       try {
         const formData = [
-          { name: 'name', data: String(inputs.title) },
-          { name: 'description', data: String(inputs.description) },
+          { name: 'name', data: String(campaignName) },
           { name: 'type', data: String(campaignType) },
           { name: 'sendNow', data: String(sendNow) },
           { name: 'imagePreview', data: String(imagePreview) },
-          {
-            name: 'files',
-            filename: `temp.${cntType?.split('/')[1]}`,
-            type: cntType,
-            data: ReactNativeBlobUtil.wrap(String(filePath)),
-          },
+          ...(mediafile
+            ? [
+                {
+                  name: 'files',
+                  filename: `temp.${mediafile.type?.split('/')[1]}`,
+                  type: mediafile.type,
+                  data: ReactNativeBlobUtil.wrap(
+                    String(mediafile.path?.replace('file://', ''))
+                  ),
+                },
+              ]
+            : []),
           ...productIds.map((id) => ({
             name: 'productVariants[]',
             data: String(id),
@@ -70,6 +86,20 @@ export const useNewCreateCampaignApi = () => {
             name: 'customerIds[]',
             data: String(id),
           })),
+          { name: 'template', data: JSON.stringify(template) },
+          ...(campaignId ? [{ name: 'id', data: String(campaignId) }] : []),
+          ...(ctwaInfo?.adId && ctwaInfo?.postId
+            ? [
+                { name: 'adId', data: String(ctwaInfo?.adId) },
+                { name: 'postId', data: String(ctwaInfo?.postId) },
+              ]
+            : []),
+          ...(startDateTime && endDateTime
+            ? [
+                { name: 'startDate', data: String(startDateTime) },
+                { name: 'endDate', data: String(endDateTime) },
+              ]
+            : []),
         ];
 
         console.log('formData=-=-=--=-=-<><>>>', formData);
@@ -97,5 +127,5 @@ export const useNewCreateCampaignApi = () => {
     []
   );
 
-  return { createCampaign, isLoading };
+  return { createCampaignViaTemplate, isLoading };
 };

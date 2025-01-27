@@ -16,6 +16,7 @@ import {
   CampaignTemplate,
   WhatsappTemplateData,
   CampaignMessage,
+  CampaignCustomer,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -34,7 +35,7 @@ interface CreareCampaignProps {
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
-  setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>
+  setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface fileData {
@@ -45,9 +46,12 @@ export interface fileData {
 
 const campaignInitialState: CampaignDataProps = {
   customersIds: [],
+  selectedCampaignId: '',
+  draftCustomerIds: [],
   productsIds: [],
   assignedCustomerIds: [],
   assignedProductIds: [],
+  assignedParsedCustomerIds: [],
   campaignName: '',
   campaignDescription: '',
   templateDescription: '',
@@ -79,7 +83,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
     setIsDetailsUpdated,
-    setIsScheduled
+    setIsScheduled,
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>();
@@ -95,6 +99,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [error, setError] = useState('');
   const [base64Uri, setBase64Uri] = useState<string>('');
+  const [openCustomerUploadDrawer, setOpenCustomerUploadDrawer] =
+    useState(false);
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -107,8 +113,14 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     useGetCampaignProductsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
+  const [openCustomersDrawer, setOpenCustomersDrawer] =
+    useState<boolean>(false);
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
+  const [parsedCustomerData, setParsedCustomerData] = useState<
+    CampaignCustomer[]
+  >([]);
+
   const getCustomerList = () => {
     fetchCampaignCustomer({
       id: campaignId,
@@ -131,6 +143,13 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
       setCurrentStep('Details');
     }
+    setParsedCustomerData([]);
+    setFileData({
+      uri: '',
+      type: '',
+      data: '',
+    });
+    setOpenCustomerUploadDrawer(false);
     onClose && onClose();
   };
 
@@ -159,6 +178,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       type: '',
       data: '',
     });
+    setParsedCustomerData([]);
   };
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -392,6 +412,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         endDate: '',
         startTime: '',
         endTime: '',
+        selectedCampaignId: '',
       });
     }
   }, [selectedTemplate]);
@@ -405,7 +426,15 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         campaignCustomersResponse?.data?.data?.customers?.map(
           (x) => x?.inviteId
         );
-      setCampaignData({ ...campaignData, assignedCustomerIds });
+      const assignedParsedCustomerIds =
+        campaignCustomersResponse?.data?.data?.customers?.map(
+          (x) => x?.inviteId
+        );
+      setCampaignData({
+        ...campaignData,
+        assignedCustomerIds,
+        assignedParsedCustomerIds,
+      });
     }
   }, [campaignCustomersResponse]);
 
@@ -447,9 +476,10 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       (x) => x?.type === 'BODY'
     );
     const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
-    const campaignDescription = bodyTextValues?.find(
-      (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
-    ) ?? '--';
+    const campaignDescription =
+      bodyTextValues?.find(
+        (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
+      ) ?? '--';
 
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
@@ -514,8 +544,14 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       });
     }
 
-    if (!(actionType === CampaignActionType.CREATE_CAMPAIGN)) {
-      formData.append('id', campaignId);
+    if (
+      !(actionType === CampaignActionType.CREATE_CAMPAIGN) ||
+      !_.isEmpty(campaignData?.selectedCampaignId)
+    ) {
+      formData.append(
+        'id',
+        campaignId || campaignData?.selectedCampaignId || ''
+      );
     }
 
     if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
@@ -562,12 +598,14 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         setIsDetailsUpdated && setIsDetailsUpdated(false);
       }
       if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+        onChange('selectedCampaignId','')
         setSuccessModal(true);
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
         setRecentAddedProductIds && setRecentAddedProductIds([]);
-        setIsScheduled && setIsScheduled(createCampaignResponse?.data?.isScheduled ?? false)
+        setIsScheduled &&
+          setIsScheduled(createCampaignResponse?.data?.isScheduled ?? false);
         setIsDetailsUpdated && setIsDetailsUpdated(true);
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
@@ -612,6 +650,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
           })
         );
       }
+      onChange('selectedCampaignId','')
       cancelUpload();
     }
   }, [createCampaignResponse]);
@@ -668,5 +707,11 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     base64Uri,
     setSelectedTemplate,
     selectedTemplate,
+    openCustomerUploadDrawer,
+    setOpenCustomerUploadDrawer,
+    openCustomersDrawer,
+    setOpenCustomersDrawer,
+    parsedCustomerData,
+    setParsedCustomerData,
   };
 };

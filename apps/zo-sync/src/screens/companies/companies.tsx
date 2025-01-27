@@ -19,7 +19,7 @@ export const Companies: React.FC = () => {
       {loading && (
         <div className="sync-overlay">
           <div className="sync-spinner"></div>
-          <p className="sync-message">Tally accounts are syncing...</p>
+          <p className="sync-message">Fetching Tally companies...</p>
         </div>
       )}
 
@@ -56,13 +56,25 @@ export const Companies: React.FC = () => {
           <div className="head_right">
             <ul>
               <li className="syncnow">
-                <button onClick={SyncData} disabled={Syncing}>
+                <button
+                  onClick={SyncData}
+                  disabled={Syncing}
+                  title={
+                    Syncing
+                      ? 'Syncing in progress, please wait...'
+                      : 'Click to sync data from connected company'
+                  }
+                >
                   {Syncing ? 'Syncing...' : 'Sync Now'}
                 </button>
               </li>
+
               <span className="Refreshpipeline">|</span>
               <li className="refresh">
-                <button onClick={fetchCompaniesData}>
+                <button
+                  onClick={fetchCompaniesData}
+                  title="Click to get available company"
+                >
                   {Refreshing ? 'Refreshing...' : 'Refresh'}
                 </button>
               </li>
@@ -82,45 +94,36 @@ export const Companies: React.FC = () => {
       <div className="companies_list">
         <ul>
           {companiesList.length > 0 ? (
-            companiesList.map((company) => (
-              <li
-                key={company.id}
-                className={`company-item ${
-                  company.status === 'Connected' ? 'connected' : 'disconnected'
-                }`}
-              >
-                <div className="item_left_sec">
-                  <div className="name">
-                    {/* <input
-                      type="checkbox"
-                      id={company.id}
-                      className="custom-checkbox"
-                      checked={selectedCompanies.includes(company.id)}
-                      onChange={() => {
-                        const isSelected = selectedCompanies.includes(
-                          company.id
-                        );
-                        setSelectedCompanies((prevSelected) =>
-                          isSelected
-                            ? prevSelected.filter((id) => id !== company.id)
-                            : [...prevSelected, company.id]
-                        );
-                      }}
-                    /> */}
-                    {/* <label htmlFor={company.id} className="custom-label"> */}
-                    <span>{company.id}</span>
-                    {/* </label> */}
+            companiesList.map((company) => {
+              const isActive = company.status === 'Connected';
+
+              return (
+                <li
+                  key={company.id}
+                  className={`company-item ${
+                    company.status === 'Connected' ? 'connected' : 'disconnected'
+                  }`}
+                >
+                  <div className="item_left_sec">
+                    <div className="name">
+                      <span>{company.id}</span>
+                    </div>
+                    <div className="title">
+                      <h2>{company.name}</h2>
+                    </div>
                   </div>
-                  <div className="title">
-                    <h2>{company.name}</h2>
+                  
+                  {isActive && Syncing && (
+                    <span className="sync-status">{company.name} Syncing...</span>
+                  )}
+
+                  <div className="status_sec">
+                    <span className="statusicon">.</span>
+                    {company.status}
                   </div>
-                </div>
-                <div className="status_sec">
-                  <span className="statusicon">.</span>
-                  {company.status}
-                </div>
-              </li>
-            ))
+                </li>
+              );
+            })
           ) : (
             <table>
               <tr>

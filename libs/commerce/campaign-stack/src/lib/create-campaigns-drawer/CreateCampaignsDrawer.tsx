@@ -23,6 +23,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
+import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
 
 interface CreateCampaignDrawerProps {
   open: boolean;
@@ -32,7 +33,7 @@ interface CreateCampaignDrawerProps {
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
-  setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>
+  setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -42,7 +43,10 @@ export interface CampaignDataProps {
   productsIds?: string[];
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
+  assignedParsedCustomerIds?: string[];
+  selectedCampaignId?: string;
   customersIds?: string[];
+  draftCustomerIds?: string[];
   uri?: string;
   imageUri?: string;
   fileError?: boolean;
@@ -76,7 +80,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   setRecentAddedProductIds,
   setIsDetailsUpdated,
   setActionType,
-  setIsScheduled
+  setIsScheduled,
 }) => {
   const {
     currentStep,
@@ -108,6 +112,12 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     cancelUpload,
     base64Uri,
     setSelectedTemplate,
+    openCustomerUploadDrawer,
+    setOpenCustomerUploadDrawer,
+    openCustomersDrawer,
+    setOpenCustomersDrawer,
+    setParsedCustomerData,
+    parsedCustomerData,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -115,7 +125,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
     setIsDetailsUpdated,
-    setIsScheduled
+    setIsScheduled,
   });
 
   return (
@@ -165,10 +175,16 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 openUploadModal={openUploadModal}
                 openFileSelector={openFileSelector}
                 uploadedFileDetails={uploadedFileDetails}
+                openCustomerUploadDrawer={openCustomerUploadDrawer}
                 cancelUpload={cancelUpload}
                 fileSize={fileSize}
                 error={error}
                 actionType={actionType}
+                setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+                setOpenCustomersDrawer={setOpenCustomersDrawer}
+                openCustomersDrawer={openCustomersDrawer}
+                parsedCustomerData={parsedCustomerData}
+                setParsedCustomerData={setParsedCustomerData}
               />
               <CampaignFooter
                 campaignData={campaignData}
@@ -322,6 +338,16 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         imageContent={
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
+      />
+      <CampaignCustomerUploadDrawer
+        open={openCustomerUploadDrawer}
+        onClose={() => {
+          setOpenCustomerUploadDrawer(false);
+        }}
+        campaignData={campaignData}
+        setActionType={setActionType}
+        parsedCustomerData={parsedCustomerData}
+        onChangeCampaign={onChange}
       />
     </>
   );

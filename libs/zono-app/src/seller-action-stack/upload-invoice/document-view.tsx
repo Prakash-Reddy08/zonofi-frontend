@@ -54,9 +54,7 @@ export const DocumentView: React.FC<{
             globalStyles.posAbsolute,
             globalStyles.posTop8,
             globalStyles.posRight8,
-            {
-              zIndex: 999,
-            },
+            { zIndex: 99 },
           ]}
           onPress={onCrossPress}
         >
@@ -65,9 +63,7 @@ export const DocumentView: React.FC<{
               globalStyles.p4,
               globalStyles.alCentJcCenter,
               globalStyles.borderRd50,
-              {
-                backgroundColor: colors['lightTheme'].babyBlue,
-              },
+              { backgroundColor: colors['lightTheme'].babyBlue },
             ]}
           >
             <Icon

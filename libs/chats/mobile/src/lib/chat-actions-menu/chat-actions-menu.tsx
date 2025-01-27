@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Text } from '../text';
 import {
   ChatActions,
@@ -14,7 +14,12 @@ import { DocumentPickerResponse } from 'react-native-document-picker';
 import { Image } from 'react-native-image-crop-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { v4 as uuidv4 } from 'uuid';
-import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentChannelId,
+  TrackEventType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { TouchableEvent } from '../touchable-event';
 
 interface ChatActionMenuProps {
   onClose: () => void;
@@ -151,6 +156,7 @@ interface OptionButtonProps {
   onPress: () => void;
   color: string;
   disabled?: boolean;
+  eventType?: TrackEventType;
 }
 
 const OptionButton: React.FC<OptionButtonProps> = ({
@@ -159,6 +165,7 @@ const OptionButton: React.FC<OptionButtonProps> = ({
   onPress,
   color,
   disabled = false,
+  eventType,
 }) => {
   const Icon = ChatSVGS[icon];
 
@@ -166,16 +173,17 @@ const OptionButton: React.FC<OptionButtonProps> = ({
     <View
       style={[conversationStyles.flexColumnAlCenter, { width: ITEM_WIDTH }]}
     >
-      <TouchableOpacity
+      <TouchableEvent
         disabled={disabled}
         onPress={onPress}
+        eventType={eventType}
         style={[
           styles.optionButton,
           { backgroundColor: color, opacity: disabled ? 0.5 : 1 },
         ]}
       >
         <Icon color={colors.davysGrey} height={25} width={25} />
-      </TouchableOpacity>
+      </TouchableEvent>
       <Text style={[chatStyles.fontRegular14Primary, styles.buttonText]}>
         {title}
       </Text>

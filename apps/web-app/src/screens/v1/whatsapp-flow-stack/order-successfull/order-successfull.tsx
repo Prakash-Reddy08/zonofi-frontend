@@ -13,11 +13,13 @@ export const OrderSuccessfull: React.FC = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const [params] = useSearchParams();
   const skuCount = Number(params?.get('skuCount'));
-  const { seller } = inviteDetails;
+  const { seller, waConfig } = inviteDetails;
   const successType = params?.get('successType');
 
   const onClickBackToWhatsapp = () => {
-    if (seller?.workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
+    if (waConfig?.whatsappPhoneNo && waConfig?.whatsappPhoneNo?.trim()) {
+      window.location.href = `https://wa.me/${waConfig.whatsappPhoneNo}`;
+    } else if (seller?.workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
       window.location.href = getConfigValue('WAPP_REDIRECT_BJ_GROUP');
     } else {
       window.location.href = getConfigValue('WAPP_REDIRECT');

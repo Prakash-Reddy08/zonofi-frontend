@@ -879,3 +879,23 @@ export interface UpdateErpSyncSettingsRequest {
   }
 
 }
+
+
+
+export interface GetErpSyncSettingResponse  {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  erpSystemId: string;
+  companyCode: string;
+  workspaceId: string;
+  settingsValue: {
+      host: string;
+      port: number;
+      syncType: string;
+      filesPath: string;
+      frequency: string;
+  };
+  priceLevel: string;
+  erpSystemCode: string;
+}

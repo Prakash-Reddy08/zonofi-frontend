@@ -57,7 +57,20 @@ export type PriceProductListColumnKey =
   | 'marginPrice'
   | 'newBuyingPrice'
   | 'newSellingPrice'
-  | 'currentPrice';
+  | 'currentPrice'
+  | 'marginPriceInput'
+  | 'sellingPriceInput';
+
+  export type PriceProductList2ColumnKey =
+  | 'sNo'
+  | 'skuCode'
+  | 'productTitle'
+  | 'status'
+  | 'categories'
+  | 'sellingPrice'
+  | 'marginPrice'
+
+  
 
 export type ZoeyPendingInvoiceColumnKey =
   | 'invoice'
@@ -481,13 +494,14 @@ export type WorkspaceColumnKey =
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
+  | 'slNumber'
   | 'customerSelection'
   | 'customerName'
-  | 'status'
+  // | 'status'
   | 'customerCode'
   | 'segments'
   | 'routes'
-  | 'mobileNumber'
+  // | 'mobileNumber'
   | 'numberOfDivisions'
   // | 'dlNumber'
   // | 'groups'
@@ -1142,6 +1156,7 @@ export type InvoiceDetailsColumnKey =
 
 export type TableKey =
   | 'priceProductListConfig'
+  | 'priceProductListConfig2'
   | 'priceListConfig'
   | 'cfaTrackPO'
   | 'customerTrackPO'
@@ -1371,6 +1386,8 @@ export interface ColumnConfig {
     title?: string;
     details?: string;
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
+    onClick?: any;
+    disabled?: boolean;
   };
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;

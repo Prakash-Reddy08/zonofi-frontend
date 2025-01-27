@@ -1,52 +1,88 @@
+// ProductDetails.jsx
 import React from 'react';
+import './product-details-screen.scss';
+import { SVGS } from '@zonofi/zono-money-design-system';
 import {
-  ProductDetails,
-  ProductGallery,
+  MoqErrorSnackBar,
+  ProductDetailsContent,
+  ProductDetailsGalleryView,
+  ProductDetailsHeader,
+  ProductDetailsImageGallery,
   ProductFooter,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useProductDetails } from './hooks/useProductDetails';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
-import './product-details-screen.scss';
 
-export const ProductDetailsScreen: React.FC = () => {
+export const ProductDetailsScreen = () => {
   const {
-    productVariantId,
     productDetails,
-    getProductDetailsResponse,
     onAddToCart,
     onIncrement,
     onDecrement,
-    onDelete,
     onChangeQuantity,
-    error,
     isLoading,
     totalCartItems,
     hidePrice,
+    addedToCart,
+    isMoqError,
+    onDelete,
+    showImageGallery,
+    setShowImageGallery,
+    hideImages,
   } = useProductDetails();
 
-  if (getProductDetailsResponse?.isLoading) {
-    return (
-      <div className="product-details-screen-loading">
-        <LoadingSpinner />
-      </div>
-    );
-  }
-
   return (
-    <div className="product-details-screen">
-      <ProductGallery
-        images={productDetails?.images}
-        totalCartItems={totalCartItems}
-      />
-      <ProductDetails productDetails={productDetails} hidePrice={hidePrice} />
-      <ProductFooter
-        productDetails={productDetails}
-        onAddToCart={onAddToCart}
-        onIncrement={onIncrement}
-        onDecrement={onDecrement}
-        isLoading={isLoading}
-        onChangeQuantity={onChangeQuantity}
-      />
-    </div>
+    <>
+      <div className="product-details">
+        <ProductDetailsHeader
+          productName={productDetails.title}
+          totalCartItems={totalCartItems}
+        />
+        {!hideImages && (
+          <ProductDetailsImageGallery
+            images={productDetails.images}
+            setShowImageGallery={setShowImageGallery}
+          />
+        )}
+        <ProductDetailsContent
+          productDetails={productDetails}
+          hidePrice={hidePrice}
+          hideImages={hideImages}
+        />
+        <div className="product-details-footer-container">
+          {addedToCart && (
+            <div className="added-to-cart font-primary">
+              <img src={SVGS.CheckGreenIcon} alt="added-to-cart" />
+              Added To Cart
+            </div>
+          )}
+          <ProductFooter
+            productDetails={productDetails}
+            onAddToCart={onAddToCart}
+            onIncrement={onIncrement}
+            onDecrement={onDecrement}
+            isLoading={isLoading}
+            onChangeQuantity={onChangeQuantity}
+            isMoqError={isMoqError}
+            onDelete={onDelete}
+          />
+        </div>
+        {isMoqError && (
+          <div className="moq-error-snackbar-container">
+            <MoqErrorSnackBar number={productDetails.details.moq} />
+          </div>
+        )}
+      </div>
+      {showImageGallery && (
+        <ProductDetailsGalleryView
+          open={showImageGallery}
+          onClose={() => setShowImageGallery(false)}
+          images={productDetails.images.map((image) => ({
+            src: image,
+            alt: productDetails.title,
+            type: 'image',
+          }))}
+        />
+      )}
+    </>
   );
 };

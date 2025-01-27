@@ -167,6 +167,23 @@ export const useReactTableCell = (
             />
           </div>
         );
+      case 'checkbox':
+        return (
+          <div
+            style={{
+              marginLeft: 10,
+            }}
+          >
+            <img
+              src={headerIcon}
+              onClick={headerExtra?.onClick}
+              style={{
+                cursor: 'pointer',
+                opacity: headerExtra.disabled ? 0.5 : 1,
+              }}
+            />
+          </div>
+        );
       default:
         return null;
     }
@@ -621,6 +638,7 @@ export const useReactTableCell = (
             hide={value?.hide}
             value={value?.value}
             onPress={value.onPress}
+            alignment={value?.alignment}
           />
         );
 

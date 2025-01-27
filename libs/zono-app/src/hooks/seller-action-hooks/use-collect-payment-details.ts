@@ -419,6 +419,7 @@ export const useCollectPaymentDetails = (
       upiId: '',
       paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
       instrumentNumber: '',
+      doctype: 'PYMNT',
     };
 
     let paymentDate = '';

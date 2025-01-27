@@ -26,6 +26,19 @@
       gap: 8px;
     }
 
+    &-upload-preview {
+      width: 208px;
+      height: 38px;
+      padding: 0px 10px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #F5F5F5;
+      border-radius: 4px;
+      border: solid 1px #D9D9D9;
+    }
+
     &-coin-close-btn {
       display: flex;
       align-items: center;
@@ -364,4 +377,24 @@
 .campaign-mobile-preview-carousel-container {
   display: flex;
   overflow: scroll;
+}
+
+.input_text__title {
+  font-size: 14px;
+  padding-bottom: 4px;
+  font-weight: 400;
+  color: var(--text-black-p-black);
+  line-height: 16px;
+  height: 16px;
+  font-family: 'Segoe-UI';
+}
+.input_text__error {
+  color: var(--secondary-red-p-r6);
+}
+.input_text__focused {
+  color: var(--primary-cyan-prim-p-c6);
+}
+
+.input_text__asterisk {
+  color: var(--secondary-red-p-r6);
 }

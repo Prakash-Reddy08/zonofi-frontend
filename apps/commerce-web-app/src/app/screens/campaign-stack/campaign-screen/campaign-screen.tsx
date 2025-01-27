@@ -283,7 +283,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             <EmptyView
               header={'No campaign yet!'}
               subHeader={'No problem — let’s start one!'}
-              headerStyle={{ marginTop: -24 }}
+              headerStyle={{ marginTop: -4 }}
               action={{
                 text: 'Create Campaign',
                 function: () => {

@@ -1,6 +1,7 @@
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
 import { Product, Promotion } from '../products';
 import { WhatsappTemplateData } from '../channel';
+import { CustomerSegment } from '../customers';
 
 export enum PublishStatus {
   PUBLISHED = 'Published',
@@ -14,6 +15,8 @@ export enum CampaignActionType {
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
   'PREVIEW' = 'Preview',
+  'UPLOAD_CUSTOMER' = 'Upload Customer',
+  'SEARCH_AND_ADD' = 'Search And Add'
 }
 
 export enum SelectedTemplate {
@@ -126,7 +129,7 @@ export enum CampaignMessage {
   CUSTOMER_FIRM_NAME  = 'customer_firm_name',
   SELLER_FIRM_NAME = 'seller_firm_name',
   SELLER_WABA_NUMBER = 'seller_waba_number',
-  SELLER_WABA_NUMBER_WA_ME_LINK = 'seller_waba_number_wa.me_link',
+  SELLER_WABA_NUMBER_WA_ME_LINK = 'seller_waba_number_wa_me_link',
   CAMPAIGN_NAME = 'campaign_name',
   CUSTOM_MESSAGE = 'custom_message'
 }
@@ -369,7 +372,8 @@ export interface CampaignCustomer {
   firstName: string;
   customerCode: string;
   totalReturn: number;
-  metric: MetricData;
+  metric?: MetricData;
+  customerChannels: CustomerSegment[];
 }
 export interface CampaignCustomersData {
   customers: CampaignCustomer[];
@@ -663,4 +667,48 @@ export interface CampaignTemplate {
   template: WhatsappTemplateData;
   templateDescription: string;
   campaignTitle: string;
+}
+
+const njn = {
+  "success": true,
+  "campaign": {
+      "id": "211507cf-a429-4154-9275-184a9865a10b",
+      "name": "ferwgreg",
+      "isNew": true
+  },
+  "stats": {
+      "totalRecords": 8,
+      "processedRecords": 8,
+      "matchedCustomers": 0,
+      "addedToCampaign": 0
+  }
+}
+
+export interface CampaignCustomerUploadResponse {
+  totalRecords: number;
+  previewData: any[];
+  excelColumns: string[];
+  dbFields: {
+    field: string;
+    label: string;
+  }[];
+  success: boolean;
+  campaign: {
+      id: string;
+      name: string;
+      isNew: boolean;
+  };
+  stats: {
+      totalRecords: number;
+      processedRecords: number;
+      matchedCustomers: number;
+      addedToCampaign: number;
+  };
+  
+
+}
+export interface CampaignCustomerUploadRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: any;
 }

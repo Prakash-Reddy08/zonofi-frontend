@@ -31,7 +31,8 @@ export type toastDataType = {
     | 'campaign'
     | 'customers'
     | 'products'
-    | 'segments';
+    | 'segments'
+    | 'segments/routes';
   status?: MultiToastType;
 };
 
