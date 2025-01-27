@@ -22,7 +22,6 @@ import _ from 'lodash';
 interface CustomersUploadHookProps {
   campaignData: CampaignDataProps;
   parsedCustomerData: CampaignCustomer[];
-  onChangeCampaign: (key: string, val: any) => void;
   onClose: () => void;
 }
 
@@ -34,7 +33,7 @@ export interface fileData {
 }
 
 export const useCustomersUpload = (props: CustomersUploadHookProps) => {
-  const { parsedCustomerData, onClose, onChangeCampaign, campaignData } = props;
+  const { parsedCustomerData, onClose, campaignData } = props;
   const [uploadCustomer, uploadCustomerResponse] =
     useCampaignCustomerUploadMutation();
   const [mapCustomer, mapCustomerResponse] =
@@ -214,10 +213,6 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
 
   useEffect(() => {
     if (mapCustomerResponse?.isSuccess && mapCustomerResponse?.data) {
-      onChangeCampaign(
-        'selectedCampaignId',
-        mapCustomerResponse?.data?.campaign?.id
-      );
       setIsFileParsed(false);
       setFileUploaded(false);
       onClose();

@@ -212,27 +212,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   ]);
 
   const searchAddCustomers = () => {
-    if (_.isEmpty(campaignData?.selectedCampaignId)) {
-      const customers =
-        customersListResponse?.data?.customers
-          ?.filter((s) => draftCustomerIds?.includes(s?.id))
-          ?.map((x) => ({
-            firmName: x?.companyName ?? '',
-            phoneNumber: x?.phone ?? '',
-            inviteId: x?.id,
-            lastName: '',
-            firstName: x?.name ?? '',
-            customerCode: x?.customerCode ?? '',
-            totalReturn: 0,
-            customerChannels: x?.customer_segment ?? [],
-          })) ?? [];
-      setParsedCustomerData(customers);
-      onChange(
-        'customersIds',
-        customers?.map((x) => x?.inviteId)
-      );
-      setOpenCustomersDrawer(false);
-    } else if (!_.isEmpty(campaignData?.selectedCampaignId)) {
+    if (!_.isEmpty(campaignData?.selectedCampaignId)) {
       onAddCustomersToCampaign(
         draftCustomerIds ?? [],
         campaignData?.selectedCampaignId ?? ''
@@ -565,22 +545,29 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     getCampaignCustomer();
   };
 
-  const removeCustomer = (customerIds: string[]) => {
+  const setCustomerIds = (customerIds : string[] ) => {
+    if (campaignData?.customersIds) {
+      onChange('customersIds', [
+        ...campaignData?.customersIds?.filter(
+          (x) => !customerIds?.includes(x)
+        ),
+      ]);
+    }
+  }
+
+  const removeCustomer = async (customerIds: string[]) => {
     if (
       campaignData?.selectedCampaignId &&
       !_.isEmpty(campaignData?.selectedCampaignId)
     ) {
-      removeCustomerFromCampaign({
+      await removeCustomerFromCampaign({
         campaignId: campaignData?.selectedCampaignId,
         sellerWorkspaceId: workspace.id,
         customerIds,
       });
-    } else {
-      setParsedCustomerData((prevState) => {
-        return prevState?.filter((x) => !customerIds?.includes(x?.inviteId));
-      });
+      setCustomerIds(customerIds) 
     }
-  };
+  }  
 
   return {
     columns,
