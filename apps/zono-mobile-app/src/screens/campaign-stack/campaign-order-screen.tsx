@@ -6,7 +6,6 @@ import {
   ProductVariants,
   useAppSelector,
   useGetCampaignProductsMutation,
-  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -30,7 +29,7 @@ import {
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { camelCase, isEmpty, startCase } from 'lodash';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -40,13 +39,12 @@ export const CampaignOrderScreen: React.FC<
   // Destructuring route params
   const { id: campaignId } = route?.params || {};
   // Ref
-  const productSearchModalRef = React.useRef(null);
+  const productSearchModalRef = React.useRef<BottomSheetModal>(null);
   const productSearchWithImageModalRef = React.useRef<BottomSheetModal>(null);
 
   // Rtk Query
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
-  const [fetchCart] = useLazyGetCartQuery();
   // Redux state
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -167,20 +165,16 @@ export const CampaignOrderScreen: React.FC<
       });
     }
   }, [pageNo, campaignId, selectedTabId]);
-  // fetch cart info
-  React.useEffect(() => {
-    fetchCart({
-      workspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
-      params: {
-        sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
-        customerId: currentChannel?.customerId || '',
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
-    });
-  }, []);
 
-  const { totalOrderValue, schemeSavings, totalSkuCounts } = useGetCartData();
+  const { getCart, totalOrderValue, schemeSavings, totalSkuCounts } =
+    useGetCartData({
+      sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+      customerId: currentChannel?.customerId || '',
+    });
+
+  useEffect(() => {
+    getCart();
+  }, []);
 
   return (
     <View

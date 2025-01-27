@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import {
   ChipFilter,
   ProductsModalGroup,
@@ -29,6 +29,7 @@ import {
   MobileSiftScreen,
   TreeFilterKeys,
   ListFilterKeys,
+  getTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { View } from 'react-native';
@@ -39,11 +40,35 @@ export const ProductsScreen: React.FC<
   const ref = useRef<ProductsModalRef>(null);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
+  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+
+  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
+
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    getCart();
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
 
   const FirstRoute = () => {
-    return <ProductsView shimmerHeight={ACTUAL_HEIGHT * 0.15} />;
+    return (
+      <ProductsView
+        shimmerHeight={ACTUAL_HEIGHT * 0.15}
+        refreshing={currentTabIndex === 0 && refreshing}
+        onRefresh={onRefresh}
+      />
+    );
   };
-  const SecondRoute = () => <SchemesView />;
+  const SecondRoute = () => (
+    <SchemesView
+      refreshing={currentTabIndex === 1 && refreshing}
+      onRefresh={onRefresh}
+    />
+  );
 
   const handlePresentModalPress = React.useCallback(() => {
     ref.current?.showFilterModal();
@@ -108,7 +133,15 @@ export const ProductsScreen: React.FC<
     }, [])
   );
 
-  const { totalOrderValue, schemeSavings, totalSkuCounts } = useGetCartData();
+  const { getCart, totalOrderValue, schemeSavings, totalSkuCounts } =
+    useGetCartData({
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || '',
+      customerId: selectedPrincipal?.inviteId || '',
+    });
+
+  useEffect(() => {
+    getCart();
+  }, []);
 
   const navigateToCart = () => {
     // @ts-ignore

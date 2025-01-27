@@ -2,11 +2,33 @@ import { getFormattedAmount } from '@zonofi/common';
 import {
   getActivePoOrderFiles,
   useAppSelector,
+  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
 import { useMemo } from 'react';
 
-export const useGetCartData = () => {
+export const useGetCartData = ({
+  sellerWorkspaceId,
+  customerId,
+}: {
+  sellerWorkspaceId: string;
+  customerId: string;
+}) => {
+  const [fetchCart] = useLazyGetCartQuery();
   const cartData = useAppSelector(getActivePoOrderFiles);
+
+  const getCart = () => {
+    if (!isEmpty(customerId) && !isEmpty(sellerWorkspaceId))
+      fetchCart({
+        workspaceId: sellerWorkspaceId,
+        params: {
+          sellerWorkspaceId,
+          customerId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+  };
 
   const totalSkuCounts = useMemo(
     () =>
@@ -42,5 +64,5 @@ export const useGetCartData = () => {
     [cartData]
   );
 
-  return { totalSkuCounts, totalOrderValue, schemeSavings };
+  return { getCart, totalSkuCounts, totalOrderValue, schemeSavings };
 };

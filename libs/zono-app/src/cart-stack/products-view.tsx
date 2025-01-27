@@ -10,11 +10,8 @@ import {
   clearAppliedFilter,
   dispatch,
   getCatalogConfig,
-  getSelectedPrincipalAccount,
-  store,
   updateAllSelectedItem,
   useAppSelector,
-  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
@@ -38,6 +35,8 @@ interface ProductsViewProps {
   shimmerHeight?: number;
   screen?: string;
   onTotalProductUpdate?: (totalProduct: number) => void;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }
 
 export const ProductsView: React.FC<ProductsViewProps> = ({
@@ -48,28 +47,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   shimmerHeight,
   screen = '',
   onTotalProductUpdate = () => {},
+  refreshing = false,
+  onRefresh,
 }) => {
   const navigation = useNavigation();
   const route =
     useRoute<RouteProp<QuickLinksStackParamList, 'ProductsScreen'>>();
 
-  const [refreshing, setRefreshing] = React.useState(false);
-
-  const onRefresh = React.useCallback(() => {
-    setRefreshing(true);
-    if (screen !== 'product') {
-      getCartList();
-    }
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 2000);
-  }, []);
-
-  const [fetchCart] = useLazyGetCartQuery();
-
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const catalogueConfg = useAppSelector(getCatalogConfig);
 
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
@@ -79,23 +65,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     resetPageNo: resetPageNo,
     screen: screen,
   });
-
-  const getCartList = () => {
-    if (
-      !_.isNull(selectedPrincipal?.inviteId) &&
-      !_.isEmpty(selectedPrincipal?.inviteId)
-    ) {
-      fetchCart({
-        workspaceId: String(selectedPrincipal?.principalWorkspaceId),
-        params: {
-          sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || '',
-          customerId: selectedPrincipal?.inviteId || '',
-          includeActiveOrders: true,
-          includeSummary: true,
-        },
-      });
-    }
-  };
 
   useEffect(() => {
     if (
@@ -135,10 +104,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   useEffect(() => {
     paginate(productsResponse, productsResponse?.data?.products, () => {});
   }, [productsResponse]);
-
-  useEffect(() => {
-    getCartList();
-  }, []);
 
   const onProductCardPress = (id: number) => {
     // @ts-ignore

@@ -6,7 +6,6 @@ import {
   POLineData,
   TrackEventType,
   useAppSelector,
-  useLazyGetCartQuery,
   useUpdateDiscountAndPriceOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -38,7 +37,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   // api
   const [updatePriceOrDiscount, updatePriceOrDiscountRes] =
     useUpdateDiscountAndPriceOrderMutation();
-  const [fetchCart] = useLazyGetCartQuery();
   // Redux data
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -107,28 +105,21 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     [currentChannel, selectedPrincipal, updatePriceOrDiscount]
   );
 
+  const { getCart, totalOrderValue, schemeSavings, totalSkuCounts } =
+    useGetCartData({
+      sellerWorkspaceId:
+        selectedPrincipal?.principalWorkspaceId ||
+        currentChannel?.sellerWorkspaceId ||
+        '',
+      customerId:
+        selectedPrincipal?.inviteId || currentChannel?.customerId || '',
+    });
+
   React.useEffect(() => {
     if (updatePriceOrDiscountRes.isSuccess) {
-      fetchCart({
-        workspaceId:
-          selectedPrincipal?.principalWorkspaceId ||
-          currentChannel?.sellerWorkspaceId ||
-          '',
-        params: {
-          sellerWorkspaceId:
-            selectedPrincipal?.principalWorkspaceId ||
-            currentChannel?.sellerWorkspaceId ||
-            '',
-          customerId:
-            selectedPrincipal?.inviteId || currentChannel?.customerId || '',
-          includeActiveOrders: true,
-          includeSummary: true,
-        },
-      });
+      getCart();
     }
   }, [updatePriceOrDiscountRes]);
-
-  const { totalOrderValue, schemeSavings, totalSkuCounts } = useGetCartData();
 
   React.useEffect(() => {
     if (totalSkuCounts) {
