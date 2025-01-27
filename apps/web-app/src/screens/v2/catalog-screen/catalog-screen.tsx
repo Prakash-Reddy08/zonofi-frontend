@@ -62,6 +62,7 @@ export const CatalogScreen: React.FC = () => {
     showPrice,
     cartAPIResponse,
     listView,
+    isEmpty,
     toggleCatalogView,
     isCatalogueViewToggleDisabled,
     isProductOrCampaignLoading,
@@ -94,7 +95,13 @@ export const CatalogScreen: React.FC = () => {
           showCategory={showCategory}
         />
         {searchKey?.length <= 0 && categories.length > 0 && (
-          <div className={showCategory ? `category-container` : `category-container-not-visible`}>
+          <div
+            className={
+              showCategory
+                ? `category-container`
+                : `category-container-not-visible`
+            }
+          >
             <Categories
               categories={categories}
               selectedCategories={selectedCategories}
@@ -121,7 +128,7 @@ export const CatalogScreen: React.FC = () => {
           description="Try refining your search or explore other categories."
         />
       )} */}
-      {isCatalogueLoading ? (
+      {/* {isCatalogueLoading ? (
         <div className="catalog-screen-v2-loading">
           <LoadingSpinner />
         </div>
@@ -157,6 +164,47 @@ export const CatalogScreen: React.FC = () => {
           message="Oops! No results found."
           description="Try refining your search or explore other categories."
         />
+      )} */}
+      {isCatalogueLoading ? (
+        <div className="catalog-screen-v2-loading">
+          <LoadingSpinner />
+        </div>
+      ) : isEmpty ? (
+        <FallBackScreen
+          image={SVGS.EmptySearch}
+          message="Oops! No results found."
+          description="Try refining your search or explore other categories."
+        />
+      ) : productsList?.length > 0 ? (
+        <>
+          <div
+            className={`catalog-list${listView ? '-grid' : ''}`}
+            onTouchMove={onScroll}
+          >
+            <CatalogList
+              catalogueView={catalogueView}
+              products={productsList}
+              onIncrement={onIncrement}
+              onDecrement={onDecrement}
+              onAddToCart={onAddToCart}
+              onDelete={onDelete}
+              onChangeQuantity={onChangeQuantity}
+              showImage={showImage}
+              showPrice={showPrice}
+              listView={listView}
+            />
+            <div ref={lastItemRef} className="lastItemRef" />
+          </div>
+          {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
+            <div className="catalog-screen-v2-list-loading font-primary">
+              <LoadingSpinner size={'small'} />
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="catalog-screen-v2-loading">
+          <LoadingSpinner />
+        </div>
       )}
       {/* main section end  */}
       {/* footer section start */}

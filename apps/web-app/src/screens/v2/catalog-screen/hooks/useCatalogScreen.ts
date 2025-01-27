@@ -77,6 +77,7 @@ export const useCatalogScreen = () => {
     show: false,
     message: '',
   });
+  const [isEmpty, setIsEmpty] = useState<boolean>(false);
 
   const {
     callCartAPI,
@@ -500,10 +501,14 @@ export const useCatalogScreen = () => {
       }
 
       if (searchKey?.length !== 0) {
+        productsToAdd?.length === 0 ? setIsEmpty(true) : setIsEmpty(false);
+
         setProductsList((prevState) => {
           return [...productsToAdd];
         });
         return;
+      } else {
+        setIsEmpty(false);
       }
       if (
         listProductsAPIResponse?.data?.categoryCodes?.length >
@@ -516,6 +521,7 @@ export const useCatalogScreen = () => {
           return [...prevState, ...productsToAdd];
         });
       } else {
+        setIsEmpty(false);
         setProductsList((prevState) => {
           return [...productsToAdd];
         });
@@ -553,6 +559,7 @@ export const useCatalogScreen = () => {
       setSelectedCategories([]);
       setPageNo(1);
     } else {
+      setIsEmpty(false);
       setProductsList([]);
       if (isCatalogue) {
         getProductsList();
@@ -1068,6 +1075,7 @@ export const useCatalogScreen = () => {
     productsList,
     setProductsList,
     onScroll,
+    isEmpty,
     pageNo,
     error,
     lastItemRef,
