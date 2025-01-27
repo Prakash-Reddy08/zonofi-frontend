@@ -6,7 +6,7 @@ import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
-import { CampaignActionType } from '@zonofi/seller-rtk-store';
+import { CampaignActionType, CampaignCustomer } from '@zonofi/seller-rtk-store';
 
 interface CampaignProps {
   currentStep: string;
@@ -25,6 +25,12 @@ interface CampaignProps {
   openFileSelector: () => void;
   cancelUpload: () => void;
   actionType: CampaignActionType;
+  setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openCustomerUploadDrawer: boolean;
+  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>
+  openCustomersDrawer: boolean;
+  parsedCustomerData: CampaignCustomer[];
+  setParsedCustomerData: React.Dispatch<React.SetStateAction<CampaignCustomer[]>>
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -40,6 +46,12 @@ export const Campaign: React.FC<CampaignProps> = ({
   openFileSelector,
   cancelUpload,
   actionType,
+  setOpenCustomerUploadDrawer,
+  openCustomerUploadDrawer,
+  setOpenCustomersDrawer,
+  openCustomersDrawer,
+  parsedCustomerData,
+  setParsedCustomerData
 }) => {
   return (
     <div className="create-campaign-drawer-campaign-page">
@@ -76,13 +88,19 @@ export const Campaign: React.FC<CampaignProps> = ({
         </div>
       )}
       {currentStep === 'Products' && (
-        <ProductsList
-          campaignData={campaignData}
-          onChange={onChange}
-        />
+        <ProductsList campaignData={campaignData} onChange={onChange} />
       )}
       {currentStep === 'Customers' && (
-        <CustomersList campaignData={campaignData} onChange={onChange} />
+        <CustomersList
+          campaignData={campaignData}
+          onChange={onChange}
+          setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+          openCustomerUploadDrawer={openCustomerUploadDrawer}
+          setOpenCustomersDrawer={setOpenCustomersDrawer}
+          openCustomersDrawer={openCustomersDrawer}
+          parsedCustomerData={parsedCustomerData}
+          setParsedCustomerData={setParsedCustomerData}
+        />
       )}
     </div>
   );

@@ -62,7 +62,8 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   const { seller, inviteId } = inviteDetails;
   const { quantityMap, setQuantityMap, openProductDetails } = useCatalogList(
     products,
-    catalogueView
+    catalogueView,
+    showPrice
   );
 
   return products?.map((item, index) => {
@@ -104,7 +105,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                       ? item?.productImage
                       : SVGS.DefaultProduct
                   }
-                  alt="default-product"
+                  alt=""
                   className={`catalog-list-item${listView ? '-grid-' : '-'}img`}
                 />
                 {listView && (
@@ -163,10 +164,11 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 )}
                 {sortedCategories && sortedCategories?.length !== 0 && (
                   <div className="catalog-list-item-info-tags">
-                    {sortedCategories?.slice(0, 2)?.map((category, jindex) => {
-                      return <CategoryTag category={category} key={jindex} />;
-                    })}
-                    {sortedCategories?.length !== 0 && (
+                    {sortedCategories?.length !== 0 &&
+                      sortedCategories?.slice(0, 2)?.map((category, jindex) => {
+                        return <CategoryTag category={category} key={jindex} />;
+                      })}
+                    {sortedCategories.slice(2)?.length > 0 && (
                       <CategoryTag
                         category={{
                           categoryCode: '',

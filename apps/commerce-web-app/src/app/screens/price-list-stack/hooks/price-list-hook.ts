@@ -28,10 +28,7 @@ import {
   getConfigByTableKey,
   ModifiedList,
 } from '@zonofi/seller-rtk-store';
-import {
-  ConfirmationModal,
-  SuccessModal
-} from '@zonofi/commerce-common';
+import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
   CFA_COMMERCE_APP_ROUTES,
   ThemeContext,
@@ -39,11 +36,7 @@ import {
   WarningModal,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import {
-  useSearchParams,
-  useNavigate,
-  useLocation,
-} from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import _, { set } from 'lodash';
 import moment from 'moment';
@@ -51,7 +44,7 @@ import {
   PriceListDetails,
   PriceListForm,
   PriceProductList,
-  TexitWithBgColor
+  TexitWithBgColor,
 } from '@zonofi/commerce-price-list-stack';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
@@ -101,11 +94,16 @@ const initialState = {
   modifiedList: [],
 };
 
-
 export const usePriceListHook = (priceListIdFromProps?: string) => {
-
-  const [priceListData, setPriceListData] = useState<PriceListState>(initialState);
-  const [modifiedProductsData, setModifiedProductsData] = useState<ModifiedList[]>([]);
+  const [priceListData, setPriceListData] =
+    useState<PriceListState>(initialState);
+  const [priceListDetailsRes, setPriceListDetailsRes] = useState({
+    startDate: '',
+    endDate: '',
+  });
+  const [modifiedProductsData, setModifiedProductsData] = useState<
+    ModifiedList[]
+  >([]);
   const [modifiedRows, setModifiedRow] = useState<number[]>([]);
   const modifiedColumns = priceListData?.modifiedList;
   const [modified, setModified] = useState(false);
@@ -173,8 +171,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   //api for product price list
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
-  const [priceListDetails, priceListDetailsResponse] = useProductPriceListMutation();
-  const [productPriceListReq, productPriceListRes] = useProductPriceListMutation();
+  const [priceListDetails, priceListDetailsResponse] =
+    useProductPriceListMutation();
+  const [productPriceListReq, productPriceListRes] =
+    useProductPriceListMutation();
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
 
   const { cfaIds, customerIds, pincode, segmentIds } = priceListData;
@@ -251,7 +251,10 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
 
         if (existingIndex !== -1) {
           if (modifiedProducts[existingIndex].sellingPrice !== value) {
-            modifiedProducts[existingIndex] = { ...modifiedProducts[existingIndex], ...tempArr };
+            modifiedProducts[existingIndex] = {
+              ...modifiedProducts[existingIndex],
+              ...tempArr,
+            };
           }
         } else if (tempArr) {
           modifiedProducts.push(tempArr);
@@ -259,8 +262,20 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
 
         setModifiedProductsData(modifiedProducts);
       }
+      if (page === 3) {
+        const newData = [];
+        filteredData.forEach((data) => {
+          const modItem = modifiedArr.find((item) => item.id === data.id);
+          if (modItem) {
+            newData.push({ ...modItem });
+          } else {
+            newData.push({ ...data });
+          }
+        });
+        setFilteredData(newData);
+      }
     },
-    [allInputData, modifiedData, setAllInputData, setModifiedData]
+    [allInputData, filteredData, modifiedData, modifiedProductsData, page]
   );
 
   const keyboardHandler = (
@@ -338,15 +353,22 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         name: priceListData?.name,
         code: priceListData?.code,
         type: priceListData?.type,
-        startDate: priceListData?.startDate,
-        endDate: priceListData?.endDate,
+        ...(priceListDetailsRes?.startDate !== priceListData?.startDate && {
+          startDate: priceListData.startDate,
+        }),
+        ...(priceListDetailsRes?.endDate !== priceListData?.endDate && {
+          endDate: priceListData.endDate,
+        }),
         criteria: getCriteria(),
         sellerWorkspaceId: selectedPrincipal,
-        priceListItems: priceListData?.modifiedList?.map((item) => ({
-          productVariantId: Number(item.id),
-          pts: Number(item.price),
-          ptr: Number(item.ptr),
-        })),
+        priceListItems: priceListData?.modifiedList?.map((item) => {
+          const modData = filteredData.find((data) => data.id === item.id);
+          return {
+            productVariantId: Number(item.id),
+            pts: Number(modData?.price ? modData?.price : item.price),
+            ptr: Number(modData?.ptr ? modData?.ptr : item.ptr),
+          };
+        }),
         priceConditions: {
           ...(!_.isEmpty(priceListData?.cfaIds)
             ? { cfaIds: priceListData?.cfaIds }
@@ -382,6 +404,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             { toggleColumn: 'sellingPrice', isVisible: true },
             { toggleColumn: 'newBuyingPrice', isVisible: false },
             { toggleColumn: 'newSellingPrice', isVisible: false },
+            { toggleColumn: 'marginPrice', isVisible: true },
           ],
         })
       );
@@ -445,12 +468,14 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       if (searchKey.length > 2) {
         const tempData = modifiedColumns.filter(
           (item: ModifiedList) =>
-            item?.productTitle.toLowerCase().includes(searchKey.toLowerCase()) ||
+            item?.productTitle
+              .toLowerCase()
+              .includes(searchKey.toLowerCase()) ||
             item?.skuCode.toLowerCase().includes(searchKey.toLowerCase())
         );
-        setFilteredData(tempData);
+        setFilteredData([...(tempData || [])]);
       } else {
-        setFilteredData(modifiedColumns);
+        setFilteredData([...(modifiedColumns || [])]);
       }
     }
   }, [searchKey, modifiedColumns, page]);
@@ -460,22 +485,35 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       const responseData = priceListDetailsResponse?.data?.priceList?.[0];
       const cfaValue = Array.isArray(responseData?.cfas)
         ? responseData?.cfas?.map((item) => ({
-          id: item.cfaId,
-          name: item.cfaName,
-        }))
+            id: item.cfaId,
+            name: item.cfaName,
+          }))
         : [];
       const customerValue = Array.isArray(responseData?.customers)
         ? responseData?.customers?.map((item) => ({
-          id: item.customerId,
-          name: item.customerName,
-        }))
+            id: item.customerId,
+            name: item.customerName,
+          }))
         : [];
-      const segmentValue = responseData?.segments?.map((segment, index) => {
-        return {
-          id: index?.toString(),
-          name: segment.channelName,
-        };
-      }) ?? [];
+      const segmentValue =
+        responseData?.segments?.map((segment, index) => {
+          return {
+            id: index?.toString(),
+            name: segment.channelName,
+          };
+        }) ?? [];
+      setPriceListDetailsRes({
+        startDate: responseData?.startDate
+          ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+              'YYYY-MM-DD'
+            )
+          : '-',
+        endDate: responseData?.endDate
+          ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
+              'YYYY-MM-DD'
+            )
+          : '-',
+      });
 
       const newState = {
         id: responseData?.priceListId,
@@ -483,13 +521,13 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         code: responseData?.code,
         startDate: responseData?.startDate
           ? moment(responseData?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-            'YYYY-MM-DD'
-          )
+              'YYYY-MM-DD'
+            )
           : '-',
         endDate: responseData?.endDate
           ? moment(responseData?.endDate, 'DD-MM-YYYY HH:mm:ss').format(
-            'YYYY-MM-DD'
-          )
+              'YYYY-MM-DD'
+            )
           : '-',
         type: 'manual',
         criteria: responseData?.criteria,
@@ -531,8 +569,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     if (page === 1) {
       const updatedModifiedList = priceListData.modifiedList.map((item) => ({
         ...item,
-        isModified: true
-      }))
+        isModified: true,
+      }));
       setModifiedProductsData(updatedModifiedList);
     }
   }, [priceListData]);
@@ -577,8 +615,9 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             productTitle: pvItems.name || '-',
             status: pvItems.enabled ? 'ACTIVE' : 'EXPIRED',
             categories:
-              pvItems.categories?.map((category: { categoryName: any; }) => category.categoryName)[0] ||
-              '-',
+              pvItems.categories?.map(
+                (category: { categoryName: any }) => category.categoryName
+              )[0] || '-',
             id: pvItems.productVariantId,
             sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
             marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
@@ -590,20 +629,36 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
 
       if (getUpdatePriceListValue()) {
         const previousModifiedData = productPriceListRes?.data?.products
-          .flatMap((product: { productVariants: any; }) => product.productVariants)
-          .map((items: { sku: any; name: any; enabled: any; categories: any[]; productVariantId: any; price: any; PTR: any; }, index: number) => ({
-            sNo: index + 1,
-            skuCode: items.sku,
-            productTitle: items.name || '-',
-            status: items.enabled ? 'ACTIVE' : 'EXPIRED',
-            categories:
-              items.categories?.map((category: { categoryName: any; }) => category.categoryName)[0] ||
-              '-',
-            id: items.productVariantId,
-            sellingPrice: ((items.price || 0) / 100).toString() || '',
-            marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
-            isPreviouslyModified: true,
-          }));
+          .flatMap(
+            (product: { productVariants: any }) => product.productVariants
+          )
+          .map(
+            (
+              items: {
+                sku: any;
+                name: any;
+                enabled: any;
+                categories: any[];
+                productVariantId: any;
+                price: any;
+                PTR: any;
+              },
+              index: number
+            ) => ({
+              sNo: index + 1,
+              skuCode: items.sku,
+              productTitle: items.name || '-',
+              status: items.enabled ? 'ACTIVE' : 'EXPIRED',
+              categories:
+                items.categories?.map(
+                  (category: { categoryName: any }) => category.categoryName
+                )[0] || '-',
+              id: items.productVariantId,
+              sellingPrice: ((items.price || 0) / 100).toString() || '',
+              marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+              isPreviouslyModified: true,
+            })
+          );
 
         setModifiedData(previousModifiedData);
       }
@@ -620,7 +675,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   //doubt
   const setAllProductNumber = (val) => {
     setTotalProduct(val);
-  }
+  };
 
   const setProductResponse = (productData: Products) => {
     const inputData: InputSet[] = [];
@@ -715,7 +770,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             priceListId: priceListId,
             dispatchFilters: isFilterEmpty(),
             includeAllProducts: Boolean(getUpdatePriceListValue()),
-          })
+          });
         } else {
           productSearch({
             workspaceId: selectedPrincipal,
@@ -728,8 +783,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               includeCollections: true,
               includeCfas: true,
               includeAllProducts: true,
-            }
-          })
+            },
+          });
         }
       }
     }
@@ -759,7 +814,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               categoryCodes: getSelevtedVal(ListInputItemOptions.categories),
               skuCode:
                 appliedFilters?.stringInputItem?.[
-                StringInputItemOptions.skuCode
+                  StringInputItemOptions.skuCode
                 ] || '',
               cfaIds:
                 getSelectedIds(ListInputItemOptions.cfa).length === 0
@@ -798,7 +853,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               includeCategoryCodesList: true,
               skuCode:
                 appliedFilters?.stringInputItem?.[
-                StringInputItemOptions.skuCode
+                  StringInputItemOptions.skuCode
                 ] || '',
               sortDirection: sortDirection,
               sortBy: sortBy,
@@ -880,11 +935,9 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     ? productPriceListRes?.data?.endRecord
     : productsResponse?.data?.endRecord;
   const totalRecords = !_.isNull(priceListId)
-    ? productPriceListRes?.data?.totalRecords || productPriceListRes?.data?.total
+    ? productPriceListRes?.data?.totalRecords ||
+      productPriceListRes?.data?.total
     : productsResponse?.data?.totalRecords || productsResponse?.data?.total;
-
-
-
 
   return {
     page,
@@ -950,6 +1003,6 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     columns,
     modifiedRows,
     selectedId,
-    isOpenDetailsDrawer
+    isOpenDetailsDrawer,
   };
 };

@@ -212,14 +212,16 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
                       {showTargetCount && returnTargetCount()}
                     </>
                   ) : (
-                    <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+                    <View style={[globalStyles.flexRowAlCenter]}>
                       <Text
                         style={[
                           globalStyles.ttHovesMedium12,
                           { color: colors['lightTheme'].textSecondary },
                         ]}
                       >
-                        {`${moment(item?.createdDate).format('MMMM DD, YYYY')}`}
+                        {moment(item?.createdDate)
+                          .format('MMMM DD, YYYY')
+                          ?.trim()}
                       </Text>
                       {showTargetCount &&
                         returnTargetCount(` ${Strings.DOT_SEPERATOR_M} `)}

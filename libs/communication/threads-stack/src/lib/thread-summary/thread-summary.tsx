@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import {
   CustomerData,
   Invoice,
@@ -12,6 +14,7 @@ import {
   PaymentList,
   getCurrentChannelId,
 } from '@zonofi/seller-rtk-store';
+
 import {
   SHARED_SVGS,
   SelectedTabEnum,
@@ -44,9 +47,16 @@ import {
 import _, { isEmpty } from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
 import { Avatar } from '@zonofi/chats-web';
+import { CustomerSegmentDrawer } from '@zonofi/seller-design-system';
+import { Chips } from '@zonofi/seller-components';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export const ThreadSummary: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
+
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetchSummary, summaryResponse] = useLedgerSummaryReportMutation();
   const [fetchLatestOrders, latestOrdersResponse] = useListOrdersMutation();
@@ -54,12 +64,30 @@ export const ThreadSummary: React.FC = () => {
     useLazyGetInvoiceListQuery();
   const [fetchPayments, latestPaymentsResponse] =
     useGetCustomerPaymentsMutation();
-
+  const { getChannelDetails } = useGetChannelDetails({});
   const channel = useAppSelector(getCurrentChannel);
+
+  const customerSegment = channel?.customerInfo?.customer_segment;
+  const updatedChipSegment = customerSegment?.map((each) => ({
+    text: each?.channelName,
+  }));
+
+  const customerRoutes = channel?.customerInfo?.routes;
+  const updatedChipRoute = customerRoutes?.map((each) => ({
+    text: each?.channelName,
+  }));
   const channelId = useAppSelector(getCurrentChannelId);
+  const customerIdObj = [{ id: channel?.customerId }];
   const customer = channel?.customerInfo;
 
-  const title = titleTruncate(channel?.channelName ?? channel?.customerName ?? '', 50);
+  const title = titleTruncate(
+    channel?.channelName ?? channel?.customerName ?? '',
+    50
+  );
+  function refreshCustomerScreen(): void {
+    setSegmentDrawerType(null);
+    getChannelDetails(channel?.id);
+  }
 
   useEffect(() => {
     if (channel?.customerId) {
@@ -246,13 +274,11 @@ export const ThreadSummary: React.FC = () => {
 
   const customerDetails = useMemo(() => {
     return {
-      name: channel?.customerIsLoading
+      name: channel?.customerIsLoading ? '-----' : customer?.name ?? 'N/A',
+      mobile: channel?.customerIsLoading
         ? '-----'
-        : customer?.name ?? 'N/A',
-      mobile: channel?.customerIsLoading ? '-----' : customer?.phone || customer?.mobile,
-      email: channel?.customerIsLoading
-        ? '-----'
-        : customer?.email ?? 'N/A',
+        : customer?.phone || customer?.mobile,
+      email: channel?.customerIsLoading ? '-----' : customer?.email ?? 'N/A',
     };
   }, [channelId, JSON.stringify(channel), JSON.stringify(customer)]);
 
@@ -320,6 +346,14 @@ export const ThreadSummary: React.FC = () => {
               {title}
             </div>
 
+            <CustomerSegmentDrawer
+              isOpen={segmentDrawerType !== null}
+              onClose={() => setSegmentDrawerType(null)}
+              type={segmentDrawerType}
+              selectedCustomers={customerIdObj}
+              refreshCustomerScreen={refreshCustomerScreen}
+            />
+
             <div
               style={{
                 ...globalStyles.displayFlex,
@@ -362,6 +396,90 @@ export const ThreadSummary: React.FC = () => {
           8
         )}
         {renderDetailItem(customerDetails?.email, SHARED_SVGS.Email, 3, 8.6, 0)}
+
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: '4px',
+            fontFamily: 'Segoe UI',
+            alignSelf: 'stretch',
+            margin: 4,
+          }}
+        >
+          <span
+            className="summary-route-header"
+            style={{ fontFamily: 'Segoe UI' }}
+          >
+            segments
+          </span>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              maxHeight: 'calc(2 * 1.5em)',
+              overflow: 'hidden',
+            }}
+          >
+            <Chips tags={updatedChipSegment} />
+            <button
+              onClick={() => setSegmentDrawerType('assign')}
+              className="summary-route-button"
+            >
+              <img
+                src={SHARED_SVGS?.AddCircleIcon}
+                alt="AddCircle"
+                width={12}
+                height={12}
+              />
+              <p
+                className="summary-route-add"
+                style={{ fontFamily: 'Segoe UI' }}
+              >
+                Add
+              </p>
+            </button>
+          </div>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: '4px',
+            fontFamily: 'Segoe UI',
+            alignSelf: 'stretch',
+            margin: 4,
+          }}
+        >
+          <span
+            className="summary-route-header"
+            style={{ fontFamily: 'Segoe UI' }}
+          >
+            routes
+          </span>
+          <div>
+            <Chips tags={updatedChipRoute} />
+            <button
+              onClick={() => setSegmentDrawerType('assign')}
+              className="summary-route-button"
+            >
+              <img
+                src={SHARED_SVGS?.AddCircleIcon}
+                alt="AddCircle"
+                width={12}
+                height={12}
+              />
+              <p
+                className="summary-route-add"
+                style={{ fontFamily: 'Segoe UI' }}
+              >
+                Add
+              </p>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div

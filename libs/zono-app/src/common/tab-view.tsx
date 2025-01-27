@@ -50,6 +50,7 @@ interface TabViewProps {
     handlePresentSearchModalPress?: () => void;
     onCalendarClick?: (() => void) | false;
     onMenuOptionClick?: (() => void) | false;
+    onPlusIconPress?: (() => void) | false;
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
     showHeader?: boolean;
@@ -76,6 +77,7 @@ interface headerProp extends TopHeaderProps {
   showWhatsapp?: boolean;
   showCart?: boolean;
   showFeeds?: boolean;
+  showAddIcon?: boolean;
   showCalender?: boolean;
   showImageSearch?: boolean;
   showMenuOption?: boolean;
@@ -197,6 +199,9 @@ export const TabView: React.FC<TabViewProps> = ({
       ? tabBarConfig?.onMenuOptionClick
       : false,
     onImageSearchClick: headerProps?.onImageSearchClick,
+    onPlusIconPress: headerProps?.showAddIcon
+      ? tabBarConfig?.onPlusIconPress
+      : false,
   };
 
   return (

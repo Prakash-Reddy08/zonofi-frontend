@@ -54,7 +54,7 @@ export const Login: React.FC = () => {
     isMobile
       ? await post({ authChannel: 'mobile', mobile: `091${value}` })
       : await post({ authChannel: 'email', email: value });
-
+      
     setShowResendOtpButton(true);
     setTimer(120);
     setResendEnabled(false);
@@ -69,23 +69,25 @@ export const Login: React.FC = () => {
         },
       });
 
-      dispatch(
-        updateSelectedErpType({
-          option: seterpSettings?.data?.erpSystemCode,
-        })
-      );
+      if (seterpSettings?.isSuccess && seterpSettings?.data) {
+        dispatch(
+          updateSelectedErpType({
+            option: seterpSettings?.data?.erpSystemCode,
+          })
+        );
+      }
 
-        // @ts-ignore
-    window.electron?.getPreferences()?.then((pref) => {
       // @ts-ignore
-      window.electron.setPreferences({
-        ...pref,
-        settings: {
-          ...pref?.settings,
-          selectedErpType : seterpSettings?.data?.erpSystemCode,
-        },
+      window.electron?.getPreferences()?.then((pref) => {
+        // @ts-ignore
+        window.electron.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            selectedErpType: seterpSettings?.data?.erpSystemCode,
+          },
+        });
       });
-    });
 
       if (
         seterpSettings?.data?.erpSystemCode === 'TALLY' ||
@@ -366,6 +368,8 @@ export const Login: React.FC = () => {
     setOtpStep(false);
     setIsButtonDisabled(true);
     setShow(false);
+    setWorkError('');
+    setLocked(false);
   };
 
   return (

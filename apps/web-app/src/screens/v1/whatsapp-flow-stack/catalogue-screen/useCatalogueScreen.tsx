@@ -885,6 +885,7 @@ export const useCatalogueScreen = () => {
     getCampaignProductsAPIResponse,
     listProductsAPIResponse,
     pricelistDetailsAPIResponse,
+    getConfigAPI,
     getConfigAPIResponse,
   ]);
 

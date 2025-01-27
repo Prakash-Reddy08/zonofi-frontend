@@ -129,13 +129,21 @@ export const useGst = () => {
           ...kycError,
           FirmName: 'Please enter a valid Firm Name',
         });
-      } else if (!gstFormData?.AadharNo || gstFormData.AadharNo.length === 0) {
+      } else if (
+        !gstFormData?.AadharNo ||
+        gstFormData.AadharNo.length === 0 ||
+        gstFormData.AadharNo.length < 12
+      ) {
         setKycError({
           ...kycError,
           FirmName: '',
           AadharNo: 'Please enter a valid Aadhar number',
         });
-      } else if (!gstFormData?.PanCard || gstFormData.PanCard.length === 0) {
+      } else if (
+        !gstFormData?.PanCard ||
+        gstFormData.PanCard.length === 0 ||
+        gstFormData.PanCard.length < 10
+      ) {
         setKycError({
           ...kycError,
           AadharNo: '',

@@ -1,5 +1,6 @@
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { customersList } from '../configs/customers';
+import { parsedCustomersList } from '../configs/parsedCustomers';
 import { SHARED_SVGS } from '@zonofi/shared';
 import {
   getAppliedFilters,
@@ -15,22 +16,50 @@ import {
   useLazyGetCustomerFilterQuery,
   TreeInputItemOptions,
   useLazyGetCustomerListQuery,
+  CampaignCustomer,
+  useLazyGetCampaignCustomersQuery,
+  useCreateCampaignMutation,
+  useRemoveCustomerFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { debounce } from 'lodash';
+import _ from 'lodash';
 
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
-  assignedCustomerIds?: string[];
+  parsedCustomerData: CampaignCustomer[];
+  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setParsedCustomerData: React.Dispatch<
+    React.SetStateAction<CampaignCustomer[]>
+  >;
+  openCustomerUploadDrawer: boolean;
 }
 
 export const useCustomersList = (props: CustomersListHookProps) => {
-  const { campaignData, onChange, assignedCustomerIds } = props;
-  const { customersIds } = campaignData;
+  const {
+    campaignData,
+    onChange,
+    parsedCustomerData,
+    setParsedCustomerData,
+    setOpenCustomersDrawer,
+    openCustomerUploadDrawer,
+  } = props;
+  const {
+    customersIds,
+    draftCustomerIds,
+    assignedCustomerIds,
+    assignedParsedCustomerIds,
+  } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
+
+  const [searchCustomerData, setSearchCustomerData] = useState([]);
+
+  const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
+    useRemoveCustomerFromCampaignMutation();
+
   const [sortBy, setSortBy] = useState('');
   const [customerFilter] = useLazyGetCustomerFilterQuery();
   const cfaView =
@@ -43,6 +72,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [pageNo, setPageNo] = useState(1);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+  const [customersAdded, setCustomersAdded] = useState<boolean>(false);
+  const [fetchCampaignCustomer, campaignCustomersResponse] =
+    useLazyGetCampaignCustomersQuery();
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+
   const flattenSelectedTreeData = (treeData, parentId = null) => {
     const selectedItems = [];
 
@@ -65,7 +99,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   const checkboxData = {
     checkboxIcon: (() => {
-      if (!customersIds?.length) {
+      if (!draftCustomerIds?.length) {
         return SHARED_SVGS.CheckBoxDefault;
       }
 
@@ -96,17 +130,17 @@ export const useCustomersList = (props: CustomersListHookProps) => {
           )
           ?.map((item) => item.id) || [];
 
-      if (currentPageIds?.every((id) => customersIds?.includes(id))) {
+      if (currentPageIds?.every((id) => draftCustomerIds?.includes(id))) {
         // Deselect only the customers from current page
         const currentPageIds = customersListResponse?.data?.customers
           ?.filter(
             (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
           )
           ?.map((item) => item.id);
-        const newSelectedIds = customersIds?.filter(
+        const newSelectedIds = draftCustomerIds?.filter(
           (id) => !currentPageIds?.includes(id)
         );
-        onChange('customersIds', newSelectedIds);
+        onChange('draftCustomerIds', newSelectedIds);
       } else {
         // Add current page customers to existing selection
         const currentPageIds =
@@ -116,6 +150,159 @@ export const useCustomersList = (props: CustomersListHookProps) => {
                 !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
             )
             ?.map((item) => item.id) ?? [];
+        const newSelectedIds = [...(draftCustomerIds ?? []), ...currentPageIds];
+
+        onChange('draftCustomerIds', newSelectedIds);
+      }
+    },
+  };
+
+  const onAddCustomersToCampaign = async (
+    customerIds: string[],
+    campaignId: string
+  ) => {
+    const formData = new FormData();
+    //@ts-ignore
+    formData.append('sendNow', false);
+    customerIds.forEach((id) => {
+      formData.append('customerIds[]', id);
+    });
+    formData.append('id', campaignId);
+
+    await createCampaign({
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+      body: formData,
+    });
+  };
+
+  const getCampaignCustomer = () => {
+    fetchCampaignCustomer({
+      id: campaignData?.selectedCampaignId ?? '',
+      workspaceId: workspace.id,
+      ...(!_.isEmpty(searchKey) ? { searchKey } : {}),
+      pageNo: pageNo,
+      pageSize: pageSize,
+      sellerWorkspaceId: workspace.id,
+    });
+  };
+
+  useEffect(() => {
+    if (removeCustomerFromCampaignResponse?.isSuccess) {
+      getCampaignCustomer();
+    }
+  }, [removeCustomerFromCampaignResponse]);
+
+  useEffect(() => {
+    if (createCampaignResponse.isSuccess) {
+      getCampaignCustomer();
+    }
+  }, [createCampaignResponse]);
+
+  useEffect(() => {
+    getCampaignCustomer();
+    if (!_.isEmpty(campaignData?.selectedCampaignId)) {
+      setParsedCustomerData([]);
+    }
+  }, [
+    campaignData?.selectedCampaignId,
+    openCustomerUploadDrawer,
+    pageSize,
+    pageNo,
+  ]);
+
+  const searchAddCustomers = () => {
+    if (_.isEmpty(campaignData?.selectedCampaignId)) {
+      const customers =
+        customersListResponse?.data?.customers
+          ?.filter((s) => draftCustomerIds?.includes(s?.id))
+          ?.map((x) => ({
+            firmName: x?.companyName ?? '',
+            phoneNumber: x?.phone ?? '',
+            inviteId: x?.id,
+            lastName: '',
+            firstName: x?.name ?? '',
+            customerCode: x?.customerCode ?? '',
+            totalReturn: 0,
+            customerChannels: x?.customer_segment ?? [],
+          })) ?? [];
+      setParsedCustomerData(customers);
+      onChange(
+        'customersIds',
+        customers?.map((x) => x?.inviteId)
+      );
+      setOpenCustomersDrawer(false);
+    } else if (!_.isEmpty(campaignData?.selectedCampaignId)) {
+      onAddCustomersToCampaign(
+        draftCustomerIds ?? [],
+        campaignData?.selectedCampaignId ?? ''
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (
+      campaignCustomersResponse?.data &&
+      campaignCustomersResponse?.isSuccess
+    ) {
+      const customersData = campaignCustomersResponse?.data?.data?.customers;
+      setOpenCustomersDrawer(false);
+      onChange(
+        'customersIds',
+        customersData?.map((x) => x?.inviteId)
+      );
+    }
+  }, [campaignCustomersResponse]);
+
+  const customersData = [
+    ...parsedCustomerData,
+    ...(campaignCustomersResponse?.data?.data?.customers ?? []),
+  ];
+
+  const parsedCheckboxData = {
+    checkboxIcon: (() => {
+      if (!customersIds?.length) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+
+      const currentPageIds =
+        customersData
+          ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
+          ?.map((item) => item.inviteId) || [];
+
+      const currentPageSelectedCount = currentPageIds.filter((id) =>
+        customersIds.includes(id)
+      ).length;
+
+      if (currentPageSelectedCount === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+      if (currentPageSelectedCount === currentPageIds.length) {
+        return SHARED_SVGS.CheckBoxZonoBlue;
+      }
+      return SHARED_SVGS.Neutral;
+    })(),
+    handleCheckboxClick: () => {
+      const currentPageIds =
+        customersData
+          ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
+          ?.map((item) => item?.inviteId) || [];
+
+      if (currentPageIds?.every((id) => customersIds?.includes(id))) {
+        // Deselect only the customers from current page
+        const currentPageIds = customersData
+          ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
+          ?.map((item) => item.inviteId);
+        const newSelectedIds = customersIds?.filter(
+          (id) => !currentPageIds?.includes(id)
+        );
+        onChange('customersIds', newSelectedIds);
+      } else {
+        // Add current page customers to existing selection
+        const currentPageIds =
+          customersData
+            ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
+            ?.map((item) => item.inviteId) ?? [];
         const newSelectedIds = [...(customersIds ?? []), ...currentPageIds];
 
         onChange('customersIds', newSelectedIds);
@@ -285,13 +472,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     if (onboardingStatus) {
       payloadObj = { ...payloadObj, onboardingStatus };
     }
-    // if (sortBy) {
-    //   payloadObj = {
-    //     ...payloadObj,
-    //     sortBy: sortBy?.sortBy,
-    //     sortDirection: sortBy?.sortDirection,
-    //   };
-    // }
+
     customerFilter({
       sellerWorkspaceId: workspace?.id,
     });
@@ -334,6 +515,16 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     checkboxData
   );
 
+  const parsedColumns = useReactTableCell(
+    parsedCustomersList,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    parsedCheckboxData
+  );
+
   const getCustomerList = () => {
     FetchCustomerList({
       workspaceId: workspace.id,
@@ -357,9 +548,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   useEffect(() => {
     if (searchKey !== '') {
       debounceSearch(searchKey);
+      getCustomerList();
     }
 
     if (searchKey?.length === 0) {
+      getCampaignCustomer();
       getCustomerList();
     }
 
@@ -368,13 +561,44 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     };
   }, [searchKey]);
 
+  const handleKeyEnter = () => {
+    getCampaignCustomer();
+  };
+
+  const removeCustomer = (customerIds: string[]) => {
+    if (
+      campaignData?.selectedCampaignId &&
+      !_.isEmpty(campaignData?.selectedCampaignId)
+    ) {
+      removeCustomerFromCampaign({
+        campaignId: campaignData?.selectedCampaignId,
+        sellerWorkspaceId: workspace.id,
+        customerIds,
+      });
+    } else {
+      setParsedCustomerData((prevState) => {
+        return prevState?.filter((x) => !customerIds?.includes(x?.inviteId));
+      });
+    }
+  };
+
   return {
     columns,
+    parsedColumns,
+    customersAdded,
+    setCustomersAdded,
     customersListResponse,
+    campaignCustomersResponse,
+    customersData: customersData,
     pageNo,
     pageSize,
     setPageNo,
     setPageSize,
     getStatus,
+    searchAddCustomers,
+    handleKeyEnter,
+    removeCustomer,
+    isMappingLoading:
+      createCampaignResponse?.isLoading || campaignCustomersResponse?.isLoading,
   };
 };

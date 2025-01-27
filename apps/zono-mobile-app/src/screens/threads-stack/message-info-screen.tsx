@@ -72,7 +72,11 @@ export const MessageInfoScreen: React.FC<
           id: 1,
           title: Strings.DELIVERED,
           icon: <SVGS.DoubleTick height={15} width={17} />,
-          value: getMetricValue(status?.MESSAGE_DELIVERED?.length),
+          value:
+            !status?.MESSAGE_DELIVERED ||
+            status?.MESSAGE_DELIVERED?.length === 0
+              ? getMetricValue(status?.MESSAGE_SEEN?.length)
+              : getMetricValue(status?.MESSAGE_DELIVERED?.length),
           textColor: undefined,
           iconBackgroundColor: undefined,
         },
@@ -81,6 +85,15 @@ export const MessageInfoScreen: React.FC<
           title: Strings.SENT,
           icon: <SVGS.TickBlack height={25} width={25} />,
           value: getMetricValue(status?.MESSAGE_SENT?.length),
+          last: false,
+          textColor: undefined,
+          iconBackgroundColor: undefined,
+        },
+        {
+          id: 2,
+          title: Strings.ORDER_AND_SUBMITTED,
+          icon: <SVGS.TickBlack height={25} width={25} />,
+          value: getMetricValue(status?.SubmittedByCustomer?.length),
           last: true,
           textColor: undefined,
           iconBackgroundColor: undefined,
@@ -104,7 +117,7 @@ export const MessageInfoScreen: React.FC<
       <View
         style={[
           globalStyles.p10,
-          { maxHeight: ACTUAL_HEIGHT * 0.6, alignItems: 'flex-end' },
+          { maxHeight: ACTUAL_HEIGHT * 0.5, alignItems: 'flex-end' },
         ]}
       >
         <ScrollView showsVerticalScrollIndicator={false}>
@@ -170,7 +183,6 @@ export const MessageInfoScreen: React.FC<
                   <Text
                     style={[
                       globalStyles.ttHovesMedium16,
-                      // globalStyles.mR20,
                       globalStyles.mR10,
                       { color: colors['lightTheme'].tertiaryTextBlack },
                     ]}

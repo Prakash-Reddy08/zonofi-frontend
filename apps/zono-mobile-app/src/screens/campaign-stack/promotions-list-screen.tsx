@@ -9,28 +9,36 @@ import {
   TopHeader,
   SortFilters,
   globalStyles,
+  SortDirection,
   ZONOAPPROUTES,
   RNSmartFilter,
+  AppliedFilters,
+  DatePickerModal,
   SendCampaignList,
   OfferSchemesView,
   useGetHeaderText,
   DateRangeInString,
   InitialSortValues,
+  useGetIsUserPermitted,
   BottomNavigationStackNavProps,
-  DatePickerModal,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import {
+  dispatch,
   CampaignItem,
-  getWorkspaceId,
   useAppSelector,
+  getWorkspaceId,
+  removeSelectedIds,
+  updateScreenRoute,
+  clearAppliedFilter,
   ListInputItemOptions,
   useGetLoggedInUserType,
+  updatedBuyerSelectedIds,
   getSelectedPrincipalAccount,
   useLazyGetCampaignFiltersQuery,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DrawerActions } from '@react-navigation/native';
+import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -46,12 +54,31 @@ export const PromotionsListScreen: React.FC<
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
+  const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
 
   const [dateRange, setDateRange] = useState<DateRangeInString>({
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
   const [openDateRange, setOpenDateRange] = useState(false);
+
+  useEffect(() => {
+    dispatch(removeSelectedIds());
+    dispatch(updatedBuyerSelectedIds(null));
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(
+          clearAppliedFilter({
+            field: 'createdDate',
+            direction: SortDirection.DESCENDING,
+          })
+        );
+      };
+    }, [])
+  );
 
   useEffect(() => {
     getCampaignFilters({
@@ -126,6 +153,28 @@ export const PromotionsListScreen: React.FC<
     setOpenDateRange(true);
   };
 
+  const onPlusIconPress = () => {
+    dispatch(updateScreenRoute(ZONOAPPROUTES.PROMOTION_LIST_SCREEN));
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: ZONOAPPROUTES.SELECT_CAMPAIGN_TEMPLATE_SCREEN,
+      params: {
+        fromScreen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
+      },
+    });
+  };
+
+  const appliedFilterComponent = () => {
+    return (
+      <AppliedFilters
+        openFilters={() => {
+          handlePresentModalPress();
+        }}
+        initialSortValue={InitialSortValues.initialCampaignSort}
+      />
+    );
+  };
+
   return (
     <View
       style={[
@@ -137,14 +186,20 @@ export const PromotionsListScreen: React.FC<
       ]}
     >
       {loggedInUserType === 'sales' ? (
-        <TopHeader
-          onOpenMenuDrawer={onMenuOptionClick}
-          headerText={Strings.PROMOTIONS}
-          subHeaderText={subHeaderText}
-          onSearchClick={handlePresentSearchModalPress}
-          onFilterClick={handlePresentModalPress}
-          onCalendarClick={onCalendarClick}
-        />
+        <>
+          <TopHeader
+            onOpenMenuDrawer={onMenuOptionClick}
+            headerText={Strings.PROMOTIONS}
+            subHeaderText={subHeaderText}
+            onSearchClick={handlePresentSearchModalPress}
+            onFilterClick={handlePresentModalPress}
+            onCalendarClick={onCalendarClick}
+            onPlusIconPress={campaignWritePermitted && onPlusIconPress}
+          />
+          <View style={{ backgroundColor: colors['lightTheme'].white }}>
+            {appliedFilterComponent()}
+          </View>
+        </>
       ) : (
         <TabView
           currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
@@ -172,6 +227,8 @@ export const PromotionsListScreen: React.FC<
             handlePresentSearchModalPress,
             onCalendarClick,
             onMenuOptionClick,
+            onPlusIconPress,
+            appliedFilterComponent,
             dateRange,
           }}
           headerProps={{
@@ -180,6 +237,7 @@ export const PromotionsListScreen: React.FC<
             showSearch: true,
             showCalender: true,
             showMenuDrawer: true,
+            showAddIcon: campaignWritePermitted,
             subHeaderText: subHeaderText,
           }}
           viewBackgroundColor={colors['lightTheme'].background}
