@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { TextInput, View } from 'react-native';
 import {
   dispatch,
@@ -55,7 +55,7 @@ export const CreateCampaignViaTemplate: React.FC<
 
   const bodyPartKeysData = useBodyPartKeys({
     bodyPartText: templateBodyPart as TemplateComponent,
-    isEdit: !campaignId,
+    isEdit: !!campaignId,
   });
 
   const {
@@ -91,6 +91,16 @@ export const CreateCampaignViaTemplate: React.FC<
     isCTWAEnabled: isEnabled,
   });
 
+  useEffect(() => {
+    const updatedHighlightedMessageData = highlightedMessageOptions.filter(
+      (data) =>
+        !bodyPartKeysData.some(
+          (templateBodyPart) => templateBodyPart.label === data.value
+        )
+    );
+    setHighlightedMessageData(updatedHighlightedMessageData);
+  }, [highlightedMessageOptions, bodyPartKeysData]);
+
   const onHighlightedDataUpdate = (item: {
     id: number;
     value: string;
@@ -106,14 +116,6 @@ export const CreateCampaignViaTemplate: React.FC<
         bodyPartKeysData: updatedBodyPartKeysData,
       })
     );
-
-    const updatedHighlightedMessageData = highlightedMessageOptions.filter(
-      (data) =>
-        !updatedBodyPartKeysData.some(
-          (templateBodyPart) => templateBodyPart.label === data.value
-        )
-    );
-    setHighlightedMessageData(updatedHighlightedMessageData);
     closeModal();
     if (item.value === 'custom_message') {
       setStates((prevState) => ({
