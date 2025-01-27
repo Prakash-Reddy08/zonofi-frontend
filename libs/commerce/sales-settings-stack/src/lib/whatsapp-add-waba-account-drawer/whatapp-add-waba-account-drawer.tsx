@@ -1,6 +1,7 @@
 import React from 'react';
 import { Spinner } from '@zonofi/commerce-common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { IncorrectCredsSnackbar } from './components/incorrect-credentials-error';
 import {
   DrawerWrapperNew,
   option,
@@ -17,7 +18,9 @@ interface WhatappAddWabaAccountDrawerProps {
   options: option[];
   handleConnect: () => void;
   handleCreate: () => void;
+  handleShowError: () => void;
   value: string;
+  showError: boolean;
   disabled: boolean;
   isLoading: boolean;
 }
@@ -30,10 +33,18 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
   options,
   handleConnect,
   handleCreate,
+  handleShowError,
+  showError,
   value,
   disabled,
   isLoading,
 }) => {
+  const [showPassword, setShowPassword] = React.useState<boolean>(false);
+
+  const handlePasswordVisibility = () => {
+    setShowPassword((prev) => !prev);
+  };
+
   return (
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'56%'}>
       <div className="add-waba-account-drawer">
@@ -97,6 +108,15 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
               onBlur={() => {}}
               required={true}
               placeholder="Enter Your Password"
+              inputType={showPassword ? 'string' : 'password'}
+              showIcon={true}
+              endAdornment={
+                <img
+                  src={Z_SVGS.Eye}
+                  alt="showPassword"
+                  onClick={handlePasswordVisibility}
+                />
+              }
             />
           </div>
           {isLoading && (
@@ -116,6 +136,9 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 </span>
               </div>
             </div>
+          )}
+          {showError && (
+            <IncorrectCredsSnackbar errorTxt="Provided user name or password is incorrect." />
           )}
           <div className="add-waba-account-drawer-body-button-container">
             <ZoButton

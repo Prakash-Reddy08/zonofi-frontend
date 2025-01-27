@@ -46,12 +46,13 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [isOnboarded, setIsOnboarded] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isToastOpen, setIsToastOpen] = useState(false);
+  const [showError, setShowError] = React.useState<boolean>(false);
 
   // Whatsapp-WABA-Drawer States
   const [isShowBackgroundBlur, setIsShowBackGroundBlur] = useState(false);
   const [isAddWabaDrawerOpen, setIsWabaDrawerOpen] = useState(true);
   const [value, setValue] = useState<any>('Redington');
-  const [disabled, isDisabled] = useState<boolean>(true);
+  const [disabled, setDisabled] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const handleError = () => {
@@ -92,6 +93,10 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
 
   const handleConnectWabaAccount = () => {
     setIsLoading((prev) => !prev);
+  };
+
+  const handleShowError = () => {
+    setShowError((prev) => !prev);
   };
 
   const handleCreateProject = () => {};
@@ -142,6 +147,8 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         disabled={disabled}
         handleConnect={handleConnectWabaAccount}
         handleCreate={handleCreateProject}
+        showError={showError}
+        handleShowError={handleShowError}
         isLoading={isLoading}
         isOpen={isAddWabaDrawerOpen}
         onClose={handleDrawerOpen}
