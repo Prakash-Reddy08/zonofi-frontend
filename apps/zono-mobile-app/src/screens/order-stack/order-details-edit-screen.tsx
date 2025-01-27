@@ -6,6 +6,7 @@ import {
   OrderImportSourceEnum,
   OrderStatusEnum,
   OrderedUserType,
+  TrackEventType,
   PoOrderDetailsResponse,
   closeChatActionDrawer,
   dispatch,
@@ -183,6 +184,7 @@ export const OrderDetailsEditScreen: React.FC<
           handlePresentModalPress();
         },
         icon: <SVGS.OrderStatus />,
+        eventType: TrackEventType.CLICKS_ORDER_STATUS,
       },
       ...(currentOrderId
         ? [
@@ -193,6 +195,7 @@ export const OrderDetailsEditScreen: React.FC<
                 showInvoiceDownloadModal();
               },
               icon: <SVGS.DownloadArrow />,
+              eventType: TrackEventType.CLICKS_DOWNLOAD,
             },
           ]
         : []),
