@@ -21,9 +21,10 @@ export const TallyCustomerAPI = async ({
   toDate,
 }: TallyCustomerAPIProps) => {
   toast.info('Initiated fetching Customers from Tally');
-
+console.log('TallyCustomerAPIcalled');  
   let customerGroupsResponse = null;
   let customersResponse = null;
+  let groupNames = null;
   if (PRODUCT_CUSTOMER_ALTERID && PRODUCT_CUSTOMER_ALTERID !== undefined) {
     console.log(
       'Request Payload Customers Group: ',
@@ -34,15 +35,19 @@ export const TallyCustomerAPI = async ({
       hostname,
       xmlReqData: tallyCustomersGroupRequestPayload,
     });
+    console.log('customerGroupsResponse',customerGroupsResponse);
+
+    groupNames = await extractGroupNames(customerGroupsResponse);
+    console.log('groupnames',groupNames);
 
     console.log(
       'Request Payload Customers(Ledger): ',
-      getTallyCustomersWithAlterId(PRODUCT_CUSTOMER_ALTERID)
+      getTallyCustomersWithAlterId(PRODUCT_CUSTOMER_ALTERID,groupNames)
     );
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
-      xmlReqData: getTallyCustomersWithAlterId(PRODUCT_CUSTOMER_ALTERID),
+      xmlReqData: getTallyCustomersWithAlterId(PRODUCT_CUSTOMER_ALTERID,groupNames),
       workspaceId,
     });
   } else {
@@ -59,15 +64,16 @@ export const TallyCustomerAPI = async ({
 
     console.log('customerGroupsResponse: ', customerGroupsResponse);
 
+    groupNames = await extractGroupNames(customerGroupsResponse);
     console.log(
       'Request Payload Customers(Ledger): ',
-      getTallyCustomerWithDateRange(fromDate, toDate)
+      getTallyCustomerWithDateRange(fromDate, toDate,groupNames)
     );
 
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
-      xmlReqData: getTallyCustomerWithDateRange(fromDate, toDate),
+      xmlReqData: getTallyCustomerWithDateRange(fromDate, toDate,groupNames),
       workspaceId,
     });
     console.log('customersResponse: ', customersResponse);
@@ -79,4 +85,24 @@ export const TallyCustomerAPI = async ({
     customerGroupsResponse,
     customersResponse,
   };
+};
+
+const extractGroupNames = (xmlData: string): string[] => {
+  try {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
+    const groupElements = xmlDoc.getElementsByTagName('GROUP');
+
+    const groupNames: string[] = [];
+    for (let i = 0; i < groupElements.length; i++) {
+      const groupName = groupElements[i].getAttribute('NAME');
+      if (groupName) {
+        groupNames.push(groupName);
+      }
+    }
+    return groupNames;
+  } catch (error) {
+    console.error('Error parsing XML with DOMParser: ', error);
+    return [];
+  }
 };
