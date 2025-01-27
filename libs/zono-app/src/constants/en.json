@@ -1162,7 +1162,7 @@
   "PRODUCT_NOT_FOUND_2": "Couldn’t find similar products, Try again",
   "DEFAULT_TEMPLATE": "Default Template",
   "PAYMENT_AMOUNT": "Payment Amount",
-  "MAX_QNTY_ALERT": "Product quantity should be less than 999",
+  "MAX_QNTY_ALERT": "Product quantity should be less than 1000",
   "PRODUCT_SEARCH": "Product Search",
   "CAMPIGN_REPUBLISHED": "This campaign was republished to the previously selected customers.",
   "CAMPAIGN_SENT": "This Campaign is successfully sent.",

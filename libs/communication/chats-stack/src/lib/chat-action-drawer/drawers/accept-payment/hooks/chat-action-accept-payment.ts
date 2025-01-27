@@ -131,6 +131,7 @@ export const useAcceptPayment = () => {
     const requiredFields =
       fieldPaymentModeMapping[paymentDetails?.paymentMode as PaymentModeEnum] ||
       [];
+      console.log('actionDrawer checking generated payload ', actionDrawer);
     const payload = {
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
@@ -144,6 +145,7 @@ export const useAcceptPayment = () => {
       paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
       doctype: 'PYMNT',
       paymentRefCode: paymentDetails?.paymentRefCode || paymentDetails?.upiId || paymentDetails?.bankReference || '',
+      paymentId: actionDrawer?.entityId || '',
     };
 
     // Add fields based on the required fields mapping
@@ -152,8 +154,15 @@ export const useAcceptPayment = () => {
       payload[field.fieldKey] = paymentDetails[field.fieldKey];
     });
 
+    setPaymentId(payload.paymentId);
+
+    console.log('actionDrawer checking generated payload ', actionDrawer, payload);
+
+
     return payload;
   };
+
+  const [paymentId, setPaymentId] = useState('');
 
   interface PaymentField {
     fieldName: string;
@@ -226,7 +235,8 @@ export const useAcceptPayment = () => {
   }, [actionDrawer]);
 
   const onPaymentAction = async (type: 'confirm' | 'reject', text: string) => {
-    const botMsgData: PaymentActionMessage = {
+    console.log('actionDrawer checking generated payload 2 ', actionDrawer);
+    const botMsgData: PaymentActionMessage = { 
       type,
       intent: 'payment',
       conversation: { id: customerId || '' },
@@ -234,7 +244,7 @@ export const useAcceptPayment = () => {
       inviteId: currentChannel?.customerId || '',
       workspaceId,
       text,
-      paymentId: actionDrawer?.entityId || '',
+      paymentId: actionDrawer?.entityId || paymentId,
     };
     const onSuccess = () => {
       pubnub.addMessageAction(
