@@ -46,7 +46,7 @@ const MoreChips: React.FC<{ tags: ChipsListItem[] }> = ({ tags = [] }) => {
       arrowStyle={{ display: 'none' }}
       position={['bottom left', 'top left']}
     >
-      <div className="more-chip-tags-popup">
+      <div className="more-chip-tags-popup" style={{width:'auto', maxWidth:'120px'}}>
         {tags.map((tag, index) => (
           <ChipTag {...tag} key={index} />
         ))}

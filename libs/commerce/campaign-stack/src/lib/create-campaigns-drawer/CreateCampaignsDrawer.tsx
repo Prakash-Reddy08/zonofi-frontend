@@ -175,6 +175,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 openUploadModal={openUploadModal}
                 openFileSelector={openFileSelector}
                 uploadedFileDetails={uploadedFileDetails}
+                openCustomerUploadDrawer={openCustomerUploadDrawer}
                 cancelUpload={cancelUpload}
                 fileSize={fileSize}
                 error={error}
@@ -345,7 +346,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         }}
         campaignData={campaignData}
         setActionType={setActionType}
-        setParsedCustomerData={setParsedCustomerData}
+        parsedCustomerData={parsedCustomerData}
         onChangeCampaign={onChange}
       />
     </>

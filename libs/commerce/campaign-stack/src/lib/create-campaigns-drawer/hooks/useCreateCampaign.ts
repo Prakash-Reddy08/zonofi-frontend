@@ -412,6 +412,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         endDate: '',
         startTime: '',
         endTime: '',
+        selectedCampaignId: '',
       });
     }
   }, [selectedTemplate]);
@@ -597,6 +598,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         setIsDetailsUpdated && setIsDetailsUpdated(false);
       }
       if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+        onChange('selectedCampaignId','')
         setSuccessModal(true);
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
@@ -648,6 +650,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
           })
         );
       }
+      onChange('selectedCampaignId','')
       cancelUpload();
     }
   }, [createCampaignResponse]);
