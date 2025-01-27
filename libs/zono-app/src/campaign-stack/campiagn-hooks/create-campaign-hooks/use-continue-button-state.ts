@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 import { isEmpty } from 'lodash';
 import { TemplateTypeEnum } from '../../helper';
+import {
+  getTemplateCampaignType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const useContinueButtonState = ({
   campaignName,
@@ -8,15 +12,15 @@ export const useContinueButtonState = ({
   bodyPartKeysData,
   ctwaInfo,
   isCTWAEnabled,
-  templateType,
 }: {
   campaignName: string;
   mediaFile: { path: string; type: string } | null;
   bodyPartKeysData: Array<{ key: string; value: string }>;
   ctwaInfo: { adId: string; postId: string };
   isCTWAEnabled: boolean;
-  templateType: string;
 }) => {
+  const templateType = useAppSelector(getTemplateCampaignType);
+
   return useMemo(() => {
     const hasEmptyBodyPartValues = bodyPartKeysData.some((part) =>
       isEmpty(part.value)

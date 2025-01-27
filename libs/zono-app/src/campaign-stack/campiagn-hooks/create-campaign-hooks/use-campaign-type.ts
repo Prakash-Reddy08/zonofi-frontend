@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Strings } from '../../../constants';
 import { CampaignDetails, CampaignType } from '@zonofi/seller-rtk-store';
 
@@ -6,12 +6,12 @@ export const useCampaignType = (campaignDetails?: CampaignDetails) => {
   const { type = '' } = campaignDetails ?? {};
   const editCampaignType = type.toLowerCase();
 
-  const getCampaignTypeData = () => [
+  const [campaignTypeData, setCampaignTypeData] = useState<CampaignType[]>([
     {
       id: 1,
       title: Strings.BOOK_ORDERS,
       description: Strings.DISPLAY_PRODUCTS_PRICE,
-      selected: campaignDetails ? editCampaignType === 'order' : true,
+      selected: !campaignDetails,
       first: true,
       value: 'order',
     },
@@ -19,14 +19,22 @@ export const useCampaignType = (campaignDetails?: CampaignDetails) => {
       id: 2,
       title: Strings.BOOK_ENQUIRES,
       description: Strings.DISPLAY_PRODUCTS_PRICE,
-      selected: campaignDetails ? editCampaignType === 'enquiry' : false,
+      selected: false,
       last: true,
       value: 'enquiry',
     },
-  ];
+  ]);
 
-  const [campaignTypeData, setCampaignTypeData] =
-    useState<CampaignType[]>(getCampaignTypeData);
+  useEffect(() => {
+    if (type) {
+      setCampaignTypeData((prev) =>
+        prev.map((item) => ({
+          ...item,
+          selected: item.value === editCampaignType,
+        }))
+      );
+    }
+  }, [editCampaignType, type]);
 
   const onCampaignTypePress = (id: number) => {
     setCampaignTypeData((prev) =>

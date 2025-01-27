@@ -3,9 +3,8 @@ import { TextInput, View } from 'react-native';
 import {
   dispatch,
   useAppSelector,
-  getTemplateData,
   getCurrentChannel,
-  getTemplateCampaignType,
+  TemplateComponent,
   updateTemplateCampaignData,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -18,6 +17,7 @@ import {
   HeaderWithSteps,
   useBodyPartKeys,
   useCampaignType,
+  useTemplateBody,
   CampaignNameCard,
   useGetHeaderText,
   CustomMessageCard,
@@ -31,7 +31,6 @@ import {
   CampaignTemplateBuilder,
   useFetchCampaignDetails,
   highlightedMessageOptions,
-  TemplateComponentTypeEnum,
   CampaignHighlightOptionModal,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
@@ -43,23 +42,21 @@ export const CreateCampaignViaTemplate: React.FC<
   const campaignId = route?.params?.campaignId ?? '';
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
-  const template = useAppSelector(getTemplateData);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
   const customInputRef = useRef<AnimatedTextInputRef>(null);
   const textInputRef = useRef<TextInput>(null);
-  const templateType = useAppSelector(getTemplateCampaignType);
   const subHeaderText = useGetHeaderText().subHeaderText;
   const onGoBack = () => {
     navigation.goBack();
   };
 
-  const bodyPart =
-    template?.components.find(
-      (item) => item.type === TemplateComponentTypeEnum.body
-    ) || undefined;
-
   const { campaignDetails } = useFetchCampaignDetails(campaignId);
-  const bodyPartKeysData = useBodyPartKeys(bodyPart?.text ?? '');
+  const { templateBodyPart } = useTemplateBody(campaignDetails);
+
+  const bodyPartKeysData = useBodyPartKeys({
+    bodyPartText: templateBodyPart as TemplateComponent,
+    isEdit: !campaignId,
+  });
 
   const {
     ctwaInfo,
@@ -76,7 +73,7 @@ export const CreateCampaignViaTemplate: React.FC<
 
   const { mediaFile, setMediaFile, onUploadImagePress } =
     useUploadCampaignImage(campaignDetails);
-    
+
   const {
     states,
     setStates,
@@ -92,7 +89,6 @@ export const CreateCampaignViaTemplate: React.FC<
     bodyPartKeysData,
     ctwaInfo,
     isCTWAEnabled: isEnabled,
-    templateType,
   });
 
   const onHighlightedDataUpdate = (item: {
@@ -100,10 +96,10 @@ export const CreateCampaignViaTemplate: React.FC<
     value: string;
     label: string;
   }) => {
-    const updatedBodyPartKeysData = bodyPartKeysData?.map((bodyPart) =>
-      bodyPart.key === states.selectedHighlightedKey
-        ? { ...bodyPart, label: item.value, value: item.label }
-        : bodyPart
+    const updatedBodyPartKeysData = bodyPartKeysData?.map((templateBodyPart) =>
+      templateBodyPart.key === states.selectedHighlightedKey
+        ? { ...templateBodyPart, label: item.value, value: item.label }
+        : templateBodyPart
     );
     dispatch(
       updateTemplateCampaignData({
@@ -114,7 +110,7 @@ export const CreateCampaignViaTemplate: React.FC<
     const updatedHighlightedMessageData = highlightedMessageOptions.filter(
       (data) =>
         !updatedBodyPartKeysData.some(
-          (bodyPart) => bodyPart.label === data.value
+          (templateBodyPart) => templateBodyPart.label === data.value
         )
     );
     setHighlightedMessageData(updatedHighlightedMessageData);
@@ -161,7 +157,6 @@ export const CreateCampaignViaTemplate: React.FC<
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN);
   };
 
-  console.log('campaignDetails-=-=-=-=--<>>>', campaignDetails);
   return (
     <View
       style={[
@@ -215,7 +210,7 @@ export const CreateCampaignViaTemplate: React.FC<
             mediafile={mediaFile}
             onCrossPress={() => setMediaFile(null)}
             onUploadImagePress={onUploadImagePress}
-            bodyPart={bodyPart}
+            bodyPart={templateBodyPart}
             onMessagePartPress={onHighlightedMessagePress}
           />
 

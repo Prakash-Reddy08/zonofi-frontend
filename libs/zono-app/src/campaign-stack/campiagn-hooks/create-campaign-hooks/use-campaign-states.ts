@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Keyboard } from 'react-native';
-import { highlightedMessageOptions } from '../../helper';
-import { CampaignDetails } from '@zonofi/seller-rtk-store';
+import { TemplateTypeEnum, highlightedMessageOptions } from '../../helper';
+import {
+  CampaignDetails,
+  dispatch,
+  updateTemplateCampaignType,
+} from '@zonofi/seller-rtk-store';
 
 export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
+  const { campaignName = '', productView = '' } = campaignDetails ?? {};
+
   const [states, setStates] = useState<{
     highlightedOptionsModal: boolean;
     selectedHighlightedKey: string;
@@ -21,6 +27,25 @@ export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
   const [highlightedMessageData, setHighlightedMessageData] = useState(
     highlightedMessageOptions
   );
+
+  useEffect(() => {
+    if (campaignName) {
+      setStates((prevState) => ({
+        ...prevState,
+        campaignName: campaignName,
+      }));
+    }
+  }, [campaignName]);
+
+  useEffect(() => {
+    if (productView) {
+      const templateType =
+        productView === 'GALLERY'
+          ? TemplateTypeEnum.CAROUSAL
+          : TemplateTypeEnum.ONE_FORM;
+      dispatch(updateTemplateCampaignType(templateType));
+    }
+  }, [productView]);
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(

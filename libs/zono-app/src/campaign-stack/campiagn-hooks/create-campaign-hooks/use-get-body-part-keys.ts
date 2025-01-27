@@ -1,21 +1,30 @@
 import { useEffect } from 'react';
 import {
+  TemplateComponent,
   dispatch,
   getBodyPartKeysData,
   updateTemplateCampaignData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
-export const useBodyPartKeys = (bodyPartText: string) => {
+interface UseBodyPartKeysProps {
+  bodyPartText: TemplateComponent;
+  isEdit: boolean;
+}
+
+export const useBodyPartKeys = ({
+  bodyPartText,
+  isEdit,
+}: UseBodyPartKeysProps) => {
   const bodyPartKeysData = useAppSelector(getBodyPartKeysData);
 
   useEffect(() => {
-    if (bodyPartText) {
+    if (bodyPartText?.text) {
       const regex = /\*?\{\{(\d+)\}\}\*?/g;
       let match;
       const placeholdersArray = [];
 
-      while ((match = regex.exec(bodyPartText)) !== null) {
+      while ((match = regex.exec(bodyPartText?.text)) !== null) {
         const placeholder = match[0].replace(/\*/g, '');
         placeholdersArray.push({
           key: placeholder,

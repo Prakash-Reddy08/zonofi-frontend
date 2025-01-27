@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Strings } from '../../../constants';
 import { valueRequired } from '@zonofi/common';
 import { InputKeyboardType } from '../../../types';
 import { CampaignDetails } from '@zonofi/seller-rtk-store';
 
 export const useCTWAState = (campaignDetails?: CampaignDetails) => {
+  const { adId = '', postId = '' } = campaignDetails ?? {};
+
   const [isEnabled, setIsEnabled] = useState(false);
   const [ctwaInfo, setCtwaInfo] = useState<{ adId: string; postId: string }>({
     adId: '',
@@ -17,6 +19,13 @@ export const useCTWAState = (campaignDetails?: CampaignDetails) => {
     adId: true,
     postId: true,
   });
+
+  useEffect(() => {
+    if (adId && postId) {
+      setCtwaInfo({ adId, postId });
+      setIsEnabled(true);
+    }
+  }, [adId, postId]);
 
   const ctwaInputs = useMemo(
     () => [

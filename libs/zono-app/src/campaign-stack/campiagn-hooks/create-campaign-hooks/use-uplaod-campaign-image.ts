@@ -1,8 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Keyboard } from 'react-native';
 import { Strings } from '../../../constants';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
-import { CampaignDetails, ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
+import {
+  CampaignDetails,
+  ErrorVariants,
+  dispatch,
+  showToast,
+} from '@zonofi/seller-rtk-store';
 const imagePickerConfig = {
   cropping: true,
   freeStyleCropEnabled: true,
@@ -11,10 +16,16 @@ const imagePickerConfig = {
 };
 
 export const useUploadCampaignImage = (campaignDetails?: CampaignDetails) => {
+  const { source = '' } = campaignDetails ?? {};
+
   const [mediaFile, setMediaFile] = useState<{
     path: string;
     type: string;
   } | null>(null);
+
+  useEffect(() => {
+    setMediaFile(source ? { path: String(source), type: 'image/jpg' } : null);
+  }, [source]);
 
   const onUploadImagePress = () => {
     Keyboard.dismiss();
