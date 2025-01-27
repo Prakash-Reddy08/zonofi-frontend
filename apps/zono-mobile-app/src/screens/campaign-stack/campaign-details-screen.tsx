@@ -21,12 +21,22 @@ import {
   useCreateCampaign,
 } from '@zonofi/zono-app';
 import {
+  dispatch,
   getUserData,
   TrackEventType,
+  updateHeaderSteps,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { camelCase, isEmpty, startCase } from 'lodash';
+
+const steps = [
+  { id: 1, label: 'Edit Template' },
+  { id: 2, label: 'Campaign' },
+  { id: 3, label: 'Products' },
+  { id: 4, label: 'Customers' },
+  { id: 5, label: 'Review' },
+];
 
 export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
@@ -131,6 +141,7 @@ export const CampaignDetailsScreen: React.FC<
         icon: <SVGS.EditBlack />,
         onPress: () => {
           setMenuOptionsOpen(false);
+          dispatch(updateHeaderSteps(steps));
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
             screen: ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE,

@@ -29,6 +29,7 @@ import {
   useUploadCampaignImage,
   useContinueButtonState,
   CampaignTemplateBuilder,
+  useFetchCampaignDetails,
   highlightedMessageOptions,
   TemplateComponentTypeEnum,
   CampaignHighlightOptionModal,
@@ -57,7 +58,9 @@ export const CreateCampaignViaTemplate: React.FC<
       (item) => item.type === TemplateComponentTypeEnum.body
     ) || undefined;
 
+  const { campaignDetails } = useFetchCampaignDetails(campaignId);
   const bodyPartKeysData = useBodyPartKeys(bodyPart?.text ?? '');
+
   const {
     ctwaInfo,
     setCtwaInfo,
@@ -66,10 +69,14 @@ export const CreateCampaignViaTemplate: React.FC<
     ctwaInputs,
     isEnabled,
     onCTWASwitch,
-  } = useCTWAState();
-  const { campaignTypeData, onCampaignTypePress } = useCampaignType();
+  } = useCTWAState(campaignDetails);
+
+  const { campaignTypeData, onCampaignTypePress } =
+    useCampaignType(campaignDetails);
+
   const { mediaFile, setMediaFile, onUploadImagePress } =
-    useUploadCampaignImage();
+    useUploadCampaignImage(campaignDetails);
+    
   const {
     states,
     setStates,
@@ -77,7 +84,7 @@ export const CreateCampaignViaTemplate: React.FC<
     highlightedMessageData,
     setHighlightedMessageData,
     onHighlightedMessagePress,
-  } = useCampaignStates();
+  } = useCampaignStates(campaignDetails);
 
   const isContinueButtonDisabled = useContinueButtonState({
     campaignName: states.campaignName,
@@ -154,6 +161,7 @@ export const CreateCampaignViaTemplate: React.FC<
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN);
   };
 
+  console.log('campaignDetails-=-=-=-=--<>>>', campaignDetails);
   return (
     <View
       style={[

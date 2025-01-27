@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Keyboard } from 'react-native';
 import { highlightedMessageOptions } from '../../helper';
+import { CampaignDetails } from '@zonofi/seller-rtk-store';
 
-export const useCampaignStates = () => {
+export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
   const [states, setStates] = useState<{
     highlightedOptionsModal: boolean;
     selectedHighlightedKey: string;

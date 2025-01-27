@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Keyboard } from 'react-native';
 import { Strings } from '../../../constants';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
-import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
+import { CampaignDetails, ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
 const imagePickerConfig = {
   cropping: true,
   freeStyleCropEnabled: true,
@@ -10,7 +10,7 @@ const imagePickerConfig = {
   compressImageQuality: 0.6,
 };
 
-export const useUploadCampaignImage = () => {
+export const useUploadCampaignImage = (campaignDetails?: CampaignDetails) => {
   const [mediaFile, setMediaFile] = useState<{
     path: string;
     type: string;
