@@ -18,6 +18,7 @@ import { checkIsValidFile } from '@zonofi/common';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import _ from 'lodash';
+import { useSearchParams } from 'react-router-dom';
 
 interface CustomersUploadHookProps {
   campaignData: CampaignDataProps;
@@ -56,6 +57,9 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
   const [warningModal, setWarningModal] = useState(false);
   const [isFileParsed, setIsFileParsed] = useState(false);
   const { theme } = useContext(ThemeContext);
+
+  const [params] = useSearchParams();
+  const campaignId = params?.get('id') || '';
 
   const [columnData, setColumnData] = useState<{
     fileCoumn: {
@@ -128,12 +132,16 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
       formData.append('sendNow', false);
       formData?.append('selectedExcelColumn', selectedColumn?.fileCoumn);
       formData?.append('mappedToField', selectedColumn?.dbColumn);
-      
+
       if (
-        campaignData?.selectedCampaignId &&
-        !_.isEmpty(campaignData?.selectedCampaignId)
+        (campaignData?.selectedCampaignId &&
+          !_.isEmpty(campaignData?.selectedCampaignId)) ||
+        campaignId
       ) {
-        formData?.append('campaign[id]', campaignData?.selectedCampaignId);
+        formData?.append(
+          'campaign[id]',
+          campaignData?.selectedCampaignId || campaignId
+        );
       }
 
       mapCustomer({
