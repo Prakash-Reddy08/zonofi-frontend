@@ -864,6 +864,7 @@
   "CUSTOMER_ADD": "Add a customer",
   "CUSTOMER_NAME": "Customer Name",
   "UPLOAD_INVOICE": "Upload Invoice",
+  "UPLOAD_X": "Upload X",
   "DIVISIONS": "Divisions",
   "ADD_CFAS_DIVISION": "Add CFA / Division",
   "SEARCH_WITH_CFA": "Search with CFA",

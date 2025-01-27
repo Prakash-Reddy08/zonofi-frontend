@@ -32,6 +32,7 @@ import {
   ConversationModalRef,
   InviteUserType,
   Strings,
+  UploadActionType,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import moment from 'moment';
@@ -186,7 +187,7 @@ export const ConversationScreen: React.FC<
         break;
       case ChatActionType.CREATE_INVOICE:
       case ChatActionType.CREATE_INVOICE_ACTION:
-        ref?.current?.onUploadInvoice();
+        ref?.current?.onUploadAction(UploadActionType.INVOICE);
         break;
       case ChatActionType.VIEW_INVOICE:
         //@ts-ignore
@@ -260,10 +261,7 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.CREATE_DISPATCH_NOTES:
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.UPLOAD_DISPATCH_SCREEN,
-        });
+        ref?.current?.onUploadAction(UploadActionType.DISPATCH);
         break;
       default:
         break;

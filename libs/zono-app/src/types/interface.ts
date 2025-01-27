@@ -13,6 +13,7 @@ import {
 import { StyleProp, TextStyle } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
 import { ValidationResult } from '@zonofi/common';
+import { UploadActionType } from './enum';
 
 export interface InputValueResult {
   isValid: boolean;
@@ -212,7 +213,7 @@ export interface ConversationModalRef {
   onCreateOrder: () => void;
   onZoomImage: (url: string) => void;
   onCreateIssue: () => void;
-  onUploadInvoice: () => void;
+  onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
   onCheckin: () => void;
   onCollectPayment: () => void;
