@@ -205,6 +205,7 @@ import XLSFile from './svgs/xls-file.svg';
 import SearchEnter from './svgs/search-enter.svg';
 import DrawerClose from './svgs/drawerClose.svg';
 import Eye from './svgs/Eye.svg';
+import Hide from './svgs/Hide.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -221,6 +222,7 @@ export const Z_SVGS = {
   BhimUpi: BhimUpi,
   GooglePay: GooglePay,
   Eye: Eye,
+  Hide: Hide,
   PhonePeLogo: PhonePeLogo,
   Copy: Copy,
   Delivery: Delivery,

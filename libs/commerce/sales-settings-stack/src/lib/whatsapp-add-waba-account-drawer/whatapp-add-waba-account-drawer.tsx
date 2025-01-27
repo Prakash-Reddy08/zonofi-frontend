@@ -108,11 +108,14 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
               onBlur={() => {}}
               required={true}
               placeholder="Enter Your Password"
-              inputType={showPassword ? 'string' : 'password'}
+              inputFieldProps={{
+                type: showPassword ? 'text' : 'password',
+                onChange:()=>{}
+              }}
               showIcon={true}
               endAdornment={
                 <img
-                  src={Z_SVGS.Eye}
+                  src={showPassword ? Z_SVGS.Eye : Z_SVGS.Hide}
                   alt="showPassword"
                   onClick={handlePasswordVisibility}
                 />
