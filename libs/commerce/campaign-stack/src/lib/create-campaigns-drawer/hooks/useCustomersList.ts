@@ -215,10 +215,14 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   ]);
 
   const searchAddCustomers = () => {
-    if (!_.isEmpty(campaignData?.selectedCampaignId)) {
+    if (
+      (campaignData?.selectedCampaignId &&
+        !_.isEmpty(campaignData?.selectedCampaignId)) ||
+      campaignId
+    ) {
       onAddCustomersToCampaign(
         draftCustomerIds ?? [],
-        campaignData?.selectedCampaignId ?? ''
+        campaignData?.selectedCampaignId || campaignId
       );
     }
   };
@@ -548,30 +552,29 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     getCampaignCustomer();
   };
 
-  const setCustomerIds = (customerIds : string[] ) => {
+  const setCustomerIds = (customerIds: string[]) => {
     if (campaignData?.customersIds) {
       onChange('customersIds', [
-        ...campaignData?.customersIds?.filter(
-          (x) => !customerIds?.includes(x)
-        ),
+        ...campaignData?.customersIds?.filter((x) => !customerIds?.includes(x)),
       ]);
     }
-  }
+  };
 
   const removeCustomer = async (customerIds: string[]) => {
     if (
-      campaignData?.selectedCampaignId &&
-      !_.isEmpty(campaignData?.selectedCampaignId) ||
+      (campaignData?.selectedCampaignId &&
+        !_.isEmpty(campaignData?.selectedCampaignId)) ||
       campaignId
     ) {
+      console.log('campaignId47', campaignData?.selectedCampaignId, campaignId);
       await removeCustomerFromCampaign({
         campaignId: campaignData?.selectedCampaignId || campaignId,
         sellerWorkspaceId: workspace.id,
         customerIds,
       });
-      setCustomerIds(customerIds) 
+      setCustomerIds(customerIds);
     }
-  }  
+  };
 
   return {
     columns,
