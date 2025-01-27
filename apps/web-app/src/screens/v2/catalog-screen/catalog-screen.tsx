@@ -81,6 +81,7 @@ export const CatalogScreen: React.FC = () => {
           setSearchKey={setSearchKey}
           getName={getName}
           isCatalogue={isCatalogue}
+          isCampaign={isCampaign}
           isPriceList={isPriceList}
           getCampaignDetailsResponse={getCampaignDetailsResponse}
           onSuccess={onSuccess}
