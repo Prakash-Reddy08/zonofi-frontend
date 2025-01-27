@@ -1,5 +1,6 @@
 import { MutableRefObject, useEffect, useRef, useState } from 'react';
 import {
+  POLineData,
   Product,
   getCurrentChannel,
   getWorkspaceId,
@@ -13,9 +14,8 @@ import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
 
 interface useCreateOrderWorkbookProps {
-  refreshCart: boolean;
   callCartAPI: any;
-  productsInCart: any;
+  productsInCart: POLineData[];
   cartAPIResponse: any;
   onDelete: any;
   onChangeQuantity: any;
@@ -23,7 +23,6 @@ interface useCreateOrderWorkbookProps {
 }
 
 export const useCreateOrderWorkbook = ({
-  refreshCart,
   callCartAPI,
   productsInCart,
   cartAPIResponse,
@@ -234,16 +233,27 @@ export const useCreateOrderWorkbook = ({
       setActiveProductItem(nextIndex);
     } else if (e.key === 'Enter') {
       if (activeProductItem !== -1 && listProductsAPIResponse?.data?.products) {
-        let isProductAlreadyAdded = dataRows?.find(
+        let isAddingSameProduct = dataRows?.find(
           (i) =>
             i?.productVariantId ===
             listProductsAPIResponse?.data?.products?.[activeProductItem]
               ?.productVariants?.[0]?.productVariantId
         );
-        !isProductAlreadyAdded &&
-          onSelectProduct(
-            listProductsAPIResponse?.data?.products?.[activeProductItem]
-          );
+        if (isAddingSameProduct) {
+          console.log('isAddingSameProduct: ', isAddingSameProduct);
+          return;
+        } else {
+          let isReplaceProduct = dataRows[activeRow]?.productVariantId;
+          console.log('isReplaceProduct: ', isReplaceProduct);
+          if (isReplaceProduct) {
+            // Replace Product
+            console.log('replace product');
+          } else {
+            onSelectProduct(
+              listProductsAPIResponse?.data?.products?.[activeProductItem]
+            );
+          }
+        }
       }
     } else if (e.key === 'Escape') {
       setShowDropdown(false);
@@ -303,7 +313,7 @@ export const useCreateOrderWorkbook = ({
         sellerWorkspaceId: workspaceId,
       });
     }
-  }, [workspaceId, refreshCart]);
+  }, [workspaceId]);
 
   useEffect(() => {
     const lines = productsInCart?.map((line) => {

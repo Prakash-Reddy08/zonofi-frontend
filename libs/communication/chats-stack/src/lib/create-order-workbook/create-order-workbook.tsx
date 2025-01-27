@@ -11,8 +11,6 @@ import { isUndefined } from 'lodash';
 import { POLineData } from '@zonofi/seller-rtk-store';
 
 interface CreateOrderWorkbookProps {
-  refreshCart: boolean;
-
   callCartAPI: any;
   productsInCart: POLineData[];
   cartAPIResponse: any;
@@ -22,8 +20,6 @@ interface CreateOrderWorkbookProps {
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
-  refreshCart,
-
   callCartAPI,
   productsInCart,
   cartAPIResponse,
@@ -56,7 +52,6 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     showDropdown,
     dropdownListItemsRef,
   } = useCreateOrderWorkbook({
-    refreshCart,
     callCartAPI,
     productsInCart,
     cartAPIResponse,

@@ -46,6 +46,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
               // item?.paymentRefCode
             ),
         },
+        docType: item?.doctype ?? '-',
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
         customerName: {
           companyName: item?.customerName ? item.customerName : '-',

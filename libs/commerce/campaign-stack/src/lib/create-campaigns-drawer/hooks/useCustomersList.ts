@@ -25,6 +25,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { debounce } from 'lodash';
 import _ from 'lodash';
+import { useSearchParams } from 'react-router-dom';
 
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
@@ -76,6 +77,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [params] = useSearchParams();
+  const campaignId = params?.get('id') || '';
 
   const flattenSelectedTreeData = (treeData, parentId = null) => {
     const selectedItems = [];
@@ -558,10 +561,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const removeCustomer = async (customerIds: string[]) => {
     if (
       campaignData?.selectedCampaignId &&
-      !_.isEmpty(campaignData?.selectedCampaignId)
+      !_.isEmpty(campaignData?.selectedCampaignId) ||
+      campaignId
     ) {
       await removeCustomerFromCampaign({
-        campaignId: campaignData?.selectedCampaignId,
+        campaignId: campaignData?.selectedCampaignId || campaignId,
         sellerWorkspaceId: workspace.id,
         customerIds,
       });

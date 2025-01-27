@@ -18,6 +18,7 @@ import { checkIsValidFile } from '@zonofi/common';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import _ from 'lodash';
+import { useSearchParams } from 'react-router-dom';
 
 interface CustomersUploadHookProps {
   campaignData: CampaignDataProps;
@@ -56,6 +57,9 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
   const [warningModal, setWarningModal] = useState(false);
   const [isFileParsed, setIsFileParsed] = useState(false);
   const { theme } = useContext(ThemeContext);
+
+  const [params] = useSearchParams();
+  const campaignId = params?.get('id') || '';
 
   const [columnData, setColumnData] = useState<{
     fileCoumn: {
@@ -123,46 +127,21 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
   const mapCustomers = () => {
     if (uploadedFileDetails) {
       const formData = new FormData();
-
-      formData.append('campaign[name]', campaignData?.campaignName);
-
-      formData.append('campaign[type]', campaignData?.campaignType);
-      formData.append(
-        'campaign[template]',
-        JSON.stringify(campaignData?.template)
-      );
-      formData.append('campaign[imagePreview]', campaignData?.productView);
       formData?.append('customerFile', uploadedFileDetails);
       //@ts-ignore
       formData.append('sendNow', false);
-
-      const newProductIds = campaignData.productsIds?.filter(
-        (id) => !campaignData.assignedProductIds?.includes(id)
-      );
-
-      if (newProductIds && !_.isEmpty(newProductIds)) {
-        newProductIds.forEach((id) => {
-          formData.append('campaign[productVariants][]', id);
-        });
-      }
-
-      if (campaignData?.whatsAddEnabled) {
-        formData.append('adId', campaignData?.AddId || '');
-        formData.append('postId', campaignData?.postId || '');
-      }
-
       formData?.append('selectedExcelColumn', selectedColumn?.fileCoumn);
       formData?.append('mappedToField', selectedColumn?.dbColumn);
-      parsedCustomerData
-        ?.map((x) => x?.inviteId)
-        ?.map((y) => {
-          formData?.append('campaign[customerIds][]', y);
-        });
+
       if (
-        campaignData?.selectedCampaignId &&
-        !_.isEmpty(campaignData?.selectedCampaignId)
+        (campaignData?.selectedCampaignId &&
+          !_.isEmpty(campaignData?.selectedCampaignId)) ||
+        campaignId
       ) {
-        formData?.append('campaign[id]', campaignData?.selectedCampaignId);
+        formData?.append(
+          'campaign[id]',
+          campaignData?.selectedCampaignId || campaignId
+        );
       }
 
       mapCustomer({
