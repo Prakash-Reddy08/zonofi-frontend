@@ -139,18 +139,27 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     });
   };
 
-  const onCloseActionDrawer = () => {
-    if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
-      setCurrentStep('Details');
-    }
-    setParsedCustomerData([]);
+
+  const cancelUpload = () => {
+    setUploadedFileDetails(undefined);
+    setFileUploaded(false);
     setFileData({
       uri: '',
       type: '',
       data: '',
     });
+    setParsedCustomerData([]);
+  };
+
+  const onCloseActionDrawer = () => {
+    if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+      setCurrentStep('Details');
+    }
+    setParsedCustomerData([]);
     setOpenCustomerUploadDrawer(false);
     onClose && onClose();
+    cancelUpload()
+    setCampaignData(campaignInitialState)
   };
 
   const onChange = (key: string, val: any) => {
@@ -170,16 +179,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     });
   };
 
-  const cancelUpload = () => {
-    setUploadedFileDetails(undefined);
-    setFileUploaded(false);
-    setFileData({
-      uri: '',
-      type: '',
-      data: '',
-    });
-    setParsedCustomerData([]);
-  };
+
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -595,11 +595,12 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         setIsDetailsUpdated && setIsDetailsUpdated(false);
       }
       if (createCampaignResponse?.data?.id) {
-
         onChange('selectedCampaignId', createCampaignResponse?.data?.id);
       }
       if (actionType === CampaignActionType.PREVIEW) {
         setSuccessModal(true);
+        cancelUpload()
+        setCampaignData(campaignInitialState)
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
@@ -650,7 +651,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
           })
         );
       }
-      cancelUpload();
     }
   }, [createCampaignResponse]);
 
