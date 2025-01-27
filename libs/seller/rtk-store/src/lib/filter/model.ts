@@ -290,6 +290,7 @@ export enum MobileSiftScreen {
   SCHEMES = 'Schemes',
   CAMPAIGN_TEMPLATES = 'Campaign Templates',
   CAMPAIGN_CUSTOMERS = 'Campaign Customers',
+  CUSTOMERS = 'Customers',
 }
 
 export enum BooleanFilterKeys {
@@ -314,6 +315,8 @@ export enum ListFilterKeys {
   SchemeType = 'Scheme Type',
   TemplateType = 'Template Type',
   CampaignMetrics = 'Campaign Metrics',
+  CustomerStatus = 'Customer Status',
+  OnboardingStatus = 'Onboarding Status',
 }
 
 export enum SectionFilterKeys {

@@ -34,11 +34,6 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
 
-  const onOpenCheckInModal = () => {
-    onClose?.();
-    onOpenCheckInModal?.();
-  };
-
   React.useEffect(() => {
     if (searchTerm.length > 2) {
       if (isSales) {
@@ -96,7 +91,6 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
           >
             <CustomerCard
               data={item}
-              onOpenCheckInModal={onOpenCheckInModal}
               onPressHandle={onClose}
               containerStyle={[globalStyles.pV12]}
               navigationScreen={navigationScreen}

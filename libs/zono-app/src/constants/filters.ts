@@ -84,6 +84,23 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       },
     ],
   },
+  [ListFilterKeys.CustomerStatus]: {
+    multiSelect: false,
+    value: [
+      { id: '', value: 'All', selected: true, isDefault: true },
+      { id: '1', value: 'Unlocked', selected: false },
+      { id: '0', value: 'Locked', selected: false },
+    ],
+  },
+  [ListFilterKeys.OnboardingStatus]: {
+    multiSelect: false,
+    value: [
+      { id: 'N', value: 'Not Invited', selected: false },
+      { id: 'P', value: 'Invited', selected: false },
+      { id: 'A', value: 'Accepted', selected: false },
+      { id: 'M', value: 'New Entry', selected: false },
+    ],
+  },
 };
 
 enum SortFilterKeys {
