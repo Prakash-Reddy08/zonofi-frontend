@@ -1,0 +1,52 @@
+import { useMemo, useState } from 'react';
+import { Strings } from '../../../constants';
+import { valueRequired } from '@zonofi/common';
+import { InputKeyboardType } from '../../../types';
+
+export const useCTWAState = () => {
+  const [isEnabled, setIsEnabled] = useState(false);
+  const [ctwaInfo, setCtwaInfo] = useState<{ adId: string; postId: string }>({
+    adId: '',
+    postId: '',
+  });
+
+  const [errors, setErrors] = useState<{
+    [key: string]: boolean;
+  }>({
+    adId: true,
+    postId: true,
+  });
+
+  const ctwaInputs = useMemo(
+    () => [
+      {
+        key: 'adId',
+        label: `${Strings.AD_ID} *`,
+        keyboardType: InputKeyboardType.TEXT,
+        validationRules: [valueRequired],
+      },
+      {
+        key: 'postId',
+        label: `${Strings.POST_ID} *`,
+        keyboardType: InputKeyboardType.TEXT,
+        validationRules: [valueRequired],
+      },
+    ],
+    []
+  );
+
+  const onCTWASwitch = () => {
+    setIsEnabled((prev) => !prev);
+  };
+
+  return {
+    ctwaInfo,
+    setCtwaInfo,
+    errors,
+    setErrors,
+    isEnabled,
+    setIsEnabled,
+    ctwaInputs,
+    onCTWASwitch,
+  };
+};
