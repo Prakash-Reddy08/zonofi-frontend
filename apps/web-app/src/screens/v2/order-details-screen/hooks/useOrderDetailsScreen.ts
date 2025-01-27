@@ -100,6 +100,15 @@ export const useOrderDetailsScreen = () => {
     if (hidePrice === 'true') {
       return false;
     }
+    if (
+      ![
+        OrderStatusEnum.DRAFT,
+        OrderStatusEnum.ADDING_ITEMS,
+        OrderStatusEnum.ORDER_CREATED,
+      ].includes(orderDetails?.status as any)
+    ) {
+      return true;
+    }
     if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
       if (
         getConfigAPIResponse?.data?.config?.displayCataloguePrices &&
@@ -109,7 +118,7 @@ export const useOrderDetailsScreen = () => {
       }
     }
     return false;
-  }, [getConfigAPIResponse, hidePrice]);
+  }, [getConfigAPIResponse, hidePrice, orderDetails]);
 
   const isLoading = useMemo(() => {
     return (
