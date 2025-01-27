@@ -71,8 +71,8 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
         metricLabel={`${getMetricValue(Number(productCount))} ${
           Number(productCount) > 9 ? Strings.PRODUCTS : Strings.PRODUCT
         }`}
-        onAddPress={onAddPress}
         parentStyle={{ marginHorizontal: 16, marginTop: 12, borderRadius: 12 }}
+        childStyle={{ paddingTop: productCategories?.length === 0 ? 16 : 10 }}
       />
       {pageNo === 1 && isLoading ? (
         Array.from({ length: 6 }).map((_, index) => (

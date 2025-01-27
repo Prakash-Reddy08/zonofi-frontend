@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   ProductVariants,
   TrackEventType,
@@ -10,7 +11,6 @@ import {
   useGetCampaignProductsMutation,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../helpers';
-import { useEffect, useState } from 'react';
 import { isEmpty } from 'lodash';
 import { ChipItem } from '../../types';
 
@@ -22,6 +22,7 @@ export const useCampaignProduct = (
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
 
+  const [totalProducts, setTotalProducts] = useState<number>(0);
   const [productCategories, setProductCategories] = useState<ChipItem[]>([]);
   const [productVariantsData, setProductVariantsData] = useState<
     ProductVariants[]
@@ -125,13 +126,19 @@ export const useCampaignProduct = (
     }
   }, [productVariantsData]);
 
+  useEffect(() => {
+    if (pageNo === 1) {
+      setTotalProducts(campaignProductsResponse?.data?.data?.total ?? 0);
+    }
+  }, [campaignProductsResponse?.data?.data?.total, pageNo]);
+
   return {
     productVariantsData,
     pageNo,
     config,
     productCategories,
     handleProductEndReached,
-    productCount: campaignProductsResponse?.data?.data?.total ?? 0,
+    productCount: totalProducts,
     setSelectedCategoryIds,
     selectedCategoryIds,
     resetProductPage: resetPageNo,

@@ -101,11 +101,16 @@ const CampaignCustomerViewComponent: React.FC<
         />
       )}
 
-      <View style={[globalStyles.mH16, globalStyles.flex1]}>
+      <View
+        style={[
+          globalStyles.mH16,
+          globalStyles.flex1,
+          customerStatsFilter.length === 0 && globalStyles.mT16,
+        ]}
+      >
         <CommonSearchCard
           showSearch={showSearch}
           onSearchPress={onSearchPress}
-          onAddPress={onAddPress}
           isLoading={isLoading}
           placeholderText={Strings.SEARCH_CUSTOMER}
           metricLabel={
