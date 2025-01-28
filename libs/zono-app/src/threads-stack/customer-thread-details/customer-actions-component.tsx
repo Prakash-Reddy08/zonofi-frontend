@@ -4,7 +4,9 @@ import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ThreadDetailSection } from '../thread-detail-section';
 import {
   dispatch,
+  getWorkspaceId,
   updateSelectedPrincipal,
+  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useChannelDetails } from '../useChannelDetails';
@@ -14,15 +16,14 @@ export const CustomerActionsComponent: React.FC = () => {
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === 'distributor';
   const { channel, selectedPrincipalAccount } = useChannelDetails();
-
+  const workspaceId = useAppSelector(getWorkspaceId);
   const { sellerWorkspaceId: sId, customerId, companyName } = channel || {};
-
   const onUpdateSelectedPrincipal = () => {
     dispatch(
       updateSelectedPrincipal({
         ...selectedPrincipalAccount,
         inviteId: customerId,
-        principalWorkspaceId: sId,
+        principalWorkspaceId: sId || (!isDistributor && workspaceId),
         spaceName: companyName,
       })
     );

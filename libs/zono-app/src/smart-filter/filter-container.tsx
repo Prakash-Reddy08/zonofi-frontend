@@ -13,17 +13,24 @@ import {
   StringInputItemOptions,
   TreeInputItemOptions,
   getFilterLoader,
+  getMobileFilterByScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
-import { FilterSelectionSideView } from './filter-selection-side-view';
-import { FilterView } from './filter-view';
+import {
+  FilterSelectionSideView,
+  FilterSideView,
+} from './filter-selection-side-view';
+import { FilterDataView, FilterView } from './filter-view';
 import PagerView from 'react-native-pager-view';
-import { ApplyFilterButton } from './apply-filter-button';
-import { FilterContainerHeader } from './filter-container-header';
-import { BooleanFilterView } from './boolean-filter-view';
+import { ApplyFilterButton, ApplyFilters } from './apply-filter-button';
+import { FilterContainerHeader, FilterHeader } from './filter-container-header';
+import { BooleanFilter, BooleanFilterView } from './boolean-filter-view';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { FilterSelectionOptionProps } from './interface';
+import { isEmpty } from 'lodash';
+import { FilterSelectionItemOptions } from '../types';
 
 interface FilterContainerProps {
   handleCloseModalPress: () => void;
@@ -137,6 +144,61 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
         handleCloseModalPress={handleCloseModalPress}
         initialSortField={initialSortField}
         hideSort={hideSort}
+      />
+    </View>
+  );
+};
+
+interface ContainerProps extends FilterSelectionOptionProps {
+  handleCloseModalPress: () => void;
+}
+
+export const Container: React.FC<ContainerProps> = ({
+  screen,
+  item: filterPage,
+  handleCloseModalPress,
+  hideFilters,
+}) => {
+  const { filters } = useAppSelector(getMobileFilterByScreen(screen)) || {};
+  const booleanFilterFields = filters?.booleanFilter;
+
+  const [currentPageIndex, setCurrentPageIndex] = React.useState(0);
+  const onUpdateCurrentPageIndex = (index: number) => {
+    setCurrentPageIndex(index);
+  };
+
+  const updateInitialPageIndex = (filters: FilterSelectionItemOptions[]) => {
+    const index = filters.findIndex((filter) => filter === filterPage);
+    setCurrentPageIndex(index === -1 ? 0 : index);
+  };
+
+  return (
+    <View style={[globalStyles.flexColumn, globalStyles.flex1]}>
+      <FilterHeader
+        screen={screen}
+        handleCloseModalPress={handleCloseModalPress}
+      />
+      <Divider style={[globalStyles.divider]} />
+      {!isEmpty(booleanFilterFields) && <BooleanFilter screen={screen} />}
+      <View style={[globalStyles.flexRow, globalStyles.flex1]}>
+        <FilterSideView
+          screen={screen}
+          updateInitialPageIndex={updateInitialPageIndex}
+          onPressOption={onUpdateCurrentPageIndex}
+          selectedFilter={currentPageIndex}
+          hideFilters={hideFilters}
+        />
+        <Divider style={[{ height: ACTUAL_HEIGHT * 0.63, width: 1 }]} />
+        <FilterDataView
+          screen={screen}
+          currentPageIndex={currentPageIndex}
+          hideFilters={hideFilters}
+        />
+      </View>
+      <ApplyFilters
+        screen={screen}
+        handleCloseModalPress={handleCloseModalPress}
+        hideFilters={hideFilters}
       />
     </View>
   );

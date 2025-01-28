@@ -1,4 +1,5 @@
 import {
+  InputItem,
   ListInputItemOptions,
   dispatch,
   getFilters,
@@ -65,6 +66,25 @@ export const FilterListRadioButtonItem: React.FC<
       text={item.value}
       isSelected={listInputItem[listInputKey]?.[index]?.selected}
       onPress={onItemPress}
+    />
+  );
+};
+
+interface FilterRadioButtonItemProps {
+  item: InputItem;
+  onPress: (id: string) => void;
+}
+
+export const FilterRadioButtonItem: React.FC<FilterRadioButtonItemProps> = ({
+  item,
+  onPress,
+}) => {
+  return (
+    <RadioButtonItem
+      key={item.id}
+      text={item.value}
+      isSelected={item.selected}
+      onPress={() => onPress(item.id)}
     />
   );
 };

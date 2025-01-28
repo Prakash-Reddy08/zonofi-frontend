@@ -1,41 +1,47 @@
 import {
+  getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  MobileSiftScreen,
   store,
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetDaybookSummaryQuery,
 } from '@zonofi/seller-rtk-store';
-import { DateRangeInString, InviteUserType } from '../types';
-import { useEffect } from 'react';
+import { InviteUserType } from '../types';
+import { useEffect, useMemo } from 'react';
 import moment from 'moment';
 import { colors, globalStyles } from '../styles';
 import { ScrollView, View } from 'react-native';
 import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { DEFAULT_DATE_RANGE_MAP, Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 
-interface InvoiceSummaryProps {
-  dateRange: DateRangeInString;
-}
+interface InvoiceSummaryProps {}
 
-export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
-  dateRange,
-}) => {
+export const InvoiceSummary: React.FC<InvoiceSummaryProps> = () => {
   const [fetch, response] = useLazyGetDaybookSummaryQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const loggedInUserType = useGetLoggedInUserType();
   const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
-
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
+  );
+  const dateRange = useMemo(
+    () =>
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.INVOICES],
+    [appliedFilters?.dateRange]
+  );
   useEffect(() => {
     fetch({
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       daybookSummaryRequest: {
         startDate:
-          moment(dateRange.startDate).format('YYYY-MM-DD') + ' 00:00:00',
-        endDate: moment(dateRange.endDate).format('YYYY-MM-DD') + ' 23:59:59',
+          moment(dateRange?.startDate).format('YYYY-MM-DD') + ' 00:00:00',
+        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD') + ' 23:59:59',
         ...(selectedPrincipal?.inviteId && isNotDistributor
           ? { inviteId: selectedPrincipal?.inviteId }
           : []),

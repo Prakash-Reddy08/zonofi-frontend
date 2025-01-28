@@ -1,8 +1,10 @@
 import React from 'react';
 import { LedgerInfoCard } from './ledger-info-card';
 import {
+  MobileSiftScreen,
   PartyAccountBook,
   RecentSearchTypes,
+  getMobileAppliedFilterByScreen,
   getSearchKey,
   getSelectedPrincipalAccount,
   store,
@@ -16,22 +18,26 @@ import {
   SearchView,
 } from '../common';
 import moment from 'moment';
-import { DateRangeInString } from '../types';
+import { DEFAULT_DATE_RANGE_MAP } from '../constants';
 
-interface LedgerSearchViewProps {
-  dateRange: DateRangeInString;
-}
+interface LedgerSearchViewProps {}
 
-export const LedgerSearchView: React.FC<LedgerSearchViewProps> = ({
-  dateRange,
-}) => {
+export const LedgerSearchView: React.FC<LedgerSearchViewProps> = () => {
   const [fetch, response] = useGetCustomerLedgerMutation();
   const [fetchPaymentDetails, paymentDetailsResponse] =
     useLazyGetIndividualPaymentsQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const searchKey = useAppSelector(getSearchKey);
   const snapPoints = React.useMemo(() => ['50%', '90%'], []);
-
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
+  );
+  const dateRange = React.useMemo(
+    () =>
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.LEDGER],
+    [appliedFilters?.dateRange]
+  );
   const modalRef = React.useRef(null);
 
   const getPaymentDetails = (id) => {
@@ -66,8 +72,9 @@ export const LedgerSearchView: React.FC<LedgerSearchViewProps> = ({
         searchedResponseItems={response?.data?.partyAccountBook}
         isLoading={response?.isLoading}
         recordsFound={response?.data?.partyAccountBook?.length}
-        searchListElement={(item: PartyAccountBook) => (
+        searchListElement={(item: PartyAccountBook, index: number) => (
           <LedgerInfoCard
+            index={index}
             item={item}
             onPress={() => {
               modalRef?.current?.present();

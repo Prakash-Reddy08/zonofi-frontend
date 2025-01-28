@@ -1,7 +1,7 @@
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, fonts, globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
-import { TouchableOpacity, View, ViewStyle } from 'react-native';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { View, ViewStyle } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
 import { Text } from './text';
@@ -10,16 +10,14 @@ import { TrackEventType } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from './touchable-event';
 
 interface CartProps {
-  totalSkuCounts?: number;
-  totalOrderValue?: number | string;
+  totalSkuCounts: number;
+  totalOrderValue?: string;
   schemeSavings?: string;
-  selectedCount?: number;
-  gradientColors?: any;
-  topGradientColors?: any;
-  onPress?: () => void;
+  gradientColors?: string[];
+  onPress: () => void;
   disabled: boolean;
-  buttonText?: string;
-  screen?: string;
+  buttonText: string;
+  screen?: 'products' | 'reorder';
   topGradientStyles?: StyleProp<ViewStyle>;
   gradientStyles?: StyleProp<ViewStyle>;
   eventType?: TrackEventType;
@@ -27,13 +25,11 @@ interface CartProps {
 
 export const ViewCart: React.FC<CartProps> = ({
   totalSkuCounts = 0,
-  totalOrderValue = 0,
-  schemeSavings = 0,
-  gradientColors = [],
-  topGradientColors = [],
+  totalOrderValue = '₹0',
+  schemeSavings = '₹0',
+  gradientColors = Object.values(colors['lightTheme'].shadowGreenGradient),
   topGradientStyles = [],
   gradientStyles = [],
-  selectedCount = 0,
   onPress,
   disabled = false,
   buttonText,
@@ -42,20 +38,16 @@ export const ViewCart: React.FC<CartProps> = ({
 }) => {
   return (
     <LinearGradient
-      colors={
-        topGradientColors?.length
-          ? topGradientColors
-          : Object.values(colors['lightTheme'].shadowWhiteGradient)
-      }
+      colors={Object.values(colors['lightTheme'].shadowWhiteGradient)}
       start={{ x: 0, y: 0 }}
       end={{ x: 0, y: 1 }}
       style={[
         {
-          position: 'absolute',
-          bottom: 0,
           width: ACTUAL_WIDTH,
           height: ACTUAL_HEIGHT * 0.07,
         },
+        globalStyles.posAbsolute,
+        globalStyles.posBottom0,
         globalStyles.alignSelfCenter,
         globalStyles.p12,
         globalStyles.pL16,
@@ -64,16 +56,11 @@ export const ViewCart: React.FC<CartProps> = ({
       ]}
     >
       <LinearGradient
-        colors={
-          gradientColors?.length
-            ? gradientColors
-            : Object.values(colors['lightTheme'].shadowGreenGradient)
-        }
+        colors={gradientColors}
         start={{ x: 0, y: 1 }}
         end={{ x: 1, y: 1 }}
         style={[
           {
-            position: 'absolute',
             width: ACTUAL_WIDTH * 0.95,
             maxWidth: ACTUAL_WIDTH * 0.95,
           },
@@ -82,6 +69,7 @@ export const ViewCart: React.FC<CartProps> = ({
           globalStyles.borderRd12,
           globalStyles.pL16,
           globalStyles.pV14,
+          globalStyles.posAbsolute,
           gradientStyles,
         ]}
       >
@@ -95,7 +83,7 @@ export const ViewCart: React.FC<CartProps> = ({
                     fonts.ttHovesMedium,
                   ]}
                 >
-                  {`${totalSkuCounts} SKUs · ₹${totalOrderValue}`}
+                  {`${totalSkuCounts} SKUs · ${totalOrderValue}`}
                 </Text>
                 <SVGS.InfoWhite />
               </View>
@@ -105,29 +93,10 @@ export const ViewCart: React.FC<CartProps> = ({
                   fonts.ttHovesRegular,
                 ]}
               >
-                <Text>Savings from scheme</Text>
-                <Text style={[globalStyles.ttHovesBold10]}>{` ${
-                  schemeSavings ? schemeSavings : `$0`
-                }`}</Text>
-              </Text>
-            </View>
-          ) : screen === 'cart' ? (
-            <View style={[globalStyles.flexColumn]}>
-              <Text
-                style={[
-                  { color: colors['lightTheme'].white },
-                  globalStyles.ttHovesDemiBold16,
-                ]}
-              >
-                {`${totalOrderValue}`}
-              </Text>
-              <Text
-                style={[
-                  { color: colors['lightTheme'].white },
-                  globalStyles.ttHovesRegular10,
-                ]}
-              >
-                <Text>{` ${selectedCount} Orders selected`}</Text>
+                <Text>{Strings.SAVINGS_FROM_SCHEME}</Text>
+                <Text style={[globalStyles.ttHovesBold10]}>
+                  {` ${schemeSavings}`}
+                </Text>
               </Text>
             </View>
           ) : screen === 'reorder' ? (

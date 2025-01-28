@@ -40,7 +40,6 @@ import {
   UpdateOrderResponse,
   SuggestedProducts,
   OrderLogsRequest,
-  OrderLogsResponse,
   OrderLogsTypes,
   UpdatePoFileRequest,
   UpdatePoFileResponse,
@@ -56,15 +55,23 @@ import {
 } from './model';
 import {
   addListInputItems,
+  createListFiltersData,
+  getStatusFilters,
+  ListFilterKeys,
   ListInputItemOptions,
   mapDataToInputItems,
   mapDataToInputItemsFromAppliedFilter,
+  Mappings,
+  MobileSiftScreen,
+  updateMobileFiltersByScreen,
 } from '../filter';
 import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
 import _ from 'lodash';
 import { store } from '../root/store';
 import { Platform } from 'react-native';
+import { isWeb } from '@zonofi/common';
+import { getOrderStatus } from './helper';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -112,138 +119,178 @@ export const ordersApi = Api.injectEndpoints({
         body: args,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.ORDERS,
+            filter: {},
+            loading: true,
+          })
+        );
         queryFulfilled
           .then((response) => {
-            const appliedFilters =
-              store.getState()?.filtersData?.appliedFilters;
+            const { data } = response;
+            if (isWeb()) {
+              const appliedFilters =
+                store.getState()?.filtersData?.appliedFilters;
 
-            const cfaInputItems = mapDataToInputItemsFromAppliedFilter(
-              response?.data?.fulfillments,
-              'cfaIds',
-              'cfaName',
-              ListInputItemOptions.cfa
-            )?.filter((x: any) => x.value);
-            dispatch(
-              addListInputItems({
-                inputItems: cfaInputItems,
-                key: ListInputItemOptions.cfa,
-              })
-            );
-
-            const tagInputItems = mapDataToInputItems(
-              response?.data?.tags?.map((tag) => {
-                return { ...tag, tagId: tag?.tagId?.toString() };
-              }),
-              'tagId',
-              'tagName',
-              ListInputItemOptions.Ztag
-            )?.filter((x: any) => x.value);
-            dispatch(
-              addListInputItems({
-                inputItems: tagInputItems,
-                key: ListInputItemOptions.Ztag,
-              })
-            );
-
-            const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
-              response?.data?.divisions,
-              'divisionId',
-              'divisionName',
-              ListInputItemOptions.divisions
-            )?.filter((x: any) => x.value);
-            dispatch(
-              addListInputItems({
-                inputItems: divisionInputItems,
-                key: ListInputItemOptions.divisions,
-              })
-            );
-
-            const headDivisionInputItems = mapDataToInputItemsFromAppliedFilter(
-              response?.data?.headDivisions,
-              'headDivisionId',
-              'headDivisionName',
-              ListInputItemOptions.headDivision
-            )?.filter((x: any) => x.value);
-            dispatch(
-              addListInputItems({
-                inputItems: headDivisionInputItems,
-                key: ListInputItemOptions.headDivision,
-              })
-            );
-
-            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
-              response?.data?.customers,
-              'customerId',
-              'customerName',
-              ListInputItemOptions.customers
-            )?.filter((x: any) => x.value);
-            dispatch(
-              addListInputItems({
-                inputItems: customerInputItems,
-                key: ListInputItemOptions.customers,
-              })
-            );
-
-            const getStatus = (status: string) => {
-              switch (status) {
-                case 'SubmittedByCustomer':
-                  return 'Submitted';
-                case 'Approved':
-                  return 'Accepted';
-                case 'WaitingForCNF':
-                  return 'Waiting For CNF';
-                case 'AddingItems':
-                  return 'Draft';
-                default:
-                  return status;
-              }
-            };
-
-            const statuses = response.data.status;
-            const statusInputItems = () => {
-              return statuses
-                .map((value) => {
-                  let selected = false;
-
-                  if (
-                    appliedFilters?.listInputItem &&
-                    appliedFilters?.listInputItem[
-                      ListInputItemOptions.orderStatus
-                    ] &&
-                    appliedFilters?.listInputItem[
-                      ListInputItemOptions.orderStatus
-                    ]?.length
-                  ) {
-                    const optionsArray = appliedFilters?.listInputItem
-                      ? appliedFilters?.listInputItem[
-                          ListInputItemOptions.orderStatus
-                        ]
-                      : [];
-                    optionsArray?.forEach((option) => {
-                      if (option?.id === value?.status && option?.selected) {
-                        selected = true;
-                      }
-                    });
-                  }
-
-                  return {
-                    id: value?.status,
-                    value: getStatus(value?.status),
-                    selected: selected,
-                  };
+              const cfaInputItems = mapDataToInputItemsFromAppliedFilter(
+                response?.data?.fulfillments,
+                'cfaIds',
+                'cfaName',
+                ListInputItemOptions.cfa
+              )?.filter((x: any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaInputItems,
+                  key: ListInputItemOptions.cfa,
                 })
-                .filter(
-                  (x) => !(x.id === 'Submitted' || x.id === 'ORDER_SUBMITTED')
-                );
-            };
-            dispatch(
-              addListInputItems({
-                inputItems: statusInputItems(),
-                key: ListInputItemOptions.orderStatus,
-              })
-            );
+              );
+
+              const tagInputItems = mapDataToInputItems(
+                response?.data?.tags?.map((tag) => {
+                  return { ...tag, tagId: tag?.tagId?.toString() };
+                }),
+                'tagId',
+                'tagName',
+                ListInputItemOptions.Ztag
+              )?.filter((x: any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: tagInputItems,
+                  key: ListInputItemOptions.Ztag,
+                })
+              );
+
+              const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
+                response?.data?.divisions,
+                'divisionId',
+                'divisionName',
+                ListInputItemOptions.divisions
+              )?.filter((x: any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: divisionInputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+
+              const headDivisionInputItems =
+                mapDataToInputItemsFromAppliedFilter(
+                  response?.data?.headDivisions,
+                  'headDivisionId',
+                  'headDivisionName',
+                  ListInputItemOptions.headDivision
+                )?.filter((x: any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: headDivisionInputItems,
+                  key: ListInputItemOptions.headDivision,
+                })
+              );
+
+              const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+                response?.data?.customers,
+                'customerId',
+                'customerName',
+                ListInputItemOptions.customers
+              )?.filter((x: any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: customerInputItems,
+                  key: ListInputItemOptions.customers,
+                })
+              );
+
+              const statuses = response.data.status;
+              const statusInputItems = () => {
+                return statuses
+                  .map((value) => {
+                    let selected = false;
+
+                    if (
+                      appliedFilters?.listInputItem &&
+                      appliedFilters?.listInputItem[
+                        ListInputItemOptions.orderStatus
+                      ] &&
+                      appliedFilters?.listInputItem[
+                        ListInputItemOptions.orderStatus
+                      ]?.length
+                    ) {
+                      const optionsArray = appliedFilters?.listInputItem
+                        ? appliedFilters?.listInputItem[
+                            ListInputItemOptions.orderStatus
+                          ]
+                        : [];
+                      optionsArray?.forEach((option) => {
+                        if (option?.id === value?.status && option?.selected) {
+                          selected = true;
+                        }
+                      });
+                    }
+
+                    return {
+                      id: value?.status,
+                      value: getOrderStatus(value?.status),
+                      selected: selected,
+                    };
+                  })
+                  .filter(
+                    (x) => !(x.id === 'Submitted' || x.id === 'ORDER_SUBMITTED')
+                  );
+              };
+              dispatch(
+                addListInputItems({
+                  inputItems: statusInputItems(),
+                  key: ListInputItemOptions.orderStatus,
+                })
+              );
+            } else {
+              const mapping: Mappings<OrderFilterResponse>[] = [
+                {
+                  dataKey: 'fulfillments',
+                  idKey: 'cfaIds',
+                  valueKey: 'cfaName',
+                  filterKey: ListFilterKeys.Cfa,
+                },
+                {
+                  dataKey: 'tags',
+                  idKey: 'tagId',
+                  valueKey: 'tagName',
+                  filterKey: ListFilterKeys.OrderTags,
+                },
+                {
+                  dataKey: 'customers',
+                  idKey: 'customerId',
+                  valueKey: 'customerName',
+                  filterKey: ListFilterKeys.Customers,
+                },
+              ];
+              const listFilter = createListFiltersData(data, mapping) || {};
+              const orderStatuses = data.status.map(({ status }) => status);
+              const orderStatus = getStatusFilters(orderStatuses);
+              listFilter[ListFilterKeys.OrderStatus] = {
+                multiSelect: false,
+                value: orderStatus,
+              };
+              dispatch(
+                updateMobileFiltersByScreen({
+                  screen: MobileSiftScreen.ORDERS,
+                  loading: false,
+                  filter: { listFilter },
+                })
+              );
+            }
           })
-          .catch((error) => console.log(error));
+          .catch((error) => console.log(error))
+          .finally(() =>
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: MobileSiftScreen.ORDERS,
+                filter: {},
+                loading: false,
+              })
+            )
+          );
       },
     }),
     listPoOrders: builder.mutation<
@@ -287,30 +334,12 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
 
-              const getStatus = (status: string) => {
-                switch (status) {
-                  case 'SubmittedByCustomer':
-                    return 'Submitted';
-                  case 'Approved':
-                    return 'Acknowledged by CFA';
-                  case 'WaitingForCNF':
-                    return 'Waiting For CNF';
-                  case 'AddingItems':
-                    return 'In-Cart';
-                  case 'Mapped':
-                  case 'Mapping':
-                    return 'Draft';
-                  default:
-                    return status;
-                }
-              };
-
               const statusInputItems =
                 response?.data?.summary?.orderStates
                   ?.split(',')
                   .map((status) => ({
                     id: status,
-                    value: getStatus(status),
+                    value: getOrderStatus(status),
                     selected: false,
                   })) || [];
               dispatch(
@@ -1121,31 +1150,6 @@ export const ordersApi = Api.injectEndpoints({
           });
           return formattedTime;
         };
-
-        // const audits = res
-        //   ?.map((obj) => {
-        //     const data = obj.data?.map((x) => {
-        //       if (x?.action === OrderLogsTypes.REMAPPED) {
-        //         return {
-        //           ...x,
-        //           sequence: obj.sequence,
-        //           productName: x.updatedFields?.productDetails?.name,
-        //           sku: x.updatedFields?.productDetails?.sku,
-        //           oldProductName: x.updatedFields?.oldProductDetails?.name,
-        //           oldSku: x.updatedFields?.oldProductDetails?.sku,
-        //         };
-        //       } else {
-        //         return {
-        //           ...x,
-        //           sequence: obj.sequence,
-        //           productName:
-        //             obj.productDetails?.name ?? obj?.productDetails ?? '-',
-        //           sku: obj?.productDetails?.sku ?? '-',
-        //         };
-        //       }
-        //     });
-        //     return { ...obj, data: data };
-        //   })
         const audits = res
           ?.map((obj) => {
             let data;

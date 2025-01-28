@@ -3,24 +3,33 @@ import { StyleProp } from 'react-native';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text, TouchableEvent } from '.';
-import { ChipItem } from '../types';
+import { ChipItem, FilterSelectionItemOptions } from '../types';
 
 interface IconTextChipProps {
   containerStyle?: StyleProp<ViewStyle>;
   item: ChipItem;
   isSelected: boolean;
   onPress: (item: ChipItem) => void;
+  filterKey?: FilterSelectionItemOptions;
 }
 
 export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
-  const { containerStyle, isSelected = false, onPress, item } = props;
+  const {
+    containerStyle,
+    isSelected = false,
+    onPress,
+    item,
+    filterKey,
+  } = props;
+
+  const { id, value, eventType, icon } = item;
 
   return (
     <TouchableEvent
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.p8,
-        item.value === 'All' ? globalStyles.pH18 : globalStyles.pH12,
+        globalStyles.p7,
+        id === '' ? globalStyles.pH18 : globalStyles.pH12,
         {
           borderColor: colors['lightTheme'].textPrimaryGrey,
           backgroundColor: isSelected
@@ -32,10 +41,10 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
         containerStyle,
       ]}
       onPress={() => onPress(item)}
-      eventType={item.eventType}
+      eventType={eventType}
     >
-      {item?.icon && item.icon}
-      <View style={[item.value !== 'All' && globalStyles.mL4]}>
+      {icon}
+      <View style={[id !== '' && globalStyles.mL4]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold14,
@@ -46,7 +55,7 @@ export const IconTextChip: React.FC<IconTextChipProps> = (props) => {
             },
           ]}
         >
-          {item.value}
+          {`${filterKey ? `${filterKey + ': ' + value}` : value}`}
         </Text>
       </View>
     </TouchableEvent>

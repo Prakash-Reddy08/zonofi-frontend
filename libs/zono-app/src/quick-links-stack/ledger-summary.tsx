@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
 import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { DEFAULT_DATE_RANGE_MAP, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { getCalculatedAmount } from '@zonofi/common';
 import {
@@ -10,42 +10,53 @@ import {
   getSelectedPrincipalAccount,
   store,
   useAppSelector,
-  getSelectedTransactionType,
   getIsDistributorFlow,
   useGetLoggedInUserType,
+  getMobileAppliedFilterByScreen,
+  MobileSiftScreen,
+  ListFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { DateRangeInString, InviteUserType } from '../types';
+import { InviteUserType } from '../types';
 import { isEmpty } from 'lodash';
+import { getSelectedMobileFilterIds } from '../smart-filter';
 
-interface LedgerSummaryProps {
-  dateRange: DateRangeInString;
-}
+interface LedgerSummaryProps {}
 
-export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
+export const LedgerSummary: React.FC<LedgerSummaryProps> = () => {
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const transactionType = useAppSelector(getSelectedTransactionType);
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const loggedInUserType = useGetLoggedInUserType();
   const isPrincipalOrIsCfa =
     loggedInUserType === InviteUserType.PRINCIPAL ||
     loggedInUserType === InviteUserType.CFA_LOWER;
   const isConditionTrue = isDistributorFlow && isPrincipalOrIsCfa;
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
+  );
   useEffect(() => {
+    const transactionIds = getSelectedMobileFilterIds(
+      appliedFilters,
+      ListFilterKeys.LedgerTransaction
+    );
+
+    const dateRange =
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.LEDGER];
     fetchSummary({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
       inviteId: selectedPrincipal?.inviteId,
-      startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
-      endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
-      filter: !isEmpty(transactionType.id)
+      startDate: moment(dateRange?.startDate?.toString()).format('YYYY-MM-DD'),
+      endDate: moment(dateRange?.endDate?.toString()).format('YYYY-MM-DD'),
+      filter: !isEmpty(transactionIds)
         ? JSON.stringify({
-            transactionType: [transactionType.id],
+            transactionType: transactionIds,
           })
         : '',
       includeOpeningBalance: true,
     });
-  }, [dateRange, transactionType]);
+  }, [appliedFilters]);
 
   const summaryData = summaryResponse?.data?.customers[0];
 
