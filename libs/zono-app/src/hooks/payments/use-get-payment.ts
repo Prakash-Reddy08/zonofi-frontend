@@ -16,7 +16,7 @@ import React from 'react';
 import { isEmpty } from 'lodash';
 import { FilterSelectionItemOptions } from '../../types';
 import moment from 'moment';
-import { getSelectedMobileFilterIds } from '../../smart-filter';
+import { getSelectedFilterIds } from '../../smart-filter';
 import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
 
 export const useGetPayment = (isSearchModal?: boolean) => {
@@ -50,7 +50,7 @@ export const useGetPayment = (isSearchModal?: boolean) => {
   //   handlers
   const getPaymentsData = () => {
     const getSelectedIds = (key: FilterSelectionItemOptions) =>
-      getSelectedMobileFilterIds(appliedFilters, key);
+      getSelectedFilterIds(appliedFilters, key);
     const status = getSelectedIds(ListFilterKeys.PaymentStatus)[0];
     const requestObj = {
       endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,

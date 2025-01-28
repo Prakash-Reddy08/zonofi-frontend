@@ -320,6 +320,7 @@ export enum ListFilterKeys {
   OnboardingStatus = 'Onboarding Status',
   SchemeStatus = 'Scheme Status',
   CampaignProductCategories = 'Campaign Product Categories',
+  Status = 'Status',
 }
 
 export enum SectionFilterKeys {

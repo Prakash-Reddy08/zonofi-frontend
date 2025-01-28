@@ -336,6 +336,7 @@ export interface ChipItem {
   value: string;
   icon?: JSX.Element;
   eventType?: TrackEventType;
+  selected: boolean;
 }
 
 export interface CampaignDetailsDataState {

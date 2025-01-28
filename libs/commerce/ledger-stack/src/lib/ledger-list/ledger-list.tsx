@@ -88,7 +88,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
                   marginTop: 0,
                 }}
               >
-                {ledger?.invoiceRefNum}
+                {ledger?.docNumber}
               </p>
               {ledger?.isProvisional && getReconFlag()}
             </div>

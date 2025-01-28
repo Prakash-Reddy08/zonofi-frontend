@@ -19,7 +19,7 @@ import {
 import moment from 'moment';
 import { InviteUserType } from '../types';
 import { isEmpty } from 'lodash';
-import { getSelectedMobileFilterIds } from '../smart-filter';
+import { getSelectedFilterIds } from '../smart-filter';
 
 interface LedgerSummaryProps {}
 
@@ -36,7 +36,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = () => {
     getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
   );
   useEffect(() => {
-    const transactionIds = getSelectedMobileFilterIds(
+    const transactionIds = getSelectedFilterIds(
       appliedFilters,
       ListFilterKeys.LedgerTransaction
     );

@@ -1,7 +1,7 @@
 import { InputItem } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { FilterCheckBoxItem } from './filter-list-checkbox-item';
-import { FilterRadioButtonItem } from './filter-list-radio-button-item';
+import { FilterCheckBoxItem } from './filter-checkbox-item';
+import { FilterRadioButtonItem } from './filter-radio-button-item';
 
 interface FilterItemProps {
   multiSelect: boolean;

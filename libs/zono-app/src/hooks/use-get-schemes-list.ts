@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getSelectedMobileFilterIds } from '../smart-filter';
+import { getSelectedFilterIds } from '../smart-filter';
 import { usePagination } from '../helpers';
 import { isEmpty, isUndefined } from 'lodash';
 
@@ -34,15 +34,12 @@ export const useGetSchemesList = ({ searchKey }: { searchKey?: string }) => {
         : sortFilter?.field === 'discount'
         ? 'product_discount'
         : '';
-    const cfaFilter = getSelectedMobileFilterIds(
-      appliedFilters,
-      ListFilterKeys.Cfa
-    );
-    const divisionFilter = getSelectedMobileFilterIds(
+    const cfaFilter = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa);
+    const divisionFilter = getSelectedFilterIds(
       appliedFilters,
       ListFilterKeys.Divisions
     );
-    const status = getSelectedMobileFilterIds(
+    const status = getSelectedFilterIds(
       appliedFilters,
       ListFilterKeys.SchemeStatus
     )[0];

@@ -1,8 +1,8 @@
 import React, { useCallback, useState } from 'react';
 import {
-  AppliedFiltersView,
+  AppliedFilters,
   FilterSelectionItemOptions,
-  getSelectedMobileFilterIds,
+  getSelectedFilterIds,
   QuickLinksStackNavProps,
   SmartFilter,
   SmartFilterRef,
@@ -23,7 +23,6 @@ import {
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  clearAppliedFilter,
   dispatch,
   updateSearchKey,
   useAppSelector,
@@ -77,10 +76,9 @@ export const OrdersScreen: React.FC<
     getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
   );
   const orderCfaIds =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
   const orderStatus =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.OrderStatus) ||
-    [];
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
 
   const { downloadFile, isLoading } = useDownloadFile({
     downloadFormat: 'pdf',
@@ -176,7 +174,6 @@ export const OrdersScreen: React.FC<
   useFocusEffect(
     useCallback(() => {
       return () => {
-        dispatch(clearAppliedFilter());
         dispatch(updateSearchKey(''));
       };
     }, [])
@@ -225,7 +222,7 @@ export const OrdersScreen: React.FC<
           }
           filterScreen={MobileSiftScreen.ORDERS}
         />
-        <AppliedFiltersView
+        <AppliedFilters
           screen={MobileSiftScreen.ORDERS}
           openFilters={handleAppliedFilterPress}
         />

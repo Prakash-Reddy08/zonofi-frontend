@@ -2,6 +2,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   getSelectedPrincipalAccount,
+  SortDirection,
   useAppSelector,
   useLazyGetInvoiceListQuery,
   useListOrdersMutation,
@@ -10,7 +11,6 @@ import moment from 'moment';
 import React, { useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { Toast } from '../common';
-import { SortDirection } from '../constants';
 import { InvoiceDownloadModal } from '../quick-links-stack';
 import { globalStyles } from '../styles';
 import { DateRangeInString } from '../types';

@@ -124,6 +124,17 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       },
     ],
   },
+  [ListFilterKeys.Status]: {
+    multiSelect: false,
+    value: [
+      {
+        id: 'ACTIVE',
+        value: 'Active',
+        selected: false,
+      },
+      { id: 'INACTIVE', value: 'Inactive', selected: false },
+    ],
+  },
 };
 
 enum SortFilterKeys {
@@ -324,9 +335,7 @@ export const DEFAULT_DATE_RANGE_MAP: Partial<
   [MobileSiftScreen.SCHEMES]: DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
 };
 
-export const CHIP_FILTER_ICON_MAP: Partial<
-  Record<FilterSelectionItemOptions, { [k: string]: string }>
-> = {
+export const CHIP_FILTER_ICON_MAP: Record<string, Record<string, string>> = {
   [ListFilterKeys.SchemeStatus]: {
     ACTIVE: 'Active',
     COMING_SOON: 'ExpiringSoon',

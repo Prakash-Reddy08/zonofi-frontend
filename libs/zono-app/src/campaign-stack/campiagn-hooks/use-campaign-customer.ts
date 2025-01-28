@@ -20,7 +20,7 @@ import { CampaignStatusDataMap } from '../../types';
 import { isEmpty } from 'lodash';
 import { mapStatusValue } from '../campaign-details';
 import { usePagination } from '../../helpers';
-import { getSelectedMobileFilterIds } from '../../smart-filter';
+import { getSelectedFilterIds } from '../../smart-filter';
 
 interface useCampaignCustomerProps {
   campaignId: string;
@@ -55,7 +55,7 @@ export const useCampaignCustomer = ({
     getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS)
   );
 
-  const selectedStatsIds = getSelectedMobileFilterIds(
+  const selectedStatsIds = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.CampaignMetrics
   )[0];
