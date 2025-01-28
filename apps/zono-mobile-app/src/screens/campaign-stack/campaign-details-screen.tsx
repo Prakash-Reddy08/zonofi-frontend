@@ -145,7 +145,7 @@ export const CampaignDetailsScreen: React.FC<
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
             screen: ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE,
-            params: { campaignId },
+            params: { campaignId, isEdit: true },
           });
         },
       },

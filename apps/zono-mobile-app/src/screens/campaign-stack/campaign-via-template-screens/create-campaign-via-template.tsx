@@ -40,7 +40,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 export const CreateCampaignViaTemplate: React.FC<
   CampaignStackNavProps<'CreateCampaignViaTemplate'>
 > = ({ navigation, route }) => {
-  const campaignId = route?.params?.campaignId ?? '';
+  const { campaignId = '', isEdit = false } = route?.params ?? {};
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
@@ -165,7 +165,11 @@ export const CreateCampaignViaTemplate: React.FC<
         campaignName: states.campaignName,
       })
     );
-    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN);
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN,
+      params: { campaignId, isEdit },
+    });
   };
 
   return (

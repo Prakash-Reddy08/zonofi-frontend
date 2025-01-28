@@ -30,8 +30,9 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 export const CampaignProductScreen: React.FC<
   CampaignStackNavProps<'CampaignProductScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
+  const { campaignId = '', isEdit = false } = route?.params ?? {};
 
   const channel = useAppSelector(getCurrentChannel);
   const selectedProductIds = useAppSelector(getSelectedIds);
@@ -49,7 +50,11 @@ export const CampaignProductScreen: React.FC<
   const onContinuePress = () => {
     channelName
       ? navigation.navigate(ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE)
-      : navigation.navigate(ZONOAPPROUTES.CAMPAIGN_CUSTOMER_SCREEN);
+      : //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+          screen: ZONOAPPROUTES.CAMPAIGN_CUSTOMER_SCREEN,
+          params: { campaignId, isEdit },
+        });
   };
 
   const toggleSearchBar = () => {
@@ -89,6 +94,8 @@ export const CampaignProductScreen: React.FC<
                 shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
               />
             ))
+        ) : isEdit ? (
+          <></>
         ) : (
           <FlatList
             data={productsList}

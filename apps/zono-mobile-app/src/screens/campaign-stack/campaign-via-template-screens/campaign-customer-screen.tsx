@@ -27,7 +27,9 @@ import { startCase } from 'lodash';
 
 export const CampaignCustomerScreen: React.FC<
   CampaignStackNavProps<'CampaignCustomerScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
+  // const { campaignId = '', isEdit = false } = route?.params ?? {};
+
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
