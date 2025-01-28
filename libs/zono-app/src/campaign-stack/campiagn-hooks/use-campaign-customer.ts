@@ -1,19 +1,26 @@
 import {
   AllContactsData,
   dispatch,
+  getMobileAppliedFilterByScreen,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  InputItem,
+  ListFilterKeys,
+  MobileSiftScreen,
   TrackEventType,
   updatedBuyerSelectedIds,
+  updateMobileAppliedFiltersByScreen,
+  updateMobileFiltersByScreen,
   useAppSelector,
   useLazyGetCampaignCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useRef, useState } from 'react';
-import { CampaignStatusDataMap, ChipItem } from '../../types';
+import { CampaignStatusDataMap } from '../../types';
 import { isEmpty } from 'lodash';
 import { mapStatusValue } from '../campaign-details';
 import { usePagination } from '../../helpers';
+import { getSelectedMobileFilterIds } from '../../smart-filter';
 
 interface useCampaignCustomerProps {
   campaignId: string;
@@ -38,25 +45,29 @@ export const useCampaignCustomer = ({
     AllContactsData[]
   >([]);
   const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
-  const [customerStatsFilter, setCustomerStatsFilter] = useState<ChipItem[]>(
-    []
-  );
-  const [selectedStatsIds, setSelectedStatusIds] = useState<string[]>(['']);
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
 
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS)
+  );
+
+  const selectedStatsIds = getSelectedMobileFilterIds(
+    appliedFilters,
+    ListFilterKeys.CampaignMetrics
+  )[0];
+
   useEffect(() => {
     resetPageNo();
-  }, [searchKey]);
+  }, [searchKey, selectedStatsIds]);
 
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 0) {
-      let statsToSend = selectedStatsIds.join(',');
-
-      if (statsToSend === 'engagedCount') {
+      let statsToSend = selectedStatsIds;
+      if (selectedStatsIds === 'engagedCount') {
         statsToSend = 'ENGAGED';
       } else if (statsToSend === 'orderedCount') {
         statsToSend = 'ORDERED';
@@ -121,7 +132,7 @@ export const useCampaignCustomer = ({
         }
       });
 
-      const customerChipItems: ChipItem[] = filterData?.reduce(
+      const customerChipItems: InputItem[] = filterData?.reduce(
         (acc, filterItem) => {
           if (filterItem?.type === 'status') {
             const failedIds: string[] = [];
@@ -138,6 +149,7 @@ export const useCampaignCustomer = ({
                     value: mappedStatus,
                     eventType:
                       `view_customers_${mappedStatus.toLowerCase()}` as TrackEventType,
+                    selected: false,
                   });
                 } else {
                   failedIds.push(option.name);
@@ -147,40 +159,72 @@ export const useCampaignCustomer = ({
 
             if (failedIds?.length > 0) {
               acc.push({
-                id: failedIds,
+                id: failedIds.join(','),
                 value: 'Failed',
                 eventType: TrackEventType.VIEW_CUSTOMERS_FAILED,
+                selected: false,
               });
             }
           }
           return acc;
         },
-        [] as ChipItem[]
+        [] as InputItem[]
       );
 
-      const updatedFilter = [{ id: '', value: 'All' }, ...customerChipItems];
-      setCustomerStatsFilter(updatedFilter);
+      customerChipItems.unshift({
+        id: '',
+        value: 'All',
+        selected: true,
+        isDefault: true,
+      });
 
       if (
         !metricProcessedRef.current &&
         metricValue &&
-        updatedFilter.length > 0
+        customerChipItems.length > 0
       ) {
-        const matchingChip = updatedFilter.find(
-          (chipItem) => chipItem.value === metricValue
+        let updatedFilter = [...customerChipItems];
+        updatedFilter = updatedFilter.map((x) => ({
+          ...x,
+          selected: x.value === metricValue,
+        }));
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
+            filter: {
+              listFilter: {
+                [ListFilterKeys.CampaignMetrics]: {
+                  multiSelect: false,
+                  value: updatedFilter,
+                },
+              },
+            },
+          })
         );
-        if (matchingChip) {
-          setSelectedStatusIds(
-            Array.isArray(matchingChip.id) ? matchingChip.id : [matchingChip.id]
-          );
-        } else {
-          setSelectedStatusIds(['']);
-        }
+        dispatch(
+          updateMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
+          })
+        );
         metricProcessedRef.current = true;
+      } else {
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
+            filter: {
+              listFilter: {
+                [ListFilterKeys.CampaignMetrics]: {
+                  multiSelect: false,
+                  value: customerChipItems,
+                },
+              },
+            },
+          })
+        );
       }
       setLastPageNo(currentPageNo);
     }
-  }, [campaignCustomersResponse, config]);
+  }, [campaignCustomersResponse, metricValue, config]);
 
   useEffect(() => {
     if (campaignCustomersResponse.isError) {
@@ -220,9 +264,6 @@ export const useCampaignCustomer = ({
   return {
     campaignCustomerData,
     handleCustomerEndReached,
-    customerStatsFilter,
-    setSelectedStatusIds,
-    selectedStatsIds,
     pageNo,
     resetCustomerPage: resetPageNo,
     config,

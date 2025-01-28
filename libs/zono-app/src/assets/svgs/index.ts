@@ -330,6 +330,8 @@ import PlusImage from './plus_image.svg';
 import DoubleTick from './double-tick.svg';
 import DoubleTickBlue from './double-tick-blue.svg';
 import AddBlackBackground from './add-black-background.svg';
+import SearchCircle from './search_circle.svg';
+import FilterCircle from './filter_circle.svg';
 
 export const SVGS = {
   AddBlackBackground: AddBlackBackground,
@@ -434,6 +436,10 @@ export const SVGS = {
   InReview: InReview,
   Invoice: Invoice,
   Search: Search,
+  SearchIcon: SearchIcon,
+  YellowSearch: YellowSearch,
+  SearchIconBold: SearchIconBold,
+  SearchCircle: SearchCircle,
   New: New,
   Warning: Warning,
   EmptyCart: EmptyCart,
@@ -447,7 +453,6 @@ export const SVGS = {
   Help: HelpZono,
   RaiseTicket: RaiseTicket,
   TotalCredit: TotalCredit,
-  SearchIcon: SearchIcon,
   PharmLogoSplashBlur: PharmLogoSplashBlur,
   LogOut: LogOut,
   ZonoMoneyIcon: ZonoMoneyIcon,
@@ -482,7 +487,7 @@ export const SVGS = {
   BlueAvatarIcon: BlueAvatarIcon,
   BellStraight: BellStraight,
   ConnectedDots: ConnectedDots,
-  YellowSearch: YellowSearch,
+
   ArrowDiagonalUp: ArrowDiagonalUp,
   HomeBanner: HomeBanner,
   HomeCart: HomeCart,
@@ -539,8 +544,8 @@ export const SVGS = {
   LightGreySend: LightGreySend,
   OrdersPlaced: OrdersPlaced,
   AmountCollected: AmountCollected,
-  SearchIconBold: SearchIconBold,
   FilterIconBold: FilterIconBold,
+  FilterCircle: FilterCircle,
   Valid: Valid,
   MOQ: MOQ,
   Star1: Star1,

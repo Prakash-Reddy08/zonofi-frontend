@@ -21,8 +21,10 @@ import {
   useCreateCampaign,
 } from '@zonofi/zono-app';
 import {
+  clearMobileAppliedFiltersByScreen,
   dispatch,
   getUserData,
+  MobileSiftScreen,
   TrackEventType,
   updateHeaderSteps,
   useAppSelector,
@@ -95,12 +97,8 @@ export const CampaignDetailsScreen: React.FC<
   const {
     campaignCustomerData,
     handleCustomerEndReached,
-    customerStatsFilter,
-    setSelectedStatusIds,
-    selectedStatsIds,
     pageNo: customerPageNo,
     config: customerConfig,
-    resetCustomerPage,
   } = useCampaignCustomer({
     campaignId,
     selectedHeaderOptionId,
@@ -174,6 +172,11 @@ export const CampaignDetailsScreen: React.FC<
     } else {
       navigation.canGoBack() && navigation.goBack();
     }
+    dispatch(
+      clearMobileAppliedFiltersByScreen({
+        screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
+      })
+    );
   };
 
   const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
@@ -215,10 +218,6 @@ export const CampaignDetailsScreen: React.FC<
           totalCustomer={Number(campaignDetails?.data?.customerCount)}
           campaignCustomerData={campaignCustomerData}
           pageNo={customerPageNo}
-          selectedStatsIds={selectedStatsIds}
-          setSelectedStatusIds={setSelectedStatusIds}
-          customerStatsFilter={customerStatsFilter}
-          resetPageNo={resetCustomerPage}
           handleEndReached={handleCustomerEndReached}
           isLoading={customerConfig?.loading}
           isPaging={customerConfig?.paginatedLoading}

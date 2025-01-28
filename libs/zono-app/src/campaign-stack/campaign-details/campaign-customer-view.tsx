@@ -1,17 +1,23 @@
-import { useMemo, useState, memo, useRef } from 'react';
+import { useState, memo } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
-import { ChipsFilterView } from '../../common';
 import { colors, globalStyles } from '../../styles';
-import { ChipItem, ErrorVariants } from '../../types';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useNavigation } from '@react-navigation/native';
+import { ErrorVariants } from '../../types';
 import { CampaignEmptyView } from './campaign-empty-view';
-import { useGetChannelDetails } from '@zonofi/chats-common';
+import {
+  AllContactsData,
+  dispatch,
+  ListFilterKeys,
+  MobileSiftScreen,
+  showToast,
+  useAppSelector,
+  getMobileAppliedFilterByScreen,
+} from '@zonofi/seller-rtk-store';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
+import { useGetChannelDetails } from '@zonofi/chats-common';
+import { useNavigation } from '@react-navigation/native';
 import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
-import { AddCampaignCustomerModal } from './add-campaign-customer-modal';
-import { AllContactsData, dispatch, showToast } from '@zonofi/seller-rtk-store';
+import { ChipFilter, getSelectedMobileFilterValues } from '../../smart-filter';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
 
@@ -21,10 +27,6 @@ interface CampaignCustomerViewInterface {
   isPaging?: boolean;
   isLoading?: boolean;
   pageNo: number;
-  selectedStatsIds: string[];
-  setSelectedStatusIds: React.Dispatch<React.SetStateAction<string[]>>;
-  customerStatsFilter: ChipItem[];
-  resetPageNo: () => void;
   handleEndReached: () => void;
 }
 
@@ -36,16 +38,11 @@ const CampaignCustomerViewComponent: React.FC<
   isPaging = false,
   isLoading = false,
   pageNo,
-  selectedStatsIds,
-  setSelectedStatusIds,
-  customerStatsFilter,
-  resetPageNo,
   handleEndReached,
 }) => {
   const navigation = useNavigation();
   const [selectedCustomer, setSelectedCustomer] = useState('');
   const [showSearch, setShowSearch] = useState<boolean>(false);
-  const addCustomerModalRef = useRef<BottomSheetModal>(null);
 
   const { channelDetailsIsLoading, getChannelDetailsByCustomer } =
     useGetChannelDetails({
@@ -67,21 +64,6 @@ const CampaignCustomerViewComponent: React.FC<
       },
     });
 
-  const handleChipPress = (item: ChipItem) => {
-    setSelectedStatusIds(Array.isArray(item.id) ? item.id : [item.id]);
-    setShowSearch(false);
-    resetPageNo();
-  };
-
-  const chiptItemValue = useMemo(() => {
-    return customerStatsFilter?.filter((chipItem) => {
-      if (Array.isArray(chipItem.id)) {
-        return chipItem.id.some((id) => selectedStatsIds[0].includes(id));
-      }
-      return selectedStatsIds[0] === chipItem?.id;
-    })[0]?.value;
-  }, [selectedStatsIds, customerStatsFilter]);
-
   const onSearchPress = () => setShowSearch(!showSearch);
 
   const onCustomerPress = (id: string) => {
@@ -89,23 +71,26 @@ const CampaignCustomerViewComponent: React.FC<
     getChannelDetailsByCustomer(id, 'C');
   };
 
-  const onAddPress = () => addCustomerModalRef.current?.present();
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS)
+  );
+
+  const metricName = getSelectedMobileFilterValues(
+    appliedFilters,
+    ListFilterKeys.CampaignMetrics
+  )[0];
 
   return (
     <View style={[globalStyles.flex1]}>
-      {customerStatsFilter.length > 0 && (
-        <ChipsFilterView
-          selectedIds={selectedStatsIds}
-          onPress={handleChipPress}
-          chipsList={customerStatsFilter}
-        />
-      )}
-
+      <ChipFilter
+        screen={MobileSiftScreen.CAMPAIGN_CUSTOMERS}
+        filterKey={ListFilterKeys.CampaignMetrics}
+      />
       <View
         style={[
           globalStyles.mH16,
           globalStyles.flex1,
-          customerStatsFilter.length === 0 && globalStyles.mT16,
+          // customerStatsFilter.length === 0 && globalStyles.mT16,
         ]}
       >
         <CommonSearchCard
@@ -114,13 +99,13 @@ const CampaignCustomerViewComponent: React.FC<
           isLoading={isLoading}
           placeholderText={Strings.SEARCH_CUSTOMER}
           metricLabel={
-            selectedStatsIds[0] === ''
+            !metricName
               ? `${getMetricValue(campaignCustomerData?.length)} ${
                   Strings.CUSTOMERS
                 }`
               : `${getMetricValue(
                   campaignCustomerData?.length
-                )}/${getMetricValue(Number(totalCustomer))} ${chiptItemValue}`
+                )}/${getMetricValue(Number(totalCustomer))} ${metricName}`
           }
           childStyle={{
             paddingBottom: 10,
@@ -174,13 +159,13 @@ const CampaignCustomerViewComponent: React.FC<
           />
         )}
       </View>
-      <AddCampaignCustomerModal
+      {/* <AddCampaignCustomerModal
         ref={addCustomerModalRef}
         closeModal={() => addCustomerModalRef.current?.close()}
         onAddCampaignCustomer={(ids) =>
           console.log('onAddCampaignCustomer----<>>', ids)
         }
-      />
+      /> */}
     </View>
   );
 };

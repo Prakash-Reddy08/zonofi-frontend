@@ -15,7 +15,7 @@ export interface Products {
   products: Product[];
   facets: Facets[];
   categoryCodes: CategoryFilterItem[];
-  categoryTree: CategoryTreeItem;
+  categoryTree: CategoryTreeItem[];
   totalActive?: number;
   totalInactive?: number;
   totalUnderPromotions?: number;
@@ -706,13 +706,13 @@ export interface CollectionData {
   parentId: number;
 }
 
-type CategoryTreeItem = CategoryChildren[];
-
-export interface CategoryChildren {
+export interface CategoryTreeItem {
   id: string;
   name: string;
   categoryCode: string;
-  children: CategoryChildren[];
+  description?: string;
+  parentId: string | null;
+  children: CategoryTreeItem[];
 }
 
 export interface DownloadProductListRequest {

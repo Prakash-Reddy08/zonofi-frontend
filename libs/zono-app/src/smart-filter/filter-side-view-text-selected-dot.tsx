@@ -5,10 +5,23 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
   TreeInputItemOptions,
+  getMobileFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { checkIfAnyItemSelected } from './recursive-tree-helper-functions';
+import React, { useMemo } from 'react';
+import { FilterSelectionOptionProps } from './interface';
+import {
+  countSelectedListFilter,
+  countSelectedSectionFilter,
+  countSelectedTreeFilter,
+  hasSelectedDateRange,
+  hasSelectedSort,
+  isListFilterKey,
+  isSectionFilterKey,
+  isTreeFilterKey,
+} from './helper';
 
 interface FilterSideViewTextSelectedDotProps {
   stringInputItemOptions: StringInputItemOptions[];
@@ -103,6 +116,54 @@ export const FilterSideViewTextSelectedDot: React.FC<
           ]}
         >
           {filteredOptionsLength()}
+        </Text>
+      </View>
+    )
+  );
+};
+
+export const FilterSelectionDot: React.FC<FilterSelectionOptionProps> = ({
+  screen,
+  item,
+}) => {
+  const { filters } = useAppSelector(getMobileFilterByScreen(screen)) || {};
+  const {
+    listFilter = {},
+    sectionFilter = {},
+    treeFilter = {},
+    sortFilter = {},
+    dateRange,
+  } = filters || {};
+
+  const count = useMemo(() => {
+    if (item === 'Sort') {
+      return hasSelectedSort(sortFilter);
+    }
+    if (item === 'Date Range' && dateRange) {
+      return hasSelectedDateRange(dateRange);
+    }
+    if (isListFilterKey(item)) {
+      return countSelectedListFilter(listFilter, item);
+    }
+    if (isSectionFilterKey(item)) {
+      return countSelectedSectionFilter(sectionFilter, item);
+    }
+    if (isTreeFilterKey(item)) {
+      return countSelectedTreeFilter(treeFilter, item);
+    }
+    return 0;
+  }, [dateRange, item, listFilter, sectionFilter, sortFilter, treeFilter]);
+
+  return (
+    count > 0 && (
+      <View style={[styles.dot, globalStyles.flexRowAlCenterJcCenter]}>
+        <Text
+          style={[
+            { color: colors['lightTheme'].white },
+            globalStyles.ttHovesDemiBold10,
+          ]}
+        >
+          {count}
         </Text>
       </View>
     )

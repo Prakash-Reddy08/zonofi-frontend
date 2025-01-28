@@ -4,7 +4,6 @@ import {
   ComOrderDataLine,
   POLineData,
   ProductVariants,
-  getCategoriesList,
   getSelectedIds,
   useAppSelector,
   useGetLoggedInUserType,
@@ -89,7 +88,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   isDisabled = false,
   localSelectedIds = [],
 }) => {
-  const CategoryList = useAppSelector(getCategoriesList);
   const selectedIds = useAppSelector(getSelectedIds);
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -154,7 +152,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         containerStyles={[
           globalStyles.pV12,
           globalStyles.mV6,
-          index === 0 && CategoryList?.length === 0 && globalStyles.mT14,
+          index === 0 && globalStyles.mT14,
           globalStyles.flex1,
         ]}
         disabled={screen === 'product' || screen === 'preview'}

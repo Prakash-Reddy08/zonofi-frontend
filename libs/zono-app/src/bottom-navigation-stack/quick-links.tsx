@@ -139,10 +139,20 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       iconName: 'InvoiceIcon',
       eventType: TrackEventType.CLICK_INVOICES,
       onPress: () => {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-          screen: ZONOAPPROUTES.INVOICE_SCREEN,
-        });
+        if (isDistributorFlow) {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.INVOICE_SCREEN,
+          });
+        } else {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+            screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+            params: {
+              id: 1,
+            },
+          });
+        }
       },
       alignment: 'col',
       textStyle: [globalStyles.ttHovesMedium14, { marginTop: -6 }],

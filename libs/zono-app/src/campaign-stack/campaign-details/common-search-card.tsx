@@ -29,7 +29,7 @@ export const CommonSearchCard: React.FC<CommonSearchCardProps> = ({
   childStyle = {},
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
-
+  
   return (
     <View>
       {showSearch ? (

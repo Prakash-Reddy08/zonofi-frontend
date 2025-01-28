@@ -224,7 +224,7 @@ export const useAcceptPayment = () => {
       { fieldName: 'Narration', fieldKey: 'narration' },
     ],
     DEMAND_DRAFT: [
-      { fieldName: 'Reference Number', fieldKey: 'instrumentNumber' },
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
       { fieldName: 'Bank Name', fieldKey: 'bankName' },
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
       { fieldName: 'Narration', fieldKey: 'narration' },
