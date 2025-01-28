@@ -45,6 +45,7 @@
       }
 
       input {
+        margin-left: 15px;
         width: 100%;
         padding: 10px 12px;
         font-size: 14px;
@@ -83,6 +84,7 @@
         cursor: pointer;
       }
       select:disabled {
+        margin-left: 15px;
         background-color: #f0f0f0;
         color: #a8a8a8;
         cursor: not-allowed;
@@ -103,6 +105,7 @@
     }
 
     .radio-group {
+      margin-left: 15px;
       display: flex;
       gap: 16px;
 
@@ -296,32 +299,43 @@ input[type='number'] {
   -moz-appearance: textfield;
 }
 
-/* Container for the checkboxes */
 .custom-checkbox-container {
   display: flex;
-  gap: 20px; /* Adjust the gap between checkboxes */
-  align-items: center; /* Aligns items vertically in the center */
+  gap: 20px;
+  align-items: center;
 }
 
-/* Custom checkbox styles */
 .custom-checkbox {
   display: flex;
   align-items: center;
 }
 
 .custom-checkbox input[type="checkbox"] {
-  margin-right: 8px; /* Spacing between checkbox and label */
+  margin-top: 30px;
+  margin-left: 28px;
   width: 18px;
   height: 18px;
-  accent-color: #4481b4; /* Custom checkbox color */
+  accent-color: #4481b4;
   cursor: pointer;
   border: 1px solid #ccc;
   border-radius: 3px;
   transition: all 0.2s ease-in-out;
 }
 
-/* Label styling */
+.custom-checkboxs input[type="checkbox"] {
+  margin-top: 15px;
+  margin-left: 15px;
+  width: 18px;
+  height: 18px;
+  accent-color: #4481b4;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  transition: all 0.2s ease-in-out;
+}
+
 .custom-checkbox label {
+  margin-top: 20px;
   font-size: 16px;
   color: #333;
   cursor: pointer;

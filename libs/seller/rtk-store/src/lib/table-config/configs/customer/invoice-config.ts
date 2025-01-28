@@ -17,6 +17,9 @@ export const customerInvoiceConfig: Record<
   coNumber: {
     name: 'CO Number',
   },
+  docType: {
+    name: 'Doc Type',
+  },
   status: {
     name: 'Status',
     isComponent: true,

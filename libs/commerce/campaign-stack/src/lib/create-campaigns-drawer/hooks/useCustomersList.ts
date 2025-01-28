@@ -19,11 +19,13 @@ import {
   CampaignCustomer,
   useLazyGetCampaignCustomersQuery,
   useCreateCampaignMutation,
+  useRemoveCustomerFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { debounce } from 'lodash';
 import _ from 'lodash';
+import { useSearchParams } from 'react-router-dom';
 
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
@@ -33,6 +35,7 @@ interface CustomersListHookProps {
   setParsedCustomerData: React.Dispatch<
     React.SetStateAction<CampaignCustomer[]>
   >;
+  openCustomerUploadDrawer: boolean;
 }
 
 export const useCustomersList = (props: CustomersListHookProps) => {
@@ -42,6 +45,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     parsedCustomerData,
     setParsedCustomerData,
     setOpenCustomersDrawer,
+    openCustomerUploadDrawer,
   } = props;
   const {
     customersIds,
@@ -51,6 +55,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
+
+  const [searchCustomerData, setSearchCustomerData] = useState([]);
+
+  const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
+    useRemoveCustomerFromCampaignMutation();
 
   const [sortBy, setSortBy] = useState('');
   const [customerFilter] = useLazyGetCustomerFilterQuery();
@@ -68,6 +77,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [params] = useSearchParams();
+  const campaignId = params?.get('id') || '';
 
   const flattenSelectedTreeData = (treeData, parentId = null) => {
     const selectedItems = [];
@@ -168,40 +179,50 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     });
   };
 
+  const getCampaignCustomer = () => {
+    fetchCampaignCustomer({
+      id: campaignData?.selectedCampaignId ?? '',
+      workspaceId: workspace.id,
+      ...(!_.isEmpty(searchKey) ? { searchKey } : {}),
+      pageNo: pageNo,
+      pageSize: pageSize,
+      sellerWorkspaceId: workspace.id,
+    });
+  };
+
+  useEffect(() => {
+    if (removeCustomerFromCampaignResponse?.isSuccess) {
+      getCampaignCustomer();
+    }
+  }, [removeCustomerFromCampaignResponse]);
+
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
-      fetchCampaignCustomer({
-        id: campaignData?.selectedCampaignId ?? '',
-        workspaceId: workspace.id,
-        pageNo: 1,
-        pageSize: 100,
-        sellerWorkspaceId: workspace.id,
-      });
+      getCampaignCustomer();
     }
   }, [createCampaignResponse]);
 
+  useEffect(() => {
+    getCampaignCustomer();
+    if (!_.isEmpty(campaignData?.selectedCampaignId)) {
+      setParsedCustomerData([]);
+    }
+  }, [
+    campaignData?.selectedCampaignId,
+    openCustomerUploadDrawer,
+    pageSize,
+    pageNo,
+  ]);
+
   const searchAddCustomers = () => {
-    if (_.isEmpty(campaignData?.selectedCampaignId)) {
-      const customers =
-        customersListResponse?.data?.customers
-          ?.filter((s) => draftCustomerIds?.includes(s?.id))
-          ?.map((x) => ({
-            firmName: x?.companyName ?? '',
-            phoneNumber: x?.phone ?? '',
-            inviteId: x?.id,
-            lastName: '',
-            firstName: x?.name ?? '',
-            customerCode: x?.customerCode ?? '',
-            totalReturn: 0,
-            customerChannels: x?.customer_segment ?? [],
-          })) ?? [];
-      setParsedCustomerData(customers);
-      onChange('customersIds',  customers?.map((x) => x?.inviteId));
-      setOpenCustomersDrawer(false);
-    } else if (!_.isEmpty(campaignData?.selectedCampaignId)) {
+    if (
+      (campaignData?.selectedCampaignId &&
+        !_.isEmpty(campaignData?.selectedCampaignId)) ||
+      campaignId
+    ) {
       onAddCustomersToCampaign(
         draftCustomerIds ?? [],
-        campaignData?.selectedCampaignId ?? ''
+        campaignData?.selectedCampaignId || campaignId
       );
     }
   };
@@ -212,11 +233,18 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       campaignCustomersResponse?.isSuccess
     ) {
       const customersData = campaignCustomersResponse?.data?.data?.customers;
-      setParsedCustomerData((prevState) => [...prevState, ...customersData]);
       setOpenCustomersDrawer(false);
-      onChange('customersIds',  customersData?.map((x) => x?.inviteId));
+      onChange(
+        'customersIds',
+        customersData?.map((x) => x?.inviteId)
+      );
     }
   }, [campaignCustomersResponse]);
+
+  const customersData = [
+    ...parsedCustomerData,
+    ...(campaignCustomersResponse?.data?.data?.customers ?? []),
+  ];
 
   const parsedCheckboxData = {
     checkboxIcon: (() => {
@@ -225,7 +253,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       }
 
       const currentPageIds =
-        parsedCustomerData
+        customersData
           ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
           ?.map((item) => item.inviteId) || [];
 
@@ -243,13 +271,13 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     })(),
     handleCheckboxClick: () => {
       const currentPageIds =
-        parsedCustomerData
+        customersData
           ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
           ?.map((item) => item?.inviteId) || [];
 
       if (currentPageIds?.every((id) => customersIds?.includes(id))) {
         // Deselect only the customers from current page
-        const currentPageIds = parsedCustomerData
+        const currentPageIds = customersData
           ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
           ?.map((item) => item.inviteId);
         const newSelectedIds = customersIds?.filter(
@@ -259,7 +287,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       } else {
         // Add current page customers to existing selection
         const currentPageIds =
-          parsedCustomerData
+          customersData
             ?.filter((x) => !assignedParsedCustomerIds?.includes(x?.inviteId))
             ?.map((item) => item.inviteId) ?? [];
         const newSelectedIds = [...(customersIds ?? []), ...currentPageIds];
@@ -507,9 +535,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   useEffect(() => {
     if (searchKey !== '') {
       debounceSearch(searchKey);
+      getCustomerList();
     }
 
     if (searchKey?.length === 0) {
+      getCampaignCustomer();
       getCustomerList();
     }
 
@@ -518,18 +548,50 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     };
   }, [searchKey]);
 
+  const handleKeyEnter = () => {
+    getCampaignCustomer();
+  };
+
+  const setCustomerIds = (customerIds: string[]) => {
+    if (campaignData?.customersIds) {
+      onChange('customersIds', [
+        ...campaignData?.customersIds?.filter((x) => !customerIds?.includes(x)),
+      ]);
+    }
+  };
+
+  const removeCustomer = async (customerIds: string[]) => {
+    if (
+      (campaignData?.selectedCampaignId &&
+        !_.isEmpty(campaignData?.selectedCampaignId)) ||
+      campaignId
+    ) {
+      console.log('campaignId47', campaignData?.selectedCampaignId, campaignId);
+      await removeCustomerFromCampaign({
+        campaignId: campaignData?.selectedCampaignId || campaignId,
+        sellerWorkspaceId: workspace.id,
+        customerIds,
+      });
+      setCustomerIds(customerIds);
+    }
+  };
+
   return {
     columns,
     parsedColumns,
     customersAdded,
     setCustomersAdded,
     customersListResponse,
+    campaignCustomersResponse,
+    customersData: customersData,
     pageNo,
     pageSize,
     setPageNo,
     setPageSize,
     getStatus,
     searchAddCustomers,
+    handleKeyEnter,
+    removeCustomer,
     isMappingLoading:
       createCampaignResponse?.isLoading || campaignCustomersResponse?.isLoading,
   };

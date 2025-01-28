@@ -37,7 +37,6 @@ export const ChatActionCreateOrder: React.FC = () => {
     handleDropdownToggle,
     inputRef,
     onCloseDrawer,
-    refreshCart,
     onCheckout,
     isCheckingOut,
     orderSummary,
@@ -81,7 +80,6 @@ export const ChatActionCreateOrder: React.FC = () => {
         <div className="divider" />
         {tab === 0 ? (
           <CreateOrderWorkbook
-            refreshCart={refreshCart}
             callCartAPI={callCartAPI}
             productsInCart={productsInCart}
             cartAPIResponse={cartAPIResponse}

@@ -175,6 +175,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 openUploadModal={openUploadModal}
                 openFileSelector={openFileSelector}
                 uploadedFileDetails={uploadedFileDetails}
+                openCustomerUploadDrawer={openCustomerUploadDrawer}
                 cancelUpload={cancelUpload}
                 fileSize={fileSize}
                 error={error}
@@ -198,11 +199,13 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 }}
                 onClickPublish={async (publishedNow: boolean) => {
                   await onClickPublish(publishedNow);
-                  onCloseActionDrawer();
-                  setActionType &&
-                    setActionType(CampaignActionType?.TEMPLATE_VIEW);
-                  dispatch(updateSearchActive(false));
-                  dispatch(updateSearchKey(''));
+                  if (currentStep === 'Preview') {
+                    onCloseActionDrawer();
+                    setActionType &&
+                      setActionType(CampaignActionType?.TEMPLATE_VIEW);
+                    dispatch(updateSearchActive(false));
+                    dispatch(updateSearchKey(''));
+                  }
                 }}
                 onChange={onChange}
               />
@@ -345,8 +348,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         }}
         campaignData={campaignData}
         setActionType={setActionType}
-        setParsedCustomerData={setParsedCustomerData}
-        onChangeCampaign={onChange}
+        parsedCustomerData={parsedCustomerData}
       />
     </>
   );

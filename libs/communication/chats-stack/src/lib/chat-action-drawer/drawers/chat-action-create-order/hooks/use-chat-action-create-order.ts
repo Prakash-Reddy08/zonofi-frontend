@@ -61,7 +61,6 @@ export const useChatActionCreateOrder = () => {
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
-  const [refreshCart, setRefreshCart] = useState(false);
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
@@ -160,7 +159,11 @@ export const useChatActionCreateOrder = () => {
 
   useEffect(() => {
     if (checkoutOrderAPIResponse?.isSuccess) {
-      setRefreshCart(!refreshCart);
+      callCartAPI({
+        workspaceId,
+        customerId: currentChannel?.customerId || '',
+        sellerWorkspaceId: workspaceId,
+      });
     }
   }, [checkoutOrderAPIResponse]);
 
@@ -202,7 +205,6 @@ export const useChatActionCreateOrder = () => {
     handleDropdownToggle,
     inputRef,
     onCloseDrawer,
-    refreshCart,
     onCheckout,
     isCheckingOut,
     orderSummary,

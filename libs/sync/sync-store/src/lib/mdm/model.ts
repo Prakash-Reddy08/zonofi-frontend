@@ -314,6 +314,15 @@ export interface ListErpUploadsRequest {
   params: {
     pageSize: number;
     pageNo: number;
+    erpSystemCode?: string;
+  };
+  body?: {
+    date?: {
+      createdAt: {
+        startDate: string;
+        endDate: string;
+      };
+    };
   };
 }
 
