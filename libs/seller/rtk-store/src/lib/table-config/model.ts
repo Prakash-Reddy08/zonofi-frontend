@@ -61,8 +61,8 @@ export type PriceProductListColumnKey =
   | 'marginPriceInput'
   | 'sellingPriceInput';
 
-export type PriceProductList2ColumnKey =
-  // | 'sNo'
+  export type PriceProductList2ColumnKey =
+  | 'sNo'
   | 'skuCode'
   | 'productTitle'
   | 'status'
