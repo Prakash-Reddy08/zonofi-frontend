@@ -30,11 +30,8 @@ import { useSearchParams } from 'react-router-dom';
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
-  parsedCustomerData: CampaignCustomer[];
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  setParsedCustomerData: React.Dispatch<
-    React.SetStateAction<CampaignCustomer[]>
-  >;
+  addCustomerSuccess: () => void;
   openCustomerUploadDrawer: boolean;
 }
 
@@ -42,8 +39,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const {
     campaignData,
     onChange,
-    parsedCustomerData,
-    setParsedCustomerData,
+    addCustomerSuccess,
     setOpenCustomersDrawer,
     openCustomerUploadDrawer,
   } = props;
@@ -55,8 +51,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
-
-  const [searchCustomerData, setSearchCustomerData] = useState([]);
 
   const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
     useRemoveCustomerFromCampaignMutation();
@@ -199,14 +193,14 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
       getCampaignCustomer();
+      if (campaignId) {
+        addCustomerSuccess()
+      }
     }
   }, [createCampaignResponse]);
 
   useEffect(() => {
     getCampaignCustomer();
-    if (!_.isEmpty(campaignData?.selectedCampaignId)) {
-      setParsedCustomerData([]);
-    }
   }, [
     campaignData?.selectedCampaignId,
     openCustomerUploadDrawer,
@@ -242,7 +236,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   }, [campaignCustomersResponse]);
 
   const customersData = [
-    ...parsedCustomerData,
     ...(campaignCustomersResponse?.data?.data?.customers ?? []),
   ];
 
