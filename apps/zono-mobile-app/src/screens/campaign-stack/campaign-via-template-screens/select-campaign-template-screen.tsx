@@ -192,6 +192,7 @@ export const SelectCampaignTemplateScreen: React.FC<
             <TemplateView template={item} onTemplatePress={onTemplatePress} />
           )}
           showsVerticalScrollIndicator={false}
+          estimatedItemSize={350}
         />
       )}
     </View>
