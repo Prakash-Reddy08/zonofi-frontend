@@ -12,6 +12,8 @@ import {
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 export const Settings: React.FC = () => {
   const location = useLocation();
@@ -64,6 +66,17 @@ export const Settings: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!config.isSyncMaster && !config.isSyncVoucher) {
+      toast.error(
+        'Please select at least one checkbox before saving changes.',
+        {
+          position: 'top-right',
+          autoClose: 3000,
+        }
+      );
+      return;
+    }
+
     dispatch(
       updatePreferences({
         ipAddress: config?.ipAddress,
@@ -100,6 +113,7 @@ export const Settings: React.FC = () => {
     setIsSaved(true);
     setChanged(false);
     localStorage.setItem('settingsSaved', 'true');
+    SaveChangesNavigation();
   };
 
   const onChangeVal = (name, value) => {
@@ -297,6 +311,7 @@ export const Settings: React.FC = () => {
 
   return (
     <div className="settings">
+      <ToastContainer />
       {loading ? (
         <div className="page-loading-container">
           <div className="loading-spinner" />
@@ -398,7 +413,7 @@ export const Settings: React.FC = () => {
                         <input
                           type="text"
                           id="startDate"
-                          placeholder="DD-MM-YYYY"
+                          placeholder="YYYYMMDD"
                           value={config?.startDate}
                           onChange={(e) =>
                             onChangeVal('startDate', e.target.value)
@@ -406,17 +421,16 @@ export const Settings: React.FC = () => {
                         />
                       </div>
                     )}
-
-                    {!vouchersAlterId && (
+                   {!vouchersAlterId && (
                       <div className="form-group">
                         <label htmlFor="startDate">Voucher Start Date:</label>
                         <input
                           type="text"
-                          id="voucherStartDate"
-                          placeholder="DD-MM-YYYY"
+                          id="voucherstartDate"
+                        placeholder="YYYYMMDD"
                           value={config?.voucherStartDate}
                           onChange={(e) =>
-                            onChangeVal('voucherStartDate', e.target.value)
+                            onChangeVal('voucherstartDate', e.target.value)
                           }
                         />
                       </div>
@@ -502,44 +516,50 @@ export const Settings: React.FC = () => {
                   </select>
                 </div>
 
-                <div className="form-group">
-                  <label htmlFor="batchSize">Batch Size:</label>
-                  <input
-                    type="number"
-                    id="batchSize"
-                    placeholder="Enter the batch size (Ex : 5000)"
-                    value={config?.batchSize}
-                    onChange={(e) => onChangeVal('batchSize', e.target.value)}
-                  />
-                </div>
+                {selectedErpType === 'TALLY' && (
+                  <>
+                    <div className="form-group">
+                      <label htmlFor="batchSize">Batch Size:</label>
+                      <input
+                        type="number"
+                        id="batchSize"
+                        placeholder="Enter the batch size (Ex : 5000)"
+                        value={config?.batchSize}
+                        onChange={(e) =>
+                          onChangeVal('batchSize', e.target.value)
+                        }
+                      />
+                    </div>
 
-                <div className="custom-checkbox">
-                  <label htmlFor="batchSize">Sync Master Data:</label>
-                  <input
-                    type="checkbox"
-                    checked={config.isSyncMaster}
-                    onChange={(e) =>
-                      onChangeVal('isSyncMaster', e.target.checked)
-                    }
-                  />
-                </div>
-                <div className="custom-checkbox">
-                  <label htmlFor="batchSize">Sync Voucher Data: </label>
-                  <input
-                    type="checkbox"
-                    checked={config.isSyncVoucher}
-                    onChange={(e) =>
-                      onChangeVal('isSyncVoucher', e.target.checked)
-                    }
-                  />
-                </div>
+                    <div className="custom-checkbox">
+                      <label htmlFor="batchSize">Sync Master Data:</label>
+                      <input
+                        type="checkbox"
+                        checked={config.isSyncMaster}
+                        onChange={(e) =>
+                          onChangeVal('isSyncMaster', e.target.checked)
+                        }
+                      />
+                    </div>
+
+                    <div className="custom-checkboxs">
+                      <label htmlFor="batchSize">Sync Voucher Data: </label>
+                      <input
+                        type="checkbox"
+                        checked={config.isSyncVoucher}
+                        onChange={(e) =>
+                          onChangeVal('isSyncVoucher', e.target.checked)
+                        }
+                      />
+                    </div>
+                  </>
+                )}
 
                 <div className="savebutton">
                   <button
                     type="submit"
                     className="save-btn"
                     disabled={!isChanged}
-                    onClick={SaveChangesNavigation}
                   >
                     Save Changes
                   </button>

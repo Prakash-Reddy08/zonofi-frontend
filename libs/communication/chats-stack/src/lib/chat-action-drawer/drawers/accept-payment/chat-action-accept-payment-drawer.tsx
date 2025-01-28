@@ -96,6 +96,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
           isFileLoading={isPaymentIsGettingParsing}
           isPaymentIsGettingParsing={isPaymentIsGettingParsing}
           actionDrawer={actionDrawer}
+          //@ts-ignore
           fieldPaymentModeMapping={fieldPaymentModeMapping}
         />
         <div className="action-footer">
@@ -113,7 +114,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                   }}
                   onClick={() => {
                     if (!isUploadDisabled ) {
-                      savePaymentDetails();
+                      savePaymentDetails({ isEdit: false});
                       onClosePaymenteDrawer();
                     }
                   }}
@@ -155,7 +156,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                     width: '50%',
                   }}
                   onClick={() => {
-                    savePaymentDetails();
+                    savePaymentDetails({ isEdit: true });
                     onClosePaymenteDrawer();
                   }}
                   className="action-button comms-font-size-regular"
@@ -202,7 +203,8 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                       ...theme.fontConfig.semiBold,
                     }}
                     onClick={() => {
-                      onPaymentAction('reject', 'Reject Payment');
+                      savePaymentDetails({ isEdit: true });
+                      // onPaymentAction('confirm', 'Confirm Payment');
                     }}
                     className="action-button comms-font-size-regular"
                   >
