@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   dispatch,
@@ -23,10 +23,14 @@ import {
   useGetHeaderText,
   CampaignStackNavProps,
   useAllPaginatedProductList,
+  useCampaignProduct,
+  CampaignProductsView,
+  AddCampaignProductsModal,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const CampaignProductScreen: React.FC<
   CampaignStackNavProps<'CampaignProductScreen'>
@@ -34,12 +38,20 @@ export const CampaignProductScreen: React.FC<
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const { campaignId = '', isEdit = false } = route?.params ?? {};
 
+  const addProductModalRef = useRef<BottomSheetModal>(null);
   const channel = useAppSelector(getCurrentChannel);
   const selectedProductIds = useAppSelector(getSelectedIds);
   const subHeaderText = useGetHeaderText().subHeaderText;
   const { channelName } = channel || {};
   const { productsList, isLoading, isPaginatedLoading, handleEndReached } =
     useAllPaginatedProductList();
+  const {
+    productVariantsData,
+    pageNo: productPageNo,
+    config: productConfig,
+    handleProductEndReached,
+    productCount,
+  } = useCampaignProduct(campaignId, 1);
 
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
 
@@ -49,7 +61,11 @@ export const CampaignProductScreen: React.FC<
 
   const onContinuePress = () => {
     channelName
-      ? navigation.navigate(ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE)
+      ? //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+          screen: ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE,
+          params: { campaignId, isEdit },
+        })
       : //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
           screen: ZONOAPPROUTES.CAMPAIGN_CUSTOMER_SCREEN,
@@ -59,6 +75,10 @@ export const CampaignProductScreen: React.FC<
 
   const toggleSearchBar = () => {
     setIsSearchBarVisible((prev) => !prev);
+  };
+
+  const onAddPress = () => {
+    addProductModalRef.current?.present();
   };
 
   return (
@@ -81,57 +101,72 @@ export const CampaignProductScreen: React.FC<
           channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
         }
       />
-      <View style={[globalStyles.mH16, globalStyles.mT14, globalStyles.flex1]}>
-        {isLoading ? (
-          Array(8)
-            .fill(0)
-            .map((_, index) => (
-              <ShimmerView
-                key={index}
-                height={ACTUAL_HEIGHT * 0.13}
-                width={ACTUAL_WIDTH * 0.92}
-                visible={false}
-                shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
-              />
-            ))
-        ) : isEdit ? (
-          <></>
-        ) : (
-          <FlatList
-            data={productsList}
-            keyExtractor={(item) => item?.id?.toString()}
-            renderItem={({ item, index }) => (
-              <ProductsInfoCard
-                item={item}
-                key={index}
-                isHideAddToCartOrOrder
-                showPriceText
-                screen={'product'}
-                onProductItemPress={() => {
-                  dispatch(updateSelectedIds(Number(item?.productVariantId)));
-                }}
-              />
-            )}
-            showsVerticalScrollIndicator={false}
-            ListFooterComponent={
-              isPaginatedLoading ? (
-                <ActivityIndicator
-                  size={'large'}
-                  color={colors['lightTheme'].secondaryBlack}
-                />
-              ) : null
-            }
-            contentContainerStyle={[globalStyles.pB100]}
-            ListEmptyComponent={() => (
-              <EmptyStateView
-                icon={<SVGS.NoProduct />}
-                headerText={Strings.NO_PRODUCT}
-              />
-            )}
-            onEndReachedThreshold={0.3}
-            onEndReached={handleEndReached}
-            keyboardShouldPersistTaps="handled"
+      <View style={[globalStyles.flex1]}>
+        {isEdit ? (
+          <CampaignProductsView
+            productVariantsData={productVariantsData}
+            pageNo={productPageNo}
+            productCount={productCount}
+            isLoading={productConfig?.loading}
+            isPaging={productConfig?.paginatedLoading}
+            handleEndReached={handleProductEndReached}
+            needSearch={false}
+            onAddPress={onAddPress}
           />
+        ) : (
+          <View style={[globalStyles.mT14, globalStyles.mH16]}>
+            {isLoading ? (
+              Array(8)
+                .fill(0)
+                .map((_, index) => (
+                  <ShimmerView
+                    key={index}
+                    height={ACTUAL_HEIGHT * 0.13}
+                    width={ACTUAL_WIDTH * 0.92}
+                    visible={false}
+                    shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
+                  />
+                ))
+            ) : (
+              <FlatList
+                data={productsList}
+                keyExtractor={(item) => item?.id?.toString()}
+                renderItem={({ item, index }) => (
+                  <ProductsInfoCard
+                    item={item}
+                    key={index}
+                    isHideAddToCartOrOrder
+                    showPriceText
+                    screen={'product'}
+                    onProductItemPress={() => {
+                      dispatch(
+                        updateSelectedIds(Number(item?.productVariantId))
+                      );
+                    }}
+                  />
+                )}
+                showsVerticalScrollIndicator={false}
+                ListFooterComponent={
+                  isPaginatedLoading ? (
+                    <ActivityIndicator
+                      size={'large'}
+                      color={colors['lightTheme'].secondaryBlack}
+                    />
+                  ) : null
+                }
+                contentContainerStyle={[globalStyles.pB100]}
+                ListEmptyComponent={() => (
+                  <EmptyStateView
+                    icon={<SVGS.NoProduct />}
+                    headerText={Strings.NO_PRODUCT}
+                  />
+                )}
+                onEndReachedThreshold={0.3}
+                onEndReached={handleEndReached}
+                keyboardShouldPersistTaps="handled"
+              />
+            )}
+          </View>
         )}
       </View>
       {selectedProductIds?.length > 0 && (
@@ -146,6 +181,12 @@ export const CampaignProductScreen: React.FC<
           />
         </View>
       )}
+
+      <AddCampaignProductsModal
+        ref={addProductModalRef}
+        closeModal={() => addProductModalRef?.current?.close()}
+        onAddCampaignProuducts={(ids) => {}}
+      />
     </View>
   );
 };

@@ -30,6 +30,8 @@ interface CampaignCustomerViewInterface {
   isLoading?: boolean;
   pageNo: number;
   handleEndReached: () => void;
+  onAddPress?: () => void;
+  needSearch?: boolean;
 }
 
 const CampaignCustomerViewComponent: React.FC<
@@ -41,6 +43,8 @@ const CampaignCustomerViewComponent: React.FC<
   isLoading = false,
   pageNo,
   handleEndReached,
+  onAddPress,
+  needSearch = true,
 }) => {
   const navigation = useNavigation();
   const [selectedCustomer, setSelectedCustomer] = useState('');
@@ -104,7 +108,7 @@ const CampaignCustomerViewComponent: React.FC<
         ]}
       >
         <CommonSearchCard
-          showSearch={showSearch}
+          showSearch={needSearch && showSearch}
           onSearchPress={onSearchPress}
           isLoading={isLoading}
           placeholderText={Strings.SEARCH_CUSTOMER}
@@ -127,6 +131,7 @@ const CampaignCustomerViewComponent: React.FC<
             borderTopLeftRadius: 12,
             borderTopRightRadius: 12,
           }}
+          onAddPress={onAddPress}
         />
         {pageNo === 1 && isLoading ? (
           <CampaignCustomerLoader />
@@ -169,13 +174,6 @@ const CampaignCustomerViewComponent: React.FC<
           />
         )}
       </View>
-      {/* <AddCampaignCustomerModal
-        ref={addCustomerModalRef}
-        closeModal={() => addCustomerModalRef.current?.close()}
-        onAddCampaignCustomer={(ids) =>
-          console.log('onAddCampaignCustomer----<>>', ids)
-        }
-      /> */}
     </View>
   );
 };

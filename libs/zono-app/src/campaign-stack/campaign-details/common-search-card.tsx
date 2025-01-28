@@ -86,9 +86,12 @@ export const CommonSearchCard: React.FC<CommonSearchCardProps> = ({
             shimmerStyle={[globalStyles.borderRd6]}
           >
             <View style={[globalStyles.flexRowAlCenter]}>
-              <TouchableOpacity activeOpacity={0.7} onPress={onSearchPress}>
-                <SVGS.SearchIconBold />
-              </TouchableOpacity>
+              {showSearch && (
+                <TouchableOpacity activeOpacity={0.7} onPress={onSearchPress}>
+                  <SVGS.SearchIconBold />
+                </TouchableOpacity>
+              )}
+
               {onAddPress && (
                 <TouchableOpacity
                   activeOpacity={0.7}

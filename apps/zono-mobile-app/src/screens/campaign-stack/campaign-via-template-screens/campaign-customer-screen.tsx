@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   dispatch,
@@ -22,14 +22,18 @@ import {
   CampaignStackNavProps,
   CampaignCustomerLoader,
   useAllPaginatedCustomerList,
+  useCampaignCustomer,
+  CampaignCustomerView,
+  AddCampaignCustomerModal,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const CampaignCustomerScreen: React.FC<
   CampaignStackNavProps<'CampaignCustomerScreen'>
 > = ({ navigation, route }) => {
-  // const { campaignId = '', isEdit = false } = route?.params ?? {};
-
+  const { campaignId = '', isEdit = false } = route?.params ?? {};
+  const addCustomerModalRef = useRef<BottomSheetModal>(null);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
@@ -41,13 +45,29 @@ export const CampaignCustomerScreen: React.FC<
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
   const { customerList, loading, paginatedLoading, handleEndReached } =
     useAllPaginatedCustomerList();
+  const {
+    campaignCustomerData,
+    handleCustomerEndReached,
+    pageNo: customerPageNo,
+    config: customerConfig,
+  } = useCampaignCustomer({
+    campaignId,
+    selectedHeaderOptionId: 0,
+  });
 
   const onContinuePress = () => {
-    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE);
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE,
+      params: { campaignId, isEdit },
+    });
   };
 
   const toggleSearchBar = () => {
     setIsSearchBarVisible((prev) => !prev);
+  };
+  const onAddPress = () => {
+    addCustomerModalRef.current?.present();
   };
 
   return (
@@ -71,48 +91,63 @@ export const CampaignCustomerScreen: React.FC<
         }
       />
 
-      <View style={[globalStyles.mH16, globalStyles.mT14, globalStyles.flex1]}>
-        {loading ? (
-          <CampaignCustomerLoader
-            length={10}
-            containerStyle={{ ...globalStyles.borderRdTop12 }}
+      <View style={[globalStyles.flex1]}>
+        {isEdit ? (
+          <CampaignCustomerView
+            totalCustomer={0}
+            campaignCustomerData={campaignCustomerData}
+            pageNo={customerPageNo}
+            handleEndReached={handleCustomerEndReached}
+            isLoading={customerConfig?.loading}
+            isPaging={customerConfig?.paginatedLoading}
+            needSearch={false}
+            onAddPress={onAddPress}
           />
         ) : (
-          <FlatList
-            data={customerList}
-            keyExtractor={(item) => item?.id?.toString()}
-            renderItem={({ item, index }) => (
-              <CustomerItemView
-                item={item}
-                index={index}
-                datalength={customerList?.length}
-                onCustomerPress={(id: string) =>
-                  dispatch(updatedBuyerSelectedIds(id))
+          <View style={[globalStyles.mH16, globalStyles.mT14]}>
+            {loading ? (
+              <CampaignCustomerLoader
+                length={10}
+                containerStyle={{ ...globalStyles.borderRdTop12 }}
+              />
+            ) : (
+              <FlatList
+                data={customerList}
+                keyExtractor={(item) => item?.id?.toString()}
+                renderItem={({ item, index }) => (
+                  <CustomerItemView
+                    item={item}
+                    index={index}
+                    datalength={customerList?.length}
+                    onCustomerPress={(id: string) =>
+                      dispatch(updatedBuyerSelectedIds(id))
+                    }
+                    showSelection
+                    needTopRadius
+                  />
+                )}
+                showsVerticalScrollIndicator={false}
+                ListFooterComponent={
+                  paginatedLoading ? (
+                    <ActivityIndicator
+                      size={'large'}
+                      color={colors['lightTheme'].secondaryBlack}
+                    />
+                  ) : null
                 }
-                showSelection
-                needTopRadius
+                contentContainerStyle={[globalStyles.pB100]}
+                ListEmptyComponent={() => (
+                  <EmptyStateView
+                    icon={<SVGS.NoProduct />}
+                    headerText={Strings.NO_CUSTOMERS_FOUND}
+                  />
+                )}
+                onEndReachedThreshold={0.2}
+                onEndReached={handleEndReached}
+                keyboardShouldPersistTaps="handled"
               />
             )}
-            showsVerticalScrollIndicator={false}
-            ListFooterComponent={
-              paginatedLoading ? (
-                <ActivityIndicator
-                  size={'large'}
-                  color={colors['lightTheme'].secondaryBlack}
-                />
-              ) : null
-            }
-            contentContainerStyle={[globalStyles.pB100]}
-            ListEmptyComponent={() => (
-              <EmptyStateView
-                icon={<SVGS.NoProduct />}
-                headerText={Strings.NO_CUSTOMERS_FOUND}
-              />
-            )}
-            onEndReachedThreshold={0.2}
-            onEndReached={handleEndReached}
-            keyboardShouldPersistTaps="handled"
-          />
+          </View>
         )}
       </View>
       {allSelectedCustomerIds?.length > 0 && (
@@ -127,6 +162,13 @@ export const CampaignCustomerScreen: React.FC<
           />
         </View>
       )}
+      <AddCampaignCustomerModal
+        ref={addCustomerModalRef}
+        closeModal={() => addCustomerModalRef.current?.close()}
+        onAddCampaignCustomer={(ids) =>
+          console.log('onAddCampaignCustomer----<>>', ids)
+        }
+      />
     </View>
   );
 };

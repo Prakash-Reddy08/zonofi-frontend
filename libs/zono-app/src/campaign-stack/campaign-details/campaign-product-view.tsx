@@ -25,6 +25,8 @@ interface CampaignProductsViewProps {
   isPaging?: boolean;
   productCount: number;
   handleEndReached: () => void;
+  onAddPress?: () => void;
+  needSearch?: boolean;
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
@@ -34,6 +36,8 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   isPaging = false,
   productCount = 0,
   handleEndReached,
+  onAddPress,
+  needSearch = true,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [showSearch, setShowSearch] = useState<boolean>(false);
@@ -51,7 +55,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
       />
 
       <CommonSearchCard
-        showSearch={showSearch}
+        showSearch={needSearch && showSearch}
         onSearchPress={onSearchPress}
         isLoading={isLoading}
         placeholderText={Strings.SEARCH_PRODUCTS}
@@ -68,6 +72,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
             ? 16
             : 10,
         }}
+        onAddPress={onAddPress}
       />
       {pageNo === 1 && isLoading ? (
         Array.from({ length: 6 }).map((_, index) => (
@@ -121,13 +126,6 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
           />
         </View>
       )}
-      {/* <AddCampaignProductsModal
-        ref={addProductModalRef}
-        closeModal={() => addProductModalRef.current?.close()}
-        onAddCampaignProuducts={(id) =>
-          console.log('onAddProductCustomer----<>>', id)
-        }
-      /> */}
     </View>
   );
 };

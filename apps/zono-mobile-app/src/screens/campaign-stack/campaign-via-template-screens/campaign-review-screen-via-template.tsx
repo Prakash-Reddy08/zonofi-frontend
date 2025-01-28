@@ -49,7 +49,8 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
+  const { campaignId = '', isEdit = false } = route?.params ?? {};
   const channel = useAppSelector(getCurrentChannel);
   const { channelName, customerId } = channel || {};
   const subHeaderText = useGetHeaderText().subHeaderText;
@@ -226,6 +227,8 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     );
   };
 
+  const onCancel = () => {};
+
   return (
     <View
       style={[
@@ -346,12 +349,14 @@ export const CampaignReviewScreenViaTemplate: React.FC<
               </View>
             )
         )}
+
+        {isEdit && <View style={[globalStyles.mT12]}></View>}
       </ScrollView>
 
       <View style={[globalStyles.pH16, globalStyles.posBottom10]}>
         <DualButtonRow
-          leftButtonText={Strings.PUBLISH_LATER}
-          leftOnPress={onPublishLater}
+          leftButtonText={isEdit ? Strings.CANCEL : Strings.PUBLISH_LATER}
+          leftOnPress={isEdit ? onCancel : onPublishLater}
           leftButtonLoader={loader.scheduleLoader}
           rightButtonText={Strings.PUBLISH_NOW}
           rightOnPress={onPublishNow}

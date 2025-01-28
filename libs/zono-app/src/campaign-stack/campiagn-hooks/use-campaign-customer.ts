@@ -25,8 +25,8 @@ import { getSelectedMobileFilterIds } from '../../smart-filter';
 interface useCampaignCustomerProps {
   campaignId: string;
   selectedHeaderOptionId: number;
-  isPublished: boolean;
-  metricValue: string;
+  isPublished?: boolean;
+  metricValue?: string;
 }
 
 export const useCampaignCustomer = ({
