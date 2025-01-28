@@ -263,6 +263,16 @@ export const ConversationScreen: React.FC<
       case ChatActionType.CREATE_DISPATCH_NOTES:
         ref?.current?.onUploadAction(UploadActionType.DISPATCH);
         break;
+      case ChatActionType.VIEW_DISPATCH_NOTE:
+        onUpdateSelectedPrincipal();
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.DISPATCH_DETAILS_SCREEN,
+          params: {
+            id: entityId,
+          },
+        });
+        break;
       default:
         break;
     }

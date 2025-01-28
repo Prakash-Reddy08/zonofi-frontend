@@ -673,6 +673,18 @@ export type SellerActionStackParamList = {
     isForCurrentCustomer?: boolean;
     isCampaignFlow?: boolean;
   };
+  DispatchDetailsScreen: {
+    id: string;
+  };
+  UploadDisptachScreen: {
+    customerId?: string;
+    file?: {
+      uri: string;
+      type: string;
+      size: number;
+      name: string;
+    };
+  };
 };
 
 /**

@@ -123,6 +123,7 @@ export const useGetChatActions = (
       icon: 'Dispatch',
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
       color: colors.veryPaleOrange,
+      hideInMobile: true,
       disabled: isMember,
     },
     uploadInvoice: {
