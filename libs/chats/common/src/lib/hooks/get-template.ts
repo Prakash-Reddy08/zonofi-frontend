@@ -173,7 +173,7 @@ const TemplateButtonsMap = (
   view_dispatch: {
     text: 'View Dispatch',
     onPress: () => onButtonPress(ChatActionType.VIEW_DISPATCH_NOTE, props),
-    condition: isWeb(),
+    condition: true,
     permissions: [],
   },
 });
