@@ -34,11 +34,8 @@ interface CustomersListProps {
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
   openCustomerUploadDrawer: boolean;
-  parsedCustomerData: CampaignCustomer[];
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  setParsedCustomerData: React.Dispatch<
-    React.SetStateAction<CampaignCustomer[]>
-  >;
+  addCustomerSuccess: () => void;
 }
 
 export const CustomersList: React.FC<CustomersListProps> = ({
@@ -48,8 +45,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   openCustomerUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
-  parsedCustomerData,
-  setParsedCustomerData,
+  addCustomerSuccess
 }) => {
   const { customersIds, draftCustomerIds, assignedCustomerIds } = campaignData;
   const {
@@ -70,8 +66,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   } = useCustomersList({
     campaignData,
     onChange,
-    parsedCustomerData,
-    setParsedCustomerData,
+    addCustomerSuccess,
     setOpenCustomersDrawer,
     openCustomerUploadDrawer
   });
@@ -150,9 +145,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         <div
           style={{ cursor: 'pointer' }}
           onClick={() => {
-            onChange('customersIds', [
-              ...customersIds?.filter((x) => x !== item?.inviteId),
-            ]);
             removeCustomer([item?.inviteId])
           }}
         >
@@ -186,17 +178,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         customHeight={64}
         pagination={{
           startRecord:
-            campaignCustomersResponse?.data?.data?.startRecord ||
-            !_.isEmpty(parsedCustomerData)
-              ? 1
-              : 0,
-          endRecord:
-            campaignCustomersResponse?.data?.data?.endRecord ||
-            parsedCustomerData?.length,
+            campaignCustomersResponse?.data?.data?.startRecord ?? 0,
+          endRecord: campaignCustomersResponse?.data?.data?.endRecord ?? 0,
           totalRecords:
-            (campaignCustomersResponse?.data?.data?.totalItems ??
-              parsedCustomerData?.length) ||
-            0,
+            campaignCustomersResponse?.data?.data?.totalItems ?? 0,
           setPageNo: setPageNo,
           pageNo: pageNo,
           lastPage: Math.ceil(

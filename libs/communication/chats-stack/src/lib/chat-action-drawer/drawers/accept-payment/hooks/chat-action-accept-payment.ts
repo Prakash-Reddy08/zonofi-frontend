@@ -288,7 +288,6 @@ export const useAcceptPayment = () => {
         setUploadedFileDetails(result?.output[0].file);
         let areFilesValid = true;
 
-        console.log('check47', result?.output[0]);
         setMediafile({
           fileSource: result?.output[0].uri,
           contentType: result?.output[0]?.file?.type ?? '',

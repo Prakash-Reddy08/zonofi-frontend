@@ -183,8 +183,12 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
                 setOpenCustomersDrawer={setOpenCustomersDrawer}
                 openCustomersDrawer={openCustomersDrawer}
-                parsedCustomerData={parsedCustomerData}
-                setParsedCustomerData={setParsedCustomerData}
+                addCustomerSuccess={() => {
+                  setRecentAddedCustomerIds &&
+                    setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
+                  setRecentAddedProductIds && setRecentAddedProductIds([]);
+                  setIsDetailsUpdated && setIsDetailsUpdated(false);
+                }}
               />
               <CampaignFooter
                 campaignData={campaignData}
@@ -197,13 +201,16 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                   dispatch(updateSearchActive(false));
                   setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
                 }}
+                onCloseDrawer={onCloseActionDrawer}
                 onClickPublish={async (publishedNow: boolean) => {
                   await onClickPublish(publishedNow);
-                  onCloseActionDrawer();
-                  setActionType &&
-                    setActionType(CampaignActionType?.TEMPLATE_VIEW);
-                  dispatch(updateSearchActive(false));
-                  dispatch(updateSearchKey(''));
+                  if (currentStep === 'Preview') {
+                    onCloseActionDrawer();
+                    setActionType &&
+                      setActionType(CampaignActionType?.TEMPLATE_VIEW);
+                    dispatch(updateSearchActive(false));
+                    dispatch(updateSearchKey(''));
+                  }
                 }}
                 onChange={onChange}
               />
@@ -347,7 +354,6 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         campaignData={campaignData}
         setActionType={setActionType}
         parsedCustomerData={parsedCustomerData}
-        onChangeCampaign={onChange}
       />
     </>
   );
