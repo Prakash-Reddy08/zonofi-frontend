@@ -44,6 +44,41 @@ import { CustomerDrawerCfaAccordionSection } from '../../customer-drawer-cfa-acc
 import CfaDivision from './CfaDivision';
 import { textTransform } from '@mui/system';
 
+// Sample segments data
+const segments = [
+  "Frequent Orders",
+  "Monthly 5th day Segment",
+  "Monthly 6th day Segment",
+  "TestOne",
+  "Testing",
+  "New Segment",
+];
+
+// Sample routes data
+const routes = [
+  "Frequent Orders",
+  "Monthly 5th day Routes",
+  "Monthly 6th day Routes",
+  "TestOne",
+  "Testing",
+  "New Routes",
+];
+
+// Sample teams member data
+const teams = [
+  "Jacob King",
+  "Jackson Jenkins",
+  "Amarkanth",
+  "Addi",
+  "Sales Demo",
+  "Sales Operator",
+];
+
+// Handle 'Add Segment' click
+const handleAddSegment = () => {
+  alert("Add a new segment"); // Replace with logic to add a new segment
+};
+
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
   <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
@@ -398,8 +433,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
             <div className="form-field">
               <FormControl fullWidth>
-                <div className="form-field" style={{ marginBottom: 20, }}>
-                  <ZoSelect
+                <div className="form-field" style={{ marginBottom: 20, fontFamily: "'Segoe UI', sans-serif" }}>
+                  {/* <ZoSelect
                     title="Segments"
                     value={formData.segments || 'Select'}
                     options={taxOptions.map((option) => ({
@@ -412,10 +447,44 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     }
                     required={false} // Set `true` if the field is required
                     endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
-                  />
+                  /> */}
+                  <span className='title' style={{ fontSize: '14px', paddingBottom: '2px', display: 'block' }}>
+                    Segments
+                  </span>
+                  <div className="segment_list">
+                    <div className='segmentlist_data_sec'>
+                      {segments.length > 0 ? (
+                        <>
+                          <ul>
+                            {segments.slice(0, 3).map((segment, index) => (
+                              <li key={index} className="segment_item" title={segment}>
+                                {segment.length > 15 ? `${segment.slice(0, 15)}...` : segment}
+                              </li>
+                            ))}
+                          </ul>
+                          {segments.length > 3 && (
+                            <div className="more_segment_wrapper">
+                              <span className="more_segment">+{segments.length - 3}</span>
+                              <div className="hover_segments">
+                                <ul>
+                                  {segments.slice(3).map((segment, index) => (
+                                    <li key={index}>{segment}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      ) : ("")}
+                    </div>
+                    <span className="add_segment" onClick={handleAddSegment}>
+                      <span className="icon">+</span> Add
+                    </span>
+                  </div>
+
                 </div>
-                <div className="form-field" style={{ marginBottom: 20, }}>
-                  <ZoSelect
+                <div className="form-field" style={{ marginBottom: 20, fontFamily: "'Segoe UI', sans-serif" }}>
+                  {/* <ZoSelect
                     title="Routes"
                     value={formData.routes || 'Select'}
                     options={taxOptions.map((option) => ({
@@ -428,7 +497,40 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     }
                     required={false} // Set `true` if the field is required
                     endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
-                  />
+                  /> */}
+                  <span className='title' style={{ fontSize: '14px', paddingBottom: '2px', display: 'block' }}>
+                    Routes
+                  </span>
+                  <div className="segment_list">
+                    <div className='segmentlist_data_sec'>
+                      {routes.length > 0 ? (
+                        <>
+                          <ul>
+                            {routes.slice(0, 3).map((route, index) => (
+                              <li key={index} className="segment_item" title={route}>
+                                {route.length > 15 ? `${route.slice(0, 15)}...` : route}
+                              </li>
+                            ))}
+                          </ul>
+                          {routes.length > 3 && (
+                            <div className="more_segment_wrapper">
+                              <span className="more_segment">+{routes.length - 3}</span>
+                              <div className="hover_segments">
+                                <ul>
+                                  {routes.slice(3).map((route, index) => (
+                                    <li key={index}>{route}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      ) : ("")}
+                    </div>
+                    <span className="add_segment" onClick={handleAddSegment}>
+                      <span className="icon">+</span> Add
+                    </span>
+                  </div>
                 </div>
               </FormControl>
             </div>
@@ -441,8 +543,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </p>
 
             <FormControl fullWidth>
-              <div className="form-field" style={{ marginBottom: 20, }}>
-                <ZoSelect
+              <div className="form-field" style={{ marginBottom: 20, fontFamily: "'Segoe UI', sans-serif" }}>
+                {/* <ZoSelect
                   title="Team Members"
                   value={formData.teamMember || 'Select'}
                   options={taxOptions.map((option) => ({
@@ -455,7 +557,37 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   }
                   required={false} // Set `true` if the field is required
                   endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
-                />
+                /> */}
+                <div className="segment_list">
+                  <div className='segmentlist_data_sec'>
+                    {teams.length > 0 ? (
+                      <>
+                        <ul>
+                          {teams.slice(0, 3).map((team, index) => (
+                            <li key={index} className="segment_item" title={team}>
+                              {team.length > 15 ? `${team.slice(0, 15)}...` : team}
+                            </li>
+                          ))}
+                        </ul>
+                        {teams.length > 3 && (
+                          <div className="more_segment_wrapper">
+                            <span className="more_segment">+{teams.length - 3}</span>
+                            <div className="hover_segments">
+                              <ul>
+                                {teams.slice(3).map((team, index) => (
+                                  <li key={index}>{team}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    ) : ("")}
+                  </div>
+                  <span className="add_segment" onClick={handleAddSegment}>
+                    <span className="icon">+</span> Add
+                  </span>
+                </div>
               </div>
             </FormControl>
           </section>
@@ -761,7 +893,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       )}
       {selectedTab === 1 && (
         <div className="cfa_division">
-          <section style={{background:'none'}}>
+          <section style={{ background: 'none' }}>
             {/* <div>
               <input title='Search Cfa' placeholder='Search to add CFA' onChange={(e) => handleCfaSearch(e.target.value)} />
             </div>
