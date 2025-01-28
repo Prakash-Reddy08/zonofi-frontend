@@ -1,4 +1,5 @@
 import {
+  ErrorVariants,
   POLineData,
   TrackEventType,
   dispatch,
@@ -25,7 +26,6 @@ import Icon from 'react-native-easy-icon';
 import { flatMap, isEmpty, isUndefined } from 'lodash';
 import {
   CartAction,
-  ErrorVariants,
   ImportSourceEnum,
   InputKeyboardType,
   ProductCardType,

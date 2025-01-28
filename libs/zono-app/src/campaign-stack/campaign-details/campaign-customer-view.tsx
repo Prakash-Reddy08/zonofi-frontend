@@ -1,12 +1,12 @@
 import { useState, memo } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
-import { ErrorVariants } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
 import { CampaignEmptyView } from './campaign-empty-view';
 import {
   AllContactsData,
   dispatch,
+  ErrorVariants,
   ListFilterKeys,
   MobileSiftScreen,
   showToast,

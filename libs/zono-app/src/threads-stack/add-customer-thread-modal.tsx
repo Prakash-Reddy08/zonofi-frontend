@@ -10,13 +10,10 @@ import { colors, globalStyles } from '../styles';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { TouchableOpacity } from 'react-native';
 import { View } from 'react-native';
-import {
-  AnimatedTextInputRef,
-  ErrorVariants,
-  InputKeyboardType,
-} from '../types';
+import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import {
   dispatch,
+  ErrorVariants,
   getWorkspaceId,
   showToast,
   store,

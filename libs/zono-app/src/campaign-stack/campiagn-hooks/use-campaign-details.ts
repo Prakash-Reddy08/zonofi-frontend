@@ -7,10 +7,10 @@ import {
   ReturnOnInvestmentsDetails,
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsQuery,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import {
   UploadFile,
-  ErrorVariants,
   CTWADetailData,
   CampaignFunnelDataState,
   CampaignDetailsDataState,
