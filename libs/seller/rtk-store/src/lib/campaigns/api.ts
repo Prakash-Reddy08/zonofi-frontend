@@ -2,9 +2,14 @@ import _ from 'lodash';
 import { Api } from '../api';
 import {
   addListInputItems,
+  createListFiltersData,
+  ListFilterKeys,
   ListInputItemOptions,
   mapDataToInputItems,
+  Mappings,
+  MobileSiftScreen,
   SiftScreenEnum,
+  updateMobileFiltersByScreen,
   updateSiftByScreen,
 } from '../filter';
 import {
@@ -33,7 +38,10 @@ import {
   CampaignFiltersRequest,
   PublishCampaignResponse,
   PublishCampaignRequest,
+  CampaignCustomerUploadResponse,
+  CampaignCustomerUploadRequest,
 } from './model';
+import { isWeb } from '@zonofi/common';
 
 export const campaginsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -231,88 +239,115 @@ export const campaginsApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
-          const statusArray = response?.data?.status?.map((status) => ({
-            id: status,
-            name: status,
-            eitherOr: true,
-            selected: false,
-          }));
-          const imagePreviewArray = response?.data?.imagePreview?.map(
-            (imagePreview) => ({
-              id: imagePreview,
-              name: imagePreview === 'LIST' ? 'One Frame' : 'Carousel',
+          const { data } = response;
+          if (isWeb()) {
+            const statusArray = data?.status?.map((status) => ({
+              id: status,
+              name: status,
               eitherOr: true,
               selected: false,
-            })
-          );
+            }));
+            const imagePreviewArray = data?.imagePreview?.map(
+              (imagePreview) => ({
+                id: imagePreview,
+                name: imagePreview === 'LIST' ? 'One Frame' : 'Carousel',
+                eitherOr: true,
+                selected: false,
+              })
+            );
+            const typeArray = data?.type?.map((type) => ({
+              id: type,
+              name: type,
+              eitherOr: true,
+              selected: false,
+            }));
 
-          const typeArray = response?.data?.type?.map((type) => ({
-            id: type,
-            name: type,
-            eitherOr: true,
-            selected: false,
-          }));
+            const statusList = mapDataToInputItems(
+              statusArray,
+              'id',
+              'name',
+              'false'
+            ).filter((x: any) => x.value);
 
-          const statusList = mapDataToInputItems(
-            statusArray,
-            'id',
-            'name',
-            'false'
-          ).filter((x: any) => x.value);
-          dispatch(
-            addListInputItems({
-              inputItems: statusList,
-              key: ListInputItemOptions.promotionsbyStatus,
-            })
-          );
+            const imagePreviewList = mapDataToInputItems(
+              imagePreviewArray,
+              'id',
+              'name',
+              'false'
+            ).filter((x: any) => x.value);
 
-          const imagePreviewList = mapDataToInputItems(
-            imagePreviewArray,
-            'id',
-            'name',
-            'false'
-          ).filter((x: any) => x.value);
-          dispatch(
-            addListInputItems({
-              inputItems: imagePreviewList,
-              key: ListInputItemOptions.promotionsbyMode,
-            })
-          );
+            const typeList = mapDataToInputItems(
+              typeArray,
+              'id',
+              'name',
+              'false'
+            ).filter((x: any) => x.value);
 
-          const typeList = mapDataToInputItems(
-            typeArray,
-            'id',
-            'name',
-            'false'
-          ).filter((x: any) => x.value);
-          dispatch(
-            addListInputItems({
-              inputItems: typeList,
-              key: ListInputItemOptions.promotionsbyType,
-            })
-          );
-
-          dispatch(
-            updateSiftByScreen({
-              screen: SiftScreenEnum.CAMPAIGN_LIST_SCREEN,
-              filters: {
-                campaignStatus: statusList,
-                imagePreview: imagePreviewList,
-                type: typeList,
+            dispatch(
+              updateSiftByScreen({
+                screen: SiftScreenEnum.CAMPAIGN_LIST_SCREEN,
+                filters: {
+                  campaignStatus: statusList,
+                  imagePreview: imagePreviewList,
+                  type: typeList,
+                },
+              })
+            );
+            dispatch(
+              updateSiftByScreen({
+                screen: SiftScreenEnum.SEND_CAMPAIGN_SCREEN,
+                filters: {
+                  campaignStatus: statusList,
+                  imagePreview: imagePreviewList,
+                  type: typeList,
+                },
+              })
+            );
+          } else {
+            const mappings: Mappings<CampaignFiltersResponse>[] = [
+              {
+                dataKey: 'imagePreview',
+                idKey: '',
+                valueKey: '',
+                filterKey: ListFilterKeys.CampaignMode,
+                updateValues: true,
               },
-            })
-          );
-          dispatch(
-            updateSiftByScreen({
-              screen: SiftScreenEnum.SEND_CAMPAIGN_SCREEN,
-              filters: {
-                campaignStatus: statusList,
-                imagePreview: imagePreviewList,
-                type: typeList,
+              {
+                dataKey: 'status',
+                idKey: '',
+                valueKey: '',
+                filterKey: ListFilterKeys.CampaignStatus,
               },
-            })
-          );
+              {
+                dataKey: 'type',
+                idKey: '',
+                valueKey: '',
+                filterKey: ListFilterKeys.CampaignType,
+              },
+            ];
+            const listFilter = createListFiltersData(data, mappings);
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: MobileSiftScreen.CAMPAIGNS,
+                filter: { listFilter },
+              })
+            );
+          }
         });
+      },
+    }),
+
+    CampaignCustomerUpload: builder.mutation<
+      CampaignCustomerUploadResponse,
+      CampaignCustomerUploadRequest
+    >({
+      query({ workspaceId, sellerWorkspaceId, body }) {
+        return {
+          url: `/hub/commerce-v2/campaigns/details/customers/upload/${workspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
       },
     }),
   }),
@@ -321,7 +356,6 @@ export const campaginsApi = Api.injectEndpoints({
 export const {
   useCreateCampaignMutation,
   useGetAllCampaignsMutation,
-  // useLazyGetAllCampaignsQuery,
   useLazyGetCampaignByIdQuery,
   useUpdateCampaignMutation,
   useSendChannelCampaignMutation,
@@ -333,4 +367,5 @@ export const {
   useGetCampaignProductsMutation,
   useLazyGetCampaignFiltersQuery,
   usePublishCampaignMutation,
+  useCampaignCustomerUploadMutation,
 } = campaginsApi;

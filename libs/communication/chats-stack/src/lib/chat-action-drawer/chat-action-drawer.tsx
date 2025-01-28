@@ -30,14 +30,14 @@ import {
   ChatActionSendPriceListDrawer,
   ChatActionMessageInfoDrawer,
   ChatActionViewCampaignDrawer,
-  CampaignCreateOrder,
+  ChatActionCreateOrder,
+  ChatActionAcceptPaymentDrawer,
 } from './drawers';
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
 import { DispatchNoteDetailDrawer } from '@zonofi/commerce-dispatch-stack';
-import { CreateOrderWorkbook } from '../create-order-workbook/create-order-workbook';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -158,7 +158,9 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.VIEW_CAMPAIGN:
       return <ChatActionViewCampaignDrawer isWindowComponent={true} />;
     case ChatActionType.CREATE_ORDER:
-      return <CampaignCreateOrder />;
+      return <ChatActionCreateOrder />;
+    case ChatActionType.ACCEPT_PAYMENT:
+      return <ChatActionAcceptPaymentDrawer /> 
     // case ChatActionType.VIEW_ORDER:
     //   return <x />;
     // case ChatActionType.VIEW_INVOICE:
@@ -169,6 +171,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatDrawerForCreateCustomer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_PAYMENT_REQUEST:
       return <ChatActionSendPaymentLink onPublishMessage={onPublishMessage} />;
+      case ChatActionType.UPLOAD_PAYMENT:
+        return <ChatActionAcceptPaymentDrawer />;  
     case ChatActionType.SEND_TEMPLATE:
       return <ChatDrawerForSendTemplate publishMessage={onPublishMessage} />;
     case ChatActionType.REVIEW_PAYMENT_INVOICE:

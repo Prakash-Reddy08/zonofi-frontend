@@ -32,6 +32,10 @@ export const AddAction: React.FC<AddActionProps> = ({
   };
 
   return value || hide ? (
+    <div style={{
+      display: 'flex', alignItems: 'center',
+      justifyContent: 'end',
+    }}>
     <div
       onClick={() => !hide && onPress()}
       onMouseEnter={handlePressIn}
@@ -52,13 +56,16 @@ export const AddAction: React.FC<AddActionProps> = ({
         justifyContent: alignment ? alignment : 'flex-start',
       }}
     >
-      {hide ? '' : value}
+     
+        {hide ? '' : value}
+      </div>
     </div>
   ) : (
     <div
       style={{
         display: 'flex',
         alignItems: 'center',
+        justifyContent: 'end',
       }}
       onClick={onPress}
     >

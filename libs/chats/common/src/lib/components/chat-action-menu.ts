@@ -18,6 +18,7 @@ export type ChatActions =
   | 'createOrder'
   | 'createOrderNew'
   | 'uploadInvoice'
+  | 'uploadPayment'
   | 'invoice'
   | 'paymentRequest'
   | 'template'
@@ -186,6 +187,15 @@ export const useGetChatActions = (
       color: colors.azureishWhite,
       disabled: isMember,
       eventType: TrackEventType.CLICKS_CAMPAIGN,
+    },
+    uploadPayment: {
+      title: 'Upload Payment',
+      icon: 'Payment',
+      onPress: () => actionPress(ChatActionType.UPLOAD_PAYMENT),
+      color: colors.lemonChiffon,
+      disabled: isMember,
+      eventType: TrackEventType.UPLOAD_PAYMENT,
+      hideInMobile: true,
     },
     collectPayment: {
       title: 'Collect Payment',

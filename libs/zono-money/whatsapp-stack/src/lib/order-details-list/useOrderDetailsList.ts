@@ -9,7 +9,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 export const useOrderDetailsList = (
   orderDetails: OrderData,
   isCart?: boolean,
-  showImage?: boolean
+  showImage?: boolean,
+  showPrice?: boolean
 ) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -17,7 +18,7 @@ export const useOrderDetailsList = (
   const [quantityMap, setQuantityMap] = useState<Record<number | string, any>>(
     {}
   );
-  const hidePrice = searchParams?.get('hp') === 'true';
+  const hidePrice = searchParams?.get('hp') === 'true' || !showPrice;
   const getModifiedImageUrl = (url: string) => {
     try {
       const urlObj = new URL(url);
@@ -91,5 +92,6 @@ export const useOrderDetailsList = (
     setQuantityMap,
     getModifiedImageUrl,
     openProductDetails,
+    hidePrice,
   };
 };

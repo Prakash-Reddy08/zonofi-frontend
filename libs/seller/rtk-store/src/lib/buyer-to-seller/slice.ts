@@ -39,7 +39,7 @@ export const buyerToSellerSlice = createSlice({
       state,
       action: PayloadAction<string | number | null>
     ) {
-      if (!isNull(action.payload)) {
+      if (action.payload !== null) {
         const id = action.payload;
         const index = state.buyerSelectedIds.indexOf(id);
 

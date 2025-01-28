@@ -5,6 +5,7 @@ import { TailSpin } from 'react-loader-spinner';
 import Parser from 'html-react-parser';
 import { Product } from '@zonofi/seller-rtk-store';
 import { RowItem } from '../model';
+import './create-order-workbook-dropdown.scss';
 
 interface CreateOrderWorkbookDropdownProps {
   dropdownRef: RefObject<HTMLDivElement>;
@@ -55,9 +56,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
               <span>Enter to select</span>
             </div>
           </div>
-          <div
-            className="create-order-workbook-table-dropdown-result-list"
-          >
+          <div className="create-order-workbook-table-dropdown-result-list">
             {productsList?.length === 0 && (
               <div className="create-order-workbook-table-dropdown-no-result">
                 <span className="primary-font-regular">No products found</span>
@@ -81,7 +80,11 @@ export const CreateOrderWorkbookDropdown: React.FC<
                       ? 'create-order-workbook-table-dropdown-result-list-active'
                       : ''
                   }`}
-                  onClick={() => (isAddingToCart ? {} : onSelectProduct(item))}
+                  onClick={() =>
+                    isAddingToCart || isAddedAlready
+                      ? {}
+                      : onSelectProduct(item)
+                  }
                   aria-disabled={isAddingToCart}
                   ref={(ref) => (dropdownListItemsRef.current[index] = ref)}
                 >
@@ -96,9 +99,12 @@ export const CreateOrderWorkbookDropdown: React.FC<
                   <span className="create-order-workbook-table-dropdown-result-list-item-right">
                     {isAddingToCart && <TailSpin height={20} width={20} />}
                     {isAddedAlready ? (
-                      <span className="create-order-workbook-table-dropdown-result-list-item-right-text primary-font-italic">
-                        Added
-                      </span>
+                      <>
+                        <span className="create-order-workbook-table-dropdown-result-list-item-right-text primary-font-italic">
+                          Added
+                        </span>
+                        <div className="dot" />
+                      </>
                     ) : (
                       <></>
                     )}

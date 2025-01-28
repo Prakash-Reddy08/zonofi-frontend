@@ -18,6 +18,8 @@ export interface UserAuthState {
     ipAddress: string | undefined;
     port: string | undefined;
     startDate: string | undefined;
+    voucherStartDate
+    : string | undefined;
     folderPath: string | undefined;
     syncType: string | undefined;
     frequency: number | undefined;
@@ -27,6 +29,9 @@ export interface UserAuthState {
       type: string | undefined;
       frequenncy: string | undefined;
     };
+    batchSize: number | undefined;
+    isSyncMaster: boolean;
+    isSyncVoucher: boolean;
   };
 }
 
@@ -55,6 +60,7 @@ export const initialUserAuthState: UserAuthState = {
     ipAddress: undefined,
     port: undefined,
     startDate: undefined,
+    voucherStartDate: undefined,
     folderPath: undefined,
     syncType: 'Manual Sync',
     frequency: 1,
@@ -64,6 +70,9 @@ export const initialUserAuthState: UserAuthState = {
       type: undefined,
       frequenncy: undefined,
     },
+    batchSize: 5000,
+    isSyncMaster: true,
+    isSyncVoucher: true
   },
 };
 
@@ -93,7 +102,7 @@ export const userSlice = createSlice({
       state.token = initialUserAuthState.token;
       state.userData = initialUserAuthState.userData;
     },
-      onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
+    onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       if (action?.payload?.mobile || action?.payload?.email) {
         state.otp = action?.payload?.mobile?.otp?.toString();
         if (action.payload.temptoken) {

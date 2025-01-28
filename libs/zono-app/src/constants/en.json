@@ -1142,6 +1142,7 @@
   "TARGET_CUSTOMERS": "Target Customers",
   "CAMPAIGN_AD_ID": "Campaign Ad ID",
   "POST_ID": "Post ID",
+  "AD_ID": "Ad ID",
   "SCHEDULE": "Schedule",
   "START_PERIOD": "Start Date & Time",
   "END_PERIOD": "End Date & Time",
@@ -1161,7 +1162,7 @@
   "PRODUCT_NOT_FOUND_2": "Couldn’t find similar products, Try again",
   "DEFAULT_TEMPLATE": "Default Template",
   "PAYMENT_AMOUNT": "Payment Amount",
-  "MAX_QNTY_ALERT": "Product quantity should be less than 999",
+  "MAX_QNTY_ALERT": "Product quantity should be less than 1000",
   "PRODUCT_SEARCH": "Product Search",
   "CAMPIGN_REPUBLISHED": "This campaign was republished to the previously selected customers.",
   "CAMPAIGN_SENT": "This Campaign is successfully sent.",
@@ -1180,5 +1181,9 @@
   "CAMPAIGN_NAME": "Campaign Name",
   "CAMPAIGN_NAME_ERROR": "Campaign name should have atleast 3 letters",
   "END_START_DATE_ERROR": "End date or time cannot be earlier than start date or time",
-  "CUSTOME_MESSAGE": "Custom Message"
+  "CUSTOME_MESSAGE": "Custom Message",
+  "TO_BE_ACCEPTED": "To be accepted",
+  "ORDER_AND_SUBMITTED": "Order & Submitted",
+  "SCHEDULE_CAMPAIGN_INTERVAL": "**There is a 30-minute interval between scheduling campaigns.",
+  "SAVINGS_FROM_SCHEME": "Savings from scheme"
 }

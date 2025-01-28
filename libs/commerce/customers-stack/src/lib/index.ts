@@ -6,3 +6,5 @@ export * from './customers-data';
 export * from './download-customers-drawer/download-customers-drawer';
 export * from './customer-list-drawer/customer-list-drawer';
 export * from './customer-add-drawer-v2/customer-add-drawer-v2';
+
+export * from './customer-add-drawer';

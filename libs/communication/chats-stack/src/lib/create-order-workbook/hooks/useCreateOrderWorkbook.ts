@@ -1,5 +1,6 @@
-import { MutableRefObject, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  POLineData,
   Product,
   getCurrentChannel,
   getWorkspaceId,
@@ -8,11 +9,26 @@ import {
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined } from 'lodash';
-import { useCart } from '@zonofi/seller-utilities';
 import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
 
-export const useCreateOrderWorkbook = () => {
+interface useCreateOrderWorkbookProps {
+  callCartAPI: any;
+  productsInCart: POLineData[];
+  cartAPIResponse: any;
+  onDelete: any;
+  onChangeQuantity: any;
+  editOrderResponse: any;
+}
+
+export const useCreateOrderWorkbook = ({
+  callCartAPI,
+  productsInCart,
+  cartAPIResponse,
+  onDelete,
+  onChangeQuantity,
+  editOrderResponse,
+}: useCreateOrderWorkbookProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const dropdownListItemsRef = useRef<any[]>([]);
@@ -27,14 +43,6 @@ export const useCreateOrderWorkbook = () => {
   const [activeRow, setActiveRow] = useState<number>(0);
   const [dataRows, setDataRows] = useState<RowItem[]>([]);
   const [activeProductItem, setActiveProductItem] = useState(-1);
-  const {
-    callCartAPI,
-    productsInCart,
-    cartAPIResponse,
-    onDelete,
-    onChangeQuantity,
-    editOrderResponse,
-  } = useCart();
 
   const [listProductsAPI, listProductsAPIResponse] =
     useGetCfaProductsListMutation();
@@ -196,7 +204,7 @@ export const useCreateOrderWorkbook = () => {
     }
   };
 
-  const dropdownKeyboardHandler = (e: KeyboardEvent) => {
+  const mainWindowKeyboardHandler = (e: KeyboardEvent) => {
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (activeProductItem === 0) {
@@ -224,13 +232,63 @@ export const useCreateOrderWorkbook = () => {
       setActiveProductItem(nextIndex);
     } else if (e.key === 'Enter') {
       if (activeProductItem !== -1 && listProductsAPIResponse?.data?.products) {
-        onSelectProduct(
-          listProductsAPIResponse?.data?.products?.[activeProductItem]
+        let isAddingSameProduct = dataRows?.find(
+          (i) =>
+            i?.productVariantId ===
+            listProductsAPIResponse?.data?.products?.[activeProductItem]
+              ?.productVariants?.[0]?.productVariantId
         );
+        if (isAddingSameProduct) {
+          console.log('isAddingSameProduct: ', isAddingSameProduct);
+          return;
+        } else {
+          let isReplaceProduct = dataRows[activeRow]?.productVariantId;
+          console.log('isReplaceProduct: ', isReplaceProduct);
+          if (isReplaceProduct) {
+            // Replace Product
+            console.log('replace product');
+          } else {
+            onSelectProduct(
+              listProductsAPIResponse?.data?.products?.[activeProductItem]
+            );
+          }
+        }
       }
     } else if (e.key === 'Escape') {
+      e.preventDefault();
       setShowDropdown(false);
       setActiveProductItem(-1);
+    } else if (e.shiftKey && e.key === 'Tab') {
+      e.preventDefault();
+      console.log('shift tab pressed');
+      if (activeCell === 4) {
+        setActiveCell(1);
+      } else {
+        if (activeRow === 0) {
+          return;
+        }
+        const nextIndex = activeRow - 1;
+        setActiveRow(nextIndex);
+        setActiveCell(4);
+      }
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      console.log('tab pressed main');
+      console.log('activeCell: ', activeCell);
+      console.log('activeRow: ', activeRow);
+      if (activeCell === 4) {
+        setActiveCell(1);
+        if (activeRow === dataRows?.length - 1) {
+          return;
+        } else {
+          let nextIndex = activeRow + 1;
+          setActiveRow(nextIndex);
+        }
+      } else {
+        if (dataRows?.[activeRow]?.productVariantId) {
+          setActiveCell(4);
+        }
+      }
     }
   };
 
@@ -265,10 +323,10 @@ export const useCreateOrderWorkbook = () => {
       return Array.from(Array(30).keys()).map((i, index) => {
         return {
           productTitle: '',
-          price: '',
+          price: undefined,
           discount: '',
           qty: 0,
-          total: '',
+          total: undefined,
           action: '',
           productVariantId: undefined,
           orderId: 0,
@@ -291,11 +349,11 @@ export const useCreateOrderWorkbook = () => {
   useEffect(() => {
     const lines = productsInCart?.map((line) => {
       return {
-        productTitle: line?.product?.description || '',
+        productTitle: line?.product?.description || '<Invalid Name>',
         price: line?.discountedUnitPrice,
         discount: '',
         qty: line?.quantity,
-        total: line?.discountedLinePrice,
+        total: Number(line?.discountedLinePrice) || 0,
         action: '',
         productVariantId: line?.productVariantId,
         orderId: line?.orderId,
@@ -308,10 +366,10 @@ export const useCreateOrderWorkbook = () => {
         ...Array.from(Array(30).keys()).map((i, index) => {
           return {
             productTitle: '',
-            price: '',
+            price: undefined,
             discount: '',
             qty: 0,
-            total: '',
+            total: undefined,
             action: '',
             productVariantId: undefined,
             orderId: 0,
@@ -367,11 +425,20 @@ export const useCreateOrderWorkbook = () => {
   }, [editOrderResponse]);
 
   useEffect(() => {
-    document.addEventListener('keydown', dropdownKeyboardHandler);
+    document.addEventListener('keydown', mainWindowKeyboardHandler);
     return () => {
-      document.removeEventListener('keydown', dropdownKeyboardHandler);
+      document.removeEventListener('keydown', mainWindowKeyboardHandler);
     };
-  }, [activeProductItem]);
+  }, [activeProductItem, activeCell, activeRow]);
+
+  useEffect(() => {
+    if (cartAPIResponse?.isSuccess) {
+      if (cartAPIResponse?.data?.files?.length === 0) {
+        setActiveRow(0);
+        setActiveCell(1);
+      }
+    }
+  }, [cartAPIResponse]);
 
   console.log('dataRows: ', dataRows);
 

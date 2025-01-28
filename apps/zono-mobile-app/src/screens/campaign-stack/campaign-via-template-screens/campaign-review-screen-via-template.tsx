@@ -30,6 +30,7 @@ import {
   ErrorVariants,
   getSelectedIds,
   useAppSelector,
+  getScreenRoute,
   getTemplateData,
   getCampaignName,
   getCampaignType,
@@ -38,7 +39,6 @@ import {
   getBuyerSelectedIds,
   WhatsappTemplateData,
   getTemplateCampaignType,
-  getScreenRoute,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase, upperCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -53,7 +53,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const mediafile = useAppSelector(getMediafile);
   const template = useAppSelector(getTemplateData);
   const ctwaInfo = useAppSelector(getCtwaInfo);
-  const { facebookAd, postId } = ctwaInfo;
+  const { adId, postId } = ctwaInfo;
   const campaignType = useAppSelector(getCampaignType);
   const selectedProductIds = useAppSelector(getSelectedIds);
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds);
@@ -82,7 +82,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     {
       id: 0,
       title: Strings.CAMPAIGN_AD_ID,
-      value: facebookAd ?? '',
+      value: adId ?? '',
     },
     {
       id: 1,
@@ -134,7 +134,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
       imagePreview:
         templateCampaignType === TemplateTypeEnum.CAROUSAL ? 'GALLERY' : 'LIST',
       template: updatedTemplate as WhatsappTemplateData,
-      ctwaInfo: { facebookAd, postId },
+      ctwaInfo: { adId, postId },
     };
   };
 
@@ -253,7 +253,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         </Text>
         <CampaignReviewCard mediafile={mediafile} bodyPart={bodyPart} />
 
-        {facebookAd && postId && (
+        {adId && postId && (
           <>
             <Text
               style={[
@@ -340,14 +340,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         )}
       </ScrollView>
 
-      <View
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posBottom12,
-          globalStyles.posLeft12,
-          globalStyles.posRight12,
-        ]}
-      >
+      <View style={[globalStyles.pH16, globalStyles.posBottom10]}>
         <DualButtonRow
           leftButtonText={Strings.PUBLISH_LATER}
           leftOnPress={onPublishLater}

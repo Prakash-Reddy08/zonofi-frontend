@@ -13,7 +13,6 @@ import {
   useLazyGetErpSyncSettingsQuery,
   useAppSelector,
   getUserData,
-  getSelectedErpType,
   updateSelectedErpType,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
@@ -54,11 +53,12 @@ export const Login: React.FC = () => {
     isMobile
       ? await post({ authChannel: 'mobile', mobile: `091${value}` })
       : await post({ authChannel: 'email', email: value });
-
+      
     setShowResendOtpButton(true);
     setTimer(120);
     setResendEnabled(false);
     setShow(true);
+    setError(response?.data?.mobile?.message);
   };
 
   const fetchBatchDetails = async (sellerWorkspaceId) => {
@@ -69,23 +69,25 @@ export const Login: React.FC = () => {
         },
       });
 
-      dispatch(
-        updateSelectedErpType({
-          option: seterpSettings?.data?.erpSystemCode,
-        })
-      );
+      if (seterpSettings?.isSuccess && seterpSettings?.data) {
+        dispatch(
+          updateSelectedErpType({
+            option: seterpSettings?.data?.erpSystemCode,
+          })
+        );
+      }
 
-        // @ts-ignore
-    window.electron?.getPreferences()?.then((pref) => {
       // @ts-ignore
-      window.electron.setPreferences({
-        ...pref,
-        settings: {
-          ...pref?.settings,
-          selectedErpType : seterpSettings?.data?.erpSystemCode,
-        },
+      window.electron?.getPreferences()?.then((pref) => {
+        // @ts-ignore
+        window.electron.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            selectedErpType: seterpSettings?.data?.erpSystemCode,
+          },
+        });
       });
-    });
 
       if (
         seterpSettings?.data?.erpSystemCode === 'TALLY' ||
@@ -99,6 +101,13 @@ export const Login: React.FC = () => {
       console.error('Error fetching batch details:', error);
     }
   };
+
+  useEffect(() => {
+    if (response?.data?.mobile?.message) {
+      setError(response?.data?.mobile?.message);
+    }
+  }, [response]);
+
 
   useEffect(() => {
     if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
@@ -366,6 +375,8 @@ export const Login: React.FC = () => {
     setOtpStep(false);
     setIsButtonDisabled(true);
     setShow(false);
+    setWorkError('');
+    setLocked(false);
   };
 
   return (

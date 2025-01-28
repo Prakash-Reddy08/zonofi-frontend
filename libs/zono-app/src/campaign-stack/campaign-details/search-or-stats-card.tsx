@@ -7,14 +7,19 @@ import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import {
+  getMobileAppliedFilterByScreen,
+  ListFilterKeys,
+  MobileSiftScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { getSelectedMobileFilterValues } from '../../smart-filter';
 
 interface SearchOrStatsCardProps {
   showSearch: boolean;
   onSearchPress: () => void;
   campaignCustomerDataLength: number;
-  selectedStatsIds: string[];
   totalCustomer?: number;
-  chiptItemValue?: string;
   isloading: boolean;
 }
 
@@ -22,12 +27,19 @@ export const SearchOrStatsCard: React.FC<SearchOrStatsCardProps> = ({
   showSearch,
   onSearchPress,
   campaignCustomerDataLength,
-  selectedStatsIds,
   totalCustomer,
-  chiptItemValue,
   isloading,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS)
+  );
+
+  const metricName = getSelectedMobileFilterValues(
+    appliedFilters,
+    ListFilterKeys.CampaignMetrics
+  )[0];
 
   return (
     <View>
@@ -77,15 +89,13 @@ export const SearchOrStatsCard: React.FC<SearchOrStatsCardProps> = ({
                 { color: colors['lightTheme'].black },
               ]}
             >
-              {selectedStatsIds[0] === ''
+              {!metricName
                 ? `${getMetricValue(campaignCustomerDataLength)} ${
                     Strings.CUSTOMERS
                   }`
                 : `${getMetricValue(
                     campaignCustomerDataLength
-                  )}/${getMetricValue(
-                    Number(totalCustomer)
-                  )} ${chiptItemValue}`}
+                  )}/${getMetricValue(Number(totalCustomer))} ${metricName}`}
             </Text>
           </ShimmerView>
           <TouchableOpacity activeOpacity={0.7} onPress={onSearchPress}>

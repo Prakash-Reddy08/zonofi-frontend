@@ -36,6 +36,22 @@
             color: #000;
             height: 14px;
           }
+          .invitesent {
+            background: #eaf8f2;
+            padding: 4px;
+            border-radius: 2px;
+            font-size: 10px;
+            color: #000;
+            height: 14px;
+          }
+          .new-entry {
+            background: #F8E9E2;
+            padding: 4px;
+            border-radius: 2px;
+            font-size: 10px;
+            color: #000;
+            height: 14px;
+          }
         }
 
       }
@@ -54,10 +70,14 @@
     }
   }
 }
-.fixActionColumn.customer-data-table .generic-table.table tr:hover .company_name {
-  color: var(--primary-cyan-prim-p-c6);
-  text-decoration: underline;
-}
+// .fixActionColumn.customer-data-table .generic-table.table tr:hover .company_name {
+//   color: var(--primary-cyan-prim-p-c6);
+//   text-decoration: underline;
+// }
+.customer-details_sec:hover .company_name {
+    color: var(--primary-cyan-prim-p-c6)!important;
+    text-decoration: underline;
+  }
 
 
 // Font Family

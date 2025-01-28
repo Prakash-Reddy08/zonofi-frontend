@@ -15,6 +15,8 @@ export interface CustomerDetails {
   mobileNumber: string;
   address: string;
   invitationNotSent: boolean;
+  invitationSent: boolean;
+  newEntry: boolean;
   isLocked: boolean;
 }
 
@@ -136,7 +138,10 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
   console.log(customer, 'return the customer');
   return (
     <div className="customer-details_sec font-regular">
-      <div className="customer_informaion">
+      <div className="customer_informaion"
+      onClick={handleAvatarOrNameClick}
+      style={{cursor:'pointer'}}
+      >
         <span
           className="avatar_icon"
           onClick={handleAvatarOrNameClick}
@@ -187,6 +192,12 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
               )}
               {customer.invitationNotSent && (
                 <span className="notsent">Not Sent</span>
+              )}
+              {customer.invitationSent && (
+                <span className="invitesent">invite</span>
+              )}
+              {customer.newEntry && (
+                <span className="new-entry">New Entry</span>
               )}
             </div>
           </div>

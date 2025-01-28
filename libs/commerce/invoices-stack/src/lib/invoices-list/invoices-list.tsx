@@ -26,6 +26,7 @@ import {
 } from '../invoice-download-action/invoice-download-action';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { getFormattedAmount } from '@zonofi/common';
 interface Loaders {
   pdf: boolean;
   message: boolean;
@@ -233,6 +234,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         ),
         invoiceDate: moment(item?.invoiceDate).format('Do MMM, YYYY'),
         coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
+        docType: item?.docType,
         status: <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />,
         customerName: {
           companyName: item?.customerName ? item.customerName : '-',
@@ -245,8 +247,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         dueDate: !_.isNull(item?.dueDate)
           ? moment(item?.dueDate).format('Do MMM, YYYY')
           : '-',
-        invoiceAmount: item?.invoiceAmount,
-        amountPaid: item?.paidAmount,
+        invoiceAmount: getFormattedAmount(item?.invoiceAmount),
+        amountPaid: getFormattedAmount(item?.paidAmount),
         paymentId:
           item?.payments?.length > 0
             ? renderListItems(

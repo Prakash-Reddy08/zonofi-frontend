@@ -16,11 +16,11 @@ import {
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
-  clearAllMessageData,
   clearAppliedFilter,
   dispatch,
+  MobileSiftScreen,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 
@@ -36,6 +36,16 @@ export const ThreadsScreen: React.FC<
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
   }, []);
+
+  const filterScreen = useMemo(
+    () =>
+      THREADS_TABS_ARRAY[selectedTab] === 'customerthread'
+        ? MobileSiftScreen.CUSTOMER_THREADS
+        : MobileSiftScreen.ISSUE_THREADS,
+
+    [selectedTab]
+  );
+
   const handleSearchModalPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
@@ -76,8 +86,10 @@ export const ThreadsScreen: React.FC<
           }}
           onSearchClick={handleSearchModalPress}
           onFilterClick={!isDistributor && showFilter}
+          filterScreen={filterScreen}
         />
         <ThreadsView
+          filterScreen={filterScreen}
           selectedTab={selectedTab}
           setSelectedTab={setSelectedTab}
         />
@@ -85,6 +97,7 @@ export const ThreadsScreen: React.FC<
       <ThreadsModalGroup
         ref={ref}
         selectedTab={THREADS_TABS_ARRAY[selectedTab]}
+        filterScreen={filterScreen}
       />
     </>
   );

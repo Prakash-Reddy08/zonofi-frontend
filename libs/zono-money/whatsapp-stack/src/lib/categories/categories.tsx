@@ -25,6 +25,18 @@ export const Categories: React.FC<CategoriesProps> = ({
       className={`categories${showCategory ? '-visible' : ''}`}
       // style={categoryStyle}
     >
+      <div
+        className={`categories${showCategory ? '-visible-' : '-'}item ${
+          selectedCategories?.length === 0
+            ? `categories${showCategory ? '-visible-' : '-'}item-selected`
+            : ''
+        }`}
+        onClick={() => {
+          setSelectedCategories([]);
+        }}
+      >
+        <span className="font-primary">All</span>
+      </div>
       {categories?.map((item, index) => {
         const isSelected = selectedCategories?.find(
           (i) => item?.categoryId === i?.categoryId

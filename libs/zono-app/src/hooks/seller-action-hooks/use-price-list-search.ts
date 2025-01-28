@@ -5,14 +5,12 @@ import {
   clearProductId,
   dispatch,
   getAppliedFilters,
-  getCategoriesList,
   getCurrentChannel,
   getPriceListSearchData,
   getSavedProductIds,
   getSearchKey,
   getWorkspaceId,
   store,
-  updateCategoriesChipList,
   updateProductId,
   useAppSelector,
   useGetLoggedInUserType,
@@ -32,7 +30,6 @@ export const usePriceListSearch = () => {
   const priceListSearchData = useAppSelector(getPriceListSearchData);
   const searchKey = useAppSelector(getSearchKey) ?? '';
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const categoryList = useAppSelector(getCategoriesList);
   const savedProductIds = useAppSelector(getSavedProductIds);
   const workspaceId = useAppSelector(getWorkspaceId);
   const loggedInUser = useGetLoggedInUserType();
@@ -124,7 +121,6 @@ export const usePriceListSearch = () => {
       });
 
       if (allCategories.length === 1) allCategories = [];
-      dispatch(updateCategoriesChipList(allCategories));
     }
   }, [productsResponse]);
 
