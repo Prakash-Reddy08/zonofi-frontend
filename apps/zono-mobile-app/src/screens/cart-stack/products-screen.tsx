@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import {
-  ChipFilter,
   FilterSelectionItemOptions,
   ProductsModalGroup,
   ProductsModalRef,
@@ -18,7 +17,6 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
-  AppliedFilters,
   ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
@@ -28,8 +26,6 @@ import {
   getSelectedPrincipalAccount,
   getIsDistributorFlow,
   MobileSiftScreen,
-  TreeFilterKeys,
-  ListFilterKeys,
   getTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
@@ -82,34 +78,6 @@ export const ProductsScreen: React.FC<
   const handlePresentSearchWithImagePress = React.useCallback(() => {
     ref.current?.showImageSearchModal();
   }, []);
-
-  const CategoryComponent = () => {
-    return (
-      <ChipFilter
-        screen={MobileSiftScreen.PRODUCTS}
-        filterKey={TreeFilterKeys.Categories}
-      />
-    );
-  };
-
-  const SchemeChipFilter = () => {
-    return (
-      <ChipFilter
-        screen={MobileSiftScreen.SCHEMES}
-        filterKey={ListFilterKeys.SchemeStatus}
-      />
-    );
-  };
-
-  const appliedFilterComponent = () => {
-    return (
-      <AppliedFilters
-        openFilters={() => {
-          handlePresentModalPress();
-        }}
-      />
-    );
-  };
 
   const renderScene = SceneMap({
     first: FirstRoute,

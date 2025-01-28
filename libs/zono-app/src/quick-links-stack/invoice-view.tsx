@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { DateRangeInString } from '../types';
 import { usePagination } from '../helpers';
 import {
   Invoice,
@@ -21,7 +20,7 @@ import { isEmpty } from 'lodash';
 import { colors, globalStyles } from '../styles';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
-import { ChipFilter, EmptyStateView, ListShimmerLoader } from '../common';
+import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 import { useFocusEffect } from '@react-navigation/native';
