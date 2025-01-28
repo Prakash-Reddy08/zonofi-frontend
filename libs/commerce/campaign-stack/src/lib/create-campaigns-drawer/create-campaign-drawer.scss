@@ -234,7 +234,6 @@
       max-width: 32.5%;
       .campaign-template-list-item {
         border-radius: 12px;
-        box-shadow: 1px 1px 1px 0px rgba(0, 0, 0, 0.16);
         background: #fff;
         margin-bottom: 16px;
         height: max-content;
@@ -242,7 +241,7 @@
         white-space: pre-wrap;
         cursor: pointer;
         transition: outline 0.2s ease;
-        border: 1px solid #BFBFBF;
+        border: 1.5px solid #BFBFBF;
         .campaign-template-list-item-header-content {
           display: flex;
           justify-content: space-between;
@@ -329,7 +328,7 @@
         }
       }
       .campaign-template-list-item:hover {
-        border: 1px solid #32A7E8;
+        border: 1.5px solid #32A7E8;
       }
     }
   }
