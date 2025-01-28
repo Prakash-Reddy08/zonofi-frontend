@@ -1,0 +1,123 @@
+.link-whatsapp-account-drawer {
+  display: flex;
+  flex-direction: column;
+  background-color: rgba(236, 240, 245, 1);
+  height: 100%;
+  border-left: 1px solid rgba(140, 140, 140, 1);
+}
+
+.link-whatsapp-account-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  width: auto;
+  background-color: white;
+  padding: 12px 16px 12px 16px;
+  align-items: center;
+  border-bottom: 1px solid rgba(217, 217, 217, 1);
+
+  &-name {
+    font-size: 16px;
+    line-height: 22px;
+  }
+}
+
+.link-whatsapp-account-drawer-body {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 16px;
+  background-color: white;
+  margin-top: 12px;
+  margin-right: 16px;
+  margin-left: 16px;
+  border-radius: 16px;
+}
+
+.whatsapp-connect {
+  padding: 1.5rem;
+  max-width: 36rem;
+  margin: 0 auto;
+  background-color: white;
+  border-radius: 0.5rem;
+
+  &__container {
+    position: relative;
+  }
+
+  &__step {
+    margin-bottom: 1.5rem;
+    position: relative;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__connector {
+    position: absolute;
+    left: 1rem;
+    width: 1px;
+    background-color: #d1d5db;
+    top: calc(2rem + 4px);
+    height: calc(100% - 1rem);
+    transform: translateX(-50%);
+  }
+
+  &__content {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  &__number {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    border: 2px dotted #d1d5db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: white;
+    position: relative;
+    z-index: 10;
+
+    span {
+      color: #6b7280;
+      font-size: 0.875rem;
+    }
+  }
+
+  &__details {
+    flex: 1;
+  }
+
+  &__title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #111827;
+    margin-bottom: 0.25rem;
+  }
+
+  &__subtitle {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-bottom: 0.5rem;
+  }
+
+  &__substeps {
+    list-style-type: decimal;
+    margin-left: 1.25rem;
+    font-size: 0.875rem;
+    color: #4b5563;
+
+    li {
+      padding-left: 0.25rem;
+      margin-top: 0.5rem;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+  }
+}
