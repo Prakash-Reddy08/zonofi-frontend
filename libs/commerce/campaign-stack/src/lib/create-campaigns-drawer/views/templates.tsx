@@ -80,7 +80,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                     )}
                   </div>
                 </div>
-                <div
+                {/* <div
                   className="campaign-mobile-preview-hr-line"
                   style={globalStyles.mT12}
                 />
@@ -94,8 +94,8 @@ export const Templates: React.FC<TemplatesProps> = ({
                 >
                   <img src={SHARED_SVGS.ArrowLeftIcon} />
                   <span style={{ ...globalStyles.mL3 }}>Know More</span>
-                </div>
-                <div className="campaign-mobile-preview-hr-line" />
+                </div> */}
+                {/* <div className="campaign-mobile-preview-hr-line" />
                 <div
                   className="campaign-mobile-preview-bottom-button"
                   style={{
@@ -106,7 +106,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                 >
                   <img src={SHARED_SVGS.ArrowLeftIcon} />
                   <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>
