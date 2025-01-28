@@ -9,21 +9,18 @@ import {
 export const useFetchCampaignDetails = (campaignId: string) => {
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  // API Query Hook
+
   const [fetchCampaignById, campaignByIdResponse] =
     useLazyGetCampaignDetailsQuery();
 
-  const fetchCampaignByIdApiCall = () => {
-    fetchCampaignById({
-      workspaceId,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      campaignId,
-    });
-  };
-
   useEffect(() => {
     if (campaignId) {
-      fetchCampaignByIdApiCall();
+      fetchCampaignById({
+        workspaceId,
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+        campaignId,
+      });
     }
   }, [campaignId]);
 

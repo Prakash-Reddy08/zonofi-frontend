@@ -8,6 +8,7 @@ import {
   dispatch,
   showToast,
 } from '@zonofi/seller-rtk-store';
+
 const imagePickerConfig = {
   cropping: true,
   freeStyleCropEnabled: true,
@@ -17,35 +18,33 @@ const imagePickerConfig = {
 
 export const useUploadCampaignImage = (campaignDetails?: CampaignDetails) => {
   const { source = '' } = campaignDetails ?? {};
-
   const [mediaFile, setMediaFile] = useState<{
     path: string;
     type: string;
   } | null>(null);
 
   useEffect(() => {
-    setMediaFile(source ? { path: String(source), type: 'image/jpg' } : null);
+    if (source) {
+      setMediaFile({ path: source, type: 'image/jpg' });
+    }
   }, [source]);
 
   const onUploadImagePress = () => {
     Keyboard.dismiss();
-    try {
-      ImagePicker.openPicker(imagePickerConfig as Options).then((media) => {
-        setMediaFile({
-          path: media.path,
-          type: media.mime,
-        });
+    ImagePicker.openPicker(imagePickerConfig as Options)
+      .then((media) => {
+        setMediaFile({ path: media.path, type: media.mime });
+      })
+      .catch(() => {
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: Strings.SOMETHING_WENT_WRONG,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
       });
-    } catch (error) {
-      dispatch(
-        showToast({
-          type: ErrorVariants.DANGER,
-          message: Strings.SOMETHING_WENT_WRONG,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
   };
 
   return { mediaFile, setMediaFile, onUploadImagePress };

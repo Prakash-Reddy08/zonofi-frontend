@@ -21,11 +21,15 @@ export const useCTWAState = (campaignDetails?: CampaignDetails) => {
   });
 
   useEffect(() => {
-    if (adId && postId) {
+    if (
+      adId &&
+      postId &&
+      (adId !== ctwaInfo.adId || postId !== ctwaInfo.postId)
+    ) {
       setCtwaInfo({ adId, postId });
       setIsEnabled(true);
     }
-  }, [adId, postId]);
+  }, [adId, postId, ctwaInfo]);
 
   const ctwaInputs = useMemo(
     () => [
@@ -45,9 +49,7 @@ export const useCTWAState = (campaignDetails?: CampaignDetails) => {
     []
   );
 
-  const onCTWASwitch = () => {
-    setIsEnabled((prev) => !prev);
-  };
+  const onCTWASwitch = () => setIsEnabled((prev) => !prev);
 
   return {
     ctwaInfo,

@@ -8,28 +8,30 @@ import {
 import { TemplateComponentTypeEnum } from '../../helper';
 
 export const useTemplateBody = (campaignDetails?: CampaignDetails) => {
-  const { template = '' } = campaignDetails ?? {};
+  const template = campaignDetails?.template;
   const templateState = useAppSelector(getTemplateData);
   const [templateBodyPart, setTemplateBodyPart] = useState<TemplateComponent>();
 
   useEffect(() => {
+    let bodyPart;
+
     if (template) {
       try {
-        const parsedTemplate = JSON.parse(String(template));
-        const bodyPart = parsedTemplate?.components.find(
+        const parsedTemplate = JSON.parse(template);
+        bodyPart = parsedTemplate.components.find(
           (item: { type: TemplateComponentTypeEnum }) =>
             item.type === TemplateComponentTypeEnum.body
         );
-        setTemplateBodyPart(bodyPart);
       } catch (error) {
         console.error('Error parsing template:', error);
       }
     } else {
-      const bodyPart = templateState?.components.find(
+      bodyPart = templateState?.components.find(
         (item) => item.type === TemplateComponentTypeEnum.body
       );
-      setTemplateBodyPart(bodyPart);
     }
+
+    setTemplateBodyPart(bodyPart);
   }, [template, templateState]);
 
   return { templateBodyPart };

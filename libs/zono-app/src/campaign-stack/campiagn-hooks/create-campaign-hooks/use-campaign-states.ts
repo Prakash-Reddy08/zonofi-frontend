@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Keyboard } from 'react-native';
 import { TemplateTypeEnum, highlightedMessageOptions } from '../../helper';
 import {
@@ -10,17 +10,11 @@ import {
 export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
   const { campaignName = '', productView = '' } = campaignDetails ?? {};
 
-  const [states, setStates] = useState<{
-    highlightedOptionsModal: boolean;
-    selectedHighlightedKey: string;
-    customMessageModal: boolean;
-    campaignName: string;
-    isKeyboardShow: boolean;
-  }>({
+  const [states, setStates] = useState({
     highlightedOptionsModal: false,
     selectedHighlightedKey: '',
     customMessageModal: false,
-    campaignName: '',
+    campaignName: campaignName,
     isKeyboardShow: false,
   });
 
@@ -29,13 +23,13 @@ export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
   );
 
   useEffect(() => {
-    if (campaignName) {
+    if (campaignName && campaignName !== states.campaignName) {
       setStates((prevState) => ({
         ...prevState,
-        campaignName: campaignName,
+        campaignName,
       }));
     }
-  }, [campaignName]);
+  }, [campaignName, states.campaignName]);
 
   useEffect(() => {
     if (productView) {
@@ -43,6 +37,7 @@ export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
         productView === 'GALLERY'
           ? TemplateTypeEnum.CAROUSAL
           : TemplateTypeEnum.ONE_FORM;
+
       dispatch(updateTemplateCampaignType(templateType));
     }
   }, [productView]);
@@ -60,12 +55,13 @@ export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
 
     const keyboardDidHideListener = Keyboard.addListener(
       'keyboardDidHide',
-      () =>
+      () => {
         setStates((prevState) => ({
           ...prevState,
           customMessageModal: false,
           isKeyboardShow: false,
-        }))
+        }));
+      }
     );
 
     return () => {
@@ -74,7 +70,7 @@ export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
     };
   }, []);
 
-  const onHighlightedMessagePress = (key: string) => {
+  const onHighlightedMessagePress = useCallback((key: string) => {
     Keyboard.dismiss();
     setStates((prevState) => ({
       ...prevState,
@@ -82,14 +78,14 @@ export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
       selectedHighlightedKey: key,
       customMessageModal: false,
     }));
-  };
+  }, []);
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setStates((prevState) => ({
       ...prevState,
       highlightedOptionsModal: false,
     }));
-  };
+  }, []);
 
   return {
     states,

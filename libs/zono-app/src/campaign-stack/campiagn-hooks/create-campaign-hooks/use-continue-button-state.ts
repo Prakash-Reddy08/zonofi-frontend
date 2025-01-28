@@ -28,21 +28,22 @@ export const useContinueButtonState = ({
     const hasEmptyCtwaInfo = isCTWAEnabled
       ? isEmpty(ctwaInfo.adId) || isEmpty(ctwaInfo.postId)
       : false;
-    const shouldCheckMediafile = templateType === TemplateTypeEnum.ONE_FORM;
+    const shouldCheckMediaFile = templateType === TemplateTypeEnum.ONE_FORM;
 
     return (
       !campaignName ||
-      (shouldCheckMediafile && !mediaFile) ||
+      (shouldCheckMediaFile && !mediaFile) ||
       hasEmptyBodyPartValues ||
       hasEmptyCtwaInfo ||
       campaignName.length < 3
     );
   }, [
+    bodyPartKeysData,
+    isCTWAEnabled,
+    ctwaInfo.adId,
+    ctwaInfo.postId,
+    templateType,
     campaignName,
     mediaFile,
-    bodyPartKeysData,
-    ctwaInfo,
-    isCTWAEnabled,
-    templateType,
   ]);
 };
