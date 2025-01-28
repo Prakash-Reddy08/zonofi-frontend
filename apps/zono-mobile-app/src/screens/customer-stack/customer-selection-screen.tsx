@@ -2,6 +2,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  CustomerData,
   ListFilterKeys,
   MobileSiftScreen,
   dispatch,
@@ -56,7 +57,7 @@ export const CustomerSelectionScreen: React.FC<
     useLazyGetCustomerListQuery();
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
 
-  const [DATA, setDATA] = useState([]);
+  const [DATA, setDATA] = useState<CustomerData[]>([]);
 
   const pageSize = 20;
   const navigationScreen = ZONOAPPROUTES.LEDGER_SCREEN;
@@ -218,7 +219,9 @@ export const CustomerSelectionScreen: React.FC<
       <TopHeader
         headerText="Customers"
         onGoBack={goBackHandler}
-        subHeaderText={`${DATA.length || 0} ${'Customers'}`}
+        subHeaderText={`${
+          fetchCustomersResponse.data?.totalCount || 0
+        } ${'Customers'}`}
         onSearchClick={onSearchModalPress}
         onFilterClick={showFilter}
         filterScreen={MobileSiftScreen.CUSTOMERS}

@@ -16,12 +16,12 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { InviteUserType } from '../types';
 
-interface OrdersSearchViewProps {
+interface CustomersSearchViewProps {
   onClose: () => void;
   navigationScreen?: string;
 }
 
-export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
+export const CustomersSearchView: React.FC<CustomersSearchViewProps> = ({
   onClose,
   navigationScreen,
 }) => {
