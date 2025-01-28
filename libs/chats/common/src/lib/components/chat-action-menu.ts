@@ -26,7 +26,8 @@ export type ChatActions =
   | 'campaign'
   | 'priceList'
   | 'dispatch'
-  | 'collectPayment';
+  | 'collectPayment'
+  | 'sendDispatch';
 
 interface ChatActionOptions {
   title: string;
@@ -134,6 +135,15 @@ export const useGetChatActions = (
       eventType: TrackEventType.UPLOAD_INVOICE,
       disabled: isMember,
     },
+    sendDispatch: {
+      title: 'Send Dispatch Note',
+      icon: 'Prices',
+      onPress: () => actionPress(ChatActionType.SEND_DISPATCH_NOTES),
+      color: colors.lavender,
+      disabled: isMember,
+      hideInMobile: true,
+      hideInWeb: false,
+    },
     priceList: {
       title: 'Send Price List',
       icon: 'Prices',
@@ -225,7 +235,13 @@ export const useGetChatActions = (
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>
-        ['scheme', 'template', 'campaign', 'priceList'].includes(k)
+        [
+          'scheme',
+          'template',
+          'campaign',
+          'priceList',
+          'sendDispatch',
+        ].includes(k)
       )
       .map(([, v]) => v);
     return isWeb()
@@ -233,7 +249,9 @@ export const useGetChatActions = (
       : [...MEDIA_ACTIONS, ...reqActions];
   } else if (isIssue) {
     const reqIssueAction = Object.entries(CHAT_ACTION_BUTTONS)
-      .filter(([k]) => ['invoice', 'ledger', 'paymentRequest'].includes(k))
+      .filter(([k]) =>
+        ['invoice', 'ledger', 'paymentRequest', 'sendDispatch'].includes(k)
+      )
       .map(([, v]) => v);
     return isWeb()
       ? [...reqIssueAction, ...MEDIA_ACTIONS]

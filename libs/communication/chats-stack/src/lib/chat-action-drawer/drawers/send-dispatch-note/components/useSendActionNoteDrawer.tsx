@@ -1,0 +1,249 @@
+import React, { useEffect, useState } from 'react';
+
+import {
+  ColumnConfig,
+  DispatchList,
+  getCurrentChannel,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetDispatchNoteListQuery,
+  usePublishToBotMutation,
+} from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { CheckboxNavigate, SHARED_SVGS } from '@zonofi/shared';
+import { GetStatus, GetString } from '@zonofi/zo-components';
+import moment from 'moment';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { SVGS } from '@zonofi/commerce-design-system';
+import uuid from 'react-native-uuid';
+
+interface PropsSendAction {
+  id: string;
+}
+
+export const useSendActionNoteDrawer = () => {
+  const [selectedOptions, setSelectedOptions] = useState<PropsSendAction[]>([]);
+  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState<string>('DESC');
+  const DispatchNoteConfig: Record<any, ColumnConfig> = {
+    awbLrDocketNo: {
+      name: 'AWB/LR/Docket No.',
+      isCheckboxField: true,
+      isComponent: true,
+    },
+    date: {
+      name: 'Date',
+      sortField: 'dispatchDate',
+    },
+    transporter: {
+      name: 'Transporter',
+    },
+    status: {
+      name: 'Status',
+    },
+    phone: {
+      name: 'Phone Number',
+      field: 'component',
+    },
+    customer: {
+      name: 'Customer',
+      field: 'component',
+    },
+    deliveryDate: {
+      name: 'Delivery Date',
+      field: 'component',
+      sortField: 'deliveryDate',
+    },
+    boxsWeight: {
+      name: 'Boxes/Weight',
+    },
+  };
+
+  const [fetchDispatchList, fetchDispatchListResponse] =
+    useLazyGetDispatchNoteListQuery();
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [dispatchNoteData, setDispatchNoteData] = useState<DispatchList[]>([]);
+  const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+  useEffect(() => {
+    console.log('fetchDispachDeasdf');
+    fetchDispatchList({
+      workspaceId: workspaceId || '',
+      body: {
+        //   page: pageNo,
+        //   pageSize: pageSize,
+        //   sortBy: sortBy,
+        customerId: [currentChannel?.customerId] || [],
+        //   status:
+        //     getSelectedFilterValue(ListInputItemOptions.dispatchStatus)[0] ?? '',
+        //   sortDirection: sortDirection,
+        //   startDate: !isEmpty(selectedDateFilters)
+        //     ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
+        //     : '',
+        //   endDate: !isEmpty(selectedDateFilters)
+        //     ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
+        //     : '',
+      },
+    });
+  }, []);
+  const getColor = (status: string) => {
+    if (status === 'DELIVERED') {
+      return {
+        bgColor: '#64e6ba1a',
+        fontColor: '#00c17f',
+      };
+    }
+
+    return { bgColor: '#4481b41a', fontColor: '#4481b4' };
+  };
+
+  const sendInvoiceAction = () => {
+    const formData = new FormData();
+    formData.append(
+      'activity',
+      JSON.stringify({
+        type: 'send',
+        intent: 'dispatch',
+        conversation: { id: uuid.v4() },
+        channelId: currentChannel?.id,
+        inviteId: currentChannel?.customerId,
+        workspaceId: workspaceId,
+        text: 'Delivery Challan',
+        dispatchId: selectedOptions[0]?.id,
+      })
+    );
+    !postBotMessageAPIResponse?.isLoading &&
+      postBotMessage({
+        body: { formData, sellerWorkspaceId: workspaceId },
+      });
+  };
+
+  const getColumnData = () => {
+    return dispatchNoteData.map((item) => ({
+      awbLrDocketNo: (
+        <CheckboxNavigate
+          title={item?.dispatchDocNumber && item?.dispatchDocNumber}
+          textOverflowLimit={25}
+          image={
+            <TouchableOpacity
+              onPress={() => {
+                selectedOptions?.some((obj) => obj.id === item?.id)
+                  ? setSelectedOptions(
+                      selectedOptions.filter((x) => x.id !== item?.id)
+                    )
+                  : selectedOptions.length <= 0 &&
+                    setSelectedOptions([
+                      ...selectedOptions,
+                      {
+                        id: item?.id,
+                      },
+                    ]);
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <img
+                src={
+                  selectedOptions.some((obj) => obj.id === item.id)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck
+                }
+                alt="Check icon"
+              />
+            </TouchableOpacity>
+          }
+          isHyperLink={true}
+          navigate={() => {
+            // handleNavigate(item?.id);
+          }}
+        />
+      ),
+      // {
+      //   title: <GetString text={item.dispatchDocNumber} fontColor="#2C9AD9" />,
+      //   isHyperLink: true,
+      //   navigate: () => {
+      //     // onOpenDrawer(item.id);
+      //   },
+      // },
+      date: (
+        <GetString
+          text={moment(item.dispatchDate).format('DD/MM/YYYY')}
+          fontColor="#414854"
+        />
+      ),
+      transporter: <GetString text={item.transporterName || '-'} />,
+      status: (
+        <GetStatus
+          text={item.status}
+          bgColor={getColor(item.status.toLocaleUpperCase()).bgColor}
+          fontColor={getColor(item.status.toLocaleUpperCase()).fontColor}
+        />
+      ),
+      phone: <GetString text={item.driverPhone || '-'} />,
+      customer: <GetString text={item.customerName || '-'} showAvatar={true} />,
+      deliveryDate: (
+        <GetString
+          text={
+            item.deliveryDate
+              ? moment(item.deliveryDate).format('DD/MM/YYYY')
+              : '-'
+          }
+        />
+      ),
+      boxsWeight: (
+        <GetString text={`${item.numOfBoxes} & ${item.totalWeightINKg}Kg`} />
+      ),
+      download: item.docs !== null && (
+        <div className="create-dispatch-download-icon">
+          <img
+            alt="download-icon"
+            src={SHARED_SVGS.DownloadBlue}
+            style={{ cursor: 'pointer' }}
+            onClick={() => {}}
+          />
+        </div>
+      ),
+    }));
+  };
+  const checkboxData = {
+    checkboxIcon:
+      selectedOptions?.length > 0
+        ? selectedOptions?.length === dispatchNoteData?.length
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.NeutralCheckboxNew
+        : SHARED_SVGS.CheckBoxDefault,
+    handleCheckboxClick: () => {
+      if (selectedOptions?.length !== 0) {
+        setSelectedOptions([]);
+      } else {
+        const formattedData = dispatchNoteData.map((note) => ({
+          id: note.id,
+        }));
+        setSelectedOptions(formattedData);
+      }
+    },
+  };
+  const columns = useReactTableCell(
+    DispatchNoteConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SHARED_SVGS.SortIcon
+  );
+
+  useEffect(() => {
+    if (fetchDispatchListResponse.isSuccess) {
+      setDispatchNoteData(fetchDispatchListResponse.data.dispatchList);
+    }
+  }, [fetchDispatchListResponse]);
+  return {
+    dispatchNoteData,
+    columns,
+    getColumnData,
+    selectedOptions,
+    sendInvoiceAction,
+    fetchDispatchListResponse,
+  };
+};
