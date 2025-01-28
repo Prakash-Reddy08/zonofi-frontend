@@ -61,16 +61,14 @@ export type PriceProductListColumnKey =
   | 'marginPriceInput'
   | 'sellingPriceInput';
 
-  export type PriceProductList2ColumnKey =
+export type PriceProductList2ColumnKey =
   | 'sNo'
   | 'skuCode'
   | 'productTitle'
   | 'status'
   | 'categories'
   | 'sellingPrice'
-  | 'marginPrice'
-
-  
+  | 'marginPrice';
 
 export type ZoeyPendingInvoiceColumnKey =
   | 'invoice'
@@ -779,7 +777,8 @@ export type CustomerPaymentsColumnKey =
   | 'paymentId'
   | 'typeOfPayment'
   | 'amount'
-  | 'status';
+  | 'status'
+  | 'docType';
 
 export type SchedulerColumnKey =
   | 'scheduleName'
@@ -1128,7 +1127,8 @@ export type CustomerInvoiceColumnKey =
   | 'paymentId'
   | 'action'
   | 'orderNumber'
-  | 'coNumber';
+  | 'coNumber'
+  | 'docType';
 
 export type PrincipalInvoiceColumnKey =
   | CustomerInvoiceColumnKey

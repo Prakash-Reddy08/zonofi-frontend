@@ -199,11 +199,13 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 }}
                 onClickPublish={async (publishedNow: boolean) => {
                   await onClickPublish(publishedNow);
-                  onCloseActionDrawer();
-                  setActionType &&
-                    setActionType(CampaignActionType?.TEMPLATE_VIEW);
-                  dispatch(updateSearchActive(false));
-                  dispatch(updateSearchKey(''));
+                  if (currentStep === 'Preview') {
+                    onCloseActionDrawer();
+                    setActionType &&
+                      setActionType(CampaignActionType?.TEMPLATE_VIEW);
+                    dispatch(updateSearchActive(false));
+                    dispatch(updateSearchKey(''));
+                  }
                 }}
                 onChange={onChange}
               />
@@ -347,7 +349,6 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         campaignData={campaignData}
         setActionType={setActionType}
         parsedCustomerData={parsedCustomerData}
-        onChangeCampaign={onChange}
       />
     </>
   );
