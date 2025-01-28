@@ -1,19 +1,22 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import { isEmpty } from 'lodash';
 import { colors, globalStyles } from '../../styles';
 import { CampaignEmptyView } from './campaign-empty-view';
 import LinearGradient from 'react-native-linear-gradient';
-import { ProductVariants } from '@zonofi/seller-rtk-store';
+import {
+  ListFilterKeys,
+  MobileSiftScreen,
+  ProductVariants,
+  useAppSelector,
+  getMobileFilterByScreen,
+} from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { ProductsInfoCard } from '../../quick-links-stack';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { AddCampaignProductsModal } from './add-campaign-products-modal';
-import { ChipItem } from '../../types';
-import { ChipsFilterView } from '../../common';
+import { ChipFilter } from '../../smart-filter';
 
 interface CampaignProductsViewProps {
   productVariantsData: ProductVariants[];
@@ -22,10 +25,6 @@ interface CampaignProductsViewProps {
   isPaging?: boolean;
   productCount: number;
   handleEndReached: () => void;
-  productCategories: ChipItem[];
-  selectedCategoryIds: string[];
-  setSelectedCategoryIds: React.Dispatch<React.SetStateAction<string[]>>;
-  resetPageNo: () => void;
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
@@ -35,33 +34,21 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   isPaging = false,
   productCount = 0,
   handleEndReached,
-  productCategories = [],
-  setSelectedCategoryIds,
-  selectedCategoryIds,
-  resetPageNo,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [showSearch, setShowSearch] = useState<boolean>(false);
-  const addProductModalRef = useRef<BottomSheetModal>(null);
 
   const onSearchPress = () => setShowSearch(!showSearch);
-  const onAddPress = () => addProductModalRef.current?.present();
-
-  const handleChipPress = (item: ChipItem) => {
-    setSelectedCategoryIds(Array.isArray(item.id) ? item.id : [item.id]);
-    setShowSearch(false);
-    resetPageNo();
-  };
+  const productFilters = useAppSelector(
+    getMobileFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
+  );
 
   return (
     <View style={[globalStyles.flex1, globalStyles.pB50]}>
-      {productCategories?.length > 0 && (
-        <ChipsFilterView
-          selectedIds={selectedCategoryIds}
-          onPress={handleChipPress}
-          chipsList={productCategories}
-        />
-      )}
+      <ChipFilter
+        screen={MobileSiftScreen.CAMPAIGN_PRODUCTS}
+        filterKey={ListFilterKeys.CampaignProductCategories}
+      />
 
       <CommonSearchCard
         showSearch={showSearch}
@@ -72,7 +59,15 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
           Number(productCount) > 9 ? Strings.PRODUCTS : Strings.PRODUCT
         }`}
         parentStyle={{ marginHorizontal: 16, marginTop: 12, borderRadius: 12 }}
-        childStyle={{ paddingTop: productCategories?.length === 0 ? 16 : 10 }}
+        childStyle={{
+          paddingTop: isEmpty(
+            productFilters.filters.listFilter?.[
+              ListFilterKeys.CampaignProductCategories
+            ]
+          )
+            ? 16
+            : 10,
+        }}
       />
       {pageNo === 1 && isLoading ? (
         Array.from({ length: 6 }).map((_, index) => (
@@ -126,13 +121,13 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
           />
         </View>
       )}
-      <AddCampaignProductsModal
+      {/* <AddCampaignProductsModal
         ref={addProductModalRef}
         closeModal={() => addProductModalRef.current?.close()}
         onAddCampaignProuducts={(id) =>
           console.log('onAddProductCustomer----<>>', id)
         }
-      />
+      /> */}
     </View>
   );
 };

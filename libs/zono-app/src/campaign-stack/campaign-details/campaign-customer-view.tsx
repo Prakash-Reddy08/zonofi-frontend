@@ -10,6 +10,7 @@ import {
   MobileSiftScreen,
   showToast,
   useAppSelector,
+  getMobileFilterByScreen,
   getMobileAppliedFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
@@ -20,6 +21,7 @@ import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
 import { ChipFilter, getSelectedMobileFilterValues } from '../../smart-filter';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
+import { isEmpty } from 'lodash';
 
 interface CampaignCustomerViewInterface {
   campaignCustomerData: AllContactsData[];
@@ -80,6 +82,10 @@ const CampaignCustomerViewComponent: React.FC<
     ListFilterKeys.CampaignMetrics
   )[0];
 
+  const customerStatsFilter = useAppSelector(
+    getMobileFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
+  );
+
   return (
     <View style={[globalStyles.flex1]}>
       <ChipFilter
@@ -90,7 +96,11 @@ const CampaignCustomerViewComponent: React.FC<
         style={[
           globalStyles.mH16,
           globalStyles.flex1,
-          // customerStatsFilter.length === 0 && globalStyles.mT16,
+          isEmpty(
+            customerStatsFilter.filters.listFilter?.[
+              ListFilterKeys.CampaignMetrics
+            ]
+          ) && globalStyles.mT16,
         ]}
       >
         <CommonSearchCard

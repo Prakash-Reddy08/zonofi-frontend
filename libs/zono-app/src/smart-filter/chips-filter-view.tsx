@@ -110,8 +110,8 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
   }, [applied, filterInputs, filterKey]);
 
   const isShowChipFilters = React.useMemo(
-    () => hideUnselectedFilters && !isAnyAppliedFilterActive,
-    [hideUnselectedFilters, isAnyAppliedFilterActive]
+    () => !isAnyAppliedFilterActive,
+    [isAnyAppliedFilterActive]
   );
 
   const onPress = useCallback(

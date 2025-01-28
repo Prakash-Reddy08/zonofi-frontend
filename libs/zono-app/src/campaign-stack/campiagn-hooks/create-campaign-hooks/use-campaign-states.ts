@@ -1,11 +1,12 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Keyboard } from 'react-native';
-import { TemplateTypeEnum, highlightedMessageOptions } from '../../helper';
+import { highlightedMessageOptions } from '../../helper';
 import {
   CampaignDetails,
   dispatch,
   updateTemplateCampaignType,
 } from '@zonofi/seller-rtk-store';
+import { TemplateTypeEnum } from '../../../types';
 
 export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
   const { campaignName = '', productView = '' } = campaignDetails ?? {};

@@ -1,18 +1,24 @@
 import { useEffect, useState } from 'react';
 import {
+  InputItem,
+  ListFilterKeys,
+  MobileSiftScreen,
   ProductVariants,
   TrackEventType,
   dispatch,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  updateMobileFiltersByScreen,
   updateSelectedIds,
   useAppSelector,
   useGetCampaignProductsMutation,
+  getMobileAppliedFilterByScreen,
+  getMobileFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../helpers';
 import { isEmpty } from 'lodash';
-import { ChipItem } from '../../types';
+import { getSelectedMobileFilterIds } from '../../smart-filter';
 
 export const useCampaignProduct = (
   campaignId: string,
@@ -23,34 +29,45 @@ export const useCampaignProduct = (
   const searchKey = useAppSelector(getSearchKey);
 
   const [totalProducts, setTotalProducts] = useState<number>(0);
-  const [productCategories, setProductCategories] = useState<ChipItem[]>([]);
   const [productVariantsData, setProductVariantsData] = useState<
     ProductVariants[]
   >([]);
-  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([
-    '',
-  ]);
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
 
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
+  );
+  const productFilters = useAppSelector(
+    getMobileFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
+  );
+  const selectedCategoryIds = getSelectedMobileFilterIds(
+    appliedFilters,
+    ListFilterKeys.CampaignProductCategories
+  )[0];
+  
   useEffect(() => {
     resetPageNo();
   }, [searchKey]);
-
+  
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
       fetchCampaignProduct({
         campaignId,
-        workspaceId: workspaceId,
-        pageNo: pageNo,
+        workspaceId,
+        pageNo,
         pageSize: 20,
         sellerWorkspaceId:
           selectedPrincipal?.principalWorkspaceId || workspaceId,
         ...(searchKey ? { searchKey } : {}),
-        ...(!isEmpty(selectedCategoryIds?.[0])
-          ? { categoryCodes: selectedCategoryIds }
+        ...(!isEmpty(selectedCategoryIds)
+          ? {
+              categoryCodes: Array.isArray(selectedCategoryIds)
+                ? selectedCategoryIds
+                : [selectedCategoryIds],
+            }
           : {}),
       });
     }
@@ -83,7 +100,13 @@ export const useCampaignProduct = (
         }
       });
 
-      if (isEmpty(productCategories)) {
+      if (
+        isEmpty(
+          productFilters.filters.listFilter?.[
+            ListFilterKeys.CampaignProductCategories
+          ]
+        )
+      ) {
         const categoryChipItems = categoryCodes?.reduce((acc, filterItem) => {
           return [
             ...acc,
@@ -92,12 +115,29 @@ export const useCampaignProduct = (
               value: filterItem.categoryName,
               eventType:
                 `view_product_${filterItem.categoryName.toLowerCase()}` as TrackEventType,
+              selected: false,
             },
           ];
-        }, [] as ChipItem[]);
+        }, [] as InputItem[]);
 
-        const updatedFilter = [{ id: '', value: 'All' }, ...categoryChipItems];
-        setProductCategories(updatedFilter);
+        const updatedFilter = [
+          { id: '', value: 'All', selected: true, isDefault: true },
+          ...categoryChipItems,
+        ];
+
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
+            filter: {
+              listFilter: {
+                [ListFilterKeys.CampaignProductCategories]: {
+                  multiSelect: false,
+                  value: updatedFilter,
+                },
+              },
+            },
+          })
+        );
       }
     }
   }, [campaignProductsResponse, config]);
@@ -136,11 +176,8 @@ export const useCampaignProduct = (
     productVariantsData,
     pageNo,
     config,
-    productCategories,
     handleProductEndReached,
     productCount: totalProducts,
-    setSelectedCategoryIds,
     selectedCategoryIds,
-    resetProductPage: resetPageNo,
   };
 };

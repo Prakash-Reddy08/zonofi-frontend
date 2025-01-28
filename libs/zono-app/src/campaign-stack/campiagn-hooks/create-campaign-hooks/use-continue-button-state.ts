@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { isEmpty } from 'lodash';
-import { TemplateTypeEnum } from '../../helper';
 import {
   getTemplateCampaignType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { TemplateTypeEnum } from '../../../types';
 
 export const useContinueButtonState = ({
   campaignName,
