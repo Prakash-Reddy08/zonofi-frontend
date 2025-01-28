@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import {
-  AppliedFiltersView,
+  AppliedFilters,
   FilterSelectionItemOptions,
   getSelectedFilterIds,
   QuickLinksStackNavProps,
@@ -224,7 +224,7 @@ export const OrdersScreen: React.FC<
           }
           filterScreen={MobileSiftScreen.ORDERS}
         />
-        <AppliedFiltersView
+        <AppliedFilters
           screen={MobileSiftScreen.ORDERS}
           openFilters={handleAppliedFilterPress}
         />

@@ -18,7 +18,7 @@ import {
   BottomNavigationStackNavProps,
   SmartFilterRef,
   SmartFilter,
-  AppliedFiltersView,
+  AppliedFilters,
   FilterSelectionItemOptions,
 } from '@zonofi/zono-app';
 import moment from 'moment';
@@ -169,7 +169,7 @@ export const PromotionsListScreen: React.FC<
 
   const appliedFilterComponent = () => {
     return (
-      <AppliedFiltersView
+      <AppliedFilters
         screen={MobileSiftScreen.CAMPAIGNS}
         openFilters={openAppliedFilter}
       />
