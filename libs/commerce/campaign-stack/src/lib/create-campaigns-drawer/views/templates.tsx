@@ -5,19 +5,19 @@ import {
   getWorkspace,
   useAppSelector,
   CampaignActionType,
-  CampaignTemplate
+  CampaignTemplate,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import {
   globalStyles,
   SHARED_SVGS,
   TableSkeleton,
+  TexWithTruncate,
   ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import { processProductText, processText } from './mobile-preview';
 import { ChatSVGS } from '@zonofi/chats-common';
-
 
 interface TemplatesProps {
   setSelectedTemplate_?: React.Dispatch<CampaignTemplate>;
@@ -41,19 +41,25 @@ export const Templates: React.FC<TemplatesProps> = ({
     return template?.productView === 'LIST' ? (
       <div
         className="campaign-template-list-item"
+        style={{ backgroundImage: `url(${ChatSVGS.ChatBackground})` }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
-          goBack && goBack()
+          goBack && goBack();
         }}
       >
-        <GetString
-          text={template?.campaignTitle}
-          fontStyle="bold"
-          fontSize="12px"
-          style={{
-            ...globalStyles.mB8,
-          }}
-        />
+        <div className="campaign-template-list-item-header-content">
+          <TexWithTruncate
+            title={template?.campaignTitle}
+            fontStyle={'semibold'}
+            color="#fff"
+            fontSize={12}
+            truncateValue={36}
+          />
+          <div className="campaign-template-list-item-header-content-button-oneframe">
+            <GetString text={'One Frame'} fontSize="10px" fontColor="#fff" />
+          </div>
+        </div>
+
         <div className="campaign-template-list-item-card">
           <div className="campaign-template-list-item-normal">
             <div>
@@ -74,11 +80,11 @@ export const Templates: React.FC<TemplatesProps> = ({
                     )}
                   </div>
                 </div>
-                {/* <div
+                <div
                   className="campaign-mobile-preview-hr-line"
                   style={globalStyles.mT12}
-                /> */}
-                {/* <div
+                />
+                <div
                   className="campaign-mobile-preview-bottom-button"
                   style={{
                     ...theme.fontConfig.semiBold,
@@ -100,7 +106,7 @@ export const Templates: React.FC<TemplatesProps> = ({
                 >
                   <img src={SHARED_SVGS.ArrowLeftIcon} />
                   <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
-                </div> */}
+                </div>
               </div>
             </div>
           </div>
@@ -109,19 +115,25 @@ export const Templates: React.FC<TemplatesProps> = ({
     ) : (
       <div
         className="campaign-template-list-item"
+        style={{ backgroundImage: `url(${ChatSVGS.ChatBackground})` }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
           goBack && goBack();
         }}
       >
-        <GetString
-          text={template?.campaignTitle}
-          fontStyle="bold"
-          fontSize="12px"
-          style={{
-            ...globalStyles.mB8,
-          }}
-        />
+        <div className="campaign-template-list-item-header-content">
+          <TexWithTruncate
+            title={template?.campaignTitle}
+            fontStyle={'semibold'}
+            color="#fff"
+            fontSize={12}
+            truncateValue={36}
+          />
+          <div className="campaign-template-list-item-header-content-button-carousel">
+            <GetString text={'Carousel'} fontSize="10px" fontColor="#fff" />
+          </div>
+        </div>
+
         <div className="campaign-template-list-item-carousel">
           <div className="campaign-template-list-item-header">
             <div>
@@ -137,10 +149,7 @@ export const Templates: React.FC<TemplatesProps> = ({
           <div className="campaign-template-list-item-product-list">
             {template.productList?.map((product) => (
               <div className="campaign-template-list-item-product">
-                <img
-                  src={SHARED_SVGS.ProductDefaultTemplate}
-                  alt=""
-                />
+                <img src={SHARED_SVGS.ProductDefaultTemplate} alt="" />
                 <div className="campaign-template-list-item-product-content">
                   <div>
                     {processProductText(
@@ -188,10 +197,7 @@ export const Templates: React.FC<TemplatesProps> = ({
   };
   const columnLength = templateData?.length / 3;
   return (
-    <div
-      className="campaign-template"
-      // style={{ backgroundImage: `url(${ChatSVGS.ChatBackground})` }}
-    >
+    <div className="campaign-template">
       <TemplateHeader
         setSelectedTemplate={setSelectedTemplate}
         selectedTemplate={selectedTemplate}
