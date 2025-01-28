@@ -11,7 +11,7 @@ import { SuccessScreen } from './SuccessScreen';
 import { OnboardingSuccessModalCotent } from './SuccessModal';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import './style.scss';
-import { WhatsappAddWabaAccountDrawer } from '@zonofi/commerce-sales-settings-stack';
+import { LinkToWhatsAppAccountDrawer, WhatsappAddWabaAccountDrawer } from '@zonofi/commerce-sales-settings-stack';
 
 interface Props {}
 
@@ -143,7 +143,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         }}
         modalContent={<OnboardingSuccessModalCotent onPress={onClose} />}
       />
-      <WhatsappAddWabaAccountDrawer
+      {/* <WhatsappAddWabaAccountDrawer
         disabled={disabled}
         handleConnect={handleConnectWabaAccount}
         handleCreate={handleCreateProject}
@@ -152,9 +152,14 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         isLoading={isLoading}
         isOpen={isAddWabaDrawerOpen}
         onClose={handleDrawerOpen}
+
         options={options}
         value={value}
         width="56%"
+      /> */}
+      <LinkToWhatsAppAccountDrawer 
+        isOpen={isAddWabaDrawerOpen}
+        onClose={handleDrawerOpen}
       />
       {/* <Toast
         open={isToastOpen}

@@ -206,6 +206,9 @@ import SearchEnter from './svgs/search-enter.svg';
 import DrawerClose from './svgs/drawerClose.svg';
 import Eye from './svgs/Eye.svg';
 import Hide from './svgs/Hide.svg';
+import Union from './svgs/union.svg';
+import Resend from './svgs/resend.svg';
+import QR_Holder from './svgs/frame.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -236,6 +239,9 @@ export const Z_SVGS = {
   Logout: Logout,
   User: User,
   Phone: Phone,
+  Union: Union,
+  Resend: Resend,
+  QR_Holder: QR_Holder,
   PencilLarge: PencilLarge,
   StatusSuccess: StatusSuccess,
   StatusCancelled: StatusCancelled,
@@ -398,7 +404,7 @@ export const Z_SVGS = {
   NewCustomer,
   NewProduct,
   XLSFile,
-  SearchEnter
+  SearchEnter,
 };
 
 export const Z_PNGS = {

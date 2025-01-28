@@ -1,7 +1,7 @@
 .link-whatsapp-account-drawer {
   display: flex;
   flex-direction: column;
-  background-color: rgba(236, 240, 245, 1);
+  background-color: white;
   height: 100%;
   border-left: 1px solid rgba(140, 140, 140, 1);
 }
@@ -24,13 +24,9 @@
 .link-whatsapp-account-drawer-body {
   display: flex;
   flex-direction: column;
+  align-items: center;
   padding: 16px;
   gap: 16px;
-  background-color: white;
-  margin-top: 12px;
-  margin-right: 16px;
-  margin-left: 16px;
-  border-radius: 16px;
 }
 
 .whatsapp-connect {
@@ -44,6 +40,51 @@
     position: relative;
   }
 
+  &__input-mobile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    text-align: center;
+
+    &-field {
+      font-weight: 400;
+      font-size: 12px;
+      line-height: 16px;
+      color: #8c8c8c;
+
+      &-error {
+        color: red;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+      }
+    }
+
+    &-edit-button {
+      font-size: 14px;
+      width: 100px;
+      height: 44px;
+      padding: 6px 12px 6px 12px;
+      font-weight: 400;
+      line-height: 20px;
+      color: #32a7e8;
+      border: 1px solid #32a7e8;
+      border-radius: 4px;
+    }
+
+    &-button {
+      // height: 36px;
+      width: 100px;
+      padding: 6px 12px 6px 12px;
+      border-radius: 4px;
+      background-color: #32a7e8;
+      color: white;
+    }
+  }
+
   &__step {
     margin-bottom: 1.5rem;
     position: relative;
@@ -55,12 +96,12 @@
 
   &__connector {
     position: absolute;
-    left: 1rem;
-    width: 1px;
+    width: 2px;
     background-color: #d1d5db;
-    top: calc(2rem + 4px);
-    height: calc(100% - 1rem);
-    transform: translateX(-50%);
+    top: calc(3rem + 4px);
+    height: calc(100% - 1.25rem);
+    left: 1rem;
+    // transform: translateX(-50%);
   }
 
   &__content {
@@ -72,8 +113,9 @@
   &__number {
     width: 2rem;
     height: 2rem;
+    top: 0.75rem;
     border-radius: 9999px;
-    border: 2px dotted #d1d5db;
+    border: 2px dashed #d1d5db;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -118,6 +160,35 @@
       &:first-child {
         margin-top: 0;
       }
+    }
+  }
+
+  &__QR-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    justify-content: center;
+    width: auto;
+    gap: 28px;
+
+    &-img {
+      display: flex;
+
+      &-inner {
+        position: absolute;
+        z-index: 10;
+        top: 16px;
+        left: 42px;
+      }
+
+      &-outer {
+      }
+    }
+
+    &-button {
+      background-color: #32a7e8;
+      color: white;
     }
   }
 }
