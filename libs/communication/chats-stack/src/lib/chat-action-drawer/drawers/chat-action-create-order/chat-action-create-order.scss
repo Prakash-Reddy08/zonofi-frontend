@@ -458,8 +458,18 @@
   }
   .product-info {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 16px;
+    .product-content-section {
+      display: flex;
+      flex-direction: column;
+      .product-title {
+        font-size: 16px;
+      }
+      .product-category-promotion {
+        font-size: 14px;
+      }
+    }
   }
 
   .product-image {

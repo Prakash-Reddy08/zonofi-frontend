@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './add-to-cart-btn.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import { COMMS_SVGS } from '../../../../assets';
@@ -10,6 +10,7 @@ interface AddToCartBtnProps {
   quantity: number | undefined;
   handleQuantityChange: (value: number) => void;
   handleDelete: () => void;
+  isAddingToCart: boolean;
 }
 export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
   isLoading,
@@ -18,13 +19,19 @@ export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
   quantity,
   handleQuantityChange,
   handleDelete,
+  isAddingToCart,
 }) => {
   const [currentQuantity, setCurrentQuantity] = useState(Number(quantity || 0));
+  useEffect(() => {
+    setCurrentQuantity(quantity || 0);
+  }, [quantity]);
   return !isAddedToCart ? (
     <ZoButton
       onClick={handleAddToCart}
       className="create-order-add-to-cart-btn primary-font-semibold"
       label={'Add to Cart'}
+      isLoading={isAddingToCart}
+      variant={'secondary'}
       endIcon={<COMMS_SVGS.RightArrowCart />}
     />
   ) : (
@@ -40,7 +47,7 @@ export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
             }}
           />
           {isLoading ? (
-            <CircularProgress size={15} />
+            <CircularProgress size={20} />
           ) : (
             <input
               className="primary-font-semibold create-order-cart-qty-wrapper-qty-toggler-input"
@@ -69,7 +76,9 @@ export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
       </div>
       <ZoButton
         label={''}
-        onClick={handleDelete}
+        onClick={() => {
+          handleDelete();
+        }}
         className="create-order-cart-qty-wrapper-remove-btn"
         endIcon={<COMMS_SVGS.DeleteIconRed />}
       />

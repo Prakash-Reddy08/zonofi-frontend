@@ -188,7 +188,18 @@ export const useChatActionCreateOrder = () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
-
+  useEffect(() => {
+    if (
+      (editOrderResponse.isSuccess || addToCartAPIResponse.isSuccess) &&
+      currentChannel?.customerId
+    ) {
+      callCartAPI({
+        workspaceId: selectedPrincipal?.sellerId,
+        customerId: currentChannel?.customerId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+      });
+    }
+  }, [editOrderResponse, addToCartAPIResponse]);
   return {
     isOpen,
     tabs,
@@ -214,7 +225,7 @@ export const useChatActionCreateOrder = () => {
     onDelete,
     onChangeQuantity,
     editOrderResponse,
-
+    addToCartAPIResponse,
     handleAddToCart,
     handleRemoveFromCart,
     handleChangeQuantity,

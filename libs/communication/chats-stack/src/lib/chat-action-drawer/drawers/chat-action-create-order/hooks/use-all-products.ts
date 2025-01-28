@@ -8,19 +8,18 @@ import {
   useEditOrderMutation,
   useGetCfaProductsListMutation,
   useGetOrderDetailsMutation,
+  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { ProductDetailsList } from './interface';
 
 interface useAllProductsProps {
   editOrderResponse: ReturnType<typeof useEditOrderMutation>[1];
-  callCartAPI: any;
-  cartAPIResponse: any;
+  addToCartAPIResponse: ReturnType<typeof useUpdateActiveOrderItemMutation>[1];
 }
 export const useAllProducts = ({
   editOrderResponse,
-  callCartAPI,
-  cartAPIResponse,
+  addToCartAPIResponse,
 }: useAllProductsProps) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -31,10 +30,8 @@ export const useAllProducts = ({
 
   const [fetchProducts, fetchProductsResponse] =
     useGetCfaProductsListMutation();
-  const [productDetails, setProductDetails] = useState<ProductDetailsList[]>(
-    []
-  );
-  console.log(editOrderResponse);
+  const [productVariantIdToEditStateMap, setProductVariantIdToEditStateMap] =
+    useState<Record<number, { isLoading?: boolean; isAdding?: boolean }>>({});
   const triggerFetchProducts = useCallback(() => {
     fetchProducts({
       workspaceId: selectedPrincipal?.sellerId,
@@ -65,126 +62,69 @@ export const useAllProducts = ({
       const pvid =
         editOrderResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
       if (pvid) {
-        setProductDetails((prev) => {
-          return prev.map((product) => {
-            if (product?.productVariantId === pvid) {
-              return {
-                ...product,
-                isLoading: true,
-              };
-            }
-            return product;
-          });
+        setProductVariantIdToEditStateMap((prev) => {
+          return {
+            ...prev,
+            [pvid]: { isLoading: true },
+          };
         });
       } else {
-        setProductDetails((prev) => {
-          return prev.map((product) => {
-            return {
-              ...product,
-              isLoading: false,
-            };
-          });
+        setProductVariantIdToEditStateMap((prev) => {
+          const newObj: Record<string, any> = {};
+          for (const key in prev) {
+            newObj[key.toString()] = { isLoading: false };
+          }
+          return newObj;
         });
       }
     }
     if (editOrderResponse.isSuccess) {
-      callCartAPI({
-        workspaceId: selectedPrincipal?.sellerId,
-        customerId: currentChannel?.customerId,
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
+      setProductVariantIdToEditStateMap((prev) => {
+        const newObj: Record<string, any> = {};
+        for (const key in prev) {
+          newObj[key.toString()] = { isLoading: false };
+        }
+        return newObj;
       });
     }
   }, [editOrderResponse]);
 
   useEffect(() => {
-    if (cartAPIResponse?.isSuccess) {
-      let linesInOrder: POLineData[] = [];
-      cartAPIResponse?.data?.files?.forEach((file: any) => {
-        if (file?.lines) {
-          linesInOrder.push(
-            ...(file?.lines?.map((line: any) => {
-              return {
-                ...line,
-                poFileId: file?.id,
-              };
-            }) || [])
-          );
-        }
-      });
-      setProductDetails((prevState) => {
-        return prevState?.map((item) => {
-          let isAddedToCart = false;
-          let addedQty = 0;
-          let lineInOrder: LineInOrder = null;
-          const selectedOrder = linesInOrder?.filter(
-            (line) => item?.productVariantId === line?.productVariantId
-          )?.[0];
-
-          if (selectedOrder) {
-            isAddedToCart = true;
-            addedQty = selectedOrder?.quantity;
-            lineInOrder = {
-              quantity: selectedOrder?.quantity,
-              orderId: selectedOrder?.orderId,
-              productVariantId: selectedOrder?.productVariantId,
-              orderLineId: selectedOrder?.orderLineId,
-              poFileId: selectedOrder?.poFileId,
-            };
-          }
+    if (addToCartAPIResponse.isLoading) {
+      const pvid =
+        addToCartAPIResponse?.originalArgs?.body?.lines?.[0]?.productVariantId;
+      if (pvid) {
+        setProductVariantIdToEditStateMap((prev) => {
           return {
-            ...item,
-            isLoading: false,
-            isAddedToCart: isAddedToCart,
-            addedQty: addedQty,
-            lineInOrder: lineInOrder,
+            ...prev,
+            [pvid]: { isAdding: true },
           };
         });
+      } else {
+        setProductVariantIdToEditStateMap((prev) => {
+          const newObj: Record<string, any> = {};
+          for (const key in prev) {
+            newObj[key.toString()] = { isLoading: false };
+          }
+          return newObj;
+        });
+      }
+    }
+    if (addToCartAPIResponse.isSuccess) {
+      setProductVariantIdToEditStateMap((prev) => {
+        const newObj: Record<string, any> = {};
+        for (const key in prev) {
+          newObj[key.toString()] = { isAdding: false };
+        }
+        return newObj;
       });
     }
-  }, [cartAPIResponse]);
+  }, [addToCartAPIResponse]);
+
   useEffect(() => {
     triggerFetchProducts();
   }, [triggerFetchProducts]);
 
-  useEffect(() => {
-    if (fetchProductsResponse.isSuccess && fetchProductsResponse?.data) {
-      const products: ProductDetailsList[] =
-        fetchProductsResponse.data.products.map((item) => {
-          const product = item?.productVariants?.[0];
-          const disc = Number(product?.promotions?.[0]?.discount);
-
-          let discountedPrice;
-          if (disc) {
-            const orgPrice = product?.price / 100;
-            const discAmt = (orgPrice / 100) * disc;
-            discountedPrice = orgPrice - discAmt;
-          }
-          return {
-            name: product?.name,
-            productVariantId: product?.productVariantId,
-            sku: product?.sku,
-            minOrderQty: product?.minOrderQty,
-            pts: product?.price,
-            ptr: product?.PTR,
-            margin: product?.PTR ? product?.PTR - product?.price : 0,
-            isAddedToCart: false,
-            addedQty: 0,
-            lineInOrder: undefined,
-            promotions: product?.promotions,
-            discountedPrice: discountedPrice,
-            productImage: product?.assets?.[0]?.redirectUrl || '',
-            categories: product?.categories,
-            isLoading: false,
-          };
-        });
-      setProductDetails(products);
-      callCartAPI({
-        workspaceId: selectedPrincipal?.sellerId,
-        customerId: currentChannel?.customerId,
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-      });
-    }
-  }, [fetchProductsResponse]);
   return {
     pageNo,
     setPageNo,
@@ -193,6 +133,6 @@ export const useAllProducts = ({
     searchQuery,
     setSearchQuery,
     fetchProductsResponse,
-    productDetails,
+    productVariantIdToEditStateMap,
   };
 };
