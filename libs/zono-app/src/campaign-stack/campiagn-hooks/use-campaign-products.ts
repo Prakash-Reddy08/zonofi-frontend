@@ -18,7 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../helpers';
 import { isEmpty } from 'lodash';
-import { getSelectedMobileFilterIds } from '../../smart-filter';
+import { getSelectedFilterIds } from '../../smart-filter';
 
 export const useCampaignProduct = (
   campaignId: string,
@@ -43,15 +43,15 @@ export const useCampaignProduct = (
   const productFilters = useAppSelector(
     getMobileFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
   );
-  const selectedCategoryIds = getSelectedMobileFilterIds(
+  const selectedCategoryIds = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.CampaignProductCategories
   )[0];
-  
+
   useEffect(() => {
     resetPageNo();
   }, [searchKey]);
-  
+
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
       fetchCampaignProduct({

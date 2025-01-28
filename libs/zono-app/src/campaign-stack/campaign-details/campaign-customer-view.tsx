@@ -18,7 +18,7 @@ import { CampaignCustomerLoader } from './campiagn-customer-loader';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { useNavigation } from '@react-navigation/native';
 import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
-import { ChipFilter, getSelectedMobileFilterValues } from '../../smart-filter';
+import { ChipFilter, getSelectedFilterValues } from '../../smart-filter';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
 import { isEmpty } from 'lodash';
@@ -81,7 +81,7 @@ const CampaignCustomerViewComponent: React.FC<
     getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS)
   );
 
-  const metricName = getSelectedMobileFilterValues(
+  const metricName = getSelectedFilterValues(
     appliedFilters,
     ListFilterKeys.CampaignMetrics
   )[0];
