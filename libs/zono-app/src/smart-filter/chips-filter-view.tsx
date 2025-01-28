@@ -12,12 +12,12 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
-  getSelectedMobileFilterIds,
+  getSelectedFilterIds,
   hasAppliedFilters,
   isListFilterKey,
   isTreeFilterKey,
   updateFilterItem,
-} from '.';
+} from './helper';
 import { isEmpty } from 'lodash';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
@@ -26,7 +26,7 @@ import {
   ACTUAL_WIDTH,
   CHIP_FILTER_ICON_MAP,
 } from '../constants';
-import { InitializeFiltersInput, useFilter } from './use-smart-filter';
+import { InitializeFiltersInput, useSmartFilter } from './use-smart-filter';
 import { useFocusEffect } from '@react-navigation/native';
 import { SVGS } from '../assets';
 
@@ -57,7 +57,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
   hideUnselectedFilters = false,
   openFilters,
 }) => {
-  const { initializeFilters } = useFilter(screen);
+  const { initializeFilters } = useSmartFilter(screen);
 
   const initializeFilterInput = convertFilterKeyToInput(filterKey);
 
@@ -99,7 +99,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
   }, [filterInputs]);
 
   const selectedIds: string[] = useMemo(() => {
-    const selected = getSelectedMobileFilterIds(applied, filterKey);
+    const selected = getSelectedFilterIds(applied, filterKey);
     if (isEmpty(selected) && filterInputs) {
       const defaultItem = filterInputs?.value?.find(
         ({ isDefault }) => isDefault

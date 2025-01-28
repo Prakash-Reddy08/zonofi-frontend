@@ -26,7 +26,7 @@ import { FlashList } from '@shopify/flash-list/src';
 import { useFocusEffect } from '@react-navigation/native';
 import { DEFAULT_DATE_RANGE_MAP, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
-import { getSelectedMobileFilterIds } from '../smart-filter';
+import { getSelectedFilterIds } from '../smart-filter';
 
 interface InvoiceViewProps {
   paddingTop?: number;
@@ -81,11 +81,11 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   const fetchInvoiceList = React.useCallback(
     (searchKey?: string) => {
-      const inviteIdFilter = getSelectedMobileFilterIds(
+      const inviteIdFilter = getSelectedFilterIds(
         appliedFilters,
         ListFilterKeys.Customers
       )?.[0];
-      const invoiceStatusFilterId = getSelectedMobileFilterIds(
+      const invoiceStatusFilterId = getSelectedFilterIds(
         appliedFilters,
         ListFilterKeys.InvoiceStatus
       )?.[0];

@@ -318,6 +318,7 @@ export enum ListFilterKeys {
   CustomerStatus = 'Customer Status',
   OnboardingStatus = 'Onboarding Status',
   SchemeStatus = 'Scheme Status',
+  Status = 'Status',
 }
 
 export enum SectionFilterKeys {

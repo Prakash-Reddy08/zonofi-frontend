@@ -16,7 +16,6 @@ import {
   ListShimmerLoader,
   ACTUAL_HEIGHT,
   ProductsScreenFilterModal,
-  AppliedFilters,
   CustomerProductList,
   Strings,
   usePriceListSearch,
@@ -83,11 +82,6 @@ export const PriceListSearchScreen: React.FC<
       </View>
       <Divider
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
-      />
-      <AppliedFilters
-        openFilters={() => {
-          handlePresentModalPress();
-        }}
       />
       {config.loading && pageNo === 1 ? (
         <ListShimmerLoader

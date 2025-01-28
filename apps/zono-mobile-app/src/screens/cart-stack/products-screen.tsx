@@ -12,7 +12,6 @@ import {
   Route,
   SceneMap,
   SchemesView,
-  SortDirection,
   Strings,
   TabView,
   ZONOAPPROUTES,
@@ -27,6 +26,7 @@ import {
   getIsDistributorFlow,
   MobileSiftScreen,
   getTabsCurrentIndex,
+  SortDirection,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 import { View } from 'react-native';

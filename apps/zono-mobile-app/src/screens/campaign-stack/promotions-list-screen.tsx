@@ -8,7 +8,6 @@ import {
   SceneMap,
   TopHeader,
   globalStyles,
-  SortDirection,
   ZONOAPPROUTES,
   DatePickerModal,
   SendCampaignList,
@@ -19,7 +18,7 @@ import {
   BottomNavigationStackNavProps,
   SmartFilterRef,
   SmartFilter,
-  AppliedFiltersView,
+  AppliedFilters,
   FilterSelectionItemOptions,
 } from '@zonofi/zono-app';
 import moment from 'moment';
@@ -36,6 +35,7 @@ import {
   getSelectedPrincipalAccount,
   useLazyGetCampaignFiltersQuery,
   MobileSiftScreen,
+  SortDirection,
 } from '@zonofi/seller-rtk-store';
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 
@@ -169,7 +169,7 @@ export const PromotionsListScreen: React.FC<
 
   const appliedFilterComponent = () => {
     return (
-      <AppliedFiltersView
+      <AppliedFilters
         screen={MobileSiftScreen.CAMPAIGNS}
         openFilters={openAppliedFilter}
       />

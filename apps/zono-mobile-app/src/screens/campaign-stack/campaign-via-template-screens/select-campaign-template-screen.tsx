@@ -28,7 +28,7 @@ import {
   CampaignStackNavProps,
   TemplateComponentTypeEnum,
   ChipFilter,
-  getSelectedMobileFilterIds,
+  getSelectedFilterIds,
 } from '@zonofi/zono-app';
 import { getConfigValue } from '@zonofi/common';
 import { FlashList } from '@shopify/flash-list/src';
@@ -77,11 +77,7 @@ export const SelectCampaignTemplateScreen: React.FC<
   const [templates, setTemplates] = React.useState<WhatsappTemplateData[]>([]);
 
   const templateType = useMemo(
-    () =>
-      getSelectedMobileFilterIds(
-        appliedFilters,
-        ListFilterKeys.TemplateType
-      )[0],
+    () => getSelectedFilterIds(appliedFilters, ListFilterKeys.TemplateType)[0],
     [appliedFilters]
   );
 

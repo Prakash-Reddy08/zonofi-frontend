@@ -4,7 +4,7 @@ import {
   SectionFilterKeys,
   SectionInputItem,
 } from '@zonofi/seller-rtk-store';
-import { useCallback } from 'react';
+import { memo, useCallback } from 'react';
 import { globalStyles } from '../styles';
 import { BottomSheetSectionList } from '@gorhom/bottom-sheet';
 import { FilterViewTitle } from './filter-section-title';
@@ -18,7 +18,7 @@ interface SectionListFilterViewProps extends SectionFilterInputItem {
   ) => void;
 }
 
-export const SectionListFilterView: React.FC<SectionListFilterViewProps> = ({
+const SectionListFilterView: React.FC<SectionListFilterViewProps> = ({
   multiSelect,
   value: sectionData,
   filterKey,
@@ -78,3 +78,5 @@ export const SectionListFilterView: React.FC<SectionListFilterViewProps> = ({
     </>
   );
 };
+
+export const SectionListFilter = memo(SectionListFilterView);

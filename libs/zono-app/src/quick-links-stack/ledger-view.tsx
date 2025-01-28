@@ -19,14 +19,11 @@ import {
   BottomSheetModalWrapper,
   EmptyStateView,
   LedgerPaymentDetails,
-  ListShimmerLoader
+  ListShimmerLoader,
 } from '../common';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH
-} from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { usePagination } from '../helpers';
-import { getSelectedMobileFilterIds } from '../smart-filter';
+import { getSelectedFilterIds } from '../smart-filter';
 import { DateRangeInString } from '../types';
 import { LedgerInfoCard } from './ledger-info-card';
 interface LedgerViewProps {
@@ -79,10 +76,8 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
   useEffect(() => {
     const transactionTypeIds =
-      getSelectedMobileFilterIds(
-        appliedFilters,
-        ListFilterKeys.LedgerTransaction
-      ) || [];
+      getSelectedFilterIds(appliedFilters, ListFilterKeys.LedgerTransaction) ||
+      [];
     fetchLedgerApi({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
       inviteId: selectedPrincipal?.inviteId,
