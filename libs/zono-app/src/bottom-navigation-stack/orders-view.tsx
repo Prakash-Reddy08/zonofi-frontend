@@ -1,12 +1,6 @@
-import {
-  useFocusEffect,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
-  clearAppliedFilter,
-  dispatch,
   getMobileAppliedFilterByScreen,
   getMobileSearchByScreen,
   getSelectedPrincipalAccount,
@@ -228,19 +222,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       } else resetPageNo();
     }
   }, [mobileSearch]);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(
-          clearAppliedFilter({
-            field: 'orderDate',
-            direction: SortDirection.DESCENDING,
-          })
-        );
-      };
-    }, [])
-  );
 
   const navigateToOrderDetails = useCallback(
     (orderId: string, customerId?: string) => {

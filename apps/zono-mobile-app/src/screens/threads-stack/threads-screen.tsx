@@ -15,11 +15,9 @@ import {
   globalStyles,
   useGetHeaderText,
 } from '@zonofi/zono-app';
-import { DrawerActions, useFocusEffect } from '@react-navigation/native';
+import { DrawerActions } from '@react-navigation/native';
 import React, { useMemo } from 'react';
 import {
-  clearAppliedFilter,
-  dispatch,
   MobileSiftScreen,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -52,14 +50,6 @@ export const ThreadsScreen: React.FC<
       screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
     });
   };
-
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-      };
-    }, [])
-  );
 
   return (
     <>

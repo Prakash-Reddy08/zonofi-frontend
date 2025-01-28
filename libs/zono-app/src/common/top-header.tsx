@@ -1,6 +1,5 @@
 import {
   dispatch,
-  getFiltersActive,
   getMobileAppliedFilterByScreen,
   MobileSiftScreen,
   TrackEventType,
@@ -116,7 +115,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     filterScreen as MobileSiftScreen,
     appliedFilters
   );
-  const showAppliedFilter = useAppSelector(getFiltersActive);
 
   const insets = useSafeAreaInsets();
   const onLayoutChange = (e: LayoutChangeEvent) => {
@@ -326,7 +324,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 activeOpacity={0.7}
                 onPress={() => onFilterClick?.()}
               >
-                {(filterScreen ? hasAppliedFilter : showAppliedFilter) && (
+                {hasAppliedFilter && (
                   <Icon
                     name="dot-single"
                     type="entypo"

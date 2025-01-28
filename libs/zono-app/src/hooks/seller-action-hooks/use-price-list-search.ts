@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
 import {
+  MobileSiftScreen,
   PriceProductListItem,
-  clearProductId,
   dispatch,
-  getAppliedFilters,
   getCurrentChannel,
+  getMobileAppliedFilterByScreen,
   getPriceListSearchData,
   getSavedProductIds,
   getSearchKey,
@@ -29,7 +29,9 @@ export const usePriceListSearch = () => {
   const channel = getCurrentChannel(store.getState());
   const priceListSearchData = useAppSelector(getPriceListSearchData);
   const searchKey = useAppSelector(getSearchKey) ?? '';
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.PRODUCTS)
+  );
   const savedProductIds = useAppSelector(getSavedProductIds);
   const workspaceId = useAppSelector(getWorkspaceId);
   const loggedInUser = useGetLoggedInUserType();

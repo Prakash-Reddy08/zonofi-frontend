@@ -335,7 +335,6 @@ export const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
-
     updateAppliedFiltersByScreenAndValue(
       state,
       action: PayloadAction<{ screen: SiftScreenEnum; value: any }>
@@ -551,7 +550,6 @@ export const filtersSlice = createSlice({
         ] = { operator, value };
       }
     },
-
     updateSortField(state, action: PayloadAction<SortField>) {
       state.filters.sortField = action.payload;
     },
@@ -561,7 +559,6 @@ export const filtersSlice = createSlice({
       state.appliedFilters = s;
       state.filters.sortField = action.payload;
     },
-
     updateEpochTimeWithScreen(
       state,
       action: PayloadAction<{
@@ -575,7 +572,6 @@ export const filtersSlice = createSlice({
         endDate: action?.payload?.endDate,
       };
     },
-
     updateSiftByScreen(
       state,
       action: PayloadAction<{ screen: keyof Sift; filters: any }>
