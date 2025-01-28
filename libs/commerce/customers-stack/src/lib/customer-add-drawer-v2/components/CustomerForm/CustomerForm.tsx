@@ -229,9 +229,13 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 inputFieldProps={{
                   name: 'mobile',
                   value: formData.mobile,
-                  onChange: (e: { target: { value: string } }) =>
-                    handleInputChange('mobile', e.target.value),
-                  maxLength: 10,
+                  onChange: (e: { target: { value: string } }) => {
+                    const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+                    if (value.length <= 10) { // Allow only up to 10 digits
+                      handleInputChange('mobile', value);
+                    }
+                  },
+                  maxLength: 10, // Ensure no more than 10 digits
                 }}
                 required={true}
                 endAdornment={
@@ -253,8 +257,12 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 inputFieldProps={{
                   name: 'mobile2',
                   value: formData.mobile2,
-                  onChange: (e: { target: { value: string } }) =>
-                    handleInputChange('mobile2', e.target.value),
+                  onChange: (e: { target: { value: string } }) => {
+                    const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+                    if (value.length <= 10) { // Allow only up to 10 digits
+                      handleInputChange('mobile2', value);
+                    }
+                  },
                   maxLength: 10,
                 }}
                 required={false}
