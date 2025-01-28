@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Keyboard } from 'react-native';
-import { Strings } from '../../../constants';
-import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import {
   CampaignDetails,
   ErrorVariants,
   dispatch,
   showToast,
 } from '@zonofi/seller-rtk-store';
+import { Strings } from '../../../constants';
+import ImagePicker, { Options } from 'react-native-image-crop-picker';
 
 const imagePickerConfig = {
   cropping: true,
