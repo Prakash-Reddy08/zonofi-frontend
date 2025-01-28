@@ -5,12 +5,6 @@ export enum TemplateComponentTypeEnum {
   buttons = 'BUTTONS',
 }
 
-export enum TemplateTypeEnum {
-  ALL = 'All',
-  ONE_FORM = 'One Form',
-  CAROUSAL = 'Carousal',
-}
-
 export const highlightedMessageOptions = [
   {
     id: 0,

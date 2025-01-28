@@ -3,7 +3,6 @@ import { Conversation } from '@zonofi/chats-native';
 import {
   updateLastVisitTimetoken,
   useCreateIssueThread,
-  useGetChannelDetails,
   useGetCurrentChannelData,
 } from '@zonofi/chats-common';
 import {
@@ -59,11 +58,6 @@ export const ConversationScreen: React.FC<
     customerDetails,
   } = useGetCurrentChannelData();
   const loggedInUser = useGetLoggedInUserType();
-
-  const { getChannelDetails } = useGetChannelDetails({
-    onSuccess: () => onCloseModal(),
-    onError: () => onCloseModal(),
-  });
 
   // Apis
   const [fetchCart] = useLazyGetCartQuery();
