@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
@@ -7,7 +7,6 @@ import { SVGS } from '../assets';
 import {
   CatalogueView,
   ProductVariants,
-  clearAppliedFilter,
   dispatch,
   getCatalogConfig,
   updateAllSelectedItem,
@@ -17,12 +16,7 @@ import _ from 'lodash';
 import { usePagination } from '../helpers';
 import { FlashList } from '@shopify/flash-list/src';
 import { colors, globalStyles } from '../styles';
-import {
-  RouteProp,
-  useFocusEffect,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StatusBar } from 'react-native';
 import { useGetProductsList } from '../hooks';
 import { QuickLinksStackParamList } from '../navigation';
@@ -130,14 +124,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           />
         ),
     [route?.params?.isHideAddToCartOrOrder, screen, catalogueConfg]
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-      };
-    }, [])
   );
 
   return pageNo === 1 && config.loading ? (

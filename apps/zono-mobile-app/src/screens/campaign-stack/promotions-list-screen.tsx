@@ -29,15 +29,13 @@ import {
   getWorkspaceId,
   removeSelectedIds,
   updateScreenRoute,
-  clearAppliedFilter,
   useGetLoggedInUserType,
   updatedBuyerSelectedIds,
   getSelectedPrincipalAccount,
   useLazyGetCampaignFiltersQuery,
   MobileSiftScreen,
-  SortDirection,
 } from '@zonofi/seller-rtk-store';
-import { DrawerActions, useFocusEffect } from '@react-navigation/native';
+import { DrawerActions } from '@react-navigation/native';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -65,19 +63,6 @@ export const PromotionsListScreen: React.FC<
     dispatch(removeSelectedIds());
     dispatch(updatedBuyerSelectedIds(null));
   }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(
-          clearAppliedFilter({
-            field: 'createdDate',
-            direction: SortDirection.DESCENDING,
-          })
-        );
-      };
-    }, [])
-  );
 
   useEffect(() => {
     getCampaignFilters({

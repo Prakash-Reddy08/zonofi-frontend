@@ -270,7 +270,6 @@ export type PrincipalStackNavProps<T extends keyof PrincipalStackParamList> = {
  */
 export type QuickLinksStackParamList = {
   LedgerScreen: undefined;
-  LedgerDetailsScreen: { id: number; docNumber: string };
   ProductsScreen: { id: number; isHideAddToCartOrOrder?: boolean };
   OrdersScreen: {
     bottomInsets: number;

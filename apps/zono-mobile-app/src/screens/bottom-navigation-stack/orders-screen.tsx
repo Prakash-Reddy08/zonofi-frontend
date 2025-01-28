@@ -23,7 +23,6 @@ import {
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  clearAppliedFilter,
   dispatch,
   updateSearchKey,
   useAppSelector,
@@ -175,7 +174,6 @@ export const OrdersScreen: React.FC<
   useFocusEffect(
     useCallback(() => {
       return () => {
-        dispatch(clearAppliedFilter());
         dispatch(updateSearchKey(''));
       };
     }, [])

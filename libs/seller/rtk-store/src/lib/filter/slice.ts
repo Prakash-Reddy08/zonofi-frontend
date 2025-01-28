@@ -52,7 +52,6 @@ export interface FiltersState {
   searchActive?: boolean;
   searchActiveScreen?: string;
   pagination: number;
-  filtersActive?: boolean;
   recentSearches: RecentSearchData;
   mobileFilters: MobileSift;
   mobileSearch: MobileSearch;
@@ -168,7 +167,6 @@ const initialState: FiltersState = {
   searchActive: false,
   searchActiveScreen: '',
   pagination: 20,
-  filtersActive: false,
   mobileFilters: {},
   mobileSearch: {},
   appliedMobileFilters: {},
@@ -335,7 +333,6 @@ export const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
-
     updateAppliedFiltersByScreenAndValue(
       state,
       action: PayloadAction<{ screen: SiftScreenEnum; value: any }>
@@ -508,9 +505,6 @@ export const filtersSlice = createSlice({
     updateSearchActiveScreen(state, action: PayloadAction<string>) {
       state.searchActiveScreen = action.payload;
     },
-    updateFiltersActive(state, action: PayloadAction<boolean>) {
-      state.filtersActive = action.payload;
-    },
     updatePaginationKey(state, action: PayloadAction<number>) {
       state.pagination = action.payload;
     },
@@ -551,17 +545,6 @@ export const filtersSlice = createSlice({
         ] = { operator, value };
       }
     },
-
-    updateSortField(state, action: PayloadAction<SortField>) {
-      state.filters.sortField = action.payload;
-    },
-    updateInitialSortField(state, action: PayloadAction<SortField>) {
-      const s = { ...state.appliedFilters } as FilterInputs;
-      s.sortField = action.payload;
-      state.appliedFilters = s;
-      state.filters.sortField = action.payload;
-    },
-
     updateEpochTimeWithScreen(
       state,
       action: PayloadAction<{
@@ -575,7 +558,6 @@ export const filtersSlice = createSlice({
         endDate: action?.payload?.endDate,
       };
     },
-
     updateSiftByScreen(
       state,
       action: PayloadAction<{ screen: keyof Sift; filters: any }>
@@ -706,7 +688,6 @@ export const {
   updateBooleanInputItem,
   updateSearchKey,
   updateImageSearchKey,
-  updateFiltersActive,
   updateSearchActive,
   clearAppliedFilter,
   addOperationInputItem,
@@ -716,8 +697,6 @@ export const {
   addSearchKeyToList,
   updateSearchActiveScreen,
   updateRecentSearches,
-  updateSortField,
-  updateInitialSortField,
   clearRecentSearches,
   updateEpochTimeWithScreen,
   updateSiftByScreen,
@@ -763,11 +742,6 @@ export const getSearchActiveScreen = createSelector(
   (state) => state?.searchActiveScreen
 );
 
-export const getFiltersActive = createSelector(
-  getFiltersSliceState,
-  (state) => state?.filtersActive
-);
-
 export const getPaginationKey = createSelector(
   getFiltersSliceState,
   (state) => state?.pagination
@@ -781,11 +755,6 @@ export const getSearchKeyList = createSelector(
 export const getRecentSearches = createSelector(
   getFiltersSliceState,
   (state) => state?.recentSearches
-);
-
-export const getSortField = createSelector(
-  getFiltersSliceState,
-  (state) => state?.filters?.sortField
 );
 
 export const getEpochRangeWithScreen = (screen: EpochScreenType) => {
