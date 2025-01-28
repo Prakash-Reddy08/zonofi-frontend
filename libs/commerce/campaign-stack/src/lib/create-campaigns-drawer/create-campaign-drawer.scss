@@ -236,16 +236,47 @@
         border-radius: 12px;
         box-shadow: 1px 1px 1px 0px rgba(0, 0, 0, 0.16);
         background: #fff;
-        padding: 12px 8px;
         margin-bottom: 16px;
         height: max-content;
         box-sizing: border-box;
         white-space: pre-wrap;
         cursor: pointer;
+        transition: outline 0.2s ease;
+        border: 1px solid #BFBFBF;
+        .campaign-template-list-item-header-content {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          height: 34px;
+          padding-left: 12px;
+          padding-right: 12px;
+          background-color: #132C45;
+          border-top-left-radius: 12px;
+          border-top-right-radius: 12px;
+          .campaign-template-list-item-header-content-button-oneframe {
+            background-color: #8C3CFF;
+            width: 57px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+          }
+          .campaign-template-list-item-header-content-button-carousel {
+            width: 57px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            background-color: #2ABB7F;
+          }
+        }
         .campaign-template-list-item-card {
-          background: #E6F0FF;
+          background: #fff;
           box-shadow: 1px 1px 1px 0px rgba(0, 0, 0, 0.16);
           border-radius: 8px;
+          margin: 12px;
           .campaign-template-list-item-normal {
             .campaign-template-list-item-header {
               margin: 4px;
@@ -262,9 +293,9 @@
           }  
         }
         .campaign-template-list-item-carousel {
-  
+          margin: 12px;
           .campaign-template-list-item-header {
-            background: #E6F0FF;
+            background: #fff;
             border-radius: 12px;
             padding: 8px;
             border-bottom-left-radius: 0px;
@@ -298,7 +329,7 @@
         }
       }
       .campaign-template-list-item:hover {
-        border: 2px solid #32A7E8;
+        border: 1px solid #32A7E8;
       }
     }
   }
