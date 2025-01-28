@@ -168,6 +168,7 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     }
     setText('');
+    setMessageType(MessageType.TEXT);
   };
 
   return {

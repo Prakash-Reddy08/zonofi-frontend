@@ -1,9 +1,12 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import {
-  ProductSearchWithImageModal,
+  FilterSelectionItemOptions,
+  ProductsModalGroup,
+  ProductsModalRef,
   QuickLinksStackNavProps,
+  useGetCartData,
+  ViewCart,
 } from '@zonofi/zono-app';
-import { Animated as RNAnimated } from 'react-native';
 import {
   ProductsView,
   Route,
@@ -14,9 +17,6 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
-  AppliedFilters,
-  CategoriesComponent,
-  SchemeChipsComponent,
   ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
@@ -25,74 +25,59 @@ import {
   useAppSelector,
   getSelectedPrincipalAccount,
   getIsDistributorFlow,
+  MobileSiftScreen,
+  getTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import {
-  ProductsScreenFilterModal,
-  ProductsScreenSearchFilterModal,
-} from '@zonofi/zono-app';
 import { useFocusEffect } from '@react-navigation/native';
+import { View } from 'react-native';
 
 export const ProductsScreen: React.FC<
   QuickLinksStackNavProps<'ProductsScreen'>
 > = ({ navigation, route }) => {
-  const productsScreenFilterBottomSheetModalRef =
-    React.useRef<BottomSheetModal>(null);
-
-  const productsScreenSearchFilterBottomSheetModalRef =
-    React.useRef<BottomSheetModal>(null);
-  const productSearchWithImageModalRef = React.useRef<BottomSheetModal>(null);
-  const forceRender = new RNAnimated.Value(0);
+  const ref = useRef<ProductsModalRef>(null);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
+  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+
+  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
+
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    getCart();
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
 
   const FirstRoute = () => {
     return (
       <ProductsView
-        navigation={navigation}
-        route={route}
-        headerTransparentOnScroll={forceRender}
         shimmerHeight={ACTUAL_HEIGHT * 0.15}
+        refreshing={currentTabIndex === 0 && refreshing}
+        onRefresh={onRefresh}
       />
     );
   };
   const SecondRoute = () => (
     <SchemesView
-      route={route}
-      navigation={navigation}
-      headerTransparentOnScroll={forceRender}
+      refreshing={currentTabIndex === 1 && refreshing}
+      onRefresh={onRefresh}
     />
   );
 
   const handlePresentModalPress = React.useCallback(() => {
-    productsScreenFilterBottomSheetModalRef.current?.present();
+    ref.current?.showFilterModal();
   }, []);
 
   const handlePresentSearchModalPress = React.useCallback(() => {
-    productsScreenSearchFilterBottomSheetModalRef?.current?.present();
+    ref.current?.showSearchModal();
   }, []);
 
   const handlePresentSearchWithImagePress = React.useCallback(() => {
-    productSearchWithImageModalRef?.current?.present();
+    ref.current?.showImageSearchModal();
   }, []);
-
-  const CategoryComponent = () => {
-    return <CategoriesComponent />;
-  };
-
-  const SchemeChipFilter = () => {
-    return <SchemeChipsComponent />;
-  };
-
-  const appliedFilterComponent = () => {
-    return (
-      <AppliedFilters
-        openFilters={() => {
-          handlePresentModalPress();
-        }}
-      />
-    );
-  };
 
   const renderScene = SceneMap({
     first: FirstRoute,
@@ -117,13 +102,36 @@ export const ProductsScreen: React.FC<
     }, [])
   );
 
+  const { getCart, totalOrderValue, schemeSavings, totalSkuCounts } =
+    useGetCartData({
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || '',
+      customerId: selectedPrincipal?.inviteId || '',
+    });
+
+  useEffect(() => {
+    getCart();
+  }, []);
+
+  const navigateToCart = () => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+      screen: ZONOAPPROUTES.CART_SCREEN,
+    });
+  };
+
+  const handleAppliedFilterPress = useCallback(
+    (filter: FilterSelectionItemOptions) => {
+      ref.current?.openAppliedFilter(filter);
+    },
+    []
+  );
+
   return (
     <React.Fragment>
       <TabView
         currScreenName={ZONOAPPROUTES.PRODUCTS_SCREEN}
         SceneList={sceneList}
         renderScene={renderScene}
-        headerTransparentOnScroll={forceRender}
         headerProps={{
           headerText: Strings.PRODUCTS,
           showNavigator: true,
@@ -132,6 +140,10 @@ export const ProductsScreen: React.FC<
           showCart: isDistributorFlow,
           subHeaderText: selectedPrincipal?.spaceName,
           onImageSearchClick: handlePresentSearchWithImagePress,
+          filterScreen:
+            currentTabIndex === 1
+              ? MobileSiftScreen.SCHEMES
+              : MobileSiftScreen.PRODUCTS,
         }}
         initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
@@ -148,28 +160,29 @@ export const ProductsScreen: React.FC<
             colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
           tabViewTextColor:
             colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
-          appliedFilterComponent: appliedFilterComponent,
           handlePresentModalPress: handlePresentModalPress,
-          categoryComponent: CategoryComponent,
-          SchemeFilterComponent: SchemeChipFilter,
           handlePresentSearchModalPress: handlePresentSearchModalPress,
+          handleAppliedFilterPress: handleAppliedFilterPress,
           showBack: true,
           showHeader: true,
         }}
+        showBelowTabHeader={true}
       />
-      <ProductsScreenFilterModal
-        ref={productsScreenFilterBottomSheetModalRef}
-      />
-      <ProductsScreenSearchFilterModal
-        ref={productsScreenSearchFilterBottomSheetModalRef}
-        navigation={navigation}
-        route={route}
-        isShowInitialData={true}
-      />
-      <ProductSearchWithImageModal
-        ref={productSearchWithImageModalRef}
-        onCloseHandler={handlePresentSearchModalPress}
-      />
+      {totalSkuCounts > 0 && (
+        <>
+          <ViewCart
+            totalSkuCounts={totalSkuCounts}
+            totalOrderValue={totalOrderValue}
+            schemeSavings={schemeSavings}
+            onPress={navigateToCart}
+            disabled={totalSkuCounts === 0}
+            buttonText={Strings.VIEW_CART}
+            gradientStyles={[{ bottom: 2 }]}
+          />
+          <View style={{ height: 70 }} />
+        </>
+      )}
+      <ProductsModalGroup ref={ref} />
     </React.Fragment>
   );
 };

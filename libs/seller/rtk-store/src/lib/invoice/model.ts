@@ -394,6 +394,9 @@ export interface InvoiceList {
   statusCode: number;
   responseStatus: string;
   customers: CustomerData[];
+  summary: {
+    invoiceStatus: string[];
+  };
 }
 
 export interface InvPayment {

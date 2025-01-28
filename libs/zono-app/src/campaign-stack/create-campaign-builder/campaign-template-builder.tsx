@@ -1,8 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
-import { MediaFile } from '../../types';
+import { MediaFile, TemplateTypeEnum } from '../../types';
 import { isEmpty, isNull } from 'lodash';
-import { TemplateTypeEnum } from '../helper';
 import { UploadFileView, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { DocumentView } from '../../seller-action-stack';
