@@ -209,6 +209,7 @@ import Hide from './svgs/Hide.svg';
 import Union from './svgs/union.svg';
 import Resend from './svgs/resend.svg';
 import QR_Holder from './svgs/frame.svg';
+import Add from './svgs/Add.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -218,6 +219,7 @@ export const Z_SVGS = {
   ZonoMoneyIconActive: Zono_Money_Icon_Active,
   GooglePayIcon: GooglePayIcon,
   RouteIconReq: require('./svgs/route_icon.svg'),
+  Add: Add,
   Avatar: Avatar,
   ReceivedIcon: ReceivedIcon,
   RupeeSymbol: RupeeSymbol,

@@ -11,7 +11,11 @@ import { SuccessScreen } from './SuccessScreen';
 import { OnboardingSuccessModalCotent } from './SuccessModal';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import './style.scss';
-import { LinkToWhatsAppAccountDrawer, WhatsappAddWabaAccountDrawer } from '@zonofi/commerce-sales-settings-stack';
+import {
+  LinkToWhatsAppAccountDrawer,
+  WhatsappAddWabaAccountDrawer,
+} from '@zonofi/commerce-sales-settings-stack';
+import { WhatsAppAccountManager } from './whatsapp-account-manager-screen';
 
 interface Props {}
 
@@ -44,36 +48,36 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [isOnboarded, setIsOnboarded] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
+  const [isLinkWhatsappOpen, setIsLinkWhatsappOpen] = useState(false);
   const [isToastOpen, setIsToastOpen] = useState(false);
   const [showError, setShowError] = React.useState<boolean>(false);
 
   // Whatsapp-WABA-Drawer States
   const [isShowBackgroundBlur, setIsShowBackGroundBlur] = useState(false);
-  const [isAddWabaDrawerOpen, setIsWabaDrawerOpen] = useState(true);
+  const [isWabaDrawerOpen, setIsWabaDrawerOpen] = useState(false);
   const [value, setValue] = useState<any>('Redington');
   const [disabled, setDisabled] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const handleError = () => {
-    setIsShowBackGroundBlur(false);
-    setIsToastOpen(true);
-    setTimeout(() => setIsToastOpen(false), 1500);
-  };
+  // const handleError = () => {
+  //   setIsShowBackGroundBlur(false);
+  //   setIsToastOpen(true);
+  //   setTimeout(() => setIsToastOpen(false), 1500);
+  // };
 
-  const handleSuccess = () => {
-    setIsShowBackGroundBlur(false);
-    setTimeout(() => setIsOnboarded(true), 500);
-    setIsOpen(true);
-  };
+  // const handleSuccess = () => {
+  //   setIsShowBackGroundBlur(false);
+  //   setTimeout(() => setIsOnboarded(true), 500);
+  //   // setIsOpen(true);
+  // };
 
   // Whatsapp-WABA-Drawer-Handler-Functions
   const handleDrawerOpen = () => {
     setIsWabaDrawerOpen(false);
   };
 
-  const onClose = () => {
-    setIsOpen(false);
+  const onLinkWhatsappClose = () => {
+    setIsLinkWhatsappOpen(false);
   };
 
   const handleBackgrounBlur = () => {
@@ -93,6 +97,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
 
   const handleConnectWabaAccount = () => {
     setIsLoading((prev) => !prev);
+    setIsWabaDrawerOpen((prev) => !prev);
   };
 
   const handleShowError = () => {
@@ -115,7 +120,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
 
   return (
     <>
-      {isOnboarded ? (
+      {/* {isOnboarded ? (
         <SuccessScreen />
       ) : (
         <ListingPageBaseLayout colors={Object.values(['#ECF0F5', '#ECF0F5'])}>
@@ -142,24 +147,33 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
           paddingBottom: 40,
         }}
         modalContent={<OnboardingSuccessModalCotent onPress={onClose} />}
+      /> */}
+      <WhatsAppAccountManager
+        isWabaOpen={isWabaDrawerOpen}
+        isLinkWhatsappOpen={isLinkWhatsappOpen}
+        setIsWabaOpen={setIsWabaDrawerOpen}
+        setIsLinkWhatsappOpen={setIsLinkWhatsappOpen}
       />
-      {/* <WhatsappAddWabaAccountDrawer
+      <WhatsappAddWabaAccountDrawer
         disabled={disabled}
         handleConnect={handleConnectWabaAccount}
         handleCreate={handleCreateProject}
         showError={showError}
         handleShowError={handleShowError}
         isLoading={isLoading}
-        isOpen={isAddWabaDrawerOpen}
-        onClose={handleDrawerOpen}
-
+        isOpen={isWabaDrawerOpen}
+        onClose={() => {
+          setIsWabaDrawerOpen(false);
+        }}
         options={options}
         value={value}
         width="56%"
-      /> */}
-      <LinkToWhatsAppAccountDrawer 
-        isOpen={isAddWabaDrawerOpen}
-        onClose={handleDrawerOpen}
+      />
+      <LinkToWhatsAppAccountDrawer
+        isOpen={isLinkWhatsappOpen}
+        onClose={() => {
+          setIsLinkWhatsappOpen(false);
+        }}
       />
       {/* <Toast
         open={isToastOpen}
