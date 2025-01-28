@@ -30,8 +30,7 @@ export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
 }) => {
   const actionToastData = useAppSelector(getActionToastData);
   return (
-    <>
-      <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
+    <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
         {type === 'assign' ? (
           <AssignSegmentsAndRoutes
             selectedCustomers={selectedCustomers}
@@ -62,6 +61,5 @@ export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
           />
         )}
       </DrawerWrapperNew>
-    </>
   );
 };
