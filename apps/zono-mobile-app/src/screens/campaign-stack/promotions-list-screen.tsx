@@ -8,7 +8,6 @@ import {
   SceneMap,
   TopHeader,
   globalStyles,
-  SortDirection,
   ZONOAPPROUTES,
   DatePickerModal,
   SendCampaignList,
@@ -19,7 +18,7 @@ import {
   BottomNavigationStackNavProps,
   SmartFilterRef,
   SmartFilter,
-  AppliedFiltersView,
+  AppliedFilters,
   FilterSelectionItemOptions,
 } from '@zonofi/zono-app';
 import moment from 'moment';
@@ -30,14 +29,13 @@ import {
   getWorkspaceId,
   removeSelectedIds,
   updateScreenRoute,
-  clearAppliedFilter,
   useGetLoggedInUserType,
   updatedBuyerSelectedIds,
   getSelectedPrincipalAccount,
   useLazyGetCampaignFiltersQuery,
   MobileSiftScreen,
 } from '@zonofi/seller-rtk-store';
-import { DrawerActions, useFocusEffect } from '@react-navigation/native';
+import { DrawerActions } from '@react-navigation/native';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -65,19 +63,6 @@ export const PromotionsListScreen: React.FC<
     dispatch(removeSelectedIds());
     dispatch(updatedBuyerSelectedIds(null));
   }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(
-          clearAppliedFilter({
-            field: 'createdDate',
-            direction: SortDirection.DESCENDING,
-          })
-        );
-      };
-    }, [])
-  );
 
   useEffect(() => {
     getCampaignFilters({
@@ -169,7 +154,7 @@ export const PromotionsListScreen: React.FC<
 
   const appliedFilterComponent = () => {
     return (
-      <AppliedFiltersView
+      <AppliedFilters
         screen={MobileSiftScreen.CAMPAIGNS}
         openFilters={openAppliedFilter}
       />

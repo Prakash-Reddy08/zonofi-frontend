@@ -10,7 +10,6 @@ export * from './sales-chart-header';
 export * from './sales-leaderboard';
 export * from './sales-metrics-card';
 export * from './zoai-insights-card';
-export * from './sales-cfa-applied-filter';
 export * from './create-customer';
 export * from './attendance-clockin-card';
 export * from './daybook-modal-group';

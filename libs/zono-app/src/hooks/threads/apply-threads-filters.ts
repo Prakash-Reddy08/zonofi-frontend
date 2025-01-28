@@ -26,10 +26,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEqual } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  getSelectedMobileFilterIds,
-  hasAppliedFilters,
-} from '../../smart-filter';
+import { getSelectedFilterIds, hasAppliedFilters } from '../../smart-filter';
 
 export const useApplyThreadsFilter = ({
   screen,
@@ -189,23 +186,23 @@ export const useApplyThreadsFilter = ({
 const buildPayloadForCustomerThread = (
   appliedFilters: AppliedFiltersData
 ): ApplyThreadsFilterBodyRequest => {
-  const teamMember = getSelectedMobileFilterIds(
+  const teamMember = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.TeamMembers
   ) as string[];
-  const cfas = getSelectedMobileFilterIds(
+  const cfas = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.Cfa
   ) as string[];
-  const divisions = getSelectedMobileFilterIds(
+  const divisions = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.Divisions
   ) as string[];
-  const routesIds = getSelectedMobileFilterIds(
+  const routesIds = getSelectedFilterIds(
     appliedFilters,
     TreeFilterKeys.Routes
   ) as string[];
-  const segmentsIds = getSelectedMobileFilterIds(
+  const segmentsIds = getSelectedFilterIds(
     appliedFilters,
     TreeFilterKeys.Segments
   ) as string[];
@@ -246,15 +243,15 @@ const getCustomerStatusFilters = (
 const buildPayloadForIssueThread = (
   appliedFilters: AppliedFiltersData
 ): ApplyThreadsFilterBodyRequest => {
-  const teamMember = getSelectedMobileFilterIds(
+  const teamMember = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.TeamMembers
   ) as string[];
-  const customers = getSelectedMobileFilterIds(
+  const customers = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.Customers
   ) as string[];
-  const transactionType = getSelectedMobileFilterIds(
+  const transactionType = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.IssueType
   ) as string[];

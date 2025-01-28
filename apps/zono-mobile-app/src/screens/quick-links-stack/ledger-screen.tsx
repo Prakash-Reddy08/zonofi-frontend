@@ -2,7 +2,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import {
   ListFilterKeys,
   MobileSiftScreen,
-  clearAppliedFilter,
   dispatch,
   getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
@@ -24,7 +23,7 @@ import {
   Text,
   TopHeader,
   colors,
-  globalStyles
+  globalStyles,
 } from '@zonofi/zono-app';
 import React, { useCallback, useMemo, useState } from 'react';
 import { SafeAreaView, View } from 'react-native';
@@ -64,7 +63,6 @@ export const LedgerScreen: React.FC<
   useFocusEffect(
     useCallback(() => {
       return () => {
-        dispatch(clearAppliedFilter());
         dispatch(updateSelectedTransactionType({ id: '', value: 'All' }));
       };
     }, [])

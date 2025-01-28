@@ -183,10 +183,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         invoiceNumber: (
           <CheckboxNavigate
             title={
-              item?.referenceInvoiceNumber &&
-              !_.isEmpty(item?.referenceInvoiceNumber)
-                ? item?.referenceInvoiceNumber
-                : item?.docNumber
+              item?.docNumber ?? '-'
             }
             textOverflowLimit={25}
             image={

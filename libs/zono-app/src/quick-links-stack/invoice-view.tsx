@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { usePagination } from '../helpers';
 import {
   Invoice,
@@ -7,8 +7,6 @@ import {
   store,
   useAppSelector,
   useLazyGetInvoiceListQuery,
-  dispatch,
-  clearAppliedFilter,
   getMobileAppliedFilterByScreen,
   MobileSiftScreen,
   ListFilterKeys,
@@ -23,10 +21,9 @@ import { InvoiceInfoCard } from './invoice-info-card';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import { useFocusEffect } from '@react-navigation/native';
 import { DEFAULT_DATE_RANGE_MAP, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
-import { getSelectedMobileFilterIds } from '../smart-filter';
+import { getSelectedFilterIds } from '../smart-filter';
 
 interface InvoiceViewProps {
   paddingTop?: number;
@@ -81,11 +78,11 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   const fetchInvoiceList = React.useCallback(
     (searchKey?: string) => {
-      const inviteIdFilter = getSelectedMobileFilterIds(
+      const inviteIdFilter = getSelectedFilterIds(
         appliedFilters,
         ListFilterKeys.Customers
       )?.[0];
-      const invoiceStatusFilterId = getSelectedMobileFilterIds(
+      const invoiceStatusFilterId = getSelectedFilterIds(
         appliedFilters,
         ListFilterKeys.InvoiceStatus
       )?.[0];
@@ -215,14 +212,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       />
     );
   }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-      };
-    }, [])
-  );
 
   return pageNo === 1 && config?.loading ? (
     <ListShimmerLoader paddingTop={paddingTop} />

@@ -49,6 +49,7 @@ export const useChatActionCreateOrder = () => {
   } = useCart();
 
   const isOpen = actionDrawer?.open;
+  const campaignId = actionDrawer?.entityId;
 
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
   const [checkoutOrderAPI, checkoutOrderAPIResponse] =
@@ -84,10 +85,19 @@ export const useChatActionCreateOrder = () => {
     setIsDropdownVisible(false);
   };
 
-  const tabs = [
-    { tabName: '', tabIcon: COMMS_SVGS.OrderNotepad },
-    { tabName: 'All Products', tabIcon: '' },
-  ];
+  const tabs = useMemo(() => {
+    if (campaignId) {
+      return [
+        { tabName: '', tabIcon: COMMS_SVGS.OrderNotepad },
+        { tabName: 'Campaign', tabIcon: '' },
+        { tabName: 'All Products', tabIcon: '' },
+      ];
+    }
+    return [
+      { tabName: '', tabIcon: COMMS_SVGS.OrderNotepad },
+      { tabName: 'All Products', tabIcon: '' },
+    ];
+  }, [campaignId]);
 
   const onCheckout = () => {
     getCartAPI({
@@ -200,6 +210,13 @@ export const useChatActionCreateOrder = () => {
       });
     }
   }, [editOrderResponse, addToCartAPIResponse]);
+
+  useEffect(() => {
+    if (campaignId) {
+      setTab(1);
+    }
+  }, [campaignId]);
+
   return {
     isOpen,
     tabs,
@@ -229,5 +246,6 @@ export const useChatActionCreateOrder = () => {
     handleAddToCart,
     handleRemoveFromCart,
     handleChangeQuantity,
+    campaignId,
   };
 };

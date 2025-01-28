@@ -13,7 +13,7 @@ import {
   MobileSiftScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { getSelectedMobileFilterValues } from '../../smart-filter';
+import { getSelectedFilterValues } from '../../smart-filter';
 
 interface SearchOrStatsCardProps {
   showSearch: boolean;
@@ -36,7 +36,7 @@ export const SearchOrStatsCard: React.FC<SearchOrStatsCardProps> = ({
     getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS)
   );
 
-  const metricName = getSelectedMobileFilterValues(
+  const metricName = getSelectedFilterValues(
     appliedFilters,
     ListFilterKeys.CampaignMetrics
   )[0];
