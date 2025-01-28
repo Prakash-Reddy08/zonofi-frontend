@@ -12,8 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OrdersSearchView } from './orders-search-view';
 
 interface OrdersScreenSearchModalProps {
-  navigateToOrderDetails: (id: number) => void;
-  navigateToPoDetails: (id: string) => void;
+  navigateToOrderDetails: (id: string) => void;
   placeholderText: string;
   parentScreenType?: string;
 }

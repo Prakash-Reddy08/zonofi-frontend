@@ -84,13 +84,15 @@ export const TabBar = forwardRef(
       <ScrollView
         ref={tabBarRef}
         horizontal
+        style={[
+          globalStyles.borderBWith1,
+          { borderBottomColor: colors['lightTheme'].background },
+        ]}
         contentContainerStyle={[
           globalStyles.flexRow,
           globalStyles.pH12,
           globalStyles.gap16,
-          globalStyles.borderBWith1,
           {
-            borderBottomColor: colors['lightTheme'].background,
             backgroundColor: colors['lightTheme'].white,
           },
           containerStyle,
@@ -106,7 +108,7 @@ export const TabBar = forwardRef(
             eventType={tab.eventType}
             style={[
               globalStyles.pH8,
-              globalStyles.pB16,
+              globalStyles.pB10,
               {
                 borderBottomWidth: 2,
                 borderBottomColor:

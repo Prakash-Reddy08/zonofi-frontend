@@ -31,7 +31,7 @@ export const Companies: React.FC = () => {
         <div className="tallyconnect_online">
           <ul>
             <li>
-              <a href="/">
+              <a>
                 <span
                   className={isOnline ? 'connecticon' : 'offconnection'}
                 ></span>
@@ -42,7 +42,7 @@ export const Companies: React.FC = () => {
               <span className="pipeline">|</span>
             </li>
             <li>
-              <a href="/">
+              <a>
                 <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
                   <img
                     src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}

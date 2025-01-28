@@ -1,8 +1,8 @@
 import {
   ListInputItemOptions,
+  SortDirection,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import { SortDirection } from './enum';
 
 export interface SelectedFilterInput {
   list: ListInputItemOptions;

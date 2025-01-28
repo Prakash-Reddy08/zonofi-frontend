@@ -25,15 +25,13 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { debounce } from 'lodash';
 import _ from 'lodash';
+import { useSearchParams } from 'react-router-dom';
 
 interface CustomersListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
-  parsedCustomerData: CampaignCustomer[];
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  setParsedCustomerData: React.Dispatch<
-    React.SetStateAction<CampaignCustomer[]>
-  >;
+  addCustomerSuccess: () => void;
   openCustomerUploadDrawer: boolean;
 }
 
@@ -41,8 +39,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const {
     campaignData,
     onChange,
-    parsedCustomerData,
-    setParsedCustomerData,
+    addCustomerSuccess,
     setOpenCustomersDrawer,
     openCustomerUploadDrawer,
   } = props;
@@ -54,8 +51,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
-
-  const [searchCustomerData, setSearchCustomerData] = useState([]);
 
   const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
     useRemoveCustomerFromCampaignMutation();
@@ -76,6 +71,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [params] = useSearchParams();
+  const campaignId = params?.get('id') || '';
 
   const flattenSelectedTreeData = (treeData, parentId = null) => {
     const selectedItems = [];
@@ -178,7 +175,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   const getCampaignCustomer = () => {
     fetchCampaignCustomer({
-      id: campaignData?.selectedCampaignId ?? '',
+      id: campaignData?.selectedCampaignId || campaignId,
       workspaceId: workspace.id,
       ...(!_.isEmpty(searchKey) ? { searchKey } : {}),
       pageNo: pageNo,
@@ -196,14 +193,14 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   useEffect(() => {
     if (createCampaignResponse.isSuccess) {
       getCampaignCustomer();
+      if (campaignId) {
+        addCustomerSuccess()
+      }
     }
   }, [createCampaignResponse]);
 
   useEffect(() => {
     getCampaignCustomer();
-    if (!_.isEmpty(campaignData?.selectedCampaignId)) {
-      setParsedCustomerData([]);
-    }
   }, [
     campaignData?.selectedCampaignId,
     openCustomerUploadDrawer,
@@ -212,30 +209,14 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   ]);
 
   const searchAddCustomers = () => {
-    if (_.isEmpty(campaignData?.selectedCampaignId)) {
-      const customers =
-        customersListResponse?.data?.customers
-          ?.filter((s) => draftCustomerIds?.includes(s?.id))
-          ?.map((x) => ({
-            firmName: x?.companyName ?? '',
-            phoneNumber: x?.phone ?? '',
-            inviteId: x?.id,
-            lastName: '',
-            firstName: x?.name ?? '',
-            customerCode: x?.customerCode ?? '',
-            totalReturn: 0,
-            customerChannels: x?.customer_segment ?? [],
-          })) ?? [];
-      setParsedCustomerData(customers);
-      onChange(
-        'customersIds',
-        customers?.map((x) => x?.inviteId)
-      );
-      setOpenCustomersDrawer(false);
-    } else if (!_.isEmpty(campaignData?.selectedCampaignId)) {
+    if (
+      (campaignData?.selectedCampaignId &&
+        !_.isEmpty(campaignData?.selectedCampaignId)) ||
+      campaignId
+    ) {
       onAddCustomersToCampaign(
         draftCustomerIds ?? [],
-        campaignData?.selectedCampaignId ?? ''
+        campaignData?.selectedCampaignId || campaignId
       );
     }
   };
@@ -255,7 +236,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   }, [campaignCustomersResponse]);
 
   const customersData = [
-    ...parsedCustomerData,
     ...(campaignCustomersResponse?.data?.data?.customers ?? []),
   ];
 
@@ -565,20 +545,26 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     getCampaignCustomer();
   };
 
-  const removeCustomer = (customerIds: string[]) => {
+  const setCustomerIds = (customerIds: string[]) => {
+    if (campaignData?.customersIds) {
+      onChange('customersIds', [
+        ...campaignData?.customersIds?.filter((x) => !customerIds?.includes(x)),
+      ]);
+    }
+  };
+
+  const removeCustomer = async (customerIds: string[]) => {
     if (
-      campaignData?.selectedCampaignId &&
-      !_.isEmpty(campaignData?.selectedCampaignId)
+      (campaignData?.selectedCampaignId &&
+        !_.isEmpty(campaignData?.selectedCampaignId)) ||
+      campaignId
     ) {
-      removeCustomerFromCampaign({
-        campaignId: campaignData?.selectedCampaignId,
+      await removeCustomerFromCampaign({
+        campaignId: campaignData?.selectedCampaignId || campaignId,
         sellerWorkspaceId: workspace.id,
         customerIds,
       });
-    } else {
-      setParsedCustomerData((prevState) => {
-        return prevState?.filter((x) => !customerIds?.includes(x?.inviteId));
-      });
+      setCustomerIds(customerIds);
     }
   };
 

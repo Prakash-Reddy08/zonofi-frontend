@@ -1,8 +1,8 @@
 import {
   dispatch,
-  getFiltersActive,
+  getMobileAppliedFilterByScreen,
+  MobileSiftScreen,
   TrackEventType,
-  updateFiltersActive,
   updateTopHeaderHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -27,6 +27,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from './toast';
 import { getFormattedName } from '../helpers';
 import { Text } from './text';
+import { hasAppliedFilters } from '../smart-filter';
 import { TouchableEvent } from './touchable-event';
 
 export interface TopHeaderProps {
@@ -63,12 +64,13 @@ export interface TopHeaderProps {
 
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
-  blurryBackground?: boolean;
   showBorderBottom?: boolean;
   headerTextWidth?: number;
   subHeaderTextWidth?: number;
   truncateText?: boolean;
   extraAction?: boolean | JSX.Element;
+
+  filterScreen?: MobileSiftScreen;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -97,16 +99,22 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onShowLoader,
   onPlusIconPress,
   onCrossPress,
-
   containerStyles,
-  blurryBackground = true,
   showBorderBottom = false,
   headerTextWidth,
   subHeaderTextWidth,
   truncateText = true,
   extraAction = false,
+  filterScreen,
 }) => {
-  const showAppliedFilter = useAppSelector(getFiltersActive);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
+  );
+  const hasAppliedFilter = hasAppliedFilters(
+    filterScreen as MobileSiftScreen,
+    appliedFilters
+  );
+
   const insets = useSafeAreaInsets();
   const onLayoutChange = (e: LayoutChangeEvent) => {
     dispatch(updateTopHeaderHeight(e.nativeEvent.layout.height));
@@ -168,10 +176,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {onGoBack && (
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => {
-                dispatch(updateFiltersActive(false));
-                onGoBack?.();
-              }}
+              onPress={onGoBack}
               hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.BackIcon />
@@ -180,10 +185,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {onCrossPress && (
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => {
-                dispatch(updateFiltersActive(false));
-                onCrossPress?.();
-              }}
+              onPress={onCrossPress}
               hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.CrossBlack />
@@ -315,7 +317,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 activeOpacity={0.7}
                 onPress={() => onFilterClick?.()}
               >
-                {showAppliedFilter && (
+                {hasAppliedFilter && (
                   <Icon
                     name="dot-single"
                     type="entypo"

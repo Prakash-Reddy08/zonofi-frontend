@@ -12,6 +12,7 @@ interface CatalogHeaderProps {
   setSearchKey: (val: string) => any;
   getName: (name: string) => any;
   isCatalogue: boolean;
+  isCampaign: boolean;
   isPriceList: boolean;
   getCampaignDetailsResponse: any;
   onOpenMediaSearch: () => any;
@@ -32,6 +33,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   setSearchKey,
   getName,
   isCatalogue,
+  isCampaign,
   isPriceList,
   getCampaignDetailsResponse,
   onOpenMediaSearch,
@@ -111,7 +113,7 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
                   ? 'Catalogue'
                   : isPriceList
                   ? 'Price List'
-                  : campaignName
+                  : "Campaign : " + campaignName
                   ? campaignName
                   : getCampaignDetailsResponse?.data?.data?.type === 'ORDER'
                   ? 'Campaign: Book Order'

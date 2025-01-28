@@ -23,6 +23,7 @@ interface ThreadsListProps {
   data: ChannelDetails[] | ThreadsSection[];
   type: ChannelCustomType;
   isLoading: boolean;
+  filtersApplied: boolean;
 }
 
 function isThreadsSectionArray(
@@ -79,6 +80,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   data,
   type,
   isLoading,
+  filtersApplied,
 }) => {
   const { fetchChannelMetadata, hasNextPage } =
     useGetPaginatedThreadsList(type);
@@ -88,8 +90,9 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     setRefreshing(true);
     setTimeout(() => setRefreshing(false), 1000);
   }, []);
+
   const onEndReached = () => {
-    if (hasNextPage) {
+    if (hasNextPage && !filtersApplied) {
       fetchChannelMetadata();
     }
   };

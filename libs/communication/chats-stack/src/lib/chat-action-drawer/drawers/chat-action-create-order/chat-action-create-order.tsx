@@ -6,6 +6,7 @@ import { ChatActionCreateOrderFooter } from './components/chat-action-create-ord
 import { ChatActionCreateOrderHeader } from './components/chat-action-create-order-header';
 import { useChatActionCreateOrder } from './hooks/use-chat-action-create-order';
 import { ChatActionCreateOrderAllProducts } from './tabs/all-products';
+import { CreateOrderRecommendedProducts } from './tabs/recommended-products';
 
 const getCategoryStyles = (category: string) => {
   switch (category) {
@@ -37,7 +38,6 @@ export const ChatActionCreateOrder: React.FC = () => {
     handleDropdownToggle,
     inputRef,
     onCloseDrawer,
-    refreshCart,
     onCheckout,
     isCheckingOut,
     orderSummary,
@@ -51,6 +51,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     handleAddToCart,
     handleRemoveFromCart,
     handleChangeQuantity,
+    campaignId,
   } = useChatActionCreateOrder();
 
   return (
@@ -81,13 +82,21 @@ export const ChatActionCreateOrder: React.FC = () => {
         <div className="divider" />
         {tab === 0 ? (
           <CreateOrderWorkbook
-            refreshCart={refreshCart}
             callCartAPI={callCartAPI}
             productsInCart={productsInCart}
             cartAPIResponse={cartAPIResponse}
             onDelete={onDelete}
             onChangeQuantity={onChangeQuantity}
             editOrderResponse={editOrderResponse}
+          />
+        ) : tab === 1 && campaignId ? (
+          <CreateOrderRecommendedProducts
+            getCategoryStyles={getCategoryStyles}
+            productsInCart={productsInCart}
+            handleAddToCart={handleAddToCart}
+            handleRemoveFromCart={handleRemoveFromCart}
+            handleChangeQuantity={handleChangeQuantity}
+            callCartAPI={callCartAPI}
           />
         ) : (
           <ChatActionCreateOrderAllProducts

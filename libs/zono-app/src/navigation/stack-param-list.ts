@@ -2,7 +2,6 @@ import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   CheckoutOrder,
-  FilterInputs,
   ProductVariantStateData,
   RecentSearchTypes,
   ValidateGstInResponse,
@@ -124,14 +123,10 @@ export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
  * @property HomeScreen - Represents the Home screen with no navigation parameters.
  * @property CartScreen - Represents the Cart screen with no navigation parameters.
  * @property OrdersScreen - Represents the Orders screen with no navigation parameters.
- * @property ReturnsScreen - Represents the Returns screen with no navigation parameters.
  * @property MoreOptionsScreen - Represents the MoreOptions screen with no navigation parameters.
  */
 export type BottomNavigationStackParamList = {
   HomeScreen: {
-    bottomInsets: number;
-  };
-  CustomersScreen: {
     bottomInsets: number;
   };
   ThreadsScreen: {
@@ -142,6 +137,7 @@ export type BottomNavigationStackParamList = {
   };
   DayBookScreen: {
     bottomInsets: number;
+    id: number;
   };
   PrincipalSelectionScreen: {
     bottomInsets: number;
@@ -274,7 +270,6 @@ export type PrincipalStackNavProps<T extends keyof PrincipalStackParamList> = {
  */
 export type QuickLinksStackParamList = {
   LedgerScreen: undefined;
-  LedgerDetailsScreen: { id: number; docNumber: string };
   ProductsScreen: { id: number; isHideAddToCartOrOrder?: boolean };
   OrdersScreen: {
     bottomInsets: number;
@@ -383,7 +378,6 @@ export type OrderStackParamList = {
   ReorderSuccessScreen: { skuCount: string };
   OrderTagAssignScreen: {
     dateRange: DateRangeInString;
-    appliedFilters: FilterInputs;
   };
 };
 
@@ -401,28 +395,6 @@ export type OrderStackParamList = {
 export type OrderStackNavProps<T extends keyof OrderStackParamList> = {
   navigation: NativeStackNavigationProp<OrderStackParamList, T>;
   route: RouteProp<OrderStackParamList, T>;
-};
-
-/**
- * Description placeholder
- *
- * @export
- * @typedef {ReturnStackParamList}
- */
-export type ReturnStackParamList = {
-  ReturnDetailsScreen: { id: number };
-};
-
-/**
- * Description placeholder
- *
- * @export
- * @typedef {ReturnStackNavProps}
- * @template {keyof ReturnStackParamList} T
- */
-export type ReturnStackNavProps<T extends keyof ReturnStackParamList> = {
-  navigation: NativeStackNavigationProp<ReturnStackParamList, T>;
-  route: RouteProp<ReturnStackParamList, T>;
 };
 
 /**
