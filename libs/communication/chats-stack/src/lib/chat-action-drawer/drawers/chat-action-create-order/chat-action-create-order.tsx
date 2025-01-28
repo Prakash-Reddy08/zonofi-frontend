@@ -94,6 +94,9 @@ export const ChatActionCreateOrder: React.FC = () => {
             handleAddToCart={handleAddToCart}
             handleRemoveFromCart={handleRemoveFromCart}
             handleChangeQuantity={handleChangeQuantity}
+            editOrderResponse={editOrderResponse}
+            callCartAPI={callCartAPI}
+            cartAPIResponse={cartAPIResponse}
           />
         )}
         <ChatActionCreateOrderFooter

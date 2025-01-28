@@ -1,11 +1,11 @@
 import { CustomHeader } from '@zonofi/seller-design-system';
 import React from 'react';
 import { useAllProducts } from '../hooks/use-all-products';
-import { COMMS_SVGS } from '../../../../assets';
 import { getFormattedAmount } from '@zonofi/common';
 import { ProductImage, TableSkeleton } from '@zonofi/shared';
 import { SelectedProduct } from '../hooks/interface';
-import { POLineData } from '@zonofi/seller-rtk-store';
+import { POLineData, useEditOrderMutation } from '@zonofi/seller-rtk-store';
+import { AddToCartBtn } from '../components/add-to-cart-btn';
 
 interface ChatActionCreateOrderAllProductsProps {
   getCategoryStyles: any;
@@ -13,6 +13,9 @@ interface ChatActionCreateOrderAllProductsProps {
   handleAddToCart: (selectedProduct: SelectedProduct) => void;
   handleRemoveFromCart: (selectedProduct: SelectedProduct) => void;
   handleChangeQuantity: (selectedProduct: SelectedProduct) => void;
+  editOrderResponse: ReturnType<typeof useEditOrderMutation>[1];
+  callCartAPI: any;
+  cartAPIResponse: any;
 }
 
 export const ChatActionCreateOrderAllProducts: React.FC<
@@ -23,6 +26,9 @@ export const ChatActionCreateOrderAllProducts: React.FC<
   handleAddToCart,
   handleRemoveFromCart,
   handleChangeQuantity,
+  editOrderResponse,
+  callCartAPI,
+  cartAPIResponse,
 }) => {
   const {
     pageNo,
@@ -32,7 +38,8 @@ export const ChatActionCreateOrderAllProducts: React.FC<
     searchQuery,
     setSearchQuery,
     fetchProductsResponse,
-  } = useAllProducts();
+    productDetails,
+  } = useAllProducts({ editOrderResponse, callCartAPI, cartAPIResponse });
 
   if (fetchProductsResponse?.isLoading) {
     return (
@@ -41,7 +48,6 @@ export const ChatActionCreateOrderAllProducts: React.FC<
       </div>
     );
   }
-
   return (
     <>
       <div className="create-order-product-list-header">
@@ -78,26 +84,18 @@ export const ChatActionCreateOrderAllProducts: React.FC<
               </tr>
             </thead>
             <tbody>
-              {fetchProductsResponse?.data?.products?.map((product, index) => {
-                const productVariant = product?.productVariants?.[0];
-                const isAddedToCart = productsInCart?.find(
-                  (i) => i?.productVariantId === productVariant?.id
-                );
+              {productDetails?.map((product) => {
                 return (
-                  <tr key={product?.id} tabIndex={0}>
+                  <tr key={product?.productVariantId} tabIndex={0}>
                     <td>
                       <div className="product-info">
                         <ProductImage
-                          productImage={
-                            productVariant?.assets?.[0]?.redirectUrl
-                          }
+                          productImage={product?.productImage || ''}
                         />
                         <div className="product-content-section">
-                          <div className="product-title">
-                            {productVariant?.name}
-                          </div>
+                          <div className="product-title">{product?.name}</div>
                           <div className="product-category-section">
-                            {productVariant?.categories?.map((cat, index) => {
+                            {product?.categories?.map((cat, index) => {
                               const { backgroundColor, color } =
                                 getCategoryStyles(cat);
                               return (
@@ -119,45 +117,37 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                       </div>
                     </td>
                     <td className="product-price">
-                      {getFormattedAmount(productVariant?.price)}
+                      {getFormattedAmount((product?.ptr ?? 0) / 100)}
                     </td>
                     <td className="product-action">
-                      {isAddedToCart ? (
-                        <button
-                          onClick={() =>
-                            handleRemoveFromCart({
-                              productVariantId:
-                                product?.productVariants?.[0]?.id,
-                              minOrderQty:
-                                product?.productVariants?.[0]?.minOrderQty,
-                              qty: 0,
-                            })
-                          }
-                          className="add-to-cart-btn"
-                        >
-                          Remove
-                          <span className="carticon">
-                            <COMMS_SVGS.DeleteIcon />
-                          </span>
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() =>
-                            handleAddToCart({
-                              productVariantId:
-                                product?.productVariants?.[0]?.id,
-                              minOrderQty:
-                                product?.productVariants?.[0]?.minOrderQty,
-                            })
-                          }
-                          className="add-to-cart-btn"
-                        >
-                          Add to Cart
-                          <span className="carticon">
-                            <COMMS_SVGS.RightArrowCart />
-                          </span>
-                        </button>
-                      )}
+                      <AddToCartBtn
+                        isLoading={product.isLoading || false}
+                        handleAddToCart={() => {
+                          handleAddToCart({
+                            productVariantId: product?.productVariantId || 0,
+                            minOrderQty: product?.minOrderQty,
+                            orderId: product?.lineInOrder?.orderId,
+                          });
+                        }}
+                        handleQuantityChange={(value) => {
+                          handleChangeQuantity({
+                            productVariantId: product?.productVariantId || 0,
+                            minOrderQty: product?.minOrderQty,
+                            newQty: value,
+                            orderId: product?.lineInOrder?.orderId,
+                          });
+                        }}
+                        isAddedToCart={product.isAddedToCart}
+                        quantity={product?.addedQty}
+                        handleDelete={() => {
+                          handleRemoveFromCart({
+                            productVariantId: product?.productVariantId || 0,
+                            minOrderQty: product?.minOrderQty,
+                            newQty: 0,
+                            orderId: product?.lineInOrder?.orderId,
+                          });
+                        }}
+                      />
                     </td>
                   </tr>
                 );
