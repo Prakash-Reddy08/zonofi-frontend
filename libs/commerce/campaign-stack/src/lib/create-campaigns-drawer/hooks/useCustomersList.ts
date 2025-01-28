@@ -181,7 +181,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
 
   const getCampaignCustomer = () => {
     fetchCampaignCustomer({
-      id: campaignData?.selectedCampaignId ?? '',
+      id: campaignData?.selectedCampaignId || campaignId,
       workspaceId: workspace.id,
       ...(!_.isEmpty(searchKey) ? { searchKey } : {}),
       pageNo: pageNo,
@@ -566,7 +566,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         !_.isEmpty(campaignData?.selectedCampaignId)) ||
       campaignId
     ) {
-      console.log('campaignId47', campaignData?.selectedCampaignId, campaignId);
       await removeCustomerFromCampaign({
         campaignId: campaignData?.selectedCampaignId || campaignId,
         sellerWorkspaceId: workspace.id,
