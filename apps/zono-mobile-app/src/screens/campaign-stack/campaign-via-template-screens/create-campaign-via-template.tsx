@@ -1,4 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Keyboard, TextInput, View } from 'react-native';
 import {
   dispatch,
@@ -39,6 +45,7 @@ import { isEmpty, upperCase } from 'lodash';
 import { valueRequired } from '@zonofi/common';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { useFocusEffect } from '@react-navigation/native';
 const imagePickerConfig = {
   cropping: true,
   freeStyleCropEnabled: true,
@@ -61,11 +68,13 @@ export const CreateCampaignViaTemplate: React.FC<
     navigation.goBack();
   };
 
-  useEffect(() => {
-    return () => {
-      dispatch(updateTemplateCampaignData({}));
-    };
-  });
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(updateTemplateCampaignData({}));
+      };
+    }, [])
+  );
 
   const { campaignDetails } = useFetchCampaignDetails(campaignId);
   const { templateBodyPart } = useTemplateBody(campaignDetails);
@@ -189,13 +198,16 @@ export const CreateCampaignViaTemplate: React.FC<
           : TemplateTypeEnum.ONE_FORM;
 
       dispatch(updateTemplateCampaignType(templateType));
-      const updatedHighlightedMessageData = highlightedMessageOptions.filter(
-        (data) =>
-          !bodyPartKeysData.some((bodyPart) => bodyPart.label === data.value)
-      );
-      setHighlightedMessageData(updatedHighlightedMessageData);
     }
   }, [campaignDetails]);
+
+  useEffect(() => {
+    const updatedHighlightedMessageData = highlightedMessageOptions.filter(
+      (data) =>
+        !bodyPartKeysData.some((bodyPart) => bodyPart.label === data.value)
+    );
+    setHighlightedMessageData(updatedHighlightedMessageData);
+  }, [bodyPartKeysData]);
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
@@ -292,15 +304,8 @@ export const CreateCampaignViaTemplate: React.FC<
         bodyPartKeysData: updatedBodyPartKeysData,
       })
     );
-
-    const updatedHighlightedMessageData = highlightedMessageOptions.filter(
-      (data) =>
-        !updatedBodyPartKeysData.some(
-          (bodyPart) => bodyPart.label === data.value
-        )
-    );
-    setHighlightedMessageData(updatedHighlightedMessageData);
     closeModal();
+    
     if (item.value === 'custom_message') {
       setUiStates((prevState) => ({
         ...prevState,
