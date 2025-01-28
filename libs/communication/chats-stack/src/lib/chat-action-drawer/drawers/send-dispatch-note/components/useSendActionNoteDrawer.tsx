@@ -3,8 +3,13 @@ import React, { useEffect, useState } from 'react';
 import {
   ColumnConfig,
   DispatchList,
+  getAppliedFilters,
   getCurrentChannel,
+  getPaginationKey,
+  getSelectedFilterIds,
+  getSelectedFilterValues,
   getWorkspaceId,
+  ListInputItemOptions,
   useAppSelector,
   useLazyGetDispatchNoteListQuery,
   usePublishToBotMutation,
@@ -16,6 +21,7 @@ import moment from 'moment';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { SVGS } from '@zonofi/commerce-design-system';
 import uuid from 'react-native-uuid';
+import { isEmpty } from 'lodash';
 
 interface PropsSendAction {
   id: string;
@@ -25,6 +31,21 @@ export const useSendActionNoteDrawer = () => {
   const [selectedOptions, setSelectedOptions] = useState<PropsSendAction[]>([]);
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState<string>('DESC');
+  const [openCalender, setOpenCalender] = useState(false);
+  const [dateSelectionRange, setDateSelectionRange] = useState({
+    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
+  });
+  const [pageNo, setPageNo] = useState(1);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedFilterValue = (key) =>
+    getSelectedFilterValues(appliedFilters, key);
+  const selectedDateFilters = appliedFilters?.calendarInputItem
+    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+    : [];
+  const pagination = useAppSelector(getPaginationKey);
+  const [pageSize, setPageSize] = useState(pagination);
   const DispatchNoteConfig: Record<any, ColumnConfig> = {
     awbLrDocketNo: {
       name: 'AWB/LR/Docket No.',
@@ -65,6 +86,7 @@ export const useSendActionNoteDrawer = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [dispatchNoteData, setDispatchNoteData] = useState<DispatchList[]>([]);
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
+
   useEffect(() => {
     console.log('fetchDispachDeasdf');
     fetchDispatchList({
@@ -73,7 +95,7 @@ export const useSendActionNoteDrawer = () => {
         //   page: pageNo,
         //   pageSize: pageSize,
         //   sortBy: sortBy,
-        customerId: [currentChannel?.customerId] || [],
+        customerId: [],
         //   status:
         //     getSelectedFilterValue(ListInputItemOptions.dispatchStatus)[0] ?? '',
         //   sortDirection: sortDirection,
@@ -86,6 +108,31 @@ export const useSendActionNoteDrawer = () => {
       },
     });
   }, []);
+
+  const getDispatchList = () => {
+    fetchDispatchList({
+      workspaceId: workspaceId,
+      body: {
+        page: pageNo,
+        pageSize: pageSize,
+        sortBy: sortBy,
+        customerId: getSelectedIds(ListInputItemOptions.customers),
+        status:
+          getSelectedFilterValue(ListInputItemOptions.dispatchStatus)[0] ?? '',
+        sortDirection: sortDirection,
+        startDate: !isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
+          : '',
+        endDate: !isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
+          : '',
+      },
+    });
+  };
+
+  useEffect(() => {
+    getDispatchList();
+  }, [pageNo, pageSize, sortBy, sortDirection, appliedFilters]);
   const getColor = (status: string) => {
     if (status === 'DELIVERED') {
       return {
@@ -245,5 +292,14 @@ export const useSendActionNoteDrawer = () => {
     selectedOptions,
     sendInvoiceAction,
     fetchDispatchListResponse,
+    dateSelectionRange,
+    setDateSelectionRange,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    openCalender,
+    setOpenCalender,
+    fetchDispatchList,
   };
 };

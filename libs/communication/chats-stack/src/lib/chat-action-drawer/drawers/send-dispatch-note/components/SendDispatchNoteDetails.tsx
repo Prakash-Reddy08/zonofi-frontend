@@ -1,6 +1,17 @@
 import React from 'react';
-import { CustomHeader } from '@zonofi/seller-design-system';
-import { DispatchList, DispatchListResponse } from '@zonofi/seller-rtk-store';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import {
+  dispatch,
+  DispatchList,
+  DispatchListResponse,
+  getWorkspaceId,
+  ListInputItemOptions,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { AllInclusiveTable, TableSkeleton, ThemeContext } from '@zonofi/shared';
 
 interface SendDispatchDetailsProps {
@@ -8,6 +19,15 @@ interface SendDispatchDetailsProps {
   columns: any[];
   getColumnData: any;
   fetchDispatchListResponse: any;
+  setDateSelectionRange: (range: { startDate: Date; endDate: Date }) => void;
+  pageNo: number;
+  setPageNo: (value: number) => void;
+  pageSize: number;
+  setPageSize: (value: number) => void;
+  openCalender: boolean;
+  dateSelectionRange: { startDate: Date; endDate: Date };
+  setOpenCalender: (balue: boolean) => void;
+  fetchDispatchList: any;
 }
 
 export const SendDispatchNoteDetails: React.FC<SendDispatchDetailsProps> = ({
@@ -15,8 +35,18 @@ export const SendDispatchNoteDetails: React.FC<SendDispatchDetailsProps> = ({
   columns,
   getColumnData,
   fetchDispatchListResponse,
+  setDateSelectionRange,
+  pageNo,
+  setPageNo,
+  pageSize,
+  setPageSize,
+  dateSelectionRange,
+  openCalender,
+  setOpenCalender,
+  fetchDispatchList,
 }) => {
   const { theme } = React.useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const renderTable = () => {
     return fetchDispatchListResponse?.isLoading ? (
       <TableSkeleton columnCount={5} />
@@ -50,24 +80,40 @@ export const SendDispatchNoteDetails: React.FC<SendDispatchDetailsProps> = ({
           left={['heading']}
           right={['columns', 'calendar', 'filter', 'break', 'pagination']}
           heading={{ text: 'Dispatch Note', fontSize: 16 }}
-
-          // extraJSXElements={[<CreatePriceList />]}
-        />
-        {/* <AppliedSmartFilterView /> */}
-      </div>
-      <div style={{ flex: 1, overflow: 'hidden' }}>
-        {renderTable()}
-
-        {/* <AllInclusiveTable
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
+          pagination={{
+            pageNo: pageNo,
+            setPageNo: setPageNo,
+            startRecord: fetchDispatchListResponse.data?.startRecord ?? 0,
+            endRecord: fetchDispatchListResponse.data?.endRecord ?? 0,
+            totalRecords: fetchDispatchListResponse.data?.totalRecords ?? 0,
+            lastPage: Math.ceil(
+              (fetchDispatchListResponse?.data?.totalRecords || 0) / pageSize
+            ),
+            setPageSize: setPageSize,
+            pageSize: pageSize,
           }}
-          columns={columns}
-          data={getColumnData() || []}
-          wrapperClassName={'fixActionColumn'}
-        /> */}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.customers],
+          }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
+          search={{
+            handleKeyEnter: () => {},
+            searchData: [],
+            placeholderText: 'Search by AWB/LR/Docket No',
+            onCancelSearch: () => {
+              dispatch(updateSearchKey(''));
+              fetchDispatchList({ workspaceId: workspaceId });
+            },
+          }}
+        />
+        <AppliedSmartFilterView />
       </div>
+      <div style={{ flex: 1, overflow: 'hidden' }}>{renderTable()}</div>
       {/* <DispatchNoteDetailDrawer
     dispatchId={selectedId}
     open={isOpenDeatilsDrawer}

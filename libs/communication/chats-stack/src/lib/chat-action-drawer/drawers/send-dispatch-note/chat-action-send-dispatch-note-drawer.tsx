@@ -27,6 +27,15 @@ export const ChatActionSendDispatchNotesDrawer: React.FC = () => {
     selectedOptions,
     sendInvoiceAction,
     fetchDispatchListResponse,
+    setDateSelectionRange,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    openCalender,
+    setOpenCalender,
+    dateSelectionRange,
+    fetchDispatchList,
   } = useSendActionNoteDrawer();
 
   const renderDispacthFooter = () => {
@@ -71,6 +80,15 @@ export const ChatActionSendDispatchNotesDrawer: React.FC = () => {
             columns={columns}
             getColumnData={getColumnData}
             fetchDispatchListResponse={fetchDispatchListResponse}
+            setDateSelectionRange={setDateSelectionRange}
+            pageNo={pageNo}
+            setPageNo={setPageNo}
+            pageSize={pageSize}
+            setPageSize={setPageSize}
+            openCalender={openCalender}
+            setOpenCalender={setOpenCalender}
+            dateSelectionRange={dateSelectionRange}
+            fetchDispatchList={fetchDispatchList}
           />
         </div>
         {selectedOptions.length > 0 && renderDispacthFooter()}
