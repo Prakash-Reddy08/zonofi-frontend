@@ -8,7 +8,6 @@ import {
   SceneMap,
   TopHeader,
   globalStyles,
-  SortDirection,
   ZONOAPPROUTES,
   DatePickerModal,
   SendCampaignList,
@@ -36,6 +35,7 @@ import {
   getSelectedPrincipalAccount,
   useLazyGetCampaignFiltersQuery,
   MobileSiftScreen,
+  SortDirection,
 } from '@zonofi/seller-rtk-store';
 import { DrawerActions, useFocusEffect } from '@react-navigation/native';
 

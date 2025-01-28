@@ -20,12 +20,12 @@ import {
   ListFilterKeys,
   SectionFilterKeys,
   TreeFilterKeys,
+  SortDirection,
 } from '@zonofi/seller-rtk-store';
 import _, { isUndefined } from 'lodash';
 import {
   InitialSortValues,
   SORT_FILTERS,
-  SortDirection,
   SortField,
   SortFilters,
 } from '../constants';

@@ -1,7 +1,7 @@
 import { RadioButtonItem, Text } from '../common';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { SortDirection, SortFilter } from '../constants';
+import { SortFilter } from '../constants';
 import { useCallback } from 'react';
 import {
   dispatch,
@@ -11,6 +11,7 @@ import {
   SortFilterItem,
   updateSortField,
   useAppSelector,
+  SortDirection,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { FilterViewTitle } from './filter-section-title';

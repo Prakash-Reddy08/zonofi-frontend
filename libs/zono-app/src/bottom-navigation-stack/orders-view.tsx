@@ -37,7 +37,7 @@ import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { DateRangeInString } from '../types';
 import { LatestOrderCard } from './latest-order-card';
-import { getSelectedMobileFilterIds } from '../smart-filter';
+import { getSelectedFilterIds } from '../smart-filter';
 
 interface OrdersViewProps {
   dateRange: DateRangeInString;
@@ -184,21 +184,19 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   }, [appliedFilters, datesChanged]);
 
   const divisionIds =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Divisions) || [];
-  const cfaIds =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Divisions) || [];
+  const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
   const status =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.OrderStatus) ||
-    [];
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
 
   const customerIds =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
-  const importSource = getSelectedMobileFilterIds(
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
+  const importSource = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.ImportSource
   )[0];
   const tagIds =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
       Number
     ) || [];
 

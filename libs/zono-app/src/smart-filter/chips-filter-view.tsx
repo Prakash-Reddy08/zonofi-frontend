@@ -12,12 +12,12 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
-  getSelectedMobileFilterIds,
+  getSelectedFilterIds,
   hasAppliedFilters,
   isListFilterKey,
   isTreeFilterKey,
   updateFilterItem,
-} from '.';
+} from './helper';
 import { isEmpty } from 'lodash';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
@@ -99,7 +99,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
   }, [filterInputs]);
 
   const selectedIds: string[] = useMemo(() => {
-    const selected = getSelectedMobileFilterIds(applied, filterKey);
+    const selected = getSelectedFilterIds(applied, filterKey);
     if (isEmpty(selected) && filterInputs) {
       const defaultItem = filterInputs?.value?.find(
         ({ isDefault }) => isDefault

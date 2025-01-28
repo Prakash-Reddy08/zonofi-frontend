@@ -15,7 +15,7 @@ import { ScrollView, View } from 'react-native';
 import { SVGS } from '../assets';
 import { IconInfoBox } from '../bottom-navigation-stack';
 import { ACTUAL_WIDTH, DEFAULT_DATE_RANGE_MAP, Strings } from '../constants';
-import { getSelectedMobileFilterIds } from '../smart-filter';
+import { getSelectedFilterIds } from '../smart-filter';
 import { colors, globalStyles } from '../styles';
 
 interface PaymentSummaryProps {}
@@ -35,7 +35,7 @@ export const PaymentSummary: React.FC<PaymentSummaryProps> = () => {
       appliedFilters?.dateRange ||
       DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.PAYMENTS];
 
-    const status = getSelectedMobileFilterIds(
+    const status = getSelectedFilterIds(
       appliedFilters,
       ListFilterKeys.PaymentStatus
     )[0];

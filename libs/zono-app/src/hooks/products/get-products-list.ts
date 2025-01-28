@@ -14,7 +14,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isUndefined } from 'lodash';
 import { useEffect, useMemo } from 'react';
-import { getSelectedMobileFilterIds } from '../../smart-filter';
+import { getSelectedFilterIds } from '../../smart-filter';
 
 interface GetProductsRequest {
   pageNo?: number;
@@ -63,23 +63,20 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const customerId = props?.customerId || selectedPrincipal?.inviteId;
 
   const selectedSortField = appliedFilters?.sortFilter;
-  const cfaFilter = getSelectedMobileFilterIds(
-    appliedFilters,
-    ListFilterKeys.Cfa
-  );
-  const divisionFilter = getSelectedMobileFilterIds(
+  const cfaFilter = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa);
+  const divisionFilter = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.Divisions
   );
-  const statusFilter = getSelectedMobileFilterIds(
+  const statusFilter = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.Status
   )?.[0];
-  const schemeTypeFilter = getSelectedMobileFilterIds(
+  const schemeTypeFilter = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.SchemeType
   );
-  const categoryCodes = getSelectedMobileFilterIds(
+  const categoryCodes = getSelectedFilterIds(
     appliedFilters,
     TreeFilterKeys.Categories
   );
@@ -96,9 +93,6 @@ export const useGetProductsList = (props: GetProductsRequest) => {
       skuCode: '',
       categoryCodes: categoryCodes,
     };
-    console.log(
-      Object.values(filters).every((x) => isUndefined(x) || isEmpty(x))
-    );
     fetch({
       params: {
         ...(isByCustomer ? { customerId } : {}),
