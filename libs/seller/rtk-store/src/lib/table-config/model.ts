@@ -62,7 +62,7 @@ export type PriceProductListColumnKey =
   | 'sellingPriceInput';
 
 export type PriceProductList2ColumnKey =
-  | 'sNo'
+  // | 'sNo'
   | 'skuCode'
   | 'productTitle'
   | 'status'
