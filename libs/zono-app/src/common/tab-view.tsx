@@ -14,17 +14,12 @@ import {
   clearSelectedCfaWithDivisions,
   clearShowDivisionIds,
   dispatch,
-  filterList,
-  getDefaultCategory,
   getUserData,
   ListFilterKeys,
   MobileSiftScreen,
   store,
   updateAllSelectedItem,
-  updateCategoriesChipList,
-  updateSelectedChipCategory,
   updateSelectedFilterChip,
-  updateSubCategoriesChipList,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -110,7 +105,6 @@ export const TabView: React.FC<TabViewProps> = ({
   const navigation = useNavigation();
   const pagerRef = React.useRef<PagerView>(null);
   const tabBarRef = React.useRef<TabBarRefObject>();
-  const defaultAllCategory = useAppSelector(getDefaultCategory);
 
   const userData = getUserData(store.getState());
   const [activeTabIndex, setActiveTabIndex] =
@@ -148,9 +142,6 @@ export const TabView: React.FC<TabViewProps> = ({
 
   const goBack = () => {
     dispatch(updateSelectedFilterChip('All'));
-    dispatch(updateCategoriesChipList([]));
-    dispatch(updateSubCategoriesChipList([]));
-    dispatch(updateSelectedChipCategory({ ...defaultAllCategory }));
     dispatch(clearSelectedCfaWithDivisions());
     dispatch(clearShowDivisionIds());
     dispatch(updateAllSelectedItem({}));

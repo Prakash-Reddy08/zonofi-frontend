@@ -14,7 +14,6 @@ export * from './invoice-screen-modal-group';
 export * from './ledger-information-details-card';
 export * from './invoice-info-card';
 export * from './category-chip';
-export * from './category-chips-filter';
 export * from './sub-category-chip';
 export * from './invoice-search-view';
 export * from './invoice-download-modal';

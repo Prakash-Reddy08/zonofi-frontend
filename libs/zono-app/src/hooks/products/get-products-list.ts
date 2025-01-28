@@ -10,7 +10,6 @@ import {
   StringInputItemOptions,
   getSelectedFilterIds,
   ListInputItemOptions,
-  getSelectedChipCategory,
   getFilters,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined } from 'lodash';
@@ -49,7 +48,6 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const selectedCategory = useAppSelector(getSelectedChipCategory);
   const categories =
     useAppSelector(getFilters)?.listInputItem?.[
       ListInputItemOptions.categories
@@ -84,12 +82,6 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     appliedFilters,
     ListInputItemOptions.schemeType
   );
-  const categoryCodesFilter =
-    selectedCategory?.categoryCode === 'All'
-      ? []
-      : selectedCategory?.categoryCode
-      ? [selectedCategory?.categoryCode]
-      : [];
 
   const fetch = isByCustomer ? fetchProductsByCustomer : fetchProducts;
   const response = isByCustomer ? productsByCustomerResponse : productsResponse;
@@ -101,7 +93,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
       schemeType: schemeTypeFilter,
       statusFilter,
       skuCode: skuCodeFilter,
-      categoryCodes: categoryCodesFilter,
+      categoryCodes: [],
     };
 
     fetch({
@@ -128,7 +120,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
               schemeType: schemeTypeFilter,
               statusFilter,
               skuCode: skuCodeFilter,
-              categoryCodes: categoryCodesFilter,
+              categoryCodes: [],
             }),
       },
       dispatchFilter:
@@ -176,7 +168,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     if (pageNo !== 1) {
       resetPageNo && resetPageNo();
     }
-  }, [appliedFilters, selectedCategory]);
+  }, [appliedFilters]);
 
   useEffect(() => {
     if (searchKey?.length && isSearchPaginated) resetPageNo && resetPageNo();
@@ -188,7 +180,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     } else {
       getProducts();
     }
-  }, [searchKey, pageNo, appliedFilters, selectedCategory]);
+  }, [searchKey, pageNo, appliedFilters]);
 
   return {
     getProducts,
