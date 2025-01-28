@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import {
   AppliedFiltersView,
   FilterSelectionItemOptions,
-  getSelectedMobileFilterIds,
+  getSelectedFilterIds,
   QuickLinksStackNavProps,
   SmartFilter,
   SmartFilterRef,
@@ -77,10 +77,9 @@ export const OrdersScreen: React.FC<
     getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
   );
   const orderCfaIds =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
   const orderStatus =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.OrderStatus) ||
-    [];
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
 
   const { downloadFile, isLoading } = useDownloadFile({
     downloadFormat: 'pdf',

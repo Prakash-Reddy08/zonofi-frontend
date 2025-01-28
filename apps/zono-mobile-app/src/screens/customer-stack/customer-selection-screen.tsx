@@ -27,7 +27,7 @@ import {
   TopHeader,
   ZONOAPPROUTES,
   colors,
-  getSelectedMobileFilterIds,
+  getSelectedFilterIds,
   globalStyles,
   usePagination,
 } from '@zonofi/zono-app';
@@ -88,17 +88,17 @@ export const CustomerSelectionScreen: React.FC<
 
   const fetchCustomersData = async () => {
     setLoading(true);
-    const selectedDivisions = getSelectedMobileFilterIds(
+    const selectedDivisions = getSelectedFilterIds(
       appliedFilters,
       ListFilterKeys.Divisions
     );
 
-    const customerStatus = getSelectedMobileFilterIds(
+    const customerStatus = getSelectedFilterIds(
       appliedFilters,
       ListFilterKeys.CustomerStatus
     );
 
-    const onboardingStatus = getSelectedMobileFilterIds(
+    const onboardingStatus = getSelectedFilterIds(
       appliedFilters,
       ListFilterKeys.OnboardingStatus
     );
