@@ -3,7 +3,6 @@ import {
   getMobileAppliedFilterByScreen,
   MobileSiftScreen,
   TrackEventType,
-  updateFiltersActive,
   updateTopHeaderHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -177,10 +176,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {onGoBack && (
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => {
-                dispatch(updateFiltersActive(false));
-                onGoBack?.();
-              }}
+              onPress={onGoBack}
               hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.BackIcon />
@@ -189,10 +185,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {onCrossPress && (
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => {
-                dispatch(updateFiltersActive(false));
-                onCrossPress?.();
-              }}
+              onPress={onCrossPress}
               hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.CrossBlack />
