@@ -18,6 +18,7 @@ interface CampaignFooterProps {
   actionType: CampaignActionType;
   fileData: fileData;
   error: string;
+  onCloseDrawer: () => void
 }
 
 export const CampaignFooter: React.FC<CampaignFooterProps> = ({
@@ -29,6 +30,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
   actionType,
   fileData,
   error,
+  onCloseDrawer
 }) => {
   const {
     openAddProductDrawer,
@@ -150,7 +152,20 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
             secondary={undefined}
           />
         ) : (
-          <DualButton
+          actionType === CampaignActionType.CUSTOMER_EDIT ? (
+            <DualButton
+            primary={{
+              text: 'Done',
+              onClick: () => {
+                onCloseDrawer()
+              },
+              disabled: isSaveDisabled,
+              backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+              borderRadius: '4px',
+            }}
+          />
+          ) : (
+            <DualButton
             primary={{
               text: `${'Save'}`,
               onClick: () => {
@@ -162,6 +177,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
               borderRadius: '4px',
             }}
           />
+          )
+
         )}
       </div>
       <CustomerAddDrawer

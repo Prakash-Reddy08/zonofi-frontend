@@ -1,67 +1,37 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ChipItem, DateRangeInString } from '../types';
+import React, { useEffect, useMemo, useState } from 'react';
 import { usePagination } from '../helpers';
 import {
   Invoice,
-  getAppliedFilters,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
   useAppSelector,
-  ListInputItemOptions,
-  getSelectedFilterIds,
   useLazyGetInvoiceListQuery,
-  updateSelectedInvoiceStatus,
-  dispatch,
-  getSelectedInvoiceStatus,
-  clearAppliedFilter,
+  getMobileAppliedFilterByScreen,
+  MobileSiftScreen,
+  ListFilterKeys,
+  getMobileSearchByScreen,
+  MobileSearchValue,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { colors, globalStyles } from '../styles';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
-import { ChipsFilterView, EmptyStateView, ListShimmerLoader } from '../common';
+import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import { useFocusEffect } from '@react-navigation/native';
-import { ZONOAPPROUTES } from '../constants';
+import { DEFAULT_DATE_RANGE_MAP, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
-
-const invoiceStatusTypes = [
-  { id: '', value: 'All' },
-  { id: 'PD', value: 'Paid' },
-  {
-    id: 'P',
-    value: 'Pending',
-  },
-  {
-    id: 'PP',
-    value: 'Partially paid',
-  },
-  {
-    id: 'C',
-    value: 'Cancelled',
-  },
-  {
-    id: 'OD',
-    value: 'Over Due',
-  },
-  {
-    id: 'UD',
-    value: 'Un Paid',
-  },
-];
+import { getSelectedFilterIds } from '../smart-filter';
 
 interface InvoiceViewProps {
-  dateRange: DateRangeInString;
   paddingTop?: number;
   screen?: string;
 }
 
 export const InvoiceView: React.FC<InvoiceViewProps> = ({
   paddingTop = 4,
-  dateRange,
   screen = '',
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
@@ -78,50 +48,83 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
+  );
+
+  const dateRange = React.useMemo(
+    () =>
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.INVOICES],
+    [appliedFilters?.dateRange]
+  );
+
+  const mobileSearch = useAppSelector(
+    getMobileSearchByScreen(MobileSiftScreen.INVOICES)
+  );
+
   const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
-  const sortField = appliedFilters?.sortField;
-
-  const selectedInvoiceStatus = useAppSelector(getSelectedInvoiceStatus);
-  const [selectedStatusIds, setSelectedStatusIds] = React.useState([
-    selectedInvoiceStatus.id,
-  ]);
-
-  const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
-  const onChipItemPress = (item: ChipItem) => {
-    resetPageNo();
-    dispatch(updateSelectedInvoiceStatus({ id: item.id, value: item.value }));
+  const sortField = appliedFilters?.sortFilter || {
+    field: 'createdDate',
+    direction: 'DESC',
   };
 
-  const fetchInvoiceList = React.useCallback(() => {
-    const inviteIdFilter = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.cfaPrincipalCustomers
-    );
-    const invoiceStatusFilterId = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.invoiceStatus
-    )?.[0];
-    const invoiceStatusFilter =
-      selectedInvoiceStatus.id || invoiceStatusFilterId;
-    fetchInvoice({
-      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      invoiceStatus: invoiceStatusFilter ? invoiceStatusFilter : '',
-      inviteId: inviteIdFilter?.[0] || selectedPrincipal?.inviteId || '',
-      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
-      pageNo: pageNo,
-      pageSize: 20,
-      sortBy: sortField?.field ? sortField?.field : 'createdDate',
-      sortDirection:
-        sortField.direction && sortField?.field ? sortField?.direction : 'DESC',
-      dispatchFilter: isEmpty(invoiceStatusFilter) && isEmpty(inviteIdFilter),
-    });
-  }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
+  const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
+
+  const dispatchFilter = useMemo(() => {
+    if (!appliedFilters) return true;
+    return Object.values(appliedFilters).some((x) => !isEmpty(x));
+  }, [appliedFilters]);
+
+  const fetchInvoiceList = React.useCallback(
+    (searchKey?: string) => {
+      const inviteIdFilter = getSelectedFilterIds(
+        appliedFilters,
+        ListFilterKeys.Customers
+      )?.[0];
+      const invoiceStatusFilterId = getSelectedFilterIds(
+        appliedFilters,
+        ListFilterKeys.InvoiceStatus
+      )?.[0];
+      fetchInvoice({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+        invoiceStatus: invoiceStatusFilterId || '',
+        inviteId: inviteIdFilter || selectedPrincipal?.inviteId || '',
+        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+        pageNo: pageNo,
+        pageSize: 20,
+        sortBy: sortField?.field,
+        sortDirection: sortField?.direction,
+        ...(searchKey ? { searchKey } : {}),
+        dispatchFilter: dispatchFilter,
+      });
+    },
+    [dateRange, pageNo, appliedFilters]
+  );
+
+  const handleFetchInvoiceList = React.useCallback(
+    (mobileSearch?: MobileSearchValue) => {
+      if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2) {
+        fetchInvoiceList(mobileSearch?.searchKey);
+      } else {
+        fetchInvoiceList();
+      }
+    },
+    [fetchInvoiceList]
+  );
+
+  const handleInvoicePage = () => {
+    if (pageNo === 1) {
+      handleFetchInvoiceList(mobileSearch);
+    } else {
+      resetPageNo();
+    }
+  };
 
   useEffect(() => {
-    fetchInvoiceList();
-  }, [fetchInvoiceList]);
+    handleFetchInvoiceList(mobileSearch);
+  }, [handleFetchInvoiceList]);
 
   useEffect(() => {
     resetPageNo();
@@ -129,10 +132,22 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   useEffect(() => {
     if (refreshing) {
-      if (pageNo === 1) fetchInvoiceList();
-      else resetPageNo();
+      handleInvoicePage();
     }
-  }, [refreshing, pageNo, fetchInvoiceList]);
+  }, [refreshing, pageNo, handleFetchInvoiceList]);
+
+  useEffect(() => {
+    // case 1: active but search is empty (may be previously search was there)
+    if (mobileSearch?.active && !mobileSearch?.searchKey?.length) {
+      handleInvoicePage();
+      // case 2: not active and search is also non empty (cancelling without clearing)
+    } else if (!mobileSearch?.active && mobileSearch?.searchKey?.length) {
+      handleInvoicePage();
+      // case 3: active and search length > 2 (actively searching)
+    } else if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2) {
+      handleInvoicePage();
+    }
+  }, [mobileSearch]);
 
   useEffect(() => {
     paginate(
@@ -167,11 +182,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       });
       setLastPageNo(currentPageNo);
     }
-  }, [fetchInvoiceResponse, appliedFilters, config]);
-
-  useEffect(() => {
-    setSelectedStatusIds([selectedInvoiceStatus.id]);
-  }, [selectedInvoiceStatus]);
+  }, [fetchInvoiceResponse, config]);
 
   const handleEndReached = () => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {
@@ -202,57 +213,38 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     );
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-      };
-    }, [])
-  );
-
-  return (
-    <>
-      {screen !== 'Daybook' && (
-        <ChipsFilterView
-          selectedIds={selectedStatusIds}
-          onPress={(item) => onChipItemPress(item)}
-          chipsList={invoiceStatusTypes}
+  return pageNo === 1 && config?.loading ? (
+    <ListShimmerLoader paddingTop={paddingTop} />
+  ) : (
+    <FlashList
+      data={invoiceList}
+      estimatedItemSize={90}
+      renderItem={renderItem}
+      onEndReached={handleEndReached}
+      onEndReachedThreshold={0.2}
+      ListFooterComponent={
+        config.paginatedLoading ? (
+          <ActivityIndicator
+            size={'large'}
+            color={colors['lightTheme'].black}
+          />
+        ) : null
+      }
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{
+        paddingTop: paddingTop,
+        ...globalStyles.pH12,
+        paddingBottom: screen === 'payment' ? 200 : 20,
+      }}
+      ListEmptyComponent={() => (
+        <EmptyStateView
+          icon={<SVGS.NoProduct />}
+          headerText="No Invoices Found"
         />
       )}
-      {pageNo === 1 && config?.loading ? (
-        <ListShimmerLoader paddingTop={paddingTop} />
-      ) : (
-        <FlashList
-          data={invoiceList}
-          estimatedItemSize={90}
-          renderItem={renderItem}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.2}
-          ListFooterComponent={
-            config.paginatedLoading ? (
-              <ActivityIndicator
-                size={'large'}
-                color={colors['lightTheme'].black}
-              />
-            ) : null
-          }
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingTop: paddingTop,
-            ...globalStyles.pH12,
-            paddingBottom: screen === 'payment' ? 200 : 20,
-          }}
-          ListEmptyComponent={() => (
-            <EmptyStateView
-              icon={<SVGS.NoProduct />}
-              headerText="No Invoices Found"
-            />
-          )}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-        />
-      )}
-    </>
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+    />
   );
 };

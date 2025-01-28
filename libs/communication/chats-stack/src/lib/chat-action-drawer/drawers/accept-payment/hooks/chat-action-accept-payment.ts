@@ -224,7 +224,7 @@ export const useAcceptPayment = () => {
       { fieldName: 'Narration', fieldKey: 'narration' },
     ],
     DEMAND_DRAFT: [
-      { fieldName: 'Reference Number', fieldKey: 'instrumentNumber' },
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
       { fieldName: 'Bank Name', fieldKey: 'bankName' },
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
       { fieldName: 'Narration', fieldKey: 'narration' },
@@ -338,7 +338,6 @@ export const useAcceptPayment = () => {
         setUploadedFileDetails(result?.output[0].file);
         let areFilesValid = true;
 
-        console.log('check47', result?.output[0]);
         setMediafile({
           fileSource: result?.output[0].uri,
           contentType: result?.output[0]?.file?.type ?? '',

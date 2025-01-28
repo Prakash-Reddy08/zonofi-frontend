@@ -1,3 +1,5 @@
+import { TrackEventType } from '../auth';
+
 export enum ListInputItemOptions {
   campaignStatus = 'Campaign Status',
   dispatchStatus = 'Dispatch Status',
@@ -157,12 +159,12 @@ export type CalendarInputItem = {
 
 export interface InputItem {
   TreeData?: any;
-  id: string | number;
+  id: string;
   value: string;
   selected: boolean;
-  icon?: string;
-  parentId?: string | number;
   eitherOr?: boolean;
+  isDefault?: boolean;
+  eventType?: TrackEventType;
 }
 
 export interface TreeInput {
@@ -256,3 +258,207 @@ export type Sift = {
 } & {
   [SiftScreenEnum.APPLIED_FILTERS]: SiftScreenValueType;
 };
+
+export interface RecentSearchData {
+  products: string[];
+  schemes: string[];
+  orders: string[];
+  trackPos: string[];
+  cart: string[];
+  returns: string[];
+  ledger: string[];
+  invoice: string[];
+  threads: string[];
+  customers: string[];
+  tags: string[];
+  payment: string[];
+  members: string[];
+  campaigns: string[];
+}
+
+// Mobile Filters
+export enum MobileSiftScreen {
+  CUSTOMER_THREADS = 'CustomerThreads',
+  ISSUE_THREADS = 'IssueThreads',
+  ORDERS = 'Orders',
+  INVOICES = 'Invoices',
+  PAYMENTS = 'Payments',
+  CHECKINS = 'Checkins',
+  CAMPAIGNS = 'Campaigns',
+  LEDGER = 'Ledger',
+  PRODUCTS = 'Products',
+  SCHEMES = 'Schemes',
+  CAMPAIGN_TEMPLATES = 'Campaign Templates',
+  CAMPAIGN_CUSTOMERS = 'Campaign Customers',
+  CUSTOMERS = 'Customers',
+}
+
+export enum BooleanFilterKeys {
+  UnreadMessages = 'Unread',
+}
+
+export enum ListFilterKeys {
+  Cfa = 'CFAs',
+  TeamMembers = 'Team Members',
+  Divisions = 'Divisions',
+  Customers = 'Customers',
+  IssueType = 'Issue Type',
+  OrderStatus = 'Order Status',
+  OrderTags = 'Order Tags',
+  ImportSource = 'Import Source',
+  InvoiceStatus = 'Invoice Status',
+  PaymentStatus = 'Payment Status',
+  CampaignStatus = 'By Status',
+  CampaignMode = 'By Mode',
+  CampaignType = 'By Type',
+  LedgerTransaction = 'Ledger Transaction',
+  SchemeType = 'Scheme Type',
+  TemplateType = 'Template Type',
+  CampaignMetrics = 'Campaign Metrics',
+  CustomerStatus = 'Customer Status',
+  OnboardingStatus = 'Onboarding Status',
+  SchemeStatus = 'Scheme Status',
+  Status = 'Status',
+}
+
+export enum SectionFilterKeys {
+  Status = 'Status',
+}
+
+export enum TreeFilterKeys {
+  Routes = 'Routes',
+  Segments = 'Segments',
+  Categories = 'Categories',
+}
+
+export type BooleanFilterInput = {
+  [k in BooleanFilterKeys]: boolean;
+};
+
+export interface ListFilterItem {
+  multiSelect: boolean;
+  value: InputItem[];
+}
+
+export type ListFilterInput = {
+  [k in ListFilterKeys]: ListFilterItem;
+};
+
+export interface SectionInputItem {
+  title: string;
+  data: InputItem[];
+}
+
+export interface SectionFilterInputItem {
+  multiSelect: boolean;
+  value: SectionInputItem[];
+}
+
+export type SectionFilterInput = {
+  [k in SectionFilterKeys]: SectionFilterInputItem;
+};
+
+export interface TreeInputData extends InputItem {
+  data?: TreeInputData[];
+}
+
+export interface TreeFilterInputItem {
+  multiSelect: boolean;
+  value: TreeInputData[];
+}
+
+export type TreeFilterInput = {
+  [k in TreeFilterKeys]: TreeFilterInputItem;
+};
+
+export interface SortFilterItem {
+  field: string;
+  display: Record<SortDirection, string>;
+  isDefault?: SortDirection;
+  selected: SortDirection | false;
+}
+
+export type SortFilterInput = {
+  [k: string]: SortFilterItem;
+};
+
+export interface DateRangeItem {
+  startDate: Date;
+  endDate: Date;
+}
+
+export interface DateRangeFilterItem extends DateRangeItem {
+  defaultRange?: DateRangeItem;
+}
+
+export interface FiltersData {
+  booleanFilter?: Partial<BooleanFilterInput>;
+  listFilter?: Partial<ListFilterInput>;
+  sectionFilter?: Partial<SectionFilterInput>;
+  treeFilter?: Partial<TreeFilterInput>;
+  sortFilter?: SortFilterInput;
+  dateRange?: DateRangeFilterItem;
+}
+
+export interface ListAppliedItem {
+  id: string;
+  value: string;
+}
+
+export type AppliedListFilterItem = {
+  [k in ListFilterKeys]: ListAppliedItem[];
+};
+
+export interface SectionAppliedItem extends ListAppliedItem {
+  section: string;
+}
+
+export type AppliedSectionFilterItem = {
+  [k in SectionFilterKeys]: SectionAppliedItem[];
+};
+
+export type AppliedTreeFilterItem = {
+  [k in TreeFilterKeys]: ListAppliedItem[];
+};
+
+export interface AppliedDateRangeItem extends DateRangeItem {
+  isDefault: boolean;
+}
+
+export interface AppliedFiltersData {
+  booleanFilter?: BooleanFilterKeys[];
+  listFilter?: Partial<AppliedListFilterItem>;
+  sectionFilter?: Partial<AppliedSectionFilterItem>;
+  treeFilter?: Partial<AppliedTreeFilterItem>;
+  sortFilter?: SortField;
+  dateRange?: AppliedDateRangeItem;
+}
+
+export type MobileSift = {
+  [k in MobileSiftScreen]?: {
+    loading: boolean;
+    filters: FiltersData;
+  };
+};
+
+export type MobileSiftApplied = {
+  [k in MobileSiftScreen]?: AppliedFiltersData;
+};
+
+export type MobileSearch = {
+  [k in MobileSiftScreen]?: MobileSearchValue;
+};
+
+export type MobileSearchValue = {
+  active: boolean;
+  searchKey: string;
+};
+
+export interface Mappings<T> {
+  dataKey: keyof T;
+  idKey: string;
+  valueKey: string;
+  filterKey: ListFilterKeys;
+  multiSelect?: boolean;
+  updateValues?: boolean;
+}

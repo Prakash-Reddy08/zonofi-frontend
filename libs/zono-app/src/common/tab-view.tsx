@@ -3,7 +3,7 @@ import { colors, globalStyles } from '../styles';
 import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
 import React from 'react';
-import { DateRangeInString, Route } from '../types';
+import { DateRangeInString, FilterSelectionItemOptions, Route } from '../types';
 import { SceneView } from './scene-view';
 import {
   DrawerActions,
@@ -14,19 +14,21 @@ import {
   clearSelectedCfaWithDivisions,
   clearShowDivisionIds,
   dispatch,
-  getDefaultCategory,
   getUserData,
+  ListFilterKeys,
+  MobileSiftScreen,
   store,
   updateAllSelectedItem,
-  updateCategoriesChipList,
-  updateSelectedChipCategory,
   updateSelectedFilterChip,
-  updateSubCategoriesChipList,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ZONOAPPROUTES } from '../constants';
+import {
+  CHIP_FILTER_MAP,
+  TAB_TO_SIFT_SCREEN_MAP,
+  ZONOAPPROUTES,
+} from '../constants';
 import { TopHeader, TopHeaderProps } from './top-header';
-import { BelowTabHeader } from '..';
+import { BelowTabHeader, SearchFilterHeader } from '..';
 import { isUndefined } from 'lodash';
 
 interface TabViewProps {
@@ -43,9 +45,6 @@ interface TabViewProps {
     tabContainerStyle?: StyleProp<ViewStyle>;
     tabItemInternalPadding?: number;
     internalItemPaddingHorizontal?: number;
-    appliedFilterComponent?: () => React.ReactNode;
-    categoryComponent?: () => React.ReactNode;
-    SchemeFilterComponent?: () => React.ReactNode;
     handlePresentModalPress?: () => void;
     handlePresentSearchModalPress?: () => void;
     onCalendarClick?: (() => void) | false;
@@ -55,6 +54,7 @@ interface TabViewProps {
     textStyle?: StyleProp<TextStyle>;
     showHeader?: boolean;
     dateRange?: DateRangeInString;
+    handleAppliedFilterPress?: (filter: FilterSelectionItemOptions) => void;
   };
   showTabHeader?: boolean;
   showBelowTabHeader?: boolean;
@@ -65,6 +65,7 @@ interface TabViewProps {
   headerProps?: headerProp;
   initialPagePosition?: number;
   scrollEnabled?: boolean;
+  filterScreen?: MobileSiftScreen;
 }
 
 interface headerProp extends TopHeaderProps {
@@ -104,7 +105,6 @@ export const TabView: React.FC<TabViewProps> = ({
   const navigation = useNavigation();
   const pagerRef = React.useRef<PagerView>(null);
   const tabBarRef = React.useRef<TabBarRefObject>();
-  const defaultAllCategory = useAppSelector(getDefaultCategory);
 
   const userData = getUserData(store.getState());
   const [activeTabIndex, setActiveTabIndex] =
@@ -125,18 +125,6 @@ export const TabView: React.FC<TabViewProps> = ({
     });
   };
 
-  const AppliedFilterComponent = React.memo(() =>
-    tabBarConfig?.appliedFilterComponent?.()
-  );
-
-  const CategoryFilterComponent = React.memo(() =>
-    tabBarConfig?.categoryComponent?.()
-  );
-
-  const SchemeFilterComponent = React.memo(() =>
-    tabBarConfig?.SchemeFilterComponent?.()
-  );
-
   React.useLayoutEffect(() => {
     if (!isUndefined(initialPagePosition)) {
       activeTabHandle(initialPagePosition, true);
@@ -154,9 +142,6 @@ export const TabView: React.FC<TabViewProps> = ({
 
   const goBack = () => {
     dispatch(updateSelectedFilterChip('All'));
-    dispatch(updateCategoriesChipList([]));
-    dispatch(updateSubCategoriesChipList([]));
-    dispatch(updateSelectedChipCategory({ ...defaultAllCategory }));
     dispatch(clearSelectedCfaWithDivisions());
     dispatch(clearShowDivisionIds());
     dispatch(updateAllSelectedItem({}));
@@ -186,12 +171,6 @@ export const TabView: React.FC<TabViewProps> = ({
             `whatsapp://send?phone=${userData?.mobile?.slice(1)}&text=Hi`
           )
       : false,
-    onFilterClick: headerProps?.showFilter
-      ? tabBarConfig?.handlePresentModalPress
-      : false,
-    onSearchClick: headerProps?.showSearch
-      ? tabBarConfig?.handlePresentSearchModalPress
-      : false,
     onCalendarClick: headerProps?.showCalender
       ? tabBarConfig?.onCalendarClick
       : false,
@@ -199,9 +178,20 @@ export const TabView: React.FC<TabViewProps> = ({
       ? tabBarConfig?.onMenuOptionClick
       : false,
     onImageSearchClick: headerProps?.onImageSearchClick,
+    filterScreen: headerProps?.filterScreen,
     onPlusIconPress: headerProps?.showAddIcon
       ? tabBarConfig?.onPlusIconPress
       : false,
+    ...(!showBelowTabHeader
+      ? {
+          onFilterClick: headerProps?.showFilter
+            ? tabBarConfig?.handlePresentModalPress
+            : false,
+          onSearchClick: headerProps?.showSearch
+            ? tabBarConfig?.handlePresentSearchModalPress
+            : false,
+        }
+      : {}),
   };
 
   return (
@@ -236,21 +226,24 @@ export const TabView: React.FC<TabViewProps> = ({
             textStyle={tabBarConfig?.textStyle}
           />
           <View>
-            <AppliedFilterComponent />
-            {showBelowTabHeader && (
-              <BelowTabHeader
-                dateRange={tabBarConfig?.dateRange}
-                onCalendarClick={tabBarConfig?.onCalendarClick}
-                onFilterClick={tabBarConfig?.handlePresentModalPress}
-                onSearchClick={tabBarConfig?.handlePresentSearchModalPress}
+            {showBelowTabHeader ? (
+              <SearchFilterHeader
+                onFilterPress={
+                  headerProps?.showFilter
+                    ? tabBarConfig?.handlePresentModalPress
+                    : false
+                }
+                openFilters={tabBarConfig?.handleAppliedFilterPress}
+                screen={topHeaderProps.filterScreen as MobileSiftScreen}
+                chipfilterKey={
+                  CHIP_FILTER_MAP[
+                    TAB_TO_SIFT_SCREEN_MAP[
+                      SceneList[activeTabIndex].title
+                    ] as MobileSiftScreen
+                  ] as ListFilterKeys
+                }
+                handleSearch={tabBarConfig?.handlePresentSearchModalPress}
               />
-            )}
-            {currScreenName === ZONOAPPROUTES.PRODUCTS_SCREEN ? (
-              activeTabIndex === 0 ? (
-                <CategoryFilterComponent />
-              ) : (
-                <SchemeFilterComponent />
-              )
             ) : null}
           </View>
         </View>

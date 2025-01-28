@@ -135,7 +135,7 @@ export const useCatalogScreen = () => {
       pricelistDetailsAPIResponse?.isLoading ||
       (listProductsAPIResponse?.isLoading && pageNo === 1) ||
       getConfigAPIResponse?.isLoading ||
-      getCampaignProductsAPIResponse?.isLoading
+      (getCampaignProductsAPIResponse?.isLoading && pageNo === 1)
     );
   }, [
     getCampaignProductsAPIResponse,
@@ -529,7 +529,7 @@ export const useCatalogScreen = () => {
     } else if (listProductsAPIResponse?.isError) {
       console.log('error: ', listProductsAPIResponse?.error);
       if (listProductsAPIResponse?.error) {
-        setIsEmpty(false)
+        setIsEmpty(false);
         setProductsList([]);
         setError({
           show: true,
@@ -762,7 +762,7 @@ export const useCatalogScreen = () => {
         });
       }
     }
-  }, [getCampaignDetailsResponse]);
+  }, [getCampaignDetailsResponse, pageNo]);
 
   useEffect(() => {
     if (getCampaignProductsAPIResponse?.isSuccess) {
@@ -792,33 +792,30 @@ export const useCatalogScreen = () => {
           };
         }
       );
-      // if (
-      //   getCampaignProductsAPIResponse?.data?.data?.categoryCodes?.length >
-      //   categories?.length
-      // ) {
-      //   setCategories(
-      //     getCampaignProductsAPIResponse?.data?.data?.categoryCodes
-      //   );
-      // }
-      // if (selectedCategories?.length === 0) {
-      //   setProductsList((prevState) => {
-      //     return [...prevState, ...newData];
-      //   });
-      // } else {
-      //   setProductsList((prevState) => {
-      //     return [...newData];
-      //   });
-      // }
       if (searchKey?.length !== 0) {
         newData?.length === 0 ? setIsEmpty(true) : setIsEmpty(false);
+
         setProductsList((prevState) => {
           return [...newData];
         });
         return;
       } else {
         setIsEmpty(false);
+      }
+      if (
+        listProductsAPIResponse?.data?.categoryCodes?.length >
+        categories?.length
+      ) {
+        setCategories(listProductsAPIResponse?.data?.categoryCodes);
+      }
+      if (selectedCategories?.length === 0) {
         setProductsList((prevState) => {
           return [...prevState, ...newData];
+        });
+      } else {
+        setIsEmpty(false);
+        setProductsList((prevState) => {
+          return [...newData];
         });
       }
     } else if (getCampaignDetailsResponse?.isError) {
@@ -833,6 +830,7 @@ export const useCatalogScreen = () => {
         });
       }
     }
+    setIsPageLoading(false);
   }, [getCampaignProductsAPIResponse]);
 
   useEffect(() => {
@@ -842,7 +840,9 @@ export const useCatalogScreen = () => {
         workspaceId,
         sellerWorkspaceId: workspaceId,
       });
-      pricelistDetailsAPIResponse?.data?.Products?.length === 0 ? setIsEmpty(true) : setIsEmpty(false)
+      pricelistDetailsAPIResponse?.data?.Products?.length === 0
+        ? setIsEmpty(true)
+        : setIsEmpty(false);
       setProductsList(
         pricelistDetailsAPIResponse?.data?.Products?.map((item) => {
           return {

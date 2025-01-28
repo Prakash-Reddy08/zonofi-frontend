@@ -1,8 +1,8 @@
 import { ChannelCustomType, sortThreads } from '@zonofi/chats-common';
 import {
-  ChannelTypeEnum,
   dispatch,
   getWorkspace,
+  MobileSiftScreen,
   updateFilterLoader,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -20,6 +20,7 @@ const MAX_THREAD_TAB_WIDTH = 180;
 interface SellerThreadsViewProps {
   selectedTab: number;
   setSelectedTab: (val: number) => void;
+  filterScreen: MobileSiftScreen;
 }
 
 export const THREADS_TABS_ARRAY: ChannelCustomType[] = [
@@ -31,6 +32,7 @@ export const THREADS_TABS_ARRAY: ChannelCustomType[] = [
 export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
   selectedTab,
   setSelectedTab,
+  filterScreen,
 }) => {
   const pagerViewRef = React.useRef<PagerView>(null);
   const tabViewRef = React.useRef<ScrollView>(null);
@@ -43,15 +45,16 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
   const workspaceId = workspace?.id;
   const isBuyerAndSeller = workspace?.isBuyer && workspace?.isSeller;
 
-  const { customerThreads, issueThreads, groupThreads, isLoading } =
-    useApplyThreadsFilter({
-      selectedThread:
-        currentTab === 'customerthread'
-          ? 'C'
-          : currentTab === 'issuethread'
-          ? ChannelTypeEnum.ISSUETHREAD
-          : ChannelTypeEnum.GROUPTHREAD,
-    });
+  const {
+    customerThreads,
+    issueThreads,
+    groupThreads,
+    isLoading,
+    areFiltersApplied,
+  } = useApplyThreadsFilter({
+    screen: filterScreen,
+    type: currentTab,
+  });
 
   const threadsData = useMemo(() => {
     if (!isBuyerAndSeller)
@@ -143,6 +146,7 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
             data={data}
             type={type as ChannelCustomType}
             isLoading={isLoading}
+            filtersApplied={areFiltersApplied}
           />
         ))}
       </PagerView>
