@@ -26,7 +26,7 @@ import {
   ACTUAL_WIDTH,
   CHIP_FILTER_ICON_MAP,
 } from '../constants';
-import { InitializeFiltersInput, useFilter } from './use-smart-filter';
+import { InitializeFiltersInput, useSmartFilter } from './use-smart-filter';
 import { useFocusEffect } from '@react-navigation/native';
 import { SVGS } from '../assets';
 
@@ -57,7 +57,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
   hideUnselectedFilters = false,
   openFilters,
 }) => {
-  const { initializeFilters } = useFilter(screen);
+  const { initializeFilters } = useSmartFilter(screen);
 
   const initializeFilterInput = convertFilterKeyToInput(filterKey);
 
