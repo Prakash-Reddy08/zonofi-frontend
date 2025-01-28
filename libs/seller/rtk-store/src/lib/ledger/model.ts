@@ -94,7 +94,6 @@ export interface PartyAccountBook {
   isProvisional?: boolean;
   type?: string;
   month?: string;
-  invoiceRefNum?: string;
 }
 
 export interface Ledger {

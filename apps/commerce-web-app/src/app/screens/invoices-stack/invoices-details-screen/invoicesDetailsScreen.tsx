@@ -89,7 +89,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
       style={{ flex: 1, marginHorizontal: 10, height: '100%' }}
     >
       <InvoiceDetailsHeader
-        title={response?.data?.referenceInvoiceNumber}
+        title={response?.data?.docNumber}
         goBack={() => {
           if (loggedInUserType === 'distributor') {
             navigate(
