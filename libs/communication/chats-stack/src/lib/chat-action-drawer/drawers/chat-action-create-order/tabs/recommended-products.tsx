@@ -1,6 +1,5 @@
 import { CustomHeader } from '@zonofi/seller-design-system';
 import React from 'react';
-import { useAllProducts } from '../hooks/use-all-products';
 import { COMMS_SVGS } from '../../../../assets';
 import { getFormattedAmount } from '@zonofi/common';
 import { ProductImage, TableSkeleton } from '@zonofi/shared';
