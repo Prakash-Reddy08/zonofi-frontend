@@ -9,6 +9,19 @@ import { Divider, Tag, Text } from '../../../../common';
 import { HeaderWithSub } from '../../../../bottom-navigation-stack';
 import { ACTUAL_WIDTH } from '../../../../constants';
 
+interface SectionValue {
+  title: string;
+  value: string | number;
+  width?: number;
+  flex?: number;
+  isLink?: boolean;
+  onPress?: () => void;
+}
+
+interface Section {
+  title?: string;
+  value: string | SectionValue[];
+}
 interface Props {
   numOfBoxes?: number;
   totalWeightINKg?: number;
@@ -42,7 +55,7 @@ export const DispatchCard: React.FC<Props> = ({
   dispatchBy,
   dispatchDocNumber,
 }) => {
-  const dispatchInfo = {
+  const dispatchInfo: Section = {
     title: '',
     value: [
       {
@@ -52,7 +65,6 @@ export const DispatchCard: React.FC<Props> = ({
       },
       {
         title: 'Total Weight',
-        icon: 'BOX',
         value: totalWeightINKg || 'N/A',
         width: 1 / 3.8,
       },
@@ -71,13 +83,12 @@ export const DispatchCard: React.FC<Props> = ({
     ],
   };
 
-  const termsOfDeliveryInfo = {
+  const termsOfDeliveryInfo: Section = {
     title: 'Terms of Delivery',
-    flex: 1,
     value: termsOfDelivery || 'N/A',
   };
 
-  const reference = {
+  const reference: Section = {
     title: 'Reference',
     value: [
       {
@@ -187,11 +198,11 @@ export const DispatchCard: React.FC<Props> = ({
                           }
                           containerStyle={{
                             ...(item.width
-                              ? { width: ACTUAL_WIDTH * 0.9 * item.width }
+                              ? { width: ACTUAL_WIDTH * 0.8 * item.width }
                               : {}),
                             ...(item.flex ? { flex: item.flex } : {}),
                           }}
-                          onPress={() => item?.onPress()}
+                          onPress={() => item?.onPress?.()}
                           isIcon={isLink}
                           icon={
                             <Icon
