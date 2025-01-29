@@ -167,6 +167,12 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
           icon: <FilterIcon filterKey={filterKey} id={selectedFilters.id} />,
           selected: true,
         });
+      } else {
+        childItems.push({
+          id: '',
+          value: `${filterKey} : All`,
+          selected: true,
+        });
       }
     } else if (isListFilterKey(filterKey)) {
       const items = filters?.listFilter?.[filterKey]?.value;
