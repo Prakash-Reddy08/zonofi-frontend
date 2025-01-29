@@ -102,6 +102,7 @@ export const CampaignCustomerScreen: React.FC<
             isPaging={customerConfig?.paginatedLoading}
             needSearchIcon={false}
             onAddPress={onAddPress}
+            isEdit={isEdit}
           />
         ) : (
           <View style={[globalStyles.mH16, globalStyles.mT14]}>

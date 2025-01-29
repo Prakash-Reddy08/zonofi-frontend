@@ -25,6 +25,7 @@ interface CampaignProductsViewProps {
   handleEndReached: () => void;
   onAddPress?: () => void;
   needSearchIcon?: boolean;
+  isEdit?: boolean;
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
@@ -36,6 +37,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   handleEndReached,
   onAddPress,
   needSearchIcon = true,
+  isEdit = false,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [showSearch, setShowSearch] = useState<boolean>(false);
@@ -44,10 +46,13 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
 
   return (
     <View style={[globalStyles.flex1, globalStyles.pB50]}>
-      <ChipFilter
-        screen={MobileSiftScreen.CAMPAIGN_PRODUCTS}
-        filterKey={ListFilterKeys.CampaignProductCategories}
-      />
+      {!isEdit && (
+        <ChipFilter
+          screen={MobileSiftScreen.CAMPAIGN_PRODUCTS}
+          filterKey={ListFilterKeys.CampaignProductCategories}
+        />
+      )}
+
       <CommonSearchCard
         needSearchIcon={needSearchIcon}
         seachSelectedState={showSearch}
@@ -59,7 +64,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
         }`}
         parentStyle={{ marginHorizontal: 16, marginTop: 10, borderRadius: 12 }}
         childStyle={{
-          paddingTop: 10,
+          paddingTop: isEdit ? 15 : 10,
         }}
         onAddPress={onAddPress}
       />

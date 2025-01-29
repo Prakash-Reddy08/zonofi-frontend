@@ -112,6 +112,7 @@ export const CampaignProductScreen: React.FC<
             handleEndReached={handleProductEndReached}
             needSearchIcon={false}
             onAddPress={onAddPress}
+            isEdit={isEdit}
           />
         ) : (
           <View style={[globalStyles.mT14, globalStyles.mH16]}>

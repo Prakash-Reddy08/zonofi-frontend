@@ -30,6 +30,7 @@ interface CampaignCustomerViewInterface {
   handleEndReached: () => void;
   onAddPress?: () => void;
   needSearchIcon?: boolean;
+  isEdit?: boolean;
 }
 
 const CampaignCustomerViewComponent: React.FC<
@@ -43,6 +44,7 @@ const CampaignCustomerViewComponent: React.FC<
   handleEndReached,
   onAddPress,
   needSearchIcon = true,
+  isEdit = false,
 }) => {
   const navigation = useNavigation();
   const [selectedCustomer, setSelectedCustomer] = useState('');
@@ -86,11 +88,20 @@ const CampaignCustomerViewComponent: React.FC<
 
   return (
     <View style={[globalStyles.flex1]}>
-      <ChipFilter
-        screen={MobileSiftScreen.CAMPAIGN_CUSTOMERS}
-        filterKey={ListFilterKeys.CampaignMetrics}
-      />
-      <View style={[globalStyles.mH16, globalStyles.flex1]}>
+      {!isEdit && (
+        <ChipFilter
+          screen={MobileSiftScreen.CAMPAIGN_CUSTOMERS}
+          filterKey={ListFilterKeys.CampaignMetrics}
+        />
+      )}
+
+      <View
+        style={[
+          globalStyles.mH16,
+          globalStyles.flex1,
+          isEdit && globalStyles.mT16,
+        ]}
+      >
         <CommonSearchCard
           needSearchIcon={needSearchIcon}
           seachSelectedState={showSearch}
