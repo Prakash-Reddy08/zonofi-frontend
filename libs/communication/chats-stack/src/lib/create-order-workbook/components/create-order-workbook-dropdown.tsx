@@ -7,6 +7,7 @@ import { Product, SchemeTypes } from '@zonofi/seller-rtk-store';
 import { RowItem } from '../model';
 import './create-order-workbook-dropdown.scss';
 import { SVGS } from '@zonofi/seller-components';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 interface CreateOrderWorkbookDropdownProps {
   dropdownRef: RefObject<HTMLDivElement>;
@@ -56,7 +57,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
               {total} products found for "{searchKey}"
             </span>
             <div>
-              <span>Enter to select</span>
+              <img src={Z_SVGS.SearchEnter} />
             </div>
           </div>
           <div className="create-order-workbook-table-dropdown-result-list">
