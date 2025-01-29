@@ -11,14 +11,14 @@ import { getConfigValue } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export interface NewCreateCampaignProps {
-  mediafile: { path: string; type: string } | null;
-  campaignName: string;
-  campaignType: string;
-  productIds: number[];
-  customerIds: string[];
+  mediafile?: { path: string; type: string } | null;
+  campaignName?: string;
+  campaignType?: string;
+  productIds?: number[];
+  customerIds?: string[];
   sendNow: boolean;
-  imagePreview: string;
-  template: WhatsappTemplateData;
+  imagePreview?: string;
+  template?: WhatsappTemplateData;
   campaignId?: string;
   ctwaInfo?: {
     adId: string;
@@ -63,10 +63,16 @@ export const useNewCreateCampaignApi = () => {
 
       try {
         const formData = [
-          { name: 'name', data: String(campaignName) },
-          { name: 'type', data: String(campaignType) },
           { name: 'sendNow', data: String(sendNow) },
-          { name: 'imagePreview', data: String(imagePreview) },
+          ...(campaignName
+            ? [{ name: 'name', data: String(campaignName) }]
+            : []),
+          ...(campaignType
+            ? [{ name: 'type', data: String(campaignType) }]
+            : []),
+          ...(imagePreview
+            ? [{ name: 'imagePreview', data: String(imagePreview) }]
+            : []),
           ...(path
             ? [
                 {
@@ -79,15 +85,21 @@ export const useNewCreateCampaignApi = () => {
                 },
               ]
             : []),
-          ...productIds.map((id) => ({
-            name: 'productVariants[]',
-            data: String(id),
-          })),
-          ...customerIds.map((id) => ({
-            name: 'customerIds[]',
-            data: String(id),
-          })),
-          { name: 'template', data: JSON.stringify(template) },
+          ...(productIds
+            ? productIds.map((id) => ({
+                name: 'productVariants[]',
+                data: String(id),
+              }))
+            : []),
+          ...(customerIds
+            ? customerIds.map((id) => ({
+                name: 'customerIds[]',
+                data: String(id),
+              }))
+            : []),
+          ...(template
+            ? [{ name: 'template', data: JSON.stringify(template) }]
+            : []),
           ...(campaignId ? [{ name: 'id', data: String(campaignId) }] : []),
           ...(ctwaInfo?.adId && ctwaInfo?.postId
             ? [

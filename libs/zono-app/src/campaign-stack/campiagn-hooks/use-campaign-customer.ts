@@ -64,6 +64,21 @@ export const useCampaignCustomer = ({
     resetPageNo();
   }, [searchKey, selectedStatsIds]);
 
+  const fetchCampaignCustomerApiCall = (
+    campaignId: string,
+    statsToSend?: string
+  ) => {
+    fetchCampaignCustomer({
+      id: campaignId,
+      ...(searchKey ? { searchKey } : {}),
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: 20,
+      ...(statsToSend ? { stats: statsToSend } : {}),
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    });
+  };
+
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 0) {
       let statsToSend = selectedStatsIds;
@@ -72,17 +87,7 @@ export const useCampaignCustomer = ({
       } else if (statsToSend === 'orderedCount') {
         statsToSend = 'ORDERED';
       }
-
-      fetchCampaignCustomer({
-        id: campaignId,
-        ...(searchKey ? { searchKey } : {}),
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: 20,
-        ...(statsToSend ? { stats: statsToSend } : {}),
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-      });
+      fetchCampaignCustomerApiCall(campaignId, statsToSend);
     }
   }, [campaignId, selectedStatsIds, pageNo, searchKey, selectedHeaderOptionId]);
 
@@ -267,5 +272,7 @@ export const useCampaignCustomer = ({
     pageNo,
     resetCustomerPage: resetPageNo,
     config,
+    fetchCampaignCustomerApiCall,
+    resetPageNo
   };
 };

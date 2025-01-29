@@ -1,4 +1,4 @@
-import { Ref, forwardRef, useState } from 'react';
+import { Ref, forwardRef, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import { SVGS } from '../../assets';
 import { Strings } from '../../constants';
@@ -14,12 +14,13 @@ import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 interface AddCampaignCustomerModalProps {
   closeModal: () => void;
   onAddCampaignCustomer: (ids: string[]) => void;
+  showLoader: boolean;
 }
 export const AddCampaignCustomerModal = forwardRef(
   (props: AddCampaignCustomerModalProps, ref: Ref<BottomSheetModal>) => {
-    const { closeModal, onAddCampaignCustomer } = props;
+    const { closeModal, onAddCampaignCustomer, showLoader } = props;
     const { customerList, loading, paginatedLoading, handleEndReached } =
-      useAllPaginatedCustomerList();
+      useAllPaginatedCustomerList(false);
 
     const [selectedCustomerIds, setSelectedCustomerIds] = useState<string[]>(
       []
@@ -34,6 +35,12 @@ export const AddCampaignCustomerModal = forwardRef(
         }
       });
     };
+
+    useEffect(() => {
+      if (ref?.current?.close()) {
+        setSelectedCustomerIds([]);
+      }
+    }, [ref]);
 
     const renderContent = () => {
       return (
@@ -62,7 +69,7 @@ export const AddCampaignCustomerModal = forwardRef(
                   onCustomerPress={onCustomerPress}
                   showSelection
                   needTopRadius
-                  // isDisabled
+                  isDisabled
                   localSelectedIds={selectedCustomerIds}
                 />
               )}
@@ -112,6 +119,7 @@ export const AddCampaignCustomerModal = forwardRef(
         bottomLeftTitle={`${getMetricValue(selectedCustomerIds?.length)} ${
           Strings.ADD_CUSTOMER
         }`}
+        bottomButtonLoader={showLoader}
         onCrossIconPress={() => {
           dispatch(updateSearchKey(''));
         }}

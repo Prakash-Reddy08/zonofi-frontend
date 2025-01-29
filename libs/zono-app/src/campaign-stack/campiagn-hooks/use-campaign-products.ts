@@ -52,20 +52,22 @@ export const useCampaignProduct = (
     resetPageNo();
   }, [searchKey]);
 
+  const fetchCampaignProductApiCall = (campaignId: string) => {
+    fetchCampaignProduct({
+      campaignId,
+      workspaceId,
+      pageNo,
+      pageSize: 20,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      ...(searchKey ? { searchKey } : {}),
+      ...(!isEmpty(selectedCategoryIds)
+        ? { categoryCodes: [selectedCategoryIds] }
+        : {}),
+    });
+  };
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
-      fetchCampaignProduct({
-        campaignId,
-        workspaceId,
-        pageNo,
-        pageSize: 20,
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-        ...(searchKey ? { searchKey } : {}),
-        ...(!isEmpty(selectedCategoryIds)
-          ? { categoryCodes: [selectedCategoryIds] }
-          : {}),
-      });
+      fetchCampaignProductApiCall(campaignId);
     }
   }, [
     pageNo,
@@ -175,5 +177,7 @@ export const useCampaignProduct = (
     handleProductEndReached,
     productCount: totalProducts,
     selectedCategoryIds,
+    fetchCampaignProductApiCall,
+    resetPageNo
   };
 };

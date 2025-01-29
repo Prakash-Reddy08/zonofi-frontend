@@ -6,6 +6,8 @@ import {
   getCurrentChannel,
   getBuyerSelectedIds,
   updatedBuyerSelectedIds,
+  showToast,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -25,6 +27,7 @@ import {
   useCampaignCustomer,
   CampaignCustomerView,
   AddCampaignCustomerModal,
+  useNewCreateCampaignApi,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -43,13 +46,17 @@ export const CampaignCustomerScreen: React.FC<
     navigation.goBack();
   };
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
+  const { createCampaignViaTemplate, isLoading: addCustomerLaoding } =
+    useNewCreateCampaignApi();
   const { customerList, loading, paginatedLoading, handleEndReached } =
-    useAllPaginatedCustomerList();
+    useAllPaginatedCustomerList(isEdit);
   const {
     campaignCustomerData,
     handleCustomerEndReached,
     pageNo: customerPageNo,
     config: customerConfig,
+    fetchCampaignCustomerApiCall,
+    resetPageNo,
   } = useCampaignCustomer({
     campaignId,
     selectedHeaderOptionId: 0,
@@ -68,6 +75,44 @@ export const CampaignCustomerScreen: React.FC<
   };
   const onAddPress = () => {
     addCustomerModalRef.current?.present();
+  };
+
+  const onAddCampaignCustomerPress = (ids: string[]) => {
+    const payload = {
+      sendNow: false,
+      customerIds: ids,
+      campaignId,
+    };
+    createCampaignViaTemplate(
+      payload,
+      (response) => onSuccess(ids),
+      (error) => onError()
+    );
+  };
+
+  const onSuccess = (ids: string[]) => {
+    resetPageNo();
+    addCustomerModalRef.current?.close();
+    fetchCampaignCustomerApiCall(campaignId);
+    dispatch(
+      showToast({
+        type: ErrorVariants.SUCCESS,
+        message: `${ids.length} Customers Added`,
+        canDisplay: true,
+        responseStatus: 'Success',
+      })
+    );
+  };
+
+  const onError = () => {
+    dispatch(
+      showToast({
+        type: ErrorVariants.DANGER,
+        message: Strings.SOMETHING_WENT_WRONG,
+        canDisplay: true,
+        responseStatus: 'Error',
+      })
+    );
   };
 
   return (
@@ -166,9 +211,8 @@ export const CampaignCustomerScreen: React.FC<
       <AddCampaignCustomerModal
         ref={addCustomerModalRef}
         closeModal={() => addCustomerModalRef.current?.close()}
-        onAddCampaignCustomer={(ids) =>
-          console.log('onAddCampaignCustomer----<>>', ids)
-        }
+        onAddCampaignCustomer={(ids) => onAddCampaignCustomerPress(ids)}
+        showLoader={addCustomerLaoding}
       />
     </View>
   );

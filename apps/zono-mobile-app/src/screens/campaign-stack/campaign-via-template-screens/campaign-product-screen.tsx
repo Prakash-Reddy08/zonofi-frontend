@@ -6,6 +6,8 @@ import {
   useAppSelector,
   getCurrentChannel,
   updateSelectedIds,
+  showToast,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -26,6 +28,7 @@ import {
   useCampaignProduct,
   CampaignProductsView,
   AddCampaignProductsModal,
+  useNewCreateCampaignApi,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
@@ -43,14 +46,18 @@ export const CampaignProductScreen: React.FC<
   const selectedProductIds = useAppSelector(getSelectedIds);
   const subHeaderText = useGetHeaderText().subHeaderText;
   const { channelName } = channel || {};
+  const { createCampaignViaTemplate, isLoading: addProductLoading } =
+    useNewCreateCampaignApi();
   const { productsList, isLoading, isPaginatedLoading, handleEndReached } =
-    useAllPaginatedProductList();
+    useAllPaginatedProductList(isEdit);
   const {
     productVariantsData,
     pageNo: productPageNo,
     config: productConfig,
     handleProductEndReached,
     productCount,
+    fetchCampaignProductApiCall,
+    resetPageNo,
   } = useCampaignProduct(campaignId, 1);
 
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
@@ -79,6 +86,44 @@ export const CampaignProductScreen: React.FC<
 
   const onAddPress = () => {
     addProductModalRef.current?.present();
+  };
+
+  const onAddCampaignProductPress = (ids: number[]) => {
+    const payload = {
+      sendNow: false,
+      productIds: ids,
+      campaignId,
+    };
+    createCampaignViaTemplate(
+      payload,
+      (response) => onSuccess(ids),
+      (error) => onError()
+    );
+  };
+
+  const onSuccess = (ids: number[]) => {
+    resetPageNo();
+    addProductModalRef.current?.close();
+    fetchCampaignProductApiCall(campaignId);
+    dispatch(
+      showToast({
+        type: ErrorVariants.SUCCESS,
+        message: `${ids.length} Products Added`,
+        canDisplay: true,
+        responseStatus: 'Success',
+      })
+    );
+  };
+
+  const onError = () => {
+    dispatch(
+      showToast({
+        type: ErrorVariants.DANGER,
+        message: Strings.SOMETHING_WENT_WRONG,
+        canDisplay: true,
+        responseStatus: 'Error',
+      })
+    );
   };
 
   return (
@@ -186,7 +231,8 @@ export const CampaignProductScreen: React.FC<
       <AddCampaignProductsModal
         ref={addProductModalRef}
         closeModal={() => addProductModalRef?.current?.close()}
-        onAddCampaignProuducts={(ids) => {}}
+        onAddCampaignProuducts={(ids) => onAddCampaignProductPress(ids)}
+        showLoader={addProductLoading}
       />
     </View>
   );

@@ -1,5 +1,10 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Ref, forwardRef, useState } from 'react';
+import {
+  Ref,
+  forwardRef,
+  useEffect,
+  useState,
+} from 'react';
 import { EmptyStateView, ModalWrapper } from '../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { getMetricValue } from '../../helpers';
@@ -15,13 +20,14 @@ import { useAllPaginatedProductList } from '../campiagn-hooks';
 interface AddCampaignProductsModalProps {
   closeModal: () => void;
   onAddCampaignProuducts: (ids: number[]) => void;
+  showLoader: boolean;
 }
 export const AddCampaignProductsModal = forwardRef(
   (props: AddCampaignProductsModalProps, ref: Ref<BottomSheetModal>) => {
-    const { closeModal, onAddCampaignProuducts } = props;
+    const { closeModal, onAddCampaignProuducts, showLoader } = props;
     const ShimmerView = createShimmerPlaceholder(LinearGradient);
     const { productsList, isLoading, isPaginatedLoading, handleEndReached } =
-      useAllPaginatedProductList();
+      useAllPaginatedProductList(false);
 
     const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
 
@@ -34,6 +40,12 @@ export const AddCampaignProductsModal = forwardRef(
         }
       });
     };
+
+    useEffect(() => {
+      if (ref?.current?.close()) {
+        setSelectedProductIds([]);
+      }
+    }, [ref]);
 
     const renderContent = () => {
       return (
@@ -69,7 +81,7 @@ export const AddCampaignProductsModal = forwardRef(
                   showPriceText
                   screen={'product'}
                   onProductItemPress={onProductPress}
-                  // isDisabled
+                  isDisabled
                   localSelectedIds={selectedProductIds}
                 />
               )}
@@ -119,6 +131,7 @@ export const AddCampaignProductsModal = forwardRef(
         bottomLeftTitle={`${getMetricValue(selectedProductIds?.length)} ${
           Strings.ADD_PRODUCTS
         }`}
+        bottomButtonLoader={showLoader}
         onCrossIconPress={() => {
           dispatch(updateSearchKey(''));
         }}

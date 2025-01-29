@@ -155,6 +155,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           index === 0 && globalStyles.mT14,
           globalStyles.flex1,
         ]}
+        needBackgroundConatiner={false}
         disabled={screen === 'product' || screen === 'preview'}
         firstSection={
           <View style={[globalStyles.flexColumn, globalStyles.flexWrap]}>
@@ -327,12 +328,14 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         globalStyles.flexRow,
         needBorder && globalStyles.borderWidth2,
         {
-          backgroundColor: colors['lightTheme'].secondary,
+          backgroundColor:
+            isDisabled && isSelected
+              ? colors['lightTheme'].lightGray
+              : colors['lightTheme'].white,
           borderColor:
             needBorder && isSelected
               ? colors['lightTheme'].brandiesBlue
               : colors['lightTheme'].secondary,
-          opacity: isDisabled && isSelected ? 0.6 : 1,
         },
       ]}
       disabled={isDisabled && isSelected}
@@ -354,10 +357,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               }
               color={
                 isDisabled && isSelected
-                  ? colors['lightTheme'].ashGray
+                  ? colors['lightTheme'].dimGray
                   : isSelected || isLocalSelected
                   ? colors['lightTheme'].brandiesBlue
-                  : colors['lightTheme'].textSecondaryGRey
+                  : colors['lightTheme'].ashGray
               }
               size={20}
             />

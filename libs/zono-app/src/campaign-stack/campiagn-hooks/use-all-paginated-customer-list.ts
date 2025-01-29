@@ -10,7 +10,7 @@ import { isEmpty } from 'lodash';
 import { usePagination } from '../../helpers';
 import { useIsFocused } from '@react-navigation/native';
 
-export const useAllPaginatedCustomerList = () => {
+export const useAllPaginatedCustomerList = (isEdit: boolean) => {
   const endReachedRef = useRef(false);
   const isFocus = useIsFocused();
   const workspaceId = useAppSelector(getWorkspaceId) || '';
@@ -40,13 +40,15 @@ export const useAllPaginatedCustomerList = () => {
     }));
 
   useEffect(() => {
-    fetchCustomers({
-      workspaceId,
-      pageNo,
-      pageSize: 20,
-      ...(isFocus && searchKey ? { searchKey } : {}),
-    });
-  }, [pageNo, searchKey, isFocus]);
+    if (!isEdit) {
+      fetchCustomers({
+        workspaceId,
+        pageNo,
+        pageSize: 20,
+        ...(isFocus && searchKey ? { searchKey } : {}),
+      });
+    }
+  }, [isEdit, pageNo, searchKey, isFocus]);
 
   useEffect(() => {
     resetPageNo();
