@@ -11,6 +11,7 @@ import {
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { StyleProp, TextStyle } from 'react-native';
+import { UploadActionType } from './enum';
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -133,7 +134,7 @@ export interface ConversationModalRef {
   onCreateOrder: () => void;
   onZoomImage: (url: string) => void;
   onCreateIssue: () => void;
-  onUploadInvoice: () => void;
+  onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
   onCheckin: () => void;
   onCollectPayment: () => void;
@@ -242,6 +243,7 @@ export interface ChipItem {
   icon?: JSX.Element;
   eventType?: TrackEventType;
   selected: boolean;
+  isParent?: boolean;
 }
 
 export interface CampaignDetailsDataState {

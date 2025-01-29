@@ -45,7 +45,11 @@ export const ProductsScreenFilterModal = forwardRef(
             ? [ListFilterKeys.SchemeType]
             : [ListFilterKeys.SchemeType, ListFilterKeys.Status]
         }
-        hideFilters={isFilterApplied ? [] : [ListFilterKeys.SchemeStatus]}
+        hideFilters={
+          isFilterApplied
+            ? [TreeFilterKeys.Categories]
+            : [ListFilterKeys.SchemeStatus, TreeFilterKeys.Categories]
+        }
       />
     );
   }

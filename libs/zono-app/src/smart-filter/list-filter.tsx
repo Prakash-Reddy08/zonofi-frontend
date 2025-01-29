@@ -8,6 +8,7 @@ import React, { memo, useCallback } from 'react';
 import { globalStyles } from '../styles';
 import { FilterViewTitle } from './filter-section-title';
 import { FilterItem } from './filter-item';
+import { handleSelectListInput } from './helper';
 
 interface ListFilterViewProps extends ListFilterItem {
   filterKey: ListFilterKeys;
@@ -22,19 +23,11 @@ const ListFilterView: React.FC<ListFilterViewProps> = ({
 }) => {
   const onPress = useCallback(
     (dataId: string) => {
-      let updatedData = data;
-      if (multiSelect) {
-        updatedData = data.map((x) => ({
-          ...x,
-          selected: x.id === dataId ? !x.selected : x.selected,
-        }));
-      } else {
-        updatedData = data.map((x) => ({
-          ...x,
-          selected: x.id === dataId ? !x.selected : false,
-        }));
-      }
-      onItemPress(filterKey, { multiSelect, value: updatedData });
+      const updatedData = handleSelectListInput(
+        { multiSelect, value: data },
+        dataId
+      );
+      onItemPress(filterKey, updatedData);
     },
     [data, filterKey, multiSelect, onItemPress]
   );

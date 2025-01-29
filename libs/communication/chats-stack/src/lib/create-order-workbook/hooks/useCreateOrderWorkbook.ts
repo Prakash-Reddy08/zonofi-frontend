@@ -97,10 +97,14 @@ export const useCreateOrderWorkbook = ({
                     ...rowItem,
                     productTitle: itemAddedToCart?.skuName,
                     price: Number(itemAddedToCart?.unitPrice),
-                    discount: '',
+                    discount: undefined,
                     qty: itemAddedToCart?.quantity,
                     total: Number(itemAddedToCart?.discountedLinePrice),
                     productVariantId: itemAddedToCart?.productVariantId,
+                    discountedPrice: Number(
+                      itemAddedToCart?.discountedUnitPrice
+                    ),
+                    isPercentageDiscount: undefined,
                   };
                 }
                 return rowItem;
@@ -278,6 +282,19 @@ export const useCreateOrderWorkbook = ({
       console.log('activeRow: ', activeRow);
       if (activeCell === 4) {
         setActiveCell(1);
+        const selectedRow = dataRows?.[activeRow];
+        const newQty = selectedRow?.qty;
+        const selectedLine: any = {
+          quantity: null,
+          productVariantId: selectedRow?.productVariantId,
+          orderId: selectedRow?.orderId,
+        };
+        onChangeQuantity(
+          selectedLine,
+          newQty,
+          workspaceId,
+          currentChannel?.customerId || ''
+        );
         if (activeRow === dataRows?.length - 1) {
           return;
         } else {
@@ -324,13 +341,15 @@ export const useCreateOrderWorkbook = ({
         return {
           productTitle: '',
           price: undefined,
-          discount: '',
+          discount: 0,
           qty: 0,
           total: undefined,
           action: '',
           productVariantId: undefined,
           orderId: 0,
           isLoading: false,
+          discountedPrice: undefined,
+          isPercentageDiscount: undefined,
         };
       });
     });
@@ -350,14 +369,16 @@ export const useCreateOrderWorkbook = ({
     const lines = productsInCart?.map((line) => {
       return {
         productTitle: line?.product?.description || '<Invalid Name>',
-        price: line?.discountedUnitPrice,
-        discount: '',
+        price: Number(line?.unitPrice),
+        discount: Number(line?.lineDiscount?.discount) || undefined,
         qty: line?.quantity,
         total: Number(line?.discountedLinePrice) || 0,
         action: '',
         productVariantId: line?.productVariantId,
         orderId: line?.orderId,
         isLoading: false,
+        discountedPrice: Number(line?.discountedUnitPrice),
+        isPercentageDiscount: line?.lineDiscount?.discountType === 'percent',
       };
     });
     setDataRows(() => {
@@ -367,13 +388,15 @@ export const useCreateOrderWorkbook = ({
           return {
             productTitle: '',
             price: undefined,
-            discount: '',
+            discount: undefined,
             qty: 0,
             total: undefined,
             action: '',
             productVariantId: undefined,
             orderId: 0,
             isLoading: false,
+            discountedPrice: undefined,
+            isPercentageDiscount: undefined,
           };
         }),
       ];
@@ -387,8 +410,8 @@ export const useCreateOrderWorkbook = ({
         customerId: currentChannel?.customerId || '',
         sellerWorkspaceId: workspaceId,
       });
-      setActiveRow(activeRow + 1);
-      setActiveCell(1);
+      // setActiveRow(activeRow + 1);
+      // setActiveCell(1);
     }
   }, [editOrderResponse]);
 
@@ -429,7 +452,7 @@ export const useCreateOrderWorkbook = ({
     return () => {
       document.removeEventListener('keydown', mainWindowKeyboardHandler);
     };
-  }, [activeProductItem, activeCell, activeRow]);
+  }, [activeProductItem, activeCell, activeRow, dataRows]);
 
   useEffect(() => {
     if (cartAPIResponse?.isSuccess) {

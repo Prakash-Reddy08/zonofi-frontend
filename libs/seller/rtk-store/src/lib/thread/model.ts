@@ -311,6 +311,31 @@ export interface ApplyThreadsFilterResponse {
   channelName: string;
 }
 
+export type GetConnectedWabaWahaAccountsResponse = Array<{
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  wabaId: string | null;
+  whatsappPhoneNoId: string | null;
+  whatsappPhoneNo: string;
+  namespaceId: string | null;
+  provider: 'redington' | 'WAHA';
+  sid: string | null;
+  qualityRating: 'GREEN' | null;
+  messageLimit: number | null;
+  isDefault: boolean;
+  status: 'SCAN_QR_CODE' | 'active' | string;
+  displayName: string | null;
+  projectId: string | null;
+}>;
+
+export interface GetConnectedWabaWahaAccountsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
 export interface ThreadsFitlers {
   transactionStatus: {
     campaign: string[];

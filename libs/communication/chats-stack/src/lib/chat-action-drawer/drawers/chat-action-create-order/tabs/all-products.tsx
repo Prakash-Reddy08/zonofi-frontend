@@ -1,11 +1,16 @@
 import { CustomHeader } from '@zonofi/seller-design-system';
 import React from 'react';
 import { useAllProducts } from '../hooks/use-all-products';
-import { COMMS_SVGS } from '../../../../assets';
 import { getFormattedAmount } from '@zonofi/common';
 import { ProductImage, TableSkeleton } from '@zonofi/shared';
 import { SelectedProduct } from '../hooks/interface';
-import { POLineData } from '@zonofi/seller-rtk-store';
+import {
+  POLineData,
+  SchemeTypes,
+  useEditOrderMutation,
+} from '@zonofi/seller-rtk-store';
+import { AddToCartBtn } from '../components/add-to-cart-btn';
+import { Chips, ChipsListItem, SVGS } from '@zonofi/seller-components';
 
 interface ChatActionCreateOrderAllProductsProps {
   getCategoryStyles: any;
@@ -13,6 +18,8 @@ interface ChatActionCreateOrderAllProductsProps {
   handleAddToCart: (selectedProduct: SelectedProduct) => void;
   handleRemoveFromCart: (selectedProduct: SelectedProduct) => void;
   handleChangeQuantity: (selectedProduct: SelectedProduct) => void;
+  editOrderResponse: ReturnType<typeof useEditOrderMutation>[1];
+  addToCartAPIResponse: any;
 }
 
 export const ChatActionCreateOrderAllProducts: React.FC<
@@ -23,32 +30,30 @@ export const ChatActionCreateOrderAllProducts: React.FC<
   handleAddToCart,
   handleRemoveFromCart,
   handleChangeQuantity,
+  editOrderResponse,
+  addToCartAPIResponse,
 }) => {
   const {
     pageNo,
     setPageNo,
     pageSize,
     setPageSize,
-    searchQuery,
-    setSearchQuery,
     fetchProductsResponse,
-  } = useAllProducts();
-
-  if (fetchProductsResponse?.isLoading) {
-    return (
-      <div className="create-order-loading">
-        <TableSkeleton columnCount={5} />
-      </div>
-    );
-  }
-
+    productVariantIdToEditStateMap,
+  } = useAllProducts({ editOrderResponse, addToCartAPIResponse });
   return (
     <>
       <div className="create-order-product-list-header">
         <CustomHeader
-          left={['tabs']}
-          right={['pagination']}
+          left={[]}
+          right={['search', 'pagination']}
           filter={{}}
+          search={{
+            handleKeyEnter: () => {},
+            showSearchCard: false,
+            isLoading: fetchProductsResponse?.isLoading,
+            placeholderText: 'Search with product title',
+          }}
           pagination={{
             startRecord: fetchProductsResponse?.data?.startRecord || 1,
             endRecord: fetchProductsResponse?.data?.endRecord || 0,
@@ -67,105 +72,150 @@ export const ChatActionCreateOrderAllProducts: React.FC<
         />
       </div>
 
-      <div style={{ width: '100%', height: '100%', overflow: 'auto' }}>
-        <div className="createOrderList">
-          <table className="order-table">
-            <thead>
-              <tr>
-                <th>Product Title</th>
-                <th>Price</th>
-                <th style={{ paddingLeft: 28 }}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {fetchProductsResponse?.data?.products?.map((product, index) => {
-                const productVariant = product?.productVariants?.[0];
-                const isAddedToCart = productsInCart?.find(
-                  (i) => i?.productVariantId === productVariant?.id
-                );
-                return (
-                  <tr key={product?.id} tabIndex={0}>
-                    <td>
-                      <div className="product-info">
-                        <ProductImage
-                          productImage={
-                            productVariant?.assets?.[0]?.redirectUrl
-                          }
-                        />
-                        <div className="product-content-section">
-                          <div className="product-title">
-                            {productVariant?.name}
-                          </div>
-                          <div className="product-category-section">
-                            {productVariant?.categories?.map((cat, index) => {
-                              const { backgroundColor, color } =
-                                getCategoryStyles(cat);
-                              return (
-                                <span
-                                  className="product-category"
-                                  key={index}
-                                  style={{
-                                    backgroundColor,
-                                    color,
-                                    marginRight: '5px',
-                                  }}
-                                >
-                                  {cat?.categoryName}
-                                </span>
-                              );
-                            })}
+      {fetchProductsResponse?.isLoading ? (
+        <div className="create-order-loading">
+          <TableSkeleton columnCount={5} />
+        </div>
+      ) : (
+        <div style={{ width: '100%', height: '100%', overflow: 'auto' }}>
+          <div className="createOrderList">
+            <table className="order-table">
+              <thead>
+                <tr>
+                  <th className="primary-font-regular">Product Title</th>
+                  <th className="primary-font-regular">Price</th>
+                  <th
+                    className="primary-font-regular"
+                    style={{ paddingLeft: 28 }}
+                  >
+                    Action
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {fetchProductsResponse?.data?.products?.map((product) => {
+                  const productVariant = product?.productVariants?.[0];
+                  const productInCart = productsInCart?.find(
+                    (i) => i?.productVariantId === productVariant?.id
+                  );
+                  const isLoading =
+                    productVariantIdToEditStateMap[productVariant?.id || 0]
+                      ?.isLoading || false;
+                  const isAddingToCart =
+                    productVariantIdToEditStateMap[productVariant?.id || 0]
+                      ?.isAdding || false;
+                  const categoryChips: ChipsListItem[] =
+                    productVariant?.categories?.map((cat) => {
+                      const { backgroundColor, color } = getCategoryStyles(cat);
+                      return {
+                        backgroundColor,
+                        color,
+                        text: cat.categoryName,
+                      };
+                    }) || [];
+                  return (
+                    <tr key={product?.id} className="product-row">
+                      <td>
+                        <div className="product-info">
+                          <ProductImage
+                            productImage={
+                              productVariant?.assets?.[0]?.redirectUrl
+                            }
+                          />
+                          <div className="product-content-section">
+                            <div className="product-title primary-font-bold">
+                              {product?.productVariants?.[0]?.name}
+                            </div>
+                            {categoryChips.length > 0 && (
+                              <div className="product-category-section">
+                                <Chips tags={categoryChips} />
+                              </div>
+                            )}
+                            <div className="product-promotion primary-font-regular">
+                              {productVariant?.promotions &&
+                                productVariant?.promotions?.length !== 0 &&
+                                productVariant.promotions.map((item) => (
+                                  <div
+                                    className={`product-promotion-item ${
+                                      SchemeTypes.BUYXGETY ===
+                                      item?.promotionType
+                                        ? 'buy-x-get-y'
+                                        : 'buy-x-get-discount'
+                                    }`}
+                                  >
+                                    <img
+                                      src={
+                                        SchemeTypes.BUYXGETY ===
+                                        item?.promotionType
+                                          ? SVGS.FreeOfferSVG
+                                          : SVGS.DiscountOfferSVG
+                                      }
+                                      width="20"
+                                      height="20"
+                                      alt="discount"
+                                    />
+                                    <span className="product-promotion-item-text primary-font-regular">
+                                      {item?.promotionType ===
+                                      SchemeTypes.BUYXGETY
+                                        ? `Buy ${item?.minQtyASC}, get ${item?.freeQtyASC} free`
+                                        : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`}
+                                    </span>
+                                  </div>
+                                ))}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="product-price">
-                      {getFormattedAmount(productVariant?.price)}
-                    </td>
-                    <td className="product-action">
-                      {isAddedToCart ? (
-                        <button
-                          onClick={() =>
-                            handleRemoveFromCart({
-                              productVariantId:
-                                product?.productVariants?.[0]?.id,
-                              minOrderQty:
-                                product?.productVariants?.[0]?.minOrderQty,
-                              qty: 0,
-                            })
-                          }
-                          className="add-to-cart-btn"
-                        >
-                          Remove
-                          <span className="carticon">
-                            <COMMS_SVGS.DeleteIcon />
-                          </span>
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() =>
+                      </td>
+                      <td className="product-price primary-font-regular">
+                        {getFormattedAmount((productVariant?.price ?? 0) / 100)}
+                      </td>
+                      <td className="product-action">
+                        <AddToCartBtn
+                          isAddingToCart={isAddingToCart}
+                          isLoading={isLoading}
+                          handleAddToCart={() => {
                             handleAddToCart({
                               productVariantId:
                                 product?.productVariants?.[0]?.id,
                               minOrderQty:
                                 product?.productVariants?.[0]?.minOrderQty,
-                            })
-                          }
-                          className="add-to-cart-btn"
-                        >
-                          Add to Cart
-                          <span className="carticon">
-                            <COMMS_SVGS.RightArrowCart />
-                          </span>
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                              orderId: productInCart?.orderId,
+                            });
+                          }}
+                          handleQuantityChange={(value) => {
+                            if (value === productInCart?.quantity) return;
+                            handleChangeQuantity({
+                              productVariantId:
+                                product?.productVariants?.[0]?.id,
+                              minOrderQty:
+                                product?.productVariants?.[0]?.minOrderQty,
+                              qty: productInCart?.quantity,
+                              newQty: value,
+                              orderId: productInCart?.orderId,
+                            });
+                          }}
+                          isAddedToCart={productInCart !== undefined}
+                          quantity={productInCart?.quantity}
+                          handleDelete={() => {
+                            handleRemoveFromCart({
+                              productVariantId:
+                                product?.productVariants?.[0]?.id,
+                              minOrderQty:
+                                product?.productVariants?.[0]?.minOrderQty,
+                              qty: productInCart?.quantity,
+                              orderId: productInCart?.orderId,
+                            });
+                          }}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 };
