@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePagination } from '../helpers';
 import {
   Invoice,
@@ -14,7 +14,7 @@ import {
   MobileSearchValue,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { colors, globalStyles } from '../styles';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
@@ -71,11 +71,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
 
-  const dispatchFilter = useMemo(() => {
-    if (!appliedFilters) return true;
-    return Object.values(appliedFilters).some((x) => !isEmpty(x));
-  }, [appliedFilters]);
-
   const fetchInvoiceList = React.useCallback(
     (searchKey?: string) => {
       const inviteIdFilter = getSelectedFilterIds(
@@ -86,6 +81,9 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
         appliedFilters,
         ListFilterKeys.InvoiceStatus
       )?.[0];
+      const dispatchFilter = [inviteIdFilter, invoiceStatusFilterId].every(
+        (x) => isUndefined(x) || isEmpty(x)
+      );
       fetchInvoice({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         invoiceStatus: invoiceStatusFilterId || '',
@@ -100,7 +98,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
         dispatchFilter: dispatchFilter,
       });
     },
-    [dateRange, pageNo, appliedFilters]
+    [pageNo, JSON.stringify(appliedFilters)]
   );
 
   const handleFetchInvoiceList = React.useCallback(
@@ -127,8 +125,10 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   }, [handleFetchInvoiceList]);
 
   useEffect(() => {
-    resetPageNo();
-  }, [dateRange, appliedFilters]);
+    if (pageNo !== 1) {
+      resetPageNo();
+    }
+  }, [appliedFilters]);
 
   useEffect(() => {
     if (refreshing) {
