@@ -1,3 +1,4 @@
+import { camelCase, startCase } from 'lodash';
 import { Strings } from '../constants';
 import { colors } from '../styles';
 import { InvoiceStatusEnum } from '../types';
@@ -14,8 +15,10 @@ export const getInvoiceStatus = (status: string) => {
       return Strings.UNPAID;
     case InvoiceStatusEnum.OVER_DUE:
       return Strings.OVERDUE;
-    default:
+    case InvoiceStatusEnum.PAYMENT_PENDING:
       return Strings.PENDING;
+    default:
+      return startCase(camelCase(status || ''));
   }
 };
 

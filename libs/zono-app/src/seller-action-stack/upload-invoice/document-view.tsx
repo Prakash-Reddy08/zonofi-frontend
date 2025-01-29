@@ -1,6 +1,7 @@
 import {
   Image,
   ImageResizeMode,
+  StyleProp,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -16,6 +17,7 @@ import { getDocTypeIcon, getFileExtension } from '@zonofi/chats-native';
 export const DocumentView: React.FC<{
   item: UploadFile;
   onCrossPress?: (item: any) => void;
+  onViewPress?: (item: UploadFile) => void;
   imageWidth?: number;
   imageHeight?: number;
   needViewComponent?: boolean;
@@ -24,9 +26,11 @@ export const DocumentView: React.FC<{
   needCross?: boolean;
   notImageMediaStyle?: ViewStyle;
   needBorder?: boolean;
+  viewComponentStyle?: StyleProp<ViewStyle>;
 }> = ({
   item,
   onCrossPress,
+  onViewPress,
   imageWidth,
   imageHeight,
   needViewComponent = true,
@@ -35,6 +39,7 @@ export const DocumentView: React.FC<{
   notImageMediaStyle,
   needCross = true,
   needBorder = true,
+  viewComponentStyle,
 }) => {
   return (
     <View
@@ -105,6 +110,8 @@ export const DocumentView: React.FC<{
       )}
       {needViewComponent && (
         <TouchableOpacity
+          activeOpacity={0.8}
+          disabled={!showViewText}
           style={[
             globalStyles.flex1,
             globalStyles.p8,
@@ -112,7 +119,11 @@ export const DocumentView: React.FC<{
             {
               backgroundColor: colors['lightTheme'].textSecondaryGRey,
             },
+            viewComponentStyle,
           ]}
+          onPress={() => {
+            onViewPress?.(item);
+          }}
         >
           <Text
             style={[
