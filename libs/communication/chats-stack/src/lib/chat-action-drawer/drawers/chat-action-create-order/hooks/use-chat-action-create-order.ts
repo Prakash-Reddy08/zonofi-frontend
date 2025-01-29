@@ -116,6 +116,7 @@ export const useChatActionCreateOrder = () => {
             poFileIds: poFileIds,
           });
         }
+        onCloseDrawer();
       });
   };
 
@@ -192,14 +193,18 @@ export const useChatActionCreateOrder = () => {
   };
 
   useEffect(() => {
-    if (checkoutOrderAPIResponse?.isSuccess) {
+    if (
+      checkoutOrderAPIResponse?.isSuccess ||
+      editOrderResponse?.isSuccess ||
+      addToCartAPIResponse?.isSuccess
+    ) {
       callCartAPI({
         workspaceId,
         customerId: currentChannel?.customerId || '',
         sellerWorkspaceId: workspaceId,
       });
     }
-  }, [checkoutOrderAPIResponse]);
+  }, [checkoutOrderAPIResponse, editOrderResponse, addToCartAPIResponse]);
 
   useEffect(() => {
     if (campaignId) {
