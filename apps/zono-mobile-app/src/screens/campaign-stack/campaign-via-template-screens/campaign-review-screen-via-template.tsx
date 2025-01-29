@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   Text,
@@ -22,6 +22,9 @@ import {
   useNewCreateCampaignApi,
   TemplateComponentTypeEnum,
   updateTemplateWithHighlightedKeys,
+  DateTimePickerComp,
+  SVGS,
+  formatTo12Hour,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -47,6 +50,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase, upperCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import moment from 'moment';
+import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
 
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
@@ -245,6 +250,79 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   };
 
   const [isEnabled, setIsEnabled] = useState(false);
+  const [schedule, setSchedule] = useState({
+    startDate: undefined,
+    endDate: undefined,
+    startTime: '',
+    endTime: '',
+  });
+
+  const [modalState, setModalState] = useState({
+    isDateModalVisible: false,
+    isTimeModalVisible: false,
+    isStart: true,
+  });
+
+  const toggleDateModal = useCallback((isStart: boolean) => {
+    setModalState((prev) => ({
+      ...prev,
+      isDateModalVisible: !prev.isDateModalVisible,
+      isStart,
+    }));
+  }, []);
+
+  const toggleTimeModal = useCallback((isStart: boolean) => {
+    setModalState((prev) => ({
+      ...prev,
+      isTimeModalVisible: !prev.isTimeModalVisible,
+      isStart,
+    }));
+  }, []);
+
+  const onConfirmDate = useCallback(
+    ({ date }) => {
+      setModalState((prev) => ({ ...prev, isDateModalVisible: false }));
+      setSchedule((prev) => ({
+        ...prev,
+        [modalState.isStart ? 'startDate' : 'endDate']: date,
+      }));
+    },
+    [modalState.isStart]
+  );
+
+  const onConfirmTime = useCallback(
+    ({ hours, minutes }: { hours: number; minutes: number }) => {
+      setModalState((prev) => ({ ...prev, isTimeModalVisible: false }));
+      const timeIn24Hour = `${hours}:${minutes < 10 ? `0${minutes}` : minutes}`;
+      const formattedTime = formatTo12Hour(timeIn24Hour);
+      setSchedule((prev) => ({
+        ...prev,
+        [modalState.isStart ? 'startTime' : 'endTime']: formattedTime,
+      }));
+    },
+    [modalState.isStart]
+  );
+
+  const validateSchedule = () => {
+    const startDate_Time = formatDateTime(
+      schedule.startDate,
+      schedule.startTime
+    );
+    const endDate_Time = formatDateTime(schedule.endDate, schedule.endTime);
+    const currentTime = moment();
+
+    if (moment(startDate_Time).isBefore(currentTime, 'minute')) {
+      return 'Schedule start time cannot be earlier than current time';
+    }
+
+    if (moment(endDate_Time).isBefore(moment(startDate_Time))) {
+      return Strings.END_START_DATE_ERROR;
+    }
+
+    return '';
+  };
+
+  const errorMessage = validateSchedule();
 
   return (
     <View
@@ -369,51 +447,115 @@ export const CampaignReviewScreenViaTemplate: React.FC<
 
         {isEdit && (
           <View>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold10,
-                globalStyles.letterSpaceOneAndtwoTenth,
-                globalStyles.mT24,
-                globalStyles.mB12,
-                { color: colors['lightTheme'].secondaryBlack },
-              ]}
-            >
-              {upperCase(Strings.SCHEDULE)}
-            </Text>
+            <View>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold10,
+                  globalStyles.letterSpaceOneAndtwoTenth,
+                  globalStyles.mT24,
+                  globalStyles.mB12,
+                  { color: colors['lightTheme'].secondaryBlack },
+                ]}
+              >
+                {upperCase(Strings.SCHEDULE)}
+              </Text>
 
-            <View
-              style={[
-                globalStyles.p16,
-                globalStyles.borderRd12,
-                { backgroundColor: colors['lightTheme'].white },
-              ]}
-            >
-              <TouchableOpacity>
-                <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-                  <Text
+              <View
+                style={[
+                  globalStyles.p16,
+                  globalStyles.borderRd12,
+                  { backgroundColor: colors['lightTheme'].white },
+                ]}
+              >
+                <TouchableOpacity>
+                  <View
                     style={[
-                      globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].secondaryBlack },
+                      globalStyles.flexRowAlCenterJcSpaceBetn,
+                      isEnabled && globalStyles.mB24,
                     ]}
                   >
-                    {Strings.SCHEDULE_CAMPAIGN}
-                  </Text>
-                  <Switch
-                    value={isEnabled}
-                    onValueChange={() => setIsEnabled((prev) => !prev)}
-                    defaultStyles={{
-                      bgColor: colors['lightTheme'].snowColor,
-                      headColor: colors['lightTheme'].dimGray,
-                    }}
-                    activeStyles={{
-                      bgColor: colors['lightTheme'].limeGreen,
-                      headColor: colors['lightTheme'].white,
-                    }}
-                    containerWidth={32}
-                  />
-                </View>
-              </TouchableOpacity>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium16,
+                        { color: colors['lightTheme'].secondaryBlack },
+                      ]}
+                    >
+                      {Strings.SCHEDULE_CAMPAIGN}
+                    </Text>
+                    <Switch
+                      value={isEnabled}
+                      onValueChange={() => setIsEnabled((prev) => !prev)}
+                      defaultStyles={{
+                        bgColor: colors['lightTheme'].snowColor,
+                        headColor: colors['lightTheme'].dimGray,
+                      }}
+                      activeStyles={{
+                        bgColor: colors['lightTheme'].limeGreen,
+                        headColor: colors['lightTheme'].white,
+                      }}
+                      containerWidth={32}
+                    />
+                  </View>
+
+                  {isEnabled &&
+                    ['Start', 'End'].map((type) => (
+                      <View key={type}>
+                        <Text
+                          style={[
+                            globalStyles.ttHovesMedium14,
+                            globalStyles.mB4,
+                            { color: colors['lightTheme'].textSecondary },
+                          ]}
+                        >
+                          {`${type} ${Strings.DATE_TIME}`}
+                        </Text>
+                        <View
+                          style={[
+                            globalStyles.flexRowAlCenterJcSpaceBetn,
+                            type === 'Start' && globalStyles.mB16,
+                          ]}
+                        >
+                          <DateTimePickerComp
+                            label={`${type} Date`}
+                            value={
+                              schedule[`${type.toLowerCase()}Date`]
+                                ? moment(
+                                    schedule[`${type.toLowerCase()}Date`]
+                                  ).format('DD MMM YYYY')
+                                : undefined
+                            }
+                            icon={<SVGS.CalendarIcon />}
+                            onPress={() => toggleDateModal(type === 'Start')}
+                            width={ACTUAL_WIDTH * 0.51}
+                          />
+                          <DateTimePickerComp
+                            label={`${type} Time`}
+                            value={schedule[`${type.toLowerCase()}Time`]}
+                            icon={<SVGS.ClockBlack />}
+                            onPress={() => toggleTimeModal(type === 'Start')}
+                            width={ACTUAL_WIDTH * 0.31}
+                          />
+                        </View>
+                      </View>
+                    ))}
+                </TouchableOpacity>
+              </View>
             </View>
+
+            {errorMessage && (
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.pT5]}>
+                <SVGS.Warning />
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium12,
+                    globalStyles.mL4,
+                    { color: colors['lightTheme'].red70Opacity },
+                  ]}
+                >
+                  {errorMessage}
+                </Text>
+              </View>
+            )}
           </View>
         )}
       </ScrollView>
@@ -434,6 +576,34 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         onClose={() => publishLaterModalRef.current?.close()}
         onSchedulePress={onSchedulePress}
         showLoader={loader.scheduleLoader}
+      />
+
+      <DatePickerModal
+        locale="en"
+        mode="single"
+        visible={modalState.isDateModalVisible}
+        onDismiss={() => toggleDateModal(false)}
+        date={schedule[modalState.isStart ? 'startDate' : 'endDate']}
+        onConfirm={onConfirmDate}
+        saveLabel="apply"
+        animationType="slide"
+        validRange={{
+          startDate: new Date(),
+        }}
+      />
+      <TimePickerModal
+        visible={modalState.isTimeModalVisible}
+        onDismiss={() => toggleTimeModal(false)}
+        onConfirm={onConfirmTime}
+        hours={
+          new Date().getMinutes() > 30
+            ? new Date().getHours() + 1
+            : new Date().getHours()
+        }
+        minutes={new Date().getMinutes() > 30 ? 0 : 30}
+        confirmLabel="apply"
+        animationType="slide"
+        minutesInterval={30}
       />
     </View>
   );

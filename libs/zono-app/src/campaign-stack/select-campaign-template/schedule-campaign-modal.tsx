@@ -109,9 +109,16 @@ export const ScheduleCampaignModal = forwardRef(
         schedule.startTime
       );
       const endDate_Time = formatDateTime(schedule.endDate, schedule.endTime);
+      const currentTime = moment();
+
+      if (moment(startDate_Time).isBefore(currentTime, 'minute')) {
+        return 'Schedule start time cannot be earlier than current time';
+      }
+
       if (moment(endDate_Time).isBefore(moment(startDate_Time))) {
         return Strings.END_START_DATE_ERROR;
       }
+
       return '';
     };
 
@@ -171,21 +178,14 @@ export const ScheduleCampaignModal = forwardRef(
                 </Text>
               </TouchableOpacity>
               <View style={[globalStyles.centerItem, globalStyles.pB20]}>
-                {showLoader ? (
-                  <ActivityIndicator
-                    size={'small'}
-                    color={colors['lightTheme'].white}
-                  />
-                ) : (
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold16,
-                      { color: colors['lightTheme'].secondaryBlack },
-                    ]}
-                  >
-                    {Strings.SCHEDULE_CAMPAIGN}
-                  </Text>
-                )}
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    { color: colors['lightTheme'].secondaryBlack },
+                  ]}
+                >
+                  {Strings.SCHEDULE_CAMPAIGN}
+                </Text>
               </View>
             </View>
             <Divider
@@ -258,7 +258,9 @@ export const ScheduleCampaignModal = forwardRef(
                 </View>
               )}
             </View>
-            <View style={[globalStyles.pH16, globalStyles.pV24]}>
+            <View
+              style={[globalStyles.pH16, globalStyles.pT24, globalStyles.pB10]}
+            >
               <GradientButton
                 onPress={() => onSchedulePress(schedule)}
                 text={Strings.SCHEDULE}
@@ -266,7 +268,7 @@ export const ScheduleCampaignModal = forwardRef(
                   colors.lightTheme.secondaryGradient
                 )}
                 disabled={!!errorMessage}
-                isLoading={false}
+                isLoading={showLoader}
               />
             </View>
             <DatePickerModal
