@@ -42,6 +42,7 @@ export const useChatActionCreateOrder = () => {
   const {
     callCartAPI,
     productsInCart,
+    cartSummaryAPIResponse,
     cartAPIResponse,
     onDelete,
     onChangeQuantity,
@@ -76,16 +77,24 @@ export const useChatActionCreateOrder = () => {
   const tabs = useMemo(() => {
     if (campaignId) {
       return [
-        { tabName: '', tabIcon: COMMS_SVGS.OrderNotepad },
+        {
+          tabName: '',
+          tabIcon: COMMS_SVGS.OrderNotepad,
+          tabInfo: cartSummaryAPIResponse?.data?.totalSKUCount || '',
+        },
         { tabName: 'Campaign', tabIcon: '' },
         { tabName: 'All Products', tabIcon: '' },
       ];
     }
     return [
-      { tabName: '', tabIcon: COMMS_SVGS.OrderNotepad },
+      {
+        tabName: '',
+        tabIcon: COMMS_SVGS.OrderNotepad,
+        tabInfo: cartSummaryAPIResponse?.data?.totalSKUCount || '',
+      },
       { tabName: 'All Products', tabIcon: '' },
     ];
-  }, [campaignId]);
+  }, [campaignId, cartSummaryAPIResponse]);
 
   const onCheckout = () => {
     getCartAPI({

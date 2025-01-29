@@ -1,6 +1,7 @@
 import { NewSwitchTabs, Theme, ThemeContext } from '@zonofi/shared';
 import React from 'react';
 import { COMMS_SVGS } from '../../../../assets';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ChatActionCreateOrderHeaderProps {
   tabs: any[];
@@ -26,12 +27,13 @@ export const ChatActionCreateOrderHeader: React.FC<
   onImageUploadSearch,
 }) => {
   const { theme } = React.useContext(ThemeContext);
+  const currentChannel = useAppSelector(getCurrentChannel);
   return (
     <div className="header">
       <div className="headerleft_section">
         <div className="title">
           <span className="head" style={theme.fontConfig.semiBold}>
-            Create Order for
+            Create Order for "{currentChannel?.companyName}"
           </span>
         </div>
         <div className="switch-tab-button-container">
