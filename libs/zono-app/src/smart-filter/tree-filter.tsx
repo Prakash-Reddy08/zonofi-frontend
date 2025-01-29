@@ -12,41 +12,29 @@ import { FilterItemIcon } from './filter-item-icon';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { FilterViewTitle } from './filter-section-title';
 import { FilterItem } from './filter-item';
+import { handleSelectTreeInput } from './helper';
+import Icon from 'react-native-easy-icon';
 
 interface TreeFilterViewProps extends TreeFilterInputItem {
   filterKey: TreeFilterKeys;
   onItemPress: (filterId: TreeFilterKeys, state: TreeFilterInputItem) => void;
 }
 
-const updateTreeItem = (
-  item: TreeInputData,
-  selectedId: string
-): TreeInputData => {
-  if (item.id === selectedId) {
-    return { ...item, selected: !item.selected };
-  }
-  if (item.data) {
-    const updatedItem = {
-      ...item,
-      data: item.data.map((x) => updateTreeItem(x, selectedId)),
-    };
-    return updatedItem;
-  }
-  return item;
-};
-
 const TreeFilterView: React.FC<TreeFilterViewProps> = ({
   filterKey,
   value: data,
-  multiSelect,
+  applyParent,
   onItemPress,
 }) => {
   const onPress = useCallback(
     (dataId: string) => {
-      const updatedData = data.map((item) => updateTreeItem(item, dataId));
-      onItemPress(filterKey, { multiSelect, value: updatedData });
+      const updatedData = handleSelectTreeInput(
+        { applyParent, value: data },
+        dataId
+      );
+      onItemPress(filterKey, updatedData);
     },
-    [data, filterKey, multiSelect, onItemPress]
+    [data, filterKey, applyParent, onItemPress]
   );
 
   const renderItem = useCallback(
@@ -59,7 +47,7 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
             style={[
               globalStyles.flexRowAlCenter,
               globalStyles.mV8,
-              globalStyles.gap10,
+              globalStyles.gap4,
             ]}
             hitSlop={{ left: 5, top: 5, right: 5, bottom: 5 }}
           >
@@ -67,6 +55,20 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
               <SVGS.ArrowDownFilled />
             ) : (
               <SVGS.ArrowRightFilled />
+            )}
+            {applyParent && (
+              <Icon
+                type="material-community"
+                name={
+                  item?.selected ? 'checkbox-marked' : 'checkbox-blank-outline'
+                }
+                color={
+                  item?.selected
+                    ? colors['lightTheme'].black
+                    : colors['lightTheme'].grey75Opacity
+                }
+                size={18}
+              />
             )}
             <Text
               style={[
@@ -78,7 +80,9 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
             </Text>
           </TouchableOpacity>
           {item.selected && (
-            <View style={[globalStyles.pL10]}>
+            <View
+              style={applyParent ? [globalStyles.pL20] : [globalStyles.pL10]}
+            >
               {item.data.map((item) => renderItem({ item }))}
             </View>
           )}
@@ -86,7 +90,7 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
       ) : (
         <View style={[globalStyles.pL10]}>
           <FilterItem
-            multiSelect={multiSelect}
+            multiSelect={true}
             item={item}
             onPress={onPress}
             icon={(value: string) => (
@@ -96,7 +100,7 @@ const TreeFilterView: React.FC<TreeFilterViewProps> = ({
         </View>
       );
     },
-    [filterKey, multiSelect, onPress]
+    [applyParent, filterKey, onPress]
   );
   return (
     <>

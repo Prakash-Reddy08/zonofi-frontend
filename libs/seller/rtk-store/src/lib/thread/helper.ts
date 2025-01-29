@@ -222,7 +222,7 @@ export const getThreadFilterItems = (
 
     treeMappings.forEach(({ data, optionKey, root }) => {
       const reqData = convertToTreeInput(data, root);
-      treeFilter[optionKey] = { multiSelect: true, value: reqData };
+      treeFilter[optionKey] = { applyParent: false, value: reqData };
     });
   }
 

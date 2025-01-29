@@ -27,7 +27,7 @@ interface DaybookModalGroupProps {
 
 const ScreenFiltersMap: Partial<Record<MobileSiftScreen, ListFilterKeys[]>> = {
   [MobileSiftScreen.ORDERS]: [ListFilterKeys.ImportSource],
-  [MobileSiftScreen.INVOICES]: [ListFilterKeys.InvoiceStatus],
+  [MobileSiftScreen.INVOICES]: [],
   [MobileSiftScreen.PAYMENTS]: [ListFilterKeys.PaymentStatus],
 };
 
