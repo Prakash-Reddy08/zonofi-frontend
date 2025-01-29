@@ -14,9 +14,9 @@ import {
 import { colors, globalStyles } from '../../styles';
 import { Strings } from '../../constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
 import { useScheduleDateTime } from '../campiagn-hooks';
 import { ScheduleDateTimePicker } from './schedule-date-time-picker';
+import { DateTimeModal } from './date-time-modal';
 
 interface ScheduleCampaignModalProps {
   onClose: () => void;
@@ -155,32 +155,14 @@ export const ScheduleCampaignModal = forwardRef(
                 isLoading={showLoader}
               />
             </View>
-            <DatePickerModal
-              locale="en"
-              mode="single"
-              visible={modalState.isDateModalVisible}
-              onDismiss={() => toggleDateModal(false)}
-              date={schedule[modalState.isStart ? 'startDate' : 'endDate']}
-              onConfirm={onConfirmDate}
-              saveLabel="apply"
-              animationType="slide"
-              validRange={{
-                startDate: new Date(),
-              }}
-            />
-            <TimePickerModal
-              visible={modalState.isTimeModalVisible}
-              onDismiss={() => toggleTimeModal(false)}
-              onConfirm={onConfirmTime}
-              hours={
-                new Date().getMinutes() > 30
-                  ? new Date().getHours() + 1
-                  : new Date().getHours()
-              }
-              minutes={new Date().getMinutes() > 30 ? 0 : 30}
-              confirmLabel="apply"
-              animationType="slide"
-              minutesInterval={30}
+
+            <DateTimeModal
+              modalState={modalState}
+              schedule={schedule}
+              toggleDateModal={toggleDateModal}
+              toggleTimeModal={toggleTimeModal}
+              onConfirmDate={onConfirmDate}
+              onConfirmTime={onConfirmTime}
             />
           </View>
         </BottomSheetView>

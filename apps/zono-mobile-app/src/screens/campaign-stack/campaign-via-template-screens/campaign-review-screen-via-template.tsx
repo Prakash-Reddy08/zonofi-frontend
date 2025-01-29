@@ -22,10 +22,9 @@ import {
   useNewCreateCampaignApi,
   TemplateComponentTypeEnum,
   updateTemplateWithHighlightedKeys,
-  // DateTimePickerComp,
-  // SVGS,
   useScheduleDateTime,
   ScheduleDateTimePicker,
+  DateTimeModal,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -51,7 +50,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase, upperCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
 
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
@@ -470,32 +468,13 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         showLoader={loader.scheduleLoader}
       />
 
-      <DatePickerModal
-        locale="en"
-        mode="single"
-        visible={modalState.isDateModalVisible}
-        onDismiss={() => toggleDateModal(false)}
-        date={schedule[modalState.isStart ? 'startDate' : 'endDate']}
-        onConfirm={onConfirmDate}
-        saveLabel="apply"
-        animationType="slide"
-        validRange={{
-          startDate: new Date(),
-        }}
-      />
-      <TimePickerModal
-        visible={modalState.isTimeModalVisible}
-        onDismiss={() => toggleTimeModal(false)}
-        onConfirm={onConfirmTime}
-        hours={
-          new Date().getMinutes() > 30
-            ? new Date().getHours() + 1
-            : new Date().getHours()
-        }
-        minutes={new Date().getMinutes() > 30 ? 0 : 30}
-        confirmLabel="apply"
-        animationType="slide"
-        minutesInterval={30}
+      <DateTimeModal
+        modalState={modalState}
+        schedule={schedule}
+        toggleDateModal={toggleDateModal}
+        toggleTimeModal={toggleTimeModal}
+        onConfirmDate={onConfirmDate}
+        onConfirmTime={onConfirmTime}
       />
     </View>
   );
