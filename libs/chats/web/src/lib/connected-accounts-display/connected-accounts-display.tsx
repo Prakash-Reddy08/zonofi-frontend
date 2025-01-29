@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, Smartphone, MessageCircle } from 'lucide-react'
 import PhoneList from './phone-list';
 import RadiatingDot from './radiating-dot';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { getWorkspaceId, useAppSelector, useGetConnectedWabaWahaAccountsMutation } from '@zonofi/seller-rtk-store';
 
 interface ConnectedAccountsDisplayProps  {
     onBack: () => void;
@@ -16,9 +17,15 @@ export const ConnectedAccountsDisplay: React.FC<ConnectedAccountsDisplayProps> =
     const toggleExpand = () => {
       setIsExpanded(!isExpanded);
     };
-  
-   
-
+    const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+    const [ getConnectedWabaWahaAccounts, getConnectedWabaWahaAccountsResponse ] = useGetConnectedWabaWahaAccountsMutation();
+    React.useEffect(() => {
+        getConnectedWabaWahaAccounts({
+            params: {
+                sellerWorkspaceId
+            }
+        });
+    }, []);
     const onManagePhones = () => {
         console.log('Managing phones...');
       };
@@ -27,23 +34,17 @@ export const ConnectedAccountsDisplay: React.FC<ConnectedAccountsDisplayProps> =
         console.log('Syncing with WhatsApp...');
       };
 
-      const phones = [
-        {
-          id: '1',
-          name: 'Krishna',
-          phoneNumber: '+91 93332 38232',
-          isActive: true
-        },
-        {
-          id: '2',
-          name: 'Joshi Kiran',
-          phoneNumber: '+91 93552 48384',
-          lastSeen: '12 Dec 2024, 10:30 Am',
-          isActive: false
-        }
-      ];
+      const phones = getConnectedWabaWahaAccountsResponse?.data?.map((account) => ({
+        id: account.id,
+        name: account.displayName,
+        phoneNumber: account.whatsappPhoneNo,
+        isActive: account.status === 'active'
+      }));
 
-      const connectedCount = phones.length;
+    
+    
+
+      const connectedCount = phones?.length || 0;
     
   return (
     <div
@@ -77,7 +78,7 @@ export const ConnectedAccountsDisplay: React.FC<ConnectedAccountsDisplayProps> =
           </div>
           
           <h2 className="section-title">Status of Connected Phones</h2>
-          <PhoneList phones={phones} />
+          <PhoneList phones={phones || []} />
         </div>
       )}
     </div>

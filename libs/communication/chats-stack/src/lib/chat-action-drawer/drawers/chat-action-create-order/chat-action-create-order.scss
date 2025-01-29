@@ -452,14 +452,25 @@
     border-bottom: 1px solid #f0f0f0;
     text-align: left;
   }
-  .product-title {
-    font-size: 14px;
-    color: #000;
-  }
   .product-info {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 16px;
+    .product-content-section {
+      display: flex;
+      flex-direction: column;
+      .product-title {
+        font-size: 14px;
+        margin-bottom: 2px;
+        color: #000;
+      }
+      .product-category-section {
+        margin-bottom: 4px;
+      }
+      .product-promotion {
+        font-size: 14px;
+      }
+    }
   }
 
   .product-image {
@@ -518,8 +529,18 @@
     display: flex;
     gap: 8px;
   }
+  .product-action {
+    width: 200px;
+  }
 }
-
+.product-row {
+  &:focus {
+    background-color: #eaf8f2;
+    border: 2px solid rgba(42, 187, 127, 1);
+    border-left: none;
+    border-right: none;
+  }
+}
 .create-order-loading {
   display: flex;
   flex: 1;
