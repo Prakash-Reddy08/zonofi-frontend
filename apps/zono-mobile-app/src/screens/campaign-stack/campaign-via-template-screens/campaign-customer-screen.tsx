@@ -100,7 +100,7 @@ export const CampaignCustomerScreen: React.FC<
             handleEndReached={handleCustomerEndReached}
             isLoading={customerConfig?.loading}
             isPaging={customerConfig?.paginatedLoading}
-            needSearch={false}
+            needSearchIcon={false}
             onAddPress={onAddPress}
           />
         ) : (

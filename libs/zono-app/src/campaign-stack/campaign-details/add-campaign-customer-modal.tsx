@@ -62,7 +62,7 @@ export const AddCampaignCustomerModal = forwardRef(
                   onCustomerPress={onCustomerPress}
                   showSelection
                   needTopRadius
-                  isDisabled
+                  // isDisabled
                   localSelectedIds={selectedCustomerIds}
                 />
               )}

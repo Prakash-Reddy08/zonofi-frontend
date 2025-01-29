@@ -8,8 +8,6 @@ import {
   ListFilterKeys,
   MobileSiftScreen,
   ProductVariants,
-  useAppSelector,
-  getMobileFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -26,7 +24,7 @@ interface CampaignProductsViewProps {
   productCount: number;
   handleEndReached: () => void;
   onAddPress?: () => void;
-  needSearch?: boolean;
+  needSearchIcon?: boolean;
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
@@ -37,15 +35,12 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   productCount = 0,
   handleEndReached,
   onAddPress,
-  needSearch = true,
+  needSearchIcon = true,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [showSearch, setShowSearch] = useState<boolean>(false);
 
   const onSearchPress = () => setShowSearch(!showSearch);
-  const productFilters = useAppSelector(
-    getMobileFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
-  );
 
   return (
     <View style={[globalStyles.flex1, globalStyles.pB50]}>
@@ -53,24 +48,18 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
         screen={MobileSiftScreen.CAMPAIGN_PRODUCTS}
         filterKey={ListFilterKeys.CampaignProductCategories}
       />
-
       <CommonSearchCard
-        showSearch={needSearch && showSearch}
+        needSearchIcon={needSearchIcon}
+        seachSelectedState={showSearch}
         onSearchPress={onSearchPress}
         isLoading={isLoading}
         placeholderText={Strings.SEARCH_PRODUCTS}
         metricLabel={`${getMetricValue(Number(productCount))} ${
           Number(productCount) > 9 ? Strings.PRODUCTS : Strings.PRODUCT
         }`}
-        parentStyle={{ marginHorizontal: 16, marginTop: 12, borderRadius: 12 }}
+        parentStyle={{ marginHorizontal: 16, marginTop: 10, borderRadius: 12 }}
         childStyle={{
-          paddingTop: isEmpty(
-            productFilters.filters.listFilter?.[
-              ListFilterKeys.CampaignProductCategories
-            ]
-          )
-            ? 16
-            : 10,
+          paddingTop: 10,
         }}
         onAddPress={onAddPress}
       />

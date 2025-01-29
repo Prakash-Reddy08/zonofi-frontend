@@ -110,7 +110,7 @@ export const CampaignProductScreen: React.FC<
             isLoading={productConfig?.loading}
             isPaging={productConfig?.paginatedLoading}
             handleEndReached={handleProductEndReached}
-            needSearch={false}
+            needSearchIcon={false}
             onAddPress={onAddPress}
           />
         ) : (

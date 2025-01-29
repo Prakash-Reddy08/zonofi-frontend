@@ -63,11 +63,7 @@ export const useCampaignProduct = (
           selectedPrincipal?.principalWorkspaceId || workspaceId,
         ...(searchKey ? { searchKey } : {}),
         ...(!isEmpty(selectedCategoryIds)
-          ? {
-              categoryCodes: Array.isArray(selectedCategoryIds)
-                ? selectedCategoryIds
-                : [selectedCategoryIds],
-            }
+          ? { categoryCodes: [selectedCategoryIds] }
           : {}),
       });
     }

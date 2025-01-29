@@ -8,7 +8,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SVGS } from '../../assets';
 
 interface CommonSearchCardProps {
-  showSearch: boolean;
+  seachSelectedState: boolean;
   onSearchPress: () => void;
   onAddPress?: () => void;
   isLoading: boolean;
@@ -16,10 +16,11 @@ interface CommonSearchCardProps {
   metricLabel: string;
   parentStyle?: ViewStyle;
   childStyle?: ViewStyle;
+  needSearchIcon?: boolean;
 }
 
 export const CommonSearchCard: React.FC<CommonSearchCardProps> = ({
-  showSearch,
+  seachSelectedState,
   onSearchPress,
   onAddPress,
   isLoading,
@@ -27,12 +28,13 @@ export const CommonSearchCard: React.FC<CommonSearchCardProps> = ({
   metricLabel,
   parentStyle = {},
   childStyle = {},
+  needSearchIcon = false,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
-  
+
   return (
     <View>
-      {showSearch ? (
+      {seachSelectedState ? (
         <AnimatedSearchBar
           placeholder={placeholderText}
           showSearchIcon
@@ -86,7 +88,7 @@ export const CommonSearchCard: React.FC<CommonSearchCardProps> = ({
             shimmerStyle={[globalStyles.borderRd6]}
           >
             <View style={[globalStyles.flexRowAlCenter]}>
-              {showSearch && (
+              {needSearchIcon && (
                 <TouchableOpacity activeOpacity={0.7} onPress={onSearchPress}>
                   <SVGS.SearchIconBold />
                 </TouchableOpacity>

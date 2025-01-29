@@ -69,7 +69,7 @@ export const AddCampaignProductsModal = forwardRef(
                   showPriceText
                   screen={'product'}
                   onProductItemPress={onProductPress}
-                  isDisabled
+                  // isDisabled
                   localSelectedIds={selectedProductIds}
                 />
               )}

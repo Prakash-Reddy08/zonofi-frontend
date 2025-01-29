@@ -10,7 +10,6 @@ import {
   MobileSiftScreen,
   showToast,
   useAppSelector,
-  getMobileFilterByScreen,
   getMobileAppliedFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
@@ -21,7 +20,6 @@ import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
 import { ChipFilter, getSelectedFilterValues } from '../../smart-filter';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
-import { isEmpty } from 'lodash';
 
 interface CampaignCustomerViewInterface {
   campaignCustomerData: AllContactsData[];
@@ -31,7 +29,7 @@ interface CampaignCustomerViewInterface {
   pageNo: number;
   handleEndReached: () => void;
   onAddPress?: () => void;
-  needSearch?: boolean;
+  needSearchIcon?: boolean;
 }
 
 const CampaignCustomerViewComponent: React.FC<
@@ -44,7 +42,7 @@ const CampaignCustomerViewComponent: React.FC<
   pageNo,
   handleEndReached,
   onAddPress,
-  needSearch = true,
+  needSearchIcon = true,
 }) => {
   const navigation = useNavigation();
   const [selectedCustomer, setSelectedCustomer] = useState('');
@@ -86,29 +84,16 @@ const CampaignCustomerViewComponent: React.FC<
     ListFilterKeys.CampaignMetrics
   )[0];
 
-  const customerStatsFilter = useAppSelector(
-    getMobileFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
-  );
-
   return (
     <View style={[globalStyles.flex1]}>
       <ChipFilter
         screen={MobileSiftScreen.CAMPAIGN_CUSTOMERS}
         filterKey={ListFilterKeys.CampaignMetrics}
       />
-      <View
-        style={[
-          globalStyles.mH16,
-          globalStyles.flex1,
-          isEmpty(
-            customerStatsFilter.filters.listFilter?.[
-              ListFilterKeys.CampaignMetrics
-            ]
-          ) && globalStyles.mT16,
-        ]}
-      >
+      <View style={[globalStyles.mH16, globalStyles.flex1]}>
         <CommonSearchCard
-          showSearch={needSearch && showSearch}
+          needSearchIcon={needSearchIcon}
+          seachSelectedState={showSearch}
           onSearchPress={onSearchPress}
           isLoading={isLoading}
           placeholderText={Strings.SEARCH_CUSTOMER}
