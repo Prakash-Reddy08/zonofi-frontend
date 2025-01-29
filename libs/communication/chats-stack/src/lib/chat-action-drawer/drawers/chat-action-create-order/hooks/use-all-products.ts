@@ -1,17 +1,13 @@
 import {
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
-  getWorkspaceId,
-  LineInOrder,
-  POLineData,
+  getSearchKey,
   useAppSelector,
   useEditOrderMutation,
   useGetCfaProductsListMutation,
-  useGetOrderDetailsMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
-import { ProductDetailsList } from './interface';
 
 interface useAllProductsProps {
   editOrderResponse: ReturnType<typeof useEditOrderMutation>[1];
@@ -23,10 +19,11 @@ export const useAllProducts = ({
 }: useAllProductsProps) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const searchText = useAppSelector(getSearchKey);
 
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(40);
-  const [searchQuery, setSearchQuery] = useState('');
+  //   const [searchQuery, setSearchQuery] = useState('');
 
   const [fetchProducts, fetchProductsResponse] =
     useGetCfaProductsListMutation();
@@ -47,14 +44,14 @@ export const useAllProducts = ({
         includeCfas: false,
         includeCategoryCodesList: true,
         sortDirection: 'ASC',
-        ...(searchQuery ? { searchKey: searchQuery } : {}),
+        ...(searchText ? { searchKey: searchText } : {}),
       },
     });
   }, [
     currentChannel?.customerId,
     pageNo,
     pageSize,
-    searchQuery,
+    searchText,
     selectedPrincipal?.sellerId,
   ]);
   useEffect(() => {
@@ -78,7 +75,7 @@ export const useAllProducts = ({
         });
       }
     }
-    if (editOrderResponse.isSuccess) {
+    if (editOrderResponse.isSuccess || editOrderResponse.isError) {
       setProductVariantIdToEditStateMap((prev) => {
         const newObj: Record<string, any> = {};
         for (const key in prev) {
@@ -110,7 +107,7 @@ export const useAllProducts = ({
         });
       }
     }
-    if (addToCartAPIResponse.isSuccess) {
+    if (addToCartAPIResponse.isSuccess || addToCartAPIResponse.isError) {
       setProductVariantIdToEditStateMap((prev) => {
         const newObj: Record<string, any> = {};
         for (const key in prev) {
@@ -130,8 +127,6 @@ export const useAllProducts = ({
     setPageNo,
     pageSize,
     setPageSize,
-    searchQuery,
-    setSearchQuery,
     fetchProductsResponse,
     productVariantIdToEditStateMap,
   };

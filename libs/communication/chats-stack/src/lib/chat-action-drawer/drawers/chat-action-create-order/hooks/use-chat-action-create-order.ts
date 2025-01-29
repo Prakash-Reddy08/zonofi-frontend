@@ -155,7 +155,7 @@ export const useChatActionCreateOrder = () => {
 
   const handleChangeQuantity = (selectedProduct: SelectedProduct) => {
     const selectedLine: any = {
-      quantity: null,
+      quantity: selectedProduct?.qty,
       productVariantId: selectedProduct?.productVariantId,
       orderId: selectedProduct?.orderId,
     };

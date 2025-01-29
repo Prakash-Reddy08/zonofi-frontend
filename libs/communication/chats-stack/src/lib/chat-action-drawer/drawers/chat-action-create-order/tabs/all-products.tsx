@@ -34,25 +34,22 @@ export const ChatActionCreateOrderAllProducts: React.FC<
     setPageNo,
     pageSize,
     setPageSize,
-    searchQuery,
-    setSearchQuery,
     fetchProductsResponse,
     productVariantIdToEditStateMap,
   } = useAllProducts({ editOrderResponse, addToCartAPIResponse });
-  if (fetchProductsResponse?.isLoading) {
-    return (
-      <div className="create-order-loading">
-        <TableSkeleton columnCount={5} />
-      </div>
-    );
-  }
   return (
     <>
       <div className="create-order-product-list-header">
         <CustomHeader
-          left={['tabs']}
-          right={['pagination']}
+          left={[]}
+          right={['search', 'pagination']}
           filter={{}}
+          search={{
+            handleKeyEnter: () => {},
+            showSearchCard: false,
+            isLoading: fetchProductsResponse?.isLoading,
+            placeholderText: 'Search with product title',
+          }}
           pagination={{
             startRecord: fetchProductsResponse?.data?.startRecord || 1,
             endRecord: fetchProductsResponse?.data?.endRecord || 0,
@@ -71,111 +68,121 @@ export const ChatActionCreateOrderAllProducts: React.FC<
         />
       </div>
 
-      <div style={{ width: '100%', height: '100%', overflow: 'auto' }}>
-        <div className="createOrderList">
-          <table className="order-table">
-            <thead>
-              <tr>
-                <th className="primary-font-regular">Product Title</th>
-                <th className="primary-font-regular">Price</th>
-                <th
-                  className="primary-font-regular"
-                  style={{ paddingLeft: 28 }}
-                >
-                  Action
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {fetchProductsResponse?.data?.products?.map((product) => {
-                const productVariant = product?.productVariants?.[0];
-                const productInCart = productsInCart?.find(
-                  (i) => i?.productVariantId === productVariant?.id
-                );
-                const isLoading =
-                  productVariantIdToEditStateMap[productVariant?.id || 0]
-                    ?.isLoading || false;
-                const isAddingToCart =
-                  productVariantIdToEditStateMap[productVariant?.id || 0]
-                    ?.isAdding || false;
-                const categoryChips: ChipsListItem[] =
-                  productVariant?.categories?.map((cat) => {
-                    const { backgroundColor, color } = getCategoryStyles(cat);
-                    return {
-                      backgroundColor,
-                      color,
-                      text: cat.categoryName,
-                    };
-                  }) || [];
-                return (
-                  <tr key={product?.id} tabIndex={0}>
-                    <td>
-                      <div className="product-info">
-                        <ProductImage
-                          productImage={
-                            productVariant?.assets?.[0]?.redirectUrl
-                          }
-                        />
-                        <div className="product-content-section">
-                          <div className="product-title primary-font-bold">
-                            {product?.productVariants?.[0]?.name}
-                          </div>
-                          {categoryChips.length > 0 && (
-                            <div className="product-category-section">
-                              <Chips tags={categoryChips} />
+      {fetchProductsResponse?.isLoading ? (
+        <div className="create-order-loading">
+          <TableSkeleton columnCount={5} />
+        </div>
+      ) : (
+        <div style={{ width: '100%', height: '100%', overflow: 'auto' }}>
+          <div className="createOrderList">
+            <table className="order-table">
+              <thead>
+                <tr>
+                  <th className="primary-font-regular">Product Title</th>
+                  <th className="primary-font-regular">Price</th>
+                  <th
+                    className="primary-font-regular"
+                    style={{ paddingLeft: 28 }}
+                  >
+                    Action
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {fetchProductsResponse?.data?.products?.map((product) => {
+                  const productVariant = product?.productVariants?.[0];
+                  const productInCart = productsInCart?.find(
+                    (i) => i?.productVariantId === productVariant?.id
+                  );
+                  const isLoading =
+                    productVariantIdToEditStateMap[productVariant?.id || 0]
+                      ?.isLoading || false;
+                  const isAddingToCart =
+                    productVariantIdToEditStateMap[productVariant?.id || 0]
+                      ?.isAdding || false;
+                  const categoryChips: ChipsListItem[] =
+                    productVariant?.categories?.map((cat) => {
+                      const { backgroundColor, color } = getCategoryStyles(cat);
+                      return {
+                        backgroundColor,
+                        color,
+                        text: cat.categoryName,
+                      };
+                    }) || [];
+                  return (
+                    <tr key={product?.id} tabIndex={0}>
+                      <td>
+                        <div className="product-info">
+                          <ProductImage
+                            productImage={
+                              productVariant?.assets?.[0]?.redirectUrl
+                            }
+                          />
+                          <div className="product-content-section">
+                            <div className="product-title primary-font-bold">
+                              {product?.productVariants?.[0]?.name}
                             </div>
-                          )}
-                          <div className="product-category-promotion primary-font-regular">
-                            Buy 1 Get 1 Free
+                            {categoryChips.length > 0 && (
+                              <div className="product-category-section">
+                                <Chips tags={categoryChips} />
+                              </div>
+                            )}
+                            <div className="product-promotion primary-font-regular">
+                              Buy 1 Get 1 Free
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="product-price primary-font-regular">
-                      {getFormattedAmount((productVariant?.price ?? 0) / 100)}
-                    </td>
-                    <td className="product-action">
-                      <AddToCartBtn
-                        isAddingToCart={isAddingToCart}
-                        isLoading={isLoading}
-                        handleAddToCart={() => {
-                          handleAddToCart({
-                            productVariantId: product?.productVariants?.[0]?.id,
-                            minOrderQty:
-                              product?.productVariants?.[0]?.minOrderQty,
-                            orderId: productInCart?.orderId,
-                          });
-                        }}
-                        handleQuantityChange={(value) => {
-                          if (value === productInCart?.quantity) return;
-                          handleChangeQuantity({
-                            productVariantId: product?.productVariants?.[0]?.id,
-                            minOrderQty:
-                              product?.productVariants?.[0]?.minOrderQty,
-                            newQty: value,
-                            orderId: productInCart?.orderId,
-                          });
-                        }}
-                        isAddedToCart={productInCart !== undefined}
-                        quantity={productInCart?.quantity}
-                        handleDelete={() => {
-                          handleRemoveFromCart({
-                            productVariantId: product?.productVariants?.[0]?.id,
-                            minOrderQty:
-                              product?.productVariants?.[0]?.minOrderQty,
-                            qty: productInCart?.quantity,
-                            orderId: productInCart?.orderId,
-                          });
-                        }}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td className="product-price primary-font-regular">
+                        {getFormattedAmount((productVariant?.price ?? 0) / 100)}
+                      </td>
+                      <td className="product-action">
+                        <AddToCartBtn
+                          isAddingToCart={isAddingToCart}
+                          isLoading={isLoading}
+                          handleAddToCart={() => {
+                            handleAddToCart({
+                              productVariantId:
+                                product?.productVariants?.[0]?.id,
+                              minOrderQty:
+                                product?.productVariants?.[0]?.minOrderQty,
+                              orderId: productInCart?.orderId,
+                            });
+                          }}
+                          handleQuantityChange={(value) => {
+                            if (value === productInCart?.quantity) return;
+                            handleChangeQuantity({
+                              productVariantId:
+                                product?.productVariants?.[0]?.id,
+                              minOrderQty:
+                                product?.productVariants?.[0]?.minOrderQty,
+                              qty: productInCart?.quantity,
+                              newQty: value,
+                              orderId: productInCart?.orderId,
+                            });
+                          }}
+                          isAddedToCart={productInCart !== undefined}
+                          quantity={productInCart?.quantity}
+                          handleDelete={() => {
+                            handleRemoveFromCart({
+                              productVariantId:
+                                product?.productVariants?.[0]?.id,
+                              minOrderQty:
+                                product?.productVariants?.[0]?.minOrderQty,
+                              qty: productInCart?.quantity,
+                              orderId: productInCart?.orderId,
+                            });
+                          }}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 };
