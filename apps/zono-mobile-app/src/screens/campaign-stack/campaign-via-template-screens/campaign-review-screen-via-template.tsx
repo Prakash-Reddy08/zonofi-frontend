@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
   Text,
   colors,
-  Switch,
   Strings,
   globalStyles,
   AddItemsView,
@@ -23,8 +22,8 @@ import {
   TemplateComponentTypeEnum,
   updateTemplateWithHighlightedKeys,
   useScheduleDateTime,
-  ScheduleDateTimePicker,
   DateTimeModal,
+  CampaignEditScheduleCard,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -162,6 +161,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         templateCampaignType === TemplateTypeEnum.CAROUSAL ? 'GALLERY' : 'LIST',
       template: updatedTemplate as WhatsappTemplateData,
       ctwaInfo: { adId, postId },
+      campaignId,
     };
   };
 
@@ -379,74 +379,14 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         )}
 
         {isEdit && (
-          <View>
-            <View>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold10,
-                  globalStyles.letterSpaceOneAndtwoTenth,
-                  globalStyles.mT24,
-                  globalStyles.mB12,
-                  { color: colors['lightTheme'].secondaryBlack },
-                ]}
-              >
-                {upperCase(Strings.SCHEDULE)}
-              </Text>
-
-              <View
-                style={[
-                  globalStyles.p16,
-                  globalStyles.borderRd12,
-                  { backgroundColor: colors['lightTheme'].white },
-                ]}
-              >
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={() => setIsEnabled((prev) => !prev)}
-                >
-                  <View
-                    style={[
-                      globalStyles.flexRowAlCenterJcSpaceBetn,
-                      isEnabled && globalStyles.mB24,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium16,
-                        { color: colors['lightTheme'].secondaryBlack },
-                      ]}
-                    >
-                      {Strings.SCHEDULE_CAMPAIGN}
-                    </Text>
-                    <Switch
-                      value={isEnabled}
-                      onValueChange={() => setIsEnabled((prev) => !prev)}
-                      defaultStyles={{
-                        bgColor: colors['lightTheme'].snowColor,
-                        headColor: colors['lightTheme'].dimGray,
-                      }}
-                      activeStyles={{
-                        bgColor: colors['lightTheme'].limeGreen,
-                        headColor: colors['lightTheme'].white,
-                      }}
-                      containerWidth={32}
-                    />
-                  </View>
-
-                  {isEnabled && (
-                    <ScheduleDateTimePicker
-                      schedule={schedule}
-                      toggleDateModal={toggleDateModal}
-                      toggleTimeModal={toggleTimeModal}
-                      errorMessage={errorMessage}
-                      dateCompWidth={ACTUAL_WIDTH * 0.5}
-                      timeCompWidth={ACTUAL_WIDTH * 0.3}
-                    />
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
+          <CampaignEditScheduleCard
+            onScheduleToggle={() => setIsEnabled((prev) => !prev)}
+            isEnabled={isEnabled}
+            schedule={schedule}
+            toggleDateModal={toggleDateModal}
+            toggleTimeModal={toggleTimeModal}
+            errorMessage={errorMessage}
+          />
         )}
       </ScrollView>
 
@@ -455,8 +395,12 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           leftButtonText={isEdit ? Strings.CANCEL : Strings.PUBLISH_LATER}
           leftOnPress={isEdit ? onCancel : onPublishLater}
           leftButtonLoader={loader.scheduleLoader}
-          rightButtonText={Strings.PUBLISH_NOW}
-          rightOnPress={onPublishNow}
+          rightButtonText={
+            isEnabled ? Strings.PUBLISH_LATER : Strings.PUBLISH_NOW
+          }
+          rightOnPress={
+            isEnabled ? () => onSchedulePress(schedule) : onPublishNow
+          }
           rightButtonLoader={loader.publishLoader}
         />
       </View>
