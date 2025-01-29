@@ -51,7 +51,9 @@ export const CreateOrderWorkbookDropdown: React.FC<
       ) : (
         <div className="create-order-workbook-table-dropdown-result">
           <div className="create-order-workbook-table-dropdown-result-header">
-            <span>{total} products found</span>
+            <span>
+              {total} products found for "{searchKey}"
+            </span>
             <div>
               <span>Enter to select</span>
             </div>
