@@ -104,7 +104,23 @@
     color: #454545;
   }
 
+  &-discount {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
   &-delete {
+    cursor: pointer;
+  }
+
+  &-strike-price {
+    text-decoration: line-through;
+  }
+
+  &-add-discount {
+    font-size: 13px;
+    color: #32a7e8;
     cursor: pointer;
   }
 }

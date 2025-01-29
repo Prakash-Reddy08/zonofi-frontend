@@ -108,6 +108,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
           </thead>
           <tbody>
             {dataRows?.map((row, rowIndex) => {
+              const discountApplied = row?.discountedPrice !== row?.price;
               return (
                 <tr key={rowIndex}>
                   <td>{rowIndex + 1}</td>
@@ -133,11 +134,34 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                     />
                   </td>
                   <td className="create-order-workbook-table-grey-text">
-                    {!isUndefined(row?.price)
-                      ? getFormattedAmount(row?.price)
-                      : ''}
+                    {discountApplied ? (
+                      <div className="create-order-workbook-table-discount">
+                        <span>{getFormattedAmount(row?.discountedPrice)}</span>
+                        <span className="create-order-workbook-table-strike-price">
+                          {getFormattedAmount(row?.price)}
+                        </span>
+                      </div>
+                    ) : !isUndefined(row?.price) ? (
+                      getFormattedAmount(row?.price)
+                    ) : (
+                      ''
+                    )}
                   </td>
-                  <td>{row?.discount}</td>
+                  <td>
+                    {discountApplied ? (
+                      row?.isPercentageDiscount ? (
+                        `${row?.discount}%`
+                      ) : (
+                        getFormattedAmount(row?.discount || 0 / 100)
+                      )
+                    ) : row?.productVariantId ? (
+                      <span className="create-order-workbook-table-add-discount">
+                        + Add Discount
+                      </span>
+                    ) : (
+                      ''
+                    )}
+                  </td>
                   <td
                     className={
                       activeCell === 4 && activeRow === rowIndex
