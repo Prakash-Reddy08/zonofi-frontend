@@ -138,22 +138,14 @@ export const useGetChatActions = (
     },
     sendDispatch: {
       title: 'Send Dispatch Note',
-      icon: 'Prices',
+      icon: 'DispatchNote',
       onPress: () => actionPress(ChatActionType.SEND_DISPATCH_NOTES),
       color: colors.lavender,
       disabled: isMember,
       hideInMobile: true,
       hideInWeb: false,
     },
-    sendOrdeReciept: {
-      title: 'Send Order Receipt',
-      icon: 'Prices',
-      onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
-      color: colors.lavender,
-      disabled: isMember,
-      hideInMobile: true,
-      hideInWeb: false,
-    },
+
     priceList: {
       title: 'Send Price List',
       icon: 'Prices',
@@ -169,6 +161,15 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_INVOICES),
       color: colors.pinkLace,
       disabled: isMember,
+    },
+    sendOrdeReciept: {
+      title: 'Send Order Receipt',
+      icon: 'OrderReceipt',
+      onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
+      color: colors.lavender,
+      disabled: isMember,
+      hideInMobile: true,
+      hideInWeb: false,
     },
     template: {
       title: 'Send Template',

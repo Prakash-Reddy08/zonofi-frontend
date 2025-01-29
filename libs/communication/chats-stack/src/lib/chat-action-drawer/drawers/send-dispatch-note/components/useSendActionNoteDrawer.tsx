@@ -171,7 +171,6 @@ export const useSendActionNoteDrawer = () => {
       setSelectedOptions([...selectedOptions, { id: item?.id }]);
     }
   };
-  console.log(selectedOptions, 'return the selectedOptions');
   const getColumnData = () => {
     return dispatchNoteData.map((item) => ({
       awbLrDocketNo: (
@@ -199,7 +198,7 @@ export const useSendActionNoteDrawer = () => {
               />
             </button>
           }
-          isHyperLink={true}
+          isHyperLink={false}
           navigate={() => {
             // handleNavigate(item?.id);
           }}
@@ -252,6 +251,7 @@ export const useSendActionNoteDrawer = () => {
       ),
     }));
   };
+
   const checkboxData = {
     checkboxIcon:
       selectedOptions?.length > 0
@@ -270,12 +270,14 @@ export const useSendActionNoteDrawer = () => {
       }
     },
   };
+
   const columns = useReactTableCell(
     DispatchNoteConfig,
     setSortBy,
     sortDirection,
     setSortDirection,
-    SHARED_SVGS.SortIcon
+    SHARED_SVGS.SortIcon,
+    checkboxData
   );
 
   useEffect(() => {
