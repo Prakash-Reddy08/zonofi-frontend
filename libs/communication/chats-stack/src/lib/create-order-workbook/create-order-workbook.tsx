@@ -9,6 +9,7 @@ import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-
 import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
 import { POLineData } from '@zonofi/seller-rtk-store';
+import DiscountDetailsBelowSKU from 'libs/seller/design-system/src/lib/discount-details-below-sku/discount-details-below-sku';
 
 interface CreateOrderWorkbookProps {
   callCartAPI: any;
@@ -155,9 +156,19 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                         getFormattedAmount(row?.discount || 0 / 100)
                       )
                     ) : row?.productVariantId ? (
-                      <span className="create-order-workbook-table-add-discount">
-                        + Add Discount
-                      </span>
+                      <DiscountDetailsBelowSKU
+                        handleApplyDiscount={({
+                          
+                        })=>{}}
+                        handleRemoveDiscount={()=>{}} // Added prop to pass handleRemoveDiscount
+                        discountDetails={{
+                          oldPrice: 0,
+                          discount: 0,
+                          newPrice: 0,
+                          quantity: 0,
+                          lineDiscount: undefined,
+                        }}
+                      />
                     ) : (
                       ''
                     )}
