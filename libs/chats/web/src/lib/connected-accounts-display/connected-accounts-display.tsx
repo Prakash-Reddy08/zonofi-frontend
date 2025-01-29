@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp, Smartphone, MessageCircle } from 'lucide-react'
 import PhoneList from './phone-list';
 import RadiatingDot from './radiating-dot';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { getWorkspaceId, useAppSelector, useGetConnectedWabaWahaAccountsMutation } from '@zonofi/seller-rtk-store';
+import { dispatch, getWaConfigId, getWorkspaceId, updateWaConfigId, useAppSelector, useGetConnectedWabaWahaAccountsMutation } from '@zonofi/seller-rtk-store';
 import { Popover } from '@mui/material';
 
 interface ConnectedAccountsDisplayProps  {
@@ -55,7 +55,13 @@ export const ConnectedAccountsDisplay: React.FC<ConnectedAccountsDisplayProps> =
     
 
       const connectedCount = phones?.length || 0;
-      const defaultPhone  = getConnectedWabaWahaAccountsResponse?.data?.find((item, i) => i === 1)
+      const selectedWaConfigId = useAppSelector(getWaConfigId)
+      let defaultPhone = null
+      if(selectedWaConfigId) {
+        defaultPhone = getConnectedWabaWahaAccountsResponse?.data?.find((item) => item?.id === selectedWaConfigId)
+      } else {
+        defaultPhone  = getConnectedWabaWahaAccountsResponse?.data?.find((item, i) => i === 1)
+      }
     
   return (
     <div
@@ -122,7 +128,10 @@ export const ConnectedAccountsDisplay: React.FC<ConnectedAccountsDisplayProps> =
         </div>
         
         <h2 className="section-title">Status of Connected Phones</h2>
-        <PhoneList phones={phones || []} />
+        <PhoneList phones={phones || []} onSelect={(id) => {
+          dispatch(updateWaConfigId(id))
+          handleClose()
+        }} />
         </div>
       </Popover>
     </div>
