@@ -18,8 +18,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CheckboxNavigate, SHARED_SVGS } from '@zonofi/shared';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import moment from 'moment';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import { SVGS } from '@zonofi/commerce-design-system';
+
 import uuid from 'react-native-uuid';
 import { isEmpty } from 'lodash';
 
@@ -164,6 +163,13 @@ export const useSendActionNoteDrawer = () => {
         body: { formData, sellerWorkspaceId: workspaceId },
       });
   };
+  const handlePress = (item) => {
+    if (selectedOptions.some((obj) => obj.id === item?.id)) {
+      setSelectedOptions(selectedOptions.filter((x) => x.id !== item?.id));
+    } else if (selectedOptions.length <= 0) {
+      setSelectedOptions([...selectedOptions, { id: item?.id }]);
+    }
+  };
 
   const getColumnData = () => {
     return dispatchNoteData.map((item) => ({
@@ -172,34 +178,25 @@ export const useSendActionNoteDrawer = () => {
           title={item?.dispatchDocNumber && item?.dispatchDocNumber}
           textOverflowLimit={25}
           image={
-            <TouchableOpacity
-              onPress={() => {
-                selectedOptions?.some((obj) => obj.id === item?.id)
-                  ? setSelectedOptions(
-                      selectedOptions.filter((x) => x.id !== item?.id)
-                    )
-                  : selectedOptions.length <= 0 &&
-                    setSelectedOptions([
-                      ...selectedOptions,
-                      {
-                        id: item?.id,
-                      },
-                    ]);
-              }}
+            <button
+              onClick={() => handlePress(item)}
               style={{
                 paddingRight: 20,
                 paddingLeft: 5,
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
               }}
             >
               <img
                 src={
                   selectedOptions.some((obj) => obj.id === item.id)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.CheckBoxDefault
                 }
                 alt="Check icon"
               />
-            </TouchableOpacity>
+            </button>
           }
           isHyperLink={true}
           navigate={() => {

@@ -8,9 +8,7 @@ import { useOrderReceiptDrawerHook } from './useOrderReceiptDrawerHook';
 import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { OrderListReceipt } from './OrdersListReceipt';
 import { isEmpty } from 'lodash';
-
 import { TableSkeleton, ThemeContext } from '@zonofi/shared';
-import { SVGS } from '@zonofi/commerce-design-system';
 import { COMMS_SVGS } from '../../../../assets';
 
 export const OrderReceiptDrawer: React.FC = () => {

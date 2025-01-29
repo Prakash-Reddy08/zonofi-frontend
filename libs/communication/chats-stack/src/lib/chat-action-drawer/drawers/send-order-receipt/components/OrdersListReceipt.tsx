@@ -1,12 +1,9 @@
 import React from 'react';
 import { ColumnConfig, ColumnKey, OrderData } from '@zonofi/seller-rtk-store';
 import { Dispatch, SetStateAction } from 'react';
-import { SVGS } from '@zonofi/commerce-design-system';
 import { AllInclusiveTable, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
-
 import { getFormattedAmount } from '@zonofi/common';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 
@@ -42,9 +39,9 @@ export const OrderListReceipt: React.FC<OrdersListProps> = ({
     checkboxIcon:
       selectedIds?.length > 0
         ? selectedIds?.length === data?.length
-          ? SVGS.Checked
-          : SVGS.Neutral
-        : SVGS.DefaultCheck,
+          ? SHARED_SVGS?.CheckBoxBlueSVG
+          : SHARED_SVGS?.NeutralCheckboxNew
+        : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
       if (selectedIds?.length === data?.length) {
         setSelectedIds?.([]);
@@ -81,6 +78,19 @@ export const OrderListReceipt: React.FC<OrdersListProps> = ({
     }
   };
   const checkbox = true;
+  const handleClick = (item) => {
+    if (selectedIds?.some((obj) => obj.id === item?.id)) {
+      setSelectedIds?.(selectedIds.filter((x) => x.id !== item?.id));
+    } else {
+      setSelectedIds?.([
+        ...selectedIds,
+        {
+          id: item?.id,
+          docNumber: item?.orderMetaData?.refOrderNumber,
+        },
+      ]);
+    }
+  };
 
   const getRowCellDataMap = (orders: OrderData[]) => {
     return orders.map((item) => {
@@ -88,50 +98,30 @@ export const OrderListReceipt: React.FC<OrdersListProps> = ({
         orderNo: {
           title: item?.orderMetaData?.refOrderNumber || '<N/A>',
           image: checkbox ? (
-            <TouchableOpacity
-              onPress={() => {
-                selectedIds?.some((obj) => obj.id === item?.id)
-                  ? setSelectedIds?.(
-                      selectedIds.filter((x) => x.id !== item?.id)
-                    )
-                  : setSelectedIds?.([
-                      ...selectedIds,
-                      {
-                        id: item?.id,
-                        docNumber: item?.orderMetaData?.refOrderNumber,
-                      },
-                    ]);
-              }}
+            <button
+              onClick={() => handleClick(item)}
               style={{
                 paddingRight: 20,
                 paddingLeft: 5,
+                border: 'none',
+                background: 'transparent',
+                cursor: 'pointer',
               }}
             >
-              <CustomSvg
-                svg={
+              <img
+                src={
                   selectedIds && selectedIds.some((obj) => obj.id === item.id)
-                    ? SVGS.CheckedComponent
-                    : SVGS.DefaultCheckComponent
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.CheckBoxDefault
                 }
-                colors={{}}
-                height={15}
-                width={15}
+                alt="checkbox"
+                style={{ height: 15, width: 15 }}
               />
-              {/* <Image
-                source={{
-                  uri: selectedIds.some((obj) => obj.id === item.id)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
-                }}
-                style={{
-                  height: 15,
-                  width: 15,
-                }}
-              ></Image> */}
-            </TouchableOpacity>
+            </button>
           ) : item.isSpecial ? (
-            <img alt="special" src={SVGS.Special} />
-          ) : null,
+            <></>
+          ) : // <img alt="special" src={SVGS.Special} />
+          null,
         },
         poNo: !isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
         orderDate: moment(item.documentDate).format('DD/MM/YYYY HH:mm:ss'),
