@@ -4,7 +4,6 @@ export * from './icon-text-box';
 export * from './latest-invoice-card';
 export * from './section-slider';
 export * from './orders-and-dashboard-info';
-export * from './latest-return-card';
 export * from './latest-order-card';
 export * from './three-vertical-sections-card';
 export * from './header-with-sub';
