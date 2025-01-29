@@ -144,6 +144,7 @@ export const useSendActionNoteDrawer = () => {
   };
 
   const sendInvoiceAction = () => {
+    const selectedIdOptios = selectedOptions.map((each) => each?.id);
     const formData = new FormData();
     formData.append(
       'activity',
@@ -155,7 +156,7 @@ export const useSendActionNoteDrawer = () => {
         inviteId: currentChannel?.customerId,
         workspaceId: workspaceId,
         text: 'Delivery Challan',
-        dispatchId: selectedOptions[0]?.id,
+        dispatchIds: selectedIdOptios,
       })
     );
     !postBotMessageAPIResponse?.isLoading &&
@@ -166,11 +167,11 @@ export const useSendActionNoteDrawer = () => {
   const handlePress = (item) => {
     if (selectedOptions.some((obj) => obj.id === item?.id)) {
       setSelectedOptions(selectedOptions.filter((x) => x.id !== item?.id));
-    } else if (selectedOptions.length <= 0) {
+    } else {
       setSelectedOptions([...selectedOptions, { id: item?.id }]);
     }
   };
-
+  console.log(selectedOptions, 'return the selectedOptions');
   const getColumnData = () => {
     return dispatchNoteData.map((item) => ({
       awbLrDocketNo: (
