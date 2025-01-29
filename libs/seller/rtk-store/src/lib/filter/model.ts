@@ -283,7 +283,6 @@ export enum MobileSiftScreen {
   ORDERS = 'Orders',
   INVOICES = 'Invoices',
   PAYMENTS = 'Payments',
-  CHECKINS = 'Checkins',
   CAMPAIGNS = 'Campaigns',
   LEDGER = 'Ledger',
   PRODUCTS = 'Products',
