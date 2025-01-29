@@ -1,13 +1,13 @@
 import {
   colors,
-  getFileTypeFromExt,
+  getMimeTypeFromExt,
   globalStyles,
   SellerActionStackNavProps,
   TopHeader,
   ZONOAPPROUTES,
   DispatchCard,
   DispatchTransportCard,
-  DispactchDocumentCard
+  DispactchDocumentCard,
 } from '@zonofi/zono-app';
 import { ScrollView, View } from 'react-native';
 import {
@@ -105,7 +105,7 @@ export const DispatchDetailsScreen: React.FC<
               dispatchDetailsRes.data?.docs?.map((item, index) => ({
                 id: index,
                 path: item?.url,
-                type: getFileTypeFromExt(
+                type: getMimeTypeFromExt(
                   item?.url?.split('?')[0].split('.').at(-1)
                 ),
                 name:

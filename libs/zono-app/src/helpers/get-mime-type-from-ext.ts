@@ -1,6 +1,6 @@
 import { DocumentMimeTypes } from '@zonofi/seller-rtk-store';
 
-export const getFileTypeFromExt = (ext: string) => {
+export const getMimeTypeFromExt = (ext: string) => {
   switch (ext) {
     case 'csv':
       return DocumentMimeTypes.CSV;

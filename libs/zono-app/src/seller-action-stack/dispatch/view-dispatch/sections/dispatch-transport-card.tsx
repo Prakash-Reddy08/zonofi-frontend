@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Linking, TouchableOpacity, View } from 'react-native';
 import { Container } from './container';
 import { Image } from 'react-native';
 import { ImageSourcePropType } from 'react-native';
@@ -7,6 +7,7 @@ import React from 'react';
 import { Text } from '../../../../common';
 import { colors, globalStyles } from '../../../../styles';
 import { PNGS, SVGS } from '../../../../assets';
+import { Strings } from '../../../../constants';
 
 interface Props {
   data?: DispatchListDetailsRes;
@@ -33,12 +34,12 @@ export const DispatchTransportCard: React.FC<Props> = ({ data }) => {
           },
         ]}
       >
-        TRANSPORTER & VEHICLE DETAILS
+        {Strings.TRANSPORTER_VEHICLE_DETAILS}
       </Text>
       <Container style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
         <View style={[globalStyles.flexRow, globalStyles.gap12]}>
           <Image source={PNGS.VehicleHandle as ImageSourcePropType} />
-          <View>
+          <View style={[globalStyles.flexColAlFlexStartJcCenter]}>
             <Text
               style={[
                 globalStyles.ttHovesMedium16,
@@ -50,7 +51,7 @@ export const DispatchTransportCard: React.FC<Props> = ({ data }) => {
               {data?.driverName || 'N/A'}
             </Text>
 
-            {!!phoneAndVehicleInfo && (
+            {phoneAndVehicleInfo && (
               <Text
                 selectable
                 style={[
@@ -77,7 +78,15 @@ export const DispatchTransportCard: React.FC<Props> = ({ data }) => {
             )}
           </View>
         </View>
-        <SVGS.PhoneBlueCircle />
+        <TouchableOpacity
+          disabled={!data?.driverPhone}
+          activeOpacity={0.8}
+          onPress={() => {
+            Linking.openURL(`tel:${data?.driverPhone}`);
+          }}
+        >
+          <SVGS.PhoneBlueCircle />
+        </TouchableOpacity>
       </Container>
     </View>
   );
