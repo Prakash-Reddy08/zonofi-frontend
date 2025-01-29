@@ -210,6 +210,8 @@ import Union from './svgs/union.svg';
 import Resend from './svgs/resend.svg';
 import QR_Holder from './svgs/frame.svg';
 import Add from './svgs/Add.svg';
+import SuccessConnect from './svgs/SuccessConnect.svg';
+import ConnectError from './svgs/ConnectError.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -228,6 +230,8 @@ export const Z_SVGS = {
   GooglePay: GooglePay,
   Eye: Eye,
   Hide: Hide,
+  SuccessConnect: SuccessConnect,
+  ConnectError: ConnectError,
   PhonePeLogo: PhonePeLogo,
   Copy: Copy,
   Delivery: Delivery,

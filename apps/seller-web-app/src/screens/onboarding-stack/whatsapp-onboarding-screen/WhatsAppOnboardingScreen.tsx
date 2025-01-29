@@ -97,7 +97,6 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
 
   const handleConnectWabaAccount = () => {
     setIsLoading((prev) => !prev);
-    setIsWabaDrawerOpen((prev) => !prev);
   };
 
   const handleShowError = () => {
