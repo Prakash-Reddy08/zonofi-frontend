@@ -6,6 +6,7 @@ import {
   updateTemplateCampaignData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
 
 interface UseBodyPartKeysProps {
   bodyPartText: TemplateComponent;
@@ -63,13 +64,16 @@ export const useBodyPartKeys = ({
       }
 
       placeholdersArray.sort(sortByKeyNumber);
-      dispatch(
-        updateTemplateCampaignData({
-          bodyPartKeysData: placeholdersArray,
-        })
-      );
+
+      if (isEmpty(bodyPartKeysData)) {
+        dispatch(
+          updateTemplateCampaignData({
+            bodyPartKeysData: placeholdersArray,
+          })
+        );
+      }
     }
-  }, [bodyPartText, isEdit]);
+  }, [bodyPartKeysData, bodyPartText, isEdit]);
 
   return bodyPartKeysData;
 };

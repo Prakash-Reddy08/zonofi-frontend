@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { TextInput, View } from 'react-native';
+import { BackHandler, TextInput, View } from 'react-native';
 import {
   dispatch,
   useAppSelector,
@@ -48,16 +48,24 @@ export const CreateCampaignViaTemplate: React.FC<
   const customInputRef = useRef<AnimatedTextInputRef>(null);
   const textInputRef = useRef<TextInput>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
-  const onGoBack = () => {
-    navigation.goBack();
-  };
+
+  const onGoBack = useCallback(() => {
+    dispatch(updateTemplateCampaignData({}));
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+    return true;
+  }, [navigation]);
 
   useFocusEffect(
     useCallback(() => {
-      return () => {
-        dispatch(updateTemplateCampaignData({}));
-      };
-    }, [])
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onGoBack
+      );
+
+      return () => backHandler.remove();
+    }, [onGoBack])
   );
 
   const { campaignDetails } = useFetchCampaignDetails(campaignId);
@@ -166,7 +174,6 @@ export const CreateCampaignViaTemplate: React.FC<
         campaignName: states.campaignName,
       })
     );
-
     if (isEdit) {
       dispatch(updateTemplateData(JSON.parse(template as string)));
     }
