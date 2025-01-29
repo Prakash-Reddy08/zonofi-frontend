@@ -151,7 +151,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         : allSelectedCustomerIds.filter((id) => id !== undefined).map(String);
 
     return {
-      mediafile,
+      mediafile: mediafile?.path?.startsWith('http') ? null : mediafile,
       campaignName,
       campaignType: upperCase(campaignType),
       productIds: selectedProductIds,
@@ -239,6 +239,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
       publishLoader: true,
     }));
     const payload = createCampaignPayload(true);
+    console.log('payload=-=-=-=--=<>>>', payload);
     createCampaignViaTemplate(
       payload,
       (response) => onSuccess(),

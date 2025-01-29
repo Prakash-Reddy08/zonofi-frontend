@@ -59,6 +59,7 @@ export const useNewCreateCampaignApi = () => {
       )}hub/commerce-v2/campaigns/${workspaceId}?sellerWorkspaceId=${
         selectedPrincipal?.principalWorkspaceId || workspaceId
       }`;
+      const { path = '', type = '' } = mediafile ?? {};
 
       try {
         const formData = [
@@ -66,14 +67,14 @@ export const useNewCreateCampaignApi = () => {
           { name: 'type', data: String(campaignType) },
           { name: 'sendNow', data: String(sendNow) },
           { name: 'imagePreview', data: String(imagePreview) },
-          ...(mediafile
+          ...(path
             ? [
                 {
                   name: 'files',
-                  filename: `temp.${mediafile.type?.split('/')[1]}`,
-                  type: mediafile.type,
+                  filename: `temp.${type?.split('/')[1]}`,
+                  type: type,
                   data: ReactNativeBlobUtil.wrap(
-                    String(mediafile.path?.replace('file://', ''))
+                    String(path?.replace('file://', ''))
                   ),
                 },
               ]
