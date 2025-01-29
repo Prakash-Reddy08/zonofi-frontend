@@ -107,6 +107,7 @@ export const useChatActionCreateOrder = () => {
             poFileIds: poFileIds,
           });
         }
+        onCloseDrawer();
       });
   };
 
