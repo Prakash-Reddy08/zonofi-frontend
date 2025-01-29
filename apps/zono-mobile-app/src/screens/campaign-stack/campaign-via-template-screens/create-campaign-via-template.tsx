@@ -6,6 +6,7 @@ import {
   getCurrentChannel,
   TemplateComponent,
   updateTemplateCampaignData,
+  updateTemplateData,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -60,7 +61,7 @@ export const CreateCampaignViaTemplate: React.FC<
   );
 
   const { campaignDetails } = useFetchCampaignDetails(campaignId);
-  const { templateBodyPart } = useTemplateBody(campaignDetails);
+  const { template, templateBodyPart } = useTemplateBody(campaignDetails);
 
   const bodyPartKeysData = useBodyPartKeys({
     bodyPartText: templateBodyPart as TemplateComponent,
@@ -165,6 +166,11 @@ export const CreateCampaignViaTemplate: React.FC<
         campaignName: states.campaignName,
       })
     );
+
+    if (isEdit) {
+      dispatch(updateTemplateData(JSON.parse(template as string)));
+    }
+
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
       screen: ZONOAPPROUTES.CAMPAIGN_PRODUCT_SCREEN,

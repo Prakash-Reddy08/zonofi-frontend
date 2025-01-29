@@ -34,5 +34,5 @@ export const useTemplateBody = (campaignDetails?: CampaignDetails) => {
     setTemplateBodyPart(bodyPart);
   }, [template, templateState]);
 
-  return { templateBodyPart };
+  return { template, templateBodyPart };
 };
