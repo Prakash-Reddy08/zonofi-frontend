@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   Text,
   colors,
+  Switch,
   Strings,
   globalStyles,
   AddItemsView,
@@ -113,6 +114,14 @@ export const CampaignReviewScreenViaTemplate: React.FC<
 
   const onPublishLater = () => publishLaterModalRef.current?.present();
 
+  const clearAllCampaignStates = () => {
+    dispatch(updateTemplateCampaignData({}));
+    dispatch(removeSelectedIds());
+    dispatch(updateTemplateData(null));
+    dispatch(updatedBuyerSelectedIds(null));
+    return;
+  };
+
   const createCampaignPayload = (sendNow: boolean) => {
     const shouldUpdateTemplate = highlightedKeysData.some(
       (item) => !isEmpty(item.label.trim()) && !isEmpty(item.value.trim())
@@ -150,10 +159,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
       scheduleLoader: false,
       publishLoader: false,
     }));
-    dispatch(updateTemplateCampaignData({}));
-    dispatch(removeSelectedIds());
-    dispatch(updateTemplateData(null));
-    dispatch(updatedBuyerSelectedIds(null));
+    clearAllCampaignStates();
     if (screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN) {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
@@ -227,7 +233,18 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     );
   };
 
-  const onCancel = () => {};
+  const onCancel = () => {
+    clearAllCampaignStates();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+      params: {
+        id: campaignId,
+      },
+    });
+  };
+
+  const [isEnabled, setIsEnabled] = useState(false);
 
   return (
     <View
@@ -350,7 +367,55 @@ export const CampaignReviewScreenViaTemplate: React.FC<
             )
         )}
 
-        {isEdit && <View style={[globalStyles.mT12]}></View>}
+        {isEdit && (
+          <View>
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold10,
+                globalStyles.letterSpaceOneAndtwoTenth,
+                globalStyles.mT24,
+                globalStyles.mB12,
+                { color: colors['lightTheme'].secondaryBlack },
+              ]}
+            >
+              {upperCase(Strings.SCHEDULE)}
+            </Text>
+
+            <View
+              style={[
+                globalStyles.p16,
+                globalStyles.borderRd12,
+                { backgroundColor: colors['lightTheme'].white },
+              ]}
+            >
+              <TouchableOpacity>
+                <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium16,
+                      { color: colors['lightTheme'].secondaryBlack },
+                    ]}
+                  >
+                    {Strings.SCHEDULE_CAMPAIGN}
+                  </Text>
+                  <Switch
+                    value={isEnabled}
+                    onValueChange={() => setIsEnabled((prev) => !prev)}
+                    defaultStyles={{
+                      bgColor: colors['lightTheme'].snowColor,
+                      headColor: colors['lightTheme'].dimGray,
+                    }}
+                    activeStyles={{
+                      bgColor: colors['lightTheme'].limeGreen,
+                      headColor: colors['lightTheme'].white,
+                    }}
+                    containerWidth={32}
+                  />
+                </View>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
       </ScrollView>
 
       <View style={[globalStyles.pH16, globalStyles.posBottom10]}>
