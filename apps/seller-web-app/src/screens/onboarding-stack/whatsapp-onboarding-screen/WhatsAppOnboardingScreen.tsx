@@ -58,6 +58,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [value, setValue] = useState<any>('Redington');
   const [disabled, setDisabled] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isSuccess, setIsSuccess] = useState<boolean>(true);
 
   // const handleError = () => {
   //   setIsShowBackGroundBlur(false);
@@ -72,17 +73,17 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   // };
 
   // Whatsapp-WABA-Drawer-Handler-Functions
-  const handleDrawerOpen = () => {
-    setIsWabaDrawerOpen(false);
-  };
+  // const handleDrawerOpen = () => {
+  //   setIsWabaDrawerOpen(false);
+  // };
 
-  const onLinkWhatsappClose = () => {
-    setIsLinkWhatsappOpen(false);
-  };
+  // const onLinkWhatsappClose = () => {
+  //   setIsLinkWhatsappOpen(false);
+  // };
 
-  const handleBackgrounBlur = () => {
-    setTimeout(() => setIsShowBackGroundBlur(true), 100);
-  };
+  // const handleBackgrounBlur = () => {
+  //   setTimeout(() => setIsShowBackGroundBlur(true), 100);
+  // };
 
   const options = [
     {
@@ -165,6 +166,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
           setIsWabaDrawerOpen(false);
         }}
         options={options}
+        isSuccess={isSuccess}
         value={value}
         width="56%"
       />

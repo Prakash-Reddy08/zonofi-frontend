@@ -10,6 +10,7 @@ import {
   ZoSelect,
 } from '@zonofi/zo-components';
 import './whatsapp-add-waba-account-drawer.scss';
+import { WabaConnectionStatus } from '../../../../../../apps/seller-web-app/src/screens/onboarding-stack/whatsapp-onboarding-screen/components/waba-connection-status';
 
 interface WhatappAddWabaAccountDrawerProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ interface WhatappAddWabaAccountDrawerProps {
   handleConnect: () => void;
   handleCreate: () => void;
   handleShowError: () => void;
+  isSuccess: boolean;
   value: string;
   showError: boolean;
   disabled: boolean;
@@ -35,6 +37,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
   handleCreate,
   handleShowError,
   showError,
+  isSuccess,
   value,
   disabled,
   isLoading,
@@ -60,116 +63,120 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
             onClick={onClose}
           />
         </div>
-        <div className="add-waba-account-drawer-body">
-          <span className="add-waba-account-drawer-body-heading font-primary-semibold">
-            Connect To Existing WABA Account
-          </span>
-          <span className="add-waba-account-drawer-body-subHeading font-primary">
-            Please provide your existing WABA credentials Below
-          </span>
-          <div className="add-waba-account-drawer-body-input">
-            <div className="add-waba-account-drawer-body-select-container">
-              <ZoSelect
-                title="Service Provider"
-                options={options}
+        {!isSuccess ? (
+          <div className="add-waba-account-drawer-body">
+            <span className="add-waba-account-drawer-body-heading font-primary-semibold">
+              Connect To Existing WABA Account
+            </span>
+            <span className="add-waba-account-drawer-body-subHeading font-primary">
+              Please provide your existing WABA credentials Below
+            </span>
+            <div className="add-waba-account-drawer-body-input">
+              <div className="add-waba-account-drawer-body-select-container">
+                <ZoSelect
+                  title="Service Provider"
+                  options={options}
+                  required={true}
+                  disabled={disabled}
+                  placeholder="Redington"
+                  onSelectValue={() => {}}
+                  value={value}
+                  customInputStyle={{
+                    width: '100%',
+                    backgroundColor: disabled ? '#F0F0F0' : '#FFFFFF',
+                  }}
+                />
+              </div>
+              <ZoInputText
+                title="Project ID"
+                name="projectID"
+                onBlur={() => {}}
                 required={true}
-                disabled={disabled}
-                placeholder="Redington"
-                onSelectValue={() => {}}
-                value={value}
-                customInputStyle={{
-                  width: '100%',
-                  backgroundColor: disabled ? '#F0F0F0' : '#FFFFFF',
-                }}
+                placeholder="companyname@email.com"
               />
             </div>
-            <ZoInputText
-              title="Project ID"
-              name="projectID"
-              onBlur={() => {}}
-              required={true}
-              placeholder="companyname@email.com"
-            />
-          </div>
-          <span className="add-waba-account-drawer-body-subHeading font-primary">
-            Provide Your Login Details
-          </span>
-          <div className="add-waba-account-drawer-body-input">
-            <ZoInputText
-              title="WABA ID"
-              name="wabaID"
-              onBlur={() => {}}
-              required={true}
-              placeholder="companyname@email.com"
-            />
-            <ZoInputText
-              title="Password"
-              name="password"
-              onBlur={() => {}}
-              required={true}
-              placeholder="Enter Your Password"
-              inputFieldProps={{
-                type: showPassword ? 'text' : 'password',
-                onChange:()=>{}
-              }}
-              showIcon={true}
-              endAdornment={
-                <img
-                  src={showPassword ? Z_SVGS.Eye : Z_SVGS.Hide}
-                  alt="showPassword"
-                  onClick={handlePasswordVisibility}
-                />
-              }
-            />
-          </div>
-          {isLoading && (
-            <div className="add-waba-account-drawer-body-loading-container-main">
-              <div className="add-waba-account-drawer-body-loading-container">
-                {/* <LoadingSpinner size="small" color="#32A7E8" /> */}
-                <Spinner color="#32A7E8" size="small" />
-                <span className="add-waba-account-drawer-body-loading-container-text font-primary">
-                  Verifying Details
-                </span>
-              </div>
-              <div className="add-waba-account-drawer-body-loading-container">
-                <Spinner color="#32A7E8" size="small" />
-                {/* <LoadingSpinner size="small" color="#32A7E8" /> */}
-                <span className="add-waba-account-drawer-body-loading-container-text font-primary">
-                  Genrating Auth Key
-                </span>
-              </div>
-            </div>
-          )}
-          {showError && (
-            <IncorrectCredsSnackbar errorTxt="Provided user name or password is incorrect." />
-          )}
-          <div className="add-waba-account-drawer-body-button-container">
-            <ZoButton
-              className="font-primary-semibold"
-              label="Connect Account"
-              onClick={handleConnect}
-              // isLoading={isLoading}
-              style={{
-                width: '21%',
-                alignItems: 'center',
-                textAlign: 'center',
-                borderRadius: '4px',
-                backgroundColor: '#32A7E8',
-                color: '#FFFFFF',
-                fontSize: '14px',
-              }}
-            />
-            <span className="add-waba-account-drawer-body-button-text1 font-primary">
-              Or
+            <span className="add-waba-account-drawer-body-subHeading font-primary">
+              Provide Your Login Details
             </span>
-            <div
-              className="add-waba-account-drawer-body-button-text2 font-primary-semibold"
-              onClick={handleCreate}
-            >
-              Create Project
+            <div className="add-waba-account-drawer-body-input">
+              <ZoInputText
+                title="WABA ID"
+                name="wabaID"
+                onBlur={() => {}}
+                required={true}
+                placeholder="companyname@email.com"
+              />
+              <ZoInputText
+                title="Password"
+                name="password"
+                onBlur={() => {}}
+                required={true}
+                placeholder="Enter Your Password"
+                inputFieldProps={{
+                  type: showPassword ? 'text' : 'password',
+                  onChange: () => {},
+                }}
+                showIcon={true}
+                endAdornment={
+                  <img
+                    src={showPassword ? Z_SVGS.Eye : Z_SVGS.Hide}
+                    alt="showPassword"
+                    onClick={handlePasswordVisibility}
+                  />
+                }
+              />
+            </div>
+            {isLoading && (
+              <div className="add-waba-account-drawer-body-loading-container-main">
+                <div className="add-waba-account-drawer-body-loading-container">
+                  {/* <LoadingSpinner size="small" color="#32A7E8" /> */}
+                  <Spinner color="#32A7E8" size="small" />
+                  <span className="add-waba-account-drawer-body-loading-container-text font-primary">
+                    Verifying Details
+                  </span>
+                </div>
+                <div className="add-waba-account-drawer-body-loading-container">
+                  <Spinner color="#32A7E8" size="small" />
+                  {/* <LoadingSpinner size="small" color="#32A7E8" /> */}
+                  <span className="add-waba-account-drawer-body-loading-container-text font-primary">
+                    Genrating Auth Key
+                  </span>
+                </div>
+              </div>
+            )}
+            {showError && (
+              <IncorrectCredsSnackbar errorTxt="Provided user name or password is incorrect." />
+            )}
+            <div className="add-waba-account-drawer-body-button-container">
+              <ZoButton
+                className="font-primary-semibold"
+                label="Connect Account"
+                onClick={handleConnect}
+                // isLoading={isLoading}
+                style={{
+                  width: '21%',
+                  alignItems: 'center',
+                  textAlign: 'center',
+                  borderRadius: '4px',
+                  backgroundColor: '#32A7E8',
+                  color: '#FFFFFF',
+                  fontSize: '14px',
+                }}
+              />
+              <span className="add-waba-account-drawer-body-button-text1 font-primary">
+                Or
+              </span>
+              <div
+                className="add-waba-account-drawer-body-button-text2 font-primary-semibold"
+                onClick={handleCreate}
+              >
+                Create Project
+              </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <WabaConnectionStatus onClose={onClose}/>
+        )}
       </div>
     </DrawerWrapperNew>
   );
