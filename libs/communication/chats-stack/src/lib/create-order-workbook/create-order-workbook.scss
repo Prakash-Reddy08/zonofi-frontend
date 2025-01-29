@@ -76,6 +76,11 @@
       color: #8c8c8c;
       border-right: 2px solid #e4e8f0;
       text-align: center;
+      width: 34px;
+    }
+
+    th:nth-child(5) {
+      width: 120px;
     }
 
     td {

@@ -282,6 +282,19 @@ export const useCreateOrderWorkbook = ({
       console.log('activeRow: ', activeRow);
       if (activeCell === 4) {
         setActiveCell(1);
+        const selectedRow = dataRows?.[activeRow];
+        const newQty = selectedRow?.qty;
+        const selectedLine: any = {
+          quantity: null,
+          productVariantId: selectedRow?.productVariantId,
+          orderId: selectedRow?.orderId,
+        };
+        onChangeQuantity(
+          selectedLine,
+          newQty,
+          workspaceId,
+          currentChannel?.customerId || ''
+        );
         if (activeRow === dataRows?.length - 1) {
           return;
         } else {
@@ -397,8 +410,8 @@ export const useCreateOrderWorkbook = ({
         customerId: currentChannel?.customerId || '',
         sellerWorkspaceId: workspaceId,
       });
-      setActiveRow(activeRow + 1);
-      setActiveCell(1);
+      // setActiveRow(activeRow + 1);
+      // setActiveCell(1);
     }
   }, [editOrderResponse]);
 
@@ -439,7 +452,7 @@ export const useCreateOrderWorkbook = ({
     return () => {
       document.removeEventListener('keydown', mainWindowKeyboardHandler);
     };
-  }, [activeProductItem, activeCell, activeRow]);
+  }, [activeProductItem, activeCell, activeRow, dataRows]);
 
   useEffect(() => {
     if (cartAPIResponse?.isSuccess) {
