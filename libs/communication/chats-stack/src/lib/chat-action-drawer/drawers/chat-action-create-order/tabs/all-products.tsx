@@ -110,7 +110,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                       };
                     }) || [];
                   return (
-                    <tr key={product?.id} tabIndex={0}>
+                    <tr key={product?.id} tabIndex={0} className="product-row">
                       <td>
                         <div className="product-info">
                           <ProductImage

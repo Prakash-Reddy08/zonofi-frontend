@@ -533,7 +533,14 @@
     width: 200px;
   }
 }
-
+.product-row {
+  &:focus {
+    background-color: #eaf8f2;
+    border: 2px solid rgba(42, 187, 127, 1);
+    border-left: none;
+    border-right: none;
+  }
+}
 .create-order-loading {
   display: flex;
   flex: 1;
