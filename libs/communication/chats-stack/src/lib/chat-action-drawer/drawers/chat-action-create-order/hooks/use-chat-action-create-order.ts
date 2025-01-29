@@ -38,6 +38,7 @@ export const useChatActionCreateOrder = () => {
   const orderSummary = useAppSelector(getCartSummary);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const [imageUploadOpen, setImageUploadOpen] = useState<boolean>(false);
 
   const {
     callCartAPI,
@@ -165,6 +166,19 @@ export const useChatActionCreateOrder = () => {
     );
   };
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        imageUploadOpen && setImageUploadOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [imageUploadOpen]);
+
   const onImageUploadSearch = () => {
     getDocumentAsync({ type: 'image/*' }).then((result) => {
       console.log(result);
@@ -191,6 +205,14 @@ export const useChatActionCreateOrder = () => {
       }
     });
   };
+
+  const onImageUploadClick = () => {
+    setImageUploadOpen(true);
+  }
+
+  const onCloseImageUpload = () => {
+    setImageUploadOpen(false);
+  }
 
   useEffect(() => {
     if (
@@ -236,5 +258,8 @@ export const useChatActionCreateOrder = () => {
     handleChangeQuantity,
     campaignId,
     onImageUploadSearch,
+    onImageUploadClick,
+    onCloseImageUpload,
+    imageUploadOpen,
   };
 };

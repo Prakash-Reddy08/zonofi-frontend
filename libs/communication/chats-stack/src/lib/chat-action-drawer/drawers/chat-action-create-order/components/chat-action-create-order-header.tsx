@@ -2,6 +2,7 @@ import { NewSwitchTabs, Theme, ThemeContext } from '@zonofi/shared';
 import React from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { CreateOrderImageUploadHeader } from './create-order-image-upload-header';
 
 interface ChatActionCreateOrderHeaderProps {
   tabs: any[];
@@ -12,6 +13,9 @@ interface ChatActionCreateOrderHeaderProps {
   toggleMicrophonePopup: any;
   onCloseDrawer: () => void;
   onImageUploadSearch: () => void;
+  onImageUploadClick: () => void;
+  imageUploadOpen: boolean;
+  onCloseImageUpload: () => void;
 }
 
 export const ChatActionCreateOrderHeader: React.FC<
@@ -25,32 +29,42 @@ export const ChatActionCreateOrderHeader: React.FC<
   toggleMicrophonePopup,
   onCloseDrawer,
   onImageUploadSearch,
+  onImageUploadClick,
+  imageUploadOpen,
+  onCloseImageUpload,
 }) => {
-  const { theme } = React.useContext(ThemeContext);
+    const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
-  return (
-    <div className="header">
-      <div className="headerleft_section">
-        <div className="title">
-          <span className="head" style={theme.fontConfig.semiBold}>
-            Create Order for "{currentChannel?.companyName}"
-          </span>
-        </div>
-        <div className="switch-tab-button-container">
-          <NewSwitchTabs
-            tabs={tabs}
-            selectedTab={tab}
-            setSelectedTab={setTab}
-            tabButtonStyle={{
-              minWidth: 130,
-              marginRight: 15,
-              height: 40,
-            }}
+    return (
+      <div>
+        {imageUploadOpen ?
+          <CreateOrderImageUploadHeader
+            onImageUploadSearch={onImageUploadSearch}
+            onCloseImageUpload={onCloseImageUpload}
           />
-        </div>
-      </div>
-      <div className="create-order-action-btn" style={theme.fontConfig.regular}>
-        {/* <div className="microphone">
+          :
+          <div className="header">
+            <div className="headerleft_section">
+              <div className="title">
+                <span className="head" style={theme.fontConfig.semiBold}>
+                  Create Order for "{currentChannel?.companyName}"
+                </span>
+              </div>
+              <div className="switch-tab-button-container">
+                <NewSwitchTabs
+                  tabs={tabs}
+                  selectedTab={tab}
+                  setSelectedTab={setTab}
+                  tabButtonStyle={{
+                    minWidth: 130,
+                    marginRight: 15,
+                    height: 40,
+                  }}
+                />
+              </div>
+            </div>
+            <div className="create-order-action-btn" style={theme.fontConfig.regular}>
+              {/* <div className="microphone">
           {isMicrophonePopupVisible ? (
             <div className="microphone-popup">
               <div className="microphone-popup-content">
@@ -89,25 +103,27 @@ export const ChatActionCreateOrderHeader: React.FC<
             </span>
           )}
         </div> */}
-        <COMMS_SVGS.AddImage
-          style={{
-            cursor: 'pointer',
-            width: '24px',
-            height: '24px',
-          }}
-          onClick={onImageUploadSearch}
-        />
-        <div className="close">
-          <COMMS_SVGS.CloseCross
-            // color={colors.gray.primary}
-            onClick={onCloseDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </div>
+              <COMMS_SVGS.AddImage
+                style={{
+                  cursor: 'pointer',
+                  width: '24px',
+                  height: '24px',
+                }}
+                onClick={onImageUploadClick}
+              />
+              <div className="close">
+                <COMMS_SVGS.CloseCross
+                  // color={colors.gray.primary}
+                  onClick={onCloseDrawer}
+                  style={{ cursor: 'pointer' }}
+                />
+              </div>
+            </div>
+          </div>
+        }
       </div>
-    </div>
-  );
-};
+    );
+  };
 
 interface InputFieldProps {
   value: string;

@@ -7,6 +7,7 @@ import { ChatActionCreateOrderHeader } from './components/chat-action-create-ord
 import { useChatActionCreateOrder } from './hooks/use-chat-action-create-order';
 import { ChatActionCreateOrderAllProducts } from './tabs/all-products';
 import { CreateOrderRecommendedProducts } from './tabs/recommended-products';
+import { CreateOrderImageUploadHeader } from './components/create-order-image-upload-header';
 
 const getCategoryStyles = (category: string) => {
   switch (category) {
@@ -47,6 +48,9 @@ export const ChatActionCreateOrder: React.FC = () => {
     addToCartAPIResponse,
     campaignId,
     onImageUploadSearch,
+    imageUploadOpen,
+    onImageUploadClick,
+    onCloseImageUpload,
   } = useChatActionCreateOrder();
 
   return (
@@ -64,6 +68,9 @@ export const ChatActionCreateOrder: React.FC = () => {
           toggleMicrophonePopup={toggleMicrophonePopup}
           onCloseDrawer={onCloseDrawer}
           onImageUploadSearch={onImageUploadSearch}
+          onImageUploadClick={onImageUploadClick}
+          imageUploadOpen={imageUploadOpen}
+          onCloseImageUpload={onCloseImageUpload}
         />
         <div className="divider" />
         {tab === 0 ? (
