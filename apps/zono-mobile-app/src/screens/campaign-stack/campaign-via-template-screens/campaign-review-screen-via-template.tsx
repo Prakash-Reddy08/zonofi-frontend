@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   Text,
@@ -22,9 +22,10 @@ import {
   useNewCreateCampaignApi,
   TemplateComponentTypeEnum,
   updateTemplateWithHighlightedKeys,
-  DateTimePickerComp,
-  SVGS,
-  formatTo12Hour,
+  // DateTimePickerComp,
+  // SVGS,
+  useScheduleDateTime,
+  ScheduleDateTimePicker,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -50,7 +51,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase, upperCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import moment from 'moment';
 import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
 
 export const CampaignReviewScreenViaTemplate: React.FC<
@@ -73,11 +73,21 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const screenRoute = useAppSelector(getScreenRoute);
   const publishLaterModalRef = useRef<BottomSheetModal>(null);
   const { createCampaignViaTemplate } = useNewCreateCampaignApi();
+  const {
+    schedule,
+    modalState,
+    toggleDateModal,
+    toggleTimeModal,
+    onConfirmDate,
+    onConfirmTime,
+    errorMessage,
+  } = useScheduleDateTime();
 
   const [loader, setLoader] = useState({
     scheduleLoader: false,
     publishLoader: false,
   });
+  const [isEnabled, setIsEnabled] = useState(false);
 
   const onGoBack = () => {
     navigation.goBack();
@@ -249,81 +259,6 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     });
   };
 
-  const [isEnabled, setIsEnabled] = useState(false);
-  const [schedule, setSchedule] = useState({
-    startDate: undefined,
-    endDate: undefined,
-    startTime: '',
-    endTime: '',
-  });
-
-  const [modalState, setModalState] = useState({
-    isDateModalVisible: false,
-    isTimeModalVisible: false,
-    isStart: true,
-  });
-
-  const toggleDateModal = useCallback((isStart: boolean) => {
-    setModalState((prev) => ({
-      ...prev,
-      isDateModalVisible: !prev.isDateModalVisible,
-      isStart,
-    }));
-  }, []);
-
-  const toggleTimeModal = useCallback((isStart: boolean) => {
-    setModalState((prev) => ({
-      ...prev,
-      isTimeModalVisible: !prev.isTimeModalVisible,
-      isStart,
-    }));
-  }, []);
-
-  const onConfirmDate = useCallback(
-    ({ date }) => {
-      setModalState((prev) => ({ ...prev, isDateModalVisible: false }));
-      setSchedule((prev) => ({
-        ...prev,
-        [modalState.isStart ? 'startDate' : 'endDate']: date,
-      }));
-    },
-    [modalState.isStart]
-  );
-
-  const onConfirmTime = useCallback(
-    ({ hours, minutes }: { hours: number; minutes: number }) => {
-      setModalState((prev) => ({ ...prev, isTimeModalVisible: false }));
-      const timeIn24Hour = `${hours}:${minutes < 10 ? `0${minutes}` : minutes}`;
-      const formattedTime = formatTo12Hour(timeIn24Hour);
-      setSchedule((prev) => ({
-        ...prev,
-        [modalState.isStart ? 'startTime' : 'endTime']: formattedTime,
-      }));
-    },
-    [modalState.isStart]
-  );
-
-  const validateSchedule = () => {
-    const startDate_Time = formatDateTime(
-      schedule.startDate,
-      schedule.startTime
-    );
-    const endDate_Time = formatDateTime(schedule.endDate, schedule.endTime);
-    const currentTime = moment();
-
-    if (moment(startDate_Time).isBefore(currentTime, 'minute')) {
-      return 'Schedule start time cannot be earlier than current time';
-    }
-
-    if (moment(endDate_Time).isBefore(moment(startDate_Time))) {
-      return Strings.END_START_DATE_ERROR;
-    }
-
-    return '';
-  };
-
-  const errorMessage = validateSchedule();
-
   return (
     <View
       style={[
@@ -467,7 +402,10 @@ export const CampaignReviewScreenViaTemplate: React.FC<
                   { backgroundColor: colors['lightTheme'].white },
                 ]}
               >
-                <TouchableOpacity>
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => setIsEnabled((prev) => !prev)}
+                >
                   <View
                     style={[
                       globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -497,65 +435,19 @@ export const CampaignReviewScreenViaTemplate: React.FC<
                     />
                   </View>
 
-                  {isEnabled &&
-                    ['Start', 'End'].map((type) => (
-                      <View key={type}>
-                        <Text
-                          style={[
-                            globalStyles.ttHovesMedium14,
-                            globalStyles.mB4,
-                            { color: colors['lightTheme'].textSecondary },
-                          ]}
-                        >
-                          {`${type} ${Strings.DATE_TIME}`}
-                        </Text>
-                        <View
-                          style={[
-                            globalStyles.flexRowAlCenterJcSpaceBetn,
-                            type === 'Start' && globalStyles.mB16,
-                          ]}
-                        >
-                          <DateTimePickerComp
-                            label={`${type} Date`}
-                            value={
-                              schedule[`${type.toLowerCase()}Date`]
-                                ? moment(
-                                    schedule[`${type.toLowerCase()}Date`]
-                                  ).format('DD MMM YYYY')
-                                : undefined
-                            }
-                            icon={<SVGS.CalendarIcon />}
-                            onPress={() => toggleDateModal(type === 'Start')}
-                            width={ACTUAL_WIDTH * 0.51}
-                          />
-                          <DateTimePickerComp
-                            label={`${type} Time`}
-                            value={schedule[`${type.toLowerCase()}Time`]}
-                            icon={<SVGS.ClockBlack />}
-                            onPress={() => toggleTimeModal(type === 'Start')}
-                            width={ACTUAL_WIDTH * 0.31}
-                          />
-                        </View>
-                      </View>
-                    ))}
+                  {isEnabled && (
+                    <ScheduleDateTimePicker
+                      schedule={schedule}
+                      toggleDateModal={toggleDateModal}
+                      toggleTimeModal={toggleTimeModal}
+                      errorMessage={errorMessage}
+                      dateCompWidth={ACTUAL_WIDTH * 0.5}
+                      timeCompWidth={ACTUAL_WIDTH * 0.3}
+                    />
+                  )}
                 </TouchableOpacity>
               </View>
             </View>
-
-            {errorMessage && (
-              <View style={[globalStyles.flexRowAlCenter, globalStyles.pT5]}>
-                <SVGS.Warning />
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    globalStyles.mL4,
-                    { color: colors['lightTheme'].red70Opacity },
-                  ]}
-                >
-                  {errorMessage}
-                </Text>
-              </View>
-            )}
           </View>
         )}
       </ScrollView>

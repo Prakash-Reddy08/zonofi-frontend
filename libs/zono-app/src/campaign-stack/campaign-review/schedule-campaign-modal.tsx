@@ -1,5 +1,5 @@
-import React, { forwardRef, useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import React, { forwardRef, useMemo } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import {
   Text,
   Divider,
@@ -11,14 +11,12 @@ import {
   BottomSheetModal,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import moment from 'moment';
-import { SVGS } from '../../assets';
-import { formatDateTime, formatTo12Hour } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
-import { DateTimePickerComp } from './date-time-picker-component';
+import { Strings } from '../../constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DatePickerModal, TimePickerModal } from 'react-native-paper-dates';
+import { useScheduleDateTime } from '../campiagn-hooks';
+import { ScheduleDateTimePicker } from './schedule-date-time-picker';
 
 interface ScheduleCampaignModalProps {
   onClose: () => void;
@@ -48,79 +46,16 @@ export const ScheduleCampaignModal = forwardRef(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
-    const [schedule, setSchedule] = useState({
-      startDate: undefined,
-      endDate: undefined,
-      startTime: '',
-      endTime: '',
-    });
-
-    const [modalState, setModalState] = useState({
-      isDateModalVisible: false,
-      isTimeModalVisible: false,
-      isStart: true,
-    });
-
-    const toggleDateModal = useCallback((isStart: boolean) => {
-      setModalState((prev) => ({
-        ...prev,
-        isDateModalVisible: !prev.isDateModalVisible,
-        isStart,
-      }));
-    }, []);
-
-    const toggleTimeModal = useCallback((isStart: boolean) => {
-      setModalState((prev) => ({
-        ...prev,
-        isTimeModalVisible: !prev.isTimeModalVisible,
-        isStart,
-      }));
-    }, []);
-
-    const onConfirmDate = useCallback(
-      ({ date }) => {
-        setModalState((prev) => ({ ...prev, isDateModalVisible: false }));
-        setSchedule((prev) => ({
-          ...prev,
-          [modalState.isStart ? 'startDate' : 'endDate']: date,
-        }));
-      },
-      [modalState.isStart]
-    );
-
-    const onConfirmTime = useCallback(
-      ({ hours, minutes }: { hours: number; minutes: number }) => {
-        setModalState((prev) => ({ ...prev, isTimeModalVisible: false }));
-        const timeIn24Hour = `${hours}:${
-          minutes < 10 ? `0${minutes}` : minutes
-        }`;
-        const formattedTime = formatTo12Hour(timeIn24Hour);
-        setSchedule((prev) => ({
-          ...prev,
-          [modalState.isStart ? 'startTime' : 'endTime']: formattedTime,
-        }));
-      },
-      [modalState.isStart]
-    );
-
-    const validateSchedule = () => {
-      const startDate_Time = formatDateTime(
-        schedule.startDate,
-        schedule.startTime
-      );
-      const endDate_Time = formatDateTime(schedule.endDate, schedule.endTime);
-      const currentTime = moment();
-
-      if (moment(startDate_Time).isBefore(currentTime, 'minute')) {
-        return 'Schedule start time cannot be earlier than current time';
-      }
-
-      if (moment(endDate_Time).isBefore(moment(startDate_Time))) {
-        return Strings.END_START_DATE_ERROR;
-      }
-
-      return '';
-    };
+    const {
+      schedule,
+      modalState,
+      toggleDateModal,
+      toggleTimeModal,
+      onConfirmDate,
+      onConfirmTime,
+      errorMessage,
+      setSchedule,
+    } = useScheduleDateTime();
 
     const onBackdropPress = () => {
       setSchedule((prev) => ({
@@ -132,8 +67,6 @@ export const ScheduleCampaignModal = forwardRef(
       }));
       onClose();
     };
-
-    const errorMessage = validateSchedule();
 
     return (
       <BottomSheetModalWrapper
@@ -202,61 +135,12 @@ export const ScheduleCampaignModal = forwardRef(
                 {Strings.SCHEDULE_CAMPAIGN_INTERVAL}
               </Text>
 
-              {['Start', 'End'].map((type) => (
-                <View key={type}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium14,
-                      globalStyles.mB4,
-                      { color: colors['lightTheme'].textSecondary },
-                    ]}
-                  >
-                    {`${type} ${Strings.DATE_TIME}`}
-                  </Text>
-                  <View
-                    style={[
-                      globalStyles.flexRowAlCenterJcSpaceBetn,
-                      type === 'Start' && globalStyles.mB16,
-                    ]}
-                  >
-                    <DateTimePickerComp
-                      label={`${type} Date`}
-                      value={
-                        schedule[`${type.toLowerCase()}Date`]
-                          ? moment(
-                              schedule[`${type.toLowerCase()}Date`]
-                            ).format('DD MMM YYYY')
-                          : undefined
-                      }
-                      icon={<SVGS.CalendarIcon />}
-                      onPress={() => toggleDateModal(type === 'Start')}
-                      width={ACTUAL_WIDTH * 0.56}
-                    />
-                    <DateTimePickerComp
-                      label={`${type} Time`}
-                      value={schedule[`${type.toLowerCase()}Time`]}
-                      icon={<SVGS.ClockBlack />}
-                      onPress={() => toggleTimeModal(type === 'Start')}
-                      width={ACTUAL_WIDTH * 0.32}
-                    />
-                  </View>
-                </View>
-              ))}
-
-              {errorMessage && (
-                <View style={[globalStyles.flexRowAlCenter, globalStyles.pT5]}>
-                  <SVGS.Warning />
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      globalStyles.mL4,
-                      { color: colors['lightTheme'].red70Opacity },
-                    ]}
-                  >
-                    {errorMessage}
-                  </Text>
-                </View>
-              )}
+              <ScheduleDateTimePicker
+                schedule={schedule}
+                toggleDateModal={toggleDateModal}
+                toggleTimeModal={toggleTimeModal}
+                errorMessage={errorMessage}
+              />
             </View>
             <View
               style={[globalStyles.pH16, globalStyles.pT24, globalStyles.pB10]}
