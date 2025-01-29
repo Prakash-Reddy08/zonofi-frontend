@@ -887,6 +887,7 @@ export interface DispatchListDetailsRes {
   deliveryDate: string;
   statusCode: number;
   responseStatus: string;
+  invoice?:Invoice
 }
 
 export type Docs = Partial<Record<DispatchNoteEnum, string>>;

@@ -97,10 +97,14 @@ export const useCreateOrderWorkbook = ({
                     ...rowItem,
                     productTitle: itemAddedToCart?.skuName,
                     price: Number(itemAddedToCart?.unitPrice),
-                    discount: '',
+                    discount: undefined,
                     qty: itemAddedToCart?.quantity,
                     total: Number(itemAddedToCart?.discountedLinePrice),
                     productVariantId: itemAddedToCart?.productVariantId,
+                    discountedPrice: Number(
+                      itemAddedToCart?.discountedUnitPrice
+                    ),
+                    isPercentageDiscount: undefined,
                   };
                 }
                 return rowItem;
@@ -324,13 +328,15 @@ export const useCreateOrderWorkbook = ({
         return {
           productTitle: '',
           price: undefined,
-          discount: '',
+          discount: 0,
           qty: 0,
           total: undefined,
           action: '',
           productVariantId: undefined,
           orderId: 0,
           isLoading: false,
+          discountedPrice: undefined,
+          isPercentageDiscount: undefined,
         };
       });
     });
@@ -350,14 +356,16 @@ export const useCreateOrderWorkbook = ({
     const lines = productsInCart?.map((line) => {
       return {
         productTitle: line?.product?.description || '<Invalid Name>',
-        price: line?.discountedUnitPrice,
-        discount: '',
+        price: Number(line?.unitPrice),
+        discount: Number(line?.lineDiscount?.discount) || undefined,
         qty: line?.quantity,
         total: Number(line?.discountedLinePrice) || 0,
         action: '',
         productVariantId: line?.productVariantId,
         orderId: line?.orderId,
         isLoading: false,
+        discountedPrice: Number(line?.discountedUnitPrice),
+        isPercentageDiscount: line?.lineDiscount?.discountType === 'percent',
       };
     });
     setDataRows(() => {
@@ -367,13 +375,15 @@ export const useCreateOrderWorkbook = ({
           return {
             productTitle: '',
             price: undefined,
-            discount: '',
+            discount: undefined,
             qty: 0,
             total: undefined,
             action: '',
             productVariantId: undefined,
             orderId: 0,
             isLoading: false,
+            discountedPrice: undefined,
+            isPercentageDiscount: undefined,
           };
         }),
       ];
