@@ -85,12 +85,12 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
               <b>Del</b> to remove
             </div>
           </div>
-          {/* <span
+          <span
             className="create-order-workbook-keys-hide primary-font-semibold"
             onClick={() => setShowKeys(false)}
           >
             Hide
-          </span> */}
+          </span>
         </div>
       )}
       <div className="create-order-workbook-table-root primary-font-regular">
