@@ -93,7 +93,10 @@ export const SendDispatchNoteDetails: React.FC<SendDispatchDetailsProps> = ({
             pageSize: pageSize,
           }}
           filter={{
-            listInputItemOptions: [ListInputItemOptions.customers],
+            listInputItemOptions: [
+              ListInputItemOptions.customers,
+              ListInputItemOptions.dispatchStatus,
+            ],
           }}
           calendar={{
             dateSelectionRange: dateSelectionRange,

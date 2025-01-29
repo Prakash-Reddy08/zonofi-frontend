@@ -27,7 +27,8 @@ export type ChatActions =
   | 'priceList'
   | 'dispatch'
   | 'collectPayment'
-  | 'sendDispatch';
+  | 'sendDispatch'
+  | 'sendOrdeReciept';
 
 interface ChatActionOptions {
   title: string;
@@ -139,6 +140,15 @@ export const useGetChatActions = (
       title: 'Send Dispatch Note',
       icon: 'Prices',
       onPress: () => actionPress(ChatActionType.SEND_DISPATCH_NOTES),
+      color: colors.lavender,
+      disabled: isMember,
+      hideInMobile: true,
+      hideInWeb: false,
+    },
+    sendOrdeReciept: {
+      title: 'Send Order Receipt',
+      icon: 'Prices',
+      onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
       color: colors.lavender,
       disabled: isMember,
       hideInMobile: true,

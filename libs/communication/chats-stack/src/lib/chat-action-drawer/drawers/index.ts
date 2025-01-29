@@ -20,3 +20,4 @@ export * from './view-campaign/chat-action-view-campaign-drawer';
 export * from './chat-action-create-order/chat-action-create-order';
 export * from './accept-payment/chat-action-accept-payment-drawer';
 export * from './send-dispatch-note/chat-action-send-dispatch-note-drawer';
+export * from './send-order-receipt/chat-action-send-order-receipt-drawer';

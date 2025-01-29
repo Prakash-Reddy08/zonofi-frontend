@@ -95,7 +95,7 @@ export const useSendActionNoteDrawer = () => {
         //   page: pageNo,
         //   pageSize: pageSize,
         //   sortBy: sortBy,
-        customerId: [],
+        customerId: [currentChannel?.customerId] || [],
         //   status:
         //     getSelectedFilterValue(ListInputItemOptions.dispatchStatus)[0] ?? '',
         //   sortDirection: sortDirection,
