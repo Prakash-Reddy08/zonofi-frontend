@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   Image,
   ImageResizeMode,
   StyleProp,
@@ -17,6 +18,7 @@ import { getDocTypeIcon, getFileExtension } from '@zonofi/chats-native';
 export const DocumentView: React.FC<{
   item: UploadFile;
   onCrossPress?: (item: any) => void;
+  onDownloadPress?: (item: UploadFile) => void;
   onViewPress?: (item: UploadFile) => void;
   imageWidth?: number;
   imageHeight?: number;
@@ -24,12 +26,16 @@ export const DocumentView: React.FC<{
   showViewText?: boolean;
   resizeMode?: ImageResizeMode;
   needCross?: boolean;
+  needDownload?: boolean;
   notImageMediaStyle?: ViewStyle;
   needBorder?: boolean;
   viewComponentStyle?: StyleProp<ViewStyle>;
+  isDownloading?: boolean;
+  isDownloadFileExist?: boolean;
 }> = ({
   item,
   onCrossPress,
+  onDownloadPress,
   onViewPress,
   imageWidth,
   imageHeight,
@@ -38,7 +44,10 @@ export const DocumentView: React.FC<{
   resizeMode = 'stretch',
   notImageMediaStyle,
   needCross = true,
+  needDownload = false,
   needBorder = true,
+  isDownloading,
+  isDownloadFileExist,
   viewComponentStyle,
 }) => {
   return (
@@ -53,7 +62,8 @@ export const DocumentView: React.FC<{
         },
       ]}
     >
-      {needCross && (
+      {/* at a time either should be true not both */}
+      {needCross !== needDownload && (
         <TouchableOpacity
           style={[
             globalStyles.posAbsolute,
@@ -61,7 +71,10 @@ export const DocumentView: React.FC<{
             globalStyles.posRight8,
             { zIndex: 99 },
           ]}
-          onPress={onCrossPress}
+          onPress={() => {
+            if (needCross) onCrossPress?.(item);
+            if (needDownload) onDownloadPress?.(item);
+          }}
         >
           <View
             style={[
@@ -71,12 +84,18 @@ export const DocumentView: React.FC<{
               { backgroundColor: colors['lightTheme'].babyBlue },
             ]}
           >
-            <Icon
-              type={'antdesign'}
-              name={'close'}
-              size={15}
-              color={colors['lightTheme'].black}
-            />
+            {isDownloading && needDownload ? (
+              <ActivityIndicator size={15} color={colors['lightTheme'].black} />
+            ) : (
+              <Icon
+                type={'antdesign'}
+                name={
+                  needCross ? 'close' : isDownloadFileExist ? 'eye' : 'download'
+                }
+                size={15}
+                color={colors['lightTheme'].black}
+              />
+            )}
           </View>
         </TouchableOpacity>
       )}

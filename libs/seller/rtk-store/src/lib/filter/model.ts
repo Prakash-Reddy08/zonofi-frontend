@@ -283,7 +283,6 @@ export enum MobileSiftScreen {
   ORDERS = 'Orders',
   INVOICES = 'Invoices',
   PAYMENTS = 'Payments',
-  CHECKINS = 'Checkins',
   CAMPAIGNS = 'Campaigns',
   LEDGER = 'Ledger',
   PRODUCTS = 'Products',
@@ -365,7 +364,7 @@ export interface TreeInputData extends InputItem {
 }
 
 export interface TreeFilterInputItem {
-  multiSelect: boolean;
+  applyParent: boolean;
   value: TreeInputData[];
 }
 

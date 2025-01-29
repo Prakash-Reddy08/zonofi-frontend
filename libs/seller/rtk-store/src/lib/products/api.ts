@@ -17,6 +17,8 @@ import {
   DownloadGeneratedProductListRequest,
   DownloadGeneratedProductListResponse,
   ProductsRequest,
+  ParseImageToProductsRequest,
+  ParseImageToProductsResponse,
 } from './model';
 import { MobileSiftScreen, updateMobileFiltersByScreen } from '../filter';
 import { handleProductListFilters } from './helpers';
@@ -247,6 +249,22 @@ export const productsApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    parseImageToProducts: builder.mutation<
+      ParseImageToProductsResponse,
+      ParseImageToProductsRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/parse-products/${arg?.workspaceId}`,
+          method: 'POST',
+          params: {
+            sellerWorkspaceId: arg?.sellerWorkspaceId,
+            random: Math.random(),
+          },
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -264,4 +282,5 @@ export const {
   useInitiateProductListDownloadMutation,
   useLazyDownloadedProductsHistoryQuery,
   useLazyDownloadGeneratedProductListQuery,
+  useParseImageToProductsMutation,
 } = productsApi;

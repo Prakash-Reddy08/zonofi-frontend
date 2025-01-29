@@ -1188,5 +1188,6 @@
   "ORDER_AND_SUBMITTED": "Order & Submitted",
   "SCHEDULE_CAMPAIGN_INTERVAL": "**There is a 30-minute interval between scheduling campaigns.",
   "TRANSPORTER_VEHICLE_DETAILS": "TRANSPORTER & VEHICLE DETAILS",
-  "SAVINGS_FROM_SCHEME": "Savings from scheme"
+  "SAVINGS_FROM_SCHEME": "Savings from scheme",
+  "DISPATCH_DOCUMENT": "DISPATCH DOCUMENT"
 }
