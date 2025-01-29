@@ -22,7 +22,7 @@ export const DispactchDocumentCard: React.FC<Props> = ({ documents }) => {
           },
         ]}
       >
-        {Strings.TRANSPORTER_VEHICLE_DETAILS}
+        {Strings.DISPATCH_DOCUMENT}
       </Text>
       <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
         {documents.map((item, index) => (
