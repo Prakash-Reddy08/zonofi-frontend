@@ -864,6 +864,7 @@
   "CUSTOMER_ADD": "Add a customer",
   "CUSTOMER_NAME": "Customer Name",
   "UPLOAD_INVOICE": "Upload Invoice",
+  "UPLOAD_X": "Upload X",
   "DIVISIONS": "Divisions",
   "ADD_CFAS_DIVISION": "Add CFA / Division",
   "SEARCH_WITH_CFA": "Search with CFA",
@@ -1185,5 +1186,6 @@
   "TO_BE_ACCEPTED": "To be accepted",
   "ORDER_AND_SUBMITTED": "Order & Submitted",
   "SCHEDULE_CAMPAIGN_INTERVAL": "**There is a 30-minute interval between scheduling campaigns.",
+  "TRANSPORTER_VEHICLE_DETAILS": "TRANSPORTER & VEHICLE DETAILS",
   "SAVINGS_FROM_SCHEME": "Savings from scheme"
 }
