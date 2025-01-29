@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView } from 'react-native';
 import { globalStyles } from '../styles';
-import { ChipFilter } from './chips-filter';
+import { ChipFilter } from './chip-filter';
 import { AppliedFilters } from './applied-filters';
 import { MobileSiftScreen } from '@zonofi/seller-rtk-store';
 import { FilterSelectionItemOptions } from '../types';

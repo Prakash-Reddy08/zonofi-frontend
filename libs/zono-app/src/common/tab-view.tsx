@@ -240,7 +240,7 @@ export const TabView: React.FC<TabViewProps> = ({
                     TAB_TO_SIFT_SCREEN_MAP[
                       SceneList[activeTabIndex].title
                     ] as MobileSiftScreen
-                  ] as ListFilterKeys
+                  ] as FilterSelectionItemOptions
                 }
                 handleSearch={tabBarConfig?.handlePresentSearchModalPress}
               />

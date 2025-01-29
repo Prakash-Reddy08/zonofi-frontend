@@ -363,7 +363,7 @@ export interface TreeInputData extends InputItem {
 }
 
 export interface TreeFilterInputItem {
-  multiSelect: boolean;
+  applyParent: boolean;
   value: TreeInputData[];
 }
 
