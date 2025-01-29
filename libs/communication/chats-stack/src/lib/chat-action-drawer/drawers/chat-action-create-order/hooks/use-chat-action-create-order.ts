@@ -155,7 +155,7 @@ export const useChatActionCreateOrder = () => {
 
   const handleChangeQuantity = (selectedProduct: SelectedProduct) => {
     const selectedLine: any = {
-      quantity: null,
+      quantity: selectedProduct?.qty,
       productVariantId: selectedProduct?.productVariantId,
       orderId: selectedProduct?.orderId,
     };
@@ -198,6 +198,18 @@ export const useChatActionCreateOrder = () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+  useEffect(() => {
+    if (
+      (editOrderResponse.isSuccess || addToCartAPIResponse.isSuccess) &&
+      currentChannel?.customerId
+    ) {
+      callCartAPI({
+        workspaceId: selectedPrincipal?.sellerId,
+        customerId: currentChannel?.customerId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+      });
+    }
+  }, [editOrderResponse, addToCartAPIResponse]);
 
   useEffect(() => {
     if (campaignId) {
@@ -230,7 +242,7 @@ export const useChatActionCreateOrder = () => {
     onDelete,
     onChangeQuantity,
     editOrderResponse,
-
+    addToCartAPIResponse,
     handleAddToCart,
     handleRemoveFromCart,
     handleChangeQuantity,
