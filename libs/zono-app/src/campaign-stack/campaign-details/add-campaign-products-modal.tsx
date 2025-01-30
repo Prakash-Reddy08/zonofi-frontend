@@ -1,10 +1,5 @@
+import { Ref, forwardRef } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import {
-  Ref,
-  forwardRef,
-  useEffect,
-  useState,
-} from 'react';
 import { EmptyStateView, ModalWrapper } from '../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { getMetricValue } from '../../helpers';
@@ -21,31 +16,23 @@ interface AddCampaignProductsModalProps {
   closeModal: () => void;
   onAddCampaignProuducts: (ids: number[]) => void;
   showLoader: boolean;
+  selectedProductIds: number[];
+  onProductPress: (id: number) => void;
+  onClearAllPress: () => void;
 }
 export const AddCampaignProductsModal = forwardRef(
   (props: AddCampaignProductsModalProps, ref: Ref<BottomSheetModal>) => {
-    const { closeModal, onAddCampaignProuducts, showLoader } = props;
+    const {
+      closeModal,
+      onAddCampaignProuducts,
+      showLoader,
+      selectedProductIds,
+      onProductPress,
+      onClearAllPress,
+    } = props;
     const ShimmerView = createShimmerPlaceholder(LinearGradient);
     const { productsList, isLoading, isPaginatedLoading, handleEndReached } =
       useAllPaginatedProductList(false);
-
-    const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
-
-    const onProductPress = (id: number) => {
-      setSelectedProductIds((prevSelectedIds) => {
-        if (prevSelectedIds.includes(id)) {
-          return prevSelectedIds.filter((productId) => productId !== id);
-        } else {
-          return [...prevSelectedIds, id];
-        }
-      });
-    };
-
-    useEffect(() => {
-      if (ref?.current?.close()) {
-        setSelectedProductIds([]);
-      }
-    }, [ref]);
 
     const renderContent = () => {
       return (
@@ -115,15 +102,12 @@ export const AddCampaignProductsModal = forwardRef(
         ref={ref}
         title={Strings.ADD_PRODUCTS}
         leftText={Strings.CLOSE}
-        onLeftPress={() => {
-          setSelectedProductIds([]);
-          closeModal();
-        }}
+        onLeftPress={() => closeModal()}
         onBackdropPress={closeModal}
         content={renderContent()}
         onActionPress={() => closeModal()}
         rightText={Strings.CLEAR_ALL}
-        onRightPress={() => setSelectedProductIds([])}
+        onRightPress={onClearAllPress}
         loading={false}
         requireSearchBar
         requireBottomButton={selectedProductIds?.length > 0}

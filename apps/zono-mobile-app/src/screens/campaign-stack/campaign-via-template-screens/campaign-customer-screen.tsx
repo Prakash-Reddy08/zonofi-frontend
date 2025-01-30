@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   dispatch,
@@ -48,6 +48,8 @@ export const CampaignCustomerScreen: React.FC<
     navigation.goBack();
   };
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
+  const [selectedCustomerIds, setSelectedCustomerIds] = useState<string[]>([]);
+
   const { createCampaignViaTemplate, isLoading: addCustomerLaoding } =
     useNewCreateCampaignApi();
   const { customerList, loading, paginatedLoading, handleEndReached } =
@@ -120,33 +122,40 @@ export const CampaignCustomerScreen: React.FC<
     );
   };
 
+  const onCustomerPressFromModal = (id: string) => {
+    setSelectedCustomerIds((prevSelectedIds) => {
+      if (prevSelectedIds.includes(id)) {
+        return prevSelectedIds.filter((customerId) => customerId !== id);
+      } else {
+        return [...prevSelectedIds, id];
+      }
+    });
+  };
+
   const onRemovePress = (id: string) => {
     removeCustomerFromCampaign({
       campaignId,
       sellerWorkspaceId: workspaceId,
       customerIds: [id],
-    });
+    })
+      .unwrap()
+      .then(({ message }) => {
+        resetPageNo();
+        fetchCampaignCustomerApiCall(campaignId);
+        onCustomerPressFromModal(id);
+        dispatch(
+          showToast({
+            type: ErrorVariants.SUCCESS,
+            message: message,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      })
+      .catch(() => {
+        onError();
+      });
   };
-
-  useEffect(() => {
-    if (
-      removeCustomerFromCampaignResponse.isSuccess &&
-      removeCustomerFromCampaignResponse.data?.message
-    ) {
-      resetPageNo();
-      fetchCampaignCustomerApiCall(campaignId);
-      dispatch(
-        showToast({
-          type: ErrorVariants.SUCCESS,
-          message: removeCustomerFromCampaignResponse.data?.message,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-    } else if (removeCustomerFromCampaignResponse.isError) {
-      onError();
-    }
-  }, [removeCustomerFromCampaignResponse]);
 
   return (
     <View
@@ -245,9 +254,15 @@ export const CampaignCustomerScreen: React.FC<
       )}
       <AddCampaignCustomerModal
         ref={addCustomerModalRef}
-        closeModal={() => addCustomerModalRef.current?.close()}
+        closeModal={() => {
+          setSelectedCustomerIds([]);
+          addCustomerModalRef.current?.close();
+        }}
         onAddCampaignCustomer={(ids) => onAddCampaignCustomerPress(ids)}
         showLoader={addCustomerLaoding}
+        selectedCustomerIds={selectedCustomerIds}
+        onCustomerPress={(id) => onCustomerPressFromModal(id)}
+        onClearAllPress={() => setSelectedCustomerIds([])}
       />
     </View>
   );

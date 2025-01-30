@@ -1,4 +1,4 @@
-import { Ref, forwardRef, useEffect, useState } from 'react';
+import { Ref, forwardRef } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import { SVGS } from '../../assets';
 import { Strings } from '../../constants';
@@ -15,32 +15,22 @@ interface AddCampaignCustomerModalProps {
   closeModal: () => void;
   onAddCampaignCustomer: (ids: string[]) => void;
   showLoader: boolean;
+  selectedCustomerIds: string[];
+  onCustomerPress: (id: string) => void;
+  onClearAllPress: () => void;
 }
 export const AddCampaignCustomerModal = forwardRef(
   (props: AddCampaignCustomerModalProps, ref: Ref<BottomSheetModal>) => {
-    const { closeModal, onAddCampaignCustomer, showLoader } = props;
+    const {
+      closeModal,
+      onAddCampaignCustomer,
+      showLoader,
+      selectedCustomerIds,
+      onCustomerPress,
+      onClearAllPress,
+    } = props;
     const { customerList, loading, paginatedLoading, handleEndReached } =
       useAllPaginatedCustomerList(false);
-
-    const [selectedCustomerIds, setSelectedCustomerIds] = useState<string[]>(
-      []
-    );
-
-    const onCustomerPress = (id: string) => {
-      setSelectedCustomerIds((prevSelectedIds) => {
-        if (prevSelectedIds.includes(id)) {
-          return prevSelectedIds.filter((customerId) => customerId !== id);
-        } else {
-          return [...prevSelectedIds, id];
-        }
-      });
-    };
-
-    useEffect(() => {
-      if (ref?.current?.close()) {
-        setSelectedCustomerIds([]);
-      }
-    }, [ref]);
 
     const renderContent = () => {
       return (
@@ -103,15 +93,12 @@ export const AddCampaignCustomerModal = forwardRef(
         ref={ref}
         title={Strings.ADD_CUSTOMER}
         leftText={Strings.CLOSE}
-        onLeftPress={() => {
-          setSelectedCustomerIds([]);
-          closeModal();
-        }}
+        onLeftPress={() => closeModal()}
         onBackdropPress={closeModal}
         content={renderContent()}
         onActionPress={() => closeModal()}
         rightText={Strings.CLEAR_ALL}
-        onRightPress={() => setSelectedCustomerIds([])}
+        onRightPress={onClearAllPress}
         loading={false}
         requireSearchBar
         requireBottomButton={selectedCustomerIds?.length > 0}

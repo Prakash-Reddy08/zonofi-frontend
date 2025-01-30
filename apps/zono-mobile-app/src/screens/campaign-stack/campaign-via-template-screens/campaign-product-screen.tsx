@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   dispatch,
@@ -67,6 +67,9 @@ export const CampaignProductScreen: React.FC<
     useRemoveProductFromCampaignMutation();
 
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
+  const [localSelectedProductIds, setLocalSelectedProductIds] = useState<
+    number[]
+  >([]);
 
   const onGoBack = () => {
     navigation.goBack();
@@ -132,33 +135,40 @@ export const CampaignProductScreen: React.FC<
     );
   };
 
+  const onProductPressFromModal = (id: number) => {
+    setLocalSelectedProductIds((prevSelectedIds) => {
+      if (prevSelectedIds.includes(id)) {
+        return prevSelectedIds.filter((productId) => productId !== id);
+      } else {
+        return [...prevSelectedIds, id];
+      }
+    });
+  };
+
   const onRemovePress = (id: number) => {
     removeProductFromCampaign({
       campaignId,
       sellerWorkspaceId: workspaceId,
       productVariantIds: [id],
-    });
+    })
+      .unwrap()
+      .then(({ message }) => {
+        resetPageNo();
+        fetchCampaignProductApiCall(campaignId);
+        onProductPressFromModal(id);
+        dispatch(
+          showToast({
+            type: ErrorVariants.SUCCESS,
+            message: message,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      })
+      .catch(() => {
+        onError();
+      });
   };
-
-  useEffect(() => {
-    if (
-      removeProductFromCampaignResponse.isSuccess &&
-      removeProductFromCampaignResponse.data?.message
-    ) {
-      resetPageNo();
-      fetchCampaignProductApiCall(campaignId);
-      dispatch(
-        showToast({
-          type: ErrorVariants.SUCCESS,
-          message: removeProductFromCampaignResponse.data?.message,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-    } else if (removeProductFromCampaignResponse.isError) {
-      onError();
-    }
-  }, [removeProductFromCampaignResponse]);
 
   return (
     <View
@@ -269,6 +279,9 @@ export const CampaignProductScreen: React.FC<
         closeModal={() => addProductModalRef?.current?.close()}
         onAddCampaignProuducts={(ids) => onAddCampaignProductPress(ids)}
         showLoader={addProductLoading}
+        selectedProductIds={localSelectedProductIds}
+        onProductPress={(id) => onProductPressFromModal(id)}
+        onClearAllPress={() => setLocalSelectedProductIds([])}
       />
     </View>
   );
