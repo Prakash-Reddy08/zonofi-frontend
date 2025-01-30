@@ -1,0 +1,27 @@
+.campaign-customer-report-custom-header {
+  padding: 0px 16px;
+}
+
+.campaign-customer-report-table-view {
+  display: flex;
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  z-index: -1;
+}
+
+.campaign-customer-report-table-loading-view {
+  flex: 1;
+  display: flex;
+}
+
+.campaign-customer-report-success-msg-heading {
+  font-size: 20px;
+  color: #414854;
+  margin-bottom: 18px;
+}
+
+.campaign-customer-report-success-msg-descreption {
+  font-size: 16px;
+  color: #414854;
+}
