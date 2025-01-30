@@ -712,3 +712,17 @@ export interface CampaignCustomerUploadRequest {
   sellerWorkspaceId: string;
   body: any;
 }
+
+export interface CampaignCustomerReportDownloadRequest {
+  sellerWorkspaceId: string;
+  startDate?: string;
+  endDate?: string;
+  searchKey?: string;
+  pageNo: number;
+  pageSize: number;
+  filters: {
+      campaignStatus?: string[];
+      segments?: string[];
+      routes?: string[];
+  };
+}

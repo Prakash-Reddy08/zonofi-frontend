@@ -35,6 +35,7 @@ import {
   PublishCampaignRequest,
   CampaignCustomerUploadResponse,
   CampaignCustomerUploadRequest,
+  CampaignCustomerReportDownloadRequest,
 } from './model';
 
 export const campaginsApi = Api.injectEndpoints({
@@ -332,6 +333,19 @@ export const campaginsApi = Api.injectEndpoints({
       },
     }),
 
+    CampaignCustomerReportDownload: builder.mutation<
+     string,
+      CampaignCustomerReportDownloadRequest
+    >({
+      query(params) {
+        return {
+          url: `/hub/reports/api/v2/campaign/download`,
+          method: 'POST',
+          body: params,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
   }),
 });
 
@@ -351,4 +365,5 @@ export const {
   useLazyGetCampaignFiltersQuery,
   usePublishCampaignMutation,
   useCampaignCustomerUploadMutation,
+  useCampaignCustomerReportDownloadMutation
 } = campaginsApi;
