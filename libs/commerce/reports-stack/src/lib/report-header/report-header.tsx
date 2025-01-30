@@ -1,5 +1,10 @@
 import React, { useContext } from 'react';
-import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
+import {
+  CustomSvg,
+  SHARED_SVGS,
+  ThemeContext,
+  globalStyles,
+} from '@zonofi/shared';
 import moment from 'moment';
 import { useReportDownloadHook } from '../report-download-hook/report-download-hook';
 import './styles.scss';
@@ -129,7 +134,14 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
               getFetchDownloadApi();
             }}
           >
-            <img alt="download" src={SHARED_SVGS.Download} />
+            <CustomSvg
+              svg={SHARED_SVGS.DownloadComponent}
+              height={16}
+              width={16}
+              colors={{
+                fill: '#fff',
+              }}
+            />
             <span
               style={{
                 ...theme.fontConfig.semiBold,
