@@ -21,6 +21,19 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
         };
       },
     }),
+    updateWahaLinkQRCode: builder.query<
+      GetConnectedUsersApiResponse[],
+      GetConnectedUsersApiRequest
+    >({
+      query(arg) {
+        const { workspaceId } = arg?.body;
+        return {
+          url: 'hub/orgs/api/whatsapp-config',
+          method: 'GET',
+          params: { sellerWorkSpaceId: workspaceId, id: arg?.params? },
+        };
+      },
+    }),
     createWahaLinkUserApi: builder.mutation<
       CreateWahaLinkApiResponse,
       CreateWahaLinkApiRequest
@@ -40,4 +53,5 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
 export const {
   useLazyGetConnectedUsersDataApiQuery,
   useCreateWahaLinkUserApiMutation,
+  useUpdateWahaLinkQRCodeQuery
 } = getConnectedUsersDataApi;

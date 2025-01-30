@@ -2,9 +2,9 @@ import {
   useLazyGetConnectedUsersDataApiQuery,
   getWorkspaceId,
   useAppSelector,
-  GetConnectedUsersApiResponse,
   useCreateWahaLinkUserApiMutation,
   CreateWahaLinkApiResponse,
+  useUpdateWahaLinkQRCodeQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -19,6 +19,8 @@ export const useWhatsappManager = () => {
     useLazyGetConnectedUsersDataApiQuery();
   const [createWahaLinkUserApi, createWahaLinkUserApiResponse] =
     useCreateWahaLinkUserApiMutation();
+  const [updateWahaLinkUserApi, updateWahaLinkUserApiResponse] =
+    useUpdateWahaLinkQRCodeQuery();
 
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [userList, setUserList] = useState<UserList[]>([]);
@@ -72,6 +74,28 @@ export const useWhatsappManager = () => {
         provider: 'WAHA',
       });
   }, [createWahaLinkUserApiResponse]);
+
+  useEffect(() => {
+    updateWahaLinkUserApi({
+      body: {
+        workspaceId: workspaceId,
+        phoneNumber: phoneNumber,
+        provider: 'WAHA',
+      },
+      params: {
+        id: createWahaLinkUserApiResponse?.data?.waConfigSaved?.id,
+      },
+    });
+  }, [createWahaLinkUserApiResponse]);
+
+  // useEffect(() => {
+  //   updateWahaLinkUserApiResponse?.isSuccess &&
+  //     getConnectedUsersData({
+  //       workspaceId: workspaceId,
+  //       phoneNumber: phoneNumber,
+  //       provider: 'WAHA',
+  //     });
+  // }, [createWahaLinkUserApiResponse]);
 
   useEffect(() => {
     if (createWahaLinkUserApiResponse?.isSuccess) {
