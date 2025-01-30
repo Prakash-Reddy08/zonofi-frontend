@@ -57,7 +57,7 @@ const MessageTemplateView = forwardRef(
     return (
       <div
         ref={ref}
-        className={`message-template ${variant} ${
+        className={`message-template ${variant} ${envelope?.message?.type} ${
           connectedThread && 'have-reply'
         }`}
         style={{
@@ -156,7 +156,7 @@ const MessageTemplateView = forwardRef(
             </>
           )}
           {msgTime}
-          {variant === 'receiver' && (
+          {variant === 'receiver' && envelope?.message?.type === 'text' && (
             <>
               {' '}
               <div
