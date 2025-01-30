@@ -26,6 +26,7 @@ interface CampaignProductsViewProps {
   onAddPress?: () => void;
   needSearchIcon?: boolean;
   isEdit?: boolean;
+  onRemovePress?: (id: number) => void;
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
@@ -38,6 +39,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   onAddPress,
   needSearchIcon = true,
   isEdit = false,
+  onRemovePress,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [showSearch, setShowSearch] = useState<boolean>(false);
@@ -92,6 +94,8 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
                   item={item}
                   key={index}
                   isHideAddToCartOrOrder
+                  showRemove={isEdit}
+                  onRemovePress={onRemovePress}
                 />
               );
             }}

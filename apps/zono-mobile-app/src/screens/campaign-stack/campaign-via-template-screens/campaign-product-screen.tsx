@@ -126,6 +126,8 @@ export const CampaignProductScreen: React.FC<
     );
   };
 
+  const onRemovePress = (id: number) => {};
+
   return (
     <View
       style={[
@@ -158,6 +160,7 @@ export const CampaignProductScreen: React.FC<
             needSearchIcon={false}
             onAddPress={onAddPress}
             isEdit={isEdit}
+            onRemovePress={onRemovePress}
           />
         ) : (
           <View style={[globalStyles.mT14, globalStyles.mH16]}>

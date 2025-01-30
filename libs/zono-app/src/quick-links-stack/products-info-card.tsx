@@ -62,6 +62,8 @@ interface ProductsInfoCardProps {
   needBorder?: boolean;
   isDisabled?: boolean;
   localSelectedIds?: number[];
+  showRemove?: boolean;
+  onRemovePress?: (id: number) => void;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -87,6 +89,8 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   needBorder = false,
   isDisabled = false,
   localSelectedIds = [],
+  showRemove,
+  onRemovePress,
 }) => {
   const selectedIds = useAppSelector(getSelectedIds);
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
@@ -265,6 +269,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           ) : (
             <View
               style={[
+                globalStyles.flex1,
                 globalStyles.flexRowAlCenterJcSpaceBetn,
                 globalStyles.mT12,
                 globalStyles.gap8,
@@ -306,6 +311,18 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   onAddNewProduct={onAddNewProduct}
                   onRemapProduct={onRemapProduct}
                 />
+              )}
+              {showRemove && (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  style={[globalStyles.mR10]}
+                  hitSlop={globalStyles.hitSlopStyle}
+                  onPress={() =>
+                    onRemovePress?.(Number(item?.productVariantId))
+                  }
+                >
+                  <SVGS.Delete width={20} height={20} />
+                </TouchableOpacity>
               )}
             </View>
           )
@@ -378,9 +395,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           />
         )}
       </View>
-      <View>
-        <ProductsInfoCardData />
-      </View>
+      <ProductsInfoCardData />
     </TouchableOpacity>
   );
 };
