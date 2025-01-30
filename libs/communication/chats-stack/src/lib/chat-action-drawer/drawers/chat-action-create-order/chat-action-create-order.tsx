@@ -27,16 +27,9 @@ export const ChatActionCreateOrder: React.FC = () => {
     tabs,
     tab,
     setTab,
-    isSearchBoxVisible,
-    setIsSearchBoxVisible,
-    toggleSearchBox,
     isMicrophonePopupVisible,
     closeMicrophonePopup,
     toggleMicrophonePopup,
-    isDropdownVisible,
-    dropdownRef,
-    handleDropdownToggle,
-    inputRef,
     onCloseDrawer,
     onCheckout,
     isCheckingOut,
@@ -51,7 +44,9 @@ export const ChatActionCreateOrder: React.FC = () => {
     handleAddToCart,
     handleRemoveFromCart,
     handleChangeQuantity,
+    addToCartAPIResponse,
     campaignId,
+    onImageUploadSearch,
   } = useChatActionCreateOrder();
 
   return (
@@ -64,20 +59,11 @@ export const ChatActionCreateOrder: React.FC = () => {
           tabs={tabs}
           tab={tab}
           setTab={setTab}
-          isSearchBoxVisible={isSearchBoxVisible}
-          searchQuery={''}
-          handleSearchInputChange={() => {}}
-          setIsSearchBoxVisible={setIsSearchBoxVisible}
-          toggleSearchBox={toggleSearchBox}
-          filteredResults={[]}
           isMicrophonePopupVisible={isMicrophonePopupVisible}
           closeMicrophonePopup={closeMicrophonePopup}
           toggleMicrophonePopup={toggleMicrophonePopup}
-          isDropdownVisible={isDropdownVisible}
-          dropdownRef={dropdownRef}
-          handleDropdownToggle={handleDropdownToggle}
-          inputRef={inputRef}
           onCloseDrawer={onCloseDrawer}
+          onImageUploadSearch={onImageUploadSearch}
         />
         <div className="divider" />
         {tab === 0 ? (
@@ -97,6 +83,8 @@ export const ChatActionCreateOrder: React.FC = () => {
             handleRemoveFromCart={handleRemoveFromCart}
             handleChangeQuantity={handleChangeQuantity}
             callCartAPI={callCartAPI}
+            editOrderResponse={editOrderResponse}
+            addToCartAPIResponse={addToCartAPIResponse}
           />
         ) : (
           <ChatActionCreateOrderAllProducts
@@ -105,6 +93,8 @@ export const ChatActionCreateOrder: React.FC = () => {
             handleAddToCart={handleAddToCart}
             handleRemoveFromCart={handleRemoveFromCart}
             handleChangeQuantity={handleChangeQuantity}
+            editOrderResponse={editOrderResponse}
+            addToCartAPIResponse={addToCartAPIResponse}
           />
         )}
         <ChatActionCreateOrderFooter

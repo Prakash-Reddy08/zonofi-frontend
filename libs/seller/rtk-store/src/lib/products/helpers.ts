@@ -75,7 +75,7 @@ export const handleProductListFilters = (
     const listFilter = createListFiltersData(data, mappings);
     const treeFilter: Partial<TreeFilterInput> = {
       [TreeFilterKeys.Categories]: {
-        multiSelect: true,
+        applyParent: true,
         value: convertToTreeInput(data.categoryTree, '__root_category__'),
       },
     };

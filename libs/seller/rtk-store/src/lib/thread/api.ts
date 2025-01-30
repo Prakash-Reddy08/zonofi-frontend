@@ -15,6 +15,8 @@ import {
   GetThreadFiltersResponse,
   ApplyThreadsFilterRequest,
   ApplyThreadsFilterResponse,
+  GetConnectedWabaWahaAccountsRequest,
+  GetConnectedWabaWahaAccountsResponse,
 } from './model';
 import {
   updateCurrentChannel,
@@ -237,6 +239,18 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
+    getConnectedWabaWahaAccounts: builder.mutation<
+      GetConnectedWabaWahaAccountsResponse,
+      GetConnectedWabaWahaAccountsRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/orgs/api/whatsapp-config`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -249,4 +263,5 @@ export const {
   useFilterCustomerThreadMutation,
   useGetThreadFiltersMutation,
   useApplyThreadsFilterMutation,
+  useGetConnectedWabaWahaAccountsMutation,
 } = threadApi;

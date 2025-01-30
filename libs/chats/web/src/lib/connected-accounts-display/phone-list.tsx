@@ -1,30 +1,33 @@
 import React from 'react';
 import './phone-list.scss';
 import RadiatingDot from './radiating-dot';
+import { dispatch, updateWaConfigId } from '@zonofi/seller-rtk-store';
 
 interface PhoneListProps {
   phones: any[];
+  onSelect: (id: string) => void;
 }
 
-const PhoneList: React.FC<PhoneListProps> = ({ phones }) => {
+const PhoneList: React.FC<PhoneListProps> = ({ phones, onSelect }) => {
+  
   return (
     <div className="phone-list">
       {phones.map((phone) => (
-        <div key={phone.id} className="phone-item">
+        <div onClick={() => {onSelect(phone?.id)}} style={{cursor: 'pointer'}} key={phone?.id} className="phone-item">
           <div className="phone-avatar">
-            {phone.avatar ? (
-              <img src={phone.avatar} alt={phone.name} />
+            {phone?.avatar ? (
+              <img src={phone?.avatar} alt={phone?.name} />
             ) : (
               <div className="avatar-placeholder">
-                {phone.name.charAt(0).toUpperCase()}
+                {phone?.name?.charAt(0).toUpperCase()}
               </div>
             )}
           </div>
           <div className="phone-info">
-            <h3>{phone.name}</h3>
-            <p className="phone-number">{phone.phoneNumber}</p>
+            <h3>{phone?.name}</h3>
+            <p className="phone-number">{phone?.phoneNumber}</p>
             <p className="status">
-            <RadiatingDot isActive={phone.isActive} size="small" /> {phone.isActive ? 'Active now' : `Last seen ${phone.lastSeen}`}
+            <RadiatingDot isActive={phone?.isActive} size="small" /> {phone?.isActive ? 'Active now' : `Last seen ${phone?.lastSeen}`}
             </p>
           </div>
         </div>

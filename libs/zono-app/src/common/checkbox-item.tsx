@@ -49,7 +49,7 @@ export const CheckBoxItem: React.FC<CheckBoxItemProps> = ({
       style={[
         globalStyles.flexRowAlCenter,
         globalStyles.mV8,
-        globalStyles.gap6,
+        globalStyles.gap4,
       ]}
       onPress={handlePress}
     >
