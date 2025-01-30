@@ -1,6 +1,11 @@
 .create-order-workbook-table-dropdown {
   position: absolute;
-  top: 100%;
+  &.dropdown-bottom {
+    top: 100%;
+  }
+  &.dropdown-top {
+    bottom: 100%;
+  }
   width: 60%;
   left: 53px;
   box-shadow: 0px 0px 8px 0px #0000003d;

@@ -47,6 +47,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     addToCartAPIResponse,
     campaignId,
     onImageUploadSearch,
+    footerRef,
   } = useChatActionCreateOrder();
 
   return (
@@ -74,6 +75,7 @@ export const ChatActionCreateOrder: React.FC = () => {
             onDelete={onDelete}
             onChangeQuantity={onChangeQuantity}
             editOrderResponse={editOrderResponse}
+            footerRef={footerRef}
           />
         ) : tab === 1 && campaignId ? (
           <CreateOrderRecommendedProducts
@@ -101,6 +103,7 @@ export const ChatActionCreateOrder: React.FC = () => {
           onCheckout={onCheckout}
           isCheckingOut={isCheckingOut}
           orderSummary={orderSummary}
+          footerRef={footerRef}
         />
       </div>
     </DrawerWrapper>
