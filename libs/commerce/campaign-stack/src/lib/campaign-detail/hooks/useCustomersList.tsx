@@ -326,6 +326,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       sellerWorkspaceId: workspace.id,
       pageNo: pageNo,
       pageSize,
+      campaignId, 
       ...(searchKey ? { searchKey } : {}),
       filters: {
         campaignStatus: stats,

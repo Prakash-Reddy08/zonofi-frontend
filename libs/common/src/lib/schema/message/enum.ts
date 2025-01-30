@@ -21,6 +21,8 @@ export enum MessageType {
   DISPATCH = 'dispatch',
   TYPEBOT = 'typeBot',
   DISPACH_NOTE = 'dispatchList',
+  ORDER_RECEIPT = 'orderReceipt',
+  PAYMENT_RECEIPT = 'paymentReceipt',
 }
 
 export const ImageFileExtentions = [

@@ -29,7 +29,7 @@ export const ChatActionCreateOrderHeader: React.FC<
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   return (
-    <div className="header">
+    <div className="chat-action-create-order-header">
       <div className="headerleft_section">
         <div className="title">
           <span className="head" style={theme.fontConfig.semiBold}>

@@ -4,12 +4,15 @@ import CssBaseline from '@mui/material/CssBaseline';
 import WhatsAppManager from './components/whatsapp-manager';
 import './whatsapp-account-manager.scss';
 import { UserList, useWhatsappManager } from './hooks/use-whatsapp-manager';
+import { useLazyGetConnectedUsersDataApiQuery } from '@zonofi/seller-rtk-store';
 export interface WhatsAppAccountManagerProps {
   isWabaOpen: boolean;
   isLinkWhatsappOpen: boolean;
   setIsWabaOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setIsLinkWhatsappOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  userList: UserList[];
+  getUserApiResponse: ReturnType<
+    typeof useLazyGetConnectedUsersDataApiQuery
+  >[1];
   isLinkWahaLoading?: boolean;
 }
 
@@ -29,10 +32,9 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
   isLinkWhatsappOpen,
   setIsWabaOpen,
   setIsLinkWhatsappOpen,
-  userList,
+  getUserApiResponse,
 }) => {
-
-  const {isConnectedUsersListLoading} = useWhatsappManager()
+  const { isConnectedUsersListLoading } = useWhatsappManager();
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
@@ -41,8 +43,8 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
         isLinkWhatsappOpen={isLinkWhatsappOpen}
         setIsWabaOpen={setIsWabaOpen}
         setIsLinkWhatsappOpen={setIsLinkWhatsappOpen}
-        userList={userList}
         isLinkWahaLoading={isConnectedUsersListLoading}
+        getUserApiResponse={getUserApiResponse}
       />
     </ThemeProvider>
   );
