@@ -107,6 +107,7 @@ export const ChatActionDrawer: React.FC = () => {
             [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
             [MessageType.DISPACH_NOTE]: TrackEventType.SEND_DISPATCH_NOTES,
             [MessageType.ORDER_RECEIPT]: TrackEventType.SEND_ORDER_RECEIPT,
+            [MessageType.PAYMENT_RECEIPT]: TrackEventType.SEND_PAYMENT_RECEIPT,
           };
           //@ts-ignore
           const trackEventType = messageTypeEventTypeConfig[type];
@@ -128,6 +129,7 @@ export const ChatActionDrawer: React.FC = () => {
           [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
           [MessageType.DISPACH_NOTE]: TrackEventType.SEND_DISPATCH_NOTES,
           [MessageType.ORDER_RECEIPT]: TrackEventType.SEND_ORDER_RECEIPT,
+          [MessageType.PAYMENT_RECEIPT]: TrackEventType.SEND_PAYMENT_RECEIPT,
         };
         const trackEventType = messageTypeEventTypeConfig[type];
         if (trackEventType) {
@@ -202,7 +204,7 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.CREATE_DISPATCH_NOTES:
       return <CreateDispatchNote />;
     case ChatActionType.SEND_PAYMENT_RECEIPT:
-      return <ChatActionSendPaymentReceipt />;
+      return <ChatActionSendPaymentReceipt publishMessage={onPublishMessage} />;
     // case ChatActionType.VIEW_ISSUE_THREAD:
     //   return <div />;
     case ChatActionType.VIEW_DISPATCH_NOTE:

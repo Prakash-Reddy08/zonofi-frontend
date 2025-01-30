@@ -20,8 +20,15 @@ import { PaymentActionList } from './components/PaymentActionList';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
+import { MessageType } from '@zonofi/common';
 
-export const ChatActionSendPaymentReceipt: React.FC = () => {
+interface ChatDrawerForPaymentReceiptProps {
+  publishMessage: (type: MessageType, data: any, text?: string) => void;
+}
+
+export const ChatActionSendPaymentReceipt: React.FC<
+  ChatDrawerForPaymentReceiptProps
+> = ({ publishMessage }) => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   //   const { theme } = React.useContext(ThemeContext);
   const { open } = actionDrawer;
@@ -58,7 +65,7 @@ export const ChatActionSendPaymentReceipt: React.FC = () => {
     selectedOptions,
     getRowCellDataMap,
     sendPaymentReceipt,
-  } = usePaymentReceiptDrawer();
+  } = usePaymentReceiptDrawer({ publishMessage });
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -110,14 +117,7 @@ export const ChatActionSendPaymentReceipt: React.FC = () => {
           <div style={{ padding: '0px 16px' }}>
             <CustomHeader
               left={['heading']}
-              right={[
-                'search',
-                'filter',
-                'columns',
-                'calendar',
-                'other',
-                'pagination',
-              ]}
+              right={['filter', 'columns', 'calendar', 'other', 'pagination']}
               filter={{
                 listInputItemOptions: [ListInputItemOptions.paymentStatus],
                 stringInputItemOptions: [],
