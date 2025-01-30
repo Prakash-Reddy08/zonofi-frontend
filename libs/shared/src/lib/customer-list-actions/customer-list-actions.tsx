@@ -66,9 +66,9 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 resizeMode="contain"
                 source={{ uri: SHARED_SVGS.Email }}
                 style={{
-                  height: 16,
-                  width: 16,
-                  marginRight: 10,
+                  height: 20,
+                  width: 20,
+                  marginRight: 16,
                 }}
               />
               <Text
@@ -107,9 +107,9 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 source={{ uri: SHARED_SVGS.Sms }}
                 resizeMode="contain"
                 style={{
-                  height: 16,
-                  width: 16,
-                  marginRight: 10,
+                  height: 20,
+                  width: 20,
+                  marginRight: 16,
                 }}
               />
               <Text
@@ -153,9 +153,9 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     resizeMode="contain"
                     source={{ uri: SHARED_SVGS.InviteIcon }}
                     style={{
-                      height: 16,
-                      width: 16,
-                      marginRight: 10,
+                      height: 20,
+                      width: 20,
+                      marginRight: 16,
                     }}
                   />
                   <Text
@@ -172,7 +172,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
             </Hoverable>
           </View>
         }
-        position={['left top']}
+        position={['bottom right']}
         on={['click']}
         arrow={false}
         closeOnDocumentClick
@@ -210,9 +210,9 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     resizeMode="contain"
                     source={{ uri: SHARED_SVGS.ReInviteIcon }}
                     style={{
-                      height: 16,
-                      width: 16,
-                      marginRight: 10,
+                      height: 20,
+                      width: 20,
+                      marginRight: 16,
                     }}
                   />
                   <Text
@@ -229,7 +229,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
             </Hoverable>
           </View>
         }
-        position={['left top']}
+        position={['bottom right']}
         on={['click']}
         arrow={false}
         closeOnDocumentClick
@@ -254,9 +254,12 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
         trigger={
           <span className='dots_icon'
             style={{
-              color: isHovered || isPopupOpen ? '#32A7E8' : '#9295a5',
+              color: isHovered || isPopupOpen ? '#32A7E8' : '#000',
               fontSize: 24,
+              fontWeight:500,
               cursor: 'pointer',
+              minWidth: '36px',
+              textAlign: 'center',
               backgroundColor: isHovered || isPopupOpen ? '#EBF6FD' : 'transparent',
             }}
             onMouseEnter={() => setIsHovered(true)}  // Set hover to true
@@ -265,7 +268,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
             &#8942;
           </span>
         }
-        position={['left top']}
+        position={['bottom right']}
         on={['click']}
         closeOnDocumentClick
         nested
@@ -273,7 +276,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
         onClose={() => setIsPopupOpen(false)} // Set popup open state to false
       >
         <View style={styles.popupContainer}>
-          <Text
+          {/* <Text
             style={[
               {
                 fontSize: 12,
@@ -284,7 +287,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
             ]}
           >
             More Options
-          </Text>
+          </Text> */}
 
           {onClickEdit && (
             <Hoverable>
@@ -304,9 +307,9 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     resizeMode="contain"
                     source={{ uri: SHARED_SVGS.EditPencilIcon }}
                     style={{
-                      height: 16,
-                      width: 16,
-                      marginRight: 10,
+                      height: 20,
+                      width: 20,
+                      marginRight: 16,
                     }}
                   />
                   <Text
@@ -355,9 +358,9 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     uri: item?.isActive === 1 ? SHARED_SVGS.LockNewIcon : SHARED_SVGS.UnLockNewIcon,
                   }}
                   style={{
-                    height: 16,
-                    width: 16,
-                    marginRight: 10,
+                    height: 20,
+                    width: 20,
+                    marginRight: 16,
                   }}
                 />
                 <Text
@@ -435,7 +438,6 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                       backgroundColor: hovered ? '#4481B41F' : 'white',
                       flexDirection: 'row',
                       alignItems: 'center',
-                      marginBottom:'8px'
                     },
                     styles.paddingRow,
                   ]}
@@ -448,9 +450,9 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     resizeMode="contain"
                     source={{ uri: SHARED_SVGS.ShareIcon }}
                     style={{
-                      height: 16,
-                      width: 16,
-                      marginRight: 10,
+                      height: 20,
+                      width: 20,
+                      marginRight: 16,
                     }}
                   />
                   <Text
@@ -488,9 +490,9 @@ export default CustomerListActions;
 
 const styles = StyleSheet.create({
   paddingRow: {
-    paddingLeft: 8,
-    paddingVertical: 6,
-    paddingRight: 12,
+    paddingLeft: 16,
+    paddingVertical: 8,
+    paddingRight: 16,
   },
   popupContainer: {
     shadowColor: colors.black.color,
@@ -501,5 +503,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#C9CCD680',
     borderRadius: 4,
+    paddingTop: 8,
+    paddingBottom: 8,
+    marginTop:'-4px',
   },
 });
