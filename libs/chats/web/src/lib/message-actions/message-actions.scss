@@ -1,3 +1,36 @@
+.message-actions-container {
+  display: none;
+  gap: 4px;
+  align-items: center;
+  position: absolute;
+  padding: 6px 8px 6px 8px;
+  top: -45px;
+  z-index: 10;
+  background-color: white;
+  border-radius: 12px;
+
+  &-reaction {
+    display: flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+
+    :hover {
+      background-color: #d9d9d9;
+    }
+  }
+
+  &-reaction:hover {
+    display: flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    background-color: #d9d9d9;
+  }
+}
+
 .message-actions {
   padding: 8px 0;
   border-radius: 8px;
@@ -10,6 +43,41 @@
   flex-direction: column;
   margin: 0 2px;
 
+  &-separator {
+    width: 1px;
+    height: 20px;
+    background-color: #d9d9d9;
+    border-radius: 4px;
+  }
+
+  &-reaction {
+    display: flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+
+    :hover {
+      width: 32px;
+      height: 32px;
+      background-color: #d9d9d9;
+    }
+  }
+
+  &-actions {
+    display: flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+
+    :hover {
+      width: 32px;
+      height: 32px;
+      background-color: #d9d9d9;
+    }
+  }
+
   .action-item {
     gap: 4px;
     padding: 8px 12px;
@@ -20,4 +88,11 @@
       background: #33a7e833;
     }
   }
+}
+
+.emoji-picker-container {
+  top: 0;
+  right: 0;
+  position: absolute;
+  z-index: 15;
 }
