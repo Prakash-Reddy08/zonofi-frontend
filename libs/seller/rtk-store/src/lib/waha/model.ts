@@ -8,6 +8,7 @@ export interface CreateWahaLinkApiRequest {
   body: { workspaceId: string; provider: string; phoneNumber: string };
   params: {
     sellerWorkspaceId: string;
+    id?:string;
   };
 }
 

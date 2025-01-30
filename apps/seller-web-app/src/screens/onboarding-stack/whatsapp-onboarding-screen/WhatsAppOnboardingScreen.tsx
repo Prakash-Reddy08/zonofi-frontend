@@ -47,7 +47,6 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
 
 export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const {
-    userList,
     phoneNumber,
     setPhoneNumber,
     onFetchQR,
@@ -58,6 +57,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setInputDisabled,
     wahaLinkQRCode,
     setWahaLinkQRCode,
+    getConnectedUsersDataResponse
   } = useWhatsappManager();
 
   const { theme } = useContext(ThemeContext);
@@ -168,7 +168,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         isLinkWhatsappOpen={isLinkWhatsappOpen}
         setIsWabaOpen={setIsWabaDrawerOpen}
         setIsLinkWhatsappOpen={setIsLinkWhatsappOpen}
-        userList={userList}
+        getUserApiResponse={getConnectedUsersDataResponse}
       />
       <WhatsappAddWabaAccountDrawer
         disabled={disabled}
