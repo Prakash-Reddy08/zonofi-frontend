@@ -336,6 +336,10 @@ import SearchCircle from './search_circle.svg';
 import FilterCircle from './filter_circle.svg';
 import WeightInKg from './weight_kg.svg';
 import Box from './box.svg';
+import DriverIcon from './driver_name.svg';
+import VehicleNo from './vehicle_no.svg';
+import TruckIcon from './truck.svg';
+import PhoneDial from './phone_dial.svg';
 
 export const SVGS = {
   DoubleTickBlue: DoubleTickBlue,
@@ -684,4 +688,8 @@ export const SVGS = {
   Vehicle,
   WeightInKg,
   Box,
+  DriverIcon,
+  VehicleNo,
+  TruckIcon,
+  PhoneDial,
 };
