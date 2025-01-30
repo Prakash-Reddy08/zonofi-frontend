@@ -66,6 +66,7 @@ interface ProductsInfoCardProps {
   showRemove?: boolean;
   onRemovePress?: (id: number) => void;
   removeLoader?: boolean;
+  checkMode?: string;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -94,6 +95,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   showRemove,
   onRemovePress,
   removeLoader = false,
+  checkMode = '',
 }) => {
   const selectedIds = useAppSelector(getSelectedIds);
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
@@ -380,13 +382,21 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             <Icon
               type={'material-community'}
               name={
-                isSelected || isLocalSelected
+                checkMode === 'both'
+                  ? isSelected && isLocalSelected
+                    ? 'checkbox-marked'
+                    : 'checkbox-blank-outline'
+                  : isSelected || isLocalSelected
                   ? 'checkbox-marked'
                   : 'checkbox-blank-outline'
               }
               color={
                 isDisabled && isSelected
                   ? colors['lightTheme'].dimGray
+                  : checkMode === 'both'
+                  ? isSelected && isLocalSelected
+                    ? colors['lightTheme'].brandiesBlue
+                    : colors['lightTheme'].ashGray
                   : isSelected || isLocalSelected
                   ? colors['lightTheme'].brandiesBlue
                   : colors['lightTheme'].ashGray

@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   dispatch,
-  getSelectedIds,
   useAppSelector,
   getCurrentChannel,
   updateSelectedIds,
@@ -31,8 +30,8 @@ import {
   CampaignProductsView,
   AddCampaignProductsModal,
   useNewCreateCampaignApi,
+  GradientButton,
 } from '@zonofi/zono-app';
-import { startCase } from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -45,7 +44,6 @@ export const CampaignProductScreen: React.FC<
 
   const addProductModalRef = useRef<BottomSheetModal>(null);
   const channel = useAppSelector(getCurrentChannel);
-  const selectedProductIds = useAppSelector(getSelectedIds);
   const subHeaderText = useGetHeaderText().subHeaderText;
   const workspaceId = useAppSelector(getWorkspaceId);
   const { channelName } = channel || {};
@@ -114,6 +112,7 @@ export const CampaignProductScreen: React.FC<
     resetPageNo();
     addProductModalRef.current?.close();
     fetchCampaignProductApiCall(campaignId);
+    setLocalSelectedProductIds([]);
     dispatch(
       showToast({
         type: ErrorVariants.SUCCESS,
@@ -135,28 +134,44 @@ export const CampaignProductScreen: React.FC<
     );
   };
 
-  const onProductPressFromModal = (id: number) => {
-    setLocalSelectedProductIds((prevSelectedIds) => {
-      if (prevSelectedIds.includes(id)) {
-        return prevSelectedIds.filter((productId) => productId !== id);
-      } else {
-        return [...prevSelectedIds, id];
-      }
-    });
+  const onProductPressFromModal = (id: number | number[]) => {
+    if (Array.isArray(id)) {
+      setLocalSelectedProductIds((prevSelectedIds) => {
+        const newSelectedIds = [...prevSelectedIds];
+        id.forEach((productId) => {
+          if (newSelectedIds.includes(productId)) {
+            newSelectedIds.splice(newSelectedIds.indexOf(productId), 1);
+          } else {
+            newSelectedIds.push(productId);
+          }
+        });
+        return newSelectedIds;
+      });
+    } else {
+      setLocalSelectedProductIds((prevSelectedIds) => {
+        if (prevSelectedIds.includes(id)) {
+          return prevSelectedIds.filter((productId) => productId !== id);
+        } else {
+          return [...prevSelectedIds, id];
+        }
+      });
+    }
   };
 
-  const onRemovePress = (id: number) => {
+  const onRemovePress = (id: number | number[]) => {
+    const productVariantIds = Array.isArray(id) ? id : [id];
+
     removeProductFromCampaign({
       campaignId,
       sellerWorkspaceId: workspaceId,
-      productVariantIds: [id],
+      productVariantIds: productVariantIds,
     })
       .unwrap()
       .then(({ message }) => {
         resetPageNo();
         fetchCampaignProductApiCall(campaignId);
         onProductPressFromModal(id);
-        dispatch(updateSelectedIds(Number(id)));
+        dispatch(updateSelectedIds(id));
         dispatch(
           showToast({
             type: ErrorVariants.SUCCESS,
@@ -205,6 +220,10 @@ export const CampaignProductScreen: React.FC<
             isEdit={isEdit}
             onRemovePress={onRemovePress}
             removeLoader={removeProductFromCampaignResponse.isLoading}
+            screen={'product'}
+            onProductItemPress={(id) => onProductPressFromModal(id)}
+            checkMode={'both'}
+            selectedProductIds={localSelectedProductIds}
           />
         ) : (
           <View style={[globalStyles.mT14, globalStyles.mH16]}>
@@ -262,24 +281,45 @@ export const CampaignProductScreen: React.FC<
           </View>
         )}
       </View>
-      {selectedProductIds?.length > 0 && (
+
+      {localSelectedProductIds?.length > 0 ? (
         <View style={[globalStyles.pB16]}>
           <NextActionButton
-            rightActionText={Strings.CONTINUE}
-            leftText={`${getMetricValue(selectedProductIds?.length)} ${
-              selectedProductIds?.length > 1
+            rightActionText={Strings.DELETE}
+            leftText={`${getMetricValue(localSelectedProductIds?.length)} ${
+              localSelectedProductIds?.length > 1
                 ? 'Products Selected'
                 : 'Product Selected'
             }`}
-            onNextActionPress={onContinuePress}
-            showLoader={false}
+            onNextActionPress={() => onRemovePress(localSelectedProductIds)}
+            showLoader={removeProductFromCampaignResponse.isLoading}
+          />
+        </View>
+      ) : (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft16,
+            globalStyles.posRight16,
+            globalStyles.posBottom12,
+          ]}
+        >
+          <GradientButton
+            onPress={onContinuePress}
+            text={Strings.NEXT}
+            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+            disabled={false}
+            isLoading={false}
           />
         </View>
       )}
 
       <AddCampaignProductsModal
         ref={addProductModalRef}
-        closeModal={() => addProductModalRef?.current?.close()}
+        closeModal={() => {
+          setLocalSelectedProductIds([]);
+          addProductModalRef?.current?.close();
+        }}
         onAddCampaignProuducts={(ids) => onAddCampaignProductPress(ids)}
         showLoader={addProductLoading}
         selectedProductIds={localSelectedProductIds}

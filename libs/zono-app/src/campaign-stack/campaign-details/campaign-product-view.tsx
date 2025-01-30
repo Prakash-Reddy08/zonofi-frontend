@@ -28,6 +28,10 @@ interface CampaignProductsViewProps {
   isEdit?: boolean;
   onRemovePress?: (id: number) => void;
   removeLoader?: boolean;
+  screen?: string;
+  onProductItemPress?: (item: number) => void;
+  checkMode?: string;
+  selectedProductIds: number[];
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
@@ -41,7 +45,11 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   needSearchIcon = true,
   isEdit = false,
   onRemovePress,
-  removeLoader
+  removeLoader,
+  screen = '',
+  onProductItemPress,
+  checkMode = '',
+  selectedProductIds,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [showSearch, setShowSearch] = useState<boolean>(false);
@@ -99,6 +107,10 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
                   showRemove={isEdit}
                   onRemovePress={onRemovePress}
                   removeLoader={removeLoader}
+                  screen={screen}
+                  onProductItemPress={onProductItemPress}
+                  checkMode={checkMode}
+                  localSelectedIds={selectedProductIds}
                 />
               );
             }}
