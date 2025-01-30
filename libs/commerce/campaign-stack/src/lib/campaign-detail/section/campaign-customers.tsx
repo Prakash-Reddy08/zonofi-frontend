@@ -134,7 +134,8 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           downloadCampaignCustomer()
         }}
         style={{
-          ...globalStyles.mL10
+          ...globalStyles.mR10,
+          ...globalStyles.mL2
         }}
       >
         <CustomSvg
