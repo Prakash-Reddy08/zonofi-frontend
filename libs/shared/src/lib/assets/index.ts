@@ -330,6 +330,7 @@ import FileUpload from './svgs/file-upload.svg';
 import tagBlackIcon from './svgs/tagBlack.svg';
 import wabaIcon from './svgs/waba.svg';
 import leftDown from './svgs/left_down.svg';
+import tagWhiteIcon from './svgs/tagWhite.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -661,4 +662,5 @@ export const SHARED_SVGS = {
   TagBlackIcon: tagBlackIcon,
   WabaIcon: wabaIcon,
   LeftDown: leftDown,
+  TagWhiteIcon: tagWhiteIcon,
 };
