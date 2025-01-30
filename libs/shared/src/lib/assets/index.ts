@@ -167,6 +167,7 @@ import { ReactComponent as UpIconComponent } from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
 import TrendingUp from './svgs/trending-up.svg';
 import DownLoad from './svgs/download.svg';
+import { ReactComponent as DownloadComponent } from './svgs/download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
@@ -354,6 +355,7 @@ export const SHARED_SVGS = {
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
   DocumentColor,
+  DownloadComponent,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   CampaignIcon: CampaignIcon,
