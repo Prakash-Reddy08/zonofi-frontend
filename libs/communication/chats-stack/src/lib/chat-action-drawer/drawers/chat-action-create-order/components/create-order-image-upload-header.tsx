@@ -19,15 +19,27 @@ export const CreateOrderImageUploadHeader: React.FC<CreateOrderImageUploadHeader
   return (
     <div className='create-order-image'>
       <div className='create-order-image-left'>
-        <img src={SHARED_PNGS.ImageUpload} alt="" onClick={onImageUploadSearch} />
-        <div className='create-order-image-left-text'>
-          <span className='create-order-image-left-text-heading primary-font-semibold'>
-            {(fileDetails && fileDetails?.name.length>0) ? fileDetails?.name : "Choose a file or image"}
-          </span>
-          <span className='create-order-image-left-text-subheading primary-font-regular'>
-            {(fileDetails && fileDetails?.name.length>0)? `${fileDetails?.size} • ${fileDetails?.type}`:'Supported formates JPEG, PNG, PDF, Xls, CSV. File size up to 5MB'}
-          </span>
-        </div>
+        <img src={isFileError ? SHARED_PNGS.InvalidFile : SHARED_PNGS.ImageUpload} alt="" onClick={!isFileError ? onImageUploadSearch : () => { }} />
+        {isFileError
+          ?
+          <div className='create-order-image-left-text'>
+            <span className='create-order-image-left-text-heading-error primary-font-semibold'>
+              Invalid file format or file size Exceeded
+            </span>
+            <span className='create-order-image-left-text-subheading primary-font-regular'>
+              Upload only PNG, JPEG, PDF or CSV file of max 5MB size&nbsp; <span onClick={onImageUploadSearch} className='create-order-image-left-text-subheading-link primary-font-semibold'>Re-upload</span>
+            </span>
+          </div>
+          :
+          <div className='create-order-image-left-text'>
+            <span className='create-order-image-left-text-heading primary-font-semibold'>
+              {(fileDetails && fileDetails?.name.length > 0) ? fileDetails?.name : "Choose a file or image"}
+            </span>
+            <span className='create-order-image-left-text-subheading primary-font-regular'>
+              {(fileDetails && fileDetails?.name.length > 0) ? `${fileDetails?.size} • ${fileDetails?.type}` : 'Supported formates JPEG, PNG, PDF, Xls, CSV. File size up to 5MB'}
+            </span>
+          </div>
+        }
       </div>
       <div className='create-order-image-right'>
         <span className='create-order-image-right-shortcut primary-font-regular'><b>Esc</b> to close</span>

@@ -326,6 +326,7 @@ import CheckedCheckboxNew from './svgs/checked-checkbox-new.svg';
 import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import ImageUpload from './pngs/image-upload.png';
+import InvalidFile from './pngs/invalid-file.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
 
@@ -335,6 +336,7 @@ export const SHARED_PNGS = {
   CampaignIcon: Campaign,
   ThreadsNoView: ThreadsNoView,
   ImageUpload: ImageUpload,
+  InvalidFile: InvalidFile,
 };
 
 export const SHARED_SVGS = {

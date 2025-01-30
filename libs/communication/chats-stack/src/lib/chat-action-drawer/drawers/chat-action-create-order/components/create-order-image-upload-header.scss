@@ -28,6 +28,10 @@
         color: #32A7E8;
         font-size: 14px;
         line-height: 20px;
+
+        &-error {
+          color: #DD360C;
+        }
       }
 
       &-subheading{
@@ -35,6 +39,11 @@
         color: #8C8C8C;
         font-size: 12px;
         line-height: 16px;
+
+        &-link {
+          color: #32A7E8;
+          cursor: pointer;
+        }
       }
     }
   }
