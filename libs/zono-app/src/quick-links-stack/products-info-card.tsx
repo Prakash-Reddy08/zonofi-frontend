@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   ComOrderDataLine,
@@ -10,6 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { camelCase, cloneDeep, startCase } from 'lodash';
 import {
+  ActivityIndicator,
   Image,
   ImageSourcePropType,
   StyleSheet,
@@ -64,6 +65,7 @@ interface ProductsInfoCardProps {
   localSelectedIds?: number[];
   showRemove?: boolean;
   onRemovePress?: (id: number) => void;
+  removeLoader?: boolean;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -91,6 +93,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   localSelectedIds = [],
   showRemove,
   onRemovePress,
+  removeLoader = false,
 }) => {
   const selectedIds = useAppSelector(getSelectedIds);
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
@@ -102,6 +105,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
       cloneDeep(item?.assets)?.sort((a, b) => a?.sequenceNo - b?.sequenceNo),
     [item?.assets]
   );
+  const [removeProductId, setRemoveProductsId] = useState<number>();
 
   const [imgUrl, setImgUrl] = React.useState<ImageSourcePropType>(
     sortedAssets?.[0]?.redirectUrl
@@ -312,18 +316,26 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   onRemapProduct={onRemapProduct}
                 />
               )}
-              {showRemove && (
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  style={[globalStyles.mR10]}
-                  hitSlop={globalStyles.hitSlopStyle}
-                  onPress={() =>
-                    onRemovePress?.(Number(item?.productVariantId))
-                  }
-                >
-                  <SVGS.Delete width={20} height={20} />
-                </TouchableOpacity>
-              )}
+              {showRemove &&
+                (removeLoader && item?.id === removeProductId ? (
+                  <ActivityIndicator
+                    size={'small'}
+                    color={colors['lightTheme'].red70Opacity}
+                    style={[globalStyles.mR10]}
+                  />
+                ) : (
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    style={[globalStyles.mR10]}
+                    hitSlop={globalStyles.hitSlopStyle}
+                    onPress={() => {
+                      setRemoveProductsId(Number(item?.productVariantId));
+                      onRemovePress?.(Number(item?.productVariantId));
+                    }}
+                  >
+                    <SVGS.Delete width={20} height={20} />
+                  </TouchableOpacity>
+                ))}
             </View>
           )
         }

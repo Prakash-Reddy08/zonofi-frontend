@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   dispatch,
@@ -8,6 +8,8 @@ import {
   updateSelectedIds,
   showToast,
   ErrorVariants,
+  useRemoveProductFromCampaignMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -45,6 +47,7 @@ export const CampaignProductScreen: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const selectedProductIds = useAppSelector(getSelectedIds);
   const subHeaderText = useGetHeaderText().subHeaderText;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const { channelName } = channel || {};
   const { createCampaignViaTemplate, isLoading: addProductLoading } =
     useNewCreateCampaignApi();
@@ -59,6 +62,9 @@ export const CampaignProductScreen: React.FC<
     fetchCampaignProductApiCall,
     resetPageNo,
   } = useCampaignProduct(campaignId, 1);
+
+  const [removeProductFromCampaign, removeProductFromCampaignResponse] =
+    useRemoveProductFromCampaignMutation();
 
   const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
 
@@ -126,7 +132,33 @@ export const CampaignProductScreen: React.FC<
     );
   };
 
-  const onRemovePress = (id: number) => {};
+  const onRemovePress = (id: number) => {
+    removeProductFromCampaign({
+      campaignId,
+      sellerWorkspaceId: workspaceId,
+      productVariantIds: [id],
+    });
+  };
+
+  useEffect(() => {
+    if (
+      removeProductFromCampaignResponse.isSuccess &&
+      removeProductFromCampaignResponse.data?.message
+    ) {
+      resetPageNo();
+      fetchCampaignProductApiCall(campaignId);
+      dispatch(
+        showToast({
+          type: ErrorVariants.SUCCESS,
+          message: removeProductFromCampaignResponse.data?.message,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } else if (removeProductFromCampaignResponse.isError) {
+      onError();
+    }
+  }, [removeProductFromCampaignResponse]);
 
   return (
     <View
@@ -161,6 +193,7 @@ export const CampaignProductScreen: React.FC<
             onAddPress={onAddPress}
             isEdit={isEdit}
             onRemovePress={onRemovePress}
+            removeLoader={removeProductFromCampaignResponse.isLoading}
           />
         ) : (
           <View style={[globalStyles.mT14, globalStyles.mH16]}>
