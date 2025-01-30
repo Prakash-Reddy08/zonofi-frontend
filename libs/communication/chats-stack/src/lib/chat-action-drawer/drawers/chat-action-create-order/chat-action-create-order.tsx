@@ -63,10 +63,7 @@ export const ChatActionCreateOrder: React.FC = () => {
           onClose={onCloseDrawer}
         />
       ) : (
-        <div
-          className="chat-action-create-order"
-          style={{ background: '#ECF0F4' }}
-        >
+        <div className="chat-action-create-order">
           <ChatActionCreateOrderHeader
             tabs={tabs}
             tab={tab}

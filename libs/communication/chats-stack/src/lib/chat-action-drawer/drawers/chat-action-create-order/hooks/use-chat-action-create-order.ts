@@ -28,7 +28,12 @@ export interface FormattedProduct {
   offer: null;
   discount: null;
 }
-
+interface CheckoutScreenData {
+  showScreen: boolean;
+  orderId: string;
+  channelName: string;
+  productsQuantity: string;
+}
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerId = useAppSelector(getChatActionDrawer)?.channelId;
@@ -58,17 +63,13 @@ export const useChatActionCreateOrder = () => {
     useUpdateActiveOrderItemMutation();
   const [parseFileAPI, parseFileAPIResponse] =
     useParseImageToProductsMutation();
-  const [checkoutScreenData, setCheckoutScreenData] = useState<{
-    showScreen: boolean;
-    orderId: string;
-    channelName: string;
-    productsQuantity: string;
-  }>({
-    showScreen: false,
-    orderId: '',
-    channelName: '',
-    productsQuantity: '',
-  });
+  const [checkoutScreenData, setCheckoutScreenData] =
+    useState<CheckoutScreenData>({
+      showScreen: false,
+      orderId: '',
+      channelName: '',
+      productsQuantity: '',
+    });
 
   const [tab, setTab] = React.useState(0);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
