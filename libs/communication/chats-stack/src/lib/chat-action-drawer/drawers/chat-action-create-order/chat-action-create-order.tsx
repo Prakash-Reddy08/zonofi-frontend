@@ -40,6 +40,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     productsInCart,
     cartAPIResponse,
     onDelete,
+    onReplace,
     onChangeQuantity,
     editOrderResponse,
     handleAddToCart,
@@ -81,6 +82,7 @@ export const ChatActionCreateOrder: React.FC = () => {
               productsInCart={productsInCart}
               cartAPIResponse={cartAPIResponse}
               onDelete={onDelete}
+              onReplace={onReplace}
               onChangeQuantity={onChangeQuantity}
               editOrderResponse={editOrderResponse}
               footerRef={footerRef}
