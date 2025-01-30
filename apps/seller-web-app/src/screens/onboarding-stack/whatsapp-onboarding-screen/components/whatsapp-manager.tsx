@@ -13,6 +13,7 @@ import {
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
 import { Spinner } from '@zonofi/commerce-common';
+import { GetConnectedUsersApiResponse } from '@zonofi/seller-rtk-store';
 
 export interface UsageData {
   marketingCentralBalance: number;
@@ -45,7 +46,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   isLinkWhatsappOpen,
   setIsWabaOpen,
   setIsLinkWhatsappOpen,
-  userList,
+  getUserApiResponse,
   isLinkWahaLoading,
 }) => {
   const usageData: UsageData = {
@@ -188,16 +189,18 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             </TableHead>
             <TableBody>
               {!isLinkWahaLoading ? (
-                userList?.map((user) => {
-                  return (
-                    <TableRow>
-                      <TableCell>{user?.accountName}</TableCell>
-                      <TableCell>{user?.mobileNumber}</TableCell>
-                      <TableCell>{user?.status}</TableCell>
-                      <TableCell></TableCell>
-                    </TableRow>
-                  );
-                })
+                getUserApiResponse?.data?.map(
+                  (user: GetConnectedUsersApiResponse) => {
+                    return (
+                      <TableRow>
+                        <TableCell>{user?.displayName}</TableCell>
+                        <TableCell>{user?.whatsappPhoneNo.slice(2)}</TableCell>
+                        <TableCell>{user?.status}</TableCell>
+                        <TableCell></TableCell>
+                      </TableRow>
+                    );
+                  }
+                )
               ) : (
                 <Box className="empty-state">
                   <Spinner color="#32a7e8" size="medium" />

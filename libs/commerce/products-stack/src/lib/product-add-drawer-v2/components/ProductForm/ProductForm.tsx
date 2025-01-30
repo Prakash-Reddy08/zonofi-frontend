@@ -270,7 +270,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     handleInputChange('ptr', e.target.value),
                   type: 'number',
                 }}
-                required={true}
+                required={false}
                 startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}

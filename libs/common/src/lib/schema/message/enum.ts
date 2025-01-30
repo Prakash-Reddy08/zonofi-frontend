@@ -21,6 +21,8 @@ export enum MessageType {
   DISPATCH = 'dispatch',
   TYPEBOT = 'typeBot',
   DISPACH_NOTE = 'dispachNote',
+  ORDER_RECEIPT = 'orderReceipt',
+  PAYMENT_RECEIPT = 'paymentReceipt',
 }
 
 export const ImageFileExtentions = [
@@ -98,3 +100,11 @@ export type MessageActionType =
   | 'accept_payment'
   | 'reject_payment'
   | 'create_customer';
+
+export enum MediaType {
+  AUDIO = 'audio',
+  DOCUMENT = 'document',
+  IMAGE = 'image',
+  STICKER = 'sticker',
+  VIDEO = 'video',
+}
