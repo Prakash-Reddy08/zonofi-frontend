@@ -107,6 +107,9 @@ export const ChatActionViewCampaignDrawer: React.FC<{
   };
 
   const actionToastData = useAppSelector(getActionToastData);
+  function refreshCustomerScreen(): void {
+    setSegmentDrawerType(null);
+  }
 
   const drawerComponent = (mainComponent: any) => {
     return (
@@ -131,6 +134,11 @@ export const ChatActionViewCampaignDrawer: React.FC<{
     setSelectedCustomersId(result);
     setSegmentDrawerType('assign');
   };
+
+  const selectedCustomers =
+    selectedCustomersId.length > 0
+      ? selectedCustomersId
+      : customersData?.activeItem;
 
   const mainComponent = (
     <main className="view-campaign-container">
@@ -422,12 +430,17 @@ export const ChatActionViewCampaignDrawer: React.FC<{
             <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
           }
         />
-        {segmentDrawerType !== null && (
+
+        {(customersData?.segmentType || segmentDrawerType) && (
           <CustomerSegmentDrawer
-            isOpen={segmentDrawerType !== null}
-            onClose={() => setSegmentDrawerType(null)}
-            type={segmentDrawerType}
-            selectedCustomers={selectedCustomersId}
+            isOpen={customersData?.segmentType || segmentDrawerType !== null}
+            onClose={() => {
+              console.log('onClick Event');
+              customersData?.setSegmentType(false);
+              setSegmentDrawerType(null);
+            }}
+            type="assign"
+            selectedCustomers={selectedCustomers}
             refreshCustomerScreen={refreshCustomerScreen}
           />
         )}
@@ -455,6 +468,3 @@ export const ChatActionViewCampaignDrawer: React.FC<{
   }
   return drawerComponent(mainComponent);
 };
-function refreshCustomerScreen(): void {
-  throw new Error('Function not implemented.');
-}

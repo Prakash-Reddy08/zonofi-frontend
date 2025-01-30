@@ -48,7 +48,7 @@ export type PriceListColumnKey =
   | 'customer';
 
 export type PriceProductListColumnKey =
-  | 'sNo'
+  // | 'sNo'
   | 'skuCode'
   | 'productTitle'
   | 'status'
@@ -61,16 +61,14 @@ export type PriceProductListColumnKey =
   | 'marginPriceInput'
   | 'sellingPriceInput';
 
-  export type PriceProductList2ColumnKey =
-  | 'sNo'
+export type PriceProductList2ColumnKey =
+  // | 'sNo'
   | 'skuCode'
   | 'productTitle'
   | 'status'
   | 'categories'
   | 'sellingPrice'
-  | 'marginPrice'
-
-  
+  | 'marginPrice';
 
 export type ZoeyPendingInvoiceColumnKey =
   | 'invoice'
@@ -494,7 +492,8 @@ export type WorkspaceColumnKey =
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
-  | 'slNumber'
+| 'checkBox'  
+| 'slNumber'
   | 'customerSelection'
   | 'customerName'
   // | 'status'
@@ -779,7 +778,8 @@ export type CustomerPaymentsColumnKey =
   | 'paymentId'
   | 'typeOfPayment'
   | 'amount'
-  | 'status';
+  | 'status'
+  | 'docType';
 
 export type SchedulerColumnKey =
   | 'scheduleName'
@@ -1128,7 +1128,8 @@ export type CustomerInvoiceColumnKey =
   | 'paymentId'
   | 'action'
   | 'orderNumber'
-  | 'coNumber';
+  | 'coNumber'
+  | 'docType';
 
 export type PrincipalInvoiceColumnKey =
   | CustomerInvoiceColumnKey
@@ -1268,7 +1269,8 @@ export type TableKey =
   | 'productPerformanceReport'
   | 'invoiceReport'
   | 'salesTeamCheckInReport'
-  | 'paymentReport';
+  | 'paymentReport'
+  | 'principalSellerPayments'
 
 export type BankAccountColumnKey =
   | 'bankName'

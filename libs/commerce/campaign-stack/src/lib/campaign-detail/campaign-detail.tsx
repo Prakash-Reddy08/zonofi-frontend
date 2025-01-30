@@ -134,7 +134,8 @@ export const CampaignDetail = () => {
   }, [selectedTab]);
 
   function refreshCustomerScreen(): void {
-    throw new Error('Function not implemented.');
+    customersData?.setSegmentType(false);
+    setSegmentDrawerType(null);
   }
 
   const selectedCustomers =

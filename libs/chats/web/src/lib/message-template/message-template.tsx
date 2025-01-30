@@ -20,6 +20,8 @@ import { ReplyView } from './reply-view';
 import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
 import { Banner } from './banner';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { MessageTagPopover } from './message-tag-popover';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -46,7 +48,6 @@ const MessageTemplateView = forwardRef(
       bannerData,
     } = useGetMessageData(envelope);
 
-
     const renderedComponents = useRenderComponent(
       template,
       bannerData,
@@ -56,7 +57,7 @@ const MessageTemplateView = forwardRef(
     return (
       <div
         ref={ref}
-        className={`message-template ${variant} ${
+        className={`message-template ${variant} ${envelope?.message?.type} ${
           connectedThread && 'have-reply'
         }`}
         style={{
@@ -155,6 +156,97 @@ const MessageTemplateView = forwardRef(
             </>
           )}
           {msgTime}
+          {variant === 'receiver' && envelope?.message?.type === 'text' && (
+            <>
+              {' '}
+              <div
+                style={{
+                  height: 10,
+                  width: 1,
+                  backgroundColor: theme.text.secondary,
+                  margin: '0 4px',
+                  opacity: 0.5,
+                }}
+              />
+              <WhatssappAccountTag displayName={envelope?.message?.waConfig?.displayName ||  envelope?.message?.waConfig?.whatsappPhoneNo} />
+              {/* <div
+                style={{
+                  height: 10,
+                  width: 1,
+                  backgroundColor: theme.text.secondary,
+                  margin: '0 4px',
+                  opacity: 0.5,
+                }}
+              /> */}
+              {/* <MessageTagNew /> */}
+              <MessageTagPopover
+            trigger={
+              <div
+              style={{
+                borderRadius: 4,
+                backgroundColor: '#EAF8F2',
+                padding: 4,
+                // display: 'flex',
+                alignItems: 'center',
+                marginLeft: 4,
+                cursor: 'pointer',
+                display: 'none'
+              }}
+            >
+
+              <img
+                src={SHARED_SVGS.AddCircleBlueIcon}
+                style={{ width: 10, height: 10 }}
+              />
+            </div>
+            }
+            content={
+              <div style={{ width: 250 }}>
+                <div className="header">
+                  <h3>Tags</h3>
+                  <a href="#" className="remove-all">Remove All</a>
+                </div>
+                <div className="info-box">
+                  Well done! 🎉 Apply tags to quickly find the messages that are important to you.
+                </div>
+                <div className="tag-list">
+                  <div className="tag-item">
+                    <div className="checkbox checked"></div>
+                    <img src={SHARED_SVGS.TagBlackIcon} style={{ width: 16, height: 16 }} className="tag-icon" />
+                    <span className="tag-name">Personal</span>
+                  </div>
+                  <div className="tag-item">
+                    <div className="checkbox"></div>
+                    <img src={SHARED_SVGS.TagBlackIcon} style={{ width: 16, height: 16 }} className="tag-icon" />
+                    <span className="tag-name">Business</span>
+                  </div>
+                  <div className="tag-item">
+                    <div className="checkbox checked"></div>
+                    <img src={SHARED_SVGS.TagBlackIcon} style={{ width: 16, height: 16 }} className="tag-icon" />
+                    <span className="tag-name">Invoice</span>
+                  </div>
+                  <div className="tag-item">
+                    <div className="checkbox"></div>
+                    <img src={SHARED_SVGS.TagBlackIcon} style={{ width: 16, height: 16 }} className="tag-icon" />
+                    <span className="tag-name">Payment</span>
+                  </div>
+                  <div className="tag-item">
+                    <div className="checkbox"></div>
+                    <img src={SHARED_SVGS.TagBlackIcon} style={{ width: 16, height: 16 }} className="tag-icon" />
+                    <span className="tag-name">Dispatch</span>
+                  </div>
+                </div>
+                <div className="footer">
+                  <a href="#">+ Add</a>
+                  <a href="#">Manage</a>
+                </div>
+              </div>
+            }
+            position="bottom"
+          />
+            
+            </>
+          )}
         </span>
         <div className="button-container">
           {buttons?.map(
@@ -250,3 +342,67 @@ const TemplateComponents = (
 });
 
 export const MessageTemplate = React.memo(MessageTemplateView);
+
+const MessageTagNew: React.FC<any> = ({
+  text,
+  backgroundColor,
+  color,
+  icon,
+}) => {
+  const { theme } = React.useContext(ThemeContext);
+  return (
+    <div
+      style={{
+        backgroundColor: '#f5f5f5',
+        color: '#000000',
+        ...theme.fontConfig.semiBold,
+        padding: '2px 4px',
+        gap: 2,
+        borderRadius: 4,
+        display: 'flex',
+        alignItems: 'center',
+      }}
+      className="comms-font-size-mini thread-tag"
+    >
+      <img src={SHARED_SVGS.TagBlackIcon} style={{ width: 10, height: 10 }} />
+      <span> Business</span>
+      <SHARED_SVGS.CloseCross style={{ width: 8, height: 8, marginRight: 4 }} />
+    </div>
+  );
+};
+
+const WhatssappAccountTag: React.FC<any> = ({
+ displayName
+}) => {
+  const { theme } = React.useContext(ThemeContext);
+
+  const capitalizeWords = (str: string) => {
+    return str?.split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  };
+
+  return (
+    <div
+      style={{
+        color: '#595959',
+        ...theme.fontConfig.regular,
+        fontSize: 16,
+        padding: '2px 4px',
+        gap: 2,
+        borderRadius: 4,
+        display: 'flex',
+        alignItems: 'center',
+        maxWidth: 150,
+      }}
+      className="comms-font-size-mini thread-tag"
+    >
+      <img src={SHARED_SVGS.LeftDown} style={{ width: 10, height: 10 }} />
+      <span style={{ 
+        textOverflow: 'ellipsis',
+        overflow: 'hidden',
+        whiteSpace: 'nowrap'
+      }}> {capitalizeWords(displayName)}</span>
+    </div>
+  );
+};

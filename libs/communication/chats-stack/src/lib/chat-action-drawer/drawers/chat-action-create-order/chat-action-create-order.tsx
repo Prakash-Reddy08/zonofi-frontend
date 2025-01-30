@@ -6,6 +6,7 @@ import { ChatActionCreateOrderFooter } from './components/chat-action-create-ord
 import { ChatActionCreateOrderHeader } from './components/chat-action-create-order-header';
 import { useChatActionCreateOrder } from './hooks/use-chat-action-create-order';
 import { ChatActionCreateOrderAllProducts } from './tabs/all-products';
+import { CreateOrderRecommendedProducts } from './tabs/recommended-products';
 
 const getCategoryStyles = (category: string) => {
   switch (category) {
@@ -26,18 +27,10 @@ export const ChatActionCreateOrder: React.FC = () => {
     tabs,
     tab,
     setTab,
-    isSearchBoxVisible,
-    setIsSearchBoxVisible,
-    toggleSearchBox,
     isMicrophonePopupVisible,
     closeMicrophonePopup,
     toggleMicrophonePopup,
-    isDropdownVisible,
-    dropdownRef,
-    handleDropdownToggle,
-    inputRef,
     onCloseDrawer,
-    refreshCart,
     onCheckout,
     isCheckingOut,
     orderSummary,
@@ -51,6 +44,10 @@ export const ChatActionCreateOrder: React.FC = () => {
     handleAddToCart,
     handleRemoveFromCart,
     handleChangeQuantity,
+    addToCartAPIResponse,
+    campaignId,
+    onImageUploadSearch,
+    footerRef,
   } = useChatActionCreateOrder();
 
   return (
@@ -63,31 +60,33 @@ export const ChatActionCreateOrder: React.FC = () => {
           tabs={tabs}
           tab={tab}
           setTab={setTab}
-          isSearchBoxVisible={isSearchBoxVisible}
-          searchQuery={''}
-          handleSearchInputChange={() => {}}
-          setIsSearchBoxVisible={setIsSearchBoxVisible}
-          toggleSearchBox={toggleSearchBox}
-          filteredResults={[]}
           isMicrophonePopupVisible={isMicrophonePopupVisible}
           closeMicrophonePopup={closeMicrophonePopup}
           toggleMicrophonePopup={toggleMicrophonePopup}
-          isDropdownVisible={isDropdownVisible}
-          dropdownRef={dropdownRef}
-          handleDropdownToggle={handleDropdownToggle}
-          inputRef={inputRef}
           onCloseDrawer={onCloseDrawer}
+          onImageUploadSearch={onImageUploadSearch}
         />
         <div className="divider" />
         {tab === 0 ? (
           <CreateOrderWorkbook
-            refreshCart={refreshCart}
             callCartAPI={callCartAPI}
             productsInCart={productsInCart}
             cartAPIResponse={cartAPIResponse}
             onDelete={onDelete}
             onChangeQuantity={onChangeQuantity}
             editOrderResponse={editOrderResponse}
+            footerRef={footerRef}
+          />
+        ) : tab === 1 && campaignId ? (
+          <CreateOrderRecommendedProducts
+            getCategoryStyles={getCategoryStyles}
+            productsInCart={productsInCart}
+            handleAddToCart={handleAddToCart}
+            handleRemoveFromCart={handleRemoveFromCart}
+            handleChangeQuantity={handleChangeQuantity}
+            callCartAPI={callCartAPI}
+            editOrderResponse={editOrderResponse}
+            addToCartAPIResponse={addToCartAPIResponse}
           />
         ) : (
           <ChatActionCreateOrderAllProducts
@@ -96,12 +95,15 @@ export const ChatActionCreateOrder: React.FC = () => {
             handleAddToCart={handleAddToCart}
             handleRemoveFromCart={handleRemoveFromCart}
             handleChangeQuantity={handleChangeQuantity}
+            editOrderResponse={editOrderResponse}
+            addToCartAPIResponse={addToCartAPIResponse}
           />
         )}
         <ChatActionCreateOrderFooter
           onCheckout={onCheckout}
           isCheckingOut={isCheckingOut}
           orderSummary={orderSummary}
+          footerRef={footerRef}
         />
       </div>
     </DrawerWrapper>

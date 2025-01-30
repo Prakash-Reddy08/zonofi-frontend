@@ -135,7 +135,11 @@ import InputInfo from './svgs/InputInfo.svg';
 import InputInfoError from './svgs/InputInfo_error.svg';
 import LockIconNew from './svgs/Lock-Icon.svg';
 import UnLockIconNew from './svgs/Unlock-Icon.svg';
+import LockNewIcon from './svgs/LockIcon_new.svg';
+import UnLockNewIcon from './svgs/UnlockIcon_new.svg';
 import WhatsAppDisableIcon from './svgs/WhatsApp_disabled.svg';
+import InviteIcon from './svgs/Invite.svg';
+import ReInviteIcon from './svgs/Re_Invite.svg';
 
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
@@ -324,7 +328,9 @@ import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
-
+import tagBlackIcon from './svgs/tagBlack.svg';
+import wabaIcon from './svgs/waba.svg';
+import leftDown from './svgs/left_down.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -550,6 +556,10 @@ export const SHARED_SVGS = {
   InputInfoError,
   LockIconNew,
   UnLockIconNew,
+  LockNewIcon,
+  UnLockNewIcon,
+  InviteIcon,
+  ReInviteIcon,
   WhatsAppDisableIcon,
   ArrowRight,
   ArrowLeft,
@@ -650,4 +660,7 @@ export const SHARED_SVGS = {
   FileUpload,
   Right,
   VectorIcon,
+  TagBlackIcon: tagBlackIcon,
+  WabaIcon: wabaIcon,
+  LeftDown: leftDown,
 };

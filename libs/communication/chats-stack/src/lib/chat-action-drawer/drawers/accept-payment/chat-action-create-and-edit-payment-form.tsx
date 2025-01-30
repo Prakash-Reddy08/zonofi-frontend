@@ -375,7 +375,7 @@ You can also edit it manually if needed."
               />{' '}
             </>
           ) : isPaymentEdit ? (
-            <PaymentEditForm 
+            <PaymentEditForm
               paymentDetails={paymentDetails}
               onChange={onChange}
               fieldPaymentModeMapping={fieldPaymentModeMapping}
@@ -399,7 +399,8 @@ You can also edit it manually if needed."
               </div>
               {/* Display fields based on payment mode */}
               {fieldPaymentModeMapping[paymentDetails?.paymentMode]?.map(
-                (field: any) => getContent(field.label, paymentDetails[field.key])
+                (field: any) =>
+                  getContent(field.label, paymentDetails[field.key])
               )}
             </div>
           )}

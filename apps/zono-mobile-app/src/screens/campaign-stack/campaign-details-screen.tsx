@@ -21,7 +21,10 @@ import {
   useCreateCampaign,
 } from '@zonofi/zono-app';
 import {
+  clearMobileAppliedFiltersByScreen,
+  dispatch,
   getUserData,
+  MobileSiftScreen,
   TrackEventType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -36,7 +39,7 @@ export const CampaignDetailsScreen: React.FC<
 
   // Redux Selectors
   const userData = useAppSelector(getUserData);
-  
+
   const { workspaceRoles } = userData || {};
   const isAdmin = workspaceRoles?.[0] === 'adm';
 
@@ -82,12 +85,8 @@ export const CampaignDetailsScreen: React.FC<
   const {
     campaignCustomerData,
     handleCustomerEndReached,
-    customerStatsFilter,
-    setSelectedStatusIds,
-    selectedStatsIds,
     pageNo: customerPageNo,
     config: customerConfig,
-    resetPageNo,
   } = useCampaignCustomer({
     campaignId,
     selectedHeaderOptionId,
@@ -160,6 +159,11 @@ export const CampaignDetailsScreen: React.FC<
     } else {
       navigation.canGoBack() && navigation.goBack();
     }
+    dispatch(
+      clearMobileAppliedFiltersByScreen({
+        screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
+      })
+    );
   };
 
   const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
@@ -203,10 +207,6 @@ export const CampaignDetailsScreen: React.FC<
           totalCustomer={Number(campaignDetails?.data?.customerCount)}
           campaignCustomerData={campaignCustomerData}
           pageNo={customerPageNo}
-          selectedStatsIds={selectedStatsIds}
-          setSelectedStatusIds={setSelectedStatusIds}
-          customerStatsFilter={customerStatsFilter}
-          resetPageNo={resetPageNo}
           handleEndReached={handleCustomerEndReached}
           isLoading={customerConfig?.loading}
           isPaging={customerConfig?.paginatedLoading}

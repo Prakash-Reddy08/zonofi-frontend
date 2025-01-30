@@ -114,6 +114,14 @@ const messagePayloadSchema = (
     inviteId: z.string().optional(),
     conversation: z.object({ id: z.string() }).optional(),
     campaignId: z.string().optional(),
+    waConfigId: z.string().optional(),
+    waConfig: z.object({
+      whatsappPhoneNo: z.string(),
+      wabaId: z.string().nullable(),
+      displayName: z.string(),
+      id: z.string(),
+      provider: z.string()
+    }).optional(),
   });
 
 export const messagePayload = z.union([

@@ -28,6 +28,7 @@ export const PaymentEditForm: React.FC<PaymentEditFormProps> = ({
   onChange,
   fieldPaymentModeMapping
 }) => {
+  console.log('paymentDetails after i upload', paymentDetails);
   return (
     <div>
       <ZoSelect
@@ -74,7 +75,7 @@ export const PaymentEditForm: React.FC<PaymentEditFormProps> = ({
         <ZoInputText
           name="Payment Amount"
           title="Payment Amount"
-          value={paymentDetails?.paymentMode}
+          value={paymentDetails?.paymentAmount}
           inputFieldProps={{
             name: 'Payment Amount',
             value: paymentDetails?.paymentAmount,

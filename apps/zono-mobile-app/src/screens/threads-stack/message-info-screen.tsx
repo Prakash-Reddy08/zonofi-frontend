@@ -117,7 +117,7 @@ export const MessageInfoScreen: React.FC<
       <View
         style={[
           globalStyles.p10,
-          { maxHeight: ACTUAL_HEIGHT * 0.6, alignItems: 'flex-end' },
+          { maxHeight: ACTUAL_HEIGHT * 0.5, alignItems: 'flex-end' },
         ]}
       >
         <ScrollView showsVerticalScrollIndicator={false}>

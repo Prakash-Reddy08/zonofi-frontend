@@ -24,6 +24,7 @@ import {
   useGetChannelDetails,
   usePublishMessage,
   sortThreads,
+  useGetPaginatedThreadsList,
 } from '@zonofi/chats-common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
@@ -40,7 +41,6 @@ import { Strings, ZONOAPPROUTES } from '../../constants';
 import { SharedIntentActionType } from '../../types';
 import { SharedIntentView } from './shared-intent-view';
 import { colors, globalStyles } from '../../styles';
-
 interface SharedIntentModalProps {}
 
 export const SharedIntentModal = forwardRef(
@@ -75,7 +75,7 @@ export const SharedIntentModal = forwardRef(
       dispatch(updateSharedIntent(null));
     };
     const snapPoints = useMemo(
-      () => [selectedTab == 0 ? (isDistributor ? '44' : '62%') : '90%'],
+      () => [selectedTab === 0 ? (isDistributor ? '44' : '62%') : '90%'],
       [selectedTab, isDistributor]
     );
 
@@ -346,15 +346,24 @@ export const SharedIntentModal = forwardRef(
         setSelectedIds([id]);
       }
     };
+    const { fetchChannelMetadata, hasNextPage } =
+      useGetPaginatedThreadsList('customerthread');
+
+    const onEndReached = () => {
+      if (hasNextPage) {
+        fetchChannelMetadata();
+      }
+    };
+
     const renderContent = () => {
       if (!!searchTerm && list[0]?.data?.length === 0) {
         return <SearchEmptyView />;
       }
-
       return (
         <ThreadMemberList
           selectedIds={selectedIds}
           onItemPress={onItemPress}
+          onListEnd={onEndReached}
           showSpace={list.length - 1}
           list={list}
           listBackgroundColor={colors['lightTheme'].white}

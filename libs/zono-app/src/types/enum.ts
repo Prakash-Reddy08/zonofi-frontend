@@ -341,3 +341,8 @@ export enum SearchType {
   IMAGE = 'image',
   AUDIO = 'audio',
 }
+
+export enum UploadActionType {
+  INVOICE = 'Invoice',
+  DISPATCH = 'Dispatch',
+}

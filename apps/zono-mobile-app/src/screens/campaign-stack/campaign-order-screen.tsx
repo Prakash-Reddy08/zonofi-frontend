@@ -1,14 +1,11 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list/src';
-import { getFormattedAmount } from '@zonofi/common';
 import {
-  getActivePoOrderFiles,
   getCurrentChannel,
   getWorkspaceId,
   ProductVariants,
   useAppSelector,
   useGetCampaignProductsMutation,
-  useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -25,13 +22,14 @@ import {
   SVGS,
   Text,
   TopHeader,
+  useGetCartData,
   useGetProductsList,
   usePagination,
   ViewCart,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { camelCase, isEmpty, startCase } from 'lodash';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -41,17 +39,15 @@ export const CampaignOrderScreen: React.FC<
   // Destructuring route params
   const { id: campaignId } = route?.params || {};
   // Ref
-  const productSearchModalRef = React.useRef(null);
+  const productSearchModalRef = React.useRef<BottomSheetModal>(null);
   const productSearchWithImageModalRef = React.useRef<BottomSheetModal>(null);
 
   // Rtk Query
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
-  const [fetchCart] = useLazyGetCartQuery();
   // Redux state
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
-  const cartData = useAppSelector(getActivePoOrderFiles);
   // Local State
   const [productList, setProductList] = React.useState<ProductVariants[]>([]);
   const [tabList, setTabList] = React.useState([
@@ -73,26 +69,6 @@ export const CampaignOrderScreen: React.FC<
   const bottomInsets = useSafeAreaInsets().bottom;
 
   // data manipulation
-  const totalSkuCounts = cartData?.reduce(
-    (curSku, poFile) => curSku + (poFile.skuCount || 0),
-    0
-  );
-  const totalOrderValue = cartData?.reduce(
-    (totalTax, currentPO) => totalTax + Number(currentPO?.totalWithTax ?? 0),
-    0
-  );
-  const cartSchemeSavings = React.useMemo(() => {
-    let tempSchemeSavings = 0;
-    cartData
-      ?.flatMap((data) => data.lines)
-      .map(
-        (i) =>
-          (tempSchemeSavings +=
-            Number(i?.linePrice || 0) - Number(i?.discountedLinePrice || 0))
-      );
-    return tempSchemeSavings;
-  }, [cartData]);
-
   const subHeaderText = React.useMemo(
     () =>
       `for ${
@@ -189,17 +165,15 @@ export const CampaignOrderScreen: React.FC<
       });
     }
   }, [pageNo, campaignId, selectedTabId]);
-  // fetch cart info
-  React.useEffect(() => {
-    fetchCart({
-      workspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
-      params: {
-        sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
-        customerId: currentChannel?.customerId || '',
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
+
+  const { getCart, totalOrderValue, schemeSavings, totalSkuCounts } =
+    useGetCartData({
+      sellerWorkspaceId: currentChannel?.sellerWorkspaceId || workspaceId,
+      customerId: currentChannel?.customerId || '',
     });
+
+  useEffect(() => {
+    getCart();
   }, []);
 
   return (
@@ -272,15 +246,12 @@ export const CampaignOrderScreen: React.FC<
       {!!totalSkuCounts && (
         <ViewCart
           totalSkuCounts={totalSkuCounts}
-          totalOrderValue={totalOrderValue.toFixed(2)}
-          schemeSavings={getFormattedAmount(cartSchemeSavings) ?? '0'}
+          totalOrderValue={totalOrderValue}
+          schemeSavings={schemeSavings}
           onPress={navigateToCart}
           disabled={totalSkuCounts === 0}
           buttonText={Strings.VIEW_CART}
-          gradientColors={Object.values(
-            colors['lightTheme'].shadowGreenGradient
-          )}
-          topGradientStyles={{ position: 'relative' }}
+          topGradientStyles={globalStyles.posRelative}
           gradientStyles={[{ bottom: 4 + bottomInsets }]}
         />
       )}
