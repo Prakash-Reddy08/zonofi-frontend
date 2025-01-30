@@ -97,3 +97,11 @@ export type MessageActionType =
   | 'accept_payment'
   | 'reject_payment'
   | 'create_customer';
+
+export enum MediaType {
+  AUDIO = 'audio',
+  DOCUMENT = 'document',
+  IMAGE = 'image',
+  STICKER = 'sticker',
+  VIDEO = 'video',
+}
