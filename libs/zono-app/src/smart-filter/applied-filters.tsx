@@ -109,6 +109,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
     if (sectionFilter) {
       for (const itemKey in sectionFilter) {
         const filterKey = itemKey as SectionFilterKeys;
+        if (hideFilters?.includes(filterKey)) continue;
         const item = sectionFilter[filterKey];
         if (item?.length) {
           filterItems.push({
@@ -126,6 +127,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
     if (treeFilter) {
       for (const itemKey in treeFilter) {
         const filterKey = itemKey as TreeFilterKeys;
+        if (hideFilters?.includes(filterKey)) continue;
         const item = treeFilter[filterKey];
         if (item?.length) {
           filterItems.push({

@@ -1,4 +1,4 @@
-import { Asset, LineDiscount } from '@zonofi/seller-rtk-store';
+import { Asset, LineDiscount, OrderDiscount } from '@zonofi/seller-rtk-store';
 
 export interface OrderData {
   skuCount: string;
@@ -19,6 +19,7 @@ export interface OrderData {
   notifyToBuyer: boolean;
   cfaId?: string;
   userType?: string;
+  orderDiscount?: OrderDiscount;
 }
 
 export interface OrderDataLine {

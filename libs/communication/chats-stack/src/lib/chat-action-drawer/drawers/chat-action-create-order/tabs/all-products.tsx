@@ -4,9 +4,13 @@ import { useAllProducts } from '../hooks/use-all-products';
 import { getFormattedAmount } from '@zonofi/common';
 import { ProductImage, TableSkeleton } from '@zonofi/shared';
 import { SelectedProduct } from '../hooks/interface';
-import { POLineData, useEditOrderMutation } from '@zonofi/seller-rtk-store';
+import {
+  POLineData,
+  SchemeTypes,
+  useEditOrderMutation,
+} from '@zonofi/seller-rtk-store';
 import { AddToCartBtn } from '../components/add-to-cart-btn';
-import { Chips, ChipsListItem } from '@zonofi/seller-components';
+import { Chips, ChipsListItem, SVGS } from '@zonofi/seller-components';
 
 interface ChatActionCreateOrderAllProductsProps {
   getCategoryStyles: any;
@@ -110,7 +114,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                       };
                     }) || [];
                   return (
-                    <tr key={product?.id} tabIndex={0} className="product-row">
+                    <tr key={product?.id} className="product-row">
                       <td>
                         <div className="product-info">
                           <ProductImage
@@ -128,7 +132,36 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                               </div>
                             )}
                             <div className="product-promotion primary-font-regular">
-                              Buy 1 Get 1 Free
+                              {productVariant?.promotions &&
+                                productVariant?.promotions?.length !== 0 &&
+                                productVariant.promotions.map((item) => (
+                                  <div
+                                    className={`product-promotion-item ${
+                                      SchemeTypes.BUYXGETY ===
+                                      item?.promotionType
+                                        ? 'buy-x-get-y'
+                                        : 'buy-x-get-discount'
+                                    }`}
+                                  >
+                                    <img
+                                      src={
+                                        SchemeTypes.BUYXGETY ===
+                                        item?.promotionType
+                                          ? SVGS.FreeOfferSVG
+                                          : SVGS.DiscountOfferSVG
+                                      }
+                                      width="20"
+                                      height="20"
+                                      alt="discount"
+                                    />
+                                    <span className="product-promotion-item-text primary-font-regular">
+                                      {item?.promotionType ===
+                                      SchemeTypes.BUYXGETY
+                                        ? `Buy ${item?.minQtyASC}, get ${item?.freeQtyASC} free`
+                                        : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`}
+                                    </span>
+                                  </div>
+                                ))}
                             </div>
                           </div>
                         </div>

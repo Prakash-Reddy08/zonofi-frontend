@@ -469,6 +469,21 @@
       }
       .product-promotion {
         font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        &-item {
+          display: flex;
+          align-items: center;
+          gap: 3.6px;
+          font-size: 12px;
+          &.buy-x-get-y {
+            color: rgba(140, 60, 255, 1);
+          }
+          &.buy-x-get-discount {
+            color: rgba(221, 54, 12, 1);
+          }
+        }
       }
     }
   }
@@ -534,7 +549,7 @@
   }
 }
 .product-row {
-  &:focus {
+  &:focus-within {
     background-color: #eaf8f2;
     border: 2px solid rgba(42, 187, 127, 1);
     border-left: none;

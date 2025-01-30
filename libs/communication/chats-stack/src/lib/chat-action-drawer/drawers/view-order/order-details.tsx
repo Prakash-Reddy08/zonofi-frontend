@@ -574,6 +574,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
             schemeSavings: data?.discount,
             status: data?.status,
           }}
+          orderDiscountData={data?.orderDiscount}
           skuCount={Number(data?.skuCount || 0)}
           customerId={customerId}
           orderId={orderId}

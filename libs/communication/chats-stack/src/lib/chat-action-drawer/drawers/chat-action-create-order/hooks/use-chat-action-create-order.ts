@@ -1,4 +1,3 @@
-import {} from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getWorkspaceId,
@@ -13,9 +12,13 @@ import {
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
-import { getCurrentChannel } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentChannel,
+  useParseImageToProductsMutation,
+} from '@zonofi/seller-rtk-store';
 import { useCart } from '@zonofi/seller-utilities';
 import { SelectedProduct } from './interface';
+import { getDocumentAsync } from '@zonofi/shared';
 
 export interface FormattedProduct {
   id: string;
@@ -30,10 +33,7 @@ export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerId = useAppSelector(getChatActionDrawer)?.channelId;
 
-  const inputRef = useRef<HTMLInputElement>(null);
   // Close dropdown if clicked outside
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const orderSummary = useAppSelector(getCartSummary);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -42,6 +42,7 @@ export const useChatActionCreateOrder = () => {
   const {
     callCartAPI,
     productsInCart,
+    cartSummaryAPIResponse,
     cartAPIResponse,
     onDelete,
     onChangeQuantity,
@@ -56,18 +57,15 @@ export const useChatActionCreateOrder = () => {
     useCheckoutOrdersMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
+  const [parseFileAPI, parseFileAPIResponse] =
+    useParseImageToProductsMutation();
 
   const [tab, setTab] = React.useState(0);
-  const [isSearchBoxVisible, setIsSearchBoxVisible] = useState(false);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
-  const [isDropdownVisible, setIsDropdownVisible] = useState(false);
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
-  };
-  const toggleSearchBox = () => {
-    setIsSearchBoxVisible(!isSearchBoxVisible);
   };
   const toggleMicrophonePopup = () => {
     setIsMicrophonePopupVisible(!isMicrophonePopupVisible);
@@ -76,28 +74,27 @@ export const useChatActionCreateOrder = () => {
     setIsMicrophonePopupVisible(false);
   };
 
-  // dropdown
-  const handleDropdownToggle = () => {
-    setIsDropdownVisible(!isDropdownVisible);
-  };
-
-  const closeDropdown = () => {
-    setIsDropdownVisible(false);
-  };
-
   const tabs = useMemo(() => {
     if (campaignId) {
       return [
-        { tabName: '', tabIcon: COMMS_SVGS.OrderNotepad },
+        {
+          tabName: '',
+          tabIcon: COMMS_SVGS.OrderNotepad,
+          tabInfo: cartSummaryAPIResponse?.data?.totalSKUCount || '',
+        },
         { tabName: 'Campaign', tabIcon: '' },
         { tabName: 'All Products', tabIcon: '' },
       ];
     }
     return [
-      { tabName: '', tabIcon: COMMS_SVGS.OrderNotepad },
+      {
+        tabName: '',
+        tabIcon: COMMS_SVGS.OrderNotepad,
+        tabInfo: cartSummaryAPIResponse?.data?.totalSKUCount || '',
+      },
       { tabName: 'All Products', tabIcon: '' },
     ];
-  }, [campaignId]);
+  }, [campaignId, cartSummaryAPIResponse]);
 
   const onCheckout = () => {
     getCartAPI({
@@ -119,6 +116,7 @@ export const useChatActionCreateOrder = () => {
             poFileIds: poFileIds,
           });
         }
+        onCloseDrawer();
       });
   };
 
@@ -167,49 +165,46 @@ export const useChatActionCreateOrder = () => {
     );
   };
 
+  const onImageUploadSearch = () => {
+    getDocumentAsync({ type: 'image/*' }).then((result) => {
+      console.log(result);
+      if (result) {
+        const file = result?.output?.[0]?.file;
+        if (file && file.type.startsWith('image/')) {
+          // Check if it's an image file
+          const reader = new FileReader();
+
+          reader.onload = () => {
+            const formData = new FormData();
+            formData.append('file', file);
+            parseFileAPI({
+              sellerWorkspaceId: workspaceId,
+              workspaceId,
+              body: formData,
+            });
+          };
+
+          reader.readAsDataURL(file); // Read the file as a data URL
+        } else {
+          alert('Please select a valid image file.');
+        }
+      }
+    });
+  };
+
   useEffect(() => {
-    if (checkoutOrderAPIResponse?.isSuccess) {
+    if (
+      checkoutOrderAPIResponse?.isSuccess ||
+      editOrderResponse?.isSuccess ||
+      addToCartAPIResponse?.isSuccess
+    ) {
       callCartAPI({
         workspaceId,
         customerId: currentChannel?.customerId || '',
         sellerWorkspaceId: workspaceId,
       });
     }
-  }, [checkoutOrderAPIResponse]);
-
-  useEffect(() => {
-    if (isSearchBoxVisible && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [isSearchBoxVisible]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        closeDropdown();
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
-  useEffect(() => {
-    if (
-      (editOrderResponse.isSuccess || addToCartAPIResponse.isSuccess) &&
-      currentChannel?.customerId
-    ) {
-      callCartAPI({
-        workspaceId: selectedPrincipal?.sellerId,
-        customerId: currentChannel?.customerId,
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-      });
-    }
-  }, [editOrderResponse, addToCartAPIResponse]);
+  }, [checkoutOrderAPIResponse, editOrderResponse, addToCartAPIResponse]);
 
   useEffect(() => {
     if (campaignId) {
@@ -222,16 +217,9 @@ export const useChatActionCreateOrder = () => {
     tabs,
     tab,
     setTab,
-    isSearchBoxVisible,
-    setIsSearchBoxVisible,
-    toggleSearchBox,
     isMicrophonePopupVisible,
     closeMicrophonePopup,
     toggleMicrophonePopup,
-    isDropdownVisible,
-    dropdownRef,
-    handleDropdownToggle,
-    inputRef,
     onCloseDrawer,
     onCheckout,
     isCheckingOut,
@@ -247,5 +235,6 @@ export const useChatActionCreateOrder = () => {
     handleRemoveFromCart,
     handleChangeQuantity,
     campaignId,
+    onImageUploadSearch,
   };
 };
