@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
-  LineInOrder,
-  OrderDataLine,
   POLineData,
+  SelectedLine,
   useCartSummaryMutation,
   useEditOrderMutation,
   useLazyGetCartQuery,
@@ -16,8 +15,6 @@ interface callCartAPIProps {
   includeSummary?: boolean;
   importSource?: 'manual' | 'upload' | 'whatsapp';
 }
-
-interface SelectedLine extends OrderDataLine, LineInOrder {}
 
 export const useCart = () => {
   const [getCartAPI, cartAPIResponse] = useLazyGetCartQuery();
@@ -134,6 +131,32 @@ export const useCart = () => {
     });
   };
 
+  const onReplace = (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string,
+    newSelectedProduct: {
+      productVariantId: number;
+      moq: number;
+    }
+  ) => {
+    editOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            productVariantId: newSelectedProduct?.productVariantId,
+            quantity: newSelectedProduct?.moq,
+            poFileLineId: selectedLine?.poFileLineId,
+            orderLineId: selectedLine?.orderLineId,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
+    });
+  };
+
   useEffect(() => {
     if (cartAPIResponse?.isSuccess) {
       setProductsInCart(() => {
@@ -166,5 +189,6 @@ export const useCart = () => {
     onDelete,
     onChangeQuantity,
     editOrderResponse,
+    onReplace,
   };
 };

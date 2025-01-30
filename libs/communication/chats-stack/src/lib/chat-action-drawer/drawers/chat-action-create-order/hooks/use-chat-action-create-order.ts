@@ -45,6 +45,7 @@ export const useChatActionCreateOrder = () => {
     cartSummaryAPIResponse,
     cartAPIResponse,
     onDelete,
+    onReplace,
     onChangeQuantity,
     editOrderResponse,
   } = useCart();
@@ -228,6 +229,7 @@ export const useChatActionCreateOrder = () => {
     productsInCart,
     cartAPIResponse,
     onDelete,
+    onReplace,
     onChangeQuantity,
     editOrderResponse,
     addToCartAPIResponse,
