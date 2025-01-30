@@ -3,6 +3,7 @@ import React from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { CreateOrderImageUploadHeader } from './create-order-image-upload-header';
+import { FileDetails } from '../hooks/use-chat-action-create-order';
 
 interface ChatActionCreateOrderHeaderProps {
   tabs: any[];
@@ -16,6 +17,8 @@ interface ChatActionCreateOrderHeaderProps {
   onImageUploadClick: () => void;
   imageUploadOpen: boolean;
   onCloseImageUpload: () => void;
+  fileDetails: FileDetails;
+  isFileError: boolean;
 }
 
 export const ChatActionCreateOrderHeader: React.FC<
@@ -32,15 +35,19 @@ export const ChatActionCreateOrderHeader: React.FC<
   onImageUploadClick,
   imageUploadOpen,
   onCloseImageUpload,
+  fileDetails,
+  isFileError,
 }) => {
     const { theme } = React.useContext(ThemeContext);
-  const currentChannel = useAppSelector(getCurrentChannel);
+    const currentChannel = useAppSelector(getCurrentChannel);
     return (
       <div>
         {imageUploadOpen ?
           <CreateOrderImageUploadHeader
             onImageUploadSearch={onImageUploadSearch}
             onCloseImageUpload={onCloseImageUpload}
+            fileDetails={fileDetails}
+            isFileError={isFileError}
           />
           :
           <div className="header">

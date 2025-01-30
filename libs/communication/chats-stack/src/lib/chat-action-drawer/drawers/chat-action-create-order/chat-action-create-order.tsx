@@ -7,7 +7,6 @@ import { ChatActionCreateOrderHeader } from './components/chat-action-create-ord
 import { useChatActionCreateOrder } from './hooks/use-chat-action-create-order';
 import { ChatActionCreateOrderAllProducts } from './tabs/all-products';
 import { CreateOrderRecommendedProducts } from './tabs/recommended-products';
-import { CreateOrderImageUploadHeader } from './components/create-order-image-upload-header';
 
 const getCategoryStyles = (category: string) => {
   switch (category) {
@@ -51,6 +50,8 @@ export const ChatActionCreateOrder: React.FC = () => {
     imageUploadOpen,
     onImageUploadClick,
     onCloseImageUpload,
+    fileDetails,
+    isFileError,
   } = useChatActionCreateOrder();
 
   return (
@@ -71,6 +72,8 @@ export const ChatActionCreateOrder: React.FC = () => {
           onImageUploadClick={onImageUploadClick}
           imageUploadOpen={imageUploadOpen}
           onCloseImageUpload={onCloseImageUpload}
+          fileDetails={fileDetails}
+          isFileError={isFileError}
         />
         <div className="divider" />
         {tab === 0 ? (

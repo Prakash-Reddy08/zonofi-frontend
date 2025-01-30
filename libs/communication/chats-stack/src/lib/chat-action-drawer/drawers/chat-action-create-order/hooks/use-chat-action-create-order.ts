@@ -29,6 +29,12 @@ export interface FormattedProduct {
   discount: null;
 }
 
+export interface FileDetails {
+  size: string;
+  name: string;
+  type: string;
+}
+
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerId = useAppSelector(getChatActionDrawer)?.channelId;
@@ -39,6 +45,13 @@ export const useChatActionCreateOrder = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
   const [imageUploadOpen, setImageUploadOpen] = useState<boolean>(false);
+  const [fileDetails, setFileDetails] = useState<FileDetails>({
+    size: '',
+    name: '',
+    type: '',
+  });
+  const [uploadedFiles,setUploadedFiles] = useState<File[]>([]);
+  const [isFileError, setIsFileError] = useState<boolean>(false);
 
   const {
     callCartAPI,
@@ -184,6 +197,7 @@ export const useChatActionCreateOrder = () => {
       console.log(result);
       if (result) {
         const file = result?.output?.[0]?.file;
+        setFileDetails(getFileSizeNameType(file));
         if (file && file.type.startsWith('image/')) {
           // Check if it's an image file
           const reader = new FileReader();
@@ -197,6 +211,8 @@ export const useChatActionCreateOrder = () => {
               body: formData,
             });
           };
+
+          setUploadedFiles((prevImages) => [...prevImages, file]);
 
           reader.readAsDataURL(file); // Read the file as a data URL
         } else {
@@ -212,6 +228,28 @@ export const useChatActionCreateOrder = () => {
 
   const onCloseImageUpload = () => {
     setImageUploadOpen(false);
+  }
+
+  const getFileSizeNameType = (file: File | undefined) => {
+    if (!file) {
+      return {
+        size: '',
+        name: '',
+        type: '',
+      }
+    }
+    const size = file?.size;
+    const sizeInKB = (size / 1024).toFixed(2);
+    const sizeInMB = (size / (1024 * 1024)).toFixed(2);
+    const sizeString = Number(sizeInMB) >= 1 ? `${sizeInMB} MB` : `${sizeInKB} KB`;
+    const name = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+    const type = (file.name.substring(file.name.lastIndexOf('.') + 1) || file.type).toUpperCase();
+
+    return {
+      size: sizeString,
+      name: name,
+      type: type,
+    }
   }
 
   useEffect(() => {
@@ -261,5 +299,8 @@ export const useChatActionCreateOrder = () => {
     onImageUploadClick,
     onCloseImageUpload,
     imageUploadOpen,
+    fileDetails,
+    isFileError,
+    uploadedFiles,
   };
 };
