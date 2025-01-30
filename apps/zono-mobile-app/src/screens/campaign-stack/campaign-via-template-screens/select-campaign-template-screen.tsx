@@ -10,22 +10,25 @@ import {
   WhatsappTemplateData,
   updateTemplateCampaignType,
   useGetWhatsappTemplatesMutation,
+  MobileSiftScreen,
+  ListFilterKeys,
+  getMobileAppliedFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
   Strings,
-  ChipItem,
   globalStyles,
   TemplateView,
   ACTUAL_WIDTH,
   ACTUAL_HEIGHT,
   ZONOAPPROUTES,
   HeaderWithSteps,
-  ChipsFilterView,
   useGetHeaderText,
   TemplateTypeEnum,
   CampaignStackNavProps,
   TemplateComponentTypeEnum,
+  ChipFilter,
+  getSelectedFilterIds,
 } from '@zonofi/zono-app';
 import { getConfigValue } from '@zonofi/common';
 import { FlashList } from '@shopify/flash-list/src';
@@ -63,70 +66,47 @@ export const SelectCampaignTemplateScreen: React.FC<
   const workspaceId: string = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_TEMPLATES)
+  );
   // api
   const [getTemplatesAPI, templatesResponse] =
     useGetWhatsappTemplatesMutation();
 
   // local state
-  const [oneFormTemplates, setOneFormTemplates] = React.useState<
-    WhatsappTemplateData[]
-  >([]);
-  const [carousalTemplates, setCarousalTemplates] = React.useState<
-    WhatsappTemplateData[]
-  >([]);
-  const [templateType, setTemplateType] = React.useState<TemplateTypeEnum[]>([
-    TemplateTypeEnum.ALL,
-  ]);
+  const [templates, setTemplates] = React.useState<WhatsappTemplateData[]>([]);
+
+  const templateType = useMemo(
+    () => getSelectedFilterIds(appliedFilters, ListFilterKeys.TemplateType)[0],
+    [appliedFilters]
+  );
 
   // derived state
   const filteredTemplates = React.useMemo(() => {
-    const filteredByEnv = templatesResponse.data?.filter((template) => {
-      return (
-        template.name.includes(envType) ||
-        (!template.name.includes('prod') && !template.name.includes('qa'))
-      );
+    const oneFormTemplates: WhatsappTemplateData[] = [],
+      carousalTemplates: WhatsappTemplateData[] = [];
+
+    templates?.forEach((template) => {
+      if (
+        template.components.find(
+          (item) => item.type === TemplateComponentTypeEnum.carousel
+        )
+      )
+        carousalTemplates.push(template);
+      else oneFormTemplates.push(template);
     });
 
-    switch (templateType[0]) {
+    switch (templateType) {
       case TemplateTypeEnum.ONE_FORM:
-        return oneFormTemplates.filter(
-          (template) =>
-            template.name.includes(envType) ||
-            (!template.name.includes('prod') && !template.name.includes('qa'))
-        );
+        return oneFormTemplates;
       case TemplateTypeEnum.CAROUSAL:
-        return carousalTemplates.filter(
-          (template) =>
-            template.name.includes(envType) ||
-            (!template.name.includes('prod') && !template.name.includes('qa'))
-        );
+        return carousalTemplates;
       default:
-        return filteredByEnv;
+        return templates;
     }
-  }, [
-    templateType,
-    oneFormTemplates,
-    carousalTemplates,
-    templatesResponse.data,
-    envType,
-  ]);
-
-  const chipsFilterList = React.useMemo(
-    () => [
-      { id: TemplateTypeEnum.ALL, value: TemplateTypeEnum.ALL },
-      { id: TemplateTypeEnum.ONE_FORM, value: TemplateTypeEnum.ONE_FORM },
-      { id: TemplateTypeEnum.CAROUSAL, value: TemplateTypeEnum.CAROUSAL },
-    ],
-    []
-  );
+  }, [templates, templateType]);
 
   // handler
-  const onChipItemPress = React.useCallback((item: ChipItem) => {
-    setTemplateType((prev) =>
-      prev[0] === item.id ? prev : [item.id as TemplateTypeEnum]
-    );
-  }, []);
-
   const onGoBack = () => {
     navigation.goBack();
   };
@@ -139,23 +119,15 @@ export const SelectCampaignTemplateScreen: React.FC<
 
   React.useEffect(() => {
     if (templatesResponse.isSuccess && !templatesResponse.isLoading) {
-      const oneFormTemplates: WhatsappTemplateData[] = [],
-        carousalTemplates: WhatsappTemplateData[] = [];
-
-      templatesResponse.data?.forEach((template) => {
-        if (
-          template.components.find(
-            (item) => item.type === TemplateComponentTypeEnum.carousel
-          )
-        )
-          carousalTemplates.push(template);
-        else oneFormTemplates.push(template);
+      const filteredByEnv = templatesResponse.data?.filter((template) => {
+        return (
+          template.name.includes(envType) ||
+          (!template.name.includes('prod') && !template.name.includes('qa'))
+        );
       });
-
-      setCarousalTemplates(carousalTemplates);
-      setOneFormTemplates(oneFormTemplates);
+      setTemplates(filteredByEnv);
     }
-  }, [templatesResponse]);
+  }, [envType, templatesResponse]);
 
   const onTemplatePress = (template: WhatsappTemplateData) => {
     dispatch(updateTemplateData(template));
@@ -186,10 +158,9 @@ export const SelectCampaignTemplateScreen: React.FC<
           channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
         }
       />
-      <ChipsFilterView
-        selectedIds={templateType}
-        onPress={onChipItemPress}
-        chipsList={chipsFilterList}
+      <ChipFilter
+        screen={MobileSiftScreen.CAMPAIGN_TEMPLATES}
+        filterKey={ListFilterKeys.TemplateType}
       />
       {templatesResponse.isLoading ? (
         <View
@@ -221,6 +192,7 @@ export const SelectCampaignTemplateScreen: React.FC<
             <TemplateView template={item} onTemplatePress={onTemplatePress} />
           )}
           showsVerticalScrollIndicator={false}
+          estimatedItemSize={350}
         />
       )}
     </View>

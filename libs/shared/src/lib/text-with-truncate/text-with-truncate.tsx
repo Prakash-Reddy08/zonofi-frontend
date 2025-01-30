@@ -54,6 +54,9 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
             whiteSpace: 'nowrap',
             cursor: textWithHyperLink || textWithHover ? 'pointer' : 'default',
             textDecoration: textWithHyperLink ? 'underline' : 'none',
+            ...(fontConfig?.fontWeight
+              ? { fontWeight: fontConfig?.fontWeight }
+              : {}),
           }}
           onClick={() => {
             onClickAction && onClickAction();

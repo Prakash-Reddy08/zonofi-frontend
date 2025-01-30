@@ -203,7 +203,6 @@ export const SendLedgerScreen: React.FC<
           ...globalStyles.pB100,
         }}
         shimmerWidth={ACTUAL_WIDTH * 0.9}
-        chipsRequired={false}
         screen="thread"
         onLedgerListUpdate={onLedgerListUpdate}
       />

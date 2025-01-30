@@ -48,7 +48,7 @@ export type PriceListColumnKey =
   | 'customer';
 
 export type PriceProductListColumnKey =
-  | 'sNo'
+  // | 'sNo'
   | 'skuCode'
   | 'productTitle'
   | 'status'
@@ -62,7 +62,7 @@ export type PriceProductListColumnKey =
   | 'sellingPriceInput';
 
 export type PriceProductList2ColumnKey =
-  | 'sNo'
+  // | 'sNo'
   | 'skuCode'
   | 'productTitle'
   | 'status'
@@ -492,7 +492,8 @@ export type WorkspaceColumnKey =
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
-  | 'slNumber'
+| 'checkBox'  
+| 'slNumber'
   | 'customerSelection'
   | 'customerName'
   // | 'status'
@@ -1268,7 +1269,8 @@ export type TableKey =
   | 'productPerformanceReport'
   | 'invoiceReport'
   | 'salesTeamCheckInReport'
-  | 'paymentReport';
+  | 'paymentReport'
+  | 'principalSellerPayments'
 
 export type BankAccountColumnKey =
   | 'bankName'

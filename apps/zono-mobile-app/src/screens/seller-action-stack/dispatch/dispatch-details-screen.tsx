@@ -1,0 +1,167 @@
+import {
+  colors,
+  getMimeTypeFromExt,
+  globalStyles,
+  SellerActionStackNavProps,
+  TopHeader,
+  ZONOAPPROUTES,
+  DispatchCard,
+  DispatchTransportCard,
+  DispactchDocumentCard,
+  Divider,
+  ACTUAL_WIDTH,
+  ACTUAL_HEIGHT,
+} from '@zonofi/zono-app';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import {
+  getSelectedPrincipalAccount,
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetDispatchNoteDetailsQuery,
+} from '@zonofi/seller-rtk-store';
+import React from 'react';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
+export const DispatchDetailsScreen: React.FC<
+  SellerActionStackNavProps<'DispatchDetailsScreen'>
+> = ({ navigation, route }) => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const dispatchId = route.params?.id;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
+  const [fetchDispatchDetails, dispatchDetailsRes] =
+    useLazyGetDispatchNoteDetailsQuery();
+
+  React.useEffect(() => {
+    fetchDispatchDetails({
+      dispatchId,
+      workspaceId,
+    });
+  }, []);
+
+  const dispatchDetailsInfo = React.useMemo(
+    () => ({
+      numOfBoxes: dispatchDetailsRes.data?.numOfBoxes,
+      totalWeightINKg: dispatchDetailsRes.data?.totalWeightINKg,
+      status: dispatchDetailsRes.data?.status,
+      destination: `${dispatchDetailsRes.data?.destinationAddress || ''}, ${
+        dispatchDetailsRes.data?.destinationCity || ''
+      } ${dispatchDetailsRes.data?.destinationZipCode || ''}`,
+      termsOfDelivery: dispatchDetailsRes.data?.termsOfDelivery,
+      invoiceInfo: {
+        id: dispatchDetailsRes.data?.invoice?.id || '',
+        refInvoiceNumber: dispatchDetailsRes.data?.invoice?.docNumber || '',
+        onPress: () => {
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
+            params: {
+              id: dispatchDetailsRes.data?.invoice?.id || '',
+            },
+          });
+        },
+      },
+      orderInfo: {
+        id: dispatchDetailsRes.data?.orderIds?.[0] || '',
+        refOrderNumber: '',
+        onPress: () => {
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+            screen: ZONOAPPROUTES.INVOICE_DETAILS_SCREEN,
+            params: {
+              id: dispatchDetailsRes.data?.invoice?.id || '',
+            },
+          });
+        },
+      },
+      dispatchDate: dispatchDetailsRes.data?.dispatchDate,
+      dispatchBy: `Dispatch by ${userData?.firstName || 'N/A'}`,
+      dispatchDocNumber: dispatchDetailsRes?.data?.dispatchDocNumber,
+    }),
+    [dispatchDetailsRes]
+  );
+
+  return (
+    <View
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].background },
+      ]}
+    >
+      <TopHeader
+        headerText="Dispatch Note"
+        subHeaderText={selectedPrincipal?.customerName || 'N/A'}
+        onCrossPress={() => {
+          navigation.canGoBack() && navigation.goBack();
+        }}
+        showBorderBottom
+      />
+      {dispatchDetailsRes?.isLoading ? (
+        <Loader />
+      ) : (
+        <ScrollView
+          style={[globalStyles.p16, globalStyles.mB20]}
+          contentContainerStyle={[globalStyles.gap16]}
+        >
+          <DispatchCard {...dispatchDetailsInfo} />
+          <DispatchTransportCard data={dispatchDetailsRes.data} />
+          {!!dispatchDetailsRes.data?.docs.length && (
+            <DispactchDocumentCard
+              documents={
+                dispatchDetailsRes.data?.docs?.map((item, index) => ({
+                  id: index,
+                  path: item?.url,
+                  type: getMimeTypeFromExt(
+                    item?.url?.split('?')[0].split('.').at(-1)
+                  ),
+                  name:
+                    item?.url?.split('?')[0].split('/').at(-1).split('.')[0] ||
+                    'N/A',
+                })) || []
+              }
+            />
+          )}
+        </ScrollView>
+      )}
+    </View>
+  );
+};
+
+const Loader = () => (
+  <View>
+    <View style={styles.container}>
+      {Array(4)
+        .fill(0)
+        .map((_, index) => (
+          <>
+            <ShimmerView shimmerStyle={styles.shimmerStyle} />
+            {index !== 3 && <Divider style={globalStyles.divider} />}
+          </>
+        ))}
+    </View>
+    <View style={styles.container}>
+      <ShimmerView shimmerStyle={styles.shimmerStyle} />
+    </View>
+  </View>
+);
+
+const styles = StyleSheet.create({
+  container: {
+    ...globalStyles.mT20,
+    ...globalStyles.mH16,
+    ...globalStyles.gap20,
+    ...globalStyles.p16,
+    ...globalStyles.borderRd12,
+    ...globalStyles.borderWidth1,
+    backgroundColor: colors['lightTheme'].white,
+    borderColor: colors['lightTheme'].snowColor,
+  },
+  shimmerStyle: {
+    height: ACTUAL_HEIGHT * 0.04,
+    width: ACTUAL_WIDTH * 0.8,
+    ...globalStyles.borderRd12,
+  },
+});

@@ -8,7 +8,6 @@ import {
   ProductVariants,
   getCurrentChannel,
   updateSelectedIds,
-  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -54,7 +53,6 @@ export const CampaignProductScreen: React.FC<
   };
 
   useEffect(() => {
-    dispatch(clearAppliedFilter());
     resetPageNo();
   }, []);
 

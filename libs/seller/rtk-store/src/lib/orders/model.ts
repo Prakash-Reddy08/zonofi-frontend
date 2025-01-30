@@ -15,6 +15,12 @@ export enum ModifiedQtyInput {
 
 export type DiscountType = 'percent' | 'direct';
 
+export interface OrderDiscount {
+  orderId: number;
+  discount: number;
+  discountType: DiscountType;
+}
+
 interface Divisions {
   divisionId: string;
   divisionName: string;
@@ -42,6 +48,7 @@ export interface CreateOrderResponse {
   totalQuantity: number;
   fullFillmentLocationId?: string;
   discount?: number;
+  orderDiscount?: OrderDiscount;
   tax?: number;
   subTotalWithTaxAmount: number;
   taxAmount: number;
@@ -1204,6 +1211,7 @@ export interface CheckoutOrder {
   importSource?: OrderImportSourceEnum;
   inviteId?: string;
   orderLine: OrderLine[];
+  orderId: string;
 }
 export interface cartSummary {
   totalFreeQuantity: number;
@@ -2317,3 +2325,5 @@ export interface GetCartRequest {
     importSource?: 'manual' | 'upload' | 'whatsapp';
   };
 }
+
+export interface SelectedLine extends OrderDataLine, LineInOrder {}

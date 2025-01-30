@@ -274,7 +274,7 @@ export interface CustomerThreadStatusFilter {
   dispatch: string[];
   campaign: string[];
   priceList: string[];
-  orderStatus: string[];
+  order: string[];
 }
 
 export interface ApplyThreadsFilterRequest {
@@ -287,28 +287,53 @@ export interface ApplyThreadsFilterRequest {
 
 export interface ApplyThreadsFilterBodyRequest {
   channelType: string;
-  teamMemberIds?: any[];
-  divisionIds?: any[];
-  cfaIds?: any[];
+  teamMemberIds?: string[];
+  divisionIds?: string[];
+  cfaIds?: string[];
   status?: ApplyThreadsFilterStatusRequest;
   customers?: string[];
-  routes: string[];
+  routes?: string[];
   customerSegment?: string[];
 }
 
 export interface ApplyThreadsFilterStatusRequest {
-  invoice: string[];
-  payment: string[];
-  campaign: string[];
-  dispatch: string[];
-  order: string[];
-  priceList: string[];
+  invoice?: string[];
+  payment?: string[];
+  campaign?: string[];
+  dispatch?: string[];
+  order?: string[];
+  priceList?: string[];
   transactionType?: string[];
 }
 
 export interface ApplyThreadsFilterResponse {
   id: string;
   channelName: string;
+}
+
+export type GetConnectedWabaWahaAccountsResponse = Array<{
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  wabaId: string | null;
+  whatsappPhoneNoId: string | null;
+  whatsappPhoneNo: string;
+  namespaceId: string | null;
+  provider: 'redington' | 'WAHA';
+  sid: string | null;
+  qualityRating: 'GREEN' | null;
+  messageLimit: number | null;
+  isDefault: boolean;
+  status: 'SCAN_QR_CODE' | 'active' | string;
+  displayName: string | null;
+  projectId: string | null;
+}>;
+
+export interface GetConnectedWabaWahaAccountsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
 }
 
 export interface ThreadsFitlers {

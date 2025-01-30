@@ -1,7 +1,12 @@
 import { ColumnConfig, CustomersColumnKey } from '../../model';
 
 export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
-  slNumber: { name: 'S.no' },
+  checkBox:{
+    name:'',
+    field: "checkbox",
+    isCheckboxField: false,
+  },
+  slNumber: { name: 'S.No' },
   customerSelection: {
     name: 'Customer',
     field: 'checkboxText',

@@ -26,6 +26,8 @@ import {
   actionToastContent,
   ColumnKey,
   ColumnConfig,
+  useCampaignCustomerReportDownloadMutation,
+  CampaignDetails,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounce, isError } from 'lodash';
@@ -43,6 +45,7 @@ import _ from 'lodash';
 import Popup from 'reactjs-popup';
 import { on } from 'events';
 import { CustomerKebabMenu } from '@zonofi/seller-components';
+import moment from 'moment';
 
 interface CustomersListProps {
   setWarningModal: React.Dispatch<
@@ -53,10 +56,11 @@ interface CustomersListProps {
       onClick: () => void;
     }>
   >;
+  campaginDetails?: CampaignDetails;
 }
 
 export const useCustomersList = (props: CustomersListProps) => {
-  const { setWarningModal } = props;
+  const { setWarningModal, campaginDetails } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -67,6 +71,8 @@ export const useCustomersList = (props: CustomersListProps) => {
     useLazyGetCampaignCustomersQuery();
   const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
     useRemoveCustomerFromCampaignMutation();
+  const [downloadCampaignCustomerApi, downloadCampaignCustomeResponse] =
+    useCampaignCustomerReportDownloadMutation();
   const [params] = useSearchParams();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const campaignId = params?.get('id') || '';
@@ -243,6 +249,16 @@ export const useCustomersList = (props: CustomersListProps) => {
     // },
   ];
 
+  const downloadXLSX = (data: any, name: string) => {
+    const url = window.URL.createObjectURL(new Blob([data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `${name}.xlsx`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   useEffect(() => {
     getCustomerList();
   }, [pageNo, pageSize, appliedFilters]);
@@ -252,6 +268,18 @@ export const useCustomersList = (props: CustomersListProps) => {
       getCustomerList(customerCode);
     }
   }, [customerCode]);
+
+  useEffect(() => {
+    if (
+      downloadCampaignCustomeResponse?.isSuccess &&
+      downloadCampaignCustomeResponse?.data
+    ) {
+      downloadXLSX(
+        downloadCampaignCustomeResponse?.data,
+        `${campaginDetails?.campaignName ?? ''}`
+      );
+    }
+  }, [downloadCampaignCustomeResponse]);
 
   useEffect(() => {
     if (activeSearchScreen === 'campaignCustomers') {
@@ -287,6 +315,23 @@ export const useCustomersList = (props: CustomersListProps) => {
       campaignId,
       sellerWorkspaceId: workspace.id,
       customerIds,
+    });
+  };
+
+  const downloadCampaignCustomer = () => {
+    const channelId =
+      getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
+    const stats = getSelectedIds(ListInputItemOptions.messageStatus);
+    downloadCampaignCustomerApi({
+      sellerWorkspaceId: workspace.id,
+      pageNo: pageNo,
+      pageSize,
+      campaignId, 
+      ...(searchKey ? { searchKey } : {}),
+      filters: {
+        campaignStatus: stats,
+        segments: [channelId],
+      },
     });
   };
 
@@ -496,6 +541,8 @@ export const useCustomersList = (props: CustomersListProps) => {
     segmentType,
     setSegmentType,
     activeItem,
+    downloadCampaignCustomer,
+    isDownloadLoading: downloadCampaignCustomeResponse?.isLoading,
   };
 
   return {

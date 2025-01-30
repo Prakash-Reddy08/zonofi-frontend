@@ -1,37 +1,19 @@
 import { FlashList } from '@shopify/flash-list/src';
-import {
-  clearAppliedFilter,
-  dispatch,
-  PaymentList,
-} from '@zonofi/seller-rtk-store';
+import { PaymentList } from '@zonofi/seller-rtk-store';
 import { RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { useGetPayment } from '../hooks';
-import { DateRangeInString } from '../types';
 import { PaymentCard } from './payment-card';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { ZONOAPPROUTES } from '../constants';
-import { useCallback } from 'react';
-import { globalStyles } from '../styles';
+import React from 'react';
 
-interface Props {
-  dateRange: DateRangeInString;
-  setDatesChanged?: (val: boolean) => void;
-  datesChanged?: boolean;
-}
+interface Props {}
 
-export const PaymentView: React.FC<Props> = ({
-  dateRange,
-  setDatesChanged,
-  datesChanged,
-}) => {
+export const PaymentView: React.FC<Props> = () => {
   const { data, handleEndReached, refreshing, onRefresh, isLoading } =
-    useGetPayment({
-      dateRange,
-      setDatesChanged,
-      datesChanged,
-    });
+    useGetPayment();
 
   const navigation = useNavigation();
   const onPress = (id: string) => {
@@ -43,14 +25,6 @@ export const PaymentView: React.FC<Props> = ({
       },
     });
   };
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-      };
-    }, [])
-  );
 
   const renderItem = ({ item }: { item: PaymentList }) => {
     return <PaymentCard item={item} onPress={onPress} />;
