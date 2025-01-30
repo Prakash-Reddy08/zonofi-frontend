@@ -20,7 +20,7 @@ export enum MessageType {
   INTERACTIVE = 'interactive',
   DISPATCH = 'dispatch',
   TYPEBOT = 'typeBot',
-  DISPACH_NOTE = 'dispachNote',
+  DISPACH_NOTE = 'dispatchList',
 }
 
 export const ImageFileExtentions = [
