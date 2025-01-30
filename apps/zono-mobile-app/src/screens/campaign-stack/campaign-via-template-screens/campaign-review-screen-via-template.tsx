@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   Text,
@@ -46,6 +46,7 @@ import {
   updateTemplateCampaignData,
   removeSelectedIds,
   updatedBuyerSelectedIds,
+  CreateCampaignResponse,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase, upperCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -90,11 +91,12 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     navigation.goBack();
   };
 
-  const bodyPart =
+  const bodyPart = useMemo(() => {
     template &&
-    template.components.find(
-      (item) => item.type === TemplateComponentTypeEnum.body
-    );
+      template.components.find(
+        (item) => item.type === TemplateComponentTypeEnum.body
+      );
+  }, [template]);
 
   const CTWAData = [
     {
@@ -165,25 +167,35 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     };
   };
 
-  const onSuccess = () => {
+  const onSuccess = (response: CreateCampaignResponse) => {
     publishLaterModalRef.current?.close();
     setLoader((prev) => ({
       ...prev,
       scheduleLoader: false,
       publishLoader: false,
     }));
-    clearAllCampaignStates();
-    if (screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN) {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-      });
-    } else {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-        screen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
-      });
-    }
+    dispatch(
+      showToast({
+        type: ErrorVariants.SUCCESS,
+        message: response?.message?.toString(),
+        canDisplay: true,
+        responseStatus: 'Success',
+      })
+    );
+    setTimeout(() => {
+      clearAllCampaignStates();
+      if (screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN) {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+          screen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
+        });
+      }
+    }, 500);
   };
 
   const onError = () => {
@@ -228,7 +240,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
 
     createCampaignViaTemplate(
       payload,
-      (response) => onSuccess(),
+      (response) => onSuccess(response),
       (error) => onError()
     );
   };
@@ -239,10 +251,9 @@ export const CampaignReviewScreenViaTemplate: React.FC<
       publishLoader: true,
     }));
     const payload = createCampaignPayload(true);
-    console.log('payload=-=-=-=--=<>>>', payload);
     createCampaignViaTemplate(
       payload,
-      (response) => onSuccess(),
+      (response) => onSuccess(response),
       (error) => onError()
     );
   };

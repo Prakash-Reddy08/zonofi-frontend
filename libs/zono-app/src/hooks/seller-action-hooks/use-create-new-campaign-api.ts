@@ -6,6 +6,7 @@ import {
   useAppSelector,
   WhatsappTemplateData,
   getSelectedPrincipalAccount,
+  CreateCampaignResponse,
 } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -50,7 +51,7 @@ export const useNewCreateCampaignApi = () => {
         startDateTime,
         endDateTime,
       }: NewCreateCampaignProps,
-      onSuccess: (response: any) => void,
+      onSuccess: (response: CreateCampaignResponse) => void,
       onError: (error: any) => void
     ) => {
       setIsLoading(true);
