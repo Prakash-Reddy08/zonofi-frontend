@@ -223,8 +223,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
 
                   {activeCell === 1 &&
                     activeRow === rowIndex &&
-                    showDropdown &&
-                    searchKey.length && (
+                    showDropdown && (
                       <CreateOrderWorkbookDropdown
                         dropdownRef={dropdownRef}
                         onSelectProduct={onSelectProduct}
