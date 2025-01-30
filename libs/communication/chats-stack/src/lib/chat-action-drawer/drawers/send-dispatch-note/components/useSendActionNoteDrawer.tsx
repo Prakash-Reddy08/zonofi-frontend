@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 
 import {
+  closeChatActionDrawer,
   ColumnConfig,
+  dispatch,
   DispatchList,
   getAppliedFilters,
   getCurrentChannel,
@@ -115,7 +117,7 @@ export const useSendActionNoteDrawer = () => {
         page: pageNo,
         pageSize: pageSize,
         sortBy: sortBy,
-        customerId: getSelectedIds(ListInputItemOptions.customers),
+        customerId: [currentChannel?.customerId] || [],
         status:
           getSelectedFilterValue(ListInputItemOptions.dispatchStatus)[0] ?? '',
         sortDirection: sortDirection,
@@ -143,6 +145,10 @@ export const useSendActionNoteDrawer = () => {
     return { bgColor: '#4481b41a', fontColor: '#4481b4' };
   };
 
+  const onCloseActionDrawer = () => {
+    dispatch(closeChatActionDrawer());
+  };
+
   const sendInvoiceAction = () => {
     const selectedIdOptios = selectedOptions.map((each) => each?.id);
     const formData = new FormData();
@@ -163,6 +169,7 @@ export const useSendActionNoteDrawer = () => {
       postBotMessage({
         body: { formData, sellerWorkspaceId: workspaceId },
       });
+    onCloseActionDrawer();
   };
   const handlePress = (item) => {
     if (selectedOptions.some((obj) => obj.id === item?.id)) {
@@ -283,6 +290,7 @@ export const useSendActionNoteDrawer = () => {
   useEffect(() => {
     if (fetchDispatchListResponse.isSuccess) {
       setDispatchNoteData(fetchDispatchListResponse.data.dispatchList);
+      setSelectedOptions([]);
     }
   }, [fetchDispatchListResponse]);
   return {

@@ -52,7 +52,7 @@ export const SendDispatchNoteDetails: React.FC<SendDispatchDetailsProps> = ({
       <TableSkeleton columnCount={5} />
     ) : fetchDispatchListResponse?.data?.dispatchList?.length === 0 ? (
       <span style={{ ...theme.fontConfig.regular, padding: 14, flex: 1 }}>
-        No Ledger Found
+        No Dispatch Notes Found
       </span>
     ) : (
       <AllInclusiveTable
@@ -93,10 +93,7 @@ export const SendDispatchNoteDetails: React.FC<SendDispatchDetailsProps> = ({
             pageSize: pageSize,
           }}
           filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.customers,
-              ListInputItemOptions.dispatchStatus,
-            ],
+            listInputItemOptions: [ListInputItemOptions.dispatchStatus],
           }}
           calendar={{
             dateSelectionRange: dateSelectionRange,
