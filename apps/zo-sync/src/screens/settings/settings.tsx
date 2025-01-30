@@ -423,14 +423,14 @@ export const Settings: React.FC = () => {
                     )}
                    {!vouchersAlterId && (
                       <div className="form-group">
-                        <label htmlFor="startDate">Voucher Start Date:</label>
+                        <label htmlFor="voucherStartDate">Voucher Start Date:</label>
                         <input
                           type="text"
-                          id="voucherstartDate"
-                        placeholder="YYYYMMDD"
+                          id="voucherStartDate"
+                          placeholder="YYYYMMDD"
                           value={config?.voucherStartDate}
                           onChange={(e) =>
-                            onChangeVal('voucherstartDate', e.target.value)
+                            onChangeVal('voucherStartDate', e.target.value)
                           }
                         />
                       </div>
