@@ -9,13 +9,14 @@ import {
 import { TemplateTypeEnum } from '../../../types';
 
 export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
-  const { campaignName = '', productView = '' } = campaignDetails ?? {};
+  const { campaignName: initialCampaignName = '', productView = '' } =
+    campaignDetails ?? {};
 
+  const [campaignName, setCampaignName] = useState(initialCampaignName);
   const [states, setStates] = useState({
     highlightedOptionsModal: false,
     selectedHighlightedKey: '',
     customMessageModal: false,
-    campaignName: campaignName,
     isKeyboardShow: false,
   });
 
@@ -24,13 +25,8 @@ export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
   );
 
   useEffect(() => {
-    if (campaignName && campaignName !== states.campaignName) {
-      setStates((prevState) => ({
-        ...prevState,
-        campaignName,
-      }));
-    }
-  }, [campaignName, states.campaignName]);
+    setCampaignName(initialCampaignName);
+  }, [initialCampaignName]);
 
   useEffect(() => {
     if (productView) {
@@ -91,6 +87,8 @@ export const useCampaignStates = (campaignDetails?: CampaignDetails) => {
   return {
     states,
     setStates,
+    campaignName,
+    setCampaignName,
     closeModal,
     highlightedMessageData,
     setHighlightedMessageData,

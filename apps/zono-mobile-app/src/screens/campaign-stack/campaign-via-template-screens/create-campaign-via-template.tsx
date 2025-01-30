@@ -95,6 +95,8 @@ export const CreateCampaignViaTemplate: React.FC<
   const {
     states,
     setStates,
+    campaignName,
+    setCampaignName,
     closeModal,
     highlightedMessageData,
     setHighlightedMessageData,
@@ -102,7 +104,7 @@ export const CreateCampaignViaTemplate: React.FC<
   } = useCampaignStates(campaignDetails);
 
   const isContinueButtonDisabled = useContinueButtonState({
-    campaignName: states.campaignName,
+    campaignName,
     mediaFile,
     bodyPartKeysData,
     ctwaInfo,
@@ -171,7 +173,7 @@ export const CreateCampaignViaTemplate: React.FC<
         ctwaInfo,
         mediafile: mediaFile,
         campaignType: selectedCampaignType,
-        campaignName: states.campaignName,
+        campaignName,
       })
     );
     if (isEdit) {
@@ -219,17 +221,10 @@ export const CreateCampaignViaTemplate: React.FC<
           <CampaignNameCard
             title={`${upperCase(Strings.CAMPAIGN_NAME)}*`}
             inputRef={textInputRef}
-            value={states.campaignName}
+            value={campaignName}
             placeholderName={Strings.CAMPAIGN_NAME}
-            onChangeText={(text) =>
-              setStates((prevState) => ({
-                ...prevState,
-                campaignName: text,
-              }))
-            }
-            showError={
-              states.campaignName.length >= 1 && states.campaignName.length < 3
-            }
+            onChangeText={(text) => setCampaignName(text)}
+            showError={campaignName.length >= 1 && campaignName.length < 3}
             errorMessage={Strings.CAMPAIGN_NAME_ERROR}
           />
 
