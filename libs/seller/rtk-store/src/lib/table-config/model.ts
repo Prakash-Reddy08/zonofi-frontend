@@ -492,7 +492,8 @@ export type WorkspaceColumnKey =
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
-  | 'slNumber'
+| 'checkBox'  
+| 'slNumber'
   | 'customerSelection'
   | 'customerName'
   // | 'status'
@@ -1268,7 +1269,8 @@ export type TableKey =
   | 'productPerformanceReport'
   | 'invoiceReport'
   | 'salesTeamCheckInReport'
-  | 'paymentReport';
+  | 'paymentReport'
+  | 'principalSellerPayments'
 
 export type BankAccountColumnKey =
   | 'bankName'

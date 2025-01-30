@@ -51,6 +51,8 @@ import { SegmentActionsFooter } from './components/segment-actions-footer';
 import { CustomerSegmentDrawer } from '../customer-segments-drawer/customer-segments-drawer';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
 import './customers-data.scss';
+import { CheckBox } from '@zonofi/seller-components';
+import { fontFamily } from '@mui/system';
 
 interface SortBy {
   sortBy: string;
@@ -428,6 +430,73 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           };
         }) || [];
       return {
+        checkBox: (
+          bulkInvite ? (
+            <TouchableOpacity
+              onPress={() => {
+                if (notInvited) {
+                  if (isChecked) {
+                    setSelectedRows(
+                      selectedRows?.filter((x) => x?.id !== item?.id)
+                    );
+                  } else {
+                    setSelectedRows([...selectedRows, item]);
+                  }
+                }
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+              disabled={!notInvited}
+            >
+              <Image
+                source={{
+                  uri: !notInvited
+                    ? SVGS.CheckBoxGrey
+                    : isChecked
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
+                }}
+                style={[
+                  {
+                    height: 15,
+                    width: 15,
+                  },
+                ]}
+              />
+            </TouchableOpacity>
+          ) : assignSegments || removeSegments ? (
+            <div
+              onClick={() => {
+                if (isChecked) {
+                  setSelectedRows(
+                    selectedRows?.filter((x) => x?.id !== item?.id)
+                  );
+                } else {
+                  setSelectedRows((prev) => [...prev, item]);
+                }
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+                cursor:'pointer',
+              }}
+            >
+              <Image
+                source={{
+                  uri: isChecked ? SVGS.Checked : SVGS.DefaultCheck,
+                }}
+                style={[
+                  {
+                    height: 15,
+                    width: 15,
+                  },
+                ]}
+              />
+            </div>
+          ):null
+        ),
         slNumber: index + 1,
         customerSelection: {
           slNumber: item?.id,
@@ -478,70 +547,70 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
             // <ZoCustomerDetails />
           ),
-          image: bulkInvite ? (
-            <TouchableOpacity
-              onPress={() => {
-                if (notInvited) {
-                  if (isChecked) {
-                    setSelectedRows(
-                      selectedRows?.filter((x) => x?.id !== item?.id)
-                    );
-                  } else {
-                    setSelectedRows([...selectedRows, item]);
-                  }
-                }
-              }}
-              style={{
-                paddingRight: 20,
-                paddingLeft: 5,
-              }}
-              disabled={!notInvited}
-            >
-              <Image
-                source={{
-                  uri: !notInvited
-                    ? SVGS.CheckBoxGrey
-                    : isChecked
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
-                }}
-                style={[
-                  {
-                    height: 15,
-                    width: 15,
-                  },
-                ]}
-              />
-            </TouchableOpacity>
-          ) : assignSegments || removeSegments ? (
-            <div
-              onClick={() => {
-                if (isChecked) {
-                  setSelectedRows(
-                    selectedRows?.filter((x) => x?.id !== item?.id)
-                  );
-                } else {
-                  setSelectedRows((prev) => [...prev, item]);
-                }
-              }}
-              style={{
-                paddingRight: 20,
-                paddingLeft: 5,
-              }}
-            >
-              <Image
-                source={{
-                  uri: isChecked ? SVGS.Checked : SVGS.DefaultCheck,
-                }}
-                style={[
-                  {
-                    height: 15,
-                    width: 15,
-                  },
-                ]}
-              />
-            </div>
-          ) : null,
+          // image: bulkInvite ? (
+          //   <TouchableOpacity
+          //     onPress={() => {
+          //       if (notInvited) {
+          //         if (isChecked) {
+          //           setSelectedRows(
+          //             selectedRows?.filter((x) => x?.id !== item?.id)
+          //           );
+          //         } else {
+          //           setSelectedRows([...selectedRows, item]);
+          //         }
+          //       }
+          //     }}
+          //     style={{
+          //       paddingRight: 20,
+          //       paddingLeft: 5,
+          //     }}
+          //     disabled={!notInvited}
+          //   >
+          //     <Image
+          //       source={{
+          //         uri: !notInvited
+          //           ? SVGS.CheckBoxGrey
+          //           : isChecked
+          //           ? SVGS.Checked
+          //           : SVGS.DefaultCheck,
+          //       }}
+          //       style={[
+          //         {
+          //           height: 15,
+          //           width: 15,
+          //         },
+          //       ]}
+          //     />
+          //   </TouchableOpacity>
+          // ) : assignSegments || removeSegments ? (
+          //   <div
+          //     onClick={() => {
+          //       if (isChecked) {
+          //         setSelectedRows(
+          //           selectedRows?.filter((x) => x?.id !== item?.id)
+          //         );
+          //       } else {
+          //         setSelectedRows((prev) => [...prev, item]);
+          //       }
+          //     }}
+          //     style={{
+          //       paddingRight: 20,
+          //       paddingLeft: 5,
+          //     }}
+          //   >
+          //     <Image
+          //       source={{
+          //         uri: isChecked ? SVGS.Checked : SVGS.DefaultCheck,
+          //       }}
+          //       style={[
+          //         {
+          //           height: 15,
+          //           width: 15,
+          //         },
+          //       ]}
+          //     />
+          //   </div>
+          // ) : null,
         },
         customerName: {
           companyName: item?.companyName ? item.companyName : item.name,
@@ -567,6 +636,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
                 cursor: 'pointer',
+                color:'#454545',
+                fontFamily: 'Segoe-UI',
               }}
             >
               {item?.distributorCode}
@@ -575,17 +646,18 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               style={{
                 visibility: 'hidden',
                 backgroundColor: '#fff',
-                color: '#000',
+                color: '#454545',
                 padding: '6px 16px',
                 border: '1px solid #ccc',
-                borderRadius: '6px',
+                borderRadius: '4px',
                 position: 'absolute',
-                bottom: '0',
+                top: '20px',
                 left: '50%',
                 transform: 'translateX(-50%)',
                 zIndex: 1,
                 whiteSpace: 'nowrap',
                 fontSize: '14px',
+                fontFamily: 'Segoe-UI',
                 boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)', // Optional for subtle shadow
               }}
               className="tooltip-text"
@@ -1152,7 +1224,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           }}
           selectedCountText={`${selectedRows?.length} Customers Selected`}
           primaryBtnIcon="arrowright"
-          primaryBtnText="Select"
+          primaryBtnText="Select Segments/Routes"
           selectedSegments={selectedRows?.length}
           primaryBtnStyles={{
             width: '120px',

@@ -50,9 +50,9 @@ export const ThreadsListLeftContainer: React.FC = () => {
             }}
           />
 
-          <ConnectedAccountsDisplay 
+          {/* <ConnectedAccountsDisplay 
             onBack={() => {}}
-          />
+          /> */}
         </>
       )}
     </div>

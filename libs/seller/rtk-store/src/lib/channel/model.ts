@@ -368,7 +368,7 @@ export interface PublishMessagePayload {
   channelId?: string;
   inviteIds?: string[];
   message: MessagePayload;
-  waConfigId?: string;
+ 
 }
 
 export interface PreviewWhatsAppSyncRequest {

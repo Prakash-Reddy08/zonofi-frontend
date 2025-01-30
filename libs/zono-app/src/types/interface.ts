@@ -227,6 +227,7 @@ export interface ConversationModalRef {
 export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
+  onOpenAddCustomerModal: () => void;
 }
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;

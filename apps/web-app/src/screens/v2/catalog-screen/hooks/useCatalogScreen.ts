@@ -230,6 +230,12 @@ export const useCatalogScreen = () => {
 
   const onScroll = () => {
     if (lastItemRef && lastItemRef?.current) {
+      const elementInViewport = (element) => {
+        if (!element) return false;
+        const rect = element.getBoundingClientRect();
+
+        return rect.bottom - 10 <= window.innerHeight;
+      };
       const reachedBottom = elementInViewport(lastItemRef?.current);
       if (
         reachedBottom &&
