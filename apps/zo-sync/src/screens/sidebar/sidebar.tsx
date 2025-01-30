@@ -69,14 +69,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         <div className="sidebat_top_sec">
           <ul>
             <li>
-              {/* <span className="icon">
+              <span className="icon">
                 <img
                   src={ZO_SVGS.BackArrow}
                   alt="Back to Syncfile"
                   onClick={() => navigate('/syncfile')}
                   style={{ cursor: 'pointer' }}
                 />
-              </span> */}
+              </span>
               {erpSystemCode === 'TALLY' ? 'Tally Sync Setup' : 'Custom Setup'}
             </li>
           </ul>

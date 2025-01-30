@@ -21,3 +21,4 @@ export * from './chat-action-create-order/chat-action-create-order';
 export * from './accept-payment/chat-action-accept-payment-drawer';
 export * from './send-dispatch-note/chat-action-send-dispatch-note-drawer';
 export * from './send-order-receipt/chat-action-send-order-receipt-drawer';
+export * from './send-payment-receipt/chat-action-send-payment-receipt-drawer';

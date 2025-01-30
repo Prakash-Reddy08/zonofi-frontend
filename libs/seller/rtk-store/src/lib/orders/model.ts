@@ -1211,6 +1211,7 @@ export interface CheckoutOrder {
   importSource?: OrderImportSourceEnum;
   inviteId?: string;
   orderLine: OrderLine[];
+  orderId: string;
 }
 export interface cartSummary {
   totalFreeQuantity: number;

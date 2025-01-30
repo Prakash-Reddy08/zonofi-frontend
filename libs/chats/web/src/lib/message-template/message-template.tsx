@@ -7,6 +7,8 @@ import {
   FileParams,
   MessageTemplateProps,
   MessageVariant,
+  OrderSubTag,
+  PaymentSubTag,
   TemplateComponentsProps,
   chatStyles,
   useGetMessageData,
@@ -46,6 +48,7 @@ const MessageTemplateView = forwardRef(
       connectedThread,
       failedToSend,
       bannerData,
+      messageTag,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -54,10 +57,13 @@ const MessageTemplateView = forwardRef(
       TemplateComponents(variant)
     );
 
+    envelope?.message?.text === 'hi' &&
+      console.log(envelope, 'this is the message envelope');
+
     return (
       <div
         ref={ref}
-        className={`message-template ${variant} ${
+        className={`message-template ${variant} ${envelope?.message?.type} ${
           connectedThread && 'have-reply'
         }`}
         style={{
@@ -68,11 +74,117 @@ const MessageTemplateView = forwardRef(
         }}
       >
         {variant === 'receiver' && (
-          <div
-            className="user-name comms-font-size-small"
-            style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
-          >
-            {userName}
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div
+              className="user-name comms-font-size-small"
+              style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
+            >
+              {userName}
+            </div>
+            {messageTag?.tag && (
+              <>
+                <div
+                  style={{
+                    height: 10,
+                    width: 1,
+                    backgroundColor: theme.text.secondary,
+                    margin: '0 4px',
+                opacity: 0.5,
+              }}
+            />
+                <MessageTagNew tagKey={messageTag?.tag} />
+                {messageTag?.sub_tag && (
+                  <MessageTagNew tagKey={messageTag?.sub_tag} />
+                )}
+                <MessageTagPopover
+              trigger={
+                <div
+                  style={{
+                    borderRadius: 4,
+                    // backgroundColor: '',
+                    padding: 4,
+                    display: 'flex',
+                    alignItems: 'center',
+                    marginLeft: 4,
+                    cursor: 'pointer',
+                    // display: 'none'
+                  }}
+                >
+                  <img
+                    src={SHARED_SVGS.EditPencilIcon}
+                    style={{ width: 10, height: 10 }}
+                  />
+                </div>
+              }
+              content={
+                <div style={{ width: 250 }}>
+                  <div className="header">
+                    <h3>Tags</h3>
+                    <a href="#" className="remove-all">
+                      Remove All
+                    </a>
+                  </div>
+                  <div className="info-box">
+                    Well done! 🎉 Apply tags to quickly find the messages that
+                    are important to you.
+                  </div>
+                  <div className="tag-list">
+                    <div className="tag-item">
+                      <div className="checkbox checked"></div>
+                      <img
+                        src={SHARED_SVGS.TagBlackIcon}
+                        style={{ width: 16, height: 16 }}
+                        className="tag-icon"
+                      />
+                      <span className="tag-name">Personal</span>
+                    </div>
+                    <div className="tag-item">
+                      <div className="checkbox"></div>
+                      <img
+                        src={SHARED_SVGS.TagBlackIcon}
+                        style={{ width: 16, height: 16 }}
+                        className="tag-icon"
+                      />
+                      <span className="tag-name">Business</span>
+                    </div>
+                    <div className="tag-item">
+                      <div className="checkbox checked"></div>
+                      <img
+                        src={SHARED_SVGS.TagBlackIcon}
+                        style={{ width: 16, height: 16 }}
+                        className="tag-icon"
+                      />
+                      <span className="tag-name">Invoice</span>
+                    </div>
+                    <div className="tag-item">
+                      <div className="checkbox"></div>
+                      <img
+                        src={SHARED_SVGS.TagBlackIcon}
+                        style={{ width: 16, height: 16 }}
+                        className="tag-icon"
+                      />
+                      <span className="tag-name">Payment</span>
+                    </div>
+                    <div className="tag-item">
+                      <div className="checkbox"></div>
+                      <img
+                        src={SHARED_SVGS.TagBlackIcon}
+                        style={{ width: 16, height: 16 }}
+                        className="tag-icon"
+                      />
+                      <span className="tag-name">Dispatch</span>
+                    </div>
+                  </div>
+                  <div className="footer">
+                    <a href="#">+ Add</a>
+                    <a href="#">Manage</a>
+                  </div>
+                </div>
+                  }
+                  position="bottom"
+                />
+              </>
+            )}
           </div>
         )}
         {isForwarded && (
@@ -156,7 +268,7 @@ const MessageTemplateView = forwardRef(
             </>
           )}
           {msgTime}
-          {variant === 'receiver' && (
+          {variant === 'receiver' && envelope?.message?.type === 'text' && (
             <>
               {' '}
               <div
@@ -168,82 +280,12 @@ const MessageTemplateView = forwardRef(
                   opacity: 0.5,
                 }}
               />
-              <WhatssappAccountTag />
-              <div
-                style={{
-                  height: 10,
-                  width: 1,
-                  backgroundColor: theme.text.secondary,
-                  margin: '0 4px',
-                  opacity: 0.5,
-                }}
+              <WhatssappAccountTag
+                displayName={
+                  envelope?.message?.waConfig?.displayName ||
+                  envelope?.message?.waConfig?.whatsappPhoneNo
+                }
               />
-              <MessageTagNew />
-              <MessageTagPopover
-            trigger={
-              <div
-              style={{
-                borderRadius: 4,
-                backgroundColor: '#EAF8F2',
-                padding: 4,
-                display: 'flex',
-                alignItems: 'center',
-                marginLeft: 4,
-                cursor: 'pointer',
-              }}
-            >
-
-              <img
-                src={SHARED_SVGS.AddCircleBlueIcon}
-                style={{ width: 10, height: 10 }}
-              />
-            </div>
-            }
-            content={
-              <div style={{ width: 250 }}>
-                <div className="header">
-                  <h3>Tags</h3>
-                  <a href="#" className="remove-all">Remove All</a>
-                </div>
-                <div className="info-box">
-                  Well done! 🎉 Apply tags to quickly find the messages that are important to you.
-                </div>
-                <div className="tag-list">
-                  <div className="tag-item">
-                    <div className="checkbox checked"></div>
-                    <img src={SHARED_SVGS.TagBlackIcon} style={{ width: 16, height: 16 }} className="tag-icon" />
-                    <span className="tag-name">Personal</span>
-                  </div>
-                  <div className="tag-item">
-                    <div className="checkbox"></div>
-                    <img src={SHARED_SVGS.TagBlackIcon} style={{ width: 16, height: 16 }} className="tag-icon" />
-                    <span className="tag-name">Business</span>
-                  </div>
-                  <div className="tag-item">
-                    <div className="checkbox checked"></div>
-                    <img src={SHARED_SVGS.TagBlackIcon} style={{ width: 16, height: 16 }} className="tag-icon" />
-                    <span className="tag-name">Invoice</span>
-                  </div>
-                  <div className="tag-item">
-                    <div className="checkbox"></div>
-                    <img src={SHARED_SVGS.TagBlackIcon} style={{ width: 16, height: 16 }} className="tag-icon" />
-                    <span className="tag-name">Payment</span>
-                  </div>
-                  <div className="tag-item">
-                    <div className="checkbox"></div>
-                    <img src={SHARED_SVGS.TagBlackIcon} style={{ width: 16, height: 16 }} className="tag-icon" />
-                    <span className="tag-name">Dispatch</span>
-                  </div>
-                </div>
-                <div className="footer">
-                  <a href="#">+ Add</a>
-                  <a href="#">Manage</a>
-                </div>
-              </div>
-            }
-            position="bottom"
-          />
-            
             </>
           )}
         </span>
@@ -342,57 +384,111 @@ const TemplateComponents = (
 
 export const MessageTemplate = React.memo(MessageTemplateView);
 
-const MessageTagNew: React.FC<any> = ({
-  text,
-  backgroundColor,
-  color,
-  icon,
-}) => {
+const tagDataMap = {
+  business: {
+    backgroundColor: '#8C8C8C',
+    displayText: 'Business',
+  },
+  personal: {
+    backgroundColor: '#8C8C8C',
+    displayText: 'Personal',
+  },
+  urgent: {
+    backgroundColor: '#8C8C8C',
+    displayText: 'Urgent',
+  },
+  order: {
+    backgroundColor: '#DD360C',
+    displayText: 'Order',
+  },
+  payment: {
+    backgroundColor: '#2ABB7F',
+    displayText: 'Payment',
+  },
+};
+
+const MessageTagNew: React.FC<any> = ({ tagKey }) => {
   const { theme } = React.useContext(ThemeContext);
+
+  if (!tagKey) return null;
+
+  const isOrderTag = Object.values(OrderSubTag).includes(tagKey as OrderSubTag);
+  const isPaymentTag = Object.values(PaymentSubTag).includes(
+    tagKey as PaymentSubTag
+  );
+
+  //@ts-ignore
+  const tagData = tagDataMap[tagKey];
+  const displayText = isOrderTag
+    ? 'Order'
+    : isPaymentTag
+    ? 'Payment'
+    : tagData?.displayText || 'Unknown';
+  const backgroundColor = isOrderTag
+    ? '#DD360C'
+    : isPaymentTag
+    ? '#2ABB7F'
+    : tagData?.backgroundColor || '#8C8C8C';
+
   return (
     <div
       style={{
-        backgroundColor: '#f5f5f5',
-        color: '#000000',
+        backgroundColor: backgroundColor,
+        color: 'white',
         ...theme.fontConfig.semiBold,
         padding: '2px 4px',
         gap: 2,
         borderRadius: 4,
         display: 'flex',
         alignItems: 'center',
+        marginLeft: 4,
       }}
       className="comms-font-size-mini thread-tag"
     >
-      <img src={SHARED_SVGS.TagBlackIcon} style={{ width: 10, height: 10 }} />
-      <span> Business</span>
-      <SHARED_SVGS.CloseCross style={{ width: 8, height: 8, marginRight: 4 }} />
+      <img src={SHARED_SVGS.TagWhiteIcon} style={{ width: 10, height: 10 }} />
+      <span>{displayText}</span>
+      
     </div>
   );
 };
 
-const WhatssappAccountTag: React.FC<any> = ({
-  text,
-  backgroundColor,
-  color,
-  icon,
-}) => {
+const WhatssappAccountTag: React.FC<any> = ({ displayName }) => {
   const { theme } = React.useContext(ThemeContext);
+
+  const capitalizeWords = (str: string) => {
+    return str
+      ?.split(' ')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  };
+
   return (
     <div
       style={{
-        backgroundColor: '#EAF8F2',
-        color: '#000000',
-        ...theme.fontConfig.semiBold,
+        color: '#595959',
+        ...theme.fontConfig.regular,
+        fontSize: 16,
         padding: '2px 4px',
         gap: 2,
         borderRadius: 4,
         display: 'flex',
         alignItems: 'center',
+        maxWidth: 150,
+        marginLeft: 4,
       }}
       className="comms-font-size-mini thread-tag"
     >
-      <img src={SHARED_SVGS.WabaIcon} style={{ width: 10, height: 10 }} />
-      <span> Jubilant Life</span>
+      <img src={SHARED_SVGS.LeftDown} style={{ width: 10, height: 10 }} />
+      <span
+        style={{
+          textOverflow: 'ellipsis',
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {' '}
+        {capitalizeWords(displayName)}
+      </span>
     </div>
   );
 };

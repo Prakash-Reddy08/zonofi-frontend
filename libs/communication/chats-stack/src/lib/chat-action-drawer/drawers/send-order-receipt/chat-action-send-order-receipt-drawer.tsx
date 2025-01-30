@@ -1,4 +1,3 @@
-import { DrawerWrapper } from '@zonofi/commerce-common';
 import {
   closeChatActionDrawer,
   dispatch,
@@ -10,8 +9,15 @@ import { DrawerHeader } from '../drawer-header';
 import { OrderReceiptDrawer } from './components/OrderReceiptDrawer';
 import { COMMS_SVGS } from '../../../assets';
 import { ThemeContext } from '@zonofi/shared';
+import { DrawerWrapper } from '../../drawer-wrapper';
+import { MessageType } from '@zonofi/common';
+interface ChatDrawerForOrderReceiptProps {
+  publishMessage: (type: MessageType, data: any, text?: string) => void;
+}
 
-export const ChatActionSendOrderReceiptDrawer: React.FC = () => {
+export const ChatActionSendOrderReceiptDrawer: React.FC<
+  ChatDrawerForOrderReceiptProps
+> = ({ publishMessage }) => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = React.useContext(ThemeContext);
   const { open, suggestions } = actionDrawer;
@@ -31,7 +37,7 @@ export const ChatActionSendOrderReceiptDrawer: React.FC = () => {
           onCloseActionDrawer={onCloseActionDrawer}
           action={actionDrawer?.type || ''}
         />
-        <OrderReceiptDrawer />
+        <OrderReceiptDrawer publishMessage={publishMessage} />
 
         {/* {renderOrderReceiptFooter()} */}
       </div>

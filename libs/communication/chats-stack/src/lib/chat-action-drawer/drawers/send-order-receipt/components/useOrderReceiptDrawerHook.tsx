@@ -1,4 +1,7 @@
+import { MessageType } from '@zonofi/common';
 import {
+  closeChatActionDrawer,
+  dispatch,
   getAppliedFilters,
   getCurrentChannel,
   getSearchKey,
@@ -17,7 +20,7 @@ import { isEmpty } from 'lodash';
 
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
-export const useOrderReceiptDrawerHook = () => {
+export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
   const [pageNo, setPageNo] = useState(1);
   const [selectedOrderIds, setSelectedOrderIds] = useState<
     { id: ''; refOrderNumber: '' }[]
@@ -55,7 +58,30 @@ export const useOrderReceiptDrawerHook = () => {
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
 
-  const sendOrderRecipt = () => {};
+    const onCloseActionDrawer = () => {
+      dispatch(closeChatActionDrawer());
+    };
+
+  const sendOrderRecipt = () => {
+    const selectedOrdersIdsRes = new Set(
+      selectedOrderIds.map((each) => String(each?.id)) // Convert to string if needed
+    );
+    let filteredSelectedData: any = [];
+    if (response?.data?.order) {
+      filteredSelectedData = response.data.order
+        .filter((eachOrder) => selectedOrdersIdsRes.has(String(eachOrder?.id)))
+        .map((eachOrder) => ({
+          orderId: eachOrder?.id,
+          orderDate: eachOrder?.documentDate,
+          skuCount: eachOrder?.skucount,
+          total: eachOrder?.total,
+          discount: eachOrder?.discount,
+        }));
+    }
+    publishMessage(MessageType.ORDER_RECEIPT, filteredSelectedData);
+
+    onCloseActionDrawer();
+  };
 
   const getFilters = () => {
     const body: OrderFilterRequest = {
@@ -200,6 +226,7 @@ export const useOrderReceiptDrawerHook = () => {
   useEffect(() => {
     if (response?.isSuccess && !response?.isUninitialized) {
       setOrdersList(response?.data?.order);
+      setSelectedOrderIds([]);
     }
   }, [response]);
 
@@ -234,7 +261,7 @@ export const useOrderReceiptDrawerHook = () => {
             headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
-            customerIds: getSelectedIds(ListInputItemOptions.customers),
+            customerIds: [currentChannel?.customerId] || [],
             importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
           },
           includeProductInfo: true,
@@ -265,7 +292,14 @@ export const useOrderReceiptDrawerHook = () => {
 
   useEffect(() => {
     getOrders('');
-  }, [pageNo, pageSize, sortBy, sortDirection, dateSelectionRange]);
+  }, [
+    pageNo,
+    pageSize,
+    sortBy,
+    sortDirection,
+    dateSelectionRange,
+    appliedFilters,
+  ]);
 
   return {
     pageNo,

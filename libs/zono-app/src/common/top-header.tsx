@@ -393,9 +393,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 </Text>
               </TouchableOpacity>
             )}
-            {onNavigateToFeeds && (
-              <NofiticationBell onPress={() => onNavigateToFeeds?.()} />
-            )}
             {onShowLoader && (
               <ActivityIndicator
                 size={'small'}
@@ -409,6 +406,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               >
                 <SVGS.PlusIconBlack />
               </TouchableOpacity>
+            )}
+            {onNavigateToFeeds && (
+              <NofiticationBell onPress={() => onNavigateToFeeds?.()} />
             )}
           </View>
         )}

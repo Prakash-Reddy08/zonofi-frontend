@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 
 import {
+  closeChatActionDrawer,
   ColumnConfig,
+  dispatch,
   DispatchList,
   getAppliedFilters,
   getCurrentChannel,
@@ -21,12 +23,13 @@ import moment from 'moment';
 
 import uuid from 'react-native-uuid';
 import { isEmpty } from 'lodash';
+import { MessageType } from '@zonofi/common';
 
 interface PropsSendAction {
   id: string;
 }
 
-export const useSendActionNoteDrawer = () => {
+export const useSendActionNoteDrawer = ({ publishMessage }) => {
   const [selectedOptions, setSelectedOptions] = useState<PropsSendAction[]>([]);
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState<string>('DESC');
@@ -115,7 +118,7 @@ export const useSendActionNoteDrawer = () => {
         page: pageNo,
         pageSize: pageSize,
         sortBy: sortBy,
-        customerId: getSelectedIds(ListInputItemOptions.customers),
+        customerId: [currentChannel?.customerId] || [],
         status:
           getSelectedFilterValue(ListInputItemOptions.dispatchStatus)[0] ?? '',
         sortDirection: sortDirection,
@@ -143,8 +146,30 @@ export const useSendActionNoteDrawer = () => {
     return { bgColor: '#4481b41a', fontColor: '#4481b4' };
   };
 
+  const onCloseActionDrawer = () => {
+    dispatch(closeChatActionDrawer());
+  };
+
   const sendInvoiceAction = () => {
-    const selectedIdOptios = selectedOptions.map((each) => each?.id);
+    const selectedIdOptions = new Set(selectedOptions.map((each) => each?.id));
+    let filteredSelectedData: any = [];
+
+    if (fetchDispatchListResponse?.data?.dispatchList) {
+      filteredSelectedData = fetchDispatchListResponse.data.dispatchList
+        .filter((eachDispatch) => selectedIdOptions.has(eachDispatch?.id)) // Filter the relevant objects
+        .map((eachDispatch) => ({
+          // Map to return only specific fields
+          id: eachDispatch?.id,
+          dispatchDate: eachDispatch?.dispatchDate,
+          dispatchDocNumber: eachDispatch?.dispatchDocNumber,
+          transporterName: eachDispatch?.transporterName,
+          vehicleNumber: eachDispatch?.vehicleNumber,
+          termsOfDelivery: eachDispatch?.termsOfDelivery,
+          docs: eachDispatch?.docs?.['Delivery Challan'],
+          type: eachDispatch?.type,
+        }));
+    }
+
     const formData = new FormData();
     formData.append(
       'activity',
@@ -156,13 +181,15 @@ export const useSendActionNoteDrawer = () => {
         inviteId: currentChannel?.customerId,
         workspaceId: workspaceId,
         text: 'Delivery Challan',
-        dispatchIds: selectedIdOptios,
+        dispatchIds: selectedIdOptions,
       })
     );
-    !postBotMessageAPIResponse?.isLoading &&
-      postBotMessage({
-        body: { formData, sellerWorkspaceId: workspaceId },
-      });
+    publishMessage(MessageType.DISPACH_NOTE, filteredSelectedData);
+    // !postBotMessageAPIResponse?.isLoading &&
+    //   postBotMessage({
+    //     body: { formData, sellerWorkspaceId: workspaceId },
+    //   });
+    onCloseActionDrawer();
   };
   const handlePress = (item) => {
     if (selectedOptions.some((obj) => obj.id === item?.id)) {
@@ -283,6 +310,7 @@ export const useSendActionNoteDrawer = () => {
   useEffect(() => {
     if (fetchDispatchListResponse.isSuccess) {
       setDispatchNoteData(fetchDispatchListResponse.data.dispatchList);
+      setSelectedOptions([]);
     }
   }, [fetchDispatchListResponse]);
   return {
