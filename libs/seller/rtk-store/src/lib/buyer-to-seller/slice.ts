@@ -40,18 +40,13 @@ export const buyerToSellerSlice = createSlice({
       action: PayloadAction<string | number | (string | number)[] | null>
     ) {
       if (Array.isArray(action.payload)) {
-        const ids = action.payload.filter((id) => id != null);
-        state.buyerSelectedIds = [
-          ...new Set([...state.buyerSelectedIds, ...ids]),
-        ];
+        state.buyerSelectedIds = action.payload.filter((id) => id != null);
       } else if (action.payload !== null) {
-        const id = action.payload;
-        const index = state.buyerSelectedIds.indexOf(id);
-
-        if (index === -1) {
-          state.buyerSelectedIds.push(id);
+        const idIndex = state.buyerSelectedIds.indexOf(action.payload);
+        if (idIndex > -1) {
+          state.buyerSelectedIds.splice(idIndex, 1);
         } else {
-          state.buyerSelectedIds.splice(index, 1);
+          state.buyerSelectedIds.push(action.payload);
         }
       } else {
         state.buyerSelectedIds = [];

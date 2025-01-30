@@ -4,7 +4,6 @@ import {
   dispatch,
   useAppSelector,
   getCurrentChannel,
-  getBuyerSelectedIds,
   updatedBuyerSelectedIds,
   showToast,
   ErrorVariants,
@@ -30,6 +29,7 @@ import {
   CampaignCustomerView,
   AddCampaignCustomerModal,
   useNewCreateCampaignApi,
+  GradientButton,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -40,7 +40,6 @@ export const CampaignCustomerScreen: React.FC<
   const addCustomerModalRef = useRef<BottomSheetModal>(null);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
-  const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds);
   const subHeaderText = useGetHeaderText().subHeaderText;
   const workspaceId = useAppSelector(getWorkspaceId);
   const onGoBack = () => {
@@ -100,6 +99,7 @@ export const CampaignCustomerScreen: React.FC<
     resetPageNo();
     addCustomerModalRef.current?.close();
     fetchCampaignCustomerApiCall(campaignId);
+    setSelectedCustomerIds([])
     dispatch(
       showToast({
         type: ErrorVariants.SUCCESS,
@@ -121,27 +121,44 @@ export const CampaignCustomerScreen: React.FC<
     );
   };
 
-  const onCustomerPressFromModal = (id: string) => {
-    setSelectedCustomerIds((prevSelectedIds) => {
-      if (prevSelectedIds.includes(id)) {
-        return prevSelectedIds.filter((customerId) => customerId !== id);
-      } else {
-        return [...prevSelectedIds, id];
-      }
-    });
+  const onCustomerPressFromModal = (id: string | string[]) => {
+    if (Array.isArray(id)) {
+      setSelectedCustomerIds((prevSelectedIds) => {
+        const newSelectedIds = [...prevSelectedIds];
+        id.forEach((customerId) => {
+          if (newSelectedIds.includes(customerId)) {
+            newSelectedIds.splice(newSelectedIds.indexOf(customerId), 1);
+          } else {
+            newSelectedIds.push(customerId);
+          }
+        });
+        return newSelectedIds;
+      });
+    } else {
+      setSelectedCustomerIds((prevSelectedIds) => {
+        if (prevSelectedIds.includes(id)) {
+          return prevSelectedIds.filter((customerId) => customerId !== id);
+        } else {
+          return [...prevSelectedIds, id];
+        }
+      });
+    }
   };
 
-  const onRemovePress = (id: string) => {
+  const onRemovePress = (id: string | string[]) => {
+    const customerIds = Array.isArray(id) ? id : [id];
+
     removeCustomerFromCampaign({
       campaignId,
       sellerWorkspaceId: workspaceId,
-      customerIds: [id],
+      customerIds: customerIds,
     })
       .unwrap()
       .then(({ message }) => {
         resetPageNo();
         fetchCampaignCustomerApiCall(campaignId);
         dispatch(updatedBuyerSelectedIds(id));
+        onCustomerPressFromModal(id);
         dispatch(
           showToast({
             type: ErrorVariants.SUCCESS,
@@ -191,6 +208,10 @@ export const CampaignCustomerScreen: React.FC<
             isEdit={isEdit}
             onRemovePress={onRemovePress}
             removeLoader={removeCustomerFromCampaignResponse.isLoading}
+            checkMode="both"
+            showSelection={true}
+            onCustomerEditPress={(id) => onCustomerPressFromModal(id)}
+            selectedCustomerIds={selectedCustomerIds}
           />
         ) : (
           <View style={[globalStyles.mH16, globalStyles.mT14]}>
@@ -239,17 +260,34 @@ export const CampaignCustomerScreen: React.FC<
           </View>
         )}
       </View>
-      {allSelectedCustomerIds?.length > 0 && (
+      {selectedCustomerIds?.length > 0 ? (
         <View style={[globalStyles.pB16]}>
           <NextActionButton
-            rightActionText={Strings.CONTINUE}
-            leftText={`${getMetricValue(allSelectedCustomerIds?.length)} ${
-              allSelectedCustomerIds?.length > 1
+            rightActionText={Strings.DELETE}
+            leftText={`${getMetricValue(selectedCustomerIds?.length)} ${
+              selectedCustomerIds?.length > 1
                 ? 'Customers Selected'
                 : 'Customer Selected'
             }`}
-            onNextActionPress={onContinuePress}
-            showLoader={false}
+            onNextActionPress={() => onRemovePress(selectedCustomerIds)}
+            showLoader={removeCustomerFromCampaignResponse.isLoading}
+          />
+        </View>
+      ) : (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft16,
+            globalStyles.posRight16,
+            globalStyles.posBottom12,
+          ]}
+        >
+          <GradientButton
+            onPress={onContinuePress}
+            text={Strings.NEXT}
+            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+            disabled={false}
+            isLoading={false}
           />
         </View>
       )}

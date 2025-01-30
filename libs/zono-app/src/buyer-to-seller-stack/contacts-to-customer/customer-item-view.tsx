@@ -34,6 +34,7 @@ interface CustomerItemView {
   showRemove?: boolean;
   onRemovePress?: (id: string) => void;
   removeLoader?: boolean;
+  checkMode?: string;
 }
 
 export const CustomerItemView: React.FC<CustomerItemView> = ({
@@ -52,12 +53,14 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   showRemove = false,
   onRemovePress,
   removeLoader,
+  checkMode = '',
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
   const { customerDetails } = item || {};
   const localSelected = localSelectedIds?.includes(item?.id);
   const [removeCustomerId, setRemoveCustomerId] = useState<string>('');
+  console.log('allSelectedCustomerIds=-=-=-=-=--=<>>',allSelectedCustomerIds.length)
 
   const messageStatusComponents: Record<
     CampaignaCustomerStatus,
@@ -208,65 +211,73 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           </View>
         </View>
 
-        {showSelection && (
-          <View style={[globalStyles.mR10]}>
-            {!customerDetails?.isActive ? (
-              <Icon
-                type="antdesign"
-                name="minuscircle"
-                color={colors['lightTheme'].ashGray}
-                size={18}
-                style={[globalStyles.mR2]}
+        <View style={[globalStyles.flexRow]}>
+          {showSelection && (
+            <View style={[globalStyles.mR10]}>
+              {!customerDetails?.isActive ? (
+                <Icon
+                  type="antdesign"
+                  name="minuscircle"
+                  color={colors['lightTheme'].ashGray}
+                  size={18}
+                  style={[globalStyles.mR2]}
+                />
+              ) : (
+                <Icon
+                  type={'material'}
+                  name={
+                    checkMode === 'both'
+                      ? isSelected && localSelected
+                        ? 'check-circle'
+                        : 'radio-button-unchecked'
+                      : isSelected || localSelected
+                      ? 'check-circle'
+                      : 'radio-button-unchecked'
+                  }
+                  color={
+                    isDisabled && isSelected
+                      ? colors['lightTheme'].ashGray
+                      : checkMode === 'both'
+                      ? isSelected && localSelected
+                        ? colors['lightTheme'].brandiesBlue
+                        : colors['lightTheme'].ashGray
+                      : isSelected || localSelected
+                      ? colors['lightTheme'].brandiesBlue
+                      : colors['lightTheme'].ashGray
+                  }
+                  size={20}
+                />
+              )}
+            </View>
+          )}
+
+          {showStatus && (
+            <View style={[globalStyles.mR10]}>
+              {messageSentStatus(String(customerDetails?.status))}
+            </View>
+          )}
+
+          {showRemove &&
+            (removeLoader && item?.id === removeCustomerId ? (
+              <ActivityIndicator
+                size={'small'}
+                color={colors['lightTheme'].red70Opacity}
+                style={[globalStyles.mR10]}
               />
             ) : (
-              <Icon
-                type="material"
-                name={
-                  isDisabled && isSelected
-                    ? 'check-circle'
-                    : isSelected || localSelected
-                    ? 'check-circle'
-                    : 'radio-button-unchecked'
-                }
-                color={
-                  isDisabled && isSelected
-                    ? colors['lightTheme'].ashGray
-                    : isSelected || localSelected
-                    ? colors['lightTheme'].brandiesBlue
-                    : colors['lightTheme'].ashGray
-                }
-                size={22}
-              />
-            )}
-          </View>
-        )}
-
-        {showStatus && (
-          <View style={[globalStyles.mR10]}>
-            {messageSentStatus(String(customerDetails?.status))}
-          </View>
-        )}
-
-        {showRemove &&
-          (removeLoader && item?.id === removeCustomerId ? (
-            <ActivityIndicator
-              size={'small'}
-              color={colors['lightTheme'].red70Opacity}
-              style={[globalStyles.mR10]}
-            />
-          ) : (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={[globalStyles.mR10]}
-              hitSlop={globalStyles.hitSlopStyle}
-              onPress={() => {
-                setRemoveCustomerId(item?.id);
-                onRemovePress?.(item?.id);
-              }}
-            >
-              <SVGS.Delete width={20} height={20} />
-            </TouchableOpacity>
-          ))}
+              <TouchableOpacity
+                activeOpacity={0.7}
+                style={[globalStyles.mR10]}
+                hitSlop={globalStyles.hitSlopStyle}
+                onPress={() => {
+                  setRemoveCustomerId(item?.id);
+                  onRemovePress?.(item?.id);
+                }}
+              >
+                <SVGS.Delete width={20} height={20} />
+              </TouchableOpacity>
+            ))}
+        </View>
       </TouchableOpacity>
       {index !== datalength - 1 && (
         <Divider

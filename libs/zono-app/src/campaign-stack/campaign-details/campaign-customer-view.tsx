@@ -33,6 +33,10 @@ interface CampaignCustomerViewInterface {
   isEdit?: boolean;
   onRemovePress?: (id: string) => void;
   removeLoader?: boolean;
+  checkMode?: string;
+  showSelection?: boolean;
+  onCustomerEditPress?: (id: string) => void;
+  selectedCustomerIds: string[];
 }
 
 const CampaignCustomerViewComponent: React.FC<
@@ -49,6 +53,10 @@ const CampaignCustomerViewComponent: React.FC<
   isEdit = false,
   onRemovePress,
   removeLoader,
+  checkMode = '',
+  showSelection = false,
+  onCustomerEditPress,
+  selectedCustomerIds = [],
 }) => {
   const navigation = useNavigation();
   const [selectedCustomer, setSelectedCustomer] = useState('');
@@ -146,12 +154,17 @@ const CampaignCustomerViewComponent: React.FC<
                 index={index}
                 datalength={campaignCustomerData?.length}
                 showStatus
-                onCustomerPress={isEdit ? () => {} : onCustomerPress}
+                onCustomerPress={
+                  isEdit ? (id) => onCustomerEditPress?.(id) : onCustomerPress
+                }
                 loading={channelDetailsIsLoading}
                 selectedCustomer={selectedCustomer}
                 showRemove={isEdit}
                 onRemovePress={onRemovePress}
                 removeLoader={removeLoader}
+                checkMode={checkMode}
+                showSelection={showSelection}
+                localSelectedIds={selectedCustomerIds}
               />
             )}
             keyboardShouldPersistTaps={'handled'}
