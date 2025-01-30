@@ -34,6 +34,7 @@ import {
   ChatActionAcceptPaymentDrawer,
   ChatActionSendDispatchNotesDrawer,
   ChatActionSendOrderReceiptDrawer,
+  ChatActionSendPaymentReceipt,
 } from './drawers';
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
@@ -192,6 +193,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionSendOrderReceiptDrawer />;
     case ChatActionType.CREATE_DISPATCH_NOTES:
       return <CreateDispatchNote />;
+    case ChatActionType.SEND_PAYMENT_RECEIPT:
+      return <ChatActionSendPaymentReceipt />;
     // case ChatActionType.VIEW_ISSUE_THREAD:
     //   return <div />;
     case ChatActionType.VIEW_DISPATCH_NOTE:
