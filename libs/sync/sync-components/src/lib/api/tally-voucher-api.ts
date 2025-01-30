@@ -5,6 +5,7 @@ import {
   getTallyVouchersWithAlterId,
   getTallyVouchersWithinAlterIds,
 } from '../helpers/tally-voucher-payload';
+// import { mockData } from './mockData';
 
 interface TallyVoucherAPIProps {
   VOUCHERS_ALTERID: string;
@@ -27,6 +28,7 @@ export const TallyVoucherAPI = async ({
 }: TallyVoucherAPIProps) => {
   let voucherGroupsResponse = null;
   let vouchersResponse = null;
+  let voucherTypeNames = null;
 
   if (VOUCHERS_ALTERID && VOUCHERS_ALTERID !== undefined) {
     toast.info('Initiated fetching Invoices from Tally');
@@ -40,16 +42,19 @@ export const TallyVoucherAPI = async ({
       xmlReqData: tallyInvoicesGroupRequestPayload,
     });
 
+    voucherTypeNames =  extractVoucherTypesForParents(voucherGroupsResponse);
+    console.log('voucherTypeNames1', voucherTypeNames);
+
     console.log('voucherGroupsResponse: ', voucherGroupsResponse);
 
     console.log(
       'Request Payload Vouchers: ',
-      getTallyVouchersWithAlterId(VOUCHERS_ALTERID)
+      getTallyVouchersWithAlterId(VOUCHERS_ALTERID,voucherTypeNames)
     );
     //@ts-ignore
     vouchersResponse = await window.electron.getVouchers({
       hostname,
-      xmlReqData: getTallyVouchersWithAlterId(VOUCHERS_ALTERID),
+      xmlReqData: getTallyVouchersWithAlterId(VOUCHERS_ALTERID,voucherTypeNames),
       workspaceId,
     });
 
@@ -60,11 +65,14 @@ export const TallyVoucherAPI = async ({
       tallyInvoicesGroupRequestPayload
     );
 
-    //@ts-ignore
+      //@ts-ignore
     voucherGroupsResponse = await window.electron.getInvoices({
       hostname,
       xmlReqData: tallyInvoicesGroupRequestPayload,
     });
+    
+    voucherTypeNames =  extractVoucherTypesForParents(voucherGroupsResponse);
+    console.log('voucherTypeNames2', voucherTypeNames);
 
     console.log('voucherGroupsResponse: ', voucherGroupsResponse);
 
@@ -184,3 +192,71 @@ const generateRanges = (start: number, end: number, interval: number) => {
 
   return ranges;
 };
+
+
+export const extractVoucherTypesForParents = (xmlData: string): string[] => {
+  try {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
+    const voucherTypeElements = Array.from(xmlDoc.getElementsByTagName('VOUCHERTYPE'));
+
+    const allowedParents = new Set(['SALES', 'CREDIT NOTE', 'DEBIT NOTE', 'RECEIPT']);
+
+    const voucherTypeNames: string[] = [];
+
+    const parentChildMap = new Map<string, string[]>();
+
+    voucherTypeElements.forEach((element) => {
+      const name = element.getAttribute('NAME');
+      const parent = element.getElementsByTagName('PARENT')[0]?.textContent ?? '';
+
+      if (name) {
+        if (parent) {
+          if (!parentChildMap.has(parent)) {
+            parentChildMap.set(parent, []);
+          }
+          parentChildMap.get(parent)!.push(name);
+        }
+      }
+    });
+
+    const visitedParents = new Set<string>();
+
+    const collectVoucherTypes = (parent: string) => {
+      if (visitedParents.has(parent)) {
+        return;
+      }
+      visitedParents.add(parent);
+
+      if (parentChildMap.has(parent)) {
+        parentChildMap.get(parent)!.forEach((child) => {
+          voucherTypeNames.push(child);
+          collectVoucherTypes(child);
+        });
+      }
+    };
+
+    allowedParents.forEach((parent) => {
+      if (parentChildMap.has(parent)) {
+        voucherTypeNames.push(parent);
+        collectVoucherTypes(parent);
+      }
+    });
+
+    return voucherTypeNames;
+  } catch (error) {
+    console.error('Error parsing XML with DOMParser: ', error);
+    return [];
+  }
+};
+
+
+
+
+
+
+
+
+
+
+
