@@ -28,7 +28,8 @@ export type ChatActions =
   | 'dispatch'
   | 'collectPayment'
   | 'sendDispatch'
-  | 'sendOrdeReciept';
+  | 'sendOrdeReceipt'
+  | 'sendPaymentReceipt';
 
 interface ChatActionOptions {
   title: string;
@@ -162,7 +163,7 @@ export const useGetChatActions = (
       color: colors.pinkLace,
       disabled: isMember,
     },
-    sendOrdeReciept: {
+    sendOrdeReceipt: {
       title: 'Send Order Receipt',
       icon: 'OrderReceipt',
       onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
@@ -171,6 +172,7 @@ export const useGetChatActions = (
       hideInMobile: true,
       hideInWeb: false,
     },
+
     template: {
       title: 'Send Template',
       icon: 'Template',
@@ -200,6 +202,15 @@ export const useGetChatActions = (
       color: colors.lemonChiffon,
       disabled: isMember,
       eventType: TrackEventType.SEND_PAYMENT_REQUEST,
+    },
+    sendPaymentReceipt: {
+      title: 'Send Payment Receipt',
+      icon: 'PaymentReceipt',
+      onPress: () => actionPress(ChatActionType.SEND_PAYMENT_RECEIPT),
+      color: colors.lavender,
+      disabled: isMember,
+      hideInMobile: true,
+      hideInWeb: false,
     },
     campaign: {
       title: 'Send Campaign',

@@ -114,6 +114,7 @@ const messagePayloadSchema = (
     inviteId: z.string().optional(),
     conversation: z.object({ id: z.string() }).optional(),
     campaignId: z.string().optional(),
+    waConfigId: z.string().optional(),
   });
 
 export const messagePayload = z.union([
