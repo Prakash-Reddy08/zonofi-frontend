@@ -117,7 +117,7 @@ export const CampaignProductScreen: React.FC<
     dispatch(
       showToast({
         type: ErrorVariants.SUCCESS,
-        message: `${ids.length} Products Added`,
+        message: `${getMetricValue(ids.length)} Products Added`,
         canDisplay: true,
         responseStatus: 'Success',
       })
@@ -156,6 +156,7 @@ export const CampaignProductScreen: React.FC<
         resetPageNo();
         fetchCampaignProductApiCall(campaignId);
         onProductPressFromModal(id);
+        dispatch(updateSelectedIds(Number(id)));
         dispatch(
           showToast({
             type: ErrorVariants.SUCCESS,
@@ -265,9 +266,11 @@ export const CampaignProductScreen: React.FC<
         <View style={[globalStyles.pB16]}>
           <NextActionButton
             rightActionText={Strings.CONTINUE}
-            leftText={`${getMetricValue(
-              selectedProductIds?.length
-            )} ${startCase(Strings.SELELCTED)}`}
+            leftText={`${getMetricValue(selectedProductIds?.length)} ${
+              selectedProductIds?.length > 1
+                ? 'Products Selected'
+                : 'Product Selected'
+            }`}
             onNextActionPress={onContinuePress}
             showLoader={false}
           />

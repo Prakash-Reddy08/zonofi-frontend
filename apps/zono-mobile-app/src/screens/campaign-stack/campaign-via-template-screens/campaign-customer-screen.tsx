@@ -31,7 +31,6 @@ import {
   AddCampaignCustomerModal,
   useNewCreateCampaignApi,
 } from '@zonofi/zono-app';
-import { startCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const CampaignCustomerScreen: React.FC<
@@ -41,7 +40,7 @@ export const CampaignCustomerScreen: React.FC<
   const addCustomerModalRef = useRef<BottomSheetModal>(null);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
-  const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
+  const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds);
   const subHeaderText = useGetHeaderText().subHeaderText;
   const workspaceId = useAppSelector(getWorkspaceId);
   const onGoBack = () => {
@@ -104,7 +103,7 @@ export const CampaignCustomerScreen: React.FC<
     dispatch(
       showToast({
         type: ErrorVariants.SUCCESS,
-        message: `${ids.length} Customers Added`,
+        message: `${getMetricValue(ids.length)} Customers Added`,
         canDisplay: true,
         responseStatus: 'Success',
       })
@@ -142,7 +141,7 @@ export const CampaignCustomerScreen: React.FC<
       .then(({ message }) => {
         resetPageNo();
         fetchCampaignCustomerApiCall(campaignId);
-        onCustomerPressFromModal(id);
+        dispatch(updatedBuyerSelectedIds(id));
         dispatch(
           showToast({
             type: ErrorVariants.SUCCESS,
@@ -244,9 +243,11 @@ export const CampaignCustomerScreen: React.FC<
         <View style={[globalStyles.pB16]}>
           <NextActionButton
             rightActionText={Strings.CONTINUE}
-            leftText={`${getMetricValue(
-              allSelectedCustomerIds?.length
-            )} ${startCase(Strings.SELELCTED)}`}
+            leftText={`${getMetricValue(allSelectedCustomerIds?.length)} ${
+              allSelectedCustomerIds?.length > 1
+                ? 'Customers Selected'
+                : 'Customer Selected'
+            }`}
             onNextActionPress={onContinuePress}
             showLoader={false}
           />
