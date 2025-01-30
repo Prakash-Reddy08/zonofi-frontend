@@ -65,25 +65,13 @@ export const useWhatsappManager = () => {
   }, []);
 
   useEffect(() => {
-    if (getConnectedUsersDataResponse?.isSuccess) {
-      const usersToAdd: UserList[] = getConnectedUsersDataResponse?.data?.map(
-        (user: GetConnectedUsersApiResponse) => {
-          const accountName = user?.displayName;
-          const mobileNumber = phoneNumber;
-          const status = user?.status;
-
-          return {
-            accountName: accountName,
-            mobileNumber: mobileNumber,
-            status: status,
-          };
-        }
-      );
-      setUserList((prev) => {
-        return [...prev, ...usersToAdd];
+    getConnectedUsersDataResponse?.isSuccess &&
+      getConnectedUsersData({
+        workspaceId: workspaceId,
+        phoneNumber: phoneNumber,
+        provider: 'WAHA',
       });
-    }
-  }, [getConnectedUsersDataResponse]);
+  }, [createWahaLinkUserApiResponse]);
 
   useEffect(() => {
     if (createWahaLinkUserApiResponse?.isSuccess) {
@@ -104,7 +92,6 @@ export const useWhatsappManager = () => {
   return {
     phoneNumber,
     setPhoneNumber,
-    userList,
     isConnectedUsersListLoading,
     onFetchQR,
     isFetchQRLoading,
@@ -114,5 +101,6 @@ export const useWhatsappManager = () => {
     setInputDisabled,
     wahaLinkQRCode,
     setWahaLinkQRCode,
+    getConnectedUsersDataResponse,
   };
 };
