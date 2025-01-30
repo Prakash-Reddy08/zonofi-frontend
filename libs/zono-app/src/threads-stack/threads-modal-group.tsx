@@ -10,13 +10,16 @@ import {
   updateFilterLoader,
   updateMobileFiltersByScreen,
   useGetThreadFiltersMutation,
+  useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef, useEffect } from 'react';
+import React, { Ref, forwardRef, useEffect, useState } from 'react';
 import { FeedsModal } from '../bottom-navigation-stack';
 import { SmartFilter } from '../smart-filter';
 import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import { ChannelCustomType } from '@zonofi/chats-common';
+import { AddCustomerModal } from '../sales-stack';
+import { Toast } from '../common';
 
 interface ThreadsModalGroupProps {
   selectedTab: ChannelCustomType;
@@ -31,9 +34,13 @@ export const ThreadsModalGroup = forwardRef(
     const navigation = useNavigation();
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<SmartFilterRef>(null);
+    const addCustomerModalRef = React.useRef<BottomSheetModal>(null);
+    const [hasDefaultCfas, setHasDefaultCfas] = useState(false);
 
     const [fetchThreadFilters, threadFiltersResponse] =
       useGetThreadFiltersMutation();
+    const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+      useLazyGetAllLocationsQuery();
     const workspaceId = getWorkspaceId(store.getState());
 
     useEffect(() => {
@@ -71,9 +78,29 @@ export const ThreadsModalGroup = forwardRef(
       }
     }, [threadFiltersResponse]);
 
+    useEffect(() => {
+      fetchCFAsLoaction({
+        workspaceId: workspaceId as string,
+      });
+    }, [workspaceId]);
+
+    useEffect(() => {
+      if (
+        fetchCFAsLoactionResponse.isSuccess &&
+        fetchCFAsLoactionResponse.data?.cfas
+      ) {
+        const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
+        const hasDefaultCfas = cfasDivisionData.some(
+          (item) => item.isDefault === true
+        );
+        setHasDefaultCfas(hasDefaultCfas);
+      }
+    }, [fetchCFAsLoactionResponse]);
+
     React.useImperativeHandle(ref, () => ({
       onShowFeedsModal: () => feedsModalRef?.current?.present(),
       onShowFilterModal: () => filterRef?.current?.openFilterModal(),
+      onOpenAddCustomerModal: () => addCustomerModalRef.current?.present(),
     }));
 
     return (
@@ -88,6 +115,12 @@ export const ThreadsModalGroup = forwardRef(
           screen={filterScreen}
           booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
         />
+        <AddCustomerModal
+          ref={addCustomerModalRef}
+          onLeftPress={() => addCustomerModalRef.current?.dismiss()}
+          hasDefaultCfas={hasDefaultCfas}
+        />
+        <Toast />
       </>
     );
   }

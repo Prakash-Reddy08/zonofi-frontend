@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import {
   BottomNavigationStackNavProps,
   THREADS_TABS_ARRAY,
+  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import {
   InviteUserType,
@@ -30,6 +31,7 @@ export const ThreadsScreen: React.FC<
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const [selectedTab, setSelectedTab] = React.useState(0);
+  const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
 
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
@@ -49,6 +51,10 @@ export const ThreadsScreen: React.FC<
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
     });
+  };
+
+  const handleOpenAddCustomerModal = () => {
+    ref.current?.onOpenAddCustomerModal();
   };
 
   return (
@@ -77,6 +83,9 @@ export const ThreadsScreen: React.FC<
           onSearchClick={handleSearchModalPress}
           onFilterClick={!isDistributor && showFilter}
           filterScreen={filterScreen}
+          onAddIconClick={
+            isUserAllowedToAddCustomer && handleOpenAddCustomerModal
+          }
         />
         <ThreadsView
           filterScreen={filterScreen}
