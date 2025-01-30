@@ -447,7 +447,7 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
     >
       <img src={SHARED_SVGS.TagWhiteIcon} style={{ width: 10, height: 10 }} />
       <span>{displayText}</span>
-      <SHARED_SVGS.CloseCross style={{ width: 8, height: 8, marginRight: 4 }} />
+      
     </div>
   );
 };
