@@ -1,4 +1,4 @@
-import { colors, globalStyles } from '../../../../styles';
+import { colors, globalStyles } from '@zonofi/zono-app';
 import React from 'react';
 import { StyleProp, View, ViewStyle } from 'react-native';
 

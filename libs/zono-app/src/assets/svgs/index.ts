@@ -334,6 +334,8 @@ import PhoneBlueCircle from './phone_blue.svg';
 import Vehicle from './vehicle.svg';
 import SearchCircle from './search_circle.svg';
 import FilterCircle from './filter_circle.svg';
+import WeightInKg from './weight_kg.svg';
+import Box from './box.svg';
 
 export const SVGS = {
   DoubleTickBlue: DoubleTickBlue,
@@ -680,4 +682,6 @@ export const SVGS = {
   DispatchGreenTick,
   PhoneBlueCircle,
   Vehicle,
+  WeightInKg,
+  Box,
 };
