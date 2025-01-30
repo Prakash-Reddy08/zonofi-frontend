@@ -87,6 +87,8 @@ import {
   cfaCustomerWiseProductReportResponse,
   cfaCustomerWiseProductReportFilterResponse,
   cfaCustomerWiseProductReportFilterRequest,
+  CampaignCustomersReportResponse,
+  CampaignCustomersReportRequest
 } from './model';
 import {
   mapDataToInputItems,
@@ -1043,6 +1045,19 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
+    campaignCustomersReport: builder.mutation<
+    CampaignCustomersReportResponse,
+    CampaignCustomersReportRequest
+  >({
+    query(arg) {
+      return {
+        url: '/hub/reports/api/v2/campaign',
+        method: 'POST',
+        body: arg,
+       };
+    },
+  }),
+
     businessSummaryReport: builder.mutation<
       BusinessSummaryReportResponse,
       BusinessSummaryReportRequest
@@ -1194,4 +1209,5 @@ export const {
   useLazyAppliedDashboardFiltersQuery,
   useCfaCustomerWiseProductReportMutation,
   useCfaCustomerWiseProductReportFilterMutation,
+  useCampaignCustomersReportMutation
 } = reportsApi;
