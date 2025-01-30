@@ -62,64 +62,80 @@ export const getTallyCustomersWithinAlterIds = (
 };
 
 // Gives data > given alterId
-export const getTallyCustomersWithAlterId = (alterId: string) => {
+export const getTallyCustomersWithAlterId = (
+  alterId: string,
+  groupNames: string[]
+) => {
+  const groupCondition = groupNames
+    .map((groupName) => `$PARENT = "${groupName}"`)
+    .join(' | ');
+
   return `
-    <ENVELOPE>
-        <HEADER>
-            <VERSION>1</VERSION>
-            <TALLYREQUEST>EXPORT</TALLYREQUEST>
-            <TYPE>COLLECTION</TYPE>
-            <ID>CUSTOMERDATA</ID>
-        </HEADER>
-        <BODY>
-            <DESC>
-                <STATICVARIABLES>
-                    <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                </STATICVARIABLES>
-                <TDL>
-                    <TDLMESSAGE>
-                        <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMERDATA">
-                            <TYPE>LEDGER</TYPE>
-                            <FETCH>NAME,PARENT,GUID,PARTYGSTIN,BILLCREDITPERIOD,LEDGERMOBILE,LEDGERCOUNTRYISCODE,COUNTRYOFRESIDENCE,ISDELETED,ALTERID,EMAIL,PRIORSTATENAME,LEDGSTREGDETAILS.LIST,GSTIN,LEDMAILINGDETIALS.LIST,ADDRESS.LIST,ADDRESS,PINCODE</FETCH>
-                            <FILTER>Masterfilter</FILTER>
-                        </COLLECTION>
-                        <SYSTEM TYPE="Formulae" NAME="Masterfilter">$ALTERID > ${alterId}</SYSTEM>
-                    </TDLMESSAGE>
-                </TDL>
-            </DESC>
-        </BODY>
-    </ENVELOPE>`;
+      <ENVELOPE>
+          <HEADER>
+              <VERSION>1</VERSION>
+              <TALLYREQUEST>EXPORT</TALLYREQUEST>
+              <TYPE>COLLECTION</TYPE>
+              <ID>CUSTOMERDATA</ID>
+          </HEADER>
+          <BODY>
+              <DESC>
+                  <STATICVARIABLES>
+                      <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                  </STATICVARIABLES>
+                  <TDL>
+                      <TDLMESSAGE>
+                          <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMERDATA">
+                              <TYPE>LEDGER</TYPE>
+                              <FETCH>NAME,PARENT,GUID,PARTYGSTIN,BILLCREDITPERIOD,LEDGERMOBILE,LEDGERCOUNTRYISCODE,COUNTRYOFRESIDENCE,ISDELETED,ALTERID,EMAIL,PRIORSTATENAME,LEDGSTREGDETAILS.LIST,GSTIN,LEDMAILINGDETIALS.LIST,ADDRESS.LIST,ADDRESS,PINCODE</FETCH>
+                              <FILTER>Masterfilter</FILTER>
+                          </COLLECTION>
+                          <SYSTEM TYPE="Formulae" NAME="Masterfilter">$ALTERID > ${alterId} and (${groupCondition})</SYSTEM>
+                      </TDLMESSAGE>
+                  </TDL>
+              </DESC>
+          </BODY>
+      </ENVELOPE>
+    `;
 };
 
 // Gives data for given date range
 export const getTallyCustomerWithDateRange = (
   fromDate: string,
-  toDate: string
-) => {
+  toDate: string,
+  groupNames: string[]
+): string => {
+  const groupCondition = groupNames
+    .map((groupName) => `$PARENT = "${groupName}"`)
+    .join(' | ');
+
   return `
-    <ENVELOPE>
-        <HEADER>
-            <VERSION>1</VERSION>
-            <TALLYREQUEST>EXPORT</TALLYREQUEST>
-            <TYPE>COLLECTION</TYPE>
-            <ID>CUSTOMERDATA</ID>
-        </HEADER>
-        <BODY>
-            <DESC>
-                <STATICVARIABLES>
-                    <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                    <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
-                    <SVTODATE Type="DATE">${toDate}</SVTODATE>
-                </STATICVARIABLES>
-                <TDL>
-                    <TDLMESSAGE>
-                        <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMERDATA">
-                            <TYPE>LEDGER</TYPE>
-                            <FETCH>NAME,PARENT,GUID,PARTYGSTIN,BILLCREDITPERIOD,LEDGERMOBILE,LEDGERCOUNTRYISCODE,COUNTRYOFRESIDENCE,ISDELETED,ALTERID,EMAIL,PRIORSTATENAME,LEDGSTREGDETAILS.LIST,GSTIN,LEDMAILINGDETIALS.LIST,ADDRESS.LIST,ADDRESS,PINCODE</FETCH>
-                        </COLLECTION>
-                    </TDLMESSAGE>
-                </TDL>
-            </DESC>
-        </BODY>
-    </ENVELOPE>`;
+      <ENVELOPE>
+          <HEADER>
+              <VERSION>1</VERSION>
+              <TALLYREQUEST>EXPORT</TALLYREQUEST>
+              <TYPE>COLLECTION</TYPE>
+              <ID>CUSTOMERDATA</ID>
+          </HEADER>
+          <BODY>
+              <DESC>
+                  <STATICVARIABLES>
+                      <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                      <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
+                      <SVTODATE Type="DATE">${toDate}</SVTODATE>
+                  </STATICVARIABLES>
+                  <TDL>
+                      <TDLMESSAGE>
+                          <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMERDATA">
+                              <TYPE>LEDGER</TYPE>
+                              <FETCH>NAME,PARENT,GUID,PARTYGSTIN,BILLCREDITPERIOD,LEDGERMOBILE,LEDGERCOUNTRYISCODE,COUNTRYOFRESIDENCE,ISDELETED,ALTERID,EMAIL,PRIORSTATENAME,LEDGSTREGDETAILS.LIST,GSTIN,LEDMAILINGDETIALS.LIST,ADDRESS.LIST,ADDRESS,PINCODE</FETCH>
+                              <FILTER>IsCustomerGroup</FILTER>
+                          </COLLECTION>
+                          <SYSTEM TYPE="Formulae" NAME="IsCustomerGroup">$PARENT = ${groupCondition}</SYSTEM>
+                      </TDLMESSAGE>
+                  </TDL>
+              </DESC>
+          </BODY>
+      </ENVELOPE>
+    `;
 };

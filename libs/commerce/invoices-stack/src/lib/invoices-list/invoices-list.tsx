@@ -183,10 +183,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         invoiceNumber: (
           <CheckboxNavigate
             title={
-              item?.referenceInvoiceNumber &&
-              !_.isEmpty(item?.referenceInvoiceNumber)
-                ? item?.referenceInvoiceNumber
-                : item?.docNumber
+              item?.docNumber ?? '-'
             }
             textOverflowLimit={25}
             image={
@@ -234,6 +231,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         ),
         invoiceDate: moment(item?.invoiceDate).format('Do MMM, YYYY'),
         coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
+        docType: item?.docType,
         status: <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />,
         customerName: {
           companyName: item?.customerName ? item.customerName : '-',

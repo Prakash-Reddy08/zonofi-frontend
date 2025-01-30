@@ -1,0 +1,139 @@
+import React, { useState } from 'react';
+import './connected-accounts-display.scss';
+import { theme } from '@zonofi/common';
+import { ChevronDown, ChevronUp, Smartphone, MessageCircle } from 'lucide-react';
+import PhoneList from './phone-list';
+import RadiatingDot from './radiating-dot';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { dispatch, getWaConfigId, getWorkspaceId, updateWaConfigId, useAppSelector, useGetConnectedWabaWahaAccountsMutation } from '@zonofi/seller-rtk-store';
+import { Popover } from '@mui/material';
+
+interface ConnectedAccountsDisplayProps  {
+    variant?: 'input';
+    onBack: () => void;
+}
+
+export const ConnectedAccountsDisplay: React.FC<ConnectedAccountsDisplayProps> = ({ variant }) => {
+    const [isExpanded, setIsExpanded] = useState(false);
+    const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
+
+    const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+        setAnchorEl(event.currentTarget);
+        setIsExpanded(true);
+    };
+
+    const handleClose = () => {
+        setAnchorEl(null);
+        setIsExpanded(false);
+    };
+
+    const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+    const [ getConnectedWabaWahaAccounts, getConnectedWabaWahaAccountsResponse ] = useGetConnectedWabaWahaAccountsMutation();
+    React.useEffect(() => {
+        getConnectedWabaWahaAccounts({
+            params: {
+                sellerWorkspaceId
+            }
+        });
+    }, []);
+    const onManagePhones = () => {
+        console.log('Managing phones...');
+      };
+    
+      const onSyncWhatsApp = () => {
+        console.log('Syncing with WhatsApp...');
+      };
+
+      const phones = getConnectedWabaWahaAccountsResponse?.data?.map((account) => ({
+        id: account.id,
+        name: account.displayName,
+        phoneNumber: account.whatsappPhoneNo,
+        isActive: account.status === 'active'
+      }));
+
+    
+    
+
+      const connectedCount = phones?.length || 0;
+      const selectedWaConfigId = useAppSelector(getWaConfigId)
+      let defaultPhone = null
+      if(selectedWaConfigId) {
+        defaultPhone = getConnectedWabaWahaAccountsResponse?.data?.find((item) => item?.id === selectedWaConfigId)
+      } else {
+        defaultPhone  = getConnectedWabaWahaAccountsResponse?.data?.find((item, i) => i === 1)
+      }
+    
+  return (
+    <div
+      className={`msg-input-root`}
+      style={{ background: variant === 'input' ? 'transparent' : theme.chat.input.container }}
+    >
+      {variant === 'input' ? (
+        <div className="phone-connection">
+          <div className="connection-summary" onClick={handleClick}>
+            <div className="connection-info">
+              {defaultPhone?.displayName?.length && defaultPhone?.displayName?.length > 13 
+                ? `${defaultPhone.displayName.slice(0, 13)}...` 
+                : defaultPhone?.displayName}
+            </div>
+            {isExpanded ? (
+              <ChevronUp className="chevron-icon" />
+            ) : (
+              <ChevronDown className="chevron-icon" />
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="phone-connection">
+          <div className="connection-summary" onClick={handleClick}>
+            <div className="connection-info">
+              <RadiatingDot isActive={true} size="small" />
+              <span>{connectedCount}/10 Phone Connected</span>
+            </div>
+            {isExpanded ? (
+              <ChevronUp className="chevron-icon" />
+            ) : (
+              <ChevronDown className="chevron-icon" />
+            )}
+          </div>
+        </div>
+      )}
+      
+
+      <Popover
+        open={isExpanded}
+        anchorEl={anchorEl}
+        onClose={handleClose}
+        anchorOrigin={{
+          vertical: 'top',
+          horizontal: 'left',
+        }}
+        transformOrigin={{
+          vertical: 'bottom',
+          horizontal: 'left',
+        }}
+      
+       
+      >
+        <div className="connection-details">
+        <div className="action-buttons">
+          <button className="manage-phones" onClick={onManagePhones}>
+            <img width={16} height={16} src={SHARED_SVGS.PhoneIcon} alt="Phone Icon" />
+            Manage Phones
+          </button>
+          <button className="sync-whatsapp" onClick={onSyncWhatsApp}>
+            <img width={16} height={16} src={SHARED_SVGS.WhatsAppIcon} alt="WhatsApp Icon" />
+            Sync with WhatsApp
+          </button>
+        </div>
+        
+        <h2 className="section-title">Status of Connected Phones</h2>
+        <PhoneList phones={phones || []} onSelect={(id) => {
+          dispatch(updateWaConfigId(id))
+          handleClose()
+        }} />
+        </div>
+      </Popover>
+    </div>
+  );
+};

@@ -624,9 +624,9 @@ const Customers: React.FC = () => {
     } else {
       const updatedConfig = {
         ...selectedConfig,
-        customerSelection: {
-          ...selectedConfig?.customerSelection,
-          isCheckboxField: bulkInvite || assignSegments || removeSegments,
+        checkBox:{
+          ...selectedConfig?.checkBox,
+          isCheckboxField:bulkInvite || assignSegments ||  removeSegments
         },
       };
       setUpdatedColumnConfig(updatedConfig);

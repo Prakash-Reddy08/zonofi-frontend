@@ -15,7 +15,7 @@ export interface Products {
   products: Product[];
   facets: Facets[];
   categoryCodes: CategoryFilterItem[];
-  categoryTree: CategoryTreeItem;
+  categoryTree: CategoryTreeItem[];
   totalActive?: number;
   totalInactive?: number;
   totalUnderPromotions?: number;
@@ -706,13 +706,13 @@ export interface CollectionData {
   parentId: number;
 }
 
-type CategoryTreeItem = CategoryChildren[];
-
-export interface CategoryChildren {
+export interface CategoryTreeItem {
   id: string;
   name: string;
   categoryCode: string;
-  children: CategoryChildren[];
+  description?: string;
+  parentId: string | null;
+  children: CategoryTreeItem[];
 }
 
 export interface DownloadProductListRequest {
@@ -822,4 +822,40 @@ export interface MatchedProduct {
   moq: number;
   price: number;
   imageUrl: string;
+}
+
+export interface ParseImageToProductsRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: FormData;
+}
+
+export interface ParseImageToProductsResponse {
+  items: PIItems;
+}
+
+export interface PIItems {
+  matches: PIMatch[];
+  totalMatches: number;
+}
+
+export interface PIMatch {
+  originalInput: PIOriginalInput;
+  matchedProducts: PIMatchedProduct[];
+}
+
+export interface PIOriginalInput {
+  title: string;
+  quantity: number;
+}
+
+export interface PIMatchedProduct {
+  productId: number;
+  variantId: number;
+  title: string;
+  moq: number;
+  price: number;
+  imageUrl: string;
+  adjustedQuantity?: number;
+  isLoading?: boolean;
 }

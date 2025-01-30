@@ -141,7 +141,7 @@ export interface InputTextProps {
    * Color for input border
    */
   borderColor?: string;
-  inputType?: 'string' | 'number';
+  inputType?: 'string' | 'number' | 'password';
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({

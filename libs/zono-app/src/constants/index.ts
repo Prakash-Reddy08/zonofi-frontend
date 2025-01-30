@@ -6,3 +6,4 @@ export * from './interface';
 export * from './sortFilter';
 export * from './configs';
 export * from './html-doc';
+export * from './filters';

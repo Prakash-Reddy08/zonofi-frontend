@@ -327,7 +327,9 @@ import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
-
+import tagBlackIcon from './svgs/tagBlack.svg';
+import wabaIcon from './svgs/waba.svg';
+import leftDown from './svgs/left_down.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -656,5 +658,7 @@ export const SHARED_SVGS = {
   FileUpload,
   Right,
   VectorIcon,
-
+  TagBlackIcon: tagBlackIcon,
+  WabaIcon: wabaIcon,
+  LeftDown: leftDown,
 };

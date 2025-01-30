@@ -15,10 +15,9 @@ import { Strings, ZONOAPPROUTES } from '../constants';
 import { ProductsScreenSearchView } from './products-screen-search-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SchemesScreenSearchView } from './schemes-screen-search-view';
+import { useNavigation, useRoute } from '@react-navigation/native';
 
 interface ProductsScreenSearchFilterModalProps {
-  navigation: any;
-  route?: any;
   screen?: string;
   isShowInitialData?: boolean;
 }
@@ -28,9 +27,10 @@ export const ProductsScreenSearchFilterModal = forwardRef(
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const { navigation, route, screen, isShowInitialData = true } = props;
+    const { screen, isShowInitialData = true } = props;
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-
+    const navigation = useNavigation();
+    const route = useRoute();
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
 
     const onClose = () => {

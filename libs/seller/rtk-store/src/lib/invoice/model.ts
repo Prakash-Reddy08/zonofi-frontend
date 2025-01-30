@@ -394,6 +394,9 @@ export interface InvoiceList {
   statusCode: number;
   responseStatus: string;
   customers: CustomerData[];
+  summary: {
+    invoiceStatus: string[];
+  };
 }
 
 export interface InvPayment {
@@ -884,6 +887,7 @@ export interface DispatchListDetailsRes {
   deliveryDate: string;
   statusCode: number;
   responseStatus: string;
+  invoice?:Invoice
 }
 
 export type Docs = Partial<Record<DispatchNoteEnum, string>>;

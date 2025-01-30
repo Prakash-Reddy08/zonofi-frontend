@@ -2,6 +2,7 @@ import React from 'react';
 import { ZoButton } from '@zonofi/zo-components';
 import { getFormattedAmount } from '@zonofi/common';
 import { cartSummary } from '@zonofi/seller-rtk-store';
+import { COMMS_SVGS } from '../../../../assets';
 
 interface ChatActionCreateOrderFooterProps {
   orderSummary: cartSummary;
@@ -60,10 +61,10 @@ export const ChatActionCreateOrderFooter: React.FC<
       </div>
       <ZoButton
         onClick={onCheckout}
+        endIcon={<COMMS_SVGS.Rightarrow />}
         type="submit"
-        size="medium"
         variant="primary"
-        label="Place Order"
+        label="Checkout"
         disabled={orderSummary?.totalSKUCount === 0}
         isLoading={isCheckingOut}
       />
