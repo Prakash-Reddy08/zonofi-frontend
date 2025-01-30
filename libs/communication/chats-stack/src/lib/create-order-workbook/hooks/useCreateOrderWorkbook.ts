@@ -19,6 +19,7 @@ interface useCreateOrderWorkbookProps {
   onDelete: any;
   onChangeQuantity: any;
   editOrderResponse: any;
+  footerRef: React.RefObject<HTMLDivElement>;
 }
 
 export const useCreateOrderWorkbook = ({
@@ -28,8 +29,10 @@ export const useCreateOrderWorkbook = ({
   onDelete,
   onChangeQuantity,
   editOrderResponse,
+  footerRef,
 }: useCreateOrderWorkbookProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const tdRef = useRef<HTMLTableCellElement>(null);
 
   const dropdownListItemsRef = useRef<any[]>([]);
 
@@ -43,6 +46,7 @@ export const useCreateOrderWorkbook = ({
   const [activeRow, setActiveRow] = useState<number>(0);
   const [dataRows, setDataRows] = useState<RowItem[]>([]);
   const [activeProductItem, setActiveProductItem] = useState(-1);
+  const [dropdownPosition, setDropdownPosition] = useState('bottom');
 
   const [listProductsAPI, listProductsAPIResponse] =
     useGetCfaProductsListMutation();
@@ -463,7 +467,34 @@ export const useCreateOrderWorkbook = ({
     }
   }, [cartAPIResponse]);
 
-  console.log('dataRows: ', dataRows);
+  useEffect(() => {
+    const calculateDropdownPosition = () => {
+      if (tdRef.current && footerRef.current && dropdownRef.current) {
+        const tdRect = tdRef.current.getBoundingClientRect();
+        const footerRect = footerRef.current?.getBoundingClientRect();
+        const dropdownRect = dropdownRef.current?.getBoundingClientRect();
+        if (
+          footerRect &&
+          tdRect.bottom + dropdownRect.height > footerRect.top
+        ) {
+          setDropdownPosition('top');
+        } else {
+          setDropdownPosition('bottom');
+        }
+      }
+    };
+
+    if (activeCell === 1 && activeRow !== null && showDropdown) {
+      calculateDropdownPosition();
+      window.addEventListener('resize', calculateDropdownPosition);
+      window.addEventListener('scroll', calculateDropdownPosition);
+    }
+
+    return () => {
+      window.removeEventListener('resize', calculateDropdownPosition);
+      window.removeEventListener('scroll', calculateDropdownPosition);
+    };
+  }, [activeCell, activeRow, footerRef, dropdownRef, showDropdown]);
 
   return {
     showKeys,
@@ -490,5 +521,7 @@ export const useCreateOrderWorkbook = ({
     showDropdown,
     setShowDropdown,
     dropdownListItemsRef,
+    dropdownPosition,
+    tdRef,
   };
 };

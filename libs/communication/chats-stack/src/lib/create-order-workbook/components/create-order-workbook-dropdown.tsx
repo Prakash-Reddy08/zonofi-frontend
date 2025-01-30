@@ -1,16 +1,15 @@
 import { getFormattedAmount } from '@zonofi/common';
 import { highlight } from '@zonofi/shared';
-import React, { RefObject, useEffect, useState } from 'react';
+import React from 'react';
 import { TailSpin } from 'react-loader-spinner';
 import Parser from 'html-react-parser';
 import { Product, SchemeTypes } from '@zonofi/seller-rtk-store';
 import { RowItem } from '../model';
 import './create-order-workbook-dropdown.scss';
 import { SVGS } from '@zonofi/seller-components';
-import { Z_SVGS } from '@zonofi/seller-design-system';
 
 interface CreateOrderWorkbookDropdownProps {
-  dropdownRef: RefObject<HTMLDivElement>;
+  dropdownRef: React.RefObject<HTMLDivElement>;
   onSelectProduct: (item: Product) => any;
   isLoading: boolean;
   searchKey: string;
@@ -21,6 +20,7 @@ interface CreateOrderWorkbookDropdownProps {
   dataRows: RowItem[];
   activeProductItem: number;
   dropdownListItemsRef: any;
+  className?: string;
 }
 
 export const CreateOrderWorkbookDropdown: React.FC<
@@ -37,15 +37,16 @@ export const CreateOrderWorkbookDropdown: React.FC<
   dataRows,
   activeProductItem,
   dropdownListItemsRef,
+  className,
 }) => {
   const isProductAlreadyAdded = (productVariantId: number) => {
     return dataRows?.find((i) => i?.productVariantId === productVariantId);
   };
-
-  console.log('activeProductItem: ', activeProductItem);
-
   return (
-    <div className="create-order-workbook-table-dropdown" ref={dropdownRef}>
+    <div
+      className={`create-order-workbook-table-dropdown ${className}`}
+      ref={dropdownRef}
+    >
       {isLoading ? (
         <div className="create-order-workbook-table-dropdown-loading">
           <TailSpin height={30} width={30} />
