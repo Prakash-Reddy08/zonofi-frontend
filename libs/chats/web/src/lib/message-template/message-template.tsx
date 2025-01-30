@@ -168,7 +168,7 @@ const MessageTemplateView = forwardRef(
                   opacity: 0.5,
                 }}
               />
-              <WhatssappAccountTag displayName={envelope?.message?.waConfig?.displayName || '-'} />
+              <WhatssappAccountTag displayName={envelope?.message?.waConfig?.displayName ||  envelope?.message?.waConfig?.whatsappPhoneNo} />
               {/* <div
                 style={{
                   height: 10,
