@@ -74,12 +74,6 @@ export const ThreadsScreen: React.FC<
           }}
           headerText={Strings.THREADS}
           subHeaderText={subHeaderText}
-          onNavigateToFeeds={() => {
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-              screen: ZONOAPPROUTES.FEEDS_SCREEN,
-            });
-          }}
           onSearchClick={handleSearchModalPress}
           onFilterClick={!isDistributor && showFilter}
           filterScreen={filterScreen}
