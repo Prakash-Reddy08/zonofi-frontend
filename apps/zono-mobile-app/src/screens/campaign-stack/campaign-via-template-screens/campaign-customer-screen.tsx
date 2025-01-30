@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   dispatch,
@@ -8,6 +8,8 @@ import {
   updatedBuyerSelectedIds,
   showToast,
   ErrorVariants,
+  useRemoveCustomerFromCampaignMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -41,7 +43,7 @@ export const CampaignCustomerScreen: React.FC<
   const { channelName } = channel || {};
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const subHeaderText = useGetHeaderText().subHeaderText;
-
+  const workspaceId = useAppSelector(getWorkspaceId);
   const onGoBack = () => {
     navigation.goBack();
   };
@@ -61,6 +63,9 @@ export const CampaignCustomerScreen: React.FC<
     campaignId,
     selectedHeaderOptionId: 0,
   });
+
+  const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
+    useRemoveCustomerFromCampaignMutation();
 
   const onContinuePress = () => {
     //@ts-ignore
@@ -115,7 +120,33 @@ export const CampaignCustomerScreen: React.FC<
     );
   };
 
-  const onRemovePress = (id: string) => {};
+  const onRemovePress = (id: string) => {
+    removeCustomerFromCampaign({
+      campaignId,
+      sellerWorkspaceId: workspaceId,
+      customerIds: [id],
+    });
+  };
+
+  useEffect(() => {
+    if (
+      removeCustomerFromCampaignResponse.isSuccess &&
+      removeCustomerFromCampaignResponse.data?.message
+    ) {
+      resetPageNo();
+      fetchCampaignCustomerApiCall(campaignId);
+      dispatch(
+        showToast({
+          type: ErrorVariants.SUCCESS,
+          message: removeCustomerFromCampaignResponse.data?.message,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } else if (removeCustomerFromCampaignResponse.isError) {
+      onError();
+    }
+  }, [removeCustomerFromCampaignResponse]);
 
   return (
     <View
@@ -151,6 +182,7 @@ export const CampaignCustomerScreen: React.FC<
             onAddPress={onAddPress}
             isEdit={isEdit}
             onRemovePress={onRemovePress}
+            removeLoader={removeCustomerFromCampaignResponse.isLoading}
           />
         ) : (
           <View style={[globalStyles.mH16, globalStyles.mT14]}>

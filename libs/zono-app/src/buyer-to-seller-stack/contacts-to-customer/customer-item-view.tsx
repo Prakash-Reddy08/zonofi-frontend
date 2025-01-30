@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   View,
   ViewStyle,
@@ -32,6 +33,7 @@ interface CustomerItemView {
   localSelectedIds?: (string | number)[];
   showRemove?: boolean;
   onRemovePress?: (id: string) => void;
+  removeLoader?: boolean;
 }
 
 export const CustomerItemView: React.FC<CustomerItemView> = ({
@@ -49,11 +51,13 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   localSelectedIds = [],
   showRemove = false,
   onRemovePress,
+  removeLoader,
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
   const { customerDetails } = item || {};
   const localSelected = localSelectedIds?.includes(item?.id);
+  const [removeCustomerId, setRemoveCustomerId] = useState<string>('');
 
   const messageStatusComponents: Record<
     CampaignaCustomerStatus,
@@ -243,16 +247,26 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           </View>
         )}
 
-        {showRemove && (
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={[globalStyles.mR10]}
-            hitSlop={globalStyles.hitSlopStyle}
-            onPress={() => onRemovePress?.(item?.id)}
-          >
-            <SVGS.Delete width={20} height={20} />
-          </TouchableOpacity>
-        )}
+        {showRemove &&
+          (removeLoader && item?.id === removeCustomerId ? (
+            <ActivityIndicator
+              size={'small'}
+              color={colors['lightTheme'].red70Opacity}
+              style={[globalStyles.mR10]}
+            />
+          ) : (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              style={[globalStyles.mR10]}
+              hitSlop={globalStyles.hitSlopStyle}
+              onPress={() => {
+                setRemoveCustomerId(item?.id);
+                onRemovePress?.(item?.id);
+              }}
+            >
+              <SVGS.Delete width={20} height={20} />
+            </TouchableOpacity>
+          ))}
       </TouchableOpacity>
       {index !== datalength - 1 && (
         <Divider
