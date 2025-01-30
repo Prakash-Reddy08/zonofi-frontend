@@ -74,20 +74,12 @@ export const OrderReceiptDrawer: React.FC = () => {
         <div style={{ padding: '0px 16px' }}>
           <CustomHeader
             left={['heading']}
-            right={[
-              'search',
-              'filter',
-              'columns',
-              'calendar',
-              'other',
-              'pagination',
-            ]}
+            right={['filter', 'columns', 'calendar', 'other', 'pagination']}
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
                 ListInputItemOptions.headDivision,
                 ListInputItemOptions.orderStatus,
-                ListInputItemOptions.customers,
                 ListInputItemOptions.importSource,
               ],
               stringInputItemOptions: [],
@@ -175,7 +167,9 @@ export const OrderReceiptDrawer: React.FC = () => {
                 columnConfig={chatActionOrderConfig}
               />
             ) : (
-              <div>No Data Found </div>
+              <div style={{ fontFamily: 'Segoe-UI', textAlign: 'center' }}>
+                No Data Found{' '}
+              </div>
             )}
           </div>
         </div>

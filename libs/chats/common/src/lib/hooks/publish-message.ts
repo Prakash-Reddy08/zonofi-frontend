@@ -43,7 +43,7 @@ export const usePublishMessage = () => {
         if (inviteIds?.length) payload.inviteIds = inviteIds;
         else payload.channelId = channel;
         if(waConfigId) {
-          payload.waConfigId = waConfigId
+          payload.message.waConfigId = waConfigId
         }
         await publish(payload)
           .unwrap()

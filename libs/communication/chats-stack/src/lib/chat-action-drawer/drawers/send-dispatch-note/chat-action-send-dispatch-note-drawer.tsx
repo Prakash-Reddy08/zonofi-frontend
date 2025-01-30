@@ -15,7 +15,7 @@ import { COMMS_SVGS } from '../../../assets';
 export const ChatActionSendDispatchNotesDrawer: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = React.useContext(ThemeContext);
-  const { open, suggestions } = actionDrawer;
+  const { open } = actionDrawer;
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
   };

@@ -1268,7 +1268,8 @@ export type TableKey =
   | 'productPerformanceReport'
   | 'invoiceReport'
   | 'salesTeamCheckInReport'
-  | 'paymentReport';
+  | 'paymentReport'
+  | 'principalSellerPayments'
 
 export type BankAccountColumnKey =
   | 'bankName'
