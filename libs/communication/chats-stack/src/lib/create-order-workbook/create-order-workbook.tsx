@@ -18,6 +18,7 @@ interface CreateOrderWorkbookProps {
   onDelete: any;
   onChangeQuantity: any;
   editOrderResponse: any;
+  footerRef: React.RefObject<HTMLDivElement>;
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
@@ -27,6 +28,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   onDelete,
   onChangeQuantity,
   editOrderResponse,
+  footerRef,
 }) => {
   const {
     dataRows,
@@ -52,6 +54,8 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     setShowDropdown,
     showDropdown,
     dropdownListItemsRef,
+    dropdownPosition,
+    tdRef,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -59,6 +63,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     onDelete,
     onChangeQuantity,
     editOrderResponse,
+    footerRef,
   });
 
   if (cartAPIResponse?.isLoading) {
@@ -118,6 +123,9 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       activeCell === 1 && activeRow === rowIndex
                         ? `create-order-workbook-table-title-active`
                         : 'create-order-workbook-table-title'
+                    }
+                    ref={
+                      activeCell === 1 && activeRow === rowIndex ? tdRef : null
                     }
                   >
                     <ProductInputField
@@ -233,6 +241,11 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                         dataRows={dataRows}
                         activeProductItem={activeProductItem}
                         dropdownListItemsRef={dropdownListItemsRef}
+                        className={
+                          dropdownPosition === 'top'
+                            ? 'dropdown-top'
+                            : 'dropdown-bottom'
+                        }
                       />
                     )}
                 </tr>

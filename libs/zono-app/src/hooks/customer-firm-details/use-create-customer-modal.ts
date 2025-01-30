@@ -292,10 +292,6 @@ export const useCreateCustomerModal = ({
         SetSelectedTeamMemberData([]);
         //@ts-ignore
         ref.current?.dismiss();
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-          screens: ZONOAPPROUTES.THREAD_SCREEN,
-        });
       }, 1000);
     } else if (assignTeamMemberResponse.isError) {
       dispatch(

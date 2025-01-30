@@ -32,7 +32,7 @@ export interface FormattedProduct {
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerId = useAppSelector(getChatActionDrawer)?.channelId;
-
+  const footerRef = useRef<HTMLDivElement>(null);
   // Close dropdown if clicked outside
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const orderSummary = useAppSelector(getCartSummary);
@@ -236,5 +236,6 @@ export const useChatActionCreateOrder = () => {
     handleChangeQuantity,
     campaignId,
     onImageUploadSearch,
+    footerRef,
   };
 };

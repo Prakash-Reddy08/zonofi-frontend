@@ -60,7 +60,7 @@ export const ConnectedAccountsDisplay: React.FC<ConnectedAccountsDisplayProps> =
       if(selectedWaConfigId) {
         defaultPhone = getConnectedWabaWahaAccountsResponse?.data?.find((item) => item?.id === selectedWaConfigId)
       } else {
-        defaultPhone  = getConnectedWabaWahaAccountsResponse?.data?.find((item, i) => i === 1)
+        defaultPhone  = getConnectedWabaWahaAccountsResponse?.data?.find((item, i) => item?.isDefault)
       }
     
   return (
@@ -106,14 +106,18 @@ export const ConnectedAccountsDisplay: React.FC<ConnectedAccountsDisplayProps> =
         onClose={handleClose}
         anchorOrigin={{
           vertical: 'top',
-          horizontal: 'left',
+          horizontal: 'right',
         }}
         transformOrigin={{
           vertical: 'bottom',
-          horizontal: 'left',
-        }}
+          horizontal: 'right',
+          }}
       
-       
+       sx={{
+        '& .MuiPaper-root': {
+          borderRadius: '10px'
+        }
+       }}
       >
         <div className="connection-details">
         <div className="action-buttons">
@@ -121,13 +125,13 @@ export const ConnectedAccountsDisplay: React.FC<ConnectedAccountsDisplayProps> =
             <img width={16} height={16} src={SHARED_SVGS.PhoneIcon} alt="Phone Icon" />
             Manage Phones
           </button>
-          <button className="sync-whatsapp" onClick={onSyncWhatsApp}>
+          {/* <button className="sync-whatsapp" onClick={onSyncWhatsApp}>
             <img width={16} height={16} src={SHARED_SVGS.WhatsAppIcon} alt="WhatsApp Icon" />
             Sync with WhatsApp
-          </button>
+          </button> */}
         </div>
         
-        <h2 className="section-title">Status of Connected Phones</h2>
+        <span className="section-title">Status of Connected Phones</span>
         <PhoneList phones={phones || []} onSelect={(id) => {
           dispatch(updateWaConfigId(id))
           handleClose()

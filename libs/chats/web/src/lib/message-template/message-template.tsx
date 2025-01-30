@@ -168,8 +168,8 @@ const MessageTemplateView = forwardRef(
                   opacity: 0.5,
                 }}
               />
-              <WhatssappAccountTag />
-              <div
+              <WhatssappAccountTag displayName={envelope?.message?.waConfig?.displayName ||  envelope?.message?.waConfig?.whatsappPhoneNo} />
+              {/* <div
                 style={{
                   height: 10,
                   width: 1,
@@ -177,8 +177,8 @@ const MessageTemplateView = forwardRef(
                   margin: '0 4px',
                   opacity: 0.5,
                 }}
-              />
-              <MessageTagNew />
+              /> */}
+              {/* <MessageTagNew /> */}
               <MessageTagPopover
             trigger={
               <div
@@ -186,10 +186,11 @@ const MessageTemplateView = forwardRef(
                 borderRadius: 4,
                 backgroundColor: '#EAF8F2',
                 padding: 4,
-                display: 'flex',
+                // display: 'flex',
                 alignItems: 'center',
                 marginLeft: 4,
                 cursor: 'pointer',
+                display: 'none'
               }}
             >
 
@@ -371,28 +372,37 @@ const MessageTagNew: React.FC<any> = ({
 };
 
 const WhatssappAccountTag: React.FC<any> = ({
-  text,
-  backgroundColor,
-  color,
-  icon,
+ displayName
 }) => {
   const { theme } = React.useContext(ThemeContext);
+
+  const capitalizeWords = (str: string) => {
+    return str?.split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  };
+
   return (
     <div
       style={{
-        backgroundColor: '#EAF8F2',
-        color: '#000000',
-        ...theme.fontConfig.semiBold,
+        color: '#595959',
+        ...theme.fontConfig.regular,
+        fontSize: 16,
         padding: '2px 4px',
         gap: 2,
         borderRadius: 4,
         display: 'flex',
         alignItems: 'center',
+        maxWidth: 150,
       }}
       className="comms-font-size-mini thread-tag"
     >
-      <img src={SHARED_SVGS.WabaIcon} style={{ width: 10, height: 10 }} />
-      <span> Jubilant Life</span>
+      <img src={SHARED_SVGS.LeftDown} style={{ width: 10, height: 10 }} />
+      <span style={{ 
+        textOverflow: 'ellipsis',
+        overflow: 'hidden',
+        whiteSpace: 'nowrap'
+      }}> {capitalizeWords(displayName)}</span>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 $avatar-size: 40px;
-$primary-color: #007aff;
+$primary-color: #FDF7BC;
 $text-primary: #333;
 $text-secondary: #666;
 $font-famiily: 'Segoe-UI';
@@ -36,6 +36,9 @@ $font-famiily: 'Segoe-UI';
         align-items: center;
         justify-content: center;
         font-weight: bold;
+        font-family: $font-famiily;
+        font-size: 12px;
+        color: #000000;
       }
     }
 
