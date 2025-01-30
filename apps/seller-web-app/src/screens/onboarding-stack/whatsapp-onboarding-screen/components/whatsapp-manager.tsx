@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Typography,
-  Button,
   Table,
   TableBody,
   TableCell,
@@ -12,8 +11,8 @@ import {
   Box,
 } from '@mui/material';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import AddIcon from '@mui/icons-material/Add';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
+import { Spinner } from '@zonofi/commerce-common';
 
 export interface UsageData {
   marketingCentralBalance: number;
@@ -46,6 +45,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   isLinkWhatsappOpen,
   setIsWabaOpen,
   setIsLinkWhatsappOpen,
+  userList,
+  isLinkWahaLoading,
 }) => {
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
@@ -186,15 +187,22 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               </TableRow>
             </TableHead>
             <TableBody>
-              <TableRow>
-                <TableCell colSpan={4}>
-                  <Box className="empty-state">
-                    <Typography>
-                      No personal WhatsApp account is linked yet
-                    </Typography>
-                  </Box>
-                </TableCell>
-              </TableRow>
+              {!isLinkWahaLoading ? (
+                userList?.map((user) => {
+                  return (
+                    <TableRow>
+                      <TableCell>{user?.accountName}</TableCell>
+                      <TableCell>{user?.mobileNumber}</TableCell>
+                      <TableCell>{user?.status}</TableCell>
+                      <TableCell></TableCell>
+                    </TableRow>
+                  );
+                })
+              ) : (
+                <Box className="empty-state">
+                  <Spinner color="#32a7e8" size="medium" />
+                </Box>
+              )}
             </TableBody>
           </Table>
         </TableContainer>
@@ -204,3 +212,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
 };
 
 export default WhatsAppManager;
+
+{
+  /* <Box className="empty-state">
+                      <Typography>
+                        No personal WhatsApp account is linked yet
+                      </Typography>
+                    </Box> */
+}

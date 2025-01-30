@@ -16,6 +16,7 @@ import {
   WhatsappAddWabaAccountDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
 import { WhatsAppAccountManager } from './whatsapp-account-manager-screen';
+import { useWhatsappManager } from './hooks/use-whatsapp-manager';
 
 interface Props {}
 
@@ -45,6 +46,20 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
 });
 
 export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
+  const {
+    userList,
+    phoneNumber,
+    setPhoneNumber,
+    onFetchQR,
+    isFetchQRLoading,
+    isEdit,
+    setIsEdit,
+    inputDisabled,
+    setInputDisabled,
+    wahaLinkQRCode,
+    setWahaLinkQRCode,
+  } = useWhatsappManager();
+
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [isOnboarded, setIsOnboarded] = useState(false);
@@ -153,6 +168,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         isLinkWhatsappOpen={isLinkWhatsappOpen}
         setIsWabaOpen={setIsWabaDrawerOpen}
         setIsLinkWhatsappOpen={setIsLinkWhatsappOpen}
+        userList={userList}
       />
       <WhatsappAddWabaAccountDrawer
         disabled={disabled}
@@ -175,6 +191,16 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         onClose={() => {
           setIsLinkWhatsappOpen(false);
         }}
+        mobileNumber={phoneNumber}
+        setMobileNumber={setPhoneNumber}
+        onFetchQR={onFetchQR}
+        isLoading={isFetchQRLoading}
+        isEdit={isEdit}
+        setIsEdit={setIsEdit}
+        inputDisabled={inputDisabled}
+        setInputDisabled={setInputDisabled}
+        wahaLinkQRCode={wahaLinkQRCode}
+        setWahaLinkQRCode={setWahaLinkQRCode}
       />
       {/* <Toast
         open={isToastOpen}

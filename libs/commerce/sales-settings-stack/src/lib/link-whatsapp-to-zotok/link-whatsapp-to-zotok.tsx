@@ -1,18 +1,23 @@
 import React from 'react';
 import { Spinner } from '@zonofi/commerce-common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import {
-  DrawerWrapperNew,
-  ZoButton,
-  ZoInputText,
-  ZoSelect,
-} from '@zonofi/zo-components';
+import { DrawerWrapperNew, ZoButton, ZoInputText } from '@zonofi/zo-components';
 import './link-whatsapp-to-zotok.scss';
 import { LinkWhatsappSuccessfulContent } from './components/link-whatsapp-successful-drawer';
 
 interface LinkToWhatsAppAccountDrawerProps {
   isOpen: boolean;
   onClose: () => void;
+  mobileNumber: string;
+  setMobileNumber: React.Dispatch<React.SetStateAction<string>>;
+  onFetchQR: () => void;
+  isLoading: boolean;
+  isEdit: boolean;
+  inputDisabled: boolean;
+  setIsEdit: React.Dispatch<React.SetStateAction<boolean>>;
+  setInputDisabled: React.Dispatch<React.SetStateAction<boolean>>;
+  wahaLinkQRCode: string;
+  setWahaLinkQRCode: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export interface ConnectStatus {
@@ -27,49 +32,54 @@ export interface ConnectStatus {
 
 export const LinkToWhatsAppAccountDrawer: React.FC<
   LinkToWhatsAppAccountDrawerProps
-> = ({ isOpen, onClose }) => {
+> = ({
+  isOpen,
+  onClose,
+  mobileNumber,
+  setMobileNumber,
+  onFetchQR,
+  isLoading,
+  isEdit,
+  setIsEdit,
+  inputDisabled,
+  setInputDisabled,
+  wahaLinkQRCode,
+  setWahaLinkQRCode,
+}) => {
   const [countryCode, setCountryCode] = React.useState<string>('91');
-  const [isLoading, setIsLoading] = React.useState<boolean>(false);
-  const [isEdit, setIsEdit] = React.useState<boolean>(false);
-  const [disabled, setDisabled] = React.useState<boolean>(false);
-  const [mobileNumber, setMobileNumber] = React.useState<string>('');
-  const [inputDisabled, setInputDisabled] = React.useState<boolean>(false);
+  // const [isLoading, setIsLoading] = React.useState<boolean>(false);
+  // const [isEdit, setIsEdit] = React.useState<boolean>(false);
+  // const [inputDisabled, setInputDisabled] = React.useState<boolean>(false);
   const [connectStatus, setConnectStatus] = React.useState<ConnectStatus>({
-    success: false,
-    response: '49861',
+    success: true,
+    response: '',
   });
   // const [error, setError] = React.useState<Error>({
   //   state: false,
   //   message: '',
   // });
 
-  const handleFetch = () => {
-    if (mobileNumber?.length < 10 || mobileNumber?.length > 10) {
-      // setError({ state: true, message: 'Invalid Mobile Number' });
+  // const handleFetch = () => {
+  //   // if (mobileNumber?.length < 10 || mobileNumber?.length > 10) {
+  //   // setError({ state: true, message: 'Invalid Mobile Number' });
 
-      setTimeout(() => {
-        // setError({ state: false, message: '' });
-      }, 2000);
-      return;
-    }
-    // setError({ state: false, message: '' });
-    setIsLoading(true);
-    setTimeout(() => {
-      setInputDisabled(true);
-      setDisabled(true);
-      setIsEdit(true);
-      setIsLoading(false);
-    }, 1500);
-  };
+  //   //   setTimeout(() => {
+  //   //     // setError({ state: false, message: '' });
+  //   //   }, 2000);
+  //   //   return;
+  //   // }
+  //   // setError({ state: false, message: '' });
+  //   // setIsLoading(true);
+  //   // setTimeout(() => {
+  //   setInputDisabled(true);
+  //   setIsEdit(true);
+  //   // setIsLoading(false);
+  //   // }, 1500);
+  // };
 
   const handleEdit = () => {
-    setIsLoading(true);
     setInputDisabled(false);
-    setTimeout(() => {
-      setDisabled(false);
-      setIsLoading(false);
-      setIsEdit(false);
-    }, 500);
+    setIsEdit(false);
   };
 
   const handleRefresh = () => {};
@@ -174,7 +184,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                             {!isEdit ? (
                               <ZoButton
                                 size="medium"
-                                onClick={handleFetch}
+                                onClick={onFetchQR}
                                 disabled={mobileNumber.length !== 10}
                                 isLoading={isLoading}
                                 label={'Fetch QR'}
@@ -222,7 +232,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                 </div>
               ))}
             </div>
-            {true && (
+            {wahaLinkQRCode && (
               <div className="whatsapp-connect__QR-container">
                 {/* <div className="whatsapp-connect__QR-container"> */}
                 <div className="whatsapp-connect__QR-container-img">
@@ -232,7 +242,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                     className="whatsapp-connect__QR-container-img-outer"
                   />
                   <img
-                    src={Z_SVGS.QR_Holder}
+                    src={wahaLinkQRCode}
                     alt="QR-placeholder"
                     className="whatsapp-connect__QR-container-img-inner"
                   />

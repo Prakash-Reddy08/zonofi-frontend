@@ -177,12 +177,14 @@
 
       &-inner {
         position: absolute;
-        z-index: 10;
-        top: 16px;
-        left: 42px;
+        width: 239px;
+        // z-index: 10;
+        // top: 16px;
+        // left: 42px;
       }
 
       &-outer {
+        z-index: 10
       }
     }
 
