@@ -8,13 +8,14 @@ interface ChatActionCreateOrderFooterProps {
   orderSummary: cartSummary;
   onCheckout: () => void;
   isCheckingOut: boolean;
+  footerRef: React.RefObject<HTMLDivElement>;
 }
 
 export const ChatActionCreateOrderFooter: React.FC<
   ChatActionCreateOrderFooterProps
-> = ({ orderSummary, onCheckout, isCheckingOut }) => {
+> = ({ orderSummary, onCheckout, isCheckingOut, footerRef }) => {
   return (
-    <div className="footer-container primary-font-regular">
+    <div className="footer-container primary-font-regular" ref={footerRef}>
       <div className="footerLeftContent">
         <div className="sku">
           <span className="title">SKUs</span>
