@@ -25,7 +25,11 @@ const PhoneList: React.FC<PhoneListProps> = ({ phones, onSelect }) => {
           </div>
           <div className="phone-info">
             <h3>{phone?.name}</h3>
-            <p className="phone-number">{phone?.phoneNumber}</p>
+            <p className="phone-number">
+              {phone?.phoneNumber?.length === 12 
+                ? `+${phone.phoneNumber.slice(0,2)} ${phone.phoneNumber.slice(2,7)} ${phone.phoneNumber.slice(7)}`
+                : phone?.phoneNumber}
+            </p>
             <p className="status">
             <RadiatingDot isActive={phone?.isActive} size="small" /> {phone?.isActive ? 'Active now' : `Last seen ${phone?.lastSeen}`}
             </p>
