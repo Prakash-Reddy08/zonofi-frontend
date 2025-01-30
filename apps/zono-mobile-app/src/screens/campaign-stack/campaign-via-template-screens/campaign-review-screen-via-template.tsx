@@ -91,12 +91,11 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     navigation.goBack();
   };
 
-  const bodyPart = useMemo(() => {
+  const bodyPart =
     template &&
-      template.components.find(
-        (item) => item.type === TemplateComponentTypeEnum.body
-      );
-  }, [template]);
+    template.components.find(
+      (item) => item.type === TemplateComponentTypeEnum.body
+    );
 
   const CTWAData = [
     {
