@@ -2325,3 +2325,5 @@ export interface GetCartRequest {
     importSource?: 'manual' | 'upload' | 'whatsapp';
   };
 }
+
+export interface SelectedLine extends OrderDataLine, LineInOrder {}
