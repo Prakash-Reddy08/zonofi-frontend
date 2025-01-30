@@ -43,7 +43,7 @@ export const AssignComponent: React.FC<AssignComponentProps> = ({
     <Text
       style={[
         globalStyles.ttHovesRegular14,
-        globalStyles.mV12,
+        globalStyles.mV10,
         { color: colors['lightTheme'].darkGrey },
       ]}
     >
