@@ -1,8 +1,13 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { MessageActionProps } from '@zonofi/chats-common';
 import { ActionItem } from './action-item';
 import './message-actions.scss';
 import { colors } from '@zonofi/common';
+import { Emoji } from 'emoji-picker-react';
+import { ChatSVGS } from '@zonofi/chats-common';
+import emojiData from '@emoji-mart/data';
+import Picker from '@emoji-mart/react';
+import { useOuterClick } from '../helpers';
 
 interface MessageActionsWebProps extends MessageActionProps {
   actionsLoading: boolean;
@@ -14,20 +19,112 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   variant,
   actionsLoading,
 }) => {
+  const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
+    useState<boolean>(false);
+
+  const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
+
+  const handleLoadMoreMenuClicked = () => {
+    setEmojiPickerShown(false);
+    setLoadMoreActionsClicked((prev) => !prev);
+  };
+
+  const handleReactionSelect = useCallback((emoji: { native: string }) => {
+    try {
+      setLoadMoreActionsClicked(false);
+      setEmojiPickerShown(false);
+      console.log(emoji);
+    } catch (e) {
+      console.log(e);
+    }
+  }, []);
+
+  const selectedEmojis = ['1f44d', '2764-fe0f', '1f602', '1f632'];
+
+  const pickerRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.message-actions-reaction')) return;
+    setEmojiPickerShown(false);
+  });
+
   return (
     actions.length > 0 && (
-      <div
-        className="message-actions"
-        style={{
-          ...(actionsLoading ? { display: 'block' } : {}),
-          background: colors.white,
-          ...(variant === 'sender' ? { right: posX } : { left: posX }),
-        }}
-      >
-        {actions.map((action, index) => (
-          <ActionItem key={index} {...action} />
-        ))}
-      </div>
+      <>
+        <div
+          className="message-actions-container"
+          style={{
+            ...(actionsLoading ? { display: 'flex' } : {}),
+            ...(variant === 'sender' ? { right: 0 } : { left: 0 }),
+          }}
+        >
+          {selectedEmojis.map((emojiId) => (
+            <div className="message-actions-container-reaction">
+              <Emoji unified={emojiId} size={20} />
+            </div>
+          ))}
+          <div
+            className="message-actions-reaction"
+            onClick={() => setEmojiPickerShown(true)}
+          >
+            <img
+              src={
+                !emojiPickerShown
+                  ? ChatSVGS.ExpandEmojies
+                  : ChatSVGS.ExpandEmojiesSelected
+              }
+              alt="expandEmojies"
+            />
+          </div>
+          <div className="message-actions-separator" />
+          {actions.map(({ icon, onPress, title }) => {
+            let Icon = null;
+            if (['reply', 'forward'].includes(title.toLocaleLowerCase())) {
+              Icon = ChatSVGS[icon];
+            }
+
+            return Icon ? (
+              <div
+                key={icon}
+                className="message-actions-actions"
+                onClick={onPress}
+              >
+                <Icon width={20} height={20} />
+              </div>
+            ) : null;
+          })}
+          <div
+            className="message-actions-actions"
+            onClick={handleLoadMoreMenuClicked}
+          >
+            <img src={ChatSVGS.HamburgerMenu} alt="HamburgerMenu" />
+          </div>
+        </div>
+        {emojiPickerShown && (
+          <div className="emoji-picker-container" ref={pickerRef}>
+            <Picker
+              data={emojiData}
+              theme={'light'}
+              previewPosition={'none'}
+              onEmojiSelect={handleReactionSelect}
+            />
+          </div>
+        )}
+        {loadMoreActionsClicked && (
+          <div
+            className="message-actions"
+            style={{
+              ...(actionsLoading
+                ? { display: 'flex', bottom: `calc(-1 * ${posX})` }
+                : {}),
+              background: colors.white,
+              ...(variant === 'sender' ? { right: 0 } : { left: 0 }),
+            }}
+          >
+            {actions.map((action, index) => (
+              <ActionItem key={index} {...action} />
+            ))}
+          </div>
+        )}
+      </>
     )
   );
 };

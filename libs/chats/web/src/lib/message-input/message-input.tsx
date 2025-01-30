@@ -21,7 +21,7 @@ import Picker from '@emoji-mart/react';
 import { CircularProgress } from '@mui/material';
 import { MediaPreview } from './media-preview';
 import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
-import { ConnectedAccountsDisplay } from '../connected-accounts-display/connected-accounts-display';
+// import { ConnectedAccountsDisplay } from '../connected-accounts-display/connected-accounts-display';
 
 interface MessageInputWebProps extends MessageInputProps {
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
@@ -148,7 +148,6 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
             className="input comms-font-size-regular"
             style={{
               alignItems: !isMultiline ? 'center' : 'flex-start',
-              position: 'relative',
             }}
           >
             <textarea
@@ -171,8 +170,8 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               }}
               disabled={disabled}
             />
-           
-              <span
+
+            {/* <span
                 style={{
                   position: 'absolute',
                   right: '55px',
@@ -183,8 +182,8 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
                 }}
               >
                <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
-              </span>
-           
+              </span> */}
+
             <div className="input__emoji-toggle">
               <button
                 aria-label={'Add an emoji'}

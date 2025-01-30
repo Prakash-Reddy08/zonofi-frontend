@@ -53,6 +53,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
 
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
 
+  console.log(msgActions);
+
   useEffect(() => {
     if (connectedThread) {
       const { threadId, timetoken } = connectedThread;
@@ -90,11 +92,23 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
         )}
         <div
           className={
-            ACTIONS_VIEW_HEIGHT < (ref.current?.clientHeight || 0)
-              ? 'chat-flexRowAlStart'
-              : 'chat-flexRowAlEnd'
+            'chat-flexColumnAl-end'
+            // ACTIONS_VIEW_HEIGHT < (ref.current?.clientHeight || 0)
+            //   ? 'chat-flexRowAlStart'
+            //   : 'chat-flexRowAlEnd'
           }
         >
+          {!isAppChannel && !isIssue && (
+            <MessageActions
+              posX={
+                (ref.current?.clientHeight || 250) +
+                (variant === 'receiver' ? 30 : 0)
+              }
+              actions={msgActions}
+              variant={variant}
+              actionsLoading={actionsLoading}
+            />
+          )}
           <div>
             <MessageTemplate
               ref={ref}
@@ -137,22 +151,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               </div>
             )}
           </div>
-
-          {!isAppChannel && !isIssue && (
-            <MessageActions
-              posX={
-                (ref.current?.clientWidth || 250) +
-                (variant === 'receiver' ? 30 : 0)
-              }
-              actions={msgActions}
-              variant={variant}
-              actionsLoading={actionsLoading}
-            />
-          )}
         </div>
       </div>
     </div>
   );
 };
 
-export const MessageItem = React.memo(MessageItemView);
+export const MessageItem = React.memo<MessageItemProps>(MessageItemView);
