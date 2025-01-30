@@ -330,11 +330,13 @@ import FileUpload from './svgs/file-upload.svg';
 import tagBlackIcon from './svgs/tagBlack.svg';
 import wabaIcon from './svgs/waba.svg';
 import leftDown from './svgs/left_down.svg';
+import CheckoutPng from './pngs/checkout.png';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
   ThreadsNoView: ThreadsNoView,
+  CheckoutPng: CheckoutPng,
 };
 
 export const SHARED_SVGS = {
