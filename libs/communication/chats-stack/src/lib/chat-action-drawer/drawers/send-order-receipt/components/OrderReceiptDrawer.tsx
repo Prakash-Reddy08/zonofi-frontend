@@ -10,8 +10,13 @@ import { OrderListReceipt } from './OrdersListReceipt';
 import { isEmpty } from 'lodash';
 import { TableSkeleton, ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../../assets';
+import { MessageType } from '@zonofi/common';
+interface ChatDrawerForOrderReceiptProps {
+  publishMessage: (type: MessageType, data: any, text?: string) => void;
+}
 
-export const OrderReceiptDrawer: React.FC = () => {
+
+export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({ publishMessage }) => {
   const {
     pageNo,
     setPageNo,
@@ -32,7 +37,7 @@ export const OrderReceiptDrawer: React.FC = () => {
     sendOrderRecipt,
     selectedOrderIds,
     setSelectedOrderIds,
-  } = useOrderReceiptDrawerHook();
+  } = useOrderReceiptDrawerHook({ publishMessage });
   const { theme } = React.useContext(ThemeContext);
   const renderOrderReceiptFooter = () => {
     return (
