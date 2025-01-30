@@ -115,6 +115,8 @@ export const CampaignCustomerScreen: React.FC<
     );
   };
 
+  const onRemovePress = (id: string) => {};
+
   return (
     <View
       style={[
@@ -148,6 +150,7 @@ export const CampaignCustomerScreen: React.FC<
             needSearchIcon={false}
             onAddPress={onAddPress}
             isEdit={isEdit}
+            onRemovePress={onRemovePress}
           />
         ) : (
           <View style={[globalStyles.mH16, globalStyles.mT14]}>

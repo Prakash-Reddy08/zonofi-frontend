@@ -31,6 +31,7 @@ interface CampaignCustomerViewInterface {
   onAddPress?: () => void;
   needSearchIcon?: boolean;
   isEdit?: boolean;
+  onRemovePress?: (id: string) => void;
 }
 
 const CampaignCustomerViewComponent: React.FC<
@@ -45,6 +46,7 @@ const CampaignCustomerViewComponent: React.FC<
   onAddPress,
   needSearchIcon = true,
   isEdit = false,
+  onRemovePress,
 }) => {
   const navigation = useNavigation();
   const [selectedCustomer, setSelectedCustomer] = useState('');
@@ -142,9 +144,11 @@ const CampaignCustomerViewComponent: React.FC<
                 index={index}
                 datalength={campaignCustomerData?.length}
                 showStatus
-                onCustomerPress={onCustomerPress}
+                onCustomerPress={isEdit ? () => {} : onCustomerPress}
                 loading={channelDetailsIsLoading}
                 selectedCustomer={selectedCustomer}
+                showRemove={isEdit}
+                onRemovePress={onRemovePress}
               />
             )}
             keyboardShouldPersistTaps={'handled'}

@@ -30,6 +30,8 @@ interface CustomerItemView {
   selectedCustomer?: string;
   needTopRadius?: boolean;
   localSelectedIds?: (string | number)[];
+  showRemove?: boolean;
+  onRemovePress?: (id: string) => void;
 }
 
 export const CustomerItemView: React.FC<CustomerItemView> = ({
@@ -45,6 +47,8 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   selectedCustomer,
   needTopRadius = false,
   localSelectedIds = [],
+  showRemove = false,
+  onRemovePress,
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
@@ -152,7 +156,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           {loading && item?.id === selectedCustomer ? (
             <ActivityIndicator
               size={'large'}
-              color={colors['lightTheme'].grayishblue}
+              color={colors['lightTheme'].mistGray}
               style={[globalStyles.mH12]}
             />
           ) : (
@@ -237,6 +241,17 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           <View style={[globalStyles.mR10]}>
             {messageSentStatus(String(customerDetails?.status))}
           </View>
+        )}
+
+        {showRemove && (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            style={[globalStyles.mR10]}
+            hitSlop={globalStyles.hitSlopStyle}
+            onPress={() => onRemovePress?.(item?.id)}
+          >
+            <SVGS.Delete width={20} height={20} />
+          </TouchableOpacity>
         )}
       </TouchableOpacity>
       {index !== datalength - 1 && (
