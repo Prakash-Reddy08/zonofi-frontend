@@ -28,7 +28,12 @@ export interface FormattedProduct {
   offer: null;
   discount: null;
 }
-
+interface CheckoutScreenData {
+  showScreen: boolean;
+  orderId: string;
+  channelName: string;
+  productsQuantity: string;
+}
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerId = useAppSelector(getChatActionDrawer)?.channelId;
@@ -38,7 +43,6 @@ export const useChatActionCreateOrder = () => {
   const orderSummary = useAppSelector(getCartSummary);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
-
   const {
     callCartAPI,
     productsInCart,
@@ -59,6 +63,13 @@ export const useChatActionCreateOrder = () => {
     useUpdateActiveOrderItemMutation();
   const [parseFileAPI, parseFileAPIResponse] =
     useParseImageToProductsMutation();
+  const [checkoutScreenData, setCheckoutScreenData] =
+    useState<CheckoutScreenData>({
+      showScreen: false,
+      orderId: '',
+      channelName: '',
+      productsQuantity: '',
+    });
 
   const [tab, setTab] = React.useState(0);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
@@ -114,9 +125,21 @@ export const useChatActionCreateOrder = () => {
             customerId: currentChannel?.customerId || '',
             sellerWorkspaceId: selectedPrincipal?.sellerId,
             poFileIds: poFileIds,
+          }).then((checkoutRes) => {
+            if ('data' in checkoutRes) {
+              setCheckoutScreenData({
+                showScreen: true,
+                orderId:
+                  checkoutRes?.data?.orders
+                    ?.map((order) => order?.orderId || '')
+                    .join(', ') || '',
+                channelName: currentChannel?.channelName || '',
+                productsQuantity:
+                  cartSummaryAPIResponse.data?.totalSKUCount.toString() || '',
+              });
+            }
           });
         }
-        onCloseDrawer();
       });
   };
 
@@ -237,5 +260,6 @@ export const useChatActionCreateOrder = () => {
     campaignId,
     onImageUploadSearch,
     footerRef,
+    checkoutScreenData,
   };
 };
