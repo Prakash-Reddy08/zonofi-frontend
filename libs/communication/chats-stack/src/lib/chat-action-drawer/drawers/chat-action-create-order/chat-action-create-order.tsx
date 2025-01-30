@@ -64,7 +64,7 @@ export const ChatActionCreateOrder: React.FC = () => {
         />
       ) : (
         <div
-          className="chat-drawer-main create-order-product-list-section"
+          className="chat-action-create-order"
           style={{ background: '#ECF0F4' }}
         >
           <ChatActionCreateOrderHeader
