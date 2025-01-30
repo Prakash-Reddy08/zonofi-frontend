@@ -11,7 +11,7 @@ import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
 import _ from 'lodash';
 
-interface option {
+export interface option {
   label: string;
   value: string;
 }
