@@ -165,10 +165,8 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       )
                     ) : row?.productVariantId ? (
                       <DiscountDetailsBelowSKU
-                        handleApplyDiscount={({
-                          
-                        })=>{}}
-                        handleRemoveDiscount={()=>{}} // Added prop to pass handleRemoveDiscount
+                        handleApplyDiscount={({}) => {}}
+                        handleRemoveDiscount={() => {}} // Added prop to pass handleRemoveDiscount
                         discountDetails={{
                           oldPrice: 0,
                           discount: 0,
@@ -225,7 +223,8 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
 
                   {activeCell === 1 &&
                     activeRow === rowIndex &&
-                    showDropdown && (
+                    showDropdown &&
+                    searchKey.length && (
                       <CreateOrderWorkbookDropdown
                         dropdownRef={dropdownRef}
                         onSelectProduct={onSelectProduct}
@@ -313,6 +312,9 @@ const ProductInputField = ({
 
         if (e.key === 'Delete' && hasSelection) {
           e.key = 'Backspace';
+          handleKeyPress(e);
+        } else if (e.key === 'Delete') {
+          e.preventDefault();
           handleKeyPress(e);
         } else if (e.key === 'ArrowLeft' && cursorAtStart) {
           handleKeyPress(e);
