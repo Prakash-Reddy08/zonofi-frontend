@@ -1,4 +1,4 @@
-import { DrawerWrapper } from '@zonofi/commerce-common';
+
 import {
   closeChatActionDrawer,
   dispatch,
@@ -10,6 +10,7 @@ import { DrawerHeader } from '../drawer-header';
 import { OrderReceiptDrawer } from './components/OrderReceiptDrawer';
 import { COMMS_SVGS } from '../../../assets';
 import { ThemeContext } from '@zonofi/shared';
+import { DrawerWrapper } from '../../drawer-wrapper';
 
 export const ChatActionSendOrderReceiptDrawer: React.FC = () => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
