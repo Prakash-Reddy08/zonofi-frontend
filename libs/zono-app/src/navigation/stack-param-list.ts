@@ -409,13 +409,11 @@ export type OrderStackNavProps<T extends keyof OrderStackParamList> = {
  * type ScreenParams = AccountStackParamList;
  * ```
  *
- * @property AccountScreen - Represents the Account screen with no navigation parameters.
  * @property PersonalDetailsScreen - Represents the Personal details screen with no navigation parameters.
  * @property FirmDetailsScreen - Represents the Firm details screen with no navigation parameters.
  * @property NotificationSettingScreen - Represents the Notification settings screen with no navigation parameters.
  */
 export type AccountStackParamList = {
-  AccountScreen: undefined;
   PersonalDetailsScreen: undefined;
   FirmDetailsScreen: undefined;
   NotificationSettingScreen: undefined;
@@ -435,7 +433,7 @@ export type AccountStackParamList = {
  * @example
  * ```
  * // Sample usage:
- * type AccountScreenProps = AccountStackNavProps<'AccountScreen'>;
+ * type AccountScreenProps = AccountStackNavProps<'PersonalDetailsScreen'>;
  * ```
  *
  * @typeParam T - A generic type parameter that should be a keyof AccountStackParamList. It determines the screen for which navigation and route props are defined.
@@ -461,14 +459,10 @@ export type AccountStackNavProps<T extends keyof AccountStackParamList> = {
  * type ScreenParams = SideDrawerStackParamList;
  * ```
  *
- * @property AboutScreen
- * @property AcountScreen
  *
  */
 export type SideDrawerStackParamList = {
   BottomNavigationStack: undefined;
-  AboutScreen: undefined;
-  AccountScreen: undefined;
 };
 
 /**
@@ -480,7 +474,7 @@ export type SideDrawerStackParamList = {
  * @example
  * ```
  * // Sample usage:
- * type AccountScreenProps = AccountStackNavProps<'AccountScreen'>;
+ * type SideDrawerStackProps = SideDrawerStackNavProps<'BottomNavigationStack'>;
  * ```
  *
  * @typeParam T - A generic type parameter that should be a keyof AccountStackParamList. It determines the screen for which navigation and route props are defined.
