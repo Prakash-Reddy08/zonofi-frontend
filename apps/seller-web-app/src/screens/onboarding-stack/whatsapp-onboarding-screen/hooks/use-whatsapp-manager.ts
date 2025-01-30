@@ -4,7 +4,7 @@ import {
   useAppSelector,
   useCreateWahaLinkUserApiMutation,
   CreateWahaLinkApiResponse,
-  useUpdateWahaLinkQRCodeQuery,
+   useLazyUpdateWahaLinkQRCodeQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -20,7 +20,7 @@ export const useWhatsappManager = () => {
   const [createWahaLinkUserApi, createWahaLinkUserApiResponse] =
     useCreateWahaLinkUserApiMutation();
   const [updateWahaLinkUserApi, updateWahaLinkUserApiResponse] =
-    useUpdateWahaLinkQRCodeQuery();
+     useLazyUpdateWahaLinkQRCodeQuery();
 
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [userList, setUserList] = useState<UserList[]>([]);
@@ -58,33 +58,25 @@ export const useWhatsappManager = () => {
     setIsEdit(true);
   };
 
-  useEffect(() => {
+  const fetchConnectedUsersData = () => {
     getConnectedUsersData({
-      workspaceId: workspaceId,
-      phoneNumber: phoneNumber,
-      provider: 'WAHA',
+      sellerWorkspaceId: workspaceId,
     });
+  }
+
+  useEffect(() => {
+    fetchConnectedUsersData()
   }, []);
 
   useEffect(() => {
     getConnectedUsersDataResponse?.isSuccess &&
-      getConnectedUsersData({
-        workspaceId: workspaceId,
-        phoneNumber: phoneNumber,
-        provider: 'WAHA',
-      });
+    fetchConnectedUsersData()
   }, [createWahaLinkUserApiResponse]);
 
   useEffect(() => {
     updateWahaLinkUserApi({
-      body: {
-        workspaceId: workspaceId,
-        phoneNumber: phoneNumber,
-        provider: 'WAHA',
-      },
-      params: {
-        id: createWahaLinkUserApiResponse?.data?.waConfigSaved?.id,
-      },
+      id: createWahaLinkUserApiResponse?.data?.waConfigSaved?.id,
+      sellerWorkspaceId:  workspaceId
     });
   }, [createWahaLinkUserApiResponse]);
 
