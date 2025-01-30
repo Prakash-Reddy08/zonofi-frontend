@@ -77,15 +77,7 @@ export const useWhatsappManager = () => {
     if (createWahaLinkUserApiResponse?.isSuccess) {
       const newUser: CreateWahaLinkApiResponse =
         createWahaLinkUserApiResponse?.data;
-      const userToAdd: UserList = {
-        accountName: newUser?.waConfigSaved?.displayName,
-        mobileNumber: phoneNumber,
-        status: newUser?.waConfigSaved?.status,
-      };
       setWahaLinkQRCode(newUser?.qrCode);
-      setUserList((prev) => {
-        return [...prev, userToAdd];
-      });
     }
   }, [createWahaLinkUserApiResponse]);
 
