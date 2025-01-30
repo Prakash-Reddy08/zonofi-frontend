@@ -296,7 +296,12 @@ const ProductInputField = ({
         const input = e.target as HTMLInputElement;
         const cursorAtStart = input.selectionStart === 0;
         const cursorAtEnd = input.selectionStart === input.value.length;
-        if (e.key === 'ArrowLeft' && cursorAtStart) {
+        const hasSelection = input.selectionStart !== input.selectionEnd;
+
+        if (e.key === 'Delete' && hasSelection) {
+          e.key = 'Backspace';
+          handleKeyPress(e);
+        } else if (e.key === 'ArrowLeft' && cursorAtStart) {
           handleKeyPress(e);
         } else if (e.key === 'ArrowRight' && cursorAtEnd) {
           handleKeyPress(e);
@@ -365,7 +370,12 @@ const QtyInputField = ({
         const input = e.target as HTMLInputElement;
         const cursorAtStart = input.selectionStart === 0;
         const cursorAtEnd = input.selectionStart === input.value.length;
-        if (e.key === 'ArrowLeft' && cursorAtStart) {
+        const hasSelection = input.selectionStart !== input.selectionEnd;
+
+        if (e.key === 'Delete' && hasSelection) {
+          e.key = 'Backspace';
+          handleKeyPress(e);
+        } else if (e.key === 'ArrowLeft' && cursorAtStart) {
           handleKeyPress(e);
         } else if (e.key === 'ArrowRight' && cursorAtEnd) {
           handleKeyPress(e);

@@ -56,8 +56,8 @@ export const CreateOrderWorkbookDropdown: React.FC<
             <span>
               {total} products found for "{searchKey}"
             </span>
-            <div>
-              <img src={Z_SVGS.SearchEnter} />
+            <div className="select-enter-text primary-font-regular">
+              <img src={SVGS.EnterIcon} /> Enter to select
             </div>
           </div>
           <div className="create-order-workbook-table-dropdown-result-list">

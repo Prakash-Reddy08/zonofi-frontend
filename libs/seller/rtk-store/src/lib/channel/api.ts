@@ -34,11 +34,13 @@ import {
 } from './model';
 import {
   commsSlice,
+  getWaConfigId,
   updateChannelMemberRoleLoader,
   upsertChannel,
 } from './slice';
 import { ErrorVariants, showToast } from '../toast';
 import { isWeb } from '@zonofi/common';
+import { useAppSelector } from '../root';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -443,10 +445,11 @@ export const communicationApi = Api.injectEndpoints({
     }),
     publishMessage: builder.mutation<void, PublishMessagePayload>({
       query(arg) {
+        
         return {
           url: 'hub/communication-v2/api/communicate/send',
           method: 'POST',
-          body: arg,
+          body: {...arg},
         };
       },
     }),
