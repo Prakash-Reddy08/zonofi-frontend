@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
   SVGS,
@@ -50,6 +50,7 @@ export const CampaignDetailsScreen: React.FC<
   const userData = useAppSelector(getUserData);
   const { workspaceRoles } = userData || {};
   const isAdmin = workspaceRoles?.[0] === 'adm';
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const campaignPublishPermitted = useGetIsUserPermitted(['campaign_publish']);
   const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
@@ -127,6 +128,15 @@ export const CampaignDetailsScreen: React.FC<
     };
   }, [campaignPublishPermitted, campaignWritePermitted]);
 
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    };
+  }, []);
+
   // Menu Options Data (memoized)
   const menuOptionsData = useMemo(
     () => [
@@ -134,13 +144,15 @@ export const CampaignDetailsScreen: React.FC<
         text: Strings.EDIT,
         icon: <SVGS.EditBlack />,
         onPress: () => {
-          setMenuOptionsOpen(false);
-          dispatch(updateHeaderSteps(steps));
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-            screen: ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE,
-            params: { campaignId, isEdit: true },
-          });
+          timeoutRef.current = setTimeout(() => {
+            setMenuOptionsOpen(false);
+            dispatch(updateHeaderSteps(steps));
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+              screen: ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE,
+              params: { campaignId, isEdit: true },
+            });
+          }, 200);
         },
       },
     ],

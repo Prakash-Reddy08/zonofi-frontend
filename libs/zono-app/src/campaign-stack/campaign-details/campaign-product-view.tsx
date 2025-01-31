@@ -31,7 +31,7 @@ interface CampaignProductsViewProps {
   screen?: string;
   onProductItemPress?: (item: number) => void;
   checkMode?: string;
-  selectedProductIds: number[];
+  selectedProductIds?: number[];
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
@@ -49,7 +49,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   screen = '',
   onProductItemPress,
   checkMode = '',
-  selectedProductIds,
+  selectedProductIds = [],
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [showSearch, setShowSearch] = useState<boolean>(false);

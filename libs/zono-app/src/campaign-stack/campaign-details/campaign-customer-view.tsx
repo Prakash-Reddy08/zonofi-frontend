@@ -36,7 +36,7 @@ interface CampaignCustomerViewInterface {
   checkMode?: string;
   showSelection?: boolean;
   onCustomerEditPress?: (id: string) => void;
-  selectedCustomerIds: string[];
+  selectedCustomerIds?: string[];
 }
 
 const CampaignCustomerViewComponent: React.FC<

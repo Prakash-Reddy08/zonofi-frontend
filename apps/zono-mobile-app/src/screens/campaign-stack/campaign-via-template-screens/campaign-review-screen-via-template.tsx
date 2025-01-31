@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   Text,
@@ -55,6 +55,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
 > = ({ navigation, route }) => {
   const { campaignId = '', isEdit = false } = route?.params ?? {};
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName, customerId } = channel || {};
   const subHeaderText = useGetHeaderText().subHeaderText;
@@ -90,6 +91,15 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const onGoBack = () => {
     navigation.goBack();
   };
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    };
+  }, []);
 
   const bodyPart =
     template &&
@@ -181,7 +191,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         responseStatus: 'Success',
       })
     );
-    setTimeout(() => {
+    timeoutRef.current = setTimeout(() => {
       clearAllCampaignStates();
       if (screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN) {
         //@ts-ignore
@@ -194,7 +204,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
           screen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
         });
       }
-    }, 500);
+    }, 200);
   };
 
   const onError = () => {
