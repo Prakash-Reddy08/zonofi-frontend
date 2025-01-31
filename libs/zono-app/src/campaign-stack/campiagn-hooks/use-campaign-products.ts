@@ -14,7 +14,6 @@ import {
   useAppSelector,
   useGetCampaignProductsMutation,
   getMobileAppliedFilterByScreen,
-  getMobileFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../helpers';
 import { isEmpty, isUndefined } from 'lodash';
@@ -39,9 +38,6 @@ export const useCampaignProduct = (
 
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
-  );
-  const productFilters = useAppSelector(
-    getMobileFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
   );
   const selectedCategoryIds = getSelectedFilterIds(
     appliedFilters,
@@ -101,14 +97,10 @@ export const useCampaignProduct = (
 
       if (
         isEmpty(
-          productFilters?.filters.listFilter?.[
-            ListFilterKeys.CampaignProductCategories
-          ]
+          appliedFilters?.listFilter?.[ListFilterKeys.CampaignProductCategories]
         ) ||
         isUndefined(
-          productFilters?.filters.listFilter?.[
-            ListFilterKeys.CampaignProductCategories
-          ]
+          appliedFilters?.listFilter?.[ListFilterKeys.CampaignProductCategories]
         )
       ) {
         const categoryChipItems = categoryCodes?.reduce((acc, filterItem) => {
@@ -124,10 +116,12 @@ export const useCampaignProduct = (
           ];
         }, [] as InputItem[]);
 
-        const updatedFilter = [
-          { id: '', value: 'All', selected: true, isDefault: true },
-          ...categoryChipItems,
-        ];
+        categoryChipItems.unshift({
+          id: '',
+          value: 'All',
+          selected: true,
+          isDefault: true,
+        });
 
         dispatch(
           updateMobileFiltersByScreen({
@@ -136,7 +130,7 @@ export const useCampaignProduct = (
               listFilter: {
                 [ListFilterKeys.CampaignProductCategories]: {
                   multiSelect: false,
-                  value: updatedFilter,
+                  value: categoryChipItems,
                 },
               },
             },
