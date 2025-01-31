@@ -9,7 +9,6 @@ interface ReferenceDetailsProps {
 
 const ReferenceDetails = (props: ReferenceDetailsProps) => {
   const { dispatchNoteDetails } = props;
-  console.log(dispatchNoteDetails, 'return selecrtefasdf');
   const selectedOrders =
     dispatchNoteDetails?.selectedOrder?.length > 0
       ? dispatchNoteDetails.selectedOrder.join(', ')
