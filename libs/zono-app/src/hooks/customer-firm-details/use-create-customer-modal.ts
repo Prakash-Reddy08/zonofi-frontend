@@ -233,7 +233,7 @@ export const useCreateCustomerModal = ({
   useEffect(() => {
     if (
       createCustomersAPIResponse.data &&
-      !isEmpty(createCustomersAPIResponse?.data?.createdCustomers)
+      createCustomersAPIResponse?.data?.createdCustomers
     ) {
       dispatch(
         showToast({
@@ -255,24 +255,17 @@ export const useCreateCustomerModal = ({
         setModalType(MODAL_TYPES.TEAM_MEMBER);
       }, 1000);
     } else if (
-      createCustomersAPIResponse.data &&
-      !isEmpty(createCustomersAPIResponse?.data?.errors)
+      createCustomersAPIResponse?.data?.errors ||
+      createCustomersAPIResponse.isError
     ) {
       setLoading(false);
       dispatch(
         showToast({
           canDisplay: true,
-          message: createCustomersAPIResponse.data?.message,
-          responseStatus: 'ERROR',
-          type: ErrorVariants.DANGER,
-        })
-      );
-    } else if (createCustomersAPIResponse.isError) {
-      setLoading(false);
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.SOMETHING_WENT_WRONG,
+          message:
+            createCustomersAPIResponse.data?.errors?.[0]?.message ??
+            createCustomersAPIResponse.data?.message ??
+            Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
         })
