@@ -127,7 +127,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
               <th>#</th>
               <th>Product Title</th>
               <th>Price</th>
-              <th>Discount</th>
+              {/* <th>Discount</th> */}
               <th>Qty</th>
               <th>Total</th>
               <th>Action</th>
@@ -178,7 +178,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       ''
                     )}
                   </td>
-                  <td>
+                  {/* <td>
                     {discountApplied ? (
                       row?.isPercentageDiscount ? (
                         `${row?.discount}%`
@@ -200,7 +200,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                     ) : (
                       ''
                     )}
-                  </td>
+                  </td> */}
                   <td
                     className={
                       activeCell === 4 && activeRow === rowIndex
@@ -231,13 +231,32 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       ? getFormattedAmount(row?.total)
                       : ''}
                   </td>
-                  <td className="create-order-workbook-table-delete">
+                  <td
+                    className={
+                      activeCell === 6 && activeRow === rowIndex
+                        ? `create-order-workbook-table-delete-active`
+                        : 'create-order-workbook-table-delete'
+                    }
+                  >
                     {row?.isLoading ? (
                       <TailSpin height={20} width={20} />
                     ) : row?.productVariantId ? (
-                      <ChatSVGS.Delete
+                      <div
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (
+                            (e.shiftKey && e.code === 'Tab') ||
+                            e.key === 'Tab' ||
+                            e.key === 'Enter'
+                          ) {
+                            e.preventDefault();
+                          }
+                        }}
+                        onFocus={() => setActiveCell(6)}
                         onClick={() => onDeleteProduct(rowIndex)}
-                      />
+                      >
+                        <ChatSVGS.Delete />
+                      </div>
                     ) : (
                       ''
                     )}
