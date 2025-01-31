@@ -1,15 +1,28 @@
 export interface GetConnectedUsersApiRequest {
-  workspaceId: string;
-  provider: string;
-  phoneNumber: string;
+  sellerWorkspaceId: string;
 }
 
 export interface CreateWahaLinkApiRequest {
   body: { workspaceId: string; provider: string; phoneNumber: string };
   params: {
     sellerWorkspaceId: string;
+    id?:string;
   };
 }
+
+export interface GetConnectedUsersApiRequest {
+  sellerWorkspaceId: string;
+}
+
+export interface UpdateWahaLinkQRCodeResponse {
+
+}
+
+export interface  UpdateWahaLinkQRCodeRequest {
+  sellerWorkspaceId: string;
+  id: string;
+}  
+
 
 export interface GetConnectedUsersApiResponse {
   id: string;

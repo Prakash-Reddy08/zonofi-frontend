@@ -20,7 +20,7 @@ export enum MessageType {
   INTERACTIVE = 'interactive',
   DISPATCH = 'dispatch',
   TYPEBOT = 'typeBot',
-  DISPACH_NOTE = 'dispachNote',
+  DISPACH_NOTE = 'dispatchList',
   ORDER_RECEIPT = 'orderReceipt',
   PAYMENT_RECEIPT = 'paymentReceipt',
 }

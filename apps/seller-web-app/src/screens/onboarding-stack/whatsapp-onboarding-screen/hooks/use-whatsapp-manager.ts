@@ -2,9 +2,9 @@ import {
   useLazyGetConnectedUsersDataApiQuery,
   getWorkspaceId,
   useAppSelector,
-  GetConnectedUsersApiResponse,
   useCreateWahaLinkUserApiMutation,
   CreateWahaLinkApiResponse,
+   useLazyUpdateWahaLinkQRCodeQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -19,6 +19,8 @@ export const useWhatsappManager = () => {
     useLazyGetConnectedUsersDataApiQuery();
   const [createWahaLinkUserApi, createWahaLinkUserApiResponse] =
     useCreateWahaLinkUserApiMutation();
+  const [updateWahaLinkUserApi, updateWahaLinkUserApiResponse] =
+     useLazyUpdateWahaLinkQRCodeQuery();
 
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [userList, setUserList] = useState<UserList[]>([]);
@@ -56,55 +58,48 @@ export const useWhatsappManager = () => {
     setIsEdit(true);
   };
 
-  useEffect(() => {
+  const fetchConnectedUsersData = () => {
     getConnectedUsersData({
-      workspaceId: workspaceId,
-      phoneNumber: phoneNumber,
-      provider: 'WAHA',
+      sellerWorkspaceId: workspaceId,
     });
+  }
+
+  useEffect(() => {
+    fetchConnectedUsersData()
   }, []);
 
   useEffect(() => {
-    if (getConnectedUsersDataResponse?.isSuccess) {
-      const usersToAdd: UserList[] = getConnectedUsersDataResponse?.data?.map(
-        (user: GetConnectedUsersApiResponse) => {
-          const accountName = user?.displayName;
-          const mobileNumber = phoneNumber;
-          const status = user?.status;
+    getConnectedUsersDataResponse?.isSuccess &&
+    fetchConnectedUsersData()
+  }, [createWahaLinkUserApiResponse]);
 
-          return {
-            accountName: accountName,
-            mobileNumber: mobileNumber,
-            status: status,
-          };
-        }
-      );
-      setUserList((prev) => {
-        return [...prev, ...usersToAdd];
-      });
-    }
-  }, [getConnectedUsersDataResponse]);
+  useEffect(() => {
+    updateWahaLinkUserApi({
+      id: createWahaLinkUserApiResponse?.data?.waConfigSaved?.id,
+      sellerWorkspaceId:  workspaceId
+    });
+  }, [createWahaLinkUserApiResponse]);
+
+  // useEffect(() => {
+  //   updateWahaLinkUserApiResponse?.isSuccess &&
+  //     getConnectedUsersData({
+  //       workspaceId: workspaceId,
+  //       phoneNumber: phoneNumber,
+  //       provider: 'WAHA',
+  //     });
+  // }, [createWahaLinkUserApiResponse]);
 
   useEffect(() => {
     if (createWahaLinkUserApiResponse?.isSuccess) {
       const newUser: CreateWahaLinkApiResponse =
         createWahaLinkUserApiResponse?.data;
-      const userToAdd: UserList = {
-        accountName: newUser?.waConfigSaved?.displayName,
-        mobileNumber: phoneNumber,
-        status: newUser?.waConfigSaved?.status,
-      };
       setWahaLinkQRCode(newUser?.qrCode);
-      setUserList((prev) => {
-        return [...prev, userToAdd];
-      });
     }
   }, [createWahaLinkUserApiResponse]);
 
   return {
     phoneNumber,
     setPhoneNumber,
-    userList,
     isConnectedUsersListLoading,
     onFetchQR,
     isFetchQRLoading,
@@ -114,5 +109,6 @@ export const useWhatsappManager = () => {
     setInputDisabled,
     wahaLinkQRCode,
     setWahaLinkQRCode,
+    getConnectedUsersDataResponse,
   };
 };
