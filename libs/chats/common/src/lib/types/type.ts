@@ -28,6 +28,7 @@ export type TemplateButtonKeys =
   | 'view_invoice'
   | 'download_invoice'
   | 'accept_payment'
+  | 'confirm_payment'
   | 'reject_payment'
   | 'review_invoice'
   | 'view_dispatch';
