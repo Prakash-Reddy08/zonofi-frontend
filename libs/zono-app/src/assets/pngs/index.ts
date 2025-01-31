@@ -7,6 +7,7 @@ import DefaultProductImg from './default_product_img.png';
 import EmptyCard from './empty_card.png';
 import RouteFile from './route-file.png';
 import CancelBox from './cancel_box.png';
+import VehicleHandle from './vehicle_handle.png';
 
 export const PNGS = {
   RuppeeIcon,
@@ -18,4 +19,5 @@ export const PNGS = {
   EmptyCard,
   RouteFile,
   CancelBox,
+  VehicleHandle,
 };

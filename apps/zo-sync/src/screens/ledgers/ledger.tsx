@@ -431,7 +431,7 @@ export const Ledger: React.FC = () => {
   useEffect(() => {
     listLedgerCall();
   }, []);
-
+  
   return (
     <div className="masters">
       {erpSystemCode === 'TALLY' ? (
@@ -442,14 +442,14 @@ export const Ledger: React.FC = () => {
           <div className="tallyconnect_online">
             <ul>
               <li>
-                <a href="/">
+                <a>
                   <span className="connecticon">connect icon</span>Tally
                   Connected
                 </a>
                 <span className="pipeline">|</span>
               </li>
               <li>
-                <a href="/">
+                <a>
                   <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
                     <img
                       src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
@@ -471,7 +471,7 @@ export const Ledger: React.FC = () => {
           <div className="tallyconnect_online">
             <ul>
               <li>
-                <a href="/">
+                <a>
                   <span className="onlineicon">
                     <img src={ZO_SVGS.Vector} alt="Online Icon" />
                   </span>

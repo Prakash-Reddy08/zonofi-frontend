@@ -9,11 +9,13 @@ interface CheckBoxItemProps {
   text: string;
   onPress?: (checked: boolean) => void;
   isSelected: boolean;
+  icon?: (value: string) => JSX.Element;
 }
 export const CheckBoxItem: React.FC<CheckBoxItemProps> = ({
   text,
   onPress,
   isSelected,
+  icon,
 }) => {
   const [checked, setChecked] = React.useState<boolean>(false);
   const [lastPressTime, setLastPressTime] = useState(0);
@@ -44,11 +46,13 @@ export const CheckBoxItem: React.FC<CheckBoxItemProps> = ({
 
   return (
     <Pressable
-      style={[globalStyles.flexRowAlCenter, globalStyles.mT20]}
+      style={[
+        globalStyles.flexRowAlCenter,
+        globalStyles.mV8,
+        globalStyles.gap4,
+      ]}
       onPress={handlePress}
     >
-      {/* <AnimatedCheckbox checked={checked} /> */}
-
       <Icon
         type="material-community"
         name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'}
@@ -59,16 +63,20 @@ export const CheckBoxItem: React.FC<CheckBoxItemProps> = ({
         }
         size={22}
       />
+      {icon?.(text)}
       <Text
         style={[
           globalStyles.ttHovesMedium16,
-          globalStyles.mL10,
+          globalStyles.flexWrap,
+          globalStyles.flexShrink1,
           {
             color: isSelected
               ? colors['lightTheme'].textPrimary
               : colors['lightTheme'].textPrimaryGrey,
           },
         ]}
+        numberOfLines={2}
+        ellipsizeMode="tail"
       >
         {text}
       </Text>

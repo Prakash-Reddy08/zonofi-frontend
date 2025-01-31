@@ -13,6 +13,7 @@ import {
 import './styles.scss';
 import { ThreadArchivedContainer } from '../thread-archived-container/thread-archived-container';
 import { ThreadsNavigatorView } from '../threads-navigator-view';
+import { ConnectedAccountsDisplay } from '@zonofi/chats-web';
 
 export const ThreadsListLeftContainer: React.FC = () => {
   const [isArchivedShow, setIsArchivedShow] = useState(false);
@@ -48,6 +49,10 @@ export const ThreadsListLeftContainer: React.FC = () => {
               setIsArchivedShow(true);
             }}
           />
+
+          {/* <ConnectedAccountsDisplay 
+            onBack={() => {}}
+          /> */}
         </>
       )}
     </div>

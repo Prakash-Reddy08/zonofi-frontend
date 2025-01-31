@@ -61,6 +61,7 @@ export const erpApi = Api.injectEndpoints({
           url: `mdm-integration/erp-sync/history/${args?.workspaceId}`,
           method: 'POST',
           params: args?.params,
+          body: args?.body,
         };
       },
     }),

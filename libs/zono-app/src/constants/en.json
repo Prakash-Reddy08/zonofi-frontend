@@ -864,6 +864,7 @@
   "CUSTOMER_ADD": "Add a customer",
   "CUSTOMER_NAME": "Customer Name",
   "UPLOAD_INVOICE": "Upload Invoice",
+  "UPLOAD_X": "Upload X",
   "DIVISIONS": "Divisions",
   "ADD_CFAS_DIVISION": "Add CFA / Division",
   "SEARCH_WITH_CFA": "Search with CFA",
@@ -1162,7 +1163,7 @@
   "PRODUCT_NOT_FOUND_2": "Couldn’t find similar products, Try again",
   "DEFAULT_TEMPLATE": "Default Template",
   "PAYMENT_AMOUNT": "Payment Amount",
-  "MAX_QNTY_ALERT": "Product quantity should be less than 999",
+  "MAX_QNTY_ALERT": "Product quantity should be less than 1000",
   "PRODUCT_SEARCH": "Product Search",
   "CAMPIGN_REPUBLISHED": "This campaign was republished to the previously selected customers.",
   "CAMPAIGN_SENT": "This Campaign is successfully sent.",
@@ -1180,8 +1181,14 @@
   "DATE_TIME": "Date & Time",
   "CAMPAIGN_NAME": "Campaign Name",
   "CAMPAIGN_NAME_ERROR": "Campaign name should have atleast 3 letters",
-  "END_START_DATE_ERROR": "End date or time cannot be earlier than start date or time",
+  "START_CURRENT_TIME_ERROR": "Schedule start time cannot be earlier than current time",
+  "END_START_DATE_ERROR": "Schedule End date or time cannot be earlier than schedule start date or time",
   "CUSTOME_MESSAGE": "Custom Message",
+  "TO_BE_ACCEPTED": "To be accepted",
+  "TO_BE_BILLED": "To be billed",
   "ORDER_AND_SUBMITTED": "Order & Submitted",
-  "SCHEDULE_CAMPAIGN_INTERVAL": "**There is a 30-minute interval between scheduling campaigns."
+  "SCHEDULE_CAMPAIGN_INTERVAL": "**There is a 30-minute interval between scheduling campaigns.",
+  "TRANSPORTER_VEHICLE_DETAILS": "TRANSPORTER & VEHICLE DETAILS",
+  "SAVINGS_FROM_SCHEME": "Savings from scheme",
+  "DISPATCH_DOCUMENT": "DISPATCH DOCUMENT"
 }

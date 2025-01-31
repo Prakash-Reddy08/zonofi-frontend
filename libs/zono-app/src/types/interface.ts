@@ -1,18 +1,23 @@
 import { SharedValue } from 'react-native-reanimated';
 import { PagerViewProps } from 'react-native-pager-view';
 import {
+  BooleanFilterKeys,
   ChannelCustomer,
   ChannelTeamMember,
   CumulativeProduct,
   InviteDetails,
+  ListFilterKeys,
   POLineData,
   POLines,
   Principal,
+  SectionFilterKeys,
+  TreeFilterKeys,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { StyleProp, TextStyle } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
 import { ValidationResult } from '@zonofi/common';
+import { UploadActionType } from './enum';
 
 export interface InputValueResult {
   isValid: boolean;
@@ -97,9 +102,10 @@ export interface CartScreenModalGroupRefObject {
 }
 
 export interface ScreenHeaderModalGroupRefObject {
-  showSearchModal?: () => void;
-  showFilterModal?: () => void;
-  showDownloadModal?: () => void;
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showDownloadModal: () => void;
+  showAppliedFilterModal: (filter: FilterSelectionItemOptions) => void;
 }
 
 export interface AuthErrorState {
@@ -212,7 +218,7 @@ export interface ConversationModalRef {
   onCreateOrder: () => void;
   onZoomImage: (url: string) => void;
   onCreateIssue: () => void;
-  onUploadInvoice: () => void;
+  onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
   onCheckin: () => void;
   onCollectPayment: () => void;
@@ -221,6 +227,7 @@ export interface ConversationModalRef {
 export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
+  onOpenAddCustomerModal: () => void;
 }
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
@@ -327,15 +334,16 @@ export interface AddProductGroupModalRef {
 }
 
 export interface ChipItem {
-  id: string | string[];
+  id: string;
   value: string;
   icon?: JSX.Element;
   eventType?: TrackEventType;
+  selected: boolean;
+  isParent?: boolean;
 }
 
 export interface CampaignDetailsDataState {
   campaignName: string;
-  description: string;
   publishedDate: string;
   createdDate: string;
   customerCount: number;
@@ -359,3 +367,37 @@ export type CampaignaCustomerStatus =
   | 'Impression'
   | 'Engaged'
   | 'Ordered';
+
+export type FilterSelectionItemOptions =
+  | BooleanFilterKeys
+  | ListFilterKeys
+  | SectionFilterKeys
+  | TreeFilterKeys
+  | 'Sort'
+  | 'Date Range';
+
+export interface DaybookScreenModalRef {
+  onShowSearchModal: () => void;
+  onShowFilterModal: () => void;
+  openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
+}
+
+export type DaybookRoutes = 'orders' | 'invoices' | 'payments' | 'checkins';
+
+export interface SmartFilterRef {
+  openFilterModal: () => void;
+  setFilterPage: (page: FilterSelectionItemOptions) => void;
+}
+
+export interface ProductsModalRef {
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showImageSearchModal: () => void;
+  openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
+}
+
+export enum TemplateTypeEnum {
+  ALL = 'All',
+  ONE_FORM = 'One Form',
+  CAROUSAL = 'Carousal',
+}

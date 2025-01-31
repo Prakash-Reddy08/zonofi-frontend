@@ -18,7 +18,7 @@ interface CustomerUploadFooterProps {
     label: string;
   }[];
   mapCustomers: () => void;
-  isParseLoading: boolean;
+  isMappingLoading: boolean;
 }
 
 export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
@@ -27,7 +27,7 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
   fileCoumn,
   dbColumn,
   mapCustomers,
-  isParseLoading,
+  isMappingLoading,
 }) => {
   const isContinueDisabled =
     _.isEmpty(selectedColumn?.dbColumn) || _.isEmpty(selectedColumn?.fileCoumn);
@@ -164,11 +164,11 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
           onClick: () => {
             mapCustomers();
           },
-          disabled: isParseLoading || isContinueDisabled ? true : false,
+          disabled: isMappingLoading || isContinueDisabled ? true : false,
           backgroundColor: isContinueDisabled ? '#999' : '#32A7E8',
           borderRadius: '4px',
           height: '43px',
-          isLoading: isParseLoading,
+          isLoading: isMappingLoading,
           loadingText: 'Mapping Customers...'
         }}
         buttonStyles={{

@@ -7,20 +7,19 @@ import {
   TabView,
   SceneMap,
   TopHeader,
-  SortFilters,
   globalStyles,
-  SortDirection,
   ZONOAPPROUTES,
-  RNSmartFilter,
-  AppliedFilters,
   DatePickerModal,
   SendCampaignList,
   OfferSchemesView,
   useGetHeaderText,
   DateRangeInString,
-  InitialSortValues,
   useGetIsUserPermitted,
   BottomNavigationStackNavProps,
+  SmartFilterRef,
+  SmartFilter,
+  AppliedFilters,
+  FilterSelectionItemOptions,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import {
@@ -30,15 +29,15 @@ import {
   getWorkspaceId,
   removeSelectedIds,
   updateScreenRoute,
-  clearAppliedFilter,
-  ListInputItemOptions,
   useGetLoggedInUserType,
   updatedBuyerSelectedIds,
   getSelectedPrincipalAccount,
   useLazyGetCampaignFiltersQuery,
+  updateTemplateCampaignData,
+  updateTemplateData,
+  MobileSiftScreen,
 } from '@zonofi/seller-rtk-store';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DrawerActions, useFocusEffect } from '@react-navigation/native';
+import { DrawerActions } from '@react-navigation/native';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -49,7 +48,7 @@ export const PromotionsListScreen: React.FC<
 > = ({ navigation, route }) => {
   const loggedInUserType = useGetLoggedInUserType();
   const { subHeaderText } = useGetHeaderText();
-  const filterModalRef = React.useRef<BottomSheetModal>(null);
+  const filterModalRef = React.useRef<SmartFilterRef>(null);
 
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
@@ -66,19 +65,6 @@ export const PromotionsListScreen: React.FC<
     dispatch(removeSelectedIds());
     dispatch(updatedBuyerSelectedIds(null));
   }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(
-          clearAppliedFilter({
-            field: 'createdDate',
-            direction: SortDirection.DESCENDING,
-          })
-        );
-      };
-    }, [])
-  );
 
   useEffect(() => {
     getCampaignFilters({
@@ -112,7 +98,7 @@ export const PromotionsListScreen: React.FC<
     [setOpenDateRange, setDateRange]
   );
 
-  const salesSceneList: Route[] = React.useMemo(() => {
+  const sceneList: Route[] = React.useMemo(() => {
     return [
       { key: 'first', title: Strings.CAMPAIGNS },
       { key: 'second', title: Strings.OFFERS },
@@ -135,7 +121,7 @@ export const PromotionsListScreen: React.FC<
   });
 
   const handlePresentModalPress = () => {
-    filterModalRef.current?.present();
+    filterModalRef.current?.openFilterModal();
   };
 
   const handlePresentSearchModalPress = () => {
@@ -155,6 +141,8 @@ export const PromotionsListScreen: React.FC<
 
   const onPlusIconPress = () => {
     dispatch(updateScreenRoute(ZONOAPPROUTES.PROMOTION_LIST_SCREEN));
+    dispatch(updateTemplateCampaignData({}));
+    dispatch(updateTemplateData(null));
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
       screen: ZONOAPPROUTES.SELECT_CAMPAIGN_TEMPLATE_SCREEN,
@@ -164,13 +152,15 @@ export const PromotionsListScreen: React.FC<
     });
   };
 
+  const openAppliedFilter = (filter: FilterSelectionItemOptions) => {
+    filterModalRef.current?.setFilterPage(filter);
+  };
+
   const appliedFilterComponent = () => {
     return (
       <AppliedFilters
-        openFilters={() => {
-          handlePresentModalPress();
-        }}
-        initialSortValue={InitialSortValues.initialCampaignSort}
+        screen={MobileSiftScreen.CAMPAIGNS}
+        openFilters={openAppliedFilter}
       />
     );
   };
@@ -202,8 +192,8 @@ export const PromotionsListScreen: React.FC<
         </>
       ) : (
         <TabView
-          currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
-          SceneList={salesSceneList}
+          currScreenName={ZONOAPPROUTES.PROMOTION_LIST_SCREEN}
+          SceneList={sceneList}
           renderScene={renderScene}
           initialPagePosition={0}
           tabBarConfig={{
@@ -228,7 +218,7 @@ export const PromotionsListScreen: React.FC<
             onCalendarClick,
             onMenuOptionClick,
             onPlusIconPress,
-            appliedFilterComponent,
+            handleAppliedFilterPress: appliedFilterComponent,
             dateRange,
           }}
           headerProps={{
@@ -244,17 +234,7 @@ export const PromotionsListScreen: React.FC<
         />
       )}
       {loggedInUserType === 'sales' && FirstRoute()}
-
-      <RNSmartFilter
-        ref={filterModalRef}
-        listInputItemOptions={[
-          ListInputItemOptions.promotionsbyStatus,
-          ListInputItemOptions.promotionsbyMode,
-          ListInputItemOptions.promotionsbyType,
-        ]}
-        sortFilters={[SortFilters.campaignDateFilter]}
-        initialSortField={InitialSortValues.initialCampaignSort}
-      />
+      <SmartFilter ref={filterModalRef} screen={MobileSiftScreen.CAMPAIGNS} />
       <DatePickerModal
         locale="en"
         mode="range"

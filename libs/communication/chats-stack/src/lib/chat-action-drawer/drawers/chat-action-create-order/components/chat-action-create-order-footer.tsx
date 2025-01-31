@@ -2,18 +2,20 @@ import React from 'react';
 import { ZoButton } from '@zonofi/zo-components';
 import { getFormattedAmount } from '@zonofi/common';
 import { cartSummary } from '@zonofi/seller-rtk-store';
+import { COMMS_SVGS } from '../../../../assets';
 
 interface ChatActionCreateOrderFooterProps {
   orderSummary: cartSummary;
   onCheckout: () => void;
   isCheckingOut: boolean;
+  footerRef: React.RefObject<HTMLDivElement>;
 }
 
 export const ChatActionCreateOrderFooter: React.FC<
   ChatActionCreateOrderFooterProps
-> = ({ orderSummary, onCheckout, isCheckingOut }) => {
+> = ({ orderSummary, onCheckout, isCheckingOut, footerRef }) => {
   return (
-    <div className="footer-container primary-font-regular">
+    <div className="footer-container primary-font-regular" ref={footerRef}>
       <div className="footerLeftContent">
         <div className="sku">
           <span className="title">SKUs</span>
@@ -60,10 +62,16 @@ export const ChatActionCreateOrderFooter: React.FC<
       </div>
       <ZoButton
         onClick={onCheckout}
+        endIcon={
+          orderSummary?.totalSKUCount === 0 ? (
+            <COMMS_SVGS.RightArrowBlack />
+          ) : (
+            <COMMS_SVGS.Rightarrow />
+          )
+        }
         type="submit"
-        size="medium"
         variant="primary"
-        label="Place Order"
+        label="Checkout"
         disabled={orderSummary?.totalSKUCount === 0}
         isLoading={isCheckingOut}
       />

@@ -1,14 +1,23 @@
+import { useEffect, useState } from 'react';
 import {
-  ProductVariantStateData,
+  InputItem,
+  ListFilterKeys,
+  MobileSiftScreen,
+  ProductVariants,
+  TrackEventType,
+  dispatch,
+  getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  updateMobileFiltersByScreen,
+  updateSelectedIds,
   useAppSelector,
   useGetCampaignProductsMutation,
+  getMobileAppliedFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../helpers';
-import { useEffect, useState } from 'react';
-import { transformCampaignProducts } from '../campaign-details';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
+import { getSelectedFilterIds } from '../../smart-filter';
 
 export const useCampaignProduct = (
   campaignId: string,
@@ -16,31 +25,54 @@ export const useCampaignProduct = (
 ) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const searchKey = useAppSelector(getSearchKey);
+
+  const [totalProducts, setTotalProducts] = useState<number>(0);
+  const [productVariantsData, setProductVariantsData] = useState<
+    ProductVariants[]
+  >([]);
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
 
-  const [productVariantsData, setProductVariantsData] = useState<
-    ProductVariantStateData[]
-  >([]);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
+  );
+  const selectedCategoryIds = getSelectedFilterIds(
+    appliedFilters,
+    ListFilterKeys.CampaignProductCategories
+  )[0];
 
   useEffect(() => {
     resetPageNo();
-  }, []);
+  }, [searchKey, selectedCategoryIds]);
+
+  const fetchCampaignProductApiCall = (campaignId: string) => {
+    fetchCampaignProduct({
+      campaignId,
+      workspaceId,
+      pageNo,
+      pageSize: 20,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      ...(searchKey ? { searchKey } : {}),
+      ...(!isEmpty(selectedCategoryIds)
+        ? { categoryCodes: [selectedCategoryIds] }
+        : {}),
+    });
+  };
 
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
-      fetchCampaignProduct({
-        campaignId,
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: 20,
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-      });
+      fetchCampaignProductApiCall(campaignId);
     }
-  }, [campaignId, selectedHeaderOptionId]);
+  }, [
+    pageNo,
+    campaignId,
+    searchKey,
+    selectedHeaderOptionId,
+    selectedCategoryIds,
+  ]);
 
   useEffect(() => {
     if (
@@ -48,12 +80,12 @@ export const useCampaignProduct = (
       !config.paginatedLoading &&
       campaignProductsResponse?.data?.data?.products
     ) {
-      const transformedData = transformCampaignProducts(
-        campaignProductsResponse?.data?.data?.products || []
-      );
-      const newVariants = transformedData.flatMap(
-        (product) => product.productVariants
-      );
+      const newVariants =
+        campaignProductsResponse?.data?.data?.products.flatMap(
+          (product) => product.productVariants
+        );
+      const categoryCodes =
+        campaignProductsResponse.data?.data?.categoryCodes ?? [];
 
       setProductVariantsData((prevData) => {
         if (pageNo === 1) {
@@ -62,6 +94,49 @@ export const useCampaignProduct = (
           return [...prevData, ...(newVariants ?? [])];
         }
       });
+
+      if (
+        isEmpty(
+          appliedFilters?.listFilter?.[ListFilterKeys.CampaignProductCategories]
+        ) ||
+        isUndefined(
+          appliedFilters?.listFilter?.[ListFilterKeys.CampaignProductCategories]
+        )
+      ) {
+        const categoryChipItems = categoryCodes?.reduce((acc, filterItem) => {
+          return [
+            ...acc,
+            {
+              id: filterItem.categoryCode,
+              value: filterItem.categoryName,
+              eventType:
+                `view_product_${filterItem.categoryName.toLowerCase()}` as TrackEventType,
+              selected: false,
+            },
+          ];
+        }, [] as InputItem[]);
+
+        categoryChipItems.unshift({
+          id: '',
+          value: 'All',
+          selected: true,
+          isDefault: true,
+        });
+
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
+            filter: {
+              listFilter: {
+                [ListFilterKeys.CampaignProductCategories]: {
+                  multiSelect: false,
+                  value: categoryChipItems,
+                },
+              },
+            },
+          })
+        );
+      }
     }
   }, [campaignProductsResponse, config]);
 
@@ -79,11 +154,30 @@ export const useCampaignProduct = (
     }
   };
 
+  useEffect(() => {
+    if (productVariantsData.length > 0) {
+      const productDataIds = productVariantsData
+        .filter((item) => item.productVariantId != null)
+        .map((item) => item.productVariantId as number);
+
+      dispatch(updateSelectedIds(productDataIds));
+    }
+  }, [productVariantsData]);
+
+  useEffect(() => {
+    if (pageNo === 1) {
+      setTotalProducts(campaignProductsResponse?.data?.data?.total ?? 0);
+    }
+  }, [campaignProductsResponse?.data?.data?.total, pageNo]);
+
   return {
     productVariantsData,
     pageNo,
     config,
     handleProductEndReached,
-    productCount: campaignProductsResponse?.data?.data?.total ?? 0,
+    productCount: totalProducts,
+    selectedCategoryIds,
+    fetchCampaignProductApiCall,
+    resetPageNo,
   };
 };
