@@ -161,6 +161,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       handleKeyPress={(e: any) => {
                         handleKeyPress(e, rowIndex);
                       }}
+                      setShowDropdown={setShowDropdown}
                     />
                   </td>
                   <td className="create-order-workbook-table-grey-text">
@@ -287,6 +288,7 @@ const ProductInputField = ({
   setActiveRow,
   setActiveCell,
   handleKeyPress,
+  setShowDropdown,
 }: {
   initialVal: any;
   rowIndex: number;
@@ -295,6 +297,7 @@ const ProductInputField = ({
   setActiveRow: (val: any) => any;
   setActiveCell: () => any;
   handleKeyPress: (e: any) => any;
+  setShowDropdown: (val: boolean) => void;
 }) => {
   const [val, setVal] = useState(initialVal);
   const ref = useRef<HTMLInputElement>(null);
@@ -331,7 +334,9 @@ const ProductInputField = ({
         const cursorAtStart = input.selectionStart === 0;
         const cursorAtEnd = input.selectionStart === input.value.length;
         const hasSelection = input.selectionStart !== input.selectionEnd;
-
+        if (e.key === 'Enter' && val?.length === 0) {
+          setShowDropdown(true);
+        }
         if (e.key === 'Delete' && hasSelection) {
           e.key = 'Backspace';
           handleKeyPress(e);

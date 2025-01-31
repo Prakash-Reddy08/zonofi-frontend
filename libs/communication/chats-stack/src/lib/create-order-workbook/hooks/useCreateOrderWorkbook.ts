@@ -222,6 +222,7 @@ export const useCreateOrderWorkbook = ({
       if (activeRow === 0) {
         return;
       }
+      if (showDropdown) return;
       const nextIndex = activeRow - 1;
       setActiveRow(nextIndex);
     } else if (onKeyDownEvent.key === 'ArrowDown') {
@@ -365,6 +366,7 @@ export const useCreateOrderWorkbook = ({
 
   useEffect(() => {
     setSearchKey('');
+    setShowDropdown(false);
   }, [activeCell, activeRow]);
 
   useEffect(() => {
@@ -388,6 +390,23 @@ export const useCreateOrderWorkbook = ({
       setActiveProductItem(-1);
     }
   }, [searchKey]);
+
+  useEffect(() => {
+    if (showDropdown && searchKey?.length === 0) {
+      listProductsAPI({
+        workspaceId,
+        params: {
+          customerId: currentChannel?.customerId || '',
+          pageNo: 1,
+          pageSize: 40,
+        },
+        body: {
+          sortDirection: 'ASC',
+          customerId: currentChannel?.customerId || '',
+        },
+      });
+    }
+  }, [searchKey, showDropdown]);
 
   useEffect(() => {
     setDataRows(() => {
