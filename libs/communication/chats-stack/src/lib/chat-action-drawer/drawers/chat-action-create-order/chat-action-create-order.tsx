@@ -49,6 +49,11 @@ export const ChatActionCreateOrder: React.FC = () => {
     addToCartAPIResponse,
     campaignId,
     onImageUploadSearch,
+    imageUploadOpen,
+    onImageUploadClick,
+    onCloseImageUpload,
+    fileDetails,
+    isFileError,
     footerRef,
     checkoutScreenData,
   } = useChatActionCreateOrder();
