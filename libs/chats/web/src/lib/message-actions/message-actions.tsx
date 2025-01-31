@@ -3,10 +3,8 @@ import { MessageActionProps } from '@zonofi/chats-common';
 import { ActionItem } from './action-item';
 import './message-actions.scss';
 import { colors } from '@zonofi/common';
-import { Emoji } from 'emoji-picker-react';
 import { ChatSVGS } from '@zonofi/chats-common';
-import emojiData from '@emoji-mart/data';
-import Picker from '@emoji-mart/react';
+import EmojiPicker, { Emoji } from 'emoji-picker-react';
 import { useOuterClick } from '../helpers';
 
 interface MessageActionsWebProps extends MessageActionProps {
@@ -19,6 +17,8 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   variant,
   actionsLoading,
 }) => {
+
+  console.log(actions)
   const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
     useState<boolean>(false);
 
@@ -29,7 +29,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
     setLoadMoreActionsClicked((prev) => !prev);
   };
 
-  const handleReactionSelect = useCallback((emoji: { native: string }) => {
+  const handleReactionSelect = useCallback((emoji) => {
     try {
       setLoadMoreActionsClicked(false);
       setEmojiPickerShown(false);
@@ -53,7 +53,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
           className="message-actions-container"
           style={{
             ...(actionsLoading ? { display: 'flex' } : {}),
-            ...(variant === 'sender' ? { right: 0 } : { left: 0 }),
+            ...(variant === 'sender' ? { right: 0 } : { right: 0 }),
           }}
         >
           {selectedEmojis.map((emojiId) => (
@@ -98,16 +98,23 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             <img src={ChatSVGS.HamburgerMenu} alt="HamburgerMenu" />
           </div>
         </div>
-        {emojiPickerShown && (
-          <div className="emoji-picker-container" ref={pickerRef}>
-            <Picker
-              data={emojiData}
-              theme={'light'}
-              previewPosition={'none'}
-              onEmojiSelect={handleReactionSelect}
-            />
-          </div>
-        )}
+        {/* {emojiPickerShown && ( */}
+        <div className="emoji-picker-container" ref={pickerRef}>
+          <EmojiPicker
+            categories={[]}
+            width={264}
+            height={240}
+            open={emojiPickerShown}
+            previewConfig={{
+              showPreview: false,
+            }}
+            onReactionClick={handleReactionSelect}
+            reactionsDefaultOpen={false}
+            lazyLoadEmojis={true}
+            style={{}}
+          />
+        </div>
+        {/* )} */}
         {loadMoreActionsClicked && (
           <div
             className="message-actions"

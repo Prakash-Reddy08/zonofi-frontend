@@ -20,6 +20,7 @@ import {
 import { isUndefined } from 'lodash';
 import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import { ChannelUpdateMessage } from '../channel-update-message/channel-update-message';
+import { MessagesReactions } from '../messages-reactions/messages-reactions';
 
 const ACTION_ITEM_HEIGHT = 36;
 
@@ -151,6 +152,9 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               </div>
             )}
           </div>
+        </div>
+        <div className="message-item-reactions-container">
+          <MessagesReactions reactionId="1f60a" />
         </div>
       </div>
     </div>
