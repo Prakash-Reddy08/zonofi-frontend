@@ -106,7 +106,9 @@ export const AddCampaignProductsModal = forwardRef(
         onBackdropPress={closeModal}
         content={renderContent()}
         onActionPress={() => closeModal()}
-        rightText={Strings.CLEAR_ALL}
+        rightText={
+          selectedProductIds?.length > 0 ? Strings.CLEAR_ALL : undefined
+        }
         onRightPress={onClearAllPress}
         loading={false}
         requireSearchBar

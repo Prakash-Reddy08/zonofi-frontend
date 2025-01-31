@@ -92,6 +92,7 @@ export const CampaignProductScreen: React.FC<
   };
 
   const onAddPress = () => {
+    setLocalSelectedProductIds([]);
     addProductModalRef.current?.present();
   };
 

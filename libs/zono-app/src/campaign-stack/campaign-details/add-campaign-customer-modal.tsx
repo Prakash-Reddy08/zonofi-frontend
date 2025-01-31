@@ -97,7 +97,9 @@ export const AddCampaignCustomerModal = forwardRef(
         onBackdropPress={closeModal}
         content={renderContent()}
         onActionPress={() => closeModal()}
-        rightText={Strings.CLEAR_ALL}
+        rightText={
+          selectedCustomerIds?.length > 0 ? Strings.CLEAR_ALL : undefined
+        }
         onRightPress={onClearAllPress}
         loading={false}
         requireSearchBar

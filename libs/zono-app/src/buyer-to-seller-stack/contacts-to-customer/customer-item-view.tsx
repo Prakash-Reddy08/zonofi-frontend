@@ -60,7 +60,6 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   const { customerDetails } = item || {};
   const localSelected = localSelectedIds?.includes(item?.id);
   const [removeCustomerId, setRemoveCustomerId] = useState<string>('');
-  console.log('allSelectedCustomerIds=-=-=-=-=--=<>>',allSelectedCustomerIds.length)
 
   const messageStatusComponents: Record<
     CampaignaCustomerStatus,

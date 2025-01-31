@@ -78,7 +78,9 @@ export const CampaignCustomerScreen: React.FC<
   const toggleSearchBar = () => {
     setIsSearchBarVisible((prev) => !prev);
   };
+
   const onAddPress = () => {
+    setSelectedCustomerIds([]);
     addCustomerModalRef.current?.present();
   };
 
@@ -99,7 +101,7 @@ export const CampaignCustomerScreen: React.FC<
     resetPageNo();
     addCustomerModalRef.current?.close();
     fetchCampaignCustomerApiCall(campaignId);
-    setSelectedCustomerIds([])
+    setSelectedCustomerIds([]);
     dispatch(
       showToast({
         type: ErrorVariants.SUCCESS,
