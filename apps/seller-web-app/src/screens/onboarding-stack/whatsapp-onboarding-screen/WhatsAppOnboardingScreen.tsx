@@ -46,6 +46,7 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
 });
 
 export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
+
   const {
     phoneNumber,
     setPhoneNumber,
@@ -57,7 +58,14 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setInputDisabled,
     wahaLinkQRCode,
     setWahaLinkQRCode,
-    getConnectedUsersDataResponse
+    connectedUserData,
+    isDataLoading,
+    wabaColumns,
+    wahaColumns,
+    wabaAccountDetails, 
+    onChange,
+    handleConnectWabaAccount,
+    isSuccess
   } = useWhatsappManager();
 
   const { theme } = useContext(ThemeContext);
@@ -73,7 +81,6 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [value, setValue] = useState<any>('Redington');
   const [disabled, setDisabled] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isSuccess, setIsSuccess] = useState<boolean>(true);
 
   // const handleError = () => {
   //   setIsShowBackGroundBlur(false);
@@ -111,9 +118,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     },
   ];
 
-  const handleConnectWabaAccount = () => {
-    setIsLoading((prev) => !prev);
-  };
+
 
   const handleShowError = () => {
     setShowError((prev) => !prev);
@@ -168,7 +173,10 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         isLinkWhatsappOpen={isLinkWhatsappOpen}
         setIsWabaOpen={setIsWabaDrawerOpen}
         setIsLinkWhatsappOpen={setIsLinkWhatsappOpen}
-        getUserApiResponse={getConnectedUsersDataResponse}
+        connectedUserData={connectedUserData}
+        isDataLoading={isDataLoading}
+        wahaColumns={wahaColumns}
+        wabaColumns={wabaColumns}
       />
       <WhatsappAddWabaAccountDrawer
         disabled={disabled}
@@ -181,6 +189,8 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         onClose={() => {
           setIsWabaDrawerOpen(false);
         }}
+        wabaAccountDetails={wabaAccountDetails}
+        onChange={onChange}
         options={options}
         isSuccess={isSuccess}
         value={value}
