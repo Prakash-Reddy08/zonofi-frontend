@@ -9,6 +9,8 @@ import { useOuterClick } from '../helpers';
 
 interface MessageActionsWebProps extends MessageActionProps {
   actionsLoading: boolean;
+  emojiPickerShown: boolean;
+  setEmojiPickerShown: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const MessageActions: React.FC<MessageActionsWebProps> = ({
@@ -16,14 +18,13 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   posX,
   variant,
   actionsLoading,
+  emojiPickerShown,
+  setEmojiPickerShown,
 }) => {
-
-  console.log(actions)
+  console.log(actions);
   const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
     useState<boolean>(false);
-
-  const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
-
+  // const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
   const handleLoadMoreMenuClicked = () => {
     setEmojiPickerShown(false);
     setLoadMoreActionsClicked((prev) => !prev);
@@ -46,6 +47,8 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
     setEmojiPickerShown(false);
   });
 
+  console.log(emojiPickerShown);
+
   return (
     actions.length > 0 && (
       <>
@@ -62,7 +65,11 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             </div>
           ))}
           <div
-            className="message-actions-reaction"
+            className={
+              !emojiPickerShown
+                ? `message-actions-reaction`
+                : `message-actions-selected`
+            }
             onClick={() => setEmojiPickerShown(true)}
           >
             <img
@@ -77,7 +84,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
           <div className="message-actions-separator" />
           {actions.map(({ icon, onPress, title }) => {
             let Icon = null;
-            if (['reply', 'forward'].includes(title.toLocaleLowerCase())) {
+            if (['reply', 'forward'].includes(title?.toLocaleLowerCase())) {
               Icon = ChatSVGS[icon];
             }
 
@@ -109,9 +116,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
               showPreview: false,
             }}
             onReactionClick={handleReactionSelect}
-            reactionsDefaultOpen={false}
             lazyLoadEmojis={true}
-            style={{}}
           />
         </div>
         {/* )} */}
@@ -128,9 +133,9 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
           >
             {actions?.map(
               (action, index) =>
-                ['copy', 'info'].includes(
-                  action?.title?.toLocaleLowerCase()
-                ) && <ActionItem key={index} {...action} />
+                ['Copy', 'Message Info'].includes(action?.title) && (
+                  <ActionItem key={index} {...action} />
+                )
             )}
           </div>
         )}

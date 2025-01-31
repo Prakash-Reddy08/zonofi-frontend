@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MessageActions } from '../message-actions';
 import {
   AvatarVariant,
@@ -54,6 +54,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
 
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
 
+  const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
+
   console.log(msgActions);
 
   useEffect(() => {
@@ -108,6 +110,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               actions={msgActions}
               variant={variant}
               actionsLoading={actionsLoading}
+              emojiPickerShown={emojiPickerShown}
+              setEmojiPickerShown={setEmojiPickerShown}
             />
           )}
           <div>
@@ -153,9 +157,9 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             )}
           </div>
         </div>
-        <div className="message-item-reactions-container">
+        {/* <div className="message-item-reactions-container">
           <MessagesReactions reactionId="1f60a" />
-        </div>
+        </div> */}
       </div>
     </div>
   );

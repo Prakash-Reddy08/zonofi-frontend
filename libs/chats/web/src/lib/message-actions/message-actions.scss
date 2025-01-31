@@ -52,6 +52,16 @@
     border-radius: 4px;
   }
 
+  &-selected {
+    display: flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    background-color: #d9d9d9;
+    border-radius: 4px;
+  }
+
   &-reaction {
     display: flex;
     width: 28px;
@@ -60,10 +70,11 @@
     justify-content: center;
   }
 
-  &-rection:hover {
-    width: 32px;
-    height: 32px;
+  &-reaction:hover {
+    // width: 32px;
+    // height: 32px;
     background-color: #d9d9d9;
+    border-radius: 4px;
   }
 
   &-actions {
@@ -77,6 +88,7 @@
     // width: 32px;
     // height: 32px;
     background-color: #d9d9d9;
+    border-radius: 4px;
   }
 
   .action-item {
