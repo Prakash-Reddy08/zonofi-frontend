@@ -1,5 +1,5 @@
 import React from 'react';
-import { ReferenceImage } from './uploaded-media-drawer-body';
+import { ReferenceImage } from '../../hooks/interface';
 
 interface UploadedMediaDrawerImageProps {
   imageIndex: number;
@@ -7,25 +7,25 @@ interface UploadedMediaDrawerImageProps {
   referenceImage: ReferenceImage;
 }
 
-export const UploadedMediaDrawerImage: React.FC<UploadedMediaDrawerImageProps> = ({
-  imageIndex,
-  totalImages,
-  referenceImage,
-}) => {
+export const UploadedMediaDrawerImage: React.FC<
+  UploadedMediaDrawerImageProps
+> = ({ imageIndex, totalImages, referenceImage }) => {
   return (
     <div className="uploaded-media-drawer-body-image">
-      <div className='uploaded-media-drawer-body-image-header'>
+      <div className="uploaded-media-drawer-body-image-header">
         <span>
           {`${referenceImage.fileDetails.name} (${imageIndex} of ${totalImages})`}
         </span>
-        <span>
-          Uploaded on 15 Dec 2024 by Rohith
-        </span>
+        <span>Uploaded on 15 Dec 2024 by Rohith</span>
       </div>
       <div className="uploaded-media-drawer-body-image-separator"></div>
       <div className="uploaded-media-drawer-body-image-display">
-        <img src={URL.createObjectURL(referenceImage.file)} alt="uploaded media" className='display-image' />
+        <img
+          src={URL.createObjectURL(referenceImage.file)}
+          alt="uploaded media"
+          className="display-image"
+        />
       </div>
     </div>
   );
-}
+};

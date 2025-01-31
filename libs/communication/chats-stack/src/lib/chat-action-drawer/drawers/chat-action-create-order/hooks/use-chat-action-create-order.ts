@@ -17,31 +17,8 @@ import {
   useParseImageToProductsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useCart } from '@zonofi/seller-utilities';
-import { SelectedProduct } from './interface';
+import { FileDetails, SelectedProduct, CheckoutScreenData } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
-import { ReferenceImage } from '../components/uploaded-media-drawer/uploaded-media-drawer-body';
-
-export interface FormattedProduct {
-  id: string;
-  title: string;
-  category: string[];
-  price: number;
-  offer: null;
-  discount: null;
-}
-
-export interface FileDetails {
-  size: string;
-  name: string;
-  type: string;
-}
-
-interface CheckoutScreenData {
-  showScreen: boolean;
-  orderId: string;
-  channelName: string;
-  productsQuantity: string;
-}
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -58,8 +35,6 @@ export const useChatActionCreateOrder = () => {
     name: '',
     type: '',
   });
-  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
-  const [referenceImages, setReferenceImages] = useState<ReferenceImage[]>([]);
   const [isFileError, setIsFileError] = useState<boolean>(false);
 
   const {
@@ -260,9 +235,6 @@ export const useChatActionCreateOrder = () => {
             file: file,
           };
 
-          setUploadedFiles((prevImages) => [...prevImages, file]);
-          setReferenceImages((prevRefImages) => [...prevRefImages, refImage]);
-
           reader.readAsDataURL(file); // Read the file as a data URL
         } else {
           alert('Please select a valid image file.');
@@ -358,8 +330,6 @@ export const useChatActionCreateOrder = () => {
     imageUploadOpen,
     fileDetails,
     isFileError,
-    uploadedFiles,
-    referenceImages,
     footerRef,
     checkoutScreenData,
   };
