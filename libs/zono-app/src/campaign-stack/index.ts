@@ -5,3 +5,4 @@ export * from './campiagn-hooks';
 export * from './create-campaign-builder';
 export * from './campaign-highlight-option-modal'
 export * from './helper';
+export * from './campaign-review'

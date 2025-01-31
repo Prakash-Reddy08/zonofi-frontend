@@ -1,8 +1,7 @@
 import { useState, memo } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
-import { ErrorVariants } from '../../types';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
+import { ErrorVariants } from '../../types';
 import { CampaignEmptyView } from './campaign-empty-view';
 import {
   AllContactsData,
@@ -10,13 +9,17 @@ import {
   ListFilterKeys,
   MobileSiftScreen,
   showToast,
+  useAppSelector,
+  getMobileAppliedFilterByScreen,
 } from '@zonofi/seller-rtk-store';
-import { SearchOrStatsCard } from './search-or-stats-card';
 import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { useNavigation } from '@react-navigation/native';
-import { ChipFilter } from '../../smart-filter';
+import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
+import { ChipFilter, getSelectedFilterValues } from '../../smart-filter';
+import { CommonSearchCard } from './common-search-card';
+import { getMetricValue } from '../../helpers';
 
 interface CampaignCustomerViewInterface {
   campaignCustomerData: AllContactsData[];
@@ -25,6 +28,15 @@ interface CampaignCustomerViewInterface {
   isLoading?: boolean;
   pageNo: number;
   handleEndReached: () => void;
+  onAddPress?: () => void;
+  needSearchIcon?: boolean;
+  isEdit?: boolean;
+  onRemovePress?: (id: string) => void;
+  removeLoader?: boolean;
+  checkMode?: string;
+  showSelection?: boolean;
+  onCustomerEditPress?: (id: string) => void;
+  selectedCustomerIds?: string[];
 }
 
 const CampaignCustomerViewComponent: React.FC<
@@ -36,8 +48,20 @@ const CampaignCustomerViewComponent: React.FC<
   isLoading = false,
   pageNo,
   handleEndReached,
+  onAddPress,
+  needSearchIcon = true,
+  isEdit = false,
+  onRemovePress,
+  removeLoader,
+  checkMode = '',
+  showSelection = false,
+  onCustomerEditPress,
+  selectedCustomerIds = [],
 }) => {
   const navigation = useNavigation();
+  const [selectedCustomer, setSelectedCustomer] = useState('');
+  const [showSearch, setShowSearch] = useState<boolean>(false);
+
   const { channelDetailsIsLoading, getChannelDetailsByCustomer } =
     useGetChannelDetails({
       onSuccess: () => {
@@ -58,9 +82,6 @@ const CampaignCustomerViewComponent: React.FC<
       },
     });
 
-  const [selectedCustomer, setSelectedCustomer] = useState('');
-  const [showSearch, setShowSearch] = useState<boolean>(false);
-
   const onSearchPress = () => setShowSearch(!showSearch);
 
   const onCustomerPress = (id: string) => {
@@ -68,19 +89,57 @@ const CampaignCustomerViewComponent: React.FC<
     getChannelDetailsByCustomer(id, 'C');
   };
 
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_CUSTOMERS)
+  );
+
+  const metricName = getSelectedFilterValues(
+    appliedFilters,
+    ListFilterKeys.CampaignMetrics
+  )[0];
+
   return (
     <View style={[globalStyles.flex1]}>
-      <ChipFilter
-        screen={MobileSiftScreen.CAMPAIGN_CUSTOMERS}
-        filterKey={ListFilterKeys.CampaignMetrics}
-      />
-      <View style={[globalStyles.mH16, globalStyles.flex1, { elevation: 3 }]}>
-        <SearchOrStatsCard
-          showSearch={showSearch}
+      {!isEdit && (
+        <ChipFilter
+          screen={MobileSiftScreen.CAMPAIGN_CUSTOMERS}
+          filterKey={ListFilterKeys.CampaignMetrics}
+        />
+      )}
+
+      <View
+        style={[
+          globalStyles.mH16,
+          globalStyles.flex1,
+          isEdit && globalStyles.mT16,
+        ]}
+      >
+        <CommonSearchCard
+          needSearchIcon={needSearchIcon}
+          seachSelectedState={showSearch}
           onSearchPress={onSearchPress}
-          campaignCustomerDataLength={campaignCustomerData?.length}
-          totalCustomer={totalCustomer}
-          isloading={isLoading}
+          isLoading={isLoading}
+          placeholderText={Strings.SEARCH_CUSTOMER}
+          metricLabel={
+            !metricName
+              ? `${getMetricValue(campaignCustomerData?.length)} ${
+                  Strings.CUSTOMERS
+                }`
+              : `${getMetricValue(
+                  campaignCustomerData?.length
+                )}/${getMetricValue(Number(totalCustomer))} ${metricName}`
+          }
+          childStyle={{
+            paddingBottom: 10,
+            borderTopLeftRadius: 12,
+            borderTopRightRadius: 12,
+            backgroundColor: colors['lightTheme'].white,
+          }}
+          parentStyle={{
+            borderTopLeftRadius: 12,
+            borderTopRightRadius: 12,
+          }}
+          onAddPress={onAddPress}
         />
         {pageNo === 1 && isLoading ? (
           <CampaignCustomerLoader />
@@ -95,9 +154,17 @@ const CampaignCustomerViewComponent: React.FC<
                 index={index}
                 datalength={campaignCustomerData?.length}
                 showStatus
-                onCustomerPress={onCustomerPress}
+                onCustomerPress={
+                  isEdit ? (id) => onCustomerEditPress?.(id) : onCustomerPress
+                }
                 loading={channelDetailsIsLoading}
                 selectedCustomer={selectedCustomer}
+                showRemove={isEdit}
+                onRemovePress={onRemovePress}
+                removeLoader={removeLoader}
+                checkMode={checkMode}
+                showSelection={showSelection}
+                localSelectedIds={selectedCustomerIds}
               />
             )}
             keyboardShouldPersistTaps={'handled'}

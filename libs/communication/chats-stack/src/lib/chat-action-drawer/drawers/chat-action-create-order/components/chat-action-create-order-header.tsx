@@ -3,6 +3,7 @@ import React from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { CreateOrderImageUploadHeader } from './create-order-image-upload-header/create-order-image-upload-header';
+import { FileDetails } from '../hooks/interface';
 
 interface ChatActionCreateOrderHeaderProps {
   tabs: any[];
@@ -13,10 +14,10 @@ interface ChatActionCreateOrderHeaderProps {
   toggleMicrophonePopup: any;
   onCloseDrawer: () => void;
   onImageUploadSearch: () => void;
-  onImageUploadClick: any;
-  onCloseImageUpload: any;
-  fileDetails: any;
-  isFileError: any;
+  onImageUploadClick: () => void;
+  onCloseImageUpload: () => void;
+  fileDetails: FileDetails;
+  isFileError: boolean;
   imageUploadOpen: boolean;
 }
 
