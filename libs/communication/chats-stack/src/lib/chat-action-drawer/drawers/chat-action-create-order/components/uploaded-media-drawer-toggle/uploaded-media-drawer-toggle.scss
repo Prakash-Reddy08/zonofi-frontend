@@ -1,0 +1,16 @@
+.drawer-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 68px;
+  cursor: pointer;
+  border-radius: 8px 0 0 8px;
+  padding: 24px 2px;
+  background-color: #D9D9D9;
+  position: absolute;
+  // left: -40px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 99999;
+}
