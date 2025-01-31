@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
   SVGS,
@@ -26,10 +26,19 @@ import {
   getUserData,
   MobileSiftScreen,
   TrackEventType,
+  updateHeaderSteps,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { camelCase, isEmpty, startCase } from 'lodash';
+
+const steps = [
+  { id: 1, label: 'Edit Template' },
+  { id: 2, label: 'Campaign' },
+  { id: 3, label: 'Products' },
+  { id: 4, label: 'Customers' },
+  { id: 5, label: 'Review' },
+];
 
 export const CampaignDetailsScreen: React.FC<
   CampaignStackNavProps<'CampaignDetailsScreen'>
@@ -39,9 +48,9 @@ export const CampaignDetailsScreen: React.FC<
 
   // Redux Selectors
   const userData = useAppSelector(getUserData);
-
   const { workspaceRoles } = userData || {};
   const isAdmin = workspaceRoles?.[0] === 'adm';
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const campaignPublishPermitted = useGetIsUserPermitted(['campaign_publish']);
   const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
@@ -119,6 +128,15 @@ export const CampaignDetailsScreen: React.FC<
     };
   }, [campaignPublishPermitted, campaignWritePermitted]);
 
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    };
+  }, []);
+
   // Menu Options Data (memoized)
   const menuOptionsData = useMemo(
     () => [
@@ -126,12 +144,15 @@ export const CampaignDetailsScreen: React.FC<
         text: Strings.EDIT,
         icon: <SVGS.EditBlack />,
         onPress: () => {
-          setMenuOptionsOpen(false);
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-            screen: ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN,
-            params: { id: campaignId },
-          });
+          timeoutRef.current = setTimeout(() => {
+            setMenuOptionsOpen(false);
+            dispatch(updateHeaderSteps(steps));
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+              screen: ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE,
+              params: { campaignId, isEdit: true },
+            });
+          }, 200);
         },
       },
     ],
@@ -192,9 +213,7 @@ export const CampaignDetailsScreen: React.FC<
               )
         }
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        // onMenuOptionClick={
-        //   selectedHeaderOptionId === 2 && campaignWrite && handleMenuToggle
-        // }
+        onMenuOptionClick={campaignWrite && handleMenuToggle}
       />
 
       <SelectionTabs

@@ -7,17 +7,13 @@ import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import {
-  DocumentView,
-  ExpandedCampaignDescription,
-} from '../../seller-action-stack';
+import { DocumentView } from '../../seller-action-stack';
 
 interface CampaignInfoCardProps {
   isLoading: boolean;
   mediafile: MediaFile | null;
   campaignData: {
     campaignName: string;
-    description: string;
     publishedDate: string;
     customerCount: number;
     productCount: number;
@@ -144,7 +140,7 @@ export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
               {campaignData?.campaignName}
             </Text>
 
-            <ExpandedCampaignDescription
+            {/* <ExpandedCampaignDescription
               description={campaignData?.description || ''}
               textStyle={{
                 ...globalStyles.ttHovesRegular14,
@@ -155,7 +151,7 @@ export const CampaignInfoCard: React.FC<CampaignInfoCardProps> = ({
                 ...globalStyles.ttHovesMedium14,
                 color: colors['lightTheme'].brandiesBlue,
               }}
-            />
+            /> */}
 
             <Text
               style={[

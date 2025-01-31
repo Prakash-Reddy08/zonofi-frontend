@@ -5,7 +5,7 @@ import { colors, globalStyles } from '../../styles';
 import { DocumentView } from '../../seller-action-stack';
 import { TemplateComponent } from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
-import { CampaignTemplateMessageBody } from './campaign-template-message';
+import { CampaignTemplateMessageBody } from '../select-campaign-template/campaign-template-message';
 
 interface CampaignReviewCardProps {
   mediafile: MediaFile | null;
