@@ -436,6 +436,7 @@ const QtyInputField = ({
         onChange(e);
       }}
       onFocus={(e) => {
+        e.target.select();
         setActiveRow(rowIndex);
         setActiveCell();
       }}
