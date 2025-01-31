@@ -123,7 +123,7 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
           paymentId: eachPayment?.paymentRefCode,
           paymentDate: eachPayment?.paymentDate,
           amount: eachPayment?.amountPaid,
-          paymentType: eachPayment?.paymentType,
+          paymentType: eachPayment?.paymentMode,
           invoiceRefCode: eachPayment?.invoices.join(', '),
           paymentRefCode: eachPayment?.paymentRefCode,
         }));
