@@ -139,6 +139,7 @@ export const useCreateCustomerModal = ({
   useEffect(() => {
     divisionsAPI({
       workspaceId,
+      isNoCache: true,
     });
   }, []);
 
@@ -148,6 +149,7 @@ export const useCreateCustomerModal = ({
         dispatch(updateSelectedCfaDivisionDetails([]));
         dispatch(updateAllSelectedItem({}));
         dispatch(clearShowDivisionIds());
+        setModalType(MODAL_TYPES.ADD_CUSTOMER);
       };
     }, [])
   );
@@ -158,10 +160,12 @@ export const useCreateCustomerModal = ({
         fetchCFAsLoaction({
           workspaceId,
           searchKey: searchedKey,
+          isNoCache: true,
         });
       } else {
         fetchCFAsLoaction({
           workspaceId,
+          isNoCache: true,
         });
       }
     }
@@ -367,15 +371,6 @@ export const useCreateCustomerModal = ({
 
   const onAddCustomer = () => {
     setLoading(true);
-    const newCfaData = selectedCfaDivisions.map((cfa) => ({
-      cfaCode: cfa.fulfillmentLocationCode,
-      divisionCodes: cfa.division
-        .filter((division) => division.id !== '0' && division.code !== '')
-        .map((division) => ({
-          code: division.code,
-        })),
-    }));
-
     const customerDetails = {
       name: newCustomerInfo?.contactName,
       companyName: newCustomerInfo?.firmName,
@@ -398,6 +393,15 @@ export const useCreateCustomerModal = ({
         customers: [newCustomer],
       });
     };
+
+    const newCfaData = selectedCfaDivisions.map((cfa) => ({
+      cfaCode: cfa.fulfillmentLocationCode,
+      divisionCodes: cfa.division
+        .filter((division) => division.id !== '0' && division.code !== '')
+        .map((division) => ({
+          code: division.code,
+        })),
+    }));
 
     const hasValidCfaData =
       newCfaData.length > 0 &&
