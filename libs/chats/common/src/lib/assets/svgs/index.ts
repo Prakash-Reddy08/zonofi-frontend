@@ -107,8 +107,6 @@ import { ReactComponent as OrderedWeb } from './ordered.svg';
 import ExpandEmojies from './ExpandEmojies.svg';
 import ExpandEmojiesSelected from './ExpandEmojiesSelected.svg';
 import HamburgerMenu from './HamburgerMenu.svg';
-import WebForward from './WebForward.svg';
-import WebReply from './WebReply.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -136,10 +134,6 @@ export const ChatSVGS = {
   Photos,
   Camera,
   Files,
-  WebForward: WebForward,
-  WebReply: WebReply,
-  ExpandEmojies: ExpandEmojies,
-  HamburgerMenu: HamburgerMenu,
   ExpandEmojiesSelected: ExpandEmojiesSelected,
   CreateOrder: isWeb() ? CreateOrderWeb : CreateOrderNative,
   Prices: isWeb() ? PricesWeb : PricesNative,
@@ -184,4 +178,6 @@ export const ChatSVGS = {
   Impression: isWeb() ? ImpressionWeb : ImpressionNative,
   Engaged: isWeb() ? EngagedWeb : EngagedNative,
   Ordered: isWeb() ? OrderedWeb : OrderedNative,
+  ExpandEmojies: ExpandEmojies,
+  HamburgerMenu: HamburgerMenu,
 };
