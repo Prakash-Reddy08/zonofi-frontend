@@ -17,7 +17,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useRef, useState } from 'react';
 import { CampaignStatusDataMap } from '../../types';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { mapStatusValue } from '../campaign-details';
 import { usePagination } from '../../helpers';
 import { getSelectedFilterIds } from '../../smart-filter';
@@ -212,7 +212,12 @@ export const useCampaignCustomer = ({
           })
         );
         metricProcessedRef.current = true;
-      } else {
+      } else if (
+        isEmpty(appliedFilters?.listFilter?.[ListFilterKeys.CampaignMetrics]) ||
+        isUndefined(
+          appliedFilters?.listFilter?.[ListFilterKeys.CampaignMetrics]
+        )
+      ) {
         dispatch(
           updateMobileFiltersByScreen({
             screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
@@ -273,6 +278,6 @@ export const useCampaignCustomer = ({
     resetCustomerPage: resetPageNo,
     config,
     fetchCampaignCustomerApiCall,
-    resetPageNo
+    resetPageNo,
   };
 };
