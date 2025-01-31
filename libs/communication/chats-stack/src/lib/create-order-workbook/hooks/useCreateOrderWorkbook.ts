@@ -241,7 +241,7 @@ export const useCreateOrderWorkbook = ({
       }
       setActiveRow(nextIndex);
     } else if (onKeyDownEvent.key === 'Enter') {
-      console.log('enter presssed');
+      if (activeCell === 1 && activeProductItem === -1) return;
       const selectedRow = dataRows?.[activeRow];
       const newQty = selectedRow?.qty;
       const selectedLine: any = {
