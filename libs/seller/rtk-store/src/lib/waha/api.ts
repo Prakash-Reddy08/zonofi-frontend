@@ -3,8 +3,8 @@ import { Api } from '../api/root-api';
 import {
   GetConnectedUsersApiRequest,
   GetConnectedUsersApiResponse,
-  CreateWahaLinkApiRequest,
-  CreateWahaLinkApiResponse,
+  CreateLinkApiRequest,
+  CreateLinkApiResponse,
   UpdateWahaLinkQRCodeResponse,
   UpdateWahaLinkQRCodeRequest
 } from './model';
@@ -35,9 +35,9 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
         };
       },
     }),
-    createWahaLinkUserApi: builder.mutation<
-      CreateWahaLinkApiResponse,
-      CreateWahaLinkApiRequest
+    createLinkUserApi: builder.mutation<
+      CreateLinkApiResponse,
+      CreateLinkApiRequest
     >({
       query(arg) {
         return {
@@ -53,6 +53,6 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
 
 export const {
   useLazyGetConnectedUsersDataApiQuery,
-  useCreateWahaLinkUserApiMutation,
+  useCreateLinkUserApiMutation,
   useLazyUpdateWahaLinkQRCodeQuery
 } = getConnectedUsersDataApi;
