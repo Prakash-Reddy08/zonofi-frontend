@@ -19,6 +19,7 @@ import {
 import { useCart } from '@zonofi/seller-utilities';
 import { SelectedProduct } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
+import { ReferenceImage } from '../components/uploaded-media-drawer-body';
 
 export interface FormattedProduct {
   id: string;
@@ -51,6 +52,7 @@ export const useChatActionCreateOrder = () => {
     type: '',
   });
   const [uploadedFiles,setUploadedFiles] = useState<File[]>([]);
+  const [referenceImages, setReferenceImages] = useState<ReferenceImage[]>([])
   const [isFileError, setIsFileError] = useState<boolean>(false);
 
   const {
@@ -75,6 +77,7 @@ export const useChatActionCreateOrder = () => {
     useParseImageToProductsMutation();
 
   const [tab, setTab] = React.useState(0);
+  const [referenceTab, setReferenceTab] = React.useState<number>(0);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
 
@@ -109,6 +112,13 @@ export const useChatActionCreateOrder = () => {
       { tabName: 'All Products', tabIcon: '' },
     ];
   }, [campaignId, cartSummaryAPIResponse]);
+
+  const referenceTabs = useMemo(() => {
+    return [
+      { tabName: 'Images', tabIcon: '' },
+      { tabName: 'Files', tabIcon: '' }
+    ]
+  }, []);
 
   const onCheckout = () => {
     getCartAPI({
@@ -212,7 +222,13 @@ export const useChatActionCreateOrder = () => {
             });
           };
 
+          const refImage = {
+            fileDetails: fileDetails,
+            file: file,
+          }
+
           setUploadedFiles((prevImages) => [...prevImages, file]);
+          setReferenceImages((prevRefImages) => [...prevRefImages, refImage])
 
           reader.readAsDataURL(file); // Read the file as a data URL
         } else {
@@ -277,6 +293,9 @@ export const useChatActionCreateOrder = () => {
     tabs,
     tab,
     setTab,
+    referenceTab,
+    setReferenceTab,
+    referenceTabs,
     isMicrophonePopupVisible,
     closeMicrophonePopup,
     toggleMicrophonePopup,
@@ -302,5 +321,6 @@ export const useChatActionCreateOrder = () => {
     fileDetails,
     isFileError,
     uploadedFiles,
+    referenceImages,
   };
 };
