@@ -2,7 +2,8 @@ import React from 'react';
 import { UploadedMediaDrawerHeader } from './uploaded-media-drawer-header';
 import './uploaded-media-drawer.scss';
 import { Drawer } from '@mui/material';
-import { ReferenceImage, UploadedMediaDrawerBody } from './uploaded-media-drawer-body';
+import { UploadedMediaDrawerBody } from './uploaded-media-drawer-body';
+import { ReferenceImage } from '../../hooks/interface';
 
 interface UploadedMediaDrawerProps {
   tabs: any[];
@@ -19,20 +20,17 @@ export const UploadedMediaDrawer: React.FC<UploadedMediaDrawerProps> = ({
   setTab,
   referenceImages,
   isDrawerOpen,
-  setIsSecondaryDrawerOpen
+  setIsSecondaryDrawerOpen,
 }) => {
   return (
-    <Drawer open={isDrawerOpen} onClose={() => setIsSecondaryDrawerOpen(!isDrawerOpen)}>
+    <Drawer
+      open={isDrawerOpen}
+      onClose={() => setIsSecondaryDrawerOpen(!isDrawerOpen)}
+    >
       <div className="uploaded-media-drawer">
-        <UploadedMediaDrawerHeader
-          tabs={tabs}
-          tab={tab}
-          setTab={setTab}
-        />
-        <UploadedMediaDrawerBody 
-          referenceImages= {referenceImages}
-        />
+        <UploadedMediaDrawerHeader tabs={tabs} tab={tab} setTab={setTab} />
+        <UploadedMediaDrawerBody referenceImages={referenceImages} />
       </div>
     </Drawer>
-  )
-}
+  );
+};
