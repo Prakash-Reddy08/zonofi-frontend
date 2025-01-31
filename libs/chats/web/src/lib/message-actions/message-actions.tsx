@@ -70,7 +70,10 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
                 ? `message-actions-reaction`
                 : `message-actions-selected`
             }
-            onClick={() => setEmojiPickerShown(true)}
+            onClick={(e) => {
+              e.stopPropagation(); // Prevent click from bubbling to the document
+              setTimeout(() => setEmojiPickerShown(true), 0);
+            }}
           >
             <img
               src={
