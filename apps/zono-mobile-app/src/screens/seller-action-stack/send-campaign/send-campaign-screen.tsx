@@ -19,6 +19,8 @@ import {
   removeSelectedIds,
   updatedBuyerSelectedIds,
   updateScreenRoute,
+  updateTemplateCampaignData,
+  updateTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
@@ -36,6 +38,8 @@ export const SendCampaignListScreen: React.FC<
   useEffect(() => {
     dispatch(removeSelectedIds());
     dispatch(updatedBuyerSelectedIds(null));
+    dispatch(updateTemplateCampaignData({}));
+    dispatch(updateTemplateData(null));
   }, []);
 
   const onCreateNewCampaign = () => {

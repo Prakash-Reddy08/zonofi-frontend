@@ -2,14 +2,6 @@ import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import {
-  colors,
-  globalStyles,
-  Strings,
-  Text,
-  SVGS,
-  MODAL_TYPES,
-} from '@zonofi/zono-app';
 import { hash } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
 import {
@@ -17,6 +9,11 @@ import {
   getSellerCustomerDetail,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { MODAL_TYPES } from '../types';
+import { colors, globalStyles } from '../styles';
+import { Text } from '../common';
+import { SVGS } from '../assets';
+import { Strings } from '../constants';
 
 interface CfaItemViewProps {
   item: any;
@@ -65,11 +62,9 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
       style={[
         index === 0 && globalStyles.borderRdTop12,
         isLast && globalStyles.borderRdBottom12,
-        {
-          backgroundColor: colors['lightTheme'].white,
-        },
+        { backgroundColor: colors['lightTheme'].white },
       ]}
-      onPress={() => onItemPress(item)}
+      onPress={() => onItemPress?.(item)}
       disabled={isDisabled || (checDefaultCfa && defaultCfaSelected)}
     >
       <View
@@ -165,13 +160,15 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
           />
         )}
       </View>
-      <Divider
-        style={[
-          globalStyles.divider,
-          globalStyles.alignSelfFlexEnd,
-          { width: '84%' },
-        ]}
-      />
+      {!isLast && (
+        <Divider
+          style={[
+            globalStyles.divider,
+            globalStyles.alignSelfFlexEnd,
+            { width: '84%' },
+          ]}
+        />
+      )}
     </TouchableOpacity>
   );
 };

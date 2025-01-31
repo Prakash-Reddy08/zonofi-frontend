@@ -1,11 +1,15 @@
 export interface RowItem {
   productTitle: string;
   price: undefined | number;
-  discount: any;
   qty: number;
   total: undefined | number;
-  action: any;
   productVariantId: any;
   orderId: number;
   isLoading: boolean;
+  discountedPrice?: number;
+  isPercentageDiscount?: boolean;
+  discount?: number;
+
+  poFileLineId?: string;
+  orderLineId?: number;
 }

@@ -13,7 +13,6 @@ import {
   useLazyGetErpSyncSettingsQuery,
   useAppSelector,
   getUserData,
-  getSelectedErpType,
   updateSelectedErpType,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
@@ -59,6 +58,7 @@ export const Login: React.FC = () => {
     setTimer(120);
     setResendEnabled(false);
     setShow(true);
+    setError(response?.data?.mobile?.message);
   };
 
   const fetchBatchDetails = async (sellerWorkspaceId) => {
@@ -101,6 +101,13 @@ export const Login: React.FC = () => {
       console.error('Error fetching batch details:', error);
     }
   };
+
+  useEffect(() => {
+    if (response?.data?.mobile?.message) {
+      setError(response?.data?.mobile?.message);
+    }
+  }, [response]);
+
 
   useEffect(() => {
     if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {

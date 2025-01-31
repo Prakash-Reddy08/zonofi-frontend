@@ -44,6 +44,10 @@ import PricesNative from './prices-native.svg';
 import { ReactComponent as SchemeWeb } from './scheme-web.svg';
 import SchemeNative from './scheme-native.svg';
 import { ReactComponent as InvoiceWeb } from './invoice-web.svg';
+import { ReactComponent as DispatchNoteWeb } from './Dispatch Note.svg';
+import { ReactComponent as OrderReceiptWeb } from './Order Receipt.svg';
+import { ReactComponent as PaymentReceiptWeb } from './Payment Receipt.svg';
+
 import InvoiceNative from './invoice-native.svg';
 import { ReactComponent as TemplateWeb } from './template-web.svg';
 import TemplateNative from './template-web.svg';
@@ -131,6 +135,9 @@ export const ChatSVGS = {
   Prices: isWeb() ? PricesWeb : PricesNative,
   Scheme: isWeb() ? SchemeWeb : SchemeNative,
   Invoice: isWeb() ? InvoiceWeb : InvoiceNative,
+  DispatchNote: DispatchNoteWeb,
+  OrderReceipt: OrderReceiptWeb,
+  PaymentReceipt: PaymentReceiptWeb,
   Template: isWeb() ? TemplateWeb : TemplateNative,
   Ledger: isWeb() ? LedgerWeb : LedgerNative,
   Payment: isWeb() ? PaymentWeb : PaymentNative,

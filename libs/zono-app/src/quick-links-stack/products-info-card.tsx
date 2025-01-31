@@ -1,16 +1,16 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   ComOrderDataLine,
   POLineData,
   ProductVariants,
-  getCategoriesList,
   getSelectedIds,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, cloneDeep, startCase } from 'lodash';
 import {
+  ActivityIndicator,
   Image,
   ImageSourcePropType,
   StyleSheet,
@@ -61,6 +61,12 @@ interface ProductsInfoCardProps {
   onRemoveDiscount?: (data: POLineData) => void;
   showPriceText?: boolean;
   needBorder?: boolean;
+  isDisabled?: boolean;
+  localSelectedIds?: number[];
+  showRemove?: boolean;
+  onRemovePress?: (id: number) => void;
+  removeLoader?: boolean;
+  checkMode?: string;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -84,8 +90,13 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onRemoveDiscount,
   showPriceText = false,
   needBorder = false,
+  isDisabled = false,
+  localSelectedIds = [],
+  showRemove,
+  onRemovePress,
+  removeLoader = false,
+  checkMode = '',
 }) => {
-  const CategoryList = useAppSelector(getCategoriesList);
   const selectedIds = useAppSelector(getSelectedIds);
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -96,6 +107,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
       cloneDeep(item?.assets)?.sort((a, b) => a?.sequenceNo - b?.sequenceNo),
     [item?.assets]
   );
+  const [removeProductId, setRemoveProductsId] = useState<number>();
 
   const [imgUrl, setImgUrl] = React.useState<ImageSourcePropType>(
     sortedAssets?.[0]?.redirectUrl
@@ -106,6 +118,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   );
 
   const isSelected = selectedIds?.some(
+    (selectedItem) => selectedItem === item.productVariantId
+  );
+  const isLocalSelected = localSelectedIds?.some(
     (selectedItem) => selectedItem === item.productVariantId
   );
 
@@ -147,9 +162,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         containerStyles={[
           globalStyles.pV12,
           globalStyles.mV6,
-          index === 0 && CategoryList?.length === 0 && globalStyles.mT14,
+          index === 0 && globalStyles.mT14,
           globalStyles.flex1,
         ]}
+        needBackgroundConatiner={false}
         disabled={screen === 'product' || screen === 'preview'}
         firstSection={
           <View style={[globalStyles.flexColumn, globalStyles.flexWrap]}>
@@ -160,6 +176,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium16,
+                  globalStyles.mB4,
                   {
                     color: colors['lightTheme'].primaryTextBlack,
                     maxWidth: ACTUAL_WIDTH * 0.6,
@@ -258,6 +275,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           ) : (
             <View
               style={[
+                globalStyles.flex1,
                 globalStyles.flexRowAlCenterJcSpaceBetn,
                 globalStyles.mT12,
                 globalStyles.gap8,
@@ -300,6 +318,26 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   onRemapProduct={onRemapProduct}
                 />
               )}
+              {showRemove &&
+                (removeLoader && item?.id === removeProductId ? (
+                  <ActivityIndicator
+                    size={'small'}
+                    color={colors['lightTheme'].red70Opacity}
+                    style={[globalStyles.mR10]}
+                  />
+                ) : (
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    style={[globalStyles.mR10]}
+                    hitSlop={globalStyles.hitSlopStyle}
+                    onPress={() => {
+                      setRemoveProductsId(Number(item?.productVariantId));
+                      onRemovePress?.(Number(item?.productVariantId));
+                    }}
+                  >
+                    <SVGS.Delete width={20} height={20} />
+                  </TouchableOpacity>
+                ))}
             </View>
           )
         }
@@ -321,29 +359,47 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         globalStyles.flexRow,
         needBorder && globalStyles.borderWidth2,
         {
-          backgroundColor: colors['lightTheme'].secondary,
+          backgroundColor:
+            isDisabled && isSelected
+              ? colors['lightTheme'].lightGray
+              : colors['lightTheme'].white,
           borderColor:
             needBorder && isSelected
               ? colors['lightTheme'].brandiesBlue
               : colors['lightTheme'].secondary,
         },
       ]}
+      disabled={isDisabled && isSelected}
     >
-      <View style={[globalStyles.pL10, globalStyles.pT12]}>
+      <View style={[globalStyles.pL12, globalStyles.pV12]}>
         {screen === 'product' && (
           <View
             style={[
               globalStyles.posAbsolute,
-              { top: 10.5, left: 7.5, zIndex: 999 },
+              { top: 10, left: 10, zIndex: 999 },
             ]}
           >
             <Icon
               type={'material-community'}
-              name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+              name={
+                checkMode === 'both'
+                  ? isSelected && isLocalSelected
+                    ? 'checkbox-marked'
+                    : 'checkbox-blank-outline'
+                  : isSelected || isLocalSelected
+                  ? 'checkbox-marked'
+                  : 'checkbox-blank-outline'
+              }
               color={
-                isSelected
+                isDisabled && isSelected
+                  ? colors['lightTheme'].dimGray
+                  : checkMode === 'both'
+                  ? isSelected && isLocalSelected
+                    ? colors['lightTheme'].brandiesBlue
+                    : colors['lightTheme'].ashGray
+                  : isSelected || isLocalSelected
                   ? colors['lightTheme'].brandiesBlue
-                  : colors['lightTheme'].textSecondaryGRey
+                  : colors['lightTheme'].ashGray
               }
               size={20}
             />
@@ -361,9 +417,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           />
         )}
       </View>
-      <View>
-        <ProductsInfoCardData />
-      </View>
+      <ProductsInfoCardData />
     </TouchableOpacity>
   );
 };

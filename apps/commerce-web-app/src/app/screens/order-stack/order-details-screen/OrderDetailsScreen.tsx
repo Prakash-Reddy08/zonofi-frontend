@@ -827,7 +827,7 @@ export const OrderDetailsScreen: React.FC = () => {
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   const onDownloadOrder = (type: string, downloadtype: string) => {
-    console.log(response?.data, 'return the responsedatass');
+    
     downloadOrder({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
@@ -1360,7 +1360,10 @@ export const OrderDetailsScreen: React.FC = () => {
           setActiveModalType('cancelOrder');
           setShowWarningModal(true);
         }}
-        onDownload={onDownloadOrder}
+        onDownload={(type: string, downloadtype: string) => {
+          
+          onDownloadOrder && onDownloadOrder(type, downloadtype);
+        }}
         invoices={
           orderDetailsSummary?.invoiceSummary?.invoices?.map((x) => ({
             id: x.invoiceId,

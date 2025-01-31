@@ -4,9 +4,9 @@ export const PriceProductListConfig2: Record<
   PriceProductList2ColumnKey,
   ColumnConfig
 > = {
-  sNo: {
-    name: 'S. No',
-  },
+  // sNo: {
+  //   name: 'S. No',
+  // },
   skuCode: {
     name: 'SKU Code',
     field: 'NavigateLink',
