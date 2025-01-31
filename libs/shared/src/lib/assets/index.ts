@@ -167,6 +167,7 @@ import { ReactComponent as UpIconComponent } from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
 import TrendingUp from './svgs/trending-up.svg';
 import DownLoad from './svgs/download.svg';
+import { ReactComponent as DownloadComponent } from './svgs/download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
@@ -330,11 +331,15 @@ import FileUpload from './svgs/file-upload.svg';
 import tagBlackIcon from './svgs/tagBlack.svg';
 import wabaIcon from './svgs/waba.svg';
 import leftDown from './svgs/left_down.svg';
+import CheckoutPng from './pngs/checkout.png';
+import tagWhiteIcon from './svgs/tagWhite.svg';
+import SendArrowBlack from './svgs/sendArrowBlack.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
   ThreadsNoView: ThreadsNoView,
+  CheckoutPng: CheckoutPng,
 };
 
 export const SHARED_SVGS = {
@@ -354,6 +359,7 @@ export const SHARED_SVGS = {
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
   DocumentColor,
+  DownloadComponent,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   CampaignIcon: CampaignIcon,
@@ -661,4 +667,6 @@ export const SHARED_SVGS = {
   TagBlackIcon: tagBlackIcon,
   WabaIcon: wabaIcon,
   LeftDown: leftDown,
+  TagWhiteIcon: tagWhiteIcon,
+  SendArrowBlack: SendArrowBlack,
 };

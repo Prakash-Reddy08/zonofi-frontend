@@ -23,12 +23,13 @@ import moment from 'moment';
 
 import uuid from 'react-native-uuid';
 import { isEmpty } from 'lodash';
+import { MessageType } from '@zonofi/common';
 
 interface PropsSendAction {
   id: string;
 }
 
-export const useSendActionNoteDrawer = () => {
+export const useSendActionNoteDrawer = ({ publishMessage }) => {
   const [selectedOptions, setSelectedOptions] = useState<PropsSendAction[]>([]);
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState<string>('DESC');
@@ -150,7 +151,25 @@ export const useSendActionNoteDrawer = () => {
   };
 
   const sendInvoiceAction = () => {
-    const selectedIdOptios = selectedOptions.map((each) => each?.id);
+    const selectedIdOptions = new Set(selectedOptions.map((each) => each?.id));
+    let filteredSelectedData: any = [];
+
+    if (fetchDispatchListResponse?.data?.dispatchList) {
+      filteredSelectedData = fetchDispatchListResponse.data.dispatchList
+        .filter((eachDispatch) => selectedIdOptions.has(eachDispatch?.id)) // Filter the relevant objects
+        .map((eachDispatch) => ({
+          // Map to return only specific fields
+          id: eachDispatch?.id,
+          dispatchDate: eachDispatch?.dispatchDate,
+          dispatchDocNumber: eachDispatch?.dispatchDocNumber,
+          transporterName: eachDispatch?.transporterName,
+          vehicleNumber: eachDispatch?.vehicleNumber,
+          termsOfDelivery: eachDispatch?.termsOfDelivery,
+          docs: eachDispatch?.docs?.['Delivery Challan'],
+          type: eachDispatch?.type,
+        }));
+    }
+
     const formData = new FormData();
     formData.append(
       'activity',
@@ -162,13 +181,14 @@ export const useSendActionNoteDrawer = () => {
         inviteId: currentChannel?.customerId,
         workspaceId: workspaceId,
         text: 'Delivery Challan',
-        dispatchIds: selectedIdOptios,
+        dispatchIds: selectedIdOptions,
       })
     );
-    !postBotMessageAPIResponse?.isLoading &&
-      postBotMessage({
-        body: { formData, sellerWorkspaceId: workspaceId },
-      });
+    publishMessage(MessageType.DISPACH_NOTE, filteredSelectedData);
+    // !postBotMessageAPIResponse?.isLoading &&
+    //   postBotMessage({
+    //     body: { formData, sellerWorkspaceId: workspaceId },
+    //   });
     onCloseActionDrawer();
   };
   const handlePress = (item) => {

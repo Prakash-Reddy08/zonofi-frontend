@@ -80,7 +80,10 @@ export const CampaignDetail = () => {
   } = useCampaignDetail({
     removalSuccess,
   });
-  const { customersData } = useCustomersList({ setWarningModal });
+  const { customersData } = useCustomersList({
+    setWarningModal,
+    campaginDetails: campaginDetails?.data,
+  });
   const { productsdata } = useProductsList({
     setWarningModal,
   });
