@@ -1386,3 +1386,58 @@ export interface AppliedDashboardFiltersRequest {
   sellerWorkspaceId: string;
   type: DashboardFilterTypeEnum;
 }
+
+export interface  CampaignCustomersReport {
+  _airbyte_raw_id: string;
+  created_at: string;
+  updated_at: string;
+  campaignid: string;
+  customername: string;
+  sellerworkspaceid: string;
+  inviteid: string;
+  campaignstatus: string;
+  customercode: string;
+  campaignname: string;
+  ordered: string;
+  email: string;
+  mobilenumber: string;
+  sellerworkspacename: string;
+  customerfirmname: string;
+  cfaname: string;
+  divisionname: string;
+  segments: string;
+  routes: string;
+  pincode: string;
+  city: string;
+  state: string;
+  addressline1: string;
+  addressline2: string;
+  publisheddate: string;
+  updateddate: string;
+  refordernumber: string;
+  sentsuccess: boolean;
+  sentfailure: boolean;
+  engaged: boolean;
+  impressions: string;
+}
+
+export interface CampaignCustomersReportResponse {
+  data: CampaignCustomersReport[];
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+}
+export interface CampaignCustomersReportRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  pageNo: number;
+  pageSize: number;
+  searchKey?: string;
+  campaignId?: string;
+  filters?: {
+      campaignStatus?: string[];
+      segments?: string[];
+      routes?: string[];
+  };
+}

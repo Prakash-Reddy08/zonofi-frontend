@@ -1,5 +1,5 @@
 $avatar-size: 40px;
-$primary-color: #007aff;
+$primary-color: #FDF7BC;
 $text-primary: #333;
 $text-secondary: #666;
 $font-famiily: 'Segoe-UI';
@@ -8,6 +8,7 @@ $font-famiily: 'Segoe-UI';
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding: 12px 16px 12px 16px;
 
   .phone-item {
     display: flex;
@@ -35,6 +36,9 @@ $font-famiily: 'Segoe-UI';
         align-items: center;
         justify-content: center;
         font-weight: bold;
+        font-family: $font-famiily;
+        font-size: 12px;
+        color: #000000;
       }
     }
 

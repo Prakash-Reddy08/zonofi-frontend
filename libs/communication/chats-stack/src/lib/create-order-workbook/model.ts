@@ -9,4 +9,7 @@ export interface RowItem {
   discountedPrice?: number;
   isPercentageDiscount?: boolean;
   discount?: number;
+
+  poFileLineId?: string;
+  orderLineId?: number;
 }

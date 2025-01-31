@@ -333,6 +333,12 @@ import ToggleClose from './svgs/toggle_close.svg';
 import InvalidFile from './pngs/invalid-file.png';
 import ImageUpload from './pngs/image-upload.png';
 
+import tagBlackIcon from './svgs/tagBlack.svg';
+import wabaIcon from './svgs/waba.svg';
+import leftDown from './svgs/left_down.svg';
+import CheckoutPng from './pngs/checkout.png';
+import tagWhiteIcon from './svgs/tagWhite.svg';
+import SendArrowBlack from './svgs/sendArrowBlack.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -340,6 +346,7 @@ export const SHARED_PNGS = {
   ThreadsNoView: ThreadsNoView,
   InvalidFile: InvalidFile,
   ImageUpload: ImageUpload,
+  CheckoutPng: CheckoutPng,
 };
 
 export const SHARED_SVGS = {
@@ -665,5 +672,10 @@ export const SHARED_SVGS = {
   Right,
   VectorIcon,
   ToggleOpen,
-  ToggleClose
+  ToggleClose,
+  TagBlackIcon: tagBlackIcon,
+  WabaIcon: wabaIcon,
+  LeftDown: leftDown,
+  TagWhiteIcon: tagWhiteIcon,
+  SendArrowBlack: SendArrowBlack,
 };

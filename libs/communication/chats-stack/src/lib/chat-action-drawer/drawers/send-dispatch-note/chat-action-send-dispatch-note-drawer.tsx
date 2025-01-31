@@ -11,11 +11,17 @@ import { SendDispatchNoteDetails } from './components/SendDispatchNoteDetails';
 import { useSendActionNoteDrawer } from './components/useSendActionNoteDrawer';
 import { ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
+import { MessageType } from '@zonofi/common';
+interface ChatDrawerForDispatchProps {
+  publishMessage: (type: MessageType, data: any, text?: string) => void;
+}
 
-export const ChatActionSendDispatchNotesDrawer: React.FC = () => {
+export const ChatActionSendDispatchNotesDrawer: React.FC<
+  ChatDrawerForDispatchProps
+> = ({ publishMessage }) => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { theme } = React.useContext(ThemeContext);
-  const { open, suggestions } = actionDrawer;
+  const { open } = actionDrawer;
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
   };
@@ -36,7 +42,7 @@ export const ChatActionSendDispatchNotesDrawer: React.FC = () => {
     setOpenCalender,
     dateSelectionRange,
     fetchDispatchList,
-  } = useSendActionNoteDrawer();
+  } = useSendActionNoteDrawer({ publishMessage });
 
   const renderDispacthFooter = () => {
     return (

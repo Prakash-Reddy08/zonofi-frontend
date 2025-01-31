@@ -10,8 +10,13 @@ import { OrderListReceipt } from './OrdersListReceipt';
 import { isEmpty } from 'lodash';
 import { TableSkeleton, ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../../assets';
+import { MessageType } from '@zonofi/common';
+interface ChatDrawerForOrderReceiptProps {
+  publishMessage: (type: MessageType, data: any, text?: string) => void;
+}
 
-export const OrderReceiptDrawer: React.FC = () => {
+
+export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({ publishMessage }) => {
   const {
     pageNo,
     setPageNo,
@@ -32,7 +37,7 @@ export const OrderReceiptDrawer: React.FC = () => {
     sendOrderRecipt,
     selectedOrderIds,
     setSelectedOrderIds,
-  } = useOrderReceiptDrawerHook();
+  } = useOrderReceiptDrawerHook({ publishMessage });
   const { theme } = React.useContext(ThemeContext);
   const renderOrderReceiptFooter = () => {
     return (
@@ -74,20 +79,12 @@ export const OrderReceiptDrawer: React.FC = () => {
         <div style={{ padding: '0px 16px' }}>
           <CustomHeader
             left={['heading']}
-            right={[
-              'search',
-              'filter',
-              'columns',
-              'calendar',
-              'other',
-              'pagination',
-            ]}
+            right={['filter', 'columns', 'calendar', 'other', 'pagination']}
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
                 ListInputItemOptions.headDivision,
                 ListInputItemOptions.orderStatus,
-                ListInputItemOptions.customers,
                 ListInputItemOptions.importSource,
               ],
               stringInputItemOptions: [],
@@ -175,7 +172,9 @@ export const OrderReceiptDrawer: React.FC = () => {
                 columnConfig={chatActionOrderConfig}
               />
             ) : (
-              <div>No Data Found </div>
+              <div style={{ fontFamily: 'Segoe-UI', textAlign: 'center' }}>
+                No Data Found{' '}
+              </div>
             )}
           </div>
         </div>

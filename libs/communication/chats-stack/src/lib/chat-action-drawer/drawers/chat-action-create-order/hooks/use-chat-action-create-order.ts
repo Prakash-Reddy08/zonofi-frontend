@@ -36,10 +36,17 @@ export interface FileDetails {
   type: string;
 }
 
+interface CheckoutScreenData {
+  showScreen: boolean;
+  orderId: string;
+  channelName: string;
+  productsQuantity: string;
+}
+
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerId = useAppSelector(getChatActionDrawer)?.channelId;
-
+  const footerRef = useRef<HTMLDivElement>(null);
   // Close dropdown if clicked outside
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const orderSummary = useAppSelector(getCartSummary);
@@ -61,6 +68,7 @@ export const useChatActionCreateOrder = () => {
     cartSummaryAPIResponse,
     cartAPIResponse,
     onDelete,
+    onReplace,
     onChangeQuantity,
     editOrderResponse,
   } = useCart();
@@ -75,6 +83,13 @@ export const useChatActionCreateOrder = () => {
     useUpdateActiveOrderItemMutation();
   const [parseFileAPI, parseFileAPIResponse] =
     useParseImageToProductsMutation();
+  const [checkoutScreenData, setCheckoutScreenData] =
+    useState<CheckoutScreenData>({
+      showScreen: false,
+      orderId: '',
+      channelName: '',
+      productsQuantity: '',
+    });
 
   const [tab, setTab] = React.useState(0);
   const [referenceTab, setReferenceTab] = React.useState<number>(0);
@@ -83,6 +98,12 @@ export const useChatActionCreateOrder = () => {
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
+    setCheckoutScreenData({
+      showScreen: false,
+      orderId: '',
+      channelName: '',
+      productsQuantity: '',
+    });
   };
   const toggleMicrophonePopup = () => {
     setIsMicrophonePopupVisible(!isMicrophonePopupVisible);
@@ -138,9 +159,21 @@ export const useChatActionCreateOrder = () => {
             customerId: currentChannel?.customerId || '',
             sellerWorkspaceId: selectedPrincipal?.sellerId,
             poFileIds: poFileIds,
+          }).then((checkoutRes) => {
+            if ('data' in checkoutRes) {
+              setCheckoutScreenData({
+                showScreen: true,
+                orderId:
+                  checkoutRes?.data?.orders
+                    ?.map((order) => order?.refOrderNumber || '')
+                    .join(', ') || '',
+                channelName: currentChannel?.channelName || '',
+                productsQuantity:
+                  cartSummaryAPIResponse.data?.totalSKUCount.toString() || '',
+              });
+            }
           });
         }
-        onCloseDrawer();
       });
   };
 
@@ -307,6 +340,7 @@ export const useChatActionCreateOrder = () => {
     productsInCart,
     cartAPIResponse,
     onDelete,
+    onReplace,
     onChangeQuantity,
     editOrderResponse,
     addToCartAPIResponse,
@@ -322,5 +356,7 @@ export const useChatActionCreateOrder = () => {
     isFileError,
     uploadedFiles,
     referenceImages,
+    footerRef,
+    checkoutScreenData,
   };
 };

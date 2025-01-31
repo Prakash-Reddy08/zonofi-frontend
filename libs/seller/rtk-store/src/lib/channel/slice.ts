@@ -71,6 +71,7 @@ export interface CommsState {
   commonThreads: ChannelThread[];
   recentThreadSearchList: RecentThreadSearcList[];
   customersIssueThreadsMap: Record<string, Array<string>>;
+  waConfigId: string;
 }
 
 export const initialCommsState: CommsState = {
@@ -106,6 +107,7 @@ export const initialCommsState: CommsState = {
   commonThreads: [],
   recentThreadSearchList: [],
   customersIssueThreadsMap: {},
+  waConfigId: '',
 };
 
 export const commsSlice = createSlice({
@@ -196,6 +198,9 @@ export const commsSlice = createSlice({
     },
     updateInviteChannelData(state, action: PayloadAction<InviteChannelData>) {
       state.inviteChannelData = action.payload;
+    },
+    updateWaConfigId(state, action: PayloadAction<string>) {
+      state.waConfigId = action.payload;
     },
     updateChannelMemberRoleLoader(state, action: PayloadAction<boolean>) {
       state.channelMemberRoleLoader = action.payload;
@@ -442,6 +447,7 @@ export const {
   updateLogInTracked,
   updateIsSessionStarted,
   allCommonTheads,
+  updateWaConfigId,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -466,6 +472,11 @@ export const getAllFolders = createSelector(
   getCommsSliceState,
   (state) => state.folders
 );
+
+export const getWaConfigId = createSelector(
+  getCommsSliceState,
+  (state) => state.waConfigId
+)
 
 export const getCurrentChannel = createSelector(getCommsSliceState, (state) =>
   state.currentChannelId !== ''
