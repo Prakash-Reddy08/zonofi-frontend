@@ -49,6 +49,11 @@ export const ChatActionCreateOrder: React.FC = () => {
     addToCartAPIResponse,
     campaignId,
     onImageUploadSearch,
+    imageUploadOpen,
+    onImageUploadClick,
+    onCloseImageUpload,
+    fileDetails,
+    isFileError,
     footerRef,
     checkoutScreenData,
   } = useChatActionCreateOrder();
@@ -74,6 +79,11 @@ export const ChatActionCreateOrder: React.FC = () => {
             toggleMicrophonePopup={toggleMicrophonePopup}
             onCloseDrawer={onCloseDrawer}
             onImageUploadSearch={onImageUploadSearch}
+            onImageUploadClick={onImageUploadClick}
+            onCloseImageUpload={onCloseImageUpload}
+            fileDetails={fileDetails}
+            isFileError={isFileError}
+            imageUploadOpen={imageUploadOpen}
           />
           <div className="divider" />
           {tab === 0 ? (
