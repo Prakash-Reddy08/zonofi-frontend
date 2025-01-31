@@ -8,14 +8,18 @@ interface UploadedMediaDrawerToggleProps {
   className?: string;
 }
 
-export const UploadedMediaDrawerToggle: React.FC<UploadedMediaDrawerToggleProps> = ({
-  onClick,
-  isOpen,
-  className,
-}) => {
+export const UploadedMediaDrawerToggle: React.FC<
+  UploadedMediaDrawerToggleProps
+> = ({ onClick, isOpen, className }) => {
   return (
-    <div className={`${className && className} drawer-toggle`} onClick={onClick}>
-      <img src={isOpen ? SHARED_SVGS.ToggleOpen : SHARED_SVGS.ToggleClose} alt="" />
+    <div
+      className={`${className && className} drawer-toggle`}
+      onClick={onClick}
+    >
+      <img
+        src={isOpen ? SHARED_SVGS.ToggleOpen : SHARED_SVGS.ToggleClose}
+        alt=""
+      />
     </div>
   );
 };
