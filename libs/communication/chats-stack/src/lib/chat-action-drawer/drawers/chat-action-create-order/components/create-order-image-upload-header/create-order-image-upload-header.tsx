@@ -1,7 +1,7 @@
 import { CustomSvg, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './create-order-image-upload-header.scss';
-import { FileDetails } from '../hooks/use-chat-action-create-order';
+import { FileDetails } from '../../hooks/use-chat-action-create-order';
 
 interface CreateOrderImageUploadHeaderProps {
   onImageUploadSearch: () => void;

@@ -19,7 +19,7 @@ import {
 import { useCart } from '@zonofi/seller-utilities';
 import { SelectedProduct } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
-import { ReferenceImage } from '../components/uploaded-media-drawer-body';
+import { ReferenceImage } from '../components/uploaded-media-drawer/uploaded-media-drawer-body';
 
 export interface FormattedProduct {
   id: string;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileDetails } from '../hooks/use-chat-action-create-order';
+import { FileDetails } from '../../hooks/use-chat-action-create-order';
 import { UploadedMediaDrawerImage } from './uploaded-media-drawer-image';
 
 interface UploadedDetails {
