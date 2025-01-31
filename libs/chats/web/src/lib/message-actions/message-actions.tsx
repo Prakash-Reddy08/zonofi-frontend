@@ -119,9 +119,12 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
               ...(variant === 'sender' ? { right: 0 } : { left: 0 }),
             }}
           >
-            {actions.map((action, index) => (
-              <ActionItem key={index} {...action} />
-            ))}
+            {actions?.map(
+              (action, index) =>
+                ['copy', 'info'].includes(
+                  action?.title?.toLocaleLowerCase()
+                ) && <ActionItem key={index} {...action} />
+            )}
           </div>
         )}
       </>
