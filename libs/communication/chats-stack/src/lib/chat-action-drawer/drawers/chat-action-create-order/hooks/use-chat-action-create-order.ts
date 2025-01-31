@@ -77,6 +77,12 @@ export const useChatActionCreateOrder = () => {
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
+    setCheckoutScreenData({
+      showScreen: false,
+      orderId: '',
+      channelName: '',
+      productsQuantity: '',
+    });
   };
   const toggleMicrophonePopup = () => {
     setIsMicrophonePopupVisible(!isMicrophonePopupVisible);
@@ -131,7 +137,7 @@ export const useChatActionCreateOrder = () => {
                 showScreen: true,
                 orderId:
                   checkoutRes?.data?.orders
-                    ?.map((order) => order?.orderId || '')
+                    ?.map((order) => order?.refOrderNumber || '')
                     .join(', ') || '',
                 channelName: currentChannel?.channelName || '',
                 productsQuantity:
