@@ -1,17 +1,16 @@
 import React, { useState } from 'react';
 import { Popover as MuiPopover } from '@mui/material';
 import './message-tag-popover.scss';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface PopoverProps {
-  trigger: React.ReactNode;
   content: React.ReactNode;
   position?: 'top' | 'bottom' | 'left' | 'right';
 }
 
-export const MessageTagPopover: React.FC<PopoverProps> = ({ 
-  trigger, 
+export const MessageTagPopover: React.FC<PopoverProps> = ({
   content,
-  position = 'bottom'
+  position = 'bottom',
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
@@ -23,6 +22,24 @@ export const MessageTagPopover: React.FC<PopoverProps> = ({
     setAnchorEl(null);
   };
 
+  const Trigger: React.FC = () => {
+    return (
+      <div
+        style={{
+          borderRadius: 4,
+          backgroundColor: anchorEl ? '#2B8EC5' : 'transparent',
+          padding: 4,
+          display: 'flex',
+        alignItems: 'center',
+        marginLeft: 4,
+        cursor: 'pointer',
+        // display: 'none'
+      }}
+    >
+        <img src={ anchorEl ? SHARED_SVGS.EditPencilIconWhite : SHARED_SVGS.EditPencilIcon} style={{ width: 10, height: 10 }} />
+      </div>
+    );
+  };
   const open = Boolean(anchorEl);
 
   const getPlacement = () => {
@@ -43,26 +60,36 @@ export const MessageTagPopover: React.FC<PopoverProps> = ({
   return (
     <div className="popover-container">
       <div onClick={handleClick} className="popover-trigger">
-        {trigger}
+        <Trigger />
       </div>
       <MuiPopover
         open={open}
         anchorEl={anchorEl}
         onClose={handleClose}
         anchorOrigin={{
-          vertical: getPlacement() === 'bottom' ? 'bottom' : getPlacement() === 'top' ? 'top' : 'center',
-          horizontal: getPlacement() === 'right' ? 'right' : getPlacement() === 'left' ? 'left' : 'center',
+          vertical:
+            getPlacement() === 'bottom'
+              ? 'bottom'
+              : getPlacement() === 'top'
+              ? 'top'
+              : 'center',
+          horizontal:
+            getPlacement() === 'right'
+              ? 'right'
+              : getPlacement() === 'left'
+              ? 'left'
+              : 'center',
         }}
         transformOrigin={{
-          vertical: getPlacement() === 'bottom' ? 'top' : getPlacement() === 'top' ? 'bottom' : 'center',
-          horizontal: getPlacement() === 'right' ? 'left' : getPlacement() === 'left' ? 'right' : 'center',
+          vertical:'top',
+          horizontal:'left'
         }}
         PaperProps={{
           sx: {
             borderRadius: '8px',
             boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-            overflow: 'hidden'
-          }
+            overflow: 'hidden',
+          },
         }}
       >
         {content}
