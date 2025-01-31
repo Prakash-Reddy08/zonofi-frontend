@@ -62,7 +62,13 @@ export const ChatActionCreateOrderFooter: React.FC<
       </div>
       <ZoButton
         onClick={onCheckout}
-        endIcon={<COMMS_SVGS.Rightarrow />}
+        endIcon={
+          orderSummary?.totalSKUCount === 0 ? (
+            <COMMS_SVGS.RightArrowBlack />
+          ) : (
+            <COMMS_SVGS.Rightarrow />
+          )
+        }
         type="submit"
         variant="primary"
         label="Checkout"

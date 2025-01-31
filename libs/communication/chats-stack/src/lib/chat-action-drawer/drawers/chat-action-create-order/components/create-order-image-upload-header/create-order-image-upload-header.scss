@@ -1,0 +1,67 @@
+.create-order-image {
+  border-bottom: 1px solid #d9d9d9;
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0px;
+  background-color: #ffffff;
+  margin: 0px 0px 7px;
+
+  &-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    img {
+      cursor: pointer;
+    }
+
+    &-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+
+      &-heading {
+        font-weight: 600;
+        color: #32a7e8;
+        font-size: 14px;
+        line-height: 20px;
+
+        &-error {
+          color: #dd360c;
+        }
+      }
+
+      &-subheading {
+        font-weight: 400;
+        color: #8c8c8c;
+        font-size: 12px;
+        line-height: 16px;
+
+        &-link {
+          color: #32a7e8;
+          cursor: pointer;
+        }
+      }
+    }
+  }
+
+  &-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &-shortcut {
+      border-radius: 2px;
+      padding: 1px 4px;
+      background-color: #f5f5f5;
+      font-size: 10px;
+    }
+
+    &-close {
+      padding: 8px;
+    }
+  }
+}

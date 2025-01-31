@@ -120,16 +120,16 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
         .filter((eachPayment) => selectedIdOptions.has(eachPayment?.id))
         .map((eachPayment) => ({
           // Map to return only specific fields
-          paymentId: eachPayment?.id,
+          paymentId: eachPayment?.paymentRefCode,
           paymentDate: eachPayment?.paymentDate,
           amount: eachPayment?.amountPaid,
           paymentType: eachPayment?.paymentType,
-          invoiceRefCode: '',
+          invoiceRefCode: eachPayment?.invoices.join(', '),
           paymentRefCode: eachPayment?.paymentRefCode,
         }));
     }
     publishMessage(MessageType.PAYMENT_RECEIPT, filteredSelectedData);
-    onCloseActionDrawer()
+    onCloseActionDrawer();
   };
   const handlePress = (item) => {
     if (selectedOptions.some((obj) => obj.id === item?.id)) {
@@ -212,7 +212,14 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
 
   useEffect(() => {
     getPaymentsData('');
-  }, []);
+  }, [
+    pageNo,
+    pageSize,
+    sortBy,
+    sortDirection,
+    appliedFilters,
+    dateSelectionRange,
+  ]);
   return {
     pageNo,
     sortBy,
