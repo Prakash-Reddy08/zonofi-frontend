@@ -21,7 +21,7 @@ export interface KebabMenuCampaignProps {
     icon?: string;
     onClick: ([campaignId]: string, name: string) => void;
   }[];
-  optionsForNotPublished: {
+  optionsForNotPublished?: {
     text: string;
     icon?: string;
     onClick: ([campaignId]: string, name: string) => void;
