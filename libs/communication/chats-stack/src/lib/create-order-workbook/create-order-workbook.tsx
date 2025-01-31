@@ -335,6 +335,9 @@ const ProductInputField = ({
         if (e.key === 'Delete' && hasSelection) {
           e.key = 'Backspace';
           handleKeyPress(e);
+        } else if (e.key === 'Delete') {
+          e.preventDefault();
+          handleKeyPress(e);
         } else if (e.key === 'ArrowLeft' && cursorAtStart) {
           handleKeyPress(e);
         } else if (e.key === 'ArrowRight' && cursorAtEnd) {
