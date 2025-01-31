@@ -17,7 +17,7 @@ import {
   getMobileFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../helpers';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { getSelectedFilterIds } from '../../smart-filter';
 
 export const useCampaignProduct = (
@@ -50,7 +50,7 @@ export const useCampaignProduct = (
 
   useEffect(() => {
     resetPageNo();
-  }, [searchKey]);
+  }, [searchKey, selectedCategoryIds]);
 
   const fetchCampaignProductApiCall = (campaignId: string) => {
     fetchCampaignProduct({
@@ -65,6 +65,7 @@ export const useCampaignProduct = (
         : {}),
     });
   };
+
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
       fetchCampaignProductApiCall(campaignId);
@@ -100,7 +101,12 @@ export const useCampaignProduct = (
 
       if (
         isEmpty(
-          productFilters.filters.listFilter?.[
+          productFilters?.filters.listFilter?.[
+            ListFilterKeys.CampaignProductCategories
+          ]
+        ) ||
+        isUndefined(
+          productFilters?.filters.listFilter?.[
             ListFilterKeys.CampaignProductCategories
           ]
         )
@@ -178,6 +184,6 @@ export const useCampaignProduct = (
     productCount: totalProducts,
     selectedCategoryIds,
     fetchCampaignProductApiCall,
-    resetPageNo
+    resetPageNo,
   };
 };

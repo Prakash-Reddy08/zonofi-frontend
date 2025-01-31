@@ -1,4 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { View } from 'react-native';
 import {
   SVGS,
@@ -31,6 +37,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { camelCase, isEmpty, startCase } from 'lodash';
+import { useFocusEffect } from '@react-navigation/native';
 
 const steps = [
   { id: 1, label: 'Edit Template' },
@@ -137,6 +144,23 @@ export const CampaignDetailsScreen: React.FC<
     };
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
+          })
+        );
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
+          })
+        );
+      };
+    }, [])
+  );
+
   // Menu Options Data (memoized)
   const menuOptionsData = useMemo(
     () => [
@@ -180,11 +204,6 @@ export const CampaignDetailsScreen: React.FC<
     } else {
       navigation.canGoBack() && navigation.goBack();
     }
-    dispatch(
-      clearMobileAppliedFiltersByScreen({
-        screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
-      })
-    );
   };
 
   const handleMenuToggle = () => setMenuOptionsOpen((prev) => !prev);
