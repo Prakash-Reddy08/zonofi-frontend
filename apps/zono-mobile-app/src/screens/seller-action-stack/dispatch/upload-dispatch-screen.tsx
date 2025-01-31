@@ -10,8 +10,12 @@ import {
 } from '@zonofi/zono-app';
 import { ScrollView, View } from 'react-native';
 import {
+  DispatchDeliveryEditSection,
+  DispatchDestinationEditSection,
   DispatchDetailsEditSection,
   DispatchDocumentEditSection,
+  DispatchReferenceEditSection,
+  DispatchTransportEditSection,
 } from './upload-section';
 
 export const UploadDispatchScreen: React.FC<
@@ -22,6 +26,7 @@ export const UploadDispatchScreen: React.FC<
     <View
       style={[
         globalStyles.flex1,
+        globalStyles.mB80,
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
@@ -34,8 +39,7 @@ export const UploadDispatchScreen: React.FC<
         showBorderBottom
       />
       <ScrollView
-        style={[globalStyles.p16, globalStyles.mB20]}
-        contentContainerStyle={[globalStyles.gap16]}
+        contentContainerStyle={[globalStyles.p16,globalStyles.gap16]}
       >
         <DispatchDocumentEditSection
           items={[]}
@@ -43,6 +47,10 @@ export const UploadDispatchScreen: React.FC<
           onUpload={() => {}}
         />
         <DispatchDetailsEditSection />
+        <DispatchTransportEditSection key={1} />
+        <DispatchDestinationEditSection key={2} />
+        <DispatchDeliveryEditSection />
+        <DispatchReferenceEditSection />
       </ScrollView>
     </View>
   );

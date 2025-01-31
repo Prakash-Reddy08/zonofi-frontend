@@ -340,6 +340,10 @@ import DriverIcon from './driver_name.svg';
 import VehicleNo from './vehicle_no.svg';
 import TruckIcon from './truck.svg';
 import PhoneDial from './phone_dial.svg';
+import CityLocation from './city_location.svg';
+import LocationBlack from './location_black.svg';
+import Pincode from './pincode.svg';
+import InfoRedIcon from './info_red.svg';
 
 export const SVGS = {
   DoubleTickBlue: DoubleTickBlue,
@@ -692,4 +696,8 @@ export const SVGS = {
   VehicleNo,
   TruckIcon,
   PhoneDial,
+  Pincode,
+  LocationBlack,
+  CityLocation,
+  InfoRedIcon,
 };

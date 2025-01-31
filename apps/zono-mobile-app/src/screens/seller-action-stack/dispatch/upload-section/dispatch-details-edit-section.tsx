@@ -1,16 +1,16 @@
-import { StyleSheet, View } from 'react-native';
-import { Container } from './container';
 import {
   AnimatedDatePicker,
-  AnimatedTextInput,
   colors,
   globalStyles,
   Strings,
   SVGS,
   Text,
 } from '@zonofi/zono-app';
-import React from 'react';
 import moment from 'moment';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Container } from './container';
+import { TextInputWithIcon } from './text-input-with-icon';
 
 interface Props {}
 export const DispatchDetailsEditSection: React.FC<Props> = () => {
@@ -20,7 +20,10 @@ export const DispatchDetailsEditSection: React.FC<Props> = () => {
     <View style={[globalStyles.gap12]}>
       <Text style={styles.headerText}>{Strings.DISPATCH_DETAILS}</Text>
       <Container>
-        <AnimatedTextInput label="AWB / LR / Docket Number*" />
+        <TextInputWithIcon
+          label="AWB / LR / Docket Number*"
+          placeholder="Enter AWB / LR / Docket Number"
+        />
         <AnimatedDatePicker
           title="Select the Dispatch Date*"
           dateValue={date ? moment(date.toString()).format('DD/MM/YYYY') : ''}
@@ -42,18 +45,12 @@ export const DispatchDetailsEditSection: React.FC<Props> = () => {
         <View
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.gap8]}
         >
-          <AnimatedTextInput
-            label={'Total Box'}
-            leftIcon={<SVGS.Box />}
-            isLeftIcon={true}
-            containerStyle={[globalStyles.flex1]}
-          />
+          <TextInputWithIcon placeholder={'Total Box'} icon={<SVGS.Box />} />
           <Text style={styles.or}>OR</Text>
-          <AnimatedTextInput
-            label={'Total Weight'}
-            leftIcon={<SVGS.WeightInKg />}
-            isLeftIcon={true}
-            containerStyle={[globalStyles.flex1]}
+          <TextInputWithIcon
+            placeholder={'Total Weight'}
+            icon={<SVGS.WeightInKg />}
+            style={[globalStyles.flex1]}
           />
         </View>
       </Container>

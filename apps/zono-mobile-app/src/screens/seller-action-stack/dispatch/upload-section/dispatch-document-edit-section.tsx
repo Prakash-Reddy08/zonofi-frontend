@@ -30,7 +30,7 @@ export const DispatchDocumentEditSection: React.FC<Props> = ({
       <Text style={styles.headerText}>{Strings.DISPATCH_DOCUMENT}</Text>
       <Container style={[globalStyles.gap4, globalStyles.flexWrap]}>
         <TouchableOpacity onPress={onUpload} style={styles.uploadButton}>
-          <SVGS.UploadImage />
+          <SVGS.UploadImage width={20} height={16} />
           <Text style={styles.uploadButtonText}>{Strings.UPLOAD_FILE}</Text>
         </TouchableOpacity>
         {items?.map((doc, key) => (

@@ -1,5 +1,5 @@
 import { colors, globalStyles } from '@zonofi/zono-app';
-import { View } from 'react-native';
+import { ColorValue, View } from 'react-native';
 import { TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
@@ -8,6 +8,10 @@ interface CheckboxProps {
   id: string;
   onPress: (id: string) => void;
   isDisable?: boolean;
+  type?: 'box' | 'circle';
+  selectedColor?: ColorValue;
+  unselectedBorderColor?: ColorValue;
+  unselectedborderWidth?: number;
 }
 
 export const Checkbox: React.FC<CheckboxProps> = ({
@@ -15,6 +19,10 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   id,
   isDisable = false,
   onPress,
+  type = 'circle',
+  selectedColor = colors['lightTheme'].brandiesBlue,
+  unselectedBorderColor = colors['lightTheme'].midGrey,
+  unselectedborderWidth = 2,
 }) => {
   return (
     <TouchableOpacity
@@ -25,25 +33,25 @@ export const Checkbox: React.FC<CheckboxProps> = ({
       <View>
         {isSelected ? (
           <Icon
-            name={'checkcircle'}
-            type="antdesign"
+            name={type === 'circle' ? 'checkcircle' : 'checkbox'}
+            type={type === 'circle' ? 'antdesign' : 'ionicon'}
             color={
-              isDisable
-                ? colors['lightTheme'].grey
-                : colors['lightTheme'].brandiesBlue
+              isDisable ? colors['lightTheme'].grey : (selectedColor as string)
             }
             size={20}
           />
         ) : (
           <View
             style={[
-              globalStyles.borderWidth2,
-              globalStyles.borderRd100,
+              type === 'circle'
+                ? globalStyles.borderRd100
+                : globalStyles.borderRd4,
               {
                 backgroundColor: 'transparent',
                 width: 20,
                 height: 20,
-                borderColor: colors['lightTheme'].midGrey,
+                borderColor: unselectedBorderColor,
+                borderWidth: unselectedborderWidth,
               },
             ]}
           />
