@@ -718,6 +718,7 @@ export interface CampaignCustomerReportDownloadRequest {
   searchKey?: string;
   pageNo: number;
   pageSize: number;
+  campaignId?: string;
   filters: {
       campaignStatus?: string[];
       segments?: string[];

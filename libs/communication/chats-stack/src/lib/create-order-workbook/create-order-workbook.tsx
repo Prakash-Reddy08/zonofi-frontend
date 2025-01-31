@@ -8,15 +8,33 @@ import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
 import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-dropdown';
 import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
-import { POLineData } from '@zonofi/seller-rtk-store';
+import { POLineData, SelectedLine } from '@zonofi/seller-rtk-store';
 import DiscountDetailsBelowSKU from 'libs/seller/design-system/src/lib/discount-details-below-sku/discount-details-below-sku';
 
 interface CreateOrderWorkbookProps {
-  callCartAPI: any;
+  callCartAPI: (val: any) => void;
   productsInCart: POLineData[];
   cartAPIResponse: any;
-  onDelete: any;
-  onChangeQuantity: any;
+  onDelete: (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => void;
+  onReplace: (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string,
+    newSelectedProduct: {
+      productVariantId: number;
+      moq: number;
+    }
+  ) => void;
+  onChangeQuantity: (
+    selectedLine: SelectedLine,
+    qty: number,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => void;
   editOrderResponse: any;
   footerRef: React.RefObject<HTMLDivElement>;
 }
@@ -26,6 +44,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   productsInCart,
   cartAPIResponse,
   onDelete,
+  onReplace,
   onChangeQuantity,
   editOrderResponse,
   footerRef,
@@ -39,6 +58,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     onChangeValue,
     onDeleteProduct,
     onSelectProduct,
+    onReplaceProduct,
     searchKey,
     setActiveCell,
     setActiveRow,
@@ -64,6 +84,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     onChangeQuantity,
     editOrderResponse,
     footerRef,
+    onReplace,
   });
 
   if (cartAPIResponse?.isLoading) {
@@ -227,6 +248,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       <CreateOrderWorkbookDropdown
                         dropdownRef={dropdownRef}
                         onSelectProduct={onSelectProduct}
+                        onReplaceProduct={onReplaceProduct}
                         isLoading={listProductsAPIResponse?.isLoading}
                         searchKey={searchKey}
                         total={listProductsAPIResponse?.data?.total || 0}
@@ -244,6 +266,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                             ? 'dropdown-top'
                             : 'dropdown-bottom'
                         }
+                        activeRow={activeRow}
                       />
                     )}
                 </tr>
