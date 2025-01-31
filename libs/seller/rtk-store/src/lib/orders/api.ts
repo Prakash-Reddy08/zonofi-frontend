@@ -266,7 +266,9 @@ export const ordersApi = Api.injectEndpoints({
                 },
               ];
               const listFilter = createListFiltersData(data, mapping) || {};
-              const orderStatuses = data.status.map(({ status }) => status);
+              const orderStatuses = data.status
+                .filter(({ status }) => status)
+                .map(({ status }) => status);
               const orderStatus = getStatusFilters(orderStatuses);
               listFilter[ListFilterKeys.OrderStatus] = {
                 multiSelect: false,
