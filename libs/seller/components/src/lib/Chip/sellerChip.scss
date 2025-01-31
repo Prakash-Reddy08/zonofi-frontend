@@ -1,0 +1,41 @@
+.seller-tags-list {
+  display: flex;
+  gap: 4px;
+  flex-direction: row;
+  margin-bottom: 5px;
+}
+
+.seller-chip-tag {
+  padding-inline: 4px;
+  padding-right: 6px;
+  font-size: 12px;
+  letter-spacing: -0.08px;
+  line-height: 12px;
+  border-radius: 3px;
+  display: flex;
+  gap: 2px;
+  font-weight: 400 !important;
+  height: 20px;
+}
+
+.seller-more-chip-tags-count {
+  background-color: #d5d5d5;
+  border-radius: 2px;
+  padding-inline: 4px;
+  padding-right: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 10px;
+}
+
+.seller-more-chip-tags-popup {
+  box-shadow: 0px 3px 12px #00000029;
+  width: 100px;
+  padding: 4px;
+  gap: 4px;
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+}

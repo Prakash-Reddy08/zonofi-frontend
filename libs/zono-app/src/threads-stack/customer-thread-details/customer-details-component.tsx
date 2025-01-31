@@ -12,10 +12,28 @@ import {
   ThreadMediaComponent,
 } from '../thread-screen-details';
 import { CustomerLockComponent } from './customer-lock-component';
+import { useGetChannelDetails } from '@zonofi/chats-common';
+import { useEffect, useState } from 'react';
 
 export const CustomerDetailsComponent: React.FC = () => {
-  const { loggedInUserType, isSalesOrPricipal } = useChannelDetails();
+  const { channel, loggedInUserType } = useChannelDetails();
   const isPrincipal = loggedInUserType === InviteUserType.PRINCIPAL;
+  const { id: channelId } = channel || {};
+
+  const [showloader, setShowLoader] = useState(true);
+
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: () => {
+      setShowLoader(false);
+    },
+    onError: () => {
+      setShowLoader(false);
+    },
+  });
+
+  useEffect(() => {
+    getChannelDetails(String(channelId));
+  }, [channelId]);
 
   return (
     <>
@@ -27,7 +45,7 @@ export const CustomerDetailsComponent: React.FC = () => {
         ]}
       >
         {/* HeaderComponent */}
-        <CustomerHeaderComponent />
+        <CustomerHeaderComponent isShowLoader={showloader} />
         <Toast />
 
         {/* Body Component */}

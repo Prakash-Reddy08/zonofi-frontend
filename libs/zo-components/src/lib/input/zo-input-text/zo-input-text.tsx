@@ -141,6 +141,7 @@ export interface InputTextProps {
    * Color for input border
    */
   borderColor?: string;
+  inputType?: 'string' | 'number' | 'password';
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({
@@ -171,12 +172,15 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   borderColor,
   inputLabelProps,
   title,
+  inputType = 'string',
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
   }
 
-  const [val, setVal] = useState('');
+  const [val, setVal] = useState<string | number>(
+    inputType === 'number' && value ? Number(value) : value || ''
+  );
   const { theme } = useContext(ThemeContext);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -188,10 +192,14 @@ export const ZoInputText: React.FC<InputTextProps> = ({
     }
   }, [focusInput]);
 
-
   useEffect(() => {
-    setVal(value);
-  }, [value]);
+    setVal(inputType === 'number' && value ? Number(value) : value || '');
+  }, [value, inputType]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = inputType === 'number' ? Number(e.target.value) : e.target.value;
+    setVal(inputValue);
+  };
 
   const mergedStyles = {
     height: 'auto',
@@ -226,7 +234,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         error={error}
         placeholder={placeholder}
         variant={varient}
-        onChange={(e) => setVal(e.target.value)}
+        onChange={handleInputChange}
         onFocus={(e) => {
           setIsFocused(true);
           onFocus && onFocus(e);
@@ -246,7 +254,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         helperText={
           helperText && (
             <span className="input_text__helper-text">
-              {showIcon && ( // Replace `showIcon` with the actual condition
+              {showIcon && (
                 <span className="input_text__helper-icon">
                   <img
                     src={
@@ -271,17 +279,13 @@ export const ZoInputText: React.FC<InputTextProps> = ({
             fontSize: 16,
             fontFamily: 'Segoe-UI',
           },
-          // startAdornment: startAdornment && startAdornment,
           startAdornment: startAdornment && (
-            <span className="custom-adornment-class">
-              {' '}
-              {/* Apply custom class here */}
-              {startAdornment}
-            </span>
+            <span className="custom-adornment-class">{startAdornment}</span>
           ),
           endAdornment: endAdornment && endAdornment,
         }}
         inputProps={{
+          type: inputType, // Dynamically set the input type
           onKeyDown: (e) => onKeyDown && onKeyDown(e, ref?.current?.value),
           dir: textDirection,
           ...inputFieldProps,

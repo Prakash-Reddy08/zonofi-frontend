@@ -22,12 +22,17 @@ import {
   useChangeChannelMemberRoleMutation,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetCustomerListSearchQuery,
+  useLazyGetChannelDetailsQuery,
   useRemoveChannelMemberMutation,
+  getAppliedFilters,
+  InputItem,
+  useLazyGetCustomerListQuery,
+  ListInputItemOptions,
+  StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomHeaderProps } from '@zonofi/seller-design-system';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import { CustomSvg } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { MemberActionButton } from '../views/members/components/member-action-button';
 
 const memberRoles: DropdownOption[] = [
@@ -42,6 +47,8 @@ interface UseAssignMembersProps {
   setSelectedCustomerIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedMemberIds: string[];
   setSelectedMemberIds: React.Dispatch<React.SetStateAction<string[]>>;
+  refreshChannelData: boolean;
+  setRefreshChannelData: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const useAssignMembers = ({
   channelId,
@@ -50,10 +57,13 @@ export const useAssignMembers = ({
   setSelectedCustomerIds,
   selectedMemberIds,
   setSelectedMemberIds,
+  refreshChannelData,
+  setRefreshChannelData,
 }: UseAssignMembersProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const [addedMemberIds, setAddedMemberIds] = useState<string[]>([]);
 
   const [isCustomPagination, setIsCustomPagination] = React.useState(false);
@@ -69,7 +79,8 @@ export const useAssignMembers = ({
   >({});
   const [pageSize, setPageSize] = React.useState(20);
 
-  const [getCustomersListAPI, getCustomersListAPIResponse] =
+  //   const [fetchCustomers, customerSearchListRes] = useLazyGetCustomerListQuery();
+  const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
   const [getTeamMembersAPI, getTeamMembersAPIResponse] =
     useLazyGetChannelMembersSentInviteQuery();
@@ -77,6 +88,8 @@ export const useAssignMembers = ({
   const [removeChannelMember] = useRemoveChannelMemberMutation();
   const [changeChannelMemberRole] = useChangeChannelMemberRoleMutation();
   const searchTerm = useAppSelector(getSearchKey);
+  const [getChannelDetailsAPI, channelDetailsAPIResponse] =
+    useLazyGetChannelDetailsQuery();
   const columnConfig = useMemo(() => {
     return selectedTab === 0 ? customersConfig : membersConfig;
   }, [selectedTab]);
@@ -84,13 +97,9 @@ export const useAssignMembers = ({
   const dataForCheckbox = useMemo(
     () =>
       selectedTab === 0
-        ? getCustomersListAPIResponse.data?.customers || []
+        ? customerSearchListRes.data?.customers || []
         : filteredTeamMembers || [],
-    [
-      getCustomersListAPIResponse.data?.customers,
-      filteredTeamMembers,
-      selectedTab,
-    ]
+    [customerSearchListRes.data?.customers, filteredTeamMembers, selectedTab]
   );
   const checkboxVariable = useMemo(
     () => (selectedTab === 0 ? selectedCustomerIds : selectedMemberIds),
@@ -103,10 +112,10 @@ export const useAssignMembers = ({
   const checkboxData = useMemo(() => {
     return {
       checkboxIcon: !checkboxVariable.length
-        ? SVGS.DefaultCheck
+        ? SHARED_SVGS.DefaultCheckboxNew
         : checkboxVariable.length === dataForCheckbox.length
-        ? SVGS.Checked
-        : SVGS.Neutral,
+        ? SHARED_SVGS.CheckedCheckboxNew
+        : SHARED_SVGS.NeutralCheckboxNew,
       handleCheckboxClick: () => {
         if (
           checkboxVariable.length ===
@@ -121,6 +130,8 @@ export const useAssignMembers = ({
           );
         }
       },
+      checkboxWidth: '20px',
+      checkboxHeight: '20px',
     };
   }, [
     addedMemberIds,
@@ -131,9 +142,14 @@ export const useAssignMembers = ({
 
   const isLoading = useMemo(
     () =>
-      getCustomersListAPIResponse.isLoading ||
+      customerSearchListRes.isLoading ||
+      customerSearchListRes.isLoading ||
       getTeamMembersAPIResponse.isLoading,
-    [getCustomersListAPIResponse.isLoading, getTeamMembersAPIResponse.isLoading]
+    [
+      customerSearchListRes.isLoading,
+      customerSearchListRes.isLoading,
+      getTeamMembersAPIResponse.isLoading,
+    ]
   );
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -141,34 +157,23 @@ export const useAssignMembers = ({
   };
   const pagination: CustomHeaderProps['pagination'] = useMemo(() => {
     return {
-      startRecord: isCustomPagination
-        ? 1
-        : selectedTab === 0
-        ? getCustomersListAPIResponse?.data?.startRecord || 0
-        : 0,
-      endRecord: isCustomPagination
-        ? filteredCustomersList?.length
-        : selectedTab === 0
-        ? getCustomersListAPIResponse?.data?.endRecord || 0
-        : 0,
-      totalRecords: isCustomPagination
-        ? filteredCustomersList?.length
-        : selectedTab === 0
-        ? getCustomersListAPIResponse?.data?.totalCount || 0
-        : 0,
+      startRecord:
+        selectedTab === 0 ? customerSearchListRes?.data?.startRecord || 0 : 0,
+      endRecord:
+        selectedTab === 0 ? customerSearchListRes?.data?.endRecord || 0 : 0,
+      totalRecords:
+        selectedTab === 0 ? customerSearchListRes?.data?.totalCount || 0 : 0,
       setPageNo: setPageNo,
       pageNo: pageNo,
       lastPage: Math.ceil(
-        (getCustomersListAPIResponse?.data?.totalCount ?? 20) / pageSize
+        (customerSearchListRes?.data?.totalCount ?? 20) / pageSize
       ),
       pageSize: pageSize,
       setPageSize: onSelectPage,
     };
   }, [
     filteredCustomersList?.length,
-    getCustomersListAPIResponse?.data?.endRecord,
-    getCustomersListAPIResponse?.data?.startRecord,
-    getCustomersListAPIResponse?.data?.totalCount,
+    customerSearchListRes,
     isCustomPagination,
     pageNo,
     pageSize,
@@ -187,7 +192,7 @@ export const useAssignMembers = ({
     (id: string, add: boolean, type: 'customer' | 'member') => {
       if (add) {
         const payload: AddChannelMemberRequest = {
-          channelId: channelId || '',
+          channelId: channelDetailsAPIResponse.data?.id || '',
           workspaceId: workspaceId,
           userId: user.id,
           customerIds: [],
@@ -205,13 +210,17 @@ export const useAssignMembers = ({
         } else {
           addChannelMember({
             ...payload,
-            members: [{ id, role: 'member' }],
+            members: [{ id, role: 'MEMBER' }],
           });
+          setTeamMemberIdToRole((prev) => ({
+            ...prev,
+            [id]: 'MEMBER',
+          }));
         }
         setAddedMemberIds((prev) => [...prev, id]);
       } else {
         const removePayload: RemoveChannelMemberRequest = {
-          channelId: channelId || '',
+          channelId: channelDetailsAPIResponse.data?.id || '',
           workspaceId: workspaceId,
           userId: user.id,
           customerIds: [],
@@ -231,18 +240,22 @@ export const useAssignMembers = ({
             ...removePayload,
             memberIds: [id],
           });
+          setTeamMemberIdToRole((prev) => {
+            const { [id]: toRemove, ...rest } = prev;
+            return { ...rest };
+          });
         }
         setAddedMemberIds((prev) => prev.filter((i) => i !== id));
       }
     },
     [
       addChannelMember,
+      channelDetailsAPIResponse,
       removeChannelMember,
       selectedPrincipal?.principalWorkspaceId,
       user.id,
       user.inviteId,
       workspaceId,
-      channelId,
     ]
   );
   const getCustomerRowCellDataMap = useCallback(
@@ -279,15 +292,14 @@ export const useAssignMembers = ({
                   paddingLeft: 5,
                 }}
               >
-                <CustomSvg
-                  svg={
+                <img
+                  src={
                     selectedCustomerIds.includes(customer.id)
-                      ? SVGS.CheckedComponent
-                      : SVGS.DefaultCheckComponent
+                      ? SHARED_SVGS.CheckedCheckboxNew
+                      : SHARED_SVGS.DefaultCheckboxNew
                   }
-                  colors={{}}
-                  height={15}
-                  width={15}
+                  height={'20px'}
+                  width={'20px'}
                 />
               </div>
             ),
@@ -397,6 +409,7 @@ export const useAssignMembers = ({
                 label: role || null,
                 value: role || null,
               }}
+              disabled={!role}
             />
           ),
           action: (
@@ -422,25 +435,118 @@ export const useAssignMembers = ({
       teamMemberIdToRole,
     ]
   );
-
-  const fetchCustomerList = useCallback(
-    (searchTerm: string) => {
-      if (searchTerm.length > 1) {
-        getCustomersListAPI({
-          workspaceId,
-          searchKey: searchTerm,
-        });
-      }
-    },
-    [getCustomersListAPI, workspaceId]
-  );
   const columnsData =
     selectedTab === 0
-      ? getCustomerRowCellDataMap(
-          getCustomersListAPIResponse.data?.customers || []
-        )
+      ? getCustomerRowCellDataMap(customerSearchListRes.data?.customers || [])
       : getMemberRowCellDataMap(filteredTeamMembers || []);
 
+  const getCustomerData = async (eventType?: string) => {
+    let payloadObj: any = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      includeTeamCustomersMapping: true,
+      pageNo: pageNo,
+      pageSize: pageSize,
+    };
+
+    const selectedCustomers: InputItem[] =
+      (appliedFilters?.listInputItem &&
+        appliedFilters.listInputItem[ListInputItemOptions.customers]?.filter(
+          (x) => x.selected
+        )) ||
+      [];
+    const selectedRoutes: InputItem[] =
+      (appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
+          (x) => x.selected
+        )) ||
+      [];
+    const selectedDivisions: InputItem[] =
+      (appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+          (x) => x.selected
+        )) ||
+      [];
+    const customerCode =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode];
+    if (customerCode && customerCode?.length > 0) {
+      payloadObj = { ...payloadObj, customerCode: customerCode };
+    }
+    const mobileNumber =
+      appliedFilters?.stringInputItem &&
+      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber];
+
+    const statusCode: InputItem[] =
+      (appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[
+          ListInputItemOptions.customerStatus
+        ]?.filter((x) => x.selected)) ||
+      [];
+    let isActive;
+    let statusArray: boolean[] = [];
+    statusCode?.forEach((x) => {
+      if (x.value === 'Unlocked') {
+        statusArray = [...statusArray, true];
+      } else if (x.value === 'Locked') {
+        statusArray = [...statusArray, false];
+      }
+    });
+    const onBoardingStatus: InputItem[] =
+      (appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[
+          ListInputItemOptions.onboardingStatus
+        ]?.filter((x) => x.selected)) ||
+      [];
+    let onboardingStatus;
+    onBoardingStatus?.forEach((x) => {
+      if (x.value === 'Not Invited') {
+        onboardingStatus = 'N';
+      } else if (x.value === 'Invited') {
+        onboardingStatus = 'P';
+      } else if (x.value === 'Accepted') {
+        onboardingStatus = 'A';
+      }
+    });
+    if (statusArray?.length > 0) {
+      const regexPattern = new RegExp('true');
+      isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
+    }
+
+    if (selectedRoutes?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        customerGroupIds: selectedRoutes.map((x) => x.id),
+      };
+    }
+    if (selectedCustomers?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        inviteIds: selectedCustomers.map((x) => x.id),
+      };
+    }
+    if (selectedDivisions?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        divisionIds: selectedDivisions.map((x) => x.id),
+      };
+    }
+
+    if (mobileNumber && mobileNumber?.length > 0) {
+      payloadObj = { ...payloadObj, searchKey: mobileNumber };
+    }
+    if (searchTerm && searchTerm?.length > 0) {
+      payloadObj = { ...payloadObj, searchKey: searchTerm };
+    }
+    if (statusArray?.length > 0) {
+      payloadObj = { ...payloadObj, isActive };
+    }
+    if (onboardingStatus) {
+      payloadObj = { ...payloadObj, onboardingStatus };
+    }
+    fetchCustomerSearchList(payloadObj);
+  };
   useEffect(() => {
     if (!searchTerm && selectedTab === 1)
       setFilteredTeamMembers(getTeamMembersAPIResponse.data || []);
@@ -448,7 +554,7 @@ export const useAssignMembers = ({
     const timeout = setTimeout(() => {
       if (searchTerm) {
         if (selectedTab === 0) {
-          fetchCustomerList(searchTerm);
+          getCustomerData('searchTerm');
         } else {
           setFilteredTeamMembers((prev) => {
             return prev.filter((x) =>
@@ -460,11 +566,7 @@ export const useAssignMembers = ({
         }
       } else {
         if (selectedTab === 0) {
-          getCustomersListAPI({
-            workspaceId,
-            pageNo,
-            pageSize,
-          });
+          getCustomerData();
         }
       }
     }, 200);
@@ -472,8 +574,7 @@ export const useAssignMembers = ({
       timeout && clearTimeout(timeout);
     };
   }, [
-    fetchCustomerList,
-    getCustomersListAPI,
+    appliedFilters,
     getTeamMembersAPIResponse,
     pageNo,
     pageSize,
@@ -481,24 +582,45 @@ export const useAssignMembers = ({
     selectedTab,
     workspaceId,
   ]);
+
   useEffect(() => {
-    if (getTeamMembersAPIResponse.data) {
-      setFilteredTeamMembers(getTeamMembersAPIResponse.data);
-      setTeamMemberIdToRole(
-        getTeamMembersAPIResponse.data?.reduce((acc, curr) => {
-          acc[curr.id] = curr.role;
-          return acc;
-        }, {} as Record<string, TeamMember['role']>)
-      );
-    }
-  }, [getTeamMembersAPIResponse]);
+    if (!channelDetailsAPIResponse.isSuccess || !channelDetailsAPIResponse.data)
+      return;
+
+    const addedMembers: string[] = [];
+    const teamMemberIdToRole: Record<string, TeamMember['role']> = {};
+    channelDetailsAPIResponse.data?.customers?.forEach((customer) => {
+      addedMembers.push(customer.inviteId);
+    });
+    channelDetailsAPIResponse.data?.teamMembers?.forEach((member) => {
+      addedMembers.push(member.inviteId);
+      teamMemberIdToRole[member.inviteId] = member.role;
+    });
+    setAddedMemberIds(addedMembers);
+    setTeamMemberIdToRole(teamMemberIdToRole);
+  }, [channelDetailsAPIResponse]);
   useEffect(() => {
-    if (selectedTab === 0) {
-      getCustomersListAPI({
+    if (!channelId) return;
+    getChannelDetailsAPI({
+      channelId,
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    });
+  }, [channelId, selectedPrincipal?.principalWorkspaceId, workspaceId]);
+
+  useEffect(() => {
+    if (refreshChannelData) {
+      getChannelDetailsAPI({
+        channelId,
         workspaceId,
-        pageNo,
-        pageSize,
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
       });
+    }
+  }, [refreshChannelData]);
+  useEffect(() => {
+    if (selectedTab === 0 && !searchTerm) {
+      getCustomerData();
     } else if (selectedTab === 1) {
       getTeamMembersAPI({
         workspaceId: workspaceId,
@@ -507,12 +629,13 @@ export const useAssignMembers = ({
       });
     }
   }, [
-    getCustomersListAPI,
     getTeamMembersAPI,
+    searchTerm,
     pageNo,
     pageSize,
     selectedTab,
     workspaceId,
+    appliedFilters,
   ]);
 
   return {
@@ -520,5 +643,8 @@ export const useAssignMembers = ({
     pagination,
     columnsData,
     isLoading,
+    addedMemberIds,
+    searchData: customerSearchListRes.data?.customers || [],
+    isSearchDataLoading: customerSearchListRes?.isLoading,
   };
 };

@@ -1,17 +1,24 @@
-.drawer {
+.customer-segments-routes-drawer {
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    background-color: #ffffff;
+  }
   background: #ecf0f4;
   min-width: 466px;
   display: flex;
   flex-direction: column;
   height: 100%;
-  &-header {
+  &-secondary-header {
     background-color: #ffffff;
     height: 44px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
   }
-  .divider {
+  &-divider {
     width: 100%;
     border-top: 1px solid #dfe0e0;
   }
@@ -26,5 +33,10 @@
     flex: 1;
     background-color: #ffffff;
     overflow: auto;
+  }
+  .customer-selection-bar {
+    border-radius: inherit;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
   }
 }

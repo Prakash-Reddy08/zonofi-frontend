@@ -827,7 +827,7 @@ export const OrderDetailsScreen: React.FC = () => {
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   const onDownloadOrder = (type: string, downloadtype: string) => {
-    console.log(response?.data, 'return the responsedatass');
+    
     downloadOrder({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
@@ -1137,7 +1137,8 @@ export const OrderDetailsScreen: React.FC = () => {
       return renderWarningModal({
         type: 'warning',
         title: 'Cancel Order?',
-        description: 'Are you sure you want to Cancel Order? This action is irreversible',
+        description:
+          'Are you sure you want to Cancel Order? This action is irreversible',
         singleBtn: false,
         btnLeftText: 'No',
         btnLeftOnClick: () => {
@@ -1359,7 +1360,10 @@ export const OrderDetailsScreen: React.FC = () => {
           setActiveModalType('cancelOrder');
           setShowWarningModal(true);
         }}
-        onDownload={onDownloadOrder}
+        onDownload={(type: string, downloadtype: string) => {
+          
+          onDownloadOrder && onDownloadOrder(type, downloadtype);
+        }}
         invoices={
           orderDetailsSummary?.invoiceSummary?.invoices?.map((x) => ({
             id: x.invoiceId,
@@ -1623,6 +1627,7 @@ export const OrderDetailsScreen: React.FC = () => {
         }}
         selectedId={selectedId}
         includeSku={false}
+        getForSpecificCustomer={true}
       />
       <OrderLogs
         open={openAuditLogs}

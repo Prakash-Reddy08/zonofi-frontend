@@ -1,4 +1,4 @@
-import _, { camelCase, startCase } from 'lodash';
+import _ from 'lodash';
 import { Api } from '../api';
 import {
   CreateIssueThread,
@@ -15,7 +15,8 @@ import {
   GetThreadFiltersResponse,
   ApplyThreadsFilterRequest,
   ApplyThreadsFilterResponse,
-  CustomerThreadStatusFilter,
+  GetConnectedWabaWahaAccountsRequest,
+  GetConnectedWabaWahaAccountsResponse,
 } from './model';
 import {
   updateCurrentChannel,
@@ -24,20 +25,8 @@ import {
   ChannelTypeEnum,
 } from '../channel';
 import { isWeb } from '@zonofi/common';
-import {
-  TreeInputItemOptions,
-  addListInputItems,
-  addTreeInputItems,
-  mapDataToInputItemsFromAppliedFilter,
-} from '../filter';
-import {
-  RoutesData,
-  SegmentsData,
-  getCommonThreadFilterItems,
-  handleCustomerStatusFilters,
-  handleIssueStatusFilters,
-  handleTreeToFilterData,
-} from './helper';
+import { MobileSiftScreen, updateMobileFiltersByScreen } from '../filter';
+import { getThreadFilterItems } from './helper';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -117,11 +106,11 @@ export const threadApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const { id, isActive } = data;
+            const { id, issueStatus } = data;
             dispatch(
               upsertChannel({
                 [id]: {
-                  isActive,
+                  issueStatus,
                 },
               })
             );
@@ -207,59 +196,33 @@ export const threadApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        const channelType = request?.body?.channelType;
+        const filterScreen =
+          channelType === ChannelTypeEnum.ISSUETHREAD
+            ? MobileSiftScreen.ISSUE_THREADS
+            : MobileSiftScreen.CUSTOMER_THREADS;
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const inputMappings = getCommonThreadFilterItems(data);
-            inputMappings.forEach(({ data, idKey, valueKey, optionKey }) => {
-              const inputItems = mapDataToInputItemsFromAppliedFilter(
-                data,
-                idKey,
-                valueKey,
-                optionKey
-              )?.filter((x: any) => x.value);
-              dispatch(addListInputItems({ inputItems, key: optionKey }));
-            });
-
-            if (request?.body?.channelType === 'C') {
-              handleCustomerStatusFilters(
-                dispatch,
-                data?.status as CustomerThreadStatusFilter
-              );
-
-              //demo datas
-              const routesData = handleTreeToFilterData(
-                RoutesData,
-                'id',
-                'city',
-                'city'
-              );
-              dispatch(
-                addTreeInputItems({
-                  inputItems: routesData,
-                  key: TreeInputItemOptions.threadRoutes,
-                })
-              );
-
-              const segmentData = handleTreeToFilterData(
-                SegmentsData,
-                'id',
-                'name',
-                'name'
-              );
-              dispatch(
-                addTreeInputItems({
-                  inputItems: segmentData,
-                  key: TreeInputItemOptions.threadSegments,
-                })
-              );
-            } else if (
-              request?.body?.channelType === ChannelTypeEnum.ISSUETHREAD
-            ) {
-              handleIssueStatusFilters(dispatch, data);
-            }
+            const filter = getThreadFilterItems(data, filterScreen);
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: filterScreen,
+                loading: false,
+                filter,
+              })
+            );
           })
-          .catch((error) => console.log('thread filter error', error));
+          .catch((error) => {
+            console.log('thread filter error', error);
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: filterScreen,
+                loading: false,
+                filter: {},
+              })
+            );
+          });
       },
     }),
 
@@ -276,6 +239,18 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
+    getConnectedWabaWahaAccounts: builder.mutation<
+      GetConnectedWabaWahaAccountsResponse,
+      GetConnectedWabaWahaAccountsRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/orgs/api/whatsapp-config`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -288,4 +263,5 @@ export const {
   useFilterCustomerThreadMutation,
   useGetThreadFiltersMutation,
   useApplyThreadsFilterMutation,
+  useGetConnectedWabaWahaAccountsMutation,
 } = threadApi;

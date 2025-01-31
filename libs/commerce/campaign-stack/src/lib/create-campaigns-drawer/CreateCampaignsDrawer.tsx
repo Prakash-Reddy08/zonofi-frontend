@@ -23,6 +23,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
+import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
 
 interface CreateCampaignDrawerProps {
   open: boolean;
@@ -32,6 +33,7 @@ interface CreateCampaignDrawerProps {
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
+  setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -41,28 +43,33 @@ export interface CampaignDataProps {
   productsIds?: string[];
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
+  assignedParsedCustomerIds?: string[];
+  selectedCampaignId?: string;
   customersIds?: string[];
+  draftCustomerIds?: string[];
   uri?: string;
   imageUri?: string;
   fileError?: boolean;
   uploadFile?: File | undefined;
   publishNow: boolean;
   status?: PublishStatus;
-  messages?: { id: string; value: string; msgId: string }[];
+  messages?: { id: string; value: string; msgId: string; isActive: boolean }[];
   template?: WhatsappTemplateData;
   whatsAddEnabled?: boolean;
   AddId?: string;
   postId?: string;
   templateDescription?: string;
+  scheduleEnable?: boolean;
   startDate?: any;
   endDate?: any;
   startTime?: any;
   endTime?: any;
   productList?: {
     imgUrl: string;
-    messages: {id: string, value: string}[];
+    messages: { id: string; value: string }[];
     productDescription: string;
   }[];
+  dateError: string;
 }
 
 export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
@@ -73,6 +80,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   setRecentAddedProductIds,
   setIsDetailsUpdated,
   setActionType,
+  setIsScheduled,
 }) => {
   const {
     currentStep,
@@ -104,6 +112,12 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     cancelUpload,
     base64Uri,
     setSelectedTemplate,
+    openCustomerUploadDrawer,
+    setOpenCustomerUploadDrawer,
+    openCustomersDrawer,
+    setOpenCustomersDrawer,
+    setParsedCustomerData,
+    parsedCustomerData,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -111,6 +125,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
     setIsDetailsUpdated,
+    setIsScheduled,
   });
 
   return (
@@ -143,7 +158,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           {actionType === CampaignActionType.TEMPLATE_VIEW ? (
             <Templates
               setSelectedTemplate_={setSelectedTemplate}
-              setActionType={setActionType}
+              goBack={() => {
+                setActionType &&
+                  setActionType(CampaignActionType.CREATE_CAMPAIGN);
+              }}
             />
           ) : (
             <>
@@ -157,9 +175,20 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 openUploadModal={openUploadModal}
                 openFileSelector={openFileSelector}
                 uploadedFileDetails={uploadedFileDetails}
+                openCustomerUploadDrawer={openCustomerUploadDrawer}
                 cancelUpload={cancelUpload}
                 fileSize={fileSize}
                 error={error}
+                actionType={actionType}
+                setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+                setOpenCustomersDrawer={setOpenCustomersDrawer}
+                openCustomersDrawer={openCustomersDrawer}
+                addCustomerSuccess={() => {
+                  setRecentAddedCustomerIds &&
+                    setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
+                  setRecentAddedProductIds && setRecentAddedProductIds([]);
+                  setIsDetailsUpdated && setIsDetailsUpdated(false);
+                }}
               />
               <CampaignFooter
                 campaignData={campaignData}
@@ -172,13 +201,16 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                   dispatch(updateSearchActive(false));
                   setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
                 }}
+                onCloseDrawer={onCloseActionDrawer}
                 onClickPublish={async (publishedNow: boolean) => {
                   await onClickPublish(publishedNow);
-                  onCloseActionDrawer();
-                  setActionType &&
-                    setActionType(CampaignActionType?.TEMPLATE_VIEW);
-                  dispatch(updateSearchActive(false));
-                  dispatch(updateSearchKey(''));
+                  if (currentStep === 'Preview') {
+                    onCloseActionDrawer();
+                    setActionType &&
+                      setActionType(CampaignActionType?.TEMPLATE_VIEW);
+                    dispatch(updateSearchActive(false));
+                    dispatch(updateSearchKey(''));
+                  }
                 }}
                 onChange={onChange}
               />
@@ -313,6 +345,15 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         imageContent={
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
+      />
+      <CampaignCustomerUploadDrawer
+        open={openCustomerUploadDrawer}
+        onClose={() => {
+          setOpenCustomerUploadDrawer(false);
+        }}
+        campaignData={campaignData}
+        setActionType={setActionType}
+        parsedCustomerData={parsedCustomerData}
       />
     </>
   );

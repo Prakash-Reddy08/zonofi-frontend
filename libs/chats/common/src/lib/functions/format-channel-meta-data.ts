@@ -4,6 +4,7 @@ import {
   getLinkedWorkspaces,
   getUserData,
   IssueStatus,
+  Principal,
   store,
   ThreadTagListItem,
 } from '@zonofi/seller-rtk-store';
@@ -12,9 +13,10 @@ import { camelCase, startCase } from 'lodash';
 import { ChatSVGS } from '../assets';
 
 export const formatChannelMetaData = (
-  channelMetaData: ChannelMetaData,
-  isDistributor: boolean
+  channelMetaData: ChannelMetaData
 ): Partial<ChannelDetails> => {
+  const linkedWorkspaces = getLinkedWorkspaces(store.getState()) || [];
+
   const {
     title,
     type,
@@ -29,6 +31,11 @@ export const formatChannelMetaData = (
     issueStatus,
     ...restMetaData
   } = channelMetaData || {};
+
+  const seller = linkedWorkspaces.find(
+    (x) => x.principalWorkspaceId === sellerWorkspaceId
+  );
+
   const channelType = getTypeFromCustomMetadata(
     title === 'zo.ai' ? 'zo.ai' : type
   );
@@ -36,17 +43,12 @@ export const formatChannelMetaData = (
   const { channelName, profilePic } = getNameFromCustomMetadata(
     channelNameData,
     type,
-    sellerWorkspaceId,
-    isDistributor
+    seller
   );
 
   const customerId = customer_id;
   const customerName = customer_name;
-  const companyName = getCompanyName(
-    customer_companyName,
-    isDistributor,
-    sellerWorkspaceId
-  );
+  const companyName = getCompanyName(customer_companyName, seller);
   const threadTags =
     type === 'customerthread'
       ? tags
@@ -68,6 +70,7 @@ export const formatChannelMetaData = (
     id,
     issueStatus,
     threadTags,
+    customerCode: customer_code,
   };
 };
 
@@ -89,25 +92,19 @@ const getTypeFromCustomMetadata = (type: string): string => {
 const getNameFromCustomMetadata = (
   channelName: string,
   type: string,
-  sellerWorkspaceId: string,
-  isDistributor: boolean
+  seller?: Principal
 ): {
   channelName: string;
   profilePic?: string;
 } => {
-  const linkedWorkspaces = getLinkedWorkspaces(store.getState());
   const user = getUserData(store.getState());
   const userName = user?.firstName;
-  if (isDistributor && type === 'customerthread') {
-    const seller = linkedWorkspaces.find(
-      (x) => x.principalWorkspaceId === sellerWorkspaceId
-    );
-    if (seller)
-      return {
-        channelName: seller.spaceName,
-        profilePic: seller.profilePic,
-      };
-  }
+  if (seller && type === 'customerthread')
+    return {
+      channelName: seller.spaceName,
+      profilePic: seller.profilePic,
+    };
+
   if (type === 'groupthread') {
     return {
       channelName: channelName
@@ -119,18 +116,9 @@ const getNameFromCustomMetadata = (
   return { channelName };
 };
 
-const getCompanyName = (
-  companyName: string,
-  isDistributor: boolean,
-  sellerWorkspaceId: string
-): string => {
-  const linkedWorkspaces = getLinkedWorkspaces(store.getState());
-
-  if (isDistributor) {
-    return (
-      linkedWorkspaces.find((x) => x.principalWorkspaceId === sellerWorkspaceId)
-        ?.spaceName || '-'
-    );
+const getCompanyName = (companyName: string, seller?: Principal): string => {
+  if (seller) {
+    return seller?.spaceName || '-';
   }
   return companyName;
 };

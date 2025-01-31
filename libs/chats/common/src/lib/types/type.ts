@@ -27,7 +27,7 @@ export type TemplateButtonKeys =
   | 'create_order'
   | 'view_invoice'
   | 'download_invoice'
-  | 'confirm_payment'
+  | 'accept_payment'
   | 'reject_payment'
   | 'review_invoice'
   | 'view_dispatch';
@@ -35,8 +35,14 @@ export type TemplateButtonKeys =
 export type ChannelCustomType =
   | 'customerthread'
   | 'groupthread'
-  | 'issuethread';
+  | 'issuethread'
+  | 'all';
 
-export type BannerTypeKeys = 'impression' | 'engaged';
+export type BannerTypeKeys =
+  | 'impression'
+  | 'engaged'
+  | 'order_draft'
+  | 'order_submitted'
+  | 'order_approved';
 
 export type BannerData = Record<BannerTypeKeys, BannerProps>;

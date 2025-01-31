@@ -6,6 +6,7 @@ import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
+import { CampaignActionType, CampaignCustomer } from '@zonofi/seller-rtk-store';
 
 interface CampaignProps {
   currentStep: string;
@@ -23,6 +24,12 @@ interface CampaignProps {
   error: string;
   openFileSelector: () => void;
   cancelUpload: () => void;
+  actionType: CampaignActionType;
+  setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openCustomerUploadDrawer: boolean;
+  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>
+  openCustomersDrawer: boolean;
+  addCustomerSuccess: () => void;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -37,6 +44,12 @@ export const Campaign: React.FC<CampaignProps> = ({
   error,
   openFileSelector,
   cancelUpload,
+  actionType,
+  setOpenCustomerUploadDrawer,
+  openCustomerUploadDrawer,
+  setOpenCustomersDrawer,
+  openCustomersDrawer,
+  addCustomerSuccess
 }) => {
   return (
     <div className="create-campaign-drawer-campaign-page">
@@ -55,6 +68,7 @@ export const Campaign: React.FC<CampaignProps> = ({
               cancelUpload={cancelUpload}
               openFileSelector={openFileSelector}
               currentStep={currentStep}
+              actionType={actionType}
             />
           )}
 
@@ -75,7 +89,15 @@ export const Campaign: React.FC<CampaignProps> = ({
         <ProductsList campaignData={campaignData} onChange={onChange} />
       )}
       {currentStep === 'Customers' && (
-        <CustomersList campaignData={campaignData} onChange={onChange} />
+        <CustomersList
+          campaignData={campaignData}
+          onChange={onChange}
+          setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+          openCustomerUploadDrawer={openCustomerUploadDrawer}
+          setOpenCustomersDrawer={setOpenCustomersDrawer}
+          openCustomersDrawer={openCustomersDrawer}
+          addCustomerSuccess={addCustomerSuccess}
+        />
       )}
     </div>
   );

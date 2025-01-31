@@ -235,23 +235,15 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   maxLength: 250,
                 }}
                 inputTextAreaStyle={{
-                  height: '90px',
-                  maxHeight: '90px',
+                  height: 'auto',
+                  minHeight: '90px',
                   overflow: 'scroll',
                 }}
               />
             </div>
 
             <div className="form-row" style={{ marginBottom: 20 }}>
-              {/* <TextInput
-                label={<>Price</>}
-                name="price"
-                value={formData.price}
-                onChange={handleInputChange}
-                type="number"
-                required
-                prefix="₹"
-              /> */}
+            
               <ZoInputText
                 title="Price"
                 placeholder="Enter Price"
@@ -268,16 +260,23 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 onBlur={() => setIsFocused(false)}
                 name="price"
               />
+               <ZoInputText
+                title="Price with Margin"
+                placeholder="Enter Price with Margin"
+                inputFieldProps={{
+                  name: 'ptr',
+                  value: formData.ptr,
+                  onChange: (e: { target: { value: string } }) =>
+                    handleInputChange('ptr', e.target.value),
+                  type: 'number',
+                }}
+                required={false}
+                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                name="ptr"
+              />
 
-              {/* <TextInput
-                label={<>SKU Code</>}
-                name="sku"
-                value={formData.sku}
-                onChange={handleInputChange}
-                required
-                maxLength={12}
-                showCharCount
-              /> */}
               <ZoInputText
                 title="SKU Code"
                 placeholder="Enter SKU Code"
@@ -302,11 +301,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             </div>
             <div style={{ marginBottom: 20 }}>
               <CategorySelector
-              selectedCategories={formData.categories}
-              onChange={handleCategoryChange}
-              availableCategories={categories}
-              isLoading={listCategoriesAPIResponse.isLoading}
-            />
+                selectedCategories={formData.categories}
+                onChange={handleCategoryChange}
+                availableCategories={categories}
+                isLoading={listCategoriesAPIResponse.isLoading}
+              />
               {/* <MultiSelect
                 title="Choose a Category"
                 options={categories.map((category) => ({

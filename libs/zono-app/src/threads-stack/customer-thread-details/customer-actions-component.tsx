@@ -4,7 +4,9 @@ import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ThreadDetailSection } from '../thread-detail-section';
 import {
   dispatch,
+  getWorkspaceId,
   updateSelectedPrincipal,
+  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useChannelDetails } from '../useChannelDetails';
@@ -14,18 +16,25 @@ export const CustomerActionsComponent: React.FC = () => {
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === 'distributor';
   const { channel, selectedPrincipalAccount } = useChannelDetails();
-
+  const workspaceId = useAppSelector(getWorkspaceId);
   const { sellerWorkspaceId: sId, customerId, companyName } = channel || {};
-
   const onUpdateSelectedPrincipal = () => {
     dispatch(
       updateSelectedPrincipal({
         ...selectedPrincipalAccount,
         inviteId: customerId,
-        principalWorkspaceId: sId,
+        principalWorkspaceId: sId || (!isDistributor && workspaceId),
         spaceName: companyName,
       })
     );
+  };
+
+  const onCampaignPress = () => {
+    onUpdateSelectedPrincipal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+      screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
+    });
   };
 
   const onOrderPress = () => {
@@ -73,6 +82,12 @@ export const CustomerActionsComponent: React.FC = () => {
 
   const CustomerActionList = [
     {
+      leftIcon: <SVGS.ThreadCampaign />,
+      descText: Strings.CAMPAIGN,
+      onPress: onCampaignPress,
+      showRightIcon: true,
+    },
+    {
       leftIcon: <SVGS.CustomerOrders />,
       descText: Strings.ORDERS,
       onPress: onOrderPress,
@@ -108,5 +123,5 @@ export const CustomerActionsComponent: React.FC = () => {
       : []),
   ];
 
-  return <ThreadDetailSection items={CustomerActionList} />;
+  return <ThreadDetailSection items={CustomerActionList} showAll={'always'} />;
 };

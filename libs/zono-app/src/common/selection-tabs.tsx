@@ -1,18 +1,19 @@
 import React from 'react';
 import {
+  View,
   StyleProp,
   TextStyle,
-  TouchableOpacity,
-  View,
   ViewStyle,
 } from 'react-native';
-import { Text } from '../common';
+import { Text, TouchableEvent } from '../common';
 import { colors, globalStyles } from '../styles';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
 
 interface SelectedTabData {
   id: number;
   title: string;
   isSelected: boolean;
+  eventType?: TrackEventType;
 }
 
 interface SelectionTabsProps {
@@ -44,12 +45,13 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
         ]}
       >
         {selectionTabs.map((item) => (
-          <TouchableOpacity
+          <TouchableEvent
             key={item.id}
             activeOpacity={0.7}
+            eventType={item.eventType}
             onPress={() => onSelectedTabPress(item)}
             style={[
-              globalStyles.pH30,
+              globalStyles.pH24,
               globalStyles.pV8,
               item.isSelected && globalStyles.m3,
               item.isSelected && globalStyles.borderRd6,
@@ -57,6 +59,7 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
                 backgroundColor: item.isSelected
                   ? colors['lightTheme'].black
                   : undefined,
+                flexShrink: 1,
               },
               tabStyle,
             ]}
@@ -75,7 +78,7 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
             >
               {item.title}
             </Text>
-          </TouchableOpacity>
+          </TouchableEvent>
         ))}
       </View>
     </View>

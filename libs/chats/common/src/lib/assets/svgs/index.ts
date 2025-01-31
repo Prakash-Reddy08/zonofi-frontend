@@ -6,6 +6,7 @@ import InfoIconNative from './info.svg';
 import WhatsappIcon from './whatsapp-icon.svg';
 import ZoeyIcon from './zoey-icon.svg';
 import ChatBackground from './chat-background.svg';
+import TemplateBackground from './template-background.svg';
 import { ReactComponent as ArrowDownWeb } from './arrow-down.svg';
 import ArrowDownNative from './arrow-down.svg';
 import { ReactComponent as ForwardArrowWeb } from './forward.svg';
@@ -43,6 +44,10 @@ import PricesNative from './prices-native.svg';
 import { ReactComponent as SchemeWeb } from './scheme-web.svg';
 import SchemeNative from './scheme-native.svg';
 import { ReactComponent as InvoiceWeb } from './invoice-web.svg';
+import { ReactComponent as DispatchNoteWeb } from './Dispatch Note.svg';
+import { ReactComponent as OrderReceiptWeb } from './Order Receipt.svg';
+import { ReactComponent as PaymentReceiptWeb } from './Payment Receipt.svg';
+
 import InvoiceNative from './invoice-native.svg';
 import { ReactComponent as TemplateWeb } from './template-web.svg';
 import TemplateNative from './template-web.svg';
@@ -97,6 +102,8 @@ import ImpressionNative from './impression.svg';
 import { ReactComponent as ImpressionWeb } from './impression.svg';
 import EngagedNative from './engaged.svg';
 import { ReactComponent as EngagedWeb } from './engaged.svg';
+import OrderedNative from './ordered.svg';
+import { ReactComponent as OrderedWeb } from './ordered.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -105,6 +112,7 @@ export const ChatSVGS = {
   InfoIcon: isWeb() ? InfoIconWeb : InfoIconNative,
   WhatsappIcon,
   ZoeyIcon,
+  TemplateBackground,
   ChatBackground,
   ArrowDown: isWeb() ? ArrowDownWeb : ArrowDownNative,
   Forward: isWeb() ? ForwardArrowWeb : ForwardArrowNative,
@@ -127,6 +135,9 @@ export const ChatSVGS = {
   Prices: isWeb() ? PricesWeb : PricesNative,
   Scheme: isWeb() ? SchemeWeb : SchemeNative,
   Invoice: isWeb() ? InvoiceWeb : InvoiceNative,
+  DispatchNote: DispatchNoteWeb,
+  OrderReceipt: OrderReceiptWeb,
+  PaymentReceipt: PaymentReceiptWeb,
   Template: isWeb() ? TemplateWeb : TemplateNative,
   Ledger: isWeb() ? LedgerWeb : LedgerNative,
   Payment: isWeb() ? PaymentWeb : PaymentNative,
@@ -162,4 +173,5 @@ export const ChatSVGS = {
   TickCircleGreen,
   Impression: isWeb() ? ImpressionWeb : ImpressionNative,
   Engaged: isWeb() ? EngagedWeb : EngagedNative,
+  Ordered: isWeb() ? OrderedWeb : OrderedNative,
 };

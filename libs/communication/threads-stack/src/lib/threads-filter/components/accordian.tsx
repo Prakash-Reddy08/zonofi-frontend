@@ -14,26 +14,9 @@ export const ThreadFilterAccordian: React.FC<ThreadFilterAccordianProps> = ({
   body,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const [showAccordian, setShowAccordian] = useState(false);
   return (
     <div className="threads-filter-accordian">
-      <div
-        className="threads-filter-accordian-header"
-        onClick={() => setShowAccordian(!showAccordian)}
-      >
-        {showAccordian ? (
-          <img
-            src={COMMS_SVGS?.AccordionDownImage}
-            alt="arrowImage"
-            style={{ marginRight: 4 }}
-          />
-        ) : (
-          <img
-            src={COMMS_SVGS?.AccordionImage}
-            alt="downArrow"
-            style={{ marginRight: 4 }}
-          />
-        )}
+      <div className="threads-filter-accordian-header">
         {/* <COMMS_SVGS.GreyArrowRight
           className={`threads-filter-accordian-arrow ${
             showAccordian ? ' threads-filter-accordian-arrow-show' : ''
@@ -46,16 +29,14 @@ export const ThreadFilterAccordian: React.FC<ThreadFilterAccordianProps> = ({
           {title}
         </span>
       </div>
-      {showAccordian && (
-        <div className="threads-filter-accordian-list">{body}</div>
-      )}
-      {showAccordian && (
-        <Divider
-          style={{
-            width: '100%',
-          }}
-        />
-      )}
+
+      <div className="threads-filter-accordian-list">{body}</div>
+
+      <Divider
+        style={{
+          width: '100%',
+        }}
+      />
     </div>
   );
 };

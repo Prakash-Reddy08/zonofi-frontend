@@ -59,9 +59,14 @@ import { dispatch } from '../root';
 import { getQueryParams } from '../helpers';
 import {
   ListInputItemOptions,
+  TreeInput,
+  TreeInputItemOptions,
   addListInputItems,
+  addTreeInputItems,
   mapDataToInputItems,
 } from '../filter';
+import { handleConvertToTreeInput } from '../thread/helper';
+import { CustomerThreadTreeTypeFilter } from '../thread';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -71,7 +76,11 @@ export const customersApi = Api.injectEndpoints({
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
       query(params: CustomerListRequest) {
         const { workspaceId, ...paramObject } = params;
-        const param: any = { ...paramObject, sellerWorkspaceId: workspaceId };
+        const param: any = {
+          ...paramObject,
+          sellerWorkspaceId: workspaceId,
+          random: Math.random(),
+        };
         const queryParams = Object.keys(param)
           .map((key) => {
             const qString: string[] = [];
@@ -121,6 +130,42 @@ export const customersApi = Api.injectEndpoints({
         }
       },
     }),
+    getCustomerFilter: builder.query<any, any>({
+      query(params: any) {
+        const { sellerWorkspaceId } = params;
+        return {
+          url: `/hub/orgs/api/customers/filters?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            const routesData = handleConvertToTreeInput(
+              data?.routes as CustomerThreadTreeTypeFilter
+            );
+            console.log(routesData, 'return the routessssss');
+            dispatch(
+              addTreeInputItems({
+                inputItems: routesData?.TreeData as TreeInput[],
+                key: TreeInputItemOptions.threadRoutes,
+              })
+            );
+            const segmentData = handleConvertToTreeInput(
+              data?.customerSegment as CustomerThreadTreeTypeFilter
+            );
+            dispatch(
+              addTreeInputItems({
+                inputItems: segmentData?.TreeData as TreeInput[],
+                key: TreeInputItemOptions.threadSegments,
+              })
+            );
+          })
+          .catch((error) => console.log('thread filter error', error));
+      },
+    }),
+
     getCustomerListSearch: builder.query<
       CustomerListResponse,
       CustomerSearchListRequest
@@ -629,4 +674,5 @@ export const {
   useLazyDownloadedCustomersHistoryQuery,
   useLazyDownloadGeneratedCustomerListQuery,
   useAddCustomersMutation,
+  useLazyGetCustomerFilterQuery,
 } = customersApi;

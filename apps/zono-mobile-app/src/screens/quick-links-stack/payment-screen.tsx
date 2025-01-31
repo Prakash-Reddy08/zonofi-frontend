@@ -1,62 +1,53 @@
-import { ScrollView, View } from 'react-native';
-import { QuickLinksStackNavProps } from '@zonofi/zono-app';
-import React from 'react';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  AppliedFilters,
+  getMobileAppliedFilterByScreen,
+  getSelectedPrincipalAccount,
+  ListFilterKeys,
+  MobileSiftScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
   colors,
-  DateRangeButton,
+  FilterSelectionItemOptions,
   globalStyles,
+  hasAppliedFilters,
   PaymentSearchModal,
   PaymentSummary,
   PaymentView,
-  RNSmartFilter,
+  QuickLinksStackNavProps,
+  SearchFilterHeader,
+  SmartFilter,
+  SmartFilterRef,
   Strings,
   Text,
   TopHeader,
 } from '@zonofi/zono-app';
-import moment from 'moment';
-import {
-  getSelectedPrincipalAccount,
-  ListInputItemOptions,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import { SafeAreaView } from 'react-native';
-import { DatePickerModal } from 'react-native-paper-dates';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import React from 'react';
+import { SafeAreaView, View } from 'react-native';
 
 export const PaymentScreen: React.FC<
   QuickLinksStackNavProps<'PaymentScreen'>
 > = ({ navigation }) => {
   const searchModalRef = React.useRef<BottomSheetModal>(null);
-  const filterModalRef = React.useRef<BottomSheetModal>(null);
+  const filterModalRef = React.useRef<SmartFilterRef>(null);
 
   const showSearchModal = () => searchModalRef?.current?.present();
-  const showFilter = () => filterModalRef?.current?.present();
-  const [datesChanged, setDatesChanged] = React.useState(false);
-  const [dateRange, setDateRange] = React.useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
-  const [openDateRange, setOpenDateRange] = React.useState(false);
-
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
-  const onDismiss = React.useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onConfirm = React.useCallback(
-    ({ startDate, endDate }) => {
-      setOpenDateRange(false);
-      setDatesChanged(true);
-      setDateRange({ startDate: startDate, endDate: endDate });
-    },
-    [setOpenDateRange, setDateRange]
+  const showFilter = () => filterModalRef?.current?.openFilterModal();
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.PAYMENTS)
   );
 
+  const openAppliedFilter = (filter: FilterSelectionItemOptions) => {
+    filterModalRef?.current?.setFilterPage(filter);
+  };
+
+  const isFilterApplied = hasAppliedFilters(
+    MobileSiftScreen.PAYMENTS,
+    appliedFilters,
+    [ListFilterKeys.PaymentStatus]
+  );
+
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   return (
     <SafeAreaView
       style={[
@@ -73,34 +64,10 @@ export const PaymentScreen: React.FC<
         onSearchClick={showSearchModal}
         onFilterClick={showFilter}
       />
-      <View style={{ height: 'auto' }}>
-        <ScrollView
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[globalStyles.flexRow]}
-        >
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.mH12,
-              globalStyles.mT16,
-              globalStyles.mB8,
-            ]}
-          >
-            <DateRangeButton
-              dateRange={dateRange}
-              onPress={() => {
-                setOpenDateRange(true);
-              }}
-            />
-            <AppliedFilters openFilters={showFilter} />
-          </View>
-        </ScrollView>
+      <View>
+        <PaymentSummary />
       </View>
-      <View style={[globalStyles.mV6]}>
-        <PaymentSummary dateRange={dateRange} />
-      </View>
-      {/* <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
+      <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
@@ -109,26 +76,20 @@ export const PaymentScreen: React.FC<
         >
           {Strings.PAYMENTS}
         </Text>
-      </View> */}
-      <PaymentView
-        dateRange={dateRange}
-        datesChanged={datesChanged}
-        setDatesChanged={setDatesChanged}
-      />
-      <PaymentSearchModal ref={searchModalRef} dateRange={dateRange} />
-      <RNSmartFilter
+        <SearchFilterHeader
+          isShowSearch={false}
+          openFilters={openAppliedFilter}
+          screen={MobileSiftScreen.PAYMENTS}
+          chipfilterKey={ListFilterKeys.PaymentStatus}
+        />
+      </View>
+      <PaymentView />
+      <PaymentSearchModal ref={searchModalRef} />
+      <SmartFilter
         ref={filterModalRef}
-        listInputItemOptions={[ListInputItemOptions.paymentStatus]}
-      />
-      <DatePickerModal
-        locale="en"
-        mode="range"
-        visible={openDateRange}
-        onDismiss={onDismiss}
-        startDate={moment(dateRange.startDate).toDate()}
-        endDate={moment(dateRange.endDate).toDate()}
-        onConfirm={onConfirm}
-        saveLabel="apply"
+        listFilterFields={[ListFilterKeys.PaymentStatus]}
+        hideFilters={isFilterApplied ? [] : [ListFilterKeys.PaymentStatus]}
+        screen={MobileSiftScreen.PAYMENTS}
       />
     </SafeAreaView>
   );

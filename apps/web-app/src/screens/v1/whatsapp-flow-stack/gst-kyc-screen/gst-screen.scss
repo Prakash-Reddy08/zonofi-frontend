@@ -1,0 +1,123 @@
+.top-container {
+  display: flex;
+  max-width: 100vw;
+  width: 100%;
+  flex-direction: column;
+  justify-content: center;
+  height: 100vh;
+  align-items: center;
+  gap: 87px;
+  overflow: hidden;
+  background: #fff;
+  margin: 0 auto;
+}
+
+.top-container {
+  display: flex;
+  justify-content: center;
+
+  height: 100vh;
+}
+
+.kyc-form {
+  display: flex;
+  width: 329px;
+  flex-direction: column;
+  align-items: center;
+  gap: 52px;
+  margin-top: 10px;
+
+  &-image {
+    width: 151px;
+    height: 149.496px;
+  }
+
+  &-list {
+    width: 329px;
+    height: 214;
+  }
+  &-text {
+    color: #000000;
+    text-align: center;
+    font-variant-numeric: lining-nums proportional-nums;
+
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 32px;
+  }
+  &-kyc-form-gst-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    align-self: stretch;
+  }
+}
+.Gst-input-text {
+  display: flex;
+
+  padding: 8px;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 4px;
+  border: 1px solid #c2dbff;
+  background: #e6f0ff;
+  &-title {
+  }
+}
+hr {
+  display: block;
+  border: '0';
+  border-top: '2px solid #D9D9D9';
+  width: '100%';
+  max-width: '393px';
+  margin: '0 auto';
+}
+
+@media screen and (min-width: 540px) {
+  hr {
+    display: none; /* Hidden on screens wider than 569px */
+  }
+}
+
+.gst-form-footer {
+  width: 100%;
+  position: sticky;
+  bottom: 2px;
+}
+
+.gst-footer-text {
+  text-align: center;
+  color: #0067ff;
+  font-variant-numeric: lining-nums proportional-nums;
+
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
+}
+.footer-button {
+  display: flex;
+  padding: 14px 0px;
+  justify-content: center;
+  align-items: center;
+  align-self: stretch;
+  border-radius: 8px;
+  background: #000;
+  width: 100%;
+  color: #fff;
+  color: #fff;
+  font-variant-numeric: lining-nums proportional-nums;
+
+  font-size: 16px;
+  width: 369px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 22px;
+}
+.footer-button-container {
+  display: flex;
+  justify-content: center;
+  margin: 4px;
+}

@@ -1,3 +1,5 @@
+import { Channel } from '../channel';
+
 export interface CreateIssueThread {
   sellerWorkspaceId: string;
   messageId: string;
@@ -68,9 +70,9 @@ export interface ThreadMember {
 }
 
 export interface SearchThreadsResponse {
-  members: ThreadMemberItem[];
-  customerThread?: SearchCustomerItem[];
-  threads: ThreadItem[];
+  teamMembers: ThreadMemberItem[];
+  customerThreads?: SearchCustomerItem[];
+  groupsAndIssueThreads: ThreadItem[];
 }
 
 export interface SearchCustomerItem {
@@ -96,17 +98,14 @@ interface ThreadItem {
 }
 
 interface ThreadMemberItem {
-  customerId?: string;
-  mobile?: string;
-  firstName?: string;
-  lastName?: string;
-  spaceName?: string;
-  distributorCode?: string;
-  email?: string;
-  companyName: string;
-  customerCompanyName?: string;
-  teamMemberId?: string;
-  id?: string;
+  inviteId: string;
+  inviteStatus: string;
+  inviteType: string;
+  userEmail: string;
+  userFirstName: string;
+  userId: string;
+  userLastName: string;
+  userMobile: string;
 }
 
 interface ThreadChannelMember {
@@ -265,6 +264,8 @@ export interface GetThreadFiltersResponse {
     name: string;
   }[];
   transactionType?: string[];
+  customerSegment: CustomerThreadTreeTypeFilter;
+  routes: CustomerThreadTreeTypeFilter;
 }
 
 export interface CustomerThreadStatusFilter {
@@ -273,7 +274,7 @@ export interface CustomerThreadStatusFilter {
   dispatch: string[];
   campaign: string[];
   priceList: string[];
-  orderStatus: string[];
+  order: string[];
 }
 
 export interface ApplyThreadsFilterRequest {
@@ -286,26 +287,53 @@ export interface ApplyThreadsFilterRequest {
 
 export interface ApplyThreadsFilterBodyRequest {
   channelType: string;
-  teamMemberIds?: any[];
-  divisionIds?: any[];
-  cfaIds?: any[];
+  teamMemberIds?: string[];
+  divisionIds?: string[];
+  cfaIds?: string[];
   status?: ApplyThreadsFilterStatusRequest;
   customers?: string[];
+  routes?: string[];
+  customerSegment?: string[];
 }
 
 export interface ApplyThreadsFilterStatusRequest {
-  invoice: string[];
-  payment: string[];
-  campaign: string[];
-  dispatch: string[];
-  order: string[];
-  priceList: string[];
+  invoice?: string[];
+  payment?: string[];
+  campaign?: string[];
+  dispatch?: string[];
+  order?: string[];
+  priceList?: string[];
   transactionType?: string[];
 }
 
 export interface ApplyThreadsFilterResponse {
   id: string;
   channelName: string;
+}
+
+export type GetConnectedWabaWahaAccountsResponse = Array<{
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  wabaId: string | null;
+  whatsappPhoneNoId: string | null;
+  whatsappPhoneNo: string;
+  namespaceId: string | null;
+  provider: 'redington' | 'WAHA';
+  sid: string | null;
+  qualityRating: 'GREEN' | null;
+  messageLimit: number | null;
+  isDefault: boolean;
+  status: 'SCAN_QR_CODE' | 'active' | string;
+  displayName: string | null;
+  projectId: string | null;
+}>;
+
+export interface GetConnectedWabaWahaAccountsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
 }
 
 export interface ThreadsFitlers {
@@ -317,12 +345,35 @@ export interface ThreadsFitlers {
     payment: string[];
     priceList: string[];
   };
+
   teamMember: string[];
   customer: string[];
   cfaList: string[];
   divisionList: string[];
   issueThreadTransaction: string[];
   filteredChannels: string[];
+  routes: string[];
+  customerSegment: string[];
+  others: {
+    Type: string[];
+    Status: string[];
+    Dispatch: string[];
+    Whatsapp: string[];
+  };
+}
+
+export interface CustomerThreadTreeTypeFilter {
+  folders: FilterFolder[];
+  rootChannels: Channel[];
+}
+
+export interface FilterFolder {
+  channels: Channel[];
+  colorCode: string;
+  id: string;
+  name: string;
+  shadeVariation: string;
+  subFolders: FilterFolder[];
 }
 
 export const threadsFiltersInitialState = {
@@ -334,10 +385,19 @@ export const threadsFiltersInitialState = {
     payment: [],
     priceList: [],
   },
+
   teamMember: [],
   cfaList: [],
   divisionList: [],
   customer: [],
+  customerSegment: [],
+  routes: [],
   issueThreadTransaction: [],
   filteredChannels: [],
+  others: {
+    Type: [],
+    Status: [],
+    Dispatch: [],
+    Whatsapp: [],
+  },
 };

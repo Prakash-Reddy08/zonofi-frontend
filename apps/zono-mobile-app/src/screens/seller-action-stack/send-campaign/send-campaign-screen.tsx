@@ -1,20 +1,24 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
-  SendCampaignList,
+  Text,
+  colors,
   Strings,
   TopHeader,
-  ZONOAPPROUTES,
-  colors,
+  ACTUAL_WIDTH,
   globalStyles,
-  Text,
+  ZONOAPPROUTES,
+  SendCampaignList,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import {
+  store,
   CampaignItem,
   getCurrentChannel,
-  store,
+  dispatch,
+  removeSelectedIds,
+  updatedBuyerSelectedIds,
+  updateScreenRoute,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 
@@ -29,9 +33,17 @@ export const SendCampaignListScreen: React.FC<
     navigation.canGoBack() && navigation.goBack();
   };
 
+  useEffect(() => {
+    dispatch(removeSelectedIds());
+    dispatch(updatedBuyerSelectedIds(null));
+  }, []);
+
   const onCreateNewCampaign = () => {
+    dispatch(updateScreenRoute(ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN));
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN);
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: ZONOAPPROUTES.SELECT_CAMPAIGN_TEMPLATE_SCREEN,
+    });
   };
 
   const onCampaignItemPress = (item: CampaignItem) => {
@@ -40,7 +52,6 @@ export const SendCampaignListScreen: React.FC<
       screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
       params: {
         id: item?.id,
-        isUserPermitted: true,
       },
     });
   };
@@ -87,11 +98,9 @@ export const SendCampaignListScreen: React.FC<
       <SendCampaignList
         onCreateCampaign={onCreateNewCampaign}
         onCampaignItemPress={onCampaignItemPress}
-        showCreateCampaign
-        datesChanged={false}
+        showCreateCampaign={campaignWrite}
         customerId={customerId}
         showTargetCount={false}
-        showFullMetrics
       />
     </View>
   );

@@ -10,6 +10,7 @@ interface AddActionProps {
   text?: string;
   onPress: () => void;
   hide?: boolean;
+  alignment?: 'flex-start' | 'flex-end';
 }
 
 export const AddAction: React.FC<AddActionProps> = ({
@@ -17,6 +18,7 @@ export const AddAction: React.FC<AddActionProps> = ({
   text = 'Assign',
   hide = false,
   onPress,
+  alignment,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [isHovered, setIsHovered] = React.useState(false);
@@ -30,6 +32,10 @@ export const AddAction: React.FC<AddActionProps> = ({
   };
 
   return value || hide ? (
+    <div style={{
+      display: 'flex', alignItems: 'center',
+      justifyContent: 'end',
+    }}>
     <div
       onClick={() => !hide && onPress()}
       onMouseEnter={handlePressIn}
@@ -47,20 +53,22 @@ export const AddAction: React.FC<AddActionProps> = ({
         display: 'flex',
         gap: '4px',
         borderRadius: 4,
-        width: 'fit-content',
+        justifyContent: alignment ? alignment : 'flex-start',
       }}
     >
-      {hide ? '' : value}
+     
+        {hide ? '' : value}
+      </div>
     </div>
   ) : (
     <div
       style={{
         display: 'flex',
         alignItems: 'center',
+        justifyContent: 'end',
       }}
       onClick={onPress}
     >
-
       <div
         onMouseEnter={handlePressIn}
         onMouseLeave={handlePressOut}

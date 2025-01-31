@@ -33,6 +33,7 @@ import {
   StringInputItemOptions,
   ColumnKey,
   SiftScreenEnum,
+  TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
@@ -43,10 +44,10 @@ import AddMembersButton from './add-members-button';
 import './custom-header.css';
 import { ColumnFilter } from '../column-filter/column-filter';
 import { Hoverable } from 'react-native-web-hover';
-import { StyleProp } from 'react-native';
 import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
 
 export type HeaderFeatures =
+  | 'action'
   | 'heading'
   | 'tabs'
   | 'newTabs'
@@ -99,6 +100,7 @@ export interface CustomHeaderProps {
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
     stringInputItemOptions?: StringInputItemOptions[];
+    treeInputItemOptions?:TreeInputItemOptions[]
     sales?: boolean;
   };
   columnsFilter?: {
@@ -124,6 +126,7 @@ export interface CustomHeaderProps {
   search?: {
     searchData?: any[];
     handleKeyEnter?: () => void;
+    showEnterIcon?: boolean;
     renderSearchCard?: (
       item: any,
       search: string,
@@ -159,6 +162,7 @@ export interface CustomHeaderProps {
   onScheduleOpen?: () => void;
   SiftScreenType?: SiftScreenEnum;
   onAddAction?: () => void;
+  actionJsxElement?: JSX.Element;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -192,6 +196,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   SiftScreenType,
   customHeading,
   onAddAction,
+  actionJsxElement
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -301,6 +306,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       ) : null,
     },
     {
+      id: 'action',
+      content:  actionJsxElement,
+      
+    },
+    {
       id: 'add',
       content: (
         <img
@@ -400,6 +410,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             <DummySmartFilter
               listInputItemOptions={filter.listInputItemOptions}
               stringInputItemOptions={filter.stringInputItemOptions}
+              treeInputItemOptions={filter.treeInputItemOptions}
               highlight={highlight}
               setHighlight={setHighlight}
               salesPage={filter.sales}
@@ -675,6 +686,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               renderSearchCard={search.renderSearchCard}
               showSearchCard={search.showSearchCard}
               viewColor={iconViewColor}
+              showEnterIcon={search?.showEnterIcon}
               placeholderText={search?.placeholderText}
               key={heading?.text ?? ''}
               onCancelSearch={search.onCancelSearch}

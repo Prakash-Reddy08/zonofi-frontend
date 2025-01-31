@@ -463,7 +463,8 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-
+      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      const selectedFilter = taskStatus.find((item) => item?.selected);
       getLedgerPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -471,6 +472,7 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
+          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
         },
         body: {
           in: {

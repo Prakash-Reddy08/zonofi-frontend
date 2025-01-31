@@ -1,33 +1,27 @@
 import React, { useContext, useRef, useState } from 'react';
 import { ImageUpload } from './image-upload';
-import { GetString, ZoInputTextArea } from '@zonofi/zo-components';
 import {
-  InputText,
+  GetString,
+  ZoDatePicker,
+  ZoInputText,
+  ZoTimePicker,
+} from '@zonofi/zo-components';
+import {
   SHARED_SVGS,
   ThemeContext,
   colors,
   globalStyles,
 } from '@zonofi/shared';
 import {
-  ListItemText,
-  MenuItem,
-  OutlinedInput,
   Radio,
-  Select,
-  TextField,
-  Popover,
-  Box,
-  Menu,
 } from '@mui/material';
-import { useUploadImage } from '../hooks/useUploadImg';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { fileData } from '../hooks/useCreateCampaign';
 import _ from 'lodash';
 import './image-upload-modal-content.scss';
 import Switch from 'react-js-switch';
-import { Option } from 'lucide-react';
-import { CampaignMessage } from '@zonofi/seller-rtk-store';
-import { convertCamelCaseToRegularCase } from '@zonofi/common';
+import { CampaignActionType, CampaignMessage } from '@zonofi/seller-rtk-store';
+import { CampaignTemplateDropDown } from './campaign-template-dropdown';
 
 interface CampaignFormProps {
   campaignData: CampaignDataProps;
@@ -44,9 +38,7 @@ interface CampaignFormProps {
   openFileSelector: () => void;
   cancelUpload: () => void;
   currentStep: string;
-}
-interface DropdownOptions {
-  [key: number]: HTMLElement | null;
+  actionType: CampaignActionType;
 }
 
 export const CampaignForm: React.FC<CampaignFormProps> = ({
@@ -61,57 +53,20 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   openFileSelector,
   cancelUpload,
   currentStep,
+  actionType,
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const [anchorEls, setAnchorEls] = useState<DropdownOptions>({});
-  const inputRef = useRef(null);
-
-  const handleDropdownClick = (index: number, event: any) => {
-    setAnchorEls((prev) => ({ ...prev, [index]: event.currentTarget }));
-  };
-
-  const handleDropdownClose = (index: number) => {
-    setAnchorEls((prev) => ({ ...prev, [index]: null }));
-  };
-  const [openStates, setOpenStates] = useState<boolean[]>(
-    campaignData?.messages?.map(() => false) || []
-  );
-
-  const handleOpen = (index: number) => {
-    const updatedStates = [...openStates];
-    updatedStates[index] = true;
-    setOpenStates(updatedStates);
-  };
-
-  const handleClose = (index: number) => {
-    const updatedStates = [...openStates];
-    updatedStates[index] = false;
-    setOpenStates(updatedStates);
-  };
-
-  const handleMenuItemClick = (
-    index: number,
-    value: CampaignMessage,
-    item: {
-      id: string;
-      value: string;
-      msgId: string;
-    }
-  ) => {
-    const updatedData = campaignData?.messages?.map((x) => {
-      if (x?.msgId === item?.msgId) {
-        return {
-          ...x,
-          id: value,
-          value: value,
-        };
-      }
-      return x;
-    });
-    setData(updatedData ?? []);
-    onChange('messages', updatedData);
-    handleDropdownClose(index);
+  const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
+    return (
+      <img
+        alt="icon"
+        src={src}
+        width={size || '20px'}
+        height={size || '20px'}
+        style={{ marginLeft: marginLeft || '8px', cursor: 'pointer' }}
+      />
+    );
   };
 
   const renderUploadButton = () => {
@@ -253,180 +208,58 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
 
   return (
     <div className="campaign-form-wrapper">
-      {/* <GetString text="Campaign Details" fontStyle="semibold" /> */}
+
       <div className="campaign-form">
         <div className="campaign-form-card">
+          <ZoInputText
+            name="Campaign Name"
+            title="Campaign Name"
+            value={campaignData.campaignName}
+            inputFieldProps={{
+              name: 'campaignName',
+              value: campaignData.campaignName,
+              onChange: (e) => onChange('campaignName', e.target.value),
+              type: 'text',
+            }}
+            required={true}
+            onFocus={() => {}}
+            onBlur={() => {}}
+          />
+        </div>
+        <div className="campaign-form-card">
+          <GetString text="Template Details" fontStyle="semibold" />
           {campaignData.productView === 'LIST' && (
             <>
-              <GetString text="Campaign Image*" fontStyle="semibold" />
+              <GetString
+                text="Upload relevant campaign image*"
+                fontStyle="regular"
+              />
+              {renderUploadButton()}
               <GetString
                 text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
                 fontSize="12px"
                 fontColor="#8C8C8C"
               />
-              {renderUploadButton()}
-
-              <GetString
-                text="Select the values required for the message:"
-                fontStyle="semibold"
-              />
             </>
           )}
+
+          <GetString
+            text="Select the values required for the message"
+            fontSize="12px"
+          />
           {campaignData?.messages?.map((item, index) => {
-            const selectedItem = item;
-            return item?.id === CampaignMessage.CUSTOM_MESSAGE ? (
-              <Box
-                key={item?.msgId || index} // Ensure a unique key for React
-                sx={{ position: 'relative', width: '100%', maxWidth: '100%' }}
-              >
-                <TextField
-                  value={item?.value === 'custom_message' ? `` : item?.value}
-                  onChange={(e) => {
-                    const updatedData = campaignData?.messages?.map((x) => {
-                      // Match by msgId to ensure correct update
-                      if (x?.msgId === item?.msgId) {
-                        return {
-                          ...x,
-                          value: e.target.value,
-                        };
-                      }
-                      return x;
-                    });
-                    setData(updatedData ?? []);
-                    onChange('messages', updatedData);
-                  }}
-                  InputProps={{
-                    endAdornment: (
-                      <span
-                        style={{
-                          pointerEvents: 'auto',
-                          marginLeft: '8px',
-                          cursor: 'pointer',
-                        }}
-                        onClick={(event) => handleDropdownClick(index, event)}
-                      >
-                        <img src={SHARED_SVGS.DownArrow} />
-                      </span>
-                    ),
-                    sx: { fontSize: 14, color: '#1F1F1F' },
-                  }}
-                  placeholder={`Enter {{${index + 1}}}`}
-                  variant="outlined"
-                  fullWidth
-                  sx={{
-                    minWidth: '100%',
-                    maxWidth: '100%',
-                    zIndex: 99999,
-                    fontSize: 14,
-                    borderRadius: '6px',
-                  }}
-                />
-
-                <Menu
-                  anchorEl={anchorEls[index]}
-                  open={Boolean(anchorEls[index])}
-                  onClose={() => handleDropdownClose(index)}
-                  transformOrigin={{
-                    vertical: 'top',
-                    horizontal: 'right',
-                  }}
-                  PaperProps={{
-                    style: {
-                      minWidth: '27.7%',
-                      maxWidth: '27.7%',
-                      fontSize: 13,
-                      height: 'auto',
-                      maxHeight: '378px',
-                      overflowY: 'auto',
-                      marginTop: 14,
-                      marginLeft: 32,
-                    },
-                  }}
-                >
-                  {Object.values(CampaignMessage)?.map(
-                    (option, optionIndex) => (
-                      <MenuItem
-                        key={optionIndex}
-                        onClick={() => handleMenuItemClick(index, option, item)}
-                      >
-                        {convertCamelCaseToRegularCase(option)}
-                      </MenuItem>
-                    )
-                  )}
-                </Menu>
-              </Box>
-            ) : (
-              <Select
-                key={item?.msgId || index} // Unique key for Select
-                labelId={`Enter {{${index + 1}}}`}
-                value={item?.value === 'custom_message' ? `` : item?.value}
-                onChange={(e) => {
-                  const updatedData = campaignData?.messages?.map((x) => {
-                    // Match by msgId for updates
-                    if (x?.msgId === item?.msgId) {
-                      return {
-                        ...x,
-                        id: e.target.value,
-                        value:
-                          e.target.value === CampaignMessage.CUSTOM_MESSAGE
-                            ? ''
-                            : e.target.value,
-                      };
-                    }
-                    return x;
-                  });
-
-                  setData(updatedData ?? []);
-                  onChange('messages', updatedData);
-                }}
-                input={
-                  <OutlinedInput
-                    label={`Enter {{${index + 1}}}`}
-                    sx={{ fontSize: 13, color: '#8C8C8C' }}
-                    placeholder={`Enter {{${index + 1}}}`}
-                  />
-                }
-                onOpen={() => handleOpen(index)}
-                onClose={() => handleClose(index)}
-                MenuProps={{
-                  PaperProps: {
-                    style: {
-                      minWidth: '27.7%',
-                      maxWidth: '27.7%',
-                      fontSize: 13,
-                      maxHeight: 378,
-                    },
-                  },
-                }}
-                IconComponent={(props) => (
-                  <span
-                    {...props}
-                    style={{
-                      cursor: 'pointer',
-                      marginRight: 7,
-                      ...(openStates[index] ? { marginTop: -8 } : {}),
-                    }}
-                  >
-                    <img src={SHARED_SVGS.DownArrow} alt="dropdown-icon" />
-                  </span>
-                )}
-                sx={{
-                  minWidth: '100%',
-                  maxWidth: '100%',
-                  zIndex: 99999,
-                  borderRadius: '6px',
-                  fontSize: 14,
-                }}
-              >
-                {Object.values(CampaignMessage)?.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {convertCamelCaseToRegularCase(option)}
-                  </MenuItem>
-                ))}
-              </Select>
+            return (
+              <CampaignTemplateDropDown
+                item={item}
+                index={index}
+                campaignData={campaignData}
+                onChange={onChange}
+                setData={setData}
+              />
             );
           })}
         </div>
+
         <div className="campaign-form-card">
           <GetString text="Campaign Type" fontStyle="semibold" />
           <div
@@ -457,39 +290,149 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               />
             </div>
           </div>
-          <div
-            className="campaign-form-radio-btn"
-            style={
-              campaignData.campaignType !== 'ENQUIRY'
-                ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
-                : {}
-            }
-          >
-            <Radio
-              checked={campaignData.campaignType === 'ENQUIRY'}
-              size="small"
-              value="ENQUIRY"
-              onChange={() => {
-                onChange('campaignType', 'ENQUIRY');
-              }}
-              style={{
-                padding: '0px',
-                color: `${
-                  campaignData.campaignType !== 'ENQUIRY'
-                    ? '#758195'
-                    : '#32A7E8'
-                }`,
-              }}
-            />
-            <div className="campaign-form-radio-text">
-              <GetString text="Book Enquiries" fontStyle="semibold" />
+
+          {campaignData?.productView === 'LIST' && (
+            <div
+              className="campaign-form-radio-btn"
+              style={
+                campaignData.campaignType !== 'ENQUIRY'
+                  ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
+                  : {}
+              }
+            >
+              <Radio
+                checked={campaignData.campaignType === 'ENQUIRY'}
+                size="small"
+                value="ENQUIRY"
+                onChange={() => {
+                  onChange('campaignType', 'ENQUIRY');
+                }}
+                style={{
+                  padding: '0px',
+                  color: `${
+                    campaignData.campaignType !== 'ENQUIRY'
+                      ? '#758195'
+                      : '#32A7E8'
+                  }`,
+                }}
+              />
+              <div className="campaign-form-radio-text">
+                <GetString text="Book Enquiries" fontStyle="semibold" />
+                <GetString
+                  text="Display products without prices for your buyers to enquire about prices"
+                  fontSize="14px"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {actionType === CampaignActionType.CAMPAIGN_EDIT && (
+          <div className="campaign-preview-card">
+            <div className="campaign-form-card-content">
               <GetString
-                text="Display products without prices for your buyers to enquire about prices"
+                text="Schedule Campaign"
                 fontSize="14px"
+                fontStyle="semibold"
+              />
+              <Switch
+                value={campaignData?.scheduleEnable}
+                backgroundColor={{ off: '#BFC0C2', on: '#3498db' }}
+                borderColor={{ off: '#BFC0C2', on: '#3498db' }}
+                size={30}
+                onChange={() => {
+                  onChange('scheduleEnable', !campaignData?.scheduleEnable);
+                }}
               />
             </div>
+            {campaignData?.scheduleEnable && (
+              <>
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.alignItemsCenter,
+                    ...globalStyles.mT8,
+                  }}
+                >
+                  <div style={{ ...globalStyles.mR16, width: '50%' }}>
+                    <ZoDatePicker
+                      label={'Start Date'}
+                      disablePast
+                      error={false}
+                      onChange={(val) => {
+                        onChange('startDate', val);
+                      }}
+                      value={campaignData?.startDate ?? ''}
+                      placeholder="Select"
+                      endAdornment={getImageIcon(
+                        SHARED_SVGS.CalendarIcon,
+                        '0px',
+                        '15px'
+                      )}
+                      inputFieldProps={{ padding: '8px 10px' }}
+                      dateFeildStyleProps={{ padding: '8px 10px' }}
+                    />
+                  </div>
+                  <div>
+                    <ZoTimePicker
+                      label="Start Time"
+                      placeholder="HH:MM AM/PM"
+                      value={campaignData?.startTime ?? ''}
+                      onChange={(newValue) => {
+                        onChange('startTime', newValue);
+                      }}
+                      endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                      error={false}
+                      inputFieldProps={{ padding: '8px 10px' }}
+                    />
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.alignItemsCenter,
+                    ...globalStyles.mT8,
+                  }}
+                >
+                  <div style={{ ...globalStyles.mR16, width: '50%' }}>
+                    <ZoDatePicker
+                      label={'End Date'}
+                      disablePast
+                      error={false}
+                      onChange={(val) => {
+                        onChange('endDate', val);
+                      }}
+                      value={campaignData?.endDate ?? ''}
+                      placeholder="Select"
+                      endAdornment={getImageIcon(
+                        SHARED_SVGS.CalendarIcon,
+                        '0px',
+                        '15px'
+                      )}
+                      inputFieldProps={{ padding: '8px 10px' }}
+                      dateFeildStyleProps={{ padding: '8px 10px' }}
+                    />
+                  </div>
+                  <div>
+                    <ZoTimePicker
+                      label="End Time"
+                      placeholder="HH:MM AM/PM"
+                      value={campaignData?.endTime ?? ''}
+                      onChange={(newValue) => {
+                        onChange('endTime', newValue);
+                      }}
+                      endAdornment={getImageIcon(SHARED_SVGS.TimeIcon, '0px')}
+                      error={false}
+                      inputFieldProps={{ padding: '8px 10px' }}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
           </div>
-        </div>
+        )}
+
         <div className="campaign-form-card">
           <div className="campaign-form-card-content">
             <GetString
@@ -510,36 +453,51 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           <GetString
             text="Integrate with your Facebook ads. Use this data to track and optimize ad performance seamlessly."
             fontSize="12px"
+            fontColor="#8C8C8C"
           />
 
           {campaignData?.whatsAddEnabled && (
             <div className="campaign-form-search-content">
-              <InputText
-                name={'Ad ID*'}
-                onBlur={() => {}}
-                title="Ad ID*"
-                placeholder="Enter"
-                inputFieldProps={{
-                  value: campaignData.AddId,
-                  onChange: (e) => onChange('AddId', e.target.value),
-                }}
-                containerStyles={{
+              <div
+                style={{
                   ...globalStyles.mT10,
                   ...globalStyles.mR16,
                   width: '48%',
                 }}
-              />
-              <InputText
-                name={'Post ID*'}
-                onBlur={() => {}}
-                title="Post ID*"
-                placeholder="Enter"
-                inputFieldProps={{
-                  value: campaignData.postId,
-                  onChange: (e) => onChange('postId', e.target.value),
-                }}
-                containerStyles={{ ...globalStyles.mT10, width: '48%' }}
-              />
+              >
+                <ZoInputText
+                  name="Ad ID"
+                  title="Ad ID"
+                  value={campaignData.campaignName}
+                  inputFieldProps={{
+                    name: 'Ad ID',
+                    value: campaignData.AddId,
+                    onChange: (e) => onChange('AddId', e.target.value),
+                    type: 'text',
+                  }}
+                  placeholder="Enter"
+                  required={true}
+                  onFocus={() => {}}
+                  onBlur={() => {}}
+                />
+              </div>
+              <div style={{ ...globalStyles.mT10, width: '48%' }}>
+                <ZoInputText
+                  name="PostID"
+                  title="PostID"
+                  value={campaignData.campaignName}
+                  inputFieldProps={{
+                    name: 'PostID',
+                    value: campaignData.postId,
+                    onChange: (e) => onChange('postId', e.target.value),
+                    type: 'text',
+                  }}
+                  placeholder="Enter"
+                  required={true}
+                  onFocus={() => {}}
+                  onBlur={() => {}}
+                />
+              </div>
             </div>
           )}
         </div>

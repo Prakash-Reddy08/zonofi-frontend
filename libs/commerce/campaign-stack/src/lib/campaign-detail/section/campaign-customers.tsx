@@ -15,9 +15,12 @@ import {
   CustomFilters,
   CustomTextInputItems,
   CustomListInputItems,
-  CustomFilterTypes,
 } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import {
+  StringInputItemOptions,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface CampaignCustomersProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -46,6 +49,8 @@ interface CampaignCustomersProps {
   filterTab: number;
   setFilterTab: React.Dispatch<React.SetStateAction<number>>;
   isRefreshing: boolean;
+  isDownloadLoading: boolean;
+  downloadCampaignCustomer: () => void;
 }
 
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
@@ -72,6 +77,8 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   filterTab,
   setFilterTab,
   isRefreshing,
+  isDownloadLoading,
+  downloadCampaignCustomer
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -118,15 +125,48 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
   ]);
+
+  const renderDownlodAction = () => {
+    return (
+      <button
+        className="download-button"
+        onClick={() => {
+          downloadCampaignCustomer()
+        }}
+        style={{
+          ...globalStyles.mR10,
+          ...globalStyles.mL2
+        }}
+      >
+        <CustomSvg
+          svg={SHARED_SVGS.DownloadComponent}
+          height={16}
+          width={16}
+          colors={{
+            fill: '#fff',
+          }}
+        />
+        <GetString
+          text={isDownloadLoading ? 'Please Wait...' : 'Download'}
+          fontStyle={'semibold'}
+          fontColor={'#FFFFFF'}
+          fontSize="14px"
+        />
+      </button>
+    );
+  };
+
   return (
     <div className="customer-products-list">
       <CustomHeader
         left={['heading']}
-        right={[
+        right={ [
           'search',
           'other',
-          //@ts-ignore
+           //@ts-ignore
           ...(isUserPermittedToEditCampaign ? ['add'] : []),
+          //@ts-ignore
+          'action',
           //@ts-ignore
           'break',
           //@ts-ignore
@@ -154,20 +194,26 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           borderColor: '#32A7E8',
           placeholderText: 'Search by firm, contact name',
         }}
+        actionJsxElement={renderDownlodAction()}
         extraJSXElements={[
           <CustomFilters
             listInputItems={listInputItems}
             textInputItems={textInputsItems}
-            filterTypes={
-              filterTab === 0
-                ? [CustomFilterTypes.LIST_INPUT]
-                : [CustomFilterTypes.SEARCH_INPUT]
-            }
             tabs={{
-              tabItems: [{ tabName: 'Status' }, { tabName: 'Others' }],
-              selectedTab: filterTab,
-              tabButtonStyle: {},
-              setSelectedTab: setFilterTab,
+              tabItems: [
+                {
+                  tabName: 'Status',
+                  tabIds: [ListInputItemOptions.messageStatus],
+                },
+                {
+                  tabName: 'Customer Segments',
+                  tabIds: [ListInputItemOptions.customerSegments],
+                },
+                {
+                  tabName: 'Others',
+                  tabIds: [StringInputItemOptions.customerCode],
+                },
+              ],
             }}
           />,
         ]}

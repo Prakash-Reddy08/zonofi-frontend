@@ -42,7 +42,7 @@ export const AddProductToOrderModal = forwardRef(
       type,
       cfaId,
     } = props;
-    const snapPoints = React.useMemo(() => ['100%'], []);
+    const snapPoints = React.useMemo(() => ['90%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
 
@@ -57,8 +57,8 @@ export const AddProductToOrderModal = forwardRef(
         index={0}
         hasBlur={true}
         topInset={statusBarHeight}
-        enablePanDownToClose={false}
-        activeOffsetY={[-300, 300]}
+        activeOffsetY={[-50, 50]}
+        onDismiss={onClose}
       >
         <View
           style={[

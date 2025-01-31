@@ -7,6 +7,7 @@ import './styles.scss';
 interface Tabs {
   tabName: string;
   tabIcon?: any;
+  tabInfo?: any;
 }
 export interface NewSwitchTabsProps {
   setSelectedTab: (id: number) => void;
@@ -66,13 +67,18 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
           }}
         >
           {tab?.tabIcon && !_.isEmpty(tab?.tabIcon) && (
-            <CustomSvg
-              svg={tab?.tabIcon}
-              colors={{
-                fill: selectedTab === index ? '#2C9AD9' : theme.text.primary,
-              }}
-              width={24}
-            />
+            <div className="switch-tab-button-icon-container">
+              <CustomSvg
+                svg={tab?.tabIcon}
+                colors={{
+                  fill: selectedTab === index ? '#2C9AD9' : theme.text.primary,
+                }}
+                width={24}
+              />
+              {tab.tabInfo && (
+                <span className="switch-tab-button-info">{tab.tabInfo}</span>
+              )}
+            </div>
           )}
           <div
             style={{

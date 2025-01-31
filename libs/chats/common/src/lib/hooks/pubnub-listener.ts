@@ -257,10 +257,8 @@ export const usePubnubListener = () => {
 
         if (type === 'channel') {
           const channelMetadata = (data as any)?.['custom'] as ChannelMetaData;
-          const channelObj: Partial<ChannelDetails> = formatChannelMetaData(
-            channelMetadata,
-            loggedInUserType === 'distributor'
-          );
+          const channelObj: Partial<ChannelDetails> =
+            formatChannelMetaData(channelMetadata);
 
           dispatch(
             upsertChannel({

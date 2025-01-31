@@ -4,13 +4,18 @@ declare global {
       getStockItems: ({ hostname, xmlReqData, workspaceId }) => Promise<any>;
       getCustomers: ({ hostname, xmlReqData, workspaceId }) => Promise<any>;
       getVouchers: ({ hostname, xmlReqData, workspaceId }) => Promise<any>;
+      getVoucherAlterIds: ({ hostname, xmlReqData }) => Promise<any>;
       getCompanies: ({ hostname, xmlReqData }) => Promise<any>;
+      getInvoices:({hostname, xmlReqData}) => Promise<any>;
+      getCustomerGroups:({hostname, xmlReqData}) => Promise<any>;
       selectFolder: () => Promise<any>;
       getLocalFiles: ({ folderPath }) => Promise<any>;
       moveLocalFiles: ({ folderPath }) => Promise<any>;
       getActiveCompanies: ({ hostname, xmlReqData }) => Promise<any>;
       getPreferences: () => Promise<any>;
       setPreferences: ({ preferences }) => Promise<any>;
+      setAlterId1: ({ workspaceId }) => Promise<any>;
+      setAlterId2: ({ workspaceId }) => Promise<any>;
     };
   }
 }

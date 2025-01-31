@@ -28,6 +28,7 @@ import {
   useGetLoggedInUserType,
   LoggedInUserType,
   getUserId,
+  getUserChannelGroups,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -62,8 +63,9 @@ const AppNavigator: React.FC = () => {
   const userPermissions = useAppSelector(getUserPermissions);
   const userId = useAppSelector(getUserId);
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
-  useUpdateNavigateMethodsInStore();
+  const channelGroups = useAppSelector(getUserChannelGroups);
 
+  useUpdateNavigateMethodsInStore();
   useEffect(() => {
     if (userId) pubnub.setUUID(userId);
   }, [userId]);
@@ -144,11 +146,11 @@ const AppNavigator: React.FC = () => {
     determineShouldSettingsHeaderBeRendered(location);
 
   if (location.pathname === '/') {
-    navigate(ALL_ROUTES.HOME_PAGE.path);
+    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
   }
 
   if (isLoggedInOnBehalf) {
-    navigate(ALL_ROUTES.HOME_PAGE.path);
+    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
   }
 
   useEffect(() => {
@@ -156,13 +158,11 @@ const AppNavigator: React.FC = () => {
       try {
         pubnub.setUUID(userId);
 
-        const channelGroup = `${userId}_CGD`;
         const inboundChannel = `${userId}_inbound_v1`;
 
         pubnub.subscribe({
           channels: [`${userId}_zonofi_alerts`, inboundChannel],
-          channelGroups: [channelGroup],
-          withPresence: true,
+          channelGroups: channelGroups,
         });
       } catch (e) {
         console.error(e);

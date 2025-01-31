@@ -1,0 +1,138 @@
+.product-footer {
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  background-color: white;
+  box-shadow: 0px -3px 4px 0px rgba(0, 0, 0, 0.25);
+  button {
+    flex: 1;
+    padding: 8px 0.4rem;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &.primary-button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background-color: black;
+      color: white;
+      border: 1px solid black;
+      font-weight: 600;
+      font-size: 16px;
+      font-family: 'Segoe-UI';
+    }
+
+    &.secondary-button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background-color: white;
+      color: black;
+      border: 1px solid rgba($color: #000000, $alpha: 1);
+      border-bottom: 2px solid rgba($color: #000000, $alpha: 1);
+      font-weight: 600;
+      font-size: 16px;
+      font-family: 'Segoe-UI';
+      &:focus {
+        background-color: black;
+        color: white;
+      }
+      .btn-text {
+        display: flex;
+        align-items: flex-start;
+        flex-direction: column;
+        &-small {
+          font-size: 10px;
+          font-weight: 400;
+        }
+        &-big {
+          font-size: 16px;
+          font-weight: 600;
+        }
+      }
+    }
+
+    &.quantity-input {
+      input {
+        border: none;
+        outline: none;
+        background: transparent;
+        width: 100%;
+        text-align: center;
+        -moz-appearance: textfield;
+      }
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 103, 255, 1);
+      border-bottom: 2px solid rgba(0, 103, 255, 1);
+      background-color: #e6f0ff;
+    }
+  }
+  .delete-product {
+    height: inherit;
+    display: flex;
+    align-items: center;
+  }
+}
+
+.quantity-input-loader {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  div {
+    padding: 0 !important;
+  }
+}
+// media query for product footer secondary button
+@media (max-width: 375px) {
+  .product-footer {
+    button {
+      &.secondary-button {
+        .btn-text {
+          &-small {
+            font-size: 8px;
+          }
+          &-big {
+            font-size: 14px;
+          }
+        }
+      }
+      &.primary-button {
+        font-size: 14px;
+      }
+    }
+  }
+}
+@media (max-width: 342px) {
+  .product-footer {
+    button {
+      &.secondary-button {
+        .btn-text {
+          &-big {
+            font-size: 12px;
+          }
+        }
+        img {
+          width: 20px;
+          height: 20px;
+        }
+      }
+      &.primary-button {
+        img {
+          width: 20px;
+          height: 20px;
+        }
+      }
+    }
+  }
+}

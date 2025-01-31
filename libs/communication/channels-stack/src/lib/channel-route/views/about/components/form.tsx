@@ -12,7 +12,7 @@ export type IChannelDetails = {
     addTo: 'new' | 'existing';
     name: string;
     color?: string;
-  };
+  } | null;
   description: string;
 };
 
@@ -22,6 +22,8 @@ interface FormProps {
   selectedFolder: IFolderOption;
   folderOptions: IFolderOption[];
   handleChangeFolder: (folder: IFolderOption) => void;
+  handleClearFolderSelection: () => void;
+
   handleFormDataChange: ({
     name,
     value,
@@ -29,7 +31,9 @@ interface FormProps {
     name: keyof IChannelDetails;
     value: string;
   }) => void;
-  onCreateFolder: (value: string) => void;
+  onCreateFolder: (value: string, folderId: string) => Promise<void>;
+  isCreatingFolder: boolean;
+  disableFolderOption: boolean;
 }
 export const Form: React.FC<FormProps> = ({
   name,
@@ -39,6 +43,9 @@ export const Form: React.FC<FormProps> = ({
   handleChangeFolder,
   onCreateFolder,
   handleFormDataChange,
+  isCreatingFolder,
+  handleClearFolderSelection,
+  disableFolderOption,
 }) => {
   return (
     <div className="form-main">
@@ -47,6 +54,7 @@ export const Form: React.FC<FormProps> = ({
           name="name"
           title="Channel Name"
           value={name}
+          required={true}
           inputFieldProps={{
             onChange: (e) => {
               handleFormDataChange({
@@ -55,27 +63,36 @@ export const Form: React.FC<FormProps> = ({
               });
             },
           }}
+          focusInput={true}
           onBlur={() => {}}
         />
         <CreatableFolderSelect
           options={folderOptions}
           selectedOption={selectedFolder}
           onOptionSelected={handleChangeFolder}
+          onClearSelection={handleClearFolderSelection}
           onCreateOption={onCreateFolder}
           placeholder="Select a folder"
           className="custom-folder-dropdown"
           label="Assign To Folder"
+          isCreatingFolder={isCreatingFolder}
+          disableFolderOption={disableFolderOption}
         />
       </div>
       <div className="form-textarea">
         <ZoInputTextArea
           title="Description"
-          value={description}
           onChange={(e) => {
             handleFormDataChange({
               name: 'description',
               value: e.target.value,
             });
+          }}
+          inputFieldProps={{
+            value: description,
+          }}
+          inputTextAreaStyle={{
+            height: '96px',
           }}
         />
       </div>

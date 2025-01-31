@@ -86,6 +86,7 @@ import {
   chatActionViewInvoiceConfig,
   zoeyPendingInvoiceConfig,
   principalPaymentsConfig,
+  sellerPaymentActionConfig,
   customerPaymentsConfig,
   cfaPaymentsConfig,
   zoeyOrderListConfig,
@@ -102,6 +103,7 @@ import {
   customerReportsConfig,
   cfaReportsConfig,
   cfaOrderReportConfig,
+  cfaCustomerOrderReportConfig,
   customerOrderReportConfig,
   schedulerConfig,
   orderDetailsReportConfig,
@@ -112,6 +114,7 @@ import {
   salesTeamCheckInReportConfig,
   paymentReportConfig,
   chatActionCreateOrderConfig,
+  PriceProductListConfig2,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
@@ -130,6 +133,7 @@ export const initialTableConfigState: TableConfig = {
   config: {
     priceListConfig: PriceListConfig,
     priceProductListConfig: PriceProductListConfig,
+    priceProductListConfig2: PriceProductListConfig2,
     cfaTrackPO: cfaTrackPOConfig,
     customerTrackPO: customerTrackPOConfig,
     principalOrders: principalOrderConfig,
@@ -227,6 +231,7 @@ export const initialTableConfigState: TableConfig = {
     chatActionViewPayment: chatActionViewPaymentConfig,
     zoeyPendingInvoice: zoeyPendingInvoiceConfig,
     principalPayments: principalPaymentsConfig,
+    principalSellerPayments: sellerPaymentActionConfig,
     customerPayments: customerPaymentsConfig,
     cfaPayments: cfaPaymentsConfig,
     zoeyOrderList: zoeyOrderListConfig,
@@ -238,6 +243,7 @@ export const initialTableConfigState: TableConfig = {
     customerReports: customerReportsConfig,
     customerOrderReport: customerOrderReportConfig,
     cfaOrderReport: cfaOrderReportConfig,
+    cfaCustomerOrderReport: cfaCustomerOrderReportConfig,
     scheduler: schedulerConfig,
     orderDetailsReport: orderDetailsReportConfig,
     customerPerformanceReport: CustomerPerformanceReportConfig,

@@ -1,5 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { ColorValue, ScrollView, TouchableOpacity, View } from 'react-native';
+import {
+  dispatch,
+  useAppSelector,
+  getHeaderSteps,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 import { ACTUAL_WIDTH } from '../constants';
 import { getFormattedName } from '../helpers';
@@ -24,15 +30,8 @@ interface HeaderWithStepsProps {
   onSearchClick?: (() => void) | false;
   onRemoveSearch?: (() => void) | false;
   onPlusIconPress?: (() => void) | false;
+  onCancelPress?: () => void;
 }
-
-const steps = [
-  { id: 1, label: 'Seller Account' },
-  { id: 2, label: 'Add Customers' },
-  { id: 3, label: 'Campaign' },
-  { id: 4, label: 'Add Products' },
-  { id: 5, label: 'Review' },
-];
 
 export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   headerText = '',
@@ -51,8 +50,10 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   onRemoveSearch,
   onSearchClick,
   onPlusIconPress,
+  onCancelPress,
 }) => {
   const scrollViewRef = useRef<ScrollView>(null);
+  const steps = useAppSelector(getHeaderSteps) ?? [];
 
   useEffect(() => {
     if (currentStep >= 4) {
@@ -63,10 +64,11 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   return (
     <View
       style={[
-        globalStyles.mT27,
+        globalStyles.mT28,
         {
           backgroundColor: colors['lightTheme'].white,
           elevation: 5,
+          zIndex: 99,
         },
       ]}
     >
@@ -74,7 +76,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH12,
-          globalStyles.mT12,
+          globalStyles.mT20,
         ]}
       >
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
@@ -178,6 +180,10 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
           ]}
           ICON_SIZE={16}
           autoFocus={autoFocus}
+          onPress={() => {
+            dispatch(updateSearchKey(''));
+            onCancelPress?.();
+          }}
         />
       )}
 

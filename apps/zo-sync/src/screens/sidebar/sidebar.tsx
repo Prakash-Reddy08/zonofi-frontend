@@ -6,6 +6,7 @@ import {
   dispatch,
   getSelectedErpType,
   getUserData,
+  getWorkspace,
   logOut,
   useAppSelector,
 } from '@zonofi/sync-store';
@@ -17,6 +18,7 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   const navigate = useNavigate();
   const userData = useAppSelector(getUserData);
+   const spaceName = useAppSelector(getWorkspace)?.spaceName;
   const location = useLocation();
   const erpSystemCode = useAppSelector(getSelectedErpType);
 
@@ -87,7 +89,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 : 'U'}
             </div>
           </div>
-          <h3 className="name">{userData.firstName || userData.lastName}</h3>
+          <h3 className="name">{spaceName || userData.firstName}</h3>
           <p className="email">{userData.email}</p>
           <p className="mobile">{userData.mobile?.replace(/^0/, '+')}</p>
         </div>
@@ -108,7 +110,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 </a>
               </li>
             )}
-
+  
             <li
               className={`sync ${
                 isActive('/home?screen=syncHistory') ? 'active' : ''
@@ -122,19 +124,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Sync History
               </a>
             </li>
-            <li
-              className={`products ${
-                isActive('/home?screen=products') ? 'active' : ''
-              }`}
-            >
-              <a
-                onClick={() =>
-                  handleNavigation('products', '/home?screen=products')
-                }
-              >
-                Products
-              </a>
-            </li>
+  
+            {/* Reordered list items */}
             <li
               className={`customers ${
                 isActive('/home?screen=customers') ? 'active' : ''
@@ -148,19 +139,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Customers
               </a>
             </li>
+  
             <li
-              className={`ledgers ${
-                isActive('/home?screen=ledgers') ? 'active' : ''
+              className={`products ${
+                isActive('/home?screen=products') ? 'active' : ''
               }`}
             >
               <a
                 onClick={() =>
-                  handleNavigation('ledgers', '/home?screen=ledgers')
+                  handleNavigation('products', '/home?screen=products')
                 }
               >
-                Ledgers
+                Products
               </a>
             </li>
+  
             <li
               className={`invoices ${
                 isActive('/home?screen=invoices') ? 'active' : ''
@@ -174,19 +167,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Invoices
               </a>
             </li>
-            {/* <li
-              className={`vouchers ${
-                isActive('/home?screen=vouchers') ? 'active' : ''
+  
+            <li
+              className={`ledgers ${
+                isActive('/home?screen=ledgers') ? 'active' : ''
               }`}
             >
               <a
                 onClick={() =>
-                  handleNavigation('vouchers', '/home?screen=vouchers')
+                  handleNavigation('ledgers', '/home?screen=ledgers')
                 }
               >
-                Vouchers
+                Ledgers
               </a>
-            </li> */}
+            </li>
           </ul>
         </div>
         <div className="sidebar_last_sec">
@@ -216,4 +210,5 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
       </div>
     </div>
   );
+  
 };

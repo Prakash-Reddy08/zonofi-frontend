@@ -15,6 +15,12 @@ export enum ModifiedQtyInput {
 
 export type DiscountType = 'percent' | 'direct';
 
+export interface OrderDiscount {
+  orderId: number;
+  discount: number;
+  discountType: DiscountType;
+}
+
 interface Divisions {
   divisionId: string;
   divisionName: string;
@@ -42,6 +48,7 @@ export interface CreateOrderResponse {
   totalQuantity: number;
   fullFillmentLocationId?: string;
   discount?: number;
+  orderDiscount?: OrderDiscount;
   tax?: number;
   subTotalWithTaxAmount: number;
   taxAmount: number;
@@ -260,6 +267,7 @@ export interface ProductVariant {
   PTR: number;
   cfas: Cfa[];
   assets: Asset[];
+  productVariantId?: number;
 }
 
 export interface ProductDetails {
@@ -820,6 +828,7 @@ export interface PoListOrderRequest {
   includeOrderInvoices?: boolean;
   includeSummary?: boolean;
   searchKey?: string;
+  importSource?: string;
   orderState?: string[];
   filterParams?:
     | {
@@ -1143,6 +1152,7 @@ export interface POLineData {
   orderId: number;
   product?: PoProduct;
   promotionId: number;
+  promotions?: { id: string; name: string }[];
   headDivisionId?: string;
   headDivisionName?: string;
   refOrderNumber: string;
@@ -1155,6 +1165,7 @@ export interface POLineData {
   errorMessage?: string;
   poFileId?: string;
   assetUrl?: string;
+  assetUrls?: { redirectUrl: string; filename: string }[];
 }
 
 export interface PoProduct {
@@ -1200,6 +1211,7 @@ export interface CheckoutOrder {
   importSource?: OrderImportSourceEnum;
   inviteId?: string;
   orderLine: OrderLine[];
+  orderId: string;
 }
 export interface cartSummary {
   totalFreeQuantity: number;
@@ -1247,6 +1259,7 @@ export interface POLines {
     MOQ?: number;
     packSize?: number;
     productVariantId?: number;
+    assetUrl?: string;
   };
   unitPriceWithTaxChangeSinceAdded?: number;
   totalLi?: number;
@@ -1694,6 +1707,7 @@ export interface UpdateOrderRequest {
     discount?: number;
     discountType?: DiscountType;
   };
+  isDispatchPOFile?: boolean;
 }
 
 export interface UpdatedLine {
@@ -2113,6 +2127,86 @@ export interface ComOrderData {
   tags?: { id: number; name: string }[];
   userType?: OrderedUserType;
 }
+
+export interface OrderDataLine {
+  sequence: string | number;
+  orderId: number;
+  orderLineId?: number;
+  poFileLineId?: string;
+  skuCode: string;
+  title: string;
+  moq: number;
+  quantity: number;
+  price: number;
+  newPrice: number;
+  total: number;
+  newQty: number;
+  productVariantId: number;
+  deleted: boolean;
+  isEdited: boolean;
+  uploadedProductName?: string;
+  uploadedQty?: number;
+  uploadedQuantity?: number;
+  packSize?: number;
+  promotionNames: Array<string>;
+  discountedPrice: number;
+  discountedTotal: number;
+  promotionIds: number[];
+  discountType?: DiscountType;
+  discount?: number;
+  tax?: number;
+  taxCategory?: string;
+  moqError?: boolean;
+  productImage?: string;
+  isLoading?: boolean;
+}
+
+export interface LineInOrder {
+  quantity: number;
+  productVariantId: number;
+  orderId: number;
+  poFileId?: string;
+  orderLineId?: number;
+}
+
+export interface POLineData {
+  id: string;
+  divisionName: string;
+  creditLimit?: number;
+  proratedLinePrice: string;
+  proratedLinePriceWithTax: string;
+  status: string;
+  orderLineId: number;
+  productVariantId: number;
+  linePrice: string;
+  linePriceWithTax: string;
+  discountedLinePrice: string;
+  discountedLinePriceWithTax: string;
+  unitPrice: number;
+  CFA: string;
+  quantity: number;
+  divisionId: string;
+  orderId: number;
+  product?: PoProduct;
+  promotionId: number;
+  headDivisionId?: string;
+  headDivisionName?: string;
+  refOrderNumber: string;
+  CFAId: string;
+  modeOfOrder: string;
+  schemeType: string;
+  discountedUnitPrice: number;
+  uploadedQty?: number;
+  taxCategory?: string;
+  errorMessage?: string;
+  poFileId?: string;
+
+  lineDiscount: LineDiscount;
+  promotions?: { id: string; name: string }[];
+  assetUrl?: string;
+  freeQuantity: number;
+  promotionName: string;
+}
 export interface ComOrderDataLine {
   sequence: string | number;
   orderId?: number;
@@ -2143,6 +2237,7 @@ export interface ComOrderDataLine {
   lineTax?: string;
   linePrice?: string;
   selected?: boolean;
+  assetUrl?: string;
 }
 
 export interface TagListRes {
@@ -2216,3 +2311,19 @@ export interface CancelOrderRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
 }
+
+export interface GetCartRequest {
+  workspaceId: string;
+  params: {
+    sellerWorkspaceId: string;
+    customerId: string;
+    includeActiveOrders?: boolean;
+    includeInvoice?: boolean;
+    includeInvoiceLines?: boolean;
+    includeOrderInvoices?: boolean;
+    includeSummary?: boolean;
+    importSource?: 'manual' | 'upload' | 'whatsapp';
+  };
+}
+
+export interface SelectedLine extends OrderDataLine, LineInOrder {}

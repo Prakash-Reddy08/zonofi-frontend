@@ -1,71 +1,53 @@
+import { useFocusEffect } from '@react-navigation/native';
 import {
-  clearAppliedFilter,
+  ListFilterKeys,
+  MobileSiftScreen,
   dispatch,
+  getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
   updateSelectedTransactionType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
-  AppliedFilters,
-  DateRangeButton,
+  DEFAULT_DATE_RANGE_MAP,
+  FilterSelectionItemOptions,
   LedgerScreenModalGroup,
   LedgerSummary,
   LedgerView,
   MoreOptionTootlip,
+  QuickLinksStackNavProps,
   SVGS,
   ScreenHeaderModalGroupRefObject,
+  SearchFilterHeader,
   Strings,
   Text,
   TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import moment from 'moment';
-import React, { useCallback, useState } from 'react';
-import { SafeAreaView, ScrollView, View } from 'react-native';
-import { DatePickerModal } from 'react-native-paper-dates';
-import { QuickLinksStackNavProps } from '@zonofi/zono-app';
-import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { SafeAreaView, View } from 'react-native';
 
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
 > = ({ navigation }) => {
   const ref = React.useRef<ScreenHeaderModalGroupRefObject>(null);
-
   const showSearchModal = () => ref?.current?.showSearchModal();
   const showFilter = () => ref?.current?.showFilterModal();
+  const showAppliedFilterModal = (filter: FilterSelectionItemOptions) =>
+    ref?.current?.showAppliedFilterModal(filter);
   const showDownloadModal = () => ref?.current?.showDownloadModal();
 
   const [menuOptions, setMenuOptions] = useState(false);
-
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-
-  const [transactionsRange, setTransactionRange] = useState('Last 1 Month');
-
-  const [dateRange, setDateRange] = useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
-  const [openDateRange, setOpenDateRange] = useState(false);
-
-  const onDismiss = React.useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onConfirm = React.useCallback(
-    ({ startDate, endDate }) => {
-      setOpenDateRange(false);
-      setDateRange({ startDate: startDate, endDate: endDate });
-      setTransactionRange(
-        `${moment(startDate).format('D MMM')} - ${moment(endDate).format(
-          'D MMM'
-        )}`
-      );
-    },
-    [setOpenDateRange, setDateRange]
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
+  );
+  const dateRange = useMemo(
+    () =>
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.LEDGER],
+    [appliedFilters?.dateRange]
   );
   const moreOptionActionItems = [
     {
@@ -81,8 +63,7 @@ export const LedgerScreen: React.FC<
   useFocusEffect(
     useCallback(() => {
       return () => {
-        dispatch(clearAppliedFilter());
-        dispatch(updateSelectedTransactionType({ key: 'All', value: '' }));
+        dispatch(updateSelectedTransactionType({ id: '', value: 'All' }));
       };
     }, [])
   );
@@ -98,39 +79,15 @@ export const LedgerScreen: React.FC<
       <TopHeader
         headerText={Strings.LEDGER}
         onGoBack={() => {
-          navigation?.canGoBack && navigation?.goBack();
+          navigation?.canGoBack() && navigation?.goBack();
         }}
         subHeaderText={selectedPrincipalAccount?.spaceName}
         onMenuOptionClick={() => setMenuOptions(!menuOptions)}
         onFilterClick={showFilter}
         onSearchClick={showSearchModal}
       />
-      <View style={{ height: 'auto' }}>
-        <ScrollView
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[globalStyles.flexRow]}
-        >
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.mH16,
-              globalStyles.mT16,
-              globalStyles.mB8,
-            ]}
-          >
-            <DateRangeButton
-              onPress={() => {
-                setOpenDateRange(true);
-              }}
-              dateRange={dateRange}
-            />
-            <AppliedFilters openFilters={showFilter} />
-          </View>
-        </ScrollView>
-      </View>
       <View style={[globalStyles.mV2]}>
-        <LedgerSummary dateRange={dateRange} />
+        <LedgerSummary />
       </View>
       <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
         <Text
@@ -142,18 +99,14 @@ export const LedgerScreen: React.FC<
           {Strings.Transactions}
         </Text>
       </View>
-      <LedgerView dateRange={dateRange} containerStyle={globalStyles.pH12} />
-      <LedgerScreenModalGroup ref={ref} dateRange={dateRange} />
-      <DatePickerModal
-        locale="en"
-        mode="range"
-        visible={openDateRange}
-        onDismiss={onDismiss}
-        startDate={moment(dateRange.startDate).toDate()}
-        endDate={moment(dateRange.endDate).toDate()}
-        onConfirm={onConfirm}
-        saveLabel="apply"
+      <SearchFilterHeader
+        openFilters={showAppliedFilterModal}
+        screen={MobileSiftScreen.LEDGER}
+        chipfilterKey={ListFilterKeys.LedgerTransaction}
       />
+      <LedgerView containerStyle={globalStyles.pH12} dateRange={dateRange} />
+      <LedgerScreenModalGroup ref={ref} />
+
       <MoreOptionTootlip
         showToolTip={menuOptions}
         onClose={() => {

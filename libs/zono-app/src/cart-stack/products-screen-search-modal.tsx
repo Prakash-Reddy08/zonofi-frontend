@@ -3,6 +3,7 @@ import {
   RecentSearchTypes,
   dispatch,
   getTabsCurrentIndex,
+  updateImageSearchKey,
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -14,10 +15,11 @@ import { Strings, ZONOAPPROUTES } from '../constants';
 import { ProductsScreenSearchView } from './products-screen-search-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SchemesScreenSearchView } from './schemes-screen-search-view';
+import { useNavigation, useRoute } from '@react-navigation/native';
 
 interface ProductsScreenSearchFilterModalProps {
-  navigation: any;
-  route?: any;
+  screen?: string;
+  isShowInitialData?: boolean;
 }
 
 export const ProductsScreenSearchFilterModal = forwardRef(
@@ -25,9 +27,10 @@ export const ProductsScreenSearchFilterModal = forwardRef(
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const { navigation, route } = props;
+    const { screen, isShowInitialData = true } = props;
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-
+    const navigation = useNavigation();
+    const route = useRoute();
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
 
     const onClose = () => {
@@ -54,6 +57,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
           <AnimatedSearchBar
             onPress={() => {
               dispatch(updateSearchKey(''));
+              dispatch(updateImageSearchKey({ path: '', type: '' }));
               onClose();
             }}
             recentSearchType={
@@ -62,6 +66,9 @@ export const ProductsScreenSearchFilterModal = forwardRef(
                 : RecentSearchTypes.PRODUCTS
             }
             placeholder={Strings.SEARCH_BY_SKU_OR_PRODUCT}
+            hideCancel={true}
+            showBackIcon={true}
+            showImageSearch={true}
           />
         </View>
 
@@ -75,6 +82,8 @@ export const ProductsScreenSearchFilterModal = forwardRef(
             navigation={navigation}
             route={route}
             closeSearch={onClose}
+            screen={screen}
+            isShowInitialData={isShowInitialData}
           />
         )}
       </BottomSheetModalWrapper>

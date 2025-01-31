@@ -5,3 +5,4 @@ export * from './message-input';
 export * from './message-template';
 export * from './avatar';
 export * from './helpers';
+export * from './connected-accounts-display/connected-accounts-display';

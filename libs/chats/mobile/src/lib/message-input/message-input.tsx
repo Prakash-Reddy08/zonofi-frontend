@@ -1,23 +1,24 @@
-import React, { useState } from 'react';
 import {
   ChatSVGS,
   MessageInputProps,
   chatStyles,
   useMessageInputCore,
 } from '@zonofi/chats-common';
+import { theme } from '@zonofi/common';
+import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Animated, { Layout } from 'react-native-reanimated';
+import { ChatActionsButton, ChatActionsMenu } from '../chat-actions-menu';
+import { conversationStyles } from '../styles';
+import { FilePreview } from './file-preview';
 import { ReplyTo } from './reply-to';
 import { messageInputStyles } from './styles';
-import { conversationStyles } from '../styles';
-import { ChatActionsButton, ChatActionsMenu } from '../chat-actions-menu';
-import { theme } from '@zonofi/common';
-import { FilePreview } from './file-preview';
-import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
 
 export const MessageInput: React.FC<MessageInputProps> = ({
   hidden,
@@ -40,7 +41,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   const [showActionsMenu, setShowActionsMenu] = useState(false);
 
   return hidden ? null : (
-    <View
+    <Animated.View
+      layout={Layout}
       style={[
         messageInputStyles.container,
         { backgroundColor: theme.chat.input.container },
@@ -107,6 +109,6 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           handleFileChange={handleFileChange}
         />
       )}
-    </View>
+    </Animated.View>
   );
 };

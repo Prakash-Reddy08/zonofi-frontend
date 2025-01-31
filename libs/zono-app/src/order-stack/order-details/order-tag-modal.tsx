@@ -335,9 +335,7 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
               recentSearchType={RecentSearchTypes.TAGS}
             />
           </View>
-          {isTagsEmpty ? (
-            <EmptyTagView canTagsEdit={false} />
-          ) : isSearchNotFound ? (
+          {isTagsEmpty || isSearchNotFound ? (
             <EmptyTagView
               canTagsEdit={canTagsEdit}
               onPress={() => onCreateNewTag(searchKey)}
@@ -411,7 +409,7 @@ const EmptyTagView: React.FC<EmptyTagViewProps> = ({
       >
         {Strings.No_TAG_RESULT_MATCH}
       </Text>
-      {canTagsEdit && (
+      {canTagsEdit && !!value && (
         <TouchableOpacity
           onPress={onPress}
           style={[

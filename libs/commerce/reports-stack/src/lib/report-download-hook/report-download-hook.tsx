@@ -49,6 +49,7 @@ const reportTypeToSiftScreenMap: Record<string, SiftScreenEnum> = {
   [ReportType.INVOICE_REPORT]: SiftScreenEnum.INVOICE_REPORTS,
   [ReportType.PAYMENT_REPORT]: SiftScreenEnum.PAYMENTS_REPORT,
   [ReportType.CFA_ORDER_REPORT]: SiftScreenEnum.SUPPLY_TRACKER,
+  [ReportType.ORDER_LINE_REPORT]: SiftScreenEnum.ORDER_LINE_SCREEN,
 };
 
 export function useReportDownloadHook({
@@ -151,9 +152,9 @@ export function useReportDownloadHook({
 
   useEffect(() => {
     if (downloadCfaReportsResponse?.status === 'fulfilled') {
-      downlaodCsv(
+      downloadXLSX(
         downloadCfaReportsResponse?.data,
-        `${loggedInUserType === 'principal' ? 'cfa' : 'customer'}_sales_order`
+        `order_Items_report`
       );
     }
   }, [downloadCfaReportsResponse]);
@@ -257,8 +258,6 @@ export function useReportDownloadHook({
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId,
       format: 'xlsx',
-      pageNo: pageNo || 1,
-      pageSize: pageSize || 20,
     };
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
@@ -267,24 +266,21 @@ export function useReportDownloadHook({
         supplyTrackerReportDownload({
           body: {
             ...commomParams,
-            pageNumber: pageNo || 1,
             isSeller: false,
             cfaIds: cfaIds,
             slot: supplyTrackerTags,
           },
         });
         break;
-      case ReportType.CUSTOMER_ORDER_REPORT:
+      case ReportType.ORDER_LINE_REPORT:
         downloadCfaReports({
           ...commomParams,
-          ...(loggedInUserType === 'principal'
-            ? {
-                cfaIds: getSelectedIds(ListInputItemOptions.cfaReports) ?? [],
-              }
-            : {
-                inviteIds:
-                  getSelectedIds(ListInputItemOptions.cfaCustomers) ?? [],
-              }),
+          ...{
+            filters: {
+              cfaIds: appliedSiftFilters?.cfa ?? [],
+              inviteIds: appliedSiftFilters?.customer ?? [],
+            },
+          },
         });
         break;
       case ReportType.ORDER_REPORT:

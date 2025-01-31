@@ -1,17 +1,19 @@
 import React from 'react';
-import { CustomerData } from '@zonofi/seller-rtk-store';
+import { AssignRouterCustomer, CustomerData } from '@zonofi/seller-rtk-store';
 import { useRemoveSegmentsAndRoutes } from '../hooks/useRemoveSegmentsAndRoutes';
 import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routes';
 import { SearchSegment } from '../components/search-segments/search-segments';
 import { Channel } from '../components/channel/channel';
 
 interface RemoveSegmentsAndRoutesProps {
-  selectedCustomers: CustomerData[];
+  selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
+  type: 'assign' | 'remove';
+  onClose: () => void;
 }
 export const RemoveSegmentsAndRoutes: React.FC<
   RemoveSegmentsAndRoutesProps
-> = ({ selectedCustomers, refreshCustomerScreen }) => {
+> = ({ selectedCustomers, refreshCustomerScreen, onClose, type }) => {
   const {
     clearAllSelected,
     selectedTab,
@@ -30,15 +32,16 @@ export const RemoveSegmentsAndRoutes: React.FC<
   return (
     <SegmentsAndRoutes
       tabs={tabs}
-      selectedSegments={
-        selectedCustomerSegmentChannels.length + selectedRouteChannels.length
-      }
+      selectedRoutes={selectedRouteChannels?.length}
+      selectedCustomerSegments={selectedCustomerSegmentChannels?.length}
       selectedTab={selectedTab}
       setSelectedTab={setSelectedTab}
       onClearSelection={clearAllSelected}
       primaryBtnAction={removeCustomersFromChannel}
       isLoading={isRemovingCustomers}
       actionScreen="Remove"
+      onClose={onClose}
+      type={type}
     >
       <SearchSegment
         onChange={onSearch}

@@ -177,6 +177,7 @@ import { ReactComponent as PriceListIcon } from './svgs/price_list_icon.svg';
 import { ReactComponent as CheckinTabIcon } from './svgs/Checkins.svg';
 import { ReactComponent as SupplyTrackerTabIcon } from './svgs/SupplyTracker.svg';
 import { ReactComponent as SalesTeamActivityTabIcon } from './svgs/SalesTeamActivity.svg';
+import { ReactComponent as OrderItem } from './svgs/order_item.svg';
 
 import ReportIcon1 from './pngs/report-icon-1.png';
 import ReportIcon2 from './pngs/report-icon-2.png';
@@ -202,7 +203,9 @@ import ZoAiReportIcon4 from './svgs/zoai-report-icon-4.svg';
 import { ReactComponent as ERPConfigTabIcon1 } from './svgs/erp-config-tab.svg';
 import { ReactComponent as ERPConfigTabIcon2 } from './svgs/erp-column-mapping-tab.svg';
 import { ReactComponent as ERPConfigTabIcon3 } from './svgs/erp-download-tab.svg';
-
+import DiscountOfferSVG from './svgs/discount_offer.svg';
+import FreeOfferSVG from './svgs/free_offer.svg';
+import EnterIcon from './svgs/enter_mac_key.svg';
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -402,9 +405,13 @@ export const SVGS = {
   CheckinTabIcon,
   SupplyTrackerTabIcon,
   SalesTeamActivityTabIcon,
+  OrderItem,
   InputInfo,
   InputPlaceHolder,
   ERPConfigTabIcon1,
   ERPConfigTabIcon2,
   ERPConfigTabIcon3,
+  DiscountOfferSVG,
+  FreeOfferSVG,
+  EnterIcon,
 };

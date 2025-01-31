@@ -2,6 +2,7 @@ import React from 'react';
 import { View, ViewStyle } from 'react-native';
 import { SVGS } from '../../assets';
 import { Text } from '../../common';
+import { MediaFile } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
@@ -13,7 +14,7 @@ import {
 
 interface CampaignInfoCardProps {
   isLoading: boolean;
-  mediafile: any;
+  mediafile: MediaFile | null;
   campaignData: {
     campaignName: string;
     description: string;

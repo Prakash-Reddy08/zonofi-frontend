@@ -106,5 +106,6 @@ export const useCreateIssueThread = (
     issueFromCustomerThread,
     issueByTeam,
     isIssueLoading: response.isLoading,
+    isIssueError: response.isError,
   };
 };

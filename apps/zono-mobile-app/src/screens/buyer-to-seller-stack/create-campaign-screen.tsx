@@ -39,7 +39,7 @@ const imagePickerConfig = {
 export const CreateCampaignScreen: React.FC<
   BuyerToSellerStackNavProps<'CreateCampaignScreen'>
 > = ({ navigation, route }) => {
-  const { isNewCampaign } = route?.params;
+  const { isNewCampaign } = route?.params ?? {};
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
   const workspaceId = useAppSelector(getWorkspaceId) || '';
@@ -52,7 +52,7 @@ export const CreateCampaignScreen: React.FC<
 
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
-  const { createCampaign, isLoading } = useNewCreateCampaignApi();
+  const { createCampaignViaTemplate, isLoading } = useNewCreateCampaignApi();
 
   const [mediafile, setMediafile] = useState<MediaFile | null>(null);
   const [inputs, setInputs] = useState({
@@ -75,8 +75,13 @@ export const CreateCampaignScreen: React.FC<
   }, [getCampaignData]);
 
   const handleGoBack = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
+    if (isNewCampaign) {
+      navigation.canGoBack() && navigation.goBack();
+    } else {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+        screen: ZONOAPPROUTES.SELECT_PRODUCT_SCREEN,
+      });
     }
   };
 
@@ -143,42 +148,42 @@ export const CreateCampaignScreen: React.FC<
   };
 
   const onCreateAndSendCampaign = () => {
-    const productIds = productForCampaign?.map(
-      (product) => product.productVariantId
-    );
-    const customerIds = fetchCustomersResponse?.data?.customers?.map(
-      (customer) => customer.id
-    );
+    // const productIds = productForCampaign?.map(
+    //   (product) => product.productVariantId
+    // );
+    // const customerIds = fetchCustomersResponse?.data?.customers?.map(
+    //   (customer) => customer.id
+    // );
 
-    createCampaign(
-      {
-        mediafile: mediafile,
-        inputs: inputs,
-        campaignType: 'order',
-        productIds: productIds as number[],
-        customerIds: customerIds as string[],
-        sendNow: sendNow,
-        imagePreview: imagePreview,
-      },
-      (response) => {
-        if (!isEmpty(response)) {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STATUS_SCREEN, {
-            id: response?.id,
-          });
-        }
-      },
-      (error) => {
-        dispatch(
-          showToast({
-            type: ErrorVariants.DANGER,
-            message: Strings.SOMETHING_WENT_WRONG,
-            canDisplay: true,
-            responseStatus: 'error',
-          })
-        );
-      }
-    );
+    // createCampaignViaTemplate(
+    //   {
+    //     mediafile: mediafile,
+    //     inputs: inputs,
+    //     campaignType: 'order',
+    //     productIds: productIds as number[],
+    //     customerIds: customerIds as string[],
+    //     sendNow: sendNow,
+    //     imagePreview: imagePreview,
+    //   },
+    //   (response) => {
+    //     if (!isEmpty(response)) {
+    //       //@ts-ignore
+    //       navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STATUS_SCREEN, {
+    //         id: response?.id,
+    //       });
+    //     }
+    //   },
+    //   (error) => {
+    //     dispatch(
+    //       showToast({
+    //         type: ErrorVariants.DANGER,
+    //         message: Strings.SOMETHING_WENT_WRONG,
+    //         canDisplay: true,
+    //         responseStatus: 'error',
+    //       })
+    //     );
+    //   }
+    // );
   };
 
   const haveRequiredData =

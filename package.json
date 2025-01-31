@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.81",
+  "version": "0.0.86",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -137,7 +137,11 @@
     "start-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zo-sync-electron --configuration=development",
     "build-zo-sync-electron:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zo-sync-electron --configuration=development",
     "make-zo-sync-executable": "npx nx make zo-sync-electron",
-    "make-zo-sync-executable:win": "npx nx make zo-sync-electron --platform=windows --arch=x64"
+    "make-zo-sync-executable:win": "npx nx make zo-sync-electron --platform=windows --arch=x64",
+    "start-zo-sync-ui:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve zo-sync --configuration=development",
+    "build-zo-sync-ui:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build zo-sync --configuration=development",
+    "start-zo-sync-electron:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve zo-sync-electron --configuration=development",
+    "build-zo-sync-electron:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build zo-sync-electron --configuration=development"
   },
   "private": true,
   "dependencies": {
@@ -178,7 +182,7 @@
     "@reduxjs/toolkit": "1.9.3",
     "@rneui/base": "^4.0.0-rc.8",
     "@rneui/themed": "^4.0.0-rc.8",
-    "@shopify/flash-list": "^1.6.3",
+    "@shopify/flash-list": "^1.7.2",
     "@shopify/react-native-skia": "^0.1.170",
     "@swc/helpers": "~0.5.2",
     "@tanstack/react-table": "^8.9.2",
@@ -187,6 +191,7 @@
     "@types/pubnub": "^7.2.0",
     "@types/react-date-range": "^1.4.4",
     "@types/react-native-vector-icons": "^6.4.12",
+    "auto-launch": "^5.0.6",
     "axios": "^0.27.2",
     "babel-plugin-import": "^1.13.8",
     "buffer": "6.0.3",
@@ -221,6 +226,7 @@
     "moment-timezone": "^0.5.38",
     "mui-nested-menu": "^3.2.2",
     "newrelic-react-native-agent": "^1.4.4",
+    "node-cron": "^3.0.3",
     "npm-check-updates": "^16.3.16",
     "nx": "17.1.3",
     "prop-types": "^15.8.1",
@@ -237,6 +243,7 @@
     "react-date-range": "^1.4.0",
     "react-dom": "^18.3.0",
     "react-helmet": "^6.1.0",
+    "react-icons": "^5.4.0",
     "react-iframe-comm": "^1.2.2",
     "react-image-file-resizer": "^0.4.8",
     "react-joyride": "^2.5.4",
@@ -254,14 +261,13 @@
     "react-native-blob-util": "^0.19.9",
     "react-native-color-matrix-image-filters": "^7.0.1",
     "react-native-communications": "2.2.1",
-    "react-native-config": "1.5.0",
     "react-native-confirmation-code-field": "^7.3.1",
     "react-native-contacts": "^8.0.4",
     "react-native-countdown-circle-timer": "^3.0.9",
     "react-native-countdown-component": "^2.7.1",
     "react-native-device-info": "^10.12.0",
     "react-native-document-picker": "^9.3.0",
-    "react-native-easy-icon": "^1.0.10",
+    "react-native-easy-icon": "1.0.10",
     "react-native-exit-app": "^2.0.0",
     "react-native-extended-stylesheet": "^0.12.0",
     "react-native-fast-image": "^8.6.3",
@@ -335,6 +341,7 @@
     "xlsx": "^0.18.5",
     "xml2js": "^0.6.2",
     "yarn": "^1.22.19",
+    "yet-another-react-lightbox": "^3.21.7",
     "zod": "^3.23.8"
   },
   "devDependencies": {
@@ -463,5 +470,6 @@
     "react-native-gesture-handler": "2.9.0",
     "@types/react": "18.3.0",
     "@types/react-dom": "18.3.0"
-  }
+  },
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
 }

@@ -48,6 +48,7 @@ const Textarea = styled(BaseTextareaAutosize)(
     background: #fff;
     border-radius: 6px;
     border: 1px solid #D9D9D9;
+    resize: vertical;
         
      &::placeholder {
       color: #BFC0C2;

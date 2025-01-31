@@ -21,13 +21,17 @@ import {
 } from '@zonofi/common';
 import { isPlainObject, isUndefined, startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
-import { isOwnMessage } from '../functions';
+import {
+  getCampaignStatus,
+  getMessageActionsData,
+  isOwnMessage,
+} from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect } from 'react';
 import { useSetMessageStatus } from './set-message-status';
-import { BannerTypeKeys, TemplateKeys, ThreadInfo } from '../types';
+import { TemplateKeys, ThreadInfo } from '../types';
 
 const getMessageVariant = (
   uuid: string,
@@ -76,44 +80,29 @@ interface TextActionButtons {
   color: 'default' | 'green';
 }
 
-const getBannerInfo = (
-  type: TemplateKeys,
-  actions: Record<string, string>
-): { type: BannerTypeKeys; timetoken: string } | null => {
-  for (const action in actions) {
-    const timetoken = actions[action];
-    switch (type) {
-      case 'campaign':
-        if (action === 'EX_MESSAGE_SEEN') {
-          return {
-            type: 'impression',
-            timetoken: timetoken,
-          };
-        }
-        return null;
-      default:
-        return null;
-    }
-  }
-  return null;
-};
+export enum OrderSubTag {
+  CREATE_ORDER = 'create_order',
+  MODIFY_ORDER = 'modify_order',
+  CANCEL_ORDER = 'cancel_order',
+  ORDER_ENQUIRY = 'order_enquiry',
+  PRODUCT_ENQUIRY = 'product_enquiry',
+  DELIVERY_ENQUIRY = 'delivery_enquiry',
+  RETURN = 'return',
+  STOCK_UPDATE = 'stock_update',
+}
 
-const getUserStatusActions = (
-  actions: Record<
-    string,
-    {
-      uuid?: string;
-      actionTimetoken?: string | number;
-    }[]
-  >
-): Record<string, string> => {
-  const data = Object.entries(actions).map(([key, value]) => {
-    const timetoken = value?.[0]?.actionTimetoken as string;
-    return [key, timetoken];
-  });
-  const sortedData = data.sort((a, b) => Number(b[1]) - Number(a[1]));
-  return Object.fromEntries(sortedData);
-};
+export enum PaymentSubTag {
+  PAYMENT = 'payment',
+  INVOICE = 'invoice',
+  NEGOTIATION = 'negotiation',
+  DISCOUNT = 'discount',
+  LEDGER = 'ledger',
+}
+
+interface MessageTag {
+  tag: 'business' | 'personal' | 'urgent';
+  sub_tag: OrderSubTag | PaymentSubTag | 'unknown' | 'null';
+}
 
 export const useGetMessageData = (envelope: MessageEnvelope) => {
   const {
@@ -129,12 +118,16 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     rFor,
     user,
     source,
-    type = MessageType.TEXT,
+    type: msgType,
     text,
     userDetails,
     data,
     sId,
+    intent,
   } = message || {};
+
+  const type =
+    (msgType === MessageType.TYPEBOT ? intent : msgType) || MessageType.TEXT;
 
   const { customerId, channelId } = useGetCurrentChannelData();
   const channelMessagesSelector = getChannelMessages(channel);
@@ -169,7 +162,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     statusActions?.['delivered']?.map((val) => val.uuid).length || 0;
   const seen = statusActions?.['seen']?.map((val) => val.uuid).length || 0;
 
-  const userStatusMap = getUserStatusActions(statusActions);
+  const userStatusMap = getMessageActionsData(actions, 'status');
+  const orderStatusMap = getMessageActionsData(actions, 'orderStatus');
+  const statusMap = { ...orderStatusMap, ...userStatusMap };
 
   let failedToSend = null;
   if (isPlainObject(actions?.['failure'])) {
@@ -240,7 +235,14 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   const isTextMessage = Object.keys(template)?.[0] === 'text';
   const templateName = Object.keys(template)?.[0] as TemplateKeys;
-  const bannerData = getBannerInfo(templateName, userStatusMap);
+  const bannerData = getCampaignStatus(templateName, statusMap);
+
+  let messageTag: MessageTag | undefined;
+  if (envelope?.actions?.tags) {
+    const tagKey = Object.keys(envelope.actions.tags)[0];
+
+    messageTag = JSON.parse(tagKey) as MessageTag;
+  }
 
   return {
     deleted,
@@ -272,5 +274,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     text,
     timetoken: String(timetoken),
     bannerData,
+    messageTag,
   };
 };

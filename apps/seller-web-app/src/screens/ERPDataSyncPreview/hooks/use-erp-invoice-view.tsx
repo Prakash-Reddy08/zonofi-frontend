@@ -149,6 +149,7 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
         sNo: getInvoicesPreviewAPIResponse?.data?.startRecord + index,
         updateData: renderCheckbox(item, false),
         invoiceNumber: item?.docNumber || '-',
+        documentNumber: item?.referenceInvoiceNumber || '-',
         invoiceDate: item?.invoiceDate || '-',
         coNumber: '-',
         customerName: item?.customerName || '-',
@@ -336,7 +337,8 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-
+      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      const selectedFilter = taskStatus.find((item) => item?.selected);
       getInvoicesPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -344,6 +346,7 @@ export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
+          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
         },
         body: {
           in: {

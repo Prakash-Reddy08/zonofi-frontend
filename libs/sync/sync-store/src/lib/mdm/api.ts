@@ -7,7 +7,9 @@ import {
   ListErpUploadsResponse,
   BulkImportDataRequestUpload,
   BulkImportDataResponse,
-  BulkImportDataResponseUpload
+  BulkImportDataResponseUpload,
+  GetErpColumnMappingResponse,
+  GetErpColumnMappingRequest
 } from './model';
 
 export const erpApi = Api.injectEndpoints({
@@ -59,6 +61,7 @@ export const erpApi = Api.injectEndpoints({
           url: `mdm-integration/erp-sync/history/${args?.workspaceId}`,
           method: 'POST',
           params: args?.params,
+          body: args?.body,
         };
       },
     }),
@@ -67,7 +70,7 @@ export const erpApi = Api.injectEndpoints({
       {
         params: {
           sellerWorkspaceId: string;
-          erpSystemCode: string;
+          // erpSystemCode: string;
         };
       }
     >({
@@ -103,6 +106,18 @@ export const erpApi = Api.injectEndpoints({
         };
       },
     }),
+    getErpColumnMapping: builder.mutation<
+          GetErpColumnMappingResponse,
+          GetErpColumnMappingRequest
+        >({
+          query(arg) {
+            return {
+              url: `mdm-integration/erp-sync/column-mapping`,
+              method: 'GET',
+              params: arg?.params,
+            };
+          },
+        }),
   }),
 });
 
@@ -112,5 +127,6 @@ export const {
   useListErpUploadsMutation,
   useLazyGetErpSyncSettingsQuery,
   useUpdateErpSyncSettingsQuery,
-  useLazyGetUploadBatchUploadQuery
+  useLazyGetUploadBatchUploadQuery,
+  useGetErpColumnMappingMutation
 } = erpApi;

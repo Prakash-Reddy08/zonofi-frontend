@@ -207,13 +207,11 @@ export const paymentApi = Api.injectEndpoints({
       { paymentReceivedId: string }
     >({
       query(arg) {
-        {
-          return {
-            url: 'invoiceservice/payments/received/details',
-            params: arg,
-            method: 'GET',
-          };
-        }
+        return {
+          url: 'invoiceservice/payments/received/details',
+          params: arg,
+          method: 'GET',
+        };
       },
     }),
     cancelPayment: builder.mutation<

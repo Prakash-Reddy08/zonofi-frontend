@@ -1,10 +1,15 @@
-import { TouchableOpacity, View, ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import {
   AllContactsData,
   getBuyerSelectedIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { LOTTIE, SVGS } from '../../assets';
 import LottieView from 'lottie-react-native';
 import { colors, globalStyles } from '../../styles';
@@ -20,6 +25,9 @@ interface CustomerItemView {
   showSelection?: boolean;
   showStatus?: boolean;
   containerStyle?: ViewStyle;
+  loading?: boolean;
+  selectedCustomer?: string;
+  needTopRadius?: boolean;
 }
 
 export const CustomerItemView: React.FC<CustomerItemView> = ({
@@ -31,6 +39,9 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   showSelection = false,
   showStatus = false,
   containerStyle,
+  loading = false,
+  selectedCustomer,
+  needTopRadius = false,
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
@@ -115,12 +126,13 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
     <View>
       <TouchableOpacity
         disabled={isDisabled}
-        activeOpacity={0.7}
+        activeOpacity={0.8}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pT16,
           globalStyles.pB10,
           globalStyles.pH6,
+          needTopRadius && index === 0 && globalStyles.borderRdTop12,
           index === datalength - 1 && globalStyles.borderRdBottom12,
           { backgroundColor: colors['lightTheme'].white },
           containerStyle,
@@ -128,15 +140,37 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
         onPress={() => onCustomerPress?.(item?.id)}
       >
         <View style={[globalStyles.flexRowAlCenter]}>
-          <Avatar profileUrl="" title={customerDetails?.name} size={38} />
+          {loading && item?.id === selectedCustomer ? (
+            <ActivityIndicator
+              size={'large'}
+              color={colors['lightTheme'].grayishblue}
+              style={[globalStyles.mH12]}
+            />
+          ) : (
+            <Avatar
+              profileUrl=""
+              title={
+                customerDetails?.name
+                  ? customerDetails?.name
+                  : customerDetails?.companyName
+              }
+              size={38}
+            />
+          )}
           <View>
             <Text
               style={[
                 globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].black },
+                {
+                  color: colors['lightTheme'].black,
+                  maxWidth: ACTUAL_WIDTH * 0.5,
+                },
               ]}
+              numberOfLines={2}
             >
-              {customerDetails?.name}
+              {customerDetails?.name
+                ? customerDetails?.name
+                : customerDetails?.companyName}
             </Text>
             <Text
               style={[
@@ -155,7 +189,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
         )}
         {showStatus && (
           <View style={[globalStyles.mR10]}>
-            {messageSentStatus(String(item?.customerDetails?.status))}
+            {messageSentStatus(String(customerDetails?.status))}
           </View>
         )}
       </TouchableOpacity>

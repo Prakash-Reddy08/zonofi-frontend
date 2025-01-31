@@ -452,6 +452,8 @@ export const globalStyles = StyleSheet.create({
   mT24: { marginTop: 24 },
   mT26: { marginTop: 26 },
   mT27: { marginTop: 27 },
+  mT28: { marginTop: 28 },
+  mT29: { marginTop: 29 },
   mT40: { marginTop: 40 },
   mT46: { marginTop: 46 },
   mT50: { marginTop: 50 },
@@ -590,6 +592,9 @@ export const globalStyles = StyleSheet.create({
   pR20: {
     paddingRight: 20,
   },
+  pR25: {
+    paddingRight: 25,
+  },
   pL10: {
     paddingLeft: 10,
   },
@@ -640,6 +645,9 @@ export const globalStyles = StyleSheet.create({
   },
   pV22: {
     paddingVertical: 22,
+  },
+  pH0: {
+    paddingHorizontal: 0,
   },
   pH2: {
     paddingHorizontal: 2,
@@ -848,6 +856,9 @@ export const globalStyles = StyleSheet.create({
   pB120: {
     paddingBottom: 120,
   },
+  pT0: {
+    paddingTop: 0,
+  },
   pT12: {
     paddingTop: 12,
   },
@@ -899,6 +910,9 @@ export const globalStyles = StyleSheet.create({
   },
   gap8: {
     gap: 8,
+  },
+  gap9: {
+    gap: 9,
   },
   gap10: {
     gap: 10,
@@ -955,6 +969,9 @@ export const globalStyles = StyleSheet.create({
   borderRd4: {
     borderRadius: 4,
   },
+  borderRd5: {
+    borderRadius: 5,
+  },
   borderRd6: {
     borderRadius: 6,
   },
@@ -966,6 +983,9 @@ export const globalStyles = StyleSheet.create({
   },
   borderRd12: {
     borderRadius: 12,
+  },
+  borderRd14: {
+    borderRadius: 14,
   },
   borderRd15: {
     borderRadius: 15,
@@ -1060,6 +1080,10 @@ export const globalStyles = StyleSheet.create({
   topBorderR12: {
     borderTopLeftRadius: 12,
     borderTopRightRadius: 12,
+  },
+  topBorderR14: {
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
   },
   topBorderR16: {
     borderTopLeftRadius: 16,
@@ -1278,6 +1302,9 @@ export const globalStyles = StyleSheet.create({
   posAbsolute: {
     position: 'absolute',
   },
+  posRelative: {
+    position: 'relative',
+  },
   posTopMinus2: {
     top: -2,
   },
@@ -1301,6 +1328,9 @@ export const globalStyles = StyleSheet.create({
   },
   posLeft10: {
     left: 10,
+  },
+  posLeft12: {
+    left: 12,
   },
   posLeft15: {
     left: 15,
@@ -1346,6 +1376,9 @@ export const globalStyles = StyleSheet.create({
   },
   posRight10: {
     right: 10,
+  },
+  posRight12: {
+    right: 12,
   },
   posRight16: {
     right: 16,
@@ -1406,6 +1439,10 @@ export const globalStyles = StyleSheet.create({
   WH16: {
     width: 16,
     height: 16,
+  },
+  WH8: {
+    width: 8,
+    height: 8,
   },
   WH20: {
     width: 20,
@@ -1658,6 +1695,7 @@ export const globalStyles = StyleSheet.create({
     width: ACTUAL_WIDTH * 0.28,
   },
   hitSlopStyle: { left: 10, right: 10, top: 10, bottom: 10 },
+  campaignTemplateHitslop: { left: 15, right: 15, top: 5, bottom: 5 },
   campaignImage: { width: 80, height: 78, borderRadius: 6 },
   bSheetHandleStyle: {
     marginBottom: 12,

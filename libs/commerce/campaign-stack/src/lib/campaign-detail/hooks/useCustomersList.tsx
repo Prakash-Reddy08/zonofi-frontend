@@ -2,6 +2,7 @@ import {
   useGetIsUserPermitted,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
+import '../../campaign-detail/campaign-detail.scss';
 import { customersList } from '../configs/customers';
 import {
   getPaginationKey,
@@ -25,14 +26,26 @@ import {
   actionToastContent,
   ColumnKey,
   ColumnConfig,
+  useCampaignCustomerReportDownloadMutation,
+  CampaignDetails,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounce, isError } from 'lodash';
 import { useSearchParams } from 'react-router-dom';
-import { CustomSvg, SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  CustomSvg,
+  SHARED_SVGS,
+  TexWithTruncate,
+} from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
-import { GetString } from '@zonofi/zo-components';
+import { GetString, KebabMenu } from '@zonofi/zo-components';
+import _ from 'lodash';
+import Popup from 'reactjs-popup';
+import { on } from 'events';
+import { CustomerKebabMenu } from '@zonofi/seller-components';
+import moment from 'moment';
 
 interface CustomersListProps {
   setWarningModal: React.Dispatch<
@@ -43,10 +56,11 @@ interface CustomersListProps {
       onClick: () => void;
     }>
   >;
+  campaginDetails?: CampaignDetails;
 }
 
 export const useCustomersList = (props: CustomersListProps) => {
-  const { setWarningModal } = props;
+  const { setWarningModal, campaginDetails } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -57,15 +71,55 @@ export const useCustomersList = (props: CustomersListProps) => {
     useLazyGetCampaignCustomersQuery();
   const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
     useRemoveCustomerFromCampaignMutation();
+  const [downloadCampaignCustomerApi, downloadCampaignCustomeResponse] =
+    useCampaignCustomerReportDownloadMutation();
   const [params] = useSearchParams();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const campaignId = params?.get('id') || '';
   const [filterTab, setFilterTab] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const [segmentType, setSegmentType] = useState(false);
+  const [activeItem, setActiveItem] = useState([{ id: '' }]);
 
+  const optionsAction = [
+    // {
+    //   text: 'Regularize Customer',
+    //   icon: SHARED_SVGS?.ShareIcon,
+    //   onClick: () => {},
+    // },
+    // {
+    //   text: 'Resend Campaign',
+    //   icon: SHARED_SVGS?.ResendIcon,
+    //   onClick: () => {},
+    // },
+    {
+      text: 'Assign Segment/Routes',
+      icon: SHARED_SVGS?.PlusIconBlack,
+      onClick: (item) => {
+        setSegmentType(true);
+        setActiveItem([{ id: item?.inviteId }]);
+      },
+    },
+    {
+      text: 'Remove Customer',
+      icon: SHARED_SVGS?.Minus,
+      onClick: (item) => {
+        setWarningModal({
+          open: true,
+          heading: `Delete Customer`,
+          description: `${item?.firmName} will be removed from the campaign`,
+          onClick: () => {
+            removeCustomer([item?.inviteId]);
+          },
+        });
+      },
+    },
+  ];
   const getCustomerList = (searchKey?: string) => {
     const stats = getSelectedIds(ListInputItemOptions.messageStatus)?.join(',');
+    const channelId =
+      getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
     fetchCampaignCustomer({
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
@@ -73,6 +127,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       pageNo: pageNo,
       pageSize,
       ...(stats ? { stats } : {}),
+      ...(!_.isEmpty(channelId) ? { 'channelIds[]': channelId } : {}),
       sellerWorkspaceId: workspace.id,
     });
   };
@@ -90,8 +145,15 @@ export const useCustomersList = (props: CustomersListProps) => {
   };
 
   const listInputItems = useMemo(() => {
+    const statusArray = campaignCustomersResponse?.data?.data?.filter?.find(
+      (x) => x?.type === 'status'
+    );
+    const customerSegmentArray =
+      campaignCustomersResponse?.data?.data?.filter?.find(
+        (x) => x?.type === 'segments'
+      );
     let messages =
-      campaignCustomersResponse?.data?.data?.filter?.[0]?.options
+      statusArray?.options
         ?.map((x) => {
           return {
             id: x?.name,
@@ -106,7 +168,7 @@ export const useCustomersList = (props: CustomersListProps) => {
             !(x?.id === CampaignMessageEnum.MESSAGE_SENT)
         ) ?? [];
     if (
-      campaignCustomersResponse?.data?.data?.filter?.[0]?.options?.some(
+      statusArray?.options?.some(
         (x) =>
           x?.name === CampaignMessageEnum.MESSAGE_SEEN ||
           x?.name === CampaignMessageEnum.MESSAGE_DELIVERED ||
@@ -122,6 +184,15 @@ export const useCustomersList = (props: CustomersListProps) => {
         },
       ];
     }
+
+    const customerSegments =
+      customerSegmentArray?.options?.map((x) => ({
+        id: x?.channelId ?? '',
+        text: x?.channelName ?? '',
+      })) ?? [];
+    const uniquecustomerSegments = Array.from(
+      new Map(customerSegments.map((obj) => [obj.id, obj])).values()
+    );
 
     return [
       {
@@ -150,6 +221,18 @@ export const useCustomersList = (props: CustomersListProps) => {
         secondaryOptionsHeader: 'SENT',
         secondaryOptions: messages,
       },
+      ...(!_.isEmpty(customerSegments)
+        ? [
+            {
+              key: ListInputItemOptions.customerSegments,
+              showDropdown: false,
+              expanded: true,
+              multiSelection: false,
+              textWithImage: false,
+              options: uniquecustomerSegments,
+            },
+          ]
+        : []),
     ];
   }, [campaignCustomersResponse]);
 
@@ -166,6 +249,16 @@ export const useCustomersList = (props: CustomersListProps) => {
     // },
   ];
 
+  const downloadXLSX = (data: any, name: string) => {
+    const url = window.URL.createObjectURL(new Blob([data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `${name}.xlsx`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   useEffect(() => {
     getCustomerList();
   }, [pageNo, pageSize, appliedFilters]);
@@ -175,6 +268,18 @@ export const useCustomersList = (props: CustomersListProps) => {
       getCustomerList(customerCode);
     }
   }, [customerCode]);
+
+  useEffect(() => {
+    if (
+      downloadCampaignCustomeResponse?.isSuccess &&
+      downloadCampaignCustomeResponse?.data
+    ) {
+      downloadXLSX(
+        downloadCampaignCustomeResponse?.data,
+        `${campaginDetails?.campaignName ?? ''}`
+      );
+    }
+  }, [downloadCampaignCustomeResponse]);
 
   useEffect(() => {
     if (activeSearchScreen === 'campaignCustomers') {
@@ -210,6 +315,23 @@ export const useCustomersList = (props: CustomersListProps) => {
       campaignId,
       sellerWorkspaceId: workspace.id,
       customerIds,
+    });
+  };
+
+  const downloadCampaignCustomer = () => {
+    const channelId =
+      getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
+    const stats = getSelectedIds(ListInputItemOptions.messageStatus);
+    downloadCampaignCustomerApi({
+      sellerWorkspaceId: workspace.id,
+      pageNo: pageNo,
+      pageSize,
+      campaignId, 
+      ...(searchKey ? { searchKey } : {}),
+      filters: {
+        campaignStatus: stats,
+        segments: [channelId],
+      },
     });
   };
 
@@ -329,32 +451,36 @@ export const useCustomersList = (props: CustomersListProps) => {
           </div>
         ),
       impressions: item?.metric?.MESSAGE_SEEN ? renderTickIcon() : '-',
-      engaged: item?.metric?.ENGAGED ? renderTickIcon() : '-',
-      ordered: item?.metric?.ORDERED? renderTickIcon() : '-',
+      engaged: item?.metric?.engaged ? renderTickIcon() : '-',
+      ordered: item?.metric?.ordered ? renderTickIcon() : '-',
       roi: '-',
       actions: (
-        <div
-          style={{ cursor: 'pointer' }}
-          onClick={() => {
-            setWarningModal({
-              open: true,
-              heading: `Delete Customer`,
-              description: `${item?.firmName} will be removed from the campaign`,
-              onClick: () => {
-                removeCustomer([item?.inviteId]);
-              },
-            });
-          }}
-        >
-          <CustomSvg
-            svg={SHARED_SVGS?.DeleteIconComponent}
-            colors={{
-              fill: '#DD360C',
-            }}
-            height={20}
-            width={20}
-          />
+        <div>
+          <CustomerKebabMenu options={optionsAction} CamId="" item={item} />
         </div>
+
+        // <div
+        //   style={{ cursor: 'pointer' }}
+        //   onClick={() => {
+        //     setWarningModal({
+        //       open: true,
+        //       heading: `Delete Customer`,
+        //       description: `${item?.firmName} will be removed from the campaign`,
+        //       onClick: () => {
+        //         removeCustomer([item?.inviteId]);
+        //       },
+        //     });
+        //   }}
+        // >
+        //   <CustomSvg
+        //     svg={SHARED_SVGS?.DeleteIconComponent}
+        //     colors={{
+        //       fill: '#DD360C',
+        //     }}
+        //     height={20}
+        //     width={20}
+        //   />
+        // </div>
       ),
     }));
   };
@@ -412,6 +538,11 @@ export const useCustomersList = (props: CustomersListProps) => {
     filterTab,
     setFilterTab,
     isSuccess: removeCustomerFromCampaignResponse?.isSuccess,
+    segmentType,
+    setSegmentType,
+    activeItem,
+    downloadCampaignCustomer,
+    isDownloadLoading: downloadCampaignCustomeResponse?.isLoading,
   };
 
   return {

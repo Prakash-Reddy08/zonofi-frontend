@@ -119,6 +119,7 @@ export const ContactToCustomerListComponent: React.FC<
               datalength={sectionLength}
               onCustomerPress={onCustomerPress}
               showSelection
+              containerStyle={{ elevation: 2, marginHorizontal: 16 }}
             />
           );
         }}
@@ -131,7 +132,7 @@ export const ContactToCustomerListComponent: React.FC<
                 ? selectedCustomerIds?.length
                 : `0${selectedCustomerIds?.length}`
             } ${
-              selectedCustomerIds?.length > 9
+              selectedCustomerIds?.length > 1
                 ? Strings.CUSTOMERS
                 : Strings.CUSTOMER
             }`}
