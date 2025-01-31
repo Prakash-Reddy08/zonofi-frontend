@@ -26,6 +26,7 @@ interface GetProductsRequest {
   customerId?: string;
   screen?: string;
   isSearchPaginated?: boolean;
+  needApiCall?: boolean;
 }
 
 export const useGetProductsList = (props: GetProductsRequest) => {
@@ -38,6 +39,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     productVariantId,
     screen = '',
     isSearchPaginated = false,
+    needApiCall = true,
   } = props;
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
@@ -162,11 +164,11 @@ export const useGetProductsList = (props: GetProductsRequest) => {
 
   useEffect(() => {
     if (searchKey) {
-      if (searchKey.length > 2) getProductsSearch();
-    } else {
+      if (searchKey.length > 2 && needApiCall) getProductsSearch();
+    } else if (needApiCall) {
       getProducts();
     }
-  }, [searchKey, pageNo, appliedFilters]);
+  }, [searchKey, pageNo, appliedFilters, needApiCall]);
 
   return {
     getProducts,

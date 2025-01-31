@@ -348,7 +348,7 @@ export const DayBookScreen: React.FC<
           internalItemPaddingHorizontal: 20,
           showHeader: true,
           handlePresentModalPress,
-          handlePresentSearchModalPress,
+        // handlePresentSearchModalPress,
           onCalendarClick,
           onMenuOptionClick,
           handleAppliedFilterPress,
