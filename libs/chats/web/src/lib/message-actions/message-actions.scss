@@ -105,6 +105,7 @@
 }
 
 .emoji-picker-container {
+  display: none;
   top: 0;
   right: 0;
   position: absolute;
@@ -113,5 +114,13 @@
   .EmojiPickerReact {
     --epr-emoji-size: 16px;
     --epr-category-navigation-button-size: 16px;
+    .epr-emoji-category-label {
+      font-size: 16px;
+      line-height: 20px;
+      height: 22px;
+    }
+    .epr-category-nav {
+      padding: 6px 8px 6px 8px;
+    }
   }
 }

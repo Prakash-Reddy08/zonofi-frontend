@@ -148,7 +148,6 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
             className="input comms-font-size-regular"
             style={{
               alignItems: !isMultiline ? 'center' : 'flex-start',
-              position: 'relative',
             }}
           >
             <textarea

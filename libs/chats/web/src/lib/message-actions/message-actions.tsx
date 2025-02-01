@@ -120,6 +120,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             }}
             onReactionClick={handleReactionSelect}
             lazyLoadEmojis={true}
+            className='font-primary-semibold'
           />
         </div>
         {/* )} */}
