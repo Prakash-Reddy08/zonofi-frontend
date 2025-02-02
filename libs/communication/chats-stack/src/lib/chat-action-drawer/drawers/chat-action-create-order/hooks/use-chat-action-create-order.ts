@@ -241,7 +241,17 @@ export const useChatActionCreateOrder = () => {
             .unwrap()
             .then((res: any) => {
               console.log(res);
-              onCloseDrawer();
+              setFileDetails({
+                size: '',
+                name: '',
+                type: '',
+              });
+              setImageUploadOpen(false);
+              callCartAPI({
+                workspaceId,
+                customerId: currentChannel?.customerId || '',
+                sellerWorkspaceId: workspaceId,
+              });
             })
             .catch((err) => {
               console.log(err);
