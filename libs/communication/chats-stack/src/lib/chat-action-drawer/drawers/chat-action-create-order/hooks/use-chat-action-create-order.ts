@@ -10,6 +10,7 @@ import {
   useCheckoutOrdersMutation,
   useLazyGetCartQuery,
   useUpdateActiveOrderItemMutation,
+  getUserInviteId,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import {
@@ -19,11 +20,14 @@ import {
 import { useCart } from '@zonofi/seller-utilities';
 import { FileDetails, SelectedProduct, CheckoutScreenData } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
+import uuid from 'react-native-uuid';
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerId = useAppSelector(getChatActionDrawer)?.channelId;
+  const userInviteId = useAppSelector(getUserInviteId);
   const footerRef = useRef<HTMLDivElement>(null);
+
   // Close dropdown if clicked outside
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const orderSummary = useAppSelector(getCartSummary);
@@ -67,6 +71,7 @@ export const useChatActionCreateOrder = () => {
     });
 
   const [tab, setTab] = React.useState(0);
+  const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [referenceTab, setReferenceTab] = React.useState<number>(0);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
@@ -209,13 +214,31 @@ export const useChatActionCreateOrder = () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [imageUploadOpen]);
-
+  const onUploadFile = () => {
+    if (!uploadedFileDetails) return;
+    const formData = new FormData();
+    formData.append('file', uploadedFileDetails);
+    formData.append(
+      'activity',
+      JSON.stringify({
+        type: 'create',
+        intent: 'order',
+        conversation: { id: uuid.v4() },
+        channelId: currentChannel?.id,
+        inviteId: currentChannel?.customerId,
+        workspaceId: workspaceId,
+        sellerInviteId: userInviteId,
+      })
+    );
+  };
   const onImageUploadSearch = () => {
-    getDocumentAsync({ type: 'image/*' }).then((result) => {
+    getDocumentAsync({ type: '*/*' }).then((result) => {
       console.log(result);
       if (result) {
         const file = result?.output?.[0]?.file;
         setFileDetails(getFileSizeNameType(file));
+        setUploadedFileDetails(file);
+        console.log(file?.type);
         if (file && file.type.startsWith('image/')) {
           // Check if it's an image file
           const reader = new FileReader();
@@ -228,11 +251,6 @@ export const useChatActionCreateOrder = () => {
               workspaceId,
               body: formData,
             });
-          };
-
-          const refImage = {
-            fileDetails: fileDetails,
-            file: file,
           };
 
           reader.readAsDataURL(file); // Read the file as a data URL
@@ -332,5 +350,6 @@ export const useChatActionCreateOrder = () => {
     isFileError,
     footerRef,
     checkoutScreenData,
+    onUploadFile,
   };
 };
