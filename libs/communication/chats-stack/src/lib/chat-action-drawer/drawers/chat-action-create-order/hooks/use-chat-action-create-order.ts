@@ -12,6 +12,7 @@ import {
   useUpdateActiveOrderItemMutation,
   useParseFileMutation,
   usePublishToBotMutation,
+  getUserInviteId,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -24,6 +25,7 @@ export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const footerRef = useRef<HTMLDivElement>(null);
   // Close dropdown if clicked outside
+  const userInviteId = useAppSelector(getUserInviteId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const orderSummary = useAppSelector(getCartSummary);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -223,11 +225,11 @@ export const useChatActionCreateOrder = () => {
             type: 'create',
             intent: 'order',
             conversation: { id: uuidv4() },
-            currentChannelId: currentChannel?.id,
+            channelId: currentChannel?.id,
             inviteId: currentChannel?.customerId,
             workspaceId: workspaceId,
+            sellerInviteId: userInviteId,
             text: response,
-            sellerInviteId: currentChannel?.customerId,
           };
 
           const formData = new FormData();
