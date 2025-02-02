@@ -1,9 +1,10 @@
 import { NewSwitchTabs, Theme, ThemeContext } from '@zonofi/shared';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { CreateOrderImageUploadHeader } from './create-order-image-upload-header/create-order-image-upload-header';
 import { FileDetails } from '../hooks/interface';
+import { isEmpty } from 'lodash';
 
 interface ChatActionCreateOrderHeaderProps {
   tabs: any[];
@@ -40,6 +41,12 @@ export const ChatActionCreateOrderHeader: React.FC<
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const channelTitle = useMemo(() => {
+    if (isEmpty(currentChannel?.channelName)) {
+      return currentChannel?.companyName;
+    }
+    return currentChannel?.channelName;
+  }, [currentChannel]);
   return (
     <div className="chat-action-create-order-header">
       {imageUploadOpen ? (
@@ -54,7 +61,7 @@ export const ChatActionCreateOrderHeader: React.FC<
           <div className="headerleft_section">
             <div className="title">
               <span className="head" style={theme.fontConfig.semiBold}>
-                Create Order for "{currentChannel?.companyName}"
+                Create Order for "{channelTitle}"
               </span>
             </div>
             <div className="switch-tab-button-container">

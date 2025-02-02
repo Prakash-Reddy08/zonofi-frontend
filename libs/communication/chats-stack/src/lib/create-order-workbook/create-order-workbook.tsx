@@ -87,6 +87,8 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     onReplace,
   });
 
+  console.log('dataRows: ', dataRows);
+
   if (cartAPIResponse?.isLoading) {
     return <TableSkeleton columnCount={3} />;
   }
