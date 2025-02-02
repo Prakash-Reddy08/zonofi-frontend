@@ -249,6 +249,11 @@ export const useChatActionCreateOrder = () => {
 
   const onCloseImageUpload = () => {
     setImageUploadOpen(false);
+    setFileDetails({
+      size: '',
+      name: '',
+      type: '',
+    })
   };
 
   const getFileSizeNameType = (file: File | undefined) => {
