@@ -2,17 +2,27 @@ import { CustomSvg, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './create-order-image-upload-header.scss';
 import { FileDetails } from '../../hooks/interface';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface CreateOrderImageUploadHeaderProps {
   onImageUploadSearch: () => void;
   onCloseImageUpload: () => void;
+  onUploadSelectedFile: () => void;
   fileDetails: FileDetails;
   isFileError: boolean;
+  isUploadingFile: boolean;
 }
 
 export const CreateOrderImageUploadHeader: React.FC<
   CreateOrderImageUploadHeaderProps
-> = ({ onImageUploadSearch, onCloseImageUpload, fileDetails, isFileError }) => {
+> = ({
+  onImageUploadSearch,
+  onUploadSelectedFile,
+  onCloseImageUpload,
+  fileDetails,
+  isFileError,
+  isUploadingFile,
+}) => {
   return (
     <div className="create-order-image-upload-header">
       <div className="create-order-image-upload-header-left">
@@ -51,6 +61,17 @@ export const CreateOrderImageUploadHeader: React.FC<
                 ? `${fileDetails?.size} • ${fileDetails?.type}`
                 : 'Supported formates JPEG, PNG, PDF, Xls, CSV. File size up to 5MB'}
             </span>
+          </div>
+        )}
+
+        {fileDetails && fileDetails?.name.length > 0 && (
+          <div>
+            <ZoButton
+              onClick={onUploadSelectedFile}
+              label="Upload"
+              size="small"
+              isLoading={isUploadingFile}
+            />
           </div>
         )}
       </div>

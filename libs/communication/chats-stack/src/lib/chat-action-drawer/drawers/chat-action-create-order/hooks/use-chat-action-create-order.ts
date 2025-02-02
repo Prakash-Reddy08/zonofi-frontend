@@ -10,19 +10,18 @@ import {
   useCheckoutOrdersMutation,
   useLazyGetCartQuery,
   useUpdateActiveOrderItemMutation,
+  useParseFileMutation,
+  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
-import {
-  getCurrentChannel,
-  useParseImageToProductsMutation,
-} from '@zonofi/seller-rtk-store';
+import { getCurrentChannel } from '@zonofi/seller-rtk-store';
 import { useCart } from '@zonofi/seller-utilities';
 import { FileDetails, SelectedProduct, CheckoutScreenData } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
+import { v4 as uuidv4 } from 'uuid';
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
-  const customerId = useAppSelector(getChatActionDrawer)?.channelId;
   const footerRef = useRef<HTMLDivElement>(null);
   // Close dropdown if clicked outside
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -30,12 +29,25 @@ export const useChatActionCreateOrder = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
   const [imageUploadOpen, setImageUploadOpen] = useState<boolean>(false);
+  const [uploadedFile, setUploadedFile] = useState<File>();
   const [fileDetails, setFileDetails] = useState<FileDetails>({
     size: '',
     name: '',
     type: '',
   });
   const [isFileError, setIsFileError] = useState<boolean>(false);
+  const [checkoutScreenData, setCheckoutScreenData] =
+    useState<CheckoutScreenData>({
+      showScreen: false,
+      orderId: '',
+      channelName: '',
+      productsQuantity: '',
+    });
+
+  const [tab, setTab] = useState(0);
+  const [referenceTab, setReferenceTab] = useState<number>(0);
+  const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
+    useState(false);
 
   const {
     callCartAPI,
@@ -56,36 +68,8 @@ export const useChatActionCreateOrder = () => {
     useCheckoutOrdersMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
-  const [parseFileAPI, parseFileAPIResponse] =
-    useParseImageToProductsMutation();
-  const [checkoutScreenData, setCheckoutScreenData] =
-    useState<CheckoutScreenData>({
-      showScreen: false,
-      orderId: '',
-      channelName: '',
-      productsQuantity: '',
-    });
-
-  const [tab, setTab] = React.useState(0);
-  const [referenceTab, setReferenceTab] = React.useState<number>(0);
-  const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
-    useState(false);
-
-  const onCloseDrawer = () => {
-    dispatch(closeChatActionDrawer());
-    setCheckoutScreenData({
-      showScreen: false,
-      orderId: '',
-      channelName: '',
-      productsQuantity: '',
-    });
-  };
-  const toggleMicrophonePopup = () => {
-    setIsMicrophonePopupVisible(!isMicrophonePopupVisible);
-  };
-  const closeMicrophonePopup = () => {
-    setIsMicrophonePopupVisible(false);
-  };
+  const [parseFileAPI, parseFileAPIResponse] = useParseFileMutation();
+  const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
 
   const tabs = useMemo(() => {
     if (campaignId) {
@@ -115,6 +99,34 @@ export const useChatActionCreateOrder = () => {
       { tabName: 'Files', tabIcon: '' },
     ];
   }, []);
+
+  const isCheckingOut = useMemo(() => {
+    return getCartAPIResponse?.isLoading || checkoutOrderAPIResponse?.isLoading;
+  }, [getCartAPIResponse, checkoutOrderAPIResponse]);
+
+  const isUploadingFile = useMemo(() => {
+    return (
+      parseFileAPIResponse?.isLoading || publishToBotAPIResponse?.isLoading
+    );
+  }, [parseFileAPIResponse, publishToBotAPIResponse]);
+
+  const onCloseDrawer = () => {
+    dispatch(closeChatActionDrawer());
+    setCheckoutScreenData({
+      showScreen: false,
+      orderId: '',
+      channelName: '',
+      productsQuantity: '',
+    });
+  };
+
+  const toggleMicrophonePopup = () => {
+    setIsMicrophonePopupVisible(!isMicrophonePopupVisible);
+  };
+
+  const closeMicrophonePopup = () => {
+    setIsMicrophonePopupVisible(false);
+  };
 
   const onCheckout = () => {
     getCartAPI({
@@ -151,10 +163,6 @@ export const useChatActionCreateOrder = () => {
         }
       });
   };
-
-  const isCheckingOut = useMemo(() => {
-    return getCartAPIResponse?.isLoading || checkoutOrderAPIResponse?.isLoading;
-  }, [getCartAPIResponse, checkoutOrderAPIResponse]);
 
   const handleAddToCart = (selectedProduct: SelectedProduct) => {
     addToCartAPI({
@@ -197,18 +205,48 @@ export const useChatActionCreateOrder = () => {
     );
   };
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        imageUploadOpen && setImageUploadOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
+  const onUploadSelectedFile = () => {
+    console.log('==========> uploadedFile: ', uploadedFile);
+    if (uploadedFile) {
+      const formData = new FormData();
+      formData.append('file', uploadedFile);
 
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [imageUploadOpen]);
+      parseFileAPI({
+        sellerWorkspaceId: workspaceId,
+        body: formData,
+      })
+        .unwrap()
+        .then((response: any) => {
+          console.log(response);
+
+          const activity = {
+            type: 'create',
+            intent: 'order',
+            conversation: { id: uuidv4() },
+            currentChannelId: currentChannel?.id,
+            inviteId: currentChannel?.customerId,
+            workspaceId: workspaceId,
+            text: response,
+            sellerInviteId: currentChannel?.customerId,
+          };
+
+          const formData = new FormData();
+
+          formData.append('activity', JSON.stringify(activity));
+          publishToBotAPI({
+            body: { formData: formData, sellerWorkspaceId: workspaceId },
+          })
+            .unwrap()
+            .then((res: any) => {
+              console.log(res);
+              onCloseDrawer();
+            })
+            .catch((err) => {
+              console.log(err);
+            });
+        });
+    }
+  };
 
   const onImageUploadSearch = () => {
     getDocumentAsync({ type: 'image/*' }).then((result) => {
@@ -216,29 +254,8 @@ export const useChatActionCreateOrder = () => {
       if (result) {
         const file = result?.output?.[0]?.file;
         setFileDetails(getFileSizeNameType(file));
-        if (file && file.type.startsWith('image/')) {
-          // Check if it's an image file
-          const reader = new FileReader();
-
-          reader.onload = () => {
-            const formData = new FormData();
-            formData.append('file', file);
-            parseFileAPI({
-              sellerWorkspaceId: workspaceId,
-              workspaceId,
-              body: formData,
-            });
-          };
-
-          const refImage = {
-            fileDetails: fileDetails,
-            file: file,
-          };
-
-          reader.readAsDataURL(file); // Read the file as a data URL
-        } else {
-          alert('Please select a valid image file.');
-        }
+        setUploadedFile(file);
+        console.log('uploaded file: ', file);
       }
     });
   };
@@ -253,7 +270,7 @@ export const useChatActionCreateOrder = () => {
       size: '',
       name: '',
       type: '',
-    })
+    });
   };
 
   const getFileSizeNameType = (file: File | undefined) => {
@@ -302,6 +319,19 @@ export const useChatActionCreateOrder = () => {
     }
   }, [campaignId]);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        imageUploadOpen && setImageUploadOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [imageUploadOpen]);
+
   return {
     isOpen,
     tabs,
@@ -337,5 +367,7 @@ export const useChatActionCreateOrder = () => {
     isFileError,
     footerRef,
     checkoutScreenData,
+    onUploadSelectedFile,
+    isUploadingFile,
   };
 };

@@ -17,9 +17,11 @@ interface ChatActionCreateOrderHeaderProps {
   onImageUploadSearch: () => void;
   onImageUploadClick: () => void;
   onCloseImageUpload: () => void;
+  onUploadSelectedFile: () => void;
   fileDetails: FileDetails;
   isFileError: boolean;
   imageUploadOpen: boolean;
+  isUploadingFile: boolean;
 }
 
 export const ChatActionCreateOrderHeader: React.FC<
@@ -35,9 +37,11 @@ export const ChatActionCreateOrderHeader: React.FC<
   onImageUploadSearch,
   onImageUploadClick,
   onCloseImageUpload,
+  onUploadSelectedFile,
   fileDetails,
   isFileError,
   imageUploadOpen,
+  isUploadingFile,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -53,8 +57,10 @@ export const ChatActionCreateOrderHeader: React.FC<
         <CreateOrderImageUploadHeader
           onImageUploadSearch={onImageUploadSearch}
           onCloseImageUpload={onCloseImageUpload}
+          onUploadSelectedFile={onUploadSelectedFile}
           fileDetails={fileDetails}
           isFileError={isFileError}
+          isUploadingFile={isUploadingFile}
         />
       ) : (
         <>

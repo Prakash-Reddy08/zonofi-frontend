@@ -136,7 +136,8 @@ export const useCreateOrderWorkbook = ({
                 return rowItem;
               });
             });
-            setActiveRow(activeRow + 1);
+            setActiveCell(4);
+            // setActiveRow(activeRow + 1);
             setSearchKey('');
             callCartAPI({
               workspaceId,
@@ -241,7 +242,11 @@ export const useCreateOrderWorkbook = ({
       }
       setActiveRow(nextIndex);
     } else if (onKeyDownEvent.key === 'Enter') {
-      if (activeCell === 1 && activeProductItem === -1) return;
+      if (activeCell === 1 && activeProductItem === -1) {
+        setSearchKey(dataRows?.[activeRow]?.productTitle);
+        setShowDropdown(true);
+        return;
+      }
       if (activeCell === 6) {
         onDeleteProduct(rowIndex);
         return;
