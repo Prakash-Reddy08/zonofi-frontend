@@ -56,6 +56,8 @@ export const ChatActionCreateOrder: React.FC = () => {
     isFileError,
     footerRef,
     checkoutScreenData,
+    onUploadSelectedFile,
+    isUploadingFile,
   } = useChatActionCreateOrder();
 
   return (
@@ -81,9 +83,11 @@ export const ChatActionCreateOrder: React.FC = () => {
             onImageUploadSearch={onImageUploadSearch}
             onImageUploadClick={onImageUploadClick}
             onCloseImageUpload={onCloseImageUpload}
+            onUploadSelectedFile={onUploadSelectedFile}
             fileDetails={fileDetails}
             isFileError={isFileError}
             imageUploadOpen={imageUploadOpen}
+            isUploadingFile={isUploadingFile}
           />
           <div className="divider" />
           {tab === 0 ? (
