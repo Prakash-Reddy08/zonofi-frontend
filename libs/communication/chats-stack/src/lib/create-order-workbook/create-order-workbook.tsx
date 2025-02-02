@@ -127,7 +127,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
               <th>#</th>
               <th>Product Title</th>
               <th>Price</th>
-              <th>Discount</th>
+              {/* <th>Discount</th> */}
               <th>Qty</th>
               <th>Total</th>
               <th>Action</th>
@@ -161,6 +161,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       handleKeyPress={(e: any) => {
                         handleKeyPress(e, rowIndex);
                       }}
+                      setShowDropdown={setShowDropdown}
                     />
                   </td>
                   <td className="create-order-workbook-table-grey-text">
@@ -177,7 +178,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       ''
                     )}
                   </td>
-                  <td>
+                  {/* <td>
                     {discountApplied ? (
                       row?.isPercentageDiscount ? (
                         `${row?.discount}%`
@@ -199,7 +200,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                     ) : (
                       ''
                     )}
-                  </td>
+                  </td> */}
                   <td
                     className={
                       activeCell === 4 && activeRow === rowIndex
@@ -230,13 +231,32 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       ? getFormattedAmount(row?.total)
                       : ''}
                   </td>
-                  <td className="create-order-workbook-table-delete">
+                  <td
+                    className={
+                      activeCell === 6 && activeRow === rowIndex
+                        ? `create-order-workbook-table-delete-active`
+                        : 'create-order-workbook-table-delete'
+                    }
+                  >
                     {row?.isLoading ? (
                       <TailSpin height={20} width={20} />
                     ) : row?.productVariantId ? (
-                      <ChatSVGS.Delete
+                      <div
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (
+                            (e.shiftKey && e.code === 'Tab') ||
+                            e.key === 'Tab' ||
+                            e.key === 'Enter'
+                          ) {
+                            e.preventDefault();
+                          }
+                        }}
+                        onFocus={() => setActiveCell(6)}
                         onClick={() => onDeleteProduct(rowIndex)}
-                      />
+                      >
+                        <ChatSVGS.Delete />
+                      </div>
                     ) : (
                       ''
                     )}
@@ -287,6 +307,7 @@ const ProductInputField = ({
   setActiveRow,
   setActiveCell,
   handleKeyPress,
+  setShowDropdown,
 }: {
   initialVal: any;
   rowIndex: number;
@@ -295,6 +316,7 @@ const ProductInputField = ({
   setActiveRow: (val: any) => any;
   setActiveCell: () => any;
   handleKeyPress: (e: any) => any;
+  setShowDropdown: (val: boolean) => void;
 }) => {
   const [val, setVal] = useState(initialVal);
   const ref = useRef<HTMLInputElement>(null);
@@ -331,7 +353,9 @@ const ProductInputField = ({
         const cursorAtStart = input.selectionStart === 0;
         const cursorAtEnd = input.selectionStart === input.value.length;
         const hasSelection = input.selectionStart !== input.selectionEnd;
-
+        if (e.key === 'Enter' && val?.length === 0) {
+          setShowDropdown(true);
+        }
         if (e.key === 'Delete' && hasSelection) {
           e.key = 'Backspace';
           handleKeyPress(e);
@@ -431,6 +455,7 @@ const QtyInputField = ({
         onChange(e);
       }}
       onFocus={(e) => {
+        e.target.select();
         setActiveRow(rowIndex);
         setActiveCell();
       }}
