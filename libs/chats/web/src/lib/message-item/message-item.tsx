@@ -29,6 +29,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   isAppChannel,
   navigateToIssueThread,
   scrollToItem,
+  channelId,
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -55,6 +56,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
 
   const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
+  const [messageReactionsShown, setMessageReactionsShown] =
+    useState<boolean>(false);
+
+  const { channel, timetoken } = envelope;
 
   console.log(msgActions);
 
@@ -112,6 +117,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               actionsLoading={actionsLoading}
               emojiPickerShown={emojiPickerShown}
               setEmojiPickerShown={setEmojiPickerShown}
+              channelId={channelId}
+              msgId={msgId}
+              messageTimetoken={timetoken as string}
+              setMessageReactions={setMessageReactionsShown}
             />
           )}
           <div>
@@ -157,9 +166,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             )}
           </div>
         </div>
-        {/* <div className="message-item-reactions-container">
-          <MessagesReactions reactionId="1f60a" />
-        </div> */}
+        {messageReactionsShown && (
+          <div className="message-item-reactions-container">
+            <MessagesReactions reactionId="1f60a" />
+          </div>
+        )}
       </div>
     </div>
   );

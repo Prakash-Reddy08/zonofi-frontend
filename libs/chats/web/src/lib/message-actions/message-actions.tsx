@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { MessageActionProps } from '@zonofi/chats-common';
 import { ActionItem } from './action-item';
 import './message-actions.scss';
@@ -6,11 +6,21 @@ import { colors } from '@zonofi/common';
 import { ChatSVGS } from '@zonofi/chats-common';
 import EmojiPicker, { Emoji } from 'emoji-picker-react';
 import { useOuterClick } from '../helpers';
+import {
+  getCurrentChannelId,
+  getWaConfigId,
+  useAddMessageReactionMutation,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface MessageActionsWebProps extends MessageActionProps {
   actionsLoading: boolean;
   emojiPickerShown: boolean;
   setEmojiPickerShown: React.Dispatch<React.SetStateAction<boolean>>;
+  channelId: string;
+  msgId: string;
+  messageTimetoken: string;
+  setMessageReactions: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const MessageActions: React.FC<MessageActionsWebProps> = ({
@@ -20,7 +30,15 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   actionsLoading,
   emojiPickerShown,
   setEmojiPickerShown,
+  channelId,
+  msgId,
+  messageTimetoken,
+  setMessageReactions
 }) => {
+  const [addMessageReactionApi, addMessageReactionApiResponse] =
+    useAddMessageReactionMutation();
+  const channel = useAppSelector(getCurrentChannelId);
+  const waConfigId = useAppSelector(getWaConfigId);
   console.log(actions);
   const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
     useState<boolean>(false);
@@ -30,15 +48,27 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
     setLoadMoreActionsClicked((prev) => !prev);
   };
 
-  const handleReactionSelect = useCallback((emoji) => {
+  const handleReactionSelect = async (emojiObject) => {
     try {
+      console.log(emojiObject); // Logs the full emoji object
+      console.log('Selected emoji:', emojiObject.emoji); // Logs the emoji character itself
+      const reaction = emojiObject.emoji;
       setLoadMoreActionsClicked(false);
       setEmojiPickerShown(false);
-      console.log(emoji);
+      setMessageReactions(true)
+
+      await addMessageReactionApi({
+        channel: channelId,
+        messageTimetoken: messageTimetoken,
+        type: 'reaction',
+        value: reaction,
+        messageId: msgId,
+        waConfigId: waConfigId,
+      });
     } catch (e) {
-      console.log(e);
-    }
-  }, []);
+      console.error('Error selecting emoji:', e);
+    } 
+  };
 
   const selectedEmojis = ['1f44d', '2764-fe0f', '1f602', '1f632'];
 
@@ -60,7 +90,10 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
           }}
         >
           {selectedEmojis.map((emojiId) => (
-            <div className="message-actions-container-reaction">
+            <div
+              className="message-actions-container-reaction"
+              onClick={handleReactionSelect}
+            >
               <Emoji unified={emojiId} size={20} />
             </div>
           ))}
@@ -118,9 +151,9 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             previewConfig={{
               showPreview: false,
             }}
-            onReactionClick={handleReactionSelect}
+            onEmojiClick={handleReactionSelect}
             lazyLoadEmojis={true}
-            className='font-primary-semibold'
+            className="font-primary-semibold"
           />
         </div>
         {/* )} */}
