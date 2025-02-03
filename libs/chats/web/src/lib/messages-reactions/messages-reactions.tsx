@@ -4,6 +4,7 @@ import './message-reactions.scss';
 
 interface MessageReactionProps {
   reactionId: string;
+  reactionsList?: [];
 }
 
 export const MessagesReactions: React.FC<MessageReactionProps> = ({
@@ -15,3 +16,7 @@ export const MessagesReactions: React.FC<MessageReactionProps> = ({
     </div>
   );
 };
+
+// {reactionsList.map(({reactionId})=> <div className="message-reactions-container">
+//       <Emoji unified={reactionId} size={12} />
+//     </div>)}
