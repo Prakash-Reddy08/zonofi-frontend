@@ -9,6 +9,7 @@ import {
   MessageVariant,
   OrderSubTag,
   PaymentSubTag,
+  SupportSubTag,
   TemplateComponentsProps,
   chatStyles,
   useGetMessageData,
@@ -40,6 +41,7 @@ import {
   updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ApplyTagPopover } from './apply-tag-popover';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -84,6 +86,8 @@ const MessageTemplateView = forwardRef(
         })
       );
     };
+
+
 
     const paymentActions = [
       {
@@ -146,6 +150,10 @@ const MessageTemplateView = forwardRef(
       messageTag?.sub_tag as PaymentSubTag
     );
 
+    const isSupportTag = Object.values(SupportSubTag).includes(
+      messageTag?.sub_tag as SupportSubTag
+    );
+
     return (
       <div
         ref={ref}
@@ -191,74 +199,75 @@ const MessageTemplateView = forwardRef(
                   )}
                 {(messageTag?.tag !== 'personal' ||
                   messageTag?.sub_tag !== 'null') && (
-                  <MessageTagPopover
-                    content={
-                      <div style={{ width: 250 }}>
-                        <div className="header">
-                          <h3>Tags</h3>
-                          <a href="#" className="remove-all">
-                            Remove All
-                          </a>
-                        </div>
-                        <div className="info-box">
-                          Well done! 🎉 Apply tags to quickly find the messages
-                          that are important to you.
-                        </div>
-                        <div className="tag-list">
-                          <div className="tag-item">
-                            <div className="checkbox checked"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Personal</span>
-                          </div>
-                          <div className="tag-item">
-                            <div className="checkbox"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Business</span>
-                          </div>
-                          <div className="tag-item">
-                            <div className="checkbox checked"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Invoice</span>
-                          </div>
-                          <div className="tag-item">
-                            <div className="checkbox"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Payment</span>
-                          </div>
-                          <div className="tag-item">
-                            <div className="checkbox"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Dispatch</span>
-                          </div>
-                        </div>
-                        <div className="footer">
-                          <a href="#">+ Add</a>
-                          <a href="#">Manage</a>
-                        </div>
-                      </div>
-                    }
-                    position="bottom"
-                  />
+                    <ApplyTagPopover />
+                  // <MessageTagPopover
+                  //   content={
+                  //     <div style={{ width: 250 }}>
+                  //       <div className="header">
+                  //         <h3>Tags</h3>
+                  //         <a href="#" className="remove-all">
+                  //           Remove All
+                  //         </a>
+                  //       </div>
+                  //       <div className="info-box">
+                  //         Well done! 🎉 Apply tags to quickly find the messages
+                  //         that are important to you.
+                  //       </div>
+                  //       <div className="tag-list">
+                  //         <div className="tag-item">
+                  //           <div className="checkbox checked"></div>
+                  //           <img
+                  //             src={SHARED_SVGS.TagBlackIcon}
+                  //             style={{ width: 16, height: 16 }}
+                  //             className="tag-icon"
+                  //           />
+                  //           <span className="tag-name">Personal</span>
+                  //         </div>
+                  //         <div className="tag-item">
+                  //           <div className="checkbox"></div>
+                  //           <img
+                  //             src={SHARED_SVGS.TagBlackIcon}
+                  //             style={{ width: 16, height: 16 }}
+                  //             className="tag-icon"
+                  //           />
+                  //           <span className="tag-name">Business</span>
+                  //         </div>
+                  //         <div className="tag-item">
+                  //           <div className="checkbox checked"></div>
+                  //           <img
+                  //             src={SHARED_SVGS.TagBlackIcon}
+                  //             style={{ width: 16, height: 16 }}
+                  //             className="tag-icon"
+                  //           />
+                  //           <span className="tag-name">Invoice</span>
+                  //         </div>
+                  //         <div className="tag-item">
+                  //           <div className="checkbox"></div>
+                  //           <img
+                  //             src={SHARED_SVGS.TagBlackIcon}
+                  //             style={{ width: 16, height: 16 }}
+                  //             className="tag-icon"
+                  //           />
+                  //           <span className="tag-name">Payment</span>
+                  //         </div>
+                  //         <div className="tag-item">
+                  //           <div className="checkbox"></div>
+                  //           <img
+                  //             src={SHARED_SVGS.TagBlackIcon}
+                  //             style={{ width: 16, height: 16 }}
+                  //             className="tag-icon"
+                  //           />
+                  //           <span className="tag-name">Dispatch</span>
+                  //         </div>
+                  //       </div>
+                  //       <div className="footer">
+                  //         <a href="#">+ Add</a>
+                  //         <a href="#">Manage</a>
+                  //       </div>
+                  //     </div>
+                  //   }
+                  //   position="bottom"
+                  // />
                 )}
               </>
             )}
@@ -529,6 +538,7 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
   const isPaymentTag = Object.values(PaymentSubTag).includes(
     tagKey as PaymentSubTag
   );
+  const isSupportTag = Object.values(SupportSubTag).includes(tagKey as SupportSubTag);
 
   const formatTagText = (text: string) => {
     return text
@@ -542,6 +552,8 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
   const displayText = isOrderTag
     ? formatTagText(tagKey)
     : isPaymentTag
+    ? formatTagText(tagKey)
+    : isSupportTag
     ? formatTagText(tagKey)
     : tagData?.displayText || 'Unknown';
   const backgroundColor = isOrderTag
