@@ -18,7 +18,7 @@ export interface WhatsAppAccountManagerProps {
   fetchDeletedUserEntry: (id: string) => void;
   makeWabaAsDefaultApi: (waConfigId: string) => void;
   disconnectWahaUser: (id: string) => void
-  updateWahaQrCodeApi: (id?: string) => void
+  updateWahaQrCodeApi: (id?: string, phoneNumber?: string) => void
 }
 
 const theme = createTheme({

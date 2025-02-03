@@ -54,6 +54,7 @@ export interface GetConnectedUsersApiResponse {
   isDefault: boolean;
   status: ConnectedUsersStatusEnum;
   displayName: string;
+  profilePic?: string;
   projectId: string | null;
 }
 
@@ -78,7 +79,7 @@ interface WaConfig {
 }
 
 export interface UpdateWahaQRCodeResponse {
-
+  qrCode: string;
 }
 export interface UpdateWahaQRCodeRequest {
   id: string;

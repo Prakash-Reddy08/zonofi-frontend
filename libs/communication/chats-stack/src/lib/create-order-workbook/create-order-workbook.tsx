@@ -76,6 +76,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     dropdownListItemsRef,
     dropdownPosition,
     tdRef,
+    onQuantityBlur,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -225,6 +226,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                         handleKeyPress={(e: any) => {
                           handleKeyPress(e, rowIndex);
                         }}
+                        onQuantityBlur={onQuantityBlur}
                       />
                     )}
                   </td>
@@ -392,6 +394,7 @@ const QtyInputField = ({
   setActiveRow,
   setActiveCell,
   handleKeyPress,
+  onQuantityBlur,
 }: {
   initialVal: any;
   rowIndex: number;
@@ -400,6 +403,7 @@ const QtyInputField = ({
   setActiveRow: (val: any) => any;
   setActiveCell: () => any;
   handleKeyPress: (e: any) => any;
+  onQuantityBlur: () => void;
 }) => {
   const [val, setVal] = useState(initialVal);
   const ref = useRef<HTMLInputElement>(null);
@@ -428,6 +432,9 @@ const QtyInputField = ({
           e.key === 'Tab' ||
           e.key === 'Enter'
         ) {
+          if ((e.shiftKey && e.code === 'Tab') || e.key === 'Tab') {
+            e.currentTarget.blur();
+          }
           e.preventDefault();
         }
         const input = e.target as HTMLInputElement;
@@ -455,6 +462,9 @@ const QtyInputField = ({
         }
         e.target.value = newValue;
         onChange(e);
+      }}
+      onBlur={() => {
+        onQuantityBlur();
       }}
       onFocus={(e) => {
         e.target.select();

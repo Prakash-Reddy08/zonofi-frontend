@@ -13,6 +13,7 @@ export interface KebabMenuProps {
     onClick: () => void;
   }[];
   CamId?: string;
+  payload?: any;
 }
 
 export interface KebabMenuCampaignProps {
@@ -27,6 +28,7 @@ export interface KebabMenuCampaignProps {
     onClick: ([campaignId]: string, name: string) => void;
   }[];
   CamId?: string;
+  payload?: any
 }
 
 export interface KebabMenuCamapaignDetailsProps{
@@ -40,6 +42,7 @@ export interface KebabMenuCamapaignDetailsProps{
 export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   options,
   CamId,
+  payload
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const navigate = useNavigate();
@@ -91,12 +94,12 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
               option?.text === 'Share'
                 ? () => {
                     if (CamId) {
-                      option?.onClick(CamId);
+                      option?.onClick(CamId, payload);
                     }
                   }
                 : () => {
                     if (CamId) {
-                      option?.onClick(CamId);
+                      option?.onClick(CamId, payload);
                     }
                   }
             }
