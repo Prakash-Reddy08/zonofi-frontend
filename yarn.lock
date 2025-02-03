@@ -25094,6 +25094,11 @@ uri-js@^4.2.2:
   dependencies:
     punycode "^2.1.0"
 
+uri-scheme@^1.3.2:
+  version "1.3.2"
+  resolved "https://registry.yarnpkg.com/uri-scheme/-/uri-scheme-1.3.2.tgz#fb99a9ced0ffceacc22b6aeeb4cd24e0724d4045"
+  integrity sha512-HBIlio1oAE05c8Y43HT8hUqiecbVHUMwwGOQ9Nd93/4K8piWj3E8hPGhLCN5kDonmETqEd3/o0xSWdxLETss1A==
+
 urix@^0.1.0:
   version "0.1.0"
   resolved "https://registry.npmjs.org/urix/-/urix-0.1.0.tgz"
