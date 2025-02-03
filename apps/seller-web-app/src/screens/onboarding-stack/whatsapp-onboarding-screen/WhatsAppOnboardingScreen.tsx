@@ -1,15 +1,8 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { OnboardingForm } from './OnboardingForm';
 import {
   ThemeContext,
   Theme,
-  ListingPageBaseLayout,
-  Modal,
 } from '@zonofi/shared';
-import { OnboardingCorousel } from './OnboardingCorousel';
-import { SuccessScreen } from './SuccessScreen';
-import { OnboardingSuccessModalCotent } from './SuccessModal';
-import { Toast, ToastType } from '@zonofi/seller-design-system';
 import './style.scss';
 import {
   LinkToWhatsAppAccountDrawer,

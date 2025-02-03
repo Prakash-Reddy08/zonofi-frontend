@@ -15,7 +15,6 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
 import { wahaConfig } from '../config/waha-config';
 import { wabaConfig } from '../config/waba-config';
-import { SelectedFilterDot } from 'libs/zono-app/src/smart-filter/selected-filter-dot';
 import _ from 'lodash';
 
 export interface UserList {
