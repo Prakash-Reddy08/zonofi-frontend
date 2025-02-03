@@ -582,8 +582,8 @@ export const useCreateOrderWorkbook = ({
 
   useEffect(() => {
     if (
-      listProductsAPIResponse.isSuccess &&
-      listProductsAPIResponse.data.products.length > 0
+      listProductsAPIResponse?.isSuccess &&
+      listProductsAPIResponse?.data?.products?.length > 0
     ) {
       if (activeProductItem === -1) {
         setActiveProductItem(0);
