@@ -193,3 +193,12 @@
     align-items: center;
   }
 }
+
+.action-button-message {
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background-color: #F5F5F5;
+    border-color: #BFBFBF;
+  }
+}

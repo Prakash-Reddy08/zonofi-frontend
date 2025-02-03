@@ -6,19 +6,20 @@ import {
   useAppSelector,
   WhatsappTemplateData,
   getSelectedPrincipalAccount,
+  CreateCampaignResponse,
 } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export interface NewCreateCampaignProps {
-  mediafile: { path: string; type: string } | null;
-  campaignName: string;
-  campaignType: string;
-  productIds: number[];
-  customerIds: string[];
+  mediafile?: { path: string; type: string } | null;
+  campaignName?: string;
+  campaignType?: string;
+  productIds?: number[];
+  customerIds?: string[];
   sendNow: boolean;
-  imagePreview: string;
-  template: WhatsappTemplateData;
+  imagePreview?: string;
+  template?: WhatsappTemplateData;
   campaignId?: string;
   ctwaInfo?: {
     adId: string;
@@ -50,7 +51,7 @@ export const useNewCreateCampaignApi = () => {
         startDateTime,
         endDateTime,
       }: NewCreateCampaignProps,
-      onSuccess: (response: any) => void,
+      onSuccess: (response: CreateCampaignResponse) => void,
       onError: (error: any) => void
     ) => {
       setIsLoading(true);
@@ -59,34 +60,47 @@ export const useNewCreateCampaignApi = () => {
       )}hub/commerce-v2/campaigns/${workspaceId}?sellerWorkspaceId=${
         selectedPrincipal?.principalWorkspaceId || workspaceId
       }`;
+      const { path = '', type = '' } = mediafile ?? {};
 
       try {
         const formData = [
-          { name: 'name', data: String(campaignName) },
-          { name: 'type', data: String(campaignType) },
           { name: 'sendNow', data: String(sendNow) },
-          { name: 'imagePreview', data: String(imagePreview) },
-          ...(mediafile
+          ...(campaignName
+            ? [{ name: 'name', data: String(campaignName) }]
+            : []),
+          ...(campaignType
+            ? [{ name: 'type', data: String(campaignType) }]
+            : []),
+          ...(imagePreview
+            ? [{ name: 'imagePreview', data: String(imagePreview) }]
+            : []),
+          ...(path
             ? [
                 {
                   name: 'files',
-                  filename: `temp.${mediafile.type?.split('/')[1]}`,
-                  type: mediafile.type,
+                  filename: `temp.${type?.split('/')[1]}`,
+                  type: type,
                   data: ReactNativeBlobUtil.wrap(
-                    String(mediafile.path?.replace('file://', ''))
+                    String(path?.replace('file://', ''))
                   ),
                 },
               ]
             : []),
-          ...productIds.map((id) => ({
-            name: 'productVariants[]',
-            data: String(id),
-          })),
-          ...customerIds.map((id) => ({
-            name: 'customerIds[]',
-            data: String(id),
-          })),
-          { name: 'template', data: JSON.stringify(template) },
+          ...(productIds
+            ? productIds.map((id) => ({
+                name: 'productVariants[]',
+                data: String(id),
+              }))
+            : []),
+          ...(customerIds
+            ? customerIds.map((id) => ({
+                name: 'customerIds[]',
+                data: String(id),
+              }))
+            : []),
+          ...(template
+            ? [{ name: 'template', data: JSON.stringify(template) }]
+            : []),
           ...(campaignId ? [{ name: 'id', data: String(campaignId) }] : []),
           ...(ctwaInfo?.adId && ctwaInfo?.postId
             ? [

@@ -33,6 +33,8 @@ import {
   updatedBuyerSelectedIds,
   getSelectedPrincipalAccount,
   useLazyGetCampaignFiltersQuery,
+  updateTemplateCampaignData,
+  updateTemplateData,
   MobileSiftScreen,
 } from '@zonofi/seller-rtk-store';
 import { DrawerActions } from '@react-navigation/native';
@@ -139,6 +141,8 @@ export const PromotionsListScreen: React.FC<
 
   const onPlusIconPress = () => {
     dispatch(updateScreenRoute(ZONOAPPROUTES.PROMOTION_LIST_SCREEN));
+    dispatch(updateTemplateCampaignData({}));
+    dispatch(updateTemplateData(null));
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
       screen: ZONOAPPROUTES.SELECT_CAMPAIGN_TEMPLATE_SCREEN,
@@ -214,7 +218,7 @@ export const PromotionsListScreen: React.FC<
             onCalendarClick,
             onMenuOptionClick,
             onPlusIconPress,
-            appliedFilterComponent,
+            handleAppliedFilterPress: appliedFilterComponent,
             dateRange,
           }}
           headerProps={{

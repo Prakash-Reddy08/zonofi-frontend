@@ -332,7 +332,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   const onCartOpen = () => {
-    dispatch(openCartModal());
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type: ChatActionType.CREATE_ORDER,
+        customerId,
+      })
+    );
   };
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({

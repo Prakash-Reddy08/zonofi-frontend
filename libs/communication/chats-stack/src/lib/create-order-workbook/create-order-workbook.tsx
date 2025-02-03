@@ -8,15 +8,33 @@ import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
 import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-dropdown';
 import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
-import { POLineData } from '@zonofi/seller-rtk-store';
+import { POLineData, SelectedLine } from '@zonofi/seller-rtk-store';
 import DiscountDetailsBelowSKU from 'libs/seller/design-system/src/lib/discount-details-below-sku/discount-details-below-sku';
 
 interface CreateOrderWorkbookProps {
-  callCartAPI: any;
+  callCartAPI: (val: any) => void;
   productsInCart: POLineData[];
   cartAPIResponse: any;
-  onDelete: any;
-  onChangeQuantity: any;
+  onDelete: (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => void;
+  onReplace: (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string,
+    newSelectedProduct: {
+      productVariantId: number;
+      moq: number;
+    }
+  ) => void;
+  onChangeQuantity: (
+    selectedLine: SelectedLine,
+    qty: number,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => void;
   editOrderResponse: any;
   footerRef: React.RefObject<HTMLDivElement>;
 }
@@ -26,6 +44,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   productsInCart,
   cartAPIResponse,
   onDelete,
+  onReplace,
   onChangeQuantity,
   editOrderResponse,
   footerRef,
@@ -39,6 +58,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     onChangeValue,
     onDeleteProduct,
     onSelectProduct,
+    onReplaceProduct,
     searchKey,
     setActiveCell,
     setActiveRow,
@@ -64,7 +84,10 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     onChangeQuantity,
     editOrderResponse,
     footerRef,
+    onReplace,
   });
+
+  console.log('dataRows: ', dataRows);
 
   if (cartAPIResponse?.isLoading) {
     return <TableSkeleton columnCount={3} />;
@@ -106,7 +129,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
               <th>#</th>
               <th>Product Title</th>
               <th>Price</th>
-              <th>Discount</th>
+              {/* <th>Discount</th> */}
               <th>Qty</th>
               <th>Total</th>
               <th>Action</th>
@@ -140,6 +163,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       handleKeyPress={(e: any) => {
                         handleKeyPress(e, rowIndex);
                       }}
+                      setShowDropdown={setShowDropdown}
                     />
                   </td>
                   <td className="create-order-workbook-table-grey-text">
@@ -156,7 +180,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       ''
                     )}
                   </td>
-                  <td>
+                  {/* <td>
                     {discountApplied ? (
                       row?.isPercentageDiscount ? (
                         `${row?.discount}%`
@@ -165,10 +189,8 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       )
                     ) : row?.productVariantId ? (
                       <DiscountDetailsBelowSKU
-                        handleApplyDiscount={({
-                          
-                        })=>{}}
-                        handleRemoveDiscount={()=>{}} // Added prop to pass handleRemoveDiscount
+                        handleApplyDiscount={({}) => {}}
+                        handleRemoveDiscount={() => {}} // Added prop to pass handleRemoveDiscount
                         discountDetails={{
                           oldPrice: 0,
                           discount: 0,
@@ -180,7 +202,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                     ) : (
                       ''
                     )}
-                  </td>
+                  </td> */}
                   <td
                     className={
                       activeCell === 4 && activeRow === rowIndex
@@ -211,13 +233,32 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       ? getFormattedAmount(row?.total)
                       : ''}
                   </td>
-                  <td className="create-order-workbook-table-delete">
+                  <td
+                    className={
+                      activeCell === 6 && activeRow === rowIndex
+                        ? `create-order-workbook-table-delete-active`
+                        : 'create-order-workbook-table-delete'
+                    }
+                  >
                     {row?.isLoading ? (
                       <TailSpin height={20} width={20} />
                     ) : row?.productVariantId ? (
-                      <ChatSVGS.Delete
+                      <div
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (
+                            (e.shiftKey && e.code === 'Tab') ||
+                            e.key === 'Tab' ||
+                            e.key === 'Enter'
+                          ) {
+                            e.preventDefault();
+                          }
+                        }}
+                        onFocus={() => setActiveCell(6)}
                         onClick={() => onDeleteProduct(rowIndex)}
-                      />
+                      >
+                        <ChatSVGS.Delete />
+                      </div>
                     ) : (
                       ''
                     )}
@@ -229,6 +270,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       <CreateOrderWorkbookDropdown
                         dropdownRef={dropdownRef}
                         onSelectProduct={onSelectProduct}
+                        onReplaceProduct={onReplaceProduct}
                         isLoading={listProductsAPIResponse?.isLoading}
                         searchKey={searchKey}
                         total={listProductsAPIResponse?.data?.total || 0}
@@ -246,6 +288,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                             ? 'dropdown-top'
                             : 'dropdown-bottom'
                         }
+                        activeRow={activeRow}
                       />
                     )}
                 </tr>
@@ -266,6 +309,7 @@ const ProductInputField = ({
   setActiveRow,
   setActiveCell,
   handleKeyPress,
+  setShowDropdown,
 }: {
   initialVal: any;
   rowIndex: number;
@@ -274,6 +318,7 @@ const ProductInputField = ({
   setActiveRow: (val: any) => any;
   setActiveCell: () => any;
   handleKeyPress: (e: any) => any;
+  setShowDropdown: (val: boolean) => void;
 }) => {
   const [val, setVal] = useState(initialVal);
   const ref = useRef<HTMLInputElement>(null);
@@ -310,9 +355,14 @@ const ProductInputField = ({
         const cursorAtStart = input.selectionStart === 0;
         const cursorAtEnd = input.selectionStart === input.value.length;
         const hasSelection = input.selectionStart !== input.selectionEnd;
-
+        if (e.key === 'Enter' && val?.length === 0) {
+          setShowDropdown(true);
+        }
         if (e.key === 'Delete' && hasSelection) {
           e.key = 'Backspace';
+          handleKeyPress(e);
+        } else if (e.key === 'Delete') {
+          e.preventDefault();
           handleKeyPress(e);
         } else if (e.key === 'ArrowLeft' && cursorAtStart) {
           handleKeyPress(e);
@@ -378,6 +428,9 @@ const QtyInputField = ({
           e.key === 'Tab' ||
           e.key === 'Enter'
         ) {
+          if ((e.shiftKey && e.code === 'Tab') || e.key === 'Tab') {
+            e.currentTarget.blur();
+          }
           e.preventDefault();
         }
         const input = e.target as HTMLInputElement;
@@ -407,6 +460,7 @@ const QtyInputField = ({
         onChange(e);
       }}
       onFocus={(e) => {
+        e.target.select();
         setActiveRow(rowIndex);
         setActiveCell();
       }}

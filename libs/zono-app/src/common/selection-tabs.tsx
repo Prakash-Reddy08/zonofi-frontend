@@ -51,7 +51,7 @@ export const SelectionTabs: React.FC<SelectionTabsProps> = ({
             eventType={item.eventType}
             onPress={() => onSelectedTabPress(item)}
             style={[
-              globalStyles.pH24,
+              globalStyles.pH30,
               globalStyles.pV8,
               item.isSelected && globalStyles.m3,
               item.isSelected && globalStyles.borderRd6,

@@ -41,6 +41,7 @@ import { ReactComponent as FreeProduct } from './free_product.svg';
 import { ReactComponent as ProductImage } from './image_1.svg';
 import { ReactComponent as RightArrow } from './right-arrow.svg';
 import { ReactComponent as Rightarrow } from './right_arrow.svg';
+import { ReactComponent as RightArrowBlack } from './right_arrow_black.svg';
 import { ReactComponent as RightArrowCart } from './right_arrow_cart.svg';
 import { ReactComponent as Order } from './order.svg';
 import { ReactComponent as OrderDetail } from './order-detail.svg';
@@ -267,4 +268,5 @@ export const COMMS_SVGS = {
   MinusIconBlue,
   PlusIconBlue,
   DeleteIconRed,
+  RightArrowBlack,
 };

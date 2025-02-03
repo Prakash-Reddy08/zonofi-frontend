@@ -328,16 +328,24 @@ import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
+import ToggleOpen from './svgs/toggle_open.svg';
+import ToggleClose from './svgs/toggle_close.svg';
+import InvalidFile from './pngs/invalid-file.png';
+import ImageUpload from './pngs/image-upload.png';
+
 import tagBlackIcon from './svgs/tagBlack.svg';
 import wabaIcon from './svgs/waba.svg';
 import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
+import SendArrowBlack from './svgs/sendArrowBlack.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
   ThreadsNoView: ThreadsNoView,
+  InvalidFile: InvalidFile,
+  ImageUpload: ImageUpload,
   CheckoutPng: CheckoutPng,
 };
 
@@ -663,8 +671,11 @@ export const SHARED_SVGS = {
   FileUpload,
   Right,
   VectorIcon,
+  ToggleOpen,
+  ToggleClose,
   TagBlackIcon: tagBlackIcon,
   WabaIcon: wabaIcon,
   LeftDown: leftDown,
   TagWhiteIcon: tagWhiteIcon,
+  SendArrowBlack: SendArrowBlack,
 };

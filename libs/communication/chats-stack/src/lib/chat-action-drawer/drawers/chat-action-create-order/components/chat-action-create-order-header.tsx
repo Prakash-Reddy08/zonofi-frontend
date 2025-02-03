@@ -1,7 +1,10 @@
 import { NewSwitchTabs, Theme, ThemeContext } from '@zonofi/shared';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { CreateOrderImageUploadHeader } from './create-order-image-upload-header/create-order-image-upload-header';
+import { FileDetails } from '../hooks/interface';
+import { isEmpty } from 'lodash';
 
 interface ChatActionCreateOrderHeaderProps {
   tabs: any[];
@@ -12,6 +15,13 @@ interface ChatActionCreateOrderHeaderProps {
   toggleMicrophonePopup: any;
   onCloseDrawer: () => void;
   onImageUploadSearch: () => void;
+  onImageUploadClick: () => void;
+  onCloseImageUpload: () => void;
+  onUploadSelectedFile: () => void;
+  fileDetails: FileDetails;
+  isFileError: boolean;
+  imageUploadOpen: boolean;
+  isUploadingFile: boolean;
 }
 
 export const ChatActionCreateOrderHeader: React.FC<
@@ -25,32 +35,59 @@ export const ChatActionCreateOrderHeader: React.FC<
   toggleMicrophonePopup,
   onCloseDrawer,
   onImageUploadSearch,
+  onImageUploadClick,
+  onCloseImageUpload,
+  onUploadSelectedFile,
+  fileDetails,
+  isFileError,
+  imageUploadOpen,
+  isUploadingFile,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const channelTitle = useMemo(() => {
+    if (isEmpty(currentChannel?.channelName)) {
+      return currentChannel?.companyName;
+    }
+    return currentChannel?.channelName;
+  }, [currentChannel]);
   return (
     <div className="chat-action-create-order-header">
-      <div className="headerleft_section">
-        <div className="title">
-          <span className="head" style={theme.fontConfig.semiBold}>
-            Create Order for "{currentChannel?.companyName}"
-          </span>
-        </div>
-        <div className="switch-tab-button-container">
-          <NewSwitchTabs
-            tabs={tabs}
-            selectedTab={tab}
-            setSelectedTab={setTab}
-            tabButtonStyle={{
-              minWidth: 130,
-              marginRight: 15,
-              height: 40,
-            }}
-          />
-        </div>
-      </div>
-      <div className="create-order-action-btn" style={theme.fontConfig.regular}>
-        {/* <div className="microphone">
+      {imageUploadOpen ? (
+        <CreateOrderImageUploadHeader
+          onImageUploadSearch={onImageUploadSearch}
+          onCloseImageUpload={onCloseImageUpload}
+          onUploadSelectedFile={onUploadSelectedFile}
+          fileDetails={fileDetails}
+          isFileError={isFileError}
+          isUploadingFile={isUploadingFile}
+        />
+      ) : (
+        <>
+          <div className="headerleft_section">
+            <div className="title">
+              <span className="head" style={theme.fontConfig.semiBold}>
+                Create Order for "{channelTitle}"
+              </span>
+            </div>
+            <div className="switch-tab-button-container">
+              <NewSwitchTabs
+                tabs={tabs}
+                selectedTab={tab}
+                setSelectedTab={setTab}
+                tabButtonStyle={{
+                  minWidth: 130,
+                  marginRight: 15,
+                  height: 40,
+                }}
+              />
+            </div>
+          </div>
+          <div
+            className="create-order-action-btn"
+            style={theme.fontConfig.regular}
+          >
+            {/* <div className="microphone">
           {isMicrophonePopupVisible ? (
             <div className="microphone-popup">
               <div className="microphone-popup-content">
@@ -89,22 +126,24 @@ export const ChatActionCreateOrderHeader: React.FC<
             </span>
           )}
         </div> */}
-        <COMMS_SVGS.AddImage
-          style={{
-            cursor: 'pointer',
-            width: '24px',
-            height: '24px',
-          }}
-          onClick={onImageUploadSearch}
-        />
-        <div className="close">
-          <COMMS_SVGS.CloseCross
-            // color={colors.gray.primary}
-            onClick={onCloseDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </div>
-      </div>
+            <COMMS_SVGS.AddImage
+              style={{
+                cursor: 'pointer',
+                width: '24px',
+                height: '24px',
+              }}
+              onClick={onImageUploadClick}
+            />
+            <div className="close">
+              <COMMS_SVGS.CloseCross
+                // color={colors.gray.primary}
+                onClick={onCloseDrawer}
+                style={{ cursor: 'pointer' }}
+              />
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };

@@ -1,16 +1,18 @@
 import { getFormattedAmount } from '@zonofi/common';
 import { highlight } from '@zonofi/shared';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { TailSpin } from 'react-loader-spinner';
 import Parser from 'html-react-parser';
 import { Product, SchemeTypes } from '@zonofi/seller-rtk-store';
 import { RowItem } from '../model';
 import './create-order-workbook-dropdown.scss';
 import { SVGS } from '@zonofi/seller-components';
+import { isUndefined } from 'lodash';
 
 interface CreateOrderWorkbookDropdownProps {
   dropdownRef: React.RefObject<HTMLDivElement>;
   onSelectProduct: (item: Product) => any;
+  onReplaceProduct: (item: Product) => any;
   isLoading: boolean;
   searchKey: string;
   total: number;
@@ -20,6 +22,7 @@ interface CreateOrderWorkbookDropdownProps {
   dataRows: RowItem[];
   activeProductItem: number;
   dropdownListItemsRef: any;
+  activeRow: number;
   className?: string;
 }
 
@@ -28,6 +31,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
 > = ({
   dropdownRef,
   onSelectProduct,
+  onReplaceProduct,
   isLoading,
   addingToCart,
   searchKey,
@@ -37,11 +41,17 @@ export const CreateOrderWorkbookDropdown: React.FC<
   dataRows,
   activeProductItem,
   dropdownListItemsRef,
+  activeRow,
   className,
 }) => {
   const isProductAlreadyAdded = (productVariantId: number) => {
     return dataRows?.find((i) => i?.productVariantId === productVariantId);
   };
+
+  const isReplaceProduct = useMemo(() => {
+    return !isUndefined(dataRows?.[activeRow]?.productVariantId);
+  }, [dataRows, activeRow]);
+
   return (
     <div
       className={`create-order-workbook-table-dropdown ${className}`}
@@ -53,14 +63,16 @@ export const CreateOrderWorkbookDropdown: React.FC<
         </div>
       ) : (
         <div className="create-order-workbook-table-dropdown-result">
-          <div className="create-order-workbook-table-dropdown-result-header">
-            <span>
-              {total} products found for "{searchKey}"
-            </span>
-            <div className="select-enter-text primary-font-regular">
-              <img src={SVGS.EnterIcon} /> Enter to select
+          {searchKey?.length > 0 && (
+            <div className="create-order-workbook-table-dropdown-result-header">
+              <span>
+                {total} products found for "{searchKey}"
+              </span>
+              <div className="select-enter-text primary-font-regular">
+                <img src={SVGS.EnterIcon} /> Enter to select
+              </div>
             </div>
-          </div>
+          )}
           <div className="create-order-workbook-table-dropdown-result-list">
             {productsList?.length === 0 && (
               <div className="create-order-workbook-table-dropdown-no-result">
@@ -78,6 +90,15 @@ export const CreateOrderWorkbookDropdown: React.FC<
                   item?.productVariants?.[0]?.productVariantId
                 );
               const productVariant = item?.productVariants?.[0];
+              const onClick = () => {
+                if (!isAddingToCart && !isAddedAlready) {
+                  if (isReplaceProduct) {
+                    onReplaceProduct(item);
+                  } else {
+                    onSelectProduct(item);
+                  }
+                }
+              };
               return (
                 <div
                   className={`create-order-workbook-table-dropdown-result-list-item ${
@@ -85,11 +106,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
                       ? 'create-order-workbook-table-dropdown-result-list-active'
                       : ''
                   }`}
-                  onClick={() =>
-                    isAddingToCart || isAddedAlready
-                      ? {}
-                      : onSelectProduct(item)
-                  }
+                  onClick={onClick}
                   aria-disabled={isAddingToCart}
                   ref={(ref) => (dropdownListItemsRef.current[index] = ref)}
                 >

@@ -40,6 +40,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     productsInCart,
     cartAPIResponse,
     onDelete,
+    onReplace,
     onChangeQuantity,
     editOrderResponse,
     handleAddToCart,
@@ -48,8 +49,15 @@ export const ChatActionCreateOrder: React.FC = () => {
     addToCartAPIResponse,
     campaignId,
     onImageUploadSearch,
+    imageUploadOpen,
+    onImageUploadClick,
+    onCloseImageUpload,
+    fileDetails,
+    isFileError,
     footerRef,
     checkoutScreenData,
+    onUploadSelectedFile,
+    isUploadingFile,
   } = useChatActionCreateOrder();
 
   return (
@@ -73,6 +81,13 @@ export const ChatActionCreateOrder: React.FC = () => {
             toggleMicrophonePopup={toggleMicrophonePopup}
             onCloseDrawer={onCloseDrawer}
             onImageUploadSearch={onImageUploadSearch}
+            onImageUploadClick={onImageUploadClick}
+            onCloseImageUpload={onCloseImageUpload}
+            onUploadSelectedFile={onUploadSelectedFile}
+            fileDetails={fileDetails}
+            isFileError={isFileError}
+            imageUploadOpen={imageUploadOpen}
+            isUploadingFile={isUploadingFile}
           />
           <div className="divider" />
           {tab === 0 ? (
@@ -81,6 +96,7 @@ export const ChatActionCreateOrder: React.FC = () => {
               productsInCart={productsInCart}
               cartAPIResponse={cartAPIResponse}
               onDelete={onDelete}
+              onReplace={onReplace}
               onChangeQuantity={onChangeQuantity}
               editOrderResponse={editOrderResponse}
               footerRef={footerRef}

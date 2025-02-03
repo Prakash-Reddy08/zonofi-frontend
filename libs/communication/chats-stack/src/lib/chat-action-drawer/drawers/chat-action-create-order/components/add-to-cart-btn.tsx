@@ -46,21 +46,26 @@ export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
               handleQuantityChange(Number(currentQuantity) - 1);
             }}
           />
-          {isLoading ? (
-            <CircularProgress size={20} />
-          ) : (
-            <input
-              className="primary-font-semibold create-order-cart-qty-wrapper-qty-toggler-input"
-              type="number"
-              value={currentQuantity}
-              onChange={(e) => {
-                setCurrentQuantity(e.target.valueAsNumber);
-              }}
-              onBlur={() => {
-                handleQuantityChange(currentQuantity);
-              }}
-            />
-          )}
+          <div className="create-order-cart-qty-wrapper-qty-toggler-input-container">
+            {isLoading ? (
+              <CircularProgress
+                size={20}
+                className="create-order-cart-qty-wrapper-qty-toggler-input-container-loader"
+              />
+            ) : (
+              <input
+                className="primary-font-semibold create-order-cart-qty-wrapper-qty-toggler-input-container-input"
+                type="number"
+                value={currentQuantity}
+                onChange={(e) => {
+                  setCurrentQuantity(e.target.valueAsNumber);
+                }}
+                onBlur={() => {
+                  handleQuantityChange(currentQuantity);
+                }}
+              />
+            )}
+          </div>
           <ZoButton
             endIcon={<COMMS_SVGS.PlusIconBlue />}
             className="create-order-cart-qty-wrapper-qty-toggler-btn-plus-icon"
