@@ -125,6 +125,13 @@ export const useWhatsappManager = () => {
     }
   }, [createLinkUserApiResponse]);
 
+
+  useEffect(() => {
+      if (makeWabaAsDefaultResponse?.isSuccess) {
+        fetchConnectedUsersData();
+      }
+  },[makeWabaAsDefaultResponse])
+
   // useEffect(() => {
   //   updateWahaLinkUserApiResponse?.isSuccess &&
   //     getConnectedUsersData({
@@ -133,6 +140,15 @@ export const useWhatsappManager = () => {
   //       provider: 'WAHA',
   //     });
   // }, [createWahaLinkUserApiResponse]);
+
+
+  useEffect(() => {
+    if (DisconnectWahaResponse?.isSuccess) {
+      fetchConnectedUsersData();
+    }
+  },[DisconnectWahaResponse])
+
+
 
   useEffect(() => {
     if (createLinkUserApiResponse?.isSuccess) {
