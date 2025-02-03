@@ -7,12 +7,14 @@ import { ConnectStatus } from '../link-whatsapp-to-zotok';
 interface LinkWhatsappSuccessfulContentProps {
   isSuccess?: boolean;
   phoneNumber?: string;
+  name?: string;
+  profilePic?: string
   setConnectStatus: React.Dispatch<React.SetStateAction<ConnectStatus>>;
 }
 
 export const LinkWhatsappSuccessfulContent: React.FC<
   LinkWhatsappSuccessfulContentProps
-> = ({ isSuccess, phoneNumber, setConnectStatus }) => {
+> = ({ isSuccess, phoneNumber, setConnectStatus, name, profilePic }) => {
   return (
     <div className="link-whatsapp-status">
       <img

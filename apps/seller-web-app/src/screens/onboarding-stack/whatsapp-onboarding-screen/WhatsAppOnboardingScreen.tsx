@@ -1,15 +1,8 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { OnboardingForm } from './OnboardingForm';
 import {
   ThemeContext,
   Theme,
-  ListingPageBaseLayout,
-  Modal,
 } from '@zonofi/shared';
-import { OnboardingCorousel } from './OnboardingCorousel';
-import { SuccessScreen } from './SuccessScreen';
-import { OnboardingSuccessModalCotent } from './SuccessModal';
-import { Toast, ToastType } from '@zonofi/seller-design-system';
 import './style.scss';
 import {
   LinkToWhatsAppAccountDrawer,
@@ -65,13 +58,20 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     wabaAccountDetails, 
     onChange,
     handleConnectWabaAccount,
-    isSuccess
+    isSuccess,
+    fetchDeletedUserEntry,
+    makeWabaAsDefaultApi,
+    disconnectWahaUser,
+    updateWahaQrCodeApi,
+    isLinkWhatsappOpen, 
+    setIsLinkWhatsappOpen,
+    isQrConnectfetched
   } = useWhatsappManager();
 
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [isOnboarded, setIsOnboarded] = useState(false);
-  const [isLinkWhatsappOpen, setIsLinkWhatsappOpen] = useState(false);
+
   const [isToastOpen, setIsToastOpen] = useState(false);
   const [showError, setShowError] = React.useState<boolean>(false);
 
@@ -177,6 +177,10 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         isDataLoading={isDataLoading}
         wahaColumns={wahaColumns}
         wabaColumns={wabaColumns}
+        fetchDeletedUserEntry={fetchDeletedUserEntry}
+        makeWabaAsDefaultApi={makeWabaAsDefaultApi}
+        disconnectWahaUser={disconnectWahaUser}
+        updateWahaQrCodeApi={updateWahaQrCodeApi}
       />
       <WhatsappAddWabaAccountDrawer
         disabled={disabled}
@@ -211,6 +215,8 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         setInputDisabled={setInputDisabled}
         wahaLinkQRCode={wahaLinkQRCode}
         setWahaLinkQRCode={setWahaLinkQRCode}
+        updateWahaQrCodeApi={updateWahaQrCodeApi}
+        isQrConnectfetched={isQrConnectfetched}
       />
       {/* <Toast
         open={isToastOpen}

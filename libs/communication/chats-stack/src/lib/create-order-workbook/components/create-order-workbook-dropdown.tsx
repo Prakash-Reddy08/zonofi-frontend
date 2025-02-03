@@ -106,11 +106,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
                       ? 'create-order-workbook-table-dropdown-result-list-active'
                       : ''
                   }`}
-                  onClick={() =>
-                    isAddingToCart || isAddedAlready
-                      ? {}
-                      : onSelectProduct(item)
-                  }
+                  onClick={onClick}
                   aria-disabled={isAddingToCart}
                   ref={(ref) => (dropdownListItemsRef.current[index] = ref)}
                 >

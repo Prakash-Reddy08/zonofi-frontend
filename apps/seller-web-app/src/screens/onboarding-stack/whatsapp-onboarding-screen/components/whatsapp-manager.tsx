@@ -51,6 +51,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   isLinkWahaLoading,
   wabaColumns,
   wahaColumns,
+  fetchDeletedUserEntry,
+  makeWabaAsDefaultApi,
+  disconnectWahaUser,
+  updateWahaQrCodeApi
 }) => {
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
@@ -84,7 +88,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       case ConnectedUsersStatusEnum.STOPPED:
         return 'Inactive';
       case ConnectedUsersStatusEnum.active:
-      case ConnectedUsersStatusEnum.active:
+      case ConnectedUsersStatusEnum.WORKING:
         return 'Active';
       default:
         return status;
@@ -151,12 +155,16 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       {
         text: 'Make Ad Default',
         icon: SHARED_SVGS.RightBlack,
-        onClick: (id) => {},
+        onClick: (id) => {
+          makeWabaAsDefaultApi(id)
+        },
       },
       {
-        text: 'Remove',
+        text: 'Disconnect',
         icon: SHARED_SVGS.Minus,
-        onClick: (id) => {},
+        onClick: (id) => {
+          disconnectWahaUser(id)
+        },
       },
     ];
   };
@@ -170,12 +178,23 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             ? 'Disconnect'
             : 'Connect',
         icon: SHARED_SVGS.RightBlack,
-        onClick: (id) => {},
+        onClick: (id, payload) => {
+          if(status === ConnectedUsersStatusEnum.active ||
+            status === ConnectedUsersStatusEnum.WORKING) {
+              disconnectWahaUser(id)
+            } else {
+              setIsLinkWhatsappOpen(true);
+              updateWahaQrCodeApi(id, payload)
+            }
+
+        },
       },
       {
         text: 'Remove',
         icon: SHARED_SVGS.Minus,
-        onClick: (id) => {},
+        onClick: (id) => {
+          fetchDeletedUserEntry(id)
+        },
       },
     ];
   };
@@ -209,6 +228,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           <KebabMenu
             options={wahakebabMenuOptions(item?.status)}
             CamId={item?.id}
+            payload={item?.whatsappPhoneNo}
           />
         ),
       })) ?? []
