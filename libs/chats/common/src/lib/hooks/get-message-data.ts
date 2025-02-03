@@ -91,6 +91,12 @@ export enum OrderSubTag {
   STOCK_UPDATE = 'stock_update',
 }
 
+export enum SupportSubTag {  
+  ISSUE = 'issue',
+  SUPPORT_REQUEST = 'support_request',
+  QUERY = 'query',
+}
+
 export enum PaymentSubTag {
   PAYMENT = 'payment',
   INVOICE = 'invoice',
@@ -101,7 +107,7 @@ export enum PaymentSubTag {
 
 interface MessageTag {
   tag: 'business' | 'personal' | 'urgent';
-  sub_tag: OrderSubTag | PaymentSubTag | 'unknown' | 'null';
+  sub_tag: OrderSubTag | PaymentSubTag | SupportSubTag | 'unknown' | 'null';
 }
 
 export const useGetMessageData = (envelope: MessageEnvelope) => {

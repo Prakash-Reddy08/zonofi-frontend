@@ -9,6 +9,7 @@ import {
   MessageVariant,
   OrderSubTag,
   PaymentSubTag,
+  SupportSubTag,
   TemplateComponentsProps,
   chatStyles,
   useGetMessageData,
@@ -86,6 +87,8 @@ const MessageTemplateView = forwardRef(
       );
     };
 
+
+
     const paymentActions = [
       {
         text: 'Upload Payment',
@@ -145,6 +148,10 @@ const MessageTemplateView = forwardRef(
     );
     const isPaymentTag = Object.values(PaymentSubTag).includes(
       messageTag?.sub_tag as PaymentSubTag
+    );
+
+    const isSupportTag = Object.values(SupportSubTag).includes(
+      messageTag?.sub_tag as SupportSubTag
     );
 
     return (
@@ -531,6 +538,7 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
   const isPaymentTag = Object.values(PaymentSubTag).includes(
     tagKey as PaymentSubTag
   );
+  const isSupportTag = Object.values(SupportSubTag).includes(tagKey as SupportSubTag);
 
   const formatTagText = (text: string) => {
     return text
@@ -544,6 +552,8 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
   const displayText = isOrderTag
     ? formatTagText(tagKey)
     : isPaymentTag
+    ? formatTagText(tagKey)
+    : isSupportTag
     ? formatTagText(tagKey)
     : tagData?.displayText || 'Unknown';
   const backgroundColor = isOrderTag
