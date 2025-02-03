@@ -65,7 +65,11 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     wabaAccountDetails, 
     onChange,
     handleConnectWabaAccount,
-    isSuccess
+    isSuccess,
+    fetchDeletedUserEntry,
+    makeWabaAsDefaultApi,
+    disconnectWahaUser,
+    updateWahaQrCodeApi
   } = useWhatsappManager();
 
   const { theme } = useContext(ThemeContext);
@@ -177,6 +181,10 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         isDataLoading={isDataLoading}
         wahaColumns={wahaColumns}
         wabaColumns={wabaColumns}
+        fetchDeletedUserEntry={fetchDeletedUserEntry}
+        makeWabaAsDefaultApi={makeWabaAsDefaultApi}
+        disconnectWahaUser={disconnectWahaUser}
+        updateWahaQrCodeApi={updateWahaQrCodeApi}
       />
       <WhatsappAddWabaAccountDrawer
         disabled={disabled}
@@ -211,6 +219,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         setInputDisabled={setInputDisabled}
         wahaLinkQRCode={wahaLinkQRCode}
         setWahaLinkQRCode={setWahaLinkQRCode}
+        updateWahaQrCodeApi={updateWahaQrCodeApi}
       />
       {/* <Toast
         open={isToastOpen}

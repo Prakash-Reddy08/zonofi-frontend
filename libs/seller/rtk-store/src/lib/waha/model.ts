@@ -76,3 +76,41 @@ interface WaConfig {
   updatedDate: string;
   isDefault: boolean;
 }
+
+export interface UpdateWahaQRCodeResponse {
+
+}
+export interface UpdateWahaQRCodeRequest {
+  id: string;
+  sellerWorkspaceId: string;
+}
+
+
+export interface DeleteUserEntryResponse {
+  
+}
+
+export interface DeleteUserEntryRequest {
+  id: string;
+  sellerWorkspaceId: string;
+}
+
+export interface makeWabaAsDefaultResponse {
+  
+}
+
+export interface makeWabaAsDefaultRequest {
+    sellerWorkspaceId: string;
+    waConfigId: string;
+    workspaceId: string;
+    provider: string;
+    isDefault: boolean;
+}
+
+export interface DisconnectWahaResponse {
+  
+}
+export interface DisconnectWahaRequest {
+  id: string;
+  sellerWorkspaceId: string;
+}
