@@ -45,7 +45,6 @@ import { CustomerDrawerCfaAccordionSection } from '../../customer-drawer-cfa-acc
 import CfaDivision from './CfaDivision';
 import { textTransform } from '@mui/system';
 
-
 // Sample segments data
 const segments = [
   "Frequent Orders",

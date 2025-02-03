@@ -667,6 +667,7 @@ export const SHARED_SVGS = {
   DefaultCheckboxNew,
   CheckedCheckboxNew,
   NeutralCheckboxNew,
+  NonSelectIcon,
   Rupee,
   FileNew,
   FileUpload,
