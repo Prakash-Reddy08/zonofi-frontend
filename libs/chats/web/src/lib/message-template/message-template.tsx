@@ -143,6 +143,79 @@ const MessageTemplateView = forwardRef(
       },
     ];
 
+    const orderExtraActions = [
+      {
+        text: 'Send Campaign',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_CAMPAIGNS);
+        },
+      },
+      {
+        text: 'Send Template',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_TEMPLATE);
+        },
+        
+      },
+      {
+        text: 'Send Invoice',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_INVOICES);
+        },
+      },
+      {
+        text: 'Upload Dispatch',
+        onPress: () => {
+          actionPress(ChatActionType?.CREATE_DISPATCH_NOTES);
+        },
+      },
+      {
+        text: 'Send Dispatch',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_DISPATCH_NOTES);
+        },
+      },
+      {
+        text: 'Send Payment Receipt',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_PAYMENT_RECEIPT);
+        },
+      },
+    ];
+
+    const paymentExtraActions = [
+      {
+        text: 'Send Invoice',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_INVOICES);
+        },
+      },
+      {
+        text: 'Upload Invoice',
+        onPress: () => {
+          actionPress(ChatActionType?.CREATE_INVOICE);
+        },
+      },
+      {
+        text: 'Send Ledger',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_LEDGER);
+        },
+      },
+      {
+        text: 'Send Dispatch',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_DISPATCH_NOTES);
+        },
+      },
+      {
+        text: 'Upload Dispatch',
+        onPress: () => {
+          actionPress(ChatActionType?.CREATE_DISPATCH_NOTES);
+        },
+      },
+    ];
+
     const isOrderTag = Object.values(OrderSubTag).includes(
       messageTag?.sub_tag as OrderSubTag
     );
@@ -377,7 +450,7 @@ const MessageTemplateView = forwardRef(
         </span>
         {messageTag?.tag &&
           messageTag?.sub_tag !== 'null' &&
-          messageTag?.sub_tag && (
+          messageTag?.sub_tag && !isSupportTag && (
             <>
               {' '}
               <div
@@ -407,7 +480,7 @@ const MessageTemplateView = forwardRef(
                       onPress={action.onPress}
                     />
                   ))}
-                <ActionsOptionsPopover />
+                <ActionsOptionsPopover paymentExtraActions={paymentExtraActions} orderExtraActions={orderExtraActions} isPaymentTag={isPaymentTag} isOrderTag={isOrderTag} />
               </span>
             </>
           )}
@@ -648,7 +721,7 @@ const ActionButtonOnMessage: React.FC<any> = ({ text, onPress, icon }) => {
   );
 };
 
-const ActionsOptionsPopover: React.FC<any> = () => {
+const ActionsOptionsPopover: React.FC<any> = ({paymentExtraActions, orderExtraActions, isPaymentTag, isOrderTag}) => {
   const [open, setOpen] = React.useState(false);
   const anchorRef = React.useRef<HTMLButtonElement>(null);
 
@@ -720,20 +793,10 @@ const ActionsOptionsPopover: React.FC<any> = () => {
                   aria-labelledby="composition-button"
                   onKeyDown={handleListKeyDown}
                 >
-                  {/* <MenuItem
-                    onClick={handleClose}
-                    className="comms-font-size-regular"
-                    sx={{
-                      '&.MuiMenuItem-root:hover': {
-                        background: '#DCF0FB 0% 0% no-repeat padding-box',
-                      },
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    Assign Team Members
-                  </MenuItem>
+                  
+                {isPaymentTag && paymentExtraActions.length > 0 && paymentExtraActions.map((action) => (
                   <MenuItem
-                    onClick={handleClose}
+                    onClick={action.onPress}
                     className="comms-font-size-regular"
                     sx={{
                       '&.MuiMenuItem-root:hover': {
@@ -741,9 +804,26 @@ const ActionsOptionsPopover: React.FC<any> = () => {
                       },
                       ...theme.fontConfig.regular,
                     }}
+
                   >
-                    Invite Customers
-                  </MenuItem> */}
+                    {action.text}
+                  </MenuItem>
+                ))}
+                 {isOrderTag && orderExtraActions.length > 0 && orderExtraActions.map((action) => (
+                  <MenuItem
+                    onClick={action.onPress}
+                    className="comms-font-size-regular"
+                    sx={{
+                      '&.MuiMenuItem-root:hover': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      ...theme.fontConfig.regular,
+                    }}
+
+                  >
+                    {action.text}
+                  </MenuItem>
+                ))}
                 </MenuList>
               </ClickAwayListener>
             </Paper>
