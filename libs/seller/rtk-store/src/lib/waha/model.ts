@@ -78,7 +78,7 @@ interface WaConfig {
 }
 
 export interface UpdateWahaQRCodeResponse {
-
+  qrCode: string;
 }
 export interface UpdateWahaQRCodeRequest {
   id: string;

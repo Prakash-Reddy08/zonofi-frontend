@@ -178,13 +178,13 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             ? 'Disconnect'
             : 'Connect',
         icon: SHARED_SVGS.RightBlack,
-        onClick: (id) => {
+        onClick: (id, payload) => {
           if(status === ConnectedUsersStatusEnum.active ||
             status === ConnectedUsersStatusEnum.WORKING) {
               disconnectWahaUser(id)
             } else {
               setIsLinkWhatsappOpen(true);
-              updateWahaQrCodeApi(id)
+              updateWahaQrCodeApi(id, payload)
             }
 
         },
@@ -228,6 +228,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           <KebabMenu
             options={wahakebabMenuOptions(item?.status)}
             CamId={item?.id}
+            payload={item?.whatsappPhoneNo}
           />
         ),
       })) ?? []
