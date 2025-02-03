@@ -5,6 +5,10 @@ import {
   useCreateLinkUserApiMutation,
   CreateLinkApiResponse,
   useLazyUpdateWahaLinkQRCodeQuery,
+  useDeleteUserEntryMutation,
+  useMakeWabaAsDefaultMutation,
+  useDisconnectWahaMutation,
+  useLazyUpdateWahaQRCodeQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
@@ -31,6 +35,17 @@ export const useWhatsappManager = () => {
     useCreateLinkUserApiMutation();
   const [updateWahaLinkUserApi, updateWahaLinkUserApiResponse] =
     useLazyUpdateWahaLinkQRCodeQuery();
+
+  const [deleteUserEntry, deleteUserEntryResonse] =
+    useDeleteUserEntryMutation();
+
+  const [makeWabaAsDefault, makeWabaAsDefaultResponse] =
+    useMakeWabaAsDefaultMutation();
+
+  const [DisconnectWaha, DisconnectWahaResponse] = useDisconnectWahaMutation();
+
+  const [updateWahaQrCode, updateWahaQrCodeResponse] =
+    useLazyUpdateWahaQRCodeQuery();
 
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [wabaAccountDetails, setWabaAccountDetails] =
@@ -110,6 +125,13 @@ export const useWhatsappManager = () => {
     }
   }, [createLinkUserApiResponse]);
 
+
+  useEffect(() => {
+      if (makeWabaAsDefaultResponse?.isSuccess) {
+        fetchConnectedUsersData();
+      }
+  },[makeWabaAsDefaultResponse])
+
   // useEffect(() => {
   //   updateWahaLinkUserApiResponse?.isSuccess &&
   //     getConnectedUsersData({
@@ -119,12 +141,27 @@ export const useWhatsappManager = () => {
   //     });
   // }, [createWahaLinkUserApiResponse]);
 
+
+  useEffect(() => {
+    if (DisconnectWahaResponse?.isSuccess) {
+      fetchConnectedUsersData();
+    }
+  },[DisconnectWahaResponse])
+
+
+
   useEffect(() => {
     if (createLinkUserApiResponse?.isSuccess) {
       const newUser: CreateLinkApiResponse = createLinkUserApiResponse?.data;
       setWahaLinkQRCode(newUser?.qrCode);
     }
   }, [createLinkUserApiResponse]);
+
+  useEffect(() => {
+    if (deleteUserEntryResonse?.isSuccess && deleteUserEntryResonse?.data) {
+      fetchConnectedUsersData();
+    }
+  }, [deleteUserEntryResonse]);
 
   const wahaColumns = useReactTableCell(
     wahaConfig,
@@ -159,11 +196,48 @@ export const useWhatsappManager = () => {
     });
   };
 
-  console.log(
-    updateWahaLinkUserApiResponse?.data,
-    updateWahaLinkUserApiResponse?.isSuccess,
-    'check47'
-  );
+  const fetchDeletedUserEntry = (id: string) => {
+    deleteUserEntry({
+      id,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  const makeWabaAsDefaultApi = (waConfigId: string) => {
+    makeWabaAsDefault({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      waConfigId,
+      provider: 'redington',
+      isDefault: true,
+    });
+  };
+
+  const disconnectWahaUser = (id: string) => {
+    DisconnectWaha({
+      id,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  const updateWahaQrCodeApi = (id?: string, phoneNumber?: string) => {
+    if (id) {
+      setPhoneNumber(phoneNumber);
+    }
+    updateWahaQrCode({
+      id: id || createLinkUserApiResponse?.data?.waConfigSaved?.id,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  useEffect(() => {
+    if (
+      updateWahaQrCodeResponse?.isSuccess &&
+      updateWahaQrCodeResponse?.data?.qrCode
+    ) {
+      setWahaLinkQRCode(updateWahaQrCodeResponse?.data?.qrCode);
+    }
+  }, [updateWahaQrCodeResponse]);
 
   return {
     phoneNumber,
@@ -187,5 +261,10 @@ export const useWhatsappManager = () => {
     isSuccess:
       updateWahaLinkUserApiResponse?.data &&
       updateWahaLinkUserApiResponse?.isSuccess,
+    updateQrWahaId: createLinkUserApiResponse?.data?.waConfigSaved?.id,
+    fetchDeletedUserEntry,
+    makeWabaAsDefaultApi,
+    disconnectWahaUser,
+    updateWahaQrCodeApi,
   };
 };

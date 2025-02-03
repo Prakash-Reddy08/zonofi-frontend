@@ -39,6 +39,7 @@ export interface MessageListProps {
   isAppChannel: boolean;
   navigateToIssueThread: (threadId: string) => void;
   channelId?: string;
+  footerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 // MESSAGE ITEM
@@ -48,6 +49,7 @@ export interface MessageItemProps {
   navigateToIssueThread: (threadId: string) => void;
   scrollToItem: (msgId: string) => void;
   channelId: string;
+  footerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 // MESSAGE TEMPLATE

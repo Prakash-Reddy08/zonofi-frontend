@@ -18,6 +18,7 @@ interface LinkToWhatsAppAccountDrawerProps {
   setInputDisabled: React.Dispatch<React.SetStateAction<boolean>>;
   wahaLinkQRCode: string;
   setWahaLinkQRCode: React.Dispatch<React.SetStateAction<string>>;
+  updateWahaQrCodeApi: (id?: string) => void
 }
 
 export interface ConnectStatus {
@@ -45,6 +46,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
   setInputDisabled,
   wahaLinkQRCode,
   setWahaLinkQRCode,
+  updateWahaQrCodeApi
 }) => {
   const [countryCode, setCountryCode] = React.useState<string>('91');
   // const [isLoading, setIsLoading] = React.useState<boolean>(false);
@@ -82,7 +84,9 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
     setIsEdit(false);
   };
 
-  const handleRefresh = () => {};
+  const handleRefresh = () => {
+    updateWahaQrCodeApi()
+  };
 
   const steps = [
     {
@@ -249,7 +253,9 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                 </div>
                 {/* </div> */}
                 <ZoButton
-                  onClick={handleRefresh}
+                  onClick={() => {
+                    handleRefresh()
+                  }}
                   size="medium"
                   label="Click To Refresh QR"
                   className="whatsapp-connect__QR-container-button font-primary-semibold"
