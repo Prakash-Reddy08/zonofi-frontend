@@ -54,6 +54,7 @@ export interface GetConnectedUsersApiResponse {
   isDefault: boolean;
   status: ConnectedUsersStatusEnum;
   displayName: string;
+  profilePic?: string;
   projectId: string | null;
 }
 
