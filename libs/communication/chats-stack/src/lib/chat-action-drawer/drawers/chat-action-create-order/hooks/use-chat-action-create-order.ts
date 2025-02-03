@@ -13,6 +13,7 @@ import {
   useParseFileMutation,
   usePublishToBotMutation,
   getUserInviteId,
+  DiscountType,
   getCartModalState,
   getSelectedCustomerDetails,
   toggleCartModal,
@@ -70,6 +71,8 @@ export const useChatActionCreateOrder = () => {
     onReplace,
     onChangeQuantity,
     editOrderResponse,
+    onApplyDiscount,
+    onDeleteUnmapped,
   } = useCart();
   const campaignId = actionDrawer?.entityId || '';
 
@@ -139,6 +142,14 @@ export const useChatActionCreateOrder = () => {
       parseFileAPIResponse?.isLoading || publishToBotAPIResponse?.isLoading
     );
   }, [parseFileAPIResponse, publishToBotAPIResponse]);
+
+  const applyingDiscount = useMemo(() => {
+    return (
+      (editOrderResponse?.originalArgs?.body?.discountType &&
+        editOrderResponse?.isLoading) ||
+      false
+    );
+  }, [editOrderResponse]);
 
   const onCloseDrawer = () => {
     if (currentPage === CurrentPage.THREADS) {
@@ -344,6 +355,21 @@ export const useChatActionCreateOrder = () => {
     };
   };
 
+  const applyDiscount = (discount: number, discountType: DiscountType) => {
+    const selectedLine: any = {
+      quantity: productsInCart?.[0]?.quantity,
+      productVariantId: productsInCart?.[0]?.productVariantId,
+      orderId: productsInCart?.[0]?.orderId,
+    };
+    onApplyDiscount(
+      selectedLine,
+      workspaceId,
+      currentChannel?.customerId || '',
+      discount,
+      discountType
+    );
+  };
+
   useEffect(() => {
     if (
       checkoutOrderAPIResponse?.isSuccess ||
@@ -414,5 +440,8 @@ export const useChatActionCreateOrder = () => {
     checkoutScreenData,
     onUploadSelectedFile,
     isUploadingFile,
+    applyDiscount,
+    applyingDiscount,
+    onDeleteUnmapped,
   };
 };

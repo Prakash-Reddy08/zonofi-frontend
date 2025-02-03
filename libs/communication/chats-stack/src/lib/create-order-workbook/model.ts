@@ -12,4 +12,5 @@ export interface RowItem {
 
   poFileLineId?: string;
   orderLineId?: number;
+  poFileId?: string;
 }

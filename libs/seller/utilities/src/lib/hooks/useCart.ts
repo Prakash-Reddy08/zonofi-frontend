@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  DiscountType,
   POLineData,
   SelectedLine,
   useCartSummaryMutation,
@@ -157,6 +158,50 @@ export const useCart = () => {
     });
   };
 
+  const onApplyDiscount = (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string,
+    discount: number,
+    discountType: DiscountType
+  ) => {
+    editOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: selectedLine.quantity,
+            productVariantId: selectedLine?.productVariantId,
+          },
+        ],
+        discount: discount,
+        discountType: discountType,
+        orderId: selectedLine?.orderId?.toString(),
+      },
+    });
+  };
+
+  const onDeleteUnmapped = (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => {
+    editOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: 0,
+            poFileLineId: selectedLine?.poFileLineId,
+          },
+        ],
+        poFileId: selectedLine?.poFileId,
+      },
+    });
+  };
+
   useEffect(() => {
     if (cartAPIResponse?.isSuccess) {
       setProductsInCart(() => {
@@ -190,5 +235,7 @@ export const useCart = () => {
     onChangeQuantity,
     editOrderResponse,
     onReplace,
+    onApplyDiscount,
+    onDeleteUnmapped,
   };
 };
