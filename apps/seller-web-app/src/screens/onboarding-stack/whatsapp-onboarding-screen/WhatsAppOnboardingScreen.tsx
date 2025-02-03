@@ -69,13 +69,16 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     fetchDeletedUserEntry,
     makeWabaAsDefaultApi,
     disconnectWahaUser,
-    updateWahaQrCodeApi
+    updateWahaQrCodeApi,
+    isLinkWhatsappOpen, 
+    setIsLinkWhatsappOpen,
+    isQrConnectfetched
   } = useWhatsappManager();
 
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [isOnboarded, setIsOnboarded] = useState(false);
-  const [isLinkWhatsappOpen, setIsLinkWhatsappOpen] = useState(false);
+
   const [isToastOpen, setIsToastOpen] = useState(false);
   const [showError, setShowError] = React.useState<boolean>(false);
 
@@ -220,6 +223,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         wahaLinkQRCode={wahaLinkQRCode}
         setWahaLinkQRCode={setWahaLinkQRCode}
         updateWahaQrCodeApi={updateWahaQrCodeApi}
+        isQrConnectfetched={isQrConnectfetched}
       />
       {/* <Toast
         open={isToastOpen}

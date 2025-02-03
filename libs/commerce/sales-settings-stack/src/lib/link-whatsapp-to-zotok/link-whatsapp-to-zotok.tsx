@@ -18,7 +18,11 @@ interface LinkToWhatsAppAccountDrawerProps {
   setInputDisabled: React.Dispatch<React.SetStateAction<boolean>>;
   wahaLinkQRCode: string;
   setWahaLinkQRCode: React.Dispatch<React.SetStateAction<string>>;
-  updateWahaQrCodeApi: (id?: string) => void
+  updateWahaQrCodeApi: (id?: string) => void;
+  isQrConnectfetched: {
+    fetched: boolean;
+    success: boolean;
+}
 }
 
 export interface ConnectStatus {
@@ -46,7 +50,8 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
   setInputDisabled,
   wahaLinkQRCode,
   setWahaLinkQRCode,
-  updateWahaQrCodeApi
+  updateWahaQrCodeApi,
+  isQrConnectfetched
 }) => {
   const [countryCode, setCountryCode] = React.useState<string>('91');
   // const [isLoading, setIsLoading] = React.useState<boolean>(false);
@@ -128,7 +133,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
             onClick={onClose}
           />
         </div>
-        {!connectStatus?.response ? (
+        {!isQrConnectfetched?.fetched ? (
           <div className="link-whatsapp-account-drawer-body font-primary">
             <div className="whatsapp-connect__container">
               {steps.map((step, index) => (
