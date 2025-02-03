@@ -17,7 +17,7 @@ export interface DiscountDetailsBelowSKUProps {
   discountDetails: DiscountDetails;
 }
 
-export default function DiscountDetailsBelowSKU(
+export function DiscountDetailsBelowSKU(
   props: DiscountDetailsBelowSKUProps
 ) {
   const { theme } = React.useContext(ThemeContext);

@@ -22,6 +22,11 @@ interface useCreateOrderWorkbookProps {
     sellerWorkspaceId: string,
     customerId: string
   ) => void;
+  onDeleteUnmapped: (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => void;
   onReplace: (
     selectedLine: SelectedLine,
     sellerWorkspaceId: string,
@@ -50,6 +55,7 @@ export const useCreateOrderWorkbook = ({
   onChangeQuantity,
   editOrderResponse,
   footerRef,
+  onDeleteUnmapped,
 }: useCreateOrderWorkbookProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const tdRef = useRef<HTMLTableCellElement>(null);
@@ -131,6 +137,7 @@ export const useCreateOrderWorkbook = ({
                     isPercentageDiscount: undefined,
                     poFileLineId: itemAddedToCart?.poFileLineId,
                     orderLineId: itemAddedToCart?.id,
+                    poFileId: res?.orders?.[0]?.pofileId,
                   };
                 }
                 return rowItem;
@@ -180,8 +187,18 @@ export const useCreateOrderWorkbook = ({
       quantity: selectedProduct?.qty,
       productVariantId: selectedProduct?.productVariantId,
       orderId: selectedProduct?.orderId,
+      poFileLineId: selectedProduct?.poFileLineId,
+      poFileId: selectedProduct?.poFileId,
     };
-    onDelete(selectedLine, workspaceId, currentChannel?.customerId || '');
+    if (selectedProduct?.productVariantId) {
+      onDelete(selectedLine, workspaceId, currentChannel?.customerId || '');
+    } else {
+      onDeleteUnmapped(
+        selectedLine,
+        workspaceId,
+        currentChannel?.customerId || ''
+      );
+    }
   };
 
   const onProductTitleChange = (
@@ -466,6 +483,7 @@ export const useCreateOrderWorkbook = ({
         isPercentageDiscount: line?.lineDiscount?.discountType === 'percent',
         poFileLineId: line?.id,
         orderLineId: line?.orderLineId,
+        poFileId: line?.poFileId,
       };
     });
     setDataRows(() => {
@@ -508,10 +526,12 @@ export const useCreateOrderWorkbook = ({
       setDataRows((prevState) => {
         return prevState?.map((i) => {
           if (
-            i?.productVariantId &&
-            i?.productVariantId ===
-              editOrderResponse?.originalArgs?.body?.lines?.[0]
-                ?.productVariantId
+            (i?.productVariantId &&
+              i?.productVariantId ===
+                editOrderResponse?.originalArgs?.body?.lines?.[0]
+                  ?.productVariantId) ||
+            i?.poFileLineId ===
+              editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId
           ) {
             return {
               ...i,

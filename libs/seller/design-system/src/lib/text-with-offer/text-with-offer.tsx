@@ -7,7 +7,7 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import DiscountDetailsBelowSKU from '../discount-details-below-sku/discount-details-below-sku';
+import { DiscountDetailsBelowSKU } from '../discount-details-below-sku/discount-details-below-sku';
 import {
   DiscountDetails,
   DiscountPayloadData,
