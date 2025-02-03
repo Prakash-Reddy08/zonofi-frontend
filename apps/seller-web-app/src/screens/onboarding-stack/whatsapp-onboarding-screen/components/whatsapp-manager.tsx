@@ -160,10 +160,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         },
       },
       {
-        text: 'Remove',
+        text: 'Disconnect',
         icon: SHARED_SVGS.Minus,
         onClick: (id) => {
-          fetchDeletedUserEntry(id)
+          disconnectWahaUser(id)
         },
       },
     ];
