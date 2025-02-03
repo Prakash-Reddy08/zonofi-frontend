@@ -1,5 +1,4 @@
 import {
-  AuthErrorStateRefObject,
   LoginScreenView,
   colors,
   globalStyles,
@@ -10,8 +9,6 @@ import { StatusBar, View } from 'react-native';
 import { AuthStackNavProps } from '@zonofi/zono-app';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = () => {
-  const errorRef = React.useRef<AuthErrorStateRefObject>(null);
-
   // backpress to exit app
   useBackPressExitApp();
 
@@ -26,7 +23,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = () => {
         backgroundColor={colors['lightTheme'].header}
         barStyle="dark-content"
       />
-      <LoginScreenView errorRef={errorRef} />
+      <LoginScreenView />
     </View>
   );
 };

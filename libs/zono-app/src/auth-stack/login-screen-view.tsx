@@ -1,16 +1,10 @@
 import { TouchableOpacity, View } from 'react-native';
-import React, { Ref } from 'react';
+import React from 'react';
 import _ from 'lodash';
-import { OTPResponse, useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import {
-  AnimatedTextInputRef,
-  AuthErrorState,
-  AuthErrorStateRefObject,
-  InputKeyboardType,
-} from '../types';
+import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
@@ -23,184 +17,58 @@ import {
   emailOrMobileValidate,
   ERROR_MESSAGES,
 } from '@zonofi/common';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { AuthStackParamList } from '../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useLogin } from '@zonofi/functional-core';
+import { LoginChannel, useLogin } from '@zonofi/functional-core';
 
 const MAX_LEN = 10;
 
-const errorInitialState = {
-  errorMessage: '',
-  disabled: false,
-  locked: { timeLeft: 0, uom: 'minutes' },
-};
-
-interface LoginScreenViewProps {
-  errorRef?: Ref<AuthErrorStateRefObject>;
-}
-
-export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
-  errorRef,
-}) => {
+export const LoginScreenView: React.FC = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
-  const route = useRoute<RouteProp<AuthStackParamList, 'LoginScreen'>>();
-  const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
-  const [error, setError] = React.useState<AuthErrorState>(errorInitialState);
-  const [isValid, setIsValid] = React.useState(false);
-  const [post, response] = useSendOTPMutation();
+  const internetState: NetInfoState = useNetInfo();
   const inputRef = React.useRef<AnimatedTextInputRef>();
+  const inputValue = inputRef?.current?.getTextValue();
+  const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
+
+  const {
+    onSubmit: onSubmitClick,
+    onClearError,
+    error,
+    isLoading,
+  } = useLogin({
+    isInternetConnected: internetState.isConnected || false,
+    onNavigate: (mfaStatus: boolean, notAvailableChannel?: LoginChannel) =>
+      navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
+        inputValue: inputIsMobileNumber ? `091${inputValue}` : inputValue,
+        isMobile: inputIsMobileNumber,
+        mfaStatus,
+        notAvailableChannel,
+      }),
+  });
+
+  const [isValid, setIsValid] = React.useState(false);
   const [inputText, setInputText] = React.useState('');
 
   const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
-  const setLockMessage = (time: number, uom: string, message: string) => {
-    setError({
-      locked: {
-        timeLeft: time,
-        uom: uom,
-      },
-      errorMessage: message,
-      disabled: true,
-    });
-  };
-
-  const onSendOtpSuccess = (
-    otpResponse: OTPResponse,
-    notAvailableChannel?: 'email' | 'mobile'
-  ) => {
-    if (otpResponse?.sendOtp) {
-      const inputValue = inputRef?.current?.getTextValue();
-      const isMobile = inputIsMobileNumber;
-      const mfaStatus = response?.data?.mfaStatus;
-
-      navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
-        inputValue: inputIsMobileNumber ? `091${inputValue}` : inputValue,
-        isMobile,
-        mfaStatus,
-        notAvailableChannel,
-      });
-    } else if (otpResponse?.message) {
-      const { attemptsLeft, timeLeft, uom, message } = otpResponse;
-
-      if (attemptsLeft === 0 && timeLeft) {
-        setLockMessage(timeLeft, uom, message);
-      } else {
-        setLockMessage(0, 'minutes', message);
-      }
-    }
-  };
-
-  React.useEffect(() => {
-    if (response.isSuccess && response.data) {
-      const { data } = response;
-      const { mfaStatus, mobile, email, channel } = data;
-
-      if (!mfaStatus) {
-        if (
-          inputIsMobileNumber &&
-          !_.isUndefined(mobile) &&
-          !_.isEmpty(mobile)
-        ) {
-          onSendOtpSuccess(mobile);
-        } else if (!_.isUndefined(email) && !_.isEmpty(email)) {
-          onSendOtpSuccess(email);
-        }
-      } else {
-        const sendOtpMobile = channel?.isPhoneAvailable && mobile?.sendOtp;
-        const sendOtpEmail = channel?.isEmailAvailable && email?.sendOtp;
-
-        if (sendOtpMobile && sendOtpEmail) {
-          onSendOtpSuccess(inputIsMobileNumber ? mobile : email);
-        } else if (!channel?.isEmailAvailable) {
-          onSendOtpSuccess(mobile, 'email');
-        } else if (!channel?.isPhoneAvailable) {
-          onSendOtpSuccess(email, 'mobile');
-        } else {
-          const res = inputIsMobileNumber ? mobile : email;
-          setLockMessage(res?.timeLeft, res?.uom, res?.message);
-        }
-      }
-    } else if (response.isError && response.error) {
-      const isNetworkError =
-        //@ts-ignore
-        response.error?.error === Strings.NETWORK_ERROR;
-
-      setError({
-        ...error,
-        errorMessage: isNetworkError
-          ? Strings.CONNECTION_ERROR_OTP_FAILED
-          : //@ts-ignore
-            response.error?.data?.message || response.error?.error,
-        disabled: true,
-      });
-    }
-  }, [response]);
-
-  React.useEffect(() => {
-    if (!internetState.isConnected) {
-      setError({
-        ...error,
-        errorMessage: Strings.CONNECTION_ERROR_OTP_FAILED,
-        disabled: true,
-      });
-    } else {
-      setError({
-        ...error,
-        errorMessage: '',
-        disabled: false,
-      });
-    }
-  }, [internetState]);
-
-  React.useEffect(() => {
-    if (route.params?.errorState) {
-      setError(route.params?.errorState);
-    }
-  }, [route.params?.errorState]);
 
   const onSubmit = () => {
-    if (inputRef?.current?.getTextValue()) {
-      inputIsMobileNumber
-        ? post({
-            authChannel: 'mobile',
-            mobile: `091${inputRef?.current?.getTextValue().toString()}`,
-          })
-        : post({
-            authChannel: 'email',
-            email: inputRef?.current?.getTextValue(),
-          });
-    }
+    const value = inputRef?.current?.getTextValue();
+    onSubmitClick({
+      authChannel: inputIsMobileNumber ? 'mobile' : 'email',
+      mobile: `091${value}`,
+      email: value,
+    });
   };
-
-  React.useEffect(() => {
-    const emailResponseText = response.originalArgs?.email;
-    const mobileResponseText = response.originalArgs?.mobile;
-    if (
-      error.locked &&
-      response.isSuccess &&
-      inputText &&
-      ((!_.isEmpty(mobileResponseText) &&
-        mobileResponseText !== `${'091'}${inputText}`) ||
-        (!_.isEmpty(emailResponseText) && emailResponseText !== inputText))
-    ) {
-      setError(errorInitialState);
-    }
-  }, [response, inputText]);
-
-  const onDismissError = () => {
-    setError({ ...errorInitialState, showErrorModal: false });
-    inputRef.current?.onClear();
-  };
-
-  React.useImperativeHandle(errorRef, () => ({
-    errorState: error,
-    onDismissError,
-  }));
 
   React.useEffect(() => {
     inputRef?.current?.onFocus();
   }, []);
+
+  React.useEffect(() => {
+    onClearError();
+  }, [inputText]);
 
   const handleKeyboardDidShow = () => {
     scrollViewRef.current?.scrollToEnd(true);
@@ -249,6 +117,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         </Text>
         <AnimatedTextInput
           ref={inputRef}
+          value={inputText}
           label={Strings.MOBILE_NUM_EMAILID}
           onChangeText={(text) => {
             if (inputIsMobileNumber !== _.isFinite(Number(text[0]))) {
@@ -274,19 +143,12 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         />
 
         <View style={[globalStyles.pV4]}>
-          {!error?.showErrorModal &&
-            error.errorMessage &&
+          {error.errorMessage &&
             (error.locked?.timeLeft ? (
               <OtpLockMessage
                 timeLeft={error.locked?.timeLeft}
                 uom={error.locked?.uom}
-                onFinish={() => {
-                  setError({
-                    ...error,
-                    errorMessage: '',
-                    disabled: false,
-                  });
-                }}
+                onFinish={onClearError}
               />
             ) : (
               <View style={[globalStyles.flexColAlCenterJcCenter]}>
@@ -301,7 +163,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                 {error.errorMessage !== Strings.CONNECTION_ERROR_OTP_FAILED && (
                   <TouchableOpacity
                     onPress={() => {
-                      setError(errorInitialState);
+                      onClearError();
                       inputRef.current?.onClear();
                     }}
                   >
@@ -336,7 +198,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         onPress={onSubmit}
         text={Strings.GEN_OTP}
         disabled={!isValid || error.disabled}
-        isLoading={response?.isLoading}
+        isLoading={isLoading}
         gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
         containerStyle={[
           globalStyles.alignItemsCenter,

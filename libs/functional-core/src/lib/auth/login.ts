@@ -25,8 +25,10 @@ const errorInitialState: AuthErrorState = {
   resendCode: false,
 };
 
+export type LoginChannel = 'email' | 'mobile';
 interface LoginHookProps {
   isInternetConnected: boolean;
+  onNavigate: (mfaStatus: boolean, notAvailableChannel?: LoginChannel) => void;
 }
 
 interface SubmitFunctionProps {
@@ -56,7 +58,10 @@ const handleOtpResponse = (
   return errorInitialState;
 };
 
-export const useLogin = ({ isInternetConnected }: LoginHookProps) => {
+export const useLogin = ({
+  isInternetConnected,
+  onNavigate,
+}: LoginHookProps) => {
   const [post, response] = useSendOTPMutation();
   const [error, setError] = useState<AuthErrorState>(errorInitialState);
 
@@ -65,10 +70,6 @@ export const useLogin = ({ isInternetConnected }: LoginHookProps) => {
     if (authChannel === 'email') payload.email = email;
     if (authChannel === 'mobile') payload.mobile = mobile;
     post(payload);
-  };
-
-  const onNavigate = () => {
-    //
   };
 
   useEffect(() => {
@@ -80,26 +81,37 @@ export const useLogin = ({ isInternetConnected }: LoginHookProps) => {
       }));
     } else if (response.isSuccess && response.data) {
       const { mfaStatus, email, mobile, channel } = response.data;
+      const notAvailableChannel: LoginChannel | undefined = isEmpty(email)
+        ? 'email'
+        : isEmpty(mobile)
+        ? 'mobile'
+        : undefined;
+
+      const navigate = () => onNavigate(mfaStatus, notAvailableChannel);
       if (!mfaStatus) {
         if (!isEmpty(mobile)) {
-          setError(handleOtpResponse(mobile, onNavigate));
+          setError(handleOtpResponse(mobile, navigate));
         } else if (!isEmpty(email)) {
-          setError(handleOtpResponse(email, onNavigate));
+          setError(handleOtpResponse(email, navigate));
         }
       } else {
         const { isEmailAvailable, isPhoneAvailable } = channel || {};
-        if (isEmailAvailable) setError(handleOtpResponse(email, onNavigate));
-        if (isPhoneAvailable) setError(handleOtpResponse(mobile, onNavigate));
+        if (isEmailAvailable) setError(handleOtpResponse(email, navigate));
+        if (isPhoneAvailable) setError(handleOtpResponse(mobile, navigate));
       }
     } else if (response.isError && response.error) {
+      const errorResponse = response.error as any;
       setError((prev) => ({
         ...prev,
-        // @ts-ignore
-        errorMessage: response.error?.data?.message || response.error?.error,
+        errorMessage: errorResponse?.data?.message || errorResponse?.error,
         disabled: true,
       }));
+    } else {
+      setError(errorInitialState);
     }
   }, [isInternetConnected, response]);
 
-  return { onSubmit, error };
+  const onClearError = () => setError(errorInitialState);
+
+  return { onSubmit, error, onClearError, isLoading: response.isLoading };
 };

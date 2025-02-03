@@ -177,11 +177,6 @@ export interface DateRangeInDate {
   endDate: Date;
 }
 
-export interface AuthErrorStateRefObject {
-  errorState: AuthErrorState;
-  onDismissError: () => void;
-}
-
 export interface OrderDetailsModalGroupRefObject {
   showSearchModal: () => void;
   showFilterModal: () => void;
