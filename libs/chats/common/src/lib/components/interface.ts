@@ -47,6 +47,7 @@ export interface MessageItemProps {
   envelope: MessageEnvelope;
   navigateToIssueThread: (threadId: string) => void;
   scrollToItem: (msgId: string) => void;
+  channelId: string;
 }
 
 // MESSAGE TEMPLATE
