@@ -103,11 +103,14 @@ export const campaignSlice = createSlice({
       state.campaignType = defaultTo(campaignType, '');
       state.campaignName = defaultTo(campaignName, '');
     },
-    updateTemplateData(state, action: PayloadAction<WhatsappTemplateData>) {
-      state.templateData = action.payload;
+    updateTemplateData(
+      state,
+      action: PayloadAction<WhatsappTemplateData | null>
+    ) {
+      state.templateData = action.payload ?? null;
     },
     updateTemplateCampaignType(state, action: PayloadAction<string>) {
-      state.templateCampaignType = action.payload;
+      state.templateCampaignType = action.payload ?? '';
     },
     updateScreenRoute(state, action: PayloadAction<string>) {
       state.screenRoute = action.payload;
@@ -125,7 +128,7 @@ export const {
   updateTemplateCampaignData,
   updateTemplateData,
   updateTemplateCampaignType,
-  updateScreenRoute
+  updateScreenRoute,
 } = campaignSlice.actions;
 
 const getcampaignState = (rootState: RootState): campaignState =>

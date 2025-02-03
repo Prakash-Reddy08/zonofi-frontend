@@ -13,6 +13,7 @@ import {
   SORT_FILTERS,
 } from '../constants';
 import { useCallback } from 'react';
+import { isUndefined } from 'lodash';
 
 export interface InitializeFiltersInput {
   booleanFilterFields?: BooleanFilterKeys[];
@@ -35,7 +36,9 @@ export const useSmartFilter = (screen: MobileSiftScreen) => {
         }
         if (listFilterFields.length) {
           const listFilter = Object.fromEntries(
-            listFilterFields.map((item) => [item, LIST_FILTERS_MAP?.[item]])
+            listFilterFields
+              .filter((item) => !isUndefined(LIST_FILTERS_MAP?.[item]))
+              .map((item) => [item, LIST_FILTERS_MAP[item]])
           ) as Partial<ListFilterInput>;
           initialFilterState.listFilter = listFilter;
         }
@@ -50,12 +53,13 @@ export const useSmartFilter = (screen: MobileSiftScreen) => {
             defaultRange: dateRange,
           };
         }
-        dispatch(
-          updateMobileFiltersByScreen({
-            screen,
-            filter: initialFilterState,
-          })
-        );
+        if (screen)
+          dispatch(
+            updateMobileFiltersByScreen({
+              screen,
+              filter: initialFilterState,
+            })
+          );
       } catch (error) {
         console.log(error);
       }

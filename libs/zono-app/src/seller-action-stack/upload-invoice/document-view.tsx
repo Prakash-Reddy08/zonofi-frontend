@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -50,6 +51,8 @@ export const DocumentView: React.FC<{
   isDownloadFileExist,
   viewComponentStyle,
 }) => {
+  const cacheClear = useRef(new Date().getTime());
+
   return (
     <View
       style={[
@@ -102,7 +105,7 @@ export const DocumentView: React.FC<{
 
       {item?.type?.includes('image') && (
         <Image
-          source={{ uri: item?.path }}
+          source={{ uri: `${item?.path}?timestamp=${cacheClear.current}` }}
           style={[
             globalStyles.borderRdTop12,
             !needViewComponent && globalStyles.borderRdBottom12,

@@ -140,6 +140,7 @@ export const SelectCampaignTemplateScreen: React.FC<
       : TemplateTypeEnum.ONE_FORM;
 
     dispatch(updateTemplateCampaignType(templateCampaignType));
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE);
   };
 

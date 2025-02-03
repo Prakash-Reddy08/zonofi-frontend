@@ -74,7 +74,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
 
       {fetchProductsResponse?.isLoading ? (
         <div className="create-order-loading">
-          <TableSkeleton columnCount={5} />
+          <TableSkeleton columnCount={3} />
         </div>
       ) : (
         <div style={{ width: '100%', height: '100%', overflow: 'auto' }}>

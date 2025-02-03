@@ -1211,6 +1211,7 @@ export interface CheckoutOrder {
   importSource?: OrderImportSourceEnum;
   inviteId?: string;
   orderLine: OrderLine[];
+  orderId: string;
 }
 export interface cartSummary {
   totalFreeQuantity: number;
@@ -2324,3 +2325,5 @@ export interface GetCartRequest {
     importSource?: 'manual' | 'upload' | 'whatsapp';
   };
 }
+
+export interface SelectedLine extends OrderDataLine, LineInOrder {}

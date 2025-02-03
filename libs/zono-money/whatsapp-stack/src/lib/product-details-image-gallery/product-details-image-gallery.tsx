@@ -9,7 +9,33 @@ export const ProductDetailsImageGallery: React.FC<
   ProductDetailsImageGalleryProps
 > = ({ images, setShowImageGallery }) => {
   const [currentImage, setCurrentImage] = useState(0);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const minSwipeDistance = 50;
 
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    setTouchStart(e.touches[0].clientX);
+    setTouchEnd(null);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    setTouchEnd(e.touches[0].clientX);
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStart === null || touchEnd === null) return;
+
+    const distance = touchStart - touchEnd;
+
+    if (distance > minSwipeDistance) {
+      setCurrentImage((prev) => (prev + 1) % images.length);
+    } else if (distance < -minSwipeDistance) {
+      setCurrentImage((prev) => (prev - 1 + images.length) % images.length);
+    }
+
+    setTouchStart(null);
+    setTouchEnd(null);
+  };
   const getModifiedImageUrl = (url: string) => {
     try {
       const urlObj = new URL(url);
@@ -21,7 +47,13 @@ export const ProductDetailsImageGallery: React.FC<
     }
   };
   return (
-    <div className="product-gallery" onClick={() => setShowImageGallery(true)}>
+    <div
+      className="product-gallery"
+      onClick={() => setShowImageGallery(true)}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
       <div className="product-gallery-images">
         <img
           src={getModifiedImageUrl(images[currentImage]) || SVGS.DefaultProduct}
@@ -39,7 +71,10 @@ export const ProductDetailsImageGallery: React.FC<
             <button
               key={index}
               className={`dot ${currentImage === index ? 'active' : ''}`}
-              onClick={() => setCurrentImage(index)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setCurrentImage(index);
+              }}
             />
           ))}
       </div>
