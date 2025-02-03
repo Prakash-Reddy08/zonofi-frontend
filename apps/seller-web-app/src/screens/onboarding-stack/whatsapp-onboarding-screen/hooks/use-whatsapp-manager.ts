@@ -5,6 +5,10 @@ import {
   useCreateLinkUserApiMutation,
   CreateLinkApiResponse,
   useLazyUpdateWahaLinkQRCodeQuery,
+  useDeleteUserEntryMutation,
+  useMakeWabaAsDefaultMutation,
+  useDisconnectWahaMutation,
+  useLazyUpdateWahaQRCodeQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
@@ -31,6 +35,16 @@ export const useWhatsappManager = () => {
     useCreateLinkUserApiMutation();
   const [updateWahaLinkUserApi, updateWahaLinkUserApiResponse] =
     useLazyUpdateWahaLinkQRCodeQuery();
+
+  const [deleteUserEntry, deleteUserEntryResonse] =
+    useDeleteUserEntryMutation();
+
+  const [makeWabaAsDefault, makeWabaAsDefaultResponse] =
+    useMakeWabaAsDefaultMutation();
+
+  const [DisconnectWaha, DisconnectWahaResponse] = useDisconnectWahaMutation();
+
+  const [updateWahaQrCode, updateWahaQrCodeResponse] = useLazyUpdateWahaQRCodeQuery()
 
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [wabaAccountDetails, setWabaAccountDetails] =
@@ -159,11 +173,37 @@ export const useWhatsappManager = () => {
     });
   };
 
-  console.log(
-    updateWahaLinkUserApiResponse?.data,
-    updateWahaLinkUserApiResponse?.isSuccess,
-    'check47'
-  );
+  const fetchDeletedUserEntry = (id: string) => {
+    deleteUserEntry({
+      id,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  const makeWabaAsDefaultApi = (waConfigId: string) => {
+    makeWabaAsDefault({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      waConfigId,
+      provider: 'redington',
+      isDefault: true,
+    });
+  };
+
+  const disconnectWahaUser = (id: string) => {
+    DisconnectWaha({
+      id,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  const updateWahaQrCodeApi = (id?: string) => {
+    updateWahaQrCode({
+      id: id || createLinkUserApiResponse?.data?.waConfigSaved?.id,
+      sellerWorkspaceId: workspaceId,
+    })
+  }
+
 
   return {
     phoneNumber,
@@ -187,5 +227,10 @@ export const useWhatsappManager = () => {
     isSuccess:
       updateWahaLinkUserApiResponse?.data &&
       updateWahaLinkUserApiResponse?.isSuccess,
+    updateQrWahaId: createLinkUserApiResponse?.data?.waConfigSaved?.id,
+    fetchDeletedUserEntry,
+    makeWabaAsDefaultApi,
+    disconnectWahaUser,
+    updateWahaQrCodeApi
   };
 };

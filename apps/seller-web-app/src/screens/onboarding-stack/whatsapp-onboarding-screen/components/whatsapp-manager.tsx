@@ -51,6 +51,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   isLinkWahaLoading,
   wabaColumns,
   wahaColumns,
+  fetchDeletedUserEntry,
+  makeWabaAsDefaultApi,
+  disconnectWahaUser,
+  updateWahaQrCodeApi
 }) => {
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
@@ -151,12 +155,16 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       {
         text: 'Make Ad Default',
         icon: SHARED_SVGS.RightBlack,
-        onClick: (id) => {},
+        onClick: (id) => {
+          makeWabaAsDefaultApi(id)
+        },
       },
       {
         text: 'Remove',
         icon: SHARED_SVGS.Minus,
-        onClick: (id) => {},
+        onClick: (id) => {
+          fetchDeletedUserEntry(id)
+        },
       },
     ];
   };
@@ -170,12 +178,23 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             ? 'Disconnect'
             : 'Connect',
         icon: SHARED_SVGS.RightBlack,
-        onClick: (id) => {},
+        onClick: (id) => {
+          if(status === ConnectedUsersStatusEnum.active ||
+            status === ConnectedUsersStatusEnum.WORKING) {
+              disconnectWahaUser(id)
+            } else {
+              setIsLinkWhatsappOpen(true);
+              updateWahaQrCodeApi(id)
+            }
+
+        },
       },
       {
         text: 'Remove',
         icon: SHARED_SVGS.Minus,
-        onClick: (id) => {},
+        onClick: (id) => {
+          fetchDeletedUserEntry(id)
+        },
       },
     ];
   };
