@@ -1,21 +1,25 @@
 import {
-  AnimatedDatePicker,
   colors,
   globalStyles,
   Strings,
   SVGS,
-  Text,
+  Text
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Container } from './container';
+import { SelectInput } from './select-input';
 import { TextInputWithIcon } from './text-input-with-icon';
 
-interface Props {}
-export const DispatchDetailsEditSection: React.FC<Props> = () => {
-  const [isOpenDateModal, setIsOpenDateModal] = React.useState(false);
-  const [date, setDate] = React.useState<Date | undefined>();
+interface Props {
+  dispatchDate: Date | undefined;
+  onOpenDatePicker: () => void;
+}
+export const DispatchDetailsEditSection: React.FC<Props> = ({
+  onOpenDatePicker,
+  dispatchDate,
+}) => {
   return (
     <View style={[globalStyles.gap12]}>
       <Text style={styles.headerText}>{Strings.DISPATCH_DETAILS}</Text>
@@ -24,21 +28,15 @@ export const DispatchDetailsEditSection: React.FC<Props> = () => {
           label="AWB / LR / Docket Number*"
           placeholder="Enter AWB / LR / Docket Number"
         />
-        <AnimatedDatePicker
-          title="Select the Dispatch Date*"
-          dateValue={date ? moment(date.toString()).format('DD/MM/YYYY') : ''}
-          onDatePress={() => {
-            setIsOpenDateModal(true);
-          }}
-          onConfirmSingle={({ date }) => {
-            setDate(date);
-            setIsOpenDateModal(false);
-          }}
-          onDismissSingle={() => {
-            setIsOpenDateModal(false);
-          }}
-          date={date}
-          visible={isOpenDateModal}
+        <SelectInput
+          placeholder="Select Date"
+          label="Select the Dispatch Date*"
+          value={
+            dispatchDate
+              ? moment(dispatchDate.toString()).format('DD/MM/YYYY')
+              : ''
+          }
+          onPress={onOpenDatePicker}
         />
 
         <Text style={styles.text}>{Strings.DISPATCH_BOX_OR_WEIGHT_TXT}</Text>

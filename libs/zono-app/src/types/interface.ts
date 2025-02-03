@@ -401,3 +401,9 @@ export enum TemplateTypeEnum {
   ONE_FORM = 'One Form',
   CAROUSAL = 'Carousal',
 }
+
+export interface UploadDispatchGroupModalRef {
+  onPressDispatchDate: () => void;
+  onOpenSelectOrder: () => void;
+  onOpenSelectInvoice: () => void;
+}

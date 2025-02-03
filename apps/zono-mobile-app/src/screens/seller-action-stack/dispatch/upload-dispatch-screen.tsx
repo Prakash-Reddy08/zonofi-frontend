@@ -4,6 +4,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
+  DatePickerModal,
   globalStyles,
   SellerActionStackNavProps,
   TopHeader,
@@ -17,11 +18,26 @@ import {
   DispatchReferenceEditSection,
   DispatchTransportEditSection,
 } from './upload-section';
+import React from 'react';
 
 export const UploadDispatchScreen: React.FC<
   SellerActionStackNavProps<'UploadDispatchScreen'>
 > = ({ navigation, route }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const [openDateModal, setOpenDateModal] = React.useState<boolean>(false);
+  const [dispatchDate, setDispatchDate] = React.useState<Date | undefined>();
+
+  const onOpenDatePicker = () => {
+    setOpenDateModal(true);
+  };
+  const onCloseDatePicker = () => {
+    setOpenDateModal(false);
+  };
+
+  const onConfirmDate = ({ date }: { date: Date }) => {
+    setDispatchDate(date);
+    onCloseDatePicker();
+  };
   return (
     <View
       style={[
@@ -39,19 +55,32 @@ export const UploadDispatchScreen: React.FC<
         showBorderBottom
       />
       <ScrollView
-        contentContainerStyle={[globalStyles.p16,globalStyles.gap16]}
+        contentContainerStyle={[globalStyles.p16, globalStyles.gap16]}
       >
         <DispatchDocumentEditSection
           items={[]}
           onRemove={() => {}}
           onUpload={() => {}}
         />
-        <DispatchDetailsEditSection />
+        <DispatchDetailsEditSection
+          dispatchDate={dispatchDate}
+          onOpenDatePicker={onOpenDatePicker}
+        />
         <DispatchTransportEditSection key={1} />
         <DispatchDestinationEditSection key={2} />
         <DispatchDeliveryEditSection />
         <DispatchReferenceEditSection />
       </ScrollView>
+      <DatePickerModal
+        visible={openDateModal}
+        locale="en"
+        mode="single"
+        date={dispatchDate}
+        onDismiss={onCloseDatePicker}
+        onConfirm={onConfirmDate}
+        saveLabel="apply"
+        label="Select Dispatch Date"
+      />
     </View>
   );
 };
