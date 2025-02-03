@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   POLineData,
   Product,
   SelectedLine,
   getCurrentChannel,
+  getSelectedCustomerDetails,
   getWorkspaceId,
   useAppSelector,
   useGetCfaProductsListMutation,
@@ -40,6 +41,10 @@ interface useCreateOrderWorkbookProps {
   editOrderResponse: any;
   footerRef: React.RefObject<HTMLDivElement>;
 }
+export enum CurrentPage {
+  THREADS = 'THREADS',
+  SEARCH_AND_ADD_PRODUCT = 'SEARCH_AND_ADD_PRODUCT',
+}
 
 export const useCreateOrderWorkbook = ({
   callCartAPI,
@@ -58,6 +63,7 @@ export const useCreateOrderWorkbook = ({
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const [showDropdown, setShowDropdown] = useState(false);
   const [showKeys, setShowKeys] = useState(true);
@@ -73,7 +79,21 @@ export const useCreateOrderWorkbook = ({
 
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
-
+  const currentPage: CurrentPage = useMemo(() => {
+    const pathName = window.location.pathname;
+    if (pathName.includes('customers/manual'))
+      return CurrentPage.SEARCH_AND_ADD_PRODUCT;
+    return CurrentPage.THREADS;
+  }, []);
+  const customerId = useMemo(
+    () =>
+      currentPage === CurrentPage.THREADS
+        ? currentChannel?.customerId
+        : currentPage === CurrentPage.SEARCH_AND_ADD_PRODUCT
+        ? selectedCustomer?.id
+        : '',
+    [currentChannel, currentPage, selectedCustomer]
+  );
   const onChangeValue = (name: string, value: string, rowIndex: number) => {
     setDataRows((prevState) => {
       return prevState?.map((i, index) => {
@@ -92,7 +112,7 @@ export const useCreateOrderWorkbook = ({
     if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       await addToCartAPI({
         body: {
-          customerId: currentChannel?.customerId || '',
+          customerId: customerId || '',
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
           lines: [
@@ -141,7 +161,7 @@ export const useCreateOrderWorkbook = ({
             setSearchKey('');
             callCartAPI({
               workspaceId,
-              customerId: currentChannel?.customerId || '',
+              customerId: customerId || '',
               sellerWorkspaceId: workspaceId,
             });
           }
@@ -165,12 +185,7 @@ export const useCreateOrderWorkbook = ({
       };
       console.log('selectedLine: ', selectedLine);
       console.log('newProduct: ', newProduct);
-      onReplace(
-        selectedLine,
-        workspaceId,
-        currentChannel?.customerId || '',
-        newProduct
-      );
+      onReplace(selectedLine, workspaceId, customerId || '', newProduct);
     }
   };
 
@@ -181,7 +196,7 @@ export const useCreateOrderWorkbook = ({
       productVariantId: selectedProduct?.productVariantId,
       orderId: selectedProduct?.orderId,
     };
-    onDelete(selectedLine, workspaceId, currentChannel?.customerId || '');
+    onDelete(selectedLine, workspaceId, customerId || '');
   };
 
   const onProductTitleChange = (
@@ -203,6 +218,7 @@ export const useCreateOrderWorkbook = ({
     onKeyDownEvent: React.KeyboardEvent<HTMLInputElement>,
     rowIndex: number
   ) => {
+    console.log(onKeyDownEvent);
     if (onKeyDownEvent.key === 'Escape') {
       onKeyDownEvent.preventDefault();
       setActiveRow(-1);
@@ -258,12 +274,7 @@ export const useCreateOrderWorkbook = ({
         productVariantId: selectedRow?.productVariantId,
         orderId: selectedRow?.orderId,
       };
-      onChangeQuantity(
-        selectedLine,
-        newQty,
-        workspaceId,
-        currentChannel?.customerId || ''
-      );
+      onChangeQuantity(selectedLine, newQty, workspaceId, customerId || '');
     } else if (onKeyDownEvent.key === 'Delete') {
       onDeleteProduct(rowIndex);
     }
@@ -371,12 +382,7 @@ export const useCreateOrderWorkbook = ({
       productVariantId: selectedRow?.productVariantId,
       orderId: selectedRow?.orderId,
     };
-    onChangeQuantity(
-      selectedLine,
-      newQty,
-      workspaceId,
-      currentChannel?.customerId || ''
-    );
+    onChangeQuantity(selectedLine, newQty, workspaceId, customerId || '');
   };
   useEffect(() => {
     setSearchKey('');
@@ -388,14 +394,14 @@ export const useCreateOrderWorkbook = ({
       listProductsAPI({
         workspaceId,
         params: {
-          customerId: currentChannel?.customerId || '',
+          customerId: customerId || '',
           pageNo: 1,
           pageSize: 40,
         },
         body: {
           searchKey: searchKey,
           sortDirection: 'ASC',
-          customerId: currentChannel?.customerId || '',
+          customerId: customerId || '',
         },
       });
       setShowDropdown(true);
@@ -410,13 +416,13 @@ export const useCreateOrderWorkbook = ({
       listProductsAPI({
         workspaceId,
         params: {
-          customerId: currentChannel?.customerId || '',
+          customerId: customerId || '',
           pageNo: 1,
           pageSize: 40,
         },
         body: {
           sortDirection: 'ASC',
-          customerId: currentChannel?.customerId || '',
+          customerId: customerId || '',
         },
       });
     }
@@ -446,7 +452,7 @@ export const useCreateOrderWorkbook = ({
     if (workspaceId) {
       callCartAPI({
         workspaceId,
-        customerId: currentChannel?.customerId || '',
+        customerId: customerId || '',
         sellerWorkspaceId: workspaceId,
       });
     }
@@ -496,7 +502,7 @@ export const useCreateOrderWorkbook = ({
     if (editOrderResponse?.isSuccess) {
       callCartAPI({
         workspaceId,
-        customerId: currentChannel?.customerId || '',
+        customerId: customerId || '',
         sellerWorkspaceId: workspaceId,
       });
       setSearchKey('');
