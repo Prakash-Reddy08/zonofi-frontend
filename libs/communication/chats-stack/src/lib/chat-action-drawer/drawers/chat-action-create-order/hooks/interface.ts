@@ -15,7 +15,7 @@ export interface UploadedDetails {
 export interface ReferenceImage {
   fileDetails: FileDetails;
   uploadedDetails?: UploadedDetails;
-  file: File;
+  file: File | undefined;
 }
 
 export interface FileDetails {

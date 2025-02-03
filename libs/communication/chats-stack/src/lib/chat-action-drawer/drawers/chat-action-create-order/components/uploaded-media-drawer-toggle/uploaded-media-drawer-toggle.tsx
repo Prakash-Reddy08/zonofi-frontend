@@ -17,7 +17,7 @@ export const UploadedMediaDrawerToggle: React.FC<
       onClick={onClick}
     >
       <img
-        src={isOpen ? SHARED_SVGS.ToggleOpen : SHARED_SVGS.ToggleClose}
+        src={!isOpen ? SHARED_SVGS.ToggleOpen : SHARED_SVGS.ToggleClose}
         alt=""
       />
     </div>

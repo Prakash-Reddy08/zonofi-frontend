@@ -17,7 +17,12 @@ import {
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
 import { useCart } from '@zonofi/seller-utilities';
-import { FileDetails, SelectedProduct, CheckoutScreenData } from './interface';
+import {
+  FileDetails,
+  SelectedProduct,
+  CheckoutScreenData,
+  ReferenceImage,
+} from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -48,6 +53,9 @@ export const useChatActionCreateOrder = () => {
 
   const [tab, setTab] = useState(0);
   const [referenceTab, setReferenceTab] = useState<number>(0);
+  const [isReferenceDrawerOpen, setIsReferenceDrawerOpen] =
+    useState<boolean>(false);
+  const [referenceImages, setReferenceImages] = useState<ReferenceImage[]>([]);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
 
@@ -128,6 +136,10 @@ export const useChatActionCreateOrder = () => {
 
   const closeMicrophonePopup = () => {
     setIsMicrophonePopupVisible(false);
+  };
+
+  const toggleClick = () => {
+    setIsReferenceDrawerOpen(!isReferenceDrawerOpen);
   };
 
   const onCheckout = () => {
@@ -268,6 +280,13 @@ export const useChatActionCreateOrder = () => {
         setFileDetails(getFileSizeNameType(file));
         setUploadedFile(file);
         console.log('uploaded file: ', file);
+
+        const refImage = {
+          fileDetails: fileDetails,
+          file: file,
+        };
+
+        setReferenceImages((prevImages) => [...prevImages, refImage]);
       }
     });
   };
@@ -352,6 +371,9 @@ export const useChatActionCreateOrder = () => {
     referenceTab,
     setReferenceTab,
     referenceTabs,
+    isReferenceDrawerOpen,
+    toggleClick,
+    referenceImages,
     isMicrophonePopupVisible,
     closeMicrophonePopup,
     toggleMicrophonePopup,

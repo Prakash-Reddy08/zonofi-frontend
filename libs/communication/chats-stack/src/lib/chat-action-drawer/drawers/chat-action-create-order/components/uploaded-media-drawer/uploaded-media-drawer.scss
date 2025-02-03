@@ -2,17 +2,23 @@
   width: 446px;
   display: flex;
   flex-direction: column;
+  max-height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
   gap: 8px;
   background-color: #ecf0f5;
 
   &-header {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    max-width: 414px;
     padding: 16px 16px 0 16px;
     border-bottom: 1px solid #d9d9d9;
     background-color: #ffffff;
   }
 
   &-body {
-    width: 422px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -46,7 +52,6 @@
       }
 
       &-display {
-        width: 422px;
         padding: 0px 10px;
         box-sizing: border-box;
       }

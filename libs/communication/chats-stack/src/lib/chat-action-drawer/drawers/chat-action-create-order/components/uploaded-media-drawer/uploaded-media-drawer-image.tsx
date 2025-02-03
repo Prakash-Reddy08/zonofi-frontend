@@ -12,11 +12,13 @@ export const UploadedMediaDrawerImage: React.FC<
 > = ({ imageIndex, totalImages, referenceImage }) => {
   return (
     <div className="uploaded-media-drawer-body-image">
-      <div className="uploaded-media-drawer-body-image-header">
+      <div className="uploaded-media-drawer-body-image-header primary-font-regular">
         <span>
           {`${referenceImage.fileDetails.name} (${imageIndex} of ${totalImages})`}
         </span>
-        <span>Uploaded on 15 Dec 2024 by Rohith</span>
+        <span className="primary-font-regular">
+          Uploaded on 15 Dec 2024 by Rohith
+        </span>
       </div>
       <div className="uploaded-media-drawer-body-image-separator"></div>
       <div className="uploaded-media-drawer-body-image-display">

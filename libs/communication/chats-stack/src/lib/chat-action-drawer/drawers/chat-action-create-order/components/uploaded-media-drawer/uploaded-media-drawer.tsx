@@ -10,8 +10,6 @@ interface UploadedMediaDrawerProps {
   tab: number;
   setTab: (val: number) => any;
   referenceImages: ReferenceImage[];
-  isDrawerOpen: boolean;
-  setIsSecondaryDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const UploadedMediaDrawer: React.FC<UploadedMediaDrawerProps> = ({
@@ -19,18 +17,11 @@ export const UploadedMediaDrawer: React.FC<UploadedMediaDrawerProps> = ({
   tab,
   setTab,
   referenceImages,
-  isDrawerOpen,
-  setIsSecondaryDrawerOpen,
 }) => {
   return (
-    <Drawer
-      open={isDrawerOpen}
-      onClose={() => setIsSecondaryDrawerOpen(!isDrawerOpen)}
-    >
-      <div className="uploaded-media-drawer">
-        <UploadedMediaDrawerHeader tabs={tabs} tab={tab} setTab={setTab} />
-        <UploadedMediaDrawerBody referenceImages={referenceImages} />
-      </div>
-    </Drawer>
+    <div className="uploaded-media-drawer">
+      <UploadedMediaDrawerHeader tabs={tabs} tab={tab} setTab={setTab} />
+      <UploadedMediaDrawerBody referenceImages={referenceImages} />
+    </div>
   );
 };
