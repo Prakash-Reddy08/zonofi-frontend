@@ -15,6 +15,10 @@ export interface WhatsAppAccountManagerProps {
   isLinkWahaLoading?: boolean;
   wahaColumns?: any;
   wabaColumns?: any;
+  fetchDeletedUserEntry: (id: string) => void;
+  makeWabaAsDefaultApi: (waConfigId: string) => void;
+  disconnectWahaUser: (id: string) => void
+  updateWahaQrCodeApi: (id?: string, phoneNumber?: string) => void
 }
 
 const theme = createTheme({
@@ -36,7 +40,11 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
   connectedUserData,
   isDataLoading,
   wahaColumns,
-  wabaColumns
+  wabaColumns,
+  fetchDeletedUserEntry,
+  makeWabaAsDefaultApi,
+  disconnectWahaUser,
+  updateWahaQrCodeApi
 }) => {
   const { isConnectedUsersListLoading } = useWhatsappManager();
   return (
@@ -52,6 +60,10 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
         isDataLoading={isDataLoading}
         wahaColumns={wahaColumns}
         wabaColumns={wabaColumns}
+        fetchDeletedUserEntry={fetchDeletedUserEntry}
+        makeWabaAsDefaultApi={makeWabaAsDefaultApi}
+        disconnectWahaUser={disconnectWahaUser}
+        updateWahaQrCodeApi={updateWahaQrCodeApi}
       />
     </ThemeProvider>
   );
