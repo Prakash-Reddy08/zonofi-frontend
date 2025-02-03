@@ -38,7 +38,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   msgId,
   messageTimetoken,
   setMessageReactions,
-  footerRef
+  footerRef,
 }) => {
   const [addMessageReactionApi, addMessageReactionApiResponse] =
     useAddMessageReactionMutation();
@@ -72,6 +72,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
       setEmojiPickerShown(false);
       setMessageReactions(true);
 
+      console.log('waConfigId : ', waConfigId);
       await addMessageReactionApi({
         body: {
           channel: channelId,
@@ -99,11 +100,12 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
 
   const pickerContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const emojiContainerRect = pickerContainerRef?.current?.getBoundingClientRect();
-  const footerRect = footerRef?.current?.getBoundingClientRect();  
+  const emojiContainerRect =
+    pickerContainerRef?.current?.getBoundingClientRect();
+  const footerRect = footerRef?.current?.getBoundingClientRect();
 
-  console.log("footerRect" , (footerRect?.top))
-  console.log("pickerRect" , (emojiContainerRect?.bottom))
+  console.log('footerRect', footerRect?.top);
+  console.log('pickerRect', emojiContainerRect?.bottom);
 
   console.log(emojiPickerShown);
 
@@ -180,7 +182,13 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
           }
           ref={pickerRef}
           style={
-            ((emojiContainerRect?.bottom || 0) + 250 ) > (footerRect?.top || 0) ? { top: `calc(-1*${292}px)`, right: "-30px", transform: "translateX(0px)"} : { top: 0}
+            (emojiContainerRect?.bottom || 0) + 250 > (footerRect?.top || 0)
+              ? {
+                  top: `calc(-1*${292}px)`,
+                  right: '-30px',
+                  transform: 'translateX(0px)',
+                }
+              : { top: 0 }
           }
         >
           <EmojiPicker
