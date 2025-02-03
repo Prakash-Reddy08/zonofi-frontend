@@ -118,53 +118,39 @@ export default function DiscountDetailsBelowSKU(
             width: 100,
           }}
         /> */}
-          <span style={{ marginLeft: 0, color: '#2ABB7F', display: 'flex' }}>
+          <span style={{ marginLeft: 0, color: '#2ABB7F', display: 'flex', marginRight: '5px' }}>
             <img
               src={SHARED_SVGS.DiscountIcon}
               style={{ marginRight: '2px' }}
               alt=""
             />
-            {discountValue()} Inline Discount
+            {discountValue()} 
           </span>
-          <span
-            style={{
-              marginLeft: 6,
-              border: `1px solid #0067FF`,
-              ...theme.fontConfig.semiBold,
-              fontSize: 10,
-              borderRadius: 2,
-              color: '#0067FF',
-              background: '#FFFFFF',
-              paddingLeft: 2,
-              paddingRight: 2,
-            }}
-          >
-            {' '}
-            Edit{' '}
+          <span style={{ marginRight: '5px' }}>
+            <CustomSvg
+              svg={SHARED_SVGS.EditIconComponent}
+              colors={{
+                fill: '#0067FF'
+              }}
+              height={20}
+              width={20}
+            />
           </span>
         </span>
-        <span
-          style={{
-            marginLeft: 6,
-            border: `1px solid #DD360C`,
-            ...theme.fontConfig.semiBold,
-            fontSize: 10,
-            borderRadius: 2,
-            color: '#DD360C',
-            background: '#FFFFFF',
-            paddingLeft: 2,
-            paddingRight: 2,
+        <CustomSvg
+          svg={SHARED_SVGS.DeleteIconComponent}
+          colors={{
+            fill: '#DD360C'
           }}
+          height={20}
+          width={20}
           onClick={() =>
             handleApplyDiscount({
               discount: 0,
               discountType: 'percent',
             })
           }
-        >
-          {' '}
-          Remove{' '}
-        </span>
+        />
       </span>
     );
   };

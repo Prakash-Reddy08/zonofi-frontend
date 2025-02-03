@@ -46,7 +46,12 @@ export const useReactTableCell = (
   setSortDirection?: (value: string) => void,
   sortIcon?: any,
   handleNavigate?: any,
-  checkboxData?: { checkboxIcon: string; handleCheckboxClick: () => void },
+  checkboxData?: {
+    checkboxIcon: string;
+    handleCheckboxClick: () => void;
+    checkboxWidth?: string;
+    checkboxHeight?: string;
+  },
   headerIcon?: any,
   SVGS?: any,
   disableCheckbox?: boolean
@@ -162,6 +167,23 @@ export const useReactTableCell = (
             />
           </div>
         );
+      case 'checkbox':
+        return (
+          <div
+            style={{
+              marginLeft: 10,
+            }}
+          >
+            <img
+              src={headerIcon}
+              onClick={headerExtra?.onClick}
+              style={{
+                cursor: 'pointer',
+                opacity: headerExtra.disabled ? 0.5 : 1,
+              }}
+            />
+          </div>
+        );
       default:
         return null;
     }
@@ -253,8 +275,8 @@ export const useReactTableCell = (
               <img
                 src={checkboxIcon}
                 style={{
-                  height: 15,
-                  width: 15,
+                  height: checkboxData?.checkboxHeight || 15,
+                  width: checkboxData?.checkboxWidth || 15,
                 }}
               />
             </TouchableOpacity>
@@ -393,6 +415,8 @@ export const useReactTableCell = (
             textOverflowLimit={value?.textOverflowLimit}
             isHyperLink={value?.isHyperLink}
             swapIcon={value?.swapIcon}
+            showCheckbox={value?.showCheckbox}
+            checkbox={value?.checkbox}
           />
         );
       case 'avatarName':
@@ -614,6 +638,7 @@ export const useReactTableCell = (
             hide={value?.hide}
             value={value?.value}
             onPress={value.onPress}
+            alignment={value?.alignment}
           />
         );
 

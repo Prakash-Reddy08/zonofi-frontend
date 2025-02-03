@@ -9,6 +9,7 @@ import {
   ChannelTypeEnum,
   getTodayVisitCustomerIds,
   IssueStatus as IssueStatusEnum,
+  TrackEventType,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -19,6 +20,7 @@ import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { Text } from '../text';
 import { CheckinTooltipContent, Tooltip, useTooltip } from '../tooltip';
 import { IssueStatus } from './issue-status';
+import { TouchableEvent } from '../touchable-event';
 
 interface ChatHeaderMobileProps extends ChatHeaderProps {
   // actions
@@ -43,11 +45,11 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
 }) => {
   const {
     channelName,
-    channelMembersCount,
     locked,
     type,
     customerId,
     optedOut = false,
+    customerCode,
   } = useGetCurrentChannelData();
 
   const isSales = useGetLoggedInUserType() === 'sales';
@@ -65,7 +67,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
 
   const visitedCustomers = useAppSelector(getTodayVisitCustomerIds);
   const isAreadyCheckedIn = !!visitedCustomers[customerId || ''];
-  
+
   return (
     <>
       <View
@@ -95,9 +97,14 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
               {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
               {!isIssueThread && locked && <ChatSVGS.Lock />}
             </View>
-            {!isIssueThread && channelMembersCount && (
+            {/* {!isIssueThread && channelMembersCount && (
               <Text style={[chatStyles.fontRegular12Secondary]}>
                 {channelMembersCount}
+              </Text>
+            )} */}
+            {!isIssueThread && customerCode && (
+              <Text style={[chatStyles.fontRegular12Secondary]}>
+                {titleTruncate(customerCode, 30)}
               </Text>
             )}
             {isIssueThread && !!issueThreadData?.companyName && (
@@ -126,16 +133,22 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           {!!rightSection.length && rightSection?.map((section) => section)}
           {!isIssueThread && type === ChannelTypeEnum.CUSTOMERTHREAD && (
             <View style={[conversationStyles.flexRowAlCenter]}>
-              <TouchableOpacity onPress={onOpenDetails}>
+              <TouchableEvent
+                onPress={onOpenDetails}
+                eventType={TrackEventType.CUSTOMER_PROFILE_OPEN}
+              >
                 <ChatSVGS.MarketInfoIcon />
-              </TouchableOpacity>
+              </TouchableEvent>
             </View>
           )}
           {(isIssueThread || type !== ChannelTypeEnum.CUSTOMERTHREAD) && (
             <View style={[conversationStyles.flexRowAlCenter]}>
-              <TouchableOpacity onPress={onOpenDetails}>
+              <TouchableEvent
+                onPress={onOpenDetails}
+                eventType={TrackEventType.CLICKS_DETAILS}
+              >
                 <ChatSVGS.InfoIcon color={theme.text.primary} />
-              </TouchableOpacity>
+              </TouchableEvent>
             </View>
           )}
         </View>

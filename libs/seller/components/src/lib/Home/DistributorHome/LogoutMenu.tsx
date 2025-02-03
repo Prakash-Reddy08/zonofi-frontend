@@ -10,7 +10,6 @@ import {
   useLazyGetDocumentsQuery,
   useLogoutMutation,
   updateUserProfile,
-  useTrackEventMutation,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -40,7 +39,7 @@ export const LogoutMenu: React.FC<Props> = ({
   toggleKeyboardShortcutsModal,
 }) => {
   const currentTheme = useContext(ThemeContext);
-  const { theme, toggleTheme } = currentTheme;
+  const { theme } = currentTheme;
   const navigate = useNavigate();
 
   const user = useAppSelector(getUserData);
@@ -48,7 +47,6 @@ export const LogoutMenu: React.FC<Props> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const [getProfile, profileResponse] = useLazyGetDocumentsQuery();
   const [logout] = useLogoutMutation();
-  const [trackEventAPI] = useTrackEventMutation();
 
   const fetchProfile = () => {
     getProfile({

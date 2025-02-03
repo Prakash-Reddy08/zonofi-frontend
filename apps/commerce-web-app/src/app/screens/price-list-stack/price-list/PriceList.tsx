@@ -86,7 +86,7 @@ export const PriceList: React.FC = () => {
   }, [conigDetailsResponse]);
 
   useEffect(() => {
-    if (searchKey.length === 0) {
+    if (searchKey?.length === 0) {
       priceListReq({
         priceListRequest: {
           sellerWorkspaceId: selectedPrincipal,
@@ -97,6 +97,7 @@ export const PriceList: React.FC = () => {
           criteria: getSelectedIds(ListInputItemOptions.criteria),
           customerIds: getSelectedIds(ListInputItemOptions.customers),
           status: getSelectedIds(ListInputItemOptions.priceListStatus)[0],
+          segments: getSelectedIds(ListInputItemOptions.segment),
         },
       });
     }
@@ -104,9 +105,9 @@ export const PriceList: React.FC = () => {
 
   useEffect(() => {
     if (
-      getSelectedIds(ListInputItemOptions.cfa).length !== 0 ||
-      getSelectedIds(ListInputItemOptions.criteria).length !== 0 ||
-      getSelectedIds(ListInputItemOptions.customers).length !== 0
+      getSelectedIds(ListInputItemOptions.cfa)?.length !== 0 ||
+      getSelectedIds(ListInputItemOptions.criteria)?.length !== 0 ||
+      getSelectedIds(ListInputItemOptions.customers)?.length !== 0
     ) {
       dispatch(
         updateMultipleColumnsState({
@@ -135,7 +136,7 @@ export const PriceList: React.FC = () => {
   }, [appliedFilters]);
 
   useEffect(() => {
-    if (searchKey.length >= 3) {
+    if (searchKey?.length >= 3) {
       priceListReq({
         priceListRequest: {
           sellerWorkspaceId: selectedPrincipal,
@@ -147,7 +148,7 @@ export const PriceList: React.FC = () => {
   }, [selectedPrincipal, searchKey]);
 
   useEffect(() => {
-    if (!searchKey.length && priceListResonse.isSuccess) {
+    if (!searchKey?.length && priceListResonse.isSuccess) {
       setTableData(priceListResonse.data.pricing);
     }
   }, [priceListResonse, searchKey]);
@@ -322,6 +323,7 @@ export const PriceList: React.FC = () => {
               priceListResonse?.data?.totalRecords / pageSize
             ),
             setPageSize: onSelectPage,
+
             pageSize: pageSize,
           }}
           filter={{
@@ -330,6 +332,7 @@ export const PriceList: React.FC = () => {
               ListInputItemOptions.customers,
               ListInputItemOptions.criteria,
               ListInputItemOptions.priceListStatus,
+              ListInputItemOptions.segment,
             ],
           }}
           columnsFilter={{
@@ -355,31 +358,7 @@ export const PriceList: React.FC = () => {
           extraJSXElements={priceListPermission ? [<CreatePriceList />] : null}
         />
       </div>
-      {showWarning && (
-        <div className="highlight-con">
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <img
-              alt="warning"
-              src={SHARED_SVGS.Warning}
-              width="15px"
-              height="15px"
-            />
-            <span
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: '14px',
-                color: '#664400',
-              }}
-            >
-              The activated `{getConfigName()}` pricing fails to completely
-              satisfy the defined configuration criteria.
-            </span>
-          </div>
-          <div onClick={() => setShowWarning(false)}>
-            <Icon type={'antdesign'} name={'close'} color="#664400" size={15} />
-          </div>
-        </div>
-      )}
+
       <AppliedSmartFilterView />
       <div style={{ zIndex: -1, flex: 1, overflow: 'auto' }}>
         {!searchKey && priceListResonse.isLoading ? (

@@ -14,6 +14,7 @@ interface ProductDetailsDrawerProps {
   selectedSku?: string;
   fetchProducts?: () => void;
   onOpenEditDrawer?: () => void;
+  getForSpecificCustomer?: boolean;
 }
 
 export const ProductDetailsDrawer = ({
@@ -25,6 +26,7 @@ export const ProductDetailsDrawer = ({
   selectedSku,
   fetchProducts,
   onOpenEditDrawer,
+  getForSpecificCustomer,
 }: ProductDetailsDrawerProps) => {
   const [activeTab, setActiveTab] = React.useState('details');
 
@@ -49,6 +51,7 @@ export const ProductDetailsDrawer = ({
           selectedId={selectedId?.toString()}
           onClose={closeDrawer}
           open={open}
+          getForSpecificCustomer={getForSpecificCustomer}
         />
       </Drawer>
     </Modal>

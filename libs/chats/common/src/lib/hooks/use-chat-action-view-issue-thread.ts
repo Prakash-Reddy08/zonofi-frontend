@@ -11,7 +11,7 @@ import {
   useAppSelector,
   useUpdateThreadStateMutation,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useGetChannelDetails } from './get-channel-details';
 
 interface Params {
@@ -23,16 +23,20 @@ export const useChatActionViewIssueThread = ({
   channelId,
 }: Params) => {
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const subChannelId = channelId || actionDrawer?.channelId || '';
+  const subChannelId = useMemo(
+    () => channelId || actionDrawer?.channelId || '',
+    [channelId, actionDrawer?.channelId]
+  );
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const channelDetails = useAppSelector(getAllChannelsAndThreads)[subChannelId];
+
   const [updateThreadAPI, updateThreadAPIResponse] =
     useUpdateThreadStateMutation();
 
   const { getChannelDetails, channelDetailsIsLoading } = useGetChannelDetails(
     {}
   );
-  const onUpdateThread = () => {
+  const onUpdateThread = useCallback(() => {
     updateThreadAPI({
       sellerWorkspaceId,
       channelId: subChannelId || '',
@@ -42,7 +46,12 @@ export const useChatActionViewIssueThread = ({
           : IssueStatus.CLOSED,
       noChannelUpdate: true,
     });
-  };
+  }, [
+    sellerWorkspaceId,
+    channelDetails?.issueStatus,
+    subChannelId,
+    updateThreadAPI,
+  ]);
 
   const navigateToIssueThread = (threadId: string) => {
     dispatch(updateThreadTabNavigationValue(ChannelTypeEnum.ISSUETHREAD));

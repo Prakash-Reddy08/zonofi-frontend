@@ -22,9 +22,13 @@ import {
   usePublishMessage,
 } from '@zonofi/chats-common';
 import { useGetMediaActions } from '@zonofi/chats-native';
-import { CheckinModalType, ConversationModalRef } from '../../types';
-import { ZONOAPPROUTES } from '../../constants';
-import { UploadMediaModal, WarningModal } from '../../common';
+import {
+  CheckinModalType,
+  ConversationModalRef,
+  UploadActionType,
+} from '../../types';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { Toast, UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
 import { CreateIssueModal } from './create-issue-modal';
 import { ImageZoomModal } from './image-zoom-modal';
@@ -40,11 +44,12 @@ interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
   action: MessageActionType | null | undefined;
   navigation: any;
+  onIssueThreadCreateSuccess: (id: string) => void;
 }
 
 export const ConversationModalGroup = forwardRef(
   (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
-    const { envelope, action, navigation } = props;
+    const { envelope, action, navigation, onIssueThreadCreateSuccess } = props;
     const { timetoken, message } = envelope || {};
     const { _id: messageId, data } = message || {};
     const pubnub = usePubNub();
@@ -53,12 +58,14 @@ export const ConversationModalGroup = forwardRef(
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
     const createOrderModalRef = React.useRef<BottomSheetModal>(null);
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
-    const uploadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
+    const uploadActionModalRef = React.useRef<BottomSheetModal>(null);
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
     const checkinModalRef = React.useRef<BottomSheetModal>(null);
     const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
+    const [uploadActionType, setUploadActionType] =
+      React.useState<UploadActionType>(UploadActionType.INVOICE);
     const onCloseModal = () => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     };
@@ -68,15 +75,18 @@ export const ConversationModalGroup = forwardRef(
       onSuccess: () => checkinModalRef.current?.present(),
     });
 
-    const onUploadInvoiceNavigate = (file: {
+    const onUploadNavigate = (file: {
       uri: string;
       type: string;
       size: number;
       name: string;
     }) => {
-      uploadInvoiceModalRef.current?.dismiss();
+      uploadActionModalRef.current?.dismiss();
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-        screen: ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN,
+        screen:
+          uploadActionType === UploadActionType.INVOICE
+            ? ZONOAPPROUTES.UPLOAD_INVOICE_SCREEN
+            : ZONOAPPROUTES.UPLOAD_DISPATCH_SCREEN,
         params: {
           customerId: customerId,
           file: {
@@ -91,21 +101,21 @@ export const ConversationModalGroup = forwardRef(
 
     const { onCameraOpen, onGalleryOpen, onDocumentOpen } = useGetMediaActions({
       onUploadPic: (media) =>
-        onUploadInvoiceNavigate({
+        onUploadNavigate({
           uri: media?.path,
           type: media?.mime,
           size: media?.size,
           name: media?.filename,
         }),
       onUploadDoc: (doc) => {
-        onUploadInvoiceNavigate({
+        onUploadNavigate({
           uri: doc?.[0]?.uri,
           type: doc?.[0]?.type,
           size: doc[0]?.size,
           name: doc[0]?.name,
         });
       },
-      onClose: () => uploadInvoiceModalRef.current?.dismiss(),
+      onClose: () => uploadActionModalRef.current?.dismiss(),
     });
 
     const onDeleteSuccess = () => {
@@ -175,7 +185,10 @@ export const ConversationModalGroup = forwardRef(
       onForwardMessage: () => bottomSheetModalRef.current?.present(),
       onCreateOrder: () => createOrderModalRef.current?.present(),
       onCreateIssue: () => createIssueModalRef.current?.present(),
-      onUploadInvoice: () => uploadInvoiceModalRef.current?.present(),
+      onUploadAction: (type: UploadActionType) => {
+        setUploadActionType(type);
+        uploadActionModalRef.current?.present();
+      },
       onDownloadInvoice: () => invoiceDownloadModalRef?.current?.present(),
       onZoomImage: (url: string) => {
         setSelectedImage(url);
@@ -202,12 +215,14 @@ export const ConversationModalGroup = forwardRef(
         buttonText: 'Yes',
         onPress: onDeleteMessage,
       },
-      confirm_payment: {
-        heading: 'Confirm Payment',
+      accept_payment: {
+        heading: 'Accept Payment',
         content:
           'Are you sure, you want to confirm payment? This action cannot be undone.',
-        buttonText: 'Confirm Payment',
-        onPress: () => onPaymentAction('confirm', 'Confirm Payment'),
+        buttonText: 'Accept Payment',
+        onPress: () => {
+          onPaymentAction('confirm', 'Confirm Payment');
+        },
       },
       reject_payment: {
         heading: 'Reject Payment',
@@ -261,6 +276,7 @@ export const ConversationModalGroup = forwardRef(
             createIssueModalRef.current?.close();
             onCloseModal();
           }}
+          onSuccess={onIssueThreadCreateSuccess}
         />
         <ImageZoomModal
           isOpen={isOpenImageModal}
@@ -275,10 +291,11 @@ export const ConversationModalGroup = forwardRef(
           }}
         />
         <UploadMediaModal
-          ref={uploadInvoiceModalRef}
+          ref={uploadActionModalRef}
           onDocumentOpen={onDocumentOpen}
           onCameraOpen={onCameraOpen}
           onGalleryOpen={onGalleryOpen}
+          tittleText={Strings.UPLOAD_X.replace('X', uploadActionType)}
         />
         <InvoiceDownloadModal
           ref={invoiceDownloadModalRef}
@@ -302,6 +319,7 @@ export const ConversationModalGroup = forwardRef(
           onClose={() => collectPaymentModalRef.current?.close()}
           onUploadPic={handleUploadPic}
         />
+        <Toast />
       </React.Fragment>
     );
   }

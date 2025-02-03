@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MessageActions } from '../message-actions';
 import {
   AvatarVariant,
@@ -20,6 +20,7 @@ import {
 import { isUndefined } from 'lodash';
 import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import { ChannelUpdateMessage } from '../channel-update-message/channel-update-message';
+import { MessagesReactions } from '../messages-reactions/messages-reactions';
 
 const ACTION_ITEM_HEIGHT = 36;
 
@@ -28,6 +29,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   isAppChannel,
   navigateToIssueThread,
   scrollToItem,
+  channelId,
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -52,6 +54,14 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   } = useGetMessageData(envelope);
 
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
+
+  const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
+  const [messageReactionsShown, setMessageReactionsShown] =
+    useState<boolean>(false);
+
+  const { channel, timetoken } = envelope;
+
+  console.log(msgActions);
 
   useEffect(() => {
     if (connectedThread) {
@@ -90,11 +100,29 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
         )}
         <div
           className={
-            ACTIONS_VIEW_HEIGHT < (ref.current?.clientHeight || 0)
-              ? 'chat-flexRowAlStart'
-              : 'chat-flexRowAlEnd'
+            'chat-flexColumnAl-end'
+            // ACTIONS_VIEW_HEIGHT < (ref.current?.clientHeight || 0)
+            //   ? 'chat-flexRowAlStart'
+            //   : 'chat-flexRowAlEnd'
           }
         >
+          {!isAppChannel && !isIssue && (
+            <MessageActions
+              posX={
+                (ref.current?.clientHeight || 250) +
+                (variant === 'receiver' ? 30 : 0)
+              }
+              actions={msgActions}
+              variant={variant}
+              actionsLoading={actionsLoading}
+              emojiPickerShown={emojiPickerShown}
+              setEmojiPickerShown={setEmojiPickerShown}
+              channelId={channelId}
+              msgId={msgId}
+              messageTimetoken={timetoken as string}
+              setMessageReactions={setMessageReactionsShown}
+            />
+          )}
           <div>
             <MessageTemplate
               ref={ref}
@@ -137,22 +165,15 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               </div>
             )}
           </div>
-
-          {!isAppChannel && !isIssue && (
-            <MessageActions
-              posX={
-                (ref.current?.clientWidth || 250) +
-                (variant === 'receiver' ? 30 : 0)
-              }
-              actions={msgActions}
-              variant={variant}
-              actionsLoading={actionsLoading}
-            />
-          )}
         </div>
+        {messageReactionsShown && (
+          <div className="message-item-reactions-container">
+            <MessagesReactions reactionId="1f60a" />
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
-export const MessageItem = React.memo(MessageItemView);
+export const MessageItem = React.memo<MessageItemProps>(MessageItemView);

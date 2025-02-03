@@ -11,10 +11,10 @@ export const getOrderStatus = (status: string) => {
     case OrderStatusEnum.SUBMITTED_BY_SALES:
     case OrderStatusEnum.SUBMITTED_BY_CFA:
     case OrderStatusEnum.SUBMITTED:
-      return Strings.SUBMITTED;
+      return Strings.TO_BE_ACCEPTED;
     case OrderStatusEnum.APPROVED:
     case OrderStatusEnum.APPROVED_BY_CFA:
-      return Strings.ACCEPTED;
+      return Strings.TO_BE_BILLED;
     case OrderStatusEnum.ORDER_SUBMITTED:
       return Strings.ORDER_SUBMITTED;
     case OrderStatusEnum.ORDER_CREATED:

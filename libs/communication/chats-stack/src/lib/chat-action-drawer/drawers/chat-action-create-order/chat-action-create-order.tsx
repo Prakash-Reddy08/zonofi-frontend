@@ -1,0 +1,136 @@
+import React from 'react';
+import { DrawerWrapper } from '../../drawer-wrapper';
+import './chat-action-create-order.scss';
+import { CreateOrderWorkbook } from '../../../create-order-workbook/create-order-workbook';
+import { ChatActionCreateOrderFooter } from './components/chat-action-create-order-footer';
+import { ChatActionCreateOrderHeader } from './components/chat-action-create-order-header';
+import { useChatActionCreateOrder } from './hooks/use-chat-action-create-order';
+import { ChatActionCreateOrderAllProducts } from './tabs/all-products';
+import { CreateOrderRecommendedProducts } from './tabs/recommended-products';
+import { OrderSuccess } from './components/order-success';
+
+const getCategoryStyles = (category: string) => {
+  switch (category) {
+    case 'Masala':
+      return { backgroundColor: '#ceeaf9', color: '#164b68' };
+    case 'Sprinkler':
+      return { backgroundColor: '#e3d0ff', color: '#3f1b73' };
+    case 'Chaat':
+      return { backgroundColor: '#ffebc2', color: '#734d00' };
+    default:
+      return { backgroundColor: '#D3D3D3', color: '#333333' };
+  }
+};
+
+export const ChatActionCreateOrder: React.FC = () => {
+  const {
+    isOpen,
+    tabs,
+    tab,
+    setTab,
+    isMicrophonePopupVisible,
+    closeMicrophonePopup,
+    toggleMicrophonePopup,
+    onCloseDrawer,
+    onCheckout,
+    isCheckingOut,
+    orderSummary,
+
+    callCartAPI,
+    productsInCart,
+    cartAPIResponse,
+    onDelete,
+    onReplace,
+    onChangeQuantity,
+    editOrderResponse,
+    handleAddToCart,
+    handleRemoveFromCart,
+    handleChangeQuantity,
+    addToCartAPIResponse,
+    campaignId,
+    onImageUploadSearch,
+    imageUploadOpen,
+    onImageUploadClick,
+    onCloseImageUpload,
+    fileDetails,
+    isFileError,
+    footerRef,
+    checkoutScreenData,
+    onUploadSelectedFile,
+    isUploadingFile,
+  } = useChatActionCreateOrder();
+
+  return (
+    <DrawerWrapper open={isOpen} onClose={onCloseDrawer} width={'62%'}>
+      {checkoutScreenData.showScreen ? (
+        <OrderSuccess
+          channelName={checkoutScreenData.channelName}
+          orderId={checkoutScreenData.orderId}
+          primaryBtnClick={onCloseDrawer}
+          productQuantity={checkoutScreenData.productsQuantity}
+          onClose={onCloseDrawer}
+        />
+      ) : (
+        <div className="chat-action-create-order">
+          <ChatActionCreateOrderHeader
+            tabs={tabs}
+            tab={tab}
+            setTab={setTab}
+            isMicrophonePopupVisible={isMicrophonePopupVisible}
+            closeMicrophonePopup={closeMicrophonePopup}
+            toggleMicrophonePopup={toggleMicrophonePopup}
+            onCloseDrawer={onCloseDrawer}
+            onImageUploadSearch={onImageUploadSearch}
+            onImageUploadClick={onImageUploadClick}
+            onCloseImageUpload={onCloseImageUpload}
+            onUploadSelectedFile={onUploadSelectedFile}
+            fileDetails={fileDetails}
+            isFileError={isFileError}
+            imageUploadOpen={imageUploadOpen}
+            isUploadingFile={isUploadingFile}
+          />
+          <div className="divider" />
+          {tab === 0 ? (
+            <CreateOrderWorkbook
+              callCartAPI={callCartAPI}
+              productsInCart={productsInCart}
+              cartAPIResponse={cartAPIResponse}
+              onDelete={onDelete}
+              onReplace={onReplace}
+              onChangeQuantity={onChangeQuantity}
+              editOrderResponse={editOrderResponse}
+              footerRef={footerRef}
+            />
+          ) : tab === 1 && campaignId ? (
+            <CreateOrderRecommendedProducts
+              getCategoryStyles={getCategoryStyles}
+              productsInCart={productsInCart}
+              handleAddToCart={handleAddToCart}
+              handleRemoveFromCart={handleRemoveFromCart}
+              handleChangeQuantity={handleChangeQuantity}
+              callCartAPI={callCartAPI}
+              editOrderResponse={editOrderResponse}
+              addToCartAPIResponse={addToCartAPIResponse}
+            />
+          ) : (
+            <ChatActionCreateOrderAllProducts
+              getCategoryStyles={getCategoryStyles}
+              productsInCart={productsInCart}
+              handleAddToCart={handleAddToCart}
+              handleRemoveFromCart={handleRemoveFromCart}
+              handleChangeQuantity={handleChangeQuantity}
+              editOrderResponse={editOrderResponse}
+              addToCartAPIResponse={addToCartAPIResponse}
+            />
+          )}
+          <ChatActionCreateOrderFooter
+            onCheckout={onCheckout}
+            isCheckingOut={isCheckingOut}
+            orderSummary={orderSummary}
+            footerRef={footerRef}
+          />
+        </div>
+      )}
+    </DrawerWrapper>
+  );
+};

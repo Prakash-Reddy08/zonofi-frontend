@@ -1,10 +1,22 @@
-import { BrowserWindow, shell, screen, ipcMain } from 'electron';
+import { BrowserWindow, shell, screen, ipcMain, Menu, dialog } from 'electron';
 import { rendererAppName, rendererAppPort } from './constants';
 import { environment } from '../environments/environment';
 import { join } from 'path';
 import { format } from 'url';
 import axios from 'axios';
-
+import {
+  existsSync,
+  mkdirSync,
+  readFile,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  writeFileSync,
+} from 'fs';
+import * as path from 'path';
+import * as xml2js from 'xml2js';
+import cron, { ScheduledTask } from 'node-cron';
+import { blobToBase64, convertToBlob } from './helpers';
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
   // be closed automatically when the JavaScript object is garbage collected.
@@ -64,14 +76,17 @@ export default class App {
 
   private static initMainWindow() {
     const workAreaSize = screen.getPrimaryDisplay().workAreaSize;
-    const width = Math.min(1280, workAreaSize.width || 1280);
-    const height = Math.min(720, workAreaSize.height || 720);
+    const width = Math.min(1920, workAreaSize.width || 1920);
+    const height = Math.min(1080, workAreaSize.height || 1080);
 
     // Create the browser window.
     App.mainWindow = new BrowserWindow({
       width: width,
       height: height,
       show: false,
+      resizable: true, // Allow resizing
+      icon: '../assets/favicon.png',
+      title: 'Zo Sync', // Window title
       webPreferences: {
         contextIsolation: true,
         backgroundThrottling: false,
@@ -79,7 +94,51 @@ export default class App {
         nodeIntegration: true, // Allow React to access Node.js APIs
       },
     });
-    App.mainWindow.setMenu(null);
+    // Create a custom menu
+    const menuTemplate: Electron.MenuItemConstructorOptions[] = [
+      {
+        label: 'File',
+        submenu: [
+          {
+            label: 'Exit',
+            role: 'quit', // Built-in role to quit the app
+          },
+        ],
+      },
+      {
+        label: 'View',
+        submenu: [
+          {
+            label: 'Toggle DevTools',
+            accelerator: 'CmdOrCtrl+I', // Keyboard shortcut
+            click: () => {
+              App.mainWindow.webContents.toggleDevTools(); // Toggles the DevTools window
+            },
+          },
+          { role: 'reload' }, // Adds a reload option
+        ],
+      },
+      {
+        label: 'Help',
+        submenu: [
+          {
+            label: 'Learn More',
+            click: async () => {
+              const { shell } = require('electron'); // Use shell to open external links
+              await shell.openExternal('https://zotok.ai');
+            },
+          },
+        ],
+      },
+    ];
+
+    // Build the menu from the template
+    const menu = Menu.buildFromTemplate(menuTemplate);
+
+    // Set the menu for the application
+    // Menu.setApplicationMenu(menu);
+    App.mainWindow.setMenu(menu);
+
     App.mainWindow.center();
 
     // if main window is ready to show, close the splash window and show the main window
@@ -106,7 +165,7 @@ export default class App {
     // load the index.html of the app.
     if (!App.application.isPackaged) {
       // if (false) {
-      App.mainWindow.loadURL(`http://localhost:${rendererAppPort}`);
+      App.mainWindow.loadURL(`http://localhost:${rendererAppPort}/home`);
     } else {
       App.mainWindow.loadURL(
         format({
@@ -124,6 +183,8 @@ export default class App {
     // so this class has no dependencies. This
     // makes the code easier to write tests for
 
+    const parser = new xml2js.Parser();
+
     App.BrowserWindow = browserWindow;
     App.application = app;
 
@@ -131,11 +192,306 @@ export default class App {
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
 
-    ipcMain.handle('getVouchers', async (event, { hostname, xmlReqData }) => {
+    ipcMain.handle(
+      'getVoucherAlterIds',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('API call started');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          let minAlterId = 0;
+          let maxAlterId = 0;
+
+          if (response?.data) {
+            parser.parseString(response?.data, (err, result) => {
+              if (err) {
+                console.error('Error parsing XML:', err);
+                return;
+              }
+
+              console.log('=====> result: ', result);
+
+              // Navigate to the VOUCHER nodes
+              const vouchers =
+                result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]
+                  ?.VOUCHER;
+
+              if (vouchers) {
+                // Extract all ALTERID values
+                const alterIds = vouchers?.map((voucher) => {
+                  return parseInt(voucher?.ALTERID?.[0]?._, 10);
+                });
+
+                console.log('Voucher ALTERID Values:', alterIds);
+
+                // Find the maximum ALTERID
+                minAlterId = Math.min(...alterIds);
+                maxAlterId = Math.max(...alterIds);
+
+                console.log('Lowest ALTERID:', minAlterId);
+                console.log('Highest ALTERID:', maxAlterId);
+              }
+            });
+          }
+          return {
+            minAlterId,
+            maxAlterId,
+          };
+        } catch (error) {
+          console.error('Error fetching vouchers data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle(
+      'getVouchers',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          console.log('hostname: ', hostname);
+          if (response?.data) {
+            parser.parseString(response?.data, (err, result) => {
+              if (err) {
+                console.error('Error parsing XML:', err);
+                return;
+              }
+
+              // Navigate to the VOUCHER nodes
+              const vouchers =
+                result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]
+                  ?.VOUCHER;
+
+              // console.log('vouchers: ', vouchers);
+
+              if (vouchers) {
+                // Extract all ALTERID values
+                const alterIds = vouchers.map((voucher) => {
+                  return parseInt(voucher?.ALTERID?.[0]?._, 10);
+                });
+
+                console.log('Voucher ALTERID Values:', alterIds);
+
+                // Find the maximum ALTERID
+                const maxAlterId = Math.max(...alterIds);
+                console.log('Highest ALTERID:', maxAlterId);
+
+                const savedPreferences = loadPreferences();
+                console.log('configssss', savedPreferences);
+
+                if (
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
+                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
+                  savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] <
+                    maxAlterId
+                ) {
+                  savePreferences({
+                    ...savedPreferences,
+                    TEMP_VOUCHERS_ALTERID: {
+                      ...savedPreferences.TEMP_VOUCHERS_ALTERID,
+                      [workspaceId]: maxAlterId,
+                    },
+                  });
+                }
+              }
+            });
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching vouchers data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    const getLatestAlterIdAndUpdate = (
+      type: string,
+      data: any,
+      workspaceId: string
+    ) => {
+      parser.parseString(data, (err, result) => {
+        if (err) {
+          console.error('Error parsing XML:', err);
+          return;
+        }
+
+        // console.log('result: ', result);
+
+        const ledgerItems =
+          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
+
+        if (ledgerItems) {
+          // Extract all ALTERID values and convert to numbers
+          const alterIds = ledgerItems?.map((item) => {
+            return parseInt(item?.ALTERID?.[0]?._, 10);
+          });
+
+          console.log('Product - Customer ALTERID Values:', alterIds);
+
+          // Find the highest ALTERID
+          const latestAlterId = Math.max(...alterIds);
+          console.log('productAlterid', latestAlterId);
+
+          const savedPreferences = loadPreferences();
+
+          if (
+            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID ||
+            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] ||
+            savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] <
+              latestAlterId
+          ) {
+            savePreferences({
+              ...savedPreferences,
+              TEMP_PRODUCT_CUSTOMER_ALTERID: {
+                ...savedPreferences.TEMP_PRODUCT_CUSTOMER_ALTERID,
+                [workspaceId]: latestAlterId,
+              },
+            });
+          }
+        }
+      });
+    };
+
+    ipcMain.handle(
+      'getCustomers',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling customers');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            getLatestAlterIdAndUpdate('LEDGER', response?.data, workspaceId);
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching ledger data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle(
+      'getStockItems',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling stockitems');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            getLatestAlterIdAndUpdate('STOCKITEM', response?.data, workspaceId);
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching stockitem data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle('sync-data', async () => {
+      try {
+        console.log('SyncData triggered');
+        return { success: true };
+      } catch (error) {
+        console.error('Error during sync:', error);
+        return { success: false, error: error.message };
+      }
+    });
+
+    ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
         return;
       }
       try {
+        const response = await axios.post(hostname, xmlReqData, {
+          headers: {
+            'Content-Type': 'application/xml',
+          },
+        });
+
+        if (response?.data) {
+          return {
+            data: response?.data,
+            preferencesFilePath: preferencesFile,
+          };
+        }
+
+        return null;
+      } catch (error) {
+        console.error('Error fetching companies data from Tally:', error);
+        return error;
+      }
+    });
+
+    ipcMain.handle(
+      'getActiveCompanies',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error(
+            'Error fetching Active Companies data from Tally:',
+            error
+          );
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle('getInvoices', async (event, { hostname, xmlReqData }) => {
+      if (!xmlReqData) {
+        return;
+      }
+      try {
+        console.log('calling invoices');
         const response = await axios.post(hostname, xmlReqData, {
           headers: {
             'Content-Type': 'application/xml',
@@ -148,53 +504,351 @@ export default class App {
 
         return null;
       } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
+        console.error(
+          'Error fetching Active Companies data from Tally:',
+          error
+        );
         return error;
       }
     });
 
-    ipcMain.handle('getCustomers', async (event, { hostname, xmlReqData }) => {
-      if (!xmlReqData) {
-        return;
-      }
-      try {
-        const response = await axios.post(hostname, xmlReqData, {
-          headers: {
-            'Content-Type': 'application/xml',
-          },
-        });
+    ipcMain.handle(
+      'getCustomerGroups',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling customer group');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
 
-        if (response?.data) {
-          return response?.data;
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error(
+            'Error fetching Active Companies data from Tally:',
+            error
+          );
+          return error;
+        }
+      }
+    );
+
+    // Handler for folder selection
+    ipcMain.handle('selectFolder', async () => {
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+      });
+
+      if (result.canceled) {
+        return { success: false, folderPath: null };
+      }
+
+      return { success: true, folderPath: result.filePaths[0] };
+    });
+
+    ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
+      console.log('folderPath: ', folderPath);
+      try {
+        const files = readdirSync(folderPath).filter((file) =>
+          ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
+        );
+        console.log('files: ', files);
+        if (files.length === 0) {
+          return {
+            success: false,
+            message:
+              'No supported files (CSV, XLS, XLSX) found in the selected folder.',
+            files: null,
+          };
         }
 
-        return null;
+        // Process files and create blobs
+        const temp = await Promise.all(
+          files.map(async (file) => {
+            const uploadedFile = path.join(folderPath, file);
+
+            console.log('file: ', file);
+            console.log('uploadedFile: ', uploadedFile);
+
+            try {
+              const blob = await convertToBlob(uploadedFile);
+              const base64Content = await blobToBase64(blob); // Convert Blob to Base64
+              console.log('Blob: ', blob);
+              // console.log('base64Content: ', base64Content);
+
+              const extension = file.split('.').pop()?.toLowerCase();
+              const fileType =
+                extension === 'csv'
+                  ? 'text/csv'
+                  : extension === 'xls' || extension === 'xlsx'
+                  ? 'application/vnd.ms-excel'
+                  : 'unknown';
+
+              return {
+                fileName: file,
+                base64Content,
+                fileType,
+              };
+            } catch (error) {
+              console.error('Error creating blob:', error);
+              return null; // Handle or ignore individual file errors
+            }
+          })
+        );
+
+        return {
+          success: true,
+          message: 'Files processed and uploaded successfully.',
+          files: temp.filter((file) => file !== null),
+        };
       } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
-        return error;
+        console.error('Error processing files:', error);
+        return {
+          success: false,
+          message: `An error occurred: ${error.message}`,
+          files: null,
+        };
       }
     });
 
-    ipcMain.handle('getStockItems', async (event, { hostname, xmlReqData }) => {
-      if (!xmlReqData) {
-        return;
-      }
+    ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
-        const response = await axios.post(hostname, xmlReqData, {
-          headers: {
-            'Content-Type': 'application/xml',
-          },
-        });
-
-        if (response?.data) {
-          return response?.data;
+        // Filter for supported file types: .csv, .xls, .xlsx
+        const files = readdirSync(folderPath).filter((file) =>
+          ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
+        );
+        console.log('files: ', files);
+        if (files.length === 0) {
+          return {
+            success: false,
+            message:
+              'No supported files (CSV, XLS, XLSX) found in the selected folder.',
+          };
         }
 
-        return null;
+        // Upload and process files
+        for (const file of files) {
+          const filePath = path.join(folderPath, file);
+          console.log('filepath', filePath);
+          // Move file to backup folder
+          const backupFolder = path.join(folderPath, 'backup');
+          if (!existsSync(backupFolder)) {
+            mkdirSync(backupFolder);
+          }
+          const newPath = path.join(backupFolder, file);
+          try {
+            renameSync(filePath, newPath);
+            console.log(`Moved file: ${file} to ${newPath}`);
+          } catch (error) {
+            console.error(`Error moving file ${file}:`, error);
+          }
+        }
+
+        return {
+          success: true,
+          message: 'Files processed and moved successfully.',
+        };
       } catch (error) {
-        console.error('Error fetching vouchers data from Tally:', error);
-        return error;
+        console.error('Error processing files:', error);
+        return {
+          success: false,
+          message: `An error occurred: ${error.message}`,
+        };
       }
     });
+
+    const userDataPath = app.getPath('userData');
+    const fileName =
+      process.env[`NX_APP_ENV`] === 'PROD'
+        ? 'preferences-prod.json'
+        : 'preferences.json';
+    const preferencesFile = path.join(userDataPath, fileName);
+
+    // Load preferences
+    function loadPreferences() {
+      try {
+        return JSON.parse(readFileSync(preferencesFile, 'utf8'));
+      } catch (error) {
+        return {}; // Return default preferences if file does not exist
+      }
+    }
+
+    // Save preferences
+    function savePreferences(preferences) {
+      console.log('userDataPath: ', userDataPath);
+      console.log('preferencesFile: ', preferencesFile);
+      writeFileSync(preferencesFile, JSON.stringify(preferences, null, 2));
+    }
+
+    // Listen for IPC events
+    ipcMain.handle('getPreferences', () => loadPreferences());
+    ipcMain.handle('setPreferences', (event, preferences) => {
+      savePreferences(preferences);
+      initializeSyncJob();
+      initializeSyncNowJob();
+      return true;
+    });
+
+    ipcMain.handle('setAlterId1', (event, { workspaceId }) => {
+      console.log('called setAlterId');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      if (
+        savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID &&
+        savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId]
+      ) {
+        console.log(
+          'savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID: ',
+          savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID
+        );
+        savePreferences({
+          ...savedPreferences,
+          PRODUCT_CUSTOMER_ALTERID: {
+            ...savedPreferences.PRODUCT_CUSTOMER_ALTERID,
+            [workspaceId]:
+              savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId],
+          },
+        });
+      }
+    });
+    ipcMain.handle('setAlterId2', (event, { workspaceId }) => {
+      console.log('called setAlterId');
+      const savedPreferences = loadPreferences();
+      if (
+        savedPreferences?.TEMP_VOUCHERS_ALTERID &&
+        savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId]
+      ) {
+        console.log(
+          'savedPreferences?.TEMP_VOUCHERS_ALTERID: ',
+          savedPreferences?.TEMP_VOUCHERS_ALTERID
+        );
+        savePreferences({
+          ...savedPreferences,
+          VOUCHERS_ALTERID: {
+            ...savedPreferences.VOUCHERS_ALTERID,
+            [workspaceId]: savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId],
+          },
+        });
+      }
+    });
+
+    let currentCronJob: ScheduledTask | null = null;
+    // let currentCronJobSyncNow : ScheduledTask | null = null;
+    // const savedPreferencesconfig = loadPreferences();
+    // console.log('Configssss:', savedPreferencesconfig);
+    // console.log('freq', savedPreferencesconfig.settings.frequency);
+
+    function initializeSyncJob() {
+      const savedPreferencesconfig = loadPreferences();
+      console.log('Configsed:', savedPreferencesconfig);
+
+      if (
+        savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesconfig.settings.frequency > 0
+      ) {
+        initializeCronJobs(savedPreferencesconfig.settings.frequency);
+      } else {
+        if (currentCronJob) {
+          console.log('Clearing existing cron job for Tally');
+          currentCronJob.stop();
+          currentCronJob = null;
+        }
+      }
+    }
+
+    function initializeCronJobs(frequencyInMinutes: number) {
+      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+
+      if (currentCronJob) {
+        console.log('Stopping existing cron job before scheduling a new one');
+        currentCronJob.stop();
+        currentCronJob = null;
+      }
+
+      currentCronJob = cron.schedule(cronExpression, () => {
+        console.log(
+          `Cron job triggered every ${frequencyInMinutes} minutes for Tally`
+        );
+        notifyRendererToSyncData();
+      });
+
+      console.log(
+        `Scheduled new cron job to run every ${frequencyInMinutes} minutes for Tally`
+      );
+    }
+
+    function notifyRendererToSyncData() {
+      const mainWindow = App.mainWindow;
+      if (mainWindow && mainWindow.webContents) {
+        mainWindow.webContents.send('sync-data', {
+          message: 'Sync data event triggered!',
+        });
+      } else {
+        console.error('Main window not found!');
+      }
+    }
+
+    function initializeSyncNowJob() {
+      const savedPreferencesconfig = loadPreferences();
+      console.log('Configs:', savedPreferencesconfig);
+
+      if (
+        savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesconfig.settings.frequency > 0 &&
+        savedPreferencesconfig.settings.folderPath
+      ) {
+        initializeCronJobsSyncNow(savedPreferencesconfig.settings.frequency);
+      } else {
+        if (currentCronJob) {
+          console.log('Clearing existing cron job for Custom');
+          currentCronJob.stop();
+          currentCronJob = null;
+        }
+      }
+    }
+
+    function initializeCronJobsSyncNow(frequencyInMinutes: number) {
+      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+
+      if (currentCronJob) {
+        console.log(
+          'Stopping existing cron job before scheduling a new one for custom'
+        );
+        currentCronJob.stop();
+        currentCronJob = null;
+      }
+
+      currentCronJob = cron.schedule(cronExpression, () => {
+        console.log(
+          `Cron job triggered every ${frequencyInMinutes} minutes for Custom`
+        );
+        notifyRendererToSyncNow();
+      });
+
+      console.log(
+        `Scheduled new cron job to run every ${frequencyInMinutes} minutes for Custom`
+      );
+    }
+
+    function notifyRendererToSyncNow() {
+      const mainWindow = App.mainWindow;
+      if (mainWindow && mainWindow.webContents) {
+        mainWindow.webContents.send('sync-now', {
+          message: 'Sync data event triggered!',
+        });
+      } else {
+        console.error('Main window not found!');
+      }
+    }
   }
 }

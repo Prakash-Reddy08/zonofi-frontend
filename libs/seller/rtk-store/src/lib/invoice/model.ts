@@ -31,6 +31,7 @@ export interface InvoiceLine {
   listPrice: number;
   listPriceWithTax: number;
   lineTotalWithTax: number;
+  lineTotal: number;
   SGSTAmount: number;
   CGSTAmount: number;
   IGSTAmount: number;
@@ -393,6 +394,9 @@ export interface InvoiceList {
   statusCode: number;
   responseStatus: string;
   customers: CustomerData[];
+  summary: {
+    invoiceStatus: string[];
+  };
 }
 
 export interface InvPayment {
@@ -725,6 +729,11 @@ export interface InvoiceParsedDataResponse {
   SenderGstin: string;
   irn: string;
   eWayBillNumber: string;
+  paymentMode: string;
+  upiId: string;
+  bankReference: string;
+  amountPaid: string;
+  paymentDate: string;
 }
 
 export interface createDispatchNoteReq {
@@ -850,7 +859,10 @@ export interface DispatchList {
   invoiceId?: string;
   deliveryDate: string;
 }
-
+interface orderDisptach {
+  orderId: string;
+  refOrderNumber: string;
+}
 export interface DispatchListDetailsRes {
   id: string;
   createdDate: string;
@@ -874,10 +886,12 @@ export interface DispatchListDetailsRes {
   termsOfDelivery: string;
   orderIds: string[];
   docs: Docs;
+  orders: orderDisptach[];
   invoiceId: string;
   deliveryDate: string;
   statusCode: number;
   responseStatus: string;
+  invoice?: Invoice;
 }
 
 export type Docs = Partial<Record<DispatchNoteEnum, string>>;

@@ -8,6 +8,7 @@ export interface AllContactsData {
     customerCode: string;
     email?: string;
     status?: string;
+    isActive?: boolean;
   };
 }
 export interface OrganizedContactsData {
@@ -18,6 +19,7 @@ export interface OrganizedContactsData {
 export interface ValidateGstInRequest {
   gstNumber: string;
   sellerWorkspaceId: string;
+  skipWorkspaceCheck?: boolean;
 }
 
 export interface ValidateGstInResponse {
@@ -65,14 +67,16 @@ export interface BulkCustomer {
 export interface BulkCustomerDetailsData {
   name: string;
   companyName: string;
-  telephone: string;
-  email: string;
+  telephone?: string;
+  email?: string;
   customerCode: string;
 }
 
 export interface BulkCustomersUploadResponse {
   customersCreated: number;
   customersUpdated: number;
+  createdCustomers: any[];
+  updatedCustomers: any[];
   statusCode: number;
   message: string;
   errorCount: number;

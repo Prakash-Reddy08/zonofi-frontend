@@ -1,4 +1,9 @@
-import { OrderSearchCard, OrdersList } from '@zonofi/commerce-orders-stack';
+import {
+  CreateOrderDropdown,
+  OrderSearchCard,
+  OrdersList,
+  OrderTag,
+} from '@zonofi/commerce-orders-stack';
 import {
   LinearGradientCard,
   CFA_COMMERCE_ROUTES_VARIABLES,
@@ -6,6 +11,7 @@ import {
   highlight,
   useComponentDidUpdate,
   TableSkeleton,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 
 import React, { useContext, useState, useEffect } from 'react';
@@ -28,8 +34,6 @@ import {
   ListOrderRequest,
   useOrdersFiltersMutation,
   clearAppliedFilter,
-  getConfigByTableKey,
-  useListPoOrdersMutation,
   PoFile,
   updateHeaderVisible,
   useGetLoggedInUserType,
@@ -48,7 +52,6 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
-import OrderTag from 'libs/commerce/orders-stack/src/lib/order-tag/order-tag';
 
 export const PrincipalOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -78,20 +81,13 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
- 
-
-  const [fetchPo, responsePo] = useListPoOrdersMutation();
-  const [fetchPoEnter, poOrderEnterResponse] = useListPoOrdersMutation();
-  const [fetchPoSearch, poOrderSearchResponse] = useListPoOrdersMutation();
 
   const [filteredData, setFilteredData] = useState<PoFile[] | OrderData[]>([]);
   const [fetchOrderFilters] = useOrdersFiltersMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('cfaTrackPO'));
-  const ordersColumnConfig = UseTableConfigSelector('Orders');
-  const [filterEmptyPO, setFilterEmptyPO] = useState(false);
+  const columnConfig = UseTableConfigSelector('Orders');
 
   const selectedOrderTab = location.state && location.state.selectedTab;
   const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
@@ -108,15 +104,10 @@ export const PrincipalOrderScreen: React.FC = () => {
   const [openCalender, setOpenCalender] = useState(false);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [wfcCount, setWFCCount] = useState(0);
-  const [isSearchShow, setIsSearchShow] = useState(false);
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [sortBy, setSortBy] = useState('');
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-
-  // const columnConfig =
-  //   selectedTab === 2 ? trackPoColumnConfig : ordersColumnConfig;
-
-  const columnConfig = ordersColumnConfig;
+  const getSelectedIds = (key: ListInputItemOptions) =>
+    getSelectedFilterIds(appliedFilters, key);
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -175,9 +166,8 @@ export const PrincipalOrderScreen: React.FC = () => {
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const fetchCfaOrdersList = (type?: string) => {
-    console.log("getAppliedFilters",appliedFilters)
     const commonOptions: ListOrderRequest = {
-      params: { 
+      params: {
         customerWorkspaceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
       },
@@ -324,45 +314,6 @@ export const PrincipalOrderScreen: React.FC = () => {
     }
   };
 
-  const fetchPoList = (type?: string) => {
-    const params: any = {
-      workspaceId: selectedPrincipal?.sellerId,
-      body: {
-        pageNo: poPageNo,
-        pageSize: poPageSize,
-        sortDirection: sortDirection,
-        sortBy: !_.isEmpty(sortBy) ? sortBy : 'orderDate',
-        includeSummary: true,
-        searchKey: type === 'enter' || type === 'search' ? searchTerm : '',
-        startDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.startDate?.toString()).format(
-              'YYYY-MM-DD'
-            )
-          : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
-          : endDate,
-        importSource: getSelectedIds(ListInputItemOptions.poImportSource)[0],
-        orderState: getSelectedIds(ListInputItemOptions.orderStatus),
-        filterParams: {
-          ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.distributors))
-            ? { customerIds: getSelectedIds(ListInputItemOptions.distributors) }
-            : {}),
-        },
-      },
-      //customerId
-      dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
-    };
-    if (type === 'search') {
-      fetchPoSearch(params);
-    } else if (type === 'enter') {
-      setIsSearchShow(true);
-      fetchPoEnter(params);
-    } else {
-      fetchPo(params);
-    }
-  };
-
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
@@ -409,16 +360,11 @@ export const PrincipalOrderScreen: React.FC = () => {
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   const onSelectPage = (pageSize: number) => {
-    // if (selectedTab === 2) {
-    //   setPoPageSize(pageSize);
-    //   setPoPageNo(1);
-    // } else {
     setPageSize(pageSize);
     setPageNo(1);
-    // }
   };
 
-  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  // const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
   useEffect(() => {
     getWFCOrders()
@@ -506,15 +452,8 @@ export const PrincipalOrderScreen: React.FC = () => {
       getWFCOrders('search');
     } else if (searchTerm?.length > 2 && selectedTab === 2) {
       getDraftOrders('search');
-      // fetchPoList('search');
     }
   }, [searchTerm]);
-
-  useEffect(() => {
-    if (poOrderSearchResponse?.data?.files) {
-      setFilteredData(poOrderSearchResponse?.data?.files);
-    }
-  }, [poOrderSearchResponse]);
 
   useEffect(() => {
     setFilteredData(responseSearch?.data?.order);
@@ -569,6 +508,10 @@ export const PrincipalOrderScreen: React.FC = () => {
     },
   ];
 
+  const isUserPermittedToCreateOrder = useGetIsUserPermitted(
+    CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
+  );
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader heading={'Orders'} cards={cards} />
@@ -605,27 +548,11 @@ export const PrincipalOrderScreen: React.FC = () => {
             }}
             pagination={{
               startRecord: response?.data?.startRecord ?? 0,
-              // selectedTab === 2
-              //   ? responsePo?.data?.startRecord ?? 0
-              //   : response?.data?.startRecord ?? 0,
               endRecord: response?.data?.endRecord ?? 0,
-              // selectedTab === 2
-              //   ? responsePo?.data?.endRecord ?? 0
-              //   : response?.data?.endRecord ?? 0,
               totalRecords: response?.data?.totalRecords ?? 0,
-              // selectedTab === 2
-              //   ? responsePo?.data?.totalRecords ?? 0
-              //   : response?.data?.totalRecords ?? 0,
               setPageNo: setPageNo,
               pageNo: pageNo,
-              // setPageNo: selectedTab === 2 ? setPoPageNo : setPageNo,
-              // pageNo: selectedTab === 2 ? poPageNo : pageNo,
               lastPage: Math.ceil(response?.data?.totalRecords / pageSize),
-              // Math.ceil(
-              //   (selectedTab === 2
-              //     ? responsePo?.data?.totalRecords
-              //     : response?.data?.totalRecords) / pageSize
-              // ),
               pageSize: pageSize,
               setPageSize: onSelectPage,
             }}
@@ -656,14 +583,14 @@ export const PrincipalOrderScreen: React.FC = () => {
               onCancelSearch: () => {
                 dispatch(updateSearchKey(''));
                 if (selectedTab === 0) {
-                  fetchCfaOrdersList(); 
+                  fetchCfaOrdersList();
                 } else if (selectedTab === 1) {
                   getWFCOrders();
                 } else if (selectedTab === 2) {
                   getDraftOrders();
                 }
               },
-              
+
               placeholderText:
                 'Search by Order Number, PO Number and Company Order Number',
             }}
@@ -673,29 +600,21 @@ export const PrincipalOrderScreen: React.FC = () => {
                 dispatch(
                   updateColumnToggleState({
                     key: 'principalOrders',
-                    // key: selectedTab === 2 ? 'cfaTrackPO' : 'cfaOrders',
+
                     toggleColumn: val.key,
                   })
                 );
               },
             }}
-            // extraJSXElements={
-            //   isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
-            // }
+            extraJSXElements={
+              isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
+            }
           />
           <AppliedSmartFilterView />
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {response?.isLoading ? (
-            <View
-              // @ts-ignore
-              style={{ height: '83vh' }}
-            >
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
-            </View>
+            <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(response?.data?.order) ? (
             <OrdersList
               data={response?.data?.order}
@@ -706,7 +625,6 @@ export const PrincipalOrderScreen: React.FC = () => {
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
-              // handleNavigate={handleNavigate}
               handleNavigate={(id, customerId, importSource, poFileId) => {
                 onNavigate(poFileId, customerId, id, importSource);
               }}
@@ -716,9 +634,7 @@ export const PrincipalOrderScreen: React.FC = () => {
               image={SVGS.NoProducts}
               minHeight={'75vh'}
               header={
-                isSearchShow
-                  ? 'No matching orders for the applied filter.'
-                  : filterEmpty
+                filterEmpty
                   ? 'Sorry, we couldn’t find any orders.'
                   : 'No matching orders for the applied filter.'
               }

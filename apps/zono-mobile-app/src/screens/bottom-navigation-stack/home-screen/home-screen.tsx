@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
 import {
-  ConfigModule,
   getUserData,
+  ConfigModule,
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
@@ -19,8 +19,8 @@ import {
   useGetHeaderText,
   HomeModalGroupRef,
   DateRangeInString,
-  useBackPressExitApp,
   DistributorAction,
+  useBackPressExitApp,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { SalesHome } from './sales-home';
@@ -44,6 +44,9 @@ export const HomeScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const { workspaceRoles } = userData || {};
+  const isAdmin = workspaceRoles?.[0] === 'adm';
+
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const [fetchHistory] = useLazyClockInHistoryQuery();
   const isBuyer = loggedInUserType === 'distributor';
@@ -99,9 +102,15 @@ export const HomeScreen: React.FC<
   const onBeSellerPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
-      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
+      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN_SCREEN,
     });
   };
+
+  React.useEffect(() => {
+    if (userData?.newUser) {
+      ref.current?.showTeamInviteModal();
+    }
+  }, [userData]);
 
   return (
     <View
@@ -117,7 +126,9 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
-        // extraAction={isBuyer && <DistributorAction onPress={onBeSellerPress} />}
+        // extraAction={
+        //   isBuyer && isAdmin && <DistributorAction onPress={onBeSellerPress} />
+        // }
       />
       <ScrollView
         showsVerticalScrollIndicator={false}

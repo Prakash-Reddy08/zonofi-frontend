@@ -1,29 +1,42 @@
-import React, { Ref, forwardRef } from 'react';
-import { LedgerSearchModal } from './ledger-search-modal';
-import { RNSmartFilter } from '../smart-filter';
-import { DownloadLedgerModal } from './download-ledger-modal';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DateRangeInString, ScreenHeaderModalGroupRefObject } from '../types';
-import { SortFilters } from '../constants';
+import {
+  getMobileAppliedFilterByScreen,
+  ListFilterKeys,
+  MobileSiftScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import React, { Ref, forwardRef } from 'react';
+import { hasAppliedFilters, SmartFilter } from '../smart-filter';
+import {
+  FilterSelectionItemOptions,
+  ScreenHeaderModalGroupRefObject,
+  SmartFilterRef,
+} from '../types';
+import { DownloadLedgerModal } from './download-ledger-modal';
+import { LedgerSearchModal } from './ledger-search-modal';
 
-interface LedgerScreenModalGroupProps {
-  dateRange: DateRangeInString;
-}
+interface LedgerScreenModalGroupProps {}
 
 export const LedgerScreenModalGroup = forwardRef(
   (
     props: LedgerScreenModalGroupProps,
     ref: Ref<ScreenHeaderModalGroupRefObject>
   ) => {
-    const { dateRange } = props;
-
     const searchRef = React.useRef<BottomSheetModal>(null);
-    const filterRef = React.useRef<BottomSheetModal>(null);
+    const filterRef = React.useRef<SmartFilterRef>(null);
     const downloadRef = React.useRef<BottomSheetModal>(null);
+    const appliedFilters = useAppSelector(
+      getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
+    );
+
+    const isFiltersApplied = hasAppliedFilters(
+      MobileSiftScreen.LEDGER,
+      appliedFilters,
+      [ListFilterKeys.LedgerTransaction]
+    );
 
     const showFilterModal = React.useCallback(() => {
-      filterRef.current?.present();
+      filterRef.current?.openFilterModal();
     }, []);
 
     const showSearchModal = React.useCallback(() => {
@@ -34,21 +47,33 @@ export const LedgerScreenModalGroup = forwardRef(
       downloadRef.current?.present();
     }, []);
 
+    const showAppliedFilterModal = React.useCallback(
+      (filter: FilterSelectionItemOptions) => {
+        filterRef?.current?.setFilterPage(filter);
+        filterRef?.current?.openFilterModal();
+      },
+      []
+    );
+
     React.useImperativeHandle(ref, () => ({
       showFilterModal,
       showSearchModal,
       showDownloadModal,
+      showAppliedFilterModal,
     }));
 
     return (
       <React.Fragment>
-        <LedgerSearchModal ref={searchRef} dateRange={dateRange} />
-        <RNSmartFilter
+        <LedgerSearchModal ref={searchRef} />
+        <SmartFilter
           ref={filterRef}
-          sortFilters={[SortFilters.byTransactionDate, SortFilters.byAmount]}
-          listInputItemOptions={[ListInputItemOptions.ledgerAmount]}
+          screen={MobileSiftScreen.LEDGER}
+          listFilterFields={[ListFilterKeys.LedgerTransaction]}
+          hideFilters={
+            isFiltersApplied ? [] : [ListFilterKeys.LedgerTransaction]
+          }
         />
-        <DownloadLedgerModal ref={downloadRef} dateRange={dateRange} />
+        <DownloadLedgerModal ref={downloadRef} />
       </React.Fragment>
     );
   }

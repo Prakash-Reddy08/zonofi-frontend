@@ -1,25 +1,10 @@
 import { ZoInputText, ZoInputTextArea } from '@zonofi/zo-components';
-import React, { useState } from 'react';
+import React from 'react';
 import {
   CreatableFolderSelect,
   IFolderOption,
 } from './creatable-folder-select';
-
-const options: IFolderOption[] = [
-  {
-    label: 'Telangana',
-    value: 'telangana',
-    children: [
-      { label: 'Kamareddy', value: 'kamareddy' },
-      { label: 'Hyderabad', value: 'hyderabad' },
-    ],
-  },
-  {
-    label: 'Andhra Pradesh',
-    value: 'andhra-pradesh',
-    children: [{ label: 'Kurnool', value: 'kurnool' }],
-  },
-];
+import './form.scss';
 
 export type IChannelDetails = {
   name: string;
@@ -27,63 +12,90 @@ export type IChannelDetails = {
     addTo: 'new' | 'existing';
     name: string;
     color?: string;
-  };
+  } | null;
   description: string;
 };
-export const Form = () => {
-  const [channelDetails, setChannelDetails] = useState<IChannelDetails>({
-    name: '',
-    folder: {
-      addTo: 'new',
-      name: '',
-      color: '#000000',
-    },
-    description: '',
-  });
 
-  const handleFormDataChange = ({
+interface FormProps {
+  name: string;
+  description: string;
+  selectedFolder: IFolderOption;
+  folderOptions: IFolderOption[];
+  handleChangeFolder: (folder: IFolderOption) => void;
+  handleClearFolderSelection: () => void;
+
+  handleFormDataChange: ({
     name,
     value,
   }: {
-    name: string;
+    name: keyof IChannelDetails;
     value: string;
-  }) => {};
-
-  const [selectedOption, setSelectedOption] = useState<
-    IFolderOption | undefined
-  >(undefined);
-
-  const handleOptionSelected = (option: IFolderOption) => {
-    setSelectedOption(option);
-  };
+  }) => void;
+  onCreateFolder: (value: string, folderId: string) => Promise<void>;
+  isCreatingFolder: boolean;
+  disableFolderOption: boolean;
+}
+export const Form: React.FC<FormProps> = ({
+  name,
+  description,
+  selectedFolder,
+  folderOptions,
+  handleChangeFolder,
+  onCreateFolder,
+  handleFormDataChange,
+  isCreatingFolder,
+  handleClearFolderSelection,
+  disableFolderOption,
+}) => {
   return (
-    <div>
-      <ZoInputText
-        name="channelname"
-        title="Channel Name"
-        value={channelDetails.name}
-        onBlur={() => {}}
-      />
-      <ZoInputText
-        name="folder"
-        title="Add to new or existing folder"
-        value={channelDetails.name}
-        onBlur={() => {}}
-      />
-      <ZoInputTextArea
-        title="Description"
-        value={channelDetails.name}
-        onChange={() => {}}
-      />
-      <CreatableFolderSelect
-        options={options}
-        selectedOption={selectedOption}
-        onOptionSelected={handleOptionSelected}
-        onCreateOption={() => {}}
-        placeholder="Select a folder"
-        className="custom-folder-dropdown"
-        label="Assign To Folder"
-      />
+    <div className="form-main">
+      <div className="form-inputs">
+        <ZoInputText
+          name="name"
+          title="Channel Name"
+          value={name}
+          required={true}
+          inputFieldProps={{
+            onChange: (e) => {
+              handleFormDataChange({
+                name: 'name',
+                value: e.target.value,
+              });
+            },
+          }}
+          focusInput={true}
+          onBlur={() => {}}
+        />
+        <CreatableFolderSelect
+          options={folderOptions}
+          selectedOption={selectedFolder}
+          onOptionSelected={handleChangeFolder}
+          onClearSelection={handleClearFolderSelection}
+          onCreateOption={onCreateFolder}
+          placeholder="Select a folder"
+          className="custom-folder-dropdown"
+          label="Assign To Folder"
+          isCreatingFolder={isCreatingFolder}
+          disableFolderOption={disableFolderOption}
+        />
+      </div>
+      <div className="form-textarea">
+        <ZoInputTextArea
+          title="Description"
+          onChange={(e) => {
+            handleFormDataChange({
+              name: 'description',
+              value: e.target.value,
+            });
+          }}
+          inputFieldProps={{
+            value: description,
+          }}
+          inputTextAreaStyle={{
+            height: '96px',
+          }}
+        />
+      </div>
     </div>
   );
 };

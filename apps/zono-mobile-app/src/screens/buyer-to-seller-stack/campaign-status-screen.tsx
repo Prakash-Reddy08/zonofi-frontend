@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ScrollView, StatusBar, View } from 'react-native';
 import {
   Text,
@@ -5,129 +6,104 @@ import {
   colors,
   Strings,
   globalStyles,
+  ZONOAPPROUTES,
+  GradientButton,
   CustomerItemView,
   BuyerToSellerStackNavProps,
+  mapStatusValue,
 } from '@zonofi/zono-app';
-import { AllContactsData } from '@zonofi/seller-rtk-store';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  AllContactsData,
+  useLazyGetCampaignCustomersQuery,
+} from '@zonofi/seller-rtk-store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CampaignStatusScreen: React.FC<
   BuyerToSellerStackNavProps<'CampaignStatusScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
+  const { id: campaignId } = route?.params ?? {};
+  const workspaceId = useAppSelector(getWorkspaceId);
   const insets = useSafeAreaInsets();
 
-  const campaignStatusData: AllContactsData[] = [
-    {
-      id: '1',
-      phone: '0917698123456',
-      customerDetails: {
-        name: 'John Doe',
-        telephone: '0917698123456',
-        companyName: '',
-        status: 'send',
-        customerCode: '',
+  const [fetchCampaignCustomer, campaignCustomersResponse] =
+    useLazyGetCampaignCustomersQuery();
+
+  const [campaignStatusData, setCampaignStatusData] = useState<
+    AllContactsData[]
+  >([]);
+  const [fetchCount, setFetchCount] = useState(0);
+
+  useEffect(() => {
+    getCustomerList();
+  }, []);
+
+  useEffect(() => {
+    if (
+      campaignCustomersResponse.isSuccess &&
+      campaignCustomersResponse.data?.data
+    ) {
+      const { customers } = campaignCustomersResponse.data?.data ?? [];
+      const hasMetricsData = customers.some((customer) => customer?.metric);
+
+      if (!hasMetricsData && fetchCount < 5) {
+        setTimeout(() => {
+          getCustomerList();
+        }, 5000);
+      }
+
+      const campaignCustomerData = customers.map((customer) => {
+        const {
+          inviteId,
+          customerCode,
+          firmName,
+          firstName,
+          phoneNumber,
+          metric,
+        } = customer;
+
+        return {
+          id: inviteId,
+          phone: phoneNumber || '',
+          customerDetails: {
+            name: firstName || '',
+            telephone: phoneNumber || '',
+            companyName: firmName || '',
+            status: mapStatusValue(metric),
+            customerCode: customerCode || '',
+            isActive: true,
+          },
+        };
+      });
+
+      setCampaignStatusData(campaignCustomerData);
+    }
+  }, [campaignCustomersResponse]);
+
+  const getCustomerList = () => {
+    if (fetchCount < 5) {
+      fetchCampaignCustomer({
+        id: campaignId,
+        workspaceId: workspaceId,
+        pageNo: 1,
+        pageSize: 2000,
+        sellerWorkspaceId: workspaceId,
+      });
+      setFetchCount((prev) => prev + 1);
+    }
+  };
+
+  const onFullCampaignPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+      params: {
+        id: campaignId,
+        fromScreen: ZONOAPPROUTES.CAMPAIGN_STATUS_SCREEN,
       },
-    },
-    {
-      id: '2',
-      phone: '0919123456789',
-      customerDetails: {
-        name: 'Alice Singh',
-        telephone: '0919123456789',
-        companyName: '',
-        status: 'failed',
-        customerCode: '',
-      },
-    },
-    {
-      id: '3',
-      phone: '0919345678901',
-      customerDetails: {
-        name: 'Rahul Sharma',
-        telephone: '0919345678901',
-        companyName: '',
-        status: 'send',
-        customerCode: '',
-      },
-    },
-    {
-      id: '4',
-      phone: '0919008123456',
-      customerDetails: {
-        name: 'Priya Verma',
-        telephone: '0919008123456',
-        companyName: '',
-        status: 'failed',
-        customerCode: '',
-      },
-    },
-    {
-      id: '5',
-      phone: '0918889345678',
-      customerDetails: {
-        name: 'Vikas Gupta',
-        telephone: '0918889345678',
-        companyName: '',
-        status: 'sending',
-        customerCode: '',
-      },
-    },
-    {
-      id: '6',
-      phone: '0917695432109',
-      customerDetails: {
-        name: 'Anita Reddy',
-        telephone: '0917695432109',
-        companyName: '',
-        status: 'failed',
-        customerCode: '',
-      },
-    },
-    {
-      id: '7',
-      phone: '0916798901234',
-      customerDetails: {
-        name: 'Suresh Kumar',
-        telephone: '0916798901234',
-        companyName: '',
-        status: 'send',
-        customerCode: '',
-      },
-    },
-    {
-      id: '8',
-      phone: '0919554332211',
-      customerDetails: {
-        name: 'Neha Patel',
-        telephone: '0919554332211',
-        companyName: '',
-        status: 'send',
-        customerCode: '',
-      },
-    },
-    {
-      id: '9',
-      phone: '0919988776655',
-      customerDetails: {
-        name: 'Arvind Yadav',
-        telephone: '0919988776655',
-        companyName: '',
-        status: 'failed',
-        customerCode: '',
-      },
-    },
-    {
-      id: '10',
-      phone: '0919293847560',
-      customerDetails: {
-        name: 'Rita Desai',
-        telephone: '0919293847560',
-        companyName: '',
-        status: 'sending',
-        customerCode: '',
-      },
-    },
-  ];
+    });
+  };
 
   return (
     <>
@@ -143,7 +119,7 @@ export const CampaignStatusScreen: React.FC<
       >
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={[globalStyles.pB50]}
+          contentContainerStyle={[globalStyles.pB100]}
         >
           <View style={[globalStyles.alCentJcCenter, globalStyles.mT36]}>
             <SVGS.VerifiedGreen />
@@ -170,20 +146,35 @@ export const CampaignStatusScreen: React.FC<
               {Strings.CAMPAIGN_STATUS}
             </Text>
           </View>
-          {campaignStatusData?.map((item, index) => {
-            return (
-              <View key={index}>
-                <CustomerItemView
-                  item={item}
-                  index={index}
-                  isDisabled={true}
-                  datalength={campaignStatusData?.length}
-                  showStatus
-                />
-              </View>
-            );
-          })}
+          {campaignStatusData?.map((item, index) => (
+            <View key={index}>
+              <CustomerItemView
+                item={item}
+                index={index}
+                isDisabled={true}
+                datalength={campaignStatusData?.length}
+                showStatus
+                containerStyle={{ elevation: 2, marginHorizontal: 16 }}
+              />
+            </View>
+          ))}
         </ScrollView>
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posBottom12,
+            globalStyles.posLeft60,
+            globalStyles.posRight60,
+          ]}
+        >
+          <GradientButton
+            onPress={onFullCampaignPress}
+            text={Strings.VIEW_CAMPIAGN_STATUS}
+            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+            disabled={false}
+            isLoading={false}
+          />
+        </View>
       </View>
     </>
   );

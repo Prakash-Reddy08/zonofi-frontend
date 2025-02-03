@@ -15,6 +15,7 @@ import {
   SHARED_PNGS,
   globalStyles,
   SuccessModal,
+  CustomSvg,
 } from '@zonofi/shared';
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
@@ -32,6 +33,7 @@ import {
   dispatch,
   EpochScreenType,
 } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 export const CampaignScreen: React.FC<{}> = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -53,7 +55,9 @@ export const CampaignScreen: React.FC<{}> = () => {
     isUserPermittedToCreateCampaign,
     successModal,
     setSuccessModal,
-    campaignId
+    campaignId,
+    actionType,
+    setActionType,
   } = useCampaingScreen();
 
   const getColumnData = () => {
@@ -86,40 +90,71 @@ export const CampaignScreen: React.FC<{}> = () => {
               fontSize={14}
               fontFamily={theme.fontConfig.semiBold.fontFamily}
             />
-
-            <CustomEllipsis
-              content={item?.description}
-              maxLength={50}
-              customTextStyle={{
-                ...theme.fontConfig.regular,
-                fontSize: '12px',
-                color: '#1F1F1F',
-              }}
-            />
-            <GetString
-              text={
-                moment(item?.updatedDate).isSame(moment(item?.createdDate))
-                  ? `Created on ${moment(item?.createdDate).format(
-                      'DD MMM YYYY'
-                    )}`
-                  : `Updated on ${moment(item?.updatedDate).format(
-                      'DD MMM YYYY'
-                    )}` +
-                    `  | ${item?.customersCount || 0} Customers  |  ${
-                      item?.productVariantsCount || 0
-                    } Products`
-              }
-              fontSize="12px"
-              fontColor="#8C8C8C"
-              style={{ whiteSpace: 'nowrap' }}
-            />
+            <div className="campaign-screen-date-desc">
+              <CustomSvg
+                svg={SHARED_SVGS.SchedulerIcon}
+                height={16}
+                width={16}
+                colors={{
+                  fill: '#8C8C8C',
+                }}
+              />
+              <GetString
+                text={`${
+                  item?.startDate && !_.isEmpty(item?.startDate)
+                    ? moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+                        'DD MMM, hh:mm A'
+                      )
+                    : '-'
+                } to ${
+                  item?.endDate && !_.isEmpty(item?.endDate)
+                    ? moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss')?.format(
+                        'DD MMM YYYY hh:mm A'
+                      )
+                    : '-'
+                } `}
+                fontSize="12px"
+                fontColor="#8C8C8C"
+                style={{ whiteSpace: 'nowrap' }}
+              />
+              <div className="campaign-screen-vr-line" />
+              <CustomSvg
+                svg={SHARED_SVGS.CustomersIcon}
+                height={16}
+                width={16}
+                colors={{
+                  fill: '#8C8C8C',
+                }}
+              />
+              <GetString
+                text={`${item?.customersCount}  `}
+                fontSize="12px"
+                fontColor="#8C8C8C"
+                style={{ whiteSpace: 'nowrap' }}
+              />
+              <div className="campaign-screen-vr-line" />
+              <CustomSvg
+                svg={SHARED_SVGS.ProductIcon}
+                height={16}
+                width={16}
+                colors={{
+                  fill: '#8C8C8C',
+                }}
+              />
+              <GetString
+                text={` ${item?.productVariantsCount}`}
+                fontSize="12px"
+                fontColor="#8C8C8C"
+                style={{ whiteSpace: 'nowrap' }}
+              />
+            </div>
           </div>
         </div>
       ),
       type: item?.type
         ? item?.type
             ?.toLowerCase()
-            .replace(/(^\w|\s\w)/g, (match) => match.toUpperCase())
+            .replace(/(^\w|\s\w)/g, (match) => match?.toUpperCase())
         : '-',
       view: item?.imagePreview
         ? item?.imagePreview === 'LIST'
@@ -146,11 +181,11 @@ export const CampaignScreen: React.FC<{}> = () => {
               item?.status === PublishStatus.PUBLISHED
                 ? kebabMenuOptions.options.map((option) => ({
                     ...option,
-                    onClick: () => option.onClick(item.id),
+                    onClick: () => option.onClick(item.id, item?.name),
                   }))
                 : kebabMenuOptions.optionsForNotPublished.map((option) => ({
                     ...option,
-                    onClick: () => option.onClick(item.id),
+                    onClick: () => option.onClick(item.id, item?.name),
                   }))
             }
             CamId={item?.id}
@@ -248,7 +283,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             <EmptyView
               header={'No campaign yet!'}
               subHeader={'No problem — let’s start one!'}
-              headerStyle={{ marginTop: -24 }}
+              headerStyle={{ marginTop: -4 }}
               action={{
                 text: 'Create Campaign',
                 function: () => {
@@ -283,7 +318,8 @@ export const CampaignScreen: React.FC<{}> = () => {
           setOpenDrawer(false);
           getAllCampaignList();
         }}
-        actionType={CampaignActionType.CREATE_CAMPAIGN}
+        actionType={actionType}
+        setActionType={setActionType}
       />
       <SuccessModal
         open={successModal}

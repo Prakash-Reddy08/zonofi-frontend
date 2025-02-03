@@ -10,7 +10,6 @@ import {
   OrdersScreen,
   ProductDetailsScreen,
   ProductsScreen,
-  LedgerDetailsScreen,
   SchemeDetailsScreen,
   InvoiceDetailsScreen,
   FeedsScreen,
@@ -57,11 +56,6 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.LEDGER_SCREEN}
         component={LedgerScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.LEDGER_DETAILS_SCREEN}
-        component={LedgerDetailsScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen

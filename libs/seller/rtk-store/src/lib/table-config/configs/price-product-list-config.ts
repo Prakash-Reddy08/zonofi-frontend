@@ -4,9 +4,9 @@ export const PriceProductListConfig: Record<
   PriceProductListColumnKey,
   ColumnConfig
 > = {
-  sNo: {
-    name: 'S. No',
-  },
+  // sNo: {
+  //   name: 'S. No',
+  // },
   skuCode: {
     name: 'SKU Code',
     field: 'NavigateLink',
@@ -20,24 +20,44 @@ export const PriceProductListConfig: Record<
   categories: {
     name: 'Categories',
   },
-  sellingPrice: {
-    name: 'Your Selling Price',
-    field: 'component',
-    isVisible: true,
-  },
-  marginPrice: {
-    name: 'Price with Margin',
-    field: 'component',
-    isVisible: true,
-  },
+    // marginPrice: {
+    //   name: 'Price with Margin',
+    //   isVisible: false,
+
+    // },
+    currentPrice: {
+      name: 'Current Price',
+      isVisible: false,
+
+    },
+  // sellingPrice: {
+  //   name: 'Selling Price',
+  //   field: 'component',
+  //   isVisible: false,
+  // },
   newBuyingPrice: {
     name: 'New Buying Price',
     isVisible: false,
-    sortField:'newBuyingPrice'
+    sortField: 'newBuyingPrice',
   },
   newSellingPrice: {
-    name: 'New Selling Price',
+    name: 'Selling Price',
     isVisible: false,
-    sortField:'newSellingPrice'
+    sortField: 'newSellingPrice',
+  },
+
+  sellingPrice: {
+    name: 'Selling Price',
+  },
+  sellingPriceInput: {
+    name: 'Selling Price',
+    field: 'component',
+  },
+  marginPrice: {
+    name: 'Price with Margin',
+  },
+  marginPriceInput: {
+    name: 'Price with Margin',
+    field: 'component',
   },
 };

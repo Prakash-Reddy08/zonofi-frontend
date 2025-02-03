@@ -38,7 +38,6 @@ export type ColumnKey =
 export type PriceListColumnKey =
   | 'name'
   | 'code'
-  | 'type'
   | 'status'
   | 'criteria'
   | 'createdOn'
@@ -49,7 +48,7 @@ export type PriceListColumnKey =
   | 'customer';
 
 export type PriceProductListColumnKey =
-  | 'sNo'
+  // | 'sNo'
   | 'skuCode'
   | 'productTitle'
   | 'status'
@@ -57,7 +56,19 @@ export type PriceProductListColumnKey =
   | 'sellingPrice'
   | 'marginPrice'
   | 'newBuyingPrice'
-  | 'newSellingPrice';
+  | 'newSellingPrice'
+  | 'currentPrice'
+  | 'marginPriceInput'
+  | 'sellingPriceInput';
+
+export type PriceProductList2ColumnKey =
+  // | 'sNo'
+  | 'skuCode'
+  | 'productTitle'
+  | 'status'
+  | 'categories'
+  | 'sellingPrice'
+  | 'marginPrice';
 
 export type ZoeyPendingInvoiceColumnKey =
   | 'invoice'
@@ -173,7 +184,6 @@ export type ChatActionViewPaymentColumnKey =
   | 'totalPending';
 
 export type ChatActionViewProductsColumnKey =
-  | 'skuCode'
   | 'productTitle'
   | 'moq'
   | 'margin'
@@ -193,10 +203,6 @@ export type ChatActionViewCampaignColumnKey =
   | 'createdDate'
   | 'products'
   | 'status'
-  | 'action';
-export type RouteActionAddMembersToChannelKey =
-  | 'customerName'
-  | 'location'
   | 'action';
 
 export type CustomerReturnDetailsColumnKey =
@@ -486,11 +492,15 @@ export type WorkspaceColumnKey =
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
+| 'checkBox'  
+| 'slNumber'
   | 'customerSelection'
   | 'customerName'
-  | 'status'
+  // | 'status'
   | 'customerCode'
-  | 'mobileNumber'
+  | 'segments'
+  | 'routes'
+  // | 'mobileNumber'
   | 'numberOfDivisions'
   // | 'dlNumber'
   // | 'groups'
@@ -768,7 +778,8 @@ export type CustomerPaymentsColumnKey =
   | 'paymentId'
   | 'typeOfPayment'
   | 'amount'
-  | 'status';
+  | 'status'
+  | 'docType';
 
 export type SchedulerColumnKey =
   | 'scheduleName'
@@ -909,6 +920,20 @@ export type PrincipalReportsColumnKey =
   | 'orderQty'
   | 'orders'
   | 'orderAmt';
+
+export type CustomerCfaReportColumnKey =
+  | 'sNo'
+  | 'refOrderNumber'
+  | 'orderDate'
+  | 'sku'
+  | 'productName'
+  | 'orderQty'
+  | 'orderValue'
+  | 'cfaName'
+  | 'customerName'
+  | 'totalOrderValue'
+  | 'totalSku';
+// | 'totalOrders'
 
 export type CustomerPerformanceReportColumnKey =
   | 'sNo'
@@ -1103,7 +1128,8 @@ export type CustomerInvoiceColumnKey =
   | 'paymentId'
   | 'action'
   | 'orderNumber'
-  | 'coNumber';
+  | 'coNumber'
+  | 'docType';
 
 export type PrincipalInvoiceColumnKey =
   | CustomerInvoiceColumnKey
@@ -1131,6 +1157,7 @@ export type InvoiceDetailsColumnKey =
 
 export type TableKey =
   | 'priceProductListConfig'
+  | 'priceProductListConfig2'
   | 'priceListConfig'
   | 'cfaTrackPO'
   | 'customerTrackPO'
@@ -1234,6 +1261,7 @@ export type TableKey =
   | 'principalReports'
   | 'customerOrderReport'
   | 'cfaOrderReport'
+  | 'cfaCustomerOrderReport'
   | 'scheduler'
   | 'orderDetailsReport'
   | 'salesLeaderboardReport'
@@ -1242,7 +1270,7 @@ export type TableKey =
   | 'invoiceReport'
   | 'salesTeamCheckInReport'
   | 'paymentReport'
-  | 'routeActionAddMembersToChannel';
+  | 'principalSellerPayments'
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1360,6 +1388,8 @@ export interface ColumnConfig {
     title?: string;
     details?: string;
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
+    onClick?: any;
+    disabled?: boolean;
   };
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;

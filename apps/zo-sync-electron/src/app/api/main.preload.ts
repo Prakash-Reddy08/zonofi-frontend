@@ -7,4 +7,38 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('getStockItems', payload),
   getCustomers: async (payload) => ipcRenderer.invoke('getCustomers', payload),
   getVouchers: async (payload) => ipcRenderer.invoke('getVouchers', payload),
+  getVoucherAlterIds: async (payload) =>
+    ipcRenderer.invoke('getVoucherAlterIds', payload),
+  getCompanies: async (payload) => ipcRenderer.invoke('getCompanies', payload),
+  getInvoices: async (payload) => ipcRenderer.invoke('getInvoices', payload),
+  getCustomerGroups: async (payload) =>
+    ipcRenderer.invoke('getInvoices', payload),
+  selectFolder: async () => ipcRenderer.invoke('selectFolder'),
+  getLocalFiles: async (payload) =>
+    ipcRenderer.invoke('getLocalFiles', payload),
+  moveLocalFiles: async (payload) =>
+    ipcRenderer.invoke('moveLocalFiles', payload),
+  getActiveCompanies: async (payload) =>
+    ipcRenderer.invoke('getActiveCompanies', payload),
+  getPreferences: async () => ipcRenderer.invoke('getPreferences'),
+  setPreferences: async (payload) =>
+    ipcRenderer.invoke('setPreferences', payload),
+  setAlterId1: async (payload) => ipcRenderer.invoke('setAlterId1', payload),
+  setAlterId2: async (payload) => ipcRenderer.invoke('setAlterId2', payload),
+  onSyncData: (callback) =>
+    ipcRenderer.on('sync-data', (_, data) => {
+      console.log('Received sync-data in Preload: ', data);
+      if (typeof callback === 'function') callback(data);
+    }),
+  removeSyncDataListener: (callback) => {
+    ipcRenderer.removeListener('sync-data', callback);
+  },
+  onSyncNow: (callback) =>
+    ipcRenderer.on('sync-now', (_, data) => {
+      console.log('Received sync-now in Preload: ', data);
+      if (typeof callback === 'function') callback(data);
+    }),
+  removeSyncDataListenerSyncNow: (callback) => {
+    ipcRenderer.removeListener('sync-now', callback);
+  },
 });

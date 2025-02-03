@@ -4,20 +4,33 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { Avatar, Divider, Text } from '../../common';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { formatAddress } from '../../helpers';
 import { CartCountButton } from '../../cart-stack';
 import { useChannelDetails } from '../useChannelDetails';
 import { CustomerActionsInfoScroll } from './customer-actions-info-component';
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
-export const CustomerHeaderComponent: React.FC = () => {
+interface CustomerHeaderComponentInterface {
+  isShowLoader: boolean;
+}
+export const CustomerHeaderComponent: React.FC<
+  CustomerHeaderComponentInterface
+> = ({ isShowLoader }) => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { channel } = useChannelDetails();
 
   const { customerName, customerInfo } = channel || {};
-
   const address = JSON.parse(customerInfo?.physicalAddress || '{}');
 
   const onBackPress = () => {
@@ -111,18 +124,25 @@ export const CustomerHeaderComponent: React.FC = () => {
               >
                 {customerName}
               </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular14,
-                  globalStyles.mT6,
-                  { color: colors['lightTheme'].black },
-                ]}
+              <ShimmerView
+                visible={!isShowLoader}
+                height={ACTUAL_HEIGHT * 0.02}
+                width={ACTUAL_WIDTH * 0.3}
+                shimmerStyle={[globalStyles.mT6,globalStyles.borderRd6]}
               >
-                {`+91 ${customerInfo?.phone?.slice(3) ?? ''}`}{' '}
-                {address?.address1 || address?.address2
-                  ? `${Strings.DOT_SEPERATOR_M} ${formatAddress(address)}`
-                  : ''}
-              </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesRegular14,
+                    globalStyles.mT6,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {`+91 ${customerInfo?.phone?.slice(3) ?? ''}`}{' '}
+                  {address?.address1 || address?.address2
+                    ? `${Strings.DOT_SEPERATOR_M} ${formatAddress(address)}`
+                    : ''}
+                </Text>
+              </ShimmerView>
             </View>
 
             <Avatar

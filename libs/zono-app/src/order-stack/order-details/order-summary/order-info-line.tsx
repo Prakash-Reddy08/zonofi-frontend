@@ -1,8 +1,12 @@
 import { Strings } from '../../../constants';
 import { colors, globalStyles } from '../../../styles';
-import { TouchableOpacity } from 'react-native';
 import { Text, View } from 'react-native';
 import { OrderTagChip } from './order-tag-chip';
+import {
+  TrackEventType,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import { TouchableEvent } from '../../../common';
 
 interface OrderInfoLineProps {
   icon: JSX.Element;
@@ -22,7 +26,8 @@ export const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
   tags,
   onPressTags,
 }) => {
-  const extraTagsCount = tags?.length - TAGS_SHOW_COUNT;
+  const extraTagsCount = tags?.length || 0 - TAGS_SHOW_COUNT;
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   return (
     <View style={[globalStyles.flexRow, globalStyles.gap8]}>
       {icon}
@@ -35,8 +40,8 @@ export const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
         {name}
       </Text>
       {isTags ? (
-        !!tags?.length ? (
-          <TouchableOpacity
+        tags?.length ? (
+          <TouchableEvent
             style={[
               globalStyles.flexRowAlCenter,
               globalStyles.gap4,
@@ -44,6 +49,8 @@ export const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
               globalStyles.flexWrap,
             ]}
             onPress={onPressTags}
+            disabled={isDistributor}
+            eventType={TrackEventType.CLICKS_TAGS}
           >
             {tags
               .slice(
@@ -56,24 +63,29 @@ export const OrderInfoLine: React.FC<OrderInfoLineProps> = ({
             {extraTagsCount > 0 && (
               <OrderTagChip tagName={`+${extraTagsCount}`} />
             )}
-          </TouchableOpacity>
+          </TouchableEvent>
         ) : (
-          <TouchableOpacity onPress={onPressTags}>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium12,
-                globalStyles.pH6,
-                globalStyles.pV2,
-                globalStyles.borderWidth1,
-                {
-                  color: colors['lightTheme'].blueRibbon,
-                  borderColor: colors['lightTheme'].blueRibbon,
-                },
-              ]}
+          !isDistributor && (
+            <TouchableEvent
+              onPress={onPressTags}
+              eventType={TrackEventType.CLICK_ADD}
             >
-              {Strings.PLUS_ADD}
-            </Text>
-          </TouchableOpacity>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.pH6,
+                  globalStyles.pV2,
+                  globalStyles.borderWidth1,
+                  {
+                    color: colors['lightTheme'].blueRibbon,
+                    borderColor: colors['lightTheme'].blueRibbon,
+                  },
+                ]}
+              >
+                {Strings.PLUS_ADD}
+              </Text>
+            </TouchableEvent>
+          )
         )
       ) : (
         <Text

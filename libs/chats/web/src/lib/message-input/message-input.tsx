@@ -21,6 +21,7 @@ import Picker from '@emoji-mart/react';
 import { CircularProgress } from '@mui/material';
 import { MediaPreview } from './media-preview';
 import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
+import { ConnectedAccountsDisplay } from '../connected-accounts-display/connected-accounts-display';
 
 interface MessageInputWebProps extends MessageInputProps {
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
@@ -62,6 +63,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
   };
 
   const [isMultiline, setIsMultiline] = useState(false);
+  const [suffix] = useState(' (via Support)');
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
@@ -164,9 +166,25 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               style={{
                 ...chatStyles.fontRegular14Primary,
                 background: theme.chat.input.background,
+                paddingRight: text ? '85px' : '40px',
               }}
               disabled={disabled}
             />
+           
+              <span
+                style={{
+                  display: 'flex',
+                  // position: 'absolute',
+                  // right: '55px',
+                  // top: '50%',
+                  // transform: 'translateY(-50%)',
+                  color: theme.text.secondary,
+                  cursor: 'pointer',
+                }}
+              >
+               <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
+              </span>
+           
             <div className="input__emoji-toggle">
               <button
                 aria-label={'Add an emoji'}

@@ -29,6 +29,12 @@ import {
   ChatDrawerForCreateCampaign,
   ChatActionSendPriceListDrawer,
   ChatActionMessageInfoDrawer,
+  ChatActionViewCampaignDrawer,
+  ChatActionCreateOrder,
+  ChatActionAcceptPaymentDrawer,
+  ChatActionSendDispatchNotesDrawer,
+  ChatActionSendOrderReceiptDrawer,
+  ChatActionSendPaymentReceipt,
 } from './drawers';
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
@@ -99,6 +105,9 @@ export const ChatActionDrawer: React.FC = () => {
             [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
             [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
             [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+            [MessageType.DISPACH_NOTE]: TrackEventType.SEND_DISPATCH_NOTES,
+            [MessageType.ORDER_RECEIPT]: TrackEventType.SEND_ORDER_RECEIPT,
+            [MessageType.PAYMENT_RECEIPT]: TrackEventType.SEND_PAYMENT_RECEIPT,
           };
           //@ts-ignore
           const trackEventType = messageTypeEventTypeConfig[type];
@@ -118,6 +127,9 @@ export const ChatActionDrawer: React.FC = () => {
           [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
           [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
           [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+          [MessageType.DISPACH_NOTE]: TrackEventType.SEND_DISPATCH_NOTES,
+          [MessageType.ORDER_RECEIPT]: TrackEventType.SEND_ORDER_RECEIPT,
+          [MessageType.PAYMENT_RECEIPT]: TrackEventType.SEND_PAYMENT_RECEIPT,
         };
         const trackEventType = messageTypeEventTypeConfig[type];
         if (trackEventType) {
@@ -152,8 +164,14 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionsLedgersDrawer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_CAMPAIGNS:
       return <ChatDrawerForCreateCampaign />;
+    case ChatActionType.VIEW_CAMPAIGN:
+      return <ChatActionViewCampaignDrawer isWindowComponent={true} />;
+    case ChatActionType.CREATE_ORDER:
+      return <ChatActionCreateOrder />;
+    case ChatActionType.ACCEPT_PAYMENT:
+      return <ChatActionAcceptPaymentDrawer />;
     // case ChatActionType.VIEW_ORDER:
-    //   return <ChatActionViewOrderDrawer />;
+    //   return <x />;
     // case ChatActionType.VIEW_INVOICE:
     //   return <ChatActionViewInvoiceDrawer />;
     case ChatActionType.PRODUCT_DETAILS:
@@ -162,6 +180,8 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatDrawerForCreateCustomer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_PAYMENT_REQUEST:
       return <ChatActionSendPaymentLink onPublishMessage={onPublishMessage} />;
+    case ChatActionType.UPLOAD_PAYMENT:
+      return <ChatActionAcceptPaymentDrawer />;
     case ChatActionType.SEND_TEMPLATE:
       return <ChatDrawerForSendTemplate publishMessage={onPublishMessage} />;
     case ChatActionType.REVIEW_PAYMENT_INVOICE:
@@ -173,8 +193,18 @@ export const ChatActionDrawer: React.FC = () => {
         // publishMessage={onPublishMessage}
         />
       );
+    case ChatActionType.SEND_DISPATCH_NOTES:
+      return (
+        <ChatActionSendDispatchNotesDrawer publishMessage={onPublishMessage} />
+      );
+    case ChatActionType.SEND_ORDER_RECEIPT:
+      return (
+        <ChatActionSendOrderReceiptDrawer publishMessage={onPublishMessage} />
+      );
     case ChatActionType.CREATE_DISPATCH_NOTES:
       return <CreateDispatchNote />;
+    case ChatActionType.SEND_PAYMENT_RECEIPT:
+      return <ChatActionSendPaymentReceipt publishMessage={onPublishMessage} />;
     // case ChatActionType.VIEW_ISSUE_THREAD:
     //   return <div />;
     case ChatActionType.VIEW_DISPATCH_NOTE:

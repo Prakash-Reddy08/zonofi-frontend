@@ -14,6 +14,7 @@ import {
   Tag,
   TableSkeleton,
   formatDate,
+  CustomSvg,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -46,7 +47,7 @@ import {
   AppliedSiftFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { GetStatus } from '@zonofi/zo-components';
+import { GetStatus, GetString } from '@zonofi/zo-components';
 
 interface ChatDrawerForViewCampaignProps {
   onCloseActionDrawer: () => void;
@@ -127,7 +128,9 @@ export const ChatDrawerForViewCampaign: React.FC<
       },
       body: {
         ...(status ? { status } : {}),
-        ...(imagePreview ? { imagePreview } : {}),
+        ...(imagePreview
+          ? { imagePreview }
+          : { imagePreview: ['LIST', 'GALLERY'] }),
         ...(type ? { type } : {}),
       },
     });
@@ -231,18 +234,63 @@ export const ChatDrawerForViewCampaign: React.FC<
         >
           {titleTruncate(item?.name ?? '<Not-Available>', 60)}
         </div>
-        <div
-          style={{
-            ...theme.fontConfig.regular,
-            ...globalStyles.font12,
-            color: '#676769',
-            ...globalStyles.mT2,
-            width: 240,
-            whiteSpace: 'normal',
-            wordWrap: 'break-word',
-          }}
-        >
-          {titleTruncate(item?.description ?? '<Not-Available>', 80)}
+        <div className="campaign-screen-date-desc">
+          <CustomSvg
+            svg={SHARED_SVGS.SchedulerIcon}
+            height={16}
+            width={16}
+            colors={{
+              fill: '#8C8C8C',
+            }}
+          />
+          <GetString
+            text={`${
+              item?.startDate && !_.isEmpty(item?.startDate)
+                ? moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+                    'DD MMM, hh:mm A'
+                  )
+                : '-'
+            } to ${
+              item?.endDate && !_.isEmpty(item?.endDate)
+                ? moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss')?.format(
+                    'DD MMM YYYY hh:mm A'
+                  )
+                : '-'
+            } `}
+            fontSize="12px"
+            fontColor="#8C8C8C"
+            style={{ whiteSpace: 'nowrap' }}
+          />
+          <div className="campaign-screen-vr-line" />
+          <CustomSvg
+            svg={SHARED_SVGS.CustomersIcon}
+            height={16}
+            width={16}
+            colors={{
+              fill: '#8C8C8C',
+            }}
+          />
+          <GetString
+            text={`${item?.customersCount}  `}
+            fontSize="12px"
+            fontColor="#8C8C8C"
+            style={{ whiteSpace: 'nowrap' }}
+          />
+          <div className="campaign-screen-vr-line" />
+          <CustomSvg
+            svg={SHARED_SVGS.ProductIcon}
+            height={16}
+            width={16}
+            colors={{
+              fill: '#8C8C8C',
+            }}
+          />
+          <GetString
+            text={` ${item?.productVariantsCount}`}
+            fontSize="12px"
+            fontColor="#8C8C8C"
+            style={{ whiteSpace: 'nowrap' }}
+          />
         </div>
       </div>
     </div>
@@ -305,6 +353,7 @@ export const ChatDrawerForViewCampaign: React.FC<
       <ChatDetailsHeader
         onClose={onCloseActionDrawer}
         setActiveScreen={setActiveScreen}
+        showBackIcon={false}
         clearData={() => {
           clearData('create');
         }}

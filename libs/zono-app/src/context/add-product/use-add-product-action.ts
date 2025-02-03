@@ -20,13 +20,10 @@ import { ProductAssetSubTypeEnum } from '../../types';
 import {
   AddProductCategory,
   AddProductScreenEnum,
+  IAddProduct,
   useAddProductContext,
 } from './add-product-context';
-import {
-  getFilePathWithExt,
-  getMimeType,
-  getValidateProductPayload,
-} from './helper';
+import { getFilePathWithExt, getValidateProductPayload } from './helper';
 import { SellerActionStackParamList } from '../../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -62,10 +59,6 @@ const defaultProductVariant = {
   manufacturingDate: '',
   bestBeforeOrAfter: '',
   bestAfter: '',
-  ean: '',
-  erpId: '',
-  erpUOM: '',
-  erpPriceUOM: '',
   quantity: 0,
   assets: [],
 };
@@ -109,6 +102,14 @@ export const useAddProductAction = () => {
   const { params } =
     useRoute<RouteProp<SellerActionStackParamList, 'AddProductScreen'>>();
   const isProductDetail = React.useMemo(() => Boolean(params?.id), [params]);
+  const isPriceListFlow = React.useMemo(
+    () => !!params?.isForCurrentCustomer,
+    [params]
+  );
+  const isCampaignFlow = React.useMemo(
+    () => !!params?.isCampaignFlow,
+    [params]
+  );
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -124,14 +125,11 @@ export const useAddProductAction = () => {
     setIsLoading,
     resetFormData,
     selectedCfaWithMOQ,
-    selectedDivisionId,
-    divisionList,
+    selectedDivision,
     setIsRefetchProductDetail,
   } = useAddProductContext();
   const imagesToUpload = images.filter((img) => img.isNew);
-  const selectedDivision = divisionList.find(
-    (item) => item.id === selectedDivisionId
-  );
+
   //api
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
   const [createProduct, createProductResponse] =
@@ -225,7 +223,7 @@ export const useAddProductAction = () => {
       const presignedUrlRes = await uploadDocument({
         workspaceId: sellerWorkspaceId || workspaceId,
         documentType: 'products',
-        mimeType: getMimeType(item.path, item.type),
+        mimeType: item?.type,
         // path: 'filename.jpg'
         entityId: (item?.name || item?.path)
           ?.split('/')
@@ -248,7 +246,7 @@ export const useAddProductAction = () => {
 
           await UploadToS3(presignedUrlRes?.presignedUrl, {
             uri: file as any,
-            type: getMimeType(item?.path, item?.type),
+            type: item?.type,
           });
         } catch (e) {
           errorOccured = true;
@@ -307,7 +305,17 @@ export const useAddProductAction = () => {
           setIsRefetchProductDetail(true);
         } else {
           resetFormData();
-          navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+          if (isCampaignFlow) {
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+              screen: ZONOAPPROUTES.SELECT_PRODUCT_SCREEN,
+              params: {
+                doReload: true,
+              },
+            });
+          } else {
+            navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+          }
         }
       }, 2000);
     }
@@ -318,7 +326,17 @@ export const useAddProductAction = () => {
         } else {
           setIsLoading(false);
           resetFormData();
-          navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+          if (isCampaignFlow) {
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
+              screen: ZONOAPPROUTES.SELECT_PRODUCT_SCREEN,
+              params: {
+                doReload: true,
+              },
+            });
+          } else {
+            navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+          }
         }
       }, 2000);
       dispatch(
@@ -333,7 +351,7 @@ export const useAddProductAction = () => {
         })
       );
     }
-  }, [isProductDetail, createProductResponse]);
+  }, [isCampaignFlow, isProductDetail, createProductResponse]);
 
   const uploadScreenButtonPress = () => {
     if (!images.length) {
@@ -346,14 +364,19 @@ export const useAddProductAction = () => {
     }
     if (isProductDetail) {
       addProductCreateHandle();
-    } else {
+    } else if (isPriceListFlow) {
       parseImage();
+    } else {
+      onPushScreen(AddProductScreenEnum.PRODUCT_INFO);
     }
   };
 
   const productInfoScreenButtonPress = () => {
     // validate product form input errors
-    const validationErrors = getValidateProductPayload(product);
+    const validationErrors = getValidateProductPayload(product, [
+      ...(isPriceListFlow ? ['category' as keyof IAddProduct] : []),
+    ]);
+
     if (validationErrors.length) {
       showErrorToast(validationErrors);
     } else {
@@ -379,6 +402,9 @@ export const useAddProductAction = () => {
     defaultProductVariant.shortName = product.title;
     defaultProductVariant.shortDescription = product.description;
     defaultProductVariant.MRP = Number(product.price || 0) * 100;
+    defaultProductVariant.PTR = product.ptr
+      ? Number(product.ptr)
+      : Number(product.price || 0) * 100;
     defaultProductVariant.minOrderQty = product.minOrderQty
       ? Number(product.minOrderQty)
       : 1;
@@ -395,7 +421,7 @@ export const useAddProductAction = () => {
     // Todo
     defaultProductVariant.assets = images.map((img, index) => ({
       fileName: img?.name || getFilePathWithExt(img.path, img.type),
-      mimeType: getMimeType(img.path, img.type),
+      mimeType: img?.type,
       sequence: index + 1,
       type: 'IMAGE',
       subType:
@@ -408,6 +434,9 @@ export const useAddProductAction = () => {
 
     defaultProductBody.parentSku = product.sku;
     defaultProductBody.name = product.title;
+    defaultProductBody.productAttributes[0].packSize = product.packSize
+      ? Number(product.packSize)
+      : 1;
     const categoryPayload = getCategoryPayload(product.category);
     defaultProductBody.categories = categoryPayload;
     defaultProductBody.divisionCFACodes = selectedCfaWithMOQ.map((item) => ({

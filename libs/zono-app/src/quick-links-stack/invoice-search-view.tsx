@@ -1,8 +1,10 @@
 import React, { Ref, useCallback, useEffect, useState } from 'react';
 import {
   Invoice,
+  MobileSiftScreen,
   RecentSearchTypes,
   dispatch,
+  getMobileAppliedFilterByScreen,
   getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -11,21 +13,19 @@ import {
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
 import { SearchView } from '../common';
-import { DateRangeInString } from '../types';
 import { InvoiceInfoCard } from './invoice-info-card';
-import { ZONOAPPROUTES } from '../constants';
+import { DEFAULT_DATE_RANGE_MAP, ZONOAPPROUTES } from '../constants';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
+import moment from 'moment';
 
 interface InvoiceSearchViewProps {
-  dateRange?: DateRangeInString;
   screen?: string;
   requiredThirdSection?: React.ReactNode;
   searchRef?: Ref<BottomSheetModal>;
 }
 
 export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
-  dateRange,
   screen = '',
   requiredThirdSection,
   searchRef,
@@ -36,21 +36,36 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
   const navigation = useNavigation();
-
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
+  );
+  const dateRange = React.useMemo(
+    () =>
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.INVOICES],
+    [appliedFilters?.dateRange]
+  );
   React.useEffect(() => {
-    if (searchKey?.length > 2) {
+    if (searchKey && searchKey?.length > 2) {
       fetchInvoice({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         searchKey: searchKey,
+        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       });
     }
-  }, [dateRange, searchKey]);
+  }, [
+    dateRange,
+    searchKey,
+    selectedPrincipal?.principalWorkspaceId,
+    workspaceId,
+  ]);
 
   useEffect(() => {
     if (fetchInvoiceResponse.isSuccess && fetchInvoiceResponse.data) {
       setInvoiceList(fetchInvoiceResponse.data.invoices);
     }
-  }, [fetchInvoiceResponse, dateRange]);
+  }, [fetchInvoiceResponse]);
 
   const onInfoCardPress = (item: Invoice) => {
     //@ts-ignore

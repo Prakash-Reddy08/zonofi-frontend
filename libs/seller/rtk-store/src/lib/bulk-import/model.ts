@@ -13,6 +13,7 @@ export interface BulkImportDataRequest {
     pageNo: number;
     pageSize: number;
     searchKey?: string;
+    uploadStatus?: string;
   };
   body?: {
     in?: {
@@ -843,4 +844,58 @@ export interface ListData {
   type: string;
   required: boolean;
   error: boolean;
+}
+export interface UpdateErpSyncSettingsResponse {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  erpSystemId: string;
+  companyCode: string;
+  workspaceId: string;
+  settingsValue: {
+      syncType: string;
+      frequency: string;
+      host: string;
+      port: number;
+      filesPath: string;
+  };
+  priceLevel: string;
+}
+
+
+export interface UpdateErpSyncSettingsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  }
+  body: {
+    settings?: {
+      syncType: string;
+      frequency: string;
+      host: string;
+      port: number;
+      filesPath: string;
+    };
+    priceLevel: string;
+  }
+
+}
+
+
+
+export interface GetErpSyncSettingResponse  {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  erpSystemId: string;
+  companyCode: string;
+  workspaceId: string;
+  settingsValue: {
+      host: string;
+      port: number;
+      syncType: string;
+      filesPath: string;
+      frequency: string;
+  };
+  priceLevel: string;
+  erpSystemCode: string;
 }

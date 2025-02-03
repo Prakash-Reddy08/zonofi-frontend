@@ -1,0 +1,84 @@
+.create-order-add-to-cart-btn {
+  background-color: transparent;
+  color: rgba(50, 167, 232, 1);
+  border-radius: 4px;
+  width: max-content;
+  border: none;
+  min-width: 135px;
+  box-shadow: 0px 0px 0px 2px transparent;
+  &:focus {
+    box-shadow: 0px 0px 0px 2px #a7d9f5;
+    background-color: #ebf6fd;
+  }
+  &:hover {
+    box-shadow: 0px 0px 0px 2px #a7d9f5;
+    background-color: #ebf6fd;
+  }
+}
+
+.create-order-cart-qty-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  &-qty {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    &-toggler {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid rgba(50, 167, 232, 1);
+      border-bottom: 2px solid rgba(50, 167, 232, 1);
+      background-color: rgba(235, 246, 253, 1);
+      border-radius: 6px;
+      padding: 8px 10px;
+      &-input-container {
+        width: 50px;
+        display: flex;
+        justify-content: center;
+
+        &-loader {
+          width: 20px;
+          height: 20px;
+        }
+        &-input {
+          text-align: center;
+          border: none;
+          background-color: transparent;
+          font-size: 16px;
+          width: 100%;
+        }
+      }
+      &-btn-minus-icon,
+      &-btn-plus-icon {
+        background-color: transparent;
+        width: 20px;
+        height: 20px;
+        &:focus {
+          box-shadow: 0px 0px 0px 2px #a7d9f5;
+        }
+        &:hover {
+          background-color: transparent;
+        }
+      }
+    }
+    &-text {
+      color: rgba(140, 140, 140, 1);
+      font-size: 12px;
+    }
+  }
+  &-remove-btn {
+    background-color: transparent;
+    width: 24px;
+    &:focus {
+      background-color: #fcebe7;
+      box-shadow: 0px 0px 0px 2px #f5a7a7;
+    }
+    &:hover {
+      background-color: #fcebe7;
+      box-shadow: 0px 0px 0px 2px #f5a7a7;
+    }
+  }
+}

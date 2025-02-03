@@ -311,11 +311,11 @@ export const ConversationView: React.FC<ConversationProps> = ({
       buttonText: 'Yes',
       onPress: onDeleteMessage,
     },
-    confirm_payment: {
-      heading: 'Confirm Payment',
+    accept_payment: {
+      heading: 'Accept Payment',
       content:
         'Are you sure, you want to confirm payment? This action cannot be undone.',
-      buttonText: 'Confirm Payment',
+      buttonText: 'Accept Payment',
       onPress: () => onPaymentAction('confirm', 'Confirm Payment'),
     },
     reject_payment: {
@@ -332,7 +332,13 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   const onCartOpen = () => {
-    dispatch(openCartModal());
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type: ChatActionType.CREATE_ORDER,
+        customerId,
+      })
+    );
   };
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
@@ -353,8 +359,10 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   const [assignTeamPop, setAssignTeamPop] = useState(false);
 
-  const isActiveActivities =
-    actionDrawer.subType === SelectedTabEnum.ACTIVITIES;
+  const isActiveActivities = useMemo(
+    () => actionDrawer.subType === SelectedTabEnum.ACTIVITIES,
+    [actionDrawer.subType]
+  );
 
   const cartButtonStyle = theme.headerCartButton;
   const cartCount = response?.data?.totalSKUCount ?? 0;

@@ -1,17 +1,23 @@
 import { SharedValue } from 'react-native-reanimated';
 import { PagerViewProps } from 'react-native-pager-view';
 import {
+  BooleanFilterKeys,
   ChannelCustomer,
   ChannelTeamMember,
   CumulativeProduct,
   InviteDetails,
+  ListFilterKeys,
   POLineData,
   POLines,
   Principal,
+  SectionFilterKeys,
+  TreeFilterKeys,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { StyleProp, TextStyle } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
 import { ValidationResult } from '@zonofi/common';
+import { UploadActionType } from './enum';
 
 export interface InputValueResult {
   isValid: boolean;
@@ -49,6 +55,7 @@ export type Route = {
   accessible?: boolean;
   accessibilityLabel?: string;
   testID?: string;
+  eventType?: TrackEventType;
 };
 
 export type Listener = (value: number) => void;
@@ -86,18 +93,19 @@ export interface TabBarRefObject {
 
 export interface CartScreenModalGroupRefObject {
   onDeletePress: (data: POLineData[]) => void;
-  showOrderDetailsCheckOutModal: () => void;
   showSearchModal: () => void;
   onDeletePoFile: (id: string) => void;
   deletePoFileLineIdsInThePoFile: <T>(data: T[], poFileId: string) => void;
   showCheckOutModal: () => void;
   showOrderLineDetailModal: (data: POLines) => void;
+  showAddDiscountModal: (data: POLineData) => void;
 }
 
 export interface ScreenHeaderModalGroupRefObject {
-  showSearchModal?: () => void;
-  showFilterModal?: () => void;
-  showDownloadModal?: () => void;
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showDownloadModal: () => void;
+  showAppliedFilterModal: (filter: FilterSelectionItemOptions) => void;
 }
 
 export interface AuthErrorState {
@@ -151,6 +159,7 @@ export interface MoreOptionToolTipItem {
   text: string;
   extraText?: string;
   extraTextStyle?: StyleProp<TextStyle>;
+  eventType?: TrackEventType;
   onPress: () => void;
 }
 
@@ -181,8 +190,6 @@ export interface OrderDetailsModalGroupRefObject {
   showReorderHistory: () => void;
 }
 export interface OrderDetailsEditModalGroupRefObject {
-  showSearchModal: () => void;
-  showFilterModal: () => void;
   showDownloadModal: () => void;
   showStatusHistory: () => void;
   showReorderModal: () => void;
@@ -191,6 +198,7 @@ export interface OrderDetailsEditModalGroupRefObject {
   showOrderLineDetailModal: () => void;
   showOrderSummaryModal: () => void;
   showOrderTagModal: () => void;
+  showCancelOrderModal: () => void;
 }
 
 export type CumulativeProductDetails = CumulativeProduct & Principal;
@@ -210,7 +218,7 @@ export interface ConversationModalRef {
   onCreateOrder: () => void;
   onZoomImage: (url: string) => void;
   onCreateIssue: () => void;
-  onUploadInvoice: () => void;
+  onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
   onCheckin: () => void;
   onCollectPayment: () => void;
@@ -219,6 +227,7 @@ export interface ConversationModalRef {
 export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
+  onOpenAddCustomerModal: () => void;
 }
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
@@ -306,7 +315,7 @@ export interface IDivisionCFA {
 export interface FunnelMetrics {
   name: string;
   number: number;
-  icon: JSX.Element;
+  // icon: JSX.Element;
   islast?: boolean;
 }
 
@@ -322,4 +331,73 @@ export interface AddProductGroupModalRef {
   onOpenDivisionSelectModal: () => void;
   onOpenImageActionModal: () => void;
   onOpenCropImageModal: () => void;
+}
+
+export interface ChipItem {
+  id: string;
+  value: string;
+  icon?: JSX.Element;
+  eventType?: TrackEventType;
+  selected: boolean;
+  isParent?: boolean;
+}
+
+export interface CampaignDetailsDataState {
+  campaignName: string;
+  publishedDate: string;
+  createdDate: string;
+  customerCount: number;
+  productCount: number;
+  type: string;
+}
+
+export interface CTWADetailData {
+  campaignAdID: string | null;
+  postId: string | null;
+  startDate: string;
+  endDate: string;
+  customersCount?: number;
+  productsCount?: number;
+}
+
+export type CampaignaCustomerStatus =
+  | 'Sent'
+  | 'Failed'
+  | 'Sending'
+  | 'Impression'
+  | 'Engaged'
+  | 'Ordered';
+
+export type FilterSelectionItemOptions =
+  | BooleanFilterKeys
+  | ListFilterKeys
+  | SectionFilterKeys
+  | TreeFilterKeys
+  | 'Sort'
+  | 'Date Range';
+
+export interface DaybookScreenModalRef {
+  onShowSearchModal: () => void;
+  onShowFilterModal: () => void;
+  openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
+}
+
+export type DaybookRoutes = 'orders' | 'invoices' | 'payments' | 'checkins';
+
+export interface SmartFilterRef {
+  openFilterModal: () => void;
+  setFilterPage: (page: FilterSelectionItemOptions) => void;
+}
+
+export interface ProductsModalRef {
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showImageSearchModal: () => void;
+  openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
+}
+
+export enum TemplateTypeEnum {
+  ALL = 'All',
+  ONE_FORM = 'One Form',
+  CAROUSAL = 'Carousal',
 }

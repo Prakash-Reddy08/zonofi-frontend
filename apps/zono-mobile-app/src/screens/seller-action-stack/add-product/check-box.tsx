@@ -7,7 +7,7 @@ interface CheckboxProps {
   isSelected: boolean;
   id: string;
   onPress: (id: string) => void;
-  isDisable: boolean;
+  isDisable?: boolean;
 }
 
 export const Checkbox: React.FC<CheckboxProps> = ({

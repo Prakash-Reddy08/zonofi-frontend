@@ -1,9 +1,8 @@
 {
   "$schema": "../../../../../node_modules/nx-electron/src/validation/maker.schema.json",
-
-  "appId": "com.zotok.zosync",
-  "appImage": {
-    "description": "Extract data and integrate with Zotok CRM"
-  },
-  "files": ["**/*"]
+  "productName": "Zo Sync",
+  "copyright": "Copyright © 2024 Zono Tradetech Pvt. Ltd.",
+  "win": {
+    "icon": "apps/zo-sync-electron/src/assets/favicon.png"
+  }
 }

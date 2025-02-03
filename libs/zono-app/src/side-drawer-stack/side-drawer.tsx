@@ -115,18 +115,8 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         });
       },
     },
-    // {
-    //   name: Strings.MY_TEAM,
-    //   icon: <SVGS.TeamDarkBlue />,
-    //   onPress: () => {},
-    // },
   ];
   const bottomItem = [
-    // {
-    //   name: Strings.CONFIG_SETTINGS,
-    //   icon: <SVGS.SettingsGrey />,
-    //   onPress: () => {},
-    // },
     {
       name: Strings.LOGOUT,
       icon: <SVGS.LogoutRed />,
@@ -173,6 +163,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                     maxWidth: ACTUAL_WIDTH * 0.6,
                   },
                 ]}
+                selectable
               >
                 {titleTruncate(getFormattedName(user?.firstName), 20)}
               </Text>
@@ -216,6 +207,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                 color: '#626F86',
               },
             ]}
+            selectable
           >
             {`${user?.email || ''} ${
               user?.mobile ? `· +91 ${user?.mobile?.slice(3)}` : ''
@@ -229,6 +221,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                 color: '#626F86',
               },
             ]}
+            selectable
           >
             {subHeaderText}
           </Text>
@@ -307,7 +300,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
               >
                 {`${Strings.POWERED_BY_ZOTOK.replace(
                   'X',
-                  `${DeviceInfo.getVersion()}`
+                  `${DeviceInfo.getVersion()}-${DeviceInfo.getBuildNumber()}`
                 )}`}
               </Text>
             )}

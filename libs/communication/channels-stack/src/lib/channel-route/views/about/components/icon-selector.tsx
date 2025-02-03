@@ -1,38 +1,61 @@
 import React, { useState } from 'react';
 import './icon-selector.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import Picker, { Theme } from 'emoji-picker-react';
+import Picker, { Emoji, Theme } from 'emoji-picker-react';
 import { useOuterClick } from '@zonofi/communication-chats-stack';
+import { IssueAvatarMap } from '@zonofi/chats-web';
+import { ChannelDetails, IssueTransactionType } from '@zonofi/seller-rtk-store';
+import { ScreenType } from '../../../../channel-details-drawer-v2/channel-details-drawer-v2';
 
 interface EditableComponentProps {
-  initialValue?: string;
-  onChange: (value: string) => void;
+  emojiId?: string;
+  onChange: (id: string) => void;
+  disable?: boolean;
+  transactionType?: ChannelDetails['transactionType'];
+  screen: ScreenType;
 }
 
 export const IconSelector: React.FC<EditableComponentProps> = ({
-  initialValue,
+  emojiId,
   onChange,
+  disable,
+  transactionType,
+  screen,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [value, setValue] = useState<string | undefined>(initialValue ?? '#');
 
   const pickerRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.icon-selector-edit')) return;
     setIsEditing(false);
   });
   const handleEditClick = () => {
+    if (disable) return;
     setIsEditing((prev) => !prev);
   };
 
   return (
     <div className="icon-selector-main">
       <div className="icon-selector">
-        <span className="icon-selector-selected-icon primary-font-bold">
-          {value}
-        </span>
-        <div className="icon-selector-edit" onClick={handleEditClick}>
-          <Z_SVGS.PencilIcon width={12} height={12} />
-        </div>
+        {screen === 'channel' ? (
+          <>
+            <span className="icon-selector-selected-icon primary-font-bold">
+              {emojiId ? <Emoji unified={emojiId} /> : '#'}
+            </span>
+            <div className="icon-selector-edit" onClick={handleEditClick}>
+              <Z_SVGS.PencilIcon width={12} height={12} />
+            </div>
+          </>
+        ) : (
+          <img
+            src={
+              IssueAvatarMap?.[transactionType || IssueTransactionType.UNKNOWN]
+            }
+            alt={`${
+              transactionType || transactionType || IssueTransactionType.UNKNOWN
+            } avatar`}
+            width={'44px'}
+          />
+        )}
       </div>
       <div ref={pickerRef}>
         <Picker
@@ -47,12 +70,12 @@ export const IconSelector: React.FC<EditableComponentProps> = ({
             background: '#fff',
             zIndex: 100,
           }}
-          onEmojiClick={({ emoji }) => {
-            setValue(emoji);
-            onChange(emoji);
+          onEmojiClick={({ unified }) => {
+            onChange(unified);
           }}
           open={isEditing}
           theme={Theme.LIGHT}
+          skinTonesDisabled={true}
         />
       </div>
     </div>

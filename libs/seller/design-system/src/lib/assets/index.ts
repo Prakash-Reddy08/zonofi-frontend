@@ -202,6 +202,16 @@ import TickBlueRound from './svgs/tick-blue-small.svg';
 import NewCustomer from './svgs/newCustomer.svg';
 import NewProduct from './svgs/fileOk.svg';
 import XLSFile from './svgs/xls-file.svg';
+import SearchEnter from './svgs/search-enter.svg';
+import DrawerClose from './svgs/drawerClose.svg';
+import Eye from './svgs/Eye.svg';
+import Hide from './svgs/Hide.svg';
+import Union from './svgs/union.svg';
+import Resend from './svgs/resend.svg';
+import QR_Holder from './svgs/frame.svg';
+import Add from './svgs/Add.svg';
+import SuccessConnect from './svgs/SuccessConnect.svg';
+import ConnectError from './svgs/ConnectError.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -211,15 +221,21 @@ export const Z_SVGS = {
   ZonoMoneyIconActive: Zono_Money_Icon_Active,
   GooglePayIcon: GooglePayIcon,
   RouteIconReq: require('./svgs/route_icon.svg'),
+  Add: Add,
   Avatar: Avatar,
   ReceivedIcon: ReceivedIcon,
   RupeeSymbol: RupeeSymbol,
   PaytmLogo: PaytmLogo,
   BhimUpi: BhimUpi,
   GooglePay: GooglePay,
+  Eye: Eye,
+  Hide: Hide,
+  SuccessConnect: SuccessConnect,
+  ConnectError: ConnectError,
   PhonePeLogo: PhonePeLogo,
   Copy: Copy,
   Delivery: Delivery,
+  DrawerClose: DrawerClose,
   Money: Money,
   Paper: Paper,
   BarChart: BarChart,
@@ -229,6 +245,9 @@ export const Z_SVGS = {
   Logout: Logout,
   User: User,
   Phone: Phone,
+  Union: Union,
+  Resend: Resend,
+  QR_Holder: QR_Holder,
   PencilLarge: PencilLarge,
   StatusSuccess: StatusSuccess,
   StatusCancelled: StatusCancelled,
@@ -391,6 +410,7 @@ export const Z_SVGS = {
   NewCustomer,
   NewProduct,
   XLSFile,
+  SearchEnter,
 };
 
 export const Z_PNGS = {

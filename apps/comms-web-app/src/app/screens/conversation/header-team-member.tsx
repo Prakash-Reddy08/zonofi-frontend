@@ -1,20 +1,17 @@
 import React, { useState } from 'react';
 import { Input, InputAdornment } from '@mui/material';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-import { Toast } from '@zonofi/seller-design-system';
 import {
   useAppSelector,
   getCurrentChannel,
   useAddChannelMemberMutation,
   getWorkspaceId,
-  getUser,
   IssueRole,
   getUserData,
   ChannelTeamMember,
 } from '@zonofi/seller-rtk-store';
 import { Avatar } from '@zonofi/shared';
-// eslint-disable-next-line @nx/enforce-module-boundaries
-import AssignTeamMember from 'libs/communication/channels-stack/src/lib/assign-tem-member-role/assign-team-member-role';
+import { AssignTeamMember } from '@zonofi/comms-channels-stack';
 
 const HeaderAssignTeamMember: React.FC = () => {
   const channel = useAppSelector(getCurrentChannel);
@@ -23,8 +20,9 @@ const HeaderAssignTeamMember: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [updateChannelMemberRole, updateChannelMemberRoleResponse] =
     useAddChannelMemberMutation();
-  const userId = useAppSelector(getUser).id;
-  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const user = useAppSelector(getUserData);
+  const userId = user?.id;
+  const inviteId = user?.inviteId;
   const [toast, setToast] = useState(false);
   const [toastMsg, setToastMsg] = useState({ title: '', description: '' });
   const [teamMemberSearch, setTeamMemberSearch] = useState('');

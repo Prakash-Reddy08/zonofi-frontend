@@ -7,7 +7,7 @@
 
   @media screen and (max-width: 1440px) {
     .message-template {
-      max-width: 250px;
+      max-width: 250;
     }
   }
 
@@ -26,8 +26,12 @@
 
   &.receiver {
     border-radius: 12px 12px 12px 0px;
+    // max-width: 400px;
     &.have-reply {
       border-radius: 12px 12px 0px 0px;
+    }
+    &.text {
+      max-width: 400px;
     }
   }
 
@@ -49,7 +53,6 @@
 
   .image-wrapper {
     position: relative;
-    display: inline-block;
     object-fit: contain;
 
     img.template-image {
@@ -178,5 +181,24 @@
 
   .message-failure-text {
     color: #bd2d09;
+  }
+
+  .banner {
+    display: flex;
+    flex-direction: row;
+    border-radius: 4px;
+    padding: 2px 8px;
+    gap: 4px;
+    color: #fff;
+    align-items: center;
+  }
+}
+
+.action-button-message {
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background-color: #F5F5F5;
+    border-color: #BFBFBF;
   }
 }

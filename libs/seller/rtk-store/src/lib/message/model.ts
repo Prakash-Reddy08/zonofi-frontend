@@ -18,14 +18,22 @@ interface TextParameter {
   text: string;
 }
 
-type Parameter = ImageParameter | TextParameter;
+export interface ButtonParameter {
+  type: 'payload';
+  payload: string;
+}
+
+type Parameter = ImageParameter | TextParameter | ButtonParameter;
 
 interface Component {
+  index?: string;
+  sub_type?: string;
   parameters: Parameter[];
 }
 
 export interface TemplateFormat {
   name: string;
+  language?: string;
   components: {
     [componentName: string]: Component;
   };
@@ -249,11 +257,13 @@ export interface ActionDrawer {
   onClickNavigation?: () => void;
   channelId?: string;
   msgEnvolope?: MessageEnvelope;
+  campaignId?: string;
 }
 
 export interface BotMessage {
   type: string;
   intent?: string;
+  channelType?:string;
   conversation: { id: string };
   channelId: string;
   inviteId: string;

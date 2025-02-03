@@ -20,6 +20,9 @@ export const useGetHeaderText = (headerTxt?: string, subHeaderTxt?: string) => {
   } else if (loggedInUser === 'distributor') {
     headerText = getFormattedName(userName);
     subHeaderText = getFormattedName(firmName);
+  } else if (loggedInUser === 'cfa') {
+    headerText = getFormattedName(userName);
+    subHeaderText = 'Cfa · ' + getFormattedName(firmName);
   } else {
     headerText = getFormattedName(firmName);
     subHeaderText = 'Admin · ' + getFormattedName(userName);

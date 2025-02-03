@@ -1,0 +1,37 @@
+.drawer {
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    background-color: #ffffff;
+  }
+  background: #ecf0f4;
+  min-width: 466px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  &-secondary-header {
+    background-color: #ffffff;
+    height: 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  &-divider {
+    width: 100%;
+    border-top: 1px solid #dfe0e0;
+  }
+  &-body {
+    margin: 8px 16px;
+    display: flex;
+    flex-direction: column;
+    row-gap: 12px;
+    padding: 16px;
+    border-radius: 12px;
+    height: 100%;
+    flex: 1;
+    background-color: #ffffff;
+    overflow: auto;
+  }
+}

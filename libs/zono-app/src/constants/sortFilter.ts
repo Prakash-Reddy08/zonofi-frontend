@@ -1,4 +1,4 @@
-import { SortDirection } from './enum';
+import { SortDirection } from '@zonofi/seller-rtk-store';
 import { SortField, SortFilter } from './interface';
 
 // sorting filter related to returns
@@ -163,6 +163,13 @@ const amountPaid: SortFilter = {
   sortField: 'paidAmount',
 };
 
+const campaignDateFilter: SortFilter = {
+  name: 'BY DATE',
+  ascText: 'Oldest to Newest',
+  descText: 'Newest to Oldest',
+  sortField: 'createdDate',
+};
+
 export const SortFilters = {
   dateFilter,
   invoiceDate,
@@ -187,10 +194,16 @@ export const SortFilters = {
   customerSortByOrder,
   customerSortByValue,
   customerSortByOutstanding,
+  campaignDateFilter,
 };
 
 const initialOrderSort: SortField = {
   field: 'orderDate',
+  direction: SortDirection.DESCENDING,
+};
+
+const initialCampaignSort: SortField = {
+  field: 'createdDate',
   direction: SortDirection.DESCENDING,
 };
 
@@ -220,4 +233,5 @@ export const InitialSortValues = {
   initialReturnDetailsSort,
   initialLedgerSort,
   defaultInitialSort,
+  initialCampaignSort,
 };

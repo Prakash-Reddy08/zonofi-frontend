@@ -16,9 +16,11 @@ import {
   BuyerToSellerStackNavProps,
 } from '@zonofi/zono-app';
 import {
+  dispatch,
   getWorkspaces,
   useAppSelector,
   getWorkspaceId,
+  updateHeaderSteps,
   useLazyValidateGstInQuery,
   getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
@@ -26,6 +28,13 @@ import { isEmpty } from 'lodash';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const IMAGE_SIZE = 198;
+const steps = [
+  { id: 1, label: 'Seller Account' },
+  { id: 2, label: 'Add Customers' },
+  { id: 3, label: 'Campaign' },
+  { id: 4, label: 'Add Products' },
+  { id: 5, label: 'Review' },
+];
 
 export const BeginCampaignScreen: React.FC<
   BuyerToSellerStackNavProps<'BeginCampaignScreen'>
@@ -50,6 +59,7 @@ export const BeginCampaignScreen: React.FC<
   });
 
   useEffect(() => {
+    dispatch(updateHeaderSteps(steps));
     const keyboardDidShowListener = Keyboard.addListener(
       'keyboardDidShow',
       () => {
@@ -136,7 +146,7 @@ export const BeginCampaignScreen: React.FC<
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
         showsVerticalScrollIndicator={false}
-        extraScrollHeight={keyboardVisible ? 200 : 0}
+        extraScrollHeight={keyboardVisible ? 170 : 0}
         enableAutomaticScroll={true}
       >
         <View style={[globalStyles.alCentJcCenter, globalStyles.mT32]}>

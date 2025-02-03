@@ -1,9 +1,10 @@
 import {
-  ListInputItemOptions,
+  ListFilterKeys,
+  MobileSiftScreen,
   PaymentList,
-  getAppliedFilters,
+  getMobileAppliedFilterByScreen,
+  getMobileSearchByScreen,
   getSearchKey,
-  getSelectedFilterIds,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
@@ -13,40 +14,44 @@ import {
 import { usePagination } from '../../helpers';
 import React from 'react';
 import { isEmpty } from 'lodash';
-import { DateRangeInString } from '../../types';
+import { FilterSelectionItemOptions } from '../../types';
 import moment from 'moment';
+import { getSelectedFilterIds } from '../../smart-filter';
+import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
 
-interface PaymentsParams {
-  dateRange: DateRangeInString;
-  setDatesChanged?: (val: boolean) => void;
-  datesChanged?: boolean;
-}
-export const useGetPayment = (params: PaymentsParams) => {
-  const { dateRange, setDatesChanged, datesChanged } = params;
+export const useGetPayment = (isSearchModal?: boolean) => {
   // redux state
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const isDistributor = useGetLoggedInUserType() === 'distributor';
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.PAYMENTS)
+  );
+  const dateRange = React.useMemo(
+    () =>
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.PAYMENTS],
+    [appliedFilters?.dateRange]
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const mobileSearch = useAppSelector(
+    getMobileSearchByScreen(MobileSiftScreen.PAYMENTS)
+  );
   //    hook
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   // local State & variables
   const [data, setData] = React.useState<PaymentList[]>([]);
   const [refreshing, setRefreshing] = React.useState(false);
-  const sortField = appliedFilters?.sortField;
 
   /* api */
   const [fetchPayments, paymentsResponse] = useGetCustomerPaymentsMutation();
 
   //   handlers
-  const getPaymentsData = (searchKey?: string) => {
-    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-    const inviteId = getSelectedIds(
-      ListInputItemOptions.cfaPrincipalCustomers
-    )[0];
-    const status = getSelectedIds(ListInputItemOptions.paymentStatus)[0];
+  const getPaymentsData = () => {
+    const getSelectedIds = (key: FilterSelectionItemOptions) =>
+      getSelectedFilterIds(appliedFilters, key);
+    const status = getSelectedIds(ListFilterKeys.PaymentStatus)[0];
     const requestObj = {
       endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
       startDate: `${moment(dateRange?.startDate).format(
@@ -61,11 +66,21 @@ export const useGetPayment = (params: PaymentsParams) => {
       ...(selectedPrincipal?.inviteId
         ? { inviteId: selectedPrincipal.inviteId }
         : {}),
-      ...(searchKey ? { searchKey } : {}),
+      ...(isSearchModal && searchKey && searchKey?.length > 2
+        ? { searchKey }
+        : {}),
+      ...(mobileSearch?.active && mobileSearch?.searchKey?.length > 2
+        ? { searchKey: mobileSearch?.searchKey }
+        : {}),
       includeSettlement: true,
     };
 
     fetchPayments(requestObj);
+  };
+
+  const handlePaymentPage = () => {
+    if (pageNo === 1) getPaymentsData();
+    else resetPageNo();
   };
 
   const handleEndReached = () => {
@@ -87,31 +102,38 @@ export const useGetPayment = (params: PaymentsParams) => {
   }, [paymentsResponse]);
 
   React.useEffect(() => {
-    if (refreshing || (pageNo !== 1 && searchKey?.length > 2)) {
-      resetPageNo();
+    if (searchKey && searchKey?.length > 2) handlePaymentPage();
+  }, [searchKey]);
+
+  React.useEffect(() => {
+    // case 1: active but search is empty (may be previously search was there)
+    if (mobileSearch?.active && !mobileSearch?.searchKey?.length) {
+      handlePaymentPage();
+      // case 2: not active and search is also non empty (cancelling without clearing)
+    } else if (!mobileSearch?.active && mobileSearch?.searchKey?.length) {
+      handlePaymentPage();
+      // case 3: active and search length > 2 (actively searching)
+    } else if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2) {
+      handlePaymentPage();
     }
-  }, [refreshing, searchKey]);
+  }, [mobileSearch]);
+
+  React.useEffect(() => {
+    if (refreshing) {
+      if (pageNo === 1) getPaymentsData();
+      else resetPageNo();
+    }
+  }, [pageNo, refreshing]);
 
   React.useEffect(() => {
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters, datesChanged]);
+  }, [appliedFilters]);
 
   React.useEffect(() => {
-    if (searchKey && searchKey?.length > 2) {
-      getPaymentsData(searchKey);
-    } else {
-      getPaymentsData();
-    }
-    setDatesChanged?.(false);
-  }, [
-    searchKey,
-    appliedFilters,
-    pageNo,
-    dateRange?.startDate,
-    dateRange?.endDate,
-  ]);
+    getPaymentsData();
+  }, [appliedFilters, pageNo]);
 
   React.useEffect(() => {
     if (!config.loading && !config.paginatedLoading && paymentsResponse?.data) {

@@ -1,13 +1,12 @@
-import React from 'react';
-import { View, ActivityIndicator } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { FlashList } from '@shopify/flash-list/src';
 import {
   dispatch,
   Division,
   getSearchKey,
+  getWorkspaceId,
   updateSearchKey,
   useAppSelector,
+  useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
@@ -20,65 +19,84 @@ import {
   Strings,
   Text,
   useAddProductContext,
+  usePagination,
 } from '@zonofi/zono-app';
-import { groupBy } from 'lodash';
+import { cloneDeep, groupBy, isEmpty } from 'lodash';
+import React from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Checkbox } from './check-box';
 
 interface Props {}
-
+const DIVISION_PER_PAGE = 10;
 export const HeadDivisionSelectionModal = React.forwardRef<
   BottomSheetModal,
   Props
 >((props, ref) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
   const snapPoints = React.useMemo(() => ['90%'], []);
   //  hooks
-  const { divisionList, selectedDivisionId, setSelectedDivisionId } =
-    useAddProductContext();
+  const { selectedDivision, setSelectedDivision } = useAddProductContext();
   // state data
-  const [searchDivList, setSearchDivList] =
-    React.useState<Division[]>(divisionList);
+  const [searchDivList, setSearchDivList] = React.useState<Division[]>([]);
+  const [divList, setDivList] = React.useState<Division[]>([]);
+  const { paginate, pageNo, nextPage } = usePagination();
+  const [lastPageNo, setLastPageNo] = React.useState<number | undefined>();
+  const [divisionsAPI, divisionApiRes] = useLazyGetDivisionsQuery();
+  const [divisionSearchApi, divisionSearchApiRes] = useLazyGetDivisionsQuery();
   const searchKey = useAppSelector(getSearchKey);
-  const [selectedIds, setSelectedIds] = React.useState<string[]>([
-    selectedDivisionId,
-  ]);
+  const [tempSelectedDiv, setTempSelectedDiv] =
+    React.useState<Division>(selectedDivision);
 
   const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
+
+  const isLoading = React.useMemo(() => {
+    const res = searchKey ? divisionSearchApiRes : divisionApiRes;
+    return res.isLoading || res.isFetching || res.isUninitialized;
+  }, [searchKey, divisionApiRes, divisionSearchApiRes]);
 
   const divisionGroupedData = React.useMemo(
     () =>
       Object.values(
-        groupBy(searchDivList, (div: Division) => div.headDivision?.id)
+        groupBy(
+          searchKey ? searchDivList : divList,
+          (div: Division) => div.headDivision?.id
+        )
       ),
-    [searchDivList]
+    [searchKey, divList, searchDivList]
   );
-  const isLoading = false;
   // handler
   const onClose = () => {
-    setSelectedIds([selectedDivisionId]);
+    setTempSelectedDiv(selectedDivision);
     ref?.current?.dismiss();
   };
   const onCheckBoxPress = React.useCallback(
-    (id: string) => {
-      if (selectedIds.includes(id)) {
-        // const tempFilterIds = selectedIds.filter((sId) => sId !== id);
-        // setSelectedIds(tempFilterIds);
-      } else {
-        setSelectedIds([id]);
-      }
+    (item: Division) => {
+      if (tempSelectedDiv.id !== item.id) setTempSelectedDiv(item);
     },
-    [selectedIds]
+    [tempSelectedDiv.id]
   );
 
   const onSubmit = () => {
-    console.log('selectedId => ', selectedDivisionId, selectedIds);
     Promise.resolve()
       .then(() => {
-        setSelectedDivisionId(selectedIds?.[0]);
+        setSelectedDivision(tempSelectedDiv);
       })
       .finally(() => {
         onClose();
       });
+  };
+
+  // End reached handler for pagination
+  const handleEndReached = () => {
+    if (!isEmpty(divisionApiRes.data?.divisions)) {
+      nextPage();
+    }
   };
 
   const renderTitle = (title: string) => {
@@ -113,14 +131,15 @@ export const HeadDivisionSelectionModal = React.forwardRef<
           ]}
         >
           {item?.map((subItem, index) => (
-            <View
+            <TouchableOpacity
               key={index}
               style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}
+              onPress={() => onCheckBoxPress(subItem)}
             >
               <Checkbox
                 id={subItem.id}
-                onPress={onCheckBoxPress}
-                isSelected={selectedIds.includes(subItem.id)}
+                onPress={() => onCheckBoxPress(subItem)}
+                isSelected={tempSelectedDiv.id === subItem.id}
               />
               <Text
                 style={[
@@ -130,9 +149,9 @@ export const HeadDivisionSelectionModal = React.forwardRef<
                   },
                 ]}
               >
-                {subItem.name}
+                {subItem.name || 'N / A'}
               </Text>
-            </View>
+            </TouchableOpacity>
           ))}
         </View>
       </View>
@@ -140,21 +159,54 @@ export const HeadDivisionSelectionModal = React.forwardRef<
   };
 
   React.useEffect(() => {
-    if (searchKey) {
-      const searchData = divisionList.filter((item) => {
-        const searchName = item?.name || item.division?.name;
-        return searchName?.toLowerCase().includes(searchKey?.toLowerCase());
-      });
-
-      setSearchDivList(searchData);
-    } else {
-      setSearchDivList(divisionList);
-    }
-  }, [searchKey, divisionList]);
+    divisionsAPI({
+      workspaceId,
+      isNoCache: true,
+      pageNo,
+      pageSize: DIVISION_PER_PAGE,
+    });
+  }, [pageNo]);
 
   React.useEffect(() => {
-    setSelectedIds([selectedDivisionId]);
-  }, [selectedDivisionId]);
+    divisionSearchApi({
+      workspaceId,
+      isNoCache: true,
+      pageNo: 1,
+      pageSize: DIVISION_PER_PAGE,
+      searchKey,
+    });
+  }, [searchKey]);
+
+  React.useEffect(() => {
+    if (divisionApiRes.isSuccess && !divisionApiRes.isFetching) {
+      const currentPageNo = divisionApiRes.originalArgs?.pageNo;
+      if (currentPageNo !== lastPageNo && currentPageNo !== 1) {
+        setDivList((prev) => [
+          ...prev,
+          ...cloneDeep(divisionApiRes.data.divisions),
+        ]);
+      }
+      if (currentPageNo === 1) {
+        setDivList(cloneDeep(divisionApiRes.data.divisions));
+      }
+
+      setLastPageNo(currentPageNo);
+    }
+  }, [divisionApiRes]);
+
+  React.useEffect(() => {
+    if (divisionSearchApiRes.isSuccess) {
+      setSearchDivList(cloneDeep(divisionSearchApiRes.data?.divisions));
+    }
+  }, [divisionSearchApiRes]);
+
+  React.useEffect(() => {
+    paginate(divisionApiRes, divisionApiRes?.data?.divisions, () => {});
+  }, [divisionApiRes]);
+
+  React.useEffect(() => {
+    setTempSelectedDiv(selectedDivision);
+  }, [selectedDivision]);
 
   return (
     <BottomSheetModalWrapper
@@ -172,6 +224,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
           width: ACTUAL_WIDTH * 0.28,
         },
       ]}
+      activeOffsetY={[-300, 300]}
     >
       <View
         style={[
@@ -207,11 +260,10 @@ export const HeadDivisionSelectionModal = React.forwardRef<
             hideCancel={true}
           />
         </View>
-        <FlashList
+        <FlatList
           data={divisionGroupedData}
           renderItem={renderListItem}
-          estimatedItemSize={20}
-          extraData={selectedIds}
+          extraData={tempSelectedDiv}
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingBottom: 16,
@@ -228,6 +280,8 @@ export const HeadDivisionSelectionModal = React.forwardRef<
               <EmptyStateView headerText="No Head Division found" />
             );
           }}
+          onEndReachedThreshold={0.3}
+          onEndReached={handleEndReached}
         />
       </View>
     </BottomSheetModalWrapper>

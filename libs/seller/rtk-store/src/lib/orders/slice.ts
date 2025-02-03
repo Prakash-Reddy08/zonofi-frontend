@@ -22,6 +22,7 @@ import {
   ComOrderDataLine,
 } from './model';
 import _ from 'lodash';
+import { Platform } from 'react-native';
 
 const SLICE_FEATURE_KEY = 'Orders';
 const emptyPOFileArray: PoFile[] = [];
@@ -185,6 +186,12 @@ export const ordersSlice = createSlice({
               'manual',
             schemeType: '',
             discountedUnitPrice: Number(line.proratedLinePrice) / line.quantity,
+            lineDiscount: {
+              discount: line.adjustments?.[0]?.lineDiscount?.toString() || '0',
+              discountType: 'direct',
+            },
+            freeQuantity: 0,
+            promotionName: line.adjustments?.[0]?.promotionCode || '',
           }));
           const matchingFileIndex = activeOrder?.files?.findIndex(
             (file) => file.id === order.pofileId
@@ -433,6 +440,13 @@ export const ordersSlice = createSlice({
       ordersApi.endpoints.listCart.matchFulfilled,
       (state, action) => {
         ordersSlice.caseReducers.updateActivePOOrder(state, action);
+      }
+    );
+    builder.addMatcher(
+      ordersApi.endpoints.getCart.matchFulfilled,
+      (state, action) => {
+        if (Platform.OS !== 'web')
+          ordersSlice.caseReducers.updateActivePOOrder(state, action);
       }
     );
     builder.addMatcher(

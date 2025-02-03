@@ -47,6 +47,7 @@ import { useNavigate } from 'react-router-dom';
 import { isArray, isUndefined } from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 import moment from 'moment';
+import _ from 'lodash';
 
 interface BulkCustomerProps {
   fileData: customerUpload[];
@@ -486,24 +487,34 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
     }
   }, [getStatesAPIResponse]);
 
+  const clearEmptyFields = (obj: any): any => {
+    if (Array.isArray(obj)) {
+      return obj.map(clearEmptyFields).filter((item) => !_.isEmpty(item));
+    } else if (typeof obj === 'object' && obj !== null) {
+      return Object.entries(obj).reduce((acc, [key, value]) => {
+        const cleanedValue = clearEmptyFields(value);
+        return !_.isEmpty(cleanedValue) ? { ...acc, [key]: cleanedValue } : acc;
+      }, {});
+    } else {
+      return obj || obj === false || obj === 0 ? obj : null;
+    }
+  };
+
   const postCustomers = () => {
     parseData(convertedData)?.then((res) => {
       const customers = res?.map((item: any) => {
-        const newCfas = item?.cfa?.map((i: CustomerSearchCFA) => {
-          return {
-            divisionCodes: i?.divisions?.map((x) => ({
-              code: x?.code,
-              isActive: x?.isActive,
-            })),
-            cfaCode: i?.cfaCode,
-            salesOrg: i?.salesOrg,
-          };
-        });
+        const newCfas = item?.cfa?.map((i: CustomerSearchCFA) => ({
+          divisionCodes: i?.divisions?.map((x) => ({
+            code: x?.code,
+            isActive: x?.isActive,
+          })),
+          cfaCode: i?.cfaCode,
+          salesOrg: i?.salesOrg,
+        }));
+
         return {
           phone: item?.mobileNumber ? '091' + item?.mobileNumber : '',
-          phone2: '',
           companyCode: companyCode,
-          isActive: true,
           customerDetails: {
             name: item?.customerName,
             companyName: item?.firmName,
@@ -547,7 +558,27 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
 
       const payload = {
         entity: 'CUSTOMER_MASTER',
-        records: customers?.length > 0 ? customers : [],
+        records:
+          customers?.length > 0
+            ? clearEmptyFields(customers)?.map((x: any) => ({
+                ...x,
+                ...(x?.cfa && !_.isEmpty(x?.cfa)
+                  ? {
+                      cfa: x?.cfa?.map((y: any) => ({
+                        ...y,
+                        ...(y?.divisionCodes && !_.isEmpty(y?.divisionCodes)
+                          ? {
+                              divisionCodes: y?.divisionCodes?.map(
+                                (z: any) => ({ ...z, isActive: true })
+                              ),
+                            }
+                          : {}),
+                      })),
+                    }
+                  : {}),
+                isActive: true,
+              }))
+            : [],
         companyCode: companyCode,
         fileName: fileName ?? '',
         workspaceId: workspaceDetails?.id ?? '',

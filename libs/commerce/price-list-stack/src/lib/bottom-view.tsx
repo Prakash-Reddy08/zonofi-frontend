@@ -9,6 +9,7 @@ interface BottomViewProps {
   onContinue: () => void;
   page: number;
   bottomData: number;
+  modifiedProductsData?: any[];
 }
 
 /**
@@ -19,13 +20,23 @@ export const BottomView: React.FC<BottomViewProps> = ({
   onContinue,
   page,
   priceListData,
+  modifiedProductsData = [],
 }) => {
   const [disableButton, setDisableButton] = useState(true);
   const [showUploadFile, setShowUploadFile] = useState(false); // TODO
   const currentTheme = useContext(ThemeContext); // theme context
+  const [modifiedCount, setModifiedCount] = useState(0);
   const { theme } = currentTheme;
-  const { code, name, codeErr, cfaIds, customerIds, pincode, modifiedList } =
-    priceListData;
+  const {
+    code,
+    name,
+    codeErr,
+    cfaIds,
+    customerIds,
+    pincode,
+    modifiedList,
+    segmentIds,
+  } = priceListData;
 
   function getUpdatePriceListValue() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -38,31 +49,30 @@ export const BottomView: React.FC<BottomViewProps> = ({
         code &&
         !codeErr &&
         name &&
-        (pincode?.length !== 0 ||
+        (segmentIds?.length !== 0 ||
           cfaIds.length !== 0 ||
           customerIds.length !== 0)
       );
+
       setDisableButton(disable);
     }
-  }, [cfaIds, code, name, page, codeErr, pincode, customerIds]);
+  }, [cfaIds, code, name, page, codeErr, segmentIds, customerIds]);
 
   useEffect(() => {
     if (page === 2 && !getUpdatePriceListValue()) {
-      // const isModified = modifiedList.some((item) => item.isModified);
-
-      // if (!isModified) {
-      //   setDisableButton(true);
-      //   return;
-      // }
-
       const disable = modifiedList.some((item) => {
         // Check if either ptr or pts is missing or empty
-        return !(item.ptr && item.price);
+        return !(item.price);
       });
 
       setDisableButton(disable);
     }
   }, [modifiedList, page]);
+
+  useEffect(() => {
+    const count = modifiedProductsData.filter((item: { isModified: any; }) => item.isModified).length;
+    setModifiedCount(count);
+  }, [modifiedProductsData]);
 
   return (
     <div className="price-list-upload-footer">
@@ -93,7 +103,7 @@ export const BottomView: React.FC<BottomViewProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              {modifiedList.length} Modified
+              {modifiedCount} Modified
             </span>
           </div>
         </div>

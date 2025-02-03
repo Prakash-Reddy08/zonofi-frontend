@@ -1,28 +1,21 @@
-import {
-  ListInputItemOptions,
-  StringInputItemOptions,
-} from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
 import { TouchableOpacity } from 'react-native';
-import { FilterSideViewTextSelectedDot } from './filter-side-view-text-selected-dot';
+import { SelectedFilterDot } from './selected-filter-dot';
 import { Text } from '../common';
+import { FilterSelectionOptionProps } from './interface';
 
-interface FilterSelectionItemProps {
+interface FilterSelectionItemProps extends FilterSelectionOptionProps {
   onPress: () => void;
   selectedFilter: number;
   index: number;
-  hideSort: boolean;
-  item: ListInputItemOptions | StringInputItemOptions;
-  stringInputItemOptions: StringInputItemOptions[];
 }
 
 export const FilterSelectionItem: React.FC<FilterSelectionItemProps> = ({
+  screen,
   onPress,
+  item,
   selectedFilter,
   index,
-  hideSort,
-  item,
-  stringInputItemOptions,
 }) => {
   return (
     <TouchableOpacity
@@ -34,7 +27,7 @@ export const FilterSelectionItem: React.FC<FilterSelectionItemProps> = ({
         globalStyles.pR4,
         {
           backgroundColor:
-            selectedFilter === (hideSort ? index : index + 1)
+            selectedFilter === index
               ? colors['lightTheme'].selectedFilterGrey
               : 'transparent',
         },
@@ -46,7 +39,7 @@ export const FilterSelectionItem: React.FC<FilterSelectionItemProps> = ({
           globalStyles.flex90Percent,
           {
             color:
-              selectedFilter === (hideSort ? index : index + 1)
+              selectedFilter === index
                 ? colors['lightTheme'].black
                 : colors['lightTheme'].textPrimaryGrey,
           },
@@ -54,10 +47,7 @@ export const FilterSelectionItem: React.FC<FilterSelectionItemProps> = ({
       >
         {item}
       </Text>
-      <FilterSideViewTextSelectedDot
-        item={item}
-        stringInputItemOptions={stringInputItemOptions}
-      />
+      <SelectedFilterDot screen={screen} item={item} />
     </TouchableOpacity>
   );
 };

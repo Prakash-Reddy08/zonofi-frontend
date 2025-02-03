@@ -1,35 +1,40 @@
+import React, { useMemo, useState } from 'react';
+import { getFormattedAmount } from '@zonofi/common';
 import {
+  ComOrderDataLine,
+  POLineData,
+  ProductVariants,
+  getSelectedIds,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import { camelCase, cloneDeep, startCase } from 'lodash';
+import {
+  ActivityIndicator,
   Image,
   ImageSourcePropType,
   StyleSheet,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
-import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { ACTUAL_WIDTH, Strings } from '../constants';
-import {
-  ComOrderDataLine,
-  ProductVariants,
-  getAllSelectedItems,
-  getCategoriesList,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import { AddToCart, NewTag, Text } from '../common';
+import { PNGS, SVGS } from '../assets';
+import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { PromotionTag } from '../cart-stack';
-import { getFormattedAmount, titleTruncate } from '@zonofi/common';
-import React, { useMemo } from 'react';
+import { AddToCart, NewTag, Text } from '../common';
+import { ACTUAL_WIDTH, Strings } from '../constants';
+import { AddToOrder, LineDiscountDetails } from '../order-stack';
+import { colors, globalStyles } from '../styles';
 import {
   AddToCartVariant,
   OrderEditActionType,
   ProductCardType,
 } from '../types';
-import { startCase, camelCase, cloneDeep } from 'lodash';
-import { AddToOrder } from '../order-stack';
-import { PNGS, SVGS } from '../assets';
-import { Divider } from 'react-native-paper';
+import { CategoryTagList } from './category-tag-list';
+import { useGetIsUserPermitted } from '../hooks';
 
+const IMAGE_WIDTH = 84,
+  IMAGE_HEIGHT = 96;
 interface ProductsInfoCardProps {
   item: ProductVariants;
   onProductCardPress?: (id: number) => void;
@@ -48,15 +53,26 @@ interface ProductsInfoCardProps {
   isHideAddToCartOrOrder?: boolean;
   screen?: string;
   onProductItemPress?: (item: number) => void;
-  requiredThirdSection?: React.ReactNode;
+  requiredSecondSection?: React.ReactNode;
   cfaId?: string;
   isShowImg?: boolean;
+  lineData?: POLineData;
+  onAddDiscount?: (data: POLineData) => void;
+  onRemoveDiscount?: (data: POLineData) => void;
+  showPriceText?: boolean;
+  needBorder?: boolean;
+  isDisabled?: boolean;
+  localSelectedIds?: number[];
+  showRemove?: boolean;
+  onRemovePress?: (id: number) => void;
+  removeLoader?: boolean;
+  checkMode?: string;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
   onProductCardPress,
   index,
-  type = ProductCardType.PRODUCT,
+  type = ProductCardType.CATALOGUE,
   orderLine,
   onSave,
   onDelete,
@@ -66,17 +82,32 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   isHideAddToCartOrOrder = false,
   screen = '',
   onProductItemPress,
-  requiredThirdSection,
+  requiredSecondSection,
   cfaId: currentCfaId,
   isShowImg = true,
+  lineData,
+  onAddDiscount,
+  onRemoveDiscount,
+  showPriceText = false,
+  needBorder = false,
+  isDisabled = false,
+  localSelectedIds = [],
+  showRemove,
+  onRemovePress,
+  removeLoader = false,
+  checkMode = '',
 }) => {
-  const CategoryList = useAppSelector(getCategoriesList);
-  const allSelectedItems = useAppSelector(getAllSelectedItems);
+  const selectedIds = useAppSelector(getSelectedIds);
+  const isUserPermittedToEditPrice = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
+  const isDistributor = useGetLoggedInUserType() === 'distributor';
   const sortedAssets = React.useMemo(
     () =>
       cloneDeep(item?.assets)?.sort((a, b) => a?.sequenceNo - b?.sequenceNo),
     [item?.assets]
   );
+  const [removeProductId, setRemoveProductsId] = useState<number>();
 
   const [imgUrl, setImgUrl] = React.useState<ImageSourcePropType>(
     sortedAssets?.[0]?.redirectUrl
@@ -85,8 +116,12 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         }
       : (PNGS.DefaultProductImg as ImageSourcePropType)
   );
-  const isSelected = allSelectedItems.some(
-    (selectedItem) => selectedItem.id === item.id?.toString()
+
+  const isSelected = selectedIds?.some(
+    (selectedItem) => selectedItem === item.productVariantId
+  );
+  const isLocalSelected = localSelectedIds?.some(
+    (selectedItem) => selectedItem === item.productVariantId
   );
 
   const onImgError = () => {
@@ -98,7 +133,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     () =>
       !isHideAddToCartOrOrder &&
       !item?.isLocked &&
-      type === ProductCardType.PRODUCT,
+      type !== ProductCardType.ORDER,
     [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 
@@ -110,6 +145,15 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 
+  const isPriceOrDiscountEdit = React.useMemo(
+    () =>
+      !isDistributor &&
+      isUserPermittedToEditPrice &&
+      Boolean(item?.productVariantId) &&
+      type === ProductCardType.CART,
+    [isDistributor, isUserPermittedToEditPrice, item?.productVariantId, type]
+  );
+
   const ProductsInfoCardData = () => {
     return (
       <ThreeVerticalSectionsCard
@@ -118,12 +162,39 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         containerStyles={[
           globalStyles.pV12,
           globalStyles.mV6,
-          index === 0 && CategoryList?.length === 0 && globalStyles.mT14,
+          index === 0 && globalStyles.mT14,
           globalStyles.flex1,
         ]}
+        needBackgroundConatiner={false}
         disabled={screen === 'product' || screen === 'preview'}
         firstSection={
           <View style={[globalStyles.flexColumn, globalStyles.flexWrap]}>
+            <View style={[globalStyles.flexRowAlCenter]}>
+              {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
+                <NewTag containerStyle={styles.newTag} />
+              )}
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium16,
+                  globalStyles.mB4,
+                  {
+                    color: colors['lightTheme'].primaryTextBlack,
+                    maxWidth: ACTUAL_WIDTH * 0.6,
+                  },
+                ]}
+                numberOfLines={2}
+              >
+                {startCase(camelCase(item.name))}
+              </Text>
+              {item?.isLocked && (
+                <View style={[globalStyles.mL5]}>
+                  <SVGS.LockIcon />
+                </View>
+              )}
+            </View>
+            {!!item?.categories?.length && (
+              <CategoryTagList items={item.categories} isExpandable />
+            )}
             <View
               style={[
                 globalStyles.flexRowAlCenter,
@@ -131,15 +202,17 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 globalStyles.flexWrap,
               ]}
             >
-              {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
-                <NewTag />
-              )}
               {item?.promotions?.slice(0, 2)?.map((item) => (
                 <PromotionTag
+                  productType={type}
                   promotionType={item?.promotionType}
+                  promotionName={item?.name}
                   baseQty={item?.minQtyASC}
                   freeQty={item?.freeQtyASC}
                   discount={Number(item?.discount)}
+                  containerStyle={[
+                    type === ProductCardType.CATALOGUE && styles.promotionTag,
+                  ]}
                 />
               ))}
               {item?.promotions && item?.promotions?.length > 2 && (
@@ -150,125 +223,122 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   ]}
                 >{`+${Number(item?.promotions?.length) - 2}`}</Text>
               )}
-            </View>
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium16,
-                  { color: colors['lightTheme'].primaryTextBlack },
-                ]}
-              >
-                {screen === 'product'
-                  ? titleTruncate(startCase(camelCase(item.name)), 40)
-                  : startCase(camelCase(item.name))}
-              </Text>
-              {item?.isLocked && (
-                <View style={[globalStyles.mL5]}>
-                  <SVGS.LockIcon />
-                </View>
+              {!!item?.promotions?.length &&
+                isPriceOrDiscountEdit &&
+                !lineData?.lineDiscount?.discount && (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      {
+                        color: colors['lightTheme'].primaryTextBlack,
+                      },
+                    ]}
+                  >
+                    {Strings.DOT_SEPERATOR_M}
+                  </Text>
+                )}
+              {isPriceOrDiscountEdit && !lineData?.lineDiscount?.discount && (
+                <TouchableOpacity
+                  onPress={() => {
+                    lineData && onAddDiscount?.(lineData);
+                  }}
+                >
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      {
+                        color: colors['lightTheme'].brandiesBlue,
+                      },
+                    ]}
+                  >
+                    {Strings.PLUS_DISCOUNT}
+                  </Text>
+                </TouchableOpacity>
               )}
             </View>
+            {!!lineData?.lineDiscount?.discount && (
+              <LineDiscountDetails
+                discount={lineData?.lineDiscount}
+                price={lineData?.unitPrice}
+                qnty={lineData?.quantity}
+                isEdit={isPriceOrDiscountEdit}
+                onRemoveDiscount={() => {
+                  onRemoveDiscount?.(lineData);
+                }}
+              />
+            )}
           </View>
         }
         secondSection={
-          <View style={[globalStyles.gap4]}>
+          requiredSecondSection ? (
+            requiredSecondSection
+          ) : (
             <View
               style={[
-                globalStyles.flexRowAlCenterJcFlexStart,
-                globalStyles.mT5,
-                globalStyles.flexWrap,
+                globalStyles.flex1,
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.mT12,
+                globalStyles.gap8,
               ]}
             >
-              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      color: colors['lightTheme'].textSecondary,
-                    },
-                  ]}
-                >
-                  {`${Strings.TAX}: `}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    { color: colors['lightTheme'].primaryTextBlack },
-                  ]}
-                >
-                  {`${item.taxCategory?.name?.split('-')?.[1] || 0}%`}
-                </Text>
+              <View>
+                {showPriceText && (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      { color: colors['lightTheme'].textSecondary },
+                    ]}
+                  >
+                    {Strings.PRICE}
+                  </Text>
+                )}
+                <ProductPrice price={item?.price || 0} />
               </View>
-              <Icon
-                name="dot-single"
-                type="entypo"
-                color="black"
-                style={[globalStyles.mH2]}
-              />
-              <View style={[globalStyles.flexRowAlBaselineJcStart]}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      color: colors['lightTheme'].textSecondary,
-                    },
-                  ]}
+              {isAddToCart && (
+                <View
+                  style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}
                 >
-                  {Strings.PACK_SIZE}
-                </Text>
-                <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-                  <View>
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium12,
-                        { color: colors['lightTheme'].primaryTextBlack },
-                      ]}
-                    >
-                      {item?.packSize || 0}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-            {isShowImg && <ProductPrice price={item?.price || 0} />}
-          </View>
-        }
-        thirdSection={
-          requiredThirdSection ? (
-            requiredThirdSection
-          ) : (
-            <>
-              {!isShowImg && (
-                <Divider style={[globalStyles.divider, globalStyles.mT10]} />
-              )}
-              <View
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.mT12,
-                  globalStyles.flexWrap,
-                  globalStyles.gap8,
-                ]}
-              >
-                {!isShowImg && <ProductPrice price={item?.price || 0} />}
-                {isAddToCart && (
                   <AddToCart
-                    selectedOrder={item}
-                    variant={AddToCartVariant.LIST}
+                    selectedOrder={lineData || item}
+                    variant={
+                      lineData ? AddToCartVariant.CART : AddToCartVariant.LIST
+                    }
+                    productCardType={type}
                   />
-                )}
-                {isAddToOrder && (
-                  <AddToOrder
-                    data={orderLine}
-                    product={item}
-                    isRemap={isRemap}
-                    onSave={onSave}
-                    onDelete={onDelete}
-                    onAddNewProduct={onAddNewProduct}
-                    onRemapProduct={onRemapProduct}
+                </View>
+              )}
+              {isAddToOrder && (
+                <AddToOrder
+                  data={orderLine}
+                  product={item}
+                  isRemap={isRemap}
+                  onSave={onSave}
+                  onDelete={onDelete}
+                  onAddNewProduct={onAddNewProduct}
+                  onRemapProduct={onRemapProduct}
+                />
+              )}
+              {showRemove &&
+                (removeLoader && item?.id === removeProductId ? (
+                  <ActivityIndicator
+                    size={'small'}
+                    color={colors['lightTheme'].red70Opacity}
+                    style={[globalStyles.mR10]}
                   />
-                )}
-              </View>
-            </>
+                ) : (
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    style={[globalStyles.mR10]}
+                    hitSlop={globalStyles.hitSlopStyle}
+                    onPress={() => {
+                      setRemoveProductsId(Number(item?.productVariantId));
+                      onRemovePress?.(Number(item?.productVariantId));
+                    }}
+                  >
+                    <SVGS.Delete width={20} height={20} />
+                  </TouchableOpacity>
+                ))}
+            </View>
           )
         }
       />
@@ -287,34 +357,59 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         globalStyles.borderRd8,
         globalStyles.mV4,
         globalStyles.flexRow,
-        globalStyles.borderWidth2,
+        needBorder && globalStyles.borderWidth2,
         {
-          backgroundColor: colors['lightTheme'].secondary,
-          borderColor: isSelected
-            ? colors['lightTheme'].brandiesBlue
-            : colors['lightTheme'].secondary,
+          backgroundColor:
+            isDisabled && isSelected
+              ? colors['lightTheme'].lightGray
+              : colors['lightTheme'].white,
+          borderColor:
+            needBorder && isSelected
+              ? colors['lightTheme'].brandiesBlue
+              : colors['lightTheme'].secondary,
         },
       ]}
+      disabled={isDisabled && isSelected}
     >
-      <View style={[globalStyles.flexRow, globalStyles.pL8]}>
+      <View style={[globalStyles.pL12, globalStyles.pV12]}>
         {screen === 'product' && (
-          <Icon
-            type={'material-community'}
-            name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
-            color={
-              isSelected
-                ? colors['lightTheme'].brandiesBlue
-                : colors['lightTheme'].textSecondaryGRey
-            }
-            size={16}
-            style={[isShowImg ? globalStyles.mT12 : globalStyles.mT32]}
-          />
+          <View
+            style={[
+              globalStyles.posAbsolute,
+              { top: 10, left: 10, zIndex: 999 },
+            ]}
+          >
+            <Icon
+              type={'material-community'}
+              name={
+                checkMode === 'both'
+                  ? isSelected && isLocalSelected
+                    ? 'checkbox-marked'
+                    : 'checkbox-blank-outline'
+                  : isSelected || isLocalSelected
+                  ? 'checkbox-marked'
+                  : 'checkbox-blank-outline'
+              }
+              color={
+                isDisabled && isSelected
+                  ? colors['lightTheme'].dimGray
+                  : checkMode === 'both'
+                  ? isSelected && isLocalSelected
+                    ? colors['lightTheme'].brandiesBlue
+                    : colors['lightTheme'].ashGray
+                  : isSelected || isLocalSelected
+                  ? colors['lightTheme'].brandiesBlue
+                  : colors['lightTheme'].ashGray
+              }
+              size={20}
+            />
+          </View>
         )}
         {isShowImg && (
           <Image
             style={[
               styles.img,
-              globalStyles.borderRd4,
+              globalStyles.borderRd6,
               globalStyles.alignSelfCenter,
             ]}
             source={imgUrl}
@@ -334,16 +429,6 @@ const ProductPrice: React.FC<ProductPriceProps> = ({ price }) => (
   <View style={[globalStyles.flexRowAlBaselineJcStart]}>
     <Text
       style={[
-        globalStyles.ttHovesMedium12,
-        {
-          color: colors['lightTheme'].textSecondary,
-        },
-      ]}
-    >
-      {Strings.PRICE}
-    </Text>
-    <Text
-      style={[
         globalStyles.ttHovesDemiBold16,
         globalStyles.mL4,
         { color: colors['lightTheme'].textPrimary },
@@ -361,8 +446,19 @@ const styles = StyleSheet.create({
     fontSize: 8,
   },
   img: {
-    width: ACTUAL_WIDTH * 0.25,
-    height: '80%',
+    ...globalStyles.borderRd6,
+    ...globalStyles.borderWidth1,
+    width: IMAGE_WIDTH,
+    height: IMAGE_HEIGHT,
     resizeMode: 'contain',
+    borderColor: colors['lightTheme'].snowColor,
+    ...globalStyles.alignSelfFlexStart,
+  },
+  promotionTag: {
+    paddingHorizontal: 0,
+  },
+  newTag: {
+    marginLeft: 0,
+    marginRight: 2,
   },
 });

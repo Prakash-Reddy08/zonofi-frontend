@@ -79,7 +79,7 @@ export const PaymentConfirmationScreen: FC<
             { color: colors['lightTheme'].deepIndigo },
           ]}
         >
-          {`${channel.channelName}.`}
+          {`${channel?.channelName}.`}
         </Text>
       </Text>
 

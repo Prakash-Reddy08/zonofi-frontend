@@ -7,6 +7,7 @@ import {
   updateChatActionDrawer,
   getAllChannelsAndThreads,
   ChannelTypeEnum,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 
 export type ChatActions =
@@ -15,7 +16,9 @@ export type ChatActions =
   | 'file'
   | 'media'
   | 'createOrder'
+  | 'createOrderNew'
   | 'uploadInvoice'
+  | 'uploadPayment'
   | 'invoice'
   | 'paymentRequest'
   | 'template'
@@ -23,7 +26,10 @@ export type ChatActions =
   | 'campaign'
   | 'priceList'
   | 'dispatch'
-  | 'collectPayment';
+  | 'collectPayment'
+  | 'sendDispatch'
+  | 'sendOrdeReceipt'
+  | 'sendPaymentReceipt';
 
 interface ChatActionOptions {
   title: string;
@@ -33,6 +39,7 @@ interface ChatActionOptions {
   disabled?: boolean;
   hideInMobile?: boolean;
   hideInWeb?: boolean;
+  eventType?: TrackEventType;
 }
 
 interface ChatActionsProps {
@@ -81,18 +88,21 @@ export const useGetChatActions = (
       icon: 'Photos',
       onPress: actionEvents?.image || (() => {}),
       color: colors.aquaMist,
+      eventType: TrackEventType.ADD_PHOTO,
     },
     camera: {
       title: 'Camera',
       icon: 'Camera',
       onPress: actionEvents?.camera || (() => {}),
       color: colors.cloudedPearl,
+      eventType: TrackEventType.ADD_CAMERA,
     },
     file: {
       title: 'Files',
       icon: 'Files',
       onPress: actionEvents?.file || (() => {}),
       color: colors.cerulean,
+      eventType: TrackEventType.ADD_FILES,
     },
     createOrder: {
       title: 'Create Order',
@@ -100,29 +110,50 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_ORDERS),
       color: colors.azureishWhite,
       disabled: isMember,
+      eventType: TrackEventType.CLICKS_CREATE_ORDER,
+    },
+    createOrderNew: {
+      title: 'Create Order New',
+      icon: 'CreateOrder',
+      onPress: () => actionPress(ChatActionType.CREATE_ORDER),
+      color: colors.azureishWhite,
+      disabled: isMember,
+      hideInMobile: true,
+      hideInWeb: false,
     },
     dispatch: {
-      title: 'Upload Dispatch Note',
+      title: isWeb() ? 'Upload Dispatch Note' : 'Upload Dispatch',
       icon: 'Dispatch',
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
       color: colors.veryPaleOrange,
-      disabled: isMember,
       hideInMobile: true,
+      disabled: isMember,
     },
     uploadInvoice: {
       title: 'Upload Invoice',
       icon: 'UploadInvoice',
       onPress: () => actionPress(ChatActionType.CREATE_INVOICE_ACTION),
       color: colors.sereneBlue,
+      eventType: TrackEventType.UPLOAD_INVOICE,
       disabled: isMember,
     },
+    sendDispatch: {
+      title: 'Send Dispatch Note',
+      icon: 'DispatchNote',
+      onPress: () => actionPress(ChatActionType.SEND_DISPATCH_NOTES),
+      color: colors.lavender,
+      disabled: isMember,
+      hideInMobile: true,
+      hideInWeb: false,
+    },
+
     priceList: {
       title: 'Send Price List',
       icon: 'Prices',
       onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
       color: colors.lavender,
       disabled: isMember,
-      hideInMobile: false,
+      hideInMobile: true,
       hideInWeb: false,
     },
     invoice: {
@@ -132,6 +163,16 @@ export const useGetChatActions = (
       color: colors.pinkLace,
       disabled: isMember,
     },
+    sendOrdeReceipt: {
+      title: 'Send Order Receipt',
+      icon: 'OrderReceipt',
+      onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
+      color: colors.lavender,
+      disabled: isMember,
+      hideInMobile: true,
+      hideInWeb: false,
+    },
+
     template: {
       title: 'Send Template',
       icon: 'Template',
@@ -152,6 +193,7 @@ export const useGetChatActions = (
       },
       color: colors.mistyRose,
       disabled: isMember,
+      eventType: TrackEventType.SEND_LEDGER,
     },
     paymentRequest: {
       title: 'Send Payment Request',
@@ -159,6 +201,16 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_PAYMENT_REQUEST),
       color: colors.lemonChiffon,
       disabled: isMember,
+      eventType: TrackEventType.SEND_PAYMENT_REQUEST,
+    },
+    sendPaymentReceipt: {
+      title: 'Send Payment Receipt',
+      icon: 'PaymentReceipt',
+      onPress: () => actionPress(ChatActionType.SEND_PAYMENT_RECEIPT),
+      color: colors.lavender,
+      disabled: isMember,
+      hideInMobile: true,
+      hideInWeb: false,
     },
     campaign: {
       title: 'Send Campaign',
@@ -166,6 +218,16 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_CAMPAIGNS),
       color: colors.azureishWhite,
       disabled: isMember,
+      eventType: TrackEventType.CLICKS_CAMPAIGN,
+    },
+    uploadPayment: {
+      title: 'Upload Payment',
+      icon: 'Payment',
+      onPress: () => actionPress(ChatActionType.UPLOAD_PAYMENT),
+      color: colors.lemonChiffon,
+      disabled: isMember,
+      eventType: TrackEventType.UPLOAD_PAYMENT,
+      hideInMobile: true,
     },
     collectPayment: {
       title: 'Collect Payment',
@@ -190,17 +252,41 @@ export const useGetChatActions = (
 
   if (inputDisabled) {
     return [CHAT_ACTION_BUTTONS['template'] as ChatActionOptions];
-  } else if (loggedInUser === 'distributor' || isIssue) {
+  } else if (loggedInUser === 'distributor') {
     return MEDIA_ACTIONS;
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>
-        ['scheme', 'template', 'campaign', 'priceList'].includes(k)
+        [
+          'scheme',
+          'template',
+          'campaign',
+          'priceList',
+          'sendDispatch',
+          'sendOrdeReceipt',
+          'sendPaymentReceipt',
+        ].includes(k)
       )
       .map(([, v]) => v);
     return isWeb()
       ? [...reqActions, ...MEDIA_ACTIONS]
       : [...MEDIA_ACTIONS, ...reqActions];
+  } else if (isIssue) {
+    const reqIssueAction = Object.entries(CHAT_ACTION_BUTTONS)
+      .filter(([k]) =>
+        [
+          'invoice',
+          'ledger',
+          'paymentRequest',
+          'sendDispatch',
+          'sendOrdeReceipt',
+          'sendPaymentReceipt',
+        ].includes(k)
+      )
+      .map(([, v]) => v);
+    return isWeb()
+      ? [...reqIssueAction, ...MEDIA_ACTIONS]
+      : [...MEDIA_ACTIONS, ...reqIssueAction];
   } else {
     return isWeb()
       ? [...OTHER_ACTIONS, ...MEDIA_ACTIONS]

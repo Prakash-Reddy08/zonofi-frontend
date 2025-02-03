@@ -34,11 +34,13 @@ import {
 } from './model';
 import {
   commsSlice,
+  getWaConfigId,
   updateChannelMemberRoleLoader,
   upsertChannel,
 } from './slice';
 import { ErrorVariants, showToast } from '../toast';
 import { isWeb } from '@zonofi/common';
+import { useAppSelector } from '../root';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -367,16 +369,32 @@ export const communicationApi = Api.injectEndpoints({
             '&'
           )}`,
           method: 'GET',
+          params: {
+            sellerWorkspaceId: principalWorkspaceId,
+          },
         };
       },
     }),
     getChannelDetails: builder.query<ChannelDetails, ChannelDetailsRequest>({
       query: (payload) => {
-        const { workspaceId, channelId: id, sellerWorkspaceId } = payload;
+        const {
+          workspaceId,
+          customerId,
+          channelType,
+          channelId: id,
+          sellerWorkspaceId,
+        } = payload;
         return {
           url: `hub/communication-v2/api/channel/member`,
           method: 'GET',
-          params: { workspaceId, id, sellerWorkspaceId, random: Math.random() },
+          params: {
+            workspaceId,
+            id,
+            sellerWorkspaceId,
+            customerId,
+            channelType,
+            random: Math.random(),
+          },
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -427,10 +445,11 @@ export const communicationApi = Api.injectEndpoints({
     }),
     publishMessage: builder.mutation<void, PublishMessagePayload>({
       query(arg) {
+        
         return {
           url: 'hub/communication-v2/api/communicate/send',
           method: 'POST',
-          body: arg,
+          body: {...arg},
         };
       },
     }),
@@ -581,6 +600,18 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    getUserChannelGroups: builder.query<
+      string[],
+      { sellerWorkspaceId: string }
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/channelGroup`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -612,4 +643,5 @@ export const {
   useParseFileMutation,
   useSendCampaignsMutation,
   useGenerateShortUrlMutation,
+  useLazyGetUserChannelGroupsQuery,
 } = communicationApi;

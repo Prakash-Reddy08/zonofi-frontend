@@ -1,119 +1,38 @@
-import { SafeAreaView, ScrollView, View } from 'react-native';
-import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import {
-  AppliedFilters,
-  ScreenHeaderModalGroupRefObject,
-  Strings,
+  getSelectedPrincipalAccount,
+  getWorkspace,
+  ListFilterKeys,
+  MobileSiftScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
   colors,
+  FilterSelectionItemOptions,
   globalStyles,
+  InvoiceScreenModalGroup,
   InvoiceSummary,
   InvoiceView,
-  InvoiceScreenModalGroup,
-  TopHeader,
-  DateRangeButton,
+  QuickLinksStackNavProps,
+  ScreenHeaderModalGroupRefObject,
+  SearchFilterHeader,
+  Strings,
   Text,
+  TopHeader,
 } from '@zonofi/zono-app';
-import React, { useCallback, useState } from 'react';
-import moment from 'moment';
-import { DatePickerModal } from 'react-native-paper-dates';
-import {
-  clearAppliedFilter,
-  dispatch,
-  getSelectedPrincipalAccount,
-  useAppSelector,
-  ListInputItemOptions,
-  updateListInputItem,
-  updateSelectedInvoiceStatus,
-  getWorkspace,
-} from '@zonofi/seller-rtk-store';
-import { useFocusEffect } from '@react-navigation/native';
+import React from 'react';
+import { SafeAreaView, View } from 'react-native';
 
 export const InvoiceScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceScreen'>
 > = ({ navigation, route }) => {
   const ref = React.useRef<ScreenHeaderModalGroupRefObject>(null);
-
   const showSearchModal = () => ref?.current?.showSearchModal();
   const showFilter = () => ref?.current?.showFilterModal();
-
-  const [dateRange, setDateRange] = useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').toString(),
-  });
-  const [openDateRange, setOpenDateRange] = useState(false);
+  const showAppliedFilterModal = (filter: FilterSelectionItemOptions) =>
+    ref?.current?.showAppliedFilterModal(filter);
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const workspaceName = useAppSelector(getWorkspace)?.spaceName;
-
-  const onDismiss = React.useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onConfirm = React.useCallback(
-    ({ startDate, endDate }) => {
-      setOpenDateRange(false);
-      setDateRange({ startDate: startDate, endDate: endDate });
-    },
-    [setOpenDateRange, setDateRange]
-  );
-
-  React.useEffect(() => {
-    if (route.params?.isPending) {
-      const invoiceStatusFilterList = [
-        { id: 'PD', value: 'Paid', selected: false, eitherOr: true },
-        {
-          id: 'P',
-          value: 'Pending',
-          // need to update this if isPending is true
-          selected: true,
-          eitherOr: true,
-        },
-        {
-          id: 'PP',
-          value: 'Partially paid',
-          selected: false,
-          eitherOr: true,
-        },
-        {
-          id: 'C',
-          value: 'Cancelled',
-          selected: false,
-          eitherOr: true,
-        },
-        {
-          id: 'OD',
-          value: 'Over due',
-          selected: false,
-          eitherOr: true,
-        },
-        {
-          id: 'UD',
-          value: 'Un Paid',
-          selected: false,
-          eitherOr: true,
-        },
-      ];
-
-      dispatch(
-        updateListInputItem({
-          value: invoiceStatusFilterList,
-          key: ListInputItemOptions.invoiceStatus,
-        })
-      );
-    }
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-        dispatch(updateSelectedInvoiceStatus({ id: '', value: 'All' }));
-      };
-    }, [])
-  );
 
   return (
     <SafeAreaView
@@ -128,37 +47,13 @@ export const InvoiceScreen: React.FC<
           selectedPrincipalAccount?.spaceName || workspaceName || ''
         }
         onGoBack={() => {
-          navigation?.canGoBack && navigation?.goBack();
+          navigation?.canGoBack() && navigation?.goBack();
         }}
         onSearchClick={showSearchModal}
         onFilterClick={showFilter}
       />
-      <View style={{ height: 'auto' }}>
-        <ScrollView
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[globalStyles.flexRow]}
-        >
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.mH12,
-              globalStyles.mT16,
-              globalStyles.mB8,
-            ]}
-          >
-            <DateRangeButton
-              dateRange={dateRange}
-              onPress={() => {
-                setOpenDateRange(true);
-              }}
-            />
-            <AppliedFilters openFilters={showFilter} />
-          </View>
-        </ScrollView>
-      </View>
       <View style={[globalStyles.mV6]}>
-        <InvoiceSummary dateRange={dateRange} />
+        <InvoiceSummary />
       </View>
       <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
         <Text
@@ -170,18 +65,14 @@ export const InvoiceScreen: React.FC<
           {Strings.Transactions}
         </Text>
       </View>
-      <InvoiceView dateRange={dateRange} />
-      <InvoiceScreenModalGroup ref={ref} dateRange={dateRange} />
-      <DatePickerModal
-        locale="en"
-        mode="range"
-        visible={openDateRange}
-        onDismiss={onDismiss}
-        startDate={moment(dateRange.startDate).toDate()}
-        endDate={moment(dateRange.endDate).toDate()}
-        onConfirm={onConfirm}
-        saveLabel="apply"
+      <SearchFilterHeader
+        isShowSearch={false}
+        openFilters={showAppliedFilterModal}
+        screen={MobileSiftScreen.INVOICES}
+        chipfilterKey={ListFilterKeys.InvoiceStatus}
       />
+      <InvoiceView />
+      <InvoiceScreenModalGroup ref={ref} />
     </SafeAreaView>
   );
 };

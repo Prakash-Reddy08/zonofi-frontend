@@ -50,6 +50,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   const showEmptyState =
     data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
 
+
+  const [isFileError, setIsFileError] = useState<boolean>(false);
+
   const [mediaItems] = useState<MediaItem[]>([
     {
       id: '1',
@@ -358,6 +361,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         sequenceNo: reuploadSequenceNo,
       });
     }
+    if (getPresignedUrlRespnse?.isError) {
+      setIsFileError(true);
+    }
   }, [getPresignedUrlRespnse]);
 
   const emptyStateRender = () => {
@@ -368,13 +374,24 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           alt="No images"
           className="empty-state-illustration"
         />
-        <h2 className="empty-state-title">No product images yet</h2>
+        <h2 className="empty-state-title">No Product Images Yet</h2>
         <p className="empty-state-description">
-          Add images to showcase your product and help customers get a better
-          look.
+          Showcase your product with images to give customers a clearer view.
         </p>
 
         <div className="dropdown-wrapper">
+          {!isFileError &&
+            <p
+              className='primary-font-regular'
+              style={{
+                fontSize: '12px',
+                color: '#000000',
+                marginTop: '0px'
+              }}
+            >
+              Accepted file formats <b>JPEG, PNG</b>
+            </p>
+          }
           <button
             className="add-image-btn"
             onClick={() => {
@@ -398,6 +415,16 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button> */}
             </div>
           )}
+          {isFileError &&
+            <p
+              className='primary-font-regular'
+              style={{
+                color: 'red',
+                fontSize: '12px'
+              }}
+            ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
+
+          }
         </div>
       </div>
     );
@@ -524,11 +551,26 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           style={{
             display: 'flex',
             justifyContent: 'flex-end',
+            alignItems: 'center',
+            flexDirection: 'column',
             width: '100%',
             position: 'relative',
             marginTop: '10px',
+            color: 'red',
           }}
         >
+          {!isFileError &&
+            <p
+              className='primary-font-regular'
+              style={{
+                fontSize: '12px',
+                color: '#000000',
+                marginTop: '0px'
+              }}
+            >
+              Accepted file formats <b>JPEG, PNG</b>
+            </p>
+          }
           <button
             className="add-image-btn"
             onClick={() => {
@@ -557,6 +599,16 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button>
             </div>
           )}
+          {isFileError &&
+            <p
+              className='primary-font-regular'
+              style={{
+                color: 'red',
+                fontSize: '12px'
+              }}
+            ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
+
+          }
         </div>
       </div>
     );

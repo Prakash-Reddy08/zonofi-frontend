@@ -1,0 +1,43 @@
+.cfa-customer-wise-product-report-custom-header {
+  padding: 0px 16px;
+}
+
+.cfa-customer-wise-product-report-table-view {
+  display: flex;
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  z-index: -1;
+}
+.cfa-customer-wise-product-report-table-loading-view {
+  flex: 1;
+  display: flex;
+}
+
+.cfa-customer-wise-product-report-success-msg-heading {
+  font-size: 20px;
+  color: #414854;
+  margin-bottom: 18px;
+}
+
+.cfa-customer-wise-product-report-success-msg-descreption {
+  font-size: 16px;
+  color: #414854;
+}
+
+.cfa-customer-wise-product-report-table-view
+  .fixLastRow
+  .generic-table
+  tbody
+  tr:last-child {
+  position: static !important;
+}
+.cfa-customer-wise-product-report-table-view
+  .fixLastRow
+  .generic-table
+  tbody
+  tr:last-child
+  td
+  div {
+  height: auto;
+}

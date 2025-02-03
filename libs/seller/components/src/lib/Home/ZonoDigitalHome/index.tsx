@@ -2,11 +2,8 @@ import {
   ConfigModule,
   PrincipalInvite,
   dispatch,
-  getLinkedWorkspaces,
   getSelectedPrincipalAccount,
-  getUserData,
   getWorkspace,
-  getWorkspaceId,
   updateSelectedPrincipal,
   useAppSelector,
   useGetCumulativeOrdersMutation,
@@ -49,7 +46,6 @@ export const ZonoDigitalHome: React.FC = () => {
   const workspaceId = workspace.id;
   const linkedWorkspaces = workspace.principal;
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
-  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
   const [orderTimeRange, setOrderTimeRange] = useState(defaultDateRange);
   const [returnTimeRange, setReturnTimeRange] = useState(defaultDateRange);
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
@@ -95,7 +91,7 @@ export const ZonoDigitalHome: React.FC = () => {
     const formattedEndDate = moment(orderTimeRange.endDate).format(
       'YYYY-MM-DD'
     );
-    if (linkedWorkspaces.length > 0)
+    if (linkedWorkspaces?.length > 0)
       fetchCumulativeOrders({
         principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
         sellerWorkspaceId:
@@ -117,7 +113,7 @@ export const ZonoDigitalHome: React.FC = () => {
     const formattedEndDate = moment(returnTimeRange.endDate).format(
       'YYYY-MM-DD'
     );
-    if (linkedWorkspaces.length > 0)
+    if (linkedWorkspaces?.length > 0)
       fetCumulativeReturns({
         principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
         params: {

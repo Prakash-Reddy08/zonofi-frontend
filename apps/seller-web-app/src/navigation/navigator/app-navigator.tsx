@@ -13,16 +13,7 @@ import {
   SuperAdminWebApp,
   CommerceWebApp,
   CommsWebApp,
-  AppsSubscriptionLayout,
-  CreateHierarchyLayout,
-  HierarchyListLayout,
-  HierarchyGroupLayout,
-  CreateGroupsLayout,
-  HierarchySegmentationLayout,
-  UploadedBulkFileView,
-  ERPDataSyncPreview,
   SalesMemberDetailsFromReportScreen,
-  ERPColumnMapping,
 } from '../../screens';
 import {
   dispatch,
@@ -30,14 +21,14 @@ import {
   getIsLoggedInOnBehalf,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
-  getUserData,
   getUserPermissions,
-  getWorkspaceId,
   updateInviteChannelData,
   updateSelectedPrincipal,
   useAppSelector,
   useGetLoggedInUserType,
   LoggedInUserType,
+  getUserId,
+  getUserChannelGroups,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -47,7 +38,6 @@ import {
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
-// import { useGlobalKeyboardEvents } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
@@ -56,9 +46,9 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import { usePubNub } from 'pubnub-react';
 import { usePubnubListener } from '@zonofi/chats-common';
-import { useGetUnreadMessageCount } from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';
 import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
+import { useHandleLastVisitTime } from '@zonofi/chats-web';
 
 const AppNavigator: React.FC = () => {
   const pubnub = usePubNub();
@@ -66,23 +56,20 @@ const AppNavigator: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
-  // const globalKeydownHandler = useGlobalKeyboardEvents(navigate);
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
-  useUpdateNavigateMethodsInStore();
+  const channelGroups = useAppSelector(getUserChannelGroups);
 
+  useUpdateNavigateMethodsInStore();
   useEffect(() => {
     if (userId) pubnub.setUUID(userId);
   }, [userId]);
 
   usePubnubListener();
-  useGetUnreadMessageCount(
-    selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
-  );
+  useHandleLastVisitTime();
 
   useApplySiftFromReduxStore(location, navigate);
 
@@ -157,36 +144,23 @@ const AppNavigator: React.FC = () => {
     determineShouldSettingsHeaderBeRendered(location);
 
   if (location.pathname === '/') {
-    navigate(ALL_ROUTES.HOME_PAGE.path);
+    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
   }
 
   if (isLoggedInOnBehalf) {
-    navigate(ALL_ROUTES.HOME_PAGE.path);
+    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
   }
-
-  // useEffect(() => {
-  //   document.addEventListener('keydown', globalKeydownHandler);
-  //   return () => {
-  //     document.removeEventListener('keydown', globalKeydownHandler);
-  //   };
-  // }, []);
-
-  // useEffect(() => {
-  //   dispatch(updateUnreadMessageCount(unreadMessages));
-  // }, [unreadMessages]);
 
   useEffect(() => {
     if (pubnub && userId) {
       try {
         pubnub.setUUID(userId);
 
-        const channelGroup = `${userId}_CGD`;
         const inboundChannel = `${userId}_inbound_v1`;
 
         pubnub.subscribe({
           channels: [`${userId}_zonofi_alerts`, inboundChannel],
-          channelGroups: [channelGroup],
-          withPresence: true,
+          channelGroups: channelGroups,
         });
       } catch (e) {
         console.error(e);
@@ -320,11 +294,7 @@ const AppNavigator: React.FC = () => {
 
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =
-    loggedInUserType === 'cfa' || loggedInUserType === 'sales'
-      ? Object.values(CFA_COMMERCE_APP_ROUTES).map((item) => ({
-          path: item,
-        }))
-      : loggedInUserType === 'principal'
+    loggedInUserType !== 'distributor'
       ? Object.values({
           ...PRINCIPAL_COMMERCE_APP_ROUTES,
           ...CFA_COMMERCE_APP_ROUTES,

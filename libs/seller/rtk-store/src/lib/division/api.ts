@@ -9,9 +9,18 @@ import {
   HeadDivision,
   CreateHeadDivision,
 } from './model';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import {
+  ListFilterKeys,
+  ListInputItemOptions,
+  Mappings,
+  MobileSiftScreen,
+  addListInputItems,
+  createListFiltersData,
+  updateMobileFiltersByScreen,
+} from '../filter';
 import { getQueryParams } from '../helpers';
 import { updateDivisionData } from './slice';
+import { isWeb } from '@zonofi/common';
 
 export const divisionApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -27,6 +36,7 @@ export const divisionApi = Api.injectEndpoints({
         sortBy?: string;
         headDivisionCode?: string;
         isNoCache?: boolean;
+        includeHeadDivision?: boolean;
       }
     >({
       query(arg) {
@@ -34,6 +44,7 @@ export const divisionApi = Api.injectEndpoints({
         const queryParams = getQueryParams({
           ...params,
           sellerWorkspaceId: workspaceId,
+          includeHeadDivision: true,
         });
         return {
           url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,
@@ -69,6 +80,7 @@ export const divisionApi = Api.injectEndpoints({
         sortDirection?: string;
         sortBy?: string;
         eitherOr?: boolean;
+        includeHeadDivision?: boolean;
       }
     >({
       query(arg) {
@@ -76,6 +88,7 @@ export const divisionApi = Api.injectEndpoints({
         const queryParams = getQueryParams({
           ...params,
           sellerWorkspaceId: workspaceId,
+          includeHeadDivision: true,
         });
         return {
           url: `hub/orgs/api/division?workspaceId=${workspaceId}&${queryParams}`,
@@ -86,20 +99,40 @@ export const divisionApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (request?.dispatchFilter) {
-            const inputItems = response?.data?.divisions?.map((x) => {
-              return {
-                id: x.id,
-                value: x.name,
-                selected: false,
-                eitherOr: request.eitherOr ? request.eitherOr : false,
-              };
-            });
-            dispatch(
-              addListInputItems({
-                inputItems: inputItems,
-                key: ListInputItemOptions.divisions,
-              })
-            );
+            if (isWeb()) {
+              const inputItems = response?.data?.divisions?.map((x) => {
+                return {
+                  id: x.id,
+                  value: x.name,
+                  selected: false,
+                  eitherOr: request.eitherOr ? request.eitherOr : false,
+                };
+              });
+              dispatch(
+                addListInputItems({
+                  inputItems: inputItems,
+                  key: ListInputItemOptions.divisions,
+                })
+              );
+            } else {
+              const mapping: Mappings<DivisionResponse>[] = [
+                {
+                  dataKey: 'divisions',
+                  idKey: 'id',
+                  valueKey: 'name',
+                  filterKey: ListFilterKeys.Divisions,
+                },
+              ];
+              const listFilter =
+                createListFiltersData(response?.data, mapping) || {};
+              dispatch(
+                updateMobileFiltersByScreen({
+                  screen: MobileSiftScreen.CUSTOMERS,
+                  loading: false,
+                  filter: { listFilter },
+                })
+              );
+            }
           }
         });
       },

@@ -1,16 +1,16 @@
 import { FlashList } from '@shopify/flash-list/src';
 import {
-  FilterInputs,
-  ListInputItemOptions,
+  MobileSiftScreen,
   OrderData,
   getIsDistributorFlow,
-  getSelectedFilterIds,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
   useAppSelector,
   useListOrdersMutation,
   useOrdersFiltersMutation,
+  getMobileAppliedFilterByScreen,
+  ListFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import moment from 'moment';
@@ -19,22 +19,21 @@ import { RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
 import { LatestOrderCard } from '../bottom-navigation-stack';
 import { EmptyStateView, ListShimmerLoader } from '../common';
-import { Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { DateRangeInString } from '../types';
+import { getSelectedFilterIds } from '../smart-filter';
 interface TaggedOrderViewProps {
   navigate: (orderId: string, customerId?: string) => void;
   dateRange: DateRangeInString;
   selectedIds?: string[];
-  appliedFilters: FilterInputs;
 }
 
 export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
   navigate,
   dateRange,
   selectedIds = [],
-  appliedFilters,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
   const onRefresh = React.useCallback(() => {
@@ -43,6 +42,9 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
       setRefreshing(false);
     }, 2000);
   }, []);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
+  );
 
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const [fetchOrderFilters] = useOrdersFiltersMutation();
@@ -50,7 +52,10 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-  const sortField = appliedFilters?.sortField;
+  const sortField = appliedFilters?.sortFilter || {
+    field: 'orderDate',
+    direction: 'desc',
+  };
   const pageSize = 20;
 
   const [ordersData, setOrdersData] = useState<OrderData[]>();
@@ -101,29 +106,22 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
     }
   }, [appliedFilters]);
 
-  const divisionIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.divisions
-  );
-  const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
-  const status = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.orderStatus
-  );
+  const divisionIds =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Divisions) || [];
+  const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
+  const status =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
 
-  const customerIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.customers
-  );
+  const customerIds =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
   const importSource = getSelectedFilterIds(
     appliedFilters,
-    ListInputItemOptions.importSource
+    ListFilterKeys.ImportSource
   )[0];
-
-  const tagIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.Ztag
-  ).map(Number);
+  const tagIds =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
+      Number
+    ) || [];
 
   React.useEffect(() => {
     fetchOrderFilters({
@@ -192,9 +190,6 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
           orderItem={item}
           onPress={navigate}
           isLatest={false}
-          onDownloadPress={() => {}}
-          containerStyles={[globalStyles.pV12, globalStyles.mV4]}
-          isShowCustomerName={false}
           selectedIds={selectedIds}
           isSelectable={true}
         />
@@ -204,7 +199,12 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
   );
 
   return pageNo === 1 && config?.loading ? (
-    <ListShimmerLoader paddingTop={10} />
+    <ListShimmerLoader
+      paddingTop={10}
+      height={ACTUAL_HEIGHT * 0.19}
+      width={ACTUAL_WIDTH * 0.94}
+      shimmerStyle={[globalStyles.mV6]}
+    />
   ) : (
     <FlashList
       data={ordersData}

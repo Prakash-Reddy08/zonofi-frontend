@@ -1,85 +1,71 @@
+import React from 'react';
 import { View } from 'react-native';
 import { globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, SortField, SortFilter } from '../constants';
+import { ACTUAL_HEIGHT } from '../constants';
 import {
-  BooleanInputItemOptions,
-  ListInputItemOptions,
-  StringInputItemOptions,
+  getMobileFilterByScreen,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
-import { FilterSelectionSideView } from './filter-selection-side-view';
+import { FilterSideView } from './filter-side-view';
 import { FilterView } from './filter-view';
-import React from 'react';
-import PagerView from 'react-native-pager-view';
 import { ApplyFilterButton } from './apply-filter-button';
-import { FilterContainerHeader } from './filter-container-header';
-import { BooleanFilterView } from './boolean-filter-view';
+import { FilterHeader } from './filter-header';
+import { BooleanFilter } from './boolean-filter';
+import { FilterSelectionOptionProps } from './interface';
+import { isEmpty } from 'lodash';
+import { FilterSelectionItemOptions } from '../types';
 
-interface FilterContainerProps {
+interface FilterContainerProps extends FilterSelectionOptionProps {
   handleCloseModalPress: () => void;
-  hideSort: boolean;
-  listInputItemOptions: ListInputItemOptions[];
-  searchListInputItemOptions: ListInputItemOptions[];
-  stringInputItemOptions: StringInputItemOptions[];
-  booleanInputItemOptions: BooleanInputItemOptions[];
-  sortFilters: SortFilter[];
-  initialSortField?: SortField;
-  onSearch?: (searchKey: string) => void;
 }
+
 export const FilterContainer: React.FC<FilterContainerProps> = ({
+  screen,
+  item,
   handleCloseModalPress,
-  hideSort,
-  listInputItemOptions,
-  searchListInputItemOptions,
-  stringInputItemOptions,
-  booleanInputItemOptions,
-  sortFilters,
-  initialSortField,
-  onSearch,
+  hideFilters,
 }) => {
-  const pagerView = React.useRef<PagerView>();
+  const { filters } = useAppSelector(getMobileFilterByScreen(screen)) || {};
+  const booleanFilterFields = filters?.booleanFilter;
+
   const [currentPageIndex, setCurrentPageIndex] = React.useState(0);
   const onUpdateCurrentPageIndex = (index: number) => {
     setCurrentPageIndex(index);
   };
 
+  const updateInitialPageIndex = (filters: FilterSelectionItemOptions[]) => {
+    const index = filters.findIndex((filter) => filter === item);
+    setCurrentPageIndex(index === -1 ? 0 : index);
+  };
+
   return (
     <View style={[globalStyles.flexColumn, globalStyles.flex1]}>
-      <FilterContainerHeader
+      <FilterHeader
+        screen={screen}
         handleCloseModalPress={handleCloseModalPress}
-        hideSort={hideSort}
-        initialSortField={initialSortField}
       />
       <Divider style={[globalStyles.divider]} />
-      {booleanInputItemOptions?.length > 0 && (
-        <BooleanFilterView booleanInputItemOptions={booleanInputItemOptions} />
-      )}
+      {!isEmpty(booleanFilterFields) && <BooleanFilter screen={screen} />}
       <View style={[globalStyles.flexRow, globalStyles.flex1]}>
-        <FilterSelectionSideView
-          listInputItemOptions={listInputItemOptions}
-          searchListInputItemOptions={searchListInputItemOptions}
-          stringInputItemOptions={stringInputItemOptions}
-          hideSort={hideSort}
-          onPressOption={(index) => {
-            onUpdateCurrentPageIndex(index);
-            pagerView?.current?.setPage(index);
-          }}
+        <FilterSideView
+          screen={screen}
+          updateInitialPageIndex={updateInitialPageIndex}
+          onPressOption={onUpdateCurrentPageIndex}
+          selectedFilter={currentPageIndex}
+          hideFilters={hideFilters}
         />
         <Divider style={[{ height: ACTUAL_HEIGHT * 0.63, width: 1 }]} />
         <FilterView
-          ref={pagerView}
-          listInputItemOptions={listInputItemOptions}
-          searchListInputItemOptions={searchListInputItemOptions}
-          stringInputItemOptions={stringInputItemOptions}
-          sortFilters={sortFilters}
-          onSearch={onSearch}
+          screen={screen}
           currentPageIndex={currentPageIndex}
+          hideFilters={hideFilters}
         />
       </View>
       <ApplyFilterButton
+        screen={screen}
         handleCloseModalPress={handleCloseModalPress}
-        initialSortField={initialSortField}
-        hideSort={hideSort}
+        hideFilters={hideFilters}
       />
     </View>
   );

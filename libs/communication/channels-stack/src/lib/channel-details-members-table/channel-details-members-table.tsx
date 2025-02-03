@@ -6,8 +6,8 @@ import {
 } from '@zonofi/shared';
 import { Toast } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useContext, useEffect, useMemo, useState } from 'react';
-import AssignTeamMember from '../assign-tem-member-role/assign-team-member-role';
+import React, { useContext, useEffect, useState } from 'react';
+import { AssignTeamMember } from '../assign-tem-member-role/assign-team-member-role';
 import {
   ColumnConfig,
   ColumnKey,

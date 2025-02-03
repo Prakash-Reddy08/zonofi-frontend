@@ -13,6 +13,10 @@ import {
   actionToastContent,
   updateActionToastData,
   MultiToastType,
+  CampaignTemplate,
+  WhatsappTemplateData,
+  CampaignMessage,
+  CampaignCustomer,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -20,8 +24,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
+import dayjs from 'dayjs';
+import moment from 'moment';
 
-const steps = ['Details', 'Products', 'Customers'];
+const steps = ['Details', 'Products', 'Customers', 'Preview'];
 interface CreareCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
@@ -29,6 +35,7 @@ interface CreareCampaignProps {
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface fileData {
@@ -39,11 +46,15 @@ export interface fileData {
 
 const campaignInitialState: CampaignDataProps = {
   customersIds: [],
+  selectedCampaignId: '',
+  draftCustomerIds: [],
   productsIds: [],
   assignedCustomerIds: [],
   assignedProductIds: [],
+  assignedParsedCustomerIds: [],
   campaignName: '',
   campaignDescription: '',
+  templateDescription: '',
   campaignType: 'ORDER',
   productView: 'LIST',
   uri: '',
@@ -51,6 +62,17 @@ const campaignInitialState: CampaignDataProps = {
   uploadFile: undefined,
   fileError: false,
   publishNow: false,
+  whatsAddEnabled: false,
+  scheduleEnable: false,
+  messages: [],
+  AddId: '',
+  postId: '',
+  startDate: '',
+  endDate: '',
+  startTime: '',
+  endTime: '',
+  productList: [],
+  dateError: '',
 };
 
 export const useCreateCampaign = (props: CreareCampaignProps) => {
@@ -61,9 +83,10 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
     setIsDetailsUpdated,
+    setIsScheduled,
   } = props;
   const workspace = useAppSelector(getWorkspace);
-  const [currentStep, setCurrentStep] = useState<string>();
+  const [currentStep, setCurrentStep] = useState<string>(steps[0]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
@@ -76,6 +99,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [error, setError] = useState('');
   const [base64Uri, setBase64Uri] = useState<string>('');
+  const [openCustomerUploadDrawer, setOpenCustomerUploadDrawer] =
+    useState(false);
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -87,10 +112,18 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
   const navigate = useNavigate();
+  const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
+  const [openCustomersDrawer, setOpenCustomersDrawer] =
+    useState<boolean>(false);
+  const [params] = useSearchParams();
+  const campaignId = params?.get('id') || '';
+  const [parsedCustomerData, setParsedCustomerData] = useState<
+    CampaignCustomer[]
+  >([]);
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
-      id: params?.get('id') || '',
+      id: campaignId || campaignData?.selectedCampaignId || '',
       workspaceId: workspace.id,
       pageNo: 1,
       pageSize: 2000,
@@ -100,19 +133,34 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
   const getProductList = () => {
     fetchCampaignProduct({
-      campaignId: params?.get('id') || '',
+      campaignId: campaignId || campaignData?.selectedCampaignId || '',
       workspaceId: workspace.id,
       sellerWorkspaceId: workspace.id,
     });
+  };
+
+
+  const cancelUpload = () => {
+    setUploadedFileDetails(undefined);
+    setFileUploaded(false);
+    setFileData({
+      uri: '',
+      type: '',
+      data: '',
+    });
+    setParsedCustomerData([]);
   };
 
   const onCloseActionDrawer = () => {
     if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
       setCurrentStep('Details');
     }
+    setParsedCustomerData([]);
+    setOpenCustomerUploadDrawer(false);
     onClose && onClose();
+    cancelUpload()
+    setCampaignData(campaignInitialState)
   };
-  const [params] = useSearchParams();
 
   const onChange = (key: string, val: any) => {
     setCampaignData((prevState) => {
@@ -124,7 +172,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   };
 
   const getCampaignDetails = () => {
-    const campaignId = params?.get('id') || '';
     getCampaign({
       workspaceId: workspace.id,
       campaignId,
@@ -132,15 +179,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     });
   };
 
-  const cancelUpload = () => {
-    setUploadedFileDetails(undefined);
-    setFileUploaded(false);
-    setFileData({
-      uri: '',
-      type: '',
-      data: '',
-    });
-  };
+
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -196,23 +235,187 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       getCampaignDetailsResponse?.isSuccess
     ) {
       const data_ = getCampaignDetailsResponse?.data?.data;
+
       if (data_?.source && !_.isEmpty(data_?.source)) {
         setFileUploaded(true);
       }
+      const campaign = JSON.parse(data_?.template) as WhatsappTemplateData;
+      const campaignBody = campaign?.components?.find(
+        (x) => x?.type === 'BODY'
+      );
+
+      const carouselBody = campaign?.components?.find(
+        (x) => x?.type === 'CAROUSEL'
+      );
+
+      const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
+      const campaignDescription =
+        campaignBody?.text.replace(
+          /\*?\{\{(\d)\}\}\*?/g,
+          (_, index) => bodyTextValues[index - 1]
+        ) ?? '';
+
+      const productList =
+        carouselBody?.cards?.map((x) => {
+          const imgUrl =
+            x?.components?.find((y) => y?.type === 'HEADER')?.example
+              ?.header_handle?.[0] ?? '';
+          const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
+          const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
+          const productDescription =
+            x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
+
+          return {
+            imgUrl,
+            productDescription: productDescription,
+            messages: bodyTextValues?.map((x, index) => ({
+              id: `message${index}`,
+              value: x,
+            })),
+          };
+        }) ?? [];
+
+      const messages = campaignBody?.example?.body_text?.[0]
+        ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
+            id: Object.values(CampaignMessage)?.includes(
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+            )
+              ? value
+              : CampaignMessage.CUSTOM_MESSAGE,
+            value: value?.replace('{{', '')?.replace('}}', ''),
+            msgId: `message${index + 1}`,
+            isActive: false,
+          }))
+        : [];
+
+      let dateError = '';
+      const start = !_.isEmpty(data_?.startDate)
+        ? dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss')
+        : '';
+      const end = !_.isEmpty(data_.endDate)
+        ? dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss')
+        : '';
+      const now = dayjs(); // Current date and time
+      if (
+        (typeof start !== 'string' && start.isBefore(now)) ||
+        (typeof end !== 'string' && end.isBefore(now))
+      ) {
+        dateError =
+          'Both Start Date and End Date must be future than the current date and time';
+      } else if (
+        typeof start !== 'string' &&
+        typeof end !== 'string' &&
+        start.isAfter(end)
+      ) {
+        dateError = 'Start Date cannot be later than End Date';
+      }
+
       setCampaignData({
         campaignName: data_?.campaignName ?? '',
-        campaignDescription: data_?.description ?? '',
+        campaignDescription: campaignDescription ?? '',
+        messages,
         campaignType: data_.type,
         productView: data_.productView,
+        templateDescription: campaignBody?.text ?? '',
         productsIds: [],
         customersIds: [],
         imageUri: data_?.source,
         status: data_?.status,
         fileError: false,
         publishNow: false,
+        AddId: data_?.adId,
+        postId: data_?.postId,
+        whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
+        scheduleEnable:
+          !_.isEmpty(data_.startDate) && !_.isEmpty(data_.endDate),
+        productList,
+        ...(!_.isEmpty(data_.startDate)
+          ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+          : { startDate: '' }),
+        ...(!_.isEmpty(data_.endDate)
+          ? { endDate: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
+          : { endDate: '' }),
+        ...(!_.isEmpty(data_.startDate)
+          ? { startTime: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }
+          : { startTime: '' }),
+        ...(!_.isEmpty(data_.endDate)
+          ? { endTime: dayjs(data_.endDate, 'DD-MM-YYYY HH:mm:ss') }
+          : { endTime: '' }),
+        template: campaign,
+        dateError,
       });
     }
   }, [getCampaignDetailsResponse]);
+
+  useEffect(() => {
+    let dateError = '';
+    const start = !_.isEmpty(campaignData?.startDate)
+      ? dayjs(
+          `${campaignData?.startDate?.format('YYYY-MM-DD')} ${
+            !_.isEmpty(campaignData?.startTime)
+              ? campaignData?.startTime?.format('HH:mm:ss')
+              : '00:00:00'
+          }`,
+          'YYYY-MM-DD HH:mm:ss'
+        )
+      : '';
+    const end = !_.isEmpty(campaignData?.endDate)
+      ? dayjs(
+          `${campaignData?.endDate?.format('YYYY-MM-DD')} ${
+            !_.isEmpty(campaignData?.endTime)
+              ? campaignData?.endTime?.format('HH:mm:ss')
+              : '00:00:00'
+          }`,
+          'YYYY-MM-DD HH:mm:ss'
+        )
+      : '';
+
+    const now = dayjs(); // Current date and time
+    if (
+      (typeof start !== 'string' && start.isBefore(now)) ||
+      (typeof end !== 'string' && end.isBefore(now))
+    ) {
+      dateError =
+        'Note: Both Start Date and End Date must be earlier than the current date and time';
+    } else if (
+      typeof start !== 'string' &&
+      typeof end !== 'string' &&
+      start.isAfter(end)
+    ) {
+      dateError = 'Note: Start Date cannot be later than End Date';
+    }
+
+    onChange('dateError', dateError);
+  }, [
+    campaignData?.startDate,
+    campaignData?.startTime,
+    campaignData?.endDate,
+    campaignData?.endTime,
+  ]);
+
+  useEffect(() => {
+    if (selectedTemplate) {
+      setCampaignData({
+        ...campaignData,
+        campaignName: selectedTemplate?.campaignName ?? '',
+        campaignDescription: selectedTemplate?.campaignDescription ?? '',
+        productView: selectedTemplate?.productView ?? '',
+        template: selectedTemplate?.template,
+        messages: selectedTemplate?.messages,
+        productList: selectedTemplate?.productList,
+        templateDescription: selectedTemplate?.templateDescription,
+        postId: '',
+        AddId: '',
+        whatsAddEnabled: false,
+        scheduleEnable: false,
+        startDate: '',
+        endDate: '',
+        startTime: '',
+        endTime: '',
+        selectedCampaignId: '',
+      });
+    }
+  }, [selectedTemplate]);
 
   useEffect(() => {
     if (
@@ -223,7 +426,15 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         campaignCustomersResponse?.data?.data?.customers?.map(
           (x) => x?.inviteId
         );
-      setCampaignData({ ...campaignData, assignedCustomerIds });
+      const assignedParsedCustomerIds =
+        campaignCustomersResponse?.data?.data?.customers?.map(
+          (x) => x?.inviteId
+        );
+      setCampaignData({
+        ...campaignData,
+        assignedCustomerIds,
+        assignedParsedCustomerIds,
+      });
     }
   }, [campaignCustomersResponse]);
 
@@ -240,55 +451,127 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     return new File([blob], filename, { type: 'image/png' });
   };
 
+  const urlToBase64 = async (fileUrl: string) => {
+    try {
+      const response = await fetch(fileUrl);
+      const blob = await response.blob();
+
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = (error: any) =>
+          reject(`Error converting to Base64: ${error}`);
+        reader.readAsDataURL(blob);
+      });
+    } catch (error) {
+      console.error('Error fetching file:', error);
+      return null;
+    }
+  };
+
   const onClickPublish = async (publishedNow: boolean) => {
     const formData = new FormData();
 
+    const campaignBody = campaignData?.template?.components?.find(
+      (x) => x?.type === 'BODY'
+    );
+    const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
+    const campaignDescription =
+      bodyTextValues?.find(
+        (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
+      ) ?? '--';
+
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
-      actionType === CampaignActionType.CREATE_CAMPAIGN
+      currentStep === 'Details'
     ) {
+      const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
+
       formData.append('name', campaignData?.campaignName);
-      formData.append('description', campaignData?.campaignDescription);
       formData.append('type', campaignData?.campaignType);
+      formData.append('template', JSON.stringify(campaignData?.template));
       formData.append('imagePreview', campaignData?.productView);
+      if (campaignData?.whatsAddEnabled) {
+        formData.append('adId', campaignData?.AddId || '');
+        formData.append('postId', campaignData?.postId || '');
+      }
+      if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
+        const file = base64ToFile(
+          fileData?.uri,
+          uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+        );
+        formData.append('files', file);
+      }
+    }
+
+    if (
+      currentStep === 'Preview' ||
+      actionType === CampaignActionType.CAMPAIGN_EDIT
+    ) {
+      if (campaignData?.scheduleEnable) {
+        if (!_.isEmpty(campaignData?.startDate)) {
+          formData.append(
+            'startDate',
+            `${campaignData?.startDate?.format('YYYY-MM-DD')} ${
+              !_.isEmpty(campaignData?.startTime)
+                ? campaignData?.startTime?.format('HH:mm:ss')
+                : '00:00:00'
+            }` || ''
+          );
+        }
+
+        if (!_.isEmpty(campaignData?.endDate)) {
+          formData.append(
+            'endDate',
+            `${campaignData?.endDate?.format('YYYY-MM-DD')} ${
+              !_.isEmpty(campaignData?.endTime)
+                ? campaignData?.endTime?.format('HH:mm:ss')
+                : '00:00:00'
+            }` || ''
+          );
+        }
+      }
+    }
+
+    if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+      // Filter out already assigned customer IDs
+      const newCustomerIds = campaignData.customersIds?.filter(
+        (id) => !campaignData.assignedCustomerIds?.includes(id)
+      );
+      if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
+        newCustomerIds.forEach((id) => {
+          formData.append('customerIds[]', id);
+        });
+      }
+    }
+
+    if (
+      actionType === CampaignActionType.PRODUCT_EDIT ||
+      currentStep === 'Products'
+    ) {
+      // Filter out already assigned product IDs
+      const newProductIds = campaignData.productsIds?.filter(
+        (id) => !campaignData.assignedProductIds?.includes(id)
+      );
+      if (newProductIds && !_.isEmpty(newProductIds)) {
+        newProductIds.forEach((id) => {
+          formData.append('productVariants[]', id);
+        });
+      }
+    }
+
+    if (
+      actionType === CampaignActionType.CAMPAIGN_EDIT ||
+      !_.isEmpty(campaignData?.selectedCampaignId)
+    ) {
+      formData.append(
+        'id',
+        campaignId || campaignData?.selectedCampaignId || ''
+      );
     }
 
     //@ts-ignore
     formData.append('sendNow', publishedNow);
-
-    // Filter out already assigned customer IDs
-    const newCustomerIds = campaignData.customersIds?.filter(
-      (id) => !campaignData.assignedCustomerIds?.includes(id)
-    );
-
-    if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
-      newCustomerIds.forEach((id) => {
-        formData.append('customerIds[]', id);
-      });
-    }
-
-    // Filter out already assigned product IDs
-    const newProductIds = campaignData.productsIds?.filter(
-      (id) => !campaignData.assignedProductIds?.includes(id)
-    );
-
-    if (newProductIds && !_.isEmpty(newProductIds)) {
-      newProductIds.forEach((id) => {
-        formData.append('productVariants[]', id);
-      });
-    }
-
-    if (!(actionType === CampaignActionType.CREATE_CAMPAIGN)) {
-      formData.append('id', params?.get('id') || '');
-    }
-
-    if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
-      const file = base64ToFile(
-        fileData?.uri ?? '',
-        uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
-      );
-      formData.append('files', file);
-    }
 
     await createCampaign({
       workspaceId: workspace.id,
@@ -311,12 +594,19 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
         setIsDetailsUpdated && setIsDetailsUpdated(false);
       }
-      if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+      if (createCampaignResponse?.data?.id) {
+        onChange('selectedCampaignId', createCampaignResponse?.data?.id);
+      }
+      if (actionType === CampaignActionType.PREVIEW) {
         setSuccessModal(true);
+        cancelUpload()
+        setCampaignData(campaignInitialState)
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
         setRecentAddedProductIds && setRecentAddedProductIds([]);
+        setIsScheduled &&
+          setIsScheduled(createCampaignResponse?.data?.isScheduled ?? false);
         setIsDetailsUpdated && setIsDetailsUpdated(true);
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
@@ -414,5 +704,13 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     openFileSelector,
     cancelUpload,
     base64Uri,
+    setSelectedTemplate,
+    selectedTemplate,
+    openCustomerUploadDrawer,
+    setOpenCustomerUploadDrawer,
+    openCustomersDrawer,
+    setOpenCustomersDrawer,
+    parsedCustomerData,
+    setParsedCustomerData,
   };
 };

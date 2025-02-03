@@ -5,7 +5,7 @@ import {
   useLazyGetAllLocationsQuery,
   useUpdateTeamMemberInviteMutation,
   TeamMember,
-  getUserData,
+  getUserId,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
 import { SelectDropDown, getTag } from '../MyAccount/selectDropDown';
@@ -43,7 +43,7 @@ export const CFA: React.FC<CFAProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
 
   const saveChanges = () => {
     updateTeamMember({

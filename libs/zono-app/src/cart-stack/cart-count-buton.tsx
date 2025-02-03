@@ -1,8 +1,13 @@
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../assets';
-import { getCartSummary, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCartSummary,
+  TrackEventType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
 import { MessageCounter } from '../threads-stack';
+import { TouchableEvent } from '../common';
 
 interface Props {
   onCartPress: () => void;
@@ -11,7 +16,8 @@ interface Props {
 export const CartCountButton: React.FC<Props> = ({ onCartPress }) => {
   const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
   return (
-    <TouchableOpacity
+    <TouchableEvent
+      eventType={TrackEventType.CLICKS_ON_CART}
       onPress={() => {
         onCartPress();
       }}
@@ -30,7 +36,7 @@ export const CartCountButton: React.FC<Props> = ({ onCartPress }) => {
           />
         </View>
       )}
-    </TouchableOpacity>
+    </TouchableEvent>
   );
 };
 
