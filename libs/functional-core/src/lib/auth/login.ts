@@ -79,13 +79,17 @@ export const useLogin = ({ isInternetConnected }: LoginHookProps) => {
         disabled: true,
       }));
     } else if (response.isSuccess && response.data) {
-      const { mfaStatus, email, mobile } = response.data;
+      const { mfaStatus, email, mobile, channel } = response.data;
       if (!mfaStatus) {
         if (!isEmpty(mobile)) {
           setError(handleOtpResponse(mobile, onNavigate));
         } else if (!isEmpty(email)) {
           setError(handleOtpResponse(email, onNavigate));
         }
+      } else {
+        const { isEmailAvailable, isPhoneAvailable } = channel || {};
+        if (isEmailAvailable) setError(handleOtpResponse(email, onNavigate));
+        if (isPhoneAvailable) setError(handleOtpResponse(mobile, onNavigate));
       }
     } else if (response.isError && response.error) {
       setError((prev) => ({
