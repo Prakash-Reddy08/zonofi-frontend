@@ -53,6 +53,7 @@ import {
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import {
+  downloadOrder,
   OrderDetailsHeader,
   PODetailsSearchCard,
   PoOrderDetailsList,
@@ -1186,6 +1187,17 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, [updateCoNumberResponse]);
 
   const accessToken = useAppSelector(getToken);
+  const onDownloadOrder = (type: string, downloadtype: string) => {
+    downloadOrder({
+      workspaceId: workspaceId,
+      orderId: response?.data?.lines[0]?.orderId.toString(),
+      fileName: response?.data?.refOrderNumber,
+      customerId: response?.data?.customerId,
+
+      type: type,
+      downloadtype: downloadtype,
+    });
+  };
 
   useEffect(() => {
     let ctrl = new AbortController();
@@ -1344,7 +1356,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
             invoiceNumber: curInvoice.invoiceNumber,
           })
         )}
-        onDownload={onDownload}
+        onDownload={(type: string, downloadtype: string) => {
+          onDownloadOrder && onDownloadOrder(type, downloadtype);
+        }}
         onSubmit={onSubmitOrder}
         showReOrderIcon={false}
         showOrderLogs={false}

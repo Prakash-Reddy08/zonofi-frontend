@@ -148,7 +148,6 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
             className="input comms-font-size-regular"
             style={{
               alignItems: !isMultiline ? 'center' : 'flex-start',
-              position: 'relative',
             }}
           >
             <textarea
@@ -174,10 +173,11 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
            
               <span
                 style={{
-                  position: 'absolute',
-                  right: '55px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
+                  display: 'flex',
+                  // position: 'absolute',
+                  // right: '55px',
+                  // top: '50%',
+                  // transform: 'translateY(-50%)',
                   color: theme.text.secondary,
                   cursor: 'pointer',
                 }}

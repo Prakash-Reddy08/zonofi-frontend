@@ -53,7 +53,6 @@ export const ContactsToCustomerScreen: React.FC<
     };
   }, []);
 
-
   const onContinuePress = async () => {
     const permissionStatus = await request(PERMISSIONS.ANDROID.READ_CONTACTS);
     if (permissionStatus === RESULTS.GRANTED) {
@@ -81,6 +80,7 @@ export const ContactsToCustomerScreen: React.FC<
                   customerCode: `${upperCase(
                     workspace?.spaceName?.slice(0, 3)
                   )}${formattedNumber?.slice(0, 4)}`,
+                  isActive: true,
                 },
               };
             }

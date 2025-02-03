@@ -263,6 +263,8 @@ export const useGetChatActions = (
           'campaign',
           'priceList',
           'sendDispatch',
+          'sendOrdeReceipt',
+          'sendPaymentReceipt',
         ].includes(k)
       )
       .map(([, v]) => v);
@@ -272,7 +274,14 @@ export const useGetChatActions = (
   } else if (isIssue) {
     const reqIssueAction = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>
-        ['invoice', 'ledger', 'paymentRequest', 'sendDispatch'].includes(k)
+        [
+          'invoice',
+          'ledger',
+          'paymentRequest',
+          'sendDispatch',
+          'sendOrdeReceipt',
+          'sendPaymentReceipt',
+        ].includes(k)
       )
       .map(([, v]) => v);
     return isWeb()

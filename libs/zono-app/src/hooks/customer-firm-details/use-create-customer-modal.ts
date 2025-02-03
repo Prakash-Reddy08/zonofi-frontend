@@ -140,6 +140,7 @@ export const useCreateCustomerModal = ({
   useEffect(() => {
     divisionsAPI({
       workspaceId,
+      isNoCache: true,
     });
   }, []);
 
@@ -149,6 +150,7 @@ export const useCreateCustomerModal = ({
         dispatch(updateSelectedCfaDivisionDetails([]));
         dispatch(updateAllSelectedItem({}));
         dispatch(clearShowDivisionIds());
+        setModalType(MODAL_TYPES.ADD_CUSTOMER);
       };
     }, [])
   );
@@ -159,10 +161,12 @@ export const useCreateCustomerModal = ({
         fetchCFAsLoaction({
           workspaceId,
           searchKey: searchedKey,
+          isNoCache: true,
         });
       } else {
         fetchCFAsLoaction({
           workspaceId,
+          isNoCache: true,
         });
       }
     }
@@ -230,7 +234,7 @@ export const useCreateCustomerModal = ({
   useEffect(() => {
     if (
       createCustomersAPIResponse.data &&
-      !isEmpty(createCustomersAPIResponse?.data?.createdCustomers)
+      createCustomersAPIResponse?.data?.createdCustomers
     ) {
       dispatch(
         showToast({
@@ -252,14 +256,17 @@ export const useCreateCustomerModal = ({
         setModalType(MODAL_TYPES.TEAM_MEMBER);
       }, 1000);
     } else if (
-      createCustomersAPIResponse.data &&
-      !isEmpty(createCustomersAPIResponse?.data?.errors)
+      createCustomersAPIResponse?.data?.errors ||
+      createCustomersAPIResponse.isError
     ) {
       setLoading(false);
       dispatch(
         showToast({
           canDisplay: true,
-          message: createCustomersAPIResponse.data?.message,
+          message:
+            createCustomersAPIResponse.data?.errors?.[0]?.message ??
+            createCustomersAPIResponse.data?.message ??
+            Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
         })
@@ -283,10 +290,6 @@ export const useCreateCustomerModal = ({
         SetSelectedTeamMemberData([]);
         //@ts-ignore
         ref.current?.dismiss();
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-          screens: ZONOAPPROUTES.THREAD_SCREEN,
-        });
       }, 1000);
     } else if (assignTeamMemberResponse.isError) {
       dispatch(
@@ -362,15 +365,6 @@ export const useCreateCustomerModal = ({
 
   const onAddCustomer = () => {
     setLoading(true);
-    const newCfaData = selectedCfaDivisions.map((cfa) => ({
-      cfaCode: cfa.fulfillmentLocationCode,
-      divisionCodes: cfa.division
-        .filter((division) => division.id !== '0' && division.code !== '')
-        .map((division) => ({
-          code: division.code,
-        })),
-    }));
-
     const customerDetails = {
       name: newCustomerInfo?.contactName,
       companyName: newCustomerInfo?.firmName,
@@ -393,6 +387,15 @@ export const useCreateCustomerModal = ({
         customers: [newCustomer],
       });
     };
+
+    const newCfaData = selectedCfaDivisions.map((cfa) => ({
+      cfaCode: cfa.fulfillmentLocationCode,
+      divisionCodes: cfa.division
+        .filter((division) => division.id !== '0' && division.code !== '')
+        .map((division) => ({
+          code: division.code,
+        })),
+    }));
 
     const hasValidCfaData =
       newCfaData.length > 0 &&

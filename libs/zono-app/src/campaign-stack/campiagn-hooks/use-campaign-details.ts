@@ -62,7 +62,6 @@ export const useCampaignDetails = (
     if (campaignByIdResponse.isSuccess && campaignByIdResponse.data?.data) {
       const {
         campaignName,
-        description,
         source,
         publishedDate,
         createdDate,
@@ -80,7 +79,6 @@ export const useCampaignDetails = (
       setCampaignDetails({
         data: {
           campaignName,
-          description,
           publishedDate,
           createdDate,
           customerCount,

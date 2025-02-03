@@ -26,7 +26,7 @@ const getStatusValue = (status: string): { id: string; value: string } => {
       result.value = 'To be accepted';
       break;
     case 'Approved':
-      result.value = 'Accepted';
+      result.value = 'To be billed';
       break;
     case 'WaitingForCNF':
       result.value = 'Waiting For CNF';

@@ -128,6 +128,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                   isAppChannel={isAppChannel}
                   navigateToIssueThread={navigateToIssueThread}
                   scrollToItem={scrollToItem}
+                  channelId={channelId}
                 />
               );
             }

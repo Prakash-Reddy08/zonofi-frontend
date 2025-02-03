@@ -1,4 +1,6 @@
 import {
+  closeChatActionDrawer,
+  dispatch,
   getAppliedFilters,
   getCurrentChannel,
   getSearchKey,
@@ -15,8 +17,9 @@ import React, { useState, useEffect } from 'react';
 import { isEmpty } from 'lodash';
 import { useLocation } from 'react-router-dom';
 import { CheckboxNavigate, SHARED_SVGS } from '@zonofi/shared';
+import { MessageType } from '@zonofi/common';
 
-export const usePaymentReceiptDrawer = () => {
+export const usePaymentReceiptDrawer = ({ publishMessage }) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const location = useLocation();
   const [pageNo, setPageNo] = useState(1);
@@ -46,7 +49,6 @@ export const usePaymentReceiptDrawer = () => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const getSelectedValues = (key) =>
     getSelectedFilterValues(appliedFilters, key);
-
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -105,11 +107,30 @@ export const usePaymentReceiptDrawer = () => {
     //   });
     // }
   };
+  const onCloseActionDrawer = () => {
+    dispatch(closeChatActionDrawer());
+  };
 
- 
-  const  sendPaymentReceipt=()=>{
-    
-  }
+  const sendPaymentReceipt = () => {
+    const selectedIdOptions = new Set(selectedOptions.map((each) => each?.id));
+    let filteredSelectedData: any = [];
+
+    if (paymentsResponse?.data?.payments) {
+      filteredSelectedData = paymentsResponse?.data?.payments
+        .filter((eachPayment) => selectedIdOptions.has(eachPayment?.id))
+        .map((eachPayment) => ({
+          // Map to return only specific fields
+          paymentId: eachPayment?.paymentRefCode,
+          paymentDate: eachPayment?.paymentDate,
+          amount: eachPayment?.amountPaid,
+          paymentType: eachPayment?.paymentMode,
+          invoiceRefCode: eachPayment?.invoices.join(', '),
+          paymentRefCode: eachPayment?.paymentRefCode,
+        }));
+    }
+    publishMessage(MessageType.PAYMENT_RECEIPT, filteredSelectedData);
+    onCloseActionDrawer();
+  };
   const handlePress = (item) => {
     if (selectedOptions.some((obj) => obj.id === item?.id)) {
       setSelectedOption(selectedOptions.filter((x) => x.id !== item?.id));
@@ -191,7 +212,14 @@ export const usePaymentReceiptDrawer = () => {
 
   useEffect(() => {
     getPaymentsData('');
-  }, []);
+  }, [
+    pageNo,
+    pageSize,
+    sortBy,
+    sortDirection,
+    appliedFilters,
+    dateSelectionRange,
+  ]);
   return {
     pageNo,
     sortBy,

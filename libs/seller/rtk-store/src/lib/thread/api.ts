@@ -17,6 +17,8 @@ import {
   ApplyThreadsFilterResponse,
   GetConnectedWabaWahaAccountsRequest,
   GetConnectedWabaWahaAccountsResponse,
+  AddMessageReactionResponse,
+  AddMessageReactionRequest,
 } from './model';
 import {
   updateCurrentChannel,
@@ -251,6 +253,18 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
+    addMessageReaction: builder.mutation<
+      AddMessageReactionResponse,
+      AddMessageReactionRequest
+    >({
+      query(arg) {
+        return {
+          url: `communication-v2/api/message-actions`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -264,4 +278,5 @@ export const {
   useGetThreadFiltersMutation,
   useApplyThreadsFilterMutation,
   useGetConnectedWabaWahaAccountsMutation,
+  useAddMessageReactionMutation,
 } = threadApi;

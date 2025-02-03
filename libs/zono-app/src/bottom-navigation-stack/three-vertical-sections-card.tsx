@@ -16,6 +16,7 @@ interface ThreeVerticalSectionsCardProps {
   isShowDefaultContainerStyle?: boolean;
   showShadow?: boolean;
   eventType?: TrackEventType;
+  needBackgroundConatiner?: boolean;
 }
 
 export const ThreeVerticalSectionsCard: React.FC<
@@ -29,6 +30,7 @@ export const ThreeVerticalSectionsCard: React.FC<
   containerStyles,
   isShowDefaultContainerStyle = true,
   eventType,
+  needBackgroundConatiner = true,
 }) => {
   return (
     <TouchableEvent
@@ -43,7 +45,9 @@ export const ThreeVerticalSectionsCard: React.FC<
         globalStyles.borderRd8,
         containerStyles,
         {
-          backgroundColor: colors['lightTheme'].secondary,
+          backgroundColor: needBackgroundConatiner
+            ? colors['lightTheme'].secondary
+            : 'transparent',
         },
       ]}
     >

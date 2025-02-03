@@ -105,6 +105,9 @@ export const ChatActionDrawer: React.FC = () => {
             [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
             [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
             [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+            [MessageType.DISPACH_NOTE]: TrackEventType.SEND_DISPATCH_NOTES,
+            [MessageType.ORDER_RECEIPT]: TrackEventType.SEND_ORDER_RECEIPT,
+            [MessageType.PAYMENT_RECEIPT]: TrackEventType.SEND_PAYMENT_RECEIPT,
           };
           //@ts-ignore
           const trackEventType = messageTypeEventTypeConfig[type];
@@ -124,6 +127,9 @@ export const ChatActionDrawer: React.FC = () => {
           [MessageType.INVOICE_LIST]: TrackEventType.SEND_INVOICES,
           [MessageType.SCHEME_LIST]: TrackEventType.SEND_SCHEMES,
           [MessageType.PAYMENT]: TrackEventType.SEND_PAYMENT_REQUEST,
+          [MessageType.DISPACH_NOTE]: TrackEventType.SEND_DISPATCH_NOTES,
+          [MessageType.ORDER_RECEIPT]: TrackEventType.SEND_ORDER_RECEIPT,
+          [MessageType.PAYMENT_RECEIPT]: TrackEventType.SEND_PAYMENT_RECEIPT,
         };
         const trackEventType = messageTypeEventTypeConfig[type];
         if (trackEventType) {
@@ -188,13 +194,17 @@ export const ChatActionDrawer: React.FC = () => {
         />
       );
     case ChatActionType.SEND_DISPATCH_NOTES:
-      return <ChatActionSendDispatchNotesDrawer />;
+      return (
+        <ChatActionSendDispatchNotesDrawer publishMessage={onPublishMessage} />
+      );
     case ChatActionType.SEND_ORDER_RECEIPT:
-      return <ChatActionSendOrderReceiptDrawer />;
+      return (
+        <ChatActionSendOrderReceiptDrawer publishMessage={onPublishMessage} />
+      );
     case ChatActionType.CREATE_DISPATCH_NOTES:
       return <CreateDispatchNote />;
     case ChatActionType.SEND_PAYMENT_RECEIPT:
-      return <ChatActionSendPaymentReceipt />;
+      return <ChatActionSendPaymentReceipt publishMessage={onPublishMessage} />;
     // case ChatActionType.VIEW_ISSUE_THREAD:
     //   return <div />;
     case ChatActionType.VIEW_DISPATCH_NOTE:

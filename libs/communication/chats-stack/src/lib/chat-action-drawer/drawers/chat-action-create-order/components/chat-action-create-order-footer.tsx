@@ -8,13 +8,14 @@ interface ChatActionCreateOrderFooterProps {
   orderSummary: cartSummary;
   onCheckout: () => void;
   isCheckingOut: boolean;
+  footerRef: React.RefObject<HTMLDivElement>;
 }
 
 export const ChatActionCreateOrderFooter: React.FC<
   ChatActionCreateOrderFooterProps
-> = ({ orderSummary, onCheckout, isCheckingOut }) => {
+> = ({ orderSummary, onCheckout, isCheckingOut, footerRef }) => {
   return (
-    <div className="footer-container primary-font-regular">
+    <div className="footer-container primary-font-regular" ref={footerRef}>
       <div className="footerLeftContent">
         <div className="sku">
           <span className="title">SKUs</span>
@@ -61,7 +62,13 @@ export const ChatActionCreateOrderFooter: React.FC<
       </div>
       <ZoButton
         onClick={onCheckout}
-        endIcon={<COMMS_SVGS.Rightarrow />}
+        endIcon={
+          orderSummary?.totalSKUCount === 0 ? (
+            <COMMS_SVGS.RightArrowBlack />
+          ) : (
+            <COMMS_SVGS.Rightarrow />
+          )
+        }
         type="submit"
         variant="primary"
         label="Checkout"

@@ -86,7 +86,7 @@
     td {
       height: 40px;
       padding: 0 10px;
-      border-bottom: 1px solid #efefef;
+      border-bottom: 2px solid #efefef;
     }
   }
 
@@ -98,7 +98,7 @@
   }
 
   &-title {
-    border: 1px solid transparent;
+    border: 2px solid transparent;
   }
 
   &-title-active {
@@ -118,7 +118,9 @@
   &-delete {
     cursor: pointer;
   }
-
+  &-delete-active {
+    border: 2px solid #000 !important;
+  }
   &-strike-price {
     text-decoration: line-through;
   }

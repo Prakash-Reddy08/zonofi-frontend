@@ -118,18 +118,8 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
         });
       },
     },
-    // {
-    //   name: Strings.MY_TEAM,
-    //   icon: <SVGS.TeamDarkBlue />,
-    //   onPress: () => {},
-    // },
   ];
   const bottomItem = [
-    // {
-    //   name: Strings.CONFIG_SETTINGS,
-    //   icon: <SVGS.SettingsGrey />,
-    //   onPress: () => {},
-    // },
     {
       name: Strings.LOGOUT,
       icon: <SVGS.LogoutRed />,
