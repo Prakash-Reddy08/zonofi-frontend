@@ -88,7 +88,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       case ConnectedUsersStatusEnum.STOPPED:
         return 'Inactive';
       case ConnectedUsersStatusEnum.active:
-      case ConnectedUsersStatusEnum.active:
+      case ConnectedUsersStatusEnum.WORKING:
         return 'Active';
       default:
         return status;

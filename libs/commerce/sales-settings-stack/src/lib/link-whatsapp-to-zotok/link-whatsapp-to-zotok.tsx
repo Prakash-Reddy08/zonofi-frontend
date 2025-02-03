@@ -22,7 +22,10 @@ interface LinkToWhatsAppAccountDrawerProps {
   isQrConnectfetched: {
     fetched: boolean;
     success: boolean;
-}
+    name: string;
+    profilePic: string;
+    phone: string;
+  };
 }
 
 export interface ConnectStatus {
@@ -51,7 +54,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
   wahaLinkQRCode,
   setWahaLinkQRCode,
   updateWahaQrCodeApi,
-  isQrConnectfetched
+  isQrConnectfetched,
 }) => {
   const [countryCode, setCountryCode] = React.useState<string>('91');
   // const [isLoading, setIsLoading] = React.useState<boolean>(false);
@@ -90,7 +93,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
   };
 
   const handleRefresh = () => {
-    updateWahaQrCodeApi()
+    updateWahaQrCodeApi();
   };
 
   const steps = [
@@ -259,7 +262,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                 {/* </div> */}
                 <ZoButton
                   onClick={() => {
-                    handleRefresh()
+                    handleRefresh();
                   }}
                   size="medium"
                   label="Click To Refresh QR"
@@ -270,8 +273,10 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
           </div>
         ) : (
           <LinkWhatsappSuccessfulContent
-            isSuccess={connectStatus?.success}
+            isSuccess={isQrConnectfetched?.success}
             phoneNumber={mobileNumber}
+            name={isQrConnectfetched?.phone}
+            profilePic={isQrConnectfetched?.profilePic}
             setConnectStatus={setConnectStatus}
           />
         )}

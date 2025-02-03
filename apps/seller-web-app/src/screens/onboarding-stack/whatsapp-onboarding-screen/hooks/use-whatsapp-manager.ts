@@ -73,7 +73,10 @@ export const useWhatsappManager = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [isQrConnectfetched, seIsQrConnectfetched] = useState({
     fetched: false,
-    success: false
+    success: false,
+    name: '',
+    profilePic: '',
+    phone: '',
   });
 
   const isConnectedUsersListLoading = useMemo(() => {
@@ -147,7 +150,10 @@ export const useWhatsappManager = () => {
       }
       setTimeIntervalId(interval);
       setTimeout(() => {
-        clearInterval(timeIntervalId);
+        if(timeIntervalId) {
+          clearInterval(timeIntervalId);
+        }
+
       });
     }
     fetchUpdateWahaQrCodeApi();
@@ -160,23 +166,27 @@ export const useWhatsappManager = () => {
         clearInterval(timeIntervalId);
       }
       if (getCalltimeIntervalId) {
+        console.log('triggered')
         clearInterval(getCalltimeIntervalId);
       }
     }
+
+    console.log('isLinkWhatsappOpen', isLinkWhatsappOpen, createLinkUserApiResponse?.data?.waConfigSaved?.id, updateWahaQrCodeResponse?.data?.qrCode)
     if (
       (isLinkWhatsappOpen &&
         createLinkUserApiResponse?.data?.waConfigSaved?.id) ||
       updateWahaQrCodeResponse?.data?.qrCode
     ) {
+       clearInterval(getCalltimeIntervalId);
       const interval = setInterval(() => {
         fetchConnectedUsersData();
       }, 4000);
       setGetCalltimeIntervalId(interval);
       setTimeout(() => {
-        clearInterval(getCalltimeIntervalId);
+        clearInterval(interval);
       }, 200000);
     }
-  }, [isLinkWhatsappOpen]);
+  }, [isLinkWhatsappOpen, createLinkUserApiResponse, updateWahaQrCodeResponse]);
 
   useEffect(() => {
     if (
@@ -308,22 +318,28 @@ export const useWhatsappManager = () => {
       getConnectedUsersDataResponse?.isSuccess &&
       !_.isEmpty(selectedWahaId)
     ) {
-      const status = getConnectedUsersDataResponse?.data?.find(
+      const connection = getConnectedUsersDataResponse?.data?.find(
         (x) => x?.id === selectedWahaId
-      )?.status;
+      );
 
-      if (status === ConnectedUsersStatusEnum.WORKING) {
+      if (connection?.status === ConnectedUsersStatusEnum.WORKING) {
         seIsQrConnectfetched({
           fetched: true,
           success: true,
+          name: connection?.displayName,
+          phone:  connection?.whatsappPhoneNo,
+          profilePic: connection?.profilePic
         });
       } else if (
-        status === ConnectedUsersStatusEnum.FAILED ||
-        status === ConnectedUsersStatusEnum.STOPPED
+        connection?.status === ConnectedUsersStatusEnum.FAILED ||
+        connection?.status === ConnectedUsersStatusEnum.STOPPED
       ) {
         seIsQrConnectfetched({
           fetched: true,
           success: false,
+          name: connection?.displayName,
+          phone:  connection?.whatsappPhoneNo,
+          profilePic: connection?.profilePic
         });
       }
     }
@@ -358,6 +374,6 @@ export const useWhatsappManager = () => {
     updateWahaQrCodeApi,
     isLinkWhatsappOpen,
     setIsLinkWhatsappOpen,
-    isQrConnectfetched
+    isQrConnectfetched,
   };
 };
