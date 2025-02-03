@@ -166,7 +166,7 @@ export const useProductDetails = () => {
           moq: product?.minOrderQty,
         },
         // images: product?.assets?.map((i) => i?.redirectUrl),
-        images: product?.assets?.map((asset) => asset.redirectUrl) || [],
+        images: product?.assets?.map((asset) => asset?.redirectUrl || '') || [],
         productVariantId: product?.productVariantId,
       });
 
