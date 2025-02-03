@@ -58,9 +58,9 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
 
-    const onCloseActionDrawer = () => {
-      dispatch(closeChatActionDrawer());
-    };
+  const onCloseActionDrawer = () => {
+    dispatch(closeChatActionDrawer());
+  };
 
   const sendOrderRecipt = () => {
     const selectedOrdersIdsRes = new Set(
@@ -76,6 +76,7 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
           skuCount: eachOrder?.skucount,
           total: eachOrder?.total,
           discount: eachOrder?.discount,
+          orderNumber: eachOrder?.orderMetaData?.refOrderNumber,
         }));
     }
     publishMessage(MessageType.ORDER_RECEIPT, filteredSelectedData);

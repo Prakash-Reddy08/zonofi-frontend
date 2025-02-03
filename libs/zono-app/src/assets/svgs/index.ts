@@ -218,6 +218,7 @@ import ThreadCampaign from './thread-campaign.svg';
 import PlusImage from './plus_image.svg';
 import DoubleTick from './double-tick.svg';
 import DoubleTickBlue from './double-tick-blue.svg';
+import AddBlackBackground from './add-black-background.svg';
 import DispatchGreenTick from './dispatch_green_tick.svg';
 import PhoneBlueCircle from './phone_blue.svg';
 import Vehicle from './vehicle.svg';
@@ -225,6 +226,7 @@ import SearchCircle from './search_circle.svg';
 import FilterCircle from './filter_circle.svg';
 
 export const SVGS = {
+  AddBlackBackground,
   DoubleTickBlue,
   DoubleTick,
   ThreadCampaign,

@@ -129,7 +129,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters]);
+  }, [JSON.stringify(appliedFilters)]);
 
   useEffect(() => {
     if (refreshing) {

@@ -1,5 +1,5 @@
 import React, { forwardRef, Ref } from 'react';
-import { theme } from '@zonofi/common';
+import { ChatActionType, theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
   BannerTypeKeys,
@@ -15,7 +15,15 @@ import {
   useRenderComponent,
 } from '@zonofi/chats-common';
 import { DocumentView } from './document-view';
-import { Button } from '@mui/material';
+import {
+  Button,
+  MenuItem,
+  Popper,
+  MenuList,
+  ClickAwayListener,
+  Paper,
+  Grow,
+} from '@mui/material';
 import { ImageView } from './image-view';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
@@ -24,6 +32,14 @@ import { MessageBody } from './message-body';
 import { Banner } from './banner';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { MessageTagPopover } from './message-tag-popover';
+import {
+  dispatch,
+  getAllChannelsAndThreads,
+  getCurrentChannel,
+  store,
+  updateChatActionDrawer,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -56,9 +72,79 @@ const MessageTemplateView = forwardRef(
       bannerData,
       TemplateComponents(variant)
     );
+    const currentChannel = useAppSelector(getCurrentChannel);
+    const { customerId = '' } = currentChannel || {};
 
-    envelope?.message?.text === 'hi' &&
-      console.log(envelope, 'this is the message envelope');
+    const actionPress = (type: ChatActionType) => {
+      dispatch(
+        updateChatActionDrawer({
+          open: true,
+          type,
+          customerId,
+        })
+      );
+    };
+
+    const paymentActions = [
+      {
+        text: 'Upload Payment',
+        icon: (
+          <img
+            src={SHARED_SVGS.FileUpload}
+            style={{ width: 10, height: 10, marginRight: 4 }}
+          />
+        ),
+        onPress: () => {
+          actionPress(ChatActionType?.UPLOAD_PAYMENT);
+        },
+      },
+      {
+        text: 'Send Payment Request',
+        icon: (
+          <img
+            src={SHARED_SVGS.SendArrowBlack}
+            style={{ width: 10, height: 10, marginRight: 4 }}
+          />
+        ),
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_PAYMENT_REQUEST);
+        },
+      },
+    ];
+
+    const orderActions = [
+      {
+        text: 'Create Order',
+        icon: (
+          <img
+            src={SHARED_SVGS.EditPencilIcon}
+            style={{ width: 10, height: 10, marginRight: 4 }}
+          />
+        ),
+        onPress: () => {
+          actionPress(ChatActionType?.CREATE_ORDER);
+        },
+      },
+      {
+        text: 'Send Order',
+        icon: (
+          <img
+            src={SHARED_SVGS.SendArrowBlack}
+            style={{ width: 10, height: 10, marginRight: 4 }}
+          />
+        ),
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_ORDERS);
+        },
+      },
+    ];
+
+    const isOrderTag = Object.values(OrderSubTag).includes(
+      messageTag?.sub_tag as OrderSubTag
+    );
+    const isPaymentTag = Object.values(PaymentSubTag).includes(
+      messageTag?.sub_tag as PaymentSubTag
+    );
 
     return (
       <div
@@ -83,106 +169,97 @@ const MessageTemplateView = forwardRef(
             </div>
             {messageTag?.tag && (
               <>
-                <div
-                  style={{
-                    height: 10,
-                    width: 1,
-                    backgroundColor: theme.text.secondary,
-                    margin: '0 4px',
-                opacity: 0.5,
-              }}
-            />
-                <MessageTagNew tagKey={messageTag?.tag} />
-                {messageTag?.sub_tag && (
-                  <MessageTagNew tagKey={messageTag?.sub_tag} />
-                )}
-                <MessageTagPopover
-              trigger={
-                <div
-                  style={{
-                    borderRadius: 4,
-                    // backgroundColor: '',
-                    padding: 4,
-                    display: 'flex',
-                    alignItems: 'center',
-                    marginLeft: 4,
-                    cursor: 'pointer',
-                    // display: 'none'
-                  }}
-                >
-                  <img
-                    src={SHARED_SVGS.EditPencilIcon}
-                    style={{ width: 10, height: 10 }}
+                {(messageTag?.tag !== 'personal' ||
+                  messageTag?.sub_tag !== 'null') && (
+                  <div
+                    style={{
+                      height: 10,
+                      width: 1,
+                      backgroundColor: theme.text.secondary,
+                      margin: '0 4px',
+                      opacity: 0.5,
+                    }}
                   />
-                </div>
-              }
-              content={
-                <div style={{ width: 250 }}>
-                  <div className="header">
-                    <h3>Tags</h3>
-                    <a href="#" className="remove-all">
-                      Remove All
-                    </a>
-                  </div>
-                  <div className="info-box">
-                    Well done! 🎉 Apply tags to quickly find the messages that
-                    are important to you.
-                  </div>
-                  <div className="tag-list">
-                    <div className="tag-item">
-                      <div className="checkbox checked"></div>
-                      <img
-                        src={SHARED_SVGS.TagBlackIcon}
-                        style={{ width: 16, height: 16 }}
-                        className="tag-icon"
-                      />
-                      <span className="tag-name">Personal</span>
-                    </div>
-                    <div className="tag-item">
-                      <div className="checkbox"></div>
-                      <img
-                        src={SHARED_SVGS.TagBlackIcon}
-                        style={{ width: 16, height: 16 }}
-                        className="tag-icon"
-                      />
-                      <span className="tag-name">Business</span>
-                    </div>
-                    <div className="tag-item">
-                      <div className="checkbox checked"></div>
-                      <img
-                        src={SHARED_SVGS.TagBlackIcon}
-                        style={{ width: 16, height: 16 }}
-                        className="tag-icon"
-                      />
-                      <span className="tag-name">Invoice</span>
-                    </div>
-                    <div className="tag-item">
-                      <div className="checkbox"></div>
-                      <img
-                        src={SHARED_SVGS.TagBlackIcon}
-                        style={{ width: 16, height: 16 }}
-                        className="tag-icon"
-                      />
-                      <span className="tag-name">Payment</span>
-                    </div>
-                    <div className="tag-item">
-                      <div className="checkbox"></div>
-                      <img
-                        src={SHARED_SVGS.TagBlackIcon}
-                        style={{ width: 16, height: 16 }}
-                        className="tag-icon"
-                      />
-                      <span className="tag-name">Dispatch</span>
-                    </div>
-                  </div>
-                  <div className="footer">
-                    <a href="#">+ Add</a>
-                    <a href="#">Manage</a>
-                  </div>
-                </div>
-                  }
-                  position="bottom"
-                />
+                )}
+                {messageTag?.tag !== 'personal' && (
+                  <MessageTagNew tagKey={messageTag?.tag} />
+                )}
+                {messageTag?.sub_tag &&
+                  messageTag?.sub_tag !== 'unknown' &&
+                  messageTag?.sub_tag !== 'null' && (
+                    <MessageTagNew tagKey={messageTag?.sub_tag} />
+                  )}
+                {(messageTag?.tag !== 'personal' ||
+                  messageTag?.sub_tag !== 'null') && (
+                  <MessageTagPopover
+                    content={
+                      <div style={{ width: 250 }}>
+                        <div className="header">
+                          <h3>Tags</h3>
+                          <a href="#" className="remove-all">
+                            Remove All
+                          </a>
+                        </div>
+                        <div className="info-box">
+                          Well done! 🎉 Apply tags to quickly find the messages
+                          that are important to you.
+                        </div>
+                        <div className="tag-list">
+                          <div className="tag-item">
+                            <div className="checkbox checked"></div>
+                            <img
+                              src={SHARED_SVGS.TagBlackIcon}
+                              style={{ width: 16, height: 16 }}
+                              className="tag-icon"
+                            />
+                            <span className="tag-name">Personal</span>
+                          </div>
+                          <div className="tag-item">
+                            <div className="checkbox"></div>
+                            <img
+                              src={SHARED_SVGS.TagBlackIcon}
+                              style={{ width: 16, height: 16 }}
+                              className="tag-icon"
+                            />
+                            <span className="tag-name">Business</span>
+                          </div>
+                          <div className="tag-item">
+                            <div className="checkbox checked"></div>
+                            <img
+                              src={SHARED_SVGS.TagBlackIcon}
+                              style={{ width: 16, height: 16 }}
+                              className="tag-icon"
+                            />
+                            <span className="tag-name">Invoice</span>
+                          </div>
+                          <div className="tag-item">
+                            <div className="checkbox"></div>
+                            <img
+                              src={SHARED_SVGS.TagBlackIcon}
+                              style={{ width: 16, height: 16 }}
+                              className="tag-icon"
+                            />
+                            <span className="tag-name">Payment</span>
+                          </div>
+                          <div className="tag-item">
+                            <div className="checkbox"></div>
+                            <img
+                              src={SHARED_SVGS.TagBlackIcon}
+                              style={{ width: 16, height: 16 }}
+                              className="tag-icon"
+                            />
+                            <span className="tag-name">Dispatch</span>
+                          </div>
+                        </div>
+                        <div className="footer">
+                          <a href="#">+ Add</a>
+                          <a href="#">Manage</a>
+                        </div>
+                      </div>
+                    }
+                    position="bottom"
+                  />
+                )}
               </>
             )}
           </div>
@@ -289,6 +366,42 @@ const MessageTemplateView = forwardRef(
             </>
           )}
         </span>
+        {messageTag?.tag &&
+          messageTag?.sub_tag !== 'null' &&
+          messageTag?.sub_tag && (
+            <>
+              {' '}
+              <div
+                style={{
+                  width: '100%',
+                  height: 1,
+                  backgroundColor: '#E5E5E5',
+                  margin: '8px 0',
+                }}
+              />
+              <span
+                style={{ display: 'flex', padding: 10, alignItems: 'center' }}
+              >
+                {isOrderTag &&
+                  orderActions.map((action) => (
+                    <ActionButtonOnMessage
+                      icon={action.icon}
+                      text={action.text}
+                      onPress={action.onPress}
+                    />
+                  ))}
+                {isPaymentTag &&
+                  paymentActions.map((action) => (
+                    <ActionButtonOnMessage
+                      icon={action.icon}
+                      text={action.text}
+                      onPress={action.onPress}
+                    />
+                  ))}
+                <ActionsOptionsPopover />
+              </span>
+            </>
+          )}
         <div className="button-container">
           {buttons?.map(
             (
@@ -417,12 +530,19 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
     tagKey as PaymentSubTag
   );
 
+  const formatTagText = (text: string) => {
+    return text
+      .split('_')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  };
+
   //@ts-ignore
   const tagData = tagDataMap[tagKey];
   const displayText = isOrderTag
-    ? 'Order'
+    ? formatTagText(tagKey)
     : isPaymentTag
-    ? 'Payment'
+    ? formatTagText(tagKey)
     : tagData?.displayText || 'Unknown';
   const backgroundColor = isOrderTag
     ? '#DD360C'
@@ -447,7 +567,6 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
     >
       <img src={SHARED_SVGS.TagWhiteIcon} style={{ width: 10, height: 10 }} />
       <span>{displayText}</span>
-      
     </div>
   );
 };
@@ -489,6 +608,136 @@ const WhatssappAccountTag: React.FC<any> = ({ displayName }) => {
         {' '}
         {capitalizeWords(displayName)}
       </span>
+    </div>
+  );
+};
+
+const ActionButtonOnMessage: React.FC<any> = ({ text, onPress, icon }) => {
+  const { theme } = React.useContext(ThemeContext);
+  return (
+    <span
+      className="action-button-message"
+      style={{
+        ...theme.fontConfig.regular,
+        fontSize: 10,
+        marginRight: 4,
+        cursor: 'pointer',
+        color: '#000000',
+        border: '1px solid #D9D9D9',
+        padding: '4px 8px',
+        borderRadius: 4,
+        display: 'flex',
+        alignItems: 'center',
+      }}
+      onClick={onPress}
+    >
+      {icon} {text}
+    </span>
+  );
+};
+
+const ActionsOptionsPopover: React.FC<any> = () => {
+  const [open, setOpen] = React.useState(false);
+  const anchorRef = React.useRef<HTMLButtonElement>(null);
+
+  const handleToggle = () => {
+    setOpen((prevOpen) => !prevOpen);
+  };
+
+  const handleClose = (event: Event | React.SyntheticEvent) => {
+    if (
+      anchorRef.current &&
+      anchorRef.current.contains(event.target as HTMLElement)
+    ) {
+      return;
+    }
+    setOpen(false);
+  };
+
+  const handleListKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      setOpen(false);
+    } else if (event.key === 'Escape') {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div>
+      <Button
+        ref={anchorRef}
+        onClick={handleToggle}
+        style={{
+          minWidth: 'unset',
+          padding: '4px 8px',
+          border: '0px solid #D9D9D9',
+          borderRadius: 4,
+          color: '#000000',
+          textTransform: 'none',
+          fontSize: 10,
+        }}
+      >
+        <img
+          src={SHARED_SVGS.KebabMenuIcon}
+          style={{ width: 12, height: 12, marginRight: 4 }}
+        />
+      </Button>
+      <Popper
+        open={open}
+        anchorEl={anchorRef.current}
+        role={undefined}
+        placement="bottom-start"
+        transition
+        disablePortal
+        sx={{ zIndex: 9999999 }}
+      >
+        {({ TransitionProps, placement }) => (
+          <Grow
+            {...TransitionProps}
+            style={{
+              transformOrigin:
+                placement === 'bottom-start' ? 'left top' : 'left bottom',
+            }}
+          >
+            <Paper>
+              <ClickAwayListener onClickAway={handleClose}>
+                <MenuList
+                  autoFocusItem={open}
+                  id="composition-menu"
+                  aria-labelledby="composition-button"
+                  onKeyDown={handleListKeyDown}
+                >
+                  {/* <MenuItem
+                    onClick={handleClose}
+                    className="comms-font-size-regular"
+                    sx={{
+                      '&.MuiMenuItem-root:hover': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      ...theme.fontConfig.regular,
+                    }}
+                  >
+                    Assign Team Members
+                  </MenuItem>
+                  <MenuItem
+                    onClick={handleClose}
+                    className="comms-font-size-regular"
+                    sx={{
+                      '&.MuiMenuItem-root:hover': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      ...theme.fontConfig.regular,
+                    }}
+                  >
+                    Invite Customers
+                  </MenuItem> */}
+                </MenuList>
+              </ClickAwayListener>
+            </Paper>
+          </Grow>
+        )}
+      </Popper>
     </div>
   );
 };

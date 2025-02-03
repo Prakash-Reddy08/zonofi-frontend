@@ -154,9 +154,13 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
       >
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
           <View style={[globalStyles.flexRow]}>
-            {!isEmpty(item?.assets) && item?.assets?.[0]?.source ? (
+            {!isEmpty(item?.assets) ? (
               <Image
-                source={{ uri: item?.assets?.[0].source }}
+                source={{
+                  uri: `${
+                    item?.assets?.[0]?.source
+                  }?timestamp=${new Date().getTime()}`,
+                }}
                 style={[globalStyles.campaignImage]}
                 resizeMode="cover"
               />

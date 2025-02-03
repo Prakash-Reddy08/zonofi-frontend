@@ -237,6 +237,7 @@ export enum SiftScreenEnum {
   PRODUCT_PERFORMANCE_REPORTS = 'PRODUCT_PERFORMANCE_REPORTS',
   CUSTOMER_PERFORMANCE_REPORTS = 'CUSTOMER_PERFORMANCE_REPORTS',
   INVOICE_REPORTS = 'INVOICE_REPORTS',
+  CAMPAIGN_CUSTOMER_REPORTS = 'CAMPAIGN_CUSTOMER_REPORTS',
   ORDER_DETAILS_REPORT = 'ORDER_DETAILS_REPORT',
   SALES_TEAM_CHECKINS_REPORT = 'SALES_TEAM_CHECKINS_REPORT',
   PAYMENTS_REPORT = 'PAYMENTS_REPORT',
@@ -289,6 +290,7 @@ export enum MobileSiftScreen {
   SCHEMES = 'Schemes',
   CAMPAIGN_TEMPLATES = 'Campaign Templates',
   CAMPAIGN_CUSTOMERS = 'Campaign Customers',
+  CAMPAIGN_PRODUCTS = 'Campaign Products',
   CUSTOMERS = 'Customers',
 }
 
@@ -317,6 +319,7 @@ export enum ListFilterKeys {
   CustomerStatus = 'Customer Status',
   OnboardingStatus = 'Onboarding Status',
   SchemeStatus = 'Scheme Status',
+  CampaignProductCategories = 'Campaign Product Categories',
   Status = 'Status',
 }
 

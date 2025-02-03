@@ -2,11 +2,14 @@ import {
   useLazyGetConnectedUsersDataApiQuery,
   getWorkspaceId,
   useAppSelector,
-  GetConnectedUsersApiResponse,
-  useCreateWahaLinkUserApiMutation,
-  CreateWahaLinkApiResponse,
+  useCreateLinkUserApiMutation,
+  CreateLinkApiResponse,
+  useLazyUpdateWahaLinkQRCodeQuery,
 } from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
+import { wahaConfig } from '../config/waha-config';
+import { wabaConfig } from '../config/waba-config';
 
 export interface UserList {
   accountName: string;
@@ -14,13 +17,29 @@ export interface UserList {
   status: string;
 }
 
+export interface WabaAccountDetails {
+  projectId: string;
+  mobileNumber: number;
+  password: string;
+  email: string;
+}
+
 export const useWhatsappManager = () => {
   const [getConnectedUsersData, getConnectedUsersDataResponse] =
     useLazyGetConnectedUsersDataApiQuery();
-  const [createWahaLinkUserApi, createWahaLinkUserApiResponse] =
-    useCreateWahaLinkUserApiMutation();
+  const [createLinkUserApi, createLinkUserApiResponse] =
+    useCreateLinkUserApiMutation();
+  const [updateWahaLinkUserApi, updateWahaLinkUserApiResponse] =
+    useLazyUpdateWahaLinkQRCodeQuery();
 
   const [phoneNumber, setPhoneNumber] = useState<string>('');
+  const [wabaAccountDetails, setWabaAccountDetails] =
+    useState<WabaAccountDetails>({
+      projectId: '',
+      mobileNumber: null,
+      password: '',
+      email: '',
+    });
   const [userList, setUserList] = useState<UserList[]>([]);
   const [isEdit, setIsEdit] = useState<boolean>(false);
   const [inputDisabled, setInputDisabled] = useState<boolean>(false);
@@ -33,15 +52,15 @@ export const useWhatsappManager = () => {
   }, []);
 
   const isFetchQRLoading = useMemo(() => {
-    return createWahaLinkUserApiResponse?.isLoading;
-  }, [createWahaLinkUserApiResponse]);
+    return createLinkUserApiResponse?.isLoading;
+  }, [createLinkUserApiResponse]);
 
   const onFetchQR = () => {
     const alreadyExists = userList.some(
       (user) => user?.mobileNumber === phoneNumber
     );
     !alreadyExists &&
-      createWahaLinkUserApi({
+      createLinkUserApi({
         body: {
           workspaceId: workspaceId,
           phoneNumber: phoneNumber,
@@ -56,55 +75,99 @@ export const useWhatsappManager = () => {
     setIsEdit(true);
   };
 
-  useEffect(() => {
-    getConnectedUsersData({
-      workspaceId: workspaceId,
-      phoneNumber: phoneNumber,
-      provider: 'WAHA',
+  const onChange = (key: string, val: any) => {
+    setWabaAccountDetails((prevState) => {
+      return {
+        ...prevState,
+        [key]: val,
+      };
     });
+  };
+
+  const fetchConnectedUsersData = () => {
+    getConnectedUsersData({
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  useEffect(() => {
+    fetchConnectedUsersData();
   }, []);
 
   useEffect(() => {
-    if (getConnectedUsersDataResponse?.isSuccess) {
-      const usersToAdd: UserList[] = getConnectedUsersDataResponse?.data?.map(
-        (user: GetConnectedUsersApiResponse) => {
-          const accountName = user?.displayName;
-          const mobileNumber = phoneNumber;
-          const status = user?.status;
-
-          return {
-            accountName: accountName,
-            mobileNumber: mobileNumber,
-            status: status,
-          };
-        }
-      );
-      setUserList((prev) => {
-        return [...prev, ...usersToAdd];
-      });
-    }
-  }, [getConnectedUsersDataResponse]);
+    getConnectedUsersDataResponse?.isSuccess && fetchConnectedUsersData();
+  }, [createLinkUserApiResponse]);
 
   useEffect(() => {
-    if (createWahaLinkUserApiResponse?.isSuccess) {
-      const newUser: CreateWahaLinkApiResponse =
-        createWahaLinkUserApiResponse?.data;
-      const userToAdd: UserList = {
-        accountName: newUser?.waConfigSaved?.displayName,
-        mobileNumber: phoneNumber,
-        status: newUser?.waConfigSaved?.status,
-      };
-      setWahaLinkQRCode(newUser?.qrCode);
-      setUserList((prev) => {
-        return [...prev, userToAdd];
+    if (
+      createLinkUserApiResponse?.data &&
+      createLinkUserApiResponse?.isSuccess
+    ) {
+      updateWahaLinkUserApi({
+        id: createLinkUserApiResponse?.data?.waConfigSaved?.id,
+        sellerWorkspaceId: workspaceId,
       });
     }
-  }, [createWahaLinkUserApiResponse]);
+  }, [createLinkUserApiResponse]);
+
+  // useEffect(() => {
+  //   updateWahaLinkUserApiResponse?.isSuccess &&
+  //     getConnectedUsersData({
+  //       workspaceId: workspaceId,
+  //       phoneNumber: phoneNumber,
+  //       provider: 'WAHA',
+  //     });
+  // }, [createWahaLinkUserApiResponse]);
+
+  useEffect(() => {
+    if (createLinkUserApiResponse?.isSuccess) {
+      const newUser: CreateLinkApiResponse = createLinkUserApiResponse?.data;
+      setWahaLinkQRCode(newUser?.qrCode);
+    }
+  }, [createLinkUserApiResponse]);
+
+  const wahaColumns = useReactTableCell(
+    wahaConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {}
+  );
+
+  const wabaColumns = useReactTableCell(
+    wabaConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {}
+  );
+
+  const handleConnectWabaAccount = () => {
+    createLinkUserApi({
+      body: {
+        workspaceId: workspaceId,
+        phoneNumber: wabaAccountDetails?.mobileNumber?.toString(),
+        password: wabaAccountDetails?.password,
+        projectId: wabaAccountDetails?.projectId,
+        provider: 'redington',
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  };
+
+  console.log(
+    updateWahaLinkUserApiResponse?.data,
+    updateWahaLinkUserApiResponse?.isSuccess,
+    'check47'
+  );
 
   return {
     phoneNumber,
     setPhoneNumber,
-    userList,
     isConnectedUsersListLoading,
     onFetchQR,
     isFetchQRLoading,
@@ -114,5 +177,15 @@ export const useWhatsappManager = () => {
     setInputDisabled,
     wahaLinkQRCode,
     setWahaLinkQRCode,
+    connectedUserData: getConnectedUsersDataResponse?.data,
+    isDataLoading: getConnectedUsersDataResponse?.isLoading,
+    wahaColumns,
+    wabaColumns,
+    wabaAccountDetails,
+    onChange,
+    handleConnectWabaAccount,
+    isSuccess:
+      updateWahaLinkUserApiResponse?.data &&
+      updateWahaLinkUserApiResponse?.isSuccess,
   };
 };

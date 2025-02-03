@@ -9,6 +9,7 @@ import {
   ListFilterKeys,
   MobileSiftScreen,
   TrackEventType,
+  updatedBuyerSelectedIds,
   updateMobileAppliedFiltersByScreen,
   updateMobileFiltersByScreen,
   useAppSelector,
@@ -16,7 +17,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useRef, useState } from 'react';
 import { CampaignStatusDataMap } from '../../types';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { mapStatusValue } from '../campaign-details';
 import { usePagination } from '../../helpers';
 import { getSelectedFilterIds } from '../../smart-filter';
@@ -24,8 +25,8 @@ import { getSelectedFilterIds } from '../../smart-filter';
 interface useCampaignCustomerProps {
   campaignId: string;
   selectedHeaderOptionId: number;
-  isPublished: boolean;
-  metricValue: string;
+  isPublished?: boolean;
+  metricValue?: string;
 }
 
 export const useCampaignCustomer = ({
@@ -63,6 +64,21 @@ export const useCampaignCustomer = ({
     resetPageNo();
   }, [searchKey, selectedStatsIds]);
 
+  const fetchCampaignCustomerApiCall = (
+    campaignId: string,
+    statsToSend?: string
+  ) => {
+    fetchCampaignCustomer({
+      id: campaignId,
+      ...(searchKey ? { searchKey } : {}),
+      workspaceId: workspaceId,
+      pageNo: pageNo,
+      pageSize: 20,
+      ...(statsToSend ? { stats: statsToSend } : {}),
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    });
+  };
+
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 0) {
       let statsToSend = selectedStatsIds;
@@ -71,17 +87,7 @@ export const useCampaignCustomer = ({
       } else if (statsToSend === 'orderedCount') {
         statsToSend = 'ORDERED';
       }
-
-      fetchCampaignCustomer({
-        id: campaignId,
-        ...(searchKey ? { searchKey } : {}),
-        workspaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: 20,
-        ...(statsToSend ? { stats: statsToSend } : {}),
-        sellerWorkspaceId:
-          selectedPrincipal?.principalWorkspaceId || workspaceId,
-      });
+      fetchCampaignCustomerApiCall(campaignId, statsToSend);
     }
   }, [campaignId, selectedStatsIds, pageNo, searchKey, selectedHeaderOptionId]);
 
@@ -114,6 +120,7 @@ export const useCampaignCustomer = ({
             companyName: firmName || '',
             status: isPublished ? mapStatusValue(metric) : '',
             customerCode: customerCode || '',
+            isActive: true,
           },
         };
       });
@@ -205,7 +212,12 @@ export const useCampaignCustomer = ({
           })
         );
         metricProcessedRef.current = true;
-      } else {
+      } else if (
+        isEmpty(appliedFilters?.listFilter?.[ListFilterKeys.CampaignMetrics]) ||
+        isUndefined(
+          appliedFilters?.listFilter?.[ListFilterKeys.CampaignMetrics]
+        )
+      ) {
         dispatch(
           updateMobileFiltersByScreen({
             screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
@@ -249,10 +261,23 @@ export const useCampaignCustomer = ({
     }
   };
 
+  useEffect(() => {
+    if (campaignCustomerData.length > 0) {
+      const customerDataIds = campaignCustomerData
+        .filter((id) => id != null)
+        .map((item) => item.id);
+
+      dispatch(updatedBuyerSelectedIds(customerDataIds));
+    }
+  }, [campaignCustomerData]);
+
   return {
     campaignCustomerData,
     handleCustomerEndReached,
     pageNo,
+    resetCustomerPage: resetPageNo,
     config,
+    fetchCampaignCustomerApiCall,
+    resetPageNo,
   };
 };
