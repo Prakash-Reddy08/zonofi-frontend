@@ -359,23 +359,25 @@ export const useCreateOrderWorkbook = ({
         }
       } else if (activeCell === 4) {
         setActiveCell(6);
-        const selectedRow = dataRows?.[activeRow];
-        const newQty = selectedRow?.qty;
-        const selectedLine: any = {
-          quantity: null,
-          productVariantId: selectedRow?.productVariantId,
-          orderId: selectedRow?.orderId,
-        };
-        onChangeQuantity(
-          selectedLine,
-          newQty,
-          workspaceId,
-          currentChannel?.customerId || ''
-        );
       }
     }
   };
 
+  const onQuantityBlur = () => {
+    const selectedRow = dataRows?.[activeRow];
+    const newQty = selectedRow?.qty;
+    const selectedLine: any = {
+      quantity: null,
+      productVariantId: selectedRow?.productVariantId,
+      orderId: selectedRow?.orderId,
+    };
+    onChangeQuantity(
+      selectedLine,
+      newQty,
+      workspaceId,
+      currentChannel?.customerId || ''
+    );
+  };
   useEffect(() => {
     setSearchKey('');
     setShowDropdown(false);
@@ -618,5 +620,6 @@ export const useCreateOrderWorkbook = ({
     dropdownListItemsRef,
     dropdownPosition,
     tdRef,
+    onQuantityBlur,
   };
 };
