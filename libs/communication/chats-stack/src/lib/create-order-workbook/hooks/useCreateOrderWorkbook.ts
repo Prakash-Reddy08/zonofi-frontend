@@ -347,6 +347,18 @@ export const useCreateOrderWorkbook = ({
       console.log('activeRow: ', activeRow);
       if (activeCell === 6) {
         setActiveCell(1);
+        if (activeRow === dataRows?.length - 1) {
+          return;
+        } else {
+          const nextIndex = activeRow + 1;
+          setActiveRow(nextIndex);
+        }
+      } else if (activeCell === 1) {
+        if (dataRows?.[activeRow]?.productVariantId) {
+          setActiveCell(4);
+        }
+      } else if (activeCell === 4) {
+        setActiveCell(6);
         const selectedRow = dataRows?.[activeRow];
         const newQty = selectedRow?.qty;
         const selectedLine: any = {
@@ -360,18 +372,6 @@ export const useCreateOrderWorkbook = ({
           workspaceId,
           currentChannel?.customerId || ''
         );
-        if (activeRow === dataRows?.length - 1) {
-          return;
-        } else {
-          let nextIndex = activeRow + 1;
-          setActiveRow(nextIndex);
-        }
-      } else if (activeCell === 1) {
-        if (dataRows?.[activeRow]?.productVariantId) {
-          setActiveCell(4);
-        }
-      } else {
-        setActiveCell(6);
       }
     }
   };

@@ -428,6 +428,9 @@ const QtyInputField = ({
           e.key === 'Tab' ||
           e.key === 'Enter'
         ) {
+          if ((e.shiftKey && e.code === 'Tab') || e.key === 'Tab') {
+            e.currentTarget.blur();
+          }
           e.preventDefault();
         }
         const input = e.target as HTMLInputElement;
