@@ -99,10 +99,15 @@ export const useWhatsappManager = () => {
   }, [createLinkUserApiResponse]);
 
   useEffect(() => {
-    updateWahaLinkUserApi({
-      id: createLinkUserApiResponse?.data?.waConfigSaved?.id,
-      sellerWorkspaceId: workspaceId,
-    });
+    if (
+      createLinkUserApiResponse?.data &&
+      createLinkUserApiResponse?.isSuccess
+    ) {
+      updateWahaLinkUserApi({
+        id: createLinkUserApiResponse?.data?.waConfigSaved?.id,
+        sellerWorkspaceId: workspaceId,
+      });
+    }
   }, [createLinkUserApiResponse]);
 
   // useEffect(() => {
@@ -153,6 +158,12 @@ export const useWhatsappManager = () => {
       },
     });
   };
+
+  console.log(
+    updateWahaLinkUserApiResponse?.data,
+    updateWahaLinkUserApiResponse?.isSuccess,
+    'check47'
+  );
 
   return {
     phoneNumber,
