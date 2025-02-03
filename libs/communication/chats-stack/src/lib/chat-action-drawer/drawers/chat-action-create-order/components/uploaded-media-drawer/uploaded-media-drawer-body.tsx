@@ -11,14 +11,20 @@ export const UploadedMediaDrawerBody: React.FC<
 > = ({ referenceImages }) => {
   return (
     <div className="uploaded-media-drawer-body">
-      {referenceImages.map((image, index) => (
-        <UploadedMediaDrawerImage
-          key={index}
-          imageIndex={index}
-          totalImages={referenceImages.length}
-          referenceImage={image}
-        />
-      ))}
+      {referenceImages.length > 0 ? (
+        referenceImages.map((image, index) => (
+          <UploadedMediaDrawerImage
+            key={index}
+            imageIndex={index}
+            totalImages={referenceImages.length}
+            referenceImage={image}
+          />
+        ))
+      ) : (
+        <div className="uploaded-media-drawer-body-empty">
+          <span className="primary-font-regular">No Images/Files</span>
+        </div>
+      )}
     </div>
   );
 };

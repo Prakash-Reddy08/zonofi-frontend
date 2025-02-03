@@ -1,5 +1,6 @@
 .uploaded-media-drawer {
   width: 446px;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   max-height: 100vh;
@@ -23,6 +24,11 @@
     flex-direction: column;
     gap: 12px;
     padding: 8px 12px;
+
+    &-empty {
+      display: flex;
+      justify-content: center;
+    }
 
     &-image {
       display: flex;

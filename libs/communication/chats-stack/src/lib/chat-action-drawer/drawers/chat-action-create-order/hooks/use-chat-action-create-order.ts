@@ -121,6 +121,10 @@ export const useChatActionCreateOrder = () => {
   }, [parseFileAPIResponse, publishToBotAPIResponse]);
 
   const onCloseDrawer = () => {
+    if (isReferenceDrawerOpen) {
+      setIsReferenceDrawerOpen(false);
+      return;
+    }
     dispatch(closeChatActionDrawer());
     setCheckoutScreenData({
       showScreen: false,
