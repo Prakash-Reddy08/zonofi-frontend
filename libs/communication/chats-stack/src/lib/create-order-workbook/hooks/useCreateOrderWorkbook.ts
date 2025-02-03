@@ -580,6 +580,16 @@ export const useCreateOrderWorkbook = ({
     };
   }, [activeCell, activeRow, footerRef, dropdownRef, showDropdown]);
 
+  useEffect(() => {
+    if (
+      listProductsAPIResponse.isSuccess &&
+      listProductsAPIResponse.data.products.length > 0
+    ) {
+      if (activeProductItem === -1) {
+        setActiveProductItem(0);
+      }
+    }
+  }, [listProductsAPIResponse]);
   return {
     showKeys,
     setShowKeys,
