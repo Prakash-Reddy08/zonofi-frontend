@@ -27,7 +27,8 @@ import {
   getPrincipalWorkspaceDetails,
   useLazyGetAllLocationsQuery,
   Location,
-  CustomerFormDetails
+  CustomerFormDetails,
+  useLazyGetAllStatesQuery
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
 import { CompleteCustomerFormData } from '../../types';
@@ -43,6 +44,7 @@ import { number } from 'prop-types';
 import { CustomerDrawerCfaAccordionSection } from '../../customer-drawer-cfa-accordion-section';
 import CfaDivision from './CfaDivision';
 import { textTransform } from '@mui/system';
+
 
 // Sample segments data
 const segments = [
@@ -182,15 +184,15 @@ interface Option {
   cfaCode: string;
 }
 
-export const stateOptions = [
-  { value: 'Maharashtra', label: 'Maharashtra' },
-  { value: 'Delhi', label: 'Delhi' },
-  { value: 'Karnataka', label: 'Karnataka' },
-  { value: 'Tamil Nadu', label: 'Tamil Nadu' },
-  { value: 'Telangana', label: 'Telangana' },
-  { value: 'Rajasthan', label: 'Rajasthan' },
-  // Add more states as needed
-];
+// export const stateOptions = [
+//   { value: 'Maharashtra', label: 'Maharashtra' },
+//   { value: 'Delhi', label: 'Delhi' },
+//   { value: 'Karnataka', label: 'Karnataka' },
+//   { value: 'Tamil Nadu', label: 'Tamil Nadu' },
+//   { value: 'Telangana', label: 'Telangana' },
+//   { value: 'Rajasthan', label: 'Rajasthan' },
+//   // Add more states as needed
+// ];
 
 export const OtherDetails: React.FC<OtherDetailsProps> = ({
   formData,
@@ -206,11 +208,44 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
 
   const [isSwitchOn, setIsSwitchOn] = useState(true);
+  const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
+    const [stateOptions, setStateOptions] = useState<
+      {
+        value: string;
+        label: string;
+      }[]
+    >([]);
+    const [shippingStateOptions, setShippingStateOptions] = useState<
+      {
+        value: string;
+        label: string;
+      }[]
+    >([]);
 
   const handleSwitchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setIsSwitchOn(event.target.checked);
     console.log('Switch toggled:', event.target.checked);
   };
+
+  useEffect(() => { getStatesAPI() }, [])
+    useEffect(() => {
+      if (getStatesAPIResponse?.isSuccess) {
+        const list: {
+          value: string;
+          label: string;
+        }[] = [];
+        getStatesAPIResponse?.data?.forEach((state) => {
+          if (state?.name && state?.stateCode) {
+            list.push({
+              label: state?.name,
+              value: state?.stateCode,
+            });
+          }
+        });
+        setStateOptions(list);
+        setShippingStateOptions(list);
+      }
+    }, [getStatesAPIResponse]);
 
   // State
   const [headDivisionOptions, setHeadDivisionOptions] = useState<
