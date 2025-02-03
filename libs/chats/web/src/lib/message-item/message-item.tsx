@@ -30,6 +30,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   navigateToIssueThread,
   scrollToItem,
   channelId,
+  footerRef
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -51,6 +52,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     msgType,
     text = '',
     msgTime,
+    timetoken
   } = useGetMessageData(envelope);
 
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
@@ -58,9 +60,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
   const [messageReactionsShown, setMessageReactionsShown] =
     useState<boolean>(false);
-
-  const { channel, timetoken } = envelope;
-
   console.log(msgActions);
 
   useEffect(() => {
@@ -112,6 +111,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                 (ref.current?.clientHeight || 250) +
                 (variant === 'receiver' ? 30 : 0)
               }
+              msgCardWidth={ref.current?.clientWidth || 0}
               actions={msgActions}
               variant={variant}
               actionsLoading={actionsLoading}
@@ -121,6 +121,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               msgId={msgId}
               messageTimetoken={timetoken as string}
               setMessageReactions={setMessageReactionsShown}
+              footerRef={footerRef}
             />
           )}
           <div>

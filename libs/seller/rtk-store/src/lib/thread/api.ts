@@ -259,9 +259,10 @@ export const threadApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `communication-v2/api/message-actions`,
+          url: `hub/communication-v2/api/message-actions`,
           method: 'POST',
-          body: arg,
+          body: arg?.body,
+          params: arg?.params
         };
       },
     }),
