@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('electron', {
   getInvoices: async (payload) => ipcRenderer.invoke('getInvoices', payload),
   getCustomerGroups: async (payload) =>
     ipcRenderer.invoke('getInvoices', payload),
+  gettallySalesOrderInsert: async (payload) => ipcRenderer.invoke('gettallySalesOrderInsert',payload),
   selectFolder: async () => ipcRenderer.invoke('selectFolder'),
   getLocalFiles: async (payload) =>
     ipcRenderer.invoke('getLocalFiles', payload),
