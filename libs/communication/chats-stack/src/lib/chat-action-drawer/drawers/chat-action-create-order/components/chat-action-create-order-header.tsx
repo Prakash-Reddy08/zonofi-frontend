@@ -1,9 +1,13 @@
 import { NewSwitchTabs, Theme, ThemeContext } from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { COMMS_SVGS } from '../../../../assets';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentChannel,
+  getSelectedCustomerDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { CreateOrderImageUploadHeader } from './create-order-image-upload-header/create-order-image-upload-header';
-import { FileDetails } from '../hooks/interface';
+import { CurrentPage, FileDetails } from '../hooks/interface';
 import { isEmpty } from 'lodash';
 
 interface ChatActionCreateOrderHeaderProps {
@@ -45,12 +49,33 @@ export const ChatActionCreateOrderHeader: React.FC<
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+
+  const currentPage: CurrentPage = useMemo(() => {
+    const pathName = window.location.pathname;
+    if (pathName.includes('customers/manual'))
+      return CurrentPage.SEARCH_AND_ADD_PRODUCT;
+    if (pathName.includes('/customers')) {
+      return CurrentPage.CUSTOMERS_PAGE;
+    }
+    return CurrentPage.THREADS;
+  }, []);
   const channelTitle = useMemo(() => {
-    if (isEmpty(currentChannel?.channelName)) {
+    if (
+      currentPage === CurrentPage.THREADS &&
+      isEmpty(currentChannel?.channelName)
+    ) {
       return currentChannel?.companyName;
     }
-    return currentChannel?.channelName;
-  }, [currentChannel]);
+    return currentPage === CurrentPage.THREADS
+      ? currentChannel?.channelName
+      : [
+          CurrentPage.SEARCH_AND_ADD_PRODUCT,
+          CurrentPage.CUSTOMERS_PAGE,
+        ].includes(currentPage)
+      ? selectedCustomer?.name
+      : '';
+  }, [currentChannel, currentPage, selectedCustomer]);
   return (
     <div className="chat-action-create-order-header">
       {imageUploadOpen ? (
