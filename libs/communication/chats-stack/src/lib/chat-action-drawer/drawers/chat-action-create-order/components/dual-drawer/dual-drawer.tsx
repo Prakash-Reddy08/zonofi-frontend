@@ -42,11 +42,17 @@ export const DualDrawer: React.FC<DualDrawerProps> = ({
             </div>
           )}
           {isSecondaryDrawerOpen && (
-            <div className="dual-drawer-body-secondary-drawer" style={{ width: secondaryDrawerWidth }}>
+            <div
+              className="dual-drawer-body-secondary-drawer"
+              style={{ width: secondaryDrawerWidth }}
+            >
               {SecondaryDrawerComponent && SecondaryDrawerComponent}
             </div>
           )}
-          <div className="dual-drawer-body-primary-drawer" style={{ width: primaryDrawerWidth }}>
+          <div
+            className="dual-drawer-body-primary-drawer"
+            style={{ width: primaryDrawerWidth }}
+          >
             {PrimaryDrawerComponent && PrimaryDrawerComponent}
           </div>
         </div>
