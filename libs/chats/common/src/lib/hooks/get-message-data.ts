@@ -249,6 +249,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   let messageTag: MessageTag | undefined;
   if (envelope?.actions?.tags) {
+    console.log(envelope.actions, 'this is tags test');
     const tagKey = Object.keys(envelope.actions.tags)[0];
 
     messageTag = JSON.parse(tagKey) as MessageTag;

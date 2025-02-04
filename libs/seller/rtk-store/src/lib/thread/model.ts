@@ -405,7 +405,7 @@ export const threadsFiltersInitialState = {
 export interface AddMessageReactionRequest {
   body: {
     channel: string;
-    messageTimetoken: string;
+    messageTimetoken: string | number;
     type: string;
     value: string;
     messageId: string;
