@@ -55,6 +55,16 @@ export interface MessageItemProps {
 // MESSAGE TEMPLATE
 export type MessageVariant = 'sender' | 'receiver';
 
+export interface ReactionList {
+  emoji: string;
+  count: number;
+}
+
+export interface Reactions {
+  uuid: string;
+  actionTimetoken: number | string;
+}
+
 export interface MessageTemplateProps {
   envelope: MessageEnvelope;
   scrollToItem?: (msgId: string) => void;

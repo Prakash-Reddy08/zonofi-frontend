@@ -153,7 +153,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   const wabakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
     return [
       {
-        text: 'Make Ad Default',
+        text: 'Make As Default',
         icon: SHARED_SVGS.RightBlack,
         onClick: (id) => {
           makeWabaAsDefaultApi(id)
@@ -244,7 +244,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         WhatsApp Account Manager
       </Typography>
 
-      <section className="whatsapp-manager__usage font-primary">
+      {/* <section className="whatsapp-manager__usage font-primary">
         <span className="font-primary-semibold">Usage</span>
         <div className="whatsapp-manager__usage-grid">
           <UsageCard
@@ -280,7 +280,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             amount={usageData.serviceTemplateCredit}
           />
         </div>
-      </section>
+      </section> */}
 
       <section className="whatsapp-manager__accounts font-primary">
         <div className="whatsapp-manager__accounts-header">

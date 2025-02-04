@@ -64,6 +64,7 @@ export interface CampaignDataProps {
   endDate?: any;
   startTime?: any;
   endTime?: any;
+  totalCustomers?: number;
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];
