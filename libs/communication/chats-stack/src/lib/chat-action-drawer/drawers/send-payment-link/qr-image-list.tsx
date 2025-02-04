@@ -57,7 +57,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   const [updateUpload, updateResponse] = useQrCodeWorkspaceDocumentsMutation();
   const [deleteFile, deleteResponse] = useLazyDeleteDocumentQuery();
   const user = getUserData(store.getState());
-  console.log(user, 'return the user');
+ 
 
   const userName = user?.firstName;
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -188,7 +188,7 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     fetchUploadedFiles();
   };
 
-  console.log(deleteFileName, 'return the deleteFileDetails');
+ 
 
   const handleDefault = async () => {
     setDefaultWarningModel(false);
