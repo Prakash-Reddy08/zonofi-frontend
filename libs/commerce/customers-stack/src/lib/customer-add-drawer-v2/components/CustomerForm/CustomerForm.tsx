@@ -145,7 +145,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
       <form
         onSubmit={(e) => {
-          console.log('form is getting submitted');
           e.preventDefault();
           onSubmit(formData);
         }}
@@ -231,7 +230,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   value: formData.mobile,
                   onChange: (e: { target: { value: string } }) => {
                     const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-                    if (value.length <= 10) { // Allow only up to 10 digits
+                    if (value.length <= 10) {
+                      // Allow only up to 10 digits
                       handleInputChange('mobile', value);
                     }
                   },
@@ -259,7 +259,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                   value: formData.mobile2,
                   onChange: (e: { target: { value: string } }) => {
                     const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-                    if (value.length <= 10) { // Allow only up to 10 digits
+                    if (value.length <= 10) {
+                      // Allow only up to 10 digits
                       handleInputChange('mobile2', value);
                     }
                   },
@@ -401,8 +402,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               isLoading
                 ? 'Adding...'
                 : isEdit
-                  ? 'Update Customer'
-                  : 'Add Customer'
+                ? 'Update Customer'
+                : 'Add Customer'
             }
             variant="primary"
             size="medium"
@@ -411,6 +412,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             isLoading={isLoading}
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
+             
               onSubmit(formData);
             }}
           />
