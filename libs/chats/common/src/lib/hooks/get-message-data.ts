@@ -102,8 +102,6 @@ export enum SupportSubTag {
 export enum PaymentSubTag {
   PAYMENT = 'payment',
   INVOICE = 'invoice',
-  NEGOTIATION = 'negotiation',
-  DISCOUNT = 'discount',
   LEDGER = 'ledger',
   CREDIT_NOTE = 'credit_note',
   REFUND = 'refund',
