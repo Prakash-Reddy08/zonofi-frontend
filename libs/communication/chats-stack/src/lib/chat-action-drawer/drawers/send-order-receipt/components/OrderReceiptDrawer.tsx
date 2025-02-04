@@ -45,13 +45,13 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({ p
         <div className="action-bar">
           <span className="selected-text" style={theme.fontConfig.semiBold}>
             {' '}
-            {`${selectedOrderIds.length} orders Selected`}
+            {`${selectedOrderIds.length} Order Selected`}
           </span>
           <button
             style={theme.fontConfig.semiBold}
             onClick={() => sendOrderRecipt()}
           >
-            Send order reciept
+            Send Order Reciept
             <COMMS_SVGS.RightArrow />
           </button>
         </div>
