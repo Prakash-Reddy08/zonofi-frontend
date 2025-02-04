@@ -25,10 +25,9 @@ const errorInitialState: AuthErrorState = {
   resendCode: false,
 };
 
-export type LoginChannel = 'email' | 'mobile';
 interface LoginHookProps {
   isInternetConnected: boolean;
-  onNavigate: (mfaStatus: boolean, notAvailableChannel?: LoginChannel) => void;
+  onNavigate: (mfaStatus: boolean, notAvailableChannel?: AuthChannel) => void;
 }
 
 interface SubmitFunctionProps {
@@ -81,7 +80,7 @@ export const useLogin = ({
       }));
     } else if (response.isSuccess && response.data) {
       const { mfaStatus, email, mobile, channel } = response.data;
-      const notAvailableChannel: LoginChannel | undefined = isEmpty(email)
+      const notAvailableChannel: AuthChannel | undefined = isEmpty(email)
         ? 'email'
         : isEmpty(mobile)
         ? 'mobile'

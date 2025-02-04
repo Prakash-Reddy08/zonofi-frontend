@@ -20,7 +20,8 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { AuthStackParamList } from '../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { LoginChannel, useLogin } from '@zonofi/functional-core';
+import { useLogin } from '@zonofi/functional-core';
+import { AuthChannel } from '@zonofi/seller-rtk-store';
 
 const MAX_LEN = 10;
 
@@ -39,7 +40,7 @@ export const LoginScreenView: React.FC = () => {
     isLoading,
   } = useLogin({
     isInternetConnected: internetState.isConnected || false,
-    onNavigate: (mfaStatus: boolean, notAvailableChannel?: LoginChannel) =>
+    onNavigate: (mfaStatus: boolean, notAvailableChannel?: AuthChannel) =>
       navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
         inputValue: inputIsMobileNumber ? `091${inputValue}` : inputValue,
         isMobile: inputIsMobileNumber,

@@ -11,6 +11,7 @@ import { LoginFormInputField } from './login-form-input-field';
 import { Button } from '@mui/material';
 import './login-form.scss';
 import { useLogin } from '@zonofi/functional-core';
+import { AuthChannel } from '@zonofi/seller-rtk-store';
 
 export interface LoginFormProps {
   navigateToOtpScreen: (
@@ -35,9 +36,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     onClearError,
   } = useLogin({
     isInternetConnected: isOnline,
-    onNavigate: (mfaStatus, notAvailableChannel) => {
-      const isPhoneAvailable = notAvailableChannel !== 'mobile';
-      const isEmailAvailable = notAvailableChannel !== 'email';
+    onNavigate: (mfaStatus: boolean, notAvailableChannel?: AuthChannel) => {
+      const isPhoneAvailable =
+        !notAvailableChannel && notAvailableChannel !== 'mobile';
+      const isEmailAvailable =
+        !notAvailableChannel && notAvailableChannel !== 'email';
       navigateToOtpScreen(
         value,
         isMobile,
