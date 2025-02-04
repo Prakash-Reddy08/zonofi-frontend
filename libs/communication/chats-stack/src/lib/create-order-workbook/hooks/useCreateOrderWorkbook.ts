@@ -552,8 +552,9 @@ export const useCreateOrderWorkbook = ({
         sellerWorkspaceId: workspaceId,
       });
       setSearchKey('');
-      // setActiveRow(activeRow + 1);
-      // setActiveCell(1);
+      if (editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId) {
+        setActiveCell(4);
+      }
     }
   }, [editOrderResponse]);
 
@@ -566,8 +567,9 @@ export const useCreateOrderWorkbook = ({
               i?.productVariantId ===
                 editOrderResponse?.originalArgs?.body?.lines?.[0]
                   ?.productVariantId) ||
-            i?.poFileLineId ===
-              editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId
+            (i?.poFileLineId &&
+              i?.poFileLineId ===
+                editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId)
           ) {
             return {
               ...i,
