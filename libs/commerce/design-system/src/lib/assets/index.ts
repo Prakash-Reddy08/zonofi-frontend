@@ -153,6 +153,8 @@ import SchemeFreeProduct from './svgs/scheme-free-product.svg';
 import CfaDivision from './svgs/cfaDivision.svg';
 import DropdownDownArrow from './svgs/arrow_down.svg';
 import DropdownUpArrow from './svgs/arrow_up.svg';
+import UpArrowWhite from './svgs/arrow_up_white.svg';
+import UpArrowGrey from './svgs/arrow_up_gray.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -301,7 +303,9 @@ export const SVGS = {
   DefaultCheckComponent,
   CheckedComponent,
   DropdownDownArrow,
-  DropdownUpArrow
+  DropdownUpArrow,
+  UpArrowWhite,
+  UpArrowGrey,
 };
 
 export const PNGS = {
@@ -312,5 +316,5 @@ export const PNGS = {
   Upload: Upload,
   Upload2X: Upload2X,
   LeftArrow,
-  SelectCustomersImage
+  SelectCustomersImage,
 };

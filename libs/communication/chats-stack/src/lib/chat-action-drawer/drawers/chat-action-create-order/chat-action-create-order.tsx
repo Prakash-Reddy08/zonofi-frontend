@@ -134,6 +134,8 @@ export const ChatActionCreateOrder: React.FC = () => {
             footerRef={footerRef}
             applyDiscount={applyDiscount}
             applyingDiscount={applyingDiscount}
+            cartAPIResponse={cartAPIResponse}
+            callCartAPI={callCartAPI}
           />
         </div>
       )}
