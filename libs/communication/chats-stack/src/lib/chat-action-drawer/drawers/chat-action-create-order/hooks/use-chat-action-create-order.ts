@@ -72,7 +72,6 @@ export const useChatActionCreateOrder = () => {
     editOrderResponse,
   } = useCart();
   const campaignId = actionDrawer?.entityId || '';
-  console.log('openedCart');
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
   const [checkoutOrderAPI, checkoutOrderAPIResponse] =
     useCheckoutOrdersMutation();
