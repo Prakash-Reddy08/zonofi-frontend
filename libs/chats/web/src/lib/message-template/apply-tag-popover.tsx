@@ -4,7 +4,7 @@ import IconButton from '@mui/material/IconButton';
 import Tabs from '@mui/material/Tabs';
 import './apply-tag-popover.scss';
 import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { Box, Divider, Skeleton, Tab } from '@mui/material';
+import { Box, Divider, Skeleton, Tab, Radio } from '@mui/material';
 import { isNull } from 'lodash';
 import { truncate } from 'fs';
 
@@ -161,7 +161,16 @@ const tabs = React.useMemo(() => {
               <div className="apply-tag-filters">
                {TAG_MAP[selectedTab as keyof typeof TAG_MAP]?.map((tag) => (
                   <div className="apply-tag-filter">
-                    <span className='apply-tag-filter-checkbox'>{false ? <img src={SHARED_SVGS.CheckedCheckboxNew} width={16} height={16} /> : <img src={SHARED_SVGS.UncheckedBox} width={16} height={16} /> }  </span>
+                    <Radio 
+                      size="small"
+                      checked={false}
+                      onChange={() => {}}
+                      sx={{
+                        '&.Mui-checked': {
+                          color: '#32A7E8',
+                        },
+                      }}
+                    />
                     <span className='apply-tag-filter-tag'> <img src={SHARED_SVGS.TagBlackIcon} width={16} height={16} /> </span>
                     <span className='apply-tag-filter-text comms-font-size-regular' >
                     {tag.split('_').map(word => 

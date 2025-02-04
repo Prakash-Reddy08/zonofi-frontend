@@ -89,6 +89,8 @@ export enum OrderSubTag {
   DELIVERY_ENQUIRY = 'delivery_enquiry',
   RETURN = 'return',
   STOCK_UPDATE = 'stock_update',
+  NEGOTIATION = 'negotiation',
+  DISCOUNT = 'discount',
 }
 
 export enum SupportSubTag {  
@@ -103,6 +105,8 @@ export enum PaymentSubTag {
   NEGOTIATION = 'negotiation',
   DISCOUNT = 'discount',
   LEDGER = 'ledger',
+  CREDIT_NOTE = 'credit_note',
+  REFUND = 'refund',
 }
 
 interface MessageTag {
