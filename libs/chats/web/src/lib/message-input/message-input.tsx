@@ -137,18 +137,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     handleRemoveFile(index);
   };
 
-  useEffect(()=> {
-    const phones = getConnectedWabaWahaAccountsResponse?.data?.map((account) => ({
-      id: account.id,
-      name: account.displayName,
-      phoneNumber: account.whatsappPhoneNo,
-      isActive: account.status === 'active'
-    }));
-    if (phones?.length === 1) {
-      dispatch(updateWaConfigId(phones[0].id))
-    }
 
-  }, [getConnectedWabaWahaAccountsResponse])
 
   return (
     <div
