@@ -127,6 +127,7 @@ const Customers: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
+  const [formEdited, setFormEdited] = useState(false);
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -326,7 +327,7 @@ const Customers: React.FC = () => {
     }
   }, [response]);
 
-  useEffect(() => {}, []);
+  useEffect(() => { }, []);
 
   useEffect(() => {
     getCustDivisions();
@@ -625,9 +626,9 @@ const Customers: React.FC = () => {
     } else {
       const updatedConfig = {
         ...selectedConfig,
-        checkBox:{
+        checkBox: {
           ...selectedConfig?.checkBox,
-          isCheckboxField:bulkInvite || assignSegments ||  removeSegments
+          isCheckboxField: bulkInvite || assignSegments || removeSegments
         },
       };
       setUpdatedColumnConfig(updatedConfig);
@@ -650,6 +651,7 @@ const Customers: React.FC = () => {
     });
     setPopup(false);
   };
+  console.log(formEdited, "reeeesss")
 
   const CreateCustomerDropdown = () => {
     return (
@@ -660,8 +662,13 @@ const Customers: React.FC = () => {
             disabled={assignSegments || removeSegments}
             onOpen={() => {
               setPopup(true);
+              setFormEdited(false)
             }}
-            onClose={() => setPopup(false)}
+            onClose={() => {
+              setFormEdited(true)
+
+              setPopup(false)
+            }}
             icon={
               <View
                 style={[
@@ -672,14 +679,14 @@ const Customers: React.FC = () => {
                       assignSegments || removeSegments
                         ? 'transparent'
                         : hovered || popup
-                        ? '#e8f4fb'
-                        : 'transparent',
+                          ? '#e8f4fb'
+                          : 'transparent',
                     borderColor:
                       assignSegments || removeSegments
                         ? '#D9D9D9'
                         : hovered || popup
-                        ? '#78c4ef'
-                        : 'transparent',
+                          ? '#78c4ef'
+                          : 'transparent',
                   },
                 ]}
               >
@@ -760,12 +767,12 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.AddCustomer ||
-                          hovered
+                            hovered
                             ? '#e8f4fb'
                             : 'transparent',
                         borderColor:
                           selectedAction === CustomerActions.AddCustomer ||
-                          hovered
+                            hovered
                             ? '#78c4ef'
                             : 'transparent',
                       }}
@@ -777,7 +784,7 @@ const Customers: React.FC = () => {
                           size={18}
                           color={
                             selectedAction === CustomerActions.AddCustomer ||
-                            hovered
+                              hovered
                               ? '#33A7E8'
                               : '#3E3C3C'
                           }
@@ -820,7 +827,7 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.BulkUpload ||
-                          hovered
+                            hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
@@ -831,7 +838,7 @@ const Customers: React.FC = () => {
                           colors={{
                             fill:
                               selectedAction === CustomerActions.BulkUpload ||
-                              hovered
+                                hovered
                                 ? '#33A7E8'
                                 : '#3E3C3C',
                           }}
@@ -842,7 +849,7 @@ const Customers: React.FC = () => {
                             {
                               color:
                                 selectedAction === CustomerActions.BulkUpload ||
-                                hovered
+                                  hovered
                                   ? '#33A7E8'
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -877,7 +884,7 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.BulkInvite ||
-                          hovered
+                            hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
@@ -889,7 +896,7 @@ const Customers: React.FC = () => {
                             colors={{
                               fill:
                                 selectedAction === CustomerActions.BulkInvite ||
-                                hovered
+                                  hovered
                                   ? '#33A7E8'
                                   : '#3E3C3C',
                             }}
@@ -901,7 +908,7 @@ const Customers: React.FC = () => {
                             {
                               color:
                                 selectedAction === CustomerActions.BulkInvite ||
-                                hovered
+                                  hovered
                                   ? '#33A7E8'
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -988,7 +995,7 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.AssignSegments ||
-                          hovered
+                            hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
@@ -1038,7 +1045,7 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.RemoveSegments ||
-                          hovered
+                            hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
@@ -1233,10 +1240,10 @@ const Customers: React.FC = () => {
       try {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
-            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
-            workspaceId +
-            '&userId=' +
-            userId,
+          'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+          workspaceId +
+          '&userId=' +
+          userId,
           {
             headers: {
               Accept: 'text/event-stream',
@@ -1371,7 +1378,7 @@ const Customers: React.FC = () => {
           margin: 8,
           marginTop:
             isCfaOrdersToManualOrderFlow ||
-            isCfaReturnsToManualOrUploadReturnFlow
+              isCfaReturnsToManualOrUploadReturnFlow
               ? 0
               : 8,
           borderRadius: 4,
@@ -1385,10 +1392,10 @@ const Customers: React.FC = () => {
               text: isCfaReturnsToManualOrUploadReturnFlow
                 ? 'Find customer & create return'
                 : isCfaOrdersToManualOrderFlow
-                ? 'Find Customer & add to cart'
-                : isLedgerFlow
-                ? 'Select Customer & Go to Ledger'
-                : 'Customers',
+                  ? 'Find Customer & add to cart'
+                  : isLedgerFlow
+                    ? 'Select Customer & Go to Ledger'
+                    : 'Customers',
             }}
             pagination={{
               startRecord: startRecord,
@@ -1433,12 +1440,12 @@ const Customers: React.FC = () => {
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
-              loggedInUser !== 'distributor' &&
-              !isLedgerFlow &&
-              isUserPermittedToCreateCustomers
+                loggedInUser !== 'distributor' &&
+                !isLedgerFlow &&
+                isUserPermittedToCreateCustomers
                 ? [<CreateCustomerDropdown />]
                 : isZonoDigital && loggedInUser !== 'distributor'
-                ? [
+                  ? [
                     // <Hoverable>
                     //   {({ hovered }) => (
                     //     <TouchableOpacity onPress={goToBulkLedgerUpload}>
@@ -1484,7 +1491,7 @@ const Customers: React.FC = () => {
                     //   )}
                     // </Hoverable>,
                   ]
-                : []
+                  : []
             }
           />
           <AppliedSmartFilterView
@@ -1513,7 +1520,7 @@ const Customers: React.FC = () => {
               header={'No customers added'}
               subHeader={' '}
               minHeight="84vh"
-              action={{ text: 'Add Customer', function: () => {} }}
+              action={{ text: 'Add Customer', function: () => { } }}
             />
           )
         ) : isEmptyView ? (
@@ -1616,27 +1623,31 @@ const Customers: React.FC = () => {
           setOpenSelectionModal(false);
         }}
       />
-      {/* <CustomerAddDrawer
-        isOpenDrawer={isOpenDrawer}
-        setIsOpenDrawer={setIsOpenDrawer}
-        getCustomers={buildData}
-        customerDetailsResponse={getCustomerDetailsResponse?.data}
-        getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
-        getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
-      /> */}
-      <CustomerAddDrawerV2
-        getCustomers={buildData}
-        isOpenDrawer={isOpenDrawer}
-        setIsOpenDrawer={setIsOpenDrawer}
-        customerDetailsResponse={getCustomerDetailsResponse?.data}
-        getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
-        customerDetailsDivisionSummary={undefined}
-        selectedId={0}
-        setIsOpenDeatilsDrawer={function (val: boolean): void {
-          throw new Error('Function not implemented.');
-        }}
-        editOpenedFromList={false}
-      />
+      {formEdited ?
+        <CustomerAddDrawer
+          isOpenDrawer={isOpenDrawer}
+          formEdited={formEdited}
+          setFormEdited={setFormEdited}
+          setIsOpenDrawer={setIsOpenDrawer}
+          getCustomers={buildData}
+          customerDetailsResponse={getCustomerDetailsResponse?.data}
+          getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
+          getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
+        /> :
+        <CustomerAddDrawerV2
+          getCustomers={buildData}
+          isOpenDrawer={isOpenDrawer}
+          setIsOpenDrawer={setIsOpenDrawer}
+          setFormEdited={setFormEdited}
+          customerDetailsResponse={getCustomerDetailsResponse?.data}
+          getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
+          customerDetailsDivisionSummary={undefined}
+          selectedId={0}
+          setIsOpenDeatilsDrawer={function (val: boolean): void {
+            throw new Error('Function not implemented.');
+          }}
+          editOpenedFromList={false}
+        />}
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

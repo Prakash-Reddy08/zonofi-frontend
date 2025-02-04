@@ -21,6 +21,7 @@ import dayjs from 'dayjs';
 import { CompleteCustomerFormData } from './types';
 import { number } from 'prop-types';
 import _ from 'lodash';
+import { WarningModal } from '@zonofi/shared';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -32,6 +33,7 @@ interface CustomerAddDrawerV2Props {
   selectedId: number;
   setIsOpenDeatilsDrawer: (val: boolean) => void;
   editOpenedFromList: boolean;
+  setFormEdited?: any
 }
 
 // Add interface for complete form data
@@ -45,17 +47,23 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   selectedId,
   setIsOpenDeatilsDrawer,
   editOpenedFromList,
+  setFormEdited,
 }) => {
   // RTK Queries
   const [createCustomersAPI, createCustomersAPIResponse] =
     useAddCustomersMutation();
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
+  
 
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  const [errorModal, setErrorModal] = useState({
+    show: false,
+    message: '',
+  });
   // Add form state at drawer level
   const [formData, setFormData] = useState<CompleteCustomerFormData>({
     // Basic details
@@ -97,6 +105,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     cfaMap: {},
     allCfa: [],
   });
+
+  console.log(formData, "FormResponse")
 
   React.useEffect(() => {
     if (!isOpenDrawer?.open) {
@@ -141,7 +151,51 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [isOpenDrawer]);
 
+  const validateFormData = () => {
+    if (!formData.name.trim()) {
+      setErrorModal({
+        show: true,
+        message: 'Name is required.',
+      });
+      return false;
+    }
+
+    if (!formData.mobile.trim()) {
+      setErrorModal({
+        show: true,
+        message: 'Mobile number is required.',
+      });
+      return false;
+    }
+
+    if (!formData.email.trim()) {
+      setErrorModal({
+        show: true,
+        message: 'Email is required.',
+      });
+      return false;
+    }
+
+    if (!formData.code.trim()) {
+      setErrorModal({
+        show: true,
+        message: 'Customer code is required.',
+      });
+      return false;
+    }
+
+    // If all fields are valid
+    setErrorModal({
+      show: false,
+      message: '',
+    });
+    return true;
+  };
+
   const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
+    if (validateFormData()) {
+      console.log('Form submitted successfully:', formData);
+    }
     function cleanObject(obj: any): any {
       if (!_.isPlainObject(obj)) return obj;
 
@@ -382,7 +436,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   };
 
-  const [getCustomerDetails, { data, isLoading }] =
+  const [getCustomerDetails, customerDetailsRes] =
     useLazySearchCustomerQuery();
   const customerId = selectedPrincipal?.inviteId;
 
@@ -396,12 +450,15 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       });
     }
   }, [selectedId, workspaceId, customerId, getCustomers]);
+  console.log(customerDetailsRes, "customerData Res")
 
-  const customerDetails = data?.customers?.[0]?.customerVariants?.[0] ?? null;
- 
+  const customerDetails = customerDetailsRes?.data?.customers?.[0]?.customerVariants?.[0] ?? null;
+
   // Add useEffect to set form data when customerDetails is available
   React.useEffect(() => {
+    console.log("isItCalling")
     if (customerDetails && isOpenDrawer?.type === 'edit') {
+      console.log("isItCalling1")
       setFormData({
         // Basic details
         name: customerDetails.name || '',
@@ -443,7 +500,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         cst: customerDetails.cst || '',
 
         cfas:
-          data?.cfaSummary?.map(
+          customerDetailsRes?.data?.cfaSummary?.map(
             (cfa: {
               cfaCode: any;
               cfaId: any;
@@ -462,7 +519,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           : '',
       });
     }
-  }, [customerDetails]);
+  }, [customerDetailsRes]);
 
   React.useEffect(() => {
   }, [formData]);
@@ -506,6 +563,40 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         existingCustomer={customerDetailsResponse?.[0]}
         isLoadingCustomer={getCustomerDetailsIsLoading}
         isEdit={isOpenDrawer?.type === 'edit'}
+      />
+      <WarningModal
+        open={errorModal.show}
+        onClose={() =>
+          setErrorModal({
+            show: false,
+            message: '',
+          })
+        }
+        heading={
+          customerDetails?.id
+            ? 'Customer Update Failed!'
+            : 'Customer Creation Failed!'
+        }
+        content={errorModal.message}
+        cancelButton={{
+          text: 'Discard',
+          onPress: () => {
+            setErrorModal({
+              show: false,
+              message: '',
+            });
+            onCloseAddCustomerDrawer(false);
+            // setFormEdited(false);
+          },
+        }}
+        primaryButton={{
+          text: 'Continue Editing',
+          onPress: () =>
+            setErrorModal({
+              show: false,
+              message: '',
+            }),
+        }}
       />
     </Drawer>
   );

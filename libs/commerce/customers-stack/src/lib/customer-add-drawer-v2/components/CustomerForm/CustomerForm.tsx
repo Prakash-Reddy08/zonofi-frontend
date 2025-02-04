@@ -377,7 +377,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             borderTop: '1px solid #e5e7eb',
             display: 'flex',
             justifyContent: 'space-around',
-            zIndex: 10,
+            zIndex: 99,
             margin: 0,
             width: '100%',
             boxSizing: 'border-box',

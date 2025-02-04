@@ -471,7 +471,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       </Tabs>
       {selectedTab === 0 && (
         <div className="form-content scrollable">
-          <section className="segments-routes" style={{ marginTop: '16px' }}>
+          {/* <section className="segments-routes" style={{ marginTop: '16px' }}>
             <h3>Segments/Routes</h3>
             <p className="section-description">
               Assign segments/routes to this Customer
@@ -486,20 +486,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     fontFamily: "'Segoe UI', sans-serif",
                   }}
                 >
-                  {/* <ZoSelect
-                    title="Segments"
-                    value={formData.segments || 'Select'}
-                    options={taxOptions.map((option) => ({
-                      value: option.value,
-                      label: option.label,
-                    }))}
-                    placeholder="Select"
-                    onSelectValue={(value) =>
-                      handleInputChange('segments', value)
-                    }
-                    required={false} // Set `true` if the field is required
-                    endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
-                  /> */}
+                  
                   <span
                     className="title"
                     style={{
@@ -558,20 +545,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     fontFamily: "'Segoe UI', sans-serif",
                   }}
                 >
-                  {/* <ZoSelect
-                    title="Routes"
-                    value={formData.routes || 'Select'}
-                    options={taxOptions.map((option) => ({
-                      value: option.value,
-                      label: option.label,
-                    }))}
-                    placeholder="Select"
-                    onSelectValue={(value) =>
-                      handleInputChange('routes', value)
-                    }
-                    required={false} // Set `true` if the field is required
-                    endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
-                  /> */}
+                 
                   <span
                     className="title"
                     style={{
@@ -625,9 +599,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 </div>
               </FormControl>
             </div>
-          </section>
+          </section> */}
 
-          <section className="team-member" style={{ marginTop: '16px' }}>
+          {/* <section className="team-member" style={{ marginTop: '16px' }}>
             <h3>Team Member</h3>
             <p className="section-description">
               Add Team Members to this customer
@@ -641,20 +615,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   fontFamily: "'Segoe UI', sans-serif",
                 }}
               >
-                {/* <ZoSelect
-                  title="Team Members"
-                  value={formData.teamMember || 'Select'}
-                  options={taxOptions.map((option) => ({
-                    value: option.value,
-                    label: option.label,
-                  }))}
-                  placeholder="Select"
-                  onSelectValue={(value) =>
-                    handleInputChange('teamMember', value)
-                  }
-                  required={false} // Set `true` if the field is required
-                  endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
-                /> */}
                 <div className="segment_list">
                   <div className="segmentlist_data_sec">
                     {teams.length > 0 ? (
@@ -697,7 +657,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 </div>
               </div>
             </FormControl>
-          </section>
+          </section> */}
 
           <section className="address" style={{ marginTop: '16px' }}>
             <h3>Address</h3>
