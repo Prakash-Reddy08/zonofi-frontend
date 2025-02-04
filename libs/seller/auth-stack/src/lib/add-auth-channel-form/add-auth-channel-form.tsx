@@ -364,8 +364,10 @@ export const AddAuthChannelForm: React.FC<any> = () => {
                     error={error}
                     timeLeft={timeLeft.time}
                     uom={timeLeft.uom}
-                    setError={setError}
-                    setLocked={setLocked}
+                    onClearError={() => {
+                      setError('');
+                      setLocked(false);
+                    }}
                   />
                 ) : !_.isEmpty(error) ? (
                   <Text style={styles.error}>{error}</Text>

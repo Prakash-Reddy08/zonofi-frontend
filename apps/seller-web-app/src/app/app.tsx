@@ -11,7 +11,6 @@ import { initializeApp } from '@firebase/app';
 import { firebaseConfig } from '../firebase.config';
 import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
-import './styles.css';
 import './fonts.css';
 import './app.scss';
 

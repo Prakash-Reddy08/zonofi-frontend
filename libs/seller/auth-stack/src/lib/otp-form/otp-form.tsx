@@ -166,11 +166,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         setError(alertMessage);
         setOtp('');
       } else {
-
         // Update user invite Id
-        dispatch(
-          updateUserInviteId(verifyUserResponse?.data?.inviteId ?? '')
-        );
+        dispatch(updateUserInviteId(verifyUserResponse?.data?.inviteId ?? ''));
         // Update user roles
         !_.isEmpty(verifyUserResponse?.data?.workspaceRoles) &&
           dispatch(
@@ -257,47 +254,47 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         }
       }
     } else if (resendOTPResponse.isError) {
-      console.log('resendOTPResponse: ', resendOTPResponse);
+      // console.log('resendOTPResponse: ', resendOTPResponse);
+      // //@ts-ignore
+      // if (resendOTPResponse?.error?.status === 404) {
+      //   isMobile
+      //     ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
+      //     : sendOtp({ authChannel: 'email', email: value });
+      // } else {
       //@ts-ignore
-      if (resendOTPResponse?.error?.status === 404) {
-        isMobile
-          ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
-          : sendOtp({ authChannel: 'email', email: value });
-      } else {
-        //@ts-ignore
-        setError(resendOTPResponse?.error?.data?.message);
-      }
+      setError(resendOTPResponse?.error?.data?.message);
+      // }
     }
     // handleOTPResponse(resendOTPResponse);
   }, [resendOTPResponse]);
 
-  useEffect(() => {
-    if (sendOTPResponse.isSuccess && sendOTPResponse?.data) {
-      if (sendOTPResponse?.data?.sendOtp) {
-        setOtp(sendOTPResponse?.data?.otp?.toString());
-        //@ts-ignore
-        setError(sendOTPResponse?.data?.message);
-      } else {
-        const resendAttemptsLeft = sendOTPResponse.data.resendAttemptsLeft;
-        const message = sendOTPResponse.data.message;
-        const timeLeft = sendOTPResponse.data.timeLeft;
-        const uom = sendOTPResponse.data.uom;
-        if (message) {
-          setError(message);
-          if (resendAttemptsLeft === 0 && timeLeft && uom) {
-            setOtp('');
-            setResendCodeEnabled(false);
-            setKey(key + 1);
-            setLocked(true);
-            setTimeLeft({ time: timeLeft, uom: uom });
-          }
-        }
-      }
-    } else if (sendOTPResponse.isError) {
-      //@ts-ignore
-      setError(sendOTPResponse.error.data.message);
-    }
-  }, [sendOTPResponse]);
+  // useEffect(() => {
+  //   if (sendOTPResponse.isSuccess && sendOTPResponse?.data) {
+  //     if (sendOTPResponse?.data?.sendOtp) {
+  //       setOtp(sendOTPResponse?.data?.otp?.toString());
+  //       //@ts-ignore
+  //       setError(sendOTPResponse?.data?.message);
+  //     } else {
+  //       const resendAttemptsLeft = sendOTPResponse.data.resendAttemptsLeft;
+  //       const message = sendOTPResponse.data.message;
+  //       const timeLeft = sendOTPResponse.data.timeLeft;
+  //       const uom = sendOTPResponse.data.uom;
+  //       if (message) {
+  //         setError(message);
+  //         if (resendAttemptsLeft === 0 && timeLeft && uom) {
+  //           setOtp('');
+  //           setResendCodeEnabled(false);
+  //           setKey(key + 1);
+  //           setLocked(true);
+  //           setTimeLeft({ time: timeLeft, uom: uom });
+  //         }
+  //       }
+  //     }
+  //   } else if (sendOTPResponse.isError) {
+  //     //@ts-ignore
+  //     setError(sendOTPResponse.error.data.message);
+  //   }
+  // }, [sendOTPResponse]);
 
   const getPrincipalInvites = () => {
     fetchPrincipalInvite()
@@ -558,8 +555,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               error={error}
               timeLeft={timeLeft.time}
               uom={timeLeft.uom}
-              setError={setError}
-              setLocked={setLocked}
+              onClearError={() => {
+                setError('');
+                setLocked(false);
+              }}
             />
           ) : !_.isEmpty(error) ? (
             <Text style={styles.error}>{error}</Text>

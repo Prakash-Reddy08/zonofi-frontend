@@ -8,18 +8,16 @@ import { useLocation, useNavigate } from 'react-router-dom';
 /* eslint-disable-next-line */
 export interface OtpLockMessageProps {
   error: string;
-  setError: (val: string) => void;
-  setLocked: (state: boolean) => void;
   timeLeft?: number;
   uom?: string;
+  onClearError: () => void;
 }
 
 export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   error,
-  setError,
-  setLocked,
   timeLeft = 0,
   uom = 'minutes',
+  onClearError,
 }) => {
   const reqTime = useMemo(
     () => (uom === 'minutes' ? timeLeft * 60 : timeLeft),
@@ -44,14 +42,13 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
 
     const updateTime = () => {
       const currentTime = Date.now();
-      elapsedTime += (currentTime - startTime);
+      elapsedTime += currentTime - startTime;
       startTime = currentTime;
       const updatedTime = reqTime - Math.floor(elapsedTime / 1000);
       if (updatedTime > 0) {
         setTime(updatedTime);
       } else {
-        setError('');
-        setLocked(false);
+        onClearError();
         if (location.pathname === '/otp' || location.pathname === '/mfa-otp') {
           navigate('/login');
         }
@@ -68,7 +65,6 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
       clearInterval(timer);
     };
   }, [reqTime, location.pathname, error]);
-
 
   useEffect(() => {
     setTime(reqTime);

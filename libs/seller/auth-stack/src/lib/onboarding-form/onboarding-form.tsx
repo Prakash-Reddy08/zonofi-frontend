@@ -179,16 +179,6 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
             setLocked(true);
           }
         }
-        // Old sendotp API
-        else {
-          if (response?.data?.sendOtp) {
-            setError('');
-            navigateToOtpScreen(isMobile ? mobileNumber : email, isMobile);
-          } else if (response?.data?.message) {
-            setError(response?.data?.message);
-            setLocked(true);
-          }
-        }
       }
     } else if (response.isError) {
       // @ts-ignore
@@ -331,8 +321,10 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
                 error={error}
                 timeLeft={response.data?.mobile.timeLeft}
                 uom={response.data?.mobile.uom}
-                setError={setError}
-                setLocked={setLocked}
+                onClearError={() => {
+                  setError('');
+                  setLocked(false);
+                }}
               />
             ) : (
               <Text style={styles.error}>{error}</Text>
