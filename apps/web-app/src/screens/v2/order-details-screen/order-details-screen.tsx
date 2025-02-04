@@ -35,6 +35,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
     error,
     onBackBtnClick,
     moqError,
+    hideGoBack,
   } = useOrderDetailsScreen();
   if (error?.show) {
     return (
@@ -60,7 +61,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
         {!isLoading && (
           <>
             <div className="order-details-header-title">
-              {isCart && (
+              {isCart && !hideGoBack && (
                 <img
                   src={SVGS.LeftArrowBlack}
                   alt=""

@@ -132,6 +132,7 @@ import { ReactComponent as DeleteKey } from './delete-key.svg';
 import { ReactComponent as MinusIconBlue } from './minus-icon-blue.svg';
 import { ReactComponent as PlusIconBlue } from './add-icon-blue.svg';
 import { ReactComponent as DeleteIconRed } from './delete-icon-red.svg';
+import { ReactComponent as DiscountTag } from './discount-tag.svg';
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
 export const COMMS_SVGS = {
@@ -269,4 +270,5 @@ export const COMMS_SVGS = {
   PlusIconBlue,
   DeleteIconRed,
   RightArrowBlack,
+  DiscountTag,
 };

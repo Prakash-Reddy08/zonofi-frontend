@@ -78,7 +78,14 @@ export const SendDispatchNoteDetails: React.FC<SendDispatchDetailsProps> = ({
       <div style={{ padding: '0px 16px' }}>
         <CustomHeader
           left={['heading']}
-          right={['columns', 'calendar', 'filter', 'break', 'pagination']}
+          right={[
+            'search',
+            'columns',
+            'calendar',
+            'filter',
+            'break',
+            'pagination',
+          ]}
           heading={{ text: 'Dispatch Note', fontSize: 16 }}
           pagination={{
             pageNo: pageNo,

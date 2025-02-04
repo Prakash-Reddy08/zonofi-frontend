@@ -88,7 +88,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       case ConnectedUsersStatusEnum.STOPPED:
         return 'Inactive';
       case ConnectedUsersStatusEnum.active:
-      case ConnectedUsersStatusEnum.active:
+      case ConnectedUsersStatusEnum.WORKING:
         return 'Active';
       default:
         return status;
@@ -160,10 +160,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         },
       },
       {
-        text: 'Remove',
+        text: 'Disconnect',
         icon: SHARED_SVGS.Minus,
         onClick: (id) => {
-          fetchDeletedUserEntry(id)
+          disconnectWahaUser(id)
         },
       },
     ];
@@ -244,7 +244,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         WhatsApp Account Manager
       </Typography>
 
-      <section className="whatsapp-manager__usage font-primary">
+      {/* <section className="whatsapp-manager__usage font-primary">
         <span className="font-primary-semibold">Usage</span>
         <div className="whatsapp-manager__usage-grid">
           <UsageCard
@@ -280,7 +280,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             amount={usageData.serviceTemplateCredit}
           />
         </div>
-      </section>
+      </section> */}
 
       <section className="whatsapp-manager__accounts font-primary">
         <div className="whatsapp-manager__accounts-header">
