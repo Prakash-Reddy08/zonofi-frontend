@@ -30,12 +30,12 @@ export interface CompleteCustomerFormData {
   country: 'IN';
 
   // Shipping Address
-  shippingAddress1: string,
-  shippingAddress2: string,
-  shippingPin: string,
-  shippingCity: string,
-  shippingState: string,
-  shippingCountry: 'IN',
+  shippingAddress1: string;
+  shippingAddress2: string;
+  shippingPin: string;
+  shippingCity: string;
+  shippingState: string;
+  shippingCountry: 'IN';
 
   // Credit Settings
   creditLimit: string;
@@ -89,5 +89,6 @@ export interface CompleteCustomerFormData {
 
   // CFA multiselect dropdown
   cfas?: CFA[];
+  allCfa?: any;
   cfaMap?: Record<string, string>;
 }
