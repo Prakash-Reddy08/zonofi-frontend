@@ -150,10 +150,9 @@ export const useWhatsappManager = () => {
       }
       setTimeIntervalId(interval);
       setTimeout(() => {
-        if(timeIntervalId) {
+        if (timeIntervalId) {
           clearInterval(timeIntervalId);
         }
-
       });
     }
     fetchUpdateWahaQrCodeApi();
@@ -162,31 +161,34 @@ export const useWhatsappManager = () => {
 
   useEffect(() => {
     if (!isLinkWhatsappOpen) {
-      if (timeIntervalId) {
-        clearInterval(timeIntervalId);
-      }
-      if (getCalltimeIntervalId) {
-        console.log('triggered')
-        clearInterval(getCalltimeIntervalId);
-      }
+      clearInterval(timeIntervalId);
+      clearInterval(getCalltimeIntervalId);
     }
 
-    console.log('isLinkWhatsappOpen', isLinkWhatsappOpen, createLinkUserApiResponse?.data?.waConfigSaved?.id, updateWahaQrCodeResponse?.data?.qrCode)
     if (
       (isLinkWhatsappOpen &&
         createLinkUserApiResponse?.data?.waConfigSaved?.id) ||
       updateWahaQrCodeResponse?.data?.qrCode
     ) {
-       clearInterval(getCalltimeIntervalId);
+      clearInterval(getCalltimeIntervalId);
       const interval = setInterval(() => {
         fetchConnectedUsersData();
       }, 4000);
       setGetCalltimeIntervalId(interval);
       setTimeout(() => {
-        clearInterval(interval);
+        clearInterval(getCalltimeIntervalId);
       }, 200000);
     }
   }, [isLinkWhatsappOpen, createLinkUserApiResponse, updateWahaQrCodeResponse]);
+
+
+  useEffect(() => {
+    if(!isLinkWhatsappOpen) {
+      clearInterval(timeIntervalId);
+      clearInterval(getCalltimeIntervalId);
+    }
+
+  },[isLinkWhatsappOpen])
 
   useEffect(() => {
     if (
@@ -327,8 +329,8 @@ export const useWhatsappManager = () => {
           fetched: true,
           success: true,
           name: connection?.displayName,
-          phone:  connection?.whatsappPhoneNo,
-          profilePic: connection?.profilePic
+          phone: connection?.whatsappPhoneNo,
+          profilePic: connection?.profilePic,
         });
       } else if (
         connection?.status === ConnectedUsersStatusEnum.FAILED ||
@@ -338,8 +340,8 @@ export const useWhatsappManager = () => {
           fetched: true,
           success: false,
           name: connection?.displayName,
-          phone:  connection?.whatsappPhoneNo,
-          profilePic: connection?.profilePic
+          phone: connection?.whatsappPhoneNo,
+          profilePic: connection?.profilePic,
         });
       }
     }
