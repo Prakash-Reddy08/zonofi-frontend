@@ -104,33 +104,35 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
 
   return (
     <div className="create-order-workbook">
-      {showKeys && (
-        <div className="create-order-workbook-keys">
-          <div className="create-order-workbook-keys-left primary-font-regular">
-            <div className="create-order-workbook-keys-container">
-              <COMMS_SVGS.EnterKey />
-              <b>Enter</b> to replace
-            </div>
-            <div className="create-order-workbook-keys-container">
-              <COMMS_SVGS.UpArrowKey />
-              <COMMS_SVGS.DownArrowKey />
-              <COMMS_SVGS.RightArrowKey />
-              <COMMS_SVGS.LeftArrowKey />
-              <b>Arrow</b> to move cells
-            </div>
-            <div className="create-order-workbook-keys-container">
-              <COMMS_SVGS.DeleteKey />
-              <b>Del</b> to remove
-            </div>
+      <div className="create-order-workbook-keys">
+        <div
+          className={`create-order-workbook-keys-left primary-font-regular ${
+            showKeys ? 'show' : 'hide'
+          }`}
+        >
+          <div className="create-order-workbook-keys-container">
+            <COMMS_SVGS.EnterKey />
+            <b>Enter</b> to replace
           </div>
-          <span
-            className="create-order-workbook-keys-hide primary-font-semibold"
-            onClick={() => setShowKeys(false)}
-          >
-            Hide
-          </span>
+          <div className="create-order-workbook-keys-container">
+            <COMMS_SVGS.UpArrowKey />
+            <COMMS_SVGS.DownArrowKey />
+            <COMMS_SVGS.RightArrowKey />
+            <COMMS_SVGS.LeftArrowKey />
+            <b>Arrow</b> to move cells
+          </div>
+          <div className="create-order-workbook-keys-container">
+            <COMMS_SVGS.DeleteKey />
+            <b>Del</b> to remove
+          </div>
         </div>
-      )}
+        <span
+          className="create-order-workbook-keys-hide primary-font-semibold"
+          onClick={() => setShowKeys((prev) => !prev)}
+        >
+          {showKeys ? 'Hide' : 'Show'}
+        </span>
+      </div>
       <div className="create-order-workbook-table-root primary-font-regular">
         <table className="create-order-workbook-table">
           <thead>

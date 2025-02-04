@@ -54,7 +54,7 @@ export const ChatActionCreateOrderFooter: React.FC<
         </div>
         <div className="minus">-</div>
         <div className="schemeSaving">
-          <span className="title">Scheme Savings</span>
+          <span className="title">Savings</span>
           <span className="value">
             {getFormattedAmount(orderSummary?.totalDiscount)}
             <Popup
