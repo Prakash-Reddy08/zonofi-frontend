@@ -137,7 +137,7 @@ export const useGetChatActions = (
       color: colors.azureishWhite,
       disabled: isMember,
       hideInMobile: true,
-      hideInWeb: false,
+      hideInWeb: true,
     },
     dispatch: {
       title: isWeb() ? 'Upload Dispatch Note' : 'Upload Dispatch',
