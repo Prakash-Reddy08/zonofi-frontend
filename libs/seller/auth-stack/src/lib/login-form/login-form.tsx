@@ -148,5 +148,3 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     </div>
   );
 };
-
-export default LoginForm;
