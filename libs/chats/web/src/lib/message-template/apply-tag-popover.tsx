@@ -111,7 +111,7 @@ export const ApplyTagPopover: React.FC<{ initialTag: { tag: string; subTag: stri
     commonStyles,
   ]);
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { channelId: id } = currentChannel || {};
+ 
   const workspaceId = useAppSelector(getWorkspaceId)
 
   return (
