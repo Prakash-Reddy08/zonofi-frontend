@@ -173,6 +173,7 @@ export const useCreateOrderWorkbook = ({
                     poFileLineId: itemAddedToCart?.poFileLineId,
                     orderLineId: itemAddedToCart?.id,
                     poFileId: res?.orders?.[0]?.pofileId,
+                    oldQty: itemAddedToCart?.quantity,
                   };
                 }
                 return rowItem;
@@ -404,6 +405,7 @@ export const useCreateOrderWorkbook = ({
 
   const onQuantityBlur = () => {
     const selectedRow = dataRows?.[activeRow];
+    if (selectedRow?.qty === selectedRow?.oldQty) return;
     const newQty = selectedRow?.qty;
     const selectedLine: any = {
       quantity: null,
@@ -482,6 +484,7 @@ export const useCreateOrderWorkbook = ({
           isLoading: false,
           discountedPrice: undefined,
           discountType: undefined,
+          oldQty: 0,
         };
       });
     });
@@ -514,6 +517,7 @@ export const useCreateOrderWorkbook = ({
         poFileLineId: line?.id,
         orderLineId: line?.orderLineId,
         poFileId: line?.poFileId,
+        oldQty: line?.quantity,
       };
     });
     setDataRows(() => {
@@ -532,6 +536,7 @@ export const useCreateOrderWorkbook = ({
             isLoading: false,
             discountedPrice: undefined,
             discountType: undefined,
+            oldQty: 0,
           };
         }),
       ];
