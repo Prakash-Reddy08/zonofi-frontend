@@ -231,6 +231,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         ),
         invoiceDate: moment(item?.invoiceDate).format('Do MMM, YYYY'),
         coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
+        docType: item?.docType,
         status: <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />,
         customerName: {
           companyName: item?.customerName ? item.customerName : '-',

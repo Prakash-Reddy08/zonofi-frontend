@@ -109,8 +109,8 @@ export const PrincipleInviteScreen: React.FC<
   const onConnectNow = async () => {
     setLoader(true);
     const address = [
-      customerDetails?.customerDetails?.physicalAddress.address1,
-      customerDetails?.customerDetails?.physicalAddress.address2,
+      customerDetails?.customerDetails?.physicalAddress?.address1 ?? '',
+      customerDetails?.customerDetails?.physicalAddress?.address2 ?? '',
     ]
       .filter(Boolean)
       .join(', ');

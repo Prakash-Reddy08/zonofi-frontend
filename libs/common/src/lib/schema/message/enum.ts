@@ -20,6 +20,9 @@ export enum MessageType {
   INTERACTIVE = 'interactive',
   DISPATCH = 'dispatch',
   TYPEBOT = 'typeBot',
+  DISPACH_NOTE = 'dispatchList',
+  ORDER_RECEIPT = 'orderReceipt',
+  PAYMENT_RECEIPT = 'paymentReceipt',
 }
 
 export const ImageFileExtentions = [
@@ -56,6 +59,9 @@ export enum ChatActionType {
   SEND_ORDERS = 'Send Orders',
   SEND_INVOICES = 'Send Invoices',
   SEND_LEDGER = 'Send Ledger',
+  SEND_DISPATCH_NOTES = 'Send Dispatch Note',
+  SEND_PAYMENT_RECEIPT = 'Send Payment Receipt',
+  SEND_ORDER_RECEIPT = 'Send Order Receipt',
   SEND_PAYMENT_REQUEST = 'Send Payment Request',
   REVIEW_PAYMENT_INVOICE = 'Review Invoices',
   CREATE_INVOICE = 'Upload Invoice',
@@ -94,3 +100,11 @@ export type MessageActionType =
   | 'accept_payment'
   | 'reject_payment'
   | 'create_customer';
+
+export enum MediaType {
+  AUDIO = 'audio',
+  DOCUMENT = 'document',
+  IMAGE = 'image',
+  STICKER = 'sticker',
+  VIDEO = 'video',
+}

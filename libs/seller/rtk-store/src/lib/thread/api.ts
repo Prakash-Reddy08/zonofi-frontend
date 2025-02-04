@@ -15,8 +15,10 @@ import {
   GetThreadFiltersResponse,
   ApplyThreadsFilterRequest,
   ApplyThreadsFilterResponse,
-  CustomerThreadStatusFilter,
-  CustomerThreadTreeTypeFilter,
+  GetConnectedWabaWahaAccountsRequest,
+  GetConnectedWabaWahaAccountsResponse,
+  AddMessageReactionResponse,
+  AddMessageReactionRequest,
 } from './model';
 import {
   updateCurrentChannel,
@@ -25,19 +27,8 @@ import {
   ChannelTypeEnum,
 } from '../channel';
 import { isWeb } from '@zonofi/common';
-import {
-  TreeInput,
-  TreeInputItemOptions,
-  addListInputItems,
-  addTreeInputItems,
-  mapDataToInputItemsFromAppliedFilter,
-} from '../filter';
-import {
-  getCommonThreadFilterItems,
-  handleConvertToTreeInput,
-  handleCustomerStatusFilters,
-  handleIssueStatusFilters,
-} from './helper';
+import { MobileSiftScreen, updateMobileFiltersByScreen } from '../filter';
+import { getThreadFilterItems } from './helper';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -207,52 +198,33 @@ export const threadApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        const channelType = request?.body?.channelType;
+        const filterScreen =
+          channelType === ChannelTypeEnum.ISSUETHREAD
+            ? MobileSiftScreen.ISSUE_THREADS
+            : MobileSiftScreen.CUSTOMER_THREADS;
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const inputMappings = getCommonThreadFilterItems(data);
-            inputMappings.forEach(({ data, idKey, valueKey, optionKey }) => {
-              const inputItems = mapDataToInputItemsFromAppliedFilter(
-                data,
-                idKey,
-                valueKey,
-                optionKey
-              )?.filter((x: any) => x.value);
-              dispatch(addListInputItems({ inputItems, key: optionKey }));
-            });
-
-            if (request?.body?.channelType === 'C') {
-              handleCustomerStatusFilters(
-                dispatch,
-                data?.status as CustomerThreadStatusFilter
-              );
-
-              const routesData = handleConvertToTreeInput(
-                data?.routes as CustomerThreadTreeTypeFilter
-              );
-              dispatch(
-                addTreeInputItems({
-                  inputItems: routesData?.TreeData as TreeInput[],
-                  key: TreeInputItemOptions.threadRoutes,
-                })
-              );
-
-              const segmentData = handleConvertToTreeInput(
-                data?.customerSegment as CustomerThreadTreeTypeFilter
-              );
-              dispatch(
-                addTreeInputItems({
-                  inputItems: segmentData?.TreeData as TreeInput[],
-                  key: TreeInputItemOptions.threadSegments,
-                })
-              );
-            } else if (
-              request?.body?.channelType === ChannelTypeEnum.ISSUETHREAD
-            ) {
-              handleIssueStatusFilters(dispatch, data);
-            }
+            const filter = getThreadFilterItems(data, filterScreen);
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: filterScreen,
+                loading: false,
+                filter,
+              })
+            );
           })
-          .catch((error) => console.log('thread filter error', error));
+          .catch((error) => {
+            console.log('thread filter error', error);
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: filterScreen,
+                loading: false,
+                filter: {},
+              })
+            );
+          });
       },
     }),
 
@@ -269,6 +241,31 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
+    getConnectedWabaWahaAccounts: builder.mutation<
+      GetConnectedWabaWahaAccountsResponse,
+      GetConnectedWabaWahaAccountsRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/orgs/api/whatsapp-config`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
+    addMessageReaction: builder.mutation<
+      AddMessageReactionResponse,
+      AddMessageReactionRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/message-actions`,
+          method: 'POST',
+          body: arg?.body,
+          params: arg?.params
+        };
+      },
+    }),
   }),
 });
 
@@ -281,4 +278,6 @@ export const {
   useFilterCustomerThreadMutation,
   useGetThreadFiltersMutation,
   useApplyThreadsFilterMutation,
+  useGetConnectedWabaWahaAccountsMutation,
+  useAddMessageReactionMutation,
 } = threadApi;

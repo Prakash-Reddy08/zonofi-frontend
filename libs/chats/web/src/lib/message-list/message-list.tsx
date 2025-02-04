@@ -16,6 +16,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   isAppChannel,
   navigateToIssueThread,
   channelId: subChannelId,
+  footerRef
 }) => {
   const channel = useAppSelector(getCurrentChannelId);
   const channelId = subChannelId || channel;
@@ -108,6 +109,7 @@ export const MessageList: React.FC<MessageListProps> = ({
           onScroll={handleScroll}
         >
           {groupedMessages.map((item) => {
+            console.log(item)
             if (typeof item === 'string') {
               return (
                 <div
@@ -128,6 +130,8 @@ export const MessageList: React.FC<MessageListProps> = ({
                   isAppChannel={isAppChannel}
                   navigateToIssueThread={navigateToIssueThread}
                   scrollToItem={scrollToItem}
+                  channelId={channelId}
+                  footerRef={footerRef}
                 />
               );
             }

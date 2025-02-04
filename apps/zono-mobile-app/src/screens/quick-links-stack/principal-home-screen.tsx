@@ -33,15 +33,11 @@ import {
   EntityType,
   dispatch,
   getCampaigns,
-  getDefaultCategory,
   getCheckinCustomer,
   getSelectedPrincipalAccount,
   store,
-  updateCategoriesChipList,
   updateIsDistributorFlow,
-  updateSelectedChipCategory,
   updateSellerCustomerDetails,
-  updateSubCategoriesChipList,
   updatefromSellerAction,
   useAppSelector,
   useGetLoggedInUserType,
@@ -78,8 +74,6 @@ export const PrincipalHomeScreen: React.FC<
 
   const allCampaigns = getCampaigns(store.getState());
 
-  const defaultAllCategory = useAppSelector(getDefaultCategory);
-
   const filteredCampaigns = React.useMemo(
     () =>
       allCampaigns.filter(
@@ -89,12 +83,6 @@ export const PrincipalHomeScreen: React.FC<
       ),
     [allCampaigns, selectedPrincipalAccount]
   );
-
-  useFocusEffect(() => {
-    dispatch(updateCategoriesChipList([]));
-    dispatch(updateSubCategoriesChipList([]));
-    dispatch(updateSelectedChipCategory({ ...defaultAllCategory }));
-  });
 
   React.useEffect(() => {
     if (!isDistributor) {

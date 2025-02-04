@@ -1,4 +1,7 @@
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import {
+  MobileSiftScreen,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { InviteUserType } from '../../types';
 import { BuyerThreadsList } from './buyer-threads-list';
@@ -7,6 +10,7 @@ import { SellerThreadsView } from './seller-threads-view';
 interface ThreadsViewProps {
   selectedTab: number;
   setSelectedTab: (val: number) => void;
+  filterScreen: MobileSiftScreen;
 }
 
 export const ThreadsView: React.FC<ThreadsViewProps> = (props) => {

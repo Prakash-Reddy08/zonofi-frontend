@@ -95,6 +95,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
     channelName,
     issueStatus,
     optedOut,
+    locked,
   } = useGetCurrentChannelData();
   const [updateThread, updateThreadResponse] = useUpdateThreadStateMutation();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
@@ -333,6 +334,17 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   const onCartOpen = () => {
     dispatch(openCartModal());
+    // if (locked) {
+    //   onCustomerLocked();
+    //   return;
+    // }
+    // dispatch(
+    //   updateChatActionDrawer({
+    //     open: true,
+    //     type: ChatActionType.CREATE_ORDER,
+    //     customerId,
+    //   })
+    // );
   };
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({

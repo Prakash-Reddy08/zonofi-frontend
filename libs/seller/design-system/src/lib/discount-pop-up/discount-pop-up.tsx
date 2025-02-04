@@ -173,7 +173,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
             paddingLeft:'10px',
           }}
           type="number"
-          value={discountInputValue}
+          value={Number(discountInputValue)?.toString()}
           onChange={(e) => {
             if (discountType === 'direct') {
               setDiscountInputVaue(Number(e.target.value));

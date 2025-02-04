@@ -62,12 +62,17 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     customersData,
     campaignCustomersResponse,
     handleKeyEnter,
-    removeCustomer
+    removeCustomer,
+    searchAddPageSize, 
+    setSearchAddPageSize,
+    searchAddPageNo, 
+    setSearchAddPageNo,
   } = useCustomersList({
     campaignData,
     onChange,
     addCustomerSuccess,
     setOpenCustomersDrawer,
+    openCustomersDrawer,
     openCustomerUploadDrawer
   });
 
@@ -194,8 +199,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         search={{
           handleKeyEnter: handleKeyEnter,
           searchData: campaignCustomersResponse?.data?.data?.customers ?? [],
-          searchActiveScreen: 'campaignAddCustomers',
+          searchActiveScreen: 'campaignCustomers',
           placeholderText: 'Search by Firm Name',
+          showEnterIcon: true,
         }}
         filter={{
           listInputItemOptions: [
@@ -253,10 +259,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         customersIds={draftCustomerIds}
         onChange={onChange}
         customersListResponse={customersListResponse}
-        setPageNo={setPageNo}
-        pageNo={pageNo}
-        pageSize={pageSize}
-        setPageSize={setPageSize}
+        setPageNo={setSearchAddPageNo}
+        pageNo={searchAddPageNo}
+        pageSize={searchAddPageSize}
+        setPageSize={setSearchAddPageSize}
         searchAddCustomers={searchAddCustomers}
         isMappingLoading={isMappingLoading}
       />

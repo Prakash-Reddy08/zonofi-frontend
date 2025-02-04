@@ -15,11 +15,10 @@ export interface DiscountDetailsBelowSKUProps {
   // handleRemoveDiscount: () => void;
   handleRemoveDiscount?: any; // Added handleRemoveDiscount prop
   discountDetails: DiscountDetails;
+  customButton?: (handleOpen: any) => any;
 }
 
-export default function DiscountDetailsBelowSKU(
-  props: DiscountDetailsBelowSKUProps
-) {
+export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
   const { theme } = React.useContext(ThemeContext);
   const { discountDetails, handleApplyDiscount, handleRemoveDiscount } = props; // Destructured handleRemoveDiscount
 
@@ -45,13 +44,13 @@ export default function DiscountDetailsBelowSKU(
     useGetIsUserPermitted(['sales_order_price_edit']) &&
     loggedInUserType !== 'distributor';
 
-  const discountValue = () => {
+  const discountValue = React.useMemo(() => {
     if (discountDetails?.lineDiscount?.discountType === 'percent') {
       return `${discountDetails?.lineDiscount?.discount} %`;
     } else {
       return `₹ ${Number(discountDetails?.lineDiscount?.discount) / 100}`;
     }
-  };
+  }, [discountDetails]);
 
   const discountRender = () => {
     let isDiscountApplied = false;
@@ -61,111 +60,87 @@ export default function DiscountDetailsBelowSKU(
     if (!isDiscountApplied)
       return (
         <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-          <Button
-            style={{
-              ...theme.fontConfig.regular,
-              padding: 0,
-              margin: 0,
-              color: '#0067FF',
-              whiteSpace: 'nowrap',
-              display: 'flex',
-              alignItems: 'center',
-              cursor: 'pointer',
-              justifyContent: 'flex-start',
-              textTransform: 'none',
-            }}
-            className="comms-font-size-small"
-            onClick={handleOpen}
-          >
-            <img src={SHARED_SVGS.PlusIcon} style={{ marginRight: 4 }} alt="" />
-            Add Discount
-          </Button>
+          {props?.customButton ? (
+            props?.customButton(handleOpen)
+          ) : (
+            <Button
+              style={{
+                ...theme.fontConfig.regular,
+                color: '#0067FF',
+                whiteSpace: 'nowrap',
+                display: 'flex',
+                alignItems: 'center',
+                cursor: 'pointer',
+                justifyContent: 'flex-start',
+                textTransform: 'none',
+              }}
+              className="comms-font-size-small"
+              onClick={handleOpen}
+            >
+              <img
+                src={SHARED_SVGS.PlusIcon}
+                style={{ marginRight: 4 }}
+                alt=""
+              />
+              Add Discount
+            </Button>
+          )}
         </div>
       );
     return (
-      <span
+      <div
         style={{
-          ...theme.fontConfig.regular,
-          padding: 0,
-          margin: 0,
-          paddingBottom: '2px',
-          color: '#5B3EF4',
-          whiteSpace: 'nowrap',
           display: 'flex',
           alignItems: 'center',
-          cursor: 'pointer',
+          gap: 4,
         }}
         className="comms-font-size-small"
       >
-        <span
+        <div
           style={{
             ...theme.fontConfig.regular,
-            padding: 0,
-            margin: 0,
             color: '#5B3EF4',
             whiteSpace: 'nowrap',
             display: 'flex',
             alignItems: 'center',
-            cursor: 'pointer',
+            gap: 4,
           }}
           className="comms-font-size-small"
-          onClick={handleOpen}
         >
-          {/* <Image
-          source={{ uri: SHARED_SVGS.WarningIcon }}
-          style={{
-            height: 100,
-            width: 100,
-          }}
-        /> */}
-          <span style={{ marginLeft: 0, color: '#2ABB7F', display: 'flex' }}>
-            <img
-              src={SHARED_SVGS.DiscountIcon}
-              style={{ marginRight: '2px' }}
-              alt=""
-            />
-            {discountValue()} Inline Discount
-          </span>
+          <img src={SHARED_SVGS.DiscountIcon} alt="" />
           <span
             style={{
-              marginLeft: 6,
-              border: `1px solid #0067FF`,
-              ...theme.fontConfig.semiBold,
-              fontSize: 10,
-              borderRadius: 2,
-              color: '#0067FF',
-              background: '#FFFFFF',
-              paddingLeft: 2,
-              paddingRight: 2,
+              color: '#2ABB7F',
+              display: 'flex',
             }}
           >
-            {' '}
-            Edit{' '}
+            {discountValue}
           </span>
-        </span>
-        <span
-          style={{
-            marginLeft: 6,
-            border: `1px solid #DD360C`,
-            ...theme.fontConfig.semiBold,
-            fontSize: 10,
-            borderRadius: 2,
-            color: '#DD360C',
-            background: '#FFFFFF',
-            paddingLeft: 2,
-            paddingRight: 2,
+          <CustomSvg
+            svg={SHARED_SVGS.EditIconComponent}
+            colors={{
+              fill: '#0067FF',
+            }}
+            height={20}
+            width={20}
+            onClick={handleOpen}
+          />
+        </div>
+        <CustomSvg
+          svg={SHARED_SVGS.DeleteIconComponent}
+          colors={{
+            fill: '#DD360C',
           }}
+          height={20}
+          width={20}
           onClick={() =>
             handleApplyDiscount({
               discount: 0,
               discountType: 'percent',
             })
           }
-        >
-          {' '}
-          Remove{' '}
-        </span>
-      </span>
+        />
+      </div>
     );
   };
 
@@ -183,7 +158,9 @@ export default function DiscountDetailsBelowSKU(
           discountDetails={discountDetails}
           anchorEl={anchorEl}
           id={id}
-          isDiscountApplied={Number(discountDetails?.lineDiscount?.discount) > 0}
+          isDiscountApplied={
+            Number(discountDetails?.lineDiscount?.discount) > 0
+          }
         ></DiscountPopupNew>
       )}
       {isUserAllowedToEditDiscount && discountRender()}

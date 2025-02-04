@@ -21,7 +21,7 @@ import Icon from 'react-native-easy-icon';
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
 > = ({ navigation, route }) => {
-  const { fileSource, contentType } = route?.params;
+  const { fileSource, contentType } = route?.params ?? {};
 
   const {
     editPaymentDataModalRef,

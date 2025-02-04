@@ -1000,8 +1000,9 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               style={[
                 styles.inputBox,
                 {
-                  borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa',
+                  borderColor: theme.enableEdit ? '#D9D9D9' : '#D9D9D9',
                   width: '100%',
+                  padding:0,
                 },
               ]}
             >
@@ -1019,7 +1020,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 }}
                 style={[
                   styles.lightText,
-                  { color: theme.text.primary, width: '100%' },
+                  { color: theme.text.primary, width: '100%', margin:0, paddingHorizontal:8, paddingVertical:4, height:36, fontSize:14, },
                 ]}
               />
             </View>
@@ -1123,7 +1124,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     flex: 1,
                     margin: '10px 12px 10px 4px',
                     width: '230px',
-                    border: '1px solid #5281B0',
+                    border: '1px solid #D9D9D9',
                     borderRadius: 6,
                   }}
                   disableUnderline={true}
@@ -1280,7 +1281,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
             </span>
           </div>
           <div className="tabs-and-filters">
-            <div style={{ minWidth: 172 }}>
+            <div style={{ minWidth: 172, paddingTop:'16px', paddingBottom:'16px' }}>
               <Tabs
                 value={selectedFilterTab}
                 onChange={handleTabChange}
@@ -1341,7 +1342,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 }
                 ref?.current?.close();
               }}
-              style={{ ...theme.fontConfig.regular }}
+              style={{ ...theme.fontConfig.semiBold }}
             >
               Clear Filters
             </span>
@@ -1380,11 +1381,11 @@ const styles = StyleSheet.create({
   },
   lightText: {
     fontSize: 12,
-    fontFamily: 'Fira Sans',
+    fontFamily: 'Segoe-UI',
   },
   lightTextGrey: {
     fontSize: 12,
-    fontFamily: 'Fira Sans',
+    fontFamily: 'Segoe-UI',
     color: colors.manatee.color,
   },
   container: {
@@ -1405,7 +1406,7 @@ const styles = StyleSheet.create({
   },
   paymentIncludeText: {
     fontSize: 12,
-    fontFamily: 'Fira Sans',
+    fontFamily: 'Segoe-UI',
     color: colors.manatee.color,
     fontWeight: '300',
     paddingTop: 10,

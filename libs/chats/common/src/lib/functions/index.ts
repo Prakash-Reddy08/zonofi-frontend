@@ -10,3 +10,4 @@ export * from './extract-links';
 export * from './format-channel-meta-data';
 export * from './sort-threads';
 export * from './template-helpers';
+export * from './get-media-type';

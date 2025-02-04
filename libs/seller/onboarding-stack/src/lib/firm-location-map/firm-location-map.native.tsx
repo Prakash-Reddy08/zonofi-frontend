@@ -39,7 +39,9 @@ export const FirmLocationMap: React.FC<FirmLocationMapProps> = () => {
         inviteDetails.postalCode,
       ])
     ) {
-      address = `${inviteDetails.physicalAddress.address1}, ${inviteDetails.physicalAddress.address2}, ${inviteDetails.cityName}, ${inviteDetails.postalCode}`;
+      address = `${inviteDetails.physicalAddress.address1 ?? ''}, ${
+        inviteDetails.physicalAddress.address2 ?? ''
+      }, ${inviteDetails.cityName ?? ''}, ${inviteDetails.postalCode ?? ''}`;
     } else if (!_.isNull(inviteDetails.postalCode)) {
       address = inviteDetails.postalCode;
     }
