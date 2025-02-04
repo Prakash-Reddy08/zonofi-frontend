@@ -46,12 +46,16 @@ export const useDummySmartFilter = ({
             className="filter-tab comms-font-size-regular"
             style={{
               alignItems: 'start',
-              fontWeight: '600',
-              fontFamily: 'Segoe-UI-SemiBold',
+              color:'#454545',
+              padding:'8px 16px',
+              minHeight:'36px',
             }}
             sx={{
+              fontFamily: 'Segoe-UI',
               '&.Mui-selected': {
-                color: '#32A7E8',
+                color: '#000000',
+                fontFamily: 'Segoe-UI-SemiBold',
+                fontWeight:'600',
                 alignItems: 'start',
                 backgroundColor: '#EBF6FD',
               },
@@ -71,12 +75,16 @@ export const useDummySmartFilter = ({
             className="filter-tab comms-font-size-regular"
             style={{
               alignItems: 'start',
-              fontWeight: '600',
-              fontFamily: 'Segoe-UI-SemiBold',
+              color:'#454545',
+              padding:'8px 16px',
+              minHeight:'36px',
             }}
             sx={{
+              fontFamily: 'Segoe-UI',
               '&.Mui-selected': {
-                color: '#32A7E8',
+                color: '#000000',
+                fontFamily: 'Segoe-UI-SemiBold',
+                fontWeight:'600',
                 alignItems: 'start',
                 backgroundColor: '#EBF6FD',
               },

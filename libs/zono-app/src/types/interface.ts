@@ -344,7 +344,6 @@ export interface ChipItem {
 
 export interface CampaignDetailsDataState {
   campaignName: string;
-  description: string;
   publishedDate: string;
   createdDate: string;
   customerCount: number;
@@ -399,6 +398,6 @@ export interface ProductsModalRef {
 
 export enum TemplateTypeEnum {
   ALL = 'All',
-  ONE_FORM = 'One Form',
-  CAROUSAL = 'Carousal',
+  ONE_FORM = 'One Frame',
+  CAROUSAL = 'Carousel',
 }

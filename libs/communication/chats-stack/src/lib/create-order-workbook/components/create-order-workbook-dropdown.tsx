@@ -63,14 +63,16 @@ export const CreateOrderWorkbookDropdown: React.FC<
         </div>
       ) : (
         <div className="create-order-workbook-table-dropdown-result">
-          <div className="create-order-workbook-table-dropdown-result-header">
-            <span>
-              {total} products found for "{searchKey}"
-            </span>
-            <div className="select-enter-text primary-font-regular">
-              <img src={SVGS.EnterIcon} /> Enter to select
+          {searchKey?.length > 0 && (
+            <div className="create-order-workbook-table-dropdown-result-header">
+              <span>
+                {total} products found for "{searchKey}"
+              </span>
+              <div className="select-enter-text primary-font-regular">
+                <img src={SVGS.EnterIcon} /> Enter to select
+              </div>
             </div>
-          </div>
+          )}
           <div className="create-order-workbook-table-dropdown-result-list">
             {productsList?.length === 0 && (
               <div className="create-order-workbook-table-dropdown-no-result">
@@ -104,11 +106,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
                       ? 'create-order-workbook-table-dropdown-result-list-active'
                       : ''
                   }`}
-                  onClick={() =>
-                    isAddingToCart || isAddedAlready
-                      ? {}
-                      : onSelectProduct(item)
-                  }
+                  onClick={onClick}
                   aria-disabled={isAddingToCart}
                   ref={(ref) => (dropdownListItemsRef.current[index] = ref)}
                 >

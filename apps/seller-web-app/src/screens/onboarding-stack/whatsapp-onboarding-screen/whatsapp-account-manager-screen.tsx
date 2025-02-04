@@ -4,16 +4,21 @@ import CssBaseline from '@mui/material/CssBaseline';
 import WhatsAppManager from './components/whatsapp-manager';
 import './whatsapp-account-manager.scss';
 import { UserList, useWhatsappManager } from './hooks/use-whatsapp-manager';
-import { useLazyGetConnectedUsersDataApiQuery } from '@zonofi/seller-rtk-store';
+import { GetConnectedUsersApiResponse } from '@zonofi/seller-rtk-store';
 export interface WhatsAppAccountManagerProps {
   isWabaOpen: boolean;
   isLinkWhatsappOpen: boolean;
   setIsWabaOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setIsLinkWhatsappOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  getUserApiResponse: ReturnType<
-    typeof useLazyGetConnectedUsersDataApiQuery
-  >[1];
+  connectedUserData: GetConnectedUsersApiResponse[];
+  isDataLoading?: boolean;
   isLinkWahaLoading?: boolean;
+  wahaColumns?: any;
+  wabaColumns?: any;
+  fetchDeletedUserEntry: (id: string) => void;
+  makeWabaAsDefaultApi: (waConfigId: string, active: boolean) => void;
+  disconnectWahaUser: (id: string) => void
+  updateWahaQrCodeApi: (id?: string, phoneNumber?: string) => void
 }
 
 const theme = createTheme({
@@ -32,7 +37,14 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
   isLinkWhatsappOpen,
   setIsWabaOpen,
   setIsLinkWhatsappOpen,
-  getUserApiResponse,
+  connectedUserData,
+  isDataLoading,
+  wahaColumns,
+  wabaColumns,
+  fetchDeletedUserEntry,
+  makeWabaAsDefaultApi,
+  disconnectWahaUser,
+  updateWahaQrCodeApi
 }) => {
   const { isConnectedUsersListLoading } = useWhatsappManager();
   return (
@@ -44,7 +56,14 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
         setIsWabaOpen={setIsWabaOpen}
         setIsLinkWhatsappOpen={setIsLinkWhatsappOpen}
         isLinkWahaLoading={isConnectedUsersListLoading}
-        getUserApiResponse={getUserApiResponse}
+        connectedUserData={connectedUserData}
+        isDataLoading={isDataLoading}
+        wahaColumns={wahaColumns}
+        wabaColumns={wabaColumns}
+        fetchDeletedUserEntry={fetchDeletedUserEntry}
+        makeWabaAsDefaultApi={makeWabaAsDefaultApi}
+        disconnectWahaUser={disconnectWahaUser}
+        updateWahaQrCodeApi={updateWahaQrCodeApi}
       />
     </ThemeProvider>
   );

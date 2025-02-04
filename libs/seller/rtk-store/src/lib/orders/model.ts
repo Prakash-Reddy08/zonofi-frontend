@@ -2025,9 +2025,10 @@ interface UpdatePoFileLine {
 }
 export interface UpdatePoFileRequest {
   poFileId?: string;
-  lines: UpdatePoFileLine[];
+  lines?: UpdatePoFileLine[];
   customerId: string;
   workpsaceId: string;
+  poNumber?: string;
 }
 
 export interface UpdatePoFileResponse {

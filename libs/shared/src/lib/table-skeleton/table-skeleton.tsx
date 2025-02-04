@@ -98,6 +98,7 @@ export const TableSkeleton: React.FC<TableSkeletonProps> = ({
                   variant="text"
                   sx={{ fontSize: 18 }}
                   width={index % 2 === 0 ? 180 : 120}
+                  height={25}
                 />
               </td>
             ))}

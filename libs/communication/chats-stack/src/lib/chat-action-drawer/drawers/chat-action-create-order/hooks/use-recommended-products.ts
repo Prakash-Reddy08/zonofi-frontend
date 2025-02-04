@@ -2,13 +2,15 @@ import {
   getChatActionDrawer,
   getCurrentChannel,
   getSearchKey,
+  getSelectedCustomerDetails,
   getWorkspaceId,
   useAppSelector,
   useEditOrderMutation,
   useGetCampaignProductsMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { CurrentPage } from './interface';
 
 interface useRecommendedProductsProps {
   callCartAPI: (val: {
@@ -27,6 +29,8 @@ export const useRecommendedProducts = ({
 }: useRecommendedProductsProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const searchText = useAppSelector(getSearchKey);
 
@@ -39,7 +43,27 @@ export const useRecommendedProducts = ({
 
   const [fetchCampaignProducts, fetchCampaignProductsResponse] =
     useGetCampaignProductsMutation();
-
+  const currentPage: CurrentPage = useMemo(() => {
+    const pathName = window.location.pathname;
+    if (pathName.includes('customers/manual'))
+      return CurrentPage.SEARCH_AND_ADD_PRODUCT;
+    if (pathName.includes('/customers')) {
+      return CurrentPage.CUSTOMERS_PAGE;
+    }
+    return CurrentPage.THREADS;
+  }, []);
+  const customerId = useMemo(
+    () =>
+      currentPage === CurrentPage.THREADS
+        ? currentChannel?.customerId
+        : [
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
+        ? selectedCustomer?.id
+        : '',
+    [currentChannel, currentPage, selectedCustomer]
+  );
   useEffect(() => {
     fetchCampaignProducts({
       workspaceId: workspaceId,
@@ -48,7 +72,7 @@ export const useRecommendedProducts = ({
       pageNo: pageNo,
       pageSize: pageSize,
       ...(searchText ? { searchKey: searchText } : {}),
-      customerId: currentChannel?.customerId,
+      customerId: customerId,
     });
   }, [searchText, pageNo, pageSize]);
 

@@ -31,6 +31,7 @@ interface CustomersListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openCustomersDrawer: boolean;
   addCustomerSuccess: () => void;
   openCustomerUploadDrawer: boolean;
 }
@@ -41,6 +42,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     onChange,
     addCustomerSuccess,
     setOpenCustomersDrawer,
+    openCustomersDrawer,
     openCustomerUploadDrawer,
   } = props;
   const {
@@ -51,7 +53,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
-
   const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
     useRemoveCustomerFromCampaignMutation();
 
@@ -65,11 +66,14 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const searchKey = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
+  const [searchAddPageSize, setSearchAddPageSize] = useState(pagination);
+  const [searchAddPageNo, setSearchAddPageNo] = useState(1);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const [customersAdded, setCustomersAdded] = useState<boolean>(false);
   const [fetchCampaignCustomer, campaignCustomersResponse] =
     useLazyGetCampaignCustomersQuery();
+
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
@@ -207,6 +211,16 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     pageSize,
     pageNo,
   ]);
+  
+  useEffect(() => {
+    buildData();
+  }, [
+    searchAddPageNo,
+    searchAddPageSize,
+    openCustomersDrawer,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
+
 
   const searchAddCustomers = () => {
     if (
@@ -231,6 +245,10 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       onChange(
         'customersIds',
         customersData?.map((x) => x?.inviteId)
+      );
+      onChange(
+        'totalCustomers',
+        campaignCustomersResponse?.data?.data?.totalItems
       );
     }
   }, [campaignCustomersResponse]);
@@ -364,8 +382,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
       includeTeamCustomersMapping: true,
-      pageNo: pageNo,
-      pageSize: pageSize,
+      pageNo: searchAddPageNo,
+      pageSize: searchAddPageSize,
     };
 
     const selectedCustomers: InputItem[] =
@@ -464,10 +482,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     }
     await FetchCustomerList(payloadObj);
   };
-
-  useEffect(() => {
-    buildData();
-  }, [pageNo, pageSize, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const getStatus = (status: number | undefined) => {
     switch (status) {
@@ -584,6 +598,10 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     searchAddCustomers,
     handleKeyEnter,
     removeCustomer,
+    searchAddPageSize, 
+    setSearchAddPageSize,
+    searchAddPageNo, 
+    setSearchAddPageNo,
     isMappingLoading:
       createCampaignResponse?.isLoading || campaignCustomersResponse?.isLoading,
   };

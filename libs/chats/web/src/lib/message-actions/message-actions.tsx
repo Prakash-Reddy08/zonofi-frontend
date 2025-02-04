@@ -1,33 +1,251 @@
-import React from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { MessageActionProps } from '@zonofi/chats-common';
 import { ActionItem } from './action-item';
 import './message-actions.scss';
 import { colors } from '@zonofi/common';
+import { ChatSVGS } from '@zonofi/chats-common';
+import EmojiPicker, { Emoji } from 'emoji-picker-react';
+import { useOuterClick } from '../helpers';
+import {
+  getCurrentChannelId,
+  getWaConfigId,
+  getWorkspaceId,
+  useAddMessageReactionMutation,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useMessageReactions } from '../messages-reactions/message-reactions';
 
 interface MessageActionsWebProps extends MessageActionProps {
   actionsLoading: boolean;
+  emojiPickerShown: boolean;
+  setEmojiPickerShown: React.Dispatch<React.SetStateAction<boolean>>;
+  channelId: string;
+  msgId: string;
+  messageTimetoken: string;
+  msgCardWidth: number;
+  // setMessageReactions: React.Dispatch<React.SetStateAction<boolean>>;
+  footerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 export const MessageActions: React.FC<MessageActionsWebProps> = ({
   actions,
   posX,
+  msgCardWidth,
   variant,
   actionsLoading,
+  emojiPickerShown,
+  setEmojiPickerShown,
+  channelId,
+  msgId,
+  messageTimetoken,
+  // setMessageReactions,
+  footerRef,
 }) => {
+  const [addMessageReactionApi, addMessageReactionApiResponse] =
+    useAddMessageReactionMutation();
+  const channel = useAppSelector(getCurrentChannelId);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const waConfigId = useAppSelector(getWaConfigId);
+  console.log(waConfigId);
+  const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
+    useState<boolean>(false);
+  // const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
+  const handleLoadMoreMenuClicked = () => {
+    setEmojiPickerShown(false);
+    setLoadMoreActionsClicked((prev) => !prev);
+  };
+
+  const { getValidUnifiedId } = useMessageReactions();
+
+  const getEmojiCount = useMemo(() => {
+    if (msgCardWidth < 150 && variant === 'receiver') return 1;
+    if (msgCardWidth >= 150 && msgCardWidth <= 200 && variant === 'receiver')
+      return 2;
+    if (msgCardWidth >= 200 && msgCardWidth <= 275 && variant === 'receiver')
+      return 3;
+    return 4;
+  }, [msgCardWidth]);
+
+  const handleReactionSelect = async (emojiObjectOrId : any) => {
+    try {
+      let reaction: string;
+
+      if (typeof emojiObjectOrId === 'string') {
+        // If a direct emoji string is passed (from preselected list)
+        reaction = getValidUnifiedId(emojiObjectOrId);
+      } else {
+        // If an emoji object from picker is passed
+        reaction = emojiObjectOrId?.unified;
+      }
+
+      console.log('Selected emoji:', reaction); // Logs the emoji character itself
+      setLoadMoreActionsClicked(false);
+      setEmojiPickerShown(false);
+      // setMessageReactions(true);
+
+      console.log('waConfigId : ', waConfigId);
+      await addMessageReactionApi({
+        body: {
+          channel: channelId,
+          messageTimetoken: messageTimetoken,
+          type: 'reaction',
+          value: reaction,
+          messageId: msgId,
+          waConfigId: waConfigId,
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    } catch (e) {
+      console.error('Error selecting emoji:', e);
+    }
+  };
+
+  const selectedEmojis = ['1f44d', '2764-fe0f', '1f602', '1f632'];
+
+  const pickerRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.message-actions-reaction')) return;
+    setEmojiPickerShown(false);
+  });
+
+  const pickerContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const emojiContainerRect =
+    pickerContainerRef?.current?.getBoundingClientRect();
+  const footerRect = footerRef?.current?.getBoundingClientRect();
+  const toDisplayEmojiPickerAtTop =
+    (emojiContainerRect?.bottom || 0) + 250 > (footerRect?.top || 0);
+
+  console.log('footerRect', footerRect?.top);
+  console.log('pickerRect', emojiContainerRect?.bottom);
+
+  console.log(emojiPickerShown);
+
   return (
     actions.length > 0 && (
-      <div
-        className="message-actions"
-        style={{
-          ...(actionsLoading ? { display: 'block' } : {}),
-          background: colors.white,
-          ...(variant === 'sender' ? { right: posX } : { left: posX }),
-        }}
-      >
-        {actions.map((action, index) => (
-          <ActionItem key={index} {...action} />
-        ))}
-      </div>
+      <>
+        <div
+          className="message-actions-container"
+          style={{
+            ...(actionsLoading ? { display: 'flex' } : {}),
+            ...(variant === 'sender' ? { right: 0 } : { right: 0 }),
+          }}
+          ref={pickerContainerRef}
+        >
+          {selectedEmojis.slice(0, getEmojiCount).map((emojiId) => (
+            <div
+              key={emojiId}
+              className="message-actions-container-reaction"
+              onClick={() => {
+                handleReactionSelect(emojiId);
+              }}
+            >
+              <Emoji unified={emojiId} size={20} />
+            </div>
+          ))}
+          <div
+            className={
+              !emojiPickerShown
+                ? `message-actions-reaction`
+                : `message-actions-selected`
+            }
+            onClick={(e) => {
+              e.stopPropagation(); // Prevent click from bubbling to the document
+              setTimeout(() => setEmojiPickerShown(true), 0);
+            }}
+          >
+            <img
+              src={
+                !emojiPickerShown
+                  ? ChatSVGS.ExpandEmojies
+                  : ChatSVGS.ExpandEmojiesSelected
+              }
+              alt="expandEmojies"
+            />
+          </div>
+          <div className="message-actions-separator" />
+          {actions.map(({ icon, onPress, title }) => {
+            let Icon = null;
+            if (['reply', 'forward'].includes(title?.toLocaleLowerCase())) {
+              Icon = ChatSVGS[icon];
+            }
+
+            return Icon ? (
+              <div
+                key={icon}
+                className="message-actions-actions"
+                onClick={onPress}
+              >
+                <Icon width={20} height={20} />
+              </div>
+            ) : null;
+          })}
+          <div
+            className="message-actions-actions"
+            onClick={handleLoadMoreMenuClicked}
+          >
+            <img src={ChatSVGS.HamburgerMenu} alt="HamburgerMenu" />
+          </div>
+        </div>
+        {/* {emojiPickerShown && ( */}
+        <div
+          className={
+            msgCardWidth < 250
+              ? variant === 'sender'
+                ? 'emoji-picker-container-small-sender'
+                : 'emoji-picker-container-small'
+              : 'emoji-picker-container'
+          }
+          ref={pickerRef}
+          style={
+            toDisplayEmojiPickerAtTop
+              ? variant === 'receiver'
+                ? {
+                    top: `calc(-1*${292}px)`,
+                    right: '-30px',
+                  }
+                : {
+                    top: `calc(-1*${292}px)`,
+                    right: 0,
+                  }
+              : { top: 0 }
+          }
+        >
+          <EmojiPicker
+            categories={[]}
+            width={264}
+            height={240}
+            open={emojiPickerShown}
+            previewConfig={{
+              showPreview: false,
+            }}
+            onEmojiClick={handleReactionSelect}
+            lazyLoadEmojis={true}
+            className="font-primary-semibold"
+          />
+        </div>
+        {/* )} */}
+        {loadMoreActionsClicked && (
+          <div
+            className="message-actions"
+            style={{
+              ...(actionsLoading
+                ? { display: 'flex', bottom: `calc(-1 * ${posX})` }
+                : {}),
+              background: colors.white,
+              right: 0,
+            }}
+          >
+            {actions?.map(
+              (action, index) =>
+                ['Copy', 'Message Info'].includes(action?.title) && (
+                  <ActionItem key={index} {...action} />
+                )
+            )}
+          </div>
+        )}
+      </>
     )
   );
 };

@@ -1,17 +1,15 @@
-.msg-input-root {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid #00000014;
-    box-shadow: 2px -3px 6px 0px #0000000f;
-    box-sizing: border-box;
-    border-radius: 8px 8px 0 0;
-    position: relative;
-    z-index: 5;
-  
-  
-  }
+.msg-input-root-connections {
+  display: flex;
+  flex-direction: column;
+  // border-top: 1px solid #00000014;
+  // box-shadow: 2px -3px 6px 0px #0000000f;
+  box-sizing: border-box;
+  border-radius: 8px 8px 0 0;
+  // position: relative;
+  // z-index: 5;
+}
 
-  $primary-color: #007aff;
+$primary-color: #007aff;
 $border-color: #e1e1e1;
 $text-primary: #333;
 $text-secondary: #666;
@@ -24,9 +22,19 @@ $font-famiily: 'Segoe-UI';
   max-width: 400px;
   background: $background-white;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  overflow: visible;
+  // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
   position: relative;
+
+  &-phone-connection-opened {
+    width: 100%;
+    max-width: 400px;
+    background: $background-white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: visible;
+    position: relative;
+  }
 
   .connection-summary {
     padding: 16px;
@@ -34,7 +42,7 @@ $font-famiily: 'Segoe-UI';
     justify-content: space-between;
     align-items: center;
     cursor: pointer;
-    border-bottom: 1px solid $border-color;
+    // border-bottom: 1px solid $border-color;
     background: $background-white;
     border-radius: 12px;
     position: relative;
@@ -61,8 +69,6 @@ $font-famiily: 'Segoe-UI';
       color: $text-secondary;
     }
   }
-
- 
 }
 
 .connection-details {
@@ -70,15 +76,12 @@ $font-famiily: 'Segoe-UI';
   border-radius: 12px;
   // padding: 16px;
   min-width: 300px;
-
-
 }
 
 .action-buttons {
   display: flex;
   flex-direction: column;
   gap: 12px;
-
 
   button {
     display: flex;
@@ -107,11 +110,7 @@ $font-famiily: 'Segoe-UI';
   }
 }
 
-
-
 .section-title {
-  
- 
   font-size: 12px;
   font-family: $font-famiily;
   font-weight: 400;
@@ -119,4 +118,3 @@ $font-famiily: 'Segoe-UI';
   padding: 12px 16px 12px 16px;
   // margin-bottom: 16px;
 }
-  
