@@ -46,9 +46,9 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
 
   const discountValue = React.useMemo(() => {
     if (discountDetails?.lineDiscount?.discountType === 'percent') {
-      return `${discountDetails?.lineDiscount?.discount} %`;
+      return `${discountDetails?.lineDiscount?.discount}%`;
     } else {
-      return `₹ ${Number(discountDetails?.lineDiscount?.discount) / 100}`;
+      return `₹${Number(discountDetails?.lineDiscount?.discount) / 100}`;
     }
   }, [discountDetails]);
 
@@ -93,8 +93,8 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           display: 'flex',
           alignItems: 'center',
           gap: 4,
+          cursor: 'pointer',
         }}
-        className="comms-font-size-small"
       >
         <div
           style={{
@@ -105,13 +105,13 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
             alignItems: 'center',
             gap: 4,
           }}
-          className="comms-font-size-small"
         >
-          <img src={SHARED_SVGS.DiscountIcon} alt="" />
+          <img src={SHARED_SVGS.DiscountIcon} alt="" height={15} width={15} />
           <span
             style={{
               color: '#2ABB7F',
               display: 'flex',
+              fontSize: 14,
             }}
           >
             {discountValue}
@@ -131,22 +131,23 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           colors={{
             fill: '#DD360C',
           }}
-          height={20}
-          width={20}
-          onClick={() =>
+          height={18}
+          width={18}
+          onClick={() => {
             handleApplyDiscount({
               discount: 0,
               discountType: 'percent',
-            })
-          }
+            });
+          }}
         />
       </div>
     );
   };
 
+  console.log('discountPopupOpen: ', discountPopupOpen);
+
   return (
     <>
-      {' '}
       {discountPopupOpen && (
         <DiscountPopupNew
           setDiscountPopupOpen={() => {
@@ -154,7 +155,10 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           }}
           discountPopupOpen={discountPopupOpen}
           handleClose={handleClose}
-          handleApplyDiscount={handleApplyDiscount}
+          handleApplyDiscount={(data) => {
+            handleApplyDiscount(data);
+            handleClose();
+          }}
           discountDetails={discountDetails}
           anchorEl={anchorEl}
           id={id}
