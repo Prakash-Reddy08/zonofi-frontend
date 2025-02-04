@@ -88,7 +88,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       case ConnectedUsersStatusEnum.STOPPED:
         return 'Inactive';
       case ConnectedUsersStatusEnum.active:
-      case ConnectedUsersStatusEnum.active:
+      case ConnectedUsersStatusEnum.WORKING:
         return 'Active';
       default:
         return status;
@@ -160,10 +160,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         },
       },
       {
-        text: 'Remove',
+        text: 'Disconnect',
         icon: SHARED_SVGS.Minus,
         onClick: (id) => {
-          fetchDeletedUserEntry(id)
+          disconnectWahaUser(id)
         },
       },
     ];

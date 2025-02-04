@@ -9,7 +9,8 @@ import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-
 import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
 import { POLineData, SelectedLine } from '@zonofi/seller-rtk-store';
-import DiscountDetailsBelowSKU from 'libs/seller/design-system/src/lib/discount-details-below-sku/discount-details-below-sku';
+import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
+// import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
 
 interface CreateOrderWorkbookProps {
   callCartAPI: (val: any) => void;
@@ -37,6 +38,11 @@ interface CreateOrderWorkbookProps {
   ) => void;
   editOrderResponse: any;
   footerRef: React.RefObject<HTMLDivElement>;
+  onDeleteUnmapped: (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => void;
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
@@ -48,6 +54,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   onChangeQuantity,
   editOrderResponse,
   footerRef,
+  onDeleteUnmapped,
 }) => {
   const {
     dataRows,
@@ -86,6 +93,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     editOrderResponse,
     footerRef,
     onReplace,
+    onDeleteUnmapped,
   });
 
   console.log('dataRows: ', dataRows);
@@ -130,7 +138,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
               <th>#</th>
               <th>Product Title</th>
               <th>Price</th>
-              {/* <th>Discount</th> */}
+              <th>Discount</th>
               <th>Qty</th>
               <th>Total</th>
               <th>Action</th>
@@ -181,7 +189,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       ''
                     )}
                   </td>
-                  {/* <td>
+                  <td>
                     {discountApplied ? (
                       row?.isPercentageDiscount ? (
                         `${row?.discount}%`
@@ -199,11 +207,17 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                           quantity: 0,
                           lineDiscount: undefined,
                         }}
+                        customButton={(handleOpen) => (
+                          <COMMS_SVGS.DiscountTag
+                            onClick={handleOpen}
+                            className="create-order-workbook-table-discount-icon"
+                          />
+                        )}
                       />
                     ) : (
                       ''
                     )}
-                  </td> */}
+                  </td>
                   <td
                     className={
                       activeCell === 4 && activeRow === rowIndex
@@ -244,7 +258,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                   >
                     {row?.isLoading ? (
                       <TailSpin height={20} width={20} />
-                    ) : row?.productVariantId ? (
+                    ) : row?.productVariantId || row?.poFileLineId ? (
                       <div
                         tabIndex={0}
                         onKeyDown={(e) => {

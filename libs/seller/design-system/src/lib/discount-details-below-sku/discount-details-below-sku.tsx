@@ -15,11 +15,10 @@ export interface DiscountDetailsBelowSKUProps {
   // handleRemoveDiscount: () => void;
   handleRemoveDiscount?: any; // Added handleRemoveDiscount prop
   discountDetails: DiscountDetails;
+  customButton?: (handleOpen: any) => any;
 }
 
-export default function DiscountDetailsBelowSKU(
-  props: DiscountDetailsBelowSKUProps
-) {
+export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
   const { theme } = React.useContext(ThemeContext);
   const { discountDetails, handleApplyDiscount, handleRemoveDiscount } = props; // Destructured handleRemoveDiscount
 
@@ -61,25 +60,33 @@ export default function DiscountDetailsBelowSKU(
     if (!isDiscountApplied)
       return (
         <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-          <Button
-            style={{
-              ...theme.fontConfig.regular,
-              padding: 0,
-              margin: 0,
-              color: '#0067FF',
-              whiteSpace: 'nowrap',
-              display: 'flex',
-              alignItems: 'center',
-              cursor: 'pointer',
-              justifyContent: 'flex-start',
-              textTransform: 'none',
-            }}
-            className="comms-font-size-small"
-            onClick={handleOpen}
-          >
-            <img src={SHARED_SVGS.PlusIcon} style={{ marginRight: 4 }} alt="" />
-            Add Discount
-          </Button>
+          {props?.customButton ? (
+            props?.customButton(handleOpen)
+          ) : (
+            <Button
+              style={{
+                ...theme.fontConfig.regular,
+                padding: 0,
+                margin: 0,
+                color: '#0067FF',
+                whiteSpace: 'nowrap',
+                display: 'flex',
+                alignItems: 'center',
+                cursor: 'pointer',
+                justifyContent: 'flex-start',
+                textTransform: 'none',
+              }}
+              className="comms-font-size-small"
+              onClick={handleOpen}
+            >
+              <img
+                src={SHARED_SVGS.PlusIcon}
+                style={{ marginRight: 4 }}
+                alt=""
+              />
+              Add Discount
+            </Button>
+          )}
         </div>
       );
     return (
@@ -118,19 +125,26 @@ export default function DiscountDetailsBelowSKU(
             width: 100,
           }}
         /> */}
-          <span style={{ marginLeft: 0, color: '#2ABB7F', display: 'flex', marginRight: '5px' }}>
+          <span
+            style={{
+              marginLeft: 0,
+              color: '#2ABB7F',
+              display: 'flex',
+              marginRight: '5px',
+            }}
+          >
             <img
               src={SHARED_SVGS.DiscountIcon}
               style={{ marginRight: '2px' }}
               alt=""
             />
-            {discountValue()} 
+            {discountValue()}
           </span>
           <span style={{ marginRight: '5px' }}>
             <CustomSvg
               svg={SHARED_SVGS.EditIconComponent}
               colors={{
-                fill: '#0067FF'
+                fill: '#0067FF',
               }}
               height={20}
               width={20}
@@ -140,7 +154,7 @@ export default function DiscountDetailsBelowSKU(
         <CustomSvg
           svg={SHARED_SVGS.DeleteIconComponent}
           colors={{
-            fill: '#DD360C'
+            fill: '#DD360C',
           }}
           height={20}
           width={20}
@@ -169,7 +183,9 @@ export default function DiscountDetailsBelowSKU(
           discountDetails={discountDetails}
           anchorEl={anchorEl}
           id={id}
-          isDiscountApplied={Number(discountDetails?.lineDiscount?.discount) > 0}
+          isDiscountApplied={
+            Number(discountDetails?.lineDiscount?.discount) > 0
+          }
         ></DiscountPopupNew>
       )}
       {isUserAllowedToEditDiscount && discountRender()}
