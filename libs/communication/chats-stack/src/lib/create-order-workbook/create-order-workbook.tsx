@@ -8,9 +8,12 @@ import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
 import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-dropdown';
 import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
-import { POLineData, SelectedLine } from '@zonofi/seller-rtk-store';
+import {
+  DiscountType,
+  POLineData,
+  SelectedLine,
+} from '@zonofi/seller-rtk-store';
 import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
-// import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
 
 interface CreateOrderWorkbookProps {
   callCartAPI: (val: any) => void;
@@ -43,6 +46,11 @@ interface CreateOrderWorkbookProps {
     sellerWorkspaceId: string,
     customerId: string
   ) => void;
+  onApplyLineLevelDiscount: (
+    discount: number,
+    discountType: DiscountType,
+    selectedProduct: any
+  ) => any;
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
@@ -55,6 +63,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   editOrderResponse,
   footerRef,
   onDeleteUnmapped,
+  onApplyLineLevelDiscount,
 }) => {
   const {
     dataRows,
@@ -84,6 +93,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     dropdownPosition,
     tdRef,
     onQuantityBlur,
+    onApplyDiscount,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -94,6 +104,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     footerRef,
     onReplace,
     onDeleteUnmapped,
+    onApplyLineLevelDiscount,
   });
 
   console.log('dataRows: ', dataRows);
@@ -190,22 +201,22 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                     )}
                   </td>
                   <td>
-                    {discountApplied ? (
-                      row?.isPercentageDiscount ? (
-                        `${row?.discount}%`
-                      ) : (
-                        getFormattedAmount(row?.discount || 0 / 100)
-                      )
-                    ) : row?.productVariantId ? (
+                    {row?.productVariantId ? (
                       <DiscountDetailsBelowSKU
-                        handleApplyDiscount={({}) => {}}
-                        handleRemoveDiscount={() => {}} // Added prop to pass handleRemoveDiscount
+                        handleApplyDiscount={(val) =>
+                          onApplyDiscount(val, rowIndex)
+                        }
                         discountDetails={{
-                          oldPrice: 0,
-                          discount: 0,
-                          newPrice: 0,
-                          quantity: 0,
-                          lineDiscount: undefined,
+                          oldPrice: row?.price || 0,
+                          discount: row?.discount,
+                          newPrice: row?.discountedPrice || 0,
+                          quantity: row?.qty,
+                          lineDiscount: row?.discountType
+                            ? {
+                                discount: row?.discount?.toString() || '',
+                                discountType: row?.discountType,
+                              }
+                            : undefined,
                         }}
                         customButton={(handleOpen) => (
                           <COMMS_SVGS.DiscountTag
