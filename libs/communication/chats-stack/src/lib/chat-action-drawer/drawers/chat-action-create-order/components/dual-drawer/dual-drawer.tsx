@@ -35,18 +35,18 @@ export const DualDrawer: React.FC<DualDrawerProps> = ({
             {/* overlay */}
           </div>
         }
-        <div className="dual-drawer-body">
+        <div className="dual-drawer-body" style={{ width: width }}>
           {haveSecondaryDrawer && (
             <div className="dual-drawer-body-secondary-drawer-toggle">
               {SecondaryDrawerToggle}
             </div>
           )}
           {isSecondaryDrawerOpen && (
-            <div className="dual-drawer-body-secondary-drawer">
+            <div className="dual-drawer-body-secondary-drawer" style={{ width: secondaryDrawerWidth }}>
               {SecondaryDrawerComponent && SecondaryDrawerComponent}
             </div>
           )}
-          <div className="dual-drawer-body-primary-drawer">
+          <div className="dual-drawer-body-primary-drawer" style={{ width: primaryDrawerWidth }}>
             {PrimaryDrawerComponent && PrimaryDrawerComponent}
           </div>
         </div>
