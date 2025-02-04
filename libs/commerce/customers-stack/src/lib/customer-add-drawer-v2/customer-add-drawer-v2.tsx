@@ -106,7 +106,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     allCfa: [],
   });
 
-  console.log(formData, "FormResponse")
+  
 
   React.useEffect(() => {
     if (!isOpenDrawer?.open) {
@@ -450,15 +450,15 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       });
     }
   }, [selectedId, workspaceId, customerId, getCustomers]);
-  console.log(customerDetailsRes, "customerData Res")
+ 
 
   const customerDetails = customerDetailsRes?.data?.customers?.[0]?.customerVariants?.[0] ?? null;
 
   // Add useEffect to set form data when customerDetails is available
   React.useEffect(() => {
-    console.log("isItCalling")
+    
     if (customerDetails && isOpenDrawer?.type === 'edit') {
-      console.log("isItCalling1")
+     
       setFormData({
         // Basic details
         name: customerDetails.name || '',

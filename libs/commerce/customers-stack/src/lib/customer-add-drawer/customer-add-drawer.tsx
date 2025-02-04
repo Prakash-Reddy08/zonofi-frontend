@@ -41,7 +41,7 @@ interface CustomerAddDrawerProps {
   currentBulkEdit?: CustomerFormDetails;
   handleBulkEdit?: (val: any) => any;
   formEdited?: any;
-  setFormEdited?: any
+  setFormEdited?: any;
 }
 
 export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
@@ -388,7 +388,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
             alt=""
             src={
               bulkEditRow?.shippingSameAsPhysical ||
-                customerDetails?.shippingSameAsPhysical
+              customerDetails?.shippingSameAsPhysical
                 ? SVGS.Checked
                 : SVGS.DefaultCheck
             }
@@ -416,11 +416,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       shippingCountry: true,
     },
   });
-  
+
   const onSave = () => {
     const validation = inputValidator();
     if (!validation?.isValid) {
-      console.log('validation failed: ', validation);
       setErrorModal({
         show: true,
         message: validation?.errorMessage,
@@ -492,10 +491,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           : {}),
         ...(customerDetails?.dlExpiry
           ? {
-            dlExpiry: dayjs(customerDetails.dlExpiry, 'DD/MM/YYYY').format(
-              'YYYY-MM-DD'
-            ),
-          }
+              dlExpiry: dayjs(customerDetails.dlExpiry, 'DD/MM/YYYY').format(
+                'YYYY-MM-DD'
+              ),
+            }
           : {}),
         customerCode: customerDetails?.code,
         ...(customerDetails?.address1 && {
