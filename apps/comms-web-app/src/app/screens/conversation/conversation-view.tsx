@@ -333,18 +333,17 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   const onCartOpen = () => {
-    dispatch(openCartModal());
-    // if (locked) {
-    //   onCustomerLocked();
-    //   return;
-    // }
-    // dispatch(
-    //   updateChatActionDrawer({
-    //     open: true,
-    //     type: ChatActionType.CREATE_ORDER,
-    //     customerId,
-    //   })
-    // );
+    if (locked) {
+      onCustomerLocked();
+      return;
+    }
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type: ChatActionType.CREATE_ORDER,
+        customerId,
+      })
+    );
   };
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({

@@ -94,7 +94,6 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           alignItems: 'center',
           gap: 4,
         }}
-        className="comms-font-size-small"
       >
         <div
           style={{
@@ -105,13 +104,13 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
             alignItems: 'center',
             gap: 4,
           }}
-          className="comms-font-size-small"
         >
           <img src={SHARED_SVGS.DiscountIcon} alt="" />
           <span
             style={{
               color: '#2ABB7F',
               display: 'flex',
+              fontSize: 14,
             }}
           >
             {discountValue}
@@ -131,14 +130,15 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           colors={{
             fill: '#DD360C',
           }}
-          height={20}
-          width={20}
-          onClick={() =>
+          height={18}
+          width={18}
+          onClick={() => {
+            handleClose();
             handleApplyDiscount({
               discount: 0,
               discountType: 'percent',
-            })
-          }
+            });
+          }}
         />
       </div>
     );
