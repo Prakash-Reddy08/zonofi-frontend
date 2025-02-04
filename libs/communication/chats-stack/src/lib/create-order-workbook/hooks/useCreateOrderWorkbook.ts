@@ -315,13 +315,7 @@ export const useCreateOrderWorkbook = ({
   const mainWindowKeyboardHandler = (e: KeyboardEvent) => {
     if (e.key === 'ArrowUp') {
       e.preventDefault();
-      if (activeProductItem === 0) {
-        setActiveProductItem(-1);
-        let tempActiveRow = activeRow;
-        setActiveRow(-1);
-        setActiveRow(tempActiveRow);
-        return;
-      } else if (activeProductItem > 0) {
+      if (activeProductItem > 0) {
         const nextIndex = activeProductItem - 1;
         scrollToItem(dropdownRef, dropdownListItemsRef, nextIndex);
         setActiveProductItem(nextIndex);
