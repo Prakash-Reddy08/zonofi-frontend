@@ -106,6 +106,7 @@ export interface makeWabaAsDefaultRequest {
     workspaceId: string;
     provider: string;
     isDefault: boolean;
+    active: boolean;
 }
 
 export interface DisconnectWahaResponse {

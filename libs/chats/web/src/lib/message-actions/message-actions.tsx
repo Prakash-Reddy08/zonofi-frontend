@@ -22,8 +22,8 @@ interface MessageActionsWebProps extends MessageActionProps {
   msgId: string;
   messageTimetoken: string;
   msgCardWidth: number;
-  setMessageReactions: React.Dispatch<React.SetStateAction<boolean>>;
-  footerRef: React.RefObject<HTMLDivElement | null>;
+  // setMessageReactions: React.Dispatch<React.SetStateAction<boolean>>;
+  footerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 export const MessageActions: React.FC<MessageActionsWebProps> = ({
@@ -37,8 +37,8 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   channelId,
   msgId,
   messageTimetoken,
-  setMessageReactions,
-  footerRef
+  // setMessageReactions,
+  footerRef,
 }) => {
   const [addMessageReactionApi, addMessageReactionApiResponse] =
     useAddMessageReactionMutation();
@@ -66,12 +66,13 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   const handleReactionSelect = async (emojiObject) => {
     try {
       console.log(emojiObject); // Logs the full emoji object
-      console.log('Selected emoji:', emojiObject.emoji); // Logs the emoji character itself
-      const reaction = emojiObject.emoji;
+      console.log('Selected emoji:', emojiObject.unified); // Logs the emoji character itself
+      const reaction = emojiObject?.unified;
       setLoadMoreActionsClicked(false);
       setEmojiPickerShown(false);
-      setMessageReactions(true);
+      // setMessageReactions(true);
 
+      console.log('waConfigId : ', waConfigId);
       await addMessageReactionApi({
         body: {
           channel: channelId,
@@ -99,11 +100,14 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
 
   const pickerContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const emojiContainerRect = pickerContainerRef?.current?.getBoundingClientRect();
-  const footerRect = footerRef?.current?.getBoundingClientRect();  
+  const emojiContainerRect =
+    pickerContainerRef?.current?.getBoundingClientRect();
+  const footerRect = footerRef?.current?.getBoundingClientRect();
+  const toDisplayEmojiPickerAtTop =
+    (emojiContainerRect?.bottom || 0) + 250 > (footerRect?.top || 0);
 
-  console.log("footerRect" , (footerRect?.top))
-  console.log("pickerRect" , (emojiContainerRect?.bottom))
+  console.log('footerRect', footerRect?.top);
+  console.log('pickerRect', emojiContainerRect?.bottom);
 
   console.log(emojiPickerShown);
 
@@ -175,12 +179,24 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
         <div
           className={
             msgCardWidth < 250
-              ? 'emoji-picker-container-small'
+              ? variant === 'sender'
+                ? 'emoji-picker-container-small-sender'
+                : 'emoji-picker-container-small'
               : 'emoji-picker-container'
           }
           ref={pickerRef}
           style={
-            ((emojiContainerRect?.bottom || 0) + 250 ) > (footerRect?.top || 0) ? { top: `calc(-1*${292}px)`, right: "-30px", transform: "translateX(0px)"} : { top: 0}
+            toDisplayEmojiPickerAtTop
+              ? variant === 'receiver'
+                ? {
+                    top: `calc(-1*${292}px)`,
+                    right: '-30px',
+                  }
+                : {
+                    top: `calc(-1*${292}px)`,
+                    right: 0,
+                  }
+              : { top: 0 }
           }
         >
           <EmojiPicker

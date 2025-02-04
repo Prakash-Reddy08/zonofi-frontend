@@ -44,13 +44,13 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
     useGetIsUserPermitted(['sales_order_price_edit']) &&
     loggedInUserType !== 'distributor';
 
-  const discountValue = () => {
+  const discountValue = React.useMemo(() => {
     if (discountDetails?.lineDiscount?.discountType === 'percent') {
       return `${discountDetails?.lineDiscount?.discount} %`;
     } else {
       return `₹ ${Number(discountDetails?.lineDiscount?.discount) / 100}`;
     }
-  };
+  }, [discountDetails]);
 
   const discountRender = () => {
     let isDiscountApplied = false;
@@ -66,8 +66,6 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
             <Button
               style={{
                 ...theme.fontConfig.regular,
-                padding: 0,
-                margin: 0,
                 color: '#0067FF',
                 whiteSpace: 'nowrap',
                 display: 'flex',
@@ -90,82 +88,59 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
         </div>
       );
     return (
-      <span
+      <div
         style={{
-          ...theme.fontConfig.regular,
-          padding: 0,
-          margin: 0,
-          paddingBottom: '2px',
-          color: '#5B3EF4',
-          whiteSpace: 'nowrap',
           display: 'flex',
           alignItems: 'center',
-          cursor: 'pointer',
+          gap: 4,
         }}
-        className="comms-font-size-small"
       >
-        <span
+        <div
           style={{
             ...theme.fontConfig.regular,
-            padding: 0,
-            margin: 0,
             color: '#5B3EF4',
             whiteSpace: 'nowrap',
             display: 'flex',
             alignItems: 'center',
-            cursor: 'pointer',
+            gap: 4,
           }}
-          className="comms-font-size-small"
-          onClick={handleOpen}
         >
-          {/* <Image
-          source={{ uri: SHARED_SVGS.WarningIcon }}
-          style={{
-            height: 100,
-            width: 100,
-          }}
-        /> */}
+          <img src={SHARED_SVGS.DiscountIcon} alt="" />
           <span
             style={{
-              marginLeft: 0,
               color: '#2ABB7F',
               display: 'flex',
-              marginRight: '5px',
+              fontSize: 14,
             }}
           >
-            <img
-              src={SHARED_SVGS.DiscountIcon}
-              style={{ marginRight: '2px' }}
-              alt=""
-            />
-            {discountValue()}
+            {discountValue}
           </span>
-          <span style={{ marginRight: '5px' }}>
-            <CustomSvg
-              svg={SHARED_SVGS.EditIconComponent}
-              colors={{
-                fill: '#0067FF',
-              }}
-              height={20}
-              width={20}
-            />
-          </span>
-        </span>
+          <CustomSvg
+            svg={SHARED_SVGS.EditIconComponent}
+            colors={{
+              fill: '#0067FF',
+            }}
+            height={20}
+            width={20}
+            onClick={handleOpen}
+          />
+        </div>
         <CustomSvg
           svg={SHARED_SVGS.DeleteIconComponent}
           colors={{
             fill: '#DD360C',
           }}
-          height={20}
-          width={20}
-          onClick={() =>
+          height={18}
+          width={18}
+          onClick={() => {
+            handleClose();
             handleApplyDiscount({
               discount: 0,
               discountType: 'percent',
-            })
-          }
+            });
+          }}
         />
-      </span>
+      </div>
     );
   };
 

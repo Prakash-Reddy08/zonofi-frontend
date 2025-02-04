@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import {
   closeChatActionDrawer,
@@ -8,6 +8,7 @@ import {
   getAppliedFilters,
   getCurrentChannel,
   getPaginationKey,
+  getSearchKey,
   getSelectedFilterIds,
   getSelectedFilterValues,
   getWorkspaceId,
@@ -18,11 +19,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CheckboxNavigate, SHARED_SVGS } from '@zonofi/shared';
+import { debounce, isEmpty } from 'lodash';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import moment from 'moment';
 
 import uuid from 'react-native-uuid';
-import { isEmpty } from 'lodash';
 import { MessageType } from '@zonofi/common';
 
 interface PropsSendAction {
@@ -38,6 +39,7 @@ export const useSendActionNoteDrawer = ({ publishMessage }) => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
+  const searchKey = useAppSelector(getSearchKey);
   const [pageNo, setPageNo] = useState(1);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
@@ -89,8 +91,34 @@ export const useSendActionNoteDrawer = ({ publishMessage }) => {
   const [dispatchNoteData, setDispatchNoteData] = useState<DispatchList[]>([]);
   const [postBotMessage, postBotMessageAPIResponse] = usePublishToBotMutation();
 
+  const debounceSearch = useCallback(
+    debounce((searchKey) => {
+      fetchDispatchList({
+        workspaceId: workspaceId || '',
+        body: {
+          searchKey: searchKey,
+        },
+      });
+    }, 1000),
+    [searchKey]
+  );
+
   useEffect(() => {
-    console.log('fetchDispachDeasdf');
+    if (searchKey !== '') {
+      debounceSearch(searchKey);
+    }
+    console.log('search key value ');
+
+    if (searchKey?.length === 0) {
+      getDispatchList();
+    }
+
+    return () => {
+      debounceSearch.cancel();
+    };
+  }, [searchKey]);
+
+  useEffect(() => {
     fetchDispatchList({
       workspaceId: workspaceId || '',
       body: {

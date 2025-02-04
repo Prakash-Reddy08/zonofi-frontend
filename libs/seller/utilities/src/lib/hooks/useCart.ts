@@ -163,23 +163,42 @@ export const useCart = () => {
     sellerWorkspaceId: string,
     customerId: string,
     discount: number,
-    discountType: DiscountType
+    discountType: DiscountType,
+    isOrderLevel: boolean
   ) => {
-    editOrder({
-      workspaceId: sellerWorkspaceId,
-      body: {
-        customerId: customerId,
-        lines: [
-          {
-            quantity: selectedLine.quantity,
-            productVariantId: selectedLine?.productVariantId,
-          },
-        ],
-        discount: discount,
-        discountType: discountType,
-        orderId: selectedLine?.orderId?.toString(),
-      },
-    });
+    if (isOrderLevel) {
+      editOrder({
+        workspaceId: sellerWorkspaceId,
+        body: {
+          customerId: customerId,
+          lines: [
+            {
+              quantity: selectedLine.quantity,
+              productVariantId: selectedLine?.productVariantId,
+            },
+          ],
+          discount: discount,
+          discountType: discountType,
+          orderId: selectedLine?.orderId?.toString(),
+        },
+      });
+    } else {
+      editOrder({
+        workspaceId: sellerWorkspaceId,
+        body: {
+          customerId: customerId,
+          lines: [
+            {
+              quantity: selectedLine.quantity,
+              productVariantId: selectedLine?.productVariantId,
+              discount: discount,
+              discountType: discountType,
+            },
+          ],
+          orderId: selectedLine?.orderId?.toString(),
+        },
+      });
+    }
   };
 
   const onDeleteUnmapped = (
