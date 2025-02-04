@@ -22,8 +22,8 @@ interface MessageActionsWebProps extends MessageActionProps {
   msgId: string;
   messageTimetoken: string;
   msgCardWidth: number;
-  setMessageReactions: React.Dispatch<React.SetStateAction<boolean>>;
-  footerRef: React.RefObject<HTMLDivElement | null>;
+  // setMessageReactions: React.Dispatch<React.SetStateAction<boolean>>;
+  footerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 export const MessageActions: React.FC<MessageActionsWebProps> = ({
@@ -37,7 +37,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   channelId,
   msgId,
   messageTimetoken,
-  setMessageReactions,
+  // setMessageReactions,
   footerRef,
 }) => {
   const [addMessageReactionApi, addMessageReactionApiResponse] =
@@ -66,11 +66,11 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   const handleReactionSelect = async (emojiObject) => {
     try {
       console.log(emojiObject); // Logs the full emoji object
-      console.log('Selected emoji:', emojiObject.emoji); // Logs the emoji character itself
-      const reaction = emojiObject.emoji;
+      console.log('Selected emoji:', emojiObject.unified); // Logs the emoji character itself
+      const reaction = emojiObject?.unified;
       setLoadMoreActionsClicked(false);
       setEmojiPickerShown(false);
-      setMessageReactions(true);
+      // setMessageReactions(true);
 
       console.log('waConfigId : ', waConfigId);
       await addMessageReactionApi({
