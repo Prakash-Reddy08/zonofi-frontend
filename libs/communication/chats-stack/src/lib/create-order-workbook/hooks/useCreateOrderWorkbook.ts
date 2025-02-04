@@ -44,6 +44,7 @@ interface useCreateOrderWorkbookProps {
 export enum CurrentPage {
   THREADS = 'THREADS',
   SEARCH_AND_ADD_PRODUCT = 'SEARCH_AND_ADD_PRODUCT',
+  CUSTOMERS_PAGE = 'CUSTOMERS_PAGE',
 }
 
 export const useCreateOrderWorkbook = ({
@@ -83,13 +84,19 @@ export const useCreateOrderWorkbook = ({
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
       return CurrentPage.SEARCH_AND_ADD_PRODUCT;
+    if (pathName.includes('/customers')) {
+      return CurrentPage.CUSTOMERS_PAGE;
+    }
     return CurrentPage.THREADS;
   }, []);
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId
-        : currentPage === CurrentPage.SEARCH_AND_ADD_PRODUCT
+        : [
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
         ? selectedCustomer?.id
         : '',
     [currentChannel, currentPage, selectedCustomer]
