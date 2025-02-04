@@ -16,7 +16,7 @@ export interface WhatsAppAccountManagerProps {
   wahaColumns?: any;
   wabaColumns?: any;
   fetchDeletedUserEntry: (id: string) => void;
-  makeWabaAsDefaultApi: (waConfigId: string) => void;
+  makeWabaAsDefaultApi: (waConfigId: string, active: boolean) => void;
   disconnectWahaUser: (id: string) => void
   updateWahaQrCodeApi: (id?: string, phoneNumber?: string) => void
 }

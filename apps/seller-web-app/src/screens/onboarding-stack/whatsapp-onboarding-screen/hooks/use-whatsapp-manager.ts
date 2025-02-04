@@ -288,13 +288,14 @@ export const useWhatsappManager = () => {
     });
   };
 
-  const makeWabaAsDefaultApi = (waConfigId: string) => {
+  const makeWabaAsDefaultApi = (waConfigId: string, active: boolean) => {
     makeWabaAsDefault({
       workspaceId,
       sellerWorkspaceId: workspaceId,
       waConfigId,
       provider: 'redington',
       isDefault: true,
+      active
     });
   };
 
