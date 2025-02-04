@@ -53,7 +53,10 @@ export const ChatActionCreateOrderFooter: React.FC<
     currentPoNumber,
     updatePOFileAPIResponse,
     poFileId,
+    onPopupClose,
+    popupRef,
   } = useChatActionCreateOrderFooter({ cartAPIResponse, callCartAPI });
+
   return (
     <div className="footer-container primary-font-regular" ref={footerRef}>
       {!addPoNumber &&
@@ -111,7 +114,7 @@ export const ChatActionCreateOrderFooter: React.FC<
               {getFormattedAmount(orderSummary?.totalDiscount)}
               <Popup
                 open={isPopupOpen}
-                closeOnDocumentClick={false}
+                closeOnDocumentClick={true}
                 trigger={
                   <span
                     className={`discount ${
@@ -120,7 +123,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                         : ''
                     } primary-font-semibold`}
                     onClick={(e) => {
-                      setIsPopupOpen(!isPopupOpen); // Open the popup manually
+                      setIsPopupOpen(true); // Open the popup manually
                     }}
                   >
                     <COMMS_SVGS.AddIcon />
@@ -135,6 +138,8 @@ export const ChatActionCreateOrderFooter: React.FC<
                   // boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
                   boxShadow: '-1px 2px 8px 5px #00000066',
                 }}
+                onClose={() => setIsPopupOpen(false)}
+                ref={popupRef}
               >
                 <div
                   className="chat-action-create-order-discount-popup primary-font-regular"
@@ -145,7 +150,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                       Order Level Discount: Please enter and apply the discount
                       percentage below
                     </span>
-                    <div onClick={() => setIsPopupOpen(!isPopupOpen)}>
+                    <div onClick={onPopupClose}>
                       <img src={SHARED_SVGS.CrossIcon} />
                     </div>
                   </div>
@@ -200,6 +205,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                       onClick={() => {
                         if (discountInputValue) {
                           applyDiscount(discountInputValue, discountType);
+                          onPopupClose();
                         }
                       }}
                       type="button"

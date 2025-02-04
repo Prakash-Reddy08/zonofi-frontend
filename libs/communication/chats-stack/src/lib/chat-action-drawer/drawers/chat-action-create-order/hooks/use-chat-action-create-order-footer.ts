@@ -7,8 +7,9 @@ import {
   useLazyGetCartQuery,
   useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CurrentPage } from './interface';
+import { PopupActions } from 'reactjs-popup/dist/types';
 
 interface ChatActionCreateOrderFooterProps {
   cartAPIResponse: ReturnType<typeof useLazyGetCartQuery>[1];
@@ -21,6 +22,7 @@ export const useChatActionCreateOrderFooter = ({
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const popupRef = useRef<PopupActions>(null);
 
   const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
 
@@ -79,6 +81,10 @@ export const useChatActionCreateOrderFooter = ({
       )?.number,
     [cartAPIResponse]
   );
+  const onPopupClose = () => {
+    setIsPopupOpen(false);
+    popupRef?.current?.close();
+  };
   useEffect(() => {
     setNewPoNumber(currentPoNumber || '');
   }, [currentPoNumber]);
@@ -107,5 +113,7 @@ export const useChatActionCreateOrderFooter = ({
     currentPoNumber,
     updatePOFileAPIResponse,
     poFileId,
+    onPopupClose,
+    popupRef,
   };
 };
