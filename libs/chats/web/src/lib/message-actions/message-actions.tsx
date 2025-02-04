@@ -103,6 +103,8 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   const emojiContainerRect =
     pickerContainerRef?.current?.getBoundingClientRect();
   const footerRect = footerRef?.current?.getBoundingClientRect();
+  const toDisplayEmojiPickerAtTop =
+    (emojiContainerRect?.bottom || 0) + 250 > (footerRect?.top || 0);
 
   console.log('footerRect', footerRect?.top);
   console.log('pickerRect', emojiContainerRect?.bottom);
@@ -177,17 +179,23 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
         <div
           className={
             msgCardWidth < 250
-              ? 'emoji-picker-container-small'
+              ? variant === 'sender'
+                ? 'emoji-picker-container-small-sender'
+                : 'emoji-picker-container-small'
               : 'emoji-picker-container'
           }
           ref={pickerRef}
           style={
-            (emojiContainerRect?.bottom || 0) + 250 > (footerRect?.top || 0)
-              ? {
-                  top: `calc(-1*${292}px)`,
-                  right: '-30px',
-                  transform: 'translateX(0px)',
-                }
+            toDisplayEmojiPickerAtTop
+              ? variant === 'receiver'
+                ? {
+                    top: `calc(-1*${292}px)`,
+                    right: '-30px',
+                  }
+                : {
+                    top: `calc(-1*${292}px)`,
+                    right: 0,
+                  }
               : { top: 0 }
           }
         >
