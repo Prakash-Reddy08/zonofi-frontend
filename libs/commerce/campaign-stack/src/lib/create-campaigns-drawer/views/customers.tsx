@@ -199,8 +199,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         search={{
           handleKeyEnter: handleKeyEnter,
           searchData: campaignCustomersResponse?.data?.data?.customers ?? [],
-          searchActiveScreen: 'campaignAddCustomers',
+          searchActiveScreen: 'campaignCustomers',
           placeholderText: 'Search by Firm Name',
+          showEnterIcon: true,
         }}
         filter={{
           listInputItemOptions: [

@@ -54,7 +54,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   fetchDeletedUserEntry,
   makeWabaAsDefaultApi,
   disconnectWahaUser,
-  updateWahaQrCodeApi
+  updateWahaQrCodeApi,
 }) => {
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
@@ -86,10 +86,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       case ConnectedUsersStatusEnum.STARTING:
         return 'Starting';
       case ConnectedUsersStatusEnum.STOPPED:
-        return 'Inactive';
+        return 'Disconnected';
       case ConnectedUsersStatusEnum.active:
       case ConnectedUsersStatusEnum.WORKING:
-        return 'Active';
+        return 'Connected';
       default:
         return status;
     }
@@ -156,14 +156,29 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         text: 'Make As Default',
         icon: SHARED_SVGS.RightBlack,
         onClick: (id) => {
-          makeWabaAsDefaultApi(id)
+          makeWabaAsDefaultApi(id, true);
         },
       },
       {
-        text: 'Disconnect',
-        icon: SHARED_SVGS.Minus,
+        text:
+          status === ConnectedUsersStatusEnum.active ||
+          status === ConnectedUsersStatusEnum.WORKING
+            ? 'Disconnect'
+            : 'Connect',
+        icon:
+          status === ConnectedUsersStatusEnum.active ||
+          status === ConnectedUsersStatusEnum.WORKING
+            ? SHARED_SVGS.Minus
+            : SHARED_SVGS.AcceptTick,
         onClick: (id) => {
-          disconnectWahaUser(id)
+          if (
+            status === ConnectedUsersStatusEnum.active ||
+            status === ConnectedUsersStatusEnum.WORKING
+          ) {
+            disconnectWahaUser(id);
+          } else {
+            makeWabaAsDefaultApi(id, true);
+          }
         },
       },
     ];
@@ -177,23 +192,28 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           status === ConnectedUsersStatusEnum.WORKING
             ? 'Disconnect'
             : 'Connect',
-        icon: SHARED_SVGS.RightBlack,
+        icon:
+        status === ConnectedUsersStatusEnum.active ||
+        status === ConnectedUsersStatusEnum.WORKING
+          ? SHARED_SVGS.Minus
+          : SHARED_SVGS.AcceptTick,
         onClick: (id, payload) => {
-          if(status === ConnectedUsersStatusEnum.active ||
-            status === ConnectedUsersStatusEnum.WORKING) {
-              disconnectWahaUser(id)
-            } else {
-              setIsLinkWhatsappOpen(true);
-              updateWahaQrCodeApi(id, payload)
-            }
-
+          if (
+            status === ConnectedUsersStatusEnum.active ||
+            status === ConnectedUsersStatusEnum.WORKING
+          ) {
+            disconnectWahaUser(id);
+          } else {
+            setIsLinkWhatsappOpen(true);
+            updateWahaQrCodeApi(id, payload);
+          }
         },
       },
       {
         text: 'Remove',
         icon: SHARED_SVGS.Minus,
         onClick: (id) => {
-          fetchDeletedUserEntry(id)
+          fetchDeletedUserEntry(id);
         },
       },
     ];
@@ -368,7 +388,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             ...(connectedUserData?.filter((x) => x?.provider === 'WAHA')
               ?.length === 0
               ? { minHeight: '216px' }
-              : {maxHeight: '216px'}),
+              : {}),
           }}
         >
           {isDataLoading ? (
