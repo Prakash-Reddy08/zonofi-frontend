@@ -356,6 +356,8 @@ export const useCreateOrderWorkbook = ({
             );
           }
         }
+      } else if (activeCell === 6) {
+        onDeleteProduct(activeRow);
       }
     } else if (e.key === 'Escape') {
       e.preventDefault();
