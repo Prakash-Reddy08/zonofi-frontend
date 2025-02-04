@@ -75,7 +75,6 @@ export const useChatActionCreateOrder = () => {
     onDeleteUnmapped,
   } = useCart();
   const campaignId = actionDrawer?.entityId || '';
-
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
   const [checkoutOrderAPI, checkoutOrderAPIResponse] =
     useCheckoutOrdersMutation();
@@ -88,20 +87,33 @@ export const useChatActionCreateOrder = () => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
       return CurrentPage.SEARCH_AND_ADD_PRODUCT;
+    if (pathName.includes('/customers')) {
+      return CurrentPage.CUSTOMERS_PAGE;
+    }
     return CurrentPage.THREADS;
   }, []);
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
         ? currentChannel?.customerId
-        : currentPage === CurrentPage.SEARCH_AND_ADD_PRODUCT
+        : [
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
         ? selectedCustomer?.id
         : '',
     [currentChannel, currentPage, selectedCustomer]
   );
   const isOpen = useMemo(
     () =>
-      currentPage === CurrentPage.THREADS ? actionDrawer?.open : cartModalState,
+      currentPage === CurrentPage.THREADS
+        ? actionDrawer?.open
+        : [
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
+        ? cartModalState
+        : false,
     [actionDrawer, cartModalState, currentPage]
   );
   const tabs = useMemo(() => {
@@ -154,7 +166,11 @@ export const useChatActionCreateOrder = () => {
   const onCloseDrawer = () => {
     if (currentPage === CurrentPage.THREADS) {
       dispatch(closeChatActionDrawer());
-    } else if (currentPage === CurrentPage.SEARCH_AND_ADD_PRODUCT) {
+    } else if (
+      [CurrentPage.SEARCH_AND_ADD_PRODUCT, CurrentPage.CUSTOMERS_PAGE].includes(
+        currentPage
+      )
+    ) {
       dispatch(toggleCartModal());
     }
     setCheckoutScreenData({

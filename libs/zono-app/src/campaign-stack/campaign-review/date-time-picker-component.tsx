@@ -20,7 +20,7 @@ export const DateTimePickerComp: React.FC<DateTimePickerCompProps> = ({
   <TouchableOpacity
     activeOpacity={0.7}
     style={[
-      globalStyles.pL12,
+      globalStyles.pL10,
       globalStyles.pV14,
       globalStyles.borderRd8,
       globalStyles.borderWidth1,
@@ -35,9 +35,8 @@ export const DateTimePickerComp: React.FC<DateTimePickerCompProps> = ({
     {icon}
     <Text
       style={[
-        globalStyles.pL12,
-        globalStyles.ttHovesMedium16,
-        { color: colors['lightTheme'].black },
+        globalStyles.ttHovesMedium15,
+        { paddingLeft: 6, color: colors['lightTheme'].black },
       ]}
     >
       {isEmpty(value) ? label : value}

@@ -90,7 +90,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           //   style={{ cursor: 'pointer' }}
           // />
           <GetString
-            text={`${campaignData?.customersIds?.length} Customers Selected`}
+            text={`${campaignData?.totalCustomers} Customers Selected`}
             fontStyle="semibold"
           />
         );

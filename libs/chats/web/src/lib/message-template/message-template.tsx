@@ -138,7 +138,7 @@ const MessageTemplateView = forwardRef(
           />
         ),
         onPress: () => {
-          actionPress(ChatActionType?.SEND_ORDERS);
+          actionPress(ChatActionType?.SEND_ORDER_RECEIPT);
         },
       },
     ];
@@ -212,6 +212,12 @@ const MessageTemplateView = forwardRef(
         text: 'Upload Dispatch',
         onPress: () => {
           actionPress(ChatActionType?.CREATE_DISPATCH_NOTES);
+        },
+      },
+      {
+        text: 'Send Payment Receipt',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_PAYMENT_RECEIPT);
         },
       },
     ];
