@@ -76,7 +76,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     <DualDrawer
       isOpen={isOpen}
       onClose={onCloseDrawer}
-      PrimaryDrawerComponent={
+      primaryDrawerComponent={
         checkoutScreenData.showScreen ? (
           <OrderSuccess
             channelName={checkoutScreenData.channelName}
@@ -152,7 +152,7 @@ export const ChatActionCreateOrder: React.FC = () => {
           </div>
         )
       }
-      SecondaryDrawerComponent={
+      secondaryDrawerComponent={
         <UploadedMediaDrawer
           tabs={referenceTabs}
           setTab={setReferenceTab}
@@ -160,13 +160,13 @@ export const ChatActionCreateOrder: React.FC = () => {
           referenceImages={[]}
         />
       }
-      SecondaryDrawerToggle={
+      secondaryDrawerToggle={
         <UploadedMediaDrawerToggle
           onClick={toggleClick}
           isOpen={isReferenceDrawerOpen}
         />
       }
-      haveSecondaryDrawer={true}
+      haveSecondaryDrawer={false}
       isSecondaryDrawerOpen={isReferenceDrawerOpen}
       width="80%"
       primaryDrawerWidth="70%"

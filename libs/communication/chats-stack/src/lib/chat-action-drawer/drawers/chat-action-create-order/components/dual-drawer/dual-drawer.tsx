@@ -6,9 +6,9 @@ interface DualDrawerProps {
   onClose?: () => void;
   width?: string;
   haveSecondaryDrawer?: boolean;
-  PrimaryDrawerComponent?: React.ReactNode;
-  SecondaryDrawerComponent?: React.ReactNode;
-  SecondaryDrawerToggle?: React.ReactNode;
+  primaryDrawerComponent?: React.ReactNode;
+  secondaryDrawerComponent?: React.ReactNode;
+  secondaryDrawerToggle?: React.ReactNode;
   secondaryDrawerToggleClick?: () => void;
   isSecondaryDrawerOpen?: boolean;
   primaryDrawerWidth?: string;
@@ -18,10 +18,10 @@ interface DualDrawerProps {
 export const DualDrawer: React.FC<DualDrawerProps> = ({
   isOpen,
   onClose,
-  SecondaryDrawerToggle,
-  SecondaryDrawerComponent,
+  secondaryDrawerToggle,
+  secondaryDrawerComponent,
   haveSecondaryDrawer,
-  PrimaryDrawerComponent,
+  primaryDrawerComponent,
   isSecondaryDrawerOpen,
   secondaryDrawerWidth,
   primaryDrawerWidth,
@@ -38,7 +38,7 @@ export const DualDrawer: React.FC<DualDrawerProps> = ({
         <div className="dual-drawer-body" style={{ width: width }}>
           {haveSecondaryDrawer && (
             <div className="dual-drawer-body-secondary-drawer-toggle">
-              {SecondaryDrawerToggle}
+              {secondaryDrawerToggle}
             </div>
           )}
           {isSecondaryDrawerOpen && (
@@ -46,14 +46,14 @@ export const DualDrawer: React.FC<DualDrawerProps> = ({
               className="dual-drawer-body-secondary-drawer"
               style={{ width: secondaryDrawerWidth }}
             >
-              {SecondaryDrawerComponent && SecondaryDrawerComponent}
+              {secondaryDrawerComponent && secondaryDrawerComponent}
             </div>
           )}
           <div
             className="dual-drawer-body-primary-drawer"
             style={{ width: primaryDrawerWidth }}
           >
-            {PrimaryDrawerComponent && PrimaryDrawerComponent}
+            {primaryDrawerComponent && primaryDrawerComponent}
           </div>
         </div>
       </div>
