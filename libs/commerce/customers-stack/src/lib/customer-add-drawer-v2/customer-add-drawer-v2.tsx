@@ -20,6 +20,7 @@ import { CustomerForm } from './components/CustomerForm/CustomerForm';
 import dayjs from 'dayjs';
 import { CompleteCustomerFormData } from './types';
 import { number } from 'prop-types';
+import _ from 'lodash';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -59,6 +60,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   const [formData, setFormData] = useState<CompleteCustomerFormData>({
     // Basic details
     firmName: '',
+
     name: '',
     mobile: '',
     mobile2: '',
@@ -93,6 +95,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     division: '',
     cfas: [],
     cfaMap: {},
+    allCfa: [],
   });
 
   React.useEffect(() => {
@@ -139,8 +142,100 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   }, [isOpenDrawer]);
 
   const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
-    // const isCFAError = formData.division && formData.cfas?.length === 0;
+    
+    function cleanObject(obj: any): any {
+      if (!_.isPlainObject(obj)) return obj;
 
+      return Object.entries(obj).reduce((acc, [key, value]) => {
+        if (_.isPlainObject(value)) {
+          const cleanedValue = cleanObject(value);
+          if (!_.isEmpty(cleanedValue)) {
+            acc[key] = cleanedValue;
+          }
+        } else if (!_.isNil(value) && value !== '') {
+          acc[key] = value;
+        }
+        return acc;
+      }, {} as Record<string, any>);
+    }
+
+    let newCustomer: CreateCustomerRequest = {
+      senderWorkspaceId: workspaceId,
+      phone: '091' + formData?.mobile,
+      phone2: formData?.mobile2 ? '091' + formData?.mobile2 : undefined,
+      customerDetails: {
+        name: formData?.name,
+        companyName: formData?.firmName,
+        telephone: '091' + formData?.mobile,
+        email: formData?.email,
+        CSTNumber: formData?.cst,
+        gstin: formData?.gst,
+        // ...(formData?.dlNumber
+        //   ? { dlNumber: formData?.dlNumber }
+        //   : {}),
+        // ...(formData?.dlExpiry
+        //   ? {
+        //       dlExpiry: dayjs(formData.dlExpiry, 'DD/MM/YYYY').format(
+        //         'YYYY-MM-DD'
+        //       ),
+        //     }
+        //   : {}),
+        customerCode: formData?.code,
+        ...(formData?.address1 && {
+          physicalAddress: {
+            address1: formData.address1 || '',
+            address2: formData.address2 || '',
+          },
+        }),
+        ...((formData?.shippingAddress1 || formData?.shippingPin) && {
+          shippingAddress: {
+            shippingAddress1: formData?.shippingAddress1 || '',
+            shippingAddress2: formData?.shippingAddress2 || '',
+            city: formData?.shippingCity || '',
+            state: formData?.shippingState || '',
+            countryCode: formData?.shippingCountry || '',
+            pincode: formData?.shippingPin || '',
+          },
+        }),
+        postalCode: formData?.pin,
+        stateCode: formData?.state,
+        countryCode: 'IN',
+        cityName: formData?.city,
+        grossCreditLimit: formData?.creditLimit
+          ? Number(formData.creditLimit)
+          : undefined,
+        creditLimitPeriod: formData?.creditLimitPeriod
+          ? Number(formData.creditLimitPeriod)
+          : undefined,
+      },
+      ...(formData?.allCfa &&
+        formData?.allCfa.length > 0 && { cfa: formData?.allCfa }),
+    };
+
+    if (customerDetails?.id !== '') {
+      newCustomer = {
+        ...newCustomer,
+        customerDetails: {
+          ...newCustomer?.customerDetails,
+          id: customerDetails?.id,
+          inviteId: customerDetails?.inviteId,
+        },
+      };
+    }
+    newCustomer = cleanObject(newCustomer);
+
+    // createCustomerAPI({
+    //   workspaceId: workspaceId,
+    //   body: newCustomer,
+    // });
+
+    const payload = {
+      sellerWorkspaceId: workspaceId,
+      customers: [newCustomer],
+    };
+   
+    createCustomersAPI(payload);
+    // const isCFAError = formData.division && formData.cfas?.length === 0;
     // // Return early if there's a CFA error
     // if (isCFAError) {
     //   dispatch(
@@ -153,7 +248,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     //   );
     //   return;
     // }
-
     // try {
     //   // Create product variant with all fields
     //   const customerVariant = {
@@ -202,7 +296,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     //   //     listPrice: 0,
     //   //     sales: 0, // Add if needed
     //   //     minRemShelfLife: Number(formData?.shelfLife),
-
     //   //     expiryDate: formData?.expiryDate
     //   //       ? dayjs(formData?.expiryDate).format('YYYY-MM-DD')
     //   //       : '',
@@ -215,13 +308,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     //   // if (isOpenDrawer?.type === 'edit') {
     //   //   customerVariant.id = selectedId;
     //   // }
-
     //   // const divisionCFACodes = formData.cfas?.map((cfa) => ({
     //   //   divisionCode: formData.division,
     //   //   cfaCode: cfa.cfaCode,
     //   //   isActive: true,
     //   // }));
-
     //   // // Create main product payload
     //   // const createBody: CreateCustomerRequest = {
     //   //   phone: formData?.mobile,
@@ -230,7 +321,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     //   //   isActive: '',
     //   //   cfa: [],
     //   //   location: [],
-
     //     // parentSku: formData?.sku,
     //     // name: formData?.title,
     //     // productVariants: [productVariant],
@@ -243,7 +333,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     //     // ],
     //     // divisionCFACodes: divisionCFACodes,
     //   };
-
     //   // Create product
     //   // await createCustomersAPI({
     //   //   workspaceId: selectedPrincipal?.sellerId,
@@ -254,7 +343,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     //   //   .then((res) => {
     //   //     console.log(res, 'res');
     //   //   });
-
     //   // dispatch(
     //   //   showToast({
     //   //     message: 'Customer created successfully!',
@@ -263,7 +351,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     //   //     responseStatus: 'Success',
     //   //   })
     //   // );
-
     //   // onCloseAddCustomerDrawer(true);
     // } catch (error: any) {
     //   dispatch(
@@ -279,7 +366,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   React.useEffect(() => {
     if (createCustomersAPIResponse?.isSuccess) {
-
       if (isOpenDrawer?.type === 'edit') {
         setIsOpenDeatilsDrawer(true);
         getCustomers();
@@ -358,12 +444,19 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         cst: customerDetails.cst || '',
 
         cfas:
-          data?.cfaSummary?.map((cfa: { cfaCode: any; cfaId: any; supplierName: any; minOrderQty: any; }) => ({
-            cfaCode: cfa.cfaCode,
-            id: cfa.cfaId,
-            supplierName: cfa.supplierName,
-            minOrderQty: cfa.minOrderQty,
-          })) || [],
+          data?.cfaSummary?.map(
+            (cfa: {
+              cfaCode: any;
+              cfaId: any;
+              supplierName: any;
+              minOrderQty: any;
+            }) => ({
+              cfaCode: cfa.cfaCode,
+              id: cfa.cfaId,
+              supplierName: cfa.supplierName,
+              minOrderQty: cfa.minOrderQty,
+            })
+          ) || [],
 
         division: customerDetails.division?.[0]?.divisionCode
           ? customerDetails?.division[0]?.divisionCode
