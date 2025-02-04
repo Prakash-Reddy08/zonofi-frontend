@@ -1,11 +1,18 @@
-.chat-drawer-main {
-  padding: 0;
-  margin: 0;
+.chat-action-create-order {
+  background: #ecf0f4;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100vh;
 
-  .header {
+  &-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
     background: #fff;
     margin: 0 0 8px !important;
-    padding: 32px 16px;
+    padding: 0 16px;
     height: 82px;
     box-sizing: border-box;
 
@@ -335,6 +342,11 @@
             gap: 2px;
             font-size: 10px;
             color: #fff;
+            cursor: pointer;
+
+            &-disabled {
+              background: #757575;
+            }
           }
         }
       }
@@ -452,14 +464,40 @@
     border-bottom: 1px solid #f0f0f0;
     text-align: left;
   }
-  .product-title {
-    font-size: 14px;
-    color: #000;
-  }
   .product-info {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 16px;
+    .product-content-section {
+      display: flex;
+      flex-direction: column;
+      .product-title {
+        font-size: 14px;
+        margin-bottom: 2px;
+        color: #000;
+      }
+      .product-category-section {
+        margin-bottom: 4px;
+      }
+      .product-promotion {
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        &-item {
+          display: flex;
+          align-items: center;
+          gap: 3.6px;
+          font-size: 12px;
+          &.buy-x-get-y {
+            color: rgba(140, 60, 255, 1);
+          }
+          &.buy-x-get-discount {
+            color: rgba(221, 54, 12, 1);
+          }
+        }
+      }
+    }
   }
 
   .product-image {
@@ -518,9 +556,63 @@
     display: flex;
     gap: 8px;
   }
+  .product-action {
+    width: 200px;
+  }
 }
-
+.product-row {
+  &:focus-within {
+    background-color: #eaf8f2;
+    border: 2px solid rgba(42, 187, 127, 1);
+    border-left: none;
+    border-right: none;
+  }
+}
 .create-order-loading {
   display: flex;
   flex: 1;
+}
+
+.chat-action-create-order-discount-popup {
+  background-color: #091e42;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-radius: 10px;
+
+  &-header {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+
+    * {
+      cursor: pointer;
+    }
+  }
+
+  &-title {
+    color: #fff;
+  }
+
+  &-input-container {
+    display: flex;
+  }
+
+  &-input {
+    height: 20px;
+    border-left: 1px solid #dcdfe4;
+    border: 0;
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+    color: #091e42;
+    padding: 8px;
+    font-size: 14px;
+    width: 250px;
+  }
+
+  &-btn {
+    margin-left: 6px;
+    height: auto;
+  }
 }

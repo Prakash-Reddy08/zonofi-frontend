@@ -59,7 +59,6 @@ export const InvoiceScreenModalGroup = forwardRef(
         <SmartFilter
           ref={filterRef}
           screen={MobileSiftScreen.INVOICES}
-          listFilterFields={[ListFilterKeys.InvoiceStatus]}
           hideFilters={
             isFilterApplied
               ? []

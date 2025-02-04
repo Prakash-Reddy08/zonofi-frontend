@@ -6,14 +6,15 @@ import {
   getIsDistributorFlow,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  getAppliedFilters,
-  StringInputItemOptions,
-  getSelectedFilterIds,
-  ListInputItemOptions,
-  getFilters,
+  getMobileAppliedFilterByScreen,
+  MobileSiftScreen,
+  ListFilterKeys,
+  TreeFilterKeys,
+  SortDirection,
 } from '@zonofi/seller-rtk-store';
-import { isUndefined } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { useEffect, useMemo } from 'react';
+import { getSelectedFilterIds } from '../../smart-filter';
 
 interface GetProductsRequest {
   pageNo?: number;
@@ -25,6 +26,7 @@ interface GetProductsRequest {
   customerId?: string;
   screen?: string;
   isSearchPaginated?: boolean;
+  needApiCall?: boolean;
 }
 
 export const useGetProductsList = (props: GetProductsRequest) => {
@@ -37,6 +39,7 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     productVariantId,
     screen = '',
     isSearchPaginated = false,
+    needApiCall = true,
   } = props;
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
@@ -47,11 +50,9 @@ export const useGetProductsList = (props: GetProductsRequest) => {
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const categories =
-    useAppSelector(getFilters)?.listInputItem?.[
-      ListInputItemOptions.categories
-    ];
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.PRODUCTS)
+  );
 
   const isByCustomer =
     (!isUndefined(props?.customerId) ||
@@ -63,24 +64,23 @@ export const useGetProductsList = (props: GetProductsRequest) => {
     selectedPrincipal?.principalWorkspaceId || workspaceId;
   const customerId = props?.customerId || selectedPrincipal?.inviteId;
 
-  const selectedSortField = appliedFilters?.sortField;
-  const skuCodeFilter =
-    appliedFilters?.stringInputItem?.[StringInputItemOptions.skuCode];
-  const cfaFilter = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.cfa
-  );
+  const selectedSortField = appliedFilters?.sortFilter;
+  const cfaFilter = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa);
   const divisionFilter = getSelectedFilterIds(
     appliedFilters,
-    ListInputItemOptions.divisions
+    ListFilterKeys.Divisions
   );
   const statusFilter = getSelectedFilterIds(
     appliedFilters,
-    ListInputItemOptions.status
+    ListFilterKeys.Status
   )?.[0];
   const schemeTypeFilter = getSelectedFilterIds(
     appliedFilters,
-    ListInputItemOptions.schemeType
+    ListFilterKeys.SchemeType
+  );
+  const categoryCodes = getSelectedFilterIds(
+    appliedFilters,
+    TreeFilterKeys.Categories
   );
 
   const fetch = isByCustomer ? fetchProductsByCustomer : fetchProducts;
@@ -88,14 +88,13 @@ export const useGetProductsList = (props: GetProductsRequest) => {
 
   const getProducts = () => {
     const filters = {
-      cfaIds: cfaFilter,
+      cfaIds: orderCfaId ? orderCfaId : cfaFilter,
       divisionIds: divisionFilter,
       schemeType: schemeTypeFilter,
       statusFilter,
-      skuCode: skuCodeFilter,
-      categoryCodes: [],
+      skuCode: '',
+      categoryCodes: categoryCodes,
     };
-
     fetch({
       params: {
         ...(isByCustomer ? { customerId } : {}),
@@ -105,29 +104,18 @@ export const useGetProductsList = (props: GetProductsRequest) => {
       },
       workspaceId: sellerWorkspaceId,
       body: {
-        includeCategoryCodesList: true,
+        includeCategoryCodesList: false,
         includeCategoryTreeList: true,
         includeDivisions: true,
         includeCfas: true,
-        sortDirection: selectedSortField.direction,
-        sortBy: selectedSortField.field,
+        sortDirection: selectedSortField?.direction || SortDirection.ASCENDING,
+        sortBy: selectedSortField?.field || '',
         ...(isByCustomer ? { customerId } : {}),
-        ...(productVariantId
-          ? { productVariantId }
-          : {
-              cfaIds: orderCfaId ? orderCfaId : cfaFilter,
-              divisionIds: divisionFilter,
-              schemeType: schemeTypeFilter,
-              statusFilter,
-              skuCode: skuCodeFilter,
-              categoryCodes: [],
-            }),
+        ...(productVariantId ? { productVariantId } : filters),
       },
-      dispatchFilter:
-        !categories &&
-        Object.values(filters)
-          .flatMap((x) => x)
-          .filter((x) => x).length === 0,
+      dispatchFilter: Object.values(filters).every(
+        (x) => isUndefined(x) || isEmpty(x)
+      ),
     });
   };
 
@@ -176,11 +164,11 @@ export const useGetProductsList = (props: GetProductsRequest) => {
 
   useEffect(() => {
     if (searchKey) {
-      if (searchKey.length > 2) getProductsSearch();
-    } else {
+      if (searchKey.length > 2 && needApiCall) getProductsSearch();
+    } else if (needApiCall) {
       getProducts();
     }
-  }, [searchKey, pageNo, appliedFilters]);
+  }, [searchKey, pageNo, appliedFilters, needApiCall]);
 
   return {
     getProducts,

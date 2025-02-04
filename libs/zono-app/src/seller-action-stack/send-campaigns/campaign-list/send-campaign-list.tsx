@@ -30,7 +30,7 @@ import { CampaignItemView } from './campaign-item-view';
 import { useFocusEffect } from '@react-navigation/native';
 import { EmptyStateView, ListShimmerLoader } from '../../../common';
 import { CampaignListEmptyComponent } from './campaign-list-empty-component';
-import { getSelectedMobileFilterIds } from '../../../smart-filter';
+import { getSelectedFilterIds } from '../../../smart-filter';
 
 interface SendCampaignListProps {
   onCreateCampaign?: () => void;
@@ -66,15 +66,15 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
   const [campaignData, setCampaignData] = useState<CampaignItem[]>([]);
   const campaignWrite = useGetIsUserPermitted(['campaign_write']);
 
-  const status = getSelectedMobileFilterIds(
+  const status = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.CampaignStatus
   );
-  const imagePreview = getSelectedMobileFilterIds(
+  const imagePreview = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.CampaignMode
   );
-  const type = getSelectedMobileFilterIds(
+  const type = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.CampaignType
   );

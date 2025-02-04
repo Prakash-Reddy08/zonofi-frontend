@@ -36,7 +36,7 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
-  getSelectedMobileFilterIds,
+  getSelectedFilterIds,
   globalStyles,
   useDownloadFile,
   useGetHeaderText,
@@ -134,11 +134,8 @@ export const DayBookScreen: React.FC<
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(currentFilterScreen as MobileSiftScreen)
   );
-  const orderCfaIds = getSelectedMobileFilterIds(
-    appliedFilters,
-    ListFilterKeys.Cfa
-  );
-  const orderStatus = getSelectedMobileFilterIds(
+  const orderCfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa);
+  const orderStatus = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.OrderStatus
   );
@@ -351,7 +348,7 @@ export const DayBookScreen: React.FC<
           internalItemPaddingHorizontal: 20,
           showHeader: true,
           handlePresentModalPress,
-          handlePresentSearchModalPress,
+        // handlePresentSearchModalPress,
           onCalendarClick,
           onMenuOptionClick,
           handleAppliedFilterPress,

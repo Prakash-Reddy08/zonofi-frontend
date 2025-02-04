@@ -54,7 +54,7 @@ export const useReorderScreen = () => {
   useEffect(() => {
     if (addToCartAPIResponse?.isSuccess) {
       // navigate to cart
-      navigate('/cart');
+      navigate('/cart?from=reorder');
     }
   }, [addToCartAPIResponse]);
   return;

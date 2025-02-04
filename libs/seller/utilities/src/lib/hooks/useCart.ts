@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
-  LineInOrder,
-  OrderDataLine,
+  DiscountType,
   POLineData,
+  SelectedLine,
   useCartSummaryMutation,
   useEditOrderMutation,
   useLazyGetCartQuery,
@@ -16,8 +16,6 @@ interface callCartAPIProps {
   includeSummary?: boolean;
   importSource?: 'manual' | 'upload' | 'whatsapp';
 }
-
-interface SelectedLine extends OrderDataLine, LineInOrder {}
 
 export const useCart = () => {
   const [getCartAPI, cartAPIResponse] = useLazyGetCartQuery();
@@ -134,6 +132,95 @@ export const useCart = () => {
     });
   };
 
+  const onReplace = (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string,
+    newSelectedProduct: {
+      productVariantId: number;
+      moq: number;
+    }
+  ) => {
+    editOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            productVariantId: newSelectedProduct?.productVariantId,
+            quantity: newSelectedProduct?.moq,
+            poFileLineId: selectedLine?.poFileLineId,
+            orderLineId: selectedLine?.orderLineId,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
+    });
+  };
+
+  const onApplyDiscount = (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string,
+    discount: number,
+    discountType: DiscountType,
+    isOrderLevel: boolean
+  ) => {
+    if (isOrderLevel) {
+      editOrder({
+        workspaceId: sellerWorkspaceId,
+        body: {
+          customerId: customerId,
+          lines: [
+            {
+              quantity: selectedLine.quantity,
+              productVariantId: selectedLine?.productVariantId,
+            },
+          ],
+          discount: discount,
+          discountType: discountType,
+          orderId: selectedLine?.orderId?.toString(),
+        },
+      });
+    } else {
+      editOrder({
+        workspaceId: sellerWorkspaceId,
+        body: {
+          customerId: customerId,
+          lines: [
+            {
+              quantity: selectedLine.quantity,
+              productVariantId: selectedLine?.productVariantId,
+              discount: discount,
+              discountType: discountType,
+            },
+          ],
+          orderId: selectedLine?.orderId?.toString(),
+        },
+      });
+    }
+  };
+
+  const onDeleteUnmapped = (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => {
+    editOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: 0,
+            poFileLineId: selectedLine?.poFileLineId,
+          },
+        ],
+        poFileId: selectedLine?.poFileId,
+      },
+    });
+  };
+
   useEffect(() => {
     if (cartAPIResponse?.isSuccess) {
       setProductsInCart(() => {
@@ -166,5 +253,8 @@ export const useCart = () => {
     onDelete,
     onChangeQuantity,
     editOrderResponse,
+    onReplace,
+    onApplyDiscount,
+    onDeleteUnmapped,
   };
 };

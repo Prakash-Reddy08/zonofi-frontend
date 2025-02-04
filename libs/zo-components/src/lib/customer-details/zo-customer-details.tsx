@@ -127,6 +127,15 @@ interface ZoCustomerDetailsProps {
 //   );
 // };
 
+function capitalizeWords(text: string): string {
+  if (!text) return '';
+  return text
+    .toLowerCase()
+    .split(' ')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
   customer,
   onClick,
@@ -136,11 +145,12 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
     if (onClick) onClick();
   };
   console.log(customer, 'return the customer');
+
   return (
     <div className="customer-details_sec font-regular">
       <div className="customer_informaion"
-      onClick={handleAvatarOrNameClick}
-      style={{cursor:'pointer'}}
+        onClick={handleAvatarOrNameClick}
+        style={{ cursor: 'pointer' }}
       >
         <span
           className="avatar_icon"
@@ -165,7 +175,10 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
               onClick={handleAvatarOrNameClick}
               style={{ cursor: 'pointer' }}
             >
-              {customer.companyName}
+              {/* {customer.companyName} */}
+              {typeof customer.companyName === 'string'
+                ? capitalizeWords(customer.companyName)
+                : customer.companyName}
             </div>
             <div className="icon_section">
               <span title={customer.isLocked ? 'Locked' : 'Unlocked'}>

@@ -8,6 +8,8 @@ import {
   getAllChannelsAndThreads,
   ChannelTypeEnum,
   TrackEventType,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 
 export type ChatActions =
@@ -26,7 +28,10 @@ export type ChatActions =
   | 'campaign'
   | 'priceList'
   | 'dispatch'
-  | 'collectPayment';
+  | 'collectPayment'
+  | 'sendDispatch'
+  | 'sendOrdeReceipt'
+  | 'sendPaymentReceipt';
 
 interface ChatActionOptions {
   title: string;
@@ -59,11 +64,27 @@ export const useGetChatActions = (
   const user = getUserData(store.getState());
   const isMember = user?.workspaceRoles?.[0] === 'member';
   const currentChannel = getAllChannelsAndThreads(store.getState())[channelId];
-  const { type, customerId = '', isLockedCustomer } = currentChannel || {};
+  const {
+    type,
+    customerId = '',
+    isLockedCustomer,
+    channelName,
+  } = currentChannel || {};
   const isChannel = !type?.includes('TH');
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
   const actionPress = (type: ChatActionType) => {
+    if (isLockedCustomer && type === ChatActionType.CREATE_ORDER) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: `${channelName} is Locked`,
+          type: MultiToastType.ERROR,
+        })
+      );
+      return;
+    }
     dispatch(
       updateChatActionDrawer({
         open: true,
@@ -116,15 +137,15 @@ export const useGetChatActions = (
       color: colors.azureishWhite,
       disabled: isMember,
       hideInMobile: true,
-      hideInWeb: false,
+      hideInWeb: true,
     },
     dispatch: {
-      title: 'Upload Dispatch Note',
+      title: isWeb() ? 'Upload Dispatch Note' : 'Upload Dispatch',
       icon: 'Dispatch',
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
       color: colors.veryPaleOrange,
-      disabled: isMember,
       hideInMobile: true,
+      disabled: isMember,
     },
     uploadInvoice: {
       title: 'Upload Invoice',
@@ -134,6 +155,16 @@ export const useGetChatActions = (
       eventType: TrackEventType.UPLOAD_INVOICE,
       disabled: isMember,
     },
+    sendDispatch: {
+      title: 'Send Dispatch Note',
+      icon: 'DispatchNote',
+      onPress: () => actionPress(ChatActionType.SEND_DISPATCH_NOTES),
+      color: colors.lavender,
+      disabled: isMember,
+      hideInMobile: true,
+      hideInWeb: false,
+    },
+
     priceList: {
       title: 'Send Price List',
       icon: 'Prices',
@@ -150,6 +181,16 @@ export const useGetChatActions = (
       color: colors.pinkLace,
       disabled: isMember,
     },
+    sendOrdeReceipt: {
+      title: 'Send Order Receipt',
+      icon: 'OrderReceipt',
+      onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
+      color: colors.lavender,
+      disabled: isMember,
+      hideInMobile: true,
+      hideInWeb: false,
+    },
+
     template: {
       title: 'Send Template',
       icon: 'Template',
@@ -179,6 +220,15 @@ export const useGetChatActions = (
       color: colors.lemonChiffon,
       disabled: isMember,
       eventType: TrackEventType.SEND_PAYMENT_REQUEST,
+    },
+    sendPaymentReceipt: {
+      title: 'Send Payment Receipt',
+      icon: 'PaymentReceipt',
+      onPress: () => actionPress(ChatActionType.SEND_PAYMENT_RECEIPT),
+      color: colors.lavender,
+      disabled: isMember,
+      hideInMobile: true,
+      hideInWeb: false,
     },
     campaign: {
       title: 'Send Campaign',
@@ -225,7 +275,15 @@ export const useGetChatActions = (
   } else if (isChannel) {
     const reqActions = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>
-        ['scheme', 'template', 'campaign', 'priceList'].includes(k)
+        [
+          'scheme',
+          'template',
+          'campaign',
+          'priceList',
+          'sendDispatch',
+          'sendOrdeReceipt',
+          'sendPaymentReceipt',
+        ].includes(k)
       )
       .map(([, v]) => v);
     return isWeb()
@@ -233,7 +291,16 @@ export const useGetChatActions = (
       : [...MEDIA_ACTIONS, ...reqActions];
   } else if (isIssue) {
     const reqIssueAction = Object.entries(CHAT_ACTION_BUTTONS)
-      .filter(([k]) => ['invoice', 'ledger', 'paymentRequest'].includes(k))
+      .filter(([k]) =>
+        [
+          'invoice',
+          'ledger',
+          'paymentRequest',
+          'sendDispatch',
+          'sendOrdeReceipt',
+          'sendPaymentReceipt',
+        ].includes(k)
+      )
       .map(([, v]) => v);
     return isWeb()
       ? [...reqIssueAction, ...MEDIA_ACTIONS]

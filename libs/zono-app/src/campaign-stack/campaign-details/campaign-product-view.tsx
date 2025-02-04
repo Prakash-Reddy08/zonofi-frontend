@@ -1,22 +1,37 @@
+import { useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import { isEmpty } from 'lodash';
-import { Text } from '../../common';
-import { getMetricValue } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { CampaignEmptyView } from './campaign-empty-view';
 import LinearGradient from 'react-native-linear-gradient';
-import { ProductListItem } from '../../buyer-to-seller-stack';
-import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
+import {
+  ListFilterKeys,
+  MobileSiftScreen,
+  ProductVariants,
+} from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { ProductsInfoCard } from '../../quick-links-stack';
+import { CommonSearchCard } from './common-search-card';
+import { getMetricValue } from '../../helpers';
+import { ChipFilter } from '../../smart-filter';
 
 interface CampaignProductsViewProps {
-  productVariantsData: ProductVariantStateData[];
+  productVariantsData: ProductVariants[];
   pageNo: number;
   isLoading?: boolean;
   isPaging?: boolean;
   productCount: number;
   handleEndReached: () => void;
+  onAddPress?: () => void;
+  needSearchIcon?: boolean;
+  isEdit?: boolean;
+  onRemovePress?: (id: number) => void;
+  removeLoader?: boolean;
+  screen?: string;
+  onProductItemPress?: (item: number) => void;
+  checkMode?: string;
+  selectedProductIds?: number[];
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
@@ -26,13 +41,47 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   isPaging = false,
   productCount = 0,
   handleEndReached,
+  onAddPress,
+  needSearchIcon = true,
+  isEdit = false,
+  onRemovePress,
+  removeLoader,
+  screen = '',
+  onProductItemPress,
+  checkMode = '',
+  selectedProductIds = [],
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
+  const [showSearch, setShowSearch] = useState<boolean>(false);
 
-  if (pageNo === 1 && isLoading) {
-    return (
-      <View style={[globalStyles.mT6]}>
-        {Array.from({ length: 6 }).map((_, index) => (
+  const onSearchPress = () => setShowSearch(!showSearch);
+
+  return (
+    <View style={[globalStyles.flex1, globalStyles.pB50]}>
+      {!isEdit && (
+        <ChipFilter
+          screen={MobileSiftScreen.CAMPAIGN_PRODUCTS}
+          filterKey={ListFilterKeys.CampaignProductCategories}
+        />
+      )}
+
+      <CommonSearchCard
+        needSearchIcon={needSearchIcon}
+        seachSelectedState={showSearch}
+        onSearchPress={onSearchPress}
+        isLoading={isLoading}
+        placeholderText={Strings.SEARCH_PRODUCTS}
+        metricLabel={`${getMetricValue(Number(productCount))} ${
+          Number(productCount) > 9 ? Strings.PRODUCTS : Strings.PRODUCT
+        }`}
+        parentStyle={{ marginHorizontal: 16, marginTop: 10, borderRadius: 12 }}
+        childStyle={{
+          paddingTop: isEdit ? 15 : 10,
+        }}
+        onAddPress={onAddPress}
+      />
+      {pageNo === 1 && isLoading ? (
+        Array.from({ length: 6 }).map((_, index) => (
           <ShimmerView
             key={index}
             height={ACTUAL_HEIGHT * 0.14}
@@ -41,72 +90,55 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
             shimmerStyle={[
               globalStyles.mT10,
               globalStyles.mL16,
-              globalStyles.borderRd12,
+              globalStyles.borderRd8,
             ]}
           />
-        ))}
-      </View>
-    );
-  }
-
-  return (
-    <>
-      <View style={[globalStyles.mT16, globalStyles.mL16]}>
-        <ShimmerView
-          height={ACTUAL_HEIGHT * 0.02}
-          width={ACTUAL_WIDTH * 0.25}
-          visible={!isLoading}
-          shimmerStyle={[globalStyles.borderRd8]}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold14,
-              globalStyles.mB12,
-              { color: colors['lightTheme'].black },
-            ]}
-          >
-            {`${getMetricValue(Number(productCount))} ${
-              Number(productCount) > 9 ? Strings.PRODUCTS : Strings.PRODUCT
-            }`}
-          </Text>
-        </ShimmerView>
-      </View>
-      <FlatList
-        data={productVariantsData}
-        renderItem={({ item, index }) => {
-          return (
-            <ProductListItem
-              item={item}
-              index={index}
-              isSelected
-              needTextInput={false}
-              textContainerStyle={globalStyles.pV12}
-            />
-          );
-        }}
-        keyExtractor={(item) => item.id?.toString()}
-        onEndReached={handleEndReached}
-        onEndReachedThreshold={0.5}
-        contentContainerStyle={[globalStyles.pB50]}
-        ListEmptyComponent={() => (
-          <CampaignEmptyView
-            title={Strings.NO_PRODUCT}
-            containerStyle={globalStyles.mH16}
+        ))
+      ) : (
+        <View style={[globalStyles.pH16]}>
+          <FlatList
+            data={productVariantsData}
+            renderItem={({ item, index }) => {
+              return (
+                <ProductsInfoCard
+                  item={item}
+                  key={index}
+                  isHideAddToCartOrOrder
+                  showRemove={isEdit}
+                  onRemovePress={onRemovePress}
+                  removeLoader={removeLoader}
+                  screen={screen}
+                  onProductItemPress={onProductItemPress}
+                  checkMode={checkMode}
+                  localSelectedIds={selectedProductIds}
+                />
+              );
+            }}
+            keyExtractor={(item) => item.id?.toString()}
+            onEndReached={handleEndReached}
+            onEndReachedThreshold={0.5}
+            contentContainerStyle={[globalStyles.pB100]}
+            ListEmptyComponent={() => (
+              <CampaignEmptyView
+                title={Strings.NO_PRODUCT}
+                emptyViewHeight={ACTUAL_HEIGHT * 0.65}
+              />
+            )}
+            showsVerticalScrollIndicator={false}
+            ListFooterComponent={
+              !isEmpty(productVariantsData) && isPaging ? (
+                <ActivityIndicator
+                  size={'large'}
+                  color={colors['lightTheme'].secondaryBlack}
+                />
+              ) : null
+            }
+            initialNumToRender={20}
+            maxToRenderPerBatch={10}
+            windowSize={5}
           />
-        )}
-        showsVerticalScrollIndicator={false}
-        ListFooterComponent={
-          !isEmpty(productVariantsData) && isPaging ? (
-            <ActivityIndicator
-              size={'large'}
-              color={colors['lightTheme'].secondaryBlack}
-            />
-          ) : null
-        }
-        initialNumToRender={20}
-        maxToRenderPerBatch={10}
-        windowSize={5}
-      />
-    </>
+        </View>
+      )}
+    </View>
   );
 };

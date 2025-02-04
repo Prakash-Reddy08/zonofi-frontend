@@ -40,8 +40,16 @@ export const ProductsScreenFilterModal = forwardRef(
       <SmartFilter
         ref={ref}
         screen={filterScreen}
-        listFilterFields={[ListFilterKeys.SchemeType]}
-        hideFilters={isFilterApplied ? [] : [ListFilterKeys.SchemeStatus]}
+        listFilterFields={
+          filterScreen === MobileSiftScreen.SCHEMES
+            ? [ListFilterKeys.SchemeType]
+            : [ListFilterKeys.SchemeType, ListFilterKeys.Status]
+        }
+        hideFilters={
+          isFilterApplied
+            ? [TreeFilterKeys.Categories]
+            : [ListFilterKeys.SchemeStatus, TreeFilterKeys.Categories]
+        }
       />
     );
   }

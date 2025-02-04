@@ -123,14 +123,10 @@ export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
  * @property HomeScreen - Represents the Home screen with no navigation parameters.
  * @property CartScreen - Represents the Cart screen with no navigation parameters.
  * @property OrdersScreen - Represents the Orders screen with no navigation parameters.
- * @property ReturnsScreen - Represents the Returns screen with no navigation parameters.
  * @property MoreOptionsScreen - Represents the MoreOptions screen with no navigation parameters.
  */
 export type BottomNavigationStackParamList = {
   HomeScreen: {
-    bottomInsets: number;
-  };
-  CustomersScreen: {
     bottomInsets: number;
   };
   ThreadsScreen: {
@@ -274,7 +270,6 @@ export type PrincipalStackNavProps<T extends keyof PrincipalStackParamList> = {
  */
 export type QuickLinksStackParamList = {
   LedgerScreen: undefined;
-  LedgerDetailsScreen: { id: number; docNumber: string };
   ProductsScreen: { id: number; isHideAddToCartOrOrder?: boolean };
   OrdersScreen: {
     bottomInsets: number;
@@ -400,28 +395,6 @@ export type OrderStackParamList = {
 export type OrderStackNavProps<T extends keyof OrderStackParamList> = {
   navigation: NativeStackNavigationProp<OrderStackParamList, T>;
   route: RouteProp<OrderStackParamList, T>;
-};
-
-/**
- * Description placeholder
- *
- * @export
- * @typedef {ReturnStackParamList}
- */
-export type ReturnStackParamList = {
-  ReturnDetailsScreen: { id: number };
-};
-
-/**
- * Description placeholder
- *
- * @export
- * @typedef {ReturnStackNavProps}
- * @template {keyof ReturnStackParamList} T
- */
-export type ReturnStackNavProps<T extends keyof ReturnStackParamList> = {
-  navigation: NativeStackNavigationProp<ReturnStackParamList, T>;
-  route: RouteProp<ReturnStackParamList, T>;
 };
 
 /**
@@ -672,6 +645,18 @@ export type SellerActionStackParamList = {
     isForCurrentCustomer?: boolean;
     isCampaignFlow?: boolean;
   };
+  DispatchDetailsScreen: {
+    id: string;
+  };
+  UploadDisptachScreen: {
+    customerId?: string;
+    file?: {
+      uri: string;
+      type: string;
+      size: number;
+      name: string;
+    };
+  };
 };
 
 /**
@@ -749,10 +734,10 @@ export type CampaignStackParamList = {
   PromotionsSearchScreen: undefined;
   CampaignOrderScreen: { id: string };
   SelectCampaignTemplateScreen: { fromScreen?: string };
-  CreateCampaignViaTemplate: undefined;
-  CampaignProductScreen: undefined;
-  CampaignCustomerScreen: undefined;
-  CampaignReviewScreenViaTemplate: undefined;
+  CreateCampaignViaTemplate: { campaignId?: string; isEdit?: boolean };
+  CampaignProductScreen: { campaignId?: string; isEdit?: boolean };
+  CampaignCustomerScreen: { campaignId?: string; isEdit?: boolean };
+  CampaignReviewScreenViaTemplate: { campaignId?: string; isEdit?: boolean };
 };
 /**
  * @description

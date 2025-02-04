@@ -105,7 +105,7 @@ export const ThreadsListScreen: React.FC = () => {
             {
               open: actionToastData.visibility,
               onClose: () => dispatch(updateActionToastDataVisibility(false)),
-              toastType: MultiToastType.SUCCESS,
+              toastType: actionToastData.type || MultiToastType.SUCCESS,
               title: actionToastData.title,
               description: actionToastData.description,
               showButton: false,
@@ -229,7 +229,7 @@ const ThreadsRight: React.FC<{
             isBackShow={viewportWidth <= 766}
           />
         )}
-        
+
       {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
         channelType !== ChannelTypeEnum.CUSTOMERTHREAD && (

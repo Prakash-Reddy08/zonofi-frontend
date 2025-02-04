@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePagination } from '../helpers';
 import {
   Invoice,
@@ -7,8 +7,6 @@ import {
   store,
   useAppSelector,
   useLazyGetInvoiceListQuery,
-  dispatch,
-  clearAppliedFilter,
   getMobileAppliedFilterByScreen,
   MobileSiftScreen,
   ListFilterKeys,
@@ -16,17 +14,16 @@ import {
   MobileSearchValue,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { colors, globalStyles } from '../styles';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import { useFocusEffect } from '@react-navigation/native';
 import { DEFAULT_DATE_RANGE_MAP, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
-import { getSelectedMobileFilterIds } from '../smart-filter';
+import { getSelectedFilterIds } from '../smart-filter';
 
 interface InvoiceViewProps {
   paddingTop?: number;
@@ -74,21 +71,20 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
 
-  const dispatchFilter = useMemo(() => {
-    if (!appliedFilters) return true;
-    return Object.values(appliedFilters).some((x) => !isEmpty(x));
-  }, [appliedFilters]);
-
   const fetchInvoiceList = React.useCallback(
     (searchKey?: string) => {
-      const inviteIdFilter = getSelectedMobileFilterIds(
+      const inviteIdFilter = getSelectedFilterIds(
         appliedFilters,
         ListFilterKeys.Customers
       )?.[0];
-      const invoiceStatusFilterId = getSelectedMobileFilterIds(
+      const invoiceStatusFilterId = getSelectedFilterIds(
         appliedFilters,
         ListFilterKeys.InvoiceStatus
       )?.[0];
+      const dispatchFilter = [inviteIdFilter, invoiceStatusFilterId].every(
+        (x) => isUndefined(x) || isEmpty(x)
+      );
+      console.log({ dispatchFilter, inviteIdFilter, invoiceStatusFilterId });
       fetchInvoice({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         invoiceStatus: invoiceStatusFilterId || '',
@@ -103,7 +99,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
         dispatchFilter: dispatchFilter,
       });
     },
-    [dateRange, pageNo, appliedFilters]
+    [pageNo, JSON.stringify(appliedFilters)]
   );
 
   const handleFetchInvoiceList = React.useCallback(
@@ -130,8 +126,10 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
   }, [handleFetchInvoiceList]);
 
   useEffect(() => {
-    resetPageNo();
-  }, [dateRange, appliedFilters]);
+    if (pageNo !== 1) {
+      resetPageNo();
+    }
+  }, [JSON.stringify(appliedFilters)]);
 
   useEffect(() => {
     if (refreshing) {
@@ -215,14 +213,6 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       />
     );
   }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-      };
-    }, [])
-  );
 
   return pageNo === 1 && config?.loading ? (
     <ListShimmerLoader paddingTop={paddingTop} />

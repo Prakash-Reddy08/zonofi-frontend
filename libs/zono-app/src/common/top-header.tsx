@@ -1,10 +1,8 @@
 import {
   dispatch,
-  getFiltersActive,
   getMobileAppliedFilterByScreen,
   MobileSiftScreen,
   TrackEventType,
-  updateFiltersActive,
   updateTopHeaderHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -116,7 +114,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     filterScreen as MobileSiftScreen,
     appliedFilters
   );
-  const showAppliedFilter = useAppSelector(getFiltersActive);
 
   const insets = useSafeAreaInsets();
   const onLayoutChange = (e: LayoutChangeEvent) => {
@@ -179,10 +176,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {onGoBack && (
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => {
-                dispatch(updateFiltersActive(false));
-                onGoBack?.();
-              }}
+              onPress={onGoBack}
               hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.BackIcon />
@@ -191,10 +185,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {onCrossPress && (
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => {
-                dispatch(updateFiltersActive(false));
-                onCrossPress?.();
-              }}
+              onPress={onCrossPress}
               hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.CrossBlack />
@@ -326,7 +317,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 activeOpacity={0.7}
                 onPress={() => onFilterClick?.()}
               >
-                {(filterScreen ? hasAppliedFilter : showAppliedFilter) && (
+                {hasAppliedFilter && (
                   <Icon
                     name="dot-single"
                     type="entypo"
@@ -402,9 +393,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 </Text>
               </TouchableOpacity>
             )}
-            {onNavigateToFeeds && (
-              <NofiticationBell onPress={() => onNavigateToFeeds?.()} />
-            )}
             {onShowLoader && (
               <ActivityIndicator
                 size={'small'}
@@ -418,6 +406,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               >
                 <SVGS.PlusIconBlack />
               </TouchableOpacity>
+            )}
+            {onNavigateToFeeds && (
+              <NofiticationBell onPress={() => onNavigateToFeeds?.()} />
             )}
           </View>
         )}

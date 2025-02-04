@@ -147,7 +147,16 @@ export const SalesLeaderboardScreen: React.FC<
         onGoBack={navigation.canGoBack() && navigation.goBack}
         onCalendarClick={onOpenDatePicker}
       />
-      {isError && (
+      {isLoading ? (
+        <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT16]}>
+          <ShimmerView
+            height={ACTUAL_HEIGHT * 0.2}
+            width={ACTUAL_WIDTH * 0.9}
+            visible={false}
+            shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
+          />
+        </View>
+      ) : isError || !filteredData.length ? (
         <EmptyStateView
           headerText={Strings.NO_DATA_FOUND}
           icon={
@@ -158,23 +167,6 @@ export const SalesLeaderboardScreen: React.FC<
               color={colors.lightTheme.black}
             />
           }
-        />
-      )}
-      {isLoading ? (
-        <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT16]}>
-          <ShimmerView
-            height={ACTUAL_HEIGHT * 0.2}
-            width={ACTUAL_WIDTH * 0.9}
-            visible={false}
-            shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
-          />
-        </View>
-      ) : !filteredData.length ? (
-        <EmptyStateView
-          headerText={Strings.NO_DATA_FOUND.slice(0, -1)}
-          isIcon={false}
-          containerStyle={[globalStyles.alCentJcCenter]}
-          headerStyle={[globalStyles.alCentJcCenter, {}]}
         />
       ) : (
         <View

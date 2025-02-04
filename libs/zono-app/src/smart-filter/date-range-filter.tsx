@@ -3,7 +3,7 @@ import React, { useCallback, useMemo } from 'react';
 import { View } from 'react-native';
 import { globalStyles } from '../styles';
 import { FilterViewTitle } from './filter-section-title';
-import { FilterRadioButtonItem } from './filter-list-radio-button-item';
+import { FilterRadioButtonItem } from './filter-radio-button-item';
 import { DATE_RANGE_FILTER_STATES, DateRangeKeys } from '../constants';
 import { areDatesEqual } from '@zonofi/common';
 import { DatePickerModal } from '../common';

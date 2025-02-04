@@ -1,5 +1,4 @@
 import {
-  getAppliedFilters,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUserData,
@@ -14,7 +13,6 @@ export const useChannelDetails = () => {
   const workSpaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const userData = useAppSelector(getUserData);
-  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const loggedInUserType = useGetLoggedInUserType();
   const isSalesOrPricipal = loggedInUserType !== InviteUserType.DISTRIBUTOR;
@@ -28,7 +26,6 @@ export const useChannelDetails = () => {
     isSalesOrPricipal,
     isPrincipal,
     isSales,
-    appliedFilters,
     loggedInUserType,
   };
 };

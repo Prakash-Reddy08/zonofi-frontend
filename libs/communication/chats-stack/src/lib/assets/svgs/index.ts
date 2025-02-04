@@ -41,6 +41,7 @@ import { ReactComponent as FreeProduct } from './free_product.svg';
 import { ReactComponent as ProductImage } from './image_1.svg';
 import { ReactComponent as RightArrow } from './right-arrow.svg';
 import { ReactComponent as Rightarrow } from './right_arrow.svg';
+import { ReactComponent as RightArrowBlack } from './right_arrow_black.svg';
 import { ReactComponent as RightArrowCart } from './right_arrow_cart.svg';
 import { ReactComponent as Order } from './order.svg';
 import { ReactComponent as OrderDetail } from './order-detail.svg';
@@ -128,7 +129,10 @@ import { ReactComponent as LeftArrowKey } from './left-arrow-key.svg';
 import { ReactComponent as RightArrowKey } from './right-arrow-key.svg';
 import { ReactComponent as EnterKey } from './enter-key.svg';
 import { ReactComponent as DeleteKey } from './delete-key.svg';
-
+import { ReactComponent as MinusIconBlue } from './minus-icon-blue.svg';
+import { ReactComponent as PlusIconBlue } from './add-icon-blue.svg';
+import { ReactComponent as DeleteIconRed } from './delete-icon-red.svg';
+import { ReactComponent as DiscountTag } from './discount-tag.svg';
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
 export const COMMS_SVGS = {
@@ -262,4 +266,9 @@ export const COMMS_SVGS = {
   RightArrowKey,
   EnterKey,
   DeleteKey,
+  MinusIconBlue,
+  PlusIconBlue,
+  DeleteIconRed,
+  RightArrowBlack,
+  DiscountTag,
 };

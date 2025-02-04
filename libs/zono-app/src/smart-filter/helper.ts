@@ -5,6 +5,7 @@ import {
   DateRangeFilterItem,
   dispatch,
   FiltersData,
+  ListAppliedItem,
   ListFilterInput,
   ListFilterItem,
   ListFilterKeys,
@@ -133,13 +134,15 @@ export const countSelectedSectionFilter = (
   return sectionFilterItems.filter((x) => x.selected).length;
 };
 
-const getTreeSelectedItemsCount = (inputData: TreeInputData[]): number => {
+const getTreeSelectedItemsCount = (
+  inputData: TreeInputData[],
+  countParent: boolean
+): number => {
   let count = 0;
-  inputData.forEach(({ selected, data }) => {
+  inputData.forEach(({ selected, data = [] }) => {
+    count += Number(selected && (data.length === 0 || countParent));
     if (data) {
-      count += getTreeSelectedItemsCount(data);
-    } else if (selected) {
-      count += 1;
+      count += getTreeSelectedItemsCount(data, countParent);
     }
   });
   return count;
@@ -150,7 +153,8 @@ export const countSelectedTreeFilter = (
   item: TreeFilterKeys
 ): number => {
   const treeFilterItem = treeFilter?.[item]?.value || [];
-  return getTreeSelectedItemsCount(treeFilterItem);
+  const countParent = treeFilter?.[item]?.applyParent ?? false;
+  return getTreeSelectedItemsCount(treeFilterItem, countParent);
 };
 
 export const getTotalSelectedFiltersCount = (filter: FiltersData): number => {
@@ -263,10 +267,10 @@ export const updateFilterItem = (
   );
 };
 
-export const getSelectedMobileFilterIds = (
+export const getSelectedFilters = (
   appliedFilters: AppliedFiltersData | undefined,
   filterKey: FilterSelectionItemOptions
-): string[] => {
+): ListAppliedItem[] => {
   if (!appliedFilters) return [];
   const {
     listFilter = {},
@@ -274,37 +278,31 @@ export const getSelectedMobileFilterIds = (
     treeFilter = {},
   } = appliedFilters;
   if (isListFilterKey(filterKey) && listFilter[filterKey]) {
-    return listFilter[filterKey].map(({ id }) => id);
+    return listFilter[filterKey];
   }
   if (isSectionFilterKey(filterKey) && sectionFilter[filterKey]) {
-    return sectionFilter[filterKey].map(({ id }) => id);
+    return sectionFilter[filterKey];
   }
   if (isTreeFilterKey(filterKey) && treeFilter[filterKey]) {
-    return treeFilter[filterKey].map(({ id }) => id);
+    return treeFilter[filterKey];
   }
   return [];
 };
 
-export const getSelectedMobileFilterValues = (
+export const getSelectedFilterIds = (
   appliedFilters: AppliedFiltersData | undefined,
   filterKey: FilterSelectionItemOptions
 ): string[] => {
-  if (!appliedFilters) return [];
-  const {
-    listFilter = {},
-    sectionFilter = {},
-    treeFilter = {},
-  } = appliedFilters;
-  if (isListFilterKey(filterKey) && listFilter[filterKey]) {
-    return listFilter[filterKey].map(({ value }) => value);
-  }
-  if (isSectionFilterKey(filterKey) && sectionFilter[filterKey]) {
-    return sectionFilter[filterKey].map(({ value }) => value);
-  }
-  if (isTreeFilterKey(filterKey) && treeFilter[filterKey]) {
-    return treeFilter[filterKey].map(({ value }) => value);
-  }
-  return [];
+  const selectedFilters = getSelectedFilters(appliedFilters, filterKey);
+  return selectedFilters.map(({ id }) => id);
+};
+
+export const getSelectedFilterValues = (
+  appliedFilters: AppliedFiltersData | undefined,
+  filterKey: FilterSelectionItemOptions
+): string[] => {
+  const selectedFilters = getSelectedFilters(appliedFilters, filterKey);
+  return selectedFilters.map(({ value }) => value);
 };
 
 export const hasAppliedFilters = (
@@ -447,4 +445,59 @@ const unselectAllItems = (inputData: TreeInputData[]): TreeInputData[] => {
     }
     return { ...item, selected: false };
   });
+};
+
+export const handleSelectListInput = (
+  input: ListFilterItem,
+  selectedId: string,
+  allowUnselect = true
+): ListFilterItem => {
+  const { multiSelect, value: data } = input;
+  let updatedData = data;
+  if (multiSelect) {
+    updatedData = data.map((x) => ({
+      ...x,
+      selected: x.id === selectedId ? !x.selected : x.selected,
+    }));
+  } else {
+    updatedData = data.map((x) => ({
+      ...x,
+      selected: allowUnselect
+        ? x.id === selectedId
+          ? !x.selected
+          : false
+        : x.id === selectedId,
+    }));
+  }
+  return { multiSelect, value: updatedData };
+};
+
+export const handleSelectTreeInput = (
+  input: TreeFilterInputItem,
+  selectedId: string,
+  allowUnselect = true
+): TreeFilterInputItem => {
+  const { value: data } = input;
+  const updatedData = data.map((item) =>
+    updateTreeItem(item, selectedId, allowUnselect)
+  );
+  return { ...input, value: updatedData };
+};
+
+const updateTreeItem = (
+  item: TreeInputData,
+  selectedId: string,
+  allowUnselect: boolean
+): TreeInputData => {
+  if (item.id === selectedId) {
+    return { ...item, selected: allowUnselect ? !item.selected : true };
+  }
+  if (item.data) {
+    const updatedItem = {
+      ...item,
+      data: item.data.map((x) => updateTreeItem(x, selectedId, allowUnselect)),
+    };
+    return updatedItem;
+  }
+  return item;
 };

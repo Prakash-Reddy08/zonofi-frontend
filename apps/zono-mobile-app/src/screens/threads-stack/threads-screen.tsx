@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import {
   BottomNavigationStackNavProps,
   THREADS_TABS_ARRAY,
+  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import {
   InviteUserType,
@@ -15,11 +16,9 @@ import {
   globalStyles,
   useGetHeaderText,
 } from '@zonofi/zono-app';
-import { DrawerActions, useFocusEffect } from '@react-navigation/native';
+import { DrawerActions } from '@react-navigation/native';
 import React, { useMemo } from 'react';
 import {
-  clearAppliedFilter,
-  dispatch,
   MobileSiftScreen,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -32,6 +31,7 @@ export const ThreadsScreen: React.FC<
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const [selectedTab, setSelectedTab] = React.useState(0);
+  const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
 
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
@@ -53,13 +53,9 @@ export const ThreadsScreen: React.FC<
     });
   };
 
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-      };
-    }, [])
-  );
+  const handleOpenAddCustomerModal = () => {
+    ref.current?.onOpenAddCustomerModal();
+  };
 
   return (
     <>
@@ -78,15 +74,12 @@ export const ThreadsScreen: React.FC<
           }}
           headerText={Strings.THREADS}
           subHeaderText={subHeaderText}
-          onNavigateToFeeds={() => {
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-              screen: ZONOAPPROUTES.FEEDS_SCREEN,
-            });
-          }}
           onSearchClick={handleSearchModalPress}
           onFilterClick={!isDistributor && showFilter}
           filterScreen={filterScreen}
+          onPlusIconPress={
+            isUserAllowedToAddCustomer && handleOpenAddCustomerModal
+          }
         />
         <ThreadsView
           filterScreen={filterScreen}

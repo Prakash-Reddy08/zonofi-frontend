@@ -80,6 +80,40 @@ interface TextActionButtons {
   color: 'default' | 'green';
 }
 
+export enum OrderSubTag {
+  CREATE_ORDER = 'create_order',
+  MODIFY_ORDER = 'modify_order',
+  CANCEL_ORDER = 'cancel_order',
+  ORDER_ENQUIRY = 'order_enquiry',
+  PRODUCT_ENQUIRY = 'product_enquiry',
+  DELIVERY_ENQUIRY = 'delivery_enquiry',
+  RETURN = 'return',
+  STOCK_UPDATE = 'stock_update',
+  NEGOTIATION = 'negotiation',
+  DISCOUNT = 'discount',
+}
+
+export enum SupportSubTag {  
+  ISSUE = 'issue',
+  SUPPORT_REQUEST = 'support_request',
+  QUERY = 'query',
+}
+
+export enum PaymentSubTag {
+  PAYMENT = 'payment',
+  INVOICE = 'invoice',
+  NEGOTIATION = 'negotiation',
+  DISCOUNT = 'discount',
+  LEDGER = 'ledger',
+  CREDIT_NOTE = 'credit_note',
+  REFUND = 'refund',
+}
+
+interface MessageTag {
+  tag: 'business' | 'personal' | 'urgent';
+  sub_tag: OrderSubTag | PaymentSubTag | SupportSubTag | 'unknown' | 'null';
+}
+
 export const useGetMessageData = (envelope: MessageEnvelope) => {
   const {
     channel,
@@ -213,6 +247,14 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const templateName = Object.keys(template)?.[0] as TemplateKeys;
   const bannerData = getCampaignStatus(templateName, statusMap);
 
+  let messageTag: MessageTag | undefined;
+  if (envelope?.actions?.tags) {
+    console.log(envelope.actions, 'this is tags test');
+    const tagKey = Object.keys(envelope.actions.tags)[0];
+
+    messageTag = JSON.parse(tagKey) as MessageTag;
+  }
+
   return {
     deleted,
     variant,
@@ -243,5 +285,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     text,
     timetoken: String(timetoken),
     bannerData,
+    messageTag,
   };
 };

@@ -12,7 +12,6 @@ import {
   Route,
   SceneMap,
   SchemesView,
-  SortDirection,
   Strings,
   TabView,
   ZONOAPPROUTES,
@@ -20,15 +19,12 @@ import {
   ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
-  updateSortField,
-  dispatch,
   useAppSelector,
   getSelectedPrincipalAccount,
   getIsDistributorFlow,
   MobileSiftScreen,
   getTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
-import { useFocusEffect } from '@react-navigation/native';
 import { View } from 'react-native';
 
 export const ProductsScreen: React.FC<
@@ -88,19 +84,6 @@ export const ProductsScreen: React.FC<
     { key: 'first', title: Strings.PRODUCTS },
     { key: 'second', title: Strings.SCHEMES },
   ];
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(
-          updateSortField({
-            field: '',
-            direction: SortDirection.ASCENDING,
-          })
-        );
-      };
-    }, [])
-  );
 
   const { getCart, totalOrderValue, schemeSavings, totalSkuCounts } =
     useGetCartData({

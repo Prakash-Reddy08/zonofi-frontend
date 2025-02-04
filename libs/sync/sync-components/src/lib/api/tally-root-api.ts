@@ -38,6 +38,7 @@ export const TallyAPIProductsCustomers = async ({
         fromDate,
         toDate,
       });
+      console.log('customerGroupsResponse',customerGroupsResponse);
 
     const { productsResponse } = await TallyProductAPI({
       PRODUCT_CUSTOMER_ALTERID,
@@ -124,7 +125,7 @@ export const TallyAPIVouchers = async ({
 
     const vouchersResponses = [voucherGroupsResponse, vouchersResponse];
 
-    console.log('vouchersResponses:', vouchersResponses);
+    console.log('vouchersResponsessss:', vouchersResponses);
 
     let combinedXmlData = `<ENVELOPE><BODY>`;
 
@@ -157,17 +158,13 @@ const getTallyFinancialYearRange = (
     currentYear = today.getFullYear();
 
   const parseDate = (dateStr: string) => {
-    const [day, month, year] = dateStr.split('-').map(Number);
-    return new Date(year, month - 1, day);
+    const year = Number(dateStr.substring(0, 4));
+    const month = Number(dateStr.substring(4, 6)) - 1;
+    const day = Number(dateStr.substring(6, 8));
+    return new Date(year, month, day);
   };
 
   let startDate;
-
-  // config.startDate
-  //   ? parseDate(config.startDate)
-  //   : today.getMonth() < 3
-  //   ? new Date(currentYear - 1, 3, 1)
-  //   : new Date(currentYear, 3, 1);
 
   if (type === 'MASTER') {
     startDate = config?.startDate
@@ -183,15 +180,11 @@ const getTallyFinancialYearRange = (
       : new Date(currentYear, 3, 1);
   }
 
-  // const formatDate = (d) =>
-  //   `${String(d.getDate()).padStart(2, '0')}-${String(
-  //     d.getMonth() + 1
-  //   ).padStart(2, '0')}-${d.getFullYear()}`;
-
   const formatDate = (d: Date) =>
     `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(
       d.getDate()
     ).padStart(2, '0')}`;
 
-  return { fromDate: formatDate(startDate), toDate: formatDate(today) };
+  return { fromDate: formatDate(startDate), toDate: formatDate(today)};
 };
+

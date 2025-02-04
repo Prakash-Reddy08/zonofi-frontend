@@ -17,6 +17,7 @@ import {
 import { StyleProp, TextStyle } from 'react-native';
 import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
 import { ValidationResult } from '@zonofi/common';
+import { UploadActionType } from './enum';
 
 export interface InputValueResult {
   isValid: boolean;
@@ -217,7 +218,7 @@ export interface ConversationModalRef {
   onCreateOrder: () => void;
   onZoomImage: (url: string) => void;
   onCreateIssue: () => void;
-  onUploadInvoice: () => void;
+  onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
   onCheckin: () => void;
   onCollectPayment: () => void;
@@ -226,6 +227,7 @@ export interface ConversationModalRef {
 export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
+  onOpenAddCustomerModal: () => void;
 }
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
@@ -336,11 +338,12 @@ export interface ChipItem {
   value: string;
   icon?: JSX.Element;
   eventType?: TrackEventType;
+  selected: boolean;
+  isParent?: boolean;
 }
 
 export interface CampaignDetailsDataState {
   campaignName: string;
-  description: string;
   publishedDate: string;
   createdDate: string;
   customerCount: number;
@@ -395,6 +398,6 @@ export interface ProductsModalRef {
 
 export enum TemplateTypeEnum {
   ALL = 'All',
-  ONE_FORM = 'One Form',
-  CAROUSAL = 'Carousal',
+  ONE_FORM = 'One Frame',
+  CAROUSAL = 'Carousel',
 }

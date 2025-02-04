@@ -31,6 +31,7 @@ import {
   ConversationModalRef,
   InviteUserType,
   Strings,
+  UploadActionType,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import moment from 'moment';
@@ -180,7 +181,7 @@ export const ConversationScreen: React.FC<
         break;
       case ChatActionType.CREATE_INVOICE:
       case ChatActionType.CREATE_INVOICE_ACTION:
-        ref?.current?.onUploadInvoice();
+        ref?.current?.onUploadAction(UploadActionType.INVOICE);
         break;
       case ChatActionType.VIEW_INVOICE:
         //@ts-ignore
@@ -233,7 +234,7 @@ export const ConversationScreen: React.FC<
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
           screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
-          params: { id: entityId },
+          params: { id: entityId, fromScreen: ZONOAPPROUTES.THREAD_SCREEN },
         });
         break;
       case ChatActionType.CREATE_ORDER:
@@ -250,6 +251,19 @@ export const ConversationScreen: React.FC<
           screen: ZONOAPPROUTES.MESSAGE_INFO_SCREEN,
           params: {
             msgEnvolope,
+          },
+        });
+        break;
+      case ChatActionType.CREATE_DISPATCH_NOTES:
+        ref?.current?.onUploadAction(UploadActionType.DISPATCH);
+        break;
+      case ChatActionType.VIEW_DISPATCH_NOTE:
+        onUpdateSelectedPrincipal();
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.DISPATCH_DETAILS_SCREEN,
+          params: {
+            id: entityId,
           },
         });
         break;

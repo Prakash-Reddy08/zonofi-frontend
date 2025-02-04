@@ -628,6 +628,7 @@ const extractDataFromOrder = (
   const {
     skucount,
     discount,
+    orderDiscount,
     totalWithTax,
     invoiceSummary,
     createdAt,
@@ -695,6 +696,7 @@ const extractDataFromOrder = (
   return {
     skuCount: skucount?.toString(),
     discount: Number(discount),
+    orderDiscount: orderDiscount,
     totalWithTax: Number(totalWithTax),
     invoiceNumber: '-',
     invoiceValue: Number(invoiceSummary?.totalAmount),

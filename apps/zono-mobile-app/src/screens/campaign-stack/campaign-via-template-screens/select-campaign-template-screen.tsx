@@ -28,7 +28,7 @@ import {
   CampaignStackNavProps,
   TemplateComponentTypeEnum,
   ChipFilter,
-  getSelectedMobileFilterIds,
+  getSelectedFilterIds,
 } from '@zonofi/zono-app';
 import { getConfigValue } from '@zonofi/common';
 import { FlashList } from '@shopify/flash-list/src';
@@ -77,11 +77,7 @@ export const SelectCampaignTemplateScreen: React.FC<
   const [templates, setTemplates] = React.useState<WhatsappTemplateData[]>([]);
 
   const templateType = useMemo(
-    () =>
-      getSelectedMobileFilterIds(
-        appliedFilters,
-        ListFilterKeys.TemplateType
-      )[0],
+    () => getSelectedFilterIds(appliedFilters, ListFilterKeys.TemplateType)[0],
     [appliedFilters]
   );
 
@@ -144,6 +140,7 @@ export const SelectCampaignTemplateScreen: React.FC<
       : TemplateTypeEnum.ONE_FORM;
 
     dispatch(updateTemplateCampaignType(templateCampaignType));
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE);
   };
 
@@ -196,6 +193,7 @@ export const SelectCampaignTemplateScreen: React.FC<
             <TemplateView template={item} onTemplatePress={onTemplatePress} />
           )}
           showsVerticalScrollIndicator={false}
+          estimatedItemSize={350}
         />
       )}
     </View>

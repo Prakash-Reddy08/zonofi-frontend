@@ -15,11 +15,18 @@ import {
   TreeInputData,
 } from '../model';
 
-const getTreeSelected = (inputData: TreeInputData[]): ListAppliedItem[] => {
+const getTreeSelected = (
+  inputData: TreeInputData[],
+  applyParent: boolean
+): ListAppliedItem[] => {
   const selectedItem: ListAppliedItem[] = [];
-  inputData.forEach(({ selected, data, id, value }) => {
-    if (data) {
-      const selectedChildren = getTreeSelected(data);
+  inputData.forEach(({ selected, data = [], id, value }) => {
+    if (data.length) {
+      const nonSelected = data.every(({ selected }) => !selected);
+      if (applyParent && selected && nonSelected) {
+        selectedItem.push({ id, value });
+      }
+      const selectedChildren = getTreeSelected(data, applyParent);
       selectedItem.push(...selectedChildren);
     } else if (selected) {
       selectedItem.push({ id, value });
@@ -84,7 +91,8 @@ export const applySelectedFilters = (
   for (const item in treeFilter) {
     const filterKey = item as TreeFilterKeys;
     const treeFilterItem = treeFilter?.[filterKey]?.value || [];
-    const selectedItems = getTreeSelected(treeFilterItem);
+    const applyParent = treeFilter?.[filterKey]?.applyParent ?? false;
+    const selectedItems = getTreeSelected(treeFilterItem, applyParent);
     appliedTree[filterKey] = selectedItems;
   }
 

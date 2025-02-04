@@ -1,12 +1,6 @@
-import {
-  useFocusEffect,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
-  clearAppliedFilter,
-  dispatch,
   getMobileAppliedFilterByScreen,
   getMobileSearchByScreen,
   getSelectedPrincipalAccount,
@@ -37,7 +31,7 @@ import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { DateRangeInString } from '../types';
 import { LatestOrderCard } from './latest-order-card';
-import { getSelectedMobileFilterIds } from '../smart-filter';
+import { getSelectedFilterIds } from '../smart-filter';
 
 interface OrdersViewProps {
   dateRange: DateRangeInString;
@@ -184,21 +178,19 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   }, [appliedFilters, datesChanged]);
 
   const divisionIds =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Divisions) || [];
-  const cfaIds =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Divisions) || [];
+  const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
   const status =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.OrderStatus) ||
-    [];
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
 
   const customerIds =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
-  const importSource = getSelectedMobileFilterIds(
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
+  const importSource = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.ImportSource
   )[0];
   const tagIds =
-    getSelectedMobileFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
       Number
     ) || [];
 
@@ -230,19 +222,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       } else resetPageNo();
     }
   }, [mobileSearch]);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(
-          clearAppliedFilter({
-            field: 'orderDate',
-            direction: SortDirection.DESCENDING,
-          })
-        );
-      };
-    }, [])
-  );
 
   const navigateToOrderDetails = useCallback(
     (orderId: string, customerId?: string) => {
