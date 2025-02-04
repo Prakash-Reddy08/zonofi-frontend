@@ -13,6 +13,7 @@ import {
   useAddMessageReactionMutation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { useMessageReactions } from '../messages-reactions/message-reactions';
 
 interface MessageActionsWebProps extends MessageActionProps {
   actionsLoading: boolean;
@@ -54,6 +55,8 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
     setLoadMoreActionsClicked((prev) => !prev);
   };
 
+  const { getValidUnifiedId } = useMessageReactions();
+
   const getEmojiCount = useMemo(() => {
     if (msgCardWidth < 150 && variant === 'receiver') return 1;
     if (msgCardWidth >= 150 && msgCardWidth <= 200 && variant === 'receiver')
@@ -63,11 +66,19 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
     return 4;
   }, [msgCardWidth]);
 
-  const handleReactionSelect = async (emojiObject) => {
+  const handleReactionSelect = async (emojiObjectOrId : any) => {
     try {
-      console.log(emojiObject); // Logs the full emoji object
-      console.log('Selected emoji:', emojiObject.unified); // Logs the emoji character itself
-      const reaction = emojiObject?.unified;
+      let reaction: string;
+
+      if (typeof emojiObjectOrId === 'string') {
+        // If a direct emoji string is passed (from preselected list)
+        reaction = getValidUnifiedId(emojiObjectOrId);
+      } else {
+        // If an emoji object from picker is passed
+        reaction = emojiObjectOrId?.unified;
+      }
+
+      console.log('Selected emoji:', reaction); // Logs the emoji character itself
       setLoadMoreActionsClicked(false);
       setEmojiPickerShown(false);
       // setMessageReactions(true);
@@ -126,7 +137,9 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             <div
               key={emojiId}
               className="message-actions-container-reaction"
-              onClick={handleReactionSelect}
+              onClick={() => {
+                handleReactionSelect(emojiId);
+              }}
             >
               <Emoji unified={emojiId} size={20} />
             </div>
