@@ -153,7 +153,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   const wabakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
     return [
       {
-        text: 'Make Ad Default',
+        text: 'Make As Default',
         icon: SHARED_SVGS.RightBlack,
         onClick: (id) => {
           makeWabaAsDefaultApi(id)
