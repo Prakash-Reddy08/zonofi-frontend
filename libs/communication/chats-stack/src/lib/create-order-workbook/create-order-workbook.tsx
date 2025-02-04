@@ -197,7 +197,11 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                         </span>
                       </div>
                     ) : !isUndefined(row?.price) ? (
-                      getFormattedAmount(row?.price)
+                      isUndefined(row?.productVariantId) ? (
+                        '-'
+                      ) : (
+                        getFormattedAmount(row?.price)
+                      )
                     ) : (
                       ''
                     )}
@@ -259,7 +263,9 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                   </td>
                   <td className="create-order-workbook-table-grey-text">
                     {!isUndefined(row?.total)
-                      ? getFormattedAmount(row?.total)
+                      ? isUndefined(row?.productVariantId)
+                        ? '-'
+                        : getFormattedAmount(row?.total)
                       : ''}
                   </td>
                   <td
