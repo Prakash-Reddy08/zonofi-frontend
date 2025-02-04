@@ -142,7 +142,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   }, [isOpenDrawer]);
 
   const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
-    
     function cleanObject(obj: any): any {
       if (!_.isPlainObject(obj)) return obj;
 
@@ -233,7 +232,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       sellerWorkspaceId: workspaceId,
       customers: [newCustomer],
     };
-   
+
     createCustomersAPI(payload);
     // const isCFAError = formData.division && formData.cfas?.length === 0;
     // // Return early if there's a CFA error
@@ -399,7 +398,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   }, [selectedId, workspaceId, customerId, getCustomers]);
 
   const customerDetails = data?.customers?.[0]?.customerVariants?.[0] ?? null;
-  console.log('customerDetails', customerDetails);
+ 
   // Add useEffect to set form data when customerDetails is available
   React.useEffect(() => {
     if (customerDetails && isOpenDrawer?.type === 'edit') {
@@ -466,7 +465,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   }, [customerDetails]);
 
   React.useEffect(() => {
-    console.log(formData, 'formData');
   }, [formData]);
 
   //   useEffect(()=>{
@@ -495,7 +493,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       <CustomerForm
         formData={formData}
         setFormData={setFormData}
-        onSubmit={handleCreateCustomer}
+        onSubmit={(formData) => {
+          handleCreateCustomer(formData);
+        }}
         isLoading={createCustomersAPIResponse.isLoading}
         onCancel={() => {
           onCloseAddCustomerDrawer(false);
