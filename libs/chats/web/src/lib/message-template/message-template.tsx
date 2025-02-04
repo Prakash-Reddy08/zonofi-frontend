@@ -278,75 +278,8 @@ const MessageTemplateView = forwardRef(
                   )}
                 {(messageTag?.tag !== 'personal' ||
                   messageTag?.sub_tag !== 'null') && (
-                    <ApplyTagPopover />
-                  // <MessageTagPopover
-                  //   content={
-                  //     <div style={{ width: 250 }}>
-                  //       <div className="header">
-                  //         <h3>Tags</h3>
-                  //         <a href="#" className="remove-all">
-                  //           Remove All
-                  //         </a>
-                  //       </div>
-                  //       <div className="info-box">
-                  //         Well done! 🎉 Apply tags to quickly find the messages
-                  //         that are important to you.
-                  //       </div>
-                  //       <div className="tag-list">
-                  //         <div className="tag-item">
-                  //           <div className="checkbox checked"></div>
-                  //           <img
-                  //             src={SHARED_SVGS.TagBlackIcon}
-                  //             style={{ width: 16, height: 16 }}
-                  //             className="tag-icon"
-                  //           />
-                  //           <span className="tag-name">Personal</span>
-                  //         </div>
-                  //         <div className="tag-item">
-                  //           <div className="checkbox"></div>
-                  //           <img
-                  //             src={SHARED_SVGS.TagBlackIcon}
-                  //             style={{ width: 16, height: 16 }}
-                  //             className="tag-icon"
-                  //           />
-                  //           <span className="tag-name">Business</span>
-                  //         </div>
-                  //         <div className="tag-item">
-                  //           <div className="checkbox checked"></div>
-                  //           <img
-                  //             src={SHARED_SVGS.TagBlackIcon}
-                  //             style={{ width: 16, height: 16 }}
-                  //             className="tag-icon"
-                  //           />
-                  //           <span className="tag-name">Invoice</span>
-                  //         </div>
-                  //         <div className="tag-item">
-                  //           <div className="checkbox"></div>
-                  //           <img
-                  //             src={SHARED_SVGS.TagBlackIcon}
-                  //             style={{ width: 16, height: 16 }}
-                  //             className="tag-icon"
-                  //           />
-                  //           <span className="tag-name">Payment</span>
-                  //         </div>
-                  //         <div className="tag-item">
-                  //           <div className="checkbox"></div>
-                  //           <img
-                  //             src={SHARED_SVGS.TagBlackIcon}
-                  //             style={{ width: 16, height: 16 }}
-                  //             className="tag-icon"
-                  //           />
-                  //           <span className="tag-name">Dispatch</span>
-                  //         </div>
-                  //       </div>
-                  //       <div className="footer">
-                  //         <a href="#">+ Add</a>
-                  //         <a href="#">Manage</a>
-                  //       </div>
-                  //     </div>
-                  //   }
-                  //   position="bottom"
-                  // />
+                    <ApplyTagPopover envelope={envelope} initialTag={{ tag: messageTag?.tag, subTag: messageTag?.sub_tag }} />
+                  
                 )}
               </>
             )}
