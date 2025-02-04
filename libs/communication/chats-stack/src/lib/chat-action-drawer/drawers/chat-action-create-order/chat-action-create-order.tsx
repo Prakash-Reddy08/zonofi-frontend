@@ -58,7 +58,8 @@ export const ChatActionCreateOrder: React.FC = () => {
     checkoutScreenData,
     onUploadSelectedFile,
     isUploadingFile,
-    applyDiscount,
+    onApplyOrderLevelDiscount,
+    onApplyLineLevelDiscount,
     applyingDiscount,
     onDeleteUnmapped,
   } = useChatActionCreateOrder();
@@ -104,6 +105,7 @@ export const ChatActionCreateOrder: React.FC = () => {
               editOrderResponse={editOrderResponse}
               footerRef={footerRef}
               onDeleteUnmapped={onDeleteUnmapped}
+              onApplyLineLevelDiscount={onApplyLineLevelDiscount}
             />
           ) : tab === 1 && campaignId ? (
             <CreateOrderRecommendedProducts
@@ -132,7 +134,7 @@ export const ChatActionCreateOrder: React.FC = () => {
             isCheckingOut={isCheckingOut}
             orderSummary={orderSummary}
             footerRef={footerRef}
-            applyDiscount={applyDiscount}
+            applyDiscount={onApplyOrderLevelDiscount}
             applyingDiscount={applyingDiscount}
           />
         </div>

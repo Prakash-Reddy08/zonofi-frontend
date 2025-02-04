@@ -662,14 +662,14 @@ export const OrdersCart: React.FC = () => {
 
   return (
     <>
-      {/* <MiniCart
+      <MiniCart
         cartData={activePOOrder}
         cartsummary={cartSummary}
         getGroupedLineData={getGroupedData}
         cfaUpdatedPoFileId={cfaUpdatedPoFileId}
         setCfaUpdatedPoFileId={setCfaUpdatedPoFileId}
-      /> */}
-      <NewOrderCart />
+      />
+      {/* <NewOrderCart /> */}
       <ExtendedOrdersCart
         cartData={activePOOrder}
         cartsummary={cartSummary}
