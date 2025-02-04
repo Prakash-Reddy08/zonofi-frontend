@@ -249,10 +249,18 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   let messageTag: MessageTag | undefined;
   if (envelope?.actions?.tags) {
-    console.log(envelope.actions, 'this is tags test');
-    const tagKey = Object.keys(envelope.actions.tags)[0];
-
-    messageTag = JSON.parse(tagKey) as MessageTag;
+    // Get all tags with their timetokens
+    const tagEntries = Object.entries(envelope.actions.tags).map(([key, actions]) => ({
+      key,
+      timetoken: actions[0]?.actionTimetoken || 0
+    }));
+   tagEntries?.length > 5 && console.log(tagEntries, 'this is tag entries test');
+    // Sort by timetoken in descending order and get the latest tag
+    const latestTag = tagEntries.sort((a, b) => Number(b.timetoken) - Number(a.timetoken))[0];
+    
+    if (latestTag) {
+      messageTag = JSON.parse(latestTag.key) as MessageTag;
+    }
   }
 
   return {

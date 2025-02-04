@@ -233,7 +233,7 @@ export const ApplyTagPopover: React.FC<{ initialTag: { tag: string; subTag: stri
                     channel: currentChannel?.id || '',
                     messageTimetoken: envelope?.timetoken,
                     type: "tags",
-                    value: `{"tag":"${selectedTag.tag}","sub_tag":"${selectedTag.subTag}"}`,
+                    value: `{"tag":"business","sub_tag":"${selectedTag.subTag}"}`,
                     messageId: envelope?.message?._id,
                     waConfigId: envelope?.message?.waConfigId || ''
                   }, params: {
