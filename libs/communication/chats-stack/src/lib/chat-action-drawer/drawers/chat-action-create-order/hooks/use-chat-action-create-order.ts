@@ -168,10 +168,7 @@ export const useChatActionCreateOrder = () => {
   }, [editOrderResponse]);
 
   const onCloseDrawer = () => {
-    if (isReferenceDrawerOpen) {
-      setIsReferenceDrawerOpen(false);
-      return;
-    }
+    setIsReferenceDrawerOpen(false);
     if (currentPage === CurrentPage.THREADS) {
       dispatch(closeChatActionDrawer());
     } else if (
@@ -340,13 +337,6 @@ export const useChatActionCreateOrder = () => {
         setFileDetails(getFileSizeNameType(file));
         setUploadedFile(file);
         console.log('uploaded file: ', file);
-
-        const refImage = {
-          fileDetails: fileDetails,
-          file: file,
-        };
-
-        setReferenceImages((prevImages) => [...prevImages, refImage]);
       }
     });
   };

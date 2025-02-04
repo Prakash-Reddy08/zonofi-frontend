@@ -157,7 +157,7 @@ export const ChatActionCreateOrder: React.FC = () => {
           tabs={referenceTabs}
           setTab={setReferenceTab}
           tab={referenceTab}
-          referenceImages={referenceImages}
+          referenceImages={[]}
         />
       }
       SecondaryDrawerToggle={

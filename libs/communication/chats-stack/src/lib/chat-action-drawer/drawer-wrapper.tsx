@@ -7,7 +7,6 @@ interface DrawerWrapperProps {
   children: React.ReactNode | React.ReactNode[];
   variant?: 'default' | 'small';
   width?: string;
-  haveSecondaryDrawer?: boolean;
 }
 
 export const DrawerWrapper: React.FC<DrawerWrapperProps> = ({
@@ -16,7 +15,6 @@ export const DrawerWrapper: React.FC<DrawerWrapperProps> = ({
   children,
   variant = 'default',
   width = '68%',
-  haveSecondaryDrawer = false,
 }) => {
   return (
     <Drawer
@@ -28,10 +26,6 @@ export const DrawerWrapper: React.FC<DrawerWrapperProps> = ({
           width: variant === 'default' ? width : '30%',
           overflowX: 'hidden',
           zIndex: 999999,
-          ...(haveSecondaryDrawer && {
-            background: 'transparent',
-            boxShadow: 'none',
-          }),
         },
       }}
       id="chat-drawer-root"

@@ -27,6 +27,10 @@
       flex-shrink: 0;
     }
 
+    &-secondary-drawer-toggle {
+      cursor: pointer;
+    }
+
     &-secondary-drawer {
       height: 100vh;
       transition: right 3s ease-in-out;
