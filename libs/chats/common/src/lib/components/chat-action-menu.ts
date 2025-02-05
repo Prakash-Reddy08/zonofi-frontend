@@ -129,9 +129,11 @@ export const useGetChatActions = (
       color: colors.azureishWhite,
       disabled: isMember,
       eventType: TrackEventType.CLICKS_CREATE_ORDER,
+      hideInMobile: false,
+      hideInWeb: true,
     },
     createOrderNew: {
-      title: 'Create Order New',
+      title: 'Create Order',
       icon: 'CreateOrder',
       onPress: () => actionPress(ChatActionType.CREATE_ORDER),
       color: colors.azureishWhite,

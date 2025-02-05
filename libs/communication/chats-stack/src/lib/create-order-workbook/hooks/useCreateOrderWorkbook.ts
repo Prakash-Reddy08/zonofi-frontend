@@ -173,6 +173,7 @@ export const useCreateOrderWorkbook = ({
                     poFileLineId: itemAddedToCart?.poFileLineId,
                     orderLineId: itemAddedToCart?.id,
                     poFileId: res?.orders?.[0]?.pofileId,
+                    oldQty: itemAddedToCart?.quantity,
                   };
                 }
                 return rowItem;
@@ -333,7 +334,11 @@ export const useCreateOrderWorkbook = ({
       scrollToItem(dropdownRef, dropdownListItemsRef, nextIndex);
       setActiveProductItem(nextIndex);
     } else if (e.key === 'Enter') {
-      if (activeProductItem !== -1 && listProductsAPIResponse?.data?.products) {
+      if (
+        activeProductItem !== -1 &&
+        showDropdown &&
+        listProductsAPIResponse?.data?.products
+      ) {
         let isAddingSameProduct = dataRows?.find(
           (i) =>
             i?.productVariantId ===
@@ -404,6 +409,7 @@ export const useCreateOrderWorkbook = ({
 
   const onQuantityBlur = () => {
     const selectedRow = dataRows?.[activeRow];
+    if (selectedRow?.qty === selectedRow?.oldQty) return;
     const newQty = selectedRow?.qty;
     const selectedLine: any = {
       quantity: null,
@@ -482,6 +488,7 @@ export const useCreateOrderWorkbook = ({
           isLoading: false,
           discountedPrice: undefined,
           discountType: undefined,
+          oldQty: 0,
         };
       });
     });
@@ -514,6 +521,7 @@ export const useCreateOrderWorkbook = ({
         poFileLineId: line?.id,
         orderLineId: line?.orderLineId,
         poFileId: line?.poFileId,
+        oldQty: line?.quantity,
       };
     });
     setDataRows(() => {
@@ -532,6 +540,7 @@ export const useCreateOrderWorkbook = ({
             isLoading: false,
             discountedPrice: undefined,
             discountType: undefined,
+            oldQty: 0,
           };
         }),
       ];
@@ -595,15 +604,6 @@ export const useCreateOrderWorkbook = ({
   }, [activeProductItem, activeCell, activeRow, dataRows]);
 
   useEffect(() => {
-    if (cartAPIResponse?.isSuccess) {
-      if (cartAPIResponse?.data?.files?.length === 0) {
-        setActiveRow(0);
-        setActiveCell(1);
-      }
-    }
-  }, [cartAPIResponse]);
-
-  useEffect(() => {
     const calculateDropdownPosition = () => {
       if (tdRef.current && footerRef.current && dropdownRef.current) {
         const tdRect = tdRef.current.getBoundingClientRect();
@@ -642,6 +642,7 @@ export const useCreateOrderWorkbook = ({
       }
     }
   }, [listProductsAPIResponse]);
+
   return {
     showKeys,
     setShowKeys,

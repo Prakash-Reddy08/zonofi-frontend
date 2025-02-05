@@ -326,11 +326,13 @@ export const useCustomersList = (props: CustomersListProps) => {
       sellerWorkspaceId: workspace.id,
       pageNo: pageNo,
       pageSize,
-      campaignId, 
+      campaignId,
       ...(searchKey ? { searchKey } : {}),
       filters: {
-        campaignStatus: stats,
-        segments: [channelId],
+        ...(stats && !_.isEmpty(stats) ? { campaignStatus: stats } : {}),
+        ...(channelId && !_.isEmpty(channelId)
+          ? { segments: [channelId] }
+          : {}),
       },
     });
   };

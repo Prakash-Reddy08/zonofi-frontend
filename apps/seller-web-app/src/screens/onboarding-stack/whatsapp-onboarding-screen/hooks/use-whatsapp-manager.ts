@@ -4,7 +4,6 @@ import {
   useAppSelector,
   useCreateLinkUserApiMutation,
   CreateLinkApiResponse,
-  useLazyUpdateWahaLinkQRCodeQuery,
   useDeleteUserEntryMutation,
   useMakeWabaAsDefaultMutation,
   useDisconnectWahaMutation,
@@ -38,9 +37,6 @@ export const useWhatsappManager = () => {
 
   const [createWabaAccountApi, createWabaAccountApiResponse] =
     useCreateLinkUserApiMutation();
-
-  const [updateWahaLinkUserApi, updateWahaLinkUserApiResponse] =
-    useLazyUpdateWahaLinkQRCodeQuery();
 
   const [deleteUserEntry, deleteUserEntryResonse] =
     useDeleteUserEntryMutation();
@@ -181,14 +177,12 @@ export const useWhatsappManager = () => {
     }
   }, [isLinkWhatsappOpen, createLinkUserApiResponse, updateWahaQrCodeResponse]);
 
-
   useEffect(() => {
-    if(!isLinkWhatsappOpen) {
+    if (!isLinkWhatsappOpen) {
       clearInterval(timeIntervalId);
       clearInterval(getCalltimeIntervalId);
     }
-
-  },[isLinkWhatsappOpen])
+  }, [isLinkWhatsappOpen]);
 
   useEffect(() => {
     if (
@@ -295,7 +289,7 @@ export const useWhatsappManager = () => {
       waConfigId,
       provider: 'redington',
       isDefault: true,
-      active
+      active,
     });
   };
 
