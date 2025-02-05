@@ -8,7 +8,7 @@
     padding-right: 12px;
     position: absolute;
     right: 0;
-    bottom: -16px;
+    bottom: -12px;
   }
 
   .template-root {
@@ -48,7 +48,6 @@
     gap: 4px;
     line-height: 1;
 
-
     &-sender {
       border-radius: 0px 0px 0px 12px;
       padding: 8px;
@@ -76,6 +75,14 @@
     }
 
     .emoji-picker-container {
+      display: flex;
+    }
+
+    .emoji-picker-container-small {
+      display: flex;
+    }
+
+    .emoji-picker-container-small-sender {
       display: flex;
     }
   }

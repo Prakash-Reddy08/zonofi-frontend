@@ -9,11 +9,13 @@ import {
   useMakeWabaAsDefaultMutation,
   useDisconnectWahaMutation,
   useLazyUpdateWahaQRCodeQuery,
+  ConnectedUsersStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
 import { wahaConfig } from '../config/waha-config';
 import { wabaConfig } from '../config/waba-config';
+import _ from 'lodash';
 
 export interface UserList {
   accountName: string;
@@ -33,6 +35,10 @@ export const useWhatsappManager = () => {
     useLazyGetConnectedUsersDataApiQuery();
   const [createLinkUserApi, createLinkUserApiResponse] =
     useCreateLinkUserApiMutation();
+
+  const [createWabaAccountApi, createWabaAccountApiResponse] =
+    useCreateLinkUserApiMutation();
+
   const [updateWahaLinkUserApi, updateWahaLinkUserApiResponse] =
     useLazyUpdateWahaLinkQRCodeQuery();
 
@@ -47,7 +53,10 @@ export const useWhatsappManager = () => {
   const [updateWahaQrCode, updateWahaQrCodeResponse] =
     useLazyUpdateWahaQRCodeQuery();
 
+  const [selectedWahaId, setSelectedWahaId] = useState<string>('');
+
   const [phoneNumber, setPhoneNumber] = useState<string>('');
+  const [isLinkWhatsappOpen, setIsLinkWhatsappOpen] = useState(false);
   const [wabaAccountDetails, setWabaAccountDetails] =
     useState<WabaAccountDetails>({
       projectId: '',
@@ -59,8 +68,16 @@ export const useWhatsappManager = () => {
   const [isEdit, setIsEdit] = useState<boolean>(false);
   const [inputDisabled, setInputDisabled] = useState<boolean>(false);
   const [wahaLinkQRCode, setWahaLinkQRCode] = useState<string | null>();
-
+  const [timeIntervalId, setTimeIntervalId] = useState<any>();
+  const [getCalltimeIntervalId, setGetCalltimeIntervalId] = useState<any>();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [isQrConnectfetched, seIsQrConnectfetched] = useState({
+    fetched: false,
+    success: false,
+    name: '',
+    profilePic: '',
+    phone: '',
+  });
 
   const isConnectedUsersListLoading = useMemo(() => {
     return getConnectedUsersDataResponse.isLoading;
@@ -113,24 +130,94 @@ export const useWhatsappManager = () => {
     getConnectedUsersDataResponse?.isSuccess && fetchConnectedUsersData();
   }, [createLinkUserApiResponse]);
 
+  const fetchUpdateWahaQrCodeApi = (id?: string) => {
+    setSelectedWahaId(id || createLinkUserApiResponse?.data?.waConfigSaved?.id);
+
+    updateWahaQrCode({
+      id: id || createLinkUserApiResponse?.data?.waConfigSaved?.id,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  const updateWahaQrCodeApi = (id?: string, phoneNumber?: string) => {
+    if (id) {
+      setPhoneNumber(phoneNumber);
+      const interval = setInterval(() => {
+        fetchUpdateWahaQrCodeApi(id);
+      }, 20000);
+      if (timeIntervalId) {
+        clearInterval(timeIntervalId);
+      }
+      setTimeIntervalId(interval);
+      setTimeout(() => {
+        if (timeIntervalId) {
+          clearInterval(timeIntervalId);
+        }
+      });
+    }
+    fetchUpdateWahaQrCodeApi();
+    fetchUpdateWahaQrCodeApi(id);
+  };
+
+  useEffect(() => {
+    if (!isLinkWhatsappOpen) {
+      clearInterval(timeIntervalId);
+      clearInterval(getCalltimeIntervalId);
+    }
+
+    if (
+      (isLinkWhatsappOpen &&
+        createLinkUserApiResponse?.data?.waConfigSaved?.id) ||
+      updateWahaQrCodeResponse?.data?.qrCode
+    ) {
+      clearInterval(getCalltimeIntervalId);
+      const interval = setInterval(() => {
+        fetchConnectedUsersData();
+      }, 4000);
+      setGetCalltimeIntervalId(interval);
+      setTimeout(() => {
+        clearInterval(getCalltimeIntervalId);
+      }, 200000);
+    }
+  }, [isLinkWhatsappOpen, createLinkUserApiResponse, updateWahaQrCodeResponse]);
+
+
+  useEffect(() => {
+    if(!isLinkWhatsappOpen) {
+      clearInterval(timeIntervalId);
+      clearInterval(getCalltimeIntervalId);
+    }
+
+  },[isLinkWhatsappOpen])
+
   useEffect(() => {
     if (
       createLinkUserApiResponse?.data &&
       createLinkUserApiResponse?.isSuccess
     ) {
-      updateWahaLinkUserApi({
-        id: createLinkUserApiResponse?.data?.waConfigSaved?.id,
-        sellerWorkspaceId: workspaceId,
-      });
+      fetchUpdateWahaQrCodeApi();
+      setSelectedWahaId(createLinkUserApiResponse?.data?.waConfigSaved?.id);
+      const interval = setInterval(() => {
+        fetchUpdateWahaQrCodeApi();
+      }, 20000);
+      if (timeIntervalId) {
+        clearInterval(timeIntervalId);
+      }
+      setTimeIntervalId(interval);
+      setTimeout(() => {
+        clearInterval(timeIntervalId);
+      }, 200000);
     }
+    return () => {
+      setTimeIntervalId(timeIntervalId);
+    };
   }, [createLinkUserApiResponse]);
 
-
   useEffect(() => {
-      if (makeWabaAsDefaultResponse?.isSuccess) {
-        fetchConnectedUsersData();
-      }
-  },[makeWabaAsDefaultResponse])
+    if (makeWabaAsDefaultResponse?.isSuccess) {
+      fetchConnectedUsersData();
+    }
+  }, [makeWabaAsDefaultResponse]);
 
   // useEffect(() => {
   //   updateWahaLinkUserApiResponse?.isSuccess &&
@@ -141,14 +228,11 @@ export const useWhatsappManager = () => {
   //     });
   // }, [createWahaLinkUserApiResponse]);
 
-
   useEffect(() => {
     if (DisconnectWahaResponse?.isSuccess) {
       fetchConnectedUsersData();
     }
-  },[DisconnectWahaResponse])
-
-
+  }, [DisconnectWahaResponse]);
 
   useEffect(() => {
     if (createLinkUserApiResponse?.isSuccess) {
@@ -182,13 +266,14 @@ export const useWhatsappManager = () => {
   );
 
   const handleConnectWabaAccount = () => {
-    createLinkUserApi({
+    createWabaAccountApi({
       body: {
         workspaceId: workspaceId,
         phoneNumber: wabaAccountDetails?.mobileNumber?.toString(),
         password: wabaAccountDetails?.password,
         projectId: wabaAccountDetails?.projectId,
         provider: 'redington',
+        email: wabaAccountDetails?.email,
       },
       params: {
         sellerWorkspaceId: workspaceId,
@@ -203,29 +288,20 @@ export const useWhatsappManager = () => {
     });
   };
 
-  const makeWabaAsDefaultApi = (waConfigId: string) => {
+  const makeWabaAsDefaultApi = (waConfigId: string, active: boolean) => {
     makeWabaAsDefault({
       workspaceId,
       sellerWorkspaceId: workspaceId,
       waConfigId,
       provider: 'redington',
       isDefault: true,
+      active
     });
   };
 
   const disconnectWahaUser = (id: string) => {
     DisconnectWaha({
       id,
-      sellerWorkspaceId: workspaceId,
-    });
-  };
-
-  const updateWahaQrCodeApi = (id?: string, phoneNumber?: string) => {
-    if (id) {
-      setPhoneNumber(phoneNumber);
-    }
-    updateWahaQrCode({
-      id: id || createLinkUserApiResponse?.data?.waConfigSaved?.id,
       sellerWorkspaceId: workspaceId,
     });
   };
@@ -238,6 +314,39 @@ export const useWhatsappManager = () => {
       setWahaLinkQRCode(updateWahaQrCodeResponse?.data?.qrCode);
     }
   }, [updateWahaQrCodeResponse]);
+
+  useEffect(() => {
+    if (
+      getConnectedUsersDataResponse?.data &&
+      getConnectedUsersDataResponse?.isSuccess &&
+      !_.isEmpty(selectedWahaId)
+    ) {
+      const connection = getConnectedUsersDataResponse?.data?.find(
+        (x) => x?.id === selectedWahaId
+      );
+
+      if (connection?.status === ConnectedUsersStatusEnum.WORKING) {
+        seIsQrConnectfetched({
+          fetched: true,
+          success: true,
+          name: connection?.displayName,
+          phone: connection?.whatsappPhoneNo,
+          profilePic: connection?.profilePic,
+        });
+      } else if (
+        connection?.status === ConnectedUsersStatusEnum.FAILED ||
+        connection?.status === ConnectedUsersStatusEnum.STOPPED
+      ) {
+        seIsQrConnectfetched({
+          fetched: true,
+          success: false,
+          name: connection?.displayName,
+          phone: connection?.whatsappPhoneNo,
+          profilePic: connection?.profilePic,
+        });
+      }
+    }
+  }, [getConnectedUsersDataResponse]);
 
   return {
     phoneNumber,
@@ -259,12 +368,15 @@ export const useWhatsappManager = () => {
     onChange,
     handleConnectWabaAccount,
     isSuccess:
-      updateWahaLinkUserApiResponse?.data &&
-      updateWahaLinkUserApiResponse?.isSuccess,
+      createWabaAccountApiResponse?.data &&
+      createWabaAccountApiResponse?.isSuccess,
     updateQrWahaId: createLinkUserApiResponse?.data?.waConfigSaved?.id,
     fetchDeletedUserEntry,
     makeWabaAsDefaultApi,
     disconnectWahaUser,
     updateWahaQrCodeApi,
+    isLinkWhatsappOpen,
+    setIsLinkWhatsappOpen,
+    isQrConnectfetched,
   };
 };

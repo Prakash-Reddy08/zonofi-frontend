@@ -8,6 +8,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { dispatch, getWaConfigId, getWorkspaceId, updateWaConfigId, useAppSelector, useGetConnectedWabaWahaAccountsMutation } from '@zonofi/seller-rtk-store';
 import { Popover } from '@mui/material';
 
+
 interface ConnectedAccountsDisplayProps  {
     variant?: 'input';
     onBack: () => void;
@@ -29,6 +30,19 @@ export const ConnectedAccountsDisplay: React.FC<ConnectedAccountsDisplayProps> =
 
     const sellerWorkspaceId = useAppSelector(getWorkspaceId);
     const [ getConnectedWabaWahaAccounts, getConnectedWabaWahaAccountsResponse ] = useGetConnectedWabaWahaAccountsMutation();
+
+      React.useEffect(()=> {
+    const phones = getConnectedWabaWahaAccountsResponse?.data?.map((account) => ({
+      id: account.id,
+      name: account.displayName,
+      phoneNumber: account.whatsappPhoneNo,
+      isActive: account.status === 'active'
+    }));
+    if (phones?.length === 1) {
+      dispatch(updateWaConfigId(phones[0].id))
+    }
+
+  }, [getConnectedWabaWahaAccountsResponse])
     React.useEffect(() => {
         getConnectedWabaWahaAccounts({
             params: {

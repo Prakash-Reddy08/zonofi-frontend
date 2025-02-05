@@ -181,7 +181,7 @@ export function ZoSelect(props: SingleSelectProps) {
   const [borderColor, setBorderColor] = useState('#626F86');
   const [val, setVal] = useState('');
   const [open, setOpen] = useState(false);
-  console.log(value, options, 'return the values res');
+  
 
   const titleColor = val ? '#2C9AD9' : '#000';
 

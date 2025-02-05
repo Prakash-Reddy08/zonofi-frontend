@@ -39,3 +39,9 @@ export interface CheckoutScreenData {
   channelName: string;
   productsQuantity: string;
 }
+
+export enum CurrentPage {
+  THREADS = 'THREADS',
+  SEARCH_AND_ADD_PRODUCT = 'SEARCH_AND_ADD_PRODUCT',
+  CUSTOMERS_PAGE = 'CUSTOMERS_PAGE',
+}

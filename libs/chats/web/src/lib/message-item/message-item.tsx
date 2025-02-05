@@ -7,6 +7,7 @@ import {
   useGetMessageData,
   useGetTotalMessageCount,
   ChatSVGS,
+  ReactionList,
 } from '@zonofi/chats-common';
 import { MessageTemplate } from '../message-template';
 import { Avatar } from '../avatar';
@@ -30,6 +31,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   navigateToIssueThread,
   scrollToItem,
   channelId,
+  footerRef,
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -51,16 +53,13 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     msgType,
     text = '',
     msgTime,
+    timetoken,
   } = useGetMessageData(envelope);
 
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
 
   const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
-  const [messageReactionsShown, setMessageReactionsShown] =
-    useState<boolean>(false);
-
-  const { channel, timetoken } = envelope;
-
+  const [reactionList, setReactionList] = useState<ReactionList[]>([]);
   console.log(msgActions);
 
   useEffect(() => {
@@ -112,6 +111,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                 (ref.current?.clientHeight || 250) +
                 (variant === 'receiver' ? 30 : 0)
               }
+              msgCardWidth={ref.current?.clientWidth || 0}
               actions={msgActions}
               variant={variant}
               actionsLoading={actionsLoading}
@@ -120,7 +120,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               channelId={channelId}
               msgId={msgId}
               messageTimetoken={timetoken as string}
-              setMessageReactions={setMessageReactionsShown}
+              // setMessageReactions={setMessageReactionsShown}
+              footerRef={footerRef}
             />
           )}
           <div>
@@ -166,11 +167,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             )}
           </div>
         </div>
-        {messageReactionsShown && (
-          <div className="message-item-reactions-container">
-            <MessagesReactions reactionId="1f60a" />
-          </div>
-        )}
+        {/* {messageReactionsShown && ( */}
+        <div className="message-item-reactions-container">
+          <MessagesReactions envelope={envelope} reactionList={reactionList} setReactionList={setReactionList} />
+        </div>
+        {/* )} */}
       </div>
     </div>
   );

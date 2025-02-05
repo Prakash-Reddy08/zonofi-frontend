@@ -8,6 +8,8 @@ import {
   getAllChannelsAndThreads,
   ChannelTypeEnum,
   TrackEventType,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 
 export type ChatActions =
@@ -62,11 +64,27 @@ export const useGetChatActions = (
   const user = getUserData(store.getState());
   const isMember = user?.workspaceRoles?.[0] === 'member';
   const currentChannel = getAllChannelsAndThreads(store.getState())[channelId];
-  const { type, customerId = '', isLockedCustomer } = currentChannel || {};
+  const {
+    type,
+    customerId = '',
+    isLockedCustomer,
+    channelName,
+  } = currentChannel || {};
   const isChannel = !type?.includes('TH');
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
   const actionPress = (type: ChatActionType) => {
+    if (isLockedCustomer && type === ChatActionType.CREATE_ORDER) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: `${channelName} is Locked`,
+          type: MultiToastType.ERROR,
+        })
+      );
+      return;
+    }
     dispatch(
       updateChatActionDrawer({
         open: true,
@@ -104,16 +122,16 @@ export const useGetChatActions = (
       color: colors.cerulean,
       eventType: TrackEventType.ADD_FILES,
     },
-    createOrder: {
-      title: 'Create Order',
-      icon: 'CreateOrder',
-      onPress: () => actionPress(ChatActionType.SEND_ORDERS),
-      color: colors.azureishWhite,
-      disabled: isMember,
-      eventType: TrackEventType.CLICKS_CREATE_ORDER,
-    },
+    // createOrder: {
+    //   title: 'Create Order',
+    //   icon: 'CreateOrder',
+    //   onPress: () => actionPress(ChatActionType.SEND_ORDERS),
+    //   color: colors.azureishWhite,
+    //   disabled: isMember,
+    //   eventType: TrackEventType.CLICKS_CREATE_ORDER,
+    // },
     createOrderNew: {
-      title: 'Create Order New',
+      title: 'Create Order',
       icon: 'CreateOrder',
       onPress: () => actionPress(ChatActionType.CREATE_ORDER),
       color: colors.azureishWhite,

@@ -54,6 +54,7 @@ export interface GetConnectedUsersApiResponse {
   isDefault: boolean;
   status: ConnectedUsersStatusEnum;
   displayName: string;
+  profilePic?: string;
   projectId: string | null;
 }
 
@@ -105,6 +106,7 @@ export interface makeWabaAsDefaultRequest {
     workspaceId: string;
     provider: string;
     isDefault: boolean;
+    active: boolean;
 }
 
 export interface DisconnectWahaResponse {
