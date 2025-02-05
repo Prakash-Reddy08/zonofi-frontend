@@ -24,9 +24,9 @@ interface SellerThreadsViewProps {
 }
 
 export const THREADS_TABS_ARRAY: ChannelCustomType[] = [
-  'customerthread',
-  'issuethread',
-  'groupthread',
+  ChannelCustomType.CustomerThread,
+  ChannelCustomType.IssueThread,
+  ChannelCustomType.GroupThread,
 ];
 
 export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({

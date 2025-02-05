@@ -2,8 +2,7 @@ import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ActionDrawer } from './model';
 import { UnreadMessageCount } from '../helpers';
-import _ from 'lodash';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import {
   ChatActionType,
   Media,
@@ -112,7 +111,7 @@ export const msgSlice = createSlice({
           // Insert new message without _id
           const newMessage = {
             ...message,
-            message: { ...messagePayload, _id: uuid.v4() },
+            message: { ...messagePayload, _id: uuidv4() },
           } as MessageEnvelope;
           existingChannel.push(newMessage);
         }
