@@ -26,11 +26,13 @@ const App = () => {
     onNotificationListener,
     onAppBootstrap,
     onBackgroundNotification,
+    backgroundEventListener,
   } = useNotificationServices();
 
   React.useEffect(() => {
     onAppBootstrap();
     onBackgroundNotification();
+    backgroundEventListener();
     const unsubscribeForegroundEventListener = foregroundEventListener();
     const unsubscribeNotificationListener = onNotificationListener();
 
