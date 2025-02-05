@@ -262,7 +262,6 @@ export const ChatActionCreateOrderFooter: React.FC<
               onBlur={() => {}}
               name="poNumber"
               inputFieldProps={{
-                type: 'number',
                 onChange: (e) => setNewPoNumber(e.target.value),
                 value: newPoNumber,
                 onBlur: () => {},
