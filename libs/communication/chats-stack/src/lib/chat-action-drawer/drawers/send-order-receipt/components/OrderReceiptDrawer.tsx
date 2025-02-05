@@ -5,7 +5,11 @@ import {
 } from '@zonofi/seller-design-system';
 import React, { useState } from 'react';
 import { useOrderReceiptDrawerHook } from './useOrderReceiptDrawerHook';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  ListInputItemOptions,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 import { OrderListReceipt } from './OrdersListReceipt';
 import { isEmpty } from 'lodash';
 import { TableSkeleton, ThemeContext } from '@zonofi/shared';
@@ -15,8 +19,9 @@ interface ChatDrawerForOrderReceiptProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;
 }
 
-
-export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({ publishMessage }) => {
+export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({
+  publishMessage,
+}) => {
   const {
     pageNo,
     setPageNo,
@@ -28,7 +33,6 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({ p
     setOpenCalender,
     dateSelectionRange,
     setDateSelectionRange,
-    showSearchCard,
     ordersList,
     setSortBy,
     sortDirection,
@@ -37,6 +41,11 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({ p
     sendOrderRecipt,
     selectedOrderIds,
     setSelectedOrderIds,
+    filteredData,
+    setFilteredData,
+    isSearchShow,
+    setIsSearchShow,
+    orderSearchResponse,
   } = useOrderReceiptDrawerHook({ publishMessage });
   const { theme } = React.useContext(ThemeContext);
   const renderOrderReceiptFooter = () => {
@@ -79,7 +88,14 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({ p
         <div style={{ padding: '0px 16px' }}>
           <CustomHeader
             left={['heading']}
-            right={['filter', 'columns', 'calendar', 'other', 'pagination']}
+            right={[
+              'search',
+              'filter',
+              'columns',
+              'calendar',
+              'other',
+              'pagination',
+            ]}
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
@@ -127,26 +143,18 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({ p
             //       );
             //     },
             //   }}
-            //   search={{
-            //     renderSearchCard:
-            //       selectedTab === 0 ? renderSearchCard : renderPoSearchCard,
-            //     searchData: filteredData,
-            //     handleKeyEnter: () =>
-            //       selectedTab === 0 ? getOrders('enter') : fetchPoList('enter'),
-            //     showSearchCard: showSearchCard,
-            //     onCancelSearch: () => {
-            //       dispatch(updateSearchKey(''));
-            //       setIsSearchShow(false);
-            //       selectedTab === 0 ? getOrders() : fetchPoList();
-            //     },
-            //     isLoading:
-            //       orderSearchResponse?.isLoading ||
-            //       poOrderSearchResponse?.isLoading,
-            //     placeholderText:
-            //       selectedTab === 0
-            //         ? 'Search by Order Number, PO Number and Company Order Number'
-            //         : 'Search by PO Number',
-            //   }}
+            search={{
+              searchData: filteredData,
+              handleKeyEnter: () => getOrders('enter'),
+              onCancelSearch: () => {
+                dispatch(updateSearchKey(''));
+                setIsSearchShow(false);
+                getOrders();
+              },
+              isLoading: orderSearchResponse?.isLoading,
+              placeholderText:
+                'Search by Order Number, PO Number and Company Order Number',
+            }}
           />
           <AppliedSmartFilterView />
           <div>
