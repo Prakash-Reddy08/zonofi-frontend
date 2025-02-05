@@ -19,14 +19,7 @@ export const useDummySmartFilter = ({
   treeInputItemOptions,
 }: hookFilterProps) => {
   const [selectedFilterTab, setSelectedFilterTab] = useState('Others');
-  console.log(
-    stringInputItemOptions,
-    booleanInputItemOptions,
-    arithmeticInputItemOptions,
-    listInputItemOptions,
-    treeInputItemOptions,
-    'return the InputItemOptions'
-  );
+
   const handleTabChange = (event, newValue) => {
     setSelectedFilterTab(newValue);
   };

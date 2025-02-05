@@ -89,6 +89,8 @@ export enum OrderSubTag {
   DELIVERY_ENQUIRY = 'delivery_enquiry',
   RETURN = 'return',
   STOCK_UPDATE = 'stock_update',
+  NEGOTIATION = 'negotiation',
+  DISCOUNT = 'discount',
 }
 
 export enum SupportSubTag {  
@@ -100,9 +102,9 @@ export enum SupportSubTag {
 export enum PaymentSubTag {
   PAYMENT = 'payment',
   INVOICE = 'invoice',
-  NEGOTIATION = 'negotiation',
-  DISCOUNT = 'discount',
   LEDGER = 'ledger',
+  CREDIT_NOTE = 'credit_note',
+  REFUND = 'refund',
 }
 
 interface MessageTag {
@@ -245,9 +247,18 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
 
   let messageTag: MessageTag | undefined;
   if (envelope?.actions?.tags) {
-    const tagKey = Object.keys(envelope.actions.tags)[0];
-
-    messageTag = JSON.parse(tagKey) as MessageTag;
+    // Get all tags with their timetokens
+    const tagEntries = Object.entries(envelope.actions.tags).map(([key, actions]) => ({
+      key,
+      timetoken: actions[0]?.actionTimetoken || 0
+    }));
+   tagEntries?.length > 5 && console.log(tagEntries, 'this is tag entries test');
+    // Sort by timetoken in descending order and get the latest tag
+    const latestTag = tagEntries.sort((a, b) => Number(b.timetoken) - Number(a.timetoken))[0];
+    
+    if (latestTag) {
+      messageTag = JSON.parse(latestTag.key) as MessageTag;
+    }
   }
 
   return {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  DiscountType,
   POLineData,
   Product,
   SelectedLine,
@@ -13,6 +14,7 @@ import {
 import { isUndefined } from 'lodash';
 import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
+import { DiscountPayloadData } from '@zonofi/seller-design-system';
 
 interface useCreateOrderWorkbookProps {
   callCartAPI: (val: any) => void;
@@ -45,6 +47,11 @@ interface useCreateOrderWorkbookProps {
   ) => void;
   editOrderResponse: any;
   footerRef: React.RefObject<HTMLDivElement>;
+  onApplyLineLevelDiscount: (
+    discount: number,
+    discountType: DiscountType,
+    selectedProduct: any
+  ) => any;
 }
 export enum CurrentPage {
   THREADS = 'THREADS',
@@ -62,6 +69,7 @@ export const useCreateOrderWorkbook = ({
   editOrderResponse,
   footerRef,
   onDeleteUnmapped,
+  onApplyLineLevelDiscount,
 }: useCreateOrderWorkbookProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const tdRef = useRef<HTMLTableCellElement>(null);
@@ -161,10 +169,11 @@ export const useCreateOrderWorkbook = ({
                     discountedPrice: Number(
                       itemAddedToCart?.discountedUnitPrice
                     ),
-                    isPercentageDiscount: undefined,
+                    discountType: undefined,
                     poFileLineId: itemAddedToCart?.poFileLineId,
                     orderLineId: itemAddedToCart?.id,
                     poFileId: res?.orders?.[0]?.pofileId,
+                    oldQty: itemAddedToCart?.quantity,
                   };
                 }
                 return rowItem;
@@ -307,13 +316,7 @@ export const useCreateOrderWorkbook = ({
   const mainWindowKeyboardHandler = (e: KeyboardEvent) => {
     if (e.key === 'ArrowUp') {
       e.preventDefault();
-      if (activeProductItem === 0) {
-        setActiveProductItem(-1);
-        let tempActiveRow = activeRow;
-        setActiveRow(-1);
-        setActiveRow(tempActiveRow);
-        return;
-      } else if (activeProductItem > 0) {
+      if (activeProductItem > 0) {
         const nextIndex = activeProductItem - 1;
         scrollToItem(dropdownRef, dropdownListItemsRef, nextIndex);
         setActiveProductItem(nextIndex);
@@ -331,7 +334,11 @@ export const useCreateOrderWorkbook = ({
       scrollToItem(dropdownRef, dropdownListItemsRef, nextIndex);
       setActiveProductItem(nextIndex);
     } else if (e.key === 'Enter') {
-      if (activeProductItem !== -1 && listProductsAPIResponse?.data?.products) {
+      if (
+        activeProductItem !== -1 &&
+        showDropdown &&
+        listProductsAPIResponse?.data?.products
+      ) {
         let isAddingSameProduct = dataRows?.find(
           (i) =>
             i?.productVariantId ===
@@ -402,6 +409,7 @@ export const useCreateOrderWorkbook = ({
 
   const onQuantityBlur = () => {
     const selectedRow = dataRows?.[activeRow];
+    if (selectedRow?.qty === selectedRow?.oldQty) return;
     const newQty = selectedRow?.qty;
     const selectedLine: any = {
       quantity: null,
@@ -410,6 +418,17 @@ export const useCreateOrderWorkbook = ({
     };
     onChangeQuantity(selectedLine, newQty, workspaceId, customerId || '');
   };
+
+  const onApplyDiscount = (val: DiscountPayloadData, rowIndex: number) => {
+    const temp = dataRows?.[rowIndex];
+    const selectedProduct = {
+      quantity: temp?.qty,
+      productVariantId: temp?.productVariantId,
+      orderId: temp?.orderId,
+    };
+    onApplyLineLevelDiscount(val?.discount, val?.discountType, selectedProduct);
+  };
+
   useEffect(() => {
     setSearchKey('');
     setShowDropdown(false);
@@ -468,7 +487,8 @@ export const useCreateOrderWorkbook = ({
           orderId: 0,
           isLoading: false,
           discountedPrice: undefined,
-          isPercentageDiscount: undefined,
+          discountType: undefined,
+          oldQty: 0,
         };
       });
     });
@@ -497,10 +517,11 @@ export const useCreateOrderWorkbook = ({
         orderId: line?.orderId,
         isLoading: false,
         discountedPrice: Number(line?.discountedUnitPrice),
-        isPercentageDiscount: line?.lineDiscount?.discountType === 'percent',
+        discountType: line?.lineDiscount?.discountType,
         poFileLineId: line?.id,
         orderLineId: line?.orderLineId,
         poFileId: line?.poFileId,
+        oldQty: line?.quantity,
       };
     });
     setDataRows(() => {
@@ -518,7 +539,8 @@ export const useCreateOrderWorkbook = ({
             orderId: 0,
             isLoading: false,
             discountedPrice: undefined,
-            isPercentageDiscount: undefined,
+            discountType: undefined,
+            oldQty: 0,
           };
         }),
       ];
@@ -533,8 +555,9 @@ export const useCreateOrderWorkbook = ({
         sellerWorkspaceId: workspaceId,
       });
       setSearchKey('');
-      // setActiveRow(activeRow + 1);
-      // setActiveCell(1);
+      if (editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId) {
+        setActiveCell(4);
+      }
     }
   }, [editOrderResponse]);
 
@@ -547,8 +570,9 @@ export const useCreateOrderWorkbook = ({
               i?.productVariantId ===
                 editOrderResponse?.originalArgs?.body?.lines?.[0]
                   ?.productVariantId) ||
-            i?.poFileLineId ===
-              editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId
+            (i?.poFileLineId &&
+              i?.poFileLineId ===
+                editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId)
           ) {
             return {
               ...i,
@@ -578,15 +602,6 @@ export const useCreateOrderWorkbook = ({
       document.removeEventListener('keydown', mainWindowKeyboardHandler);
     };
   }, [activeProductItem, activeCell, activeRow, dataRows]);
-
-  useEffect(() => {
-    if (cartAPIResponse?.isSuccess) {
-      if (cartAPIResponse?.data?.files?.length === 0) {
-        setActiveRow(0);
-        setActiveCell(1);
-      }
-    }
-  }, [cartAPIResponse]);
 
   useEffect(() => {
     const calculateDropdownPosition = () => {
@@ -627,6 +642,7 @@ export const useCreateOrderWorkbook = ({
       }
     }
   }, [listProductsAPIResponse]);
+
   return {
     showKeys,
     setShowKeys,
@@ -656,5 +672,6 @@ export const useCreateOrderWorkbook = ({
     dropdownPosition,
     tdRef,
     onQuantityBlur,
+    onApplyDiscount,
   };
 };

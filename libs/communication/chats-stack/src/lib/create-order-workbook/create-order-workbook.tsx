@@ -8,9 +8,12 @@ import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
 import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-dropdown';
 import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
-import { POLineData, SelectedLine } from '@zonofi/seller-rtk-store';
+import {
+  DiscountType,
+  POLineData,
+  SelectedLine,
+} from '@zonofi/seller-rtk-store';
 import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
-// import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
 
 interface CreateOrderWorkbookProps {
   callCartAPI: (val: any) => void;
@@ -43,6 +46,11 @@ interface CreateOrderWorkbookProps {
     sellerWorkspaceId: string,
     customerId: string
   ) => void;
+  onApplyLineLevelDiscount: (
+    discount: number,
+    discountType: DiscountType,
+    selectedProduct: any
+  ) => any;
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
@@ -55,6 +63,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   editOrderResponse,
   footerRef,
   onDeleteUnmapped,
+  onApplyLineLevelDiscount,
 }) => {
   const {
     dataRows,
@@ -84,6 +93,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     dropdownPosition,
     tdRef,
     onQuantityBlur,
+    onApplyDiscount,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -94,6 +104,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     footerRef,
     onReplace,
     onDeleteUnmapped,
+    onApplyLineLevelDiscount,
   });
 
   console.log('dataRows: ', dataRows);
@@ -104,33 +115,35 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
 
   return (
     <div className="create-order-workbook">
-      {showKeys && (
-        <div className="create-order-workbook-keys">
-          <div className="create-order-workbook-keys-left primary-font-regular">
-            <div className="create-order-workbook-keys-container">
-              <COMMS_SVGS.EnterKey />
-              <b>Enter</b> to replace
-            </div>
-            <div className="create-order-workbook-keys-container">
-              <COMMS_SVGS.UpArrowKey />
-              <COMMS_SVGS.DownArrowKey />
-              <COMMS_SVGS.RightArrowKey />
-              <COMMS_SVGS.LeftArrowKey />
-              <b>Arrow</b> to move cells
-            </div>
-            <div className="create-order-workbook-keys-container">
-              <COMMS_SVGS.DeleteKey />
-              <b>Del</b> to remove
-            </div>
+      <div className="create-order-workbook-keys">
+        <div
+          className={`create-order-workbook-keys-left primary-font-regular ${
+            showKeys ? 'show' : 'hide'
+          }`}
+        >
+          <div className="create-order-workbook-keys-container">
+            <COMMS_SVGS.EnterKey />
+            <b>Enter</b> to replace
           </div>
-          <span
-            className="create-order-workbook-keys-hide primary-font-semibold"
-            onClick={() => setShowKeys(false)}
-          >
-            Hide
-          </span>
+          <div className="create-order-workbook-keys-container">
+            <COMMS_SVGS.UpArrowKey />
+            <COMMS_SVGS.DownArrowKey />
+            <COMMS_SVGS.RightArrowKey />
+            <COMMS_SVGS.LeftArrowKey />
+            <b>Arrow</b> to move cells
+          </div>
+          <div className="create-order-workbook-keys-container">
+            <COMMS_SVGS.DeleteKey />
+            <b>Del</b> to remove
+          </div>
         </div>
-      )}
+        <span
+          className="create-order-workbook-keys-hide primary-font-semibold"
+          onClick={() => setShowKeys((prev) => !prev)}
+        >
+          {showKeys ? 'Hide' : 'Show'}
+        </span>
+      </div>
       <div className="create-order-workbook-table-root primary-font-regular">
         <table className="create-order-workbook-table">
           <thead>
@@ -184,28 +197,32 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                         </span>
                       </div>
                     ) : !isUndefined(row?.price) ? (
-                      getFormattedAmount(row?.price)
+                      isUndefined(row?.productVariantId) ? (
+                        '-'
+                      ) : (
+                        getFormattedAmount(row?.price)
+                      )
                     ) : (
                       ''
                     )}
                   </td>
                   <td>
-                    {discountApplied ? (
-                      row?.isPercentageDiscount ? (
-                        `${row?.discount}%`
-                      ) : (
-                        getFormattedAmount(row?.discount || 0 / 100)
-                      )
-                    ) : row?.productVariantId ? (
+                    {row?.productVariantId ? (
                       <DiscountDetailsBelowSKU
-                        handleApplyDiscount={({}) => {}}
-                        handleRemoveDiscount={() => {}} // Added prop to pass handleRemoveDiscount
+                        handleApplyDiscount={(val) =>
+                          onApplyDiscount(val, rowIndex)
+                        }
                         discountDetails={{
-                          oldPrice: 0,
-                          discount: 0,
-                          newPrice: 0,
-                          quantity: 0,
-                          lineDiscount: undefined,
+                          oldPrice: row?.price || 0,
+                          discount: row?.discount,
+                          newPrice: row?.discountedPrice || 0,
+                          quantity: row?.qty,
+                          lineDiscount: row?.discountType
+                            ? {
+                                discount: row?.discount?.toString() || '',
+                                discountType: row?.discountType,
+                              }
+                            : undefined,
                         }}
                         customButton={(handleOpen) => (
                           <COMMS_SVGS.DiscountTag
@@ -246,7 +263,9 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                   </td>
                   <td className="create-order-workbook-table-grey-text">
                     {!isUndefined(row?.total)
-                      ? getFormattedAmount(row?.total)
+                      ? isUndefined(row?.productVariantId)
+                        ? '-'
+                        : getFormattedAmount(row?.total)
                       : ''}
                   </td>
                   <td

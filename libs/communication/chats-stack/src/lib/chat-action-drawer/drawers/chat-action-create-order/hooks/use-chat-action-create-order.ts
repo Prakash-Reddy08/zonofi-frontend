@@ -59,6 +59,9 @@ export const useChatActionCreateOrder = () => {
 
   const [tab, setTab] = useState(0);
   const [referenceTab, setReferenceTab] = useState<number>(0);
+  const [isReferenceDrawerOpen, setIsReferenceDrawerOpen] =
+    useState<boolean>(false);
+  const [referenceFiles, setReferenceFiles] = useState<string[]>([]);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
 
@@ -112,7 +115,7 @@ export const useChatActionCreateOrder = () => {
             CurrentPage.SEARCH_AND_ADD_PRODUCT,
             CurrentPage.CUSTOMERS_PAGE,
           ].includes(currentPage)
-        ? cartModalState
+        ? cartModalState || false
         : false,
     [actionDrawer, cartModalState, currentPage]
   );
@@ -164,6 +167,7 @@ export const useChatActionCreateOrder = () => {
   }, [editOrderResponse]);
 
   const onCloseDrawer = () => {
+    setIsReferenceDrawerOpen(false);
     if (currentPage === CurrentPage.THREADS) {
       dispatch(closeChatActionDrawer());
     } else if (
@@ -187,6 +191,10 @@ export const useChatActionCreateOrder = () => {
 
   const closeMicrophonePopup = () => {
     setIsMicrophonePopupVisible(false);
+  };
+
+  const toggleClick = () => {
+    setIsReferenceDrawerOpen(!isReferenceDrawerOpen);
   };
 
   const onCheckout = () => {
@@ -371,7 +379,30 @@ export const useChatActionCreateOrder = () => {
     };
   };
 
-  const applyDiscount = (discount: number, discountType: DiscountType) => {
+  const onApplyLineLevelDiscount = (
+    discount: number,
+    discountType: DiscountType,
+    selectedProduct: any
+  ) => {
+    const selectedLine: any = {
+      quantity: selectedProduct?.quantity,
+      productVariantId: selectedProduct?.productVariantId,
+      orderId: selectedProduct?.orderId,
+    };
+    onApplyDiscount(
+      selectedLine,
+      workspaceId,
+      currentChannel?.customerId || '',
+      discount,
+      discountType,
+      false
+    );
+  };
+
+  const onApplyOrderLevelDiscount = (
+    discount: number,
+    discountType: DiscountType
+  ) => {
     const selectedLine: any = {
       quantity: productsInCart?.[0]?.quantity,
       productVariantId: productsInCart?.[0]?.productVariantId,
@@ -382,7 +413,8 @@ export const useChatActionCreateOrder = () => {
       workspaceId,
       currentChannel?.customerId || '',
       discount,
-      discountType
+      discountType,
+      true
     );
   };
 
@@ -419,6 +451,22 @@ export const useChatActionCreateOrder = () => {
     };
   }, [imageUploadOpen]);
 
+  useEffect(() => {
+    if (cartAPIResponse?.isSuccess) {
+      if (cartAPIResponse?.data?.files?.length > 0) {
+        let imgs: string[] = [];
+        cartAPIResponse?.data?.files?.forEach((i) => {
+          if (i?.presignedUrls) {
+            imgs = [...imgs, ...i?.presignedUrls];
+          }
+        });
+        setReferenceFiles(imgs);
+      }
+    }
+  }, [cartAPIResponse]);
+
+  console.log('referenceTab: ', referenceTab);
+
   return {
     isOpen,
     tabs,
@@ -427,6 +475,9 @@ export const useChatActionCreateOrder = () => {
     referenceTab,
     setReferenceTab,
     referenceTabs,
+    isReferenceDrawerOpen,
+    toggleClick,
+    referenceFiles,
     isMicrophonePopupVisible,
     closeMicrophonePopup,
     toggleMicrophonePopup,
@@ -456,7 +507,8 @@ export const useChatActionCreateOrder = () => {
     checkoutScreenData,
     onUploadSelectedFile,
     isUploadingFile,
-    applyDiscount,
+    onApplyOrderLevelDiscount,
+    onApplyLineLevelDiscount,
     applyingDiscount,
     onDeleteUnmapped,
   };

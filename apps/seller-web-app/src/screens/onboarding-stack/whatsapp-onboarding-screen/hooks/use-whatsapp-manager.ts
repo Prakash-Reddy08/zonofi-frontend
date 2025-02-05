@@ -4,7 +4,6 @@ import {
   useAppSelector,
   useCreateLinkUserApiMutation,
   CreateLinkApiResponse,
-  useLazyUpdateWahaLinkQRCodeQuery,
   useDeleteUserEntryMutation,
   useMakeWabaAsDefaultMutation,
   useDisconnectWahaMutation,

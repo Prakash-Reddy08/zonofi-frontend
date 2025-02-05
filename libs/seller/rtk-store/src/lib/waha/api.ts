@@ -5,8 +5,6 @@ import {
   GetConnectedUsersApiResponse,
   CreateLinkApiRequest,
   CreateLinkApiResponse,
-  UpdateWahaLinkQRCodeResponse,
-  UpdateWahaLinkQRCodeRequest,
   UpdateWahaQRCodeResponse,
   UpdateWahaQRCodeRequest,
   DeleteUserEntryResponse,
@@ -14,7 +12,7 @@ import {
   makeWabaAsDefaultResponse,
   makeWabaAsDefaultRequest,
   DisconnectWahaResponse,
-  DisconnectWahaRequest
+  DisconnectWahaRequest,
 } from './model';
 
 export const getConnectedUsersDataApi = Api.injectEndpoints({
@@ -28,18 +26,6 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
           url: `hub/orgs/api/whatsapp-config`,
           method: 'GET',
           params: args,
-        };
-      },
-    }),
-    updateWahaLinkQRCode: builder.query<
-      UpdateWahaLinkQRCodeResponse,
-      UpdateWahaLinkQRCodeRequest
-    >({
-      query(arg) {
-        return {
-          url: 'hub/orgs/api/whatsapp-config',
-          method: 'GET',
-          params: arg,
         };
       },
     }),
@@ -97,8 +83,8 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
     }),
 
     disconnectWaha: builder.mutation<
-     DisconnectWahaResponse,
-     DisconnectWahaRequest
+      DisconnectWahaResponse,
+      DisconnectWahaRequest
     >({
       query(arg) {
         return {
@@ -108,16 +94,14 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
         };
       },
     }),
-    
   }),
 });
 
 export const {
   useLazyGetConnectedUsersDataApiQuery,
   useCreateLinkUserApiMutation,
-  useLazyUpdateWahaLinkQRCodeQuery,
   useLazyUpdateWahaQRCodeQuery,
   useDeleteUserEntryMutation,
   useDisconnectWahaMutation,
-  useMakeWabaAsDefaultMutation
+  useMakeWabaAsDefaultMutation,
 } = getConnectedUsersDataApi;

@@ -20,11 +20,7 @@ import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { CircularProgress } from '@mui/material';
 import { MediaPreview } from './media-preview';
-import {
-  useAppSelector,
-  getCurrentChannelId,
-  useGetConnectedWabaWahaAccountsMutation,
-} from '@zonofi/seller-rtk-store';
+import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
 import { ConnectedAccountsDisplay } from '../connected-accounts-display/connected-accounts-display';
 
 interface MessageInputWebProps extends MessageInputProps {
@@ -40,10 +36,8 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
   onCustomerLocked,
   channelId: subChannelId,
   showChatActionMenu = true,
-  footerRef
+  footerRef,
 }) => {
-  const [getConnectedWabaAccounts, getConnectedWabaAccountsResponse] =
-    useGetConnectedWabaWahaAccountsMutation();
   const channel = useAppSelector(getCurrentChannelId);
   const channelId = subChannelId || channel;
 
@@ -71,7 +65,6 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
   };
 
   const [isMultiline, setIsMultiline] = useState(false);
-  const [suffix] = useState(' (via Support)');
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
@@ -180,22 +173,22 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               disabled={disabled}
             />
 
-            {getConnectedWabaAccountsResponse?.data?.length &&
-              getConnectedWabaAccountsResponse?.data?.length > 1 && (
-                <span
-                  style={{
-                    display: 'flex',
-                    // position: 'absolute',
-                    // right: '55px',
-                    // top: '50%',
-                    // transform: 'translateY(-50%)',
-                    color: theme.text.secondary,
-                    cursor: 'pointer',
-                  }}
-                >
-                  <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
-                </span>
-              )}
+            {/* {getConnectedWabaAccountsResponse?.data?.length &&
+              getConnectedWabaAccountsResponse?.data?.length > 1 && ( */}
+            <span
+              style={{
+                display: 'flex',
+                // position: 'absolute',
+                // right: '55px',
+                // top: '50%',
+                // transform: 'translateY(-50%)',
+                color: theme.text.secondary,
+                cursor: 'pointer',
+              }}
+            >
+              <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
+            </span>
+            {/* )} */}
 
             <div className="input__emoji-toggle">
               <button
