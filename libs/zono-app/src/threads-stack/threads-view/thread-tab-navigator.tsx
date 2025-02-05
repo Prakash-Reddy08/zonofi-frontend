@@ -37,16 +37,16 @@ export const ThreadsTabNavigator = forwardRef(
     const threadsData: Partial<Record<ChannelCustomType, ThreadsTabData>> =
       useMemo(
         () => ({
-          customerThreads: {
+          [ChannelCustomType.CustomerThread]: {
             headerText: isBuyerAndSeller ? Strings.PARTIES : Strings.CUSTOMERS,
             hasUnread: customerThreadUnreadCount > 0,
           },
-          issuethread: {
+          [ChannelCustomType.IssueThread]: {
             headerText: Strings.ISSUES,
             hasUnread: issueThreadUnreadCount > 0,
             eventType: TrackEventType.CLICK_ISSUES,
           },
-          groupthread: {
+          [ChannelCustomType.GroupThread]: {
             headerText: Strings.GROUPS,
             hasUnread: groupThreadUnreadCount > 0,
           },

@@ -2,9 +2,11 @@ import {
   ChannelDetails,
   dispatch,
   getUserId,
+  getWorkspace,
   store,
   updateUnreadMessageCount,
   upsertChannel,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useMemo, useRef } from 'react';
 import { ChannelCustomType, ChannelMetaData } from '../types';
@@ -34,19 +36,22 @@ type HasNextPage = Record<ChannelCustomType, boolean>;
 export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   const pubnub = usePubNub();
   const uuid = getUserId(store.getState());
+  const workspace = useAppSelector(getWorkspace);
+  const sIds: string[] = useMemo(() => {
+    const principals = workspace.principal?.map(({ id }) => id) || [];
+    return [workspace.id, ...principals];
+  }, [workspace.id, workspace.principal]);
 
-  const nextPageTokenRef = useRef<NextPageToken>({
-    customerthread: undefined,
-    issuethread: undefined,
-    groupthread: undefined,
-    all: undefined,
-  });
-  const hasNextPageRef = useRef<HasNextPage>({
-    customerthread: true,
-    issuethread: true,
-    groupthread: true,
-    all: true,
-  });
+  const nextPageTokenRef = useRef<NextPageToken>(
+    Object.fromEntries(
+      Object.values(ChannelCustomType).map((x) => [x, undefined])
+    ) as NextPageToken
+  );
+  const hasNextPageRef = useRef<HasNextPage>(
+    Object.fromEntries(
+      Object.values(ChannelCustomType).map((x) => [x, true])
+    ) as HasNextPage
+  );
   const channelDataRef = useRef<ChannelDataEntry>({});
   const unreadCountInputDataRef = useRef<ChannelUnreadCountEntry>({
     channels: [],
@@ -55,14 +60,17 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   });
 
   const filter = useMemo(() => {
-    const constantFilter = `channel.custom.title != "" || channel.custom.title == "zo.ai"`;
+    const constantFilter = `channel.custom.title != ""`;
     const exceptInbound = `channel.id != "${uuid}_inbound_v1"`;
+    const sIdFilter = sIds.map((x) => `custom.sid == "${x}"`).join('||');
     const filterType =
-      type === 'all'
+      type === ChannelCustomType.All
         ? `channel.custom.type LIKE "*thread"`
+        : type === ChannelCustomType.Zoai
+        ? `channel.custom.title == "zo.ai"`
         : `channel.custom.type == "${type}"`;
     return `(${filterType}) && ${constantFilter} && (${exceptInbound})`;
-  }, [type, uuid]);
+  }, [sIds, type, uuid]);
 
   const processChannelData = useCallback(
     (channel: any, sellerId: string, lastTimetoken: string) => {

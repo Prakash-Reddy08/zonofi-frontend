@@ -39,7 +39,7 @@ export const SearchAndAddProductsDrawer: React.FC<
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [filterDropDown, setFilterDropDown] = useState<any[]>([]);
-  console.log(filterDropDown, 'return the filterDropDown');
+  
   const {
     currentStep,
     setCurrentStep,
