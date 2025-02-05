@@ -39,6 +39,7 @@ export interface MessageListProps {
   isAppChannel: boolean;
   navigateToIssueThread: (threadId: string) => void;
   channelId?: string;
+  footerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 // MESSAGE ITEM
@@ -47,10 +48,22 @@ export interface MessageItemProps {
   envelope: MessageEnvelope;
   navigateToIssueThread: (threadId: string) => void;
   scrollToItem: (msgId: string) => void;
+  channelId: string;
+  footerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 // MESSAGE TEMPLATE
 export type MessageVariant = 'sender' | 'receiver';
+
+export interface ReactionList {
+  emoji: string;
+  count: number;
+}
+
+export interface Reactions {
+  uuid: string;
+  actionTimetoken: number | string;
+}
 
 export interface MessageTemplateProps {
   envelope: MessageEnvelope;

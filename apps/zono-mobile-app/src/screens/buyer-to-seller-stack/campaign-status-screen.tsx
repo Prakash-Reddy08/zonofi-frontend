@@ -72,6 +72,7 @@ export const CampaignStatusScreen: React.FC<
             companyName: firmName || '',
             status: mapStatusValue(metric),
             customerCode: customerCode || '',
+            isActive: true,
           },
         };
       });

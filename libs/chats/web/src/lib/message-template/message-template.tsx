@@ -9,6 +9,7 @@ import {
   MessageVariant,
   OrderSubTag,
   PaymentSubTag,
+  SupportSubTag,
   TemplateComponentsProps,
   chatStyles,
   useGetMessageData,
@@ -40,6 +41,7 @@ import {
   updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ApplyTagPopover } from './apply-tag-popover';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -84,6 +86,8 @@ const MessageTemplateView = forwardRef(
         })
       );
     };
+
+
 
     const paymentActions = [
       {
@@ -134,7 +138,86 @@ const MessageTemplateView = forwardRef(
           />
         ),
         onPress: () => {
-          actionPress(ChatActionType?.SEND_ORDERS);
+          actionPress(ChatActionType?.SEND_ORDER_RECEIPT);
+        },
+      },
+    ];
+
+    const orderExtraActions = [
+      {
+        text: 'Send Campaign',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_CAMPAIGNS);
+        },
+      },
+      {
+        text: 'Send Template',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_TEMPLATE);
+        },
+        
+      },
+      {
+        text: 'Send Invoice',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_INVOICES);
+        },
+      },
+      {
+        text: 'Upload Dispatch',
+        onPress: () => {
+          actionPress(ChatActionType?.CREATE_DISPATCH_NOTES);
+        },
+      },
+      {
+        text: 'Send Dispatch',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_DISPATCH_NOTES);
+        },
+      },
+      {
+        text: 'Send Payment Receipt',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_PAYMENT_RECEIPT);
+        },
+      },
+    ];
+
+    const paymentExtraActions = [
+      {
+        text: 'Send Invoice',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_INVOICES);
+        },
+      },
+      {
+        text: 'Upload Invoice',
+        onPress: () => {
+          actionPress(ChatActionType?.CREATE_INVOICE);
+        },
+      },
+      {
+        text: 'Send Ledger',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_LEDGER);
+        },
+      },
+      {
+        text: 'Send Dispatch',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_DISPATCH_NOTES);
+        },
+      },
+      {
+        text: 'Upload Dispatch',
+        onPress: () => {
+          actionPress(ChatActionType?.CREATE_DISPATCH_NOTES);
+        },
+      },
+      {
+        text: 'Send Payment Receipt',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_PAYMENT_RECEIPT);
         },
       },
     ];
@@ -144,6 +227,10 @@ const MessageTemplateView = forwardRef(
     );
     const isPaymentTag = Object.values(PaymentSubTag).includes(
       messageTag?.sub_tag as PaymentSubTag
+    );
+
+    const isSupportTag = Object.values(SupportSubTag).includes(
+      messageTag?.sub_tag as SupportSubTag
     );
 
     return (
@@ -191,74 +278,8 @@ const MessageTemplateView = forwardRef(
                   )}
                 {(messageTag?.tag !== 'personal' ||
                   messageTag?.sub_tag !== 'null') && (
-                  <MessageTagPopover
-                    content={
-                      <div style={{ width: 250 }}>
-                        <div className="header">
-                          <h3>Tags</h3>
-                          <a href="#" className="remove-all">
-                            Remove All
-                          </a>
-                        </div>
-                        <div className="info-box">
-                          Well done! 🎉 Apply tags to quickly find the messages
-                          that are important to you.
-                        </div>
-                        <div className="tag-list">
-                          <div className="tag-item">
-                            <div className="checkbox checked"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Personal</span>
-                          </div>
-                          <div className="tag-item">
-                            <div className="checkbox"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Business</span>
-                          </div>
-                          <div className="tag-item">
-                            <div className="checkbox checked"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Invoice</span>
-                          </div>
-                          <div className="tag-item">
-                            <div className="checkbox"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Payment</span>
-                          </div>
-                          <div className="tag-item">
-                            <div className="checkbox"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Dispatch</span>
-                          </div>
-                        </div>
-                        <div className="footer">
-                          <a href="#">+ Add</a>
-                          <a href="#">Manage</a>
-                        </div>
-                      </div>
-                    }
-                    position="bottom"
-                  />
+                    <ApplyTagPopover envelope={envelope} initialTag={{ tag: messageTag?.tag, subTag: messageTag?.sub_tag }} />
+                  
                 )}
               </>
             )}
@@ -368,7 +389,7 @@ const MessageTemplateView = forwardRef(
         </span>
         {messageTag?.tag &&
           messageTag?.sub_tag !== 'null' &&
-          messageTag?.sub_tag && (
+          messageTag?.sub_tag && !isSupportTag && (
             <>
               {' '}
               <div
@@ -398,7 +419,7 @@ const MessageTemplateView = forwardRef(
                       onPress={action.onPress}
                     />
                   ))}
-                <ActionsOptionsPopover />
+                <ActionsOptionsPopover paymentExtraActions={paymentExtraActions} orderExtraActions={orderExtraActions} isPaymentTag={isPaymentTag} isOrderTag={isOrderTag} />
               </span>
             </>
           )}
@@ -529,6 +550,7 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
   const isPaymentTag = Object.values(PaymentSubTag).includes(
     tagKey as PaymentSubTag
   );
+  const isSupportTag = Object.values(SupportSubTag).includes(tagKey as SupportSubTag);
 
   const formatTagText = (text: string) => {
     return text
@@ -542,6 +564,8 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
   const displayText = isOrderTag
     ? formatTagText(tagKey)
     : isPaymentTag
+    ? formatTagText(tagKey)
+    : isSupportTag
     ? formatTagText(tagKey)
     : tagData?.displayText || 'Unknown';
   const backgroundColor = isOrderTag
@@ -636,7 +660,7 @@ const ActionButtonOnMessage: React.FC<any> = ({ text, onPress, icon }) => {
   );
 };
 
-const ActionsOptionsPopover: React.FC<any> = () => {
+const ActionsOptionsPopover: React.FC<any> = ({paymentExtraActions, orderExtraActions, isPaymentTag, isOrderTag}) => {
   const [open, setOpen] = React.useState(false);
   const anchorRef = React.useRef<HTMLButtonElement>(null);
 
@@ -708,20 +732,10 @@ const ActionsOptionsPopover: React.FC<any> = () => {
                   aria-labelledby="composition-button"
                   onKeyDown={handleListKeyDown}
                 >
-                  {/* <MenuItem
-                    onClick={handleClose}
-                    className="comms-font-size-regular"
-                    sx={{
-                      '&.MuiMenuItem-root:hover': {
-                        background: '#DCF0FB 0% 0% no-repeat padding-box',
-                      },
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    Assign Team Members
-                  </MenuItem>
+                  
+                {isPaymentTag && paymentExtraActions.length > 0 && paymentExtraActions.map((action) => (
                   <MenuItem
-                    onClick={handleClose}
+                    onClick={action.onPress}
                     className="comms-font-size-regular"
                     sx={{
                       '&.MuiMenuItem-root:hover': {
@@ -729,9 +743,26 @@ const ActionsOptionsPopover: React.FC<any> = () => {
                       },
                       ...theme.fontConfig.regular,
                     }}
+
                   >
-                    Invite Customers
-                  </MenuItem> */}
+                    {action.text}
+                  </MenuItem>
+                ))}
+                 {isOrderTag && orderExtraActions.length > 0 && orderExtraActions.map((action) => (
+                  <MenuItem
+                    onClick={action.onPress}
+                    className="comms-font-size-regular"
+                    sx={{
+                      '&.MuiMenuItem-root:hover': {
+                        background: '#DCF0FB 0% 0% no-repeat padding-box',
+                      },
+                      ...theme.fontConfig.regular,
+                    }}
+
+                  >
+                    {action.text}
+                  </MenuItem>
+                ))}
                 </MenuList>
               </ClickAwayListener>
             </Paper>

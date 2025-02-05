@@ -2,6 +2,7 @@ import React, {
   ChangeEvent,
   KeyboardEvent,
   useCallback,
+  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -20,13 +21,21 @@ import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { CircularProgress } from '@mui/material';
 import { MediaPreview } from './media-preview';
-import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getCurrentChannelId,
+  useGetConnectedWabaWahaAccountsMutation,
+  dispatch,
+  updateWaConfigId,
+  getWaConfigId,
+} from '@zonofi/seller-rtk-store';
 import { ConnectedAccountsDisplay } from '../connected-accounts-display/connected-accounts-display';
 
 interface MessageInputWebProps extends MessageInputProps {
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
   onCustomerLocked: () => void;
   showChatActionMenu?: boolean;
+  footerRef?: React.RefObject<HTMLDivElement>;
 }
 
 export const MessageInput: React.FC<MessageInputWebProps> = ({
@@ -35,7 +44,10 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
   onCustomerLocked,
   channelId: subChannelId,
   showChatActionMenu = true,
+  footerRef
 }) => {
+    useGetConnectedWabaWahaAccountsMutation();
+  const [ getConnectedWabaWahaAccounts, getConnectedWabaWahaAccountsResponse ] = useGetConnectedWabaWahaAccountsMutation();
   const channel = useAppSelector(getCurrentChannelId);
   const channelId = subChannelId || channel;
 
@@ -125,10 +137,13 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     handleRemoveFile(index);
   };
 
+
+
   return (
     <div
       className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}
       style={{ background: theme.chat.input.container }}
+      ref={footerRef}
     >
       <ReplyTo channelId={subChannelId} />
       <div
@@ -148,7 +163,6 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
             className="input comms-font-size-regular"
             style={{
               alignItems: !isMultiline ? 'center' : 'flex-start',
-              position: 'relative',
             }}
           >
             <textarea
@@ -171,20 +185,24 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               }}
               disabled={disabled}
             />
-           
-              <span
-                style={{
-                  position: 'absolute',
-                  right: '55px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: theme.text.secondary,
-                  cursor: 'pointer',
-                }}
-              >
-               <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
-              </span>
-           
+            
+            {/* {getConnectedWabaAccountsResponse?.data?.length &&
+              getConnectedWabaAccountsResponse?.data?.length > 1 && ( */}
+                <span
+                  style={{
+                    display: 'flex',
+                    // position: 'absolute',
+                    // right: '55px',
+                    // top: '50%',
+                    // transform: 'translateY(-50%)',
+                    color: theme.text.secondary,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
+                </span>
+              {/* )} */}
+
             <div className="input__emoji-toggle">
               <button
                 aria-label={'Add an emoji'}

@@ -38,6 +38,7 @@ export const useOrderDetailsScreen = () => {
   const fromScreen = searchParams?.get('from');
   const hidePrice = searchParams?.get('hp');
   const campaignType = searchParams?.get('campaignType');
+  const hideGoBack = fromScreen === 'reorder';
   const { orderId } = params;
 
   const inviteDetails = useAppSelector(getCustomerInvite);
@@ -535,5 +536,6 @@ export const useOrderDetailsScreen = () => {
     setError,
     onBackBtnClick,
     moqError,
+    hideGoBack,
   };
 };

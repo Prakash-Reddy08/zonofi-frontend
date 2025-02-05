@@ -10,4 +10,6 @@ export * from './campiagn-customer-loader';
 export * from './campaign-product-view';
 export * from './transform-campaign-products';
 export * from './campaign-empty-view';
-export * from './search-or-stats-card';
+export * from './add-campaign-customer-modal';
+export * from './common-search-card';
+export * from './add-campaign-products-modal';

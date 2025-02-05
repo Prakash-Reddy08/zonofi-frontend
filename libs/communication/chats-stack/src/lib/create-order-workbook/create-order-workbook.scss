@@ -14,6 +14,12 @@
   &-left {
     display: flex;
     gap: 8px;
+    &.show {
+      display: flex;
+    }
+    &.hide {
+      visibility: hidden;
+    }
   }
 
   &-container {
@@ -118,7 +124,9 @@
   &-delete {
     cursor: pointer;
   }
-
+  &-delete-active {
+    border: 2px solid #000 !important;
+  }
   &-strike-price {
     text-decoration: line-through;
   }
@@ -126,6 +134,10 @@
   &-add-discount {
     font-size: 13px;
     color: #32a7e8;
+    cursor: pointer;
+  }
+
+  &-discount-icon {
     cursor: pointer;
   }
 }

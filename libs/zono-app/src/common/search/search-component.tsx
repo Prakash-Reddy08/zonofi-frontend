@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
     height: INPUT_HEIGHT,
     backgroundColor: colors['lightTheme'].snowColor,
     ...globalStyles.ttHovesRegular16,
+    marginTop: 2,
     color: colors['lightTheme'].black,
   },
   cancel: {

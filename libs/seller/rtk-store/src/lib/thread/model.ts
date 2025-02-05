@@ -401,3 +401,19 @@ export const threadsFiltersInitialState = {
     Whatsapp: [],
   },
 };
+
+export interface AddMessageReactionRequest {
+  body: {
+    channel: string;
+    messageTimetoken: string | number;
+    type: string;
+    value: string;
+    messageId: string;
+    waConfigId: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface AddMessageReactionResponse {}

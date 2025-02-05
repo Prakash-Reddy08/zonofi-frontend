@@ -81,6 +81,7 @@ export const ThreadsModalGroup = forwardRef(
     useEffect(() => {
       fetchCFAsLoaction({
         workspaceId: workspaceId as string,
+        isNoCache: true,
       });
     }, [workspaceId]);
 
