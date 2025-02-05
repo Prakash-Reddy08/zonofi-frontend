@@ -570,7 +570,7 @@
 					"$(inherited)",
 				);
 				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zotok;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ZoTok.app/ZoTok";
 			};
@@ -602,7 +602,7 @@
 					"$(inherited)",
 				);
 				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zotok;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ZoTok.app/ZoTok";
 			};
