@@ -235,6 +235,22 @@ export interface BulkImportDataRecord {
   bankReference: any;
   bankName: any;
   paymentMode: any;
+
+  code: any;
+  isArchived: boolean;
+  priceListItems: string;
+  priceConditions: string;
+  // priceListItems: {
+  //   skuCode: string;
+  //   pts: string;
+  // }[];
+  // priceConditions: {
+  //   customerIds: string[];
+  // };
+  criteria: string;
+  type: string;
+  startDate: any;
+  endDate: any;
 }
 
 export interface ERPMappingSuggested {
@@ -824,6 +840,7 @@ export const codeToMaster = {
   Customer: 'CUSTOMER_MASTER',
   Invoice: 'INVOICE_INBOUND',
   Ledger: 'LEDGER_DETAILS',
+  PriceList: 'PRICE_LIST',
 };
 
 export const mastersToCode = {
@@ -831,6 +848,7 @@ export const mastersToCode = {
   CUSTOMER_MASTER: 'Customer',
   INVOICE_INBOUND: 'Invoice',
   LEDGER_DETAILS: 'Ledger',
+  PRICE_LIST: 'PriceList',
 };
 
 export interface ListData {
@@ -853,20 +871,19 @@ export interface UpdateErpSyncSettingsResponse {
   companyCode: string;
   workspaceId: string;
   settingsValue: {
-      syncType: string;
-      frequency: string;
-      host: string;
-      port: number;
-      filesPath: string;
+    syncType: string;
+    frequency: string;
+    host: string;
+    port: number;
+    filesPath: string;
   };
   priceLevel: string;
 }
 
-
 export interface UpdateErpSyncSettingsRequest {
   params: {
     sellerWorkspaceId: string;
-  }
+  };
   body: {
     settings?: {
       syncType: string;
@@ -876,13 +893,10 @@ export interface UpdateErpSyncSettingsRequest {
       filesPath: string;
     };
     priceLevel: string;
-  }
-
+  };
 }
 
-
-
-export interface GetErpSyncSettingResponse  {
+export interface GetErpSyncSettingResponse {
   id: string;
   createdAt: string;
   updatedAt: string;
@@ -890,11 +904,11 @@ export interface GetErpSyncSettingResponse  {
   companyCode: string;
   workspaceId: string;
   settingsValue: {
-      host: string;
-      port: number;
-      syncType: string;
-      filesPath: string;
-      frequency: string;
+    host: string;
+    port: number;
+    syncType: string;
+    filesPath: string;
+    frequency: string;
   };
   priceLevel: string;
   erpSystemCode: string;
