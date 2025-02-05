@@ -82,8 +82,10 @@ export function getTallyCustomerRequestPayload(alterId: string): string {
     </ENVELOPE>`;
 }
 
-
-export function getCustomVoucherDataPayload(fromDate: string, toDate: string): string {
+export function getCustomVoucherDataPayload(
+  fromDate: string,
+  toDate: string
+): string {
   return `
     <ENVELOPE>
         <HEADER>
@@ -144,7 +146,10 @@ export function getCustomStockItemPayload(
     </ENVELOPE>`;
 }
 
-export function getCustomerDataPayload(fromDate: string, toDate: string): string {
+export function getCustomerDataPayload(
+  fromDate: string,
+  toDate: string
+): string {
   return `
     <ENVELOPE>
         <HEADER>
@@ -309,70 +314,71 @@ export const tallyCustomersGroupRequestPayload = `
 </ENVELOPE>`;
 
 export const getTallySalesOrderInsert = (productTitle: string) => {
-    const response = {
-      sellerDetails: {
-        sellerName: "Sridhar Inc.",
-        sellerAddress: {
-          addressLine1: "134/2, Platinum Street, White Field Rd, Opp. SLN Terminus, Kondapur",
-          addressLine2: "",
-          city: "HYDERABAD",
-          state: "Telengana"
-        },
-        companyEmail: "sri_inc@yopmail.com"
+  const response = {
+    sellerDetails: {
+      sellerName: 'Sridhar Inc.',
+      sellerAddress: {
+        addressLine1:
+          '134/2, Platinum Street, White Field Rd, Opp. SLN Terminus, Kondapur',
+        addressLine2: '',
+        city: 'HYDERABAD',
+        state: 'Telengana',
       },
-      buyerDetails: {
-        buyerName: "Kushal",
-        buyerAddress: {
-          addressLine1: "",
-          addressLine2: "",
-          city: "",
-          country: "India"
-        },
-        mobileNo: "0919866386222",
-        gstIn: "RYTYUThj9898",
-        contactName: "Kushal",
-        distributorCode: "310701",
-        pinCode: "310701"
+      companyEmail: 'sri_inc@yopmail.com',
+    },
+    buyerDetails: {
+      buyerName: 'Venkat',
+      buyerAddress: {
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        country: 'India',
       },
-      orderDetails: {
-        orderNumber: "VSRINC-3544",
-        orderQty: 41,
-        orderDate: "13/11/2024",
-        orderStatus: "SubmittedByCustomer",
-        invoiceQty: 0,
-        totalSku: 6
-      },
-      mappedOrderLine: [
-        {
-          transaction: {
-            productTitle: "LUX",
-            productCode: "LUX123",
-            productPrice: "1050",
-            ledgerName : 'SGST'
-          }
+      mobileNo: '0919866386222',
+      gstIn: 'RYTYUThj9898',
+      contactName: 'Kushal',
+      distributorCode: '310701',
+      pinCode: '310701',
+    },
+    orderDetails: {
+      orderNumber: 'VSRINC-3544',
+      orderQty: 41,
+      orderDate: '13/11/2024',
+      orderStatus: 'SubmittedByCustomer',
+      invoiceQty: 0,
+      totalSku: 6,
+    },
+    mappedOrderLine: [
+      {
+        transaction: {
+          productTitle: 'LUX',
+          productCode: 'LUX123',
+          productPrice: '1050',
+          ledgerName: 'SGST',
         },
-        {
-          transaction: {
-            productTitle: "RIN",
-            productCode: "VIRG456",
-            productPrice: "1660",
-            ledgerName : 'Venkat'
-          }
-        }
-      ],
-      netOrderDetails: {
-        subTotal: 16398,
-        discount: "1110.00",
-        grossAmt: "15288.00",
-        cgst: 0,
-        sgst: 0,
-        netAmount: "15288.00",
-        amntInWords: "Fifteen Thousand Two Hundred Eighty-Eight Rupees Only",
-        tax: "0.00"
-      }
-    };
-  
-    return `
+      },
+      {
+        transaction: {
+          productTitle: 'RIN',
+          productCode: 'VIRG456',
+          productPrice: '1660',
+          ledgerName: 'Venkat',
+        },
+      },
+    ],
+    netOrderDetails: {
+      subTotal: 16398,
+      discount: '1110.00',
+      grossAmt: '15288.00',
+      cgst: 0,
+      sgst: 0,
+      netAmount: '15288.00',
+      amntInWords: 'Fifteen Thousand Two Hundred Eighty-Eight Rupees Only',
+      tax: '0.00',
+    },
+  };
+
+  return `
     <ENVELOPE>
         <HEADER>
             <TALLYREQUEST>Import Data</TALLYREQUEST>
@@ -380,73 +386,59 @@ export const getTallySalesOrderInsert = (productTitle: string) => {
         <BODY>
             <IMPORTDATA>
                 <REQUESTDESC>
-                    <REPORTNAME>All Masters</REPORTNAME>
+                    <REPORTNAME>Vouchers</REPORTNAME>
                 </REQUESTDESC>
                 <REQUESTDATA>
                     <TALLYMESSAGE xmlns:UDF="TallyUDF">
                         <VOUCHER VCHTYPE="Sales Order" ACTION="Create">
-                            <DATE>20250202</DATE>   
-                            <PARTYNAME>${response.buyerDetails.buyerName}</PARTYNAME>
+                            <DATE>20250102</DATE>   
+                            <PARTYNAME>${
+                              response.buyerDetails.buyerName
+                            }</PARTYNAME>
                             <VOUCHERTYPENAME>Sales Order</VOUCHERTYPENAME>
-                            <VOUCHERNUMBER>${response.orderDetails.orderNumber}</VOUCHERNUMBER>
-                            <REFERENCE>${response.orderDetails.orderNumber}</REFERENCE>
-                            <PARTYLEDGERNAME>${response.buyerDetails.buyerName}</PARTYLEDGERNAME>
-                            <BASICBASEPARTYNAME>${response.buyerDetails.buyerName}</BASICBASEPARTYNAME>
-                            <FBTPAYMENTTYPE>Default</FBTPAYMENTTYPE>
-                            <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>
-                            <BASICBUYERNAME>${response.buyerDetails.buyerName}</BASICBUYERNAME>
+                            <REFERENCE>${
+                              response.orderDetails.orderNumber
+                            }</REFERENCE>
+                            <PARTYLEDGERNAME>${
+                              response.buyerDetails.buyerName
+                            }</PARTYLEDGERNAME>
                             <LEDGERENTRIES.LIST>
-                            <LEDGERNAME>CASH</LEDGERNAME>
+                            <LEDGERNAME>${
+                              response.buyerDetails.buyerName
+                            }</LEDGERNAME>
                             <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
                             <LEDGERFROMITEM>No</LEDGERFROMITEM>
-                            <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
                             <ISPARTYLEDGER>Yes</ISPARTYLEDGER>
                             <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
                             <AMOUNT>-1000.00</AMOUNT>
                             </LEDGERENTRIES.LIST>
   
-                            ${response.mappedOrderLine.map(item => `
+                            ${response.mappedOrderLine
+                              .map(
+                                (item) => `
                             <ALLINVENTORYENTRIES.LIST>
                                 <STOCKITEMNAME>${item.transaction.productTitle}</STOCKITEMNAME>
                                 <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
                                 <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
-                                <ISAUTONEGATE>No</ISAUTONEGATE>
-                                <ISCUSTOMSCLEARANCE>No</ISCUSTOMSCLEARANCE>
-                                <ISTRACKCOMPONENT>No</ISTRACKCOMPONENT>
-                                <ISTRACKPRODUCTION>No</ISTRACKPRODUCTION>
-                                <ISPRIMARYITEM>No</ISPRIMARYITEM>
-                                <ISSCRAP>No</ISSCRAP>
                                 <RATE>${item.transaction.productPrice}.00/Nos</RATE>
                                 <AMOUNT>${item.transaction.productPrice}.00</AMOUNT>
                                 <ACTUALQTY>1 Nos</ACTUALQTY>
                                 <BILLEDQTY>1 Nos</BILLEDQTY>
                                 <BATCHALLOCATIONS.LIST>
-                                    <MFDON>20250130</MFDON>
                                     <GODOWNNAME>Main Location</GODOWNNAME>
-                                    <BATCHNAME>Primary Batch</BATCHNAME>
-                                    <DESTINATIONGODOWNNAME>Main Location</DESTINATIONGODOWNNAME>
-                                    <ORDERNO>-1</ORDERNO>
-                                    <DYNAMICCSTISCLEARED>No</DYNAMICCSTISCLEARED>
-                                    <AMOUNT>${item.transaction.productPrice}.00</AMOUNT>
-                                    <ACTUALQTY>1 Nos</ACTUALQTY>
-                                    <BILLEDQTY>1 Nos</BILLEDQTY>
                                     <ORDERDUEDATE>2 Days</ORDERDUEDATE>
                                 </BATCHALLOCATIONS.LIST>
                                 <ACCOUNTINGALLOCATIONS.LIST>
-                                    <LEDGERNAME>${item.transaction.ledgerName}</LEDGERNAME>
-                                    <GSTCLASS/>
-                                    <RATE>${item.transaction.productPrice}.00/Nos</RATE>
-                                    <ACTUALQTY>1 Nos</ACTUALQTY>
-                                    <BILLEDQTY>1 Nos</BILLEDQTY>
-                                    <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
-                                    <LEDGERFROMITEM>No</LEDGERFROMITEM>
-                                    <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
-                                    <ISPARTYLEDGER>No</ISPARTYLEDGER>
-                                    <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
-                                    <AMOUNT>${item.transaction.productPrice}.00</AMOUNT>
+                                <STOCKITEMNAME>${item.transaction.productTitle}</STOCKITEMNAME>
+                                <RATE>100.00/NOS</RATE>
+                                <AMOUNT>1000.00</AMOUNT>
+                                <ACTUALQTY> 20 NOS</ACTUALQTY>
+                                <BILLEDQTY> 10 NOS</BILLEDQTY>
                                 </ACCOUNTINGALLOCATIONS.LIST>
                             </ALLINVENTORYENTRIES.LIST>
-                            `).join('')}
+                            `
+                              )
+                              .join('')}
                         </VOUCHER>
                     </TALLYMESSAGE>
                 </REQUESTDATA>
@@ -454,5 +446,4 @@ export const getTallySalesOrderInsert = (productTitle: string) => {
         </BODY>
     </ENVELOPE>
     `;
-  };
-  
+};
