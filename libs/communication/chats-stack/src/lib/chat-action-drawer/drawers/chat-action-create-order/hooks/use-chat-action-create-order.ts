@@ -59,6 +59,9 @@ export const useChatActionCreateOrder = () => {
 
   const [tab, setTab] = useState(0);
   const [referenceTab, setReferenceTab] = useState<number>(0);
+  const [isReferenceDrawerOpen, setIsReferenceDrawerOpen] =
+    useState<boolean>(false);
+  const [referenceFiles, setReferenceFiles] = useState<string[]>([]);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
 
@@ -164,6 +167,7 @@ export const useChatActionCreateOrder = () => {
   }, [editOrderResponse]);
 
   const onCloseDrawer = () => {
+    setIsReferenceDrawerOpen(false);
     if (currentPage === CurrentPage.THREADS) {
       dispatch(closeChatActionDrawer());
     } else if (
@@ -187,6 +191,10 @@ export const useChatActionCreateOrder = () => {
 
   const closeMicrophonePopup = () => {
     setIsMicrophonePopupVisible(false);
+  };
+
+  const toggleClick = () => {
+    setIsReferenceDrawerOpen(!isReferenceDrawerOpen);
   };
 
   const onCheckout = () => {
@@ -443,6 +451,22 @@ export const useChatActionCreateOrder = () => {
     };
   }, [imageUploadOpen]);
 
+  useEffect(() => {
+    if (cartAPIResponse?.isSuccess) {
+      if (cartAPIResponse?.data?.files?.length > 0) {
+        let imgs: string[] = [];
+        cartAPIResponse?.data?.files?.forEach((i) => {
+          if (i?.presignedUrls) {
+            imgs = [...imgs, ...i?.presignedUrls];
+          }
+        });
+        setReferenceFiles(imgs);
+      }
+    }
+  }, [cartAPIResponse]);
+
+  console.log('referenceTab: ', referenceTab);
+
   return {
     isOpen,
     tabs,
@@ -451,6 +475,9 @@ export const useChatActionCreateOrder = () => {
     referenceTab,
     setReferenceTab,
     referenceTabs,
+    isReferenceDrawerOpen,
+    toggleClick,
+    referenceFiles,
     isMicrophonePopupVisible,
     closeMicrophonePopup,
     toggleMicrophonePopup,
