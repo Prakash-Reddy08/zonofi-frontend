@@ -95,7 +95,7 @@ export const useThreadsSpotlightSearch = () => {
 
   const { focusedIndex, setFocusedIndex, handleKeyDown } =
     useKeyboardNavigation(
-      searchThreadsAPIResponse.data?.customerThread?.length ||
+      searchThreadsAPIResponse.data?.customerThreads?.length ||
         0 + activeData.length
     );
   const { focusedBtnIndex, setFocusedBtnIndex, handleItemKeyDown } =
@@ -152,7 +152,7 @@ export const useThreadsSpotlightSearch = () => {
     closeSearch,
     handleKeyDown,
     handleInputChange,
-    customerThreadsSearchData: searchThreadsAPIResponse.data?.customerThread,
+    customerThreadsSearchData: searchThreadsAPIResponse.data?.customerThreads,
     activeData,
     focusedIndex,
     setFocusedIndex,

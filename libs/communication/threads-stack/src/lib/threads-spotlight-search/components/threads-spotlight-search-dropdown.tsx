@@ -3,9 +3,10 @@ import '../threads-spotlight-search-style.scss';
 import { ThreadsSpotlightSearchDropdownItem } from './threads-spotlight-search-dropdown-item';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { SearchThreadsResponse } from '@zonofi/seller-rtk-store';
+import { NoProductsFound } from './no-products-found';
 
 interface SpotlightSearchDropdownProps {
-  customerData: SearchThreadsResponse['customerThread'];
+  customerData: SearchThreadsResponse['customerThreads'];
   activeData: {
     organization: string;
     mobile: string;
@@ -22,6 +23,7 @@ interface SpotlightSearchDropdownProps {
   handleItemKeyDown: (event: React.KeyboardEvent) => void;
   focusedBtnIndex: number;
   setFocusedBtnIndex: (value: React.SetStateAction<number>) => void;
+  searchText: string;
 }
 
 export const ThreadsSpotlightSearchDropdown: React.FC<
@@ -37,9 +39,8 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
   handleItemKeyDown,
   focusedBtnIndex,
   setFocusedBtnIndex,
+  searchText,
 }) => {
-  const dataLen = customerData.length;
-
   return (
     <div
       className="threads-spotlight-search-dropdown"
@@ -74,28 +75,32 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
         </div>
       </div>
       <div className="threads-spotlight-search-dropdown-item-container">
-        {customerData.map((item, index) => (
-          <ThreadsSpotlightSearchDropdownItem
-            key={index}
-            index={index}
-            isFocusedItem={focusedIndex === index}
-            item={item}
-            handleMouseEnter={() => handleMouseEnter(index)}
-            handleMouseLeave={handleMouseLeave}
-            handleMouseHoverBtn={handleMouseHoverBtn}
-            handleItemKeyDown={handleItemKeyDown}
-            focusedBtnIndex={focusedBtnIndex}
-            setFocusedBtnIndex={setFocusedBtnIndex}
-          />
-        ))}
+        {customerData.length > 0 ? (
+          customerData.map((item, index) => (
+            <ThreadsSpotlightSearchDropdownItem
+              key={index}
+              index={index}
+              isFocusedItem={focusedIndex === index}
+              item={item}
+              handleMouseEnter={() => handleMouseEnter(index)}
+              handleMouseLeave={handleMouseLeave}
+              handleMouseHoverBtn={handleMouseHoverBtn}
+              handleItemKeyDown={handleItemKeyDown}
+              focusedBtnIndex={focusedBtnIndex}
+              setFocusedBtnIndex={setFocusedBtnIndex}
+            />
+          ))
+        ) : (
+          <NoProductsFound searchText={searchText} />
+        )}
       </div>
-      <div className="threads-spotlight-search-dropdown-header">
+      {/* <div className="threads-spotlight-search-dropdown-header">
         <span className="comms-font-size-regular primary-font-semibold">
           Active Orders
         </span>
       </div>
       <div className="threads-spotlight-search-dropdown-item-container">
-        {/* {activeData.map((item, index) => (
+        {activeData.map((item, index) => (
           <ThreadsSpotlightSearchDropdownItem
             key={dataLen + index}
             index={dataLen + index}
@@ -108,8 +113,8 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
             focusedBtnIndex={focusedBtnIndex}
             setFocusedBtnIndex={setFocusedBtnIndex}
           />
-        ))} */}
-      </div>
+        ))}
+      </div> */}
     </div>
   );
 };

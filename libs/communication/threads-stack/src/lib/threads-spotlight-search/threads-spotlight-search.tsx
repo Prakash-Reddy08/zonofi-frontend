@@ -75,6 +75,7 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
               handleItemKeyDown={handleItemKeyDown}
               focusedBtnIndex={focusedBtnIndex}
               setFocusedBtnIndex={setFocusedBtnIndex}
+              searchText={query}
             />
           )}
         </div>
