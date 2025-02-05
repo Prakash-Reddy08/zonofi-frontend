@@ -403,14 +403,17 @@ export const threadsFiltersInitialState = {
 };
 
 export interface AddMessageReactionRequest {
-  channel: string;
-  messageTimetoken: string;
-  type: string;
-  value: string;
-  messageId: string;
-  waConfigId: string;
+  body: {
+    channel: string;
+    messageTimetoken: string | number;
+    type: string;
+    value: string;
+    messageId: string;
+    waConfigId: string;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
 }
 
-export interface AddMessageReactionResponse {
-  
-}
+export interface AddMessageReactionResponse {}

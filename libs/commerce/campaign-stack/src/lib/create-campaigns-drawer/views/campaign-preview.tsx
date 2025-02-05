@@ -180,7 +180,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
           />
 
           <GetString
-            text={campaignData?.customersIds?.length?.toString() ?? ''}
+            text={campaignData?.totalCustomers?.toString() ?? ''}
             fontSize="12px"
             fontStyle="regular"
           />

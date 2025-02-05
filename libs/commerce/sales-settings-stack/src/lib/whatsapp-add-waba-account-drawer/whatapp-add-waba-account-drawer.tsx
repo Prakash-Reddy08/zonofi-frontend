@@ -10,7 +10,7 @@ import {
   ZoSelect,
 } from '@zonofi/zo-components';
 import './whatsapp-add-waba-account-drawer.scss';
-import { WabaConnectionStatus } from './components/waba-connection-status/waba-connection-status'; 
+import { WabaConnectionStatus } from './components/waba-connection-status/waba-connection-status';
 export interface WabaAccountDetails {
   projectId: string;
   mobileNumber: number;
@@ -117,21 +117,6 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
 
             <div className="add-waba-account-drawer-body-input">
               <ZoInputText
-                title="Mobile Number"
-                name="mobileNumber"
-                onBlur={() => {}}
-                required={true}
-                inputFieldProps={{
-                  name: 'mobileNumber',
-                  value: wabaAccountDetails?.mobileNumber || '',
-                  onChange: (e) => onChange('mobileNumber', e.target.value),
-                  type: 'number',
-                  maxLength: 10,
-                  minLength: 10,
-                }}
-                placeholder="mobile"
-              />
-              <ZoInputText
                 title="Email ID"
                 name="emailID"
                 onBlur={() => {}}
@@ -144,8 +129,6 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 }}
                 placeholder="companyname@email.com"
               />
-            </div>
-            <div className="add-waba-account-drawer-body-input" style={{width: '49%'}}>
               <ZoInputText
                 title="Password"
                 name="password"
@@ -167,6 +150,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 }
               />
             </div>
+
             {isLoading && (
               <div className="add-waba-account-drawer-body-loading-container-main">
                 <div className="add-waba-account-drawer-body-loading-container">

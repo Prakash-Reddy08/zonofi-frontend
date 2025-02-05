@@ -35,6 +35,8 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
               borderColor: '#32A7E8',
               display: 'flex',
               flexDirection: 'row',
+              marginLeft: 10,
+              marginRight: 10,
             }}
           >
             <Text

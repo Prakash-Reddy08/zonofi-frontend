@@ -14,6 +14,12 @@
   &-left {
     display: flex;
     gap: 8px;
+    &.show {
+      display: flex;
+    }
+    &.hide {
+      visibility: hidden;
+    }
   }
 
   &-container {
@@ -128,6 +134,10 @@
   &-add-discount {
     font-size: 13px;
     color: #32a7e8;
+    cursor: pointer;
+  }
+
+  &-discount-icon {
     cursor: pointer;
   }
 }

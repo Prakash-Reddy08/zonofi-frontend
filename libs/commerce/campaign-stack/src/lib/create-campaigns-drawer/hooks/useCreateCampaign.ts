@@ -71,6 +71,7 @@ const campaignInitialState: CampaignDataProps = {
   endDate: '',
   startTime: '',
   endTime: '',
+  totalCustomers: 0,
   productList: [],
   dateError: '',
 };

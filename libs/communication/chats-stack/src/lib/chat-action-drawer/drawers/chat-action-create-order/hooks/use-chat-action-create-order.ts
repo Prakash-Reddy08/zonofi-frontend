@@ -13,11 +13,20 @@ import {
   useParseFileMutation,
   usePublishToBotMutation,
   getUserInviteId,
+  DiscountType,
+  getCartModalState,
+  getSelectedCustomerDetails,
+  toggleCartModal,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
 import { useCart } from '@zonofi/seller-utilities';
-import { FileDetails, SelectedProduct, CheckoutScreenData } from './interface';
+import {
+  FileDetails,
+  SelectedProduct,
+  CheckoutScreenData,
+  CurrentPage,
+} from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -27,9 +36,11 @@ export const useChatActionCreateOrder = () => {
   // Close dropdown if clicked outside
   const userInviteId = useAppSelector(getUserInviteId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const cartModalState = useAppSelector(getCartModalState);
   const orderSummary = useAppSelector(getCartSummary);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [imageUploadOpen, setImageUploadOpen] = useState<boolean>(false);
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [fileDetails, setFileDetails] = useState<FileDetails>({
@@ -60,11 +71,10 @@ export const useChatActionCreateOrder = () => {
     onReplace,
     onChangeQuantity,
     editOrderResponse,
+    onApplyDiscount,
+    onDeleteUnmapped,
   } = useCart();
-
-  const isOpen = actionDrawer?.open;
-  const campaignId = actionDrawer?.entityId;
-
+  const campaignId = actionDrawer?.entityId || '';
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
   const [checkoutOrderAPI, checkoutOrderAPIResponse] =
     useCheckoutOrdersMutation();
@@ -73,6 +83,39 @@ export const useChatActionCreateOrder = () => {
   const [parseFileAPI, parseFileAPIResponse] = useParseFileMutation();
   const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
 
+  const currentPage: CurrentPage = useMemo(() => {
+    const pathName = window.location.pathname;
+    if (pathName.includes('customers/manual'))
+      return CurrentPage.SEARCH_AND_ADD_PRODUCT;
+    if (pathName.includes('/customers')) {
+      return CurrentPage.CUSTOMERS_PAGE;
+    }
+    return CurrentPage.THREADS;
+  }, []);
+  const customerId = useMemo(
+    () =>
+      currentPage === CurrentPage.THREADS
+        ? currentChannel?.customerId
+        : [
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
+        ? selectedCustomer?.id
+        : '',
+    [currentChannel, currentPage, selectedCustomer]
+  );
+  const isOpen = useMemo(
+    () =>
+      currentPage === CurrentPage.THREADS
+        ? actionDrawer?.open
+        : [
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
+        ? cartModalState || false
+        : false,
+    [actionDrawer, cartModalState, currentPage]
+  );
   const tabs = useMemo(() => {
     if (campaignId) {
       return [
@@ -112,8 +155,24 @@ export const useChatActionCreateOrder = () => {
     );
   }, [parseFileAPIResponse, publishToBotAPIResponse]);
 
+  const applyingDiscount = useMemo(() => {
+    return (
+      (editOrderResponse?.originalArgs?.body?.discountType &&
+        editOrderResponse?.isLoading) ||
+      false
+    );
+  }, [editOrderResponse]);
+
   const onCloseDrawer = () => {
-    dispatch(closeChatActionDrawer());
+    if (currentPage === CurrentPage.THREADS) {
+      dispatch(closeChatActionDrawer());
+    } else if (
+      [CurrentPage.SEARCH_AND_ADD_PRODUCT, CurrentPage.CUSTOMERS_PAGE].includes(
+        currentPage
+      )
+    ) {
+      dispatch(toggleCartModal());
+    }
     setCheckoutScreenData({
       showScreen: false,
       orderId: '',
@@ -134,7 +193,7 @@ export const useChatActionCreateOrder = () => {
     getCartAPI({
       workspaceId: selectedPrincipal?.sellerId,
       params: {
-        customerId: currentChannel?.customerId || '',
+        customerId: customerId || '',
         sellerWorkspaceId: selectedPrincipal?.sellerId,
       },
     })
@@ -145,7 +204,7 @@ export const useChatActionCreateOrder = () => {
         });
         if (poFileIds && poFileIds?.length !== 0) {
           checkoutOrderAPI({
-            customerId: currentChannel?.customerId || '',
+            customerId: customerId || '',
             sellerWorkspaceId: selectedPrincipal?.sellerId,
             poFileIds: poFileIds,
           }).then((checkoutRes) => {
@@ -156,7 +215,8 @@ export const useChatActionCreateOrder = () => {
                   checkoutRes?.data?.orders
                     ?.map((order) => order?.refOrderNumber || '')
                     .join(', ') || '',
-                channelName: currentChannel?.channelName || '',
+                channelName:
+                  currentChannel?.channelName || selectedCustomer?.name || '',
                 productsQuantity:
                   cartSummaryAPIResponse.data?.totalSKUCount.toString() || '',
               });
@@ -169,7 +229,7 @@ export const useChatActionCreateOrder = () => {
   const handleAddToCart = (selectedProduct: SelectedProduct) => {
     addToCartAPI({
       body: {
-        customerId: currentChannel?.customerId || '',
+        customerId: customerId || '',
         sellerWorkspaceId: workspaceId,
         source: 'whatsapp',
         lines: [
@@ -190,7 +250,7 @@ export const useChatActionCreateOrder = () => {
       productVariantId: selectedProduct?.productVariantId,
       orderId: selectedProduct?.orderId,
     };
-    onDelete(selectedLine, workspaceId, currentChannel?.customerId || '');
+    onDelete(selectedLine, workspaceId, customerId || '');
   };
 
   const handleChangeQuantity = (selectedProduct: SelectedProduct) => {
@@ -203,7 +263,7 @@ export const useChatActionCreateOrder = () => {
       selectedLine,
       selectedProduct?.newQty || 0,
       workspaceId,
-      currentChannel?.customerId || ''
+      customerId || ''
     );
   };
 
@@ -226,7 +286,7 @@ export const useChatActionCreateOrder = () => {
             intent: 'order',
             conversation: { id: uuidv4() },
             channelId: currentChannel?.id,
-            inviteId: currentChannel?.customerId,
+            inviteId: customerId,
             workspaceId: workspaceId,
             sellerInviteId: userInviteId,
             text: response,
@@ -249,7 +309,7 @@ export const useChatActionCreateOrder = () => {
               setImageUploadOpen(false);
               callCartAPI({
                 workspaceId,
-                customerId: currentChannel?.customerId || '',
+                customerId: customerId || '',
                 sellerWorkspaceId: workspaceId,
               });
             })
@@ -311,6 +371,45 @@ export const useChatActionCreateOrder = () => {
     };
   };
 
+  const onApplyLineLevelDiscount = (
+    discount: number,
+    discountType: DiscountType,
+    selectedProduct: any
+  ) => {
+    const selectedLine: any = {
+      quantity: selectedProduct?.quantity,
+      productVariantId: selectedProduct?.productVariantId,
+      orderId: selectedProduct?.orderId,
+    };
+    onApplyDiscount(
+      selectedLine,
+      workspaceId,
+      currentChannel?.customerId || '',
+      discount,
+      discountType,
+      false
+    );
+  };
+
+  const onApplyOrderLevelDiscount = (
+    discount: number,
+    discountType: DiscountType
+  ) => {
+    const selectedLine: any = {
+      quantity: productsInCart?.[0]?.quantity,
+      productVariantId: productsInCart?.[0]?.productVariantId,
+      orderId: productsInCart?.[0]?.orderId,
+    };
+    onApplyDiscount(
+      selectedLine,
+      workspaceId,
+      currentChannel?.customerId || '',
+      discount,
+      discountType,
+      true
+    );
+  };
+
   useEffect(() => {
     if (
       checkoutOrderAPIResponse?.isSuccess ||
@@ -319,7 +418,7 @@ export const useChatActionCreateOrder = () => {
     ) {
       callCartAPI({
         workspaceId,
-        customerId: currentChannel?.customerId || '',
+        customerId: customerId || '',
         sellerWorkspaceId: workspaceId,
       });
     }
@@ -381,5 +480,9 @@ export const useChatActionCreateOrder = () => {
     checkoutScreenData,
     onUploadSelectedFile,
     isUploadingFile,
+    onApplyOrderLevelDiscount,
+    onApplyLineLevelDiscount,
+    applyingDiscount,
+    onDeleteUnmapped,
   };
 };

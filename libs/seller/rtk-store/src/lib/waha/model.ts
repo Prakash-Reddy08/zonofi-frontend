@@ -54,6 +54,7 @@ export interface GetConnectedUsersApiResponse {
   isDefault: boolean;
   status: ConnectedUsersStatusEnum;
   displayName: string;
+  profilePic?: string;
   projectId: string | null;
 }
 
@@ -75,4 +76,43 @@ interface WaConfig {
   createdDate: string;
   updatedDate: string;
   isDefault: boolean;
+}
+
+export interface UpdateWahaQRCodeResponse {
+  qrCode: string;
+}
+export interface UpdateWahaQRCodeRequest {
+  id: string;
+  sellerWorkspaceId: string;
+}
+
+
+export interface DeleteUserEntryResponse {
+  
+}
+
+export interface DeleteUserEntryRequest {
+  id: string;
+  sellerWorkspaceId: string;
+}
+
+export interface makeWabaAsDefaultResponse {
+  
+}
+
+export interface makeWabaAsDefaultRequest {
+    sellerWorkspaceId: string;
+    waConfigId: string;
+    workspaceId: string;
+    provider: string;
+    isDefault: boolean;
+    active: boolean;
+}
+
+export interface DisconnectWahaResponse {
+  
+}
+export interface DisconnectWahaRequest {
+  id: string;
+  sellerWorkspaceId: string;
 }

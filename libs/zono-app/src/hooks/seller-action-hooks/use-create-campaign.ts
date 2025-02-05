@@ -17,13 +17,12 @@ import {
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsV2Query,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty, lowerCase } from 'lodash';
+import { lowerCase } from 'lodash';
 import { MediaFile } from '../../types';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { transformProductVariants } from './transform-products-variants';
-import { useNewCreateCampaignApi } from './use-create-new-campaign-api';
 
 const imagePickerConfig = {
   cropping: true,
@@ -54,8 +53,6 @@ export const useCreateCampaign = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const productIds = useAppSelector(getSelectedIds);
-  const sendNow = true;
-  const imagePreview = 'LIST';
   const { customerId, channelName } = channel || {};
 
   // API Hooks
@@ -64,7 +61,6 @@ export const useCreateCampaign = ({
   const [updateCampaign, updateCampaignResponse] = useUpdateCampaignMutation();
   const [publishCampaignAPI, publishCampaignAPIResponse] =
     usePublishCampaignMutation();
-  const { createCampaignViaTemplate, isLoading } = useNewCreateCampaignApi();
 
   // Local state management
   const [sendCampaignLoader, setSendCampaignLoader] = useState(false);
@@ -156,32 +152,6 @@ export const useCreateCampaign = ({
       dispatch(updateCampaignsProductData([]));
     };
   }, []);
-
-  const onCreateNewCampaign = async () => {
-    // const selectedCampaignType = campaignTypeData.find(
-    //   (item) => item.selected
-    // )?.value;
-    // createCampaignViaTemplate(
-    //   {
-    //     mediafile: mediafile,
-    //     inputs: inputs,
-    //     campaignType: String(selectedCampaignType),
-    //     productIds: productIds,
-    //     customerIds: [String(customerId)],
-    //     sendNow: sendNow,
-    //     imagePreview: imagePreview,
-    //   },
-    //   (response) => {
-    //     if (!isEmpty(response)) {
-    //       // @ts-ignore
-    //       navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-    //     }
-    //   },
-    //   (error) => {
-    //     showErrorToast();
-    //   }
-    // );
-  };
 
   const onUpdateCampaign = () => {
     const selectedCampaignType = campaignTypeData.find(
@@ -298,14 +268,12 @@ export const useCreateCampaign = ({
     return (
       sendCampaignLoader ||
       publishCampaignAPIResponse.isLoading ||
-      getCampaignDetailsResponse.isLoading ||
-      isLoading
+      getCampaignDetailsResponse.isLoading
     );
   }, [
     sendCampaignLoader,
     publishCampaignAPIResponse.isLoading,
     getCampaignDetailsResponse.isLoading,
-    isLoading,
   ]);
 
   return {
@@ -321,7 +289,6 @@ export const useCreateCampaign = ({
     onUploadImagePress,
     editCampaignLoader,
     onCampaignTypePress,
-    onCreateNewCampaign,
     showLockedCustomerMsg,
     updateCampaignResponse,
     allSendCampaignApiLoading,
