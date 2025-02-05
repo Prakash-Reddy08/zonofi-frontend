@@ -118,6 +118,21 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
       });
     }
   }, [searchKey]);
+  const hashCode = (str: string) => {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = (hash << 5) - hash + char;
+      hash |= 0;
+    }
+    return hash;
+  };
+
+  useEffect(() => {
+    if (formData.allCfa) {
+      setSelectedDivisions(formData?.allCfa);
+    }
+  }, []);
 
   useEffect(() => {
     if (cfaSearchAPIResponse.isSuccess) {
@@ -132,8 +147,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
         );
         const cfaRes = cfaSearchAPIResponse?.data?.cfas.map(
           (eachCfaRes, index) => {
+            const eachCfaResId = eachCfaRes?.id ? hashCode(eachCfaRes.id) : 0;
             return {
-              id: index,
+              id: eachCfaResId,
               name: eachCfaRes?.supplierName,
               mobile: eachCfaRes?.phone,
               backgroundColor: '#F9D5FE',
@@ -375,7 +391,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
       ...formData,
       allCfa: filteredSelectedDivisions,
     });
-    
   }, [selectedDivisions]);
 
   const handleSelectAllClick = (
@@ -763,9 +778,11 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                         Select All
                       </div>
                       {supplier.divisions.map((division, index) => {
-                        const isSelected =
-                          selectedDivisions[supplier.id]?.includes(division) ||
-                          false;
+                        const isSelected = (
+                          selectedDivisions[supplier?.id] || []
+                        ).some((div) => division?.code?.includes(div.code));
+
+                        // Output: true (if any division in the list is selected for the supplier)
 
                         return (
                           <div

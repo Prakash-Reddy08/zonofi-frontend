@@ -33,7 +33,7 @@ interface CustomerAddDrawerV2Props {
   selectedId: number;
   setIsOpenDeatilsDrawer: (val: boolean) => void;
   editOpenedFromList: boolean;
-  setFormEdited?: any
+  setFormEdited?: any;
 }
 
 // Add interface for complete form data
@@ -54,8 +54,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     useAddCustomersMutation();
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
-  
 
+  
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -106,8 +106,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     allCfa: [],
   });
 
-  
-
   React.useEffect(() => {
     if (!isOpenDrawer?.open) {
       setFormData({
@@ -151,6 +149,32 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [isOpenDrawer]);
 
+  const transformData = (cfaList) => {
+    const hashCode = (str: string) => {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i);
+        hash = (hash << 5) - hash + char;
+        hash |= 0;
+      }
+      return hash;
+    };
+
+    const result = {};
+
+    cfaList.forEach((cfa) => {
+      const key = hashCode(cfa.id); // Convert UUID to a numeric key
+      const divisions = cfa.divisions.map((division) => ({
+        name: division.name,
+        code: division.code,
+      }));
+
+      result[key] = divisions;
+    });
+
+    return result;
+  };
+
   const validateFormData = () => {
     if (!formData.name.trim()) {
       setErrorModal({
@@ -191,6 +215,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     });
     return true;
   };
+ 
 
   const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
     if (validateFormData()) {
@@ -436,8 +461,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   };
 
-  const [getCustomerDetails, customerDetailsRes] =
-    useLazySearchCustomerQuery();
+  const [getCustomerDetails, customerDetailsRes] = useLazySearchCustomerQuery();
   const customerId = selectedPrincipal?.inviteId;
 
   React.useEffect(() => {
@@ -450,15 +474,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       });
     }
   }, [selectedId, workspaceId, customerId, getCustomers]);
- 
 
-  const customerDetails = customerDetailsRes?.data?.customers?.[0]?.customerVariants?.[0] ?? null;
+  const customerDetails =
+    customerDetailsRes?.data?.customers?.[0]?.customerVariants?.[0] ?? null;
 
   // Add useEffect to set form data when customerDetails is available
   React.useEffect(() => {
-    
     if (customerDetails && isOpenDrawer?.type === 'edit') {
-     
       setFormData({
         // Basic details
         name: customerDetails.name || '',
@@ -521,8 +543,69 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [customerDetailsRes]);
 
-  React.useEffect(() => {
-  }, [formData]);
+  useEffect(() => {
+    if (customerDetailsResponse && isOpenDrawer.type === 'edit') {
+      const details: CustomerSearchResponse = customerDetailsResponse;
+
+      const divisions: { label: string; value: string }[] = [];
+      customerDetailsResponse?.cfa?.forEach((cfa) => {
+        cfa?.divisions?.forEach((div) => {
+          if (
+            !divisions?.find((existingDiv) => existingDiv?.value === div?.code)
+          ) {
+            divisions?.push({
+              label: div?.name,
+              value: div?.code,
+            });
+          }
+        });
+      });
+
+      // setStateOptions([
+      //   {
+      //     value: details?.stateDetails?.stateCode ?? '',
+      //     label: details?.stateDetails?.name ?? '',
+      //   },
+      // ]);
+      // setShippingStateOptions([
+      //   {
+      //     value: details?.shippingAddress?.state ?? '',
+      //     label: details?.shippingAddress?.state ?? '',
+      //   },
+      // ]);
+      setFormData({
+        ...formData,
+        name: details?.name || '',
+        code: details?.distributorCode || '',
+        mobile: details?.invite?.phone?.substring(3) || '',
+        mobile2: details?.invite?.phone2?.substring(3) || '',
+        email: details?.email || '',
+        pin: details?.postalCode || '',
+        city: details?.cityName || '',
+        gst: details?.gstin || '',
+        cst: details?.CSTNumber || '',
+        firmName: details?.companyName || '',
+        address1: details?.physicalAddress?.address1 || '',
+        address2: details?.physicalAddress?.address2 || '',
+        country: 'IN',
+        shippingAddress1: details?.shippingAddress?.shippingAddress1 || '',
+        shippingAddress2: details?.shippingAddress?.shippingAddress2 || '',
+        shippingPin: details?.shippingAddress?.pincode || '',
+        shippingCity: details?.shippingAddress?.city || '',
+        shippingCountry: 'IN',
+        creditLimit: details?.grossCreditLimit?.toString() || '',
+        creditLimitPeriod: details?.creditLimitPeriod?.toString() || '',
+        allCfa: transformData(details?.cfa) || [],
+
+        // Ensure missing required fields are provided
+        segments: details?.segments || [],
+        routes: details?.routes || [],
+        teamMember: details?.teamMember || null,
+      });
+    }
+  }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
+
+  React.useEffect(() => {}, [formData]);
 
   //   useEffect(()=>{
   //     if(getCustomerDetailsResponse?.isSuccess){

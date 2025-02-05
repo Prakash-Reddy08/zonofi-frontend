@@ -1233,7 +1233,7 @@ const Customers: React.FC = () => {
     );
   };
   useEffect(() => {
-    console.log('useEffect running');
+   
     let ctrl = new AbortController();
     const fetchData = async () => {
       try {
@@ -1622,7 +1622,7 @@ const Customers: React.FC = () => {
           setOpenSelectionModal(false);
         }}
       />
-      {isOpenDrawer?.type === 'edit' ? (
+      {/* {isOpenDrawer?.type === 'edit' ? (
         <CustomerAddDrawer
           isOpenDrawer={isOpenDrawer}
           formEdited={formEdited}
@@ -1648,7 +1648,22 @@ const Customers: React.FC = () => {
           }}
           editOpenedFromList={false}
         />
-      )}
+      )} */}
+      <CustomerAddDrawerV2
+        getCustomers={buildData}
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        setFormEdited={setFormEdited}
+        customerDetailsResponse={getCustomerDetailsResponse?.data}
+        getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
+        customerDetailsDivisionSummary={undefined}
+        selectedId={0}
+        setIsOpenDeatilsDrawer={function (val: boolean): void {
+          throw new Error('Function not implemented.');
+        }}
+        editOpenedFromList={false}
+      />
+
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[
