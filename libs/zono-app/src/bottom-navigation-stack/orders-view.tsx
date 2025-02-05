@@ -10,6 +10,7 @@ import {
   dispatch,
   getMobileAppliedFilterByScreen,
   getMobileSearchByScreen,
+  getNotifyOrderStatus,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   ListFilterKeys,
@@ -79,7 +80,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
   );
-
+  const notifyOrderStatus = useAppSelector(getNotifyOrderStatus);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const sortField = appliedFilters?.sortFilter;
@@ -226,7 +227,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           })
         );
       });
-  }, []);
+  }, [notifyOrderStatus]);
 
   React.useEffect(() => {
     if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2)
