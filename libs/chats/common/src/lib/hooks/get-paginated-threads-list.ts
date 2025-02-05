@@ -2,9 +2,11 @@ import {
   ChannelDetails,
   dispatch,
   getUserId,
+  getWorkspace,
   store,
   updateUnreadMessageCount,
   upsertChannel,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useMemo, useRef } from 'react';
 import { ChannelCustomType, ChannelMetaData } from '../types';
@@ -34,6 +36,11 @@ type HasNextPage = Record<ChannelCustomType, boolean>;
 export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   const pubnub = usePubNub();
   const uuid = getUserId(store.getState());
+  const workspace = useAppSelector(getWorkspace);
+  const sIds: string[] = useMemo(() => {
+    const principals = workspace.principal?.map(({ id }) => id) || [];
+    return [workspace.id, ...principals];
+  }, [workspace.id, workspace.principal]);
 
   const nextPageTokenRef = useRef<NextPageToken>({
     customerthread: undefined,
@@ -57,12 +64,13 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   const filter = useMemo(() => {
     const constantFilter = `channel.custom.title != "" || channel.custom.title == "zo.ai"`;
     const exceptInbound = `channel.id != "${uuid}_inbound_v1"`;
+    const sIdFilter = sIds.map((x) => `custom.sid == "${x}"`).join('||');
     const filterType =
       type === 'all'
         ? `channel.custom.type LIKE "*thread"`
         : `channel.custom.type == "${type}"`;
-    return `(${filterType}) && ${constantFilter} && (${exceptInbound})`;
-  }, [type, uuid]);
+    return `(${sIdFilter}) && (${filterType}) && ${constantFilter} && (${exceptInbound})`;
+  }, [sIds, type, uuid]);
 
   const processChannelData = useCallback(
     (channel: any, sellerId: string, lastTimetoken: string) => {
