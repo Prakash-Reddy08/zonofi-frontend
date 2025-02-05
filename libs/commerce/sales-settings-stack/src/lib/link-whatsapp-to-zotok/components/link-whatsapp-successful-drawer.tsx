@@ -10,7 +10,7 @@ interface LinkWhatsappSuccessfulContentProps {
   phoneNumber?: string;
   name?: string;
   profilePic?: string;
-  setConnectStatus: React.Dispatch<React.SetStateAction<ConnectStatus>>;
+  setConnectStatus: () => void;
 }
 
 export const LinkWhatsappSuccessfulContent: React.FC<
@@ -79,7 +79,7 @@ export const LinkWhatsappSuccessfulContent: React.FC<
           size="medium"
           label={'Refresh QR and Try Again'}
           onClick={() => {
-            setConnectStatus({ success: false, response: null });
+            setConnectStatus();
           }}
           className="link-whatsapp-status-button font-primary-semibold"
         />

@@ -152,13 +152,18 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
 
   const wabakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
     return [
-      {
-        text: 'Make As Default',
-        icon: SHARED_SVGS.RightBlack,
-        onClick: (id) => {
-          makeWabaAsDefaultApi(id, true);
-        },
-      },
+      ...(status === ConnectedUsersStatusEnum.active ||
+      status === ConnectedUsersStatusEnum.WORKING
+        ? [
+            {
+              text: 'Make As Default',
+              icon: SHARED_SVGS.RightBlack,
+              onClick: (id) => {
+                makeWabaAsDefaultApi(id, true);
+              },
+            },
+          ]
+        : []),
       {
         text:
           status === ConnectedUsersStatusEnum.active ||
@@ -193,10 +198,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             ? 'Disconnect'
             : 'Connect',
         icon:
-        status === ConnectedUsersStatusEnum.active ||
-        status === ConnectedUsersStatusEnum.WORKING
-          ? SHARED_SVGS.Minus
-          : SHARED_SVGS.AcceptTick,
+          status === ConnectedUsersStatusEnum.active ||
+          status === ConnectedUsersStatusEnum.WORKING
+            ? SHARED_SVGS.Minus
+            : SHARED_SVGS.AcceptTick,
         onClick: (id, payload) => {
           if (
             status === ConnectedUsersStatusEnum.active ||
