@@ -42,18 +42,16 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
     return [workspace.id, ...principals];
   }, [workspace.id, workspace.principal]);
 
-  const nextPageTokenRef = useRef<NextPageToken>({
-    customerthread: undefined,
-    issuethread: undefined,
-    groupthread: undefined,
-    all: undefined,
-  });
-  const hasNextPageRef = useRef<HasNextPage>({
-    customerthread: true,
-    issuethread: true,
-    groupthread: true,
-    all: true,
-  });
+  const nextPageTokenRef = useRef<NextPageToken>(
+    Object.fromEntries(
+      Object.values(ChannelCustomType).map((x) => [x, undefined])
+    ) as NextPageToken
+  );
+  const hasNextPageRef = useRef<HasNextPage>(
+    Object.fromEntries(
+      Object.values(ChannelCustomType).map((x) => [x, true])
+    ) as HasNextPage
+  );
   const channelDataRef = useRef<ChannelDataEntry>({});
   const unreadCountInputDataRef = useRef<ChannelUnreadCountEntry>({
     channels: [],
@@ -62,14 +60,16 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   });
 
   const filter = useMemo(() => {
-    const constantFilter = `channel.custom.title != "" || channel.custom.title == "zo.ai"`;
+    const constantFilter = `channel.custom.title != ""`;
     const exceptInbound = `channel.id != "${uuid}_inbound_v1"`;
     const sIdFilter = sIds.map((x) => `custom.sid == "${x}"`).join('||');
     const filterType =
-      type === 'all'
+      type === ChannelCustomType.All
         ? `channel.custom.type LIKE "*thread"`
+        : type === ChannelCustomType.Zoai
+        ? `channel.custom.title == "zo.ai"`
         : `channel.custom.type == "${type}"`;
-    return `(${sIdFilter}) && (${filterType}) && ${constantFilter} && (${exceptInbound})`;
+    return `(${filterType}) && ${constantFilter} && (${exceptInbound})`;
   }, [sIds, type, uuid]);
 
   const processChannelData = useCallback(
