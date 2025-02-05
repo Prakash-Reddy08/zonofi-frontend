@@ -1,27 +1,136 @@
-import { View } from 'react-native';
-import { Container } from './container';
 import {
+  getWorkspaceId,
+  useAppSelector,
+  useGetAllInvoiceMutation,
+  useListOrdersMutation,
+} from '@zonofi/seller-rtk-store';
+import {
+  AnimatedPicker,
   colors,
   globalStyles,
-  SelectInput,
+  InvoiceNumbers,
+  OrderNumbers,
   Switch,
   Text,
+  UploadDispatchFrom,
 } from '@zonofi/zono-app';
+import moment from 'moment';
 import React from 'react';
-
-export const DispatchReferenceEditSection = () => {
+import { View } from 'react-native';
+import { Container } from './container';
+interface Action {
+  title?: string;
+  labelType: string;
+  valueType: string;
+  list: (OrderNumbers | InvoiceNumbers)[];
+  key: keyof UploadDispatchFrom;
+}
+interface Props {
+  uploadForm: UploadDispatchFrom;
+  onUpdateForm: (params: Partial<UploadDispatchFrom>) => void;
+}
+export const DispatchReferenceEditSection: React.FC<Props> = ({
+  uploadForm,
+  onUpdateForm,
+}) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [isVisible, setIsVisible] = React.useState(false);
-  const actions = [
+
+  const [fetchInvoicesList, invoiceListRes] = useGetAllInvoiceMutation();
+  const [fetchOrdersList, ordersListRes] = useListOrdersMutation();
+  const [invoicelist, setInvoiceList] = React.useState<InvoiceNumbers[]>([]);
+  const [orderList, setOrderList] = React.useState<OrderNumbers[]>([]);
+  const actions: Action[] = [
     {
       title: 'Please select the order number & invoice number for the dispatch',
-      icon: '',
-      label: 'Select Order',
+      labelType: 'refOrderNumber',
+      valueType: 'orderId',
+      list: orderList,
+      key: 'orderIds',
     },
     {
-      icon: '',
-      label: 'Select Invoice',
+      labelType: 'docNumber',
+      valueType: 'id',
+      list: invoicelist,
+      key: 'invoiceIds',
     },
   ];
+
+  React.useEffect(() => {
+    fetchInvoicesList({ workspaceId });
+    fetchOrdersList({
+      params: { workspaceId },
+      body: {
+        workspaceId,
+        customerId: '',
+        pageNo: 1,
+        pageSize: 20,
+        skip: 1,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'DESC',
+        startDate: moment(new Date()).format(),
+        endDate: moment(new Date()).subtract(1, 'M').format(),
+        filterModel: {
+          headDivisionIds: [],
+          divisionIds: [],
+          cfaIds: [],
+          status: ['Approved', 'Billed'],
+          customerIds: ['fc6da057-ace3-44b0-82ef-c7097649feac'],
+        },
+      },
+    });
+  }, [workspaceId]);
+
+  React.useEffect(() => {
+    if (ordersListRes.isSuccess) {
+      setOrderList([
+        {
+          refOrderNumber: 'Select Order',
+          orderId: 0,
+          orderValue: '',
+          orderDate: '',
+        },
+
+        ...(ordersListRes.data?.order?.map((item) => {
+          return {
+            refOrderNumber: item?.orderMetaData?.refOrderNumber || '',
+            orderId: item?.id,
+            orderDate: item?.documentDate,
+            orderValue: item?.totalWithTax,
+          };
+        }) || []),
+      ]);
+    }
+  }, [ordersListRes]);
+
+  React.useEffect(() => {
+    if (invoiceListRes.isSuccess) {
+      setInvoiceList([
+        {
+          docNumber: 'Select Invoice',
+          amount: -1,
+          invoiceDate: '',
+          id: '',
+        },
+        ...(invoiceListRes.data.invoices.map((item) => ({
+          docNumber: item.docNumber,
+          amount: item.invoiceAmount,
+          invoiceDate: moment(item.invoiceDate).format('DD/MM/YYYY'),
+          id: item.id,
+        })) || []),
+      ]);
+    }
+  }, [invoiceListRes]);
+
+  const onSelect = React.useCallback(
+    (key: keyof UploadDispatchFrom, id: string) => {
+      if (!id) return;
+      onUpdateForm({
+        [key]: [id],
+      });
+    },
+    [onUpdateForm]
+  );
   return (
     <Container>
       <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
@@ -66,11 +175,16 @@ export const DispatchReferenceEditSection = () => {
                 {input.title}
               </Text>
             )}
-            <SelectInput
-              isEmpty={true}
-              placeholderText={input.label}
-              onPress={() => {}}
-              borderRadius={8}
+            <AnimatedPicker
+              dataList={input.list}
+              mode={'dropdown'}
+              label=""
+              labelType={input.labelType}
+              valueType={input.valueType}
+              selectedValue={(uploadForm[input.key] as Array<string>)?.[0]}
+              onValueChange={(id: string) => {
+                onSelect(input.key, id);
+              }}
             />
           </View>
         ))}

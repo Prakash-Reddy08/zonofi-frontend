@@ -12,6 +12,7 @@ interface CheckboxProps {
   selectedColor?: ColorValue;
   unselectedBorderColor?: ColorValue;
   unselectedborderWidth?: number;
+  unselectedBoxSize?: number;
 }
 
 export const Checkbox: React.FC<CheckboxProps> = ({
@@ -23,6 +24,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   selectedColor = colors['lightTheme'].brandiesBlue,
   unselectedBorderColor = colors['lightTheme'].midGrey,
   unselectedborderWidth = 2,
+  unselectedBoxSize = 20,
 }) => {
   return (
     <TouchableOpacity
@@ -48,8 +50,8 @@ export const Checkbox: React.FC<CheckboxProps> = ({
                 : globalStyles.borderRd4,
               {
                 backgroundColor: 'transparent',
-                width: 20,
-                height: 20,
+                width: unselectedBoxSize,
+                height: unselectedBoxSize,
                 borderColor: unselectedBorderColor,
                 borderWidth: unselectedborderWidth,
               },

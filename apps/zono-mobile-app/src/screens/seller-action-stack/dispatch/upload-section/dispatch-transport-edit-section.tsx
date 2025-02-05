@@ -1,35 +1,55 @@
-import { colors, globalStyles, SVGS, Switch, Text } from '@zonofi/zono-app';
+import {
+  colors,
+  globalStyles,
+  SVGS,
+  Switch,
+  Text,
+  UploadDispatchFrom,
+} from '@zonofi/zono-app';
 import React from 'react';
 import { View } from 'react-native';
 import { Container } from './container';
 import { TextInputWithIcon } from './text-input-with-icon';
 
-export const DispatchTransportEditSection = () => {
+interface Props {
+  uploadForm: UploadDispatchFrom;
+  onUpdateForm: (params: Partial<UploadDispatchFrom>) => void;
+}
+
+export const DispatchTransportEditSection: React.FC<Props> = ({
+  uploadForm,
+  onUpdateForm,
+}) => {
   const [isVisible, setIsVisible] = React.useState<boolean>(false);
-  const sections = [
+  const sections: {
+    title: string;
+    icon: React.ReactNode;
+    placeholder: string;
+    key: keyof UploadDispatchFrom;
+  }[] = [
     {
       title: 'Enter the delivery destination of the customer',
       icon: <SVGS.TruckIcon />,
       placeholder: 'Enter Transporter Name',
-      value: '',
+      key: 'transporterName',
     },
     {
       title: 'What is the Vehicle Number?',
       icon: <SVGS.VehicleNo />,
       placeholder: 'Enter Vehicle Number',
-      value: '',
+      key: 'vehicleNumber',
     },
     {
       title: 'Provide the driver name & phone number if you know',
       icon: <SVGS.DriverIcon />,
       placeholder: 'Enter Driver Name',
-      value: '',
+      key: 'driverName',
     },
     {
       title: '',
       icon: <SVGS.TruckIcon />,
       placeholder: 'Enter Driver Ph.No',
-      value: '',
+      key: 'driverPhone',
     },
   ];
 
@@ -78,9 +98,14 @@ export const DispatchTransportEditSection = () => {
                 </Text>
               )}
               <TextInputWithIcon
-                value={item.value}
+                value={uploadForm[item.key] as string}
                 icon={item.icon}
                 placeholder={item.placeholder}
+                onChangeText={(text) => {
+                  onUpdateForm({
+                    [item.key]: text,
+                  });
+                }}
               />
             </View>
           ))}

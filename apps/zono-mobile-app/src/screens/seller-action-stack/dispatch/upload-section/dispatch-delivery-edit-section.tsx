@@ -1,10 +1,23 @@
 import React from 'react';
 import { Container } from './container';
-import { colors, globalStyles, Switch, Text } from '@zonofi/zono-app';
+import {
+  colors,
+  globalStyles,
+  Switch,
+  Text,
+  UploadDispatchFrom,
+} from '@zonofi/zono-app';
 import { View } from 'react-native';
 import { TextInputWithIcon } from './text-input-with-icon';
 
-export const DispatchDeliveryEditSection = () => {
+interface Props {
+  uploadForm: UploadDispatchFrom;
+  onUpdateForm: (params: Partial<UploadDispatchFrom>) => void;
+}
+export const DispatchDeliveryEditSection: React.FC<Props> = ({
+  uploadForm,
+  onUpdateForm,
+}) => {
   const [isVisible, setIsVisible] = React.useState<boolean>(false);
   return (
     <Container style={[globalStyles.gap16]}>
@@ -38,6 +51,12 @@ export const DispatchDeliveryEditSection = () => {
         <TextInputWithIcon
           title="Enter terms of delivery for the customer"
           placeholder="Enter here..."
+          value={uploadForm['termsOfDelivery']}
+          onChangeText={(text) => {
+            onUpdateForm({
+              termsOfDelivery: text,
+            });
+          }}
           multiline
         />
       )}

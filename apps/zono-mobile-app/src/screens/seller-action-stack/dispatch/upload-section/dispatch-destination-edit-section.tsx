@@ -5,6 +5,7 @@ import {
   SVGS,
   Switch,
   Text,
+  UploadDispatchFrom,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { View } from 'react-native';
@@ -12,52 +13,59 @@ import { Checkbox } from '../../add-product/check-box';
 import { Container } from './container';
 import { TextInputWithIcon } from './text-input-with-icon';
 interface Action {
-  key: string;
+  key: keyof UploadDispatchFrom;
   label?: string;
   placeHolder?: string;
   type: InputType;
   icon?: React.ReactNode;
-  value: string | boolean;
-  onChangeText?: (text: string) => void;
   onPress?: () => void;
 }
-export const DispatchDestinationEditSection = () => {
-  const [isSelected, setIsSelected] = React.useState<boolean>(false);
+
+// dispatchDocNumber: string;
+// numOfBoxes: string;
+// totalWeightINKg: string;
+// transporterName: string;
+// vehicleNumber: string;
+// driverName: string;
+// type: string;
+// driverPhone: string;
+// destinationCity: string;
+// destinationZipCode: string;
+// destinationAddress: string;
+// termsOfDelivery: string;
+interface Props {
+  uploadForm: UploadDispatchFrom;
+  onUpdateForm: (params: Partial<UploadDispatchFrom>) => void;
+}
+export const DispatchDestinationEditSection: React.FC<Props> = ({
+  uploadForm,
+  onUpdateForm,
+}) => {
   const [isVisible, setIsVisible] = React.useState<boolean>(false);
   const actions: Action[] = [
     {
-      key: 'city',
+      key: 'destinationCity',
       label: 'Enter the delivery destination of the customer',
       placeHolder: 'Enter City Name',
       type: InputType.TEXT,
       icon: <SVGS.CityLocation />,
-      value: '',
-      onChangeText: (text: string) => {},
     },
     {
-      key: 'pincode',
+      key: 'destinationZipCode',
       placeHolder: 'Enter Pincode',
       type: InputType.TEXT,
       icon: <SVGS.Pincode />,
-      value: '',
-      onChangeText: (text: string) => {},
     },
     {
-      key: 'address',
+      key: 'destinationAddress',
       placeHolder: 'Enter Provide Address',
       type: InputType.TEXT,
       icon: <SVGS.LocationBlack />,
-      value: '',
-      onChangeText: (text: string) => {},
     },
     {
       type: InputType.CHECKBOX,
       key: 'updateCustomerMaster',
       label: 'Update the customer master',
-      value: isSelected,
-      onPress: () => {
-        setIsSelected((prev) => !prev);
-      },
     },
   ];
   return (
@@ -94,14 +102,18 @@ export const DispatchDestinationEditSection = () => {
             <View key={key} style={[globalStyles.flexRow, globalStyles.gap4]}>
               <Checkbox
                 key={input.key}
-                isSelected={false}
+                isSelected={uploadForm['updateCustomerMaster']}
                 selectedColor={colors['lightTheme'].black}
-                // isDisable={true}
                 id={'1'}
                 type={'box'}
-                onPress={() => {}}
+                onPress={() =>
+                  onUpdateForm({
+                    updateCustomerMaster: !uploadForm['updateCustomerMaster'],
+                  })
+                }
                 unselectedBorderColor={colors['lightTheme'].dimGray}
                 unselectedborderWidth={1}
+                unselectedBoxSize={16}
               />
               <Text
                 style={[
@@ -130,9 +142,13 @@ export const DispatchDestinationEditSection = () => {
               )}
               <TextInputWithIcon
                 key={input.key}
-                value={input.value as string}
+                value={uploadForm[input.key] as string}
                 placeholder={input.placeHolder!}
-                onChangeText={input.onChangeText!}
+                onChangeText={(text) => {
+                  onUpdateForm({
+                    [input.key]: text,
+                  });
+                }}
                 icon={input.icon}
               />
             </View>

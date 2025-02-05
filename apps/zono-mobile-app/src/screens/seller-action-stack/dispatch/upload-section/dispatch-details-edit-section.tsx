@@ -1,9 +1,11 @@
 import {
   colors,
   globalStyles,
+  InputKeyboardType,
   Strings,
   SVGS,
-  Text
+  Text,
+  UploadDispatchFrom,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import React from 'react';
@@ -13,12 +15,14 @@ import { SelectInput } from './select-input';
 import { TextInputWithIcon } from './text-input-with-icon';
 
 interface Props {
-  dispatchDate: Date | undefined;
   onOpenDatePicker: () => void;
+  uploadForm: UploadDispatchFrom;
+  onUpdateForm: (params: Partial<UploadDispatchFrom>) => void;
 }
 export const DispatchDetailsEditSection: React.FC<Props> = ({
   onOpenDatePicker,
-  dispatchDate,
+  uploadForm,
+  onUpdateForm,
 }) => {
   return (
     <View style={[globalStyles.gap12]}>
@@ -27,13 +31,19 @@ export const DispatchDetailsEditSection: React.FC<Props> = ({
         <TextInputWithIcon
           label="AWB / LR / Docket Number*"
           placeholder="Enter AWB / LR / Docket Number"
+          value={uploadForm['dispatchDocNumber']}
+          onChangeText={(text) => {
+            onUpdateForm({ dispatchDocNumber: text });
+          }}
         />
         <SelectInput
           placeholder="Select Date"
           label="Select the Dispatch Date*"
           value={
-            dispatchDate
-              ? moment(dispatchDate.toString()).format('DD/MM/YYYY')
+            uploadForm['dispatchDate']
+              ? moment(uploadForm['dispatchDate'].toString()).format(
+                  'DD/MM/YYYY'
+                )
               : ''
           }
           onPress={onOpenDatePicker}
@@ -43,12 +53,25 @@ export const DispatchDetailsEditSection: React.FC<Props> = ({
         <View
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.gap8]}
         >
-          <TextInputWithIcon placeholder={'Total Box'} icon={<SVGS.Box />} />
+          <TextInputWithIcon
+            placeholder={'Total Box'}
+            value={uploadForm['numOfBoxes']}
+            icon={<SVGS.Box />}
+            onChangeText={(text) => {
+              onUpdateForm({ numOfBoxes: text, totalWeightINKg: '' });
+            }}
+            keyboardType={InputKeyboardType.NUMBER}
+          />
           <Text style={styles.or}>OR</Text>
           <TextInputWithIcon
             placeholder={'Total Weight'}
+            value={uploadForm['totalWeightINKg']}
             icon={<SVGS.WeightInKg />}
             style={[globalStyles.flex1]}
+            keyboardType={InputKeyboardType.NUMBER}
+            onChangeText={(text) => {
+              onUpdateForm({ numOfBoxes: '', totalWeightINKg: text });
+            }}
           />
         </View>
       </Container>

@@ -28,11 +28,15 @@ export const DispatchDocumentEditSection: React.FC<Props> = ({
   return (
     <View style={[globalStyles.gap12]}>
       <Text style={styles.headerText}>{Strings.DISPATCH_DOCUMENT}</Text>
-      <Container style={[globalStyles.gap4, globalStyles.flexWrap]}>
-        <TouchableOpacity onPress={onUpload} style={styles.uploadButton}>
-          <SVGS.UploadImage width={20} height={16} />
-          <Text style={styles.uploadButtonText}>{Strings.UPLOAD_FILE}</Text>
-        </TouchableOpacity>
+      <Container
+        style={[globalStyles.flexRow, globalStyles.gap4, globalStyles.flexWrap]}
+      >
+        {!items.length && (
+          <TouchableOpacity onPress={onUpload} style={styles.uploadButton}>
+            <SVGS.UploadImage width={20} height={16} />
+            <Text style={styles.uploadButtonText}>{Strings.UPLOAD_FILE}</Text>
+          </TouchableOpacity>
+        )}
         {items?.map((doc, key) => (
           <DocumentView
             key={key}
