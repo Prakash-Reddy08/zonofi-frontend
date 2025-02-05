@@ -116,7 +116,7 @@ export const useChatActionCreateOrder = () => {
             CurrentPage.SEARCH_AND_ADD_PRODUCT,
             CurrentPage.CUSTOMERS_PAGE,
           ].includes(currentPage)
-        ? cartModalState
+        ? cartModalState || false
         : false,
     [actionDrawer, cartModalState, currentPage]
   );
@@ -380,7 +380,30 @@ export const useChatActionCreateOrder = () => {
     };
   };
 
-  const applyDiscount = (discount: number, discountType: DiscountType) => {
+  const onApplyLineLevelDiscount = (
+    discount: number,
+    discountType: DiscountType,
+    selectedProduct: any
+  ) => {
+    const selectedLine: any = {
+      quantity: selectedProduct?.quantity,
+      productVariantId: selectedProduct?.productVariantId,
+      orderId: selectedProduct?.orderId,
+    };
+    onApplyDiscount(
+      selectedLine,
+      workspaceId,
+      currentChannel?.customerId || '',
+      discount,
+      discountType,
+      false
+    );
+  };
+
+  const onApplyOrderLevelDiscount = (
+    discount: number,
+    discountType: DiscountType
+  ) => {
     const selectedLine: any = {
       quantity: productsInCart?.[0]?.quantity,
       productVariantId: productsInCart?.[0]?.productVariantId,
@@ -391,7 +414,8 @@ export const useChatActionCreateOrder = () => {
       workspaceId,
       currentChannel?.customerId || '',
       discount,
-      discountType
+      discountType,
+      true
     );
   };
 
@@ -468,7 +492,8 @@ export const useChatActionCreateOrder = () => {
     checkoutScreenData,
     onUploadSelectedFile,
     isUploadingFile,
-    applyDiscount,
+    onApplyOrderLevelDiscount,
+    onApplyLineLevelDiscount,
     applyingDiscount,
     onDeleteUnmapped,
   };

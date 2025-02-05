@@ -7,6 +7,8 @@ import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Box, Divider, Skeleton, Tab, Radio } from '@mui/material';
 import { isNull } from 'lodash';
 import { truncate } from 'fs';
+import { getCurrentChannel, getWorkspaceId, useAddMessageReactionMutation, useAppSelector } from '@zonofi/seller-rtk-store';
+import { MessageEnvelope } from '@zonofi/common';
 
 const TAG_MAP = {
   order: [
@@ -25,8 +27,8 @@ const TAG_MAP = {
     'payment',
     'invoice',
     'ledger',
-    'Credit note',
-    'Refund'
+    'credit_note',
+    'refund'
   ],
   support: [
     'issue',
@@ -35,11 +37,12 @@ const TAG_MAP = {
   ]
 };
 
-export const ApplyTagPopover: React.FC = () => {
+export const ApplyTagPopover: React.FC<{ initialTag: { tag: string; subTag: string }, envelope: MessageEnvelope }> = ({ initialTag, envelope }) => {
   const { theme } = useContext(ThemeContext);
   
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-
+  const [selectedTag, setSelectedTag] = useState<{ tag: string; subTag: string }>(initialTag);
+  const [ updateTag, updateTagResponse ] = useAddMessageReactionMutation();
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
@@ -68,30 +71,48 @@ export const ApplyTagPopover: React.FC = () => {
     },
   };
   const [selectedTab, setSelectedTab] = useState<string>('');
-const tabs = React.useMemo(() => {
 
-        return tabsData.map((tab) => (
-          <Tab
-            key={tab.value}
-            label={
-              <span className="tab-label">
-                {tab.label}
-              
-              </span>
-            }
-            onClick={() => {
-             setSelectedTab(tab.value);
-            }}
-            value={tab.value}
-            {...commonStyles}
-          />
-        ));
-     
-    
-  
-}, [
+  React.useEffect(() => {
+    if (initialTag.tag) {
+      // Find which category the subtag belongs to
+      for (const [category, tags] of Object.entries(TAG_MAP)) {
+        if (tags.includes(initialTag.subTag)) {
+          setSelectedTab(category);
+          break;
+        }
+      }
+    }
+  }, [initialTag]);
+
+  React.useEffect(() => {
+    if(updateTagResponse?.isSuccess) {
+      handleClose();
+    }
+  }, [updateTagResponse?.isSuccess])
+
+  const tabs = React.useMemo(() => {
+    return tabsData.map((tab) => (
+      <Tab
+        key={tab.value}
+        label={
+          <span className="tab-label">
+            {tab.label}
+          
+          </span>
+        }
+        onClick={() => {
+         setSelectedTab(tab.value);
+        }}
+        value={tab.value}
+        {...commonStyles}
+      />
+    ));
+  }, [
+    commonStyles,
+  ]);
+  const currentChannel = useAppSelector(getCurrentChannel);
  
-]);
+  const workspaceId = useAppSelector(getWorkspaceId)
 
   return (
     <div onClick={handleClick} className="apply-tag">
@@ -131,7 +152,8 @@ const tabs = React.useMemo(() => {
             <span
               className="apply-tag-clear"
               onClick={() => {
-                
+                setSelectedTag({ tag: '', subTag: '' });
+                handleClose();
               }}
             >
               <img
@@ -146,8 +168,10 @@ const tabs = React.useMemo(() => {
             
               <div style={{minWidth:172, borderRight: '1px solid #D9D9D9'}}>
                 <Tabs
-                  value={''}
-                  onChange={()=> {}}
+                  value={selectedTag.tag}
+                  onChange={(_, newValue) => {
+                    setSelectedTag(prev => ({ ...prev, tag: newValue, subTag: '' }));
+                  }}
                   orientation="vertical"
                   sx={{
                     '& .MuiTabs-indicator': {
@@ -163,8 +187,10 @@ const tabs = React.useMemo(() => {
                   <div className="apply-tag-filter">
                     <Radio 
                       size="small"
-                      checked={false}
-                      onChange={() => {}}
+                      checked={selectedTag.subTag === tag}
+                      onChange={() => {
+                        setSelectedTag(prev => ({ ...prev, subTag: tag }));
+                      }}
                       sx={{
                         '&.Mui-checked': {
                           color: '#32A7E8',
@@ -189,7 +215,7 @@ const tabs = React.useMemo(() => {
             <span
               className="apply-tag-clear-filter-container-text"
               onClick={() => {
-                
+                setSelectedTag({ tag: '', subTag: '' });
               }}
             >
               
@@ -197,19 +223,29 @@ const tabs = React.useMemo(() => {
             {tabs?.length !== 0  && (
               <div
                 className={`apply-tag-apply-btn ${
-                  false
+                  updateTagResponse?.isLoading
                     ? 'apply-tag-apply-btn-loading'
                     : ''
                 } `}
                 onClick={() => {
-                 
+                  handleClose();
+                   updateTag({body:{
+                    channel: currentChannel?.id || '',
+                    messageTimetoken: envelope?.timetoken,
+                    type: "tags",
+                    value: `{"tag":"business","sub_tag":"${selectedTag.subTag}"}`,
+                    messageId: envelope?.message?._id,
+                    waConfigId: envelope?.message?.waConfigId || ''
+                  }, params: {
+                    sellerWorkspaceId: workspaceId
+                  }});
                 }}
               >
                 <span
                   className="comms-font-size-regular"
                   style={theme.fontConfig.semiBold}
                 >
-                  {false
+                  {updateTagResponse?.isLoading
                     ? 'Applying...'
                     : 'Save'}
                 </span>

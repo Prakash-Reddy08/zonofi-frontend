@@ -70,7 +70,7 @@ const MoreChips: React.FC<{ tags: ChipsListItem[] }> = ({ tags = [] }) => {
 };
 export const Chips: React.FC<{ tags: ChipsListItem[] }> = ({ tags }) => {
   const moreTags = useMemo(() => (tags || [])?.slice(4), [tags]);
-  console.log(tags, moreTags, 'return the moreTagasss');
+  
   return (
     <div className="seller-tags-list">
       {(tags || []).slice(0, 4).map((item, index) => (

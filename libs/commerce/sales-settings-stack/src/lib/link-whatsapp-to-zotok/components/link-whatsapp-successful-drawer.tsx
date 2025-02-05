@@ -8,7 +8,7 @@ interface LinkWhatsappSuccessfulContentProps {
   isSuccess?: boolean;
   phoneNumber?: string;
   name?: string;
-  profilePic?: string
+  profilePic?: string;
   setConnectStatus: React.Dispatch<React.SetStateAction<ConnectStatus>>;
 }
 
@@ -28,9 +28,8 @@ export const LinkWhatsappSuccessfulContent: React.FC<
       </span>
       <span className="link-whatsapp-status-txt font-primary">
         {isSuccess
-          ? `If you are missing chats or facing issues, please click on ${(
-              <span>Sync Chat</span>
-            )} with WhatsApp from the top bar.`
+          ? `If you are missing chats or facing issues, please click on Sync Chat
+           with WhatsApp from the top bar.`
           : 'Connect error. Please refetch the QR and rescan the the QR'}
       </span>
       {isSuccess && (

@@ -2,6 +2,7 @@ import React, {
   ChangeEvent,
   KeyboardEvent,
   useCallback,
+  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -24,6 +25,9 @@ import {
   useAppSelector,
   getCurrentChannelId,
   useGetConnectedWabaWahaAccountsMutation,
+  dispatch,
+  updateWaConfigId,
+  getWaConfigId,
 } from '@zonofi/seller-rtk-store';
 import { ConnectedAccountsDisplay } from '../connected-accounts-display/connected-accounts-display';
 
@@ -42,8 +46,8 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
   showChatActionMenu = true,
   footerRef
 }) => {
-  const [getConnectedWabaAccounts, getConnectedWabaAccountsResponse] =
     useGetConnectedWabaWahaAccountsMutation();
+  const [ getConnectedWabaWahaAccounts, getConnectedWabaWahaAccountsResponse ] = useGetConnectedWabaWahaAccountsMutation();
   const channel = useAppSelector(getCurrentChannelId);
   const channelId = subChannelId || channel;
 
@@ -133,6 +137,8 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     handleRemoveFile(index);
   };
 
+
+
   return (
     <div
       className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}
@@ -179,9 +185,9 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               }}
               disabled={disabled}
             />
-
-            {getConnectedWabaAccountsResponse?.data?.length &&
-              getConnectedWabaAccountsResponse?.data?.length > 1 && (
+            
+            {/* {getConnectedWabaAccountsResponse?.data?.length &&
+              getConnectedWabaAccountsResponse?.data?.length > 1 && ( */}
                 <span
                   style={{
                     display: 'flex',
@@ -195,7 +201,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
                 >
                   <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
                 </span>
-              )}
+              {/* )} */}
 
             <div className="input__emoji-toggle">
               <button

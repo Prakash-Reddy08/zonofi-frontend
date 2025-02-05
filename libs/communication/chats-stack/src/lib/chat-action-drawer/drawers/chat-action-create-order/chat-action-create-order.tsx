@@ -1,5 +1,4 @@
 import React from 'react';
-import { DrawerWrapper } from '../../drawer-wrapper';
 import './chat-action-create-order.scss';
 import { CreateOrderWorkbook } from '../../../create-order-workbook/create-order-workbook';
 import { ChatActionCreateOrderFooter } from './components/chat-action-create-order-footer';
@@ -67,7 +66,8 @@ export const ChatActionCreateOrder: React.FC = () => {
     checkoutScreenData,
     onUploadSelectedFile,
     isUploadingFile,
-    applyDiscount,
+    onApplyOrderLevelDiscount,
+    onApplyLineLevelDiscount,
     applyingDiscount,
     onDeleteUnmapped,
   } = useChatActionCreateOrder();
@@ -117,6 +117,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                   editOrderResponse={editOrderResponse}
                   footerRef={footerRef}
                   onDeleteUnmapped={onDeleteUnmapped}
+                  onApplyLineLevelDiscount={onApplyLineLevelDiscount}
                 />
               ) : tab === 1 && campaignId ? (
                 <CreateOrderRecommendedProducts
@@ -145,8 +146,10 @@ export const ChatActionCreateOrder: React.FC = () => {
                 isCheckingOut={isCheckingOut}
                 orderSummary={orderSummary}
                 footerRef={footerRef}
-                applyDiscount={applyDiscount}
+                applyDiscount={onApplyOrderLevelDiscount}
                 applyingDiscount={applyingDiscount}
+                cartAPIResponse={cartAPIResponse}
+                callCartAPI={callCartAPI}
               />
             </div>
           </div>

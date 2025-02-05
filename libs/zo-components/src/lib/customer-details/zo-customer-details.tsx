@@ -144,7 +144,7 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
     event.stopPropagation(); // Prevent other click handlers on the parent from triggering
     if (onClick) onClick();
   };
-  console.log(customer, 'return the customer');
+  
 
   return (
     <div className="customer-details_sec font-regular">
