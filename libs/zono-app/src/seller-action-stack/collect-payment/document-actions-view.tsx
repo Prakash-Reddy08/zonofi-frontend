@@ -27,7 +27,7 @@ export const DocumentActionsView: FC<DocumentActionsViewProps> = ({
           activeOpacity={0.7}
           style={[
             globalStyles.flexRowAlCenter,
-            ...item.style,
+            item?.style,
             { opacity: item.disable ? 0.6 : 1 },
           ]}
           onPress={item.onPress}
@@ -37,7 +37,7 @@ export const DocumentActionsView: FC<DocumentActionsViewProps> = ({
           <Text
             style={[
               globalStyles.ttHovesMedium16,
-              ...item.textStyle,
+              item?.textStyle,
               { color: colors['lightTheme'].brandiesBlue },
             ]}
           >
