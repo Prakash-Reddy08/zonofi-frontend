@@ -1,5 +1,6 @@
 export interface GetConnectedUsersApiRequest {
   sellerWorkspaceId: string;
+  id?: string;
 }
 export interface CreateLinkApiRequest {
   body: {
