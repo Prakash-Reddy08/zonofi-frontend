@@ -31,7 +31,7 @@ export const downloadOrder = async ({
     : 'application/pdf';
   const fileExtension = isCsv ? '.csv' : isXlsx ? '.xlsx' : '.pdf';
 
-  console.log(contentType, fileExtension, 'return the sdfsdfdsfdsf');
+  
 
   // Fetch the file
   fetch(

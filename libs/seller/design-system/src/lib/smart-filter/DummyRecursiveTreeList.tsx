@@ -110,7 +110,7 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   const [openTreeRoute, setOpenTreeRoute] = useState<{
     [key: string]: boolean;
   }>({});
-  console.log(treeInputKey, 'return the treeInputKey');
+ 
   const dispatch = useDispatch();
   const filterInputs = useSelector(getFilters);
   const treeInputItem = filterInputs.treeInputItem as TreeInputItem;
@@ -119,7 +119,7 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   if (localSearchKey) {
     dataToRender = filterTreeBySearchKey(dataToRender, localSearchKey);
   }
-  console.log(dataToRender, 'return the dataToRender');
+  
 
   const onTreeItemPress = (id: string) => {
     setOpenTreeRoute((prev) => ({

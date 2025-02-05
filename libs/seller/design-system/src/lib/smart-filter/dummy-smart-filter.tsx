@@ -123,7 +123,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     filtersToRenderFromSift = useAppSelector(getSiftByScreen(SiftScreenType));
   }
 
-  console.log(filtersToRenderFromSift, 'return the filterToRender');
+  
 
   const { tabs, selectedFilterTab, handleTabChange } = useDummySmartFilter({
     stringInputItemOptions,

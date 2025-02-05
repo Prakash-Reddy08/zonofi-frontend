@@ -22,13 +22,6 @@ export interface CreateLinkApiResponse {
   qrCode: string;
 }
 
-export interface UpdateWahaLinkQRCodeResponse {}
-
-export interface UpdateWahaLinkQRCodeRequest {
-  sellerWorkspaceId: string;
-  id: string;
-}
-
 export enum ConnectedUsersStatusEnum {
   STOPPED = 'STOPPED',
   SCAN_QR_CODE = ' SCAN_QR_CODE ',
@@ -86,32 +79,25 @@ export interface UpdateWahaQRCodeRequest {
   sellerWorkspaceId: string;
 }
 
-
-export interface DeleteUserEntryResponse {
-  
-}
+export interface DeleteUserEntryResponse {}
 
 export interface DeleteUserEntryRequest {
   id: string;
   sellerWorkspaceId: string;
 }
 
-export interface makeWabaAsDefaultResponse {
-  
-}
+export interface makeWabaAsDefaultResponse {}
 
 export interface makeWabaAsDefaultRequest {
-    sellerWorkspaceId: string;
-    waConfigId: string;
-    workspaceId: string;
-    provider: string;
-    isDefault: boolean;
-    active: boolean;
+  sellerWorkspaceId: string;
+  waConfigId: string;
+  workspaceId: string;
+  provider: string;
+  isDefault: boolean;
+  active: boolean;
 }
 
-export interface DisconnectWahaResponse {
-  
-}
+export interface DisconnectWahaResponse {}
 export interface DisconnectWahaRequest {
   id: string;
   sellerWorkspaceId: string;

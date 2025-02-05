@@ -266,14 +266,24 @@ export const ordersApi = Api.injectEndpoints({
                 },
               ];
               const listFilter = createListFiltersData(data, mapping) || {};
+
               const orderStatuses = data.status
                 .filter(({ status }) => status)
                 .map(({ status }) => status);
               const orderStatus = getStatusFilters(orderStatuses);
+
+              const notifyOrderStatus =
+                store.getState()?.Orders.notifyOrderStatus;
+              const updatedStatus = orderStatus.map((x) => ({
+                ...x,
+                selected: x.id === notifyOrderStatus,
+              }));
+
               listFilter[ListFilterKeys.OrderStatus] = {
                 multiSelect: false,
-                value: orderStatus,
+                value: updatedStatus,
               };
+
               dispatch(
                 updateMobileFiltersByScreen({
                   screen: MobileSiftScreen.ORDERS,
