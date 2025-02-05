@@ -35,7 +35,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     referenceTabs,
     isReferenceDrawerOpen,
     toggleClick,
-    referenceImages,
+    referenceFiles,
     isMicrophonePopupVisible,
     closeMicrophonePopup,
     toggleMicrophonePopup,
@@ -160,7 +160,7 @@ export const ChatActionCreateOrder: React.FC = () => {
           tabs={referenceTabs}
           setTab={setReferenceTab}
           tab={referenceTab}
-          referenceImages={[]}
+          referenceFiles={referenceFiles}
         />
       }
       secondaryDrawerToggle={
@@ -169,7 +169,7 @@ export const ChatActionCreateOrder: React.FC = () => {
           isOpen={isReferenceDrawerOpen}
         />
       }
-      haveSecondaryDrawer={false}
+      haveSecondaryDrawer={true}
       isSecondaryDrawerOpen={isReferenceDrawerOpen}
       width="80%"
       primaryDrawerWidth="70%"

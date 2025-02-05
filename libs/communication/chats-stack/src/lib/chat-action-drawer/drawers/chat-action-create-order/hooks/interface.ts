@@ -8,16 +8,6 @@ export interface SelectedProduct {
   newQty?: number;
 }
 
-export interface UploadedDetails {
-  uploadedBy: string;
-  uploadedDate: string;
-}
-export interface ReferenceImage {
-  fileDetails: FileDetails;
-  uploadedDetails?: UploadedDetails;
-  file: File | undefined;
-}
-
 export interface FileDetails {
   size: string;
   name: string;

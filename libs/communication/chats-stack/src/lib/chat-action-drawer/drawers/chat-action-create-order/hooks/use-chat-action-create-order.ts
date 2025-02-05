@@ -26,7 +26,6 @@ import {
   SelectedProduct,
   CheckoutScreenData,
   CurrentPage,
-  ReferenceImage,
 } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
@@ -62,7 +61,7 @@ export const useChatActionCreateOrder = () => {
   const [referenceTab, setReferenceTab] = useState<number>(0);
   const [isReferenceDrawerOpen, setIsReferenceDrawerOpen] =
     useState<boolean>(false);
-  const [referenceImages, setReferenceImages] = useState<ReferenceImage[]>([]);
+  const [referenceFiles, setReferenceFiles] = useState<string[]>([]);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
 
@@ -452,6 +451,22 @@ export const useChatActionCreateOrder = () => {
     };
   }, [imageUploadOpen]);
 
+  useEffect(() => {
+    if (cartAPIResponse?.isSuccess) {
+      if (cartAPIResponse?.data?.files?.length > 0) {
+        let imgs: string[] = [];
+        cartAPIResponse?.data?.files?.forEach((i) => {
+          if (i?.presignedUrls) {
+            imgs = [...imgs, ...i?.presignedUrls];
+          }
+        });
+        setReferenceFiles(imgs);
+      }
+    }
+  }, [cartAPIResponse]);
+
+  console.log('referenceTab: ', referenceTab);
+
   return {
     isOpen,
     tabs,
@@ -462,7 +477,7 @@ export const useChatActionCreateOrder = () => {
     referenceTabs,
     isReferenceDrawerOpen,
     toggleClick,
-    referenceImages,
+    referenceFiles,
     isMicrophonePopupVisible,
     closeMicrophonePopup,
     toggleMicrophonePopup,
