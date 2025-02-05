@@ -347,14 +347,16 @@ export const getTallySalesOrderInsert = (productTitle: string) => {
           transaction: {
             productTitle: "LUX",
             productCode: "LUX123",
-            productPrice: "1000"
+            productPrice: "1050",
+            ledgerName : 'SGST'
           }
         },
         {
           transaction: {
             productTitle: "RIN",
             productCode: "VIRG456",
-            productPrice: "1500"
+            productPrice: "1660",
+            ledgerName : 'Venkat'
           }
         }
       ],
@@ -383,7 +385,7 @@ export const getTallySalesOrderInsert = (productTitle: string) => {
                 <REQUESTDATA>
                     <TALLYMESSAGE xmlns:UDF="TallyUDF">
                         <VOUCHER VCHTYPE="Sales Order" ACTION="Create">
-                            <DATE>20250202</DATE>
+                            <DATE>20250202</DATE>   
                             <PARTYNAME>${response.buyerDetails.buyerName}</PARTYNAME>
                             <VOUCHERTYPENAME>Sales Order</VOUCHERTYPENAME>
                             <VOUCHERNUMBER>${response.orderDetails.orderNumber}</VOUCHERNUMBER>
@@ -393,6 +395,15 @@ export const getTallySalesOrderInsert = (productTitle: string) => {
                             <FBTPAYMENTTYPE>Default</FBTPAYMENTTYPE>
                             <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>
                             <BASICBUYERNAME>${response.buyerDetails.buyerName}</BASICBUYERNAME>
+                            <LEDGERENTRIES.LIST>
+                            <LEDGERNAME>CASH</LEDGERNAME>
+                            <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+                            <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                            <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
+                            <ISPARTYLEDGER>Yes</ISPARTYLEDGER>
+                            <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
+                            <AMOUNT>-1000.00</AMOUNT>
+                            </LEDGERENTRIES.LIST>
   
                             ${response.mappedOrderLine.map(item => `
                             <ALLINVENTORYENTRIES.LIST>
@@ -422,7 +433,7 @@ export const getTallySalesOrderInsert = (productTitle: string) => {
                                     <ORDERDUEDATE>2 Days</ORDERDUEDATE>
                                 </BATCHALLOCATIONS.LIST>
                                 <ACCOUNTINGALLOCATIONS.LIST>
-                                    <LEDGERNAME>${item.transaction.productTitle}</LEDGERNAME>
+                                    <LEDGERNAME>${item.transaction.ledgerName}</LEDGERNAME>
                                     <GSTCLASS/>
                                     <RATE>${item.transaction.productPrice}.00/Nos</RATE>
                                     <ACTUALQTY>1 Nos</ACTUALQTY>
