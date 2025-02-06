@@ -44,6 +44,7 @@ import {
   titleTruncate,
 } from '@zonofi/common';
 import { useGetCurrentChannelData } from '@zonofi/chats-common';
+import { NewOrderCart } from '../new-order-cart/new-order-cart';
 
 export const OrdersCart: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -661,13 +662,14 @@ export const OrdersCart: React.FC = () => {
 
   return (
     <>
-      <MiniCart
+      {/* <MiniCart
         cartData={activePOOrder}
         cartsummary={cartSummary}
         getGroupedLineData={getGroupedData}
         cfaUpdatedPoFileId={cfaUpdatedPoFileId}
         setCfaUpdatedPoFileId={setCfaUpdatedPoFileId}
-      />
+      /> */}
+      <NewOrderCart />
       <ExtendedOrdersCart
         cartData={activePOOrder}
         cartsummary={cartSummary}

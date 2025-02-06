@@ -45,3 +45,5 @@ export * from './lib/multi-toast/multi-toast';
 export * from './lib/applied-smart-filter-view/applied-sift-filter-view';
 export * from './lib/custom-filters/custom-filters';
 export * from './lib/customer-segments-drawer';
+export * from './lib/order-status-tags/order-status-tags';
+export * from './lib/payment-status-tags/payment-status-tags';

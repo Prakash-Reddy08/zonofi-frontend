@@ -7,9 +7,11 @@ export interface RowItem {
   orderId: number;
   isLoading: boolean;
   discountedPrice?: number;
-  isPercentageDiscount?: boolean;
   discount?: number;
 
   poFileLineId?: string;
   orderLineId?: number;
+  poFileId?: string;
+  discountType?: 'percent' | 'direct';
+  oldQty: number;
 }

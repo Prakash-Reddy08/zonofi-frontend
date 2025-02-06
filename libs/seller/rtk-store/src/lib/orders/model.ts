@@ -1118,6 +1118,7 @@ export interface PoFile {
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
+  presignedUrls?: string[];
   // orderLines?: POLineData[];
 }
 
@@ -2025,9 +2026,10 @@ interface UpdatePoFileLine {
 }
 export interface UpdatePoFileRequest {
   poFileId?: string;
-  lines: UpdatePoFileLine[];
+  lines?: UpdatePoFileLine[];
   customerId: string;
   workpsaceId: string;
+  poNumber?: string;
 }
 
 export interface UpdatePoFileResponse {

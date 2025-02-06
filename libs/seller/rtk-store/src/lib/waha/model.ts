@@ -1,28 +1,36 @@
 export interface GetConnectedUsersApiRequest {
   sellerWorkspaceId: string;
+  id?: string;
 }
-
-export interface CreateWahaLinkApiRequest {
-  body: { workspaceId: string; provider: string; phoneNumber: string };
+export interface CreateLinkApiRequest {
+  body: {
+    workspaceId: string;
+    phoneNumber: string;
+    provider: string;
+    projectId?: string;
+    password?: string;
+    email?: string;
+  };
   params: {
     sellerWorkspaceId: string;
-    id?:string;
+    id?: string;
   };
 }
 
-export interface GetConnectedUsersApiRequest {
-  sellerWorkspaceId: string;
+export interface CreateLinkApiResponse {
+  message: string;
+  waConfigSaved: WaConfig;
+  qrCode: string;
 }
 
-export interface UpdateWahaLinkQRCodeResponse {
-
+export enum ConnectedUsersStatusEnum {
+  STOPPED = 'STOPPED',
+  SCAN_QR_CODE = ' SCAN_QR_CODE ',
+  STARTING = 'STARTING',
+  WORKING = 'WORKING',
+  FAILED = 'FAILED',
+  active = 'active',
 }
-
-export interface  UpdateWahaLinkQRCodeRequest {
-  sellerWorkspaceId: string;
-  id: string;
-}  
-
 
 export interface GetConnectedUsersApiResponse {
   id: string;
@@ -38,8 +46,9 @@ export interface GetConnectedUsersApiResponse {
   qualityRating: string | null;
   messageLimit: string | null;
   isDefault: boolean;
-  status: string;
+  status: ConnectedUsersStatusEnum;
   displayName: string;
+  profilePic?: string;
   projectId: string | null;
 }
 
@@ -63,8 +72,34 @@ interface WaConfig {
   isDefault: boolean;
 }
 
-export interface CreateWahaLinkApiResponse {
-  message: string;
-  waConfigSaved: WaConfig;
+export interface UpdateWahaQRCodeResponse {
   qrCode: string;
+}
+export interface UpdateWahaQRCodeRequest {
+  id: string;
+  sellerWorkspaceId: string;
+}
+
+export interface DeleteUserEntryResponse {}
+
+export interface DeleteUserEntryRequest {
+  id: string;
+  sellerWorkspaceId: string;
+}
+
+export interface makeWabaAsDefaultResponse {}
+
+export interface makeWabaAsDefaultRequest {
+  sellerWorkspaceId: string;
+  waConfigId: string;
+  workspaceId: string;
+  provider: string;
+  isDefault: boolean;
+  active: boolean;
+}
+
+export interface DisconnectWahaResponse {}
+export interface DisconnectWahaRequest {
+  id: string;
+  sellerWorkspaceId: string;
 }

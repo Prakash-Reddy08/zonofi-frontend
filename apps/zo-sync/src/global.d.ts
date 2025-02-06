@@ -8,6 +8,7 @@ declare global {
       getCompanies: ({ hostname, xmlReqData }) => Promise<any>;
       getInvoices:({hostname, xmlReqData}) => Promise<any>;
       getCustomerGroups:({hostname, xmlReqData}) => Promise<any>;
+      gettallySalesOrderInsert:({hostname, xmlReqData}) => Promise<any>;
       selectFolder: () => Promise<any>;
       getLocalFiles: ({ folderPath }) => Promise<any>;
       moveLocalFiles: ({ folderPath }) => Promise<any>;

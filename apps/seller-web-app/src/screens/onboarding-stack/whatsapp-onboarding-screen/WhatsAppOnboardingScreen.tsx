@@ -1,15 +1,8 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { OnboardingForm } from './OnboardingForm';
 import {
   ThemeContext,
   Theme,
-  ListingPageBaseLayout,
-  Modal,
 } from '@zonofi/shared';
-import { OnboardingCorousel } from './OnboardingCorousel';
-import { SuccessScreen } from './SuccessScreen';
-import { OnboardingSuccessModalCotent } from './SuccessModal';
-import { Toast, ToastType } from '@zonofi/seller-design-system';
 import './style.scss';
 import {
   LinkToWhatsAppAccountDrawer,
@@ -46,6 +39,7 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
 });
 
 export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
+
   const {
     phoneNumber,
     setPhoneNumber,
@@ -57,13 +51,29 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setInputDisabled,
     wahaLinkQRCode,
     setWahaLinkQRCode,
-    getConnectedUsersDataResponse
+    connectedUserData,
+    isDataLoading,
+    wabaColumns,
+    wahaColumns,
+    wabaAccountDetails, 
+    onChange,
+    handleConnectWabaAccount,
+    isSuccess,
+    fetchDeletedUserEntry,
+    makeWabaAsDefaultApi,
+    disconnectWahaUser,
+    updateWahaQrCodeApi,
+    isLinkWhatsappOpen, 
+    setIsLinkWhatsappOpen,
+    isQrConnectfetched,
+    wabaResponse,
+    seIsQrConnectfetched
   } = useWhatsappManager();
 
   const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
   const [isOnboarded, setIsOnboarded] = useState(false);
-  const [isLinkWhatsappOpen, setIsLinkWhatsappOpen] = useState(false);
+
   const [isToastOpen, setIsToastOpen] = useState(false);
   const [showError, setShowError] = React.useState<boolean>(false);
 
@@ -73,7 +83,6 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [value, setValue] = useState<any>('Redington');
   const [disabled, setDisabled] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isSuccess, setIsSuccess] = useState<boolean>(true);
 
   // const handleError = () => {
   //   setIsShowBackGroundBlur(false);
@@ -111,9 +120,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     },
   ];
 
-  const handleConnectWabaAccount = () => {
-    setIsLoading((prev) => !prev);
-  };
+
 
   const handleShowError = () => {
     setShowError((prev) => !prev);
@@ -168,7 +175,14 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         isLinkWhatsappOpen={isLinkWhatsappOpen}
         setIsWabaOpen={setIsWabaDrawerOpen}
         setIsLinkWhatsappOpen={setIsLinkWhatsappOpen}
-        getUserApiResponse={getConnectedUsersDataResponse}
+        connectedUserData={connectedUserData}
+        isDataLoading={isDataLoading}
+        wahaColumns={wahaColumns}
+        wabaColumns={wabaColumns}
+        fetchDeletedUserEntry={fetchDeletedUserEntry}
+        makeWabaAsDefaultApi={makeWabaAsDefaultApi}
+        disconnectWahaUser={disconnectWahaUser}
+        updateWahaQrCodeApi={updateWahaQrCodeApi}
       />
       <WhatsappAddWabaAccountDrawer
         disabled={disabled}
@@ -181,10 +195,13 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         onClose={() => {
           setIsWabaDrawerOpen(false);
         }}
+        wabaAccountDetails={wabaAccountDetails}
+        onChange={onChange}
         options={options}
         isSuccess={isSuccess}
         value={value}
         width="56%"
+        wabaResponse={wabaResponse}
       />
       <LinkToWhatsAppAccountDrawer
         isOpen={isLinkWhatsappOpen}
@@ -201,6 +218,9 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         setInputDisabled={setInputDisabled}
         wahaLinkQRCode={wahaLinkQRCode}
         setWahaLinkQRCode={setWahaLinkQRCode}
+        updateWahaQrCodeApi={updateWahaQrCodeApi}
+        isQrConnectfetched={isQrConnectfetched}
+        seIsQrConnectfetched={seIsQrConnectfetched}
       />
       {/* <Toast
         open={isToastOpen}
