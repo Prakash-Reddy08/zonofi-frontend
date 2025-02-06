@@ -39,13 +39,13 @@ export const LinkWhatsappSuccessfulContent: React.FC<
             title={name ?? 'NA'}
             cfa={true}
             profileUrl={profilePic}
-            size={32}
+            size={42}
           />
           <div
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexColumn,
-              ...globalStyles.mL6,
+              ...globalStyles.mL10,
             }}
           >
             <GetString
@@ -60,13 +60,19 @@ export const LinkWhatsappSuccessfulContent: React.FC<
             />
           </div>
         </div>
-        <img src={SHARED_SVGS.AcceptTick} style={{width: 24, height: 24}} />
+        <img src={SHARED_SVGS.AcceptTick} style={{ width: 24, height: 24 }} />
       </div>
-      <span className="link-whatsapp-status-txt font-primary">
-        {isSuccess
-          ? `If you are missing chats or facing issues, please click on Sync Chat with WhatsApp from the top bar.`
-          : 'Connect error. Please refetch the QR and rescan the the QR'}
-      </span>
+      {isSuccess ? (
+        <span className="link-whatsapp-status-txt font-primary">
+          If you are missing chats or facing issues, please click on{' '}
+          <b>Sync Chat</b>
+          {' '}with WhatsApp from the top bar
+        </span>
+      ) : (
+        <span className="link-whatsapp-status-txt font-primary">
+          Connect error. Please refetch the QR and rescan the the QR
+        </span>
+      )}
 
       {isSuccess && (
         <span className="link-whatsapp-status-txt-note font-primary-semibold">
