@@ -8,6 +8,7 @@ import {
   channelsSideBarIcon,
   threadsSideBarIcon,
   whatsAppSideBarIcon,
+  bankSideBarIcon,
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
@@ -194,6 +195,8 @@ import Rupee from './svgs/rupee.svg';
 import ColumnIcon from './svgs/column-icon.svg';
 
 import { ReactComponent as CloseCross } from './svgs/close.svg';
+import { ReactComponent as AddIconComponent } from './svgs/addIconComponent.svg';
+import { ReactComponent as CloseGrey } from './svgs/closeGrey.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
 import comicFont from './svgs/thumbnails/thumbnail13133691290834534467.png';
@@ -339,6 +342,14 @@ import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
+import CloseBlack from './svgs/closeBlack.svg';
+import BankIcon from './svgs/bank.svg';
+import DropdownOpen from './svgs/dropdownOpen.svg';
+import DropdownClose from './svgs/dropdownClose.svg';
+import BankAccount from './svgs/bankAccount.svg';
+import Upi from './svgs/upi.svg';
+import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
+import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -412,6 +423,7 @@ export const SHARED_SVGS = {
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
   EditIconComponent: EditIconComponent,
+  AddIconComponent: AddIconComponent,
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
   UncheckedBox: UncheckedBox,
@@ -447,6 +459,10 @@ export const SHARED_SVGS = {
   channelsSideBarIcon,
   threadsSideBarIcon: threadsSideBarIcon,
   whatsAppSideBarIcon: whatsAppSideBarIcon,
+  bankSideBarIcon: bankSideBarIcon,
+  CloseGrey: CloseGrey,
+  CloudUpload: CloudUpload,
+  VerificationSuccess: VerificationSuccess,
   PromotionPurple,
   PromotionPurplePath,
   AddButton,
@@ -678,4 +694,10 @@ export const SHARED_SVGS = {
   LeftDown: leftDown,
   TagWhiteIcon: tagWhiteIcon,
   SendArrowBlack: SendArrowBlack,
+  CloseBlack,
+  BankIcon,
+  DropdownClose,
+  DropdownOpen,
+  BankAccount,
+  Upi,
 };
