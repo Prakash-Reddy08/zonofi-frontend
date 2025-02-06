@@ -148,7 +148,6 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
           <View
             style={[
               styles.container,
-              globalStyles.borderWidth1,
               {
                 overflow: 'hidden',
               },
