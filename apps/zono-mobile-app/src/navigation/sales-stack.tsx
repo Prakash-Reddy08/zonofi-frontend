@@ -1,0 +1,20 @@
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { SalesStackParamList } from '@zonofi/zono-app';
+import React from 'react';
+import { ProductStockScreen } from '../screens';
+import { ZONOAPPROUTES } from '@zonofi/zono-app';
+
+const Stack = createNativeStackNavigator<SalesStackParamList>();
+
+export const SalesStack: React.FC = () => {
+  return (
+    <Stack.Navigator
+      screenOptions={{ headerShown: false, gestureEnabled: false }}
+    >
+      <Stack.Screen
+        name={ZONOAPPROUTES.PRODUCT_STOCK_SCREEN}
+        component={ProductStockScreen}
+      />
+    </Stack.Navigator>
+  );
+};
