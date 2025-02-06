@@ -5,7 +5,10 @@ import { AllInclusiveTable, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { getFormattedAmount } from '@zonofi/common';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { useReactTableCell } from '@zonofi/seller-utilities';
+// eslint-disable-next-line @nx/enforce-module-boundaries
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 
 export interface OrdersListProps {
   data: OrderData[];
@@ -125,9 +128,9 @@ export const OrderListReceipt: React.FC<OrdersListProps> = ({
         },
         poNo: !isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
         orderDate: moment(item.documentDate).format('DD/MM/YYYY HH:mm:ss'),
-        // status: (
-        //   <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
-        // ),
+        status: (
+          <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
+        ),
         coNo: item?.erpOrderNumber ?? '-',
         skuCount: item.skucount,
         orderedValue: getFormattedAmount(Number(item.totalWithTax)),

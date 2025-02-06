@@ -8,6 +8,7 @@ import {
   useGetLoggedInUserType,
   useLazyClockInHistoryQuery,
   useLazyGetConfigDetailsQuery,
+  getNotifyOrderStatus,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -19,7 +20,6 @@ import {
   useGetHeaderText,
   HomeModalGroupRef,
   DateRangeInString,
-  DistributorAction,
   useBackPressExitApp,
 } from '@zonofi/zono-app';
 import moment from 'moment';
@@ -44,6 +44,8 @@ export const HomeScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const orderStatus = useAppSelector(getNotifyOrderStatus);
+
   const { workspaceRoles } = userData || {};
   const isAdmin = workspaceRoles?.[0] === 'adm';
 
@@ -79,6 +81,15 @@ export const HomeScreen: React.FC<
   }, []);
 
   const openClockInModal = () => ref.current?.showClockinModal();
+
+  React.useEffect(() => {
+    if (orderStatus) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+      });
+    }
+  }, [orderStatus]);
 
   React.useEffect(() => {
     fetchConfigDetails({

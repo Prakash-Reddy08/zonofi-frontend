@@ -31,9 +31,9 @@ interface ThreadsListProps {
 }
 
 const ThreadTabTypeMap: Partial<Record<ChannelTypeEnum, ChannelCustomType>> = {
-  [ChannelTypeEnum.CUSTOMERTHREAD]: 'customerthread',
-  [ChannelTypeEnum.ISSUETHREAD]: 'issuethread',
-  [ChannelTypeEnum.GROUPTHREAD]: 'groupthread',
+  [ChannelTypeEnum.CUSTOMERTHREAD]: ChannelCustomType.CustomerThread,
+  [ChannelTypeEnum.ISSUETHREAD]: ChannelCustomType.IssueThread,
+  [ChannelTypeEnum.GROUPTHREAD]: ChannelCustomType.GroupThread,
 };
 
 export const ThreadsList: React.FC<ThreadsListProps> = ({
