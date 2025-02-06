@@ -4,6 +4,7 @@ import { ThreadsSpotlightSearchDropdownItem } from './threads-spotlight-search-d
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { SearchThreadsResponse } from '@zonofi/seller-rtk-store';
 import { NoProductsFound } from './no-products-found';
+import { Spinner } from '@zonofi/commerce-common';
 
 interface SpotlightSearchDropdownProps {
   customerData: SearchThreadsResponse['customerThreads'];
@@ -24,6 +25,10 @@ interface SpotlightSearchDropdownProps {
   focusedBtnIndex: number;
   setFocusedBtnIndex: (value: React.SetStateAction<number>) => void;
   searchText: string;
+  isSearching: boolean;
+  handleCreateOrderClick: (customerId: string, channelId: string) => void;
+  handleSendPaymentRequest: (customerId: string, channelId: string) => void;
+  handleSendInvoice: (customerId: string, channelId: string) => void;
 }
 
 export const ThreadsSpotlightSearchDropdown: React.FC<
@@ -40,13 +45,18 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
   focusedBtnIndex,
   setFocusedBtnIndex,
   searchText,
+  isSearching,
+  handleCreateOrderClick,
+  handleSendInvoice,
+  handleSendPaymentRequest,
 }) => {
   return (
     <div
       className="threads-spotlight-search-dropdown"
-      onKeyDown={handleKeyDown}
+      onKeyDown={(e) => {
+        e.preventDefault();
+      }}
       onClick={(e) => e.stopPropagation()}
-      tabIndex={0}
     >
       <div className="threads-spotlight-search-dropdown-header">
         <span className="comms-font-size-regular primary-font-semibold">
@@ -75,7 +85,11 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
         </div>
       </div>
       <div className="threads-spotlight-search-dropdown-item-container">
-        {customerData.length > 0 ? (
+        {isSearching ? (
+          <div className="spotlight-search-dropdown-loading">
+            <Spinner color="#454545" size={'small'} />
+          </div>
+        ) : customerData.length > 0 ? (
           customerData.map((item, index) => (
             <ThreadsSpotlightSearchDropdownItem
               key={index}
@@ -88,6 +102,10 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
               handleItemKeyDown={handleItemKeyDown}
               focusedBtnIndex={focusedBtnIndex}
               setFocusedBtnIndex={setFocusedBtnIndex}
+              handleCreateOrderClick={handleCreateOrderClick}
+              handleSendPaymentRequest={handleSendPaymentRequest}
+              handleSendInvoice={handleSendInvoice}
+              handleKeyDown={handleKeyDown}
             />
           ))
         ) : (

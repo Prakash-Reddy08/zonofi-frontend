@@ -1,6 +1,8 @@
 .no-products-found {
   display: flex;
   justify-content: center;
+  flex-direction: column;
+  gap: 4px;
   align-items: center;
   width: 100%;
   text-align: center;

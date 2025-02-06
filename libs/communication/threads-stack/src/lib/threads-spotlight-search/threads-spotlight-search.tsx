@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React from 'react';
 import './threads-spotlight-search-style.scss';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ThreadsSpotlightSearchDropdown } from './components/threads-spotlight-search-dropdown';
@@ -13,8 +13,7 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
     closeSearch,
     handleKeyDown,
     handleInputChange,
-    customerThreadsSearchData,
-    activeData,
+    searchThreadsAPIResponse,
     focusedIndex,
     handleMouseEnter,
     handleMouseLeave,
@@ -23,6 +22,10 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
     handleItemKeyDown,
     focusedBtnIndex,
     setFocusedBtnIndex,
+    isSearching,
+    handleCreateOrderClick,
+    handleSendPaymentRequest,
+    handleSendInvoice,
   } = useThreadsSpotlightSearch();
 
   return (
@@ -46,7 +49,6 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
             className={`threads-spotlight-search-bar ${
               dropdownVisible ? 'dropdown-visible' : ''
             }`}
-            onKeyDown={handleKeyDown}
           >
             <COMMS_SVGS.Search className="thread-search-icon" />
             <input
@@ -54,6 +56,14 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
               placeholder="Search Customer"
               value={query}
               onChange={handleInputChange}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === 'ArrowDown') {
+                  e.currentTarget.blur();
+                }
+                handleKeyDown(e);
+              }}
+              autoFocus
               className="primary-font-semibold comms-font-size-sub-heading"
             />
             <div className="threads-spotlight-search-keyboard-shortcut">
@@ -64,8 +74,10 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
           </div>
           {dropdownVisible && (
             <ThreadsSpotlightSearchDropdown
-              customerData={customerThreadsSearchData || []}
-              activeData={activeData}
+              customerData={
+                searchThreadsAPIResponse?.data?.customerThreads || []
+              }
+              activeData={[]}
               focusedIndex={focusedIndex}
               handleKeyDown={handleKeyDown}
               setFocusedIndex={setFocusedIndex}
@@ -76,6 +88,10 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
               focusedBtnIndex={focusedBtnIndex}
               setFocusedBtnIndex={setFocusedBtnIndex}
               searchText={query}
+              isSearching={isSearching}
+              handleCreateOrderClick={handleCreateOrderClick}
+              handleSendPaymentRequest={handleSendPaymentRequest}
+              handleSendInvoice={handleSendInvoice}
             />
           )}
         </div>

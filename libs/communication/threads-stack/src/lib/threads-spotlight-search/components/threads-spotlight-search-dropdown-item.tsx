@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import '../threads-spotlight-search-style.scss';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { Avatar } from '../../avatar/avatar';
@@ -14,6 +20,10 @@ interface ThreadsSpotlightSearchDropdownItemProps {
   handleItemKeyDown: (event: React.KeyboardEvent) => void;
   focusedBtnIndex: number;
   setFocusedBtnIndex: (value: React.SetStateAction<number>) => void;
+  handleCreateOrderClick: (customerId: string, channelId: string) => void;
+  handleSendPaymentRequest: (customerId: string, channelId: string) => void;
+  handleSendInvoice: (customerId: string, channelId: string) => void;
+  handleKeyDown: (event: React.KeyboardEvent) => void;
 }
 
 export const ThreadsSpotlightSearchDropdownItem: React.FC<
@@ -28,11 +38,39 @@ export const ThreadsSpotlightSearchDropdownItem: React.FC<
   handleItemKeyDown,
   focusedBtnIndex,
   setFocusedBtnIndex,
+  handleCreateOrderClick,
+  handleSendPaymentRequest,
+  handleSendInvoice,
+  handleKeyDown,
 }) => {
-  useEffect(() => {
-    if (!isFocusedItem) setFocusedBtnIndex(0);
-  }, [isFocusedItem]);
-
+  const buttonsData = useMemo(() => {
+    return [
+      {
+        label: 'Create Order',
+        onClick: () => {
+          handleCreateOrderClick(item.inviteId || '', item.channelId || '');
+        },
+      },
+      {
+        label: 'Send Invoice',
+        onClick: () => {
+          handleSendInvoice(item.inviteId || '', item.channelId || '');
+        },
+      },
+      {
+        label: 'Send Payment Request',
+        onClick: () => {
+          handleSendPaymentRequest(item.inviteId || '', item.channelId || '');
+        },
+      },
+    ];
+  }, [
+    handleCreateOrderClick,
+    handleSendInvoice,
+    handleSendPaymentRequest,
+    item.channelId,
+    item.inviteId,
+  ]);
   return (
     <div
       className={`threads-spotlight-search-dropdown-item ${
@@ -40,7 +78,6 @@ export const ThreadsSpotlightSearchDropdownItem: React.FC<
       }`}
       onMouseEnter={() => handleMouseEnter(index)}
       onMouseLeave={handleMouseLeave}
-      onKeyDown={handleItemKeyDown}
     >
       <div className="threads-spotlight-search-dropdown-item-details">
         <div className="threads-spotlight-search-dropdown-item-with-avatar">
@@ -61,26 +98,37 @@ export const ThreadsSpotlightSearchDropdownItem: React.FC<
 
         {isFocusedItem && (
           <div className="threads-spotlight-search-dropdown-item-details-buttons">
-            {['Create Order', 'Send Invoice', 'Send Payment Request'].map(
-              (label, btnIndex) => (
-                <div
-                  key={`${btnIndex}-${label}`}
-                  className={`threads-spotlight-search-dropdown-item-details-btn ${
-                    focusedBtnIndex == btnIndex ? 'focused' : ''
-                  }`}
+            {buttonsData.map(({ label, onClick }, btnIndex) => (
+              <div
+                key={`${btnIndex}-${label}`}
+                className={`threads-spotlight-search-dropdown-item-details-btn ${
+                  focusedBtnIndex === btnIndex ? 'focused' : ''
+                }`}
+              >
+                <button
+                  onMouseEnter={() => handleMouseHoverBtn(btnIndex)}
+                  autoFocus={
+                    Boolean(!isNaN(focusedBtnIndex)) &&
+                    btnIndex === focusedBtnIndex
+                  }
+                  onClick={onClick}
+                  onKeyDown={(e) => {
+                    e.preventDefault();
+                    if (e.key === 'Enter') return;
+                    handleItemKeyDown(e);
+                    handleKeyDown(e);
+                  }}
                 >
-                  <button onMouseEnter={() => handleMouseHoverBtn(btnIndex)}>
-                    <span className="primary-font-semibold comms-font-size-regular">
-                      {label}
-                    </span>
-                  </button>
-                </div>
-              )
-            )}
+                  <span className="primary-font-semibold comms-font-size-regular">
+                    {label}
+                  </span>
+                </button>
+              </div>
+            ))}
           </div>
         )}
       </div>
-      {isFocusedItem && <COMMS_SVGS.Menu />}
+      {/* {isFocusedItem && <COMMS_SVGS.Menu />} */}
     </div>
   );
 };

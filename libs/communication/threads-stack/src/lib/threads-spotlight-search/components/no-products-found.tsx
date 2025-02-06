@@ -1,5 +1,6 @@
 import { SVGS } from '@zonofi/seller-components';
-
+import React from 'react';
+import './no-products-found.scss';
 interface NoProductsFoundProps {
   searchText: string;
 }
