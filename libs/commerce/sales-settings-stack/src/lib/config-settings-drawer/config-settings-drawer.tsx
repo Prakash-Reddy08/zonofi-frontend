@@ -202,19 +202,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       hierarchy: obj?.hierarchy?.length > 0 ? obj?.hierarchy[0] : '',
     };
 
-    if (
-      configDetailsRes?.data?.module === ConfigModule.CATALOGUE &&
-      !Object.keys(configDetailsRes?.data?.config)?.includes('catalogueView')
-    ) {
-      createConfigSettings({
-        config: {
-          catalogueView: CatalogueView.ListView,
-        },
-        module: ConfigModule.CATALOGUE,
-        hierarchy: Hierarchy.WORKSPACE,
-        workspaceId: workspaceId,
-      });
-    }
     if (configDetailsRes?.data) {
       settingsObj.createDate = getSelectedDay(
         configDetailsRes?.data?.updatedDate
