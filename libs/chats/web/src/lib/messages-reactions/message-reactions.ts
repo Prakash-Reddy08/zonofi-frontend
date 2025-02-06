@@ -1,41 +1,26 @@
 import { useCallback } from 'react';
 import { MessageEnvelope } from '@zonofi/common';
 import { ReactionList } from '@zonofi/chats-common';
-import emojiRegex from "emoji-regex";
+// import emojiRegex from 'emoji-regex';
 
 export const useMessageReactions = () => {
-  const isEmoji = (input: string) => {
-    const regex = emojiRegex();
-    return regex.test(input);
-  };
+  const isUnifiedId = (id: string) => /^[a-f0-9-]+$/.test(id); // Allow '-' for multi-codepoint emojis
 
-  // Check if the ID is already in the unified format
-  const isUnifiedId = useCallback((id: string) => {
-    return /^[a-f0-9-]+$/i.test(id); // Case-insensitive match for hex characters and hyphens
-  }, []);
-
-  // Convert an emoji to its unified ID
-  const emojiToUnified = useCallback((emoji: string) => {
-    return [...emoji]
-      .map((char) => char.codePointAt(0)?.toString(16)) // Convert each character to its hex code point
+  const emojiToUnified = (emoji: string) =>
+    [...emoji]
+      .map((char) => char.codePointAt(0)?.toString(16)) // Get hexadecimal representation
       .filter(Boolean) // Remove any undefined values
-      .join('-'); // Join with hyphens
-  }, []);
+      .join('-'); // Join for multi-codepoint emojis
 
-  // Ensure the emoji ID is in a valid unified format
-  const getValidUnifiedId = useCallback(
-    (emojiId: string) => {
-      if (isUnifiedId(emojiId)) {
-        return emojiId;
-      } else if (isEmoji(emojiId)) {
-        return emojiToUnified(emojiId);
-      } else {
-        console.warn(`Invalid emoji: ${emojiId}`);
-        return '2753'; // Return a fallback or handle the error
-      }
-    },
-    [isUnifiedId, emojiToUnified]
-  );
+  const isValidUnifiedId = (unifiedId: string) => isNaN(Number(unifiedId));
+
+  const getValidUnifiedId = (emojiId: string) => {
+    return isUnifiedId(emojiId) && isValidUnifiedId(emojiId)
+      ? emojiId
+      : isValidUnifiedId(emojiToUnified(emojiId))
+      ? emojiToUnified(emojiId)
+      : '';
+  };
 
   const processReactions = useCallback(
     (envelope: MessageEnvelope | undefined): ReactionList[] => {
@@ -49,8 +34,9 @@ export const useMessageReactions = () => {
 
       // Process all reactions to get latest reaction per user
       for (const [emoji, reactions] of Object.entries(
-        envelope.actions.reaction
+        envelope?.actions?.reaction
       )) {
+        console.log(emoji);
         const unifiedEmoji = getValidUnifiedId(emoji);
 
         // Get all reactions for this emoji, sorted by timestamp
@@ -67,8 +53,10 @@ export const useMessageReactions = () => {
 
           // Only update if this is a new reaction or a more recent one
           if (
-            !existingReaction ||
-            Number(actionTimetoken) > Number(existingReaction.split('|')[1])
+            (!existingReaction ||
+              Number(actionTimetoken) >
+                Number(existingReaction.split('|')[1])) &&
+            unifiedEmoji?.length !== 0
           ) {
             userReactionMap.set(uuid, `${unifiedEmoji}|${actionTimetoken}`);
           }
@@ -84,7 +72,7 @@ export const useMessageReactions = () => {
       // Convert map to array format and return
       return Array.from(reactionMap, ([emoji, count]) => ({ emoji, count }));
     },
-    [getValidUnifiedId]
+    []
   );
 
   return {
