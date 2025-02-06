@@ -1,3 +1,13 @@
+import React from 'react';
+import moment from 'moment';
+import { v4 as uuidv4 } from 'uuid';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import {
+  ActivityIndicator,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   dispatch,
   ErrorVariants,
@@ -17,7 +27,6 @@ import {
   Encoding,
   globalStyles,
   ListShimmerLoader,
-  parseDate,
   SellerActionStackNavProps,
   Strings,
   Text,
@@ -28,13 +37,6 @@ import {
   UploadMediaModal,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import React from 'react';
-import {
-  ActivityIndicator,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
 import {
   DispatchDeliveryEditSection,
   DispatchDestinationEditSection,
@@ -45,12 +47,11 @@ import {
 } from './upload-section';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useGetMediaActions } from '@zonofi/chats-native';
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import { v4 as uuidv4 } from 'uuid';
-import moment from 'moment';
 import { DispatchNoteEnum, UploadToS3 } from '@zonofi/common';
+import { parseDate } from '@zonofi/zono-app';
 
-const initialUploadForm = {
+// Initial form state
+const initialUploadForm: UploadDispatchFrom = {
   dispatchDate: undefined,
   dispatchDocNumber: '',
   numOfBoxes: '',
@@ -68,29 +69,60 @@ const initialUploadForm = {
   invoiceIds: [],
   updateCustomerMaster: false,
 };
+
 export const UploadDispatchScreen: React.FC<
   SellerActionStackNavProps<'UploadDispatchScreen'>
 > = ({ navigation, route }) => {
-  const uploadActionModalRef = React.useRef<BottomSheetModal>();
+  // Refs and state hooks
+  const uploadActionModalRef = React.useRef<BottomSheetModal>(null);
   const [uploadForm, setUploadForm] =
     React.useState<UploadDispatchFrom>(initialUploadForm);
+  const [uploadedDoc, setUploadedDoc] = React.useState<UploadFile[]>([]);
   const [isFileParsing, setIsFileParsing] = React.useState<boolean>(false);
   const [isSubmitButtonLoading, setIsSubmitButtonLoading] =
     React.useState<boolean>(false);
+  const [openDateModal, setOpenDateModal] = React.useState<boolean>(false);
+
+  // RTK selectors and mutations
   const currentChannel = useAppSelector(getCurrentChannel);
   const { id: channelId } = currentChannel || {};
-  const [uploadedDoc, setUploadedDoc] = React.useState<UploadFile[]>([]);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [openDateModal, setOpenDateModal] = React.useState<boolean>(false);
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
-  const [createDispatchNote, createDispatchNoteRes] =
-    useCreateDispatchNoteMutation();
-  const [createDispatchNote2, createDispatchNoteRes2] =
-    useCreateDispatchNoteMutation();
+  const [createDispatchNote] = useCreateDispatchNoteMutation();
+  const [createDispatchNote2] = useCreateDispatchNoteMutation();
 
-  const getDispatchNoteEnum = () => DispatchNoteEnum.INVOICE;
-  const onUploadFileParseSucess = React.useCallback(
+  // Helper: dispatch error toast
+  const showErrorToast = React.useCallback((errorMessage?: string) => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: errorMessage || 'Something went wrong. Please try again!',
+        responseStatus: 'Error',
+        type: ErrorVariants.DANGER,
+      })
+    );
+  }, []);
+
+  const showSuccessToast = React.useCallback(() => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: 'Dispatch Note Created Successfully',
+        responseStatus: 'Error',
+        type: ErrorVariants.SUCCESS,
+      })
+    );
+  }, []);
+
+  // Helper: get DispatchNote type enum
+  const getDispatchNoteEnum = React.useCallback(
+    () => DispatchNoteEnum.INVOICE,
+    []
+  );
+
+  // Called after file is parsed successfully
+  const onUploadFileParseSuccess = React.useCallback(
     (response: InvoiceParsedDataResponse) => {
       setIsFileParsing(false);
       setUploadForm((prev) => ({
@@ -100,7 +132,7 @@ export const UploadDispatchScreen: React.FC<
         transporterName: response?.dispatchedThrough || prev.transporterName,
         vehicleNumber: response?.motorVehicleNo || prev.vehicleNumber,
         dispatchDate:
-          parseDate(String(response?.deliveryNoteDate))?.toDate() ??
+          parseDate(String(response?.deliveryNoteDate))?.toDate() ||
           prev?.dispatchDate,
         destinationZipCode: response?.Pincode || prev?.destinationZipCode,
         destinationAddress: response?.destination || prev?.destinationAddress,
@@ -110,36 +142,39 @@ export const UploadDispatchScreen: React.FC<
     []
   );
 
-  const onUploadDispatchDoc = React.useCallback((doc: UploadFile) => {
-    setUploadedDoc([doc]);
-    const activity = {
-      type: 'upload',
-      intent: 'invoice',
-      conversation: { id: uuidv4() },
-      channelId: channelId || '6bae21c5-01d7-424a-b649-37296551b796',
-      inviteId:
-        selectedPrincipal.inviteId || 'fc6da057-ace3-44b0-82ef-c7097649feac',
-      workspaceId:
-        selectedPrincipal?.principalWorkspaceId ||
-        workspaceId ||
-        '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
-      text: 'Invoice',
-    };
+  // Handle document upload & parsing
+  const onUploadDispatchDoc = React.useCallback(
+    (doc: UploadFile) => {
+      setUploadedDoc([doc]);
 
-    const file = {
-      fileSource: String(doc?.path),
-      contentType: String(doc?.type),
-    };
-    setIsFileParsing(true);
-    UploadFileToBotApi(
-      selectedPrincipal?.principalWorkspaceId || workspaceId,
-      file,
-      activity,
-      onUploadFileParseSucess,
-      () => setIsFileParsing(false)
-    );
-  }, []);
+      const activity = {
+        type: 'upload',
+        intent: 'invoice',
+        conversation: { id: uuidv4() },
+        channelId: channelId,
+        inviteId: selectedPrincipal?.inviteId,
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+        text: 'Invoice',
+      };
 
+      const file = {
+        fileSource: String(doc?.path),
+        contentType: String(doc?.type),
+      };
+
+      setIsFileParsing(true);
+      UploadFileToBotApi(
+        selectedPrincipal?.principalWorkspaceId || workspaceId,
+        file,
+        activity,
+        onUploadFileParseSuccess,
+        () => setIsFileParsing(false)
+      );
+    },
+    [channelId, selectedPrincipal, workspaceId, onUploadFileParseSuccess]
+  );
+
+  // Media action handlers
   const { onCameraOpen, onGalleryOpen, onDocumentOpen } = useGetMediaActions({
     onUploadPic: (media) => {
       uploadActionModalRef.current?.dismiss();
@@ -163,29 +198,23 @@ export const UploadDispatchScreen: React.FC<
     onClose: () => uploadActionModalRef.current?.dismiss(),
   });
 
-  const onOpenDatePicker = () => {
-    setOpenDateModal(true);
-  };
-
-  const onCloseDatePicker = () => {
-    setOpenDateModal(false);
-  };
-
+  // Date picker functions
+  const onOpenDatePicker = () => setOpenDateModal(true);
+  const onCloseDatePicker = () => setOpenDateModal(false);
   const onConfirmDate = ({ date }: { date: Date }) => {
-    onUpdateForm({ dispatchDate: date });
+    setUploadForm((prev) => ({ ...prev, dispatchDate: date }));
     onCloseDatePicker();
   };
 
+  // Update form helper
   const onUpdateForm = React.useCallback(
     (params: Partial<UploadDispatchFrom>) => {
-      setUploadForm((prev) => ({
-        ...prev,
-        ...params,
-      }));
+      setUploadForm((prev) => ({ ...prev, ...params }));
     },
     []
   );
 
+  // Handle navigation params file upload on mount/update
   React.useEffect(() => {
     if (route.params.file) {
       const doc = route.params.file;
@@ -196,155 +225,153 @@ export const UploadDispatchScreen: React.FC<
         name: doc?.name || doc?.uri?.split('/').at(-1)?.split('.')?.[0],
       });
     }
-  }, [route?.params?.file, onUploadDispatchDoc]);
+  }, [route.params?.file, onUploadDispatchDoc]);
 
-  const onSubmitButtonPress = React.useCallback(() => {
+  // Submit handler for creating dispatch note and uploading document
+  const onSubmitButtonPress = React.useCallback(async () => {
+    if (!uploadedDoc.length) {
+      showErrorToast('Please upload dispatch document to proceed');
+      return;
+    }
+
+    const missingFields = [
+      !uploadForm.dispatchDocNumber && 'AWB / LR/ Docket Number',
+      !uploadForm.dispatchDate && 'Dispatch date',
+      !uploadForm.numOfBoxes &&
+        !uploadForm.totalWeightINKg &&
+        'Total box or total weight',
+    ].filter(Boolean);
+
+    if (missingFields.length) {
+      showErrorToast(
+        `Please fill mandatory fields:\n${missingFields
+          .map((field) => `• ${field}`)
+          .join('\n')}`
+      );
+      return;
+    }
     setIsSubmitButtonLoading(true);
-    createDispatchNote({
-      inviteId:
-        selectedPrincipal.inviteId || 'fc6da057-ace3-44b0-82ef-c7097649feac',
-      workspaceId: workspaceId,
-      dispatchDocNumber: uploadForm.dispatchDocNumber,
-      dispatchDate: uploadForm.dispatchDate
-        ? moment(uploadForm.dispatchDate).format()
-        : '',
-      numOfBoxes: uploadForm.numOfBoxes,
-      totalWeightINKg: uploadForm.totalWeightINKg,
-      transporterName: uploadForm.transporterName,
-      vehicleNumber: uploadForm.vehicleNumber,
-      driverName: uploadForm.driverName,
-      type: getDispatchNoteEnum(),
-      driverPhone:
-        uploadForm.driverPhone.length === 10 ? uploadForm.driverPhone : '',
-      destinationCity: uploadForm.destinationCity,
-      destinationZipCode: uploadForm.destinationZipCode,
-      destinationAddress: uploadForm.destinationAddress,
-      termsOfDelivery: uploadForm.termsOfDelivery,
-      orderIds: uploadForm.orderIds.map(Number),
-      invoiceIds: uploadForm.invoiceIds,
-    });
-  }, [createDispatchNote, workspaceId, selectedPrincipal, uploadForm]);
+    try {
+      // Create initial dispatch note
+      const dispatchNotePayload = {
+        inviteId: selectedPrincipal.inviteId || '',
+        workspaceId,
+        dispatchDocNumber: uploadForm.dispatchDocNumber,
+        dispatchDate: uploadForm.dispatchDate
+          ? moment(uploadForm.dispatchDate).format()
+          : '',
+        numOfBoxes: uploadForm.numOfBoxes,
+        totalWeightINKg: uploadForm.totalWeightINKg,
+        transporterName: uploadForm.transporterName,
+        vehicleNumber: uploadForm.vehicleNumber,
+        driverName: uploadForm.driverName,
+        type: getDispatchNoteEnum(),
+        driverPhone:
+          uploadForm.driverPhone.length === 10 ? uploadForm.driverPhone : '',
+        destinationCity: uploadForm.destinationCity,
+        destinationZipCode: uploadForm.destinationZipCode,
+        destinationAddress: uploadForm.destinationAddress,
+        termsOfDelivery: uploadForm.termsOfDelivery,
+        orderIds: uploadForm.orderIds.map(Number),
+        invoiceIds: uploadForm.invoiceIds,
+      };
 
-  React.useEffect(() => {
-    if (
-      createDispatchNoteRes.isSuccess &&
-      !createDispatchNoteRes.isLoading &&
-      uploadedDoc.length
-    ) {
-      uploadDocument({
-        workspaceId: workspaceId,
+      const createRes = await createDispatchNote(dispatchNotePayload).unwrap();
+
+      const uploadDocRes = await uploadDocument({
+        workspaceId,
         documentType: 'dispatch',
         mimeType: uploadedDoc[0]?.type,
         subType: getDispatchNoteEnum(),
-        entityId: createDispatchNoteRes?.data?.id,
-      })
-        .then(async (res: any) => {
-          try {
-            const fileData = await ReactNativeBlobUtil.fs.readFile(
-              uploadedDoc?.[0]?.path,
-              Encoding.BASE_64
-            );
-            UploadToS3(res?.data?.presignedUrl, {
-              uri: fileData,
-              type: uploadedDoc?.[0]?.type,
-            });
-            return res?.data?.presignedUrl;
-          } catch (e) {
-            console.log('error', e);
-          }
-        })
-        .then((presignedUrl) => {
-          createDispatchNote2({
-            id: createDispatchNoteRes?.data?.id,
-            inviteId:
-              selectedPrincipal.inviteId ||
-              'fc6da057-ace3-44b0-82ef-c7097649feac',
-            workspaceId: workspaceId,
-            dispatchDocNumber: createDispatchNoteRes?.data.dispatchDocNumber,
-            dispatchDate: uploadForm.dispatchDate
-              ? moment(uploadForm.dispatchDate).format()
-              : '',
-            docs: {
-              [getDispatchNoteEnum()]: presignedUrl,
-            },
-          });
-        })
-        .catch(() => {
-          dispatch(
-            showToast({
-              canDisplay: true,
-              message: 'Something went wrong. Please try again!',
-              responseStatus: 'Error',
-              type: ErrorVariants.DANGER,
-            })
-          );
-        })
-        .finally(() => {
-          setIsSubmitButtonLoading(false);
-        });
-    }
-    if (createDispatchNoteRes2.isError) {
-      setIsSubmitButtonLoading(false);
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Something went wrong. Please try again!',
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
-        })
-      );
-    }
-  }, [createDispatchNoteRes.isSuccess]);
+        entityId: createRes.id,
+      }).unwrap();
 
-  React.useEffect(() => {
-    if (createDispatchNoteRes2.isSuccess && !createDispatchNoteRes2.isLoading) {
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-      });
-    }
-    if (createDispatchNoteRes2.isError) {
+      try {
+        const fileData = await ReactNativeBlobUtil.fs.readFile(
+          uploadedDoc[0].path,
+          Encoding.BASE_64
+        );
+
+        // Upload file to S3 using presigned URL
+        const presignedUrl = uploadDocRes.presignedUrl;
+        await UploadToS3(presignedUrl, {
+          uri: fileData,
+          type: uploadedDoc[0]?.type,
+        });
+
+        // Update the dispatch note with the document URL.
+        // If this API call fails, unwrap() will throw an error,
+        // and the control will jump directly to the catch block.
+        await createDispatchNote2({
+          id: createRes.id,
+          inviteId: selectedPrincipal.inviteId || '',
+          workspaceId,
+          dispatchDocNumber: createRes.dispatchDocNumber,
+          dispatchDate: uploadForm.dispatchDate
+            ? moment(uploadForm.dispatchDate).format()
+            : '',
+          docs: { [getDispatchNoteEnum()]: presignedUrl },
+        }).unwrap();
+        showSuccessToast();
+        // If all calls are successful, navigate to the next screen.
+
+        setTimeout(
+          () =>
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+              screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+            }),
+          500
+        );
+      } catch (error) {
+        console.error('File upload error:', error);
+        showErrorToast();
+      }
+    } catch (error) {
+      console.error('Dispatch note creation error:', error);
+      showErrorToast();
+    } finally {
       setIsSubmitButtonLoading(false);
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Something went wrong. Please try again!',
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
-        })
-      );
     }
-  }, [createDispatchNoteRes2]);
+  }, [
+    createDispatchNote,
+    createDispatchNote2,
+    uploadDocument,
+    getDispatchNoteEnum,
+    selectedPrincipal,
+    uploadForm,
+    uploadedDoc,
+    workspaceId,
+    showErrorToast,
+    showSuccessToast,
+    navigation,
+  ]);
 
   return (
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.mB80,
+        // globalStyles.mB80,
         { backgroundColor: colors['lightTheme'].background },
       ]}
     >
       <TopHeader
         headerText={Strings.UPLOAD_DISPATCH}
         subHeaderText={selectedPrincipal?.customerName || 'N/A'}
-        onCrossPress={() => {
-          navigation.canGoBack() && navigation.goBack();
-        }}
+        onCrossPress={() => navigation.canGoBack() && navigation.goBack()}
         showBorderBottom
       />
 
       <ScrollView
         contentContainerStyle={[globalStyles.p16, globalStyles.gap16]}
+        keyboardShouldPersistTaps={'handled'}
       >
         <DispatchDocumentEditSection
           items={uploadedDoc}
-          onRemove={() => {
-            setUploadedDoc([]);
-          }}
-          onUpload={() => {
-            uploadActionModalRef?.current?.present();
-          }}
+          onRemove={() => setUploadedDoc([])}
+          onUpload={() => uploadActionModalRef.current?.present()}
         />
+
         {isFileParsing ? (
           <ListShimmerLoader listItemCount={4} height={ACTUAL_HEIGHT * 0.1} />
         ) : (
@@ -355,12 +382,12 @@ export const UploadDispatchScreen: React.FC<
               onOpenDatePicker={onOpenDatePicker}
             />
             <DispatchTransportEditSection
-              key={1}
+              key="transport"
               uploadForm={uploadForm}
               onUpdateForm={onUpdateForm}
             />
             <DispatchDestinationEditSection
-              key={2}
+              key="destination"
               uploadForm={uploadForm}
               onUpdateForm={onUpdateForm}
             />
@@ -375,8 +402,9 @@ export const UploadDispatchScreen: React.FC<
           </>
         )}
       </ScrollView>
+
       <TouchableOpacity
-        disabled={!uploadedDoc.length || isFileParsing || isSubmitButtonLoading}
+        disabled={isFileParsing || isSubmitButtonLoading}
         style={[
           globalStyles.flexRowAlCenterJcCenter,
           globalStyles.p16,
@@ -384,7 +412,7 @@ export const UploadDispatchScreen: React.FC<
           globalStyles.borderRd12,
           {
             backgroundColor:
-              !uploadedDoc.length || isFileParsing || isSubmitButtonLoading
+              isFileParsing || isSubmitButtonLoading
                 ? colors['lightTheme'].grey
                 : colors['lightTheme'].black,
           },
@@ -397,15 +425,14 @@ export const UploadDispatchScreen: React.FC<
           <Text
             style={[
               globalStyles.ttHovesDemiBold16,
-              {
-                color: colors['lightTheme'].white,
-              },
+              { color: colors['lightTheme'].white },
             ]}
           >
             {Strings.CREATE_DISPATCH_NOTE}
           </Text>
         )}
       </TouchableOpacity>
+
       <UploadMediaModal
         ref={uploadActionModalRef}
         onDocumentOpen={onDocumentOpen}
@@ -413,11 +440,12 @@ export const UploadDispatchScreen: React.FC<
         onGalleryOpen={onGalleryOpen}
         tittleText={Strings.UPLOAD_X.replace('X', 'Dispatch')}
       />
+
       <DatePickerModal
         visible={openDateModal}
         locale="en"
         mode="single"
-        date={uploadForm['dispatchDate']}
+        date={uploadForm.dispatchDate}
         onDismiss={onCloseDatePicker}
         onConfirm={onConfirmDate}
         saveLabel="apply"
