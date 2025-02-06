@@ -58,7 +58,7 @@ export const useAllProducts = ({
     fetchProducts({
       workspaceId: selectedPrincipal?.sellerId,
       params: {
-        pageNo: pageNo,
+        pageNo: 1,
         pageSize: pageSize,
         customerId: customerId,
       },
@@ -72,7 +72,27 @@ export const useAllProducts = ({
         ...(searchText ? { searchKey: searchText } : {}),
       },
     });
-  }, [customerId, pageNo, pageSize, searchText, selectedPrincipal?.sellerId]);
+  }, [customerId, pageSize, searchText, selectedPrincipal?.sellerId]);
+
+  useEffect(() => {
+    fetchProducts({
+      workspaceId: selectedPrincipal?.sellerId,
+      params: {
+        pageNo,
+        pageSize: pageSize,
+        customerId: customerId,
+      },
+      body: {
+        customerId: customerId,
+        includeFacets: false,
+        includeDivisions: false,
+        includeCfas: false,
+        includeCategoryCodesList: true,
+        sortDirection: 'ASC',
+        ...(searchText ? { searchKey: searchText } : {}),
+      },
+    });
+  }, [pageNo]);
   useEffect(() => {
     if (editOrderResponse.isLoading) {
       const pvid =
