@@ -4,10 +4,10 @@ import { Image } from 'react-native';
 import { ImageSourcePropType } from 'react-native';
 import { DispatchListDetailsRes } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Text } from '../../../../common';
-import { colors, globalStyles } from '../../../../styles';
-import { PNGS, SVGS } from '../../../../assets';
-import { Strings } from '../../../../constants';
+import { Text } from '../../../common';
+import { colors, globalStyles } from '../../../styles';
+import { PNGS, SVGS } from '../../../assets';
+import { Strings } from '../../../constants';
 
 interface Props {
   data?: DispatchListDetailsRes;
