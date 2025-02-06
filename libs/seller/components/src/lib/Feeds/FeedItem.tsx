@@ -143,7 +143,8 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({
                         `Order #${
                           addInfo?.refOrderNumber ||
                           addInfo?.erpOrderNumber ||
-                          addInfo?.billingRefNumber
+                          addInfo?.billingRefNumber || 
+                          'In Cart'
                         } - ${toTitleCase(
                           getOrderVariant(addInfo?.status || 'Billed')
                         )}`.trim(),
