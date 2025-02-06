@@ -29,6 +29,9 @@ import {
   useGetLoggedInUserType,
   ColumnKey,
   ColumnConfig,
+  updateSearchActive,
+  dispatch,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import { isEmpty } from 'lodash';
@@ -715,8 +718,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
               name: item?.name ?? '',
               customerList: item?.teamCustomers ?? [],
-            });
+          });
             setOpenAddActionModal(true);
+            dispatch(updateSearchActive(false))
+            dispatch(updateSearchKey(''))
           },
         },
         status:
