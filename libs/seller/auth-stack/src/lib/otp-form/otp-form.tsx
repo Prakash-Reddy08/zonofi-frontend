@@ -119,9 +119,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     useLazyGetUserPermissionsQuery();
   const [getAllAssignedCustomers, getAllAssignedCustomersResponse] =
     useLazyGetAllAssignedCustomersQuery();
-  const [getCatalogueConfigDetails, configCatalogueDetailsRes] =
+  const [getCatalogueConfigDetails] =
     useLazyGetConfigDetailsQuery();
-  const [getOrderConfigDetails, configOrderDetailsRes] =
+  const [getOrderConfigDetails] =
     useLazyGetConfigDetailsQuery();
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -144,52 +144,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       setIsOTPInputEmpty(true);
     }
   }, [otp]);
-
-  useEffect(() => {
-    if (configCatalogueDetailsRes?.isSuccess) {
-      const isCatelogueViewIncludes = Object.keys(
-        configCatalogueDetailsRes?.data?.config
-      )?.includes('catalogueView');
-      if (!isCatelogueViewIncludes) {
-        createConfigSettings({
-          config: {
-            catalogueView: CatalogueView.ListView,
-          },
-          module: ConfigModule.CATALOGUE,
-          hierarchy: Hierarchy.WORKSPACE,
-          workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
-        });
-      }
-    }
-  }, [configCatalogueDetailsRes]);
-
-  useEffect(() => {
-    if (configOrderDetailsRes?.isSuccess) {
-      const isOrderSplitByIncludes = Object.keys(
-        configOrderDetailsRes?.data?.config ?? {}
-      )?.includes('orderSplitBy');
-      const cfaApprovalRequiredIncludes = Object.keys(
-        configOrderDetailsRes?.data?.config ?? {}
-      )?.includes('cfaApprovalRequired');
-
-      if (!isOrderSplitByIncludes || !cfaApprovalRequiredIncludes) {
-        createConfigSettings({
-          //@ts-ignore
-          config: {
-            ...(!isOrderSplitByIncludes
-              ? { orderSplitBy: OrderSplitBy.cfa }
-              : {}),
-            ...(!cfaApprovalRequiredIncludes
-              ? { cfaApprovalRequired: 'true' }
-              : {}),
-          },
-          module: ConfigModule.ORDER,
-          hierarchy: Hierarchy.WORKSPACE,
-          workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
-        });
-      }
-    }
-  }, [configOrderDetailsRes]);
 
   useEffect(() => {
     if (
@@ -231,17 +185,59 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           );
         dispatch(updateLoginTime(moment().valueOf()));
 
-        getCatalogueConfigDetails({
-          workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
-          module: ConfigModule.CATALOGUE,
-          rollback: false,
-        });
-
         getOrderConfigDetails({
           workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
           module: ConfigModule.ORDER,
           rollback: false,
-        });
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            const isOrderSplitByIncludes = Object.keys(
+              res?.config ?? {}
+            )?.includes('orderSplitBy');
+            const cfaApprovalRequiredIncludes = Object.keys(
+              res?.config ?? {}
+            )?.includes('cfaApprovalRequired');
+
+            if (!isOrderSplitByIncludes || !cfaApprovalRequiredIncludes) {
+              createConfigSettings({
+                //@ts-ignore
+                config: {
+                  ...(!isOrderSplitByIncludes
+                    ? { orderSplitBy: OrderSplitBy.cfa }
+                    : {}),
+                  ...(!cfaApprovalRequiredIncludes
+                    ? { cfaApprovalRequired: 'true' }
+                    : {}),
+                },
+                module: ConfigModule.ORDER,
+                hierarchy: Hierarchy.WORKSPACE,
+                workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
+              });
+            }
+          });
+
+        getCatalogueConfigDetails({
+          workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
+          module: ConfigModule.CATALOGUE,
+          rollback: false,
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            const isCatelogueViewIncludes = Object.keys(
+              res?.config ?? {}
+            )?.includes('catalogueView');
+            if (!isCatelogueViewIncludes) {
+              createConfigSettings({
+                config: {
+                  catalogueView: CatalogueView.ListView,
+                },
+                module: ConfigModule.CATALOGUE,
+                hierarchy: Hierarchy.WORKSPACE,
+                workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
+              });
+            }
+          });
 
         if (mfaStatus) {
           // MFA is enabled, second channel not added, go to add channel

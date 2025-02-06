@@ -41,6 +41,7 @@ import GetString from '../create-dispatch-note/components/getString';
 import { center } from '@shopify/react-native-skia';
 import { borderColor, borderRadius, fontFamily } from '@mui/system';
 import { dispatchNoteInitialState } from '../create-dispatch-note/create-dispatch-note';
+import { useOuterClick } from '../../../helpers';
 
 interface OrderNumbers {
   refOrderNumber: string;
@@ -143,9 +144,12 @@ export const ChatActionCreateInvoiceForm: React.FC<{
   isInvoiceGettingParsed,
 }) => {
   const theme = useContext(ThemeContext).theme;
-  
 
   const [openFileOption, setOpenFileOption] = useState(false);
+  const uploadRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.invoice-media-preview')) return;
+    setOpenFileOption(false);
+  });
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
 
@@ -383,6 +387,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
               cursor: 'pointer',
               marginBottom: 25,
             }}
+            ref={uploadRef}
             className="invoice-media-preview"
             onClick={() => {
               setOpenFileOption(!openFileOption);

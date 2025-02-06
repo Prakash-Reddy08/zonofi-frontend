@@ -749,6 +749,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     total,
     notifyToBuyer,
     userType,
+    orderDiscount,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -809,6 +810,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     invoiceValue: Number(invoiceSummary?.totalAmount),
     createdDate: uploadedDate,
     lines: polines,
+    orderDiscount: orderDiscount,
     importSource,
     poFileId: pofileId,
     status:
