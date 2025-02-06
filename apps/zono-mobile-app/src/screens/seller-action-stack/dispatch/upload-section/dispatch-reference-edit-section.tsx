@@ -1,4 +1,5 @@
 import {
+  getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
   useGetAllInvoiceMutation,
@@ -34,6 +35,7 @@ export const DispatchReferenceEditSection: React.FC<Props> = ({
   onUpdateForm,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [isVisible, setIsVisible] = React.useState(false);
 
   const [fetchInvoicesList, invoiceListRes] = useGetAllInvoiceMutation();
@@ -57,7 +59,10 @@ export const DispatchReferenceEditSection: React.FC<Props> = ({
   ];
 
   React.useEffect(() => {
-    fetchInvoicesList({ workspaceId });
+    fetchInvoicesList({
+      workspaceId,
+      inviteId: selectedPrincipal?.inviteId || '',
+    });
     fetchOrdersList({
       params: { workspaceId },
       body: {
@@ -75,7 +80,9 @@ export const DispatchReferenceEditSection: React.FC<Props> = ({
           divisionIds: [],
           cfaIds: [],
           status: ['Approved', 'Billed'],
-          customerIds: ['fc6da057-ace3-44b0-82ef-c7097649feac'],
+          customerIds: selectedPrincipal?.inviteId
+            ? [selectedPrincipal.inviteId]
+            : [],
         },
       },
     });
@@ -159,7 +166,6 @@ export const DispatchReferenceEditSection: React.FC<Props> = ({
           Reference
         </Text>
       </View>
-      {/* <View style={[globalStyles.gap12]}> */}
       {isVisible &&
         actions.map((input, key) => (
           <View style={[globalStyles.gap12]}>
@@ -188,7 +194,6 @@ export const DispatchReferenceEditSection: React.FC<Props> = ({
             />
           </View>
         ))}
-      {/* </View> */}
     </Container>
   );
 };

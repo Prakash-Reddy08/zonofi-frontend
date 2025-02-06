@@ -51,9 +51,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   const groupThreads = useAppSelector(getGroupThreads);
   const closedIssues = useAppSelector(getClosedIssueThreads);
 
-  const { fetchChannelMetadata, hasNextPage } = useGetPaginatedThreadsList(
-    ThreadTabTypeMap[type] as ChannelCustomType
-  );
+  const { fetchChannelMetadata, hasNextPage, fetchChannelMetadataByIds } =
+    useGetPaginatedThreadsList(ThreadTabTypeMap[type] as ChannelCustomType);
 
   const threadsData: ChannelDetails[] = useMemo(() => {
     const dataMap: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> = {
@@ -70,6 +69,10 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       const filtered = threadsData?.filter(({ id }) =>
         filteredChannels.includes(id)
       );
+      const notFoundIds = threadsData
+        .filter((x) => !filtered?.includes(x))
+        .map(({ id }) => id);
+      if (notFoundIds.length) fetchChannelMetadataByIds(notFoundIds);
       return sortThreads(filtered);
     }
     return sortThreads(threadsData);
