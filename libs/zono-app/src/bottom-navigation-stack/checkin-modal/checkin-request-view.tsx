@@ -13,6 +13,8 @@ import { TouchableOpacity } from 'react-native';
 import { StyleSheet } from 'react-native';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import Geocoder from 'react-native-geocoding';
+
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface CheckInRequestViewProps {
