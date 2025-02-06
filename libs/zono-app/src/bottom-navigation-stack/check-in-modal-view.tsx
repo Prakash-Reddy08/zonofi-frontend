@@ -2,7 +2,7 @@ import { BottomSheetView } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import {
   CheckinCustomer,
-  CheckinLocation,
+  CurrentLocation,
   dispatch,
   getCheckinCustomer,
   getCheckinLocation,
@@ -162,7 +162,7 @@ function formatDateTime(visitedDateTime) {
 interface RequestCheckInViewProps {
   onCheckin: (lat: number, lng: number) => void;
   checkinCustomer: CheckinCustomer;
-  checkinLocation: CheckinLocation;
+  checkinLocation: CurrentLocation;
   isLoading?: boolean;
   close?: () => void;
 }
@@ -230,6 +230,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
       val2: `${moment().format('dddd, DD MMM YYYY - hh:mm:ss A')}`,
     },
   ];
+
   React.useEffect(() => {
     setLocation((prev) => ({
       ...prev,
