@@ -5,7 +5,7 @@ import {
   CurrentLocation,
   dispatch,
   getCheckinCustomer,
-  getCheckinLocation,
+  getCurrentLocation,
   getUserData,
   getWorkspaceId,
   updateTodayVisitedCustomerIds,
@@ -63,7 +63,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   const pagerViewRef = React.useRef<PagerView>();
   const userDetails = useAppSelector(getUserData);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
-  const checkinLocation = useAppSelector(getCheckinLocation);
+  const checkinLocation = useAppSelector(getCurrentLocation);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const onCheckin = (lat: number, lng: number) => {

@@ -12,6 +12,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { getFormattedName } from '../../helpers';
 import { DatePickerModal } from '../../common';
+import { useCheckLocation } from '../../hooks';
 
 interface HomeModalGroupProps {
   dateRange: DateRangeInDate;
@@ -28,10 +29,14 @@ export const HomeModalGroup = forwardRef(
     const userData = getUserData(store.getState());
     const userName = getFormattedName(userData?.firstName || '');
     const [openDateRange, setOpenDateRange] = React.useState(false);
-
+    const { checkLocationPermission } = useCheckLocation({
+      onSuccess: () => {
+        salesClockinRef.current?.present();
+      },
+    });
     React.useImperativeHandle(ref, () => ({
       showTeamInviteModal: () => teamInviteWecomeRef.current?.present(),
-      showClockinModal: () => salesClockinRef.current?.present(),
+      showClockinModal: checkLocationPermission,
       showDatePickerModal: setOpenDateRange,
     }));
 
