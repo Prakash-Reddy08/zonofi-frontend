@@ -24,16 +24,16 @@ import {
   clearShowDivisionIds,
   TeamMember,
   useAddCustomersMutation,
+  hideToast,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { Strings } from '../../constants';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   mobileNumberValidate,
   valueRequired,
   nameLenValidation,
 } from '@zonofi/common';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { isEmpty } from 'lodash';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface UseCreateCustomerModalParams {
   ref: Ref<BottomSheetModal>;
@@ -54,7 +54,6 @@ export const useCreateCustomerModal = ({
   >([]);
   const [loading, setLoading] = useState(false);
   const [hasDefaultDivision, setHasDefaultDivision] = useState(false);
-  const navigation = useNavigation();
 
   const [newCustomerInfo, setNewCustomerInfo] = useState({
     firmName: '',
@@ -145,6 +144,7 @@ export const useCreateCustomerModal = ({
 
   useFocusEffect(
     React.useCallback(() => {
+      setModalType(MODAL_TYPES.ADD_CUSTOMER);
       return () => {
         dispatch(updateSelectedCfaDivisionDetails([]));
         dispatch(updateAllSelectedItem({}));
@@ -253,6 +253,7 @@ export const useCreateCustomerModal = ({
         });
         dispatch(updateAllSelectedItem({}));
         setModalType(MODAL_TYPES.TEAM_MEMBER);
+        dispatch(hideToast());
       }, 1000);
     } else if (
       createCustomersAPIResponse?.data?.errors ||
@@ -270,6 +271,9 @@ export const useCreateCustomerModal = ({
           type: ErrorVariants.DANGER,
         })
       );
+      setTimeout(() => {
+        dispatch(hideToast());
+      }, 1000);
     }
   }, [createCustomersAPIResponse]);
 
@@ -289,8 +293,13 @@ export const useCreateCustomerModal = ({
         SetSelectedTeamMemberData([]);
         //@ts-ignore
         ref.current?.dismiss();
+        setModalType(MODAL_TYPES.ADD_CUSTOMER);
+        dispatch(hideToast());
       }, 1000);
-    } else if (assignTeamMemberResponse.isError) {
+    } else if (
+      assignTeamMemberResponse?.data?.errors ||
+      assignTeamMemberResponse.isError
+    ) {
       dispatch(
         showToast({
           canDisplay: true,
@@ -299,6 +308,9 @@ export const useCreateCustomerModal = ({
           type: ErrorVariants.SUCCESS,
         })
       );
+      setTimeout(() => {
+        dispatch(hideToast());
+      }, 1000);
     }
   }, [assignTeamMemberResponse]);
 
