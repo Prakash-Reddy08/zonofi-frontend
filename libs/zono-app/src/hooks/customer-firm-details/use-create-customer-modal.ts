@@ -54,7 +54,7 @@ export const useCreateCustomerModal = ({
   >([]);
   const [loading, setLoading] = useState(false);
   const [hasDefaultDivision, setHasDefaultDivision] = useState(false);
-
+  const [isMemberAssignedCalled, setIsMemberAssignedCalled] = useState(false);
   const [newCustomerInfo, setNewCustomerInfo] = useState({
     firmName: '',
     contactName: '',
@@ -273,7 +273,7 @@ export const useCreateCustomerModal = ({
       );
       setTimeout(() => {
         dispatch(hideToast());
-      }, 1000);
+      }, 2000);
     }
   }, [createCustomersAPIResponse]);
 
@@ -303,14 +303,16 @@ export const useCreateCustomerModal = ({
       dispatch(
         showToast({
           canDisplay: true,
-          message: Strings.SOMETHING_WENT_WRONG,
-          responseStatus: 'Success',
-          type: ErrorVariants.SUCCESS,
+          message:
+            assignTeamMemberResponse?.error?.data?.message ||
+            Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
         })
       );
       setTimeout(() => {
         dispatch(hideToast());
-      }, 1000);
+      }, 2000);
     }
   }, [assignTeamMemberResponse]);
 
@@ -440,6 +442,16 @@ export const useCreateCustomerModal = ({
       ],
       teamMemberIds: newAssignedTeam,
     });
+    setIsMemberAssignedCalled(true);
+  };
+
+  const onAssignMemberLeftPress = () => {
+    ref?.current?.close();
+    setTimeout(() => {
+      SetSelectedTeamMemberData([]);
+      setIsMemberAssignedCalled(false);
+      setModalType(MODAL_TYPES.ADD_CUSTOMER);
+    }, 100);
   };
 
   return {
@@ -473,5 +485,7 @@ export const useCreateCustomerModal = ({
     assignTeamMemberResponse,
     createCustomersAPIResponse,
     hasDefaultDivision,
+    isMemberAssignedCalled,
+    onAssignMemberLeftPress,
   };
 };
