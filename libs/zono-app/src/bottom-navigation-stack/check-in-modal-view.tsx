@@ -2,10 +2,10 @@ import { BottomSheetView } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import {
   CheckinCustomer,
-  CheckinLocation,
+  CurrentLocation,
   dispatch,
   getCheckinCustomer,
-  getCheckinLocation,
+  getCurrentLocation,
   getUserData,
   getWorkspaceId,
   updateTodayVisitedCustomerIds,
@@ -63,7 +63,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
   const pagerViewRef = React.useRef<PagerView>();
   const userDetails = useAppSelector(getUserData);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
-  const checkinLocation = useAppSelector(getCheckinLocation);
+  const checkinLocation = useAppSelector(getCurrentLocation);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const onCheckin = (lat: number, lng: number) => {
@@ -162,7 +162,7 @@ function formatDateTime(visitedDateTime) {
 interface RequestCheckInViewProps {
   onCheckin: (lat: number, lng: number) => void;
   checkinCustomer: CheckinCustomer;
-  checkinLocation: CheckinLocation;
+  checkinLocation: CurrentLocation;
   isLoading?: boolean;
   close?: () => void;
 }
@@ -230,6 +230,7 @@ const RequestCheckInView: React.FC<RequestCheckInViewProps> = ({
       val2: `${moment().format('dddd, DD MMM YYYY - hh:mm:ss A')}`,
     },
   ];
+
   React.useEffect(() => {
     setLocation((prev) => ({
       ...prev,
