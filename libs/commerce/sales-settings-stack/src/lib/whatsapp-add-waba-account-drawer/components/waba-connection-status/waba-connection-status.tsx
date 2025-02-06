@@ -25,7 +25,7 @@ export const WabaConnectionStatus: React.FC<WabaConnectionStatusProps> = ({
         </span>
       </div>
       <span className="waba-connection-status-txt-note font-primary">
-        We have fetched 1 projects.
+        We have fetched 1 project.
       </span>
       <ZoButton
         size="medium"

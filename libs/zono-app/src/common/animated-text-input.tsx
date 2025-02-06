@@ -55,6 +55,8 @@ interface AnimatedTextInputProps {
   prefixTextStyle?: StyleProp<TextStyle>;
   checkFocus?: boolean;
   displayErrorTop?: TextStyle;
+  leftIcon?: React.ReactNode;
+  isLeftIcon?: boolean;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -90,6 +92,8 @@ export const AnimatedTextInput = forwardRef(
       prefixTextStyle,
       checkFocus = true,
       displayErrorTop,
+      leftIcon,
+      isLeftIcon = false,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -201,6 +205,7 @@ export const AnimatedTextInput = forwardRef(
             },
           ]}
         >
+          {isLeftIcon && leftIcon}
           {prefix && (!checkFocus || textRef?.current?.isFocused()) && (
             <Text
               style={
@@ -272,7 +277,7 @@ export const AnimatedTextInput = forwardRef(
               animatedStyle.animatedText,
               {
                 backgroundColor: 'white',
-                left: 12,
+                left: isLeftIcon && !textRef?.current?.isFocused() ? 40 : 12,
                 color:
                   errors.length > 0
                     ? colors['lightTheme'].darkRed

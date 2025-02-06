@@ -650,7 +650,7 @@ export type SellerActionStackParamList = {
   DispatchDetailsScreen: {
     id: string;
   };
-  UploadDisptachScreen: {
+  UploadDispatchScreen: {
     customerId?: string;
     file?: {
       uri: string;

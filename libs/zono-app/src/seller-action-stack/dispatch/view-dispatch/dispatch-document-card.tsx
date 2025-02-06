@@ -1,10 +1,10 @@
-import { Text } from '../../../../common';
-import { Strings } from '../../../../constants';
-import { colors, globalStyles } from '../../../../styles';
-import { UploadFile } from '../../../../types';
+import { Text } from '../../../common';
+import { Strings } from '../../../constants';
+import { colors, globalStyles } from '../../../styles';
+import { UploadFile } from '../../../types';
 import { View } from 'react-native';
-import { DocumentView } from '../../../upload-invoice';
-import { useDownloadFile } from '../../../../hooks';
+import { DocumentView } from '../../upload-invoice';
+import { useDownloadFile } from '../../../hooks';
 import React from 'react';
 
 interface Props {
