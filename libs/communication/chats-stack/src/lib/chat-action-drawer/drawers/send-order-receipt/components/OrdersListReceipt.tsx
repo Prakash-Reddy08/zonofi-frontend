@@ -3,6 +3,7 @@ import { ColumnConfig, ColumnKey, OrderData } from '@zonofi/seller-rtk-store';
 import { Dispatch, SetStateAction } from 'react';
 import { AllInclusiveTable, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import moment from 'moment';
+import './send-order-receipt.scss';
 import { isEmpty } from 'lodash';
 import { getFormattedAmount } from '@zonofi/common';
 // eslint-disable-next-line @nx/enforce-module-boundaries
@@ -173,9 +174,6 @@ export const OrderListReceipt: React.FC<OrdersListProps> = ({
       data={getRowCellDataMap(data ?? [])}
       minHeight={'76vh'}
       maxHeight={'76vh'}
-      tableContainerStyles={{
-        scrollbarWidth: 'none',
-      }}
     />
   );
 };
