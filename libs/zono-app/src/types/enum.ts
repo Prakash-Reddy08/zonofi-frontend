@@ -56,6 +56,11 @@ export enum InputKeyboardType {
   PHONE = 'phone-pad',
 }
 
+export enum InputType {
+  TEXT = 'text',
+  CHECKBOX = 'checkbox',
+}
+
 export enum ImportSourceEnum {
   UPLOAD = 'upload',
   EMAIL = 'e-mail',

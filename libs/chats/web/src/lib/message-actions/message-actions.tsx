@@ -66,7 +66,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
     return 4;
   }, [msgCardWidth]);
 
-  const handleReactionSelect = async (emojiObjectOrId : any) => {
+  const handleReactionSelect = async (emojiObjectOrId: any) => {
     try {
       let reaction: string;
 
@@ -138,6 +138,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
               key={emojiId}
               className="message-actions-container-reaction"
               onClick={() => {
+                console.log(getValidUnifiedId(emojiId));
                 handleReactionSelect(emojiId);
               }}
             >

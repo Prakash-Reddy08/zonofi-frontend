@@ -65,7 +65,9 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     updateWahaQrCodeApi,
     isLinkWhatsappOpen, 
     setIsLinkWhatsappOpen,
-    isQrConnectfetched
+    isQrConnectfetched,
+    wabaResponse,
+    seIsQrConnectfetched
   } = useWhatsappManager();
 
   const { theme } = useContext(ThemeContext);
@@ -199,6 +201,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         isSuccess={isSuccess}
         value={value}
         width="56%"
+        wabaResponse={wabaResponse}
       />
       <LinkToWhatsAppAccountDrawer
         isOpen={isLinkWhatsappOpen}
@@ -217,6 +220,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         setWahaLinkQRCode={setWahaLinkQRCode}
         updateWahaQrCodeApi={updateWahaQrCodeApi}
         isQrConnectfetched={isQrConnectfetched}
+        seIsQrConnectfetched={seIsQrConnectfetched}
       />
       {/* <Toast
         open={isToastOpen}

@@ -3,11 +3,11 @@ import { View } from 'react-native';
 import { Container } from './container';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
-import { colors, globalStyles } from '../../../../styles';
-import { SVGS } from '../../../../assets';
-import { Divider, Tag, Text } from '../../../../common';
-import { HeaderWithSub } from '../../../../bottom-navigation-stack';
-import { ACTUAL_WIDTH } from '../../../../constants';
+import { colors, globalStyles } from '../../../styles';
+import { SVGS } from '../../../assets';
+import { Divider, Tag, Text } from '../../../common';
+import { HeaderWithSub } from '../../../bottom-navigation-stack';
+import { ACTUAL_WIDTH } from '../../../constants';
 
 interface SectionValue {
   title: string;

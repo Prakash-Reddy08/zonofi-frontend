@@ -184,7 +184,7 @@ export interface AttendanceRecord {
   clockOut: string | null;
   totalWorkingHours: TotalWorkingHours,
 }
-export interface CheckinLocation {
+export interface CurrentLocation {
   lat: number;
   lng: number;
 }

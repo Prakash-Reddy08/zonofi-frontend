@@ -1,9 +1,9 @@
 import { Invoice, InvoicesEntity } from '../invoice';
 
 export enum PaymentModeEnum {
-  CHEQUE = 'CHQ',
-  DEMAND_DRAFT = 'DD',
-  BANK_TRANSFER = 'BNTR',
+  CHQ = 'CHQ',
+  DD = 'DD',
+  BNTR = 'BNTR',
   ONLINE = 'ONLINE',
   CASH = 'CASH',
   UPI = 'UPI',

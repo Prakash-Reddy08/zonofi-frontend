@@ -33,6 +33,7 @@ interface WhatappAddWabaAccountDrawerProps {
   isLoading: boolean;
   onChange: (key: string, val: any) => void;
   wabaAccountDetails: WabaAccountDetails;
+  wabaResponse: string;
 }
 
 export const WhatsappAddWabaAccountDrawer: React.FC<
@@ -51,6 +52,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
   isLoading,
   onChange,
   wabaAccountDetails,
+  wabaResponse
 }) => {
   const [showPassword, setShowPassword] = React.useState<boolean>(false);
 
@@ -76,10 +78,10 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
         {!isSuccess ? (
           <div className="add-waba-account-drawer-body">
             <span className="add-waba-account-drawer-body-heading font-primary-semibold">
-              Connect To Existing WABA Account
+             Connect to existing WABA
             </span>
             <span className="add-waba-account-drawer-body-subHeading font-primary">
-              Please provide your existing WABA credentials Below
+             Please provide your existing WABA credentials below
             </span>
             <div className="add-waba-account-drawer-body-input">
               <div className="add-waba-account-drawer-body-select-container">
@@ -200,7 +202,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
             </div>
           </div>
         ) : (
-          <WabaConnectionStatus onClose={onClose} />
+          <WabaConnectionStatus onClose={onClose} companyName={wabaResponse} />
         )}
       </div>
     </DrawerWrapperNew>

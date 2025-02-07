@@ -122,14 +122,16 @@ export const useGetChatActions = (
       color: colors.cerulean,
       eventType: TrackEventType.ADD_FILES,
     },
-    // createOrder: {
-    //   title: 'Create Order',
-    //   icon: 'CreateOrder',
-    //   onPress: () => actionPress(ChatActionType.SEND_ORDERS),
-    //   color: colors.azureishWhite,
-    //   disabled: isMember,
-    //   eventType: TrackEventType.CLICKS_CREATE_ORDER,
-    // },
+    createOrder: {
+      title: 'Create Order',
+      icon: 'CreateOrder',
+      onPress: () => actionPress(ChatActionType.SEND_ORDERS),
+      color: colors.azureishWhite,
+      disabled: isMember,
+      eventType: TrackEventType.CLICKS_CREATE_ORDER,
+      hideInMobile: false,
+      hideInWeb: true,
+    },
     createOrderNew: {
       title: 'Create Order',
       icon: 'CreateOrder',
@@ -144,7 +146,6 @@ export const useGetChatActions = (
       icon: 'Dispatch',
       onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
       color: colors.veryPaleOrange,
-      hideInMobile: true,
       disabled: isMember,
     },
     uploadInvoice: {

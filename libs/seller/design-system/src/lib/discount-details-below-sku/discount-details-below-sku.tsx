@@ -144,8 +144,6 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
     );
   };
 
-  console.log('discountPopupOpen: ', discountPopupOpen);
-
   return (
     <>
       {discountPopupOpen && (

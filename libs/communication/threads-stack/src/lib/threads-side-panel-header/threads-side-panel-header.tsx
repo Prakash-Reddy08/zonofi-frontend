@@ -33,6 +33,10 @@ import { getConfigValue } from '@zonofi/common';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 import { ThreadsFilter } from '../threads-filter/threads-filter';
 import { ThreadsSpotlightSearch } from '../threads-spotlight-search/threads-spotlight-search';
+import {
+  ChannelCustomType,
+  useGetPaginatedThreadsList,
+} from '@zonofi/chats-common';
 
 export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -78,6 +82,9 @@ export const ThreadsSidePanelHeader: React.FC = () => {
     useState(false);
 
   const [trackEventAPI] = useTrackEventMutation();
+  const { fetchChannelMetadata } = useGetPaginatedThreadsList(
+    ChannelCustomType.Zoai
+  );
 
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const workspaceData = useAppSelector(getWorkspace);
@@ -87,6 +94,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   )}&text=hi ${firmName}`;
 
   const onClick = () => {
+    fetchChannelMetadata();
     dispatch(openZoeyDrawer());
   };
 

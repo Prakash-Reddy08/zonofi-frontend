@@ -1,4 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  ImageSourcePropType,
+  ImageStyle,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   ComOrderDataLine,
@@ -8,15 +19,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, cloneDeep, startCase } from 'lodash';
-import {
-  ActivityIndicator,
-  Image,
-  ImageSourcePropType,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { camelCase, cloneDeep, isUndefined, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { PNGS, SVGS } from '../assets';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
@@ -27,6 +30,7 @@ import { AddToOrder, LineDiscountDetails } from '../order-stack';
 import { colors, globalStyles } from '../styles';
 import {
   AddToCartVariant,
+  InputKeyboardType,
   OrderEditActionType,
   ProductCardType,
 } from '../types';
@@ -67,6 +71,11 @@ interface ProductsInfoCardProps {
   onRemovePress?: (id: number) => void;
   removeLoader?: boolean;
   checkMode?: string;
+  productImageStyle?: ImageStyle;
+  mainCardStyle?: ViewStyle;
+  needEditCount?: boolean;
+  onChangeText?: (item: ProductVariants, text: string) => void;
+  quantityValue?: string;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -96,7 +105,14 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onRemovePress,
   removeLoader = false,
   checkMode = '',
+  productImageStyle,
+  mainCardStyle,
+  needEditCount = false,
+  quantityValue = '',
+  onChangeText,
 }) => {
+  const textInputRef = useRef<TextInput>(null);
+
   const selectedIds = useAppSelector(getSelectedIds);
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -164,6 +180,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           globalStyles.mV6,
           index === 0 && globalStyles.mT14,
           globalStyles.flex1,
+          mainCardStyle,
         ]}
         needBackgroundConatiner={false}
         disabled={screen === 'product' || screen === 'preview'}
@@ -345,6 +362,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     );
   };
 
+  console.log('index--->', index);
   return (
     <TouchableOpacity
       onPress={() => {
@@ -356,7 +374,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         globalStyles.flex1,
         globalStyles.borderRd8,
         globalStyles.mV4,
-        globalStyles.flexRow,
+        needEditCount
+          ? globalStyles.flexRowAlCenterJcSpaceBetn
+          : globalStyles.flexRow,
         needBorder && globalStyles.borderWidth2,
         {
           backgroundColor:
@@ -409,6 +429,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           <Image
             style={[
               styles.img,
+              productImageStyle,
               globalStyles.borderRd6,
               globalStyles.alignSelfCenter,
             ]}
@@ -418,6 +439,38 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         )}
       </View>
       <ProductsInfoCardData />
+
+      {needEditCount && (
+        <View style={[globalStyles.pR12]}>
+          <TextInput
+            ref={textInputRef}
+            style={[
+              globalStyles.borderWidth1,
+              globalStyles.borderRd6,
+              globalStyles.pV0,
+              globalStyles.pH10,
+              globalStyles.ttHovesMedium16,
+              {
+                height: 42,
+                width: 90,
+                borderColor: colors['lightTheme'].dimGray,
+                color: colors['lightTheme'].black,
+                // textAlign: 'center',
+                // textAlignVertical:'center'
+              },
+            ]}
+            onChangeText={(text) => {
+              if (!isUndefined(onChangeText)) {
+                onChangeText(item, text);
+              }
+            }}
+            value={quantityValue}
+            placeholder="QTY"
+            placeholderTextColor={colors['lightTheme'].mistGray}
+            keyboardType={InputKeyboardType.PHONE}
+          />
+        </View>
+      )}
     </TouchableOpacity>
   );
 };
