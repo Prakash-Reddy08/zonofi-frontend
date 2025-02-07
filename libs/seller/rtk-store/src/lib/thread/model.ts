@@ -385,6 +385,7 @@ export interface AddMessageReactionRequest {
     value: string;
     messageId: string;
     waConfigId: string;
+    actionTimeTokenForLastAction?: string;
   };
   params: {
     sellerWorkspaceId: string;
