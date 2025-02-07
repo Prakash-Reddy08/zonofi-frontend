@@ -186,6 +186,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                         handleKeyPress(e, rowIndex);
                       }}
                       setShowDropdown={setShowDropdown}
+                      isUnmappedProduct={row?.isUnmappedProduct}
                     />
                   </td>
                   <td className="create-order-workbook-table-grey-text">
@@ -345,6 +346,7 @@ const ProductInputField = ({
   setActiveCell,
   handleKeyPress,
   setShowDropdown,
+  isUnmappedProduct,
 }: {
   initialVal: any;
   rowIndex: number;
@@ -354,6 +356,7 @@ const ProductInputField = ({
   setActiveCell: () => any;
   handleKeyPress: (e: any) => any;
   setShowDropdown: (val: boolean) => void;
+  isUnmappedProduct: boolean;
 }) => {
   const [val, setVal] = useState(initialVal);
   const ref = useRef<HTMLInputElement>(null);
@@ -374,7 +377,9 @@ const ProductInputField = ({
       key={rowIndex}
       ref={ref}
       value={val}
-      className="create-order-workbook-table-input"
+      className={`create-order-workbook-table-input ${
+        isUnmappedProduct ? 'unmapped-product' : ''
+      }`}
       onKeyDown={(e) => {
         if (
           (e.shiftKey && e.code === 'Tab') ||

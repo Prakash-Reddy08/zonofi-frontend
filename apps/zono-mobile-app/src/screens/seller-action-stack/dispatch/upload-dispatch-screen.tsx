@@ -272,8 +272,8 @@ export const UploadDispatchScreen: React.FC<
         destinationZipCode: uploadForm.destinationZipCode,
         destinationAddress: uploadForm.destinationAddress,
         termsOfDelivery: uploadForm.termsOfDelivery,
-        orderIds: uploadForm.orderIds.map(Number),
-        invoiceIds: uploadForm.invoiceIds,
+        orderIds: uploadForm.orderIds.map(Number).filter((id) => id !== 0),
+        invoiceIds: uploadForm.invoiceIds.filter((id) => id !== '0'),
       };
 
       const createRes = await createDispatchNote(dispatchNotePayload).unwrap();
@@ -357,8 +357,12 @@ export const UploadDispatchScreen: React.FC<
     >
       <TopHeader
         headerText={Strings.UPLOAD_DISPATCH}
-        subHeaderText={selectedPrincipal?.customerName || 'N/A'}
-        onCrossPress={() => navigation.canGoBack() && navigation.goBack()}
+        subHeaderText={
+          selectedPrincipal?.customerName ||
+          selectedPrincipal?.spaceName ||
+          'N/A'
+        }
+        onGoBack={() => navigation.canGoBack() && navigation.goBack()}
         showBorderBottom
       />
 
@@ -410,6 +414,7 @@ export const UploadDispatchScreen: React.FC<
           globalStyles.p16,
           globalStyles.mH16,
           globalStyles.borderRd12,
+          globalStyles.mB16,
           {
             backgroundColor:
               isFileParsing || isSubmitButtonLoading
