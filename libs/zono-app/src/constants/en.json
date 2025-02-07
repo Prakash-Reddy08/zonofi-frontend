@@ -1191,6 +1191,7 @@
   "TRANSPORTER_VEHICLE_DETAILS": "TRANSPORTER & VEHICLE DETAILS",
   "SAVINGS_FROM_SCHEME": "Savings from scheme",
   "DISPATCH_DOCUMENT": "DISPATCH DOCUMENT",
+  "ENTER_STOCK_QUANTITY": "Enter the product stock quantity you currently have.",
   "DISPATCH_DETAILS": "DISPATCH DETAILS",
   "DISPATCH_BOX_OR_WEIGHT_TXT": " Please enter the number of boxes you are sending or the total weightof the package",
   "CREATE_DISPATCH_NOTE": "Create Dispatch Note",

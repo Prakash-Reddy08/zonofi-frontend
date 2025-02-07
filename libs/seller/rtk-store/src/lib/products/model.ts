@@ -249,6 +249,7 @@ export interface ProductVariants {
   quantity?: string;
   isLocked?: boolean;
   redirectUrl?: string;
+  stockQuantity?: string;
 }
 
 export interface Promotion {
