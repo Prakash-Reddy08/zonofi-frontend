@@ -32,14 +32,6 @@ const ToastVariantConfig = {
     //@ts-ignore
     icon: <SVGS.ThreadWarning width={24} height={24} />,
   },
-  [ErrorVariants.CHECKIN_SUCCESS]: {
-    backgroundColor: colors['lightTheme'].green10,
-    icon: <SVGS.CheckinSuccessBlack width={24} height={24} />,
-  },
-  [ErrorVariants.CHECKIN_FAILED]: {
-    backgroundColor: colors['lightTheme'].red,
-    icon: <SVGS.CheckinFailed width={24} height={24} />,
-  },
 };
 
 export interface ToastProps {
