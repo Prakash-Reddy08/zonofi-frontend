@@ -19,6 +19,7 @@ interface SelectInputWithIconProps extends ViewProps {
   onPress: () => void;
   placeholderTextColor?: ColorValue;
   placeholder: string;
+  rightIcon?: React.ReactNode;
 }
 
 export const SelectInput: React.FC<SelectInputWithIconProps> = ({
@@ -32,6 +33,7 @@ export const SelectInput: React.FC<SelectInputWithIconProps> = ({
   error,
   value,
   onPress,
+  rightIcon,
   ...restInputProps
 }) => {
   const [labelHeight, setLabelHeight] = React.useState(0);
@@ -52,19 +54,27 @@ export const SelectInput: React.FC<SelectInputWithIconProps> = ({
           ]}
         >
           {icon && icon}
-          <View style={[globalStyles.pV14]} {...restInputProps}>
-            <Text
-              style={[
-                styles.textInput,
-                {
-                  color: value
-                    ? colors['lightTheme'].black
-                    : placeholderTextColor,
-                },
-              ]}
-            >
-              {value || placeholder}
-            </Text>
+          <View
+            style={[
+              globalStyles.flex1,
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+            ]}
+          >
+            <View style={[globalStyles.pV14]} {...restInputProps}>
+              <Text
+                style={[
+                  styles.textInput,
+                  {
+                    color: value
+                      ? colors['lightTheme'].black
+                      : placeholderTextColor,
+                  },
+                ]}
+              >
+                {value || placeholder}
+              </Text>
+            </View>
+            {rightIcon && rightIcon}
           </View>
           {!!label && (
             <Text
