@@ -4,9 +4,9 @@ export const ERPDataSyncPricelistConfig: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.No',
   },
-  //   updateData: {
-  //     name: 'Update Data',
-  //   },
+  updateData: {
+    name: 'Update Data',
+  },
   priceListName: {
     name: 'Price List Name',
   },
