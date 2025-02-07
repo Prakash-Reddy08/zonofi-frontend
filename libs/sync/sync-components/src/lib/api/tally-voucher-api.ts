@@ -281,6 +281,71 @@ const generateRanges = (start: number, end: number, interval: number) => {
   return ranges;
 };
 
+// export const extractVoucherTypesForParents = (xmlData: string): string[] => {
+//   try {
+//     const parser = new DOMParser();
+//     const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
+//     const voucherTypeElements = Array.from(
+//       xmlDoc.getElementsByTagName('VOUCHERTYPE')
+//     );
+
+//     const allowedParents = new Set([
+//       'SALES',
+//       'CREDIT NOTE',
+//       'DEBIT NOTE',
+//       'RECEIPT',
+//     ]);
+
+//     const voucherTypeNames: string[] = [];
+//     const parentChildMap = new Map<string, string[]>();
+
+//     // Build the parent-child map
+//     voucherTypeElements.forEach((element) => {
+//       const name = element.getAttribute('NAME');
+//       const parent =
+//         element.getElementsByTagName('PARENT')[0]?.textContent?.trim() ?? '';
+
+//       if (name) {
+//         if (!parentChildMap.has(parent)) {
+//           parentChildMap.set(parent, []);
+//         }
+//         parentChildMap.get(parent)!.push(name);
+//       }
+//     });
+
+//     console.log('Parent-Child Map:', Array.from(parentChildMap.entries()));
+
+//     const visitedParents = new Set<string>();
+
+//     const collectVoucherTypes = (parent: string) => {
+//       if (visitedParents.has(parent)) {
+//         return;
+//       }
+//       console.log(`Processing Parent: ${parent}`);
+//       visitedParents.add(parent);
+
+//       const children = parentChildMap.get(parent) || [];
+//       children.forEach((child) => {
+//         console.log(`Processing Child: ${child} of Parent: ${parent}`);
+//         collectVoucherTypes(child);
+//         voucherTypeNames.push(child);
+//       });
+//     };
+
+//     allowedParents.forEach((parent) => {
+//       console.log(`Adding Parent: ${parent}`);
+//       voucherTypeNames.push(parent);
+//       collectVoucherTypes(parent);
+//     });
+
+//     console.log('Final Voucher Type Names:', voucherTypeNames);
+//     return voucherTypeNames;
+//   } catch (error) {
+//     console.error('Error parsing XML with DOMParser:', error);
+//     return [];
+//   }
+// };
+
 export const extractVoucherTypesForParents = (xmlData: string): string[] => {
   try {
     const parser = new DOMParser();
@@ -294,6 +359,10 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       'CREDIT NOTE',
       'DEBIT NOTE',
       'RECEIPT',
+      'Sales',
+      'Credit Note',
+      'Debit Note',
+      'Receipt'
     ]);
 
     const voucherTypeNames: string[] = [];
@@ -318,6 +387,7 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
     const visitedParents = new Set<string>();
 
     const collectVoucherTypes = (parent: string) => {
+      console.log('parent',parent)
       if (visitedParents.has(parent)) {
         return;
       }
@@ -327,8 +397,8 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       const children = parentChildMap.get(parent) || [];
       children.forEach((child) => {
         console.log(`Processing Child: ${child} of Parent: ${parent}`);
-        collectVoucherTypes(child);
         voucherTypeNames.push(child);
+        collectVoucherTypes(child);
       });
     };
 
@@ -345,87 +415,3 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
     return [];
   }
 };
-
-// export const extractVoucherTypesForParents = (xmlData: string): string[] => {
-//   try {
-//     const parser = new DOMParser();
-//     const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
-//     const voucherTypeElements = Array.from(
-//       xmlDoc.getElementsByTagName('VOUCHERTYPE')
-//     );
-
-//     const allowedParents = new Set([
-//       'SALES',
-//       'CREDIT NOTE',
-//       'DEBIT NOTE',
-//       'RECEIPT',
-//     ]);
-
-//     const voucherTypeNames: string[] = [];
-//     const parentChildMap = new Map<string, string[]>();
-
-//     // step 1: Build Parent-Child Map
-//     voucherTypeElements.forEach((element) => {
-//       const name = element.getAttribute('NAME')?.trim();
-//       const parent =
-//         element.getElementsByTagName('PARENT')[0]?.textContent?.trim() ?? '';
-
-//       if (name) {
-//         if (!parentChildMap.has(parent)) {
-//           parentChildMap.set(parent, []);
-//         }
-//         parentChildMap.get(parent)!.push(name);
-//       }
-//     });
-
-//     console.log('Parent-Child Map:', Array.from(parentChildMap.entries()));
-
-//     const visitedParents = new Set<string>();
-
-//     // Step 2: Recursive Function to Collect Voucher Types
-//     const collectVoucherTypes = (parent: string) => {
-//       if (visitedParents.has(parent)) return;
-//       visitedParents.add(parent);
-
-//       // Add Parent to the List
-//       if (!voucherTypeNames.includes(parent)) {
-//         console.log(`Adding Parent: ${parent}`);
-//         voucherTypeNames.push(parent);
-//       }
-
-//       // Process Children if Parent Exists in Map
-//       if (parentChildMap.has(parent)) {
-//         parentChildMap.get(parent)!.forEach((child) => {
-//           if (!voucherTypeNames.includes(child)) {
-//             console.log(`Adding Child: ${child} (Parent: ${parent})`);
-//             voucherTypeNames.push(child);
-//             collectVoucherTypes(child); // Recursively collect all children
-//           }
-//         });
-//       } else {
-//         console.warn(`⚠️ Parent Not Found in Map: ${parent}`);
-//       }
-//     };
-
-//     //  Step 3: Process Each Allowed Parent
-//     allowedParents.forEach((parent) => {
-//       collectVoucherTypes(parent); // Ensure both parent & children are included
-//     });
-
-//     console.log('Final Voucher Type Names:', voucherTypeNames);
-//     return voucherTypeNames;
-//   } catch (error) {
-//     console.error(' Error parsing XML with DOMParser:', error);
-//     return [];
-//   }
-// };
-
-
-
-
-
-
-
-
-
-
