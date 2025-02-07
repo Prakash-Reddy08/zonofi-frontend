@@ -122,6 +122,7 @@ export const useCreateOrderWorkbook = ({
           return {
             ...i,
             [name]: value,
+            ...(name === 'productTitle' ? { isUnmappedProduct: false } : {}),
           };
         }
         return i;
@@ -174,6 +175,9 @@ export const useCreateOrderWorkbook = ({
                     orderLineId: itemAddedToCart?.id,
                     poFileId: res?.orders?.[0]?.pofileId,
                     oldQty: itemAddedToCart?.quantity,
+                    isUnmappedProduct: itemAddedToCart?.productVariantId
+                      ? false
+                      : true,
                   };
                 }
                 return rowItem;
@@ -485,6 +489,7 @@ export const useCreateOrderWorkbook = ({
           discountedPrice: undefined,
           discountType: undefined,
           oldQty: 0,
+          isUnmappedProduct: false,
         };
       });
     });
@@ -518,6 +523,7 @@ export const useCreateOrderWorkbook = ({
         orderLineId: line?.orderLineId,
         poFileId: line?.poFileId,
         oldQty: line?.quantity,
+        isUnmappedProduct: line?.productVariantId ? false : true,
       };
     });
     setDataRows(() => {
@@ -537,6 +543,7 @@ export const useCreateOrderWorkbook = ({
             discountedPrice: undefined,
             discountType: undefined,
             oldQty: 0,
+            isUnmappedProduct: false,
           };
         }),
       ];
