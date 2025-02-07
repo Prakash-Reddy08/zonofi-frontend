@@ -26,7 +26,7 @@ export const useBusinessMetricCard = ({
     const weekDaysShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const dayOfWeek = date.getDay();
     const weekdayName = weekDaysShort[dayOfWeek];
-    console.log(item, 'return the item ');
+   
     const name =
       selectedDate.label === DateFilter.This_Week ||
       selectedDate.label === DateFilter.Last_Week

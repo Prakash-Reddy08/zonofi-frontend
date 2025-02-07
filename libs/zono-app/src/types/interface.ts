@@ -401,3 +401,26 @@ export enum TemplateTypeEnum {
   ONE_FORM = 'One Frame',
   CAROUSAL = 'Carousel',
 }
+
+export interface UploadDispatchGroupModalRef {
+  onOpenSelectInput: (type: 'order' | 'invoice') => void;
+}
+
+export interface UploadDispatchFrom {
+  dispatchDate: Date | undefined;
+  dispatchDocNumber: string;
+  numOfBoxes: string;
+  totalWeightINKg: string;
+  transporterName: string;
+  vehicleNumber: string;
+  driverName: string;
+  type: string;
+  driverPhone: string;
+  destinationCity: string;
+  destinationZipCode: string;
+  destinationAddress: string;
+  termsOfDelivery: string;
+  orderIds: string[];
+  invoiceIds: string[];
+  updateCustomerMaster: boolean;
+}

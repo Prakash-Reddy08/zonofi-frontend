@@ -19,7 +19,7 @@ import {
   theme,
   titleTruncate,
 } from '@zonofi/common';
-import { isPlainObject, isUndefined, startCase } from 'lodash';
+import { camelCase, isPlainObject, isUndefined, startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 import {
   getCampaignStatus,
@@ -93,7 +93,7 @@ export enum OrderSubTag {
   DISCOUNT = 'discount',
 }
 
-export enum SupportSubTag {  
+export enum SupportSubTag {
   ISSUE = 'issue',
   SUPPORT_REQUEST = 'support_request',
   QUERY = 'query',
@@ -102,8 +102,6 @@ export enum SupportSubTag {
 export enum PaymentSubTag {
   PAYMENT = 'payment',
   INVOICE = 'invoice',
-  NEGOTIATION = 'negotiation',
-  DISCOUNT = 'discount',
   LEDGER = 'ledger',
   CREDIT_NOTE = 'credit_note',
   REFUND = 'refund',
@@ -134,6 +132,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     data,
     sId,
     intent,
+    waConfig,
   } = message || {};
 
   const type =
@@ -250,18 +249,27 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   let messageTag: MessageTag | undefined;
   if (envelope?.actions?.tags) {
     // Get all tags with their timetokens
-    const tagEntries = Object.entries(envelope.actions.tags).map(([key, actions]) => ({
-      key,
-      timetoken: actions[0]?.actionTimetoken || 0
-    }));
-   tagEntries?.length > 5 && console.log(tagEntries, 'this is tag entries test');
+    const tagEntries = Object.entries(envelope.actions.tags).map(
+      ([key, actions]) => ({
+        key,
+        timetoken: actions[0]?.actionTimetoken || 0,
+      })
+    );
+    tagEntries?.length > 5 &&
+      console.log(tagEntries, 'this is tag entries test');
     // Sort by timetoken in descending order and get the latest tag
-    const latestTag = tagEntries.sort((a, b) => Number(b.timetoken) - Number(a.timetoken))[0];
-    
+    const latestTag = tagEntries.sort(
+      (a, b) => Number(b.timetoken) - Number(a.timetoken)
+    )[0];
+
     if (latestTag) {
       messageTag = JSON.parse(latestTag.key) as MessageTag;
     }
   }
+
+  const waConfigName = startCase(
+    camelCase(waConfig?.displayName || waConfig?.whatsappPhoneNo)
+  );
 
   return {
     deleted,
@@ -294,5 +302,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     timetoken: String(timetoken),
     bannerData,
     messageTag,
+    waConfigName,
   };
 };

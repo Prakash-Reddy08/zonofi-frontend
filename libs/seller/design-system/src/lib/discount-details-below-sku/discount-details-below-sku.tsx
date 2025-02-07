@@ -46,9 +46,9 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
 
   const discountValue = React.useMemo(() => {
     if (discountDetails?.lineDiscount?.discountType === 'percent') {
-      return `${discountDetails?.lineDiscount?.discount} %`;
+      return `${discountDetails?.lineDiscount?.discount}%`;
     } else {
-      return `₹ ${Number(discountDetails?.lineDiscount?.discount) / 100}`;
+      return `₹${Number(discountDetails?.lineDiscount?.discount) / 100}`;
     }
   }, [discountDetails]);
 
@@ -93,6 +93,7 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           display: 'flex',
           alignItems: 'center',
           gap: 4,
+          cursor: 'pointer',
         }}
       >
         <div
@@ -105,7 +106,7 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
             gap: 4,
           }}
         >
-          <img src={SHARED_SVGS.DiscountIcon} alt="" />
+          <img src={SHARED_SVGS.DiscountIcon} alt="" height={15} width={15} />
           <span
             style={{
               color: '#2ABB7F',
@@ -133,7 +134,6 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           height={18}
           width={18}
           onClick={() => {
-            handleClose();
             handleApplyDiscount({
               discount: 0,
               discountType: 'percent',
@@ -146,7 +146,6 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
 
   return (
     <>
-      {' '}
       {discountPopupOpen && (
         <DiscountPopupNew
           setDiscountPopupOpen={() => {
@@ -154,7 +153,10 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           }}
           discountPopupOpen={discountPopupOpen}
           handleClose={handleClose}
-          handleApplyDiscount={handleApplyDiscount}
+          handleApplyDiscount={(data) => {
+            handleApplyDiscount(data);
+            handleClose();
+          }}
           discountDetails={discountDetails}
           anchorEl={anchorEl}
           id={id}

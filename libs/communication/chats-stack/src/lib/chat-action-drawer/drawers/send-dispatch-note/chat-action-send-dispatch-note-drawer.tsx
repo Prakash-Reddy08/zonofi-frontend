@@ -49,7 +49,7 @@ export const ChatActionSendDispatchNotesDrawer: React.FC<
       <div className="action-footer">
         <div className="action-bar">
           <span className="selected-text" style={theme.fontConfig.semiBold}>
-            {`${selectedOptions.length} DisptachNotes Selected`}
+            {`${selectedOptions.length} Disptach Note Selected`}
           </span>
           <button
             style={theme.fontConfig.semiBold}
