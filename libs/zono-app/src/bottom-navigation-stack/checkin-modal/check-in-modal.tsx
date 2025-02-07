@@ -2,17 +2,14 @@ import {
   BottomSheetModal,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import React, { MutableRefObject, forwardRef } from 'react';
-import { BottomSheetModalWrapper } from '../common';
-import { CheckinModalType } from '../types';
+import React, { forwardRef } from 'react';
+import { BottomSheetModalWrapper } from '../../common';
 import { CheckInModalView } from './check-in-modal-view';
 
-interface CheckInModalProps {
-  type: CheckinModalType;
-}
+interface CheckInModalProps {}
 
-export const CheckInModal = forwardRef(
-  (props: CheckInModalProps, ref: MutableRefObject<BottomSheetModal>) => {
+export const CheckInModal = forwardRef<BottomSheetModal, CheckInModalProps>(
+  (props, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -28,18 +25,18 @@ export const CheckInModal = forwardRef(
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         onBackdropPress={() => {
-          ref.current.close();
+          ref?.current?.close();
         }}
         enableContentPanningGesture={false}
         enableOverDrag={false}
       >
         <CheckInModalView
-          type={props.type}
           close={() => {
-            ref.current.close();
+            ref?.current?.close();
           }}
           handleContentLayout={handleContentLayout}
         />
       </BottomSheetModalWrapper>
     );
-});
+  }
+);

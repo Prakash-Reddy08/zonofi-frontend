@@ -48,6 +48,10 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
   };
 
   const onClockInNOut = () => {
+    //@ts-ignore
+    // navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
+    //   screen: ZONOAPPROUTES.PRODUCT_STOCK_SCREEN,
+    // });
     if (isClockOut) {
       showClockinModal();
     } else {

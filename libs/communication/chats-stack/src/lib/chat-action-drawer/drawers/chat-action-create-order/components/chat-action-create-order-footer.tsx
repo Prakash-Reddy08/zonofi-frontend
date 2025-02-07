@@ -80,7 +80,10 @@ export const ChatActionCreateOrderFooter: React.FC<
               className={`add-po-number-button-wrapper-btn primary-font-semibold ${
                 !poFileId ? 'disabled' : ''
               }`}
-              onClick={() => setAddPoNumber(true)}
+              onClick={() => {
+                if (!poFileId) return;
+                setAddPoNumber(true);
+              }}
             >
               <img
                 src={!poFileId ? SVGS.UpArrowGrey : SVGS.UpArrowWhite}
@@ -262,7 +265,6 @@ export const ChatActionCreateOrderFooter: React.FC<
               onBlur={() => {}}
               name="poNumber"
               inputFieldProps={{
-                type: 'number',
                 onChange: (e) => setNewPoNumber(e.target.value),
                 value: newPoNumber,
                 onBlur: () => {},

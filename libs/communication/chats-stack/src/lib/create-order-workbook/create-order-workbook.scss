@@ -101,6 +101,10 @@
     height: 95%;
     width: 100%;
     font-size: 15px !important;
+    &.unmapped-product {
+      color: #ff0000;
+      caret-color: #000;
+    }
   }
 
   &-title {

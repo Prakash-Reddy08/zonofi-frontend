@@ -53,33 +53,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
   isQrConnectfetched,
   seIsQrConnectfetched
 }) => {
-  const [countryCode, setCountryCode] = React.useState<string>('91');
-  // const [isLoading, setIsLoading] = React.useState<boolean>(false);
-  // const [isEdit, setIsEdit] = React.useState<boolean>(false);
-  // const [inputDisabled, setInputDisabled] = React.useState<boolean>(false);
-  // const [error, setError] = React.useState<Error>({
-  //   state: false,
-  //   message: '',
-  // });
-
-  // const handleFetch = () => {
-  //   // if (mobileNumber?.length < 10 || mobileNumber?.length > 10) {
-  //   // setError({ state: true, message: 'Invalid Mobile Number' });
-
-  //   //   setTimeout(() => {
-  //   //     // setError({ state: false, message: '' });
-  //   //   }, 2000);
-  //   //   return;
-  //   // }
-  //   // setError({ state: false, message: '' });
-  //   // setIsLoading(true);
-  //   // setTimeout(() => {
-  //   setInputDisabled(true);
-  //   setIsEdit(true);
-  //   // setIsLoading(false);
-  //   // }, 1500);
-  // };
-
+  
   const handleEdit = () => {
     setInputDisabled(false);
     setIsEdit(false);
@@ -153,7 +127,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                               onBlur={() => {}}
                               startAdornment={
                                 <span className="font-primary">
-                                  +{countryCode}
+                                  {'+91 '} 
                                 </span>
                               }
                               endAdornment={
@@ -281,6 +255,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
             }}
           />
         )}
+
       </div>
     </DrawerWrapperNew>
   );

@@ -17,8 +17,17 @@ export interface WhatsAppAccountManagerProps {
   wabaColumns?: any;
   fetchDeletedUserEntry: (id: string) => void;
   makeWabaAsDefaultApi: (waConfigId: string, active: boolean) => void;
-  disconnectWahaUser: (id: string) => void
+  disconnectWahaUser: (id: string) => void;
   updateWahaQrCodeApi: (id?: string, phoneNumber?: string) => void;
+  setWarningModal: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      heading: string;
+      description: string;
+      onClick: () => void;
+      varient: string;
+    }>
+  >;
 }
 
 const theme = createTheme({
@@ -44,7 +53,8 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
   fetchDeletedUserEntry,
   makeWabaAsDefaultApi,
   disconnectWahaUser,
-  updateWahaQrCodeApi
+  updateWahaQrCodeApi,
+  setWarningModal,
 }) => {
   const { isConnectedUsersListLoading } = useWhatsappManager();
   return (
@@ -64,6 +74,7 @@ export const WhatsAppAccountManager: React.FC<WhatsAppAccountManagerProps> = ({
         makeWabaAsDefaultApi={makeWabaAsDefaultApi}
         disconnectWahaUser={disconnectWahaUser}
         updateWahaQrCodeApi={updateWahaQrCodeApi}
+        setWarningModal={setWarningModal}
       />
     </ThemeProvider>
   );
