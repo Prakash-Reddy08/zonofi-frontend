@@ -277,11 +277,11 @@ const formatDate = (date: Date) =>
 export const DATE_RANGE_FILTER_STATES: Record<DateRangeKeys, DateRangeItem> = {
   [DateRangeKeys.Today]: {
     startDate: formatDate(getDate()),
-    endDate: formatDate(getDate()),
+    endDate: formatDate(getDate(-1)),
   },
   [DateRangeKeys.Yesterday]: {
     startDate: formatDate(getDate(1)),
-    endDate: formatDate(getDate(1)),
+    endDate: formatDate(getDate()),
   },
   [DateRangeKeys.ThisWeek]: {
     startDate: formatDate(getDate(new Date().getDay())),
