@@ -17,6 +17,10 @@ export const ERPDataSyncPricelistConfig: Record<any, ColumnConfig> = {
     name: 'SKU',
   },
   productPts: {
-    name: 'Product PTS',
+    name: 'Price',
+  },
+  customers: {
+    name: 'Customers',
+    isComponent: true,
   },
 };
