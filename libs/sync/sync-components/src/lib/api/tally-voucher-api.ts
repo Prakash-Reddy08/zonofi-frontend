@@ -130,21 +130,21 @@ export const TallyVoucherAPI = async ({
           }
         }
     }
-    console.log(
-      'Request Payload Vouchers: ',
-      getTallyVouchersWithAlterId(VOUCHERS_ALTERID, voucherTypeNames)
-    );
-    //@ts-ignore
-    vouchersResponse = await window.electron.getVouchers({
-      hostname,
-      xmlReqData: getTallyVouchersWithAlterId(
-        VOUCHERS_ALTERID, 
-        voucherTypeNames
-      ),
-      workspaceId,
-    });
+    // console.log(
+    //   'Request Payload Vouchers: ',
+    //   getTallyVouchersWithAlterId(VOUCHERS_ALTERID, voucherTypeNames)
+    // );
+    // //@ts-ignore
+    // vouchersResponse = await window.electron.getVouchers({
+    //   hostname,
+    //   xmlReqData: getTallyVouchersWithAlterId(
+    //     VOUCHERS_ALTERID, 
+    //     voucherTypeNames
+    //   ),
+    //   workspaceId,
+    // });
 
-    console.log('vouchersResponse: ', vouchersResponse);
+    // console.log('vouchersResponse: ', vouchersResponse);
   } else {
     console.log(
       'Request Payload Invoices Group: ',
