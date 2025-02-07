@@ -361,7 +361,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           }}
         >
           {isDataLoading ? (
-            <TableSkeleton columnCount={3} />
+              <TableSkeleton columnCount={7} />
           ) : (
             <>
               <AllInclusiveTable
@@ -423,7 +423,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           }}
         >
           {isDataLoading ? (
-            <TableSkeleton columnCount={3} />
+              <TableSkeleton columnCount={7} />
           ) : (
             <>
               <AllInclusiveTable
