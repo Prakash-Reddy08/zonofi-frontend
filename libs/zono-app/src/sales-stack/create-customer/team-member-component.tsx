@@ -20,6 +20,8 @@ export interface TeamMemberComponentProps {
   isLoading?: boolean;
   onSelectMmeberPress: () => void;
   customerName: string;
+  isMemberAssignedCalled: boolean;
+  leftButtonPress?: () => void;
 }
 
 export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
@@ -30,6 +32,8 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
   isLoading = false,
   onSelectMmeberPress,
   customerName,
+  isMemberAssignedCalled = false,
+  leftButtonPress = () => {},
 }) => {
   return (
     <>
@@ -37,6 +41,8 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
         mainTitle={Strings.SELECT_TEAM_MEMBER}
         mainViewStyle={globalStyles.pB20}
         marginTop={30}
+        leftButtonPress={leftButtonPress}
+        leftButtonLabel={isMemberAssignedCalled ? Strings.CLOSE : ''}
       />
       <Toast />
       <View

@@ -12,6 +12,7 @@ export interface ProductsState {
   createProduct: boolean;
   modifiedProductsList: ModifiedProducts[];
   divisionsList: Division[];
+  showStockTootTip: boolean;
 }
 
 export const initialProductsState: ProductsState = {
@@ -21,6 +22,7 @@ export const initialProductsState: ProductsState = {
   createProduct: false,
   modifiedProductsList: [],
   divisionsList: [],
+  showStockTootTip: true,
 };
 
 export const productsSlice = createSlice({
@@ -43,6 +45,9 @@ export const productsSlice = createSlice({
     addDivisions(state, action: PayloadAction<DivisionResponse>) {
       state.divisionsList = action.payload.divisions;
     },
+    updateShowStockToolTip(state, action: PayloadAction<boolean>) {
+      state.showStockTootTip = action.payload;
+    },
   },
   extraReducers(builder) {
     builder.addMatcher(
@@ -56,8 +61,12 @@ export const productsSlice = createSlice({
 
 export const productsReducer = productsSlice.reducer;
 
-export const { addProducts, updateCreateProduct, updateModifiedProductsList } =
-  productsSlice.actions;
+export const {
+  addProducts,
+  updateCreateProduct,
+  updateModifiedProductsList,
+  updateShowStockToolTip,
+} = productsSlice.actions;
 
 export const getProductsSliceState = (rootState: RootState): ProductsState =>
   rootState[PRODUCTS_FEATURE_KEY];
@@ -80,4 +89,9 @@ export const getModifiedProductsList = createSelector(
 export const getDivisionsList = createSelector(
   getProductsSliceState,
   (state) => state.divisionsList
+);
+
+export const getShowStockToolTip = createSelector(
+  getProductsSliceState,
+  (state) => state.showStockTootTip
 );

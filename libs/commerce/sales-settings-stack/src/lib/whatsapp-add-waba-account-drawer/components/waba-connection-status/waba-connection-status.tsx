@@ -5,10 +5,12 @@ import { ZoButton } from '@zonofi/zo-components';
 
 interface WabaConnectionStatusProps {
     onClose: () => void;
+    companyName: string;
 }
 
 export const WabaConnectionStatus: React.FC<WabaConnectionStatusProps> = ({
-    onClose
+    onClose,
+    companyName
 }) => {
   return (
     <div className="waba-connection-status">
@@ -18,12 +20,12 @@ export const WabaConnectionStatus: React.FC<WabaConnectionStatusProps> = ({
           WABA account is connected!
         </span>
         <span className="waba-connection-status-txt font-primary">
-          Your WABA account <b>Motilal Company</b> has been connected
+          Your WABA account <b>{companyName}</b> has been connected
           successfully with Redington service.
         </span>
       </div>
       <span className="waba-connection-status-txt-note font-primary">
-        We have fetched 3 projects.
+        We have fetched 1 project.
       </span>
       <ZoButton
         size="medium"

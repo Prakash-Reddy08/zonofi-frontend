@@ -1,8 +1,16 @@
-import { useNavigation, useRoute } from '@react-navigation/native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { RefreshControl } from 'react-native';
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  dispatch,
   getMobileAppliedFilterByScreen,
   getMobileSearchByScreen,
+  getNotifyOrderStatus,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   ListFilterKeys,
@@ -10,14 +18,14 @@ import {
   OrderData,
   SortDirection,
   store,
+  updateMobileAppliedFiltersByScreen,
+  updateNotifyOrderStatus,
   useAppSelector,
   useListOrdersMutation,
   useOrdersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import moment from 'moment';
-import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
 import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
 import {
@@ -47,12 +55,21 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 }) => {
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = React.useState(false);
+
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
       setRefreshing(false);
     }, 2000);
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(updateNotifyOrderStatus(''));
+      };
+    }, [])
+  );
 
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const [fetchOrderFilters] = useOrdersFiltersMutation();
@@ -63,6 +80,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
   );
+  const notifyOrderStatus = useAppSelector(getNotifyOrderStatus);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const sortField = appliedFilters?.sortFilter;
@@ -89,6 +107,23 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         : selectedPrincipal?.principalWorkspaceId || workspaceId,
     [routes, selectedPrincipal, workspaceId]
   );
+
+  const divisionIds =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Divisions) || [];
+  const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
+  const status =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
+
+  const customerIds =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
+  const importSource = getSelectedFilterIds(
+    appliedFilters,
+    ListFilterKeys.ImportSource
+  )[0];
+  const tagIds =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
+      Number
+    ) || [];
 
   const getOrders = React.useCallback(
     (searchKeyword?: string) => {
@@ -177,31 +212,22 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     }
   }, [appliedFilters, datesChanged]);
 
-  const divisionIds =
-    getSelectedFilterIds(appliedFilters, ListFilterKeys.Divisions) || [];
-  const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
-  const status =
-    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
-
-  const customerIds =
-    getSelectedFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
-  const importSource = getSelectedFilterIds(
-    appliedFilters,
-    ListFilterKeys.ImportSource
-  )[0];
-  const tagIds =
-    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
-      Number
-    ) || [];
-
   React.useEffect(() => {
     fetchOrderFilters({
       workspaceId: sellerWorkspaceId,
       customerId: selectedPrincipal?.inviteId ?? '',
       startDate: moment(dateRange?.startDate).format().toString(),
       endDate: moment(dateRange?.endDate).format().toString(),
-    });
-  }, [JSON.stringify(dateRange)]);
+    })
+      .unwrap()
+      .then(() => {
+        dispatch(
+          updateMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.ORDERS,
+          })
+        );
+      });
+  }, [notifyOrderStatus, JSON.stringify(dateRange)]);
 
   React.useEffect(() => {
     if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2)

@@ -22,11 +22,7 @@ import {
   usePublishMessage,
 } from '@zonofi/chats-common';
 import { useGetMediaActions } from '@zonofi/chats-native';
-import {
-  CheckinModalType,
-  ConversationModalRef,
-  UploadActionType,
-} from '../../types';
+import { ConversationModalRef, UploadActionType } from '../../types';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { Toast, UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
@@ -310,10 +306,7 @@ export const ConversationModalGroup = forwardRef(
             },
           ]}
         />
-        <CheckInModal
-          ref={checkinModalRef}
-          type={CheckinModalType.HOME_SCREEN}
-        />
+        <CheckInModal ref={checkinModalRef} />
         <CollectPaymentModal
           ref={collectPaymentModalRef}
           onClose={() => collectPaymentModalRef.current?.close()}

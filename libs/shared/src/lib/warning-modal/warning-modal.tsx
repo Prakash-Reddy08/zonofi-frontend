@@ -23,6 +23,7 @@ export interface WarningModalProps {
     onPress?: () => void;
   };
   primaryButtonColors?: string[];
+  warningIcon?: string;
 }
 
 export const WarningModal: React.FC<WarningModalProps> = ({
@@ -31,6 +32,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
   heading = '',
   headingStyle,
   content = '',
+  warningIcon,
   contentStyle,
   cancelButton,
   primaryButton,
@@ -57,11 +59,11 @@ export const WarningModal: React.FC<WarningModalProps> = ({
           }}
         >
           <img
-            src={SHARED_SVGS.WarningSymbol}
+            src={warningIcon ? warningIcon : SHARED_SVGS.WarningSymbol}
             style={{
               height: 100,
               width: 100,
-              marginBottom: 50,
+              marginBottom: 30,
             }}
             alt=""
           />
@@ -120,27 +122,29 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                 {cancelButton.text}
               </div>
             </div>
-            {primaryButton && <div
-              style={{
-                width: '48%',
-                ...globalStyles.pT12,
-                ...globalStyles.pB12,
-                ...globalStyles.borderRd6,
-                cursor: 'pointer',
-                background: gradientColor,
-              }}
-              onClick={primaryButton.onPress}
-            >
+            {primaryButton && (
               <div
                 style={{
-                  ...theme.fontConfig.bold,
-                  fontSize: 16,
-                  color: theme.primary,
+                  width: '48%',
+                  ...globalStyles.pT12,
+                  ...globalStyles.pB12,
+                  ...globalStyles.borderRd6,
+                  cursor: 'pointer',
+                  background: gradientColor,
                 }}
+                onClick={primaryButton.onPress}
               >
-                {primaryButton.text}
+                <div
+                  style={{
+                    ...theme.fontConfig.bold,
+                    fontSize: 16,
+                    color: theme.primary,
+                  }}
+                >
+                  {primaryButton.text}
+                </div>
               </div>
-            </div>}
+            )}
           </div>
         </div>
       }

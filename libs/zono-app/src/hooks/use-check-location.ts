@@ -8,7 +8,7 @@ import {
 } from 'react-native-permissions';
 import Geolocation from '@react-native-community/geolocation';
 import { Strings } from '../constants';
-import { dispatch, updateCheckinLocation } from '@zonofi/seller-rtk-store';
+import { dispatch, updateCurrentLocation } from '@zonofi/seller-rtk-store';
 
 interface Params {
   onSuccess?: () => void;
@@ -19,7 +19,7 @@ export const useCheckLocation = ({ onSuccess }: Params) => {
     Geolocation.getCurrentPosition(
       (position) => {
         dispatch(
-          updateCheckinLocation({
+          updateCurrentLocation({
             lat: position.coords.latitude,
             lng: position.coords.longitude,
           })

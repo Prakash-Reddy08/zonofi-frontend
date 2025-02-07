@@ -38,6 +38,9 @@ export const useWhatsappManager = () => {
   const [createWabaAccountApi, createWabaAccountApiResponse] =
     useCreateLinkUserApiMutation();
 
+  const [getConnectedUsersById, getConnectedUsersByIdResponse] =
+    useLazyGetConnectedUsersDataApiQuery();
+
   const [deleteUserEntry, deleteUserEntryResonse] =
     useDeleteUserEntryMutation();
 
@@ -50,6 +53,7 @@ export const useWhatsappManager = () => {
     useLazyUpdateWahaQRCodeQuery();
 
   const [selectedWahaId, setSelectedWahaId] = useState<string>('');
+  const [wabaResponse, setWabaResponse] = useState('');
 
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [isLinkWhatsappOpen, setIsLinkWhatsappOpen] = useState(false);
@@ -74,6 +78,14 @@ export const useWhatsappManager = () => {
     profilePic: '',
     phone: '',
   });
+
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  }); 
 
   const isConnectedUsersListLoading = useMemo(() => {
     return getConnectedUsersDataResponse.isLoading;
@@ -118,6 +130,22 @@ export const useWhatsappManager = () => {
     });
   };
 
+  const fetchContectedUserById = (id) => {
+    getConnectedUsersById({
+      sellerWorkspaceId: workspaceId,
+      id,
+    });
+  };
+
+  useEffect(() => {
+    if (createWabaAccountApiResponse?.isSuccess) {
+      setWabaResponse(
+        createWabaAccountApiResponse?.data?.waConfigSaved?.displayName ?? ''
+      );
+      fetchConnectedUsersData();
+    }
+  }, [createWabaAccountApiResponse]);
+
   useEffect(() => {
     fetchConnectedUsersData();
   }, []);
@@ -127,8 +155,6 @@ export const useWhatsappManager = () => {
   }, [createLinkUserApiResponse]);
 
   const fetchUpdateWahaQrCodeApi = (id?: string) => {
-    setSelectedWahaId(id || createLinkUserApiResponse?.data?.waConfigSaved?.id);
-
     updateWahaQrCode({
       id: id || createLinkUserApiResponse?.data?.waConfigSaved?.id,
       sellerWorkspaceId: workspaceId,
@@ -137,6 +163,7 @@ export const useWhatsappManager = () => {
 
   const updateWahaQrCodeApi = (id?: string, phoneNumber?: string) => {
     if (id) {
+      setSelectedWahaId(id);
       setPhoneNumber(phoneNumber);
       const interval = setInterval(() => {
         fetchUpdateWahaQrCodeApi(id);
@@ -159,6 +186,7 @@ export const useWhatsappManager = () => {
     if (!isLinkWhatsappOpen) {
       clearInterval(timeIntervalId);
       clearInterval(getCalltimeIntervalId);
+      setSelectedWahaId('');
     }
 
     if (
@@ -168,7 +196,11 @@ export const useWhatsappManager = () => {
     ) {
       clearInterval(getCalltimeIntervalId);
       const interval = setInterval(() => {
-        fetchConnectedUsersData();
+        fetchContectedUserById(
+          _.isEmpty(selectedWahaId)
+            ? createLinkUserApiResponse?.data?.waConfigSaved?.id
+            : selectedWahaId
+        );
       }, 4000);
       setGetCalltimeIntervalId(interval);
       setTimeout(() => {
@@ -190,7 +222,11 @@ export const useWhatsappManager = () => {
       createLinkUserApiResponse?.isSuccess
     ) {
       fetchUpdateWahaQrCodeApi();
-      setSelectedWahaId(createLinkUserApiResponse?.data?.waConfigSaved?.id);
+
+      fetchContectedUserById(
+        createLinkUserApiResponse?.data?.waConfigSaved?.id
+      );
+
       const interval = setInterval(() => {
         fetchUpdateWahaQrCodeApi();
       }, 20000);
@@ -311,13 +347,10 @@ export const useWhatsappManager = () => {
 
   useEffect(() => {
     if (
-      getConnectedUsersDataResponse?.data &&
-      getConnectedUsersDataResponse?.isSuccess &&
-      !_.isEmpty(selectedWahaId)
+      getConnectedUsersByIdResponse?.data &&
+      getConnectedUsersByIdResponse?.isSuccess
     ) {
-      const connection = getConnectedUsersDataResponse?.data?.find(
-        (x) => x?.id === selectedWahaId
-      );
+      const connection = getConnectedUsersByIdResponse?.data?.[0];
 
       if (connection?.status === ConnectedUsersStatusEnum.WORKING) {
         seIsQrConnectfetched({
@@ -327,6 +360,9 @@ export const useWhatsappManager = () => {
           phone: connection?.whatsappPhoneNo,
           profilePic: connection?.profilePic,
         });
+        clearInterval(timeIntervalId);
+        clearInterval(getCalltimeIntervalId);
+        fetchConnectedUsersData();
       } else if (
         connection?.status === ConnectedUsersStatusEnum.FAILED ||
         connection?.status === ConnectedUsersStatusEnum.STOPPED
@@ -340,7 +376,7 @@ export const useWhatsappManager = () => {
         });
       }
     }
-  }, [getConnectedUsersDataResponse]);
+  }, [getConnectedUsersByIdResponse]);
 
   return {
     phoneNumber,
@@ -372,5 +408,9 @@ export const useWhatsappManager = () => {
     isLinkWhatsappOpen,
     setIsLinkWhatsappOpen,
     isQrConnectfetched,
+    seIsQrConnectfetched,
+    wabaResponse,
+    warningModal, 
+    setWarningModal
   };
 };

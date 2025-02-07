@@ -56,6 +56,11 @@ export enum InputKeyboardType {
   PHONE = 'phone-pad',
 }
 
+export enum InputType {
+  TEXT = 'text',
+  CHECKBOX = 'checkbox',
+}
+
 export enum ImportSourceEnum {
   UPLOAD = 'upload',
   EMAIL = 'e-mail',
@@ -207,11 +212,6 @@ export enum InviteUserType {
 export enum PromotionType {
   FREE_PRODUCT = 'buy_x_get_y_free',
   PRODUCT_DISCOUNT = 'product_discount',
-}
-
-export enum CheckinModalType {
-  HOME_SCREEN = 'home-screen-checkin',
-  CUTOMER_SCREEN = 'cusotmer-screen-checkin',
 }
 
 export enum FirmDetailsFieldErrors {

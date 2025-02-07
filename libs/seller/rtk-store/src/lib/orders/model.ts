@@ -1118,6 +1118,7 @@ export interface PoFile {
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
+  presignedUrls?: string[];
   // orderLines?: POLineData[];
 }
 
@@ -1390,6 +1391,7 @@ export interface PoOrderDetailsResponse {
   totalWithTax: string;
   tax: string;
   discount: string;
+  orderDiscount?: OrderDiscount;
   discountedPrice: string;
   discountedPriceWithTax: string;
   userType: string;
