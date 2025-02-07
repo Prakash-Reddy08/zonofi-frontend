@@ -103,7 +103,7 @@ android {
 
     namespace "com.zotok"
     defaultConfig {
-        applicationId project.config.get("BUNDLE_ID")
+        applicationId project.config.get("PACKAGE_NAME")
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

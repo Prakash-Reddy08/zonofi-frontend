@@ -13,7 +13,7 @@ export const useAppSecuritySetup = () => {
   // app configuration
   const config = {
     androidConfig: {
-      packageName: getConfigValue('BUNDLE_ID'),
+      packageName: getConfigValue('PACKAGE_NAME'),
       certificateHashes: [''],
     },
     iosConfig: {
