@@ -214,11 +214,6 @@ export enum PromotionType {
   PRODUCT_DISCOUNT = 'product_discount',
 }
 
-export enum CheckinModalType {
-  HOME_SCREEN = 'home-screen-checkin',
-  CUTOMER_SCREEN = 'cusotmer-screen-checkin',
-}
-
 export enum FirmDetailsFieldErrors {
   EMAIL_EMPTY = "Firm Email can't be empty.",
   INVALID_EMAIL = 'Please enter a valid email.',

@@ -12,6 +12,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { CampaignTemplateMessageBody } from '../select-campaign-template';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface CampaignTemplateBuilderProps {
   mediafile: MediaFile | null;
@@ -19,6 +21,7 @@ interface CampaignTemplateBuilderProps {
   onUploadImagePress: () => void;
   bodyPart: TemplateComponent | undefined;
   onMessagePartPress: (key: string) => void;
+  showLoader?: boolean;
 }
 
 export const CampaignTemplateBuilder: React.FC<
@@ -29,7 +32,9 @@ export const CampaignTemplateBuilder: React.FC<
   onUploadImagePress,
   bodyPart,
   onMessagePartPress,
+  showLoader = false,
 }) => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const templateType = useAppSelector(getTemplateCampaignType);
 
   return (
@@ -64,7 +69,14 @@ export const CampaignTemplateBuilder: React.FC<
         >
           <View style={[globalStyles.p16]}>
             {templateType === TemplateTypeEnum.ONE_FORM &&
-              (!isNull(mediafile) && !isEmpty(mediafile) ? (
+              (showLoader ? (
+                <ShimmerView
+                  height={ACTUAL_HEIGHT * 0.196}
+                  width={ACTUAL_WIDTH * 0.84}
+                  visible={!showLoader}
+                  style={[globalStyles.borderRd8, globalStyles.mB12]}
+                />
+              ) : !isNull(mediafile) && !isEmpty(mediafile) ? (
                 <View style={[globalStyles.mB16]}>
                   <DocumentView
                     item={mediafile}
@@ -86,20 +98,30 @@ export const CampaignTemplateBuilder: React.FC<
               ))}
 
             <View>
-              {!!bodyPart && (
-                <CampaignTemplateMessageBody
-                  text={bodyPart.text}
-                  customStyles={{
-                    regular: { ...globalStyles.ttHovesRegular16 },
-                    highlight: {
-                      ...globalStyles.ttHovesRegular16,
-                      color: colors['lightTheme'].blueRibbon,
-                    },
-                  }}
-                  needInstruction
-                  onMessagePartPress={onMessagePartPress}
-                />
-              )}
+              {showLoader
+                ? Array.from({ length: 4 }).map((_, index) => (
+                    <ShimmerView
+                      key={index}
+                      height={ACTUAL_HEIGHT * 0.02}
+                      width={ACTUAL_WIDTH * 0.84}
+                      visible={false}
+                      shimmerStyle={[globalStyles.borderRd6, globalStyles.mT10]}
+                    />
+                  ))
+                : !!bodyPart && (
+                    <CampaignTemplateMessageBody
+                      text={bodyPart.text}
+                      customStyles={{
+                        regular: { ...globalStyles.ttHovesRegular16 },
+                        highlight: {
+                          ...globalStyles.ttHovesRegular16,
+                          color: colors['lightTheme'].blueRibbon,
+                        },
+                      }}
+                      needInstruction
+                      onMessagePartPress={onMessagePartPress}
+                    />
+                  )}
             </View>
           </View>
         </View>

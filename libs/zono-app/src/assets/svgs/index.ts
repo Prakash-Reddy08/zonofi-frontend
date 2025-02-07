@@ -234,6 +234,9 @@ import CityLocation from './city_location.svg';
 import LocationBlack from './location_black.svg';
 import Pincode from './pincode.svg';
 import InfoRedIcon from './info_red.svg';
+import CurrentLocationIcon from './current_location.svg';
+import CheckinSuccessBlack from './checkin_success_black.svg';
+import CheckinFailed from './checkin_fail.svg';
 
 export const SVGS = {
   AddBlackBackground,
@@ -474,4 +477,7 @@ export const SVGS = {
   LocationBlack,
   CityLocation,
   InfoRedIcon,
+  CurrentLocationIcon,
+  CheckinSuccessBlack,
+  CheckinFailed,
 };
