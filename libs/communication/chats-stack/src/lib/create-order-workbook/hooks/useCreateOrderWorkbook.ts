@@ -222,13 +222,9 @@ export const useCreateOrderWorkbook = ({
       poFileId: selectedProduct?.poFileId,
     };
     if (selectedProduct?.productVariantId) {
-      onDelete(selectedLine, workspaceId, currentChannel?.customerId || '');
+      onDelete(selectedLine, workspaceId, customerId || '');
     } else {
-      onDeleteUnmapped(
-        selectedLine,
-        workspaceId,
-        currentChannel?.customerId || ''
-      );
+      onDeleteUnmapped(selectedLine, workspaceId, customerId || '');
     }
   };
 
