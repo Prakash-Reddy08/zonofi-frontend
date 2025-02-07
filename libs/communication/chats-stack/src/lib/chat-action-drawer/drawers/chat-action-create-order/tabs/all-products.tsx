@@ -5,8 +5,10 @@ import { getFormattedAmount } from '@zonofi/common';
 import { ProductImage, TableSkeleton } from '@zonofi/shared';
 import { SelectedProduct } from '../hooks/interface';
 import {
+  ListInputItemOptions,
   POLineData,
   SchemeTypes,
+  StringInputItemOptions,
   useEditOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { AddToCartBtn } from '../components/add-to-cart-btn';
@@ -46,8 +48,19 @@ export const ChatActionCreateOrderAllProducts: React.FC<
       <div className="create-order-product-list-header">
         <CustomHeader
           left={[]}
-          right={['search', 'pagination']}
-          filter={{}}
+          right={['search', 'filter', 'pagination']}
+          filter={{
+            stringInputItemOptions: [StringInputItemOptions.skuCode],
+            listInputItemOptions: [
+              ListInputItemOptions.activeStatus,
+              ListInputItemOptions.divisions,
+              // ListInputItemOptions.collections,
+              ListInputItemOptions.activeStatus,
+              ListInputItemOptions.cfaInventory,
+              ListInputItemOptions.stockLevel,
+              ListInputItemOptions.cfa,
+            ],
+          }}
           search={{
             handleKeyEnter: () => {},
             showSearchCard: false,
