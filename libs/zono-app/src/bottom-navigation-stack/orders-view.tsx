@@ -227,7 +227,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           })
         );
       });
-  }, [notifyOrderStatus]);
+  }, [notifyOrderStatus, JSON.stringify(dateRange)]);
 
   React.useEffect(() => {
     if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2)
