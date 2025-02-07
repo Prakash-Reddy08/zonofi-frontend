@@ -201,7 +201,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       startDate: moment(dateRange?.startDate).format().toString(),
       endDate: moment(dateRange?.endDate).format().toString(),
     });
-  }, []);
+  }, [JSON.stringify(dateRange)]);
 
   React.useEffect(() => {
     if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2)
