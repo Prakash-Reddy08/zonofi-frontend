@@ -339,7 +339,10 @@ import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
+import Delete from './pngs/delete.png'
+import Disconnect from './pngs/disconnect.png'
 // import DownloadOutlineIcon from './svgs/Download.svg';
+
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
@@ -347,6 +350,8 @@ export const SHARED_PNGS = {
   InvalidFile: InvalidFile,
   ImageUpload: ImageUpload,
   CheckoutPng: CheckoutPng,
+  Delete: Delete,
+  Disconnect: Disconnect,
 };
 
 export const SHARED_SVGS = {
