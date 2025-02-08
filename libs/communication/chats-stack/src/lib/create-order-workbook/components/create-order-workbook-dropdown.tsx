@@ -49,7 +49,10 @@ export const CreateOrderWorkbookDropdown: React.FC<
   };
 
   const isReplaceProduct = useMemo(() => {
-    return !isUndefined(dataRows?.[activeRow]?.productVariantId);
+    return (
+      !isUndefined(dataRows?.[activeRow]?.productVariantId) ||
+      !isUndefined(dataRows?.[activeRow]?.poFileLineId)
+    );
   }, [dataRows, activeRow]);
 
   return (
