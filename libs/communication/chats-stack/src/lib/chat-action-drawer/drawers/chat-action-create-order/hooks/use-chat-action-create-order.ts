@@ -76,6 +76,8 @@ export const useChatActionCreateOrder = () => {
     editOrderResponse,
     onApplyDiscount,
     onDeleteUnmapped,
+    onReplaceUnMappedProduct,
+    manualMappingResponse,
   } = useCart();
   const campaignId = actionDrawer?.entityId || '';
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
@@ -422,7 +424,8 @@ export const useChatActionCreateOrder = () => {
     if (
       checkoutOrderAPIResponse?.isSuccess ||
       editOrderResponse?.isSuccess ||
-      addToCartAPIResponse?.isSuccess
+      addToCartAPIResponse?.isSuccess ||
+      manualMappingResponse?.isSuccess
     ) {
       callCartAPI({
         workspaceId,
@@ -430,7 +433,12 @@ export const useChatActionCreateOrder = () => {
         sellerWorkspaceId: workspaceId,
       });
     }
-  }, [checkoutOrderAPIResponse, editOrderResponse, addToCartAPIResponse]);
+  }, [
+    checkoutOrderAPIResponse,
+    editOrderResponse,
+    addToCartAPIResponse,
+    manualMappingResponse,
+  ]);
 
   useEffect(() => {
     if (campaignId) {
@@ -440,6 +448,11 @@ export const useChatActionCreateOrder = () => {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.key === 's') {
+        event.preventDefault();
+        if (orderSummary?.totalSKUCount === 0) return;
+        onCheckout();
+      }
       if (event.key === 'Escape') {
         imageUploadOpen && setImageUploadOpen(false);
       }
@@ -511,5 +524,6 @@ export const useChatActionCreateOrder = () => {
     onApplyLineLevelDiscount,
     applyingDiscount,
     onDeleteUnmapped,
+    onReplaceUnMappedProduct,
   };
 };
