@@ -180,135 +180,103 @@ export const ChatActionCreateOrderFooter: React.FC<
             <span className="title">Savings</span>
             <span className="value">
               {getFormattedAmount(orderSummary?.totalDiscount)}
-              <button
-                ref={(node) => {
-                  if (
-                    node &&
+              <div className="discount-wrapper">
+                <button
+                  ref={(button) => {
+                    if (
+                      button &&
+                      footerFocusedAction === FooterFocusedAction.DISCOUNT &&
+                      triggerFooterKeyboardEvent
+                    ) {
+                      button?.focus();
+                    }
+                  }}
+                  className={`discount ${
+                    orderSummary?.totalSKUCount === 0 ? 'discount-disabled' : ''
+                  } primary-font-semibold`}
+                  onClick={() => setIsPopupOpen(true)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Escape') {
+                      e.stopPropagation();
+                    }
+                    if (e.key === 'Enter') {
+                      setIsPopupOpen(true);
+                      setFooterFocusedAction(null);
+                      e.currentTarget.blur();
+                    }
+                    if (e.key === 'Tab') {
+                      e.currentTarget.blur();
+                      setFooterFocusedAction(FooterFocusedAction.CHECKOUT);
+                    }
+                    if (e.shiftKey && e.key === 'Tab') {
+                      e.preventDefault();
+                      e.currentTarget.blur();
+                      if (currentPoNumber) {
+                        setFooterFocusedAction(
+                          FooterFocusedAction.MODIFY_PO_NUMBER
+                        );
+                      } else {
+                        setFooterFocusedAction(
+                          FooterFocusedAction.ADD_PO_NUMBER
+                        );
+                      }
+                    }
+                  }}
+                  autoFocus={
                     triggerFooterKeyboardEvent &&
                     footerFocusedAction === FooterFocusedAction.DISCOUNT
-                  ) {
-                    node?.focus();
                   }
-                }}
-                onKeyDown={(e) => {
-                  e.stopPropagation();
-                  if (e.key === 'Enter') {
-                    setIsPopupOpen(true);
-                    setFooterFocusedAction(null);
-                    e.currentTarget.blur();
-                  }
-                  if (e.key === 'Tab') {
-                    e.currentTarget.blur();
-                    setFooterFocusedAction(FooterFocusedAction.CHECKOUT);
-                  }
-                  if (e.shiftKey && e.key === 'Tab') {
-                    e.preventDefault();
-                    e.currentTarget.blur();
-                    if (currentPoNumber) {
-                      setFooterFocusedAction(
-                        FooterFocusedAction.MODIFY_PO_NUMBER
-                      );
-                    } else {
-                      setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
-                    }
-                  }
-                }}
-                className="discount-wrapper-btn"
-              >
-                <Popup
-                  open={isPopupOpen}
-                  closeOnDocumentClick={true}
-                  trigger={
-                    <span
-                      className={`discount ${
-                        orderSummary?.totalSKUCount === 0
-                          ? 'discount-disabled'
-                          : ''
-                      } primary-font-semibold`}
-                      onClick={(e) => {
-                        setIsPopupOpen(true); // Open the popup manually
-                      }}
-                    >
-                      <COMMS_SVGS.AddIcon />
-                      Discount
-                    </span>
-                  }
-                  position="top center"
-                  on="click"
-                  arrow={false}
-                  contentStyle={{
-                    borderRadius: '10px',
-                    // boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
-                    boxShadow: '-1px 2px 8px 5px #00000066',
-                  }}
-                  onClose={() => setIsPopupOpen(false)}
-                  ref={popupRef}
                 >
-                  <div
-                    className="chat-action-create-order-discount-popup primary-font-regular"
-                    onClick={(e) => e.stopPropagation()}
-                  >
+                  <COMMS_SVGS.AddIcon /> Discount
+                </button>
+                {isPopupOpen && (
+                  <div className="chat-action-create-order-discount-popup primary-font-regular">
                     <div className="chat-action-create-order-discount-popup-header">
                       <span className="chat-action-create-order-discount-popup-title">
                         Order Level Discount: Please enter and apply the
                         discount percentage below
                       </span>
-                      <div onClick={onPopupClose}>
-                        <img src={SHARED_SVGS.CrossIcon} />
+                      <div onClick={() => setIsPopupOpen(false)}>
+                        <img src={SHARED_SVGS.CrossIcon} alt="Close" />
                       </div>
                     </div>
                     <div className="chat-action-create-order-discount-popup-input-container">
-                      <Select
+                      <select
                         value={discountType}
-                        label="Discount Type"
                         onChange={(e) => {
                           e.stopPropagation();
-                          //@ts-ignore
-                          setDiscountType(e.target.value);
+                          setDiscountType(e.target.value as any);
                         }}
+                        className="chat-action-create-order-discount-popup-input-container-select"
                         onKeyDown={(e) => {
                           e.stopPropagation();
                           if (e.key === 'Escape') {
-                            onPopupClose();
+                            setIsPopupOpen(false);
                             setFooterFocusedAction(
                               FooterFocusedAction.DISCOUNT
                             );
+                            e.currentTarget.blur();
                           }
-                        }}
-                        sx={{
-                          backgroundColor: 'white',
-                          height: 36,
-                          paddingTop: '8px',
-                          paddingBottom: '8px',
-                          border: 'none',
-                          borderRadius: 0,
-                          borderTopLeftRadius: 4,
-                          borderBottomLeftRadius: 4,
-                          '& .MuiOutlinedInput-notchedOutline': {
-                            border: 'none',
-                          },
-                          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                            border: '1px solid #32a7e8',
-                            boxShadow: '0 0 4px #a7d9f5',
-                          },
-                          '&:hover .MuiOutlinedInput-notchedOutline': {
-                            border: 'none',
-                          },
                         }}
                         autoFocus={true}
                       >
-                        <MenuItem value="percent">%</MenuItem>
-                        <MenuItem value="direct">₹</MenuItem>
-                      </Select>
+                        <option
+                          className="select-option primary-font-regular"
+                          value="percent"
+                        >
+                          %
+                        </option>
+                        <option
+                          className="select-option primary-font-regular"
+                          value="direct"
+                        >
+                          ₹
+                        </option>
+                      </select>
                       <input
                         type="number"
                         className="chat-action-create-order-discount-popup-input"
-                        value={Number(discountInputValue).toString()}
-                        ref={(node) => {
-                          if (node && triggerFooterKeyboardEvent) {
-                            node.focus();
-                          }
-                        }}
+                        value={discountInputValue?.toString()}
                         onChange={(e) => {
                           if (
                             (Number(e.target.value) > -1 &&
@@ -320,11 +288,18 @@ export const ChatActionCreateOrderFooter: React.FC<
                         }}
                         onKeyDown={(e) => {
                           e.stopPropagation();
+                          if (
+                            !discountInputValue &&
+                            e.key === 'Tab' &&
+                            !e.shiftKey
+                          )
+                            e.preventDefault();
                           if (e.key === 'Escape') {
-                            onPopupClose();
+                            setIsPopupOpen(false);
                             setFooterFocusedAction(
                               FooterFocusedAction.DISCOUNT
                             );
+                            e.currentTarget.blur();
                           }
                         }}
                       />
@@ -333,15 +308,24 @@ export const ChatActionCreateOrderFooter: React.FC<
                         onClick={() => {
                           if (discountInputValue) {
                             applyDiscount(discountInputValue, discountType);
-                            onPopupClose();
+                            setIsPopupOpen(false);
                           }
                         }}
                         onKeyDown={(e) => {
                           e.stopPropagation();
+                          if (e.key === 'Tab' && !e.shiftKey) {
+                            e.preventDefault();
+                          }
+                          if (e.key === 'Escape') {
+                            setIsPopupOpen(false);
+                            setFooterFocusedAction(
+                              FooterFocusedAction.DISCOUNT
+                            );
+                          }
                           if (e.key === 'Enter') {
                             if (discountInputValue) {
                               applyDiscount(discountInputValue, discountType);
-                              onPopupClose();
+                              setIsPopupOpen(false);
                               setFooterFocusedAction(
                                 FooterFocusedAction.DISCOUNT
                               );
@@ -358,8 +342,8 @@ export const ChatActionCreateOrderFooter: React.FC<
                       />
                     </div>
                   </div>
-                </Popup>
-              </button>
+                )}
+              </div>
             </span>
           </div>
           <div className="plus">+</div>
