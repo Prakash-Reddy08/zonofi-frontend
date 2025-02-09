@@ -26,6 +26,7 @@ import {
   SelectedProduct,
   CheckoutScreenData,
   CurrentPage,
+  FooterFocusedAction,
 } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
@@ -64,7 +65,10 @@ export const useChatActionCreateOrder = () => {
   const [referenceFiles, setReferenceFiles] = useState<string[]>([]);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
-
+  const [triggerFooterKeyboardEvent, setTriggerFooterKeyboardEvents] =
+    useState(false);
+  const [footerFocusedAction, setFooterFocusedAction] =
+    useState<FooterFocusedAction | null>(null);
   const {
     callCartAPI,
     productsInCart,
@@ -525,5 +529,9 @@ export const useChatActionCreateOrder = () => {
     applyingDiscount,
     onDeleteUnmapped,
     onReplaceUnMappedProduct,
+    triggerFooterKeyboardEvent,
+    footerFocusedAction,
+    setTriggerFooterKeyboardEvents,
+    setFooterFocusedAction,
   };
 };
