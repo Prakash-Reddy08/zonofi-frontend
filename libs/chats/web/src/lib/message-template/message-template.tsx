@@ -39,6 +39,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
+import { ChevronRight } from 'lucide-react';
 import { MessageTag } from './message-tag';
 import { ZodNullDef } from 'zod';
 
@@ -345,6 +346,35 @@ const MessageTemplateView = forwardRef(
               Failed to send
             </span>
           </div>
+        )}
+        {(isPaymentTag || isOrderTag) && (
+          <div
+            style={{
+              width: '100%',
+              height: 1,
+              backgroundColor: '#F0F0F0',
+              margin: '8px 0',
+            }}
+          />
+        )}
+        {(isPaymentTag || isOrderTag) && (
+          <span
+            className="chat-flexRowAlCenter group-info-container"
+            onClick={() => {
+              dispatch(
+                updateChatActionDrawer({
+                  open: true,
+                  type: ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES,
+                })
+              );
+            }}
+          >
+            <span className="group-info-icon">HV</span>
+            <span className="group-info-name">High Value Customers</span>
+            <span className="group-info-arrow">
+              <ChevronRight height={16} width={16} />
+            </span>
+          </span>
         )}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"
