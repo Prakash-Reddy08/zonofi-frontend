@@ -395,7 +395,11 @@ export const useCreateOrderWorkbook = ({
       };
       onChangeQuantity(selectedLine, newQty, workspaceId, customerId || '');
     } else if (onKeyDownEvent.key === 'Delete') {
-      onDeleteProduct(rowIndex);
+      if (activeCell === 3) {
+        onApplyDiscount({ discount: 0, discountType: 'percent' }, activeRow);
+      } else {
+        onDeleteProduct(rowIndex);
+      }
     }
   };
 
