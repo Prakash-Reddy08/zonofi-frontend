@@ -41,7 +41,6 @@ import {
 import { ApplyTagPopover } from './apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
 import { MessageTag } from './message-tag';
-import { ZodNullDef } from 'zod';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
