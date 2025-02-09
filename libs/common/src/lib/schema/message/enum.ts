@@ -89,6 +89,7 @@ export enum ChatActionType {
   COLLECT_PAYMENT = 'Collect Payment',
   MESSAGE_INFO = 'Message Info',
   NONE = 'None',
+  VIEW_WHATSAPP_GROUP_MESSAGES = 'View Whatsapp Group Messages',
 }
 
 export type MessageActionType =
