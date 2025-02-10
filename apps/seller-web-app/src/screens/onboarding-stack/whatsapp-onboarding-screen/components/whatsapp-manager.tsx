@@ -319,11 +319,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         </div>
       </section> */}
 
-      <section className="whatsapp-manager__accounts font-primary">
+      <section className="whatsapp-manager__accounts font-primary-regular">
         <div className="whatsapp-manager__accounts-header">
           <span className="font-primary-semibold">WABA Accounts</span>
           <div
-            className="whatsapp-manager__accounts-connect-waba-button font-primary"
+            className="whatsapp-manager__accounts-connect-waba-button font-primary-regular"
             onClick={() => {
               setIsWabaOpen(true);
             }}
@@ -378,7 +378,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         </div>
       </section>
 
-      <section className="whatsapp-manager__personal font-primary">
+      <section className="whatsapp-manager__personal font-primary-regular">
         <div className="whatsapp-manager__personal-header">
           <span className="font-primary-semibold">
             Personal WhatsApp Accounts
