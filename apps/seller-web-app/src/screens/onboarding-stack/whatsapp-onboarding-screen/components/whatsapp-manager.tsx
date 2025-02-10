@@ -176,6 +176,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           status === ConnectedUsersStatusEnum.WORKING
             ? SHARED_SVGS.Minus
             : SHARED_SVGS.AcceptTick,
+        fontColor:
+          status === ConnectedUsersStatusEnum.active ||
+          status === ConnectedUsersStatusEnum.WORKING
+            ? '#DD360C'
+            : '#262626',
         onClick: (id) => {
           if (
             status === ConnectedUsersStatusEnum.active ||
@@ -207,6 +212,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           status === ConnectedUsersStatusEnum.WORKING
             ? 'Disconnect'
             : 'Connect',
+        fontColor:
+          status === ConnectedUsersStatusEnum.active ||
+          status === ConnectedUsersStatusEnum.WORKING
+            ? '#DD360C'
+            : '#262626',
         icon:
           status === ConnectedUsersStatusEnum.active ||
           status === ConnectedUsersStatusEnum.WORKING
@@ -234,7 +244,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       },
       {
         text: 'Remove',
-        icon: SHARED_SVGS.Minus,
+        icon: SHARED_SVGS.DeleteIconRed,
+        fontColor: '#DD360C',
         onClick: (id) => {
           setWarningModal({
             open: true,
@@ -361,7 +372,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           }}
         >
           {isDataLoading ? (
-              <TableSkeleton columnCount={7} />
+            <TableSkeleton columnCount={7} />
           ) : (
             <>
               <AllInclusiveTable
@@ -423,7 +434,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           }}
         >
           {isDataLoading ? (
-              <TableSkeleton columnCount={7} />
+            <TableSkeleton columnCount={7} />
           ) : (
             <>
               <AllInclusiveTable
