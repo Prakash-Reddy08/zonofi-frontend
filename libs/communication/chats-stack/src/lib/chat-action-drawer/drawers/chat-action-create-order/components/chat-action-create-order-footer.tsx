@@ -201,6 +201,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                     }
                     if (e.key === 'Enter') {
                       setIsPopupOpen(true);
+                      setTriggerFooterKeyboardEvents(false);
                       setFooterFocusedAction(null);
                       e.currentTarget.blur();
                     }
@@ -252,6 +253,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                           e.stopPropagation();
                           if (e.key === 'Escape') {
                             setIsPopupOpen(false);
+                            setTriggerFooterKeyboardEvents(true);
                             setFooterFocusedAction(
                               FooterFocusedAction.DISCOUNT
                             );
@@ -427,9 +429,6 @@ export const ChatActionCreateOrderFooter: React.FC<
               }}
               onKeyDown={(e) => {
                 e.stopPropagation();
-                if (e.shiftKey && e.key === 'Tab') {
-                  e.preventDefault();
-                }
                 if (e.key === 'Enter') {
                   handleUpdatePONumber(newPoNumber);
                   if (currentPoNumber) {
@@ -465,7 +464,7 @@ export const ChatActionCreateOrderFooter: React.FC<
               }}
               onKeyDown={(e) => {
                 e.stopPropagation();
-                if (e.shiftKey && e.key === 'Tab') {
+                if (!e.shiftKey && e.key === 'Tab') {
                   e.preventDefault();
                 }
                 if (e.key === 'Escape' || e.key === 'Enter') {
