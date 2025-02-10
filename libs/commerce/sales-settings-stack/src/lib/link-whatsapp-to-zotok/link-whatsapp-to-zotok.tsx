@@ -1,9 +1,10 @@
 import React from 'react';
 import { Spinner } from '@zonofi/commerce-common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { DrawerWrapperNew, ZoButton, ZoInputText } from '@zonofi/zo-components';
+import { DrawerWrapperNew, GetString, ZoButton, ZoInputText } from '@zonofi/zo-components';
 import './link-whatsapp-to-zotok.scss';
 import { LinkWhatsappSuccessfulContent } from './components/link-whatsapp-successful-drawer';
+import { globalStyles } from '@zonofi/shared';
 export interface qrConnectedData {
   fetched: boolean;
   success: boolean;
@@ -53,7 +54,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
   isQrConnectfetched,
   seIsQrConnectfetched
 }) => {
-  
+
   const handleEdit = () => {
     setInputDisabled(false);
     setIsEdit(false);
@@ -117,10 +118,11 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                       <span>{step.number}</span>
                     </div>
                     <div className="whatsapp-connect__details">
-                      <h3 className="whatsapp-connect__title">{step.title}</h3>
+                      <GetString text={step.title} fontStyle={'semibold'} fontSize='14px' />
+
                       {step.input && (
                         <>
-                          <div className="whatsapp-connect__input-mobile">
+                          <div className="whatsapp-connect__input-mobile" style={{...globalStyles.mT10}}>
                             <ZoInputText
                               placeholder="Enter Number"
                               name="whatsapp-mobile-number"
