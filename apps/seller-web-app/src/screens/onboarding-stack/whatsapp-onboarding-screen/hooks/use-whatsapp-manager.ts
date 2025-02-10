@@ -85,7 +85,7 @@ export const useWhatsappManager = () => {
     description: '',
     onClick: () => {},
     varient: '',
-  }); 
+  });
 
   const isConnectedUsersListLoading = useMemo(() => {
     return getConnectedUsersDataResponse.isLoading;
@@ -187,6 +187,14 @@ export const useWhatsappManager = () => {
       clearInterval(timeIntervalId);
       clearInterval(getCalltimeIntervalId);
       setSelectedWahaId('');
+      setPhoneNumber('');
+      seIsQrConnectfetched({
+        fetched: false,
+        success: false,
+        name: '',
+        phone: '',
+        profilePic: '',
+      });
     }
 
     if (
@@ -410,7 +418,7 @@ export const useWhatsappManager = () => {
     isQrConnectfetched,
     seIsQrConnectfetched,
     wabaResponse,
-    warningModal, 
-    setWarningModal
+    warningModal,
+    setWarningModal,
   };
 };
