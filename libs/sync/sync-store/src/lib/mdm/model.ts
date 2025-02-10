@@ -743,6 +743,48 @@ export interface GetErpColumnMappingRequest {
     master: string;
   };
 }
+export interface GetSalesOrderRequest {
+  params: {
+    sellerWorkspaceId: string;
+    timestamp: string;
+  };
+}
+
+export interface  GetSalesOrderResponse{
+  id: number
+  poFileId: string
+  date: string
+  state: string
+  userType: string
+  documentDate: string
+  customerCode: string
+  subTotal: number
+  subTotalWithTax: number
+  taxAmount: number
+  total: number
+  totalWithTax: number
+  cfaCode: string
+  refOrderNumber: string
+  totalQuantity: number
+  discount: number
+  customerPhoneNumber: string
+  poNumber: string
+  lines: Line[]
+}
+
+export interface Line {
+  id: number
+  sku: string
+  name: string
+  category: string
+  listPrice: string
+  quantity: string
+  sequence: number
+  proratedUnitPriceWithTax: string
+  proratedLinePriceWithTax: string
+  proratedLineTax: string
+}
+
 
 export interface GetErpColumnMappingResponse {
   id: string;
@@ -765,6 +807,8 @@ export interface GetErpColumnMappingResponse {
   fileColumnNames: string[];
   fileData: any[];
 }
+
+
 
 export interface MappedFields {
   mappedFields: string[];

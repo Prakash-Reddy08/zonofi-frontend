@@ -1,3 +1,5 @@
+import { GetSalesOrderResponse } from "../../../../sync-store/src/lib/mdm";
+
 export function getTallyVoucherRequestPayload(alterId: string): string {
   return `
     <ENVELOPE>
@@ -313,196 +315,206 @@ export const tallyCustomersGroupRequestPayload = `
     </BODY>
 </ENVELOPE>`;
 
-export const getTallySalesOrderInsert = (productTitle: string) => {
-    const responses = [
-      {
-        sellerDetails: {
-          sellerName: 'Sridhar Inc.',
-          sellerAddress: {
-            addressLine1:
-              '134/2, Platinum Street, White Field Rd, Opp. SLN Terminus, Kondapur',
-            addressLine2: '',
-            city: 'HYDERABAD',
-            state: 'Telengana',
-          },
-          companyEmail: 'sri_inc@yopmail.com',
-        },
-        buyerDetails: {
-          buyerName: 'Venkat',
-          buyerAddress: {
-            addressLine1: '',
-            addressLine2: '',
-            city: '',
-            country: 'India',
-          },
-          mobileNo: '0919866386222',
-          gstIn: 'RYTYUThj9898',
-          contactName: 'Kushal',
-          distributorCode: '310701',
-          pinCode: '310701',
-        },
-        orderDetails: {
-          orderNumber: 'VSRINC-3544',
-          orderQty: 41,
-          orderDate: '13/11/2024',
-          orderStatus: 'SubmittedByCustomer',
-          invoiceQty: 0,
-          totalSku: 6,
-        },
-        mappedOrderLine: [
-          {
-            transaction: {
-              productTitle: 'LUX',
-              productCode: 'LUX123',
-              productPrice: '1050',
-              ledgerName: 'SGST',
-            },            
-          },
-          {
-            transaction: {
-              productTitle: 'RIN',
-              productCode: 'LUX123',
-              productPrice: '1050',
-              ledgerName: 'SGST',
-            },            
-          },
-        ],
-        netOrderDetails: {
-          subTotal: 16398,
-          discount: '1110.00',
-          grossAmt: '15288.00',
-          cgst: 0,
-          sgst: 0,
-          netAmount: '15288.00',
-          amntInWords: 'Fifteen Thousand Two Hundred Eighty-Eight Rupees Only',
-          tax: '0.00',
-        },
-      },
-      {
-        sellerDetails: {
-          sellerName: 'Raj Traders',
-          sellerAddress: {
-            addressLine1: '12, Market Street, Secunderabad',
-            addressLine2: '',
-            city: 'HYDERABAD',
-            state: 'Telengana',
-          },
-          companyEmail: 'raj_traders@yopmail.com',
-        },
-        buyerDetails: {
-          buyerName: 'Venkat',
-          buyerAddress: {
-            addressLine1: '',
-            addressLine2: '',
-            city: '',
-            country: 'India',
-          },
-          mobileNo: '0923456789012',
-          gstIn: 'ZXCVBNM1234',
-          contactName: 'Suresh',
-          distributorCode: '410801',
-          pinCode: '410801',
-        },
-        orderDetails: {
-          orderNumber: 'RT-5678',
-          orderQty: 30,
-          orderDate: '15/11/2024',
-          orderStatus: 'SubmittedByCustomer',
-          invoiceQty: 0,
-          totalSku: 4,
-        },
-        mappedOrderLine: [
-          {
-            transaction: {
-              productTitle: 'LUX',
-              productCode: 'PRS654',
-              productPrice: '1750',
-              ledgerName: 'Venkat',
-            },
-          },
-          {
-            transaction: {
-              productTitle: 'RIN',
-              productCode: 'PRS654',
-              productPrice: '1750',
-              ledgerName: 'Venkat',
-            },
-          },
-        ],
-        netOrderDetails: {
-          subTotal: 18000,
-          discount: '1200.00',
-          grossAmt: '16800.00',
-          cgst: 0,
-          sgst: 0,
-          netAmount: '16800.00',
-          amntInWords: 'Sixteen Thousand Eight Hundred Rupees Only',
-          tax: '0.00',
-        },
-      },
-      {
-        sellerDetails: {
-          sellerName: 'Raj Traders',
-          sellerAddress: {
-            addressLine1: '12, Market Street, Secunderabad',
-            addressLine2: '',
-            city: 'HYDERABAD',
-            state: 'Telengana',
-          },
-          companyEmail: 'raj_traders@yopmail.com',
-        },
-        buyerDetails: {
-          buyerName: 'Venkat',
-          buyerAddress: {
-            addressLine1: '',
-            addressLine2: '',
-            city: '',
-            country: 'India',
-          },
-          mobileNo: '0923456789012',
-          gstIn: 'ZXCVBNM1234',
-          contactName: 'Suresh',
-          distributorCode: '410801',
-          pinCode: '410801',
-        },
-        orderDetails: {
-          orderNumber: 'RT-5678',
-          orderQty: 30,
-          orderDate: '15/11/2024',
-          orderStatus: 'SubmittedByCustomer',
-          invoiceQty: 0,
-          totalSku: 4,
-        },
-        mappedOrderLine: [
-          {
-            transaction: {
-              productTitle: 'LUX',
-              productCode: 'PRS654',
-              productPrice: '1750',
-              ledgerName: 'Venkat',
-            },
-          },
-          {
-            transaction: {
-              productTitle: 'RIN',
-              productCode: 'PRS654',
-              productPrice: '1750',
-              ledgerName: 'Venkat',
-            },
-          },
-        ],
-        netOrderDetails: {
-          subTotal: 18000,
-          discount: '1200.00',
-          grossAmt: '16800.00',
-          cgst: 0,
-          sgst: 0,
-          netAmount: '16800.00',
-          amntInWords: 'Sixteen Thousand Eight Hundred Rupees Only',
-          tax: '0.00',
-        },
-      },
-    ];
+export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
+  // const responses = [
+  //   {
+  //     "id": 35737,
+  //     "poFileId": "8f6b5990-e2cb-403d-bdf2-80c2f5da91ae",
+  //     "date": "01-12-2024",
+  //     "state": "AddingItems",
+  //     "userType": "CFA",
+  //     "documentDate": "2025-02-10T07:30:14.820Z",
+  //     "customerCode": "123396",
+  //     "subTotal": 20000,
+  //     "subTotalWithTax": 20000,
+  //     "taxAmount": 0,
+  //     "total": 20000,
+  //     "totalWithTax": 20000,
+  //     "cfaCode": "Venkat",
+  //     "refOrderNumber": "099",
+  //     "totalQuantity": 9,
+  //     "discount": 0,
+  //     "customerPhoneNumber": "0916348997756",
+  //     "poNumber": "WhatsappOrder",
+  //     "lines": [
+  //       {
+  //         "id": 883217,
+  //         "sku": "31070 PLUMBER TYPE DISC 15MM",
+  //         "name": "RIN",
+  //         "category": "",
+  //         "listPrice": "0",
+  //         "quantity": "24",
+  //         "quantity2": "40",
+  //         "sequence": 12,
+  //         "proratedUnitPriceWithTax": "1000.00",
+  //         "proratedLinePriceWithTax": "0.00",
+  //         "proratedLineTax": "0.00"
+  //       },
+  //       {
+  //         "id": 883224,
+  //         "sku": "19350 BOTTLE TRAP PIPE 300MM (30MM)",
+  //         "name": "LUX",
+  //         "category": "",
+  //         "listPrice": "0",
+  //         "quantity": "12",
+  //         "quantity2": "40",
+  //         "sequence": 13,
+  //         "proratedUnitPriceWithTax": "1000.00",
+  //         "proratedLinePriceWithTax": "0.00",
+  //         "proratedLineTax": "0.00"
+  //       },
+  //       {
+  //         "id": 883221,
+  //         "sku": "31230 HIND./PARRY.TYPE CER. 20MM (7MM)",
+  //         "name": "RIN",
+  //         "category": "",
+  //         "listPrice": "0",
+  //         "quantity": "12",
+  //         "quantity2": "40",
+  //         "sequence": 11,
+  //         "proratedUnitPriceWithTax": "1000.00",
+  //         "proratedLinePriceWithTax": "0.00",
+  //         "proratedLineTax": "0.00"
+  //       },
+  //       {
+  //         "id": 883225,
+  //         "sku": "27702 SEAT COVER HINGES SS",
+  //         "name": "LUX",
+  //         "category": "",
+  //         "listPrice": "0",
+  //         "quantity": "20",
+  //         "quantity2": "40",
+  //         "sequence": 16,
+  //         "proratedUnitPriceWithTax": "1000.00",
+  //         "proratedLinePriceWithTax": "0.00",
+  //         "proratedLineTax": "0.00"
+  //       }
+  //     ]
+  //   },
+  //   {
+  //     "id": 35738,
+  //     "poFileId": "9a7c6123-f8cb-457b-a91f-92c1f4bc9def",
+  //     "date": "02-12-2024",
+  //     "state": "Processed",
+  //     "userType": "CFA",
+  //     "documentDate": "2025-02-11T08:45:20.510Z",
+  //     "customerCode": "123397",
+  //     "subTotal": 25000,
+  //     "subTotalWithTax": 25000,
+  //     "taxAmount": 0,
+  //     "total": 25000,
+  //     "totalWithTax": 25000,
+  //     "cfaCode": "Cash",
+  //     "refOrderNumber": "100",
+  //     "totalQuantity": 15,
+  //     "discount": 0,
+  //     "customerPhoneNumber": "0916348997789",
+  //     "poNumber": "EmailOrder",
+  //     "lines": [
+  //       {
+  //         "id": 883230,
+  //         "sku": "31071 PLUMBER TYPE DISC 20MM",
+  //         "name": "LUX",
+  //         "category": "",
+  //         "listPrice": "0",
+  //         "quantity": "30",
+  //         "quantity2": "40",
+  //         "sequence": 14,
+  //         "proratedUnitPriceWithTax": "1200.00",
+  //         "proratedLinePriceWithTax": "0.00",
+  //         "proratedLineTax": "0.00"
+  //       },
+  //       {
+  //         "id": 883235,
+  //         "sku": "19351 BOTTLE TRAP PIPE 350MM (35MM)",
+  //         "name": "LUX",
+  //         "category": "",
+  //         "listPrice": "0",
+  //         "quantity": "10",
+  //         "quantity2": "40",
+  //         "sequence": 15,
+  //         "proratedUnitPriceWithTax": "1200.00",
+  //         "proratedLinePriceWithTax": "0.00",
+  //         "proratedLineTax": "0.00"
+  //       },
+  //       {
+  //         "id": 883238,
+  //         "sku": "31231 HIND./PARRY.TYPE CER. 25MM (8MM)",
+  //         "name": "LUX",
+  //         "category": "",
+  //         "listPrice": "0",
+  //         "quantity": "10",
+  //         "quantity2": "40",
+  //         "sequence": 17,
+  //         "proratedUnitPriceWithTax": "1200.00",
+  //         "proratedLinePriceWithTax": "0.00",
+  //         "proratedLineTax": "0.00"
+  //       }
+  //     ]
+  //   },
+  //   {
+  //     "id": 35738,
+  //     "poFileId": "9a7c6123-f8cb-457b-a91f-92c1f4bc9def",
+  //     "date": "02-12-2024",
+  //     "state": "Processed",
+  //     "userType": "CFA",
+  //     "documentDate": "2025-02-11T08:45:20.510Z",
+  //     "customerCode": "123397",
+  //     "subTotal": 25000,
+  //     "subTotalWithTax": 25000,
+  //     "taxAmount": 0,
+  //     "total": 25000,
+  //     "totalWithTax": 25000,
+  //     "cfaCode": "Cash",
+  //     "refOrderNumber": "100",
+  //     "totalQuantity": 15,
+  //     "discount": 0,
+  //     "customerPhoneNumber": "0916348997789",
+  //     "poNumber": "EmailOrder",
+  //     "lines": [
+  //       {
+  //         "id": 883230,
+  //         "sku": "31071 PLUMBER TYPE DISC 20MM",
+  //         "name": "LUX",
+  //         "category": "",
+  //         "listPrice": "0",
+  //         "quantity": "30",
+  //         "quantity2": "40",
+  //         "sequence": 14,
+  //         "proratedUnitPriceWithTax": "1200.00",
+  //         "proratedLinePriceWithTax": "0.00",
+  //         "proratedLineTax": "0.00"
+  //       },
+  //       {
+  //         "id": 883235,
+  //         "sku": "19351 BOTTLE TRAP PIPE 350MM (35MM)",
+  //         "name": "LUX",
+  //         "category": "",
+  //         "listPrice": "0",
+  //         "quantity": "10",
+  //         "quantity2": "40",
+  //         "sequence": 15,
+  //         "proratedUnitPriceWithTax": "1200.00",
+  //         "proratedLinePriceWithTax": "0.00",
+  //         "proratedLineTax": "0.00"
+  //       },
+  //       {
+  //         "id": 883238,
+  //         "sku": "31231 HIND./PARRY.TYPE CER. 25MM (8MM)",
+  //         "name": "LUX",
+  //         "category": "",
+  //         "listPrice": "0",
+  //         "quantity": "10",
+  //         "quantity2": "40",
+  //         "sequence": 17,
+  //         "proratedUnitPriceWithTax": "1200.00",
+  //         "proratedLinePriceWithTax": "0.00",
+  //         "proratedLineTax": "0.00"
+  //       }
+  //     ]
+  //   }
+  // ];
+  
 
     return `
       <ENVELOPE>
@@ -515,18 +527,19 @@ export const getTallySalesOrderInsert = (productTitle: string) => {
                       <REPORTNAME>Vouchers</REPORTNAME>
                   </REQUESTDESC>
                   <REQUESTDATA>
-                      ${responses
+                      ${orders
                         .map(
-                          (response) => `
+                          (order) => `
                       <TALLYMESSAGE xmlns:UDF="TallyUDF">
                           <VOUCHER VCHTYPE="Sales Order" ACTION="Create">
                               <DATE>20250102</DATE>   
-                              <PARTYNAME>${response.buyerDetails.buyerName}</PARTYNAME>
+                              <PARTYNAME>${order.cfaCode}</PARTYNAME>
+                              <VOUCHERNUMBER>78</VOUCHERNUMBER>
                               <VOUCHERTYPENAME>Sales Order</VOUCHERTYPENAME>
-                              <REFERENCE>${response.orderDetails.orderNumber}</REFERENCE>
-                              <PARTYLEDGERNAME>${response.buyerDetails.buyerName}</PARTYLEDGERNAME>
+                              <REFERENCE>${order.refOrderNumber}</REFERENCE>
+                              <PARTYLEDGERNAME>${order.cfaCode}</PARTYLEDGERNAME>
                               <LEDGERENTRIES.LIST>
-                                  <LEDGERNAME>${response.buyerDetails.buyerName}</LEDGERNAME>
+                                  <LEDGERNAME>${order.cfaCode}</LEDGERNAME>
                                   <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
                                   <LEDGERFROMITEM>No</LEDGERFROMITEM>
                                   <ISPARTYLEDGER>Yes</ISPARTYLEDGER>
@@ -534,30 +547,30 @@ export const getTallySalesOrderInsert = (productTitle: string) => {
                                   <AMOUNT>-1000.00</AMOUNT>
                               </LEDGERENTRIES.LIST>
     
-                              ${response.mappedOrderLine
+                              ${order.lines
                                 .map(
                                   (item) => `
                               <ALLINVENTORYENTRIES.LIST>
-                                  <STOCKITEMNAME>${item.transaction.productTitle}</STOCKITEMNAME>
+                                  <STOCKITEMNAME>${item.name}</STOCKITEMNAME>
                                   <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
                                   <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
-                                  <RATE>${item.transaction.productPrice}.00/Nos</RATE>
-                                  <AMOUNT>${item.transaction.productPrice}.00</AMOUNT>
-                                  <ACTUALQTY>1 Nos</ACTUALQTY>
-                                  <BILLEDQTY>1 Nos</BILLEDQTY>
+                                  <RATE>${item.proratedUnitPriceWithTax}/Nos</RATE>
+                                  <AMOUNT>${item.proratedUnitPriceWithTax}.00</AMOUNT>
+                                  <ACTUALQTY>${item.quantity}Nos</ACTUALQTY>
+                                  <BILLEDQTY>${item.quantity}Nos</BILLEDQTY>
                                   <BATCHALLOCATIONS.LIST>
                                       <GODOWNNAME>Main Location</GODOWNNAME>
                                       <ORDERDUEDATE>2 Days</ORDERDUEDATE>
                                   </BATCHALLOCATIONS.LIST>
                                   <ACCOUNTINGALLOCATIONS.LIST>
-                                      <STOCKITEMNAME>${item.transaction.productTitle}</STOCKITEMNAME>
-                                      <RATE>100.00/NOS</RATE>
-                                      <AMOUNT>1000.00</AMOUNT>
-                                      <ACTUALQTY> 20 NOS</ACTUALQTY>
-                                      <BILLEDQTY> 10 NOS</BILLEDQTY>
+                                      <STOCKITEMNAME>${item.name}</STOCKITEMNAME>
+                                      <RATE>${item.proratedUnitPriceWithTax}/NOS</RATE>
+                                      <AMOUNT>${item.proratedUnitPriceWithTax}</AMOUNT>
+                                      <ACTUALQTY>${item.quantity}NOS</ACTUALQTY>
+                                      <BILLEDQTY>${item.quantity}NOS</BILLEDQTY>
                                   </ACCOUNTINGALLOCATIONS.LIST>
                               </ALLINVENTORYENTRIES.LIST>
-                              `
+                              ` 
                                 )
                                 .join('')}
                           </VOUCHER>
