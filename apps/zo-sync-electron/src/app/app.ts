@@ -15,6 +15,8 @@ import {
 } from 'fs';
 import * as path from 'path';
 import * as xml2js from 'xml2js';
+import * as XLSX from 'xlsx';
+import * as fs from 'fs';
 import cron, { ScheduledTask } from 'node-cron';
 import { blobToBase64, convertToBlob } from './helpers';
 export default class App {
@@ -192,6 +194,31 @@ export default class App {
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
 
+    ipcMain.handle('saveSalesOrdersExcel', async (_event, data) => {
+      console.log('hi');
+      try {
+          const worksheet = XLSX.utils.json_to_sheet(data);
+          const workbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(workbook, worksheet, "SalesOrders");
+  
+          // const folderPath = path.join(__dirname, 'exports');
+          const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
+          const folderPath = path.join('/Users/kiritibjss/Desktop/salesorder');
+          const filePath = `${folderPath}/SalesOrders_${timestamp}.xlsx`;
+  
+          if (!fs.existsSync(folderPath)) {
+              fs.mkdirSync(folderPath, { recursive: true });
+          }
+  
+          XLSX.writeFile(workbook, filePath);
+  
+          return { success: true, filePath };
+      } catch (error) {
+          console.error("Error saving Excel file:", error);
+          return { success: false, error: error.message };
+      }
+  });
+  
     ipcMain.handle(
       'getVoucherAlterIds',
       async (event, { hostname, xmlReqData }) => {

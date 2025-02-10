@@ -271,46 +271,114 @@ export const useCompanies = () => {
     setIsSelectAll(!isSelectAll);
   };
 
+  // const SyncOrder = async () => {
+  //   try {
+  //     const response: any = await salesOrderApi({
+  //       params: {
+  //         sellerWorkspaceId: SellerworkspaceId,
+  //         timestamp: config.salesOrderDate,
+  //       },
+  //     }).unwrap();
+
+  //     if (!response) {
+  //       console.error('API call failed or returned empty response');
+  //       return;
+  //     }
+
+  //     // Call Electron main process to save the Excel file
+  //     // @ts-ignore
+  //     const { success, filePath } = await window.electron.invoke(
+  //       'save-sales-orders-excel',
+  //       response
+  //     );
+
+  //     if (success) {
+  //       console.log(`Excel file saved at: ${filePath}`);
+  //     } else {
+  //       console.error('Failed to save Excel file');
+  //     }
+
+  //     const hostname = config?.ipAddress
+  //       ? `http://${config.ipAddress}:${config.port}`
+  //       : `http://localhost:${config?.port}`;
+
+  //     const xmlRequestData = getTallySalesOrderInsert(response);
+
+  //     if (typeof xmlRequestData !== 'string') {
+  //       console.error('XML Request Data is not a string');
+  //       return;
+  //     }
+
+  //     // @ts-ignore
+  //     const orderResponse = await window.electron.gettallySalesOrderInsert({
+  //       hostname: hostname,
+  //       xmlReqData: xmlRequestData,
+  //     });
+
+  //     console.log('tallySalesOrderInsert', xmlRequestData);
+  //     console.log('orderResponse', orderResponse);
+  //   } catch (error) {
+  //     console.error('Error in SyncOrder', error);
+  //   }
+  // };
+
   const SyncOrder = async () => {
     try {
-      const response: any = await salesOrderApi({
-        params: {        
-          sellerWorkspaceId:SellerworkspaceId,
-          timestamp: config.salesOrderDate
+      const response = [
+        {
+          OrderID: 101,
+          Customer: 'John Doe',
+          Amount: 5000,
+          Status: 'Completed',
         },
-      }).unwrap();
-  
-      if (!response) {
-        console.error('API call failed or returned empty response');
-        return;
+        {
+          OrderID: 102,
+          Customer: 'Jane Smith',
+          Amount: 7500,
+          Status: 'Pending',
+        },
+        {
+          OrderID: 103,
+          Customer: 'Alice Johnson',
+          Amount: 4200,
+          Status: 'Shipped',
+        },
+      ];
+      
+      // @ts-ignore
+      const { success, filePath } = await window.electron.saveSalesOrdersExcel(
+        response
+      );
+
+      if (success) {
+        console.log(`Excel file saved at: ${filePath}`);
+      } else {
+        console.error('Failed to save Excel file');
       }
-  
+
       const hostname = config?.ipAddress
         ? `http://${config.ipAddress}:${config.port}`
         : `http://localhost:${config?.port}`;
-  
-      const xmlRequestData = getTallySalesOrderInsert(response);
-  
+
+      const xmlRequestData = 'kjnxjs';
+
       if (typeof xmlRequestData !== 'string') {
         console.error('XML Request Data is not a string');
         return;
       }
-  
+
       // @ts-ignore
       const orderResponse = await window.electron.gettallySalesOrderInsert({
         hostname: hostname,
         xmlReqData: xmlRequestData,
       });
-
-      console.log('orderResponse',orderResponse);
-  
       console.log('tallySalesOrderInsert', xmlRequestData);
-      console.log('orderResponse', orderResponse);
+      console.log(' XML Data Sent:', xmlRequestData);
+      console.log(' Order Response:', orderResponse);
     } catch (error) {
-      console.error('Error in SyncOrder', error);
+      console.error(' Error in SyncOrder:', error);
     }
   };
-  
 
   const SyncData = async () => {
     setIsSyncing(true);
