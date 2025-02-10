@@ -156,6 +156,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
                 type={ProductCardType.CART}
                 onAddDiscount={onOpenDiscountModal}
                 onRemoveDiscount={onRemoveDiscount}
+                isUnMappedProduct={!item?.product?.productVariantId}
               />
             );
           }}

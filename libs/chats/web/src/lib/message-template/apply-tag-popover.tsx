@@ -14,10 +14,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { MessageEnvelope } from '@zonofi/common';
-import {
-  MessageTagKeyProps,
-  useGetMessageData,
-} from '@zonofi/chats-common';
+import { MessageTagKeyProps, useGetMessageData } from '@zonofi/chats-common';
 import { useTagManagement } from '@zonofi/chats-common';
 const TAG_MAP = {
   order: [
@@ -140,7 +137,7 @@ export const ApplyTagPopover: React.FC<{
   // const latestActionToken = getLatestActionTimetoken(envelope);
 
   const handleTagUpdate = () => {
-    console.log(envelope)
+    console.log(envelope);
     if (!selectedTag?.tag || !selectedTag?.sub_tag) {
       console.warn('Skipping API call: tag or sub_tag is missing.');
       return;
@@ -216,7 +213,8 @@ export const ApplyTagPopover: React.FC<{
             <span className="apply-tag-header-name">Tags</span>
             <span
               className="apply-tag-clear"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 setSelectedTag({ tag: null, sub_tag: 'null' });
                 handleClose();
               }}

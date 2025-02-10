@@ -6,9 +6,14 @@ import {
   CreateLinkApiResponse,
   useDeleteUserEntryMutation,
   useMakeWabaAsDefaultMutation,
+  updateActionToastData,
   useDisconnectWahaMutation,
   useLazyUpdateWahaQRCodeQuery,
   ConnectedUsersStatusEnum,
+  getActionToastData,
+  actionToastContent,
+  dispatch,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
@@ -85,7 +90,8 @@ export const useWhatsappManager = () => {
     description: '',
     onClick: () => {},
     varient: '',
-  }); 
+  });
+  const actionToastData = useAppSelector(getActionToastData);
 
   const isConnectedUsersListLoading = useMemo(() => {
     return getConnectedUsersDataResponse.isLoading;
@@ -187,6 +193,14 @@ export const useWhatsappManager = () => {
       clearInterval(timeIntervalId);
       clearInterval(getCalltimeIntervalId);
       setSelectedWahaId('');
+      setPhoneNumber('');
+      seIsQrConnectfetched({
+        fetched: false,
+        success: false,
+        name: '',
+        phone: '',
+        profilePic: '',
+      });
     }
 
     if (
@@ -246,6 +260,27 @@ export const useWhatsappManager = () => {
   useEffect(() => {
     if (makeWabaAsDefaultResponse?.isSuccess) {
       fetchConnectedUsersData();
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'updated',
+        entity: 'whatsApp user',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (makeWabaAsDefaultResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Something Went Wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [makeWabaAsDefaultResponse]);
 
@@ -260,7 +295,28 @@ export const useWhatsappManager = () => {
 
   useEffect(() => {
     if (DisconnectWahaResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'disconnected',
+        entity: 'whatsApp user',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
       fetchConnectedUsersData();
+    } else if (DisconnectWahaResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Something Went Wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [DisconnectWahaResponse]);
 
@@ -274,6 +330,27 @@ export const useWhatsappManager = () => {
   useEffect(() => {
     if (deleteUserEntryResonse?.isSuccess && deleteUserEntryResonse?.data) {
       fetchConnectedUsersData();
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'deleted',
+        entity: 'whatsApp user',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (deleteUserEntryResonse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Something Went Wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [deleteUserEntryResonse]);
 
@@ -410,7 +487,8 @@ export const useWhatsappManager = () => {
     isQrConnectfetched,
     seIsQrConnectfetched,
     wabaResponse,
-    warningModal, 
-    setWarningModal
+    warningModal,
+    setWarningModal,
+    actionToastData,
   };
 };

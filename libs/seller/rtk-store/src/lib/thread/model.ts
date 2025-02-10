@@ -75,7 +75,7 @@ export interface SearchThreadsResponse {
   groupsAndIssueThreads: ThreadItem[];
 }
 
-interface SearchCustomerItem {
+export interface SearchCustomerItem {
   channel_channelSubType: null;
   inviteId: string;
   phone: string;
