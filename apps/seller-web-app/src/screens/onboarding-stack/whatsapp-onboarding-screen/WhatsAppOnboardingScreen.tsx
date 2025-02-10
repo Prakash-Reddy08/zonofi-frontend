@@ -193,6 +193,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         updateWahaQrCodeApi={updateWahaQrCodeApi}
         isQrConnectfetched={isQrConnectfetched}
         seIsQrConnectfetched={seIsQrConnectfetched}
+        actionToastData={actionToastData}
       />
       <WarningModal
         open={warningModal?.open}
@@ -231,8 +232,6 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
           ]}
         />
       )}
-
-
     </>
   );
 };
