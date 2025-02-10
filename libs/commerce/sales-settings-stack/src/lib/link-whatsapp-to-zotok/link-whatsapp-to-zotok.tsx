@@ -1,9 +1,10 @@
 import React from 'react';
 import { Spinner } from '@zonofi/commerce-common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { DrawerWrapperNew, ZoButton, ZoInputText } from '@zonofi/zo-components';
+import { DrawerWrapperNew, GetString, ZoButton, ZoInputText } from '@zonofi/zo-components';
 import './link-whatsapp-to-zotok.scss';
 import { LinkWhatsappSuccessfulContent } from './components/link-whatsapp-successful-drawer';
+import { globalStyles } from '@zonofi/shared';
 export interface qrConnectedData {
   fetched: boolean;
   success: boolean;
@@ -53,32 +54,6 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
   isQrConnectfetched,
   seIsQrConnectfetched
 }) => {
-  const [countryCode, setCountryCode] = React.useState<string>('91');
-  // const [isLoading, setIsLoading] = React.useState<boolean>(false);
-  // const [isEdit, setIsEdit] = React.useState<boolean>(false);
-  // const [inputDisabled, setInputDisabled] = React.useState<boolean>(false);
-  // const [error, setError] = React.useState<Error>({
-  //   state: false,
-  //   message: '',
-  // });
-
-  // const handleFetch = () => {
-  //   // if (mobileNumber?.length < 10 || mobileNumber?.length > 10) {
-  //   // setError({ state: true, message: 'Invalid Mobile Number' });
-
-  //   //   setTimeout(() => {
-  //   //     // setError({ state: false, message: '' });
-  //   //   }, 2000);
-  //   //   return;
-  //   // }
-  //   // setError({ state: false, message: '' });
-  //   // setIsLoading(true);
-  //   // setTimeout(() => {
-  //   setInputDisabled(true);
-  //   setIsEdit(true);
-  //   // setIsLoading(false);
-  //   // }, 1500);
-  // };
 
   const handleEdit = () => {
     setInputDisabled(false);
@@ -143,17 +118,18 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                       <span>{step.number}</span>
                     </div>
                     <div className="whatsapp-connect__details">
-                      <h3 className="whatsapp-connect__title">{step.title}</h3>
+                      <GetString text={step.title} fontStyle={'semibold'} fontSize='14px' />
+
                       {step.input && (
                         <>
-                          <div className="whatsapp-connect__input-mobile">
+                          <div className="whatsapp-connect__input-mobile" style={{...globalStyles.mT10}}>
                             <ZoInputText
                               placeholder="Enter Number"
                               name="whatsapp-mobile-number"
                               onBlur={() => {}}
                               startAdornment={
                                 <span className="font-primary">
-                                  +{countryCode}
+                                  {'+91 '} 
                                 </span>
                               }
                               endAdornment={
@@ -281,6 +257,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
             }}
           />
         )}
+
       </div>
     </DrawerWrapperNew>
   );

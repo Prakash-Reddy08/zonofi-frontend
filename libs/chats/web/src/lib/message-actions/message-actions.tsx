@@ -1,8 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { MessageActionProps } from '@zonofi/chats-common';
+import {
+  MessageActionProps,
+  useReactionManagement,
+} from '@zonofi/chats-common';
 import { ActionItem } from './action-item';
 import './message-actions.scss';
-import { colors } from '@zonofi/common';
+import { colors, MessageEnvelope } from '@zonofi/common';
 import { ChatSVGS } from '@zonofi/chats-common';
 import EmojiPicker, { Emoji } from 'emoji-picker-react';
 import { useOuterClick } from '../helpers';
@@ -25,6 +28,7 @@ interface MessageActionsWebProps extends MessageActionProps {
   msgCardWidth: number;
   // setMessageReactions: React.Dispatch<React.SetStateAction<boolean>>;
   footerRef?: React.RefObject<HTMLDivElement | null>;
+  envelope: MessageEnvelope;
 }
 
 export const MessageActions: React.FC<MessageActionsWebProps> = ({
@@ -40,6 +44,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   messageTimetoken,
   // setMessageReactions,
   footerRef,
+  envelope,
 }) => {
   const [addMessageReactionApi, addMessageReactionApiResponse] =
     useAddMessageReactionMutation();
@@ -56,6 +61,8 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   };
 
   const { getValidUnifiedId } = useMessageReactions();
+  const { processReactionUpdate, updateReactionToken } =
+    useReactionManagement(envelope);
 
   const getEmojiCount = useMemo(() => {
     if (msgCardWidth < 150 && variant === 'receiver') return 1;
@@ -83,6 +90,9 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
       setEmojiPickerShown(false);
       // setMessageReactions(true);
 
+      // for sending the same reaction's last updated actionToken
+      const lastActionToken = processReactionUpdate(reaction);
+
       console.log('waConfigId : ', waConfigId);
       await addMessageReactionApi({
         body: {
@@ -92,11 +102,16 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
           value: reaction,
           messageId: msgId,
           waConfigId: waConfigId,
+          actionTimeTokenForLastAction: lastActionToken,
         },
         params: {
           sellerWorkspaceId: workspaceId,
         },
       });
+      // Only update token history if the API call was successful
+      if (addMessageReactionApiResponse.isSuccess && lastActionToken) {
+        updateReactionToken(reaction, lastActionToken);
+      }
     } catch (e) {
       console.error('Error selecting emoji:', e);
     }

@@ -284,7 +284,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             >
               <ZoInputText
                 title="Email"
-                required={true}
+                required={false}
                 placeholder="Enter Email"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}

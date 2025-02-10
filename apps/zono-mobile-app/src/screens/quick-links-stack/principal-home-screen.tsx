@@ -23,7 +23,6 @@ import {
   EmptyCard,
   CheckInModal,
   InviteUserType,
-  CheckinModalType,
   MissedCheckinButton,
   Text,
   useCheckLocation,
@@ -374,10 +373,7 @@ export const PrincipalHomeScreen: React.FC<
             entityTypes={[EntityType.Order, EntityType.Claim]}
             navigation={navigation}
           />
-          <CheckInModal
-            type={CheckinModalType.HOME_SCREEN}
-            ref={checkinBottomSheetModalRef}
-          />
+          <CheckInModal ref={checkinBottomSheetModalRef} />
         </View>
       </ScrollView>
     </View>

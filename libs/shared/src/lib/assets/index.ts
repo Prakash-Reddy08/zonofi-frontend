@@ -56,6 +56,7 @@ import CaretDownIcon from './svgs/carretDownIcon.svg';
 import DocIcon from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
+import DeleteIconRed from './svgs/delete-icon-red.svg';
 import { ReactComponent as DeleteIconComponent } from './svgs/delete-icon.svg';
 import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
@@ -340,7 +341,10 @@ import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
+import Delete from './pngs/delete.png'
+import Disconnect from './pngs/disconnect.png'
 // import DownloadOutlineIcon from './svgs/Download.svg';
+
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
@@ -348,6 +352,8 @@ export const SHARED_PNGS = {
   InvalidFile: InvalidFile,
   ImageUpload: ImageUpload,
   CheckoutPng: CheckoutPng,
+  Delete: Delete,
+  Disconnect: Disconnect,
 };
 
 export const SHARED_SVGS = {
@@ -473,6 +479,7 @@ export const SHARED_SVGS = {
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  DeleteIconRed: DeleteIconRed,
   DeleteIconComponent,
   minusComponent,
   SmallDeleteIcon: SmallDeleteIcon,

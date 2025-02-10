@@ -17,7 +17,8 @@ export interface CompleteCustomerFormData {
   // Segments/Routes
   segments: string;
   routes: string;
-
+  shippingStateName: string;
+  shippingStateCode: string;
   // Team Member
   teamMember: string;
 
@@ -91,4 +92,7 @@ export interface CompleteCustomerFormData {
   cfas?: CFA[];
   allCfa?: any;
   cfaMap?: Record<string, string>;
+
+  stateName: string;
+  stateCode: string;
 }
