@@ -187,6 +187,7 @@ export const useWhatsappManager = () => {
       clearInterval(timeIntervalId);
       clearInterval(getCalltimeIntervalId);
       setSelectedWahaId('');
+      setPhoneNumber('');
       seIsQrConnectfetched({
         fetched: false,
         success: false,
