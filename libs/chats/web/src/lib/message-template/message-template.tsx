@@ -1,4 +1,4 @@
-import React, { forwardRef, Ref } from 'react';
+import React, { forwardRef, Ref, useState } from 'react';
 import { ChatActionType, theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
@@ -14,6 +14,7 @@ import {
   chatStyles,
   useGetMessageData,
   useRenderComponent,
+  MessageTagKeyProps,
 } from '@zonofi/chats-common';
 import { DocumentView } from './document-view';
 import {
@@ -28,7 +29,6 @@ import {
 import { ImageView } from './image-view';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
-import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
 import { Banner } from './banner';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
@@ -39,6 +39,8 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
+import { ChevronRight } from 'lucide-react';
+import { MessageTag } from './message-tag';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -74,6 +76,10 @@ const MessageTemplateView = forwardRef(
     );
     const currentChannel = useAppSelector(getCurrentChannel);
     const { customerId = '' } = currentChannel || {};
+
+    const [selectedTag, setSelectedTag] = useState<MessageTagKeyProps | null>(
+      messageTag ?? { tag: 'business', sub_tag: 'unknown' }
+    ); // Default fallback;
 
     const actionPress = (type: ChatActionType) => {
       dispatch(
@@ -275,10 +281,8 @@ const MessageTemplateView = forwardRef(
                   messageTag?.sub_tag !== 'null') && (
                   <ApplyTagPopover
                     envelope={envelope}
-                    initialTag={{
-                      tag: messageTag?.tag,
-                      subTag: messageTag?.sub_tag,
-                    }}
+                    selectedTag={selectedTag}
+                    setSelectedTag={setSelectedTag}
                   />
                 )}
               </>
@@ -341,6 +345,35 @@ const MessageTemplateView = forwardRef(
               Failed to send
             </span>
           </div>
+        )}
+        {(isPaymentTag || isOrderTag) && (
+          <div
+            style={{
+              width: '100%',
+              height: 1,
+              backgroundColor: '#F0F0F0',
+              margin: '8px 0',
+            }}
+          />
+        )}
+        {(isPaymentTag || isOrderTag) && (
+          <span
+            className="chat-flexRowAlCenter group-info-container"
+            onClick={() => {
+              dispatch(
+                updateChatActionDrawer({
+                  open: true,
+                  type: ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES,
+                })
+              );
+            }}
+          >
+            <span className="group-info-icon">HV</span>
+            <span className="group-info-name">High Value Customers</span>
+            <span className="group-info-arrow">
+              <ChevronRight height={16} width={16} />
+            </span>
+          </span>
         )}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"

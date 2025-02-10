@@ -9,3 +9,4 @@ export * from './lib/details';
 export * from './lib/criteria';
 export * from './lib/text-with-bg-color';
 export * from './lib/multi-input-drop-down';
+export * from './lib/price-list-assigned-customer-list';
