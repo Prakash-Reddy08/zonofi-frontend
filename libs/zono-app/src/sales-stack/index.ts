@@ -14,3 +14,4 @@ export * from './create-customer';
 export * from './attendance-clockin-card';
 export * from './daybook-modal-group';
 export * from './stock-tool-tip';
+export * from './trip-stock-card';
