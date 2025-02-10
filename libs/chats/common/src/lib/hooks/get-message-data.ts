@@ -24,7 +24,7 @@ import {
   theme,
   titleTruncate,
 } from '@zonofi/common';
-import { isPlainObject, isUndefined, startCase } from 'lodash';
+import { camelCase, isPlainObject, isUndefined, startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 import {
   getCampaignStatus,
