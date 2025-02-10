@@ -66,6 +66,9 @@ const MessageTemplateView = forwardRef(
       bannerData,
       messageTag,
       waConfigName,
+      waGroup,
+      handleGetWaGroupMessages,
+      waGroupMessages
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -229,6 +232,8 @@ const MessageTemplateView = forwardRef(
       messageTag?.sub_tag as SupportSubTag
     );
 
+console.log(waGroupMessages, 'waGroupMessagesData')
+
     return (
       <div
         ref={ref}
@@ -343,7 +348,7 @@ const MessageTemplateView = forwardRef(
             </span>
           </div>
         )}
-        {(isPaymentTag || isOrderTag) && (
+        {waGroup && (
           <div
             style={{
               width: '100%',
@@ -353,10 +358,11 @@ const MessageTemplateView = forwardRef(
             }}
           />
         )}
-        {(isPaymentTag || isOrderTag) && (
+        {(waGroup) && (
           <span
             className="chat-flexRowAlCenter group-info-container"
             onClick={() => {
+              handleGetWaGroupMessages();
               dispatch(
                 updateChatActionDrawer({
                   open: true,
@@ -365,8 +371,8 @@ const MessageTemplateView = forwardRef(
               );
             }}
           >
-            <span className="group-info-icon">HV</span>
-            <span className="group-info-name">High Value Customers</span>
+            <span className="group-info-icon">{waGroup?.name?.slice(0, 2)}</span>
+            <span className="group-info-name">{waGroup?.name}</span>
             <span className="group-info-arrow">
               <ChevronRight height={16} width={16} />
             </span>
