@@ -62,8 +62,6 @@ interface useCreateOrderWorkbookProps {
     newSelectedProduct: {
       productVariantId: number;
       moq: number;
-      productName: string;
-      companyProductCode: string;
     }
   ) => void;
   triggerFooterKeyboardEvent: boolean;
@@ -164,12 +162,14 @@ export const useCreateOrderWorkbook = ({
   };
 
   const onSelectProduct = async (selectedProduct: Product) => {
+    const poFileId = productsInCart.find((p) => p.poFileId)?.poFileId;
     if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       await addToCartAPI({
         body: {
           customerId: customerId || '',
           sellerWorkspaceId: workspaceId,
           source: 'whatsapp',
+          poFileId: poFileId ? poFileId : '',
           lines: [
             {
               productVariantId:
@@ -249,10 +249,17 @@ export const useCreateOrderWorkbook = ({
       const newProduct = {
         productVariantId: selectedProduct?.productVariants?.[0]?.id,
         moq: selectedProduct?.productVariants?.[0]?.minOrderQty,
-        productName: selectedProduct?.productVariants?.[0]?.name,
-        companyProductCode: selectedProduct?.productVariants?.[0]?.sku,
       };
-      onReplace(selectedLine, workspaceId, customerId || '', newProduct);
+      if (selectedLine?.poFileLineId && selectedLine?.productVariantId) {
+        onReplace(selectedLine, workspaceId, customerId || '', newProduct);
+      } else {
+        onReplaceUnMappedProduct(
+          selectedLine,
+          workspaceId,
+          customerId || '',
+          newProduct
+        );
+      }
     }
   };
 

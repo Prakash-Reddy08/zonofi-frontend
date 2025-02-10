@@ -81,14 +81,13 @@ export const useChatActionCreateOrder = () => {
     onApplyDiscount,
     onDeleteUnmapped,
     onReplaceUnMappedProduct,
-    manualMappingResponse,
+    addToCartAPIResponse,
+    addToCartAPI,
   } = useCart();
   const campaignId = actionDrawer?.entityId || '';
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
   const [checkoutOrderAPI, checkoutOrderAPIResponse] =
     useCheckoutOrdersMutation();
-  const [addToCartAPI, addToCartAPIResponse] =
-    useUpdateActiveOrderItemMutation();
   const [parseFileAPI, parseFileAPIResponse] = useParseFileMutation();
   const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
 
@@ -428,8 +427,7 @@ export const useChatActionCreateOrder = () => {
     if (
       checkoutOrderAPIResponse?.isSuccess ||
       editOrderResponse?.isSuccess ||
-      addToCartAPIResponse?.isSuccess ||
-      manualMappingResponse?.isSuccess
+      addToCartAPIResponse?.isSuccess
     ) {
       callCartAPI({
         workspaceId,
@@ -437,12 +435,7 @@ export const useChatActionCreateOrder = () => {
         sellerWorkspaceId: workspaceId,
       });
     }
-  }, [
-    checkoutOrderAPIResponse,
-    editOrderResponse,
-    addToCartAPIResponse,
-    manualMappingResponse,
-  ]);
+  }, [checkoutOrderAPIResponse, editOrderResponse, addToCartAPIResponse]);
 
   useEffect(() => {
     if (campaignId) {

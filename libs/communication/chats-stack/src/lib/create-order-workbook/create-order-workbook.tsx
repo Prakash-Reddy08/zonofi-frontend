@@ -41,8 +41,6 @@ interface CreateOrderWorkbookProps {
     newSelectedProduct: {
       productVariantId: number;
       moq: number;
-      productName: string;
-      companyProductCode: string;
     }
   ) => void;
   onChangeQuantity: (
