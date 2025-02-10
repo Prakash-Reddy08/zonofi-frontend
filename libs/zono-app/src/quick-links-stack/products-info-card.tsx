@@ -114,7 +114,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   isUnMappedProduct = false,
 }) => {
   const textInputRef = useRef<TextInput>(null);
-  
+
   const selectedIds = useAppSelector(getSelectedIds);
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -379,7 +379,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     );
   };
 
-  console.log('index--->', index);
   return (
     <TouchableOpacity
       onPress={() => {
