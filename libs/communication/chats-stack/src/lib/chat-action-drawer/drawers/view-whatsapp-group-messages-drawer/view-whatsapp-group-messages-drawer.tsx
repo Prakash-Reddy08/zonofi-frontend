@@ -33,7 +33,7 @@ const convertWhatsAppMessageToEnvelope = (message: WhatsAppMessage): typeof mess
       sId: message.from,
       _id: message.id,
       text: message.body,
-      cAt: message.timestamp,
+      cAt:Number(`${message.timestamp}0000000`),
       user: {
         id: message.from,
         firstName: message.name,
@@ -46,14 +46,14 @@ const convertWhatsAppMessageToEnvelope = (message: WhatsAppMessage): typeof mess
         provider: 'whatsapp'
       }
     },
-    timetoken: message.timestamp,
+    timetoken: Number(`${message.timestamp}0000000`),
     actions: {},
     uuid: message.id
   };
 };
 
 const convertWhatsAppDataToEnvelopes = (data: GetWaGroupMessagesResponse) => {
-  return data.messages.map(convertWhatsAppMessageToEnvelope);
+  return [...data.messages].reverse().map(convertWhatsAppMessageToEnvelope);
 };
 
 export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
