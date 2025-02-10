@@ -1710,8 +1710,12 @@ export interface UpdateOrderRequest {
     discountType?: DiscountType;
   };
   isDispatchPOFile?: boolean;
+  actionIntention?: ActionIntention;
 }
 
+export enum ActionIntention {
+  DELETE = 'DELETE',
+}
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
