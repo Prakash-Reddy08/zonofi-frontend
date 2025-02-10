@@ -102,10 +102,19 @@ export const useWhatsappManager = () => {
   }, [createLinkUserApiResponse]);
 
   const onFetchQR = () => {
-    const alreadyExists = userList.some(
-      (user) => user?.mobileNumber === phoneNumber
+    const alreadyExists = getConnectedUsersDataResponse?.data?.some(
+      (user) => user?.whatsappPhoneNo?.includes(phoneNumber)
     );
-    !alreadyExists &&
+    if (alreadyExists) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Account already exists',
+          type: MultiToastType.ERROR,
+        })
+      );
+    } else {
       createLinkUserApi({
         body: {
           workspaceId: workspaceId,
@@ -116,9 +125,10 @@ export const useWhatsappManager = () => {
           sellerWorkspaceId: workspaceId,
         },
       });
+      setInputDisabled(true);
+      setIsEdit(true);
+    }
 
-    setInputDisabled(true);
-    setIsEdit(true);
   };
 
   const onChange = (key: string, val: any) => {
@@ -157,7 +167,9 @@ export const useWhatsappManager = () => {
   }, []);
 
   useEffect(() => {
-    getConnectedUsersDataResponse?.isSuccess && fetchConnectedUsersData();
+    if (createLinkUserApiResponse?.isSuccess) {
+      fetchConnectedUsersData();
+    }
   }, [createLinkUserApiResponse]);
 
   const fetchUpdateWahaQrCodeApi = (id?: string) => {
@@ -170,7 +182,9 @@ export const useWhatsappManager = () => {
   const updateWahaQrCodeApi = (id?: string, phoneNumber?: string) => {
     if (id) {
       setSelectedWahaId(id);
-      setPhoneNumber(phoneNumber);
+      setPhoneNumber(phoneNumber?.slice(2));
+      setInputDisabled(true);
+      setIsEdit(false);
       const interval = setInterval(() => {
         fetchUpdateWahaQrCodeApi(id);
       }, 20000);
@@ -189,20 +203,6 @@ export const useWhatsappManager = () => {
   };
 
   useEffect(() => {
-    if (!isLinkWhatsappOpen) {
-      clearInterval(timeIntervalId);
-      clearInterval(getCalltimeIntervalId);
-      setSelectedWahaId('');
-      setPhoneNumber('');
-      seIsQrConnectfetched({
-        fetched: false,
-        success: false,
-        name: '',
-        phone: '',
-        profilePic: '',
-      });
-    }
-
     if (
       (isLinkWhatsappOpen &&
         createLinkUserApiResponse?.data?.waConfigSaved?.id) ||
@@ -221,12 +221,22 @@ export const useWhatsappManager = () => {
         clearInterval(getCalltimeIntervalId);
       }, 200000);
     }
-  }, [isLinkWhatsappOpen, createLinkUserApiResponse, updateWahaQrCodeResponse]);
+  }, [createLinkUserApiResponse, updateWahaQrCodeResponse]);
 
   useEffect(() => {
     if (!isLinkWhatsappOpen) {
       clearInterval(timeIntervalId);
       clearInterval(getCalltimeIntervalId);
+      setSelectedWahaId('');
+      setPhoneNumber('');
+      seIsQrConnectfetched({
+        fetched: false,
+        success: false,
+        name: '',
+        phone: '',
+        profilePic: '',
+      });
+      setInputDisabled(false);
     }
   }, [isLinkWhatsappOpen]);
 

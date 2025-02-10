@@ -7,6 +7,7 @@ import {
   useEditOrderMutation,
   useLazyGetCartQuery,
   useManualProductMappingMutation,
+  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 
 interface callCartAPIProps {
@@ -24,8 +25,9 @@ export const useCart = () => {
   const [editOrder, editOrderResponse] = useEditOrderMutation();
 
   const [productsInCart, setProductsInCart] = useState<POLineData[]>([]);
-  const [manualMapping, manualMappingResponse] =
-    useManualProductMappingMutation();
+
+  const [addToCartAPI, addToCartAPIResponse] =
+    useUpdateActiveOrderItemMutation();
   const callCartAPI = ({
     workspaceId,
     customerId,
@@ -168,25 +170,24 @@ export const useCart = () => {
     newSelectedProduct: {
       productVariantId: number;
       moq: number;
-      productName: string;
-      companyProductCode: string;
     }
   ) => {
-    manualMapping({
-      inviteId: customerId,
+    addToCartAPI({
       body: {
-        workspaceId: sellerWorkspaceId,
-        POLines: [
+        customerId: customerId || '',
+        sellerWorkspaceId: sellerWorkspaceId,
+        source: 'whatsapp',
+        poFileId: selectedLine?.poFileId,
+        lines: [
           {
-            POFileId: selectedLine?.poFileId,
-            POLineId: selectedLine?.poFileLineId,
             productVariantId: newSelectedProduct?.productVariantId,
-            principleProductName: newSelectedProduct?.productName,
-            principalErpSku: newSelectedProduct?.companyProductCode,
-            isOrderSubmitted: false,
+            quantity: newSelectedProduct?.moq,
+            operator: 'add',
+            poFileLineId: selectedLine?.poFileLineId,
           },
         ],
       },
+      sellerWorkspaceId: sellerWorkspaceId,
     });
   };
 
@@ -289,6 +290,7 @@ export const useCart = () => {
     onApplyDiscount,
     onDeleteUnmapped,
     onReplaceUnMappedProduct,
-    manualMappingResponse,
+    addToCartAPI,
+    addToCartAPIResponse,
   };
 };

@@ -20,6 +20,7 @@ import {
   useLazyGetCampaignCustomersQuery,
   useCreateCampaignMutation,
   useRemoveCustomerFromCampaignMutation,
+  getActionToastData,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -55,6 +56,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     useLazyGetCustomerListQuery();
   const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
     useRemoveCustomerFromCampaignMutation();
+  const actionToastData = useAppSelector(getActionToastData);
 
   const [sortBy, setSortBy] = useState('');
   const [customerFilter] = useLazyGetCustomerFilterQuery();
@@ -602,6 +604,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     setSearchAddPageSize,
     searchAddPageNo, 
     setSearchAddPageNo,
+    actionToastData,
     isMappingLoading:
       createCampaignResponse?.isLoading || campaignCustomersResponse?.isLoading,
   };

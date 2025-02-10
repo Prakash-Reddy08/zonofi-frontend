@@ -139,15 +139,17 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           >
             {discountValue}
           </span>
-          <CustomSvg
-            svg={SHARED_SVGS.EditIconComponent}
-            colors={{
-              fill: '#0067FF',
-            }}
-            height={20}
-            width={20}
-            onClick={handleOpen}
-          />
+          <div ref={props?.discountRef}>
+            <CustomSvg
+              svg={SHARED_SVGS.EditIconComponent}
+              colors={{
+                fill: '#0067FF',
+              }}
+              height={20}
+              width={20}
+              onClick={handleOpen}
+            />
+          </div>
         </div>
         <CustomSvg
           svg={SHARED_SVGS.DeleteIconComponent}

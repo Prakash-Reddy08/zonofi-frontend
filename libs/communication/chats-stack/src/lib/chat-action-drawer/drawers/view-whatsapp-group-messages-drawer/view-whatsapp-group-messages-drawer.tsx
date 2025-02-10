@@ -1,17 +1,25 @@
 import React, { useContext } from 'react';
 import './view-whatsapp-group-messages-drawer.scss';
-import { dispatch, getWaGroupMessagesInfo, getWaGroupMessagesLoading, GetWaGroupMessagesResponse, updateChatActionDrawer, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getWaGroupMessagesInfo,
+  getWaGroupMessagesLoading,
+  GetWaGroupMessagesResponse,
+  getWorkspaceId,
+  updateChatActionDrawer,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
-import { ChatActionType, MessageType , messageEnvelopeSchema} from '@zonofi/common';
+import {
+  ChatActionType,
+  MessageType,
+  messageEnvelopeSchema,
+} from '@zonofi/common';
 import { Skeleton } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { camelCase, startCase } from 'lodash';
-
-
-
-
 
 interface WhatsAppMessage {
   id: string;
@@ -24,16 +32,19 @@ interface WhatsAppMessage {
   status: string | null;
 }
 
-
-const convertWhatsAppMessageToEnvelope = (message: WhatsAppMessage): typeof messageEnvelopeSchema._type => {
+const convertWhatsAppMessageToEnvelope = (
+  message: WhatsAppMessage,
+  workspaceId: string
+): typeof messageEnvelopeSchema._type => {
+  const isFromMe = message.fromMe;
   return {
     channel: 'whatsapp',
     message: {
       type: MessageType.TEXT,
-      sId: message.from,
+      sId: isFromMe ? workspaceId : message.from,
       _id: message.id,
       text: message.body,
-      cAt:Number(`${message.timestamp}0000000`),
+      cAt: Number(`${message.timestamp}0000000`),
       user: {
         id: message.from,
         firstName: message.name,
@@ -43,17 +54,17 @@ const convertWhatsAppMessageToEnvelope = (message: WhatsAppMessage): typeof mess
         wabaId: null,
         displayName: message.name,
         id: message.from,
-        provider: 'whatsapp'
-      }
+        provider: 'whatsapp',
+      },
     },
     timetoken: Number(`${message.timestamp}0000000`),
     actions: {},
-    uuid: message.id
+    uuid: message.id,
   };
 };
 
-const convertWhatsAppDataToEnvelopes = (data: GetWaGroupMessagesResponse) => {
-  return [...data.messages].reverse().map(convertWhatsAppMessageToEnvelope);
+const convertWhatsAppDataToEnvelopes = (data: GetWaGroupMessagesResponse, workspaceId: string) => {
+  return [...data.messages].reverse().map(message => convertWhatsAppMessageToEnvelope(message, workspaceId));
 };
 
 export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
@@ -67,13 +78,15 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
 
   const isWaGroupMessagesLoading = useAppSelector(getWaGroupMessagesLoading);
   const waGroupMessagesInfo = useAppSelector(getWaGroupMessagesInfo);
+  const workspaceId = useAppSelector(getWorkspaceId)
+
 
   return (
     <div className="chat-action-view-issue-container">
       <div className="chat-action-view-issue-header">
         <div className="chat-action-view-issue-channel-info">
           <span
-            className="chat-action-view-issue-channel-name"
+            
             style={{ ...theme.fontConfig.semiBold }}
           >
             {isWaGroupMessagesLoading ? (
@@ -84,15 +97,29 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
                 width={150}
               />
             ) : (
-              startCase(camelCase('High Value Customers'))
+              <span style={{ display: 'flex', alignItems: 'center' }}>
+                {' '}
+                <span style={{ display: 'flex' }}> <img width={30} height={30} style={{ borderRadius: '50%', marginRight: '10px' }} src={waGroupMessagesInfo?.groupInfo?.icon} alt="avatar" /> </span>{' '}
+                <span style={{ display: 'flex', flexDirection: 'column' }}>
+                <span>
+                  {' '}
+                  {startCase(
+                    camelCase(waGroupMessagesInfo?.groupInfo?.name || '-')
+                  )}{' '}
+                </span>{' '}
+                <span style={{ fontSize: '10px', color: '#8c8c8c'}}>
+                  {waGroupMessagesInfo?.groupInfo?.participants?.slice(0, 3)
+                    .map(participant => participant.name.length > 15 ? `${participant.name.slice(0, 15)}...` : participant.name)
+                    .join(', ')}
+                  {waGroupMessagesInfo?.groupInfo?.participants?.length > 3 ? '...' : ''} 
+                  ({waGroupMessagesInfo?.groupInfo?.participants?.length} participants)
+                </span>
+                </span>
+              </span>
             )}
           </span>
-        
         </div>
         <div className="chat-action-view-issue-channel-action">
-        
-        
-
           <COMMS_SVGS.CloseCross
             onClick={() => {
               dispatch(
@@ -115,10 +142,9 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
           isAppChannel={false}
           navigateToIssueThread={() => {}}
           channelId={''}
-          messages={convertWhatsAppDataToEnvelopes(waGroupMessagesInfo)}
+          messages={convertWhatsAppDataToEnvelopes(waGroupMessagesInfo, workspaceId)}
         />
       </div>
-     
     </div>
   );
 };

@@ -76,6 +76,7 @@ interface ProductsInfoCardProps {
   needEditCount?: boolean;
   onChangeText?: (item: ProductVariants, text: string) => void;
   quantityValue?: string;
+  isUnMappedProduct?: boolean;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -110,9 +111,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   needEditCount = false,
   quantityValue = '',
   onChangeText,
+  isUnMappedProduct = false,
 }) => {
   const textInputRef = useRef<TextInput>(null);
-
+  
   const selectedIds = useAppSelector(getSelectedIds);
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -148,17 +150,19 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   const isAddToCart = useMemo(
     () =>
       !isHideAddToCartOrOrder &&
+      !isUnMappedProduct &&
       !item?.isLocked &&
       type !== ProductCardType.ORDER,
-    [isHideAddToCartOrOrder, item?.isLocked, type]
+    [isHideAddToCartOrOrder, item?.isLocked, type, isUnMappedProduct]
   );
 
   const isAddToOrder = useMemo(
     () =>
       !isHideAddToCartOrOrder &&
+      !isUnMappedProduct &&
       !item?.isLocked &&
       type === ProductCardType.ORDER,
-    [isHideAddToCartOrOrder, item?.isLocked, type]
+    [isHideAddToCartOrOrder, item?.isLocked, type, isUnMappedProduct]
   );
 
   const isPriceOrDiscountEdit = React.useMemo(
@@ -209,6 +213,19 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 </View>
               )}
             </View>
+
+            {isUnMappedProduct && (
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  {
+                    color: colors['lightTheme'].danger,
+                  },
+                ]}
+              >
+                {Strings.UNMAPPED}
+              </Text>
+            )}
             {!!item?.categories?.length && (
               <CategoryTagList items={item.categories} isExpandable />
             )}

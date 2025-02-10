@@ -1,4 +1,4 @@
-import { useGetPaginatedThreadsList } from '@zonofi/chats-common';
+import { ChannelCustomType, useGetPaginatedThreadsList } from '@zonofi/chats-common';
 import { ChatActionType } from '@zonofi/common';
 import {
   dispatch,
@@ -69,7 +69,7 @@ export const useThreadsSpotlightSearch = () => {
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
   const { fetchChannelMetadataByIds } =
-    useGetPaginatedThreadsList('customerthread');
+    useGetPaginatedThreadsList(ChannelCustomType.CustomerThread);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);

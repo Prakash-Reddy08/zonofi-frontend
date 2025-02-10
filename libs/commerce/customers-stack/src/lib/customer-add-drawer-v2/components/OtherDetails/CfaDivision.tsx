@@ -57,6 +57,9 @@ const IOSSwitch = styled(Switch)(({ theme }) => ({
     '&.Mui-checked': {
       transform: 'translateX(16px)',
       color: '#fff',
+      '& .MuiSwitch-thumb': {
+        backgroundColor: '#fff',
+      },
       '& + .MuiSwitch-track': {
         backgroundColor: theme.palette.mode === 'dark' ? '#2ECA45' : '#65C466',
         opacity: 1,
@@ -68,10 +71,12 @@ const IOSSwitch = styled(Switch)(({ theme }) => ({
     boxSizing: 'border-box',
     width: 22,
     height: 22,
+    backgroundColor: '#8C8C8C',
   },
   '& .MuiSwitch-track': {
     borderRadius: 26 / 2,
-    backgroundColor: theme.palette.mode === 'dark' ? '#39393D' : '#E9E9EA',
+    backgroundColor: '#fff',
+    // backgroundColor: theme.palette.mode === 'dark' ? '#39393D' : '#E9E9EA',
     opacity: 1,
     // transition: theme.transitions.create(["background-color"], {
     //   duration: 500,
@@ -145,6 +150,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
             };
           }
         );
+        const avatarColors = ['#F9D5FE', '#FDF7BC', '#FFE1D9', '#E5EFFF', '#FEE2BE'];
+
         const cfaRes = cfaSearchAPIResponse?.data?.cfas.map(
           (eachCfaRes, index) => {
             const eachCfaResId = eachCfaRes?.id ? hashCode(eachCfaRes.id) : 0;
@@ -152,7 +159,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
               id: eachCfaResId,
               name: eachCfaRes?.supplierName,
               mobile: eachCfaRes?.phone,
-              backgroundColor: '#F9D5FE',
+              // backgroundColor: '#F9D5FE',
+              backgroundColor: avatarColors[index % avatarColors.length],
               isLocked: !eachCfaRes?.isActive,
               divisions: divisionsRes,
               cfaCode: eachCfaRes?.fulfillmentLocationCode,
@@ -378,12 +386,12 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
 
         return supplier
           ? {
-              divisionCodes: divisions
-                .filter((division) => allDivisionCodes.has(division.code)) // filter valid divisions
-                .map((division) => ({ code: division.code })),
-              cfaCode: supplier?.cfaCode,
-              salesOrg: '',
-            }
+            divisionCodes: divisions
+              .filter((division) => allDivisionCodes.has(division.code)) // filter valid divisions
+              .map((division) => ({ code: division.code })),
+            cfaCode: supplier?.cfaCode,
+            salesOrg: '',
+          }
           : null;
       })
       .filter((item) => item !== null);
@@ -471,9 +479,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
             onClick={() => setActiveFilter('all')}
             sx={{
               bgcolor: activeFilter === 'all' ? '#CEEAF9' : '#FFFFFF',
-              border: `1px solid ${
-                activeFilter === 'all' ? '#32A7E8' : '#D9D9D9'
-              }`,
+              border: `1px solid ${activeFilter === 'all' ? '#32A7E8' : '#D9D9D9'
+                }`,
               fontSize: '12px',
               color: activeFilter === 'all' ? '#000000' : '#454545',
               textTransform: 'capitalize',
@@ -492,9 +499,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
             onClick={() => setActiveFilter('unlocked')}
             sx={{
               bgcolor: activeFilter === 'unlocked' ? '#CEEAF9' : '#FFFFFF',
-              border: `1px solid ${
-                activeFilter === 'unlocked' ? '#32A7E8' : '#D9D9D9'
-              }`,
+              border: `1px solid ${activeFilter === 'unlocked' ? '#32A7E8' : '#D9D9D9'
+                }`,
               fontSize: '12px',
               color: activeFilter === 'unlocked' ? '#000000' : '#454545',
               textTransform: 'capitalize',
@@ -513,9 +519,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
             onClick={() => setActiveFilter('locked')}
             sx={{
               bgcolor: activeFilter === 'locked' ? '#CEEAF9' : '#FFFFFF',
-              border: `1px solid ${
-                activeFilter === 'locked' ? '#32A7E8' : '#D9D9D9'
-              }`,
+              border: `1px solid ${activeFilter === 'locked' ? '#32A7E8' : '#D9D9D9'
+                }`,
               fontSize: '12px',
               color: activeFilter === 'locked' ? '#000000' : '#454545',
               textTransform: 'capitalize',
@@ -630,7 +635,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                       indeterminate={
                         selectedDivisions[supplier.id]?.length > 0 &&
                         selectedDivisions[supplier.id]?.length <
-                          supplier.divisions.length
+                        supplier.divisions.length
                       }
                       onChange={() =>
                         handleCheckboxClick(supplier.id, supplier?.divisions)
@@ -687,7 +692,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                       }
                       secondary={
                         <Typography variant="body2" color="text.secondary">
-                          <span className="mobile">{supplier.mobile}</span>
+                          <span className="mobile">+91 {supplier.mobile}</span>
                           <span className="pointer">•</span>
                           <span className="divisionnumber">
                             {supplier.divisions.length} Divisions
@@ -762,12 +767,11 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                       style={{ paddingLeft: 0 }}
                     >
                       <div
-                        className={`division_items ${
-                          selectedDivisions[supplier.id]?.length ===
-                          supplier.divisions.length
+                        className={`division_items ${selectedDivisions[supplier.id]?.length ===
+                            supplier.divisions.length
                             ? 'selected'
                             : ''
-                        }`}
+                          }`}
                         onClick={() =>
                           handleSelectAllClick(supplier.id, supplier.divisions)
                         }
@@ -787,9 +791,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                         return (
                           <div
                             key={index}
-                            className={`division_items ${
-                              isSelected ? 'selected' : ''
-                            }`}
+                            className={`division_items ${isSelected ? 'selected' : ''
+                              }`}
                             onClick={() =>
                               handleDivisionClick(supplier.id, division)
                             }
@@ -866,7 +869,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                           indeterminate={
                             selectedDivisions[supplier.id]?.length > 0 &&
                             selectedDivisions[supplier.id]?.length <
-                              supplier.divisions.length
+                            supplier.divisions.length
                           }
                           onChange={() =>
                             handleCheckboxClick(supplier.id, supplier.divisions)
@@ -894,6 +897,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
 
                         {/* Supplier Details */}
                         <ListItemText
+                          onClick={() => handleToggle(supplier?.id)}
+                          style={{ cursor: 'pointer' }}
                           primary={
                             <Typography variant="subtitle1" fontWeight="bold">
                               <span className="title">{supplier.name}</span>
@@ -923,7 +928,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                           }
                           secondary={
                             <Typography variant="body2" color="text.secondary">
-                              <span className="mobile">{supplier.mobile}</span>
+                              <span className="mobile">+91 {supplier.mobile}</span>
                               <span className="pointer">•</span>
                               <span className="divisionnumber">
                                 {supplier.divisions.length} Divisions
@@ -998,12 +1003,11 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                           style={{ paddingLeft: 0 }}
                         >
                           <div
-                            className={`division_items ${
-                              selectedDivisions[supplier.id]?.length ===
-                              supplier.divisions.length
+                            className={`division_items ${selectedDivisions[supplier.id]?.length ===
+                                supplier.divisions.length
                                 ? 'selected'
                                 : ''
-                            }`}
+                              }`}
                             onClick={() =>
                               handleSelectAllClick(
                                 supplier.id,
@@ -1025,9 +1029,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                             return (
                               <div
                                 key={index}
-                                className={`division_items ${
-                                  isSelected ? 'selected' : ''
-                                }`}
+                                className={`division_items ${isSelected ? 'selected' : ''
+                                  }`}
                                 onClick={() =>
                                   handleDivisionClick(supplier.id, division)
                                 }

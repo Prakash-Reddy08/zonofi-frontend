@@ -152,9 +152,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   };
 
   const wabakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+    const isActive =
+      status === ConnectedUsersStatusEnum.active ||
+      status === ConnectedUsersStatusEnum.WORKING;
     return [
-      ...(status === ConnectedUsersStatusEnum.active ||
-      status === ConnectedUsersStatusEnum.WORKING
+      ...(isActive
         ? [
             {
               text: 'Make As Default',
@@ -166,26 +168,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           ]
         : []),
       {
-        text:
-          status === ConnectedUsersStatusEnum.active ||
-          status === ConnectedUsersStatusEnum.WORKING
-            ? 'Disconnect'
-            : 'Connect',
-        icon:
-          status === ConnectedUsersStatusEnum.active ||
-          status === ConnectedUsersStatusEnum.WORKING
-            ? SHARED_SVGS.Minus
-            : SHARED_SVGS.AcceptTick,
-        fontColor:
-          status === ConnectedUsersStatusEnum.active ||
-          status === ConnectedUsersStatusEnum.WORKING
-            ? '#DD360C'
-            : '#262626',
+        text: isActive ? 'Disconnect' : 'Connect',
+        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.AcceptTick,
+        fontColor: isActive ? '#DD360C' : '#262626',
         onClick: (id) => {
-          if (
-            status === ConnectedUsersStatusEnum.active ||
-            status === ConnectedUsersStatusEnum.WORKING
-          ) {
+          if (isActive) {
             setWarningModal({
               open: true,
               heading: `Disconnect WABA Account`,
@@ -205,28 +192,16 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   };
 
   const wahakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+    const isActive =
+      status === ConnectedUsersStatusEnum.active ||
+      status === ConnectedUsersStatusEnum.WORKING;
     return [
       {
-        text:
-          status === ConnectedUsersStatusEnum.active ||
-          status === ConnectedUsersStatusEnum.WORKING
-            ? 'Disconnect'
-            : 'Connect',
-        fontColor:
-          status === ConnectedUsersStatusEnum.active ||
-          status === ConnectedUsersStatusEnum.WORKING
-            ? '#DD360C'
-            : '#262626',
-        icon:
-          status === ConnectedUsersStatusEnum.active ||
-          status === ConnectedUsersStatusEnum.WORKING
-            ? SHARED_SVGS.Minus
-            : SHARED_SVGS.AcceptTick,
+        text: isActive ? 'Disconnect' : 'Connect',
+        fontColor: isActive ? '#DD360C' : '#262626',
+        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.connectIcon,
         onClick: (id, payload) => {
-          if (
-            status === ConnectedUsersStatusEnum.active ||
-            status === ConnectedUsersStatusEnum.WORKING
-          ) {
+          if (isActive) {
             setWarningModal({
               open: true,
               heading: `Disconnect WhatsApp Account`,
