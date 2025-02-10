@@ -6,6 +6,11 @@ import {
   store,
   updateChatActionDrawer,
   updateSelectedMessage,
+  useLazyGetWaGroupMessagesQuery,
+  useAppSelector,
+  getWorkspaceId,
+  updateWaGroupMessagesInfo,
+  updateWaGroupMessagesLoading,
 } from '@zonofi/seller-rtk-store';
 import {
   ChatActionType,
@@ -29,7 +34,7 @@ import {
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useSetMessageStatus } from './set-message-status';
 import { TemplateKeys, ThreadInfo } from '../types';
 
@@ -132,6 +137,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     data,
     sId,
     intent,
+    waConfig,
+    waGroup
   } = message || {};
 
   const type =
@@ -261,6 +268,34 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     }
   }
 
+  const waConfigName = startCase(
+    camelCase(waConfig?.displayName || waConfig?.whatsappPhoneNo)
+  );
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [getWaGroupMessages, GetWaGroupMessagesResponse] = useLazyGetWaGroupMessagesQuery();
+  const handleGetWaGroupMessages = () => {
+    const params = {
+      sessionId: waConfig?.id || '',
+      messageId: waGroup?.id || '',
+      sellerWorkspaceId: workspaceId,
+      timestamp: waGroup?.timestamp || 0,
+      limit: 10,
+      // lte: String(timetoken),
+    }
+
+    getWaGroupMessages(params);
+
+  };
+
+  useEffect(() => {
+    GetWaGroupMessagesResponse?.data && dispatch(updateWaGroupMessagesInfo(GetWaGroupMessagesResponse?.data));
+  }, [GetWaGroupMessagesResponse?.data]);
+
+  useEffect(() => {
+    dispatch(updateWaGroupMessagesLoading(GetWaGroupMessagesResponse?.isLoading));
+  }, [GetWaGroupMessagesResponse?.isLoading]);
+
   return {
     deleted,
     variant,
@@ -292,5 +327,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     timetoken: String(timetoken),
     bannerData,
     messageTag,
+    waConfigName,
+    waGroup,
+    handleGetWaGroupMessages,
+    waGroupMessages: GetWaGroupMessagesResponse
   };
 };

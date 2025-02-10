@@ -9,7 +9,7 @@ import {
   MessageActionType,
   MessageEnvelope,
 } from '@zonofi/common';
-
+import { GetWaGroupMessagesResponse } from '../waha/model';
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
 interface SelectedMessageAction {
@@ -20,6 +20,7 @@ interface SelectedMessageAction {
 
 export interface MsgState {
   messages: { [channel: string]: MessageEnvelope[] };
+  waGroupMessagesInfo: GetWaGroupMessagesResponse;
   msgPagination: { [channel: string]: boolean };
   unreadMessageCount: Record<string, UnreadMessageCount>;
   hasUnreadMessage: { channel: boolean; thread: boolean };
@@ -27,6 +28,7 @@ export interface MsgState {
   scrollToBottom: boolean;
   selectedMessage?: SelectedMessageAction;
   showLoader: boolean;
+  isWaGroupMessagesLoading: boolean;
 }
 
 export const initialMsgState: MsgState = {
@@ -44,6 +46,17 @@ export const initialMsgState: MsgState = {
   },
   scrollToBottom: false,
   showLoader: false,
+  waGroupMessagesInfo: {
+    groupInfo: {
+      id: '',
+      name: '',
+      icon: '',
+      size: 0,
+      participants: [],
+    },
+    messages: []
+  },
+  isWaGroupMessagesLoading: false,
 };
 
 export const msgSlice = createSlice({
@@ -177,6 +190,12 @@ export const msgSlice = createSlice({
     updateShowLoader(state, action: PayloadAction<boolean>) {
       state.showLoader = action.payload;
     },
+    updateWaGroupMessagesInfo(state, action: PayloadAction<GetWaGroupMessagesResponse>) {
+      state.waGroupMessagesInfo = action.payload;
+    },
+    updateWaGroupMessagesLoading(state, action: PayloadAction<boolean>) {
+      state.isWaGroupMessagesLoading = action.payload;
+    },
   },
 });
 
@@ -192,6 +211,8 @@ export const {
   closeChatActionDrawer,
   updateSelectedMessage,
   updateShowLoader,
+  updateWaGroupMessagesInfo,
+  updateWaGroupMessagesLoading,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -243,6 +264,16 @@ export const getSelectedMessage = createSelector(
 export const getShowLoader = createSelector(
   getMsgSliceState,
   (state) => state.showLoader
+);
+
+export const getWaGroupMessagesInfo = createSelector(
+  getMsgSliceState,
+  (state) => state.waGroupMessagesInfo
+);
+
+export const getWaGroupMessagesLoading = createSelector(
+  getMsgSliceState,
+  (state) => state.isWaGroupMessagesLoading
 );
 
 export const getTotalUnreadCountByType = createSelector(
