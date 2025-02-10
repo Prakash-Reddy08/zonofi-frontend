@@ -1,10 +1,20 @@
 import React from 'react';
 import { Spinner } from '@zonofi/commerce-common';
-import { Z_SVGS } from '@zonofi/seller-design-system';
-import { DrawerWrapperNew, GetString, ZoButton, ZoInputText } from '@zonofi/zo-components';
+import { MultiToast, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  DrawerWrapperNew,
+  GetString,
+  ZoButton,
+  ZoInputText,
+} from '@zonofi/zo-components';
 import './link-whatsapp-to-zotok.scss';
 import { LinkWhatsappSuccessfulContent } from './components/link-whatsapp-successful-drawer';
 import { globalStyles } from '@zonofi/shared';
+import {
+  ActionToastDataType,
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 export interface qrConnectedData {
   fetched: boolean;
   success: boolean;
@@ -27,7 +37,8 @@ interface LinkToWhatsAppAccountDrawerProps {
   setWahaLinkQRCode: React.Dispatch<React.SetStateAction<string>>;
   updateWahaQrCodeApi: (id?: string) => void;
   isQrConnectfetched: qrConnectedData;
-  seIsQrConnectfetched: React.Dispatch<React.SetStateAction<qrConnectedData>>
+  seIsQrConnectfetched: React.Dispatch<React.SetStateAction<qrConnectedData>>;
+  actionToastData: ActionToastDataType;
 }
 
 export interface ConnectStatus {
@@ -52,9 +63,9 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
   setWahaLinkQRCode,
   updateWahaQrCodeApi,
   isQrConnectfetched,
-  seIsQrConnectfetched
+  seIsQrConnectfetched,
+  actionToastData,
 }) => {
-
   const handleEdit = () => {
     setInputDisabled(false);
     setIsEdit(false);
@@ -118,19 +129,24 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                       <span>{step.number}</span>
                     </div>
                     <div className="whatsapp-connect__details">
-                      <GetString text={step.title} fontStyle={'semibold'} fontSize='14px' />
+                      <GetString
+                        text={step.title}
+                        fontStyle={'semibold'}
+                        fontSize="14px"
+                      />
 
                       {step.input && (
                         <>
-                          <div className="whatsapp-connect__input-mobile" style={{...globalStyles.mT10}}>
+                          <div
+                            className="whatsapp-connect__input-mobile"
+                            style={{ ...globalStyles.mT10 }}
+                          >
                             <ZoInputText
                               placeholder="Enter Number"
                               name="whatsapp-mobile-number"
                               onBlur={() => {}}
                               startAdornment={
-                                <span className="font-primary">
-                                  {'+91 '} 
-                                </span>
+                                <span className="font-primary">{'+91 '}</span>
                               }
                               endAdornment={
                                 <span
@@ -253,12 +269,25 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                 name: '',
                 profilePic: '',
                 phone: '',
-              })
+              });
             }}
           />
         )}
-
       </div>
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </DrawerWrapperNew>
   );
 };
