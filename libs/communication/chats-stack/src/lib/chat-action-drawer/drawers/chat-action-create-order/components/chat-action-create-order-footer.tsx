@@ -385,6 +385,9 @@ export const ChatActionCreateOrderFooter: React.FC<
               e.preventDefault();
               setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
             }
+            if (!e.shiftKey && e.key === 'Tab') {
+              e.preventDefault();
+            }
           }}
           type="submit"
           variant="primary"

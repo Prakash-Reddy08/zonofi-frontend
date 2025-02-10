@@ -451,7 +451,11 @@ export const useChatActionCreateOrder = () => {
         onCheckout();
       }
       if (event.key === 'Escape') {
-        imageUploadOpen && setImageUploadOpen(false);
+        if (imageUploadOpen) {
+          setImageUploadOpen(false);
+        } else {
+          onCloseDrawer();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
