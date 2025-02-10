@@ -948,6 +948,7 @@
   "SELECT_TO_ASSIGN_TAGS": "SELECT TO ASSIGN TAGS",
   "CUSTOMER_ADDED": "Customer added successfully!",
   "USER_CREATED": "User created successfully!",
+  "USER_UPDATED": "Existing customer details are updated",
   "MEMEBER_ASSIGNED": "Team Member assigned successfully!",
   "SELECT_TEAM_MEMEBER_SUB": "Select the team members to assign to this customer",
   "SEARCH_CFS": "Search with CFA name",
@@ -1195,5 +1196,6 @@
   "DISPATCH_DETAILS": "DISPATCH DETAILS",
   "DISPATCH_BOX_OR_WEIGHT_TXT": " Please enter the number of boxes you are sending or the total weightof the package",
   "CREATE_DISPATCH_NOTE": "Create Dispatch Note",
-  "UPLOAD_DISPATCH": "Upload Dispatch"
+  "UPLOAD_DISPATCH": "Upload Dispatch",
+  "UNMAPPED": "Unmapped"
 }
