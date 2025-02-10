@@ -33,6 +33,7 @@ export const configApi = Api.injectEndpoints({
           url: `configsettings/config`,
           params: arg,
           method: 'GET',
+          cache: 'no-cache',
         };
       },
     }),
