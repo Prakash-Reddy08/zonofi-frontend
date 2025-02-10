@@ -304,8 +304,9 @@ export const useCreateCustomerModal = ({
         showToast({
           canDisplay: true,
           message:
-            assignTeamMemberResponse?.error?.data?.message ||
-            Strings.SOMETHING_WENT_WRONG,
+            assignTeamMemberResponse?.error?.data?.message?.message?.join(
+              '\n'
+            ) || Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })

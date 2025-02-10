@@ -122,6 +122,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               messageTimetoken={timetoken as string}
               // setMessageReactions={setMessageReactionsShown}
               footerRef={footerRef}
+              envelope={envelope}
             />
           )}
           <div>

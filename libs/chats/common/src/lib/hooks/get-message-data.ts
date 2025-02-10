@@ -112,8 +112,8 @@ export enum PaymentSubTag {
   REFUND = 'refund',
 }
 
-interface MessageTag {
-  tag: 'business' | 'personal' | 'urgent';
+export interface MessageTagKeyProps {
+  tag: 'business' | 'personal' | 'urgent' | null;
   sub_tag: OrderSubTag | PaymentSubTag | SupportSubTag | 'unknown' | 'null';
 }
 
@@ -252,7 +252,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const templateName = Object.keys(template)?.[0] as TemplateKeys;
   const bannerData = getCampaignStatus(templateName, statusMap);
 
-  let messageTag: MessageTag | undefined;
+  let messageTag: MessageTagKeyProps | undefined;
   if (envelope?.actions?.tags) {
     // Get all tags with their timetokens
     const tagEntries = Object.entries(envelope.actions.tags).map(
@@ -269,7 +269,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     )[0];
 
     if (latestTag) {
-      messageTag = JSON.parse(latestTag.key) as MessageTag;
+      messageTag = JSON.parse(latestTag.key) as MessageTagKeyProps;
     }
   }
 
@@ -300,6 +300,37 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   useEffect(() => {
     dispatch(updateWaGroupMessagesLoading(GetWaGroupMessagesResponse?.isLoading));
   }, [GetWaGroupMessagesResponse?.isLoading]);
+
+  const lastActionTimetokens = useRef(new Map<string, string>());
+
+  function getLastActionTimetokenForSubTag(subTag: string): string | undefined {
+    return lastActionTimetokens.current.get(subTag);
+  }
+
+  function updateLastActionTimetoken(subTag: string, newToken: string): void {
+    lastActionTimetokens.current.set(subTag, newToken);
+  }
+
+  function getLatestActionTimetokenForTag(
+    tags: Record<string, any>,
+    tagKey: string
+  ): string | undefined {
+    const tagActions = tags?.[tagKey] || [];
+
+    if (!tagActions.length) {
+      return undefined; // No actions exist for this tag, return undefined
+    }
+
+    return (
+      tagActions.reduce(
+        (latest, action) =>
+          Number(action?.actionTimetoken) > Number(latest)
+            ? action?.actionTimetoken.toString()
+            : latest,
+        '0'
+      ) || undefined
+    ); // Ensure we never return "0"
+  }
 
   return {
     deleted,
@@ -335,6 +366,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     waConfigName,
     waGroup,
     handleGetWaGroupMessages,
-    waGroupMessages: GetWaGroupMessagesResponse
+    waGroupMessages: GetWaGroupMessagesResponse,
+    getLastActionTimetokenForSubTag,
+    getLatestActionTimetokenForTag,
+    updateLastActionTimetoken,
   };
 };
