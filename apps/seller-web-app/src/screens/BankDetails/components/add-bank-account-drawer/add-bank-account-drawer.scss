@@ -103,6 +103,17 @@
           }
         }
       }
+
+      &-default {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+
+        &-text {
+          font-size: 14px;
+          color: #000000;
+        }
+      }
     }
   }
 

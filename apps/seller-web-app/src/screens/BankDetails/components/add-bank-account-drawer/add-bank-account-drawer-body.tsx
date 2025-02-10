@@ -1,24 +1,21 @@
 import { SHARED_SVGS } from '@zonofi/shared';
-import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
+import { ZoInputText, ZoSelect, ZoSwitch } from '@zonofi/zo-components';
 import React from 'react';
 import { AddBankAccountDrawerBodyDropdown } from './add-bank-account-drawer-body-dropdown';
 import { BankDetails } from '../../hooks/interface';
 
 interface AddBankAccountDrawerBodyProps {
   companyName: string;
-  bankNameValue: string;
-  setBankNameValue: React.Dispatch<React.SetStateAction<String>>;
-  setAddBankDetailsData: React.Dispatch<React.SetStateAction<BankDetails>>;
+  addBankDetailsData: BankDetails;
+  handleBankDetailsChange: (
+    field: keyof BankDetails,
+    value: string | boolean
+  ) => void;
 }
 
 export const AddBankAccountDrawerBody: React.FC<
   AddBankAccountDrawerBodyProps
-> = ({
-  companyName,
-  bankNameValue,
-  setBankNameValue,
-  setAddBankDetailsData,
-}) => {
+> = ({ companyName, addBankDetailsData, handleBankDetailsChange }) => {
   const bankNames = ['HDFC Bank', 'ICICI Bank', 'Indian Bank', 'Axis Bank'];
   return (
     <div className="add-bank-account-drawer-body">
@@ -38,10 +35,7 @@ export const AddBankAccountDrawerBody: React.FC<
           <ZoInputText
             name=""
             onBlur={(val: string) => {
-              setAddBankDetailsData((prevData) => ({
-                ...prevData,
-                ['accountHolderName']: val,
-              }));
+              handleBankDetailsChange('accountHolderName', val);
             }}
             placeholder="Enter Account Holder Name"
           />
@@ -53,10 +47,7 @@ export const AddBankAccountDrawerBody: React.FC<
           <ZoInputText
             name=""
             onBlur={(val: string) => {
-              setAddBankDetailsData((prevData) => ({
-                ...prevData,
-                ['accountNumber']: val,
-              }));
+              handleBankDetailsChange('accountNumber', val);
             }}
             placeholder="Enter Account Number"
           />
@@ -68,19 +59,29 @@ export const AddBankAccountDrawerBody: React.FC<
           <ZoInputText
             name=""
             onBlur={(val: string) => {
-              setAddBankDetailsData((prevData) => ({
-                ...prevData,
-                ['ifscCode']: val,
-              }));
+              handleBankDetailsChange('ifscCode', val);
             }}
             placeholder="Enter IFSC Code"
           />
         </div>
         <AddBankAccountDrawerBodyDropdown
-          bankNameValue={bankNameValue}
-          setBankNameValue={setBankNameValue}
-          setAddBankDetailsData={setAddBankDetailsData}
+          addBankDetailsData={addBankDetailsData}
+          handleBankDetailsChange={handleBankDetailsChange}
         />
+        <div className="add-bank-account-drawer-body-content-default">
+          <ZoSwitch
+            checked={addBankDetailsData.isDefaultBankAccount}
+            onClick={() => {
+              handleBankDetailsChange(
+                'isDefaultBankAccount',
+                !addBankDetailsData.isDefaultBankAccount
+              );
+            }}
+          />
+          <span className="add-bank-account-drawer-body-content-default-text primary-font-regular">
+            Set as Default Bank Account
+          </span>
+        </div>
       </div>
     </div>
   );

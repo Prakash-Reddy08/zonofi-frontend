@@ -4,14 +4,16 @@ import React from 'react';
 import { BankDetails } from '../../hooks/interface';
 
 interface AddBankAccountDrawerBodyDropdownProps {
-  bankNameValue: string;
-  setBankNameValue: React.Dispatch<React.SetStateAction<String>>;
-  setAddBankDetailsData: React.Dispatch<React.SetStateAction<BankDetails>>;
+  addBankDetailsData: BankDetails;
+  handleBankDetailsChange: (
+    field: keyof BankDetails,
+    value: string | boolean
+  ) => void;
 }
 
 export const AddBankAccountDrawerBodyDropdown: React.FC<
   AddBankAccountDrawerBodyDropdownProps
-> = ({ bankNameValue, setBankNameValue, setAddBankDetailsData }) => {
+> = ({ addBankDetailsData, handleBankDetailsChange }) => {
   const bankNames = ['HDFC Bank', 'ICICI Bank', 'Indian Bank', 'Axis Bank'];
   return (
     <div className="add-bank-account-drawer-body-content-dropdown">
@@ -23,12 +25,9 @@ export const AddBankAccountDrawerBodyDropdown: React.FC<
           value: bank,
           label: bank,
         }))}
-        value={bankNameValue}
+        value={addBankDetailsData.bankName}
         onSelectValue={(val) => {
-          setAddBankDetailsData((prevData) => ({
-            ...prevData,
-            ['bankName']: val,
-          }));
+          handleBankDetailsChange('bankName', val);
         }}
         placeholder="Select Bank Name"
         startAdornment={<img src={SHARED_SVGS.BankIcon} />}

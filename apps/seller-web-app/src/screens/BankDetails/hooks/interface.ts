@@ -3,6 +3,7 @@ export interface BankDetails {
   accountNumber: string;
   ifscCode: string;
   bankName: string;
+  isDefaultBankAccount: boolean;
 }
 
 export interface UpiIds {

@@ -6,25 +6,27 @@ import { BankDetailsUpiIds } from './components/bank-details/bank-details-upi-id
 import { useBankDetailsScreen } from './hooks/use-bank-details-screen';
 import { AddBankAccountDrawer } from './components/add-bank-account-drawer/add-bank-account-drawer';
 import { AddUpiIdDrawer } from './components/add-upi-id-drawer/add-upi-id-drawer';
+import { ToastMessage } from './components/shared/toast-message';
 
 export const BankDetailsScreen: React.FC = () => {
   const {
     dropdownItems,
     onButtonClick,
     isDropdownOpen,
+    showToastMessage,
+    toastMessage,
     addBankAccountDrawerOpen,
-    bankNameValue,
-    setBankNameValue,
+    handleBankDetailsChange,
     onCloseAddbankAccount,
     isAddBankAccountAllowed,
     onAddBankAccountDetails,
-    setAddBankDetailsData,
+    addBankDetailsData,
     onCloseAddUpiId,
     onAddUpiIdDetails,
+    handleUpiIdsChange,
     addUpiIdDrawerOpen,
     isAddUpiIdAllowed,
     addUpiIdsData,
-    setAddUpiIdsData,
     onQRCodeImageUpload,
     bankAccountsData,
     bankAccountsTableColumns,
@@ -50,9 +52,8 @@ export const BankDetailsScreen: React.FC = () => {
         companyName={'Sridhar Enterprises'}
         onSubmit={onAddBankAccountDetails}
         isDisabled={!isAddBankAccountAllowed}
-        bankNameValue={bankNameValue}
-        setBankNameValue={setBankNameValue}
-        setAddBankDetailsData={setAddBankDetailsData}
+        addBankDetailsData={addBankDetailsData}
+        handleBankDetailsChange={handleBankDetailsChange}
       />
       <AddUpiIdDrawer
         open={addUpiIdDrawerOpen}
@@ -61,9 +62,10 @@ export const BankDetailsScreen: React.FC = () => {
         onSubmit={onAddUpiIdDetails}
         isDisabled={!isAddUpiIdAllowed}
         addUpiIdsData={addUpiIdsData}
-        setAddUpiIdsData={setAddUpiIdsData}
         onQRCodeImageUpload={onQRCodeImageUpload}
+        handleUpiIdsChange={handleUpiIdsChange}
       />
+      {showToastMessage && <ToastMessage toastMessage={toastMessage} />}
     </div>
   );
 };

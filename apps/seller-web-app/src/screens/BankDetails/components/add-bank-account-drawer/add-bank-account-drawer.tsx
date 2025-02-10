@@ -13,9 +13,11 @@ interface AddBankAccountDrawerProps {
   onSubmit: () => void;
   closeDrawer: () => void;
   companyName: string;
-  bankNameValue: string;
-  setBankNameValue: React.Dispatch<React.SetStateAction<String>>;
-  setAddBankDetailsData: React.Dispatch<React.SetStateAction<BankDetails>>;
+  addBankDetailsData: BankDetails;
+  handleBankDetailsChange: (
+    field: keyof BankDetails,
+    value: string | boolean
+  ) => void;
 }
 
 export const AddBankAccountDrawer: React.FC<AddBankAccountDrawerProps> = ({
@@ -24,18 +26,16 @@ export const AddBankAccountDrawer: React.FC<AddBankAccountDrawerProps> = ({
   onSubmit,
   closeDrawer,
   companyName,
-  bankNameValue,
-  setBankNameValue,
-  setAddBankDetailsData,
+  addBankDetailsData,
+  handleBankDetailsChange,
 }) => {
   return (
     <DrawerWrapper open={open} onClose={closeDrawer} width="25%">
       <AddBankAccountDrawerHeader onClose={closeDrawer} />
       <AddBankAccountDrawerBody
         companyName={companyName}
-        bankNameValue={bankNameValue}
-        setBankNameValue={setBankNameValue}
-        setAddBankDetailsData={setAddBankDetailsData}
+        addBankDetailsData={addBankDetailsData}
+        handleBankDetailsChange={handleBankDetailsChange}
       />
       <AddBankAccountDrawerFooter onClick={onSubmit} isDisabled={isDisabled} />
     </DrawerWrapper>

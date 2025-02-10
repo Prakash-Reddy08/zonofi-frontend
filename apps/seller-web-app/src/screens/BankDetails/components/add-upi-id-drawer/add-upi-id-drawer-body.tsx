@@ -5,16 +5,16 @@ import { UpiIds } from '../../hooks/interface';
 
 interface AddUpiIdDrawerBodyProps {
   companyName: string;
-  setAddUpiIdsData: React.Dispatch<React.SetStateAction<UpiIds>>;
   addUpiIdsData: UpiIds;
   onQRCodeImageUpload: () => void;
+  handleUpiIdsChange: (field: keyof UpiIds, val: any) => void;
 }
 
 export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
   companyName,
-  setAddUpiIdsData,
   addUpiIdsData,
   onQRCodeImageUpload,
+  handleUpiIdsChange,
 }) => {
   return (
     <div className="add-upi-id-drawer-body">
@@ -52,12 +52,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           </span>
           <ZoInputText
             name="beneficiary"
-            onBlur={(val) =>
-              setAddUpiIdsData((prevData) => ({
-                ...prevData,
-                ['beneficiary']: val,
-              }))
-            }
+            onBlur={(val) => handleUpiIdsChange('beneficiary', val)}
             placeholder="Add Beneficiary"
             endAdornment={
               addUpiIdsData.isBeneficiaryVerified && (
@@ -69,11 +64,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             <ZoButton
               label="Verify"
               onClick={() => {
-                console.log('verfication clicked');
-                setAddUpiIdsData((prevData) => ({
-                  ...prevData,
-                  isBeneficiaryVerified: true,
-                }));
+                handleUpiIdsChange('isBeneficiaryVerified', true);
               }}
               className="add-upi-id-drawer-body-content-input-btn"
               size="extraSmall"
@@ -98,10 +89,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           <ZoSwitch
             checked={addUpiIdsData.isDefaultUpi}
             onClick={() => {
-              setAddUpiIdsData((prevData) => ({
-                ...prevData,
-                isDefaultUpi: !addUpiIdsData.isDefaultUpi,
-              }));
+              handleUpiIdsChange('isDefaultUpi', !addUpiIdsData.isDefaultUpi);
             }}
           />
           <span className="add-upi-id-drawer-body-content-default-text primary-font-regular">

@@ -12,9 +12,9 @@ interface AddUpiIdDrawerProps {
   onSubmit: () => void;
   closeDrawer: () => void;
   companyName: string;
-  setAddUpiIdsData: React.Dispatch<React.SetStateAction<UpiIds>>;
   addUpiIdsData: UpiIds;
   onQRCodeImageUpload: () => void;
+  handleUpiIdsChange: (field: keyof UpiIds, any) => void;
 }
 
 export const AddUpiIdDrawer: React.FC<AddUpiIdDrawerProps> = ({
@@ -24,8 +24,8 @@ export const AddUpiIdDrawer: React.FC<AddUpiIdDrawerProps> = ({
   closeDrawer,
   companyName,
   addUpiIdsData,
-  setAddUpiIdsData,
   onQRCodeImageUpload,
+  handleUpiIdsChange,
 }) => {
   return (
     <DrawerWrapper open={open} onClose={closeDrawer} width="25%">
@@ -33,9 +33,9 @@ export const AddUpiIdDrawer: React.FC<AddUpiIdDrawerProps> = ({
         <AddUpiIdDrawerHeader onClose={closeDrawer} />
         <AddUpiIdDrawerBody
           companyName={companyName}
-          setAddUpiIdsData={setAddUpiIdsData}
           addUpiIdsData={addUpiIdsData}
           onQRCodeImageUpload={onQRCodeImageUpload}
+          handleUpiIdsChange={handleUpiIdsChange}
         />
         <AddUpiIdDrawerFooter isDisabled={isDisabled} onSubmit={onSubmit} />
       </div>

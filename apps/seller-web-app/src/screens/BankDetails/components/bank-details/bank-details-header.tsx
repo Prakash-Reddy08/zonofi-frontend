@@ -32,6 +32,10 @@ export const BankDetailsHeader: React.FC<BankDetailsHeaderProps> = ({
             label="Add Account"
             onClick={onButtonClick}
             size="medium"
+            style={{
+              width: '143px',
+              height: '44px',
+            }}
           />
           <BankDetailsHeaderDropdown
             isDropdownOpen={isDropdownOpen}
