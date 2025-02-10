@@ -30,6 +30,7 @@ interface ProperFetchMessagesResponse extends FetchMessagesResponse {
 interface MessageListCoreProps {
   channelId: string;
   isZoey?: boolean;
+
 }
 
 export const useMessageListCore = ({
@@ -41,9 +42,9 @@ export const useMessageListCore = ({
 
   const goToBottom = useAppSelector(getIsScrollToBottom);
   const prevChannelId = usePrevious(channelId);
-  const messages = useAppSelector(
-    getChannelMessages(channelId)
-  ) as MessageEnvelope[];
+  const messages = useAppSelector(getChannelMessages(channelId)) as MessageEnvelope[];
+
+
   const prevMessages = usePrevious(messages);
   const setMessages = useCallback(
     (messages: MessageEnvelope[]) => {

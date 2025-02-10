@@ -42,6 +42,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
+import { ChevronRight } from 'lucide-react';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -67,6 +68,10 @@ const MessageTemplateView = forwardRef(
       failedToSend,
       bannerData,
       messageTag,
+      waConfigName,
+      waGroup,
+      handleGetWaGroupMessages,
+      waGroupMessages
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -233,6 +238,8 @@ const MessageTemplateView = forwardRef(
       messageTag?.sub_tag as SupportSubTag
     );
 
+console.log(waGroupMessages, 'waGroupMessagesData')
+
     return (
       <div
         ref={ref}
@@ -341,6 +348,36 @@ const MessageTemplateView = forwardRef(
               Failed to send
             </span>
           </div>
+        )}
+        {waGroup && (
+          <div
+            style={{
+              width: '100%',
+              height: 1,
+              backgroundColor: '#F0F0F0',
+              margin: '8px 0',
+            }}
+          />
+        )}
+        {(waGroup) && (
+          <span
+            className="chat-flexRowAlCenter group-info-container"
+            onClick={() => {
+              handleGetWaGroupMessages();
+              dispatch(
+                updateChatActionDrawer({
+                  open: true,
+                  type: ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES,
+                })
+              );
+            }}
+          >
+            <span className="group-info-icon">{waGroup?.name?.slice(0, 2)}</span>
+            <span className="group-info-name">{waGroup?.name}</span>
+            <span className="group-info-arrow">
+              <ChevronRight height={16} width={16} />
+            </span>
+          </span>
         )}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"
