@@ -232,8 +232,8 @@ export const useCreateOrderWorkbook = ({
   const onReplaceProduct = async (selectedProduct: Product) => {
     if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       const tempLine = dataRows?.[activeRow];
-      if (!tempLine.orderId) {
-        const orderId = productsInCart.find((p) => p.orderId)?.orderId;
+      if (!tempLine?.orderId) {
+        const orderId = productsInCart?.find((p) => p?.orderId)?.orderId;
         if (orderId) {
           tempLine.orderId = orderId;
         }
