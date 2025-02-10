@@ -101,4 +101,5 @@ export const ZONOAPPROUTES = {
   UPLOAD_DISPATCH_SCREEN: 'UploadDispatchScreen',
   DISPATCH_DETAILS_SCREEN: 'DispatchDetailsScreen',
   PRODUCT_STOCK_SCREEN: 'ProductStockScreen',
+  CHECKIN_SCREEN: 'CheckinScreen',
 } as const;

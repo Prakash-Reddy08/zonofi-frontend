@@ -55,6 +55,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   makeWabaAsDefaultApi,
   disconnectWahaUser,
   updateWahaQrCodeApi,
+  setWarningModal,
 }) => {
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
@@ -142,7 +143,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           ...globalStyles.flexRowAlCenterJcCenter,
           ...globalStyles.pL8,
           ...globalStyles.pR8,
-          width: 'auto',
+          width: 'fit-content',
         }}
       >
         <GetString text={getStatus(status)} fontColor={color} fontSize="12px" />
@@ -180,7 +181,16 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             status === ConnectedUsersStatusEnum.active ||
             status === ConnectedUsersStatusEnum.WORKING
           ) {
-            disconnectWahaUser(id);
+            setWarningModal({
+              open: true,
+              heading: `Disconnect WABA Account`,
+              description: `Are you sure you want to proceed?`,
+
+              onClick: () => {
+                disconnectWahaUser(id);
+              },
+              varient: 'disconnect',
+            });
           } else {
             makeWabaAsDefaultApi(id, true);
           }
@@ -207,7 +217,15 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             status === ConnectedUsersStatusEnum.active ||
             status === ConnectedUsersStatusEnum.WORKING
           ) {
-            disconnectWahaUser(id);
+            setWarningModal({
+              open: true,
+              heading: `Disconnect WhatsApp Account`,
+              description: `Are you sure you want to proceed?`,
+              onClick: () => {
+                disconnectWahaUser(id);
+              },
+              varient: 'disconnect',
+            });
           } else {
             setIsLinkWhatsappOpen(true);
             updateWahaQrCodeApi(id, payload);
@@ -218,7 +236,15 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         text: 'Remove',
         icon: SHARED_SVGS.Minus,
         onClick: (id) => {
-          fetchDeletedUserEntry(id);
+          setWarningModal({
+            open: true,
+            heading: `Remove WhatsApp Account`,
+            description: `Are you sure you want to proceed?`,
+            onClick: () => {
+              fetchDeletedUserEntry(id);
+            },
+            varient: 'delete',
+          });
         },
       },
     ];
@@ -335,7 +361,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           }}
         >
           {isDataLoading ? (
-            <TableSkeleton columnCount={3} />
+              <TableSkeleton columnCount={7} />
           ) : (
             <>
               <AllInclusiveTable
@@ -397,7 +423,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           }}
         >
           {isDataLoading ? (
-            <TableSkeleton columnCount={3} />
+              <TableSkeleton columnCount={7} />
           ) : (
             <>
               <AllInclusiveTable

@@ -47,6 +47,7 @@ export const DispatchDetailsEditSection: React.FC<Props> = ({
               : ''
           }
           onPress={onOpenDatePicker}
+          rightIcon={<SVGS.CalendarIcon height={18} width={18} />}
         />
 
         <Text style={styles.text}>{Strings.DISPATCH_BOX_OR_WEIGHT_TXT}</Text>
