@@ -14,6 +14,7 @@ import {
   SelectedLine,
 } from '@zonofi/seller-rtk-store';
 import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
+import { FooterFocusedAction } from '../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 
 interface CreateOrderWorkbookProps {
   callCartAPI: (val: any) => void;
@@ -40,8 +41,6 @@ interface CreateOrderWorkbookProps {
     newSelectedProduct: {
       productVariantId: number;
       moq: number;
-      productName: string;
-      companyProductCode: string;
     }
   ) => void;
   onChangeQuantity: (
@@ -63,6 +62,10 @@ interface CreateOrderWorkbookProps {
     selectedProduct: any
   ) => any;
   onCloseDrawer: () => void;
+  triggerFooterKeyboardEvent: boolean;
+  footerFocusedAction: FooterFocusedAction | null;
+  setTriggerFooterKeyboardEvents: (val: boolean) => void;
+  setFooterFocusedAction: (val: FooterFocusedAction | null) => void;
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
@@ -78,6 +81,10 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   onApplyLineLevelDiscount,
   onCloseDrawer,
   onReplaceUnMappedProduct,
+  triggerFooterKeyboardEvent,
+  footerFocusedAction,
+  setTriggerFooterKeyboardEvents,
+  setFooterFocusedAction,
 }) => {
   const {
     dataRows,
@@ -123,6 +130,10 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     onApplyLineLevelDiscount,
     onCloseDrawer,
     onReplaceUnMappedProduct,
+    triggerFooterKeyboardEvent,
+    footerFocusedAction,
+    setTriggerFooterKeyboardEvents,
+    setFooterFocusedAction,
   });
 
   const discountRef = useRef<any>(null);

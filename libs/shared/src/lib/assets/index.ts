@@ -346,6 +346,7 @@ import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
 import Delete from './pngs/delete.png'
 import Disconnect from './pngs/disconnect.png'
+import connect from './svgs/connect.svg';
 import CloseBlack from './svgs/closeBlack.svg';
 import BankIcon from './svgs/bank.svg';
 import DropdownOpen from './svgs/dropdownOpen.svg';
@@ -458,6 +459,7 @@ export const SHARED_SVGS = {
   sidebarReturnsIcon,
   sidebarConfigSettingsIcon,
   Sms,
+  connectIcon: connect,
   CustomersSideBarIcon: customersSideBarIcon,
   opsMetricsSideBarIcon: opsMetricsSideBarIcon,
   rolesAndAccessSideBarIcon: rolesAndAccessSideBarIcon,
