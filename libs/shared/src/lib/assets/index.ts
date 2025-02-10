@@ -56,6 +56,7 @@ import CaretDownIcon from './svgs/carretDownIcon.svg';
 import DocIcon from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
+import DeleteIconRed from './svgs/delete-icon-red.svg';
 import { ReactComponent as DeleteIconComponent } from './svgs/delete-icon.svg';
 import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
@@ -477,6 +478,7 @@ export const SHARED_SVGS = {
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  DeleteIconRed: DeleteIconRed,
   DeleteIconComponent,
   minusComponent,
   SmallDeleteIcon: SmallDeleteIcon,
