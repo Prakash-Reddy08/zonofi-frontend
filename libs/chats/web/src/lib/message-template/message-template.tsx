@@ -69,7 +69,7 @@ const MessageTemplateView = forwardRef(
       waConfigName,
       waGroup,
       handleGetWaGroupMessages,
-      waGroupMessages
+      waGroupMessages,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -81,7 +81,32 @@ const MessageTemplateView = forwardRef(
     const { customerId = '' } = currentChannel || {};
 
     const [selectedTag, setSelectedTag] = useState<MessageTagKeyProps | null>(
-      messageTag ?? { tag: 'business', sub_tag: 'unknown' }
+      () => {
+        if (!envelope?.actions?.tags) {
+          return { tag: 'business', sub_tag: 'unknown' }; // Default fallback
+        }
+
+        // Extract the latest tag by sorting based on `actionTimetoken`
+        const latestTagEntry = Object.entries(envelope.actions.tags)
+          .map(([key, actions]) => ({
+            key,
+            latestTimetoken: Math.max(
+              ...actions.map((action) => Number(action.actionTimetoken))
+            ),
+          }))
+          .sort((a, b) => b.latestTimetoken - a.latestTimetoken)[0]; // Get the highest timetoken
+
+        if (!latestTagEntry) {
+          return { tag: 'business', sub_tag: 'unknown' }; // Fallback if no valid entry is found
+        }
+
+        try {
+          return JSON.parse(latestTagEntry.key) as MessageTagKeyProps;
+        } catch (error) {
+          console.warn('Error parsing tag key:', latestTagEntry.key, error);
+          return { tag: 'business', sub_tag: 'unknown' }; // Fallback on parse error
+        }
+      }
     ); // Default fallback;
 
     const actionPress = (type: ChatActionType) => {
@@ -237,7 +262,7 @@ const MessageTemplateView = forwardRef(
       messageTag?.sub_tag as SupportSubTag
     );
 
-console.log(waGroupMessages, 'waGroupMessagesData')
+    console.log(waGroupMessages, 'waGroupMessagesData');
 
     return (
       <div
@@ -361,7 +386,7 @@ console.log(waGroupMessages, 'waGroupMessagesData')
             }}
           />
         )}
-        {(waGroup) && (
+        {waGroup && (
           <span
             className="chat-flexRowAlCenter group-info-container"
             onClick={() => {
@@ -374,7 +399,9 @@ console.log(waGroupMessages, 'waGroupMessagesData')
               );
             }}
           >
-            <span className="group-info-icon">{waGroup?.name?.slice(0, 2)}</span>
+            <span className="group-info-icon">
+              {waGroup?.name?.slice(0, 2)}
+            </span>
             <span className="group-info-name">{waGroup?.name}</span>
             <span className="group-info-arrow">
               <ChevronRight height={16} width={16} />
