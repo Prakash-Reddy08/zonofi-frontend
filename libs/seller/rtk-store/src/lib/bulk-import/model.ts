@@ -251,6 +251,11 @@ export interface BulkImportDataRecord {
   type: string;
   startDate: any;
   endDate: any;
+
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
 }
 
 export interface ERPMappingSuggested {

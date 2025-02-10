@@ -16,7 +16,9 @@ export const MessageList: React.FC<MessageListProps> = ({
   isAppChannel,
   navigateToIssueThread,
   channelId: subChannelId,
-  footerRef
+  footerRef, 
+  messages,
+  dontShowGroupMessages
 }) => {
   const channel = useAppSelector(getCurrentChannelId);
   const channelId = subChannelId || channel;
@@ -33,7 +35,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     hasNewMessages,
     goToBottom,
     toBottom,
-  } = useMessageListCore({ channelId });
+  } = useMessageListCore({ channelId, waGroupMessages: messages, dontShowGroupMessages });
 
   const listRef = useRef<HTMLDivElement>(null);
   const lastItemRef = useRef<HTMLDivElement>(null);

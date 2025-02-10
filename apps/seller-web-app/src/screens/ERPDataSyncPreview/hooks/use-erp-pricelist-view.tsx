@@ -31,6 +31,17 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     Record<string, BulkImportDataRecord>
   >({});
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [customersListDrawer, setCustomersListDrawer] = useState<{
+    open: boolean;
+    customerList: {
+      customerId: string;
+      customerName: string;
+    }[];
+  }>({
+    open: false,
+    customerList: [],
+  });
+
   const [getPriceListsPreviewAPI, getPriceListsPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
@@ -106,7 +117,7 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     verifyAndUpdate(temp);
   };
 
-  const renderCheckbox = (item: BulkImportDataRecord, disabled: boolean) => {
+  const renderCheckbox = (item: any) => {
     let onCheck = undefined;
     let opacity = 0.5;
     if (isBatchEditable) {
@@ -132,31 +143,87 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
   };
 
   const getColumnData = () => {
-    let tableList: {
-      priceListId: string;
-      priceLisName: string;
+    interface tableListType {
+      id: string;
+      rowType: 'parent' | 'child';
+      code: string;
+      name: string;
       productSku: string;
       productPts: string;
-    }[] = [];
+      priceListItems: string;
+      toBeProcessed: boolean;
+      sNo: string;
+      customers: {
+        customerId: string;
+        customerName: string;
+      }[];
+    }
 
-    getPriceListsPreviewAPIResponse?.data?.records?.forEach((i) => {
-      JSON.parse(i?.priceListItems)?.forEach((product) => {
+    let tableList: tableListType[] = [];
+
+    getPriceListsPreviewAPIResponse?.data?.records?.forEach((item, index) => {
+      let isEdited = editedRecords?.[item?.id];
+
+      if (isEdited) {
+        item = editedRecords[item?.id];
+      }
+
+      tableList?.push({
+        id: item?.id,
+        rowType: 'parent',
+        code: item?.code,
+        name: item?.name,
+        productSku: '-',
+        productPts: '-',
+        priceListItems: item?.priceListItems,
+        toBeProcessed: item?.toBeProcessed,
+        sNo: (index + 1)?.toString(),
+        customers: item?.customers,
+      });
+
+      JSON.parse(item?.priceListItems)?.forEach((product) => {
         tableList?.push({
-          priceListId: i?.code,
-          priceLisName: i?.name,
-          productSku: product?.skuCode,
-          productPts: product?.pts,
+          id: '',
+          rowType: 'child',
+          code: '',
+          name: '',
+          productSku: product?.skuCode || '-',
+          productPts: product?.pts || '-',
+          priceListItems: '',
+          toBeProcessed: false,
+          sNo: '',
+          customers: item?.customers,
         });
       });
     });
 
+    console.log('tableList: ', tableList);
+
     return tableList?.map((item, index) => {
       return {
-        sNo: index + 1,
-        priceListName: item?.priceLisName,
-        priceListCode: item?.priceListId,
+        sNo: item?.rowType === 'parent' ? item?.sNo : '',
+        updateData: item?.rowType === 'parent' ? renderCheckbox(item) : '',
+        priceListName: item?.name,
+        priceListCode: item?.code,
         productSku: item?.productSku,
         productPts: item?.productPts,
+        rowType: item?.rowType,
+        customers:
+          item?.rowType === 'parent' ? (
+            <span
+              className="erp-sync-pricelist-link"
+              onClick={() =>
+                setCustomersListDrawer({
+                  open: true,
+                  customerList: item?.customers,
+                })
+              }
+            >
+              View Customers
+            </span>
+          ) : (
+            <></>
+          ),
       };
     });
   };
@@ -386,5 +453,7 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    customersListDrawer,
+    setCustomersListDrawer,
   };
 };
