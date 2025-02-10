@@ -43,6 +43,7 @@ import { ReactComponent as RightArrow } from './right-arrow.svg';
 import { ReactComponent as Rightarrow } from './right_arrow.svg';
 import { ReactComponent as RightArrowBlack } from './right_arrow_black.svg';
 import { ReactComponent as RightArrowCart } from './right_arrow_cart.svg';
+import { ReactComponent as Menu} from './arrow_right.svg';
 import { ReactComponent as Order } from './order.svg';
 import { ReactComponent as OrderDetail } from './order-detail.svg';
 import { ReactComponent as Search } from './search.svg';
@@ -120,6 +121,9 @@ import { ReactComponent as SearchEnterKey } from './search_enter_key.svg';
 import { ReactComponent as MicrophoneIcon } from './microphone_icon.svg';
 import { ReactComponent as ImageUploadIcon } from './image.svg';
 import { ReactComponent as ImageFileIcon } from './CSV.svg';
+import { ReactComponent as DownKey } from './down-key.svg';
+import { ReactComponent as UpKey } from './up-key.svg';
+import { ReactComponent as TabKey } from './tab-key.svg';
 import AccordionImage from './accordion.svg';
 import AccordionDownImage from './accordionActive.svg';
 import { ReactComponent as OrderNotepad } from './order-notepad.svg';
@@ -150,6 +154,7 @@ export const COMMS_SVGS = {
   DeleteIcon,
   EditIcon,
   ForwardArrow,
+  Menu,
   ShareIcon,
   EmojiIcon,
   AddButton,
@@ -259,12 +264,15 @@ export const COMMS_SVGS = {
   MicrophoneIcon,
   ImageUploadIcon,
   ImageFileIcon,
+  EnterKey,
+  DownKey,
+  TabKey,
+  UpKey,
   OrderNotepad,
   UpArrowKey,
   DownArrowKey,
   LeftArrowKey,
   RightArrowKey,
-  EnterKey,
   DeleteKey,
   MinusIconBlue,
   PlusIconBlue,
