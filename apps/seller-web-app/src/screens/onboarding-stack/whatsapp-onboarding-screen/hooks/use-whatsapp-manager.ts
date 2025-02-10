@@ -102,10 +102,19 @@ export const useWhatsappManager = () => {
   }, [createLinkUserApiResponse]);
 
   const onFetchQR = () => {
-    const alreadyExists = userList.some(
-      (user) => user?.mobileNumber === phoneNumber
+    const alreadyExists = getConnectedUsersDataResponse?.data?.some(
+      (user) => user?.whatsappPhoneNo?.includes(phoneNumber)
     );
-    !alreadyExists &&
+    if (alreadyExists) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Account already exists',
+          type: MultiToastType.ERROR,
+        })
+      );
+    } else {
       createLinkUserApi({
         body: {
           workspaceId: workspaceId,
@@ -116,9 +125,10 @@ export const useWhatsappManager = () => {
           sellerWorkspaceId: workspaceId,
         },
       });
+      setInputDisabled(true);
+      setIsEdit(true);
+    }
 
-    setInputDisabled(true);
-    setIsEdit(true);
   };
 
   const onChange = (key: string, val: any) => {
@@ -157,7 +167,9 @@ export const useWhatsappManager = () => {
   }, []);
 
   useEffect(() => {
-    getConnectedUsersDataResponse?.isSuccess && fetchConnectedUsersData();
+    if (createLinkUserApiResponse?.isSuccess) {
+      fetchConnectedUsersData();
+    }
   }, [createLinkUserApiResponse]);
 
   const fetchUpdateWahaQrCodeApi = (id?: string) => {
