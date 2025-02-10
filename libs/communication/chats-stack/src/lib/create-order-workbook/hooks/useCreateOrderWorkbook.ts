@@ -232,6 +232,12 @@ export const useCreateOrderWorkbook = ({
   const onReplaceProduct = async (selectedProduct: Product) => {
     if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       const tempLine = dataRows?.[activeRow];
+      if (!tempLine.orderId) {
+        const orderId = productsInCart.find((p) => p.orderId)?.orderId;
+        if (orderId) {
+          tempLine.orderId = orderId;
+        }
+      }
       const selectedLine: any = {
         quantity: tempLine?.qty,
         productVariantId: tempLine?.productVariantId,
@@ -246,18 +252,7 @@ export const useCreateOrderWorkbook = ({
         productName: selectedProduct?.productVariants?.[0]?.name,
         companyProductCode: selectedProduct?.productVariants?.[0]?.sku,
       };
-      console.log('selectedLine: ', selectedLine);
-      console.log('newProduct: ', newProduct);
-      if (selectedLine?.poFileLineId && selectedLine?.productVariantId) {
-        onReplace(selectedLine, workspaceId, customerId || '', newProduct);
-      } else {
-        onReplaceUnMappedProduct(
-          selectedLine,
-          workspaceId,
-          customerId || '',
-          newProduct
-        );
-      }
+      onReplace(selectedLine, workspaceId, customerId || '', newProduct);
     }
   };
 
