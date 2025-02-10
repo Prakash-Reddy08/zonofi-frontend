@@ -117,7 +117,7 @@ export const DispatchReferenceEditSection: React.FC<Props> = ({
           docNumber: 'Select Invoice',
           amount: -1,
           invoiceDate: '',
-          id: '',
+          id: '0',
         },
         ...(invoiceListRes.data.invoices.map((item) => ({
           docNumber: item.docNumber,

@@ -78,7 +78,7 @@ export const ChatActionSendPaymentReceipt: React.FC<
       <div className="action-footer">
         <div className="action-bar">
           <span className="selected-text" style={theme.fontConfig.semiBold}>
-            {`${selectedOptions.length} PaymentReceipt Selected`}
+            {`${selectedOptions.length} Payment Receipt Selected`}
           </span>
           <button
             style={theme.fontConfig.semiBold}

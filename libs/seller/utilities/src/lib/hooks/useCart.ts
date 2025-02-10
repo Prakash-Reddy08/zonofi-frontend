@@ -6,6 +6,7 @@ import {
   useCartSummaryMutation,
   useEditOrderMutation,
   useLazyGetCartQuery,
+  useManualProductMappingMutation,
 } from '@zonofi/seller-rtk-store';
 
 interface callCartAPIProps {
@@ -23,7 +24,8 @@ export const useCart = () => {
   const [editOrder, editOrderResponse] = useEditOrderMutation();
 
   const [productsInCart, setProductsInCart] = useState<POLineData[]>([]);
-
+  const [manualMapping, manualMappingResponse] =
+    useManualProductMappingMutation();
   const callCartAPI = ({
     workspaceId,
     customerId,
@@ -154,6 +156,36 @@ export const useCart = () => {
           },
         ],
         orderId: selectedLine?.orderId?.toString(),
+        poFileId: selectedLine?.poFileId?.toString(),
+      },
+    });
+  };
+
+  const onReplaceUnMappedProduct = (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string,
+    newSelectedProduct: {
+      productVariantId: number;
+      moq: number;
+      productName: string;
+      companyProductCode: string;
+    }
+  ) => {
+    manualMapping({
+      inviteId: customerId,
+      body: {
+        workspaceId: sellerWorkspaceId,
+        POLines: [
+          {
+            POFileId: selectedLine?.poFileId,
+            POLineId: selectedLine?.poFileLineId,
+            productVariantId: newSelectedProduct?.productVariantId,
+            principleProductName: newSelectedProduct?.productName,
+            principalErpSku: newSelectedProduct?.companyProductCode,
+            isOrderSubmitted: false,
+          },
+        ],
       },
     });
   };
@@ -256,5 +288,7 @@ export const useCart = () => {
     onReplace,
     onApplyDiscount,
     onDeleteUnmapped,
+    onReplaceUnMappedProduct,
+    manualMappingResponse,
   };
 };

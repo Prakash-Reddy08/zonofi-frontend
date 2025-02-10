@@ -79,6 +79,14 @@ export const useWhatsappManager = () => {
     phone: '',
   });
 
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  }); 
+
   const isConnectedUsersListLoading = useMemo(() => {
     return getConnectedUsersDataResponse.isLoading;
   }, []);
@@ -402,5 +410,7 @@ export const useWhatsappManager = () => {
     isQrConnectfetched,
     seIsQrConnectfetched,
     wabaResponse,
+    warningModal, 
+    setWarningModal
   };
 };
