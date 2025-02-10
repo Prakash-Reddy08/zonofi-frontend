@@ -232,12 +232,6 @@ export const useCreateOrderWorkbook = ({
   const onReplaceProduct = async (selectedProduct: Product) => {
     if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       const tempLine = dataRows?.[activeRow];
-      if (!tempLine?.orderId) {
-        const orderId = productsInCart?.find((p) => p?.orderId)?.orderId;
-        if (orderId) {
-          tempLine.orderId = orderId;
-        }
-      }
       const selectedLine: any = {
         quantity: tempLine?.qty,
         productVariantId: tempLine?.productVariantId,
@@ -378,6 +372,7 @@ export const useCreateOrderWorkbook = ({
       }
       setActiveRow(nextIndex);
     } else if (onKeyDownEvent.key === 'Enter') {
+      if (showDropdown) return;
       if (activeCell === 1 && activeProductItem === -1) {
         setSearchKey(dataRows?.[activeRow]?.productTitle);
         setShowDropdown(true);
@@ -801,13 +796,14 @@ export const useCreateOrderWorkbook = ({
   useEffect(() => {
     if (
       listProductsAPIResponse?.isSuccess &&
-      listProductsAPIResponse?.data?.products?.length > 0
+      listProductsAPIResponse?.data?.products?.length > 0 &&
+      showDropdown
     ) {
       if (activeProductItem === -1) {
         setActiveProductItem(0);
       }
     }
-  }, [listProductsAPIResponse]);
+  }, [listProductsAPIResponse, showDropdown]);
 
   return {
     showKeys,
