@@ -467,7 +467,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         aria-label="Form Tabs"
       >
         <Tab label="Details" />
-        <Tab label="CFA's Divisions" />
+        <Tab label="CFA's/Divisions" />
       </Tabs>
       {selectedTab === 0 && (
         <div className="form-content scrollable">
@@ -673,7 +673,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             >
               <ZoInputText
                 title="Address"
-                required={true}
+                required={false}
                 placeholder="Enter Address"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
@@ -690,7 +690,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <div className="form-field">
                 <ZoInputText
                   title="Pin Code"
-                  required={true}
+                  required={false}
                   placeholder="Enter Pin Code"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
@@ -706,7 +706,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <div className="form-field">
                 <ZoInputText
                   title="City"
-                  required={true}
+                  required={false}
                   placeholder="Enter City"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
@@ -724,14 +724,19 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <div className="form-field">
                 <ZoSelect
                   title="State"
-                  value={formData.state || 'Select'}
+                  value={formData?.state || 'Select'}
                   options={stateOptions.map((state) => ({
-                    value: state.value,
+                    value: state.label,
                     label: state.label,
                   }))}
                   placeholder="Select"
-                  onSelectValue={(value) => handleInputChange('state', value)}
-                  required={true} // Set `true` if the field is required
+                  onSelectValue={(selctedValue) => {
+                    const each = stateOptions.filter(
+                      (each) => each?.label === selctedValue
+                    );
+                    handleInputChange('stateCode', each[0]?.value);
+                  }}
+                  required={false} // Set `true` if the field is required
                   endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
                 />
               </div>
@@ -742,7 +747,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   options={[{ value: 'IN', label: 'India' }]}
                   placeholder="Select"
                   onSelectValue={(value) => handleInputChange('country', value)}
-                  required={true} // Set `true` if the field is required
+                  required={false} // Set `true` if the field is required
                   disabled={true}
                 />
               </div>
@@ -769,7 +774,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 >
                   <ZoInputText
                     title="Address"
-                    required={true}
+                    required={false}
                     placeholder="Enter Address"
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
@@ -786,7 +791,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   <div className="form-field">
                     <ZoInputText
                       title="Pin Code"
-                      required={true}
+                      required={false}
                       placeholder="Enter Pin Code"
                       onFocus={() => setIsFocused(true)}
                       onBlur={() => setIsFocused(false)}
@@ -802,7 +807,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   <div className="form-field">
                     <ZoInputText
                       title="City"
-                      required={true}
+                      required={false}
                       placeholder="Enter City"
                       onFocus={() => setIsFocused(true)}
                       onBlur={() => setIsFocused(false)}
@@ -820,16 +825,19 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   <div className="form-field">
                     <ZoSelect
                       title="State"
-                      value={formData.state || 'Select'}
+                      value={formData.shippingState || 'Select'}
                       options={stateOptions.map((state) => ({
-                        value: state.value,
+                        value: state.label,
                         label: state.label,
                       }))}
                       placeholder="Select"
-                      onSelectValue={(value) =>
-                        handleInputChange('state', value)
-                      }
-                      required={true} // Set `true` if the field is required
+                      onSelectValue={(selctedValue) => {
+                        const each = stateOptions.filter(
+                          (each) => each?.label === selctedValue
+                        );
+                        handleInputChange('shppingCode', each[0]?.value);
+                      }}
+                      required={false} // Set `true` if the field is required
                       endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
                     />
                   </div>
@@ -842,7 +850,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       onSelectValue={(value) =>
                         handleInputChange('country', value)
                       }
-                      required={true} // Set `true` if the field is required
+                      required={false} // Set `true` if the field is required
                       disabled={true}
                     />
                   </div>
@@ -870,7 +878,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     onChange: (event) =>
                       handleInputChange('creditLimit', event.target.value),
                   }}
-                  required={true}
+                  required={false}
                   name={''}
                 />
               </div>
@@ -878,7 +886,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <div className="form-field">
                 <ZoInputText
                   title="Credit Days"
-                  required={true}
+                  required={false}
                   placeholder="Enter Credit Days"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
@@ -904,7 +912,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <div className="form-field">
                 <ZoInputText
                   title="GST Number"
-                  required={true}
+                  required={false}
                   placeholder="Enter GST Number"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
@@ -930,7 +938,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <div className="form-field">
                 <ZoInputText
                   title="CST Number"
-                  required={true}
+                  required={false}
                   placeholder="Enter CST Number"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}

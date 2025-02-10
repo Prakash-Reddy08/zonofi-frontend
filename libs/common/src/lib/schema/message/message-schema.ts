@@ -125,6 +125,13 @@ const messagePayloadSchema = (
         provider: z.string(),
       })
       .optional(),
+    waGroup: z.object({
+      id: z.string(),
+      from: z.string(),
+      name: z.string(),
+      icon: z.string().optional(),
+      timestamp: z.number().optional(),
+    }).optional(),
   });
 
 export const messagePayload = z.union([

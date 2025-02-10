@@ -40,6 +40,8 @@ export interface MessageListProps {
   navigateToIssueThread: (threadId: string) => void;
   channelId?: string;
   footerRef?: React.RefObject<HTMLDivElement | null>;
+  messages?: MessageEnvelope[];
+  dontShowGroupMessages?: boolean;
 }
 
 // MESSAGE ITEM

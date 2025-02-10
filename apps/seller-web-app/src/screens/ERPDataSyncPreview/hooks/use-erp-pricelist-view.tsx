@@ -31,6 +31,17 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     Record<string, BulkImportDataRecord>
   >({});
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [customersListDrawer, setCustomersListDrawer] = useState<{
+    open: boolean;
+    customerList: {
+      customerId: string;
+      customerName: string;
+    }[];
+  }>({
+    open: false,
+    customerList: [],
+  });
+
   const [getPriceListsPreviewAPI, getPriceListsPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
@@ -141,11 +152,16 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
       productPts: string;
       priceListItems: string;
       toBeProcessed: boolean;
+      sNo: string;
+      customers: {
+        customerId: string;
+        customerName: string;
+      }[];
     }
 
     let tableList: tableListType[] = [];
 
-    getPriceListsPreviewAPIResponse?.data?.records?.forEach((item) => {
+    getPriceListsPreviewAPIResponse?.data?.records?.forEach((item, index) => {
       let isEdited = editedRecords?.[item?.id];
 
       if (isEdited) {
@@ -157,10 +173,12 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
         rowType: 'parent',
         code: item?.code,
         name: item?.name,
-        productSku: '',
-        productPts: '',
+        productSku: '-',
+        productPts: '-',
         priceListItems: item?.priceListItems,
         toBeProcessed: item?.toBeProcessed,
+        sNo: (index + 1)?.toString(),
+        customers: item?.customers,
       });
 
       JSON.parse(item?.priceListItems)?.forEach((product) => {
@@ -169,10 +187,12 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           rowType: 'child',
           code: '',
           name: '',
-          productSku: product?.skuCode,
-          productPts: product?.pts,
+          productSku: product?.skuCode || '-',
+          productPts: product?.pts || '-',
           priceListItems: '',
           toBeProcessed: false,
+          sNo: '',
+          customers: item?.customers,
         });
       });
     });
@@ -181,13 +201,29 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
 
     return tableList?.map((item, index) => {
       return {
-        sNo: index + 1,
+        sNo: item?.rowType === 'parent' ? item?.sNo : '',
         updateData: item?.rowType === 'parent' ? renderCheckbox(item) : '',
         priceListName: item?.name,
         priceListCode: item?.code,
         productSku: item?.productSku,
         productPts: item?.productPts,
         rowType: item?.rowType,
+        customers:
+          item?.rowType === 'parent' ? (
+            <span
+              className="erp-sync-pricelist-link"
+              onClick={() =>
+                setCustomersListDrawer({
+                  open: true,
+                  customerList: item?.customers,
+                })
+              }
+            >
+              View Customers
+            </span>
+          ) : (
+            <></>
+          ),
       };
     });
   };
@@ -417,5 +453,7 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    customersListDrawer,
+    setCustomersListDrawer,
   };
 };

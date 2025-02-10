@@ -55,7 +55,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
 
-  
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -68,7 +67,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   const [formData, setFormData] = useState<CompleteCustomerFormData>({
     // Basic details
     firmName: '',
-
+    stateCode: '',
     name: '',
     mobile: '',
     mobile2: '',
@@ -86,14 +85,15 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     city: '',
     state: '',
     country: 'IN',
-
     shippingAddress1: '',
     shippingAddress2: '',
     shippingPin: '',
     shippingCity: '',
     shippingState: '',
+    shippingStateCode: '',
+    shippingStateName: '',
     shippingCountry: 'IN',
-
+    stateName: '',
     creditLimit: '',
     creditLimitPeriod: '',
 
@@ -116,12 +116,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         mobile2: '',
         email: '',
         code: '',
-
+        shippingStateCode: '',
+        shippingStateName: '',
         segments: '',
         routes: '',
-
+        stateName: '',
         teamMember: '',
-
+        stateCode: '',
         address1: '',
         address2: '',
         pin: '',
@@ -148,6 +149,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       });
     }
   }, [isOpenDrawer]);
+
+  console.log(formData, 'return the formdata');
 
   const transformData = (cfaList) => {
     const hashCode = (str: string) => {
@@ -192,13 +195,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       return false;
     }
 
-    if (!formData.email.trim()) {
-      setErrorModal({
-        show: true,
-        message: 'Email is required.',
-      });
-      return false;
-    }
+    // if (!formData.email.trim()) {
+    //   setErrorModal({
+    //     show: true,
+    //     message: 'Email is required.',
+    //   });
+    //   return false;
+    // }
 
     if (!formData.code.trim()) {
       setErrorModal({
@@ -215,11 +218,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     });
     return true;
   };
- 
 
   const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
-    if (validateFormData()) {
+    if (!validateFormData()) {
       console.log('Form submitted successfully:', formData);
+      return;
     }
     function cleanObject(obj: any): any {
       if (!_.isPlainObject(obj)) return obj;
@@ -270,13 +273,13 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
             shippingAddress1: formData?.shippingAddress1 || '',
             shippingAddress2: formData?.shippingAddress2 || '',
             city: formData?.shippingCity || '',
-            state: formData?.shippingState || '',
+            state: formData?.shippingStateCode || '',
             countryCode: formData?.shippingCountry || '',
             pincode: formData?.shippingPin || '',
           },
         }),
         postalCode: formData?.pin,
-        stateCode: formData?.state,
+        stateCode: formData?.stateCode,
         countryCode: 'IN',
         cityName: formData?.city,
         grossCreditLimit: formData?.creditLimit
@@ -441,15 +444,57 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     //   );
     // }
   };
-
-  React.useEffect(() => {
+  useEffect(() => {
     if (createCustomersAPIResponse?.isSuccess) {
-      if (isOpenDrawer?.type === 'edit') {
-        setIsOpenDeatilsDrawer(true);
-        getCustomers();
+      console.log(createCustomersAPIResponse, 'return the customerApi');
+      if (
+        createCustomersAPIResponse?.data?.message ===
+        'All operations successful'
+      ) {
+        if (customerDetails?.id) {
+          dispatch(
+            showToast({
+              message: 'Customer details updated!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        } else {
+          dispatch(
+            showToast({
+              message: 'Customer created successfully!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        }
+        onCloseAddCustomerDrawer(true);
+        setFormEdited(false);
+      } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
+        setErrorModal({
+          show: true,
+          message: createCustomersAPIResponse?.data?.errors[0]?.message,
+        });
       }
+    } else if (createCustomersAPIResponse?.isError) {
+      console.log(createCustomersAPIResponse?.isError, 'return the error');
+      setErrorModal({
+        show: true,
+        message: createCustomersAPIResponse?.data?.message,
+      });
     }
-  }, [createCustomersAPIResponse?.isSuccess]);
+  }, [createCustomersAPIResponse]);
+
+  // React.useEffect(() => {
+  //   if (createCustomersAPIResponse?.isSuccess) {
+  //     if (isOpenDrawer?.type === 'edit') {
+  //       setIsOpenDeatilsDrawer(true);
+  //       getCustomers();
+  //     }
+  //   }
+  // }, [createCustomersAPIResponse?.isSuccess]);
 
   const onCloseAddCustomerDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
@@ -480,6 +525,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   // Add useEffect to set form data when customerDetails is available
   React.useEffect(() => {
+    console.log(customerDetails, 'return the customerDetailss');
     if (customerDetails && isOpenDrawer?.type === 'edit') {
       setFormData({
         // Basic details
@@ -489,11 +535,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         mobile2: customerDetails.mobile2 || '',
         email: customerDetails.email || '',
         code: customerDetails.code || '',
-
+        stateCode: customerDetails?.stateDetails?.code,
         // Segments/Routes
         segments: customerDetails || '',
         routes: customerDetails || '',
-
+        stateName: customerDetails?.stateDetails?.name,
         // Team Member
         teamMember: customerDetails.teamMember || '',
 
@@ -512,6 +558,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         shippingCity: customerDetails.shippingCity || '',
         shippingState: customerDetails.shippingState || '',
         shippingCountry: customerDetails.shippingCountry || 'IN',
+        shippingStateCode: customerDetails.shippingAddress1 || '',
+        shippingStateName: customerDetails.shippingState || '',
 
         // Credit settings
         creditLimit: customerDetails.creditLimit || '',
