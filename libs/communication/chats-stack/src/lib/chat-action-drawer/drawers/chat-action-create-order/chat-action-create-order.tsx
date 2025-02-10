@@ -70,6 +70,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     onApplyLineLevelDiscount,
     applyingDiscount,
     onDeleteUnmapped,
+    onReplaceUnMappedProduct,
   } = useChatActionCreateOrder();
 
   return (
@@ -118,6 +119,8 @@ export const ChatActionCreateOrder: React.FC = () => {
                   footerRef={footerRef}
                   onDeleteUnmapped={onDeleteUnmapped}
                   onApplyLineLevelDiscount={onApplyLineLevelDiscount}
+                  onCloseDrawer={onCloseDrawer}
+                  onReplaceUnMappedProduct={onReplaceUnMappedProduct}
                 />
               ) : tab === 1 && campaignId ? (
                 <CreateOrderRecommendedProducts
