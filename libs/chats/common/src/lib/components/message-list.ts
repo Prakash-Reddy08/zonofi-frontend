@@ -30,24 +30,20 @@ interface ProperFetchMessagesResponse extends FetchMessagesResponse {
 interface MessageListCoreProps {
   channelId: string;
   isZoey?: boolean;
-  waGroupMessages?: MessageEnvelope[];
-  dontShowGroupMessages?: boolean;
+
 }
 
 export const useMessageListCore = ({
   channelId,
   isZoey = false,
-  waGroupMessages,
-  dontShowGroupMessages
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
   const { setMessageDelivered } = useSetMessageStatus();
 
   const goToBottom = useAppSelector(getIsScrollToBottom);
   const prevChannelId = usePrevious(channelId);
-  const messagesInChannel = useAppSelector(getChannelMessages(channelId)) as MessageEnvelope[];
+  const messages = useAppSelector(getChannelMessages(channelId)) as MessageEnvelope[];
 
-  const messages = dontShowGroupMessages ? messagesInChannel : waGroupMessages ;
 
   const prevMessages = usePrevious(messages);
   const setMessages = useCallback(
