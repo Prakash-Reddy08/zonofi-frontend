@@ -1,14 +1,15 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EmptyConversationView } from './empty-conversation-view';
 import './message-list.scss';
 import { isEmpty } from 'lodash';
 import {
   MessageListProps,
   chatStyles,
+  groupMessagesByDay,
   useMessageListCore,
 } from '@zonofi/chats-common';
 import { UnreadCountBubble } from './unread-count-bubble';
-import { displayDateTime, colors, elementInViewport } from '@zonofi/common';
+import { displayDateTime, colors, elementInViewport, MessageEnvelope } from '@zonofi/common';
 import { MessageItem } from '../message-item';
 import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 
@@ -17,7 +18,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   navigateToIssueThread,
   channelId: subChannelId,
   footerRef, 
-  messages,
+  messages = [],
   dontShowGroupMessages
 }) => {
   const channel = useAppSelector(getCurrentChannelId);
@@ -35,7 +36,27 @@ export const MessageList: React.FC<MessageListProps> = ({
     hasNewMessages,
     goToBottom,
     toBottom,
-  } = useMessageListCore({ channelId, waGroupMessages: messages, dontShowGroupMessages });
+  } = useMessageListCore({ channelId });
+
+
+
+    const allMessages: (string | MessageEnvelope)[] = useMemo(() => {
+      if (!dontShowGroupMessages) {
+    const gMsgs = groupMessagesByDay(messages);
+    const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
+      .filter(([_, msgList]) =>
+        msgList.some(({ actions }) =>
+          isEmpty(Object.keys(actions?.['deleted'] || {}))
+        )
+      )
+      .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
+        acc.push(...v);
+        acc.push(k);
+        return acc;
+      }, []);
+    return msgs;}
+    else return groupedMessages
+  }, [messages, dontShowGroupMessages, groupedMessages]);
 
   const listRef = useRef<HTMLDivElement>(null);
   const lastItemRef = useRef<HTMLDivElement>(null);
@@ -110,7 +131,7 @@ export const MessageList: React.FC<MessageListProps> = ({
           className="pn-msg-list-scroller"
           onScroll={handleScroll}
         >
-          {groupedMessages.map((item) => {
+          {allMessages.map((item) => {
             console.log(item)
             if (typeof item === 'string') {
               return (
