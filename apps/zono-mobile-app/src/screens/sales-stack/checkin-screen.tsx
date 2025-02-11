@@ -1,4 +1,7 @@
-import BottomSheet from '@gorhom/bottom-sheet';
+import BottomSheet, {
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
 import {
   getCheckinCustomer,
   getCurrentLocation,
@@ -21,6 +24,7 @@ import {
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import React from 'react';
+import { LayoutChangeEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import Geocoder from 'react-native-geocoding';
 import LinearGradient from 'react-native-linear-gradient';
@@ -73,6 +77,16 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
     () => salesmanDistance <= geoFencingRadius,
     [geoFencingRadius, salesmanDistance]
   );
+
+  // bottom sheet
+  const bottomSheetRef = React.useRef<BottomSheet>(null);
+  const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+  const {
+    animatedHandleHeight,
+    animatedSnapPoints,
+    animatedContentHeight,
+    handleContentLayout,
+  } = useBottomSheetDynamicSnapPoints(snapPoints);
 
   const info: Info[] = [
     {
@@ -156,12 +170,10 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
       }
     );
   };
-
   return (
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.mB60,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
@@ -176,6 +188,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
           style={[
             styles.container,
             {
+              bottom: animatedContentHeight.value,
               overflow: 'hidden',
             },
           ]}
@@ -184,8 +197,8 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
             style={styles.map}
             initialRegion={{
               ...salesmanLocation,
-              latitudeDelta: 0.0922,
-              longitudeDelta: 0.0421,
+              latitudeDelta: 0.015,
+              longitudeDelta: 0.015,
             }}
           >
             <Marker
@@ -216,7 +229,13 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
         </View>
       </View>
       <BottomSheet
-        snapPoints={['40%', '60%']}
+        ref={bottomSheetRef}
+        index={0}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
+        snapPoints={animatedSnapPoints}
+        enablePanDownToClose={false}
+        enableDynamicSizing={true}
         handleIndicatorStyle={[
           {
             backgroundColor: colors['lightTheme'].silverSand,
@@ -224,75 +243,80 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
           },
         ]}
       >
-        <View
-          style={[
-            globalStyles.alignSelfFlexStart,
-            globalStyles.mH16,
-            globalStyles.gap20,
-          ]}
-        >
-          {info.map((item, key) => (
-            <View key={key} style={[globalStyles.flexRow, globalStyles.gap12]}>
-              {item.icon}
-              <View style={globalStyles.gap4}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      maxWidth: ACTUAL_WIDTH * 0.8,
-                      color: colors['lightTheme'].textSecondary,
-                    },
-                  ]}
-                >
-                  {item.title}
-                </Text>
-                {!!item.val &&
-                  (item?.isLoading ? (
-                    <ShimmerView
-                      height={ACTUAL_HEIGHT * 0.05}
-                      width={ACTUAL_WIDTH * 0.8}
-                      visible={false}
-                      shimmerStyle={[globalStyles.borderRd6]}
-                    />
-                  ) : (
-                    <Text
-                      numberOfLines={3}
-                      ellipsizeMode="tail"
-                      style={[
-                        globalStyles.ttHovesRegular14,
-                        {
-                          maxWidth: ACTUAL_WIDTH * 0.8,
-                          color: colors['lightTheme'].black,
-                        },
-                      ]}
-                    >
-                      {item.val}
-                    </Text>
-                  ))}
+        <BottomSheetView onLayout={handleContentLayout}>
+          <View
+            style={[
+              globalStyles.alignSelfFlexStart,
+              globalStyles.mH16,
+              globalStyles.gap20,
+            ]}
+          >
+            {info.map((item, key) => (
+              <View
+                key={key}
+                style={[globalStyles.flexRow, globalStyles.gap12]}
+              >
+                {item.icon}
+                <View style={globalStyles.gap4}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      {
+                        maxWidth: ACTUAL_WIDTH * 0.8,
+                        color: colors['lightTheme'].textSecondary,
+                      },
+                    ]}
+                  >
+                    {item.title}
+                  </Text>
+                  {!!item.val &&
+                    (item?.isLoading ? (
+                      <ShimmerView
+                        height={ACTUAL_HEIGHT * 0.05}
+                        width={ACTUAL_WIDTH * 0.8}
+                        visible={false}
+                        shimmerStyle={[globalStyles.borderRd6]}
+                      />
+                    ) : (
+                      <Text
+                        numberOfLines={3}
+                        ellipsizeMode="tail"
+                        style={[
+                          globalStyles.ttHovesRegular14,
+                          {
+                            maxWidth: ACTUAL_WIDTH * 0.8,
+                            color: colors['lightTheme'].black,
+                          },
+                        ]}
+                      >
+                        {item.val}
+                      </Text>
+                    ))}
+                </View>
               </View>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
 
-        <GradientButton
-          onPress={() => {
-            onCheckin(location.latitude, location.longitude);
-          }}
-          containerStyle={[
-            globalStyles.alignItemsCenter,
-            globalStyles.borderRd12,
-            globalStyles.pV16,
-            globalStyles.mH16,
-            globalStyles.mT30,
-          ]}
-          gradientColor={Array(2).fill(
-            colors['lightTheme'][
-              isSalesManPermittedToCheckin ? 'black' : 'grey'
-            ]
-          )}
-          text="Yes, Check-in"
-          isLoading={false}
-        />
+          <GradientButton
+            onPress={() => {
+              onCheckin(location.latitude, location.longitude);
+            }}
+            containerStyle={[
+              globalStyles.alignItemsCenter,
+              globalStyles.borderRd12,
+              globalStyles.pV16,
+              globalStyles.mH16,
+              globalStyles.mT30,
+            ]}
+            gradientColor={Array(2).fill(
+              colors['lightTheme'][
+                isSalesManPermittedToCheckin ? 'black' : 'grey'
+              ]
+            )}
+            text="Yes, Check-in"
+            isLoading={false}
+          />
+        </BottomSheetView>
       </BottomSheet>
     </View>
   );
