@@ -308,6 +308,7 @@ export const ProductEditCard: React.FC<Props> = ({
             <View style={[isEditable && globalStyles.gap4]}>
               {isPriceOrDiscountEdit ? (
                 <TextInput
+                  allowFontScaling={false}
                   ref={priceTextInputRef}
                   style={[
                     globalStyles.flex1,
