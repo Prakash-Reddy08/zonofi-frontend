@@ -29,3 +29,5 @@ export const tripApi = Api.injectEndpoints({
     }),
   }),
 });
+
+export const { useTripCheckinMutation, useTripCheckoutMutation } = tripApi;

@@ -68,7 +68,11 @@ export const ConversationModalGroup = forwardRef(
     const { channelId, sellerWorkspaceId, customerId } =
       useGetCurrentChannelData();
     const { checkLocationPermission } = useCheckLocation({
-      onSuccess: () => checkinModalRef.current?.present(),
+      onSuccess: () => {
+        navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
+          screen: ZONOAPPROUTES.CHECKIN_SCREEN,
+        });
+      },
     });
 
     const onUploadNavigate = (file: {

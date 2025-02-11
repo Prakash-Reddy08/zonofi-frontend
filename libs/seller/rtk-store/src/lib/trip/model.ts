@@ -5,7 +5,6 @@ export interface TripCheckinRequest {
   body: {
     teamMemberId: string;
     customer_Id: string;
-    tripId: string;
     checkInLocation: {
       lat: string;
       lng: string;
@@ -20,8 +19,8 @@ export interface TripVisitResponse {
   tripId?: string;
   teamMemberId?: string;
   customerId: string;
-  checkInTime: Date;
-  checkOutTime?: Date;
+  checkInTime: string;
+  checkOutTime?: string;
   visitStatus: VisitLocationStatus;
   checkInLocation: {
     lat: string;
@@ -40,6 +39,11 @@ export interface TripCheckoutRequest {
     customer_Id: string;
     visitId: string;
   };
+}
+
+export enum CustomerVisitStatus {
+  CHECKED_IN = 'checked-in',
+  CHECKED_OUT = 'checked-out',
 }
 
 export interface VisitLocationStatus {}
