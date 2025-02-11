@@ -100,6 +100,7 @@ android {
     
     def appName = project.config.get("APP_NAME")
     def deepLink = project.config.get("DEEP_LINK")
+    def appLink = project.config.get("APP_LINK")
 
     namespace "com.zotok"
     defaultConfig {
@@ -113,18 +114,11 @@ android {
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         manifestPlaceholders = [
             APP_NAME: appName,
-            DEEP_LINK: deepLink
+            APP_LINK: appLink,
+            DEEP_LINK: deepLink,
         ]
     }
 
-    // splits {
-    //     abi {
-    //         reset()
-    //         enable enableSeparateBuildPerCPUArchitecture
-    //         universalApk true  // If true, also generate a universal APK
-    //         include (*reactNativeArchitectures())
-    //     }
-    // }
 
     signingConfigs {
         debug {
