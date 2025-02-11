@@ -43,7 +43,9 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   const watchId = React.useRef<number>(null);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
   const checkinLocation = useAppSelector(getCurrentLocation);
-  const { geoFencingRadius } = useAppSelector(getFieldAutomationConfig);
+  const { geoFencingRadius, enableGeoTagging } = useAppSelector(
+    getFieldAutomationConfig
+  );
   const [salesmanLocation, setSalesmanLocation] = React.useState({
     // 17.4201543,78.3455879
     latitude: 17.4201543,
@@ -70,8 +72,8 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
   //api
   const isSalesManPermittedToCheckin = React.useMemo(
-    () => salesmanDistance <= geoFencingRadius,
-    [geoFencingRadius, salesmanDistance]
+    () => !enableGeoTagging || salesmanDistance <= geoFencingRadius,
+    [geoFencingRadius, salesmanDistance, enableGeoTagging]
   );
 
   const info: Info[] = [
