@@ -87,12 +87,18 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
             spaceName: channelName,
           })
         );
-      } else if (isSales && disableRetailingWithoutCheckIn) {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
-          screen: ZONOAPPROUTES.CHECKIN_SCREEN,
-        });
       }
+      // else if (isSales && disableRetailingWithoutCheckIn) {
+      //   //@ts-ignore
+      //   navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
+      //     screen: ZONOAPPROUTES.CHECKIN_SCREEN,
+      //   });
+      // }
+
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
     } else if (isIssueThread) {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
