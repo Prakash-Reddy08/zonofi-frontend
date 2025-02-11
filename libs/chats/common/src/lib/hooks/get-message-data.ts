@@ -113,8 +113,8 @@ export enum PaymentSubTag {
 }
 
 export interface MessageTagKeyProps {
-  tag: 'business' | 'personal' | 'urgent' | null;
-  sub_tag: OrderSubTag | PaymentSubTag | SupportSubTag | 'unknown' | 'null';
+  tag: 'business' | 'personal' | 'urgent' | null | '';
+  sub_tag: OrderSubTag | PaymentSubTag | SupportSubTag | 'unknown' | 'null' | '';
 }
 
 export const useGetMessageData = (envelope: MessageEnvelope) => {
