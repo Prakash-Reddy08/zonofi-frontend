@@ -7,13 +7,16 @@ import { AllInclusiveTable } from '@zonofi/sync-components';
 import { DateRange } from 'react-date-range';
 import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
+import { getTallySalesOrderInsert } from '@zonofi/sync-components';
 import {
   getSelectedErpType,
   getSettingsPreference,
+  getUserData,
   getWorkspace,
   getWorkspaceId,
   useAppSelector,
   useErpFileUploadMutation,
+  useGetSalesOrdersMutation,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 import { width } from '@mui/system';
@@ -54,8 +57,11 @@ export const Synchistory: React.FC = () => {
   const config = useAppSelector(getSettingsPreference);
   const [status, setStatus] = useState('');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [salesOrderApi, resSalesOrder] = useGetSalesOrdersMutation();
   const [isSyncing, setIsSyncing] = useState(false);
   const selectedErpType = useAppSelector(getSelectedErpType);
+    const userData = useAppSelector(getUserData);
+  const SellerworkspaceId = userData.workspaceId;
   const companyCode = useAppSelector(getWorkspace)?.code;
   const calendarRef = useRef<HTMLDivElement>(null);
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
@@ -127,6 +133,56 @@ export const Synchistory: React.FC = () => {
 
     return new Blob([byteArray], { type: mimeType });
   }
+
+    const SyncOrder = async (): Promise<void> => {
+      try {
+        console.log("Starting order synchronization...");
+    
+        const response: any = await salesOrderApi({
+          params: {
+            sellerWorkspaceId: SellerworkspaceId,
+            timestamp: config.salesOrderDate,
+          },
+        }).unwrap();
+    
+        console.log("Sales order data received:", response);
+    
+        if (Array.isArray(response) && response.length && selectedErpType === 'CUSTOM') {
+          const formattedData = response.flatMap((order: any) =>
+            order.lines?.map((line: any) => ({
+              OrderNumber: order.refOrderNumber || "N/A",
+              poNumber: order.poNumber || "N/A",
+              OrderDate: order.date || "N/A",
+              ProductTitle: line.name || "N/A",
+              OrderedQTY: line.quantity || "N/A",
+              OrderedAMT: order.total || "N/A",
+              SKUCount: line.sku || "N/A",
+              CustomerName: order.customerName || "N/A",
+              customerCode: order.customerCode || "N/A",
+              cfaCode: order.cfaCode || "N/A",
+              OrderedQuantity: line.quantity || "N/A",
+              TotalAmount: order.total || 0,
+            })) || []
+          );
+    
+          console.log("Formatted Data for Excel:", formattedData);
+    
+          // @ts-ignore
+          const { success, filePath } = await window.electron.saveSalesOrdersExcel(formattedData);
+    
+          if (success) {
+            console.log(`Excel file successfully saved at: ${filePath}`);
+          } else {
+            console.error("Failed to save Excel file");
+            return;
+          }
+        } else {
+          console.error("No valid orders found in the response.");
+        }
+          } catch (error) {
+        console.error("Error in SyncOrder:", error);
+      }
+    };
 
   const syncNow = () => {
     setIsSyncing(true);
@@ -325,8 +381,16 @@ export const Synchistory: React.FC = () => {
                   type="button"
                 >
                   {isSyncing ? 'Syncing...' : 'Sync Now'}
-                </button>
+                </button>                
               )}
+               <button
+                  className="sync-now-btn"
+                  onClick={SyncOrder}
+                  type="button"
+                >
+                  {isSyncing ? 'Syncing...' : 'Sync Order'}
+                </button>
+
             <div className="refresh">
               <button
                 onClick={fetchData}

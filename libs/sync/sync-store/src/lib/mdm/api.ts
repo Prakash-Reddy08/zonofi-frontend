@@ -114,7 +114,7 @@ export const erpApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `hub/mdm-integration/sales-orders`,
+          url: `mdm-integration/sales-orders`,
           method: 'GET',
           params: arg?.params,
         };
