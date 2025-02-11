@@ -55,6 +55,7 @@ export const ConversationModalGroup = forwardRef(
     const createOrderModalRef = React.useRef<BottomSheetModal>(null);
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
     const uploadActionModalRef = React.useRef<BottomSheetModal>(null);
+    const checkinModalRef = React.useRef<BottomSheetModal>(null);
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
     const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
@@ -67,11 +68,7 @@ export const ConversationModalGroup = forwardRef(
     const { channelId, sellerWorkspaceId, customerId } =
       useGetCurrentChannelData();
     const { checkLocationPermission } = useCheckLocation({
-      onSuccess: () => {
-        navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
-          screen: ZONOAPPROUTES.CHECKIN_SCREEN,
-        });
-      },
+      onSuccess: () => checkinModalRef.current?.present(),
     });
 
     const onUploadNavigate = (file: {
@@ -309,6 +306,7 @@ export const ConversationModalGroup = forwardRef(
             },
           ]}
         />
+        <CheckInModal ref={checkinModalRef} />
         <CollectPaymentModal
           ref={collectPaymentModalRef}
           onClose={() => collectPaymentModalRef.current?.close()}
