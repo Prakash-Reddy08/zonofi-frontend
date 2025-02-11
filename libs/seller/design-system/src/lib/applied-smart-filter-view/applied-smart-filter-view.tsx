@@ -144,7 +144,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
 
         return updatedItem;
       });
-      console.log(treeNewValue, 'return the treeNewValue');
+      
 
       dispatch(
         updateTreeInputItem({

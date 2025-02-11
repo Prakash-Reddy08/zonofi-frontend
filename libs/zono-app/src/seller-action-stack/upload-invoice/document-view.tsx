@@ -1,6 +1,9 @@
+import { useRef } from 'react';
 import {
+  ActivityIndicator,
   Image,
   ImageResizeMode,
+  StyleProp,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -16,17 +19,25 @@ import { getDocTypeIcon, getFileExtension } from '@zonofi/chats-native';
 export const DocumentView: React.FC<{
   item: UploadFile;
   onCrossPress?: (item: any) => void;
+  onDownloadPress?: (item: UploadFile) => void;
+  onViewPress?: (item: UploadFile) => void;
   imageWidth?: number;
   imageHeight?: number;
   needViewComponent?: boolean;
   showViewText?: boolean;
   resizeMode?: ImageResizeMode;
   needCross?: boolean;
+  needDownload?: boolean;
   notImageMediaStyle?: ViewStyle;
   needBorder?: boolean;
+  viewComponentStyle?: StyleProp<ViewStyle>;
+  isDownloading?: boolean;
+  isDownloadFileExist?: boolean;
 }> = ({
   item,
   onCrossPress,
+  onDownloadPress,
+  onViewPress,
   imageWidth,
   imageHeight,
   needViewComponent = true,
@@ -34,8 +45,14 @@ export const DocumentView: React.FC<{
   resizeMode = 'stretch',
   notImageMediaStyle,
   needCross = true,
+  needDownload = false,
   needBorder = true,
+  isDownloading,
+  isDownloadFileExist,
+  viewComponentStyle,
 }) => {
+  const cacheClear = useRef(new Date().getTime());
+
   return (
     <View
       style={[
@@ -48,7 +65,8 @@ export const DocumentView: React.FC<{
         },
       ]}
     >
-      {needCross && (
+      {/* at a time either should be true not both */}
+      {needCross !== needDownload && (
         <TouchableOpacity
           style={[
             globalStyles.posAbsolute,
@@ -56,7 +74,10 @@ export const DocumentView: React.FC<{
             globalStyles.posRight8,
             { zIndex: 99 },
           ]}
-          onPress={onCrossPress}
+          onPress={() => {
+            if (needCross) onCrossPress?.(item);
+            if (needDownload) onDownloadPress?.(item);
+          }}
         >
           <View
             style={[
@@ -66,19 +87,25 @@ export const DocumentView: React.FC<{
               { backgroundColor: colors['lightTheme'].babyBlue },
             ]}
           >
-            <Icon
-              type={'antdesign'}
-              name={'close'}
-              size={15}
-              color={colors['lightTheme'].black}
-            />
+            {isDownloading && needDownload ? (
+              <ActivityIndicator size={15} color={colors['lightTheme'].black} />
+            ) : (
+              <Icon
+                type={'antdesign'}
+                name={
+                  needCross ? 'close' : isDownloadFileExist ? 'eye' : 'download'
+                }
+                size={15}
+                color={colors['lightTheme'].black}
+              />
+            )}
           </View>
         </TouchableOpacity>
       )}
 
       {item?.type?.includes('image') && (
         <Image
-          source={{ uri: item?.path }}
+          source={{ uri: `${item?.path}?timestamp=${cacheClear.current}` }}
           style={[
             globalStyles.borderRdTop12,
             !needViewComponent && globalStyles.borderRdBottom12,
@@ -105,6 +132,8 @@ export const DocumentView: React.FC<{
       )}
       {needViewComponent && (
         <TouchableOpacity
+          activeOpacity={0.8}
+          disabled={!showViewText}
           style={[
             globalStyles.flex1,
             globalStyles.p8,
@@ -112,7 +141,11 @@ export const DocumentView: React.FC<{
             {
               backgroundColor: colors['lightTheme'].textSecondaryGRey,
             },
+            viewComponentStyle,
           ]}
+          onPress={() => {
+            onViewPress?.(item);
+          }}
         >
           <Text
             style={[

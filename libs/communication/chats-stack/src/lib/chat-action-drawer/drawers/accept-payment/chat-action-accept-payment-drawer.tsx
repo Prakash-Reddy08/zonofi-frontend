@@ -34,12 +34,13 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
     onPaymentAction,
     savePaymentDetails,
     isUploadDisabled,
+    fieldPaymentModeMapping
   } = useAcceptPayment();
 
   return (
     <Drawer
       open={actionDrawer?.open}
-      onClose={(e, reason) => {}}
+      onClose={onClosePaymenteDrawer}
       anchor="right"
       PaperProps={{
         sx: {
@@ -95,6 +96,8 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
           isFileLoading={isPaymentIsGettingParsing}
           isPaymentIsGettingParsing={isPaymentIsGettingParsing}
           actionDrawer={actionDrawer}
+          //@ts-ignore
+          fieldPaymentModeMapping={fieldPaymentModeMapping}
         />
         <div className="action-footer">
           <div className="action-bar">
@@ -111,7 +114,8 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                   }}
                   onClick={() => {
                     if (!isUploadDisabled ) {
-                      savePaymentDetails();
+                      savePaymentDetails({ isEdit: false});
+                      onClosePaymenteDrawer();
                     }
                   }}
                   className="action-button comms-font-size-regular"
@@ -139,6 +143,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                   }}
                   onClick={() => {
                     setIsPaymentEdit(false);
+                    onClosePaymenteDrawer();
                   }}
                 >
                   <span>Cancel Edit</span>
@@ -151,7 +156,8 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                     width: '50%',
                   }}
                   onClick={() => {
-                    savePaymentDetails();
+                    savePaymentDetails({ isEdit: true });
+                    onClosePaymenteDrawer();
                   }}
                   className="action-button comms-font-size-regular"
                 >
@@ -197,7 +203,8 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                       ...theme.fontConfig.semiBold,
                     }}
                     onClick={() => {
-                      onPaymentAction('reject', 'Reject Payment');
+                      savePaymentDetails({ isEdit: true });
+                      // onPaymentAction('confirm', 'Confirm Payment');
                     }}
                     className="action-button comms-font-size-regular"
                   >

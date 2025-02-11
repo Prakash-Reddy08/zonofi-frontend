@@ -23,33 +23,24 @@ import {
   EmptyCard,
   CheckInModal,
   InviteUserType,
-  CheckinModalType,
-  MissedCheckinButton,
   Text,
-  useCheckLocation,
   QuickLinksStackNavProps,
 } from '@zonofi/zono-app';
 import {
   EntityType,
   dispatch,
   getCampaigns,
-  getDefaultCategory,
   getCheckinCustomer,
   getSelectedPrincipalAccount,
   store,
-  updateCategoriesChipList,
   updateIsDistributorFlow,
-  updateSelectedChipCategory,
   updateSellerCustomerDetails,
-  updateSubCategoriesChipList,
   updatefromSellerAction,
   useAppSelector,
   useGetLoggedInUserType,
   useLazySearchCustomerQuery,
-  getTodayVisitCustomerIds,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useFocusEffect } from '@react-navigation/native';
 import { getConfigValue } from '@zonofi/common';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
@@ -64,21 +55,9 @@ export const PrincipalHomeScreen: React.FC<
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePressCheckinModal = React.useCallback(() => {
-    checkinBottomSheetModalRef.current?.present();
-  }, []);
-  const { checkLocationPermission } = useCheckLocation({
-    onSuccess: handlePressCheckinModal,
-  });
 
   const checkinCustomer = useAppSelector(getCheckinCustomer);
-  const visitedCustomersListObj = useAppSelector(getTodayVisitCustomerIds);
-  const foundCurrentCustomerInVisitedList =
-    visitedCustomersListObj[checkinCustomer?.id || ''];
-
   const allCampaigns = getCampaigns(store.getState());
-
-  const defaultAllCategory = useAppSelector(getDefaultCategory);
 
   const filteredCampaigns = React.useMemo(
     () =>
@@ -89,12 +68,6 @@ export const PrincipalHomeScreen: React.FC<
       ),
     [allCampaigns, selectedPrincipalAccount]
   );
-
-  useFocusEffect(() => {
-    dispatch(updateCategoriesChipList([]));
-    dispatch(updateSubCategoriesChipList([]));
-    dispatch(updateSelectedChipCategory({ ...defaultAllCategory }));
-  });
 
   React.useEffect(() => {
     if (!isDistributor) {
@@ -244,11 +217,7 @@ export const PrincipalHomeScreen: React.FC<
       />
       <ScrollView>
         <View style={[{ backgroundColor: colors['lightTheme'].blueGray }]}>
-          {isSales && !foundCurrentCustomerInVisitedList && (
-            <MissedCheckinButton onPress={checkLocationPermission} />
-          )}
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />
-
           <View style={[globalStyles.mT8]}>
             <LedgerInfoScroll />
           </View>
@@ -386,10 +355,7 @@ export const PrincipalHomeScreen: React.FC<
             entityTypes={[EntityType.Order, EntityType.Claim]}
             navigation={navigation}
           />
-          <CheckInModal
-            type={CheckinModalType.HOME_SCREEN}
-            ref={checkinBottomSheetModalRef}
-          />
+          <CheckInModal ref={checkinBottomSheetModalRef} />
         </View>
       </ScrollView>
     </View>

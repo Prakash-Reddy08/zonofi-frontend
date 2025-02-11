@@ -498,6 +498,9 @@ export enum TrackEventType {
   VIEW_NOTIFICATIONS = 'view_notifications',
   WAPP_INVITE_CLICKED = 'wa_invite_clicked',
   WAPP_INVITE_SHARED = 'wa_invite_shared',
+  SEND_DISPATCH_NOTES = 'send_disptach_note',
+  SEND_ORDER_RECEIPT = 'send_order_receipt',
+  SEND_PAYMENT_RECEIPT = 'send_payment-receipt',
 }
 
 export interface TrackEventRequest {

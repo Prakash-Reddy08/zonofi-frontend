@@ -20,11 +20,13 @@ import {
   updateSearchKey,
   updateSearchActive,
   WhatsappTemplateData,
+  actionToastContent,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
 import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
-import { SearchSelectCustomersDrawer } from './views/search-select-customers-drawer'; 
 
 interface CreateCampaignDrawerProps {
   open: boolean;
@@ -45,7 +47,9 @@ export interface CampaignDataProps {
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
   assignedParsedCustomerIds?: string[];
+  selectedCampaignId?: string;
   customersIds?: string[];
+  draftCustomerIds?: string[];
   uri?: string;
   imageUri?: string;
   fileError?: boolean;
@@ -63,6 +67,7 @@ export interface CampaignDataProps {
   endDate?: any;
   startTime?: any;
   endTime?: any;
+  totalCustomers?: number;
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];
@@ -113,11 +118,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setSelectedTemplate,
     openCustomerUploadDrawer,
     setOpenCustomerUploadDrawer,
-    openCustomersDrawer, 
+    openCustomersDrawer,
     setOpenCustomersDrawer,
     setParsedCustomerData,
     parsedCustomerData,
-    setSelectedCampainId
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -175,6 +179,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 openUploadModal={openUploadModal}
                 openFileSelector={openFileSelector}
                 uploadedFileDetails={uploadedFileDetails}
+                openCustomerUploadDrawer={openCustomerUploadDrawer}
                 cancelUpload={cancelUpload}
                 fileSize={fileSize}
                 error={error}
@@ -182,7 +187,24 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                 setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
                 setOpenCustomersDrawer={setOpenCustomersDrawer}
                 openCustomersDrawer={openCustomersDrawer}
-                parsedCustomerData={parsedCustomerData}
+                addCustomerSuccess={() => {
+                  setRecentAddedCustomerIds &&
+                    setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
+                  setRecentAddedProductIds && setRecentAddedProductIds([]);
+                  setIsDetailsUpdated && setIsDetailsUpdated(false);
+                  const actionToastContentData = actionToastContent({
+                    actionPerformed: 'updated',
+                    entity: 'customers',
+                  });
+                  dispatch(
+                    updateActionToastData({
+                      visibility: true,
+                      title: actionToastContentData.title,
+                      description: actionToastContentData.description,
+                      type: MultiToastType.SUCCESS,
+                    })
+                  );
+                }}
               />
               <CampaignFooter
                 campaignData={campaignData}
@@ -195,13 +217,16 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                   dispatch(updateSearchActive(false));
                   setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
                 }}
+                onCloseDrawer={onCloseActionDrawer}
                 onClickPublish={async (publishedNow: boolean) => {
                   await onClickPublish(publishedNow);
-                  onCloseActionDrawer();
-                  setActionType &&
-                    setActionType(CampaignActionType?.TEMPLATE_VIEW);
-                  dispatch(updateSearchActive(false));
-                  dispatch(updateSearchKey(''));
+                  if (currentStep === 'Preview') {
+                    onCloseActionDrawer();
+                    setActionType &&
+                      setActionType(CampaignActionType?.TEMPLATE_VIEW);
+                    dispatch(updateSearchActive(false));
+                    dispatch(updateSearchKey(''));
+                  }
                 }}
                 onChange={onChange}
               />
@@ -344,8 +369,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         }}
         campaignData={campaignData}
         setActionType={setActionType}
-        setParsedCustomerData={setParsedCustomerData}
-        setSelectedCampainId={setSelectedCampainId}
+        parsedCustomerData={parsedCustomerData}
       />
     </>
   );

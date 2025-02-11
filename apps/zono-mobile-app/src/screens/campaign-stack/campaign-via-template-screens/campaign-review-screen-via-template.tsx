@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   Text,
@@ -21,6 +21,9 @@ import {
   useNewCreateCampaignApi,
   TemplateComponentTypeEnum,
   updateTemplateWithHighlightedKeys,
+  useScheduleDateTime,
+  DateTimeModal,
+  CampaignEditScheduleCard,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -30,22 +33,29 @@ import {
   ErrorVariants,
   getSelectedIds,
   useAppSelector,
+  getScreenRoute,
   getTemplateData,
   getCampaignName,
   getCampaignType,
   getCurrentChannel,
+  updateTemplateData,
   getBodyPartKeysData,
   getBuyerSelectedIds,
   WhatsappTemplateData,
   getTemplateCampaignType,
-  getScreenRoute,
+  updateTemplateCampaignData,
+  removeSelectedIds,
+  updatedBuyerSelectedIds,
+  CreateCampaignResponse,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, lowerCase, upperCase } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const CampaignReviewScreenViaTemplate: React.FC<
   CampaignStackNavProps<'CampaignReviewScreenViaTemplate'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
+  const { campaignId = '', isEdit = false } = route?.params ?? {};
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName, customerId } = channel || {};
   const subHeaderText = useGetHeaderText().subHeaderText;
@@ -62,15 +72,34 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   const screenRoute = useAppSelector(getScreenRoute);
   const publishLaterModalRef = useRef<BottomSheetModal>(null);
   const { createCampaignViaTemplate } = useNewCreateCampaignApi();
+  const {
+    schedule,
+    modalState,
+    toggleDateModal,
+    toggleTimeModal,
+    onConfirmDate,
+    onConfirmTime,
+    errorMessage,
+  } = useScheduleDateTime();
 
   const [loader, setLoader] = useState({
     scheduleLoader: false,
     publishLoader: false,
   });
+  const [isEnabled, setIsEnabled] = useState(false);
 
   const onGoBack = () => {
     navigation.goBack();
   };
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    };
+  }, []);
 
   const bodyPart =
     template &&
@@ -108,6 +137,14 @@ export const CampaignReviewScreenViaTemplate: React.FC<
 
   const onPublishLater = () => publishLaterModalRef.current?.present();
 
+  const clearAllCampaignStates = () => {
+    dispatch(updateTemplateCampaignData({}));
+    dispatch(removeSelectedIds());
+    dispatch(updateTemplateData(null));
+    dispatch(updatedBuyerSelectedIds(null));
+    return;
+  };
+
   const createCampaignPayload = (sendNow: boolean) => {
     const shouldUpdateTemplate = highlightedKeysData.some(
       (item) => !isEmpty(item.label.trim()) && !isEmpty(item.value.trim())
@@ -125,7 +162,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         : allSelectedCustomerIds.filter((id) => id !== undefined).map(String);
 
     return {
-      mediafile,
+      mediafile: mediafile?.path?.startsWith('http') ? null : mediafile,
       campaignName,
       campaignType: upperCase(campaignType),
       productIds: selectedProductIds,
@@ -135,27 +172,39 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         templateCampaignType === TemplateTypeEnum.CAROUSAL ? 'GALLERY' : 'LIST',
       template: updatedTemplate as WhatsappTemplateData,
       ctwaInfo: { adId, postId },
+      campaignId,
     };
   };
 
-  const onSuccess = () => {
+  const onSuccess = (response: CreateCampaignResponse) => {
     publishLaterModalRef.current?.close();
     setLoader((prev) => ({
       ...prev,
       scheduleLoader: false,
       publishLoader: false,
     }));
-    if (screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN) {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-      });
-    } else {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-        screen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
-      });
-    }
+    dispatch(
+      showToast({
+        type: ErrorVariants.SUCCESS,
+        message: response?.message?.toString(),
+        canDisplay: true,
+        responseStatus: 'Success',
+      })
+    );
+    timeoutRef.current = setTimeout(() => {
+      clearAllCampaignStates();
+      if (screenRoute === ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN) {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+          screen: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
+        });
+      }
+    }, 200);
   };
 
   const onError = () => {
@@ -200,7 +249,7 @@ export const CampaignReviewScreenViaTemplate: React.FC<
 
     createCampaignViaTemplate(
       payload,
-      (response) => onSuccess(),
+      (response) => onSuccess(response),
       (error) => onError()
     );
   };
@@ -213,9 +262,20 @@ export const CampaignReviewScreenViaTemplate: React.FC<
     const payload = createCampaignPayload(true);
     createCampaignViaTemplate(
       payload,
-      (response) => onSuccess(),
+      (response) => onSuccess(response),
       (error) => onError()
     );
+  };
+
+  const onCancel = () => {
+    clearAllCampaignStates();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
+      params: {
+        id: campaignId,
+      },
+    });
   };
 
   return (
@@ -338,22 +398,30 @@ export const CampaignReviewScreenViaTemplate: React.FC<
               </View>
             )
         )}
+
+        {isEdit && (
+          <CampaignEditScheduleCard
+            onScheduleToggle={() => setIsEnabled((prev) => !prev)}
+            isEnabled={isEnabled}
+            schedule={schedule}
+            toggleDateModal={toggleDateModal}
+            toggleTimeModal={toggleTimeModal}
+            errorMessage={errorMessage}
+          />
+        )}
       </ScrollView>
 
-      <View
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posBottom12,
-          globalStyles.posLeft12,
-          globalStyles.posRight12,
-        ]}
-      >
+      <View style={[globalStyles.pH16, globalStyles.posBottom10]}>
         <DualButtonRow
-          leftButtonText={Strings.PUBLISH_LATER}
-          leftOnPress={onPublishLater}
+          leftButtonText={isEdit ? Strings.CANCEL : Strings.PUBLISH_LATER}
+          leftOnPress={isEdit ? onCancel : onPublishLater}
           leftButtonLoader={loader.scheduleLoader}
-          rightButtonText={Strings.PUBLISH_NOW}
-          rightOnPress={onPublishNow}
+          rightButtonText={
+            isEnabled ? Strings.PUBLISH_LATER : Strings.PUBLISH_NOW
+          }
+          rightOnPress={
+            isEnabled ? () => onSchedulePress(schedule) : onPublishNow
+          }
           rightButtonLoader={loader.publishLoader}
         />
       </View>
@@ -363,6 +431,15 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         onClose={() => publishLaterModalRef.current?.close()}
         onSchedulePress={onSchedulePress}
         showLoader={loader.scheduleLoader}
+      />
+
+      <DateTimeModal
+        modalState={modalState}
+        schedule={schedule}
+        toggleDateModal={toggleDateModal}
+        toggleTimeModal={toggleTimeModal}
+        onConfirmDate={onConfirmDate}
+        onConfirmTime={onConfirmTime}
       />
     </View>
   );

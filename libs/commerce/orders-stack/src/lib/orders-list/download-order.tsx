@@ -23,9 +23,14 @@ export const downloadOrder = async ({
 
   // Determine file type and related settings based on `downloadtype`
   const isCsv = downloadtype === 'CSV';
-  const contentType = isCsv ? 'text/csv' : 'application/pdf';
-  const fileExtension = isCsv ? '.csv' : '.pdf';
-  console.log(isCsv,"return the isCSV")
+  const isXlsx = downloadtype === 'XLSX';
+  const contentType = isCsv
+    ? 'text/csv'
+    : isXlsx
+    ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    : 'application/pdf';
+  const fileExtension = isCsv ? '.csv' : isXlsx ? '.xlsx' : '.pdf';
+
   
 
   // Fetch the file

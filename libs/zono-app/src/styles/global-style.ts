@@ -646,6 +646,9 @@ export const globalStyles = StyleSheet.create({
   pV22: {
     paddingVertical: 22,
   },
+  pH0: {
+    paddingHorizontal: 0,
+  },
   pH2: {
     paddingHorizontal: 2,
   },
@@ -853,6 +856,9 @@ export const globalStyles = StyleSheet.create({
   pB120: {
     paddingBottom: 120,
   },
+  pT0: {
+    paddingTop: 0,
+  },
   pT12: {
     paddingTop: 12,
   },
@@ -904,6 +910,9 @@ export const globalStyles = StyleSheet.create({
   },
   gap8: {
     gap: 8,
+  },
+  gap9: {
+    gap: 9,
   },
   gap10: {
     gap: 10,
@@ -1292,6 +1301,9 @@ export const globalStyles = StyleSheet.create({
   /* --- Position --- */
   posAbsolute: {
     position: 'absolute',
+  },
+  posRelative: {
+    position: 'relative',
   },
   posTopMinus2: {
     top: -2,
@@ -1683,6 +1695,7 @@ export const globalStyles = StyleSheet.create({
     width: ACTUAL_WIDTH * 0.28,
   },
   hitSlopStyle: { left: 10, right: 10, top: 10, bottom: 10 },
+  campaignTemplateHitslop: { left: 15, right: 15, top: 5, bottom: 5 },
   campaignImage: { width: 80, height: 78, borderRadius: 6 },
   bSheetHandleStyle: {
     marginBottom: 12,

@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ProductVariants, ModifiedProducts, CategoryChildren } from './model';
+import { ProductVariants, ModifiedProducts } from './model';
 import { Division, divisionApi, DivisionResponse } from '../division';
 
 export const PRODUCTS_FEATURE_KEY = 'productsData';
@@ -12,10 +12,7 @@ export interface ProductsState {
   createProduct: boolean;
   modifiedProductsList: ModifiedProducts[];
   divisionsList: Division[];
-  categoriesList: CategoryChildren[];
-  selectedCategory: CategoryChildren | null;
-  subCategoriesList: CategoryChildren[];
-  defaultCategory: CategoryChildren | null;
+  showStockTootTip: boolean;
 }
 
 export const initialProductsState: ProductsState = {
@@ -25,20 +22,7 @@ export const initialProductsState: ProductsState = {
   createProduct: false,
   modifiedProductsList: [],
   divisionsList: [],
-  categoriesList: [],
-  subCategoriesList: [],
-  selectedCategory: {
-    id: '',
-    name: 'All',
-    categoryCode: '',
-    children: [],
-  },
-  defaultCategory: {
-    id: '',
-    name: 'All',
-    categoryCode: '',
-    children: [],
-  },
+  showStockTootTip: true,
 };
 
 export const productsSlice = createSlice({
@@ -58,20 +42,11 @@ export const productsSlice = createSlice({
     ) {
       state.modifiedProductsList = action.payload;
     },
-    updateCategoriesChipList(state, action: PayloadAction<CategoryChildren[]>) {
-      state.categoriesList = action.payload;
-    },
-    updateSelectedChipCategory(state, action: PayloadAction<CategoryChildren>) {
-      state.selectedCategory = action.payload;
-    },
-    updateSubCategoriesChipList(
-      state,
-      action: PayloadAction<CategoryChildren[]>
-    ) {
-      state.subCategoriesList = action.payload;
-    },
     addDivisions(state, action: PayloadAction<DivisionResponse>) {
       state.divisionsList = action.payload.divisions;
+    },
+    updateShowStockToolTip(state, action: PayloadAction<boolean>) {
+      state.showStockTootTip = action.payload;
     },
   },
   extraReducers(builder) {
@@ -89,10 +64,8 @@ export const productsReducer = productsSlice.reducer;
 export const {
   addProducts,
   updateCreateProduct,
-  updateCategoriesChipList,
-  updateSelectedChipCategory,
   updateModifiedProductsList,
-  updateSubCategoriesChipList,
+  updateShowStockToolTip,
 } = productsSlice.actions;
 
 export const getProductsSliceState = (rootState: RootState): ProductsState =>
@@ -101,26 +74,6 @@ export const getProductsSliceState = (rootState: RootState): ProductsState =>
 export const getProductsData = createSelector(
   getProductsSliceState,
   (state) => state.product
-);
-
-export const getCategoriesList = createSelector(
-  getProductsSliceState,
-  (state) => state.categoriesList
-);
-
-export const getSelectedChipCategory = createSelector(
-  getProductsSliceState,
-  (state) => state.selectedCategory
-);
-
-export const getSubCategoryChipList = createSelector(
-  getProductsSliceState,
-  (state) => state.subCategoriesList
-);
-
-export const getDefaultCategory = createSelector(
-  getProductsSliceState,
-  (state) => state.defaultCategory
 );
 
 export const getCreateProduct = createSelector(
@@ -136,4 +89,9 @@ export const getModifiedProductsList = createSelector(
 export const getDivisionsList = createSelector(
   getProductsSliceState,
   (state) => state.divisionsList
+);
+
+export const getShowStockToolTip = createSelector(
+  getProductsSliceState,
+  (state) => state.showStockTootTip
 );

@@ -90,7 +90,10 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                   <Text
                     style={[
                       globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].primaryTextBlack },
+                      {
+                        color: colors['lightTheme'].primaryTextBlack,
+                        maxWidth: ACTUAL_WIDTH * 0.65,
+                      },
                     ]}
                   >
                     {name}

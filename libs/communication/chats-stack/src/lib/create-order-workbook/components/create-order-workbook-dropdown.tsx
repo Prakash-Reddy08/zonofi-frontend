@@ -1,15 +1,18 @@
 import { getFormattedAmount } from '@zonofi/common';
 import { highlight } from '@zonofi/shared';
-import React, { RefObject, useEffect, useState } from 'react';
+import React, { useMemo } from 'react';
 import { TailSpin } from 'react-loader-spinner';
 import Parser from 'html-react-parser';
-import { Product } from '@zonofi/seller-rtk-store';
+import { Product, SchemeTypes } from '@zonofi/seller-rtk-store';
 import { RowItem } from '../model';
 import './create-order-workbook-dropdown.scss';
+import { SVGS } from '@zonofi/seller-components';
+import { isUndefined } from 'lodash';
 
 interface CreateOrderWorkbookDropdownProps {
-  dropdownRef: RefObject<HTMLDivElement>;
+  dropdownRef: React.RefObject<HTMLDivElement>;
   onSelectProduct: (item: Product) => any;
+  onReplaceProduct: (item: Product) => any;
   isLoading: boolean;
   searchKey: string;
   total: number;
@@ -19,6 +22,8 @@ interface CreateOrderWorkbookDropdownProps {
   dataRows: RowItem[];
   activeProductItem: number;
   dropdownListItemsRef: any;
+  activeRow: number;
+  className?: string;
 }
 
 export const CreateOrderWorkbookDropdown: React.FC<
@@ -26,6 +31,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
 > = ({
   dropdownRef,
   onSelectProduct,
+  onReplaceProduct,
   isLoading,
   addingToCart,
   searchKey,
@@ -35,27 +41,41 @@ export const CreateOrderWorkbookDropdown: React.FC<
   dataRows,
   activeProductItem,
   dropdownListItemsRef,
+  activeRow,
+  className,
 }) => {
   const isProductAlreadyAdded = (productVariantId: number) => {
     return dataRows?.find((i) => i?.productVariantId === productVariantId);
   };
 
-  console.log('activeProductItem: ', activeProductItem);
+  const isReplaceProduct = useMemo(() => {
+    return (
+      !isUndefined(dataRows?.[activeRow]?.productVariantId) ||
+      !isUndefined(dataRows?.[activeRow]?.poFileLineId)
+    );
+  }, [dataRows, activeRow]);
 
   return (
-    <div className="create-order-workbook-table-dropdown" ref={dropdownRef}>
+    <div
+      className={`create-order-workbook-table-dropdown ${className}`}
+      ref={dropdownRef}
+    >
       {isLoading ? (
         <div className="create-order-workbook-table-dropdown-loading">
           <TailSpin height={30} width={30} />
         </div>
       ) : (
         <div className="create-order-workbook-table-dropdown-result">
-          <div className="create-order-workbook-table-dropdown-result-header">
-            <span>{total} products found</span>
-            <div>
-              <span>Enter to select</span>
+          {searchKey?.length > 0 && (
+            <div className="create-order-workbook-table-dropdown-result-header">
+              <span>
+                {total} products found for "{searchKey}"
+              </span>
+              <div className="select-enter-text primary-font-regular">
+                <img src={SVGS.EnterIcon} /> Enter to select
+              </div>
             </div>
-          </div>
+          )}
           <div className="create-order-workbook-table-dropdown-result-list">
             {productsList?.length === 0 && (
               <div className="create-order-workbook-table-dropdown-no-result">
@@ -72,7 +92,16 @@ export const CreateOrderWorkbookDropdown: React.FC<
                 isProductAlreadyAdded(
                   item?.productVariants?.[0]?.productVariantId
                 );
-
+              const productVariant = item?.productVariants?.[0];
+              const onClick = () => {
+                if (!isAddingToCart && !isAddedAlready) {
+                  if (isReplaceProduct) {
+                    onReplaceProduct(item);
+                  } else {
+                    onSelectProduct(item);
+                  }
+                }
+              };
               return (
                 <div
                   className={`create-order-workbook-table-dropdown-result-list-item ${
@@ -80,11 +109,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
                       ? 'create-order-workbook-table-dropdown-result-list-active'
                       : ''
                   }`}
-                  onClick={() =>
-                    isAddingToCart || isAddedAlready
-                      ? {}
-                      : onSelectProduct(item)
-                  }
+                  onClick={onClick}
                   aria-disabled={isAddingToCart}
                   ref={(ref) => (dropdownListItemsRef.current[index] = ref)}
                 >
@@ -94,7 +119,35 @@ export const CreateOrderWorkbookDropdown: React.FC<
                         highlight(item?.productVariants?.[0]?.name, searchKey)
                       )}
                     </span>
-                    <span>{/* Buy 30 Get 1 */}</span>
+                    <div className="product-promotion primary-font-regular">
+                      {productVariant?.promotions &&
+                        productVariant?.promotions?.length !== 0 &&
+                        productVariant.promotions.map((item) => (
+                          <div
+                            className={`product-promotion-item ${
+                              SchemeTypes.BUYXGETY === item?.promotionType
+                                ? 'buy-x-get-y'
+                                : 'buy-x-get-discount'
+                            }`}
+                          >
+                            <img
+                              src={
+                                SchemeTypes.BUYXGETY === item?.promotionType
+                                  ? SVGS.FreeOfferSVG
+                                  : SVGS.DiscountOfferSVG
+                              }
+                              width="20"
+                              height="20"
+                              alt="discount"
+                            />
+                            <span className="product-promotion-item-text primary-font-regular">
+                              {item?.promotionType === SchemeTypes.BUYXGETY
+                                ? `Buy ${item?.minQtyASC}, get ${item?.freeQtyASC} free`
+                                : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`}
+                            </span>
+                          </div>
+                        ))}
+                    </div>
                   </div>
                   <span className="create-order-workbook-table-dropdown-result-list-item-right">
                     {isAddingToCart && <TailSpin height={20} width={20} />}

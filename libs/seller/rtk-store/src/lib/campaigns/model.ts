@@ -1,11 +1,12 @@
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
 import { Product, Promotion } from '../products';
 import { WhatsappTemplateData } from '../channel';
+import { CustomerSegment } from '../customers';
 
 export enum PublishStatus {
   PUBLISHED = 'Published',
   NOT_PUBLISHED = 'Not Published',
-  EXPIRED = 'Expired'
+  EXPIRED = 'Expired',
 }
 export enum CampaignActionType {
   'TEMPLATE_VIEW' = 'Template View',
@@ -15,13 +16,13 @@ export enum CampaignActionType {
   'PRODUCT_EDIT' = 'Product Edit',
   'PREVIEW' = 'Preview',
   'UPLOAD_CUSTOMER' = 'Upload Customer',
-  'SEARCH_AND_ADD' = 'Search And Add'
+  'SEARCH_AND_ADD' = 'Search And Add',
 }
 
 export enum SelectedTemplate {
   'ALL' = 'All',
   'ONE_FRAME' = 'One Frame',
-  'CAROUSEL' = 'Carousel'
+  'CAROUSEL' = 'Carousel',
 }
 
 export enum CampaignMessageStatus {
@@ -81,7 +82,7 @@ export enum CampaignMessageEnum {
   ENGAGED = 'ENGAGED',
   ORDERED = 'ORDERED',
   engaged = 'engaged',
-  ordered = 'ordered'
+  ordered = 'ordered',
 }
 
 export interface CreateCampaignRequest {
@@ -105,7 +106,7 @@ export interface CampaignItem {
   createdDate: string;
   updatedDate: string;
   startDate: string;
-  endDate: string; 
+  endDate: string;
   code: string;
   name: string;
   customers?: customer[];
@@ -125,12 +126,12 @@ export interface CampaignItem {
 
 export enum CampaignMessage {
   CUSTOMER_CONTACT_NAME = 'customer_contact_name',
-  CUSTOMER_FIRM_NAME  = 'customer_firm_name',
+  CUSTOMER_FIRM_NAME = 'customer_firm_name',
   SELLER_FIRM_NAME = 'seller_firm_name',
   SELLER_WABA_NUMBER = 'seller_waba_number',
   SELLER_WABA_NUMBER_WA_ME_LINK = 'seller_waba_number_wa_me_link',
   CAMPAIGN_NAME = 'campaign_name',
-  CUSTOM_MESSAGE = 'custom_message'
+  CUSTOM_MESSAGE = 'custom_message',
 }
 
 interface customer {
@@ -148,7 +149,7 @@ export interface CreateCampaignResponse {
   message: Message | string;
   id: string;
   data: CampaignItem;
-  isScheduled?: boolean
+  isScheduled?: boolean;
 }
 
 export interface CampaignListRequest {
@@ -362,11 +363,6 @@ export interface CampaignDetailsRequest {
   sellerWorkspaceId: string;
   includeProducts?: boolean;
 }
-interface customerChannels {
-  channelName: string;
-  channelId: string;
-  customerId: string;
-}
 
 export interface CampaignCustomer {
   firmName: string;
@@ -376,9 +372,8 @@ export interface CampaignCustomer {
   firstName: string;
   customerCode: string;
   totalReturn: number;
-  metric: MetricData;
-  customerChannels: customerChannels[];
-
+  metric?: MetricData;
+  customerChannels: CustomerSegment[];
 }
 export interface CampaignCustomersData {
   customers: CampaignCustomer[];
@@ -459,6 +454,7 @@ export interface CampaignProductsRequest {
   categoryCodes?: string[];
   pageNo?: number;
   pageSize?: number;
+  customerId?: string;
 }
 
 export interface RemoveProductFromCampaigntResponse {
@@ -652,7 +648,6 @@ export interface PublishCampaignRequest {
   };
 }
 
-
 export interface CampaignTemplate {
   campaignName: string;
   campaignDescription: string;
@@ -675,19 +670,19 @@ export interface CampaignTemplate {
 }
 
 const njn = {
-  "success": true,
-  "campaign": {
-      "id": "211507cf-a429-4154-9275-184a9865a10b",
-      "name": "ferwgreg",
-      "isNew": true
+  success: true,
+  campaign: {
+    id: '211507cf-a429-4154-9275-184a9865a10b',
+    name: 'ferwgreg',
+    isNew: true,
   },
-  "stats": {
-      "totalRecords": 8,
-      "processedRecords": 8,
-      "matchedCustomers": 0,
-      "addedToCampaign": 0
-  }
-}
+  stats: {
+    totalRecords: 8,
+    processedRecords: 8,
+    matchedCustomers: 0,
+    addedToCampaign: 0,
+  },
+};
 
 export interface CampaignCustomerUploadResponse {
   totalRecords: number;
@@ -699,21 +694,34 @@ export interface CampaignCustomerUploadResponse {
   }[];
   success: boolean;
   campaign: {
-      id: string;
-      name: string;
-      isNew: boolean;
+    id: string;
+    name: string;
+    isNew: boolean;
   };
   stats: {
-      totalRecords: number;
-      processedRecords: number;
-      matchedCustomers: number;
-      addedToCampaign: number;
+    totalRecords: number;
+    processedRecords: number;
+    matchedCustomers: number;
+    addedToCampaign: number;
   };
-  
-
 }
 export interface CampaignCustomerUploadRequest {
   workspaceId: string;
   sellerWorkspaceId: string;
   body: any;
+}
+
+export interface CampaignCustomerReportDownloadRequest {
+  sellerWorkspaceId: string;
+  startDate?: string;
+  endDate?: string;
+  searchKey?: string;
+  pageNo: number;
+  pageSize: number;
+  campaignId?: string;
+  filters: {
+      campaignStatus?: string[];
+      segments?: string[];
+      routes?: string[];
+  };
 }

@@ -18,6 +18,7 @@ interface CampaignFooterProps {
   actionType: CampaignActionType;
   fileData: fileData;
   error: string;
+  onCloseDrawer: () => void
 }
 
 export const CampaignFooter: React.FC<CampaignFooterProps> = ({
@@ -29,6 +30,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
   actionType,
   fileData,
   error,
+  onCloseDrawer
 }) => {
   const {
     openAddProductDrawer,
@@ -88,7 +90,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           //   style={{ cursor: 'pointer' }}
           // />
           <GetString
-            text={`${campaignData?.customersIds?.length} Customers Selected`}
+            text={`${campaignData?.totalCustomers} Customers Selected`}
             fontStyle="semibold"
           />
         );
@@ -121,23 +123,22 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                 currentStep === 'Details'
                   ? 'Select Products'
                   : currentStep === 'Products'
-                  ? 'Proceed to Customers'
-                  : currentStep === 'Customers'
-                  ? 'Go to Preview'
-                  : currentStep === 'Preview'
-                  ? _.isEmpty(campaignData.startDate)
-                    ? 'Publish Now'
-                    : 'Save & Schedule'
-                  : 'Publish Now',
+                    ? 'Proceed to Customers'
+                    : currentStep === 'Customers'
+                      ? 'Go to Preview'
+                      : currentStep === 'Preview'
+                        ? _.isEmpty(campaignData.startDate)
+                          ? 'Publish Now'
+                          : 'Save & Schedule'
+                        : 'Publish Now',
               onClick: () => {
-                if (currentStep === 'Preview') {
-                  if (_.isEmpty(campaignData.startDate)) {
-                    onChange('publishNow', true);
-                    onClickPublish(true);
-                  } else {
-                    onChange('publishNow', false);
-                    onClickPublish(false);
-                  }
+                if (currentStep === 'Details' || currentStep === 'Products') {
+                  onClickPublish(false);
+                  onClick();
+                } else if (currentStep === 'Preview') {
+                  onClickPublish(
+                    _.isEmpty(campaignData.startDate) ? true : false
+                  );
                 } else {
                   onClick();
                 }
@@ -151,18 +152,34 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
             secondary={undefined}
           />
         ) : (
-          <DualButton
-            primary={{
-              text: `${'Save'}`,
-              onClick: () => {
-                onChange('publishNow', false);
-                onClickPublish(false);
-              },
-              disabled: isSaveDisabled,
-              backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-              borderRadius: '4px',
-            }}
-          />
+          actionType === CampaignActionType.CUSTOMER_EDIT ? (
+            <DualButton
+              primary={{
+                text: 'Done',
+                onClick: () => {
+                  onCloseDrawer()
+                },
+                disabled: isSaveDisabled,
+                backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                borderRadius: '4px',
+              }}
+            />
+          ) : (
+            <DualButton
+              primary={{
+                text: `${'Save'}`,
+                onClick: () => {
+                  onChange('publishNow', false);
+                  onClickPublish(false);
+                  onCloseDrawer()
+                },
+                disabled: isSaveDisabled,
+                backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                borderRadius: '4px',
+              }}
+            />
+          )
+
         )}
       </div>
       <CustomerAddDrawer

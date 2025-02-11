@@ -9,6 +9,7 @@ export const Companies: React.FC = () => {
     isOnline,
     SyncData,
     Syncing,
+    SyncOrder,
     fetchCompaniesData,
     Refreshing,
     companiesList,
@@ -31,7 +32,7 @@ export const Companies: React.FC = () => {
         <div className="tallyconnect_online">
           <ul>
             <li>
-              <a href="/">
+              <a>
                 <span
                   className={isOnline ? 'connecticon' : 'offconnection'}
                 ></span>
@@ -42,7 +43,7 @@ export const Companies: React.FC = () => {
               <span className="pipeline">|</span>
             </li>
             <li>
-              <a href="/">
+              <a>
                 <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
                   <img
                     src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
@@ -66,6 +67,15 @@ export const Companies: React.FC = () => {
                   }
                 >
                   {Syncing ? 'Syncing...' : 'Sync Now'}
+                </button>
+              </li>
+              <li className="syncnow">
+                <button
+                  onClick={SyncOrder}
+                  disabled={Syncing}
+                >
+
+                  {Syncing ? 'Syncing in progress...' : 'Sync Order'}
                 </button>
               </li>
 
@@ -101,7 +111,9 @@ export const Companies: React.FC = () => {
                 <li
                   key={company.id}
                   className={`company-item ${
-                    company.status === 'Connected' ? 'connected' : 'disconnected'
+                    company.status === 'Connected'
+                      ? 'connected'
+                      : 'disconnected'
                   }`}
                 >
                   <div className="item_left_sec">
@@ -112,9 +124,11 @@ export const Companies: React.FC = () => {
                       <h2>{company.name}</h2>
                     </div>
                   </div>
-                  
+
                   {isActive && Syncing && (
-                    <span className="sync-status">{company.name} Syncing...</span>
+                    <span className="sync-status">
+                      {company.name} Syncing...
+                    </span>
                   )}
 
                   <div className="status_sec">

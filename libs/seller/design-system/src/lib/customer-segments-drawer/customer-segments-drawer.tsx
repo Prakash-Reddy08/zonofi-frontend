@@ -1,7 +1,7 @@
 import React from 'react';
 import './customer-segments-drawer.scss';
 import { AssignSegmentsAndRoutes } from './views/assign-segments-and-routes';
-import { DrawerWrapper } from '@zonofi/commerce-common';
+import { DrawerWrapperNew } from '@zonofi/zo-components';
 import { RemoveSegmentsAndRoutes } from './views/remove-segments-and-routes';
 import Icon from 'react-native-easy-icon';
 import {
@@ -30,21 +30,20 @@ export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
 }) => {
   const actionToastData = useAppSelector(getActionToastData);
   return (
-    <>
-      <DrawerWrapper open={isOpen} onClose={onClose} width={'40%'}>
-        <div className="segment-header primary-font-semibold">
-          {type === 'assign' ? ' Assign' : ' Remove'} Segments/Routes
-          <Icon type="antdesign" name="close" size={16} onPress={onClose} />
-        </div>
+    <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
         {type === 'assign' ? (
           <AssignSegmentsAndRoutes
             selectedCustomers={selectedCustomers}
             refreshCustomerScreen={refreshCustomerScreen}
+            onClose={onClose}
+            type={type}
           />
         ) : (
           <RemoveSegmentsAndRoutes
             selectedCustomers={selectedCustomers}
             refreshCustomerScreen={refreshCustomerScreen}
+            onClose={onClose}
+            type={type}
           />
         )}
         {actionToastData.visibility && (
@@ -61,7 +60,6 @@ export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
             ]}
           />
         )}
-      </DrawerWrapper>
-    </>
+      </DrawerWrapperNew>
   );
 };

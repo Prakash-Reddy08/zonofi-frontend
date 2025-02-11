@@ -1,8 +1,6 @@
-import {} from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   getWorkspaceId,
-  useLazyGetCampaignDetailsV2Query,
   closeChatActionDrawer,
   dispatch,
   getCartSummary,
@@ -10,190 +8,205 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useCheckoutOrdersMutation,
-  useGetCfaProductsListMutation,
   useLazyGetCartQuery,
   useUpdateActiveOrderItemMutation,
+  useParseFileMutation,
+  usePublishToBotMutation,
+  getUserInviteId,
+  DiscountType,
+  getCartModalState,
+  getSelectedCustomerDetails,
+  toggleCartModal,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
-
-export interface FormattedProduct {
-  id: string;
-  title: string;
-  category: string[];
-  price: number;
-  offer: null;
-  discount: null;
-}
+import { useCart } from '@zonofi/seller-utilities';
+import {
+  FileDetails,
+  SelectedProduct,
+  CheckoutScreenData,
+  CurrentPage,
+  FooterFocusedAction,
+} from './interface';
+import { getDocumentAsync } from '@zonofi/shared';
+import { v4 as uuidv4 } from 'uuid';
 
 export const useChatActionCreateOrder = () => {
-  const campaignId = useAppSelector(getChatActionDrawer)?.entityId || '';
-
-  const [getCampaigDetails, getCampaigDetailsResponse] =
-    useLazyGetCampaignDetailsV2Query();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const customerId = useAppSelector(getChatActionDrawer)?.channelId;
-
-  const formattedProducts = React.useMemo(() => {
-    if (!getCampaigDetailsResponse?.data?.data?.productVariants) return [];
-
-    return getCampaigDetailsResponse?.data?.data?.productVariants.map(
-      (product): FormattedProduct => ({
-        id: product.productVariants[0]?.id.toString(),
-        title: product.productVariants[0]?.name,
-        category:
-          product.productVariants[0]?.categories.map(
-            (category) => category.categoryName
-          ) || [],
-        price: product.productVariants[0]?.MRP / 100,
-        offer: null,
-        discount: null,
-      })
-    );
-  }, [getCampaigDetailsResponse?.data?.data?.productVariants]);
-
-  const [tab, setTab] = React.useState(0);
+  const footerRef = useRef<HTMLDivElement>(null);
+  // Close dropdown if clicked outside
+  const userInviteId = useAppSelector(getUserInviteId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const cartModalState = useAppSelector(getCartModalState);
   const orderSummary = useAppSelector(getCartSummary);
-  const isOpen = actionDrawer?.open;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [imageUploadOpen, setImageUploadOpen] = useState<boolean>(false);
+  const [uploadedFile, setUploadedFile] = useState<File>();
+  const [fileDetails, setFileDetails] = useState<FileDetails>({
+    size: '',
+    name: '',
+    type: '',
+  });
+  const [isFileError, setIsFileError] = useState<boolean>(false);
+  const [checkoutScreenData, setCheckoutScreenData] =
+    useState<CheckoutScreenData>({
+      showScreen: false,
+      orderId: '',
+      channelName: '',
+      productsQuantity: '',
+    });
 
-  const [isSearchBoxVisible, setIsSearchBoxVisible] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  // const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
-  const [fetchProducts, fetchProductsResponse] =
-    useGetCfaProductsListMutation();
-
-  const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+  const [tab, setTab] = useState(0);
+  const [referenceTab, setReferenceTab] = useState<number>(0);
+  const [isReferenceDrawerOpen, setIsReferenceDrawerOpen] =
+    useState<boolean>(false);
+  const [referenceFiles, setReferenceFiles] = useState<string[]>([]);
+  const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
+    useState(false);
+  const [triggerFooterKeyboardEvent, setTriggerFooterKeyboardEvents] =
+    useState(false);
+  const [footerFocusedAction, setFooterFocusedAction] =
+    useState<FooterFocusedAction | null>(null);
+  const {
+    callCartAPI,
+    productsInCart,
+    cartSummaryAPIResponse,
+    cartAPIResponse,
+    onDelete,
+    onReplace,
+    onChangeQuantity,
+    editOrderResponse,
+    onApplyDiscount,
+    onDeleteUnmapped,
+    onReplaceUnMappedProduct,
+    addToCartAPIResponse,
+    addToCartAPI,
+  } = useCart();
+  const campaignId = actionDrawer?.entityId || '';
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
   const [checkoutOrderAPI, checkoutOrderAPIResponse] =
     useCheckoutOrdersMutation();
-  const [addItemToActiveOrder, addItemToActiveOrderResponse] =
-    useUpdateActiveOrderItemMutation();
-  const [removeItemFromActiveOrder, removeItemFromActiveOrderResponse] =
-    useUpdateActiveOrderItemMutation();
+  const [parseFileAPI, parseFileAPIResponse] = useParseFileMutation();
+  const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
 
-  const orderList = formattedProducts;
+  const currentPage: CurrentPage = useMemo(() => {
+    const pathName = window.location.pathname;
+    if (pathName.includes('customers/manual'))
+      return CurrentPage.SEARCH_AND_ADD_PRODUCT;
+    if (pathName.includes('/customers')) {
+      return CurrentPage.CUSTOMERS_PAGE;
+    }
+    return CurrentPage.THREADS;
+  }, []);
+  const customerId = useMemo(
+    () =>
+      currentPage === CurrentPage.THREADS
+        ? currentChannel?.customerId
+        : [
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
+        ? selectedCustomer?.id
+        : '',
+    [currentChannel, currentPage, selectedCustomer]
+  );
+  const isOpen = useMemo(
+    () =>
+      currentPage === CurrentPage.THREADS
+        ? actionDrawer?.open
+        : [
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
+        ? cartModalState || false
+        : false,
+    [actionDrawer, cartModalState, currentPage]
+  );
+  const tabs = useMemo(() => {
+    if (campaignId) {
+      return [
+        {
+          tabName: '',
+          tabIcon: COMMS_SVGS.OrderNotepad,
+          tabInfo: cartSummaryAPIResponse?.data?.totalSKUCount || '',
+        },
+        { tabName: 'Campaign', tabIcon: '' },
+        { tabName: 'All Products', tabIcon: '' },
+      ];
+    }
+    return [
+      {
+        tabName: '',
+        tabIcon: COMMS_SVGS.OrderNotepad,
+        tabInfo: cartSummaryAPIResponse?.data?.totalSKUCount || '',
+      },
+      { tabName: 'All Products', tabIcon: '' },
+    ];
+  }, [campaignId, cartSummaryAPIResponse]);
 
-  const [filteredResults, setFilteredResults] = useState(orderList);
-  const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
-    useState(false);
-  const [isDropdownVisible, setIsDropdownVisible] = useState(false);
-  const [cartItems, setCartItems] = useState<FormattedProduct[]>([]);
-  const [refreshCart, setRefreshCart] = useState(false);
-  const [activeRow, setActiveRow] = useState(0);
-  const [cartItemInProcess, setCartItemInProcess] =
-    useState<FormattedProduct | null>(null);
-  const [poFileIds, setPoFileIds] = useState<string[]>([]);
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(40);
+  const referenceTabs = useMemo(() => {
+    return [
+      { tabName: 'Images', tabIcon: '' },
+      { tabName: 'Files', tabIcon: '' },
+    ];
+  }, []);
+
+  const isCheckingOut = useMemo(() => {
+    return getCartAPIResponse?.isLoading || checkoutOrderAPIResponse?.isLoading;
+  }, [getCartAPIResponse, checkoutOrderAPIResponse]);
+
+  const isUploadingFile = useMemo(() => {
+    return (
+      parseFileAPIResponse?.isLoading || publishToBotAPIResponse?.isLoading
+    );
+  }, [parseFileAPIResponse, publishToBotAPIResponse]);
+
+  const applyingDiscount = useMemo(() => {
+    return (
+      (editOrderResponse?.originalArgs?.body?.discountType &&
+        editOrderResponse?.isLoading) ||
+      false
+    );
+  }, [editOrderResponse]);
 
   const onCloseDrawer = () => {
-    dispatch(closeChatActionDrawer());
+    setIsReferenceDrawerOpen(false);
+    if (currentPage === CurrentPage.THREADS) {
+      dispatch(closeChatActionDrawer());
+    } else if (
+      [CurrentPage.SEARCH_AND_ADD_PRODUCT, CurrentPage.CUSTOMERS_PAGE].includes(
+        currentPage
+      )
+    ) {
+      dispatch(toggleCartModal());
+    }
+    setCheckoutScreenData({
+      showScreen: false,
+      orderId: '',
+      channelName: '',
+      productsQuantity: '',
+    });
   };
-  const toggleSearchBox = () => {
-    setIsSearchBoxVisible(!isSearchBoxVisible);
-  };
+
   const toggleMicrophonePopup = () => {
     setIsMicrophonePopupVisible(!isMicrophonePopupVisible);
   };
+
   const closeMicrophonePopup = () => {
     setIsMicrophonePopupVisible(false);
   };
 
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // search
-  const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const query = e.target.value.toLowerCase();
-    setSearchQuery(query);
-
-    if (query) {
-      const results = orderList.filter(
-        (item) =>
-          item.title.toLowerCase().includes(query) ||
-          item.category.some((cat) => cat?.toLowerCase().includes(query))
-      );
-      // setFilteredResults(results);
-    } else {
-      // setFilteredResults(orderList); // Reset to full list if query is empty
-    }
-  };
-
-  // dropdown
-  const handleDropdownToggle = () => {
-    setIsDropdownVisible(!isDropdownVisible);
-  };
-
-  const closeDropdown = () => {
-    setIsDropdownVisible(false);
-  };
-
-  // Close dropdown if clicked outside
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  const tabs = [
-    { tabName: '', tabIcon: COMMS_SVGS.OrderNotepad },
-    { tabName: '', tabIcon: COMMS_SVGS.FreeProduct },
-    { tabName: 'All Products', tabIcon: '' },
-  ];
-
-  const tableRefs = useRef<(HTMLTableRowElement | null)[]>([]);
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Tab' && !e.shiftKey) {
-      e.preventDefault();
-      setActiveRow((prev) =>
-        prev + 1 < filteredResults.length ? prev + 1 : prev
-      );
-    } else if (e.key === 'Tab' && e.shiftKey) {
-      e.preventDefault();
-      setActiveRow((prev) => (prev > 0 ? prev - 1 : prev));
-    }
-  };
-
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const currentChannel = useAppSelector(getCurrentChannel);
-  const handleAddToCart = (product: FormattedProduct) => {
-    addItemToActiveOrder({
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
-      body: {
-        customerId: currentChannel?.customerId || '',
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        lines: [
-          {
-            productVariantId: Number(product.id),
-            quantity: 1,
-            operator: 'add',
-          },
-        ],
-      },
-    });
-    setCartItemInProcess(product);
-  };
-
-  const handleRemoveFromCart = (product: FormattedProduct) => {
-    setCartItemInProcess(product);
-    removeItemFromActiveOrder({
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
-      body: {
-        customerId: currentChannel?.customerId || '',
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        lines: [
-          {
-            productVariantId: Number(product.id),
-            quantity: 1,
-            operator: 'remove',
-          },
-        ],
-      },
-    });
+  const toggleClick = () => {
+    setIsReferenceDrawerOpen(!isReferenceDrawerOpen);
   };
 
   const onCheckout = () => {
     getCartAPI({
       workspaceId: selectedPrincipal?.sellerId,
       params: {
-        customerId: currentChannel?.customerId || '',
+        customerId: customerId || '',
         sellerWorkspaceId: selectedPrincipal?.sellerId,
       },
     })
@@ -204,199 +217,318 @@ export const useChatActionCreateOrder = () => {
         });
         if (poFileIds && poFileIds?.length !== 0) {
           checkoutOrderAPI({
-            customerId: currentChannel?.customerId || '',
+            customerId: customerId || '',
             sellerWorkspaceId: selectedPrincipal?.sellerId,
             poFileIds: poFileIds,
+          }).then((checkoutRes) => {
+            if ('data' in checkoutRes) {
+              setCheckoutScreenData({
+                showScreen: true,
+                orderId:
+                  checkoutRes?.data?.orders
+                    ?.map((order) => order?.refOrderNumber || '')
+                    .join(', ') || '',
+                channelName:
+                  currentChannel?.channelName || selectedCustomer?.name || '',
+                productsQuantity:
+                  cartSummaryAPIResponse.data?.totalSKUCount.toString() || '',
+              });
+            }
           });
         }
       });
   };
 
-  const isCheckingOut = useMemo(() => {
-    return getCartAPIResponse?.isLoading || checkoutOrderAPIResponse?.isLoading;
-  }, [getCartAPIResponse, checkoutOrderAPIResponse]);
-
-  useEffect(() => {
-    if (checkoutOrderAPIResponse?.isSuccess) {
-      setRefreshCart(!refreshCart);
-    }
-  }, [checkoutOrderAPIResponse]);
-
-  useEffect(() => {
-    getCampaigDetails({
-      params: {
-        campaignId,
-        customerId,
-        includeProducts: true,
+  const handleAddToCart = (selectedProduct: SelectedProduct) => {
+    addToCartAPI({
+      body: {
+        customerId: customerId || '',
         sellerWorkspaceId: workspaceId,
+        source: 'whatsapp',
+        lines: [
+          {
+            productVariantId: selectedProduct?.productVariantId,
+            quantity: selectedProduct?.minOrderQty,
+            operator: 'add',
+          },
+        ],
       },
-      workspaceId,
+      sellerWorkspaceId: workspaceId,
     });
+  };
+
+  const handleRemoveFromCart = (selectedProduct: SelectedProduct) => {
+    const selectedLine: any = {
+      quantity: selectedProduct?.qty,
+      productVariantId: selectedProduct?.productVariantId,
+      orderId: selectedProduct?.orderId,
+    };
+    onDelete(selectedLine, workspaceId, customerId || '');
+  };
+
+  const handleChangeQuantity = (selectedProduct: SelectedProduct) => {
+    const selectedLine: any = {
+      quantity: selectedProduct?.qty,
+      productVariantId: selectedProduct?.productVariantId,
+      orderId: selectedProduct?.orderId,
+    };
+    onChangeQuantity(
+      selectedLine,
+      selectedProduct?.newQty || 0,
+      workspaceId,
+      customerId || ''
+    );
+  };
+
+  const onUploadSelectedFile = () => {
+    console.log('==========> uploadedFile: ', uploadedFile);
+    if (uploadedFile) {
+      const formData = new FormData();
+      formData.append('file', uploadedFile);
+
+      parseFileAPI({
+        sellerWorkspaceId: workspaceId,
+        body: formData,
+      })
+        .unwrap()
+        .then((response: any) => {
+          console.log(response);
+
+          const activity = {
+            type: 'create',
+            intent: 'order',
+            conversation: { id: uuidv4() },
+            channelId: currentChannel?.id,
+            inviteId: customerId,
+            workspaceId: workspaceId,
+            sellerInviteId: userInviteId,
+            text: response,
+          };
+
+          const formData = new FormData();
+
+          formData.append('activity', JSON.stringify(activity));
+          publishToBotAPI({
+            body: { formData: formData, sellerWorkspaceId: workspaceId },
+          })
+            .unwrap()
+            .then((res: any) => {
+              console.log(res);
+              setFileDetails({
+                size: '',
+                name: '',
+                type: '',
+              });
+              setImageUploadOpen(false);
+              callCartAPI({
+                workspaceId,
+                customerId: customerId || '',
+                sellerWorkspaceId: workspaceId,
+              });
+            })
+            .catch((err) => {
+              console.log(err);
+            });
+        });
+    }
+  };
+
+  const onImageUploadSearch = () => {
+    getDocumentAsync({ type: 'image/*' }).then((result) => {
+      console.log(result);
+      if (result) {
+        const file = result?.output?.[0]?.file;
+        setFileDetails(getFileSizeNameType(file));
+        setUploadedFile(file);
+        console.log('uploaded file: ', file);
+      }
+    });
+  };
+
+  const onImageUploadClick = () => {
+    setImageUploadOpen(true);
+  };
+
+  const onCloseImageUpload = () => {
+    setImageUploadOpen(false);
+    setFileDetails({
+      size: '',
+      name: '',
+      type: '',
+    });
+  };
+
+  const getFileSizeNameType = (file: File | undefined) => {
+    if (!file) {
+      return {
+        size: '',
+        name: '',
+        type: '',
+      };
+    }
+    const size = file?.size;
+    const sizeInKB = (size / 1024).toFixed(2);
+    const sizeInMB = (size / (1024 * 1024)).toFixed(2);
+    const sizeString =
+      Number(sizeInMB) >= 1 ? `${sizeInMB} MB` : `${sizeInKB} KB`;
+    const name =
+      file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+    const type = (
+      file.name.substring(file.name.lastIndexOf('.') + 1) || file.type
+    ).toUpperCase();
+
+    return {
+      size: sizeString,
+      name: name,
+      type: type,
+    };
+  };
+
+  const onApplyLineLevelDiscount = (
+    discount: number,
+    discountType: DiscountType,
+    selectedProduct: any
+  ) => {
+    const selectedLine: any = {
+      quantity: selectedProduct?.quantity,
+      productVariantId: selectedProduct?.productVariantId,
+      orderId: selectedProduct?.orderId,
+    };
+    onApplyDiscount(
+      selectedLine,
+      workspaceId,
+      currentChannel?.customerId || '',
+      discount,
+      discountType,
+      false
+    );
+  };
+
+  const onApplyOrderLevelDiscount = (
+    discount: number,
+    discountType: DiscountType
+  ) => {
+    const selectedLine: any = {
+      quantity: productsInCart?.[0]?.quantity,
+      productVariantId: productsInCart?.[0]?.productVariantId,
+      orderId: productsInCart?.[0]?.orderId,
+    };
+    onApplyDiscount(
+      selectedLine,
+      workspaceId,
+      currentChannel?.customerId || '',
+      discount,
+      discountType,
+      true
+    );
+  };
+
+  useEffect(() => {
+    if (
+      checkoutOrderAPIResponse?.isSuccess ||
+      editOrderResponse?.isSuccess ||
+      addToCartAPIResponse?.isSuccess
+    ) {
+      callCartAPI({
+        workspaceId,
+        customerId: customerId || '',
+        sellerWorkspaceId: workspaceId,
+      });
+    }
+  }, [checkoutOrderAPIResponse, editOrderResponse, addToCartAPIResponse]);
+
+  useEffect(() => {
+    if (campaignId) {
+      setTab(1);
+    }
   }, [campaignId]);
 
   useEffect(() => {
-    if (isSearchBoxVisible && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [isSearchBoxVisible]);
-
-  useEffect(() => {
-    setFilteredResults(orderList);
-  }, [orderList]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        closeDropdown();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.key === 's') {
+        event.preventDefault();
+        if (orderSummary?.totalSKUCount === 0) return;
+        onCheckout();
+      }
+      if (event.key === 'Escape') {
+        if (imageUploadOpen) {
+          setImageUploadOpen(false);
+        } else {
+          onCloseDrawer();
+        }
       }
     };
+    window.addEventListener('keydown', handleKeyDown);
 
-    document.addEventListener('mousedown', handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [imageUploadOpen]);
 
   useEffect(() => {
-    if (tableRefs.current[activeRow]) {
-      tableRefs.current[activeRow]?.focus();
+    if (cartAPIResponse?.isSuccess) {
+      if (cartAPIResponse?.data?.files?.length > 0) {
+        let imgs: string[] = [];
+        cartAPIResponse?.data?.files?.forEach((i) => {
+          if (i?.presignedUrls) {
+            imgs = [...imgs, ...i?.presignedUrls];
+          }
+        });
+        setReferenceFiles(imgs);
+      }
     }
-  }, [activeRow, filteredResults]);
+  }, [cartAPIResponse]);
 
-  useEffect(() => {
-    if (addItemToActiveOrderResponse.isSuccess) {
-      cartItemInProcess && setCartItems([...cartItems, cartItemInProcess]);
-      setPoFileIds(
-        addItemToActiveOrderResponse.data.orders?.map((order) =>
-          order.pofileId.toString()
-        )
-      );
-    }
-  }, [addItemToActiveOrderResponse]);
-
-  useEffect(() => {
-    if (removeItemFromActiveOrderResponse.isSuccess) {
-      setCartItems((prevCartItems) =>
-        prevCartItems.filter((item) => item.id !== cartItemInProcess?.id)
-      );
-      setPoFileIds(
-        removeItemFromActiveOrderResponse.data.orders?.map((order) =>
-          order.pofileId.toString()
-        )
-      );
-    }
-  }, [removeItemFromActiveOrderResponse]);
-
-  useEffect(() => {
-    if (checkoutResponse.isSuccess) {
-      dispatch(closeChatActionDrawer());
-    }
-  }, [checkoutResponse.isSuccess]);
-
-  useEffect(() => {
-    if (tab === 2) {
-      fetchProducts({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          pageNo: 1,
-          pageSize: 40,
-          customerId: currentChannel?.customerId,
-          // cfaIds: [data?.cfaId],
-        },
-        body: {
-          searchKey: searchQuery,
-          includeFacets: false,
-          includeDivisions: false,
-          includeCfas: false,
-          includeCategoryCodesList: true,
-          sortDirection: 'ASC',
-        },
-      });
-    }
-    if (tab === 1) {
-      setFilteredResults(orderList);
-    }
-  }, [tab]);
-
-  useEffect(() => {
-    if (fetchProductsResponse?.isSuccess) {
-      const formattedProducts: FormattedProduct[] =
-        fetchProductsResponse?.data?.products?.map((product) => ({
-          id: product.id.toString(),
-          title: product.productVariants?.[0]?.name ?? '',
-          price: product.productVariants?.[0]?.MRP
-            ? product.productVariants[0].MRP / 100
-            : 0,
-          category:
-            product.productVariants?.[0]?.categories?.map(
-              (cat) => cat.categoryName
-            ) || [],
-          offer: null,
-          discount: null,
-        }));
-      setFilteredResults(formattedProducts);
-    }
-  }, [fetchProductsResponse]);
-
-  useEffect(() => {
-    if (tab === 2) {
-      fetchProducts({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageSize,
-          customerId: currentChannel?.customerId,
-        },
-        body: {
-          searchKey: searchQuery,
-          includeFacets: false,
-          includeDivisions: false,
-          includeCfas: false,
-          includeCategoryCodesList: true,
-          sortDirection: 'ASC',
-        },
-      });
-    }
-  }, [searchQuery, pageNo, pageSize]);
+  console.log('referenceTab: ', referenceTab);
 
   return {
-    productsList: formattedProducts,
-    campaignName: getCampaigDetailsResponse?.data?.data?.campaignName,
     isOpen,
-    onCloseDrawer,
     tabs,
     tab,
     setTab,
-    isSearchBoxVisible,
-    searchQuery,
-    handleSearchInputChange,
-    setIsSearchBoxVisible,
-    toggleSearchBox,
-    filteredResults,
+    referenceTab,
+    setReferenceTab,
+    referenceTabs,
+    isReferenceDrawerOpen,
+    toggleClick,
+    referenceFiles,
     isMicrophonePopupVisible,
     closeMicrophonePopup,
     toggleMicrophonePopup,
-    isDropdownVisible,
-    dropdownRef,
-    handleDropdownToggle,
-    inputRef,
-    refreshCart,
-    fetchProductsResponse,
-    setPageNo,
-    pageNo,
-    pageSize,
-    setPageSize,
-    handleKeyDown,
-    tableRefs,
-    activeRow,
-    cartItems,
-    handleAddToCart,
-    handleRemoveFromCart,
+    onCloseDrawer,
     onCheckout,
     isCheckingOut,
     orderSummary,
+    callCartAPI,
+    productsInCart,
+    cartAPIResponse,
+    onDelete,
+    onReplace,
+    onChangeQuantity,
+    editOrderResponse,
+    addToCartAPIResponse,
+    handleAddToCart,
+    handleRemoveFromCart,
+    handleChangeQuantity,
+    campaignId,
+    onImageUploadSearch,
+    onImageUploadClick,
+    onCloseImageUpload,
+    imageUploadOpen,
+    fileDetails,
+    isFileError,
+    footerRef,
+    checkoutScreenData,
+    onUploadSelectedFile,
+    isUploadingFile,
+    onApplyOrderLevelDiscount,
+    onApplyLineLevelDiscount,
+    applyingDiscount,
+    onDeleteUnmapped,
+    onReplaceUnMappedProduct,
+    triggerFooterKeyboardEvent,
+    footerFocusedAction,
+    setTriggerFooterKeyboardEvents,
+    setFooterFocusedAction,
   };
 };

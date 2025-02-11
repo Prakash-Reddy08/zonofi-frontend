@@ -1,4 +1,4 @@
-import { SortDirection } from './enum';
+import { SortDirection } from '@zonofi/seller-rtk-store';
 import { SortField, SortFilter } from './interface';
 
 // sorting filter related to returns
@@ -233,5 +233,5 @@ export const InitialSortValues = {
   initialReturnDetailsSort,
   initialLedgerSort,
   defaultInitialSort,
-  initialCampaignSort
+  initialCampaignSort,
 };

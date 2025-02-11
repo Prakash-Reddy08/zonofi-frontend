@@ -51,3 +51,5 @@ export * from './campaigns';
 export * from './seller-action';
 export * from './schedulers';
 export * from './buyer-to-seller'
+export * from './waha';
+export * from './trip';

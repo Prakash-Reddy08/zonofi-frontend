@@ -8,13 +8,83 @@ import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
 import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-dropdown';
 import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
+import {
+  DiscountType,
+  POLineData,
+  SelectedLine,
+} from '@zonofi/seller-rtk-store';
+import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
+import { FooterFocusedAction } from '../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 
 interface CreateOrderWorkbookProps {
-  refreshCart: boolean;
+  callCartAPI: (val: any) => void;
+  productsInCart: POLineData[];
+  cartAPIResponse: any;
+  onDelete: (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => void;
+  onReplace: (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string,
+    newSelectedProduct: {
+      productVariantId: number;
+      moq: number;
+    }
+  ) => void;
+  onReplaceUnMappedProduct: (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string,
+    newSelectedProduct: {
+      productVariantId: number;
+      moq: number;
+    }
+  ) => void;
+  onChangeQuantity: (
+    selectedLine: SelectedLine,
+    qty: number,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => void;
+  editOrderResponse: any;
+  footerRef: React.RefObject<HTMLDivElement>;
+  onDeleteUnmapped: (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => void;
+  onApplyLineLevelDiscount: (
+    discount: number,
+    discountType: DiscountType,
+    selectedProduct: any
+  ) => any;
+  onCloseDrawer: () => void;
+  triggerFooterKeyboardEvent: boolean;
+  footerFocusedAction: FooterFocusedAction | null;
+  setTriggerFooterKeyboardEvents: (val: boolean) => void;
+  setFooterFocusedAction: (val: FooterFocusedAction | null) => void;
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
-  refreshCart,
+  callCartAPI,
+  productsInCart,
+  cartAPIResponse,
+  onDelete,
+  onReplace,
+  onChangeQuantity,
+  editOrderResponse,
+  footerRef,
+  onDeleteUnmapped,
+  onApplyLineLevelDiscount,
+  onCloseDrawer,
+  onReplaceUnMappedProduct,
+  triggerFooterKeyboardEvent,
+  footerFocusedAction,
+  setTriggerFooterKeyboardEvents,
+  setFooterFocusedAction,
 }) => {
   const {
     dataRows,
@@ -25,6 +95,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     onChangeValue,
     onDeleteProduct,
     onSelectProduct,
+    onReplaceProduct,
     searchKey,
     setActiveCell,
     setActiveRow,
@@ -35,49 +106,72 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     handleKeyPress,
     onProductTitleChange,
     onQtyChange,
-    cartAPIResponse,
     dropdownRef,
     activeProductItem,
     setShowDropdown,
     showDropdown,
     dropdownListItemsRef,
-  } = useCreateOrderWorkbook(refreshCart);
+    dropdownPosition,
+    tdRef,
+    onQuantityBlur,
+    onApplyDiscount,
+    openDiscountForRowIndex,
+    setOpenDiscountForRowIndex,
+  } = useCreateOrderWorkbook({
+    callCartAPI,
+    productsInCart,
+    cartAPIResponse,
+    onDelete,
+    onChangeQuantity,
+    editOrderResponse,
+    footerRef,
+    onReplace,
+    onDeleteUnmapped,
+    onApplyLineLevelDiscount,
+    onCloseDrawer,
+    onReplaceUnMappedProduct,
+    triggerFooterKeyboardEvent,
+    footerFocusedAction,
+    setTriggerFooterKeyboardEvents,
+    setFooterFocusedAction,
+  });
 
-  const inputRefs = useRef<Record<number, HTMLInputElement | null>>({});
-
+  const discountRef = useRef<any>(null);
   if (cartAPIResponse?.isLoading) {
     return <TableSkeleton columnCount={3} />;
   }
 
   return (
     <div className="create-order-workbook">
-      {showKeys && (
-        <div className="create-order-workbook-keys">
-          <div className="create-order-workbook-keys-left primary-font-regular">
-            <div className="create-order-workbook-keys-container">
-              <COMMS_SVGS.EnterKey />
-              <b>Enter</b> to replace
-            </div>
-            <div className="create-order-workbook-keys-container">
-              <COMMS_SVGS.UpArrowKey />
-              <COMMS_SVGS.DownArrowKey />
-              <COMMS_SVGS.RightArrowKey />
-              <COMMS_SVGS.LeftArrowKey />
-              <b>Arrow</b> to move cells
-            </div>
-            <div className="create-order-workbook-keys-container">
-              <COMMS_SVGS.DeleteKey />
-              <b>Del</b> to remove
-            </div>
+      <div className="create-order-workbook-keys">
+        <div
+          className={`create-order-workbook-keys-left primary-font-regular ${
+            showKeys ? 'show' : 'hide'
+          }`}
+        >
+          <div className="create-order-workbook-keys-container">
+            <COMMS_SVGS.EnterKey />
+            <b>Enter</b> to replace
           </div>
-          {/* <span
-            className="create-order-workbook-keys-hide primary-font-semibold"
-            onClick={() => setShowKeys(false)}
-          >
-            Hide
-          </span> */}
+          <div className="create-order-workbook-keys-container">
+            <COMMS_SVGS.UpArrowKey />
+            <COMMS_SVGS.DownArrowKey />
+            <COMMS_SVGS.RightArrowKey />
+            <COMMS_SVGS.LeftArrowKey />
+            <b>Arrow</b> to move cells
+          </div>
+          <div className="create-order-workbook-keys-container">
+            <COMMS_SVGS.DeleteKey />
+            <b>Del</b> to remove
+          </div>
         </div>
-      )}
+        <span
+          className="create-order-workbook-keys-hide primary-font-semibold"
+          onClick={() => setShowKeys((prev) => !prev)}
+        >
+          {showKeys ? 'Hide' : 'Show'}
+        </span>
+      </div>
       <div className="create-order-workbook-table-root primary-font-regular">
         <table className="create-order-workbook-table">
           <thead>
@@ -93,6 +187,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
           </thead>
           <tbody>
             {dataRows?.map((row, rowIndex) => {
+              const discountApplied = row?.discountedPrice !== row?.price;
               return (
                 <tr key={rowIndex}>
                   <td>{rowIndex + 1}</td>
@@ -101,6 +196,9 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       activeCell === 1 && activeRow === rowIndex
                         ? `create-order-workbook-table-title-active`
                         : 'create-order-workbook-table-title'
+                    }
+                    ref={
+                      activeCell === 1 && activeRow === rowIndex ? tdRef : null
                     }
                   >
                     <ProductInputField
@@ -115,14 +213,95 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       handleKeyPress={(e: any) => {
                         handleKeyPress(e, rowIndex);
                       }}
+                      setShowDropdown={setShowDropdown}
+                      isUnmappedProduct={row?.isUnmappedProduct}
                     />
                   </td>
                   <td className="create-order-workbook-table-grey-text">
-                    {!isUndefined(row?.price)
-                      ? getFormattedAmount(row?.price)
-                      : ''}
+                    {discountApplied ? (
+                      <div className="create-order-workbook-table-discount">
+                        <span>{getFormattedAmount(row?.discountedPrice)}</span>
+                        <span className="create-order-workbook-table-strike-price">
+                          {getFormattedAmount(row?.price)}
+                        </span>
+                      </div>
+                    ) : !isUndefined(row?.price) ? (
+                      isUndefined(row?.productVariantId) ? (
+                        '-'
+                      ) : (
+                        getFormattedAmount(row?.price)
+                      )
+                    ) : (
+                      ''
+                    )}
                   </td>
-                  <td>{row?.discount}</td>
+                  <td
+                    className={
+                      activeCell === 3 && activeRow === rowIndex
+                        ? `create-order-workbook-table-title-active`
+                        : 'create-order-workbook-table-title'
+                    }
+                  >
+                    {row?.productVariantId ? (
+                      <button
+                        ref={(button) => {
+                          if (
+                            openDiscountForRowIndex !== rowIndex &&
+                            button &&
+                            activeCell === 3 &&
+                            activeRow === rowIndex
+                          ) {
+                            button.focus();
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (
+                            (e.shiftKey && e.code === 'Tab') ||
+                            e.key === 'Tab' ||
+                            e.key === 'Enter'
+                          ) {
+                            e.currentTarget.blur();
+                            e.preventDefault();
+                          }
+                          handleKeyPress(e, rowIndex);
+                        }}
+                      >
+                        <DiscountDetailsBelowSKU
+                          handleApplyDiscount={(val) =>
+                            onApplyDiscount(val, rowIndex)
+                          }
+                          discountDetails={{
+                            oldPrice: row?.price || 0,
+                            discount: row?.discount,
+                            newPrice: row?.discountedPrice || 0,
+                            quantity: row?.qty,
+                            lineDiscount: row?.discountType
+                              ? {
+                                  discount: row?.discount?.toString() || '',
+                                  discountType: row?.discountType,
+                                }
+                              : undefined,
+                          }}
+                          customButton={(handleOpen) => (
+                            <COMMS_SVGS.DiscountTag
+                              ref={activeRow === rowIndex ? discountRef : null}
+                              onClick={handleOpen}
+                              className="create-order-workbook-table-discount-icon"
+                            />
+                          )}
+                          discountRef={
+                            activeRow === rowIndex ? discountRef : null
+                          }
+                          showPopOver={openDiscountForRowIndex === rowIndex}
+                          setOpenDiscountForRowIndex={
+                            setOpenDiscountForRowIndex
+                          }
+                        />
+                      </button>
+                    ) : (
+                      ''
+                    )}
+                  </td>
                   <td
                     className={
                       activeCell === 4 && activeRow === rowIndex
@@ -145,21 +324,53 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                         handleKeyPress={(e: any) => {
                           handleKeyPress(e, rowIndex);
                         }}
+                        onQuantityBlur={onQuantityBlur}
                       />
                     )}
                   </td>
                   <td className="create-order-workbook-table-grey-text">
                     {!isUndefined(row?.total)
-                      ? getFormattedAmount(row?.total)
+                      ? isUndefined(row?.productVariantId)
+                        ? '-'
+                        : getFormattedAmount(row?.total)
                       : ''}
                   </td>
-                  <td className="create-order-workbook-table-delete">
+                  <td
+                    className={
+                      activeCell === 6 && activeRow === rowIndex
+                        ? `create-order-workbook-table-delete-active`
+                        : 'create-order-workbook-table-delete'
+                    }
+                  >
                     {row?.isLoading ? (
                       <TailSpin height={20} width={20} />
-                    ) : row?.productVariantId ? (
-                      <ChatSVGS.Delete
+                    ) : row?.productVariantId || row?.poFileLineId ? (
+                      <button
+                        ref={(button) => {
+                          if (
+                            button &&
+                            activeCell === 6 &&
+                            activeRow === rowIndex
+                          ) {
+                            button.focus();
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (
+                            (e.shiftKey && e.code === 'Tab') ||
+                            e.key === 'Tab' ||
+                            e.key === 'Enter'
+                          ) {
+                            e.preventDefault();
+                          }
+                          console.log(e.key);
+                          handleKeyPress(e, rowIndex);
+                        }}
+                        // onFocus={() => setActiveCell(6)}
                         onClick={() => onDeleteProduct(rowIndex)}
-                      />
+                      >
+                        <ChatSVGS.Delete />
+                      </button>
                     ) : (
                       ''
                     )}
@@ -171,6 +382,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                       <CreateOrderWorkbookDropdown
                         dropdownRef={dropdownRef}
                         onSelectProduct={onSelectProduct}
+                        onReplaceProduct={onReplaceProduct}
                         isLoading={listProductsAPIResponse?.isLoading}
                         searchKey={searchKey}
                         total={listProductsAPIResponse?.data?.total || 0}
@@ -183,6 +395,12 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                         dataRows={dataRows}
                         activeProductItem={activeProductItem}
                         dropdownListItemsRef={dropdownListItemsRef}
+                        className={
+                          dropdownPosition === 'top'
+                            ? 'dropdown-top'
+                            : 'dropdown-bottom'
+                        }
+                        activeRow={activeRow}
                       />
                     )}
                 </tr>
@@ -203,6 +421,8 @@ const ProductInputField = ({
   setActiveRow,
   setActiveCell,
   handleKeyPress,
+  setShowDropdown,
+  isUnmappedProduct,
 }: {
   initialVal: any;
   rowIndex: number;
@@ -211,6 +431,8 @@ const ProductInputField = ({
   setActiveRow: (val: any) => any;
   setActiveCell: () => any;
   handleKeyPress: (e: any) => any;
+  setShowDropdown: (val: boolean) => void;
+  isUnmappedProduct: boolean;
 }) => {
   const [val, setVal] = useState(initialVal);
   const ref = useRef<HTMLInputElement>(null);
@@ -231,19 +453,46 @@ const ProductInputField = ({
       key={rowIndex}
       ref={ref}
       value={val}
-      className="create-order-workbook-table-input"
+      className={`create-order-workbook-table-input ${
+        isUnmappedProduct ? 'unmapped-product' : ''
+      }`}
       onKeyDown={(e) => {
         if (
           (e.shiftKey && e.code === 'Tab') ||
           e.key === 'Tab' ||
           e.key === 'Enter'
         ) {
+          if (e.key === 'Tab') {
+            e.currentTarget.blur();
+          }
           e.preventDefault();
         }
         if (val?.length !== 0 && e.key === 'ArrowDown') {
           ref?.current?.blur();
         }
-        handleKeyPress(e);
+        const input = e.target as HTMLInputElement;
+        const cursorAtStart = input.selectionStart === 0;
+        const cursorAtEnd = input.selectionStart === input.value.length;
+        const hasSelection = input.selectionStart !== input.selectionEnd;
+        if (e.key === 'Enter' && val?.length === 0) {
+          setShowDropdown(true);
+        }
+        if (e.key === 'Delete' && hasSelection) {
+          e.key = 'Backspace';
+          handleKeyPress(e);
+        } else if (e.key === 'Delete') {
+          e.preventDefault();
+          handleKeyPress(e);
+        } else if (e.key === 'ArrowLeft' && cursorAtStart) {
+          e.preventDefault();
+          handleKeyPress(e);
+        } else if (e.key === 'ArrowRight' && cursorAtEnd) {
+          e.preventDefault();
+          handleKeyPress(e);
+          e.currentTarget.blur();
+        } else if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+          handleKeyPress(e);
+        }
       }}
       onChange={(e) => {
         setVal(e?.target?.value);
@@ -265,6 +514,7 @@ const QtyInputField = ({
   setActiveRow,
   setActiveCell,
   handleKeyPress,
+  onQuantityBlur,
 }: {
   initialVal: any;
   rowIndex: number;
@@ -273,6 +523,7 @@ const QtyInputField = ({
   setActiveRow: (val: any) => any;
   setActiveCell: () => any;
   handleKeyPress: (e: any) => any;
+  onQuantityBlur: () => void;
 }) => {
   const [val, setVal] = useState(initialVal);
   const ref = useRef<HTMLInputElement>(null);
@@ -293,6 +544,7 @@ const QtyInputField = ({
       key={rowIndex}
       ref={ref}
       value={val}
+      type="input"
       className="create-order-workbook-table-input"
       onKeyDown={(e) => {
         if (
@@ -300,15 +552,46 @@ const QtyInputField = ({
           e.key === 'Tab' ||
           e.key === 'Enter'
         ) {
+          if ((e.shiftKey && e.code === 'Tab') || e.key === 'Tab') {
+            e.currentTarget.blur();
+          }
           e.preventDefault();
         }
-        handleKeyPress(e);
+        const input = e.target as HTMLInputElement;
+        const cursorAtStart = input.selectionStart === 0;
+        const cursorAtEnd = input.selectionStart === input.value.length;
+        const hasSelection = input.selectionStart !== input.selectionEnd;
+
+        if (e.key === 'Delete' && hasSelection) {
+          e.key = 'Backspace';
+          handleKeyPress(e);
+        } else if (e.key === 'ArrowLeft' && cursorAtStart) {
+          e.preventDefault();
+          handleKeyPress(e);
+          e.currentTarget.blur();
+        } else if (e.key === 'ArrowRight' && cursorAtEnd) {
+          e.preventDefault();
+          handleKeyPress(e);
+          e.currentTarget.blur();
+        } else if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+          handleKeyPress(e);
+        }
       }}
       onChange={(e) => {
-        setVal(e?.target?.value);
+        const newValue = e.target.value.replace(/[^0-9]/g, '');
+        if (Number(newValue) < 0) {
+          setVal(0);
+        } else {
+          setVal(Number(newValue));
+        }
+        e.target.value = newValue;
         onChange(e);
       }}
+      onBlur={() => {
+        onQuantityBlur();
+      }}
       onFocus={(e) => {
+        e.target.select();
         setActiveRow(rowIndex);
         setActiveCell();
       }}

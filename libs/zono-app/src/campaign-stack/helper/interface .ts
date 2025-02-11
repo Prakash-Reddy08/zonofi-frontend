@@ -5,12 +5,6 @@ export enum TemplateComponentTypeEnum {
   buttons = 'BUTTONS',
 }
 
-export enum TemplateTypeEnum {
-  ALL = 'All',
-  ONE_FORM = 'One Form',
-  CAROUSAL = 'Carousal',
-}
-
 export const highlightedMessageOptions = [
   {
     id: 0,
@@ -39,6 +33,11 @@ export const highlightedMessageOptions = [
   },
   {
     id: 5,
+    value: 'campaign_name',
+    label: 'Campaign Name',
+  },
+  {
+    id: 6,
     value: 'seller_waba_number_wa.me_link',
     label: 'Seller Waba Number Wa.me Link',
   },

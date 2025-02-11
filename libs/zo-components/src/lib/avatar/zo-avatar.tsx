@@ -25,9 +25,14 @@ export const ZoAvatar: React.FC<ZoAvatarProps> = ({
   shape = 'round',
 }) => {
   const backgroundColors = [
-    '#F28B82', '#FDD663', '#AECBFA', '#81C995',
-    '#FFD966', '#F4B400', '#BB86FC', '#03DAC6',
-    '#FF8A80', '#B39DDB',
+    '#DBDBFA', '#E2F1F8', '#DCEADF', '#DCE1EA',
+    '#FFD1DC', '#CADEE8', '#E2F8F5', '#EADCDC',
+    '#E2E2F8', '#FADBDB', '#EADCDF', '#EBEBFA',
+    '#D1F0FF', '#E9F1EB', '#E2EBF8', '#EEDED8',
+    '#DCE5EA', '#EBFAF6', '#F8E2E2', '#EBF1FA',
+    '#CAE8CF', '#EFE9E6', '#DBE7FA', '#F8E9E2',
+    '#DCDCEA', '#FAEBEB', '#DCEAE8', '#FDEAE3',
+    '#F8E2E7', '#DCEAE8', '#F8E7EB', '#E2F8E7',
   ];
 
   // Generate a background color based on the title

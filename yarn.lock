@@ -2514,9 +2514,9 @@
     "@floating-ui/dom" "^1.0.0"
 
 "@floating-ui/utils@^0.2.8":
-  version "0.2.8"
-  resolved "https://registry.npmjs.org/@floating-ui/utils/-/utils-0.2.8.tgz"
-  integrity sha512-kym7SodPp8/wloecOpcmSnWJsK7M0E5Wg8UcFA+uO4B9s5d0ywXOEro/8HM9x0rW+TljRzul/14UYz3TleT3ig==
+  version "0.2.9"
+  resolved "https://registry.npmjs.org/@floating-ui/utils/-/utils-0.2.9.tgz"
+  integrity sha512-MDWhGtE+eHw5JW7lq4qhc5yRLS11ERl1c7Z6Xd0a58DozHES6EnNNwUWbMiG4J9Cgj053Bhk8zvlhFYKVhULwg==
 
 "@fortawesome/fontawesome-common-types@^0.2.36":
   version "0.2.36"
@@ -4993,7 +4993,7 @@
 
 "@shopify/flash-list@^1.7.2":
   version "1.7.2"
-  resolved "https://registry.yarnpkg.com/@shopify/flash-list/-/flash-list-1.7.2.tgz#a862515a6aae912486d4515909761320d6a6e964"
+  resolved "https://registry.npmjs.org/@shopify/flash-list/-/flash-list-1.7.2.tgz"
   integrity sha512-rnadpDht/mlJLDM02HBni49EJJQhc51zjJ3diGnTz3MV6U8vK9Hztou+2C5d6bNLb4oZvSG5f7NTWejkipyMLw==
   dependencies:
     recyclerlistview "4.2.1"
@@ -12059,12 +12059,7 @@ dotenv-expand@^5.1.0:
   resolved "https://registry.npmjs.org/dotenv-expand/-/dotenv-expand-5.1.0.tgz"
   integrity sha512-YXQl1DSa4/PQyRfgrv6aoNjhasp/p4qs9FjJ4q4cQk+8m4r6k4ZSiEyytKG8f8W9gi8WsQtIObNmKd+tMzNTmA==
 
-dotenv@^16:
-  version "16.4.7"
-  resolved "https://registry.yarnpkg.com/dotenv/-/dotenv-16.4.7.tgz#0e20c5b82950140aa99be360a8a5f52335f53c26"
-  integrity sha512-47qPchRCykZC03FhkYAhrvwU4xDBFIj1QPqaarj6mdM/hgUzfPHcpkHJOn3mJAufFeeAxAzeGsr5X0M4k6fLZQ==
-
-dotenv@^16.0.0, dotenv@^16.3.1, dotenv@^16.4.5:
+dotenv@^16, dotenv@^16.0.0, dotenv@^16.3.1, dotenv@^16.4.5:
   version "16.4.5"
   resolved "https://registry.npmjs.org/dotenv/-/dotenv-16.4.5.tgz"
   integrity sha512-ZmdL2rui+eB2YwhsWzjInR8LldtZHGDoQ1ugH85ppHKwpUHL7j7rN0Ti9NCnGiQbhaZ11FpR+7ao1dNsmduNUg==
@@ -12204,12 +12199,17 @@ emoji-mart@^5.6.0:
   resolved "https://registry.npmjs.org/emoji-mart/-/emoji-mart-5.6.0.tgz"
   integrity sha512-eJp3QRe79pjwa+duv+n7+5YsNhRcMl812EcFVwrnRvYKoNPoQb5qxU8DG6Bgwji0akHdp6D4Ln6tYLG58MFSow==
 
-emoji-picker-react@^4.6.0:
+emoji-picker-react@^4.12.0:
   version "4.12.0"
-  resolved "https://registry.npmjs.org/emoji-picker-react/-/emoji-picker-react-4.12.0.tgz"
+  resolved "https://registry.yarnpkg.com/emoji-picker-react/-/emoji-picker-react-4.12.0.tgz#4cc310ad4b8a39844a2d5edcc92967683d6b5138"
   integrity sha512-q2c8UcZH0eRIMj41bj0k1akTjk69tsu+E7EzkW7giN66iltF6H9LQvQvw6ugscsxdC+1lmt3WZpQkkY65J95tg==
   dependencies:
     flairup "1.0.0"
+
+emoji-regex@^10.4.0:
+  version "10.4.0"
+  resolved "https://registry.yarnpkg.com/emoji-regex/-/emoji-regex-10.4.0.tgz#03553afea80b3975749cfcb36f776ca268e413d4"
+  integrity sha512-EC+0oUMY1Rqm4O6LLrgjtYDvcVYTy7chDnM4Q7030tP4Kwj3u/pR6gP9ygnp2CJMK5Gq+9Q2oqmrFJAz01DXjw==
 
 emoji-regex@^8.0.0:
   version "8.0.0"
@@ -20939,6 +20939,11 @@ react-helmet@^6.1.0:
     react-fast-compare "^3.1.1"
     react-side-effect "^2.1.0"
 
+react-icons@^5.4.0:
+  version "5.4.0"
+  resolved "https://registry.npmjs.org/react-icons/-/react-icons-5.4.0.tgz"
+  integrity sha512-7eltJxgVt7X64oHh6wSWNwwbKTCtMfK35hcjvJS0yxEAhPM8oUKdS3+kqaW1vicIltw+kR2unHaa12S9pPALoQ==
+
 react-iframe-comm@^1.2.2:
   version "1.2.2"
   resolved "https://registry.npmjs.org/react-iframe-comm/-/react-iframe-comm-1.2.2.tgz"
@@ -21161,7 +21166,7 @@ react-native-document-picker@^9.3.0:
 
 react-native-easy-icon@1.0.10:
   version "1.0.10"
-  resolved "https://registry.yarnpkg.com/react-native-easy-icon/-/react-native-easy-icon-1.0.10.tgz#67dec080ac38b4becf7c5f4b65fff99578b278c4"
+  resolved "https://registry.npmjs.org/react-native-easy-icon/-/react-native-easy-icon-1.0.10.tgz"
   integrity sha512-6SBoYc1QXTuYYabbbkM/RTrwStFIaVWHosF0d6bcqPQaHSZ08OEGhQUp7zuVkvZBys8Pm3Kxqf+LG71QYW8otQ==
 
 react-native-exit-app@^2.0.0:
@@ -21479,7 +21484,7 @@ react-native-tab-view@^3.3.0:
 
 react-native-ultimate-config@^6.0.1:
   version "6.0.1"
-  resolved "https://registry.yarnpkg.com/react-native-ultimate-config/-/react-native-ultimate-config-6.0.1.tgz#c1ed3f687a02a0f25713e88e61b4fd97644e4a2a"
+  resolved "https://registry.npmjs.org/react-native-ultimate-config/-/react-native-ultimate-config-6.0.1.tgz"
   integrity sha512-fIUgqW6Yt0dAKwmpi+eqyL2B5uYNLvyZekYC2iJg2KGLapGvf6ORCeKXU5U0yLnVt7DnC7qV8TDRIKJ0+LNpwg==
   dependencies:
     dotenv "^16"
@@ -25094,6 +25099,11 @@ uri-js@^4.2.2:
   dependencies:
     punycode "^2.1.0"
 
+uri-scheme@^1.3.2:
+  version "1.3.2"
+  resolved "https://registry.yarnpkg.com/uri-scheme/-/uri-scheme-1.3.2.tgz#fb99a9ced0ffceacc22b6aeeb4cd24e0724d4045"
+  integrity sha512-HBIlio1oAE05c8Y43HT8hUqiecbVHUMwwGOQ9Nd93/4K8piWj3E8hPGhLCN5kDonmETqEd3/o0xSWdxLETss1A==
+
 urix@^0.1.0:
   version "0.1.0"
   resolved "https://registry.npmjs.org/urix/-/urix-0.1.0.tgz"
@@ -25963,7 +25973,7 @@ webpack@5, webpack@^5.80.0, webpack@^5.9.0:
 
 webpack@5.75.0:
   version "5.75.0"
-  resolved "https://registry.yarnpkg.com/webpack/-/webpack-5.75.0.tgz#1e440468647b2505860e94c9ff3e44d5b582c152"
+  resolved "https://registry.npmjs.org/webpack/-/webpack-5.75.0.tgz"
   integrity sha512-piaIaoVJlqMsPtX/+3KTTO6jfvrSYgauFVdt8cr9LTHKmcq/AMd4mhzsiP7ZF/PGRNPGA8336jldh9l2Kt2ogQ==
   dependencies:
     "@types/eslint-scope" "^3.7.3"
@@ -26481,7 +26491,7 @@ yauzl@^2.10.0:
 
 yet-another-react-lightbox@^3.21.7:
   version "3.21.7"
-  resolved "https://registry.yarnpkg.com/yet-another-react-lightbox/-/yet-another-react-lightbox-3.21.7.tgz#02c625c65ecf2d415304b027291bbd5a5b3f4ba9"
+  resolved "https://registry.npmjs.org/yet-another-react-lightbox/-/yet-another-react-lightbox-3.21.7.tgz"
   integrity sha512-dcdokNuCIl92f0Vl+uzeKULnQhztIGpoZFUMvtVNUPmtwsQWpqWufeieDPeg9JtFyVCcbj4vYw3V00DS0QNoWA==
 
 yn@3.1.1:

@@ -15,7 +15,7 @@ export interface Products {
   products: Product[];
   facets: Facets[];
   categoryCodes: CategoryFilterItem[];
-  categoryTree: CategoryTreeItem;
+  categoryTree: CategoryTreeItem[];
   totalActive?: number;
   totalInactive?: number;
   totalUnderPromotions?: number;
@@ -189,6 +189,7 @@ export interface ProductVariants {
   taxCategory?: ProductsTaxCategory;
   enabled?: boolean;
   price: number;
+  mPrice?: number;
   sku: string;
   sortOrder?: number;
   stockOnHand?: number;
@@ -225,6 +226,7 @@ export interface ProductVariants {
   categories?: CategoryFilterItem[];
   MRP?: number;
   PTR?: number;
+  mPTR?: number;
   cfas?: Cfa[];
   cfa?: Cfa[];
   collections?: string[];
@@ -249,6 +251,7 @@ export interface ProductVariants {
   quantity?: string;
   isLocked?: boolean;
   redirectUrl?: string;
+  stockQuantity?: string;
 }
 
 export interface Promotion {
@@ -706,13 +709,13 @@ export interface CollectionData {
   parentId: number;
 }
 
-type CategoryTreeItem = CategoryChildren[];
-
-export interface CategoryChildren {
+export interface CategoryTreeItem {
   id: string;
   name: string;
   categoryCode: string;
-  children: CategoryChildren[];
+  description?: string;
+  parentId: string | null;
+  children: CategoryTreeItem[];
 }
 
 export interface DownloadProductListRequest {
@@ -822,4 +825,40 @@ export interface MatchedProduct {
   moq: number;
   price: number;
   imageUrl: string;
+}
+
+export interface ParseImageToProductsRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: FormData;
+}
+
+export interface ParseImageToProductsResponse {
+  items: PIItems;
+}
+
+export interface PIItems {
+  matches: PIMatch[];
+  totalMatches: number;
+}
+
+export interface PIMatch {
+  originalInput: PIOriginalInput;
+  matchedProducts: PIMatchedProduct[];
+}
+
+export interface PIOriginalInput {
+  title: string;
+  quantity: number;
+}
+
+export interface PIMatchedProduct {
+  productId: number;
+  variantId: number;
+  title: string;
+  moq: number;
+  price: number;
+  imageUrl: string;
+  adjustedQuantity?: number;
+  isLoading?: boolean;
 }

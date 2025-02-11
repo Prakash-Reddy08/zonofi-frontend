@@ -80,7 +80,10 @@ export const CampaignDetail = () => {
   } = useCampaignDetail({
     removalSuccess,
   });
-  const { customersData } = useCustomersList({ setWarningModal });
+  const { customersData } = useCustomersList({
+    setWarningModal,
+    campaginDetails: campaginDetails?.data,
+  });
   const { productsdata } = useProductsList({
     setWarningModal,
   });
@@ -95,7 +98,11 @@ export const CampaignDetail = () => {
     setSegmentDrawerType('assign');
   };
 
-  console.log(customersData, 'return the customerData');
+  console.log(
+    segmentDrawerType,
+    customersData?.segmentType,
+    'returnt the customerDAAsA'
+  );
 
   React.useEffect(() => {
     if (customersData?.isSuccess || productsdata?.isSuccess) {
@@ -127,7 +134,8 @@ export const CampaignDetail = () => {
   }, [selectedTab]);
 
   function refreshCustomerScreen(): void {
-    throw new Error('Function not implemented.');
+    customersData?.setSegmentType(false);
+    setSegmentDrawerType(null);
   }
 
   const selectedCustomers =
@@ -264,7 +272,10 @@ export const CampaignDetail = () => {
                 className="custom-footer-assign-button"
               >
                 <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
-                <span className="custom-footer-button-text">
+                <span
+                  className="custom-footer-button-text"
+                  style={{ fontFamily: ' Segoe-UI' }}
+                >
                   Assign Segments/Routes
                 </span>
               </button>
@@ -453,6 +464,7 @@ export const CampaignDetail = () => {
         <CustomerSegmentDrawer
           isOpen={customersData?.segmentType || segmentDrawerType !== null}
           onClose={() => {
+            console.log('onClick Event');
             customersData?.setSegmentType(false);
             setSegmentDrawerType(null);
           }}

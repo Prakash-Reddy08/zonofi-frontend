@@ -58,6 +58,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   const [searchActive, setSearchActive] = useState<boolean>(false);
   const [searchKey, setSearchKey] = useState<string>('');
   const [selectedPoLineId, setSelectedPoLineId] = useState<string>();
+  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [
     isEditOrderLevelDiscountInProgress,
@@ -443,6 +444,17 @@ export const ChatActionViewOrderDrawer: React.FC<{
     }
   }, [replaceOrderLineResponse]);
 
+  useEffect(() => {
+    if (
+      fetchOrderResponse?.isSuccess ||
+      fetchPoFileResponse?.isSuccess ||
+      fetchOrderResponse?.isError ||
+      fetchPoFileResponse?.isError
+    ) {
+      setIsInitialLoading(false);
+    }
+  }, [fetchOrderResponse, fetchPoFileResponse]);
+
   const isCustomerPermittedToCreateOrder = useGetIsUserPermitted([
     'order_write',
   ]);
@@ -480,6 +492,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
   }, [fetchOrderResponse, fetchPoFileResponse]);
 
   const saveLoading = useMemo(() => {
+    setIsInitialLoading(false);
     return editOrderResponse?.isLoading || replaceOrderLineResponse?.isLoading;
   }, [editOrderResponse, replaceOrderLineResponse]);
 
@@ -547,7 +560,7 @@ export const ChatActionViewOrderDrawer: React.FC<{
           }
         />
         <SummarySection data={data} />
-        {isLoading ? (
+        {isLoading && isInitialLoading ? (
           <TableSkeleton columnCount={3} />
         ) : fetchOrderResponse?.isError || fetchPoFileResponse?.isError ? (
           <span
@@ -628,6 +641,7 @@ const extractDataFromOrder = (
   const {
     skucount,
     discount,
+    orderDiscount,
     totalWithTax,
     invoiceSummary,
     createdAt,
@@ -695,6 +709,7 @@ const extractDataFromOrder = (
   return {
     skuCount: skucount?.toString(),
     discount: Number(discount),
+    orderDiscount: orderDiscount,
     totalWithTax: Number(totalWithTax),
     invoiceNumber: '-',
     invoiceValue: Number(invoiceSummary?.totalAmount),
@@ -734,6 +749,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     total,
     notifyToBuyer,
     userType,
+    orderDiscount,
   } = data || {};
   const polines: OrderDataLine[] = lines?.map((line) => {
     const {
@@ -794,6 +810,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
     invoiceValue: Number(invoiceSummary?.totalAmount),
     createdDate: uploadedDate,
     lines: polines,
+    orderDiscount: orderDiscount,
     importSource,
     poFileId: pofileId,
     status:

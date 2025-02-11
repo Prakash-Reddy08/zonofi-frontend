@@ -9,6 +9,7 @@ import {
 } from '@zonofi/common';
 import {
   PaymentActionMessage,
+  PaymentModeEnum,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
@@ -44,10 +45,18 @@ dayjs.extend(utc);
 export interface PaymentDetails {
   bankTransactionId: string;
   upiTransactionId: string;
-  paymentAmount: number;
+  paymentAmount: any;
   paymentMode: string;
   paymentDate: any;
   upiId: string;
+  narration?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  instrumentNumber?: string;
+  bankReference?: string;
+  paymentRefCode?: string;
+  billNumber?: string;
+  referenceTransactionNumber?: string;
 }
 
 export const paymentIntitalProps = {
@@ -118,7 +127,11 @@ export const useAcceptPayment = () => {
     return date.utc().format(); // Converts to UTC and formats as an ISO 8601 string
   };
 
-  const createPaymentPayload = () => {
+  const createPaymentPayload = (isEdit: boolean) => {
+    const requiredFields =
+      fieldPaymentModeMapping[paymentDetails?.paymentMode as PaymentModeEnum] ||
+      [];
+      console.log('actionDrawer checking generated payload ', actionDrawer);
     const payload = {
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
@@ -127,27 +140,131 @@ export const useAcceptPayment = () => {
       paymentDate: convertToUTC(paymentDetails?.paymentDate),
       amountPaid: Number(paymentDetails?.paymentAmount),
       allocatedAmount: response?.data?.allocatedAmount,
-      currencyCode: '',
+      currencyCode: 'INR',
       paymentMode: paymentDetails?.paymentMode,
-      bankReference: paymentDetails?.upiTransactionId,
-      paymentRefCode: paymentDetails?.bankTransactionId,
-      bankName: '',
-      bankAccountNumber: '',
-      upiId: paymentDetails?.upiId,
       paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
-      instrumentNumber: '',
       doctype: 'PYMNT',
+      paymentRefCode: paymentDetails?.paymentRefCode || paymentDetails?.upiId || paymentDetails?.bankReference || '',
+      // paymentId: actionDrawer?.entityId || '',
     };
+
+    // Add fields based on the required fields mapping
+    requiredFields.forEach((field) => {
+      //@ts-ignore
+      payload[field.fieldKey] = paymentDetails[field.fieldKey];
+    });
+
+    if(isEdit) {
+      //@ts-ignore
+      payload.paymentId = actionDrawer?.entityId || '';
+      //@ts-ignore
+      payload.isConfirmed = true;
+    }
+    //@ts-ignore
+    setPaymentId(payload.paymentId);
+
+    console.log('actionDrawer checking generated payload ', actionDrawer, payload);
+
+
     return payload;
   };
 
-  const isUploadDisabled =
-    _.isEmpty(paymentDetails?.paymentAmount) ||
-    _.isEmpty(paymentDetails?.upiTransactionId) ||
-    _.isEmpty(paymentDetails?.paymentDate) ||
-    _.isEmpty(paymentDetails?.bankTransactionId) ||
-    _.isEmpty(paymentDetails?.paymentMode) ||
-    _.isEmpty(paymentDetails?.upiId);
+  const [paymentId, setPaymentId] = useState('');
+
+  interface PaymentField {
+    fieldName: string;
+    fieldKey: keyof PaymentDetails;
+  }
+
+  const fieldPaymentModeMapping = useMemo(() => ({
+    [PaymentModeEnum.CASH]: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    [PaymentModeEnum.UPI]: [
+      { fieldName: 'UPI ID', fieldKey: 'upiId' },
+      { fieldName: 'UTR No', fieldKey: 'paymentRefCode' },
+      // { fieldName: 'Reference Number', fieldKey: 'referenceTransactionNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    BNTR: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    [PaymentModeEnum.ONLINE]: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    [PaymentModeEnum.WALLET]: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    [PaymentModeEnum.NET_BANKING]: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    [PaymentModeEnum.CREDIT_CARD]: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    CHQ: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    DD: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+    CREDIT_NOTE: [
+      { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      { fieldName: 'Narration', fieldKey: 'narration' },
+    ],
+
+
+  }), []);
+
+  const isUploadDisabled = useMemo(() => {
+    // Check basic required fields
+    if (
+      !paymentDetails?.paymentAmount ||
+      !paymentDetails?.paymentDate ||
+      !paymentDetails?.paymentMode
+    ) {
+      return true;
+    }
+
+    const currentPaymentMode = 
+      paymentDetails.paymentMode as keyof typeof fieldPaymentModeMapping;
+    const requiredFields = fieldPaymentModeMapping[currentPaymentMode] || [];
+
+    // Check mode-specific required fields
+    return requiredFields.some((field) => {
+      const fieldValue = paymentDetails[field.fieldKey];
+      return !fieldValue || fieldValue.toString().trim() === '';
+    });
+  }, [paymentDetails, fieldPaymentModeMapping]);
+
+  console.log(
+    paymentDetails,
+    fieldPaymentModeMapping,
+    '==============================================>'
+  );
 
   const onCloseModal = () => {
     dispatch(
@@ -168,7 +285,8 @@ export const useAcceptPayment = () => {
   }, [actionDrawer]);
 
   const onPaymentAction = async (type: 'confirm' | 'reject', text: string) => {
-    const botMsgData: PaymentActionMessage = {
+    console.log('actionDrawer checking generated payload 2 ', actionDrawer);
+    const botMsgData: PaymentActionMessage = { 
       type,
       intent: 'payment',
       conversation: { id: customerId || '' },
@@ -176,7 +294,7 @@ export const useAcceptPayment = () => {
       inviteId: currentChannel?.customerId || '',
       workspaceId,
       text,
-      paymentId: actionDrawer?.entityId || '',
+      paymentId: actionDrawer?.entityId || paymentId,
     };
     const onSuccess = () => {
       pubnub.addMessageAction(
@@ -220,7 +338,6 @@ export const useAcceptPayment = () => {
         setUploadedFileDetails(result?.output[0].file);
         let areFilesValid = true;
 
-        console.log('check47', result?.output[0]);
         setMediafile({
           fileSource: result?.output[0].uri,
           contentType: result?.output[0]?.file?.type ?? '',
@@ -245,8 +362,11 @@ export const useAcceptPayment = () => {
     }
   };
 
-  const savePaymentDetails = () => {
-    createPaymentTransaction(createPaymentPayload());
+  const savePaymentDetails = ({ isEdit = false }: { isEdit?: boolean } = {}) => {
+
+    const isEditState = isEdit;
+    createPaymentTransaction(createPaymentPayload(isEditState))
+    
   };
 
   const handleRemoveFile = (index: number) => {
@@ -308,7 +428,8 @@ export const useAcceptPayment = () => {
   };
   useEffect(() => {
     if (createPaymentTransactionResponse?.isSuccess) {
-      onPaymentAction('confirm', 'Confirm Payment');
+      onClosePaymenteDrawer();
+      // onPaymentAction('confirm', 'Confirm Payment');
     }
   }, [createPaymentTransactionResponse]);
 
@@ -356,16 +477,62 @@ export const useAcceptPayment = () => {
   }, [actionDrawer?.entityId]);
 
   useEffect(() => {
+    if (paymentParsedDataResponse?.data && paymentParsedDataResponse?.isSuccess) {
+      console.log('response?.data', paymentParsedDataResponse?.data);
+      console.log('response?.data?.paymentMode', paymentParsedDataResponse?.data?.paymentMode);
+        // Set base payment details
+        setPaymentDetails({
+          bankTransactionId: '',
+          upiTransactionId: '',
+          bankReference: paymentParsedDataResponse?.data?.bankReference || '',
+          paymentAmount: paymentParsedDataResponse?.data?.amountPaid || 0,
+          paymentMode: paymentParsedDataResponse?.data?.paymentMode || '',
+          paymentDate: !_.isEmpty(paymentParsedDataResponse?.data?.paymentDate)
+            ? dayjs(paymentParsedDataResponse?.data?.paymentDate, 'YYYY-MM-DD')
+            : '',
+          upiId: '',
+        });
+  
+        // Get fields for the current payment mode
+        const currentFields = fieldPaymentModeMapping[paymentParsedDataResponse?.data?.paymentMode as PaymentModeEnum] || [];
+        
+        // Update payment details with mode-specific fields
+        currentFields.forEach((field) => {
+          console.log('field', field, paymentParsedDataResponse?.data[field.fieldKey], paymentParsedDataResponse?.data, 'you fkn work');
+          setPaymentDetails(prevState => ({
+            ...prevState,
+            [field.fieldKey]: paymentParsedDataResponse?.data[field.fieldKey] || ''
+          }));
+        });
+      }
+  }, [paymentParsedDataResponse]);
+
+
+  useEffect(() => {
     if (response?.data && response?.isSuccess) {
+      // Set base payment details
       setPaymentDetails({
-        bankTransactionId: response?.data?.paymentRefCode,
-        upiTransactionId: response?.data?.bankReference,
-        paymentAmount: response?.data?.amountPaid,
-        paymentMode: response?.data?.paymentMode,
+        bankTransactionId: '',
+        upiTransactionId: '',
+        bankReference: response?.data?.bankReference || '',
+        paymentAmount: response?.data?.amountPaid || 0,
+        paymentMode: response?.data?.paymentMode || '',
         paymentDate: !_.isEmpty(response?.data?.paymentDate)
           ? dayjs(response?.data?.paymentDate, 'YYYY-MM-DD')
           : '',
-        upiId: response?.data?.upiId ?? '',
+        upiId: '',
+      });
+
+      // Get fields for the current payment mode
+      const currentFields = fieldPaymentModeMapping[response?.data?.paymentMode as PaymentModeEnum] || [];
+      
+      // Update payment details with mode-specific fields
+      currentFields.forEach((field) => {
+        console.log('field', field, response?.data[field.fieldKey], response?.data, 'you fkn work');
+        setPaymentDetails(prevState => ({
+          ...prevState,
+          [field.fieldKey]: response?.data[field.fieldKey] || ''
+        }));
       });
     }
   }, [response]);
@@ -392,5 +559,6 @@ export const useAcceptPayment = () => {
     onPaymentAction,
     savePaymentDetails,
     isUploadDisabled,
+    fieldPaymentModeMapping,
   };
 };

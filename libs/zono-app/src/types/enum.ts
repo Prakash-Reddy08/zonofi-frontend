@@ -56,6 +56,11 @@ export enum InputKeyboardType {
   PHONE = 'phone-pad',
 }
 
+export enum InputType {
+  TEXT = 'text',
+  CHECKBOX = 'checkbox',
+}
+
 export enum ImportSourceEnum {
   UPLOAD = 'upload',
   EMAIL = 'e-mail',
@@ -209,11 +214,6 @@ export enum PromotionType {
   PRODUCT_DISCOUNT = 'product_discount',
 }
 
-export enum CheckinModalType {
-  HOME_SCREEN = 'home-screen-checkin',
-  CUTOMER_SCREEN = 'cusotmer-screen-checkin',
-}
-
 export enum FirmDetailsFieldErrors {
   EMAIL_EMPTY = "Firm Email can't be empty.",
   INVALID_EMAIL = 'Please enter a valid email.',
@@ -261,6 +261,7 @@ export enum ProductCardType {
   ORDER = 'Order',
   CATALOGUE = 'Catalogue',
   CART = 'Cart',
+  STOCK = 'Stock',
 }
 
 export enum AddProductToOrderModalType {
@@ -340,4 +341,9 @@ export enum SearchType {
   TEXT = 'text',
   IMAGE = 'image',
   AUDIO = 'audio',
+}
+
+export enum UploadActionType {
+  INVOICE = 'Invoice',
+  DISPATCH = 'Dispatch',
 }

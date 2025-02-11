@@ -75,7 +75,7 @@ export interface SearchThreadsResponse {
   groupsAndIssueThreads: ThreadItem[];
 }
 
-interface SearchCustomerItem {
+export interface SearchCustomerItem {
   channel_channelSubType: null;
   inviteId: string;
   phone: string;
@@ -274,7 +274,7 @@ export interface CustomerThreadStatusFilter {
   dispatch: string[];
   campaign: string[];
   priceList: string[];
-  orderStatus: string[];
+  order: string[];
 }
 
 export interface ApplyThreadsFilterRequest {
@@ -287,22 +287,22 @@ export interface ApplyThreadsFilterRequest {
 
 export interface ApplyThreadsFilterBodyRequest {
   channelType: string;
-  teamMemberIds?: any[];
-  divisionIds?: any[];
-  cfaIds?: any[];
+  teamMemberIds?: string[];
+  divisionIds?: string[];
+  cfaIds?: string[];
   status?: ApplyThreadsFilterStatusRequest;
   customers?: string[];
-  routes: string[];
+  routes?: string[];
   customerSegment?: string[];
 }
 
 export interface ApplyThreadsFilterStatusRequest {
-  invoice: string[];
-  payment: string[];
-  campaign: string[];
-  dispatch: string[];
-  order: string[];
-  priceList: string[];
+  invoice?: string[];
+  payment?: string[];
+  campaign?: string[];
+  dispatch?: string[];
+  order?: string[];
+  priceList?: string[];
   transactionType?: string[];
 }
 
@@ -376,3 +376,20 @@ export const threadsFiltersInitialState = {
     Whatsapp: [],
   },
 };
+
+export interface AddMessageReactionRequest {
+  body: {
+    channel: string;
+    messageTimetoken: string | number;
+    type: string;
+    value: string;
+    messageId: string;
+    waConfigId: string;
+    actionTimeTokenForLastAction?: string | undefined;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface AddMessageReactionResponse {}

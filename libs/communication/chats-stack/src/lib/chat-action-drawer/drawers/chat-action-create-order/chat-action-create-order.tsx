@@ -1,13 +1,15 @@
 import React from 'react';
-import { DrawerWrapper } from '../../drawer-wrapper';
-import { ThemeContext } from '@zonofi/shared';
 import './chat-action-create-order.scss';
 import { CreateOrderWorkbook } from '../../../create-order-workbook/create-order-workbook';
 import { ChatActionCreateOrderFooter } from './components/chat-action-create-order-footer';
 import { ChatActionCreateOrderHeader } from './components/chat-action-create-order-header';
 import { useChatActionCreateOrder } from './hooks/use-chat-action-create-order';
 import { ChatActionCreateOrderAllProducts } from './tabs/all-products';
-import { ChatActionCreateOrderRecommended } from './tabs/recommended-products';
+import { CreateOrderRecommendedProducts } from './tabs/recommended-products';
+import { OrderSuccess } from './components/order-success';
+import { UploadedMediaDrawer } from './components/uploaded-media-drawer/uploaded-media-drawer';
+import { UploadedMediaDrawerToggle } from './components/uploaded-media-drawer-toggle/uploaded-media-drawer-toggle';
+import { DualDrawer } from './components/dual-drawer/dual-drawer';
 
 const getCategoryStyles = (category: string) => {
   switch (category) {
@@ -23,119 +25,172 @@ const getCategoryStyles = (category: string) => {
 };
 
 export const ChatActionCreateOrder: React.FC = () => {
-  const { theme } = React.useContext(ThemeContext);
-
   const {
-    productsList,
-    campaignName,
     isOpen,
     tabs,
     tab,
     setTab,
-    isSearchBoxVisible,
-    searchQuery,
-    handleSearchInputChange,
-    setIsSearchBoxVisible,
-    toggleSearchBox,
-    filteredResults,
+    referenceTab,
+    setReferenceTab,
+    referenceTabs,
+    isReferenceDrawerOpen,
+    toggleClick,
+    referenceFiles,
     isMicrophonePopupVisible,
     closeMicrophonePopup,
     toggleMicrophonePopup,
-    isDropdownVisible,
-    dropdownRef,
-    handleDropdownToggle,
-    inputRef,
     onCloseDrawer,
-    refreshCart,
-    fetchProductsResponse,
-    setPageNo,
-    pageNo,
-    pageSize,
-    setPageSize,
-    handleKeyDown,
-    tableRefs,
-    activeRow,
-    cartItems,
-    handleAddToCart,
-    handleRemoveFromCart,
     onCheckout,
     isCheckingOut,
     orderSummary,
+
+    callCartAPI,
+    productsInCart,
+    cartAPIResponse,
+    onDelete,
+    onReplace,
+    onChangeQuantity,
+    editOrderResponse,
+    handleAddToCart,
+    handleRemoveFromCart,
+    handleChangeQuantity,
+    addToCartAPIResponse,
+    campaignId,
+    onImageUploadSearch,
+    imageUploadOpen,
+    onImageUploadClick,
+    onCloseImageUpload,
+    fileDetails,
+    isFileError,
+    footerRef,
+    checkoutScreenData,
+    onUploadSelectedFile,
+    isUploadingFile,
+    onApplyOrderLevelDiscount,
+    onApplyLineLevelDiscount,
+    applyingDiscount,
+    onDeleteUnmapped,
+    onReplaceUnMappedProduct,
+    triggerFooterKeyboardEvent,
+    footerFocusedAction,
+    setTriggerFooterKeyboardEvents,
+    setFooterFocusedAction,
   } = useChatActionCreateOrder();
 
   return (
-    <DrawerWrapper open={isOpen} onClose={onCloseDrawer} width={'62%'}>
-      <div
-        className="chat-drawer-main create-order-product-list-section"
-        style={{ background: '#ECF0F4' }}
-      >
-        <ChatActionCreateOrderHeader
-          tabs={tabs}
-          tab={tab}
-          setTab={setTab}
-          isSearchBoxVisible={isSearchBoxVisible}
-          searchQuery={searchQuery}
-          handleSearchInputChange={handleSearchInputChange}
-          setIsSearchBoxVisible={setIsSearchBoxVisible}
-          toggleSearchBox={toggleSearchBox}
-          filteredResults={filteredResults}
-          isMicrophonePopupVisible={isMicrophonePopupVisible}
-          closeMicrophonePopup={closeMicrophonePopup}
-          toggleMicrophonePopup={toggleMicrophonePopup}
-          isDropdownVisible={isDropdownVisible}
-          dropdownRef={dropdownRef}
-          handleDropdownToggle={handleDropdownToggle}
-          inputRef={inputRef}
-          onCloseDrawer={onCloseDrawer}
-        />
-        <div className="divider" />
-        {tab === 0 ? (
-          <CreateOrderWorkbook refreshCart={refreshCart} />
-        ) : tab === 1 ? (
-          <ChatActionCreateOrderRecommended
-            filteredResults={filteredResults}
-            handleKeyDown={handleKeyDown}
-            tableRefs={tableRefs}
-            activeRow={activeRow}
-            getCategoryStyles={getCategoryStyles}
-            cartItems={cartItems}
-            handleAddToCart={handleAddToCart}
-            handleRemoveFromCart={handleRemoveFromCart}
-            campaignName={campaignName}
-            startRecord={fetchProductsResponse?.data?.startRecord}
-            endRecord={fetchProductsResponse?.data?.endRecord}
-            total={fetchProductsResponse?.data?.total}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            pageSize={pageSize}
-            setPageSize={setPageSize}
+    <DualDrawer
+      isOpen={isOpen}
+      onClose={onCloseDrawer}
+      primaryDrawerComponent={
+        checkoutScreenData.showScreen ? (
+          <OrderSuccess
+            channelName={checkoutScreenData.channelName}
+            orderId={checkoutScreenData.orderId}
+            primaryBtnClick={onCloseDrawer}
+            productQuantity={checkoutScreenData.productsQuantity}
+            onClose={onCloseDrawer}
           />
         ) : (
-          <ChatActionCreateOrderAllProducts
-            filteredResults={filteredResults}
-            handleKeyDown={handleKeyDown}
-            tableRefs={tableRefs}
-            activeRow={activeRow}
-            getCategoryStyles={getCategoryStyles}
-            cartItems={cartItems}
-            handleAddToCart={handleAddToCart}
-            handleRemoveFromCart={handleRemoveFromCart}
-            campaignName={campaignName}
-            startRecord={fetchProductsResponse?.data?.startRecord}
-            endRecord={fetchProductsResponse?.data?.endRecord}
-            total={fetchProductsResponse?.data?.total}
-            setPageNo={setPageNo}
-            pageNo={pageNo}
-            pageSize={pageSize}
-            setPageSize={setPageSize}
-          />
-        )}
-        <ChatActionCreateOrderFooter
-          onCheckout={onCheckout}
-          isCheckingOut={isCheckingOut}
-          orderSummary={orderSummary}
+          <div className="chat-action-create-order-drawer">
+            <div className="chat-action-create-order">
+              <ChatActionCreateOrderHeader
+                tabs={tabs}
+                tab={tab}
+                setTab={setTab}
+                isMicrophonePopupVisible={isMicrophonePopupVisible}
+                closeMicrophonePopup={closeMicrophonePopup}
+                toggleMicrophonePopup={toggleMicrophonePopup}
+                onCloseDrawer={onCloseDrawer}
+                onImageUploadSearch={onImageUploadSearch}
+                onImageUploadClick={onImageUploadClick}
+                onCloseImageUpload={onCloseImageUpload}
+                onUploadSelectedFile={onUploadSelectedFile}
+                fileDetails={fileDetails}
+                isFileError={isFileError}
+                imageUploadOpen={imageUploadOpen}
+                isUploadingFile={isUploadingFile}
+              />
+              <div className="divider" />
+              {tab === 0 ? (
+                <CreateOrderWorkbook
+                  callCartAPI={callCartAPI}
+                  productsInCart={productsInCart}
+                  cartAPIResponse={cartAPIResponse}
+                  onDelete={onDelete}
+                  onReplace={onReplace}
+                  onChangeQuantity={onChangeQuantity}
+                  editOrderResponse={editOrderResponse}
+                  footerRef={footerRef}
+                  onDeleteUnmapped={onDeleteUnmapped}
+                  onApplyLineLevelDiscount={onApplyLineLevelDiscount}
+                  onCloseDrawer={onCloseDrawer}
+                  onReplaceUnMappedProduct={onReplaceUnMappedProduct}
+                  triggerFooterKeyboardEvent={triggerFooterKeyboardEvent}
+                  footerFocusedAction={footerFocusedAction}
+                  setTriggerFooterKeyboardEvents={
+                    setTriggerFooterKeyboardEvents
+                  }
+                  setFooterFocusedAction={setFooterFocusedAction}
+                />
+              ) : tab === 1 && campaignId ? (
+                <CreateOrderRecommendedProducts
+                  getCategoryStyles={getCategoryStyles}
+                  productsInCart={productsInCart}
+                  handleAddToCart={handleAddToCart}
+                  handleRemoveFromCart={handleRemoveFromCart}
+                  handleChangeQuantity={handleChangeQuantity}
+                  callCartAPI={callCartAPI}
+                  editOrderResponse={editOrderResponse}
+                  addToCartAPIResponse={addToCartAPIResponse}
+                />
+              ) : (
+                <ChatActionCreateOrderAllProducts
+                  getCategoryStyles={getCategoryStyles}
+                  productsInCart={productsInCart}
+                  handleAddToCart={handleAddToCart}
+                  handleRemoveFromCart={handleRemoveFromCart}
+                  handleChangeQuantity={handleChangeQuantity}
+                  editOrderResponse={editOrderResponse}
+                  addToCartAPIResponse={addToCartAPIResponse}
+                />
+              )}
+              <ChatActionCreateOrderFooter
+                onCheckout={onCheckout}
+                isCheckingOut={isCheckingOut}
+                orderSummary={orderSummary}
+                footerRef={footerRef}
+                applyDiscount={onApplyOrderLevelDiscount}
+                applyingDiscount={applyingDiscount}
+                cartAPIResponse={cartAPIResponse}
+                callCartAPI={callCartAPI}
+                footerFocusedAction={footerFocusedAction}
+                setFooterFocusedAction={setFooterFocusedAction}
+                triggerFooterKeyboardEvent={triggerFooterKeyboardEvent}
+                setTriggerFooterKeyboardEvents={setTriggerFooterKeyboardEvents}
+              />
+            </div>
+          </div>
+        )
+      }
+      secondaryDrawerComponent={
+        <UploadedMediaDrawer
+          tabs={referenceTabs}
+          setTab={setReferenceTab}
+          tab={referenceTab}
+          referenceFiles={referenceFiles}
         />
-      </div>
-    </DrawerWrapper>
+      }
+      secondaryDrawerToggle={
+        <UploadedMediaDrawerToggle
+          onClick={toggleClick}
+          isOpen={isReferenceDrawerOpen}
+        />
+      }
+      haveSecondaryDrawer={true}
+      isSecondaryDrawerOpen={isReferenceDrawerOpen}
+      width="80%"
+      primaryDrawerWidth="70%"
+      secondaryDrawerWidth="30%"
+    />
   );
 };

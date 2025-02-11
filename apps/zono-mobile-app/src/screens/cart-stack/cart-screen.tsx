@@ -1,5 +1,4 @@
 import { FlashList } from '@shopify/flash-list/src';
-import { getFormattedAmount } from '@zonofi/common';
 import {
   getActivePOOrderLines,
   getCurrentChannel,
@@ -7,7 +6,6 @@ import {
   POLineData,
   TrackEventType,
   useAppSelector,
-  useLazyGetCartQuery,
   useUpdateDiscountAndPriceOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -25,6 +23,7 @@ import {
   Strings,
   Text,
   TopHeader,
+  useGetCartData,
   ViewCart,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
@@ -38,20 +37,19 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   // api
   const [updatePriceOrDiscount, updatePriceOrDiscountRes] =
     useUpdateDiscountAndPriceOrderMutation();
-  const [fetchCart] = useLazyGetCartQuery();
   // Redux data
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const activeOrderLines: POLineData[] = useAppSelector(getActivePOOrderLines);
+  const cartData: POLineData[] = useAppSelector(getActivePOOrderLines);
   const [checkoutSkuCount, setCheckouSkuCount] = React.useState(0);
 
   const productList = React.useMemo(
     () =>
-      activeOrderLines.map((line) => ({
+      cartData.map((line) => ({
         product: mapPOLineToProductVariant(line),
         lineDetail: line,
       })),
-    [activeOrderLines]
+    [cartData]
   );
 
   // Ref
@@ -61,23 +59,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const bottomInsets = useSafeAreaInsets().bottom;
   // data manipulation
   const isLoading = false;
-  const totalOrderValue = activeOrderLines?.reduce(
-    (totalTax, currentPO) =>
-      totalTax + Number(currentPO?.linePriceWithTax ?? 0),
-    0
-  );
-
-  const cartSchemeSavings = React.useMemo(
-    () =>
-      activeOrderLines?.reduce(
-        (tempSchemeSavings, i) =>
-          tempSchemeSavings +
-          Number(i?.linePrice || 0) -
-          Number(i?.discountedLinePrice || 0),
-        0
-      ) || 0,
-    [activeOrderLines]
-  );
 
   const subHeaderText = React.useMemo(
     () => selectedPrincipal?.customerName || currentChannel?.customerName,
@@ -124,32 +105,27 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     [currentChannel, selectedPrincipal, updatePriceOrDiscount]
   );
 
+  const { getCart, totalOrderValue, schemeSavings, totalSkuCounts } =
+    useGetCartData({
+      sellerWorkspaceId:
+        selectedPrincipal?.principalWorkspaceId ||
+        currentChannel?.sellerWorkspaceId ||
+        '',
+      customerId:
+        selectedPrincipal?.inviteId || currentChannel?.customerId || '',
+    });
+
   React.useEffect(() => {
     if (updatePriceOrDiscountRes.isSuccess) {
-      fetchCart({
-        workspaceId:
-          selectedPrincipal?.principalWorkspaceId ||
-          currentChannel?.sellerWorkspaceId ||
-          '',
-        params: {
-          sellerWorkspaceId:
-            selectedPrincipal?.principalWorkspaceId ||
-            currentChannel?.sellerWorkspaceId ||
-            '',
-          customerId:
-            selectedPrincipal?.inviteId || currentChannel?.customerId || '',
-          includeActiveOrders: true,
-          includeSummary: true,
-        },
-      });
+      getCart();
     }
   }, [updatePriceOrDiscountRes]);
 
   React.useEffect(() => {
-    if (productList?.length) {
-      setCheckouSkuCount(productList.length);
+    if (totalSkuCounts) {
+      setCheckouSkuCount(totalSkuCounts);
     }
-  }, [productList?.length]);
+  }, [totalSkuCounts]);
 
   return (
     <View
@@ -180,6 +156,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
                 type={ProductCardType.CART}
                 onAddDiscount={onOpenDiscountModal}
                 onRemoveDiscount={onRemoveDiscount}
+                isUnMappedProduct={!item?.product?.productVariantId}
               />
             );
           }}
@@ -209,18 +186,15 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           showsVerticalScrollIndicator={false}
         />
       )}
-      {!!productList?.length && (
+      {!!totalSkuCounts && (
         <ViewCart
-          totalSkuCounts={productList.length || 0}
-          totalOrderValue={totalOrderValue.toFixed(2)}
-          schemeSavings={getFormattedAmount(cartSchemeSavings || 0)}
+          totalSkuCounts={totalSkuCounts}
+          totalOrderValue={totalOrderValue}
+          schemeSavings={schemeSavings}
           onPress={onCheckoutPress}
           buttonText={Strings.CHECK_OUT}
           disabled={!productList.length}
-          gradientColors={Object.values(
-            colors['lightTheme'].shadowGreenGradient
-          )}
-          topGradientStyles={{ position: 'relative' }}
+          topGradientStyles={globalStyles.posRelative}
           gradientStyles={[{ bottom: 4 + bottomInsets }]}
           eventType={TrackEventType.CLICKS_CHECKOUT_PRODUCTS}
         />

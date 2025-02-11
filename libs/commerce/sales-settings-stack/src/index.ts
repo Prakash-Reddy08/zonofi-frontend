@@ -15,3 +15,5 @@ export * from './lib/divisions-list/divisions-list';
 export * from './lib/workspace-list/workspace-list';
 export * from './lib/config-settings-header/custom-settings-header';
 export * from './lib/config-settings-drawer/config-settings-drawer';
+export * from './lib/whatsapp-add-waba-account-drawer/whatapp-add-waba-account-drawer';
+export * from './lib/link-whatsapp-to-zotok/link-whatsapp-to-zotok';

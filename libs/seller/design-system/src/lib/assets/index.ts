@@ -122,8 +122,11 @@ import DownloadApp from './svgs/download-app.svg';
 import UnReadBellIcon from './svgs/unread-bellicon.svg';
 import BellIcon from './svgs/bell-nav.svg';
 import Aprroval from './svgs/approval.svg';
+import { ReactComponent as ApprovalComponent } from './svgs/approval.svg';
 import PauseBotton from './svgs/pauseButton.svg';
+import { ReactComponent as PauseButtonComponent } from './svgs/pauseButton.svg';
 import SandTimer from './svgs/sandTimer.svg';
+import { ReactComponent as SandTimerComponent } from './svgs/sandTimer.svg';
 import FileIcon from './svgs/File';
 import UserAccessIcon from './svgs/useAccess';
 import DivisionsIcon from './svgs/divisions';
@@ -203,6 +206,15 @@ import NewCustomer from './svgs/newCustomer.svg';
 import NewProduct from './svgs/fileOk.svg';
 import XLSFile from './svgs/xls-file.svg';
 import SearchEnter from './svgs/search-enter.svg';
+import DrawerClose from './svgs/drawerClose.svg';
+import Eye from './svgs/Eye.svg';
+import Hide from './svgs/Hide.svg';
+import Union from './svgs/union.svg';
+import Resend from './svgs/resend.svg';
+import QR_Holder from './svgs/frame.svg';
+import Add from './svgs/Add.svg';
+import SuccessConnect from './svgs/SuccessConnect.svg';
+import ConnectError from './svgs/ConnectError.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -212,15 +224,21 @@ export const Z_SVGS = {
   ZonoMoneyIconActive: Zono_Money_Icon_Active,
   GooglePayIcon: GooglePayIcon,
   RouteIconReq: require('./svgs/route_icon.svg'),
+  Add: Add,
   Avatar: Avatar,
   ReceivedIcon: ReceivedIcon,
   RupeeSymbol: RupeeSymbol,
   PaytmLogo: PaytmLogo,
   BhimUpi: BhimUpi,
   GooglePay: GooglePay,
+  Eye: Eye,
+  Hide: Hide,
+  SuccessConnect: SuccessConnect,
+  ConnectError: ConnectError,
   PhonePeLogo: PhonePeLogo,
   Copy: Copy,
   Delivery: Delivery,
+  DrawerClose: DrawerClose,
   Money: Money,
   Paper: Paper,
   BarChart: BarChart,
@@ -230,6 +248,9 @@ export const Z_SVGS = {
   Logout: Logout,
   User: User,
   Phone: Phone,
+  Union: Union,
+  Resend: Resend,
+  QR_Holder: QR_Holder,
   PencilLarge: PencilLarge,
   StatusSuccess: StatusSuccess,
   StatusCancelled: StatusCancelled,
@@ -328,8 +349,11 @@ export const Z_SVGS = {
   DebitCardIcon: DebitCardIcon,
   NetBankingIcon: NetBankingIcon,
   Approval: Aprroval,
+  ApprovalComponent: ApprovalComponent,
   SandTimer: SandTimer,
+  SandTimerComponent: SandTimerComponent,
   PauseBotton: PauseBotton,
+  PauseButtonComponent: PauseButtonComponent,
   FileIcon: FileIcon,
   UserAccessIcon: UserAccessIcon,
   DivisionsIcon: DivisionsIcon,
@@ -392,7 +416,7 @@ export const Z_SVGS = {
   NewCustomer,
   NewProduct,
   XLSFile,
-  SearchEnter
+  SearchEnter,
 };
 
 export const Z_PNGS = {

@@ -56,6 +56,7 @@ import CaretDownIcon from './svgs/carretDownIcon.svg';
 import DocIcon from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
+import DeleteIconRed from './svgs/delete-icon-red.svg';
 import { ReactComponent as DeleteIconComponent } from './svgs/delete-icon.svg';
 import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
@@ -135,7 +136,11 @@ import InputInfo from './svgs/InputInfo.svg';
 import InputInfoError from './svgs/InputInfo_error.svg';
 import LockIconNew from './svgs/Lock-Icon.svg';
 import UnLockIconNew from './svgs/Unlock-Icon.svg';
+import LockNewIcon from './svgs/LockIcon_new.svg';
+import UnLockNewIcon from './svgs/UnlockIcon_new.svg';
 import WhatsAppDisableIcon from './svgs/WhatsApp_disabled.svg';
+import InviteIcon from './svgs/Invite.svg';
+import ReInviteIcon from './svgs/Re_Invite.svg';
 
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
@@ -163,6 +168,7 @@ import { ReactComponent as UpIconComponent } from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
 import TrendingUp from './svgs/trending-up.svg';
 import DownLoad from './svgs/download.svg';
+import { ReactComponent as DownloadComponent } from './svgs/download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
@@ -310,6 +316,7 @@ import Campaign from './svgs/campaign.svg';
 import DefaultPicture from './svgs/default-picture.svg';
 import TimeIcon from './svgs/time-icon.svg';
 import ArrowLeftIcon from './svgs/arrowLeft.svg';
+import NonSelectIcon from './svgs/none_select.svg';
 import View from './svgs/view-icon.svg';
 import CloseRed from './svgs/closeRed.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
@@ -323,12 +330,31 @@ import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
+import ToggleOpen from './svgs/toggle_open.svg';
+import ToggleClose from './svgs/toggle_close.svg';
+import InvalidFile from './pngs/invalid-file.png';
+import ImageUpload from './pngs/image-upload.png';
 
+import tagBlackIcon from './svgs/tagBlack.svg';
+import wabaIcon from './svgs/waba.svg';
+import leftDown from './svgs/left_down.svg';
+import CheckoutPng from './pngs/checkout.png';
+import tagWhiteIcon from './svgs/tagWhite.svg';
+import SendArrowBlack from './svgs/sendArrowBlack.svg';
+import Delete from './pngs/delete.png'
+import Disconnect from './pngs/disconnect.png'
+import connect from './svgs/connect.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
+
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
   ThreadsNoView: ThreadsNoView,
+  InvalidFile: InvalidFile,
+  ImageUpload: ImageUpload,
+  CheckoutPng: CheckoutPng,
+  Delete: Delete,
+  Disconnect: Disconnect,
 };
 
 export const SHARED_SVGS = {
@@ -348,6 +374,7 @@ export const SHARED_SVGS = {
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
   DocumentColor,
+  DownloadComponent,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   CampaignIcon: CampaignIcon,
@@ -420,6 +447,7 @@ export const SHARED_SVGS = {
   sidebarReturnsIcon,
   sidebarConfigSettingsIcon,
   Sms,
+  connectIcon: connect,
   CustomersSideBarIcon: customersSideBarIcon,
   opsMetricsSideBarIcon: opsMetricsSideBarIcon,
   rolesAndAccessSideBarIcon: rolesAndAccessSideBarIcon,
@@ -453,6 +481,7 @@ export const SHARED_SVGS = {
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  DeleteIconRed: DeleteIconRed,
   DeleteIconComponent,
   minusComponent,
   SmallDeleteIcon: SmallDeleteIcon,
@@ -548,6 +577,10 @@ export const SHARED_SVGS = {
   InputInfoError,
   LockIconNew,
   UnLockIconNew,
+  LockNewIcon,
+  UnLockNewIcon,
+  InviteIcon,
+  ReInviteIcon,
   WhatsAppDisableIcon,
   ArrowRight,
   ArrowLeft,
@@ -643,10 +676,17 @@ export const SHARED_SVGS = {
   DefaultCheckboxNew,
   CheckedCheckboxNew,
   NeutralCheckboxNew,
+  NonSelectIcon,
   Rupee,
   FileNew,
   FileUpload,
   Right,
   VectorIcon,
-
+  ToggleOpen,
+  ToggleClose,
+  TagBlackIcon: tagBlackIcon,
+  WabaIcon: wabaIcon,
+  LeftDown: leftDown,
+  TagWhiteIcon: tagWhiteIcon,
+  SendArrowBlack: SendArrowBlack,
 };

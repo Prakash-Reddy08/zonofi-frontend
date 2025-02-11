@@ -1,10 +1,6 @@
 import React from 'react';
 
-import {
-  addToken,
-  AssignRouterCustomer,
-  CustomerData,
-} from '@zonofi/seller-rtk-store';
+import { AssignRouterCustomer } from '@zonofi/seller-rtk-store';
 import { useAssignSegmentsAndRoutes } from '../hooks/useAssignSegmentsAndRoutes';
 import { SegmentsAndRoutes } from '../components/segments-and-routes/segments-and-routes';
 import { SearchOrAddSegment } from '../components/search-or-add-segment/search-or-add-segment';
@@ -41,8 +37,8 @@ export const AssignSegmentsAndRoutes: React.FC<
   return (
     <SegmentsAndRoutes
       tabs={tabs}
-      selectedRoutes={selectedRouteSegments.length}
-      selectedCustomerSegments={selectedCustomerSegments.length}
+      selectedRoutes={selectedRouteSegments?.length}
+      selectedCustomerSegments={selectedCustomerSegments?.length}
       selectedTab={selectedTab}
       setSelectedTab={setSelectedTab}
       onClearSelection={clearAllSelected}

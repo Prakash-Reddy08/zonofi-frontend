@@ -1,16 +1,11 @@
 import { FlatList, View } from 'react-native';
-import {
-  GradientButton,
-  colors,
-  globalStyles,
-  Text,
-  AddCustomerHeader,
-  Strings,
-  MODAL_TYPES,
-  ListShimmerLoader,
-  ACTUAL_HEIGHT,
-} from '@zonofi/zono-app';
+
 import { upperCase } from 'lodash';
+import { colors, globalStyles } from '../../styles';
+import { AddCustomerHeader } from './add-member-header';
+import { MODAL_TYPES } from '../../types';
+import { ACTUAL_HEIGHT, Strings } from '../../constants';
+import { GradientButton, ListShimmerLoader, Text } from '../../common';
 
 interface CFAsDivisionComponentProps {
   onLeftPress: () => void;

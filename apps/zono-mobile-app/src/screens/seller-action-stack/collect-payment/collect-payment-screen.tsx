@@ -1,4 +1,4 @@
-import React, { FC, useState } from 'react';
+import React, { FC } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -21,7 +21,7 @@ import Icon from 'react-native-easy-icon';
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
 > = ({ navigation, route }) => {
-  const { fileSource, contentType } = route?.params;
+  const { fileSource, contentType } = route?.params ?? {};
 
   const {
     editPaymentDataModalRef,

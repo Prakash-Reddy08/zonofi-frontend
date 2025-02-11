@@ -15,6 +15,12 @@ export enum ModifiedQtyInput {
 
 export type DiscountType = 'percent' | 'direct';
 
+export interface OrderDiscount {
+  orderId: number;
+  discount: number;
+  discountType: DiscountType;
+}
+
 interface Divisions {
   divisionId: string;
   divisionName: string;
@@ -42,6 +48,7 @@ export interface CreateOrderResponse {
   totalQuantity: number;
   fullFillmentLocationId?: string;
   discount?: number;
+  orderDiscount?: OrderDiscount;
   tax?: number;
   subTotalWithTaxAmount: number;
   taxAmount: number;
@@ -1111,6 +1118,7 @@ export interface PoFile {
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
+  presignedUrls?: string[];
   // orderLines?: POLineData[];
 }
 
@@ -1159,6 +1167,7 @@ export interface POLineData {
   poFileId?: string;
   assetUrl?: string;
   assetUrls?: { redirectUrl: string; filename: string }[];
+  sequence?: number;
 }
 
 export interface PoProduct {
@@ -1204,6 +1213,7 @@ export interface CheckoutOrder {
   importSource?: OrderImportSourceEnum;
   inviteId?: string;
   orderLine: OrderLine[];
+  orderId: string;
 }
 export interface cartSummary {
   totalFreeQuantity: number;
@@ -1382,6 +1392,7 @@ export interface PoOrderDetailsResponse {
   totalWithTax: string;
   tax: string;
   discount: string;
+  orderDiscount?: OrderDiscount;
   discountedPrice: string;
   discountedPriceWithTax: string;
   userType: string;
@@ -1700,8 +1711,12 @@ export interface UpdateOrderRequest {
     discountType?: DiscountType;
   };
   isDispatchPOFile?: boolean;
+  actionIntention?: ActionIntention;
 }
 
+export enum ActionIntention {
+  DELETE = 'DELETE',
+}
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
@@ -2017,9 +2032,10 @@ interface UpdatePoFileLine {
 }
 export interface UpdatePoFileRequest {
   poFileId?: string;
-  lines: UpdatePoFileLine[];
+  lines?: UpdatePoFileLine[];
   customerId: string;
   workpsaceId: string;
+  poNumber?: string;
 }
 
 export interface UpdatePoFileResponse {
@@ -2317,3 +2333,5 @@ export interface GetCartRequest {
     importSource?: 'manual' | 'upload' | 'whatsapp';
   };
 }
+
+export interface SelectedLine extends OrderDataLine, LineInOrder {}
