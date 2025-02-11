@@ -24,11 +24,11 @@ export const useCart = () => {
   const [getCartAPI, cartAPIResponse] = useLazyGetCartQuery();
   const [getCartSummaryAPI, cartSummaryAPIResponse] = useCartSummaryMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [addToCartAPI, addToCartAPIResponse] =
+    useUpdateActiveOrderItemMutation();
 
   const [productsInCart, setProductsInCart] = useState<POLineData[]>([]);
 
-  const [addToCartAPI, addToCartAPIResponse] =
-    useUpdateActiveOrderItemMutation();
   const callCartAPI = ({
     workspaceId,
     customerId,
@@ -280,7 +280,7 @@ export const useCart = () => {
             );
           }
         });
-        return lines;
+        return lines?.sort((a, b) => a?.sequence - b?.sequence);
       });
     }
   }, [cartAPIResponse]);
