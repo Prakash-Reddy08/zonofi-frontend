@@ -99,7 +99,7 @@ android {
     compileSdkVersion rootProject.ext.compileSdkVersion
     
     def appName = project.config.get("APP_NAME")
-    def appLink = project.config.get("APP_LINK")
+    def deepLink = project.config.get("DEEP_LINK")
 
     namespace "com.zotok"
     defaultConfig {
@@ -113,7 +113,7 @@ android {
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         manifestPlaceholders = [
             APP_NAME: appName,
-            APP_LINK: appLink
+            DEEP_LINK: deepLink
         ]
     }
 

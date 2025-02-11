@@ -1,19 +1,19 @@
 import React from 'react';
-import {
-  Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  Box,
-} from '@mui/material';
-import { Z_SVGS } from '@zonofi/seller-design-system';
+import { Typography } from '@mui/material';
+import { EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
 import { Spinner } from '@zonofi/commerce-common';
-import { GetConnectedUsersApiResponse } from '@zonofi/seller-rtk-store';
+import {
+  ConnectedUsersStatusEnum,
+  GetConnectedUsersApiResponse,
+} from '@zonofi/seller-rtk-store';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  TableSkeleton,
+  globalStyles,
+} from '@zonofi/shared';
+import { GetString, KebabMenu } from '@zonofi/zo-components';
 
 export interface UsageData {
   marketingCentralBalance: number;
@@ -46,8 +46,16 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   isLinkWhatsappOpen,
   setIsWabaOpen,
   setIsLinkWhatsappOpen,
-  getUserApiResponse,
+  connectedUserData,
+  isDataLoading,
   isLinkWahaLoading,
+  wabaColumns,
+  wahaColumns,
+  fetchDeletedUserEntry,
+  makeWabaAsDefaultApi,
+  disconnectWahaUser,
+  updateWahaQrCodeApi,
+  setWarningModal,
 }) => {
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
@@ -70,6 +78,200 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     </div>
   );
 
+  const getStatus = (status: ConnectedUsersStatusEnum) => {
+    switch (status) {
+      case ConnectedUsersStatusEnum.FAILED:
+        return 'Failed';
+      case ConnectedUsersStatusEnum.SCAN_QR_CODE:
+        return 'Scan';
+      case ConnectedUsersStatusEnum.STARTING:
+        return 'Starting';
+      case ConnectedUsersStatusEnum.STOPPED:
+        return 'Disconnected';
+      case ConnectedUsersStatusEnum.active:
+      case ConnectedUsersStatusEnum.WORKING:
+        return 'Connected';
+      default:
+        return status;
+    }
+  };
+
+  const getBackgroundColor = (status: ConnectedUsersStatusEnum) => {
+    switch (status) {
+      case ConnectedUsersStatusEnum.FAILED:
+      case ConnectedUsersStatusEnum.STOPPED:
+        return '#F7CFC5';
+      case ConnectedUsersStatusEnum.SCAN_QR_CODE:
+      case ConnectedUsersStatusEnum.STARTING:
+        return '#FFEBC2';
+      case ConnectedUsersStatusEnum.WORKING:
+      case ConnectedUsersStatusEnum.active:
+        return '#CCEFE0';
+      default:
+        return '#CCEFE0';
+    }
+  };
+
+  const getColor = (status: ConnectedUsersStatusEnum) => {
+    switch (status) {
+      case ConnectedUsersStatusEnum.FAILED:
+      case ConnectedUsersStatusEnum.STOPPED:
+        return '#631805';
+      case ConnectedUsersStatusEnum.SCAN_QR_CODE:
+      case ConnectedUsersStatusEnum.STARTING:
+        return '#734D00';
+      case ConnectedUsersStatusEnum.WORKING:
+      case ConnectedUsersStatusEnum.active:
+        return '#135439';
+      default:
+        return '#135439';
+    }
+  };
+
+  const getStatusTag = (status: ConnectedUsersStatusEnum) => {
+    const backgroundColor = getBackgroundColor(status);
+    const color = getColor(status);
+
+    return (
+      <div
+        style={{
+          backgroundColor,
+          color,
+          borderRadius: '4px',
+          height: 24,
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRowAlCenterJcCenter,
+          ...globalStyles.pL8,
+          ...globalStyles.pR8,
+          width: 'fit-content',
+        }}
+      >
+        <GetString text={getStatus(status)} fontColor={color} fontSize="12px" />
+      </div>
+    );
+  };
+
+  const wabakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+    const isActive =
+      status === ConnectedUsersStatusEnum.active ||
+      status === ConnectedUsersStatusEnum.WORKING;
+    return [
+      ...(isActive
+        ? [
+            {
+              text: 'Make As Default',
+              icon: SHARED_SVGS.RightBlack,
+              onClick: (id) => {
+                makeWabaAsDefaultApi(id, true);
+              },
+            },
+          ]
+        : []),
+      {
+        text: isActive ? 'Disconnect' : 'Connect',
+        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.AcceptTick,
+        fontColor: isActive ? '#DD360C' : '#262626',
+        onClick: (id) => {
+          if (isActive) {
+            setWarningModal({
+              open: true,
+              heading: `Disconnect WABA Account`,
+              description: `Are you sure you want to proceed?`,
+
+              onClick: () => {
+                disconnectWahaUser(id);
+              },
+              varient: 'disconnect',
+            });
+          } else {
+            makeWabaAsDefaultApi(id, true);
+          }
+        },
+      },
+    ];
+  };
+
+  const wahakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+    const isActive =
+      status === ConnectedUsersStatusEnum.active ||
+      status === ConnectedUsersStatusEnum.WORKING;
+    return [
+      {
+        text: isActive ? 'Disconnect' : 'Connect',
+        fontColor: isActive ? '#DD360C' : '#262626',
+        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.connectIcon,
+        onClick: (id, payload) => {
+          if (isActive) {
+            setWarningModal({
+              open: true,
+              heading: `Disconnect WhatsApp Account`,
+              description: `Are you sure you want to proceed?`,
+              onClick: () => {
+                disconnectWahaUser(id);
+              },
+              varient: 'disconnect',
+            });
+          } else {
+            setIsLinkWhatsappOpen(true);
+            updateWahaQrCodeApi(id, payload);
+          }
+        },
+      },
+      {
+        text: 'Remove',
+        icon: SHARED_SVGS.DeleteIconRed,
+        fontColor: '#DD360C',
+        onClick: (id) => {
+          setWarningModal({
+            open: true,
+            heading: `Remove WhatsApp Account`,
+            description: `Are you sure you want to proceed?`,
+            onClick: () => {
+              fetchDeletedUserEntry(id);
+            },
+            varient: 'delete',
+          });
+        },
+      },
+    ];
+  };
+
+  const getWabaData = (data: GetConnectedUsersApiResponse[]) => {
+    return (
+      data?.map((item) => ({
+        wabaId: item?.wabaId ?? '-',
+        displayName: item?.displayName ?? '-',
+        whatsAppNumber: item?.whatsappPhoneNo ?? '-',
+        messageLimit: item?.messageLimit ?? '-',
+        serviceProvider: 'Redington Group',
+        status: getStatusTag(item?.status),
+        action: (
+          <KebabMenu
+            options={wabakebabMenuOptions(item?.status)}
+            CamId={item?.id}
+          />
+        ),
+      })) ?? []
+    );
+  };
+
+  const getWahaData = (data: GetConnectedUsersApiResponse[]) => {
+    return (
+      data?.map((item) => ({
+        accountName: item?.displayName,
+        mobileNumber: item?.whatsappPhoneNo,
+        status: getStatusTag(item?.status),
+        action: (
+          <KebabMenu
+            options={wahakebabMenuOptions(item?.status)}
+            CamId={item?.id}
+            payload={item?.whatsappPhoneNo}
+          />
+        ),
+      })) ?? []
+    );
+  };
+
   return (
     <div className="whatsapp-manager">
       <Typography
@@ -79,7 +281,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         WhatsApp Account Manager
       </Typography>
 
-      <section className="whatsapp-manager__usage font-primary">
+      {/* <section className="whatsapp-manager__usage font-primary">
         <span className="font-primary-semibold">Usage</span>
         <div className="whatsapp-manager__usage-grid">
           <UsageCard
@@ -115,51 +317,68 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             amount={usageData.serviceTemplateCredit}
           />
         </div>
-      </section>
+      </section> */}
 
-      <section className="whatsapp-manager__accounts font-primary">
+      <section className="whatsapp-manager__accounts font-primary-regular">
         <div className="whatsapp-manager__accounts-header">
           <span className="font-primary-semibold">WABA Accounts</span>
           <div
-            className="whatsapp-manager__accounts-connect-waba-button font-primary"
+            className="whatsapp-manager__accounts-connect-waba-button font-primary-regular"
             onClick={() => {
               setIsWabaOpen(true);
             }}
           >
             <img src={Z_SVGS.Add} alt="add" />
-            <span>Connect/Add WABA</span>
+            <GetString
+              text={'Connect/Add WABA'}
+              fontSize="14px"
+              fontColor="#32A7E8"
+              fontStyle="semibold"
+            />
           </div>
         </div>
-        <TableContainer
-          component={Paper}
+        <div
           className="whatsapp-manager__accounts-table"
+          style={{
+            ...(connectedUserData?.filter((x) => x?.provider === 'redington')
+              ?.length === 0
+              ? { minHeight: '216px' }
+              : { maxHeight: '216px' }),
+          }}
         >
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>WABA ID</TableCell>
-                <TableCell>Display Name</TableCell>
-                <TableCell>WhatsApp Number</TableCell>
-                <TableCell>Message Limit</TableCell>
-                <TableCell>Service Provider</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell>Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              <TableRow>
-                <TableCell colSpan={7}>
-                  <Box className="empty-state">
-                    <Typography>No WABA is linked yet</Typography>
-                  </Box>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </TableContainer>
+          {isDataLoading ? (
+            <TableSkeleton columnCount={7} />
+          ) : (
+            <>
+              <AllInclusiveTable
+                columns={wabaColumns}
+                data={
+                  getWabaData(
+                    connectedUserData?.filter(
+                      (x) => x?.provider === 'redington'
+                    ) ?? []
+                  ) || []
+                }
+                customStyles={{
+                  borderTop: '1px solid #EEEFF2',
+                  borderBottom: '1px solid #EEEFF2',
+                }}
+              />
+              {connectedUserData?.filter((x) => x?.provider === 'redington')
+                ?.length === 0 && (
+                <EmptyView
+                  image={null}
+                  header={'No WABA is linked yet'}
+                  subHeader={''}
+                  minHeight="0"
+                />
+              )}
+            </>
+          )}
+        </div>
       </section>
 
-      <section className="whatsapp-manager__personal font-primary">
+      <section className="whatsapp-manager__personal font-primary-regular">
         <div className="whatsapp-manager__personal-header">
           <span className="font-primary-semibold">
             Personal WhatsApp Accounts
@@ -171,55 +390,58 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             }}
           >
             <img src={Z_SVGS.Add} alt="add" />
-            <span>Link With Existing Whatsapp</span>
+            <GetString
+              text={'Link With Existing Whatsapp'}
+              fontSize="14px"
+              fontColor="#32A7E8"
+              fontStyle="semibold"
+            />
           </div>
         </div>
-        <TableContainer
-          component={Paper}
+
+        <div
           className="whatsapp-manager__accounts-table"
+          style={{
+            ...(connectedUserData?.filter((x) => x?.provider === 'WAHA')
+              ?.length === 0
+              ? { minHeight: '216px' }
+              : {}),
+          }}
         >
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Account Name</TableCell>
-                <TableCell>Mobile Number</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell>Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {!isLinkWahaLoading ? (
-                getUserApiResponse?.data?.map(
-                  (user: GetConnectedUsersApiResponse) => {
-                    return (
-                      <TableRow>
-                        <TableCell>{user?.displayName}</TableCell>
-                        <TableCell>{user?.whatsappPhoneNo.slice(2)}</TableCell>
-                        <TableCell>{user?.status}</TableCell>
-                        <TableCell></TableCell>
-                      </TableRow>
-                    );
-                  }
-                )
-              ) : (
-                <Box className="empty-state">
-                  <Spinner color="#32a7e8" size="medium" />
-                </Box>
+          {isDataLoading ? (
+            <TableSkeleton columnCount={7} />
+          ) : (
+            <>
+              <AllInclusiveTable
+                columns={wahaColumns}
+                data={
+                  getWahaData(
+                    connectedUserData?.filter((x) => x?.provider === 'WAHA') ??
+                      []
+                  ) || []
+                }
+                // overrideCellWidth={true}
+                customStyles={{
+                  borderTop: '1px solid #EEEFF2',
+                  borderBottom: '1px solid #EEEFF2',
+                }}
+              />
+
+              {connectedUserData?.filter((x) => x?.provider === 'WAHA')
+                ?.length === 0 && (
+                <EmptyView
+                  image={null}
+                  header={'No personal WhatsApp account is linked yet'}
+                  subHeader={''}
+                  minHeight="0"
+                />
               )}
-            </TableBody>
-          </Table>
-        </TableContainer>
+            </>
+          )}
+        </div>
       </section>
     </div>
   );
 };
 
 export default WhatsAppManager;
-
-{
-  /* <Box className="empty-state">
-                      <Typography>
-                        No personal WhatsApp account is linked yet
-                      </Typography>
-                    </Box> */
-}

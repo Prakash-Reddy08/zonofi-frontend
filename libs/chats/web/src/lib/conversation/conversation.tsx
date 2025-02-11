@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import './conversation.scss';
 import { useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
@@ -32,6 +32,8 @@ export const Conversation: React.FC<ConversationWebProps> = ({
   const location = useLocation();
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
+
+  const footerRef = useRef<HTMLDivElement | null >(null);
 
   const {
     channelId,
@@ -86,6 +88,8 @@ export const Conversation: React.FC<ConversationWebProps> = ({
       <MessageList
         isAppChannel={isApp}
         navigateToIssueThread={navigateToIssueThread}
+        footerRef={footerRef}
+        dontShowGroupMessages={true}
       />
       {marketingMessageLimitExhausted && <MessageNotSent />}
       {optedOut && <CustomerOptedOut />}
@@ -93,6 +97,7 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         hidden={hideInput}
         handleUploadMedia={handleUploadMedia}
         onCustomerLocked={onCustomerLocked}
+        footerRef={footerRef}
       />
     </div>
   );

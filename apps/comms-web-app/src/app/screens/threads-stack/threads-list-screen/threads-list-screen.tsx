@@ -20,6 +20,7 @@ import {
   ChatActionViewIssueThreadDrawer,
   ChatActionViewOrderDrawer,
   ChatActionViewPaymentDrawer,
+  ViewWhatsappGroupMessagesDrawer,
 } from '@zonofi/communication-chats-stack';
 import { useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
@@ -105,7 +106,7 @@ export const ThreadsListScreen: React.FC = () => {
             {
               open: actionToastData.visibility,
               onClose: () => dispatch(updateActionToastDataVisibility(false)),
-              toastType: MultiToastType.SUCCESS,
+              toastType: actionToastData.type || MultiToastType.SUCCESS,
               title: actionToastData.title,
               description: actionToastData.description,
               showButton: false,
@@ -152,6 +153,13 @@ const ThreadsRight: React.FC<{
     );
   }, [actionDrawer]);
 
+  const showWaGroupMessagesDrawer = useMemo(() => {
+    return (
+      actionDrawer?.open &&
+      actionDrawer?.type === ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES
+    );
+  }, [actionDrawer]);
+
   useEffect(() => {
     if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
       if (viewportWidth > 766) {
@@ -190,6 +198,7 @@ const ThreadsRight: React.FC<{
         </div>
       )}
       {showIssueThread ? <ChatActionViewIssueThreadDrawer /> : null}
+      {showWaGroupMessagesDrawer ? <ViewWhatsappGroupMessagesDrawer /> : null}
 
       {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
         <div
@@ -229,7 +238,7 @@ const ThreadsRight: React.FC<{
             isBackShow={viewportWidth <= 766}
           />
         )}
-        
+
       {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
         channelType !== ChannelTypeEnum.CUSTOMERTHREAD && (

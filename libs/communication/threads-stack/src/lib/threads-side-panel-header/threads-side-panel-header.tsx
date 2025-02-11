@@ -32,6 +32,11 @@ import {
 import { getConfigValue } from '@zonofi/common';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 import { ThreadsFilter } from '../threads-filter/threads-filter';
+import { ThreadsSpotlightSearch } from '../threads-spotlight-search/threads-spotlight-search';
+import {
+  ChannelCustomType,
+  useGetPaginatedThreadsList,
+} from '@zonofi/chats-common';
 
 export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -77,6 +82,9 @@ export const ThreadsSidePanelHeader: React.FC = () => {
     useState(false);
 
   const [trackEventAPI] = useTrackEventMutation();
+  const { fetchChannelMetadata } = useGetPaginatedThreadsList(
+    ChannelCustomType.Zoai
+  );
 
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const workspaceData = useAppSelector(getWorkspace);
@@ -86,6 +94,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   )}&text=hi ${firmName}`;
 
   const onClick = () => {
+    fetchChannelMetadata();
     dispatch(openZoeyDrawer());
   };
 
@@ -120,14 +129,31 @@ export const ThreadsSidePanelHeader: React.FC = () => {
         maxHeight: 60,
       }}
     >
-      <ThreadsSidePanelSearch />
+      {<ThreadsSidePanelSearch />}
+
       <div
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.alignItemsCenter,
           gap: 8,
+          // justifyContent: 'space-between',
+          // display: 'flex',
+          // flex: 1
         }}
       >
+        {/* <div>
+          <span 
+            className='comms-font-size-sub-heading primary-font-semibold'
+            style={{
+              marginLeft: '20px',
+              letterSpacing: '0.03em'
+            }}>
+              Threads
+          </span>
+        </div> */}
+
+        {/* <div style={{display: 'flex', alignItems: 'center'}}> */}
+        <ThreadsSpotlightSearch />
         {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
           <ThreadsFilter />
         )}
@@ -261,8 +287,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             </Grow>
           )}
         </Popper>
-
-        <div />
+        {/* </div>         */}
       </div>
       <AssignTeamMembersThreadsDrawer
         open={assignTeamMembersDrawerOpen}

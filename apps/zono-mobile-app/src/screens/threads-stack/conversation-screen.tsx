@@ -160,6 +160,7 @@ export const ConversationScreen: React.FC<
     );
   }, [
     customerId,
+    channelName,
     customerName,
     sellerWorkspaceId,
     workspaceId,
@@ -234,7 +235,7 @@ export const ConversationScreen: React.FC<
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
           screen: ZONOAPPROUTES.CAMPAIGN_DETAILS_SCREEN,
-          params: { id: entityId },
+          params: { id: entityId, fromScreen: ZONOAPPROUTES.THREAD_SCREEN },
         });
         break;
       case ChatActionType.CREATE_ORDER:
