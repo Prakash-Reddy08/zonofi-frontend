@@ -154,7 +154,7 @@ export const ProductsScreen: React.FC<
         }}
         showBelowTabHeader={true}
       />
-      {totalSkuCounts > 0 && (
+      {selectedPrincipal?.inviteId && totalSkuCounts > 0 && (
         <>
           <ViewCart
             totalSkuCounts={totalSkuCounts}
