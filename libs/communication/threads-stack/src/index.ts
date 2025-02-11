@@ -7,4 +7,5 @@ export * from './lib/thread-invoices/thread-invoices';
 export * from './lib/thread-summary/thread-summary';
 export * from './lib/thread-payments/thread-payments';
 export * from './lib/thread-activities/thread-activities';
-export * from  './lib/thread-summary/tab-content';
+export * from './lib/thread-summary/tab-content';
+export * from './lib/threads-dashboard-header/threads-dashboard-header';
