@@ -58,6 +58,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     actionButton,
     bannerData,
     failedToSend,
+    waConfigName,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -109,7 +110,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
         )}
         <MessageTag text={tag} />
-        {renderedComponents}
+        <View style={{ paddingVertical: 4 }}>{renderedComponents}</View>
         {actionButton && (
           <TouchableOpacity
             onPress={actionButton?.onPress}
@@ -180,6 +181,18 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             </>
           )}
           <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
+          {variant === 'receiver' && (
+            <Text style={[chatStyles.fontRegular10Secondary]}>
+              {' | '}
+              <Icon
+                type="feather"
+                name="arrow-down-right"
+                color={theme.text.secondary}
+                size={14}
+              />
+              {waConfigName}
+            </Text>
+          )}
         </View>
         {buttons.map(
           ({

@@ -39,12 +39,19 @@ import moment from 'moment';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
 
-const steps = [
+const fromPromotionsteps = [
   { id: 1, label: 'Edit Template' },
   { id: 2, label: 'Campaign' },
   { id: 3, label: 'Products' },
   { id: 4, label: 'Customers' },
   { id: 5, label: 'Review' },
+];
+
+const fromThreadsteps = [
+  { id: 1, label: 'Edit Template' },
+  { id: 2, label: 'Campaign' },
+  { id: 3, label: 'Products' },
+  { id: 4, label: 'Review' },
 ];
 
 export const CampaignDetailsScreen: React.FC<
@@ -84,6 +91,18 @@ export const CampaignDetailsScreen: React.FC<
     },
   ]);
   const [selectedHeaderOptionId, setSelectedHeaderOptionId] = useState(0);
+
+  useEffect(() => {
+    if (fromScreen === ZONOAPPROUTES.THREAD_SCREEN) {
+      setSelectedHeaderOptionId(2);
+      const updatedOptions = headerSelectionTab.map((option) =>
+        option.title === Strings.DETAILS
+          ? { ...option, isSelected: true }
+          : { ...option, isSelected: false }
+      );
+      setHeaderOptions(updatedOptions);
+    }
+  }, [fromScreen]);
 
   const { fetchCampaignByIdApiCall, campaignDetails } = useCampaignDetails(
     campaignId,
@@ -170,7 +189,13 @@ export const CampaignDetailsScreen: React.FC<
         onPress: () => {
           timeoutRef.current = setTimeout(() => {
             setMenuOptionsOpen(false);
-            dispatch(updateHeaderSteps(steps));
+            dispatch(
+              updateHeaderSteps(
+                fromScreen === ZONOAPPROUTES.THREAD_SCREEN
+                  ? fromThreadsteps
+                  : fromPromotionsteps
+              )
+            );
             //@ts-ignore
             navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
               screen: ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE,

@@ -33,12 +33,6 @@ export type TemplateButtonKeys =
   | 'review_invoice'
   | 'view_dispatch';
 
-export type ChannelCustomType =
-  | 'customerthread'
-  | 'groupthread'
-  | 'issuethread'
-  | 'all';
-
 export type BannerTypeKeys =
   | 'impression'
   | 'engaged'

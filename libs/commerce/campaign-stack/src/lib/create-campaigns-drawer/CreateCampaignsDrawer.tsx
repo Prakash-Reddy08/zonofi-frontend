@@ -20,6 +20,9 @@ import {
   updateSearchKey,
   updateSearchActive,
   WhatsappTemplateData,
+  actionToastContent,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
@@ -64,6 +67,7 @@ export interface CampaignDataProps {
   endDate?: any;
   startTime?: any;
   endTime?: any;
+  totalCustomers?: number;
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];
@@ -188,6 +192,18 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                     setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
                   setRecentAddedProductIds && setRecentAddedProductIds([]);
                   setIsDetailsUpdated && setIsDetailsUpdated(false);
+                  const actionToastContentData = actionToastContent({
+                    actionPerformed: 'updated',
+                    entity: 'customers',
+                  });
+                  dispatch(
+                    updateActionToastData({
+                      visibility: true,
+                      title: actionToastContentData.title,
+                      description: actionToastContentData.description,
+                      type: MultiToastType.SUCCESS,
+                    })
+                  );
                 }}
               />
               <CampaignFooter

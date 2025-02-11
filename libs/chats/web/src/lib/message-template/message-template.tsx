@@ -1,4 +1,4 @@
-import React, { forwardRef, Ref } from 'react';
+import React, { forwardRef, Ref, useState } from 'react';
 import { ChatActionType, theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
@@ -9,10 +9,12 @@ import {
   MessageVariant,
   OrderSubTag,
   PaymentSubTag,
+  SupportSubTag,
   TemplateComponentsProps,
   chatStyles,
   useGetMessageData,
   useRenderComponent,
+  MessageTagKeyProps,
 } from '@zonofi/chats-common';
 import { DocumentView } from './document-view';
 import {
@@ -27,19 +29,18 @@ import {
 import { ImageView } from './image-view';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
-import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
 import { Banner } from './banner';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { MessageTagPopover } from './message-tag-popover';
 import {
   dispatch,
-  getAllChannelsAndThreads,
   getCurrentChannel,
-  store,
   updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ApplyTagPopover } from './apply-tag-popover';
+import { ChevronRight } from 'lucide-react';
+import { MessageTag } from './message-tag';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -65,6 +66,10 @@ const MessageTemplateView = forwardRef(
       failedToSend,
       bannerData,
       messageTag,
+      waConfigName,
+      waGroup,
+      handleGetWaGroupMessages,
+      waGroupMessages,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -74,6 +79,35 @@ const MessageTemplateView = forwardRef(
     );
     const currentChannel = useAppSelector(getCurrentChannel);
     const { customerId = '' } = currentChannel || {};
+
+    const [selectedTag, setSelectedTag] = useState<MessageTagKeyProps | null>(
+      () => {
+        if (!envelope?.actions?.tags) {
+          return { tag: 'business', sub_tag: 'unknown' }; // Default fallback
+        }
+
+        // Extract the latest tag by sorting based on `actionTimetoken`
+        const latestTagEntry = Object.entries(envelope.actions.tags)
+          .map(([key, actions]) => ({
+            key,
+            latestTimetoken: Math.max(
+              ...actions.map((action) => Number(action.actionTimetoken))
+            ),
+          }))
+          .sort((a, b) => b.latestTimetoken - a.latestTimetoken)[0]; // Get the highest timetoken
+
+        if (!latestTagEntry) {
+          return { tag: 'business', sub_tag: 'unknown' }; // Fallback if no valid entry is found
+        }
+
+        try {
+          return JSON.parse(latestTagEntry.key) as MessageTagKeyProps;
+        } catch (error) {
+          console.warn('Error parsing tag key:', latestTagEntry.key, error);
+          return { tag: 'business', sub_tag: 'unknown' }; // Fallback on parse error
+        }
+      }
+    ); // Default fallback;
 
     const actionPress = (type: ChatActionType) => {
       dispatch(
@@ -134,7 +168,85 @@ const MessageTemplateView = forwardRef(
           />
         ),
         onPress: () => {
-          actionPress(ChatActionType?.SEND_ORDERS);
+          actionPress(ChatActionType?.SEND_ORDER_RECEIPT);
+        },
+      },
+    ];
+
+    const orderExtraActions = [
+      {
+        text: 'Send Campaign',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_CAMPAIGNS);
+        },
+      },
+      {
+        text: 'Send Template',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_TEMPLATE);
+        },
+      },
+      {
+        text: 'Send Invoice',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_INVOICES);
+        },
+      },
+      {
+        text: 'Upload Dispatch',
+        onPress: () => {
+          actionPress(ChatActionType?.CREATE_DISPATCH_NOTES);
+        },
+      },
+      {
+        text: 'Send Dispatch',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_DISPATCH_NOTES);
+        },
+      },
+      {
+        text: 'Send Payment Receipt',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_PAYMENT_RECEIPT);
+        },
+      },
+    ];
+
+    const paymentExtraActions = [
+      {
+        text: 'Send Invoice',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_INVOICES);
+        },
+      },
+      {
+        text: 'Upload Invoice',
+        onPress: () => {
+          actionPress(ChatActionType?.CREATE_INVOICE);
+        },
+      },
+      {
+        text: 'Send Ledger',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_LEDGER);
+        },
+      },
+      {
+        text: 'Send Dispatch',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_DISPATCH_NOTES);
+        },
+      },
+      {
+        text: 'Upload Dispatch',
+        onPress: () => {
+          actionPress(ChatActionType?.CREATE_DISPATCH_NOTES);
+        },
+      },
+      {
+        text: 'Send Payment Receipt',
+        onPress: () => {
+          actionPress(ChatActionType?.SEND_PAYMENT_RECEIPT);
         },
       },
     ];
@@ -145,6 +257,12 @@ const MessageTemplateView = forwardRef(
     const isPaymentTag = Object.values(PaymentSubTag).includes(
       messageTag?.sub_tag as PaymentSubTag
     );
+
+    const isSupportTag = Object.values(SupportSubTag).includes(
+      messageTag?.sub_tag as SupportSubTag
+    );
+
+    console.log(waGroupMessages, 'waGroupMessagesData');
 
     return (
       <div
@@ -191,73 +309,10 @@ const MessageTemplateView = forwardRef(
                   )}
                 {(messageTag?.tag !== 'personal' ||
                   messageTag?.sub_tag !== 'null') && (
-                  <MessageTagPopover
-                    content={
-                      <div style={{ width: 250 }}>
-                        <div className="header">
-                          <h3>Tags</h3>
-                          <a href="#" className="remove-all">
-                            Remove All
-                          </a>
-                        </div>
-                        <div className="info-box">
-                          Well done! 🎉 Apply tags to quickly find the messages
-                          that are important to you.
-                        </div>
-                        <div className="tag-list">
-                          <div className="tag-item">
-                            <div className="checkbox checked"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Personal</span>
-                          </div>
-                          <div className="tag-item">
-                            <div className="checkbox"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Business</span>
-                          </div>
-                          <div className="tag-item">
-                            <div className="checkbox checked"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Invoice</span>
-                          </div>
-                          <div className="tag-item">
-                            <div className="checkbox"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Payment</span>
-                          </div>
-                          <div className="tag-item">
-                            <div className="checkbox"></div>
-                            <img
-                              src={SHARED_SVGS.TagBlackIcon}
-                              style={{ width: 16, height: 16 }}
-                              className="tag-icon"
-                            />
-                            <span className="tag-name">Dispatch</span>
-                          </div>
-                        </div>
-                        <div className="footer">
-                          <a href="#">+ Add</a>
-                          <a href="#">Manage</a>
-                        </div>
-                      </div>
-                    }
-                    position="bottom"
+                  <ApplyTagPopover
+                    envelope={envelope}
+                    selectedTag={selectedTag}
+                    setSelectedTag={setSelectedTag}
                   />
                 )}
               </>
@@ -321,6 +376,38 @@ const MessageTemplateView = forwardRef(
             </span>
           </div>
         )}
+        {waGroup && (
+          <div
+            style={{
+              width: '100%',
+              height: 1,
+              backgroundColor: '#F0F0F0',
+              margin: '8px 0',
+            }}
+          />
+        )}
+        {waGroup && (
+          <span
+            className="chat-flexRowAlCenter group-info-container"
+            onClick={() => {
+              handleGetWaGroupMessages();
+              dispatch(
+                updateChatActionDrawer({
+                  open: true,
+                  type: ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES,
+                })
+              );
+            }}
+          >
+            <span className="group-info-icon">
+              {waGroup?.name?.slice(0, 2)}
+            </span>
+            <span className="group-info-name">{waGroup?.name}</span>
+            <span className="group-info-arrow">
+              <ChevronRight height={16} width={16} />
+            </span>
+          </span>
+        )}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"
           style={{
@@ -357,18 +444,14 @@ const MessageTemplateView = forwardRef(
                   opacity: 0.5,
                 }}
               />
-              <WhatssappAccountTag
-                displayName={
-                  envelope?.message?.waConfig?.displayName ||
-                  envelope?.message?.waConfig?.whatsappPhoneNo
-                }
-              />
+              <WhatssappAccountTag displayName={waConfigName} />
             </>
           )}
         </span>
         {messageTag?.tag &&
           messageTag?.sub_tag !== 'null' &&
-          messageTag?.sub_tag && (
+          messageTag?.sub_tag &&
+          !isSupportTag && (
             <>
               {' '}
               <div
@@ -398,7 +481,12 @@ const MessageTemplateView = forwardRef(
                       onPress={action.onPress}
                     />
                   ))}
-                <ActionsOptionsPopover />
+                <ActionsOptionsPopover
+                  paymentExtraActions={paymentExtraActions}
+                  orderExtraActions={orderExtraActions}
+                  isPaymentTag={isPaymentTag}
+                  isOrderTag={isOrderTag}
+                />
               </span>
             </>
           )}
@@ -529,6 +617,9 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
   const isPaymentTag = Object.values(PaymentSubTag).includes(
     tagKey as PaymentSubTag
   );
+  const isSupportTag = Object.values(SupportSubTag).includes(
+    tagKey as SupportSubTag
+  );
 
   const formatTagText = (text: string) => {
     return text
@@ -542,6 +633,8 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
   const displayText = isOrderTag
     ? formatTagText(tagKey)
     : isPaymentTag
+    ? formatTagText(tagKey)
+    : isSupportTag
     ? formatTagText(tagKey)
     : tagData?.displayText || 'Unknown';
   const backgroundColor = isOrderTag
@@ -574,13 +667,6 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
 const WhatssappAccountTag: React.FC<any> = ({ displayName }) => {
   const { theme } = React.useContext(ThemeContext);
 
-  const capitalizeWords = (str: string) => {
-    return str
-      ?.split(' ')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-      .join(' ');
-  };
-
   return (
     <div
       style={{
@@ -606,7 +692,7 @@ const WhatssappAccountTag: React.FC<any> = ({ displayName }) => {
         }}
       >
         {' '}
-        {capitalizeWords(displayName)}
+        {displayName}
       </span>
     </div>
   );
@@ -636,7 +722,12 @@ const ActionButtonOnMessage: React.FC<any> = ({ text, onPress, icon }) => {
   );
 };
 
-const ActionsOptionsPopover: React.FC<any> = () => {
+const ActionsOptionsPopover: React.FC<any> = ({
+  paymentExtraActions,
+  orderExtraActions,
+  isPaymentTag,
+  isOrderTag,
+}) => {
   const [open, setOpen] = React.useState(false);
   const anchorRef = React.useRef<HTMLButtonElement>(null);
 
@@ -708,30 +799,38 @@ const ActionsOptionsPopover: React.FC<any> = () => {
                   aria-labelledby="composition-button"
                   onKeyDown={handleListKeyDown}
                 >
-                  {/* <MenuItem
-                    onClick={handleClose}
-                    className="comms-font-size-regular"
-                    sx={{
-                      '&.MuiMenuItem-root:hover': {
-                        background: '#DCF0FB 0% 0% no-repeat padding-box',
-                      },
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    Assign Team Members
-                  </MenuItem>
-                  <MenuItem
-                    onClick={handleClose}
-                    className="comms-font-size-regular"
-                    sx={{
-                      '&.MuiMenuItem-root:hover': {
-                        background: '#DCF0FB 0% 0% no-repeat padding-box',
-                      },
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    Invite Customers
-                  </MenuItem> */}
+                  {isPaymentTag &&
+                    paymentExtraActions.length > 0 &&
+                    paymentExtraActions.map((action) => (
+                      <MenuItem
+                        onClick={action.onPress}
+                        className="comms-font-size-regular"
+                        sx={{
+                          '&.MuiMenuItem-root:hover': {
+                            background: '#DCF0FB 0% 0% no-repeat padding-box',
+                          },
+                          ...theme.fontConfig.regular,
+                        }}
+                      >
+                        {action.text}
+                      </MenuItem>
+                    ))}
+                  {isOrderTag &&
+                    orderExtraActions.length > 0 &&
+                    orderExtraActions.map((action) => (
+                      <MenuItem
+                        onClick={action.onPress}
+                        className="comms-font-size-regular"
+                        sx={{
+                          '&.MuiMenuItem-root:hover': {
+                            background: '#DCF0FB 0% 0% no-repeat padding-box',
+                          },
+                          ...theme.fontConfig.regular,
+                        }}
+                      >
+                        {action.text}
+                      </MenuItem>
+                    ))}
                 </MenuList>
               </ClickAwayListener>
             </Paper>

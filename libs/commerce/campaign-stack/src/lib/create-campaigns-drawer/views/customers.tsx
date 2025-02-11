@@ -1,6 +1,7 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  MultiToast,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -22,6 +23,7 @@ import {
   StringInputItemOptions,
   TreeInputItemOptions,
   CampaignCustomer,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers';
@@ -45,7 +47,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   openCustomerUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
-  addCustomerSuccess
+  addCustomerSuccess,
 }) => {
   const { customersIds, draftCustomerIds, assignedCustomerIds } = campaignData;
   const {
@@ -62,13 +64,19 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     customersData,
     campaignCustomersResponse,
     handleKeyEnter,
-    removeCustomer
+    removeCustomer,
+    searchAddPageSize,
+    setSearchAddPageSize,
+    searchAddPageNo,
+    setSearchAddPageNo,
+    actionToastData,
   } = useCustomersList({
     campaignData,
     onChange,
     addCustomerSuccess,
     setOpenCustomersDrawer,
-    openCustomerUploadDrawer
+    openCustomersDrawer,
+    openCustomerUploadDrawer,
   });
 
   React.useEffect(() => {
@@ -145,7 +153,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         <div
           style={{ cursor: 'pointer' }}
           onClick={() => {
-            removeCustomer([item?.inviteId])
+            removeCustomer([item?.inviteId]);
           }}
         >
           <CustomSvg
@@ -177,11 +185,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         }}
         customHeight={64}
         pagination={{
-          startRecord:
-            campaignCustomersResponse?.data?.data?.startRecord ?? 0,
+          startRecord: campaignCustomersResponse?.data?.data?.startRecord ?? 0,
           endRecord: campaignCustomersResponse?.data?.data?.endRecord ?? 0,
-          totalRecords:
-            campaignCustomersResponse?.data?.data?.totalItems ?? 0,
+          totalRecords: campaignCustomersResponse?.data?.data?.totalItems ?? 0,
           setPageNo: setPageNo,
           pageNo: pageNo,
           lastPage: Math.ceil(
@@ -194,8 +200,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         search={{
           handleKeyEnter: handleKeyEnter,
           searchData: campaignCustomersResponse?.data?.data?.customers ?? [],
-          searchActiveScreen: 'campaignAddCustomers',
+          searchActiveScreen: 'campaignCustomers',
           placeholderText: 'Search by Firm Name',
+          showEnterIcon: true,
         }}
         filter={{
           listInputItemOptions: [
@@ -242,6 +249,20 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         />
       )}
 
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
       <SearchSelectCustomersDrawer
         drawerOpen={openCustomersDrawer}
         onClose={() => {
@@ -253,10 +274,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         customersIds={draftCustomerIds}
         onChange={onChange}
         customersListResponse={customersListResponse}
-        setPageNo={setPageNo}
-        pageNo={pageNo}
-        pageSize={pageSize}
-        setPageSize={setPageSize}
+        setPageNo={setSearchAddPageNo}
+        pageNo={searchAddPageNo}
+        pageSize={searchAddPageSize}
+        setPageSize={setSearchAddPageSize}
         searchAddCustomers={searchAddCustomers}
         isMappingLoading={isMappingLoading}
       />

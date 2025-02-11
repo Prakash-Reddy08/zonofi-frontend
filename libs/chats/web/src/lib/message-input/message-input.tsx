@@ -27,6 +27,7 @@ interface MessageInputWebProps extends MessageInputProps {
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
   onCustomerLocked: () => void;
   showChatActionMenu?: boolean;
+  footerRef?: React.RefObject<HTMLDivElement>;
 }
 
 export const MessageInput: React.FC<MessageInputWebProps> = ({
@@ -35,6 +36,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
   onCustomerLocked,
   channelId: subChannelId,
   showChatActionMenu = true,
+  footerRef,
 }) => {
   const channel = useAppSelector(getCurrentChannelId);
   const channelId = subChannelId || channel;
@@ -63,7 +65,6 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
   };
 
   const [isMultiline, setIsMultiline] = useState(false);
-  const [suffix] = useState(' (via Support)');
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
@@ -129,6 +130,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     <div
       className={`msg-input-root ${hidden ? 'msg-input-root__hidden' : ''}`}
       style={{ background: theme.chat.input.container }}
+      ref={footerRef}
     >
       <ReplyTo channelId={subChannelId} />
       <div
@@ -148,7 +150,6 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
             className="input comms-font-size-regular"
             style={{
               alignItems: !isMultiline ? 'center' : 'flex-start',
-              position: 'relative',
             }}
           >
             <textarea
@@ -171,20 +172,24 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               }}
               disabled={disabled}
             />
-           
-              <span
-                style={{
-                  position: 'absolute',
-                  right: '55px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: theme.text.secondary,
-                  cursor: 'pointer',
-                }}
-              >
-               <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
-              </span>
-           
+
+            {/* {getConnectedWabaAccountsResponse?.data?.length &&
+              getConnectedWabaAccountsResponse?.data?.length > 1 && ( */}
+            <span
+              style={{
+                display: 'flex',
+                // position: 'absolute',
+                // right: '55px',
+                // top: '50%',
+                // transform: 'translateY(-50%)',
+                color: theme.text.secondary,
+                cursor: 'pointer',
+              }}
+            >
+              <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
+            </span>
+            {/* )} */}
+
             <div className="input__emoji-toggle">
               <button
                 aria-label={'Add an emoji'}
