@@ -348,7 +348,7 @@ export const DayBookScreen: React.FC<
           internalItemPaddingHorizontal: 20,
           showHeader: true,
           handlePresentModalPress,
-        // handlePresentSearchModalPress,
+          // handlePresentSearchModalPress,
           onCalendarClick,
           onMenuOptionClick,
           handleAppliedFilterPress,
@@ -356,7 +356,7 @@ export const DayBookScreen: React.FC<
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
-          showFilter: !['payments', 'checkins'].includes(daybookRoute),
+          showFilter: !['checkins'].includes(daybookRoute),
           showSearch: daybookRoute !== 'checkins',
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
@@ -372,21 +372,6 @@ export const DayBookScreen: React.FC<
         daybookRoute={daybookRoute}
         filterScreen={currentFilterScreen}
         dateRange={dateRange}
-      />
-      <DatePickerModal
-        locale="en"
-        mode="range"
-        visible={openDateRange}
-        onDismiss={onDismiss}
-        startDate={moment(dateRange.startDate).toDate()}
-        endDate={
-          dateRange.endDate
-            ? moment(dateRange.endDate).toDate()
-            : moment(dateRange.startDate).toDate()
-        }
-        onConfirm={onConfirm}
-        saveLabel="apply"
-        label="Select Range"
       />
       <MoreOptionTootlip
         top={50}
