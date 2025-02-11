@@ -71,6 +71,10 @@ export const ChatActionCreateOrder: React.FC = () => {
     applyingDiscount,
     onDeleteUnmapped,
     onReplaceUnMappedProduct,
+    triggerFooterKeyboardEvent,
+    footerFocusedAction,
+    setTriggerFooterKeyboardEvents,
+    setFooterFocusedAction,
   } = useChatActionCreateOrder();
 
   return (
@@ -121,6 +125,12 @@ export const ChatActionCreateOrder: React.FC = () => {
                   onApplyLineLevelDiscount={onApplyLineLevelDiscount}
                   onCloseDrawer={onCloseDrawer}
                   onReplaceUnMappedProduct={onReplaceUnMappedProduct}
+                  triggerFooterKeyboardEvent={triggerFooterKeyboardEvent}
+                  footerFocusedAction={footerFocusedAction}
+                  setTriggerFooterKeyboardEvents={
+                    setTriggerFooterKeyboardEvents
+                  }
+                  setFooterFocusedAction={setFooterFocusedAction}
                 />
               ) : tab === 1 && campaignId ? (
                 <CreateOrderRecommendedProducts
@@ -153,6 +163,10 @@ export const ChatActionCreateOrder: React.FC = () => {
                 applyingDiscount={applyingDiscount}
                 cartAPIResponse={cartAPIResponse}
                 callCartAPI={callCartAPI}
+                footerFocusedAction={footerFocusedAction}
+                setFooterFocusedAction={setFooterFocusedAction}
+                triggerFooterKeyboardEvent={triggerFooterKeyboardEvent}
+                setTriggerFooterKeyboardEvents={setTriggerFooterKeyboardEvents}
               />
             </div>
           </div>

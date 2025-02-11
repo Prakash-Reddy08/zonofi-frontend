@@ -1167,6 +1167,7 @@ export interface POLineData {
   poFileId?: string;
   assetUrl?: string;
   assetUrls?: { redirectUrl: string; filename: string }[];
+  sequence: number;
 }
 
 export interface PoProduct {
@@ -1710,8 +1711,12 @@ export interface UpdateOrderRequest {
     discountType?: DiscountType;
   };
   isDispatchPOFile?: boolean;
+  actionIntention?: ActionIntention;
 }
 
+export enum ActionIntention {
+  DELETE = 'DELETE',
+}
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
