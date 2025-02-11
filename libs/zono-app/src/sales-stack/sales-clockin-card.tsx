@@ -83,7 +83,7 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
         </Text>
       }
       secondaryText={`${totalWorkedHours} / 8h`}
-      actionButtonText={isClockOut ? Strings.CLOCK_IN : Strings.VIEW_TRIP}
+      actionButtonText={isClockOut ? Strings.CLOCK_IN : Strings.CLOCK_OUT}
       actionButtonVariant={'filled'}
       onActionPress={onClockInNOut}
       isLoading={isLoading}
