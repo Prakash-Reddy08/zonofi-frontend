@@ -146,11 +146,11 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                               name="whatsapp-mobile-number"
                               onBlur={() => {}}
                               startAdornment={
-                                <span className="font-primary">{'+91 '}</span>
+                                <span className="font-primary-regular">{'+91 '}</span>
                               }
                               endAdornment={
                                 <span
-                                  className="whatsapp-connect__input-mobile-field font-primary"
+                                  className="whatsapp-connect__input-mobile-field font-primary-regular"
                                   style={{
                                     fontWeight: '400',
                                     fontSize: '12px',

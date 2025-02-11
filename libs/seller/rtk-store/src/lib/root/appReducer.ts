@@ -43,12 +43,6 @@ import { campaignSlice } from '../campaigns';
 import { buyerToSellerSlice } from '../buyer-to-seller';
 import { configSlice } from '../config';
 
-const messagesPersistConfig = {
-  key: 'messages',
-  storage: localAppStorage,
-  blacklist: ['messages'],
-};
-
 const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
   [userSlice.name]: userSlice.reducer,

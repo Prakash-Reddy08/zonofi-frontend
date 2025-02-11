@@ -68,7 +68,7 @@ export const ApplyTagPopover: React.FC<{
   const open = Boolean(anchorEl);
   const tabsData = [
     { label: 'Order', value: 'order' },
-    { label: 'Finacial', value: 'financial' },
+    { label: 'Financial', value: 'financial' },
     { label: 'Support', value: 'support' },
   ];
 
@@ -86,8 +86,19 @@ export const ApplyTagPopover: React.FC<{
   };
   const [selectedTab, setSelectedTab] = useState<string>('');
 
+  const getParentTab = (tag : MessageTagKeyProps['sub_tag']) => {
+    for (const [category, tags] of Object.entries(TAG_MAP)) {
+      if (tags.includes(tag)) {
+        return category
+      }
+    }
+    return 'null'
+  }
+
   React.useEffect(() => {
-    if (selectedTag?.tag) {
+    console.log({ selectedTag });
+    if (selectedTag?.sub_tag) {
+      console.log('SelectedTag.sub_tag exists');
       // Find which category the subtag belongs to
       for (const [category, tags] of Object.entries(TAG_MAP)) {
         if (tags.includes(selectedTag?.sub_tag)) {
@@ -169,6 +180,12 @@ export const ApplyTagPopover: React.FC<{
     handleClose();
   };
 
+  const [latestSelectedSubTag, setLatestSelectedSubTag] = useState<MessageTagKeyProps["sub_tag"]>(selectedTag?.sub_tag);
+
+  const handleSubTagChange = (tag : MessageTagKeyProps["sub_tag"]) => {
+    setLatestSelectedSubTag(tag); // Store only the latest sub_tag
+  };
+
   return (
     <div onClick={handleClick} className="apply-tag">
       <div
@@ -215,7 +232,7 @@ export const ApplyTagPopover: React.FC<{
               className="apply-tag-clear"
               onClick={(e) => {
                 e.stopPropagation();
-                setSelectedTag({ tag: null, sub_tag: 'null' });
+                // setSelectedTag({ tag: null, sub_tag: 'null' });
                 handleClose();
               }}
             >
@@ -230,12 +247,12 @@ export const ApplyTagPopover: React.FC<{
           <div className="apply-tag-tabs-and-filters">
             <div style={{ minWidth: 172, borderRight: '1px solid #D9D9D9' }}>
               <Tabs
-                value={selectedTag?.tag}
+                value={selectedTab}
                 onChange={(_, newValue) => {
                   setSelectedTag((prev) => ({
                     ...prev,
                     tag: newValue,
-                    sub_tag: 'null',
+                    sub_tag: newValue === getParentTab(latestSelectedSubTag) ? latestSelectedSubTag : 'null',
                   }));
                 }}
                 orientation="vertical"
@@ -253,13 +270,13 @@ export const ApplyTagPopover: React.FC<{
                 <div className="apply-tag-filter">
                   <Radio
                     size="small"
-                    checked={selectedTag?.sub_tag === tag}
+                    checked={latestSelectedSubTag === tag}
                     onChange={() => {
-                      setSelectedTag((prev) => ({
-                        ...prev, // Spread previous state if it exists
-                        tag: prev?.tag ?? 'business', // Ensure `tag` is always defined
+                      handleSubTagChange(tag);
+                      setSelectedTag({
+                        tag: getParentTab(tag) as MessageTagKeyProps['tag'] || 'business', // Ensure `tag` is always defined
                         sub_tag: tag, // Update `sub_tag`
-                      }));
+                      });
                     }}
                     sx={{
                       '&.Mui-checked': {

@@ -1197,6 +1197,7 @@
   "DISPATCH_BOX_OR_WEIGHT_TXT": " Please enter the number of boxes you are sending or the total weightof the package",
   "CREATE_DISPATCH_NOTE": "Create Dispatch Note",
   "UPLOAD_DISPATCH": "Upload Dispatch",
+  "VIEW_TRIP": "View Trip",
   "UNMAPPED": "Unmapped",
   "CONTINUE_TO_PREVIEW": "Continue to Preview",
   "CONFIRM_STOCK": "Confirm Stock",
