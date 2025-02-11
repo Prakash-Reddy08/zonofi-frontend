@@ -532,14 +532,14 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
                           (order) => `
                       <TALLYMESSAGE xmlns:UDF="TallyUDF">
                           <VOUCHER VCHTYPE="Sales Order" ACTION="Create">
-                              <DATE>20250102</DATE>   
-                              <PARTYNAME>${order.cfaCode}</PARTYNAME>
+                              <DATE>${order.date}</DATE>   
+                              <PARTYNAME>${order.customerFirmName}</PARTYNAME>
                               <VOUCHERNUMBER>78</VOUCHERNUMBER>
                               <VOUCHERTYPENAME>Sales Order</VOUCHERTYPENAME>
                               <REFERENCE>${order.refOrderNumber}</REFERENCE>
-                              <PARTYLEDGERNAME>${order.cfaCode}</PARTYLEDGERNAME>
+                              <PARTYLEDGERNAME>${order.customerFirmName}</PARTYLEDGERNAME>
                               <LEDGERENTRIES.LIST>
-                                  <LEDGERNAME>${order.cfaCode}</LEDGERNAME>
+                                  <LEDGERNAME>${order.customerFirmName}</LEDGERNAME>
                                   <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
                                   <LEDGERFROMITEM>No</LEDGERFROMITEM>
                                   <ISPARTYLEDGER>Yes</ISPARTYLEDGER>

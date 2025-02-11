@@ -759,6 +759,7 @@ export interface  GetSalesOrderResponse{
   userType: string
   documentDate: string
   customerCode: string
+  customerFirmName: string
   subTotal: number
   subTotalWithTax: number
   taxAmount: number

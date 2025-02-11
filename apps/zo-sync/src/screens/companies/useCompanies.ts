@@ -286,34 +286,34 @@ export const useCompanies = () => {
       console.log("Sales order data received:", response);
   
       // Ensure response contains valid orders
-      if (erpSystemCode === 'CUSTOM') {
-        const formattedData = response.orders.flatMap((order: any) =>
-          order.lines?.map((line: any) => ({
-            ProductTitle: line.name || "N/A",
-            CustomerName: order.customerName || "N/A",
-            customerCode: order.customerCode || "N/A",
-            cfaCode: order.cfaCode || "N/A",
-            OrderedQuantity: line.quantity || "N/A",
-            OrderDate: order.date || "N/A",
-            TotalAmount: order.total || 0,
-          })) || []
-        );
+      // if (erpSystemCode === 'CUSTOM') {
+      //   const formattedData = response.orders.flatMap((order: any) =>
+      //     order.lines?.map((line: any) => ({
+      //       ProductTitle: line.name || "N/A",
+      //       CustomerName: order.customerName || "N/A",
+      //       customerCode: order.customerCode || "N/A",
+      //       cfaCode: order.cfaCode || "N/A",
+      //       OrderedQuantity: line.quantity || "N/A",
+      //       OrderDate: order.date || "N/A",
+      //       TotalAmount: order.total || 0,
+      //     })) || []
+      //   );
   
-        console.log("Formatted Data for Excel:", formattedData);
+      //   console.log("Formatted Data for Excel:", formattedData);
   
-        // Save Excel file
-        // @ts-ignore
-        const { success, filePath } = await window.electron.saveSalesOrdersExcel(formattedData);
+      //   // Save Excel file
+      //   // @ts-ignore
+      //   const { success, filePath } = await window.electron.saveSalesOrdersExcel(formattedData);
   
-        if (success) {
-          console.log(`Excel file successfully saved at: ${filePath}`);
-        } else {
-          console.error("Failed to save Excel file");
-          return;
-        }
-      } else {
-        console.error("No valid orders found in the response.");
-      }
+      //   if (success) {
+      //     console.log(`Excel file successfully saved at: ${filePath}`);
+      //   } else {
+      //     console.error("Failed to save Excel file");
+      //     return;
+      //   }
+      // } else {
+      //   console.error("No valid orders found in the response.");
+      // }
   
       // Construct hostname
       const hostname = config?.ipAddress

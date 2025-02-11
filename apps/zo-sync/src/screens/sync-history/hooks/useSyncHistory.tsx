@@ -416,15 +416,14 @@ export const useSyncHistory = () => {
             OrderNumber: order.refOrderNumber || "N/A",
             poNumber: order.poNumber || "N/A",
             OrderDate: order.date || "N/A",
+            SKUCode: line.sku || "N/A",
             ProductTitle: line.name || "N/A",
+            PTS: line.listPrice || "N/A",
             OrderedQTY: line.quantity || "N/A",
-            OrderedAMT: order.total || "N/A",
-            SKUCount: line.sku || "N/A",
-            CustomerName: order.customerName || "N/A",
+            OrderedAMT: order.subTotalWithTax || "N/A",
+            cfaName: order.cfaCode || "N/A",
+            CustomerName: order.customerFirmName || "N/A",
             customerCode: order.customerCode || "N/A",
-            cfaCode: order.cfaCode || "N/A",
-            OrderedQuantity: line.quantity || "N/A",
-            TotalAmount: order.total || 0,
           })) || []
         );
 
