@@ -1,0 +1,14 @@
+.create-order-workbook-v2 {
+  display: flex;
+  flex: 1;
+
+  &-sheet {
+    display: flex;
+    flex: 1;
+  }
+
+  &-table {
+    width: 100%;
+    border-spacing: 0;
+  }
+}

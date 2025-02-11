@@ -1,6 +1,7 @@
 import React from 'react';
 import './chat-action-create-order.scss';
 import { CreateOrderWorkbook } from '../../../create-order-workbook/create-order-workbook';
+import { CreateOrderWorkbookV2 } from '../../../create-order-workbook-v2/create-order-workbook-v2';
 import { ChatActionCreateOrderFooter } from './components/chat-action-create-order-footer';
 import { ChatActionCreateOrderHeader } from './components/chat-action-create-order-header';
 import { useChatActionCreateOrder } from './hooks/use-chat-action-create-order';
@@ -112,27 +113,28 @@ export const ChatActionCreateOrder: React.FC = () => {
               />
               <div className="divider" />
               {tab === 0 ? (
-                <CreateOrderWorkbook
-                  callCartAPI={callCartAPI}
-                  productsInCart={productsInCart}
-                  cartAPIResponse={cartAPIResponse}
-                  onDelete={onDelete}
-                  onReplace={onReplace}
-                  onChangeQuantity={onChangeQuantity}
-                  editOrderResponse={editOrderResponse}
-                  footerRef={footerRef}
-                  onDeleteUnmapped={onDeleteUnmapped}
-                  onApplyLineLevelDiscount={onApplyLineLevelDiscount}
-                  onCloseDrawer={onCloseDrawer}
-                  onReplaceUnMappedProduct={onReplaceUnMappedProduct}
-                  triggerFooterKeyboardEvent={triggerFooterKeyboardEvent}
-                  footerFocusedAction={footerFocusedAction}
-                  setTriggerFooterKeyboardEvents={
-                    setTriggerFooterKeyboardEvents
-                  }
-                  setFooterFocusedAction={setFooterFocusedAction}
-                />
-              ) : tab === 1 && campaignId ? (
+                <CreateOrderWorkbookV2 />
+              ) : // <CreateOrderWorkbook
+              //   callCartAPI={callCartAPI}
+              //   productsInCart={productsInCart}
+              //   cartAPIResponse={cartAPIResponse}
+              //   onDelete={onDelete}
+              //   onReplace={onReplace}
+              //   onChangeQuantity={onChangeQuantity}
+              //   editOrderResponse={editOrderResponse}
+              //   footerRef={footerRef}
+              //   onDeleteUnmapped={onDeleteUnmapped}
+              //   onApplyLineLevelDiscount={onApplyLineLevelDiscount}
+              //   onCloseDrawer={onCloseDrawer}
+              //   onReplaceUnMappedProduct={onReplaceUnMappedProduct}
+              //   triggerFooterKeyboardEvent={triggerFooterKeyboardEvent}
+              //   footerFocusedAction={footerFocusedAction}
+              //   setTriggerFooterKeyboardEvents={
+              //     setTriggerFooterKeyboardEvents
+              //   }
+              //   setFooterFocusedAction={setFooterFocusedAction}
+              // />
+              tab === 1 && campaignId ? (
                 <CreateOrderRecommendedProducts
                   getCategoryStyles={getCategoryStyles}
                   productsInCart={productsInCart}
