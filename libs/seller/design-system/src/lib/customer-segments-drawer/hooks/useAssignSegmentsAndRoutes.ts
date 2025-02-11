@@ -18,16 +18,18 @@ import {
 interface UseAssignSegmentsAndRoutes {
   selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
+  tab: number;
 }
 export const useAssignSegmentsAndRoutes = ({
   selectedCustomers,
   refreshCustomerScreen,
+  tab,
 }: UseAssignSegmentsAndRoutes) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
   const userId = user?.id;
   const inviteId = user?.inviteId;
-  const [selectedTab, setSelectedTab] = useState<number>(0);
+  const [selectedTab, setSelectedTab] = useState<number>(tab ?? 0);
   const [routes, setRoutes] = useState<Folder>();
   const [customerSegments, setCustomerSegments] = useState<Folder>();
   const [routesSearchText, setRoutesSearchText] = useState('');

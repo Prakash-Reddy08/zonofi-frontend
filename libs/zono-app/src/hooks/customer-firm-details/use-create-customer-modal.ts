@@ -25,6 +25,7 @@ import {
   TeamMember,
   useAddCustomersMutation,
   hideToast,
+  clearSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -148,6 +149,7 @@ export const useCreateCustomerModal = ({
       return () => {
         dispatch(updateSelectedCfaDivisionDetails([]));
         dispatch(updateAllSelectedItem({}));
+        dispatch(clearSelectedCfaWithDivisions());
         dispatch(clearShowDivisionIds());
         setModalType(MODAL_TYPES.ADD_CUSTOMER);
       };
@@ -398,7 +400,7 @@ export const useCreateCustomerModal = ({
         senderWorkspaceId: workspaceId,
         phone: '091' + (newCustomerInfo?.mobile || ''),
         customerDetails: customerDetails,
-        ...(cfaData.length > 1 ? { cfa: cfaData } : {}),
+        ...(cfaData.length > 0 ? { cfa: cfaData } : {}),
       };
 
       createCustomersAPI({

@@ -5,6 +5,11 @@
   display: flex;
   flex-direction: column;
 }
+.thread-summary-name-mobile {
+  display: flex;
+  gap: 21px;
+  
+}
 
 .thread-summary-container {
   background-color: #fff;
@@ -72,7 +77,6 @@
   border-radius: 4px;
   background: #ebf6fd;
   height: 20px;
- 
 }
 .summary-route-add {
   color: var(--Web-Colours-Text-p-Black, #000);
@@ -84,4 +88,19 @@
   font-style: normal;
   font-weight: 400;
   line-height: var(--Typeface-Line-Height-10-PX, 14px); /* 140% */
+}
+.pn-header__left.thread-summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 0px;
+  width: 100%;
+  padding: 8px;
+  border-bottom: 1px solid #f0f0f0;
+  .thread-summary-text {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+  }
 }
