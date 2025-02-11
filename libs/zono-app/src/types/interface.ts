@@ -424,3 +424,7 @@ export interface UploadDispatchFrom {
   invoiceIds: string[];
   updateCustomerMaster: boolean;
 }
+
+export interface ProductStockGroupModalRef {
+  onOpenCofirm: () => void;
+}
