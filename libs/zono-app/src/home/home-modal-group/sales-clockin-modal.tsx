@@ -7,26 +7,18 @@ import { getConfigValue } from '@zonofi/common';
 import { getCurrentLocation, useAppSelector } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import {
-  ImageSourcePropType,
-  StyleProp,
-  StyleSheet,
-  TextStyle,
-  View,
-} from 'react-native';
+import { StyleProp, StyleSheet, TextStyle, View } from 'react-native';
 import Geocoder from 'react-native-geocoding';
 import LinearGradient from 'react-native-linear-gradient';
 import MapView, { MapPressEvent, Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { PNGS, SVGS } from '../../assets';
+import { SVGS } from '../../assets';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { useGetCurrentTime, useGetSalesClockIn } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
-import { Image } from 'react-native';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
-const IMG_SIZE = 165;
 interface Props {
   onSuccess?: () => void;
 }
@@ -140,11 +132,7 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
         ]}
       >
         <BottomSheetView
-          style={[
-            globalStyles.flex1,
-            globalStyles.alignItemsCenter,
-            globalStyles.pH20,
-          ]}
+          style={[globalStyles.flex1, globalStyles.pH20]}
           onLayout={handleContentLayout}
         >
           <Text
@@ -157,21 +145,7 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
           >
             {Strings.CONFIRM_CLOCK_IN}
           </Text>
-          <Image
-            source={PNGS.ClockTimer as ImageSourcePropType}
-            style={{ height: IMG_SIZE, width: IMG_SIZE }}
-          />
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold32,
-              {
-                color: colors['lightTheme'].primaryTextBlack,
-              },
-            ]}
-          >
-            {formatTime(currentTime)}
-          </Text>
-          {/* <View
+          <View
             style={[
               styles.container,
               {
@@ -192,8 +166,8 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
                 }}
               />
             </MapView>
-          </View> */}
-          {/* <View
+          </View>
+          <View
             style={[
               globalStyles.alignSelfFlexStart,
               globalStyles.mT20,
@@ -245,7 +219,7 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
                 </View>
               </View>
             ))}
-          </View> */}
+          </View>
           <GradientButton
             onPress={() => onSalesClockinNout(currentTime)}
             isLoading={isLoading}

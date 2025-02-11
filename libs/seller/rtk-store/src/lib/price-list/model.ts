@@ -182,7 +182,7 @@ export interface CreatePriceListBody {
   endDate: string;
   sellerWorkspaceId?: string;
   priceListItems?: UpdatedVlaue[];
-  priceConditions?: PriceConditions;
+  priceConditions?: PriceConditions[];
 }
 
 export interface UpdatedVlaue {
@@ -192,9 +192,9 @@ export interface UpdatedVlaue {
 }
 
 export interface PriceConditions {
-  cfaIds?: string[];
-  customerIds?: string[];
-  segementIds?: string[];
+  criteria: CriteriaEnum;
+  id: string;
+  tobedeleted?: boolean;
 }
 
 export interface GetPriceListItemsRequest {

@@ -37,6 +37,8 @@ interface CreateCampaignDrawerProps {
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
+  customerRefresh?:  () => void;
+  productRefresh?: () => void;
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -85,6 +87,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   setIsDetailsUpdated,
   setActionType,
   setIsScheduled,
+  customerRefresh,
+  productRefresh,
 }) => {
   const {
     currentStep,
@@ -130,6 +134,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setRecentAddedProductIds,
     setIsDetailsUpdated,
     setIsScheduled,
+    customerRefresh,
+    productRefresh,
   });
 
   return (
@@ -143,10 +149,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         <div className="create-campaign-drawer">
           <CampaignHeader
             onClose={() => {
-              dispatch(updateSearchKey(''));
-              dispatch(updateSearchActive(false));
               setWarningModal(true);
-              setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
             }}
             currentStep={currentStep}
             steps={steps}
@@ -288,6 +291,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           onPress: () => {
             setWarningModal(false);
             onCloseActionDrawer();
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
             setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
           },
         }}

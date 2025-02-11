@@ -122,7 +122,7 @@ export const AppNavigator = () => {
 
 export const RootNavigator = () => {
   const linking = {
-    prefixes: [getConfigValue('DEEP_LINK')],
+    prefixes: [getConfigValue('DEEP_LINK'), getConfigValue('APP_ENDPOINT')],
   };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserId);
