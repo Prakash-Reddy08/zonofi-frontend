@@ -149,6 +149,7 @@ export const useCreateCustomerModal = ({
       return () => {
         dispatch(updateSelectedCfaDivisionDetails([]));
         dispatch(updateAllSelectedItem({}));
+        dispatch(clearSelectedCfaWithDivisions());
         dispatch(clearShowDivisionIds());
         setModalType(MODAL_TYPES.ADD_CUSTOMER);
       };
@@ -258,7 +259,6 @@ export const useCreateCustomerModal = ({
         dispatch(updateAllSelectedItem({}));
         setModalType(MODAL_TYPES.TEAM_MEMBER);
         dispatch(hideToast());
-        dispatch(clearSelectedCfaWithDivisions());
       }, 1000);
     } else if (
       createCustomersAPIResponse?.data?.errors ||
