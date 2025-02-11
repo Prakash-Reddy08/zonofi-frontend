@@ -2,7 +2,8 @@ import BottomSheet from '@gorhom/bottom-sheet';
 import {
   getCheckinCustomer,
   getCurrentLocation,
-  useAppSelector
+  getFieldAutomationConfig,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -33,7 +34,7 @@ interface Info {
   val: string;
   isLoading?: boolean;
 }
-const PERMITTED_RADIUS = 400;
+
 export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   navigation,
   route,
@@ -42,6 +43,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   const watchId = React.useRef<number>(null);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
   const checkinLocation = useAppSelector(getCurrentLocation);
+  const { geoFencingRadius } = useAppSelector(getFieldAutomationConfig);
   const [salesmanLocation, setSalesmanLocation] = React.useState({
     // 17.4201543,78.3455879
     latitude: 17.4201543,
@@ -49,7 +51,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   });
 
   const [salesmanDistance, setSalesmanDistance] =
-    React.useState<number>(PERMITTED_RADIUS);
+    React.useState<number>(geoFencingRadius);
   const onCheckin = (lat: number, lng: number) => {};
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -68,8 +70,8 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
   //api
   const isSalesManPermittedToCheckin = React.useMemo(
-    () => salesmanDistance <= PERMITTED_RADIUS,
-    [salesmanDistance]
+    () => salesmanDistance <= geoFencingRadius,
+    [geoFencingRadius, salesmanDistance]
   );
 
   const info: Info[] = [
@@ -198,7 +200,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
             <Marker coordinate={salesmanLocation} icon={PNGS.ZotokLocation} />
             <Circle
               center={salesmanLocation}
-              radius={PERMITTED_RADIUS}
+              radius={geoFencingRadius}
               strokeColor={
                 colors['lightTheme'][
                   isSalesManPermittedToCheckin ? 'checkGreen' : 'red70Opacity'
