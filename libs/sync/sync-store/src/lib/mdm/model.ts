@@ -373,6 +373,7 @@ export enum ListErpUploadsStatus {
   SUCCESSFUL = 'SUCCESSFUL',
   SENTTOQUEUE = 'SENT_TO_QUEUE',
   SKIPPED = 'SKIPPED',
+  NO_DATA_FOUND = 'NO_DATA_FOUND',
 }
 
 export interface ErpUploadBatchDetailsResponse {
