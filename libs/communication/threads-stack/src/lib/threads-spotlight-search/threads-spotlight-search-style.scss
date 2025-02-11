@@ -93,13 +93,13 @@
   &-dropdown {
     position: relative;
     list-style-type: none;
-    max-height: 800px;
+    max-height: 400px;
     overflow-y: auto;
     border-radius: 0 0 8px 8px;
     background-color: #fff;
     z-index: 1050;
     width: 568px;
-    padding: 8px 8px 0px 8px;
+    padding: 0px 8px 0px 8px;
     gap: 8px;
 
     &-header {
@@ -109,6 +109,8 @@
       padding: 8px 0px;
       border-bottom: 1px solid #a19f9f93;
       align-items: center;
+      background-color: #ffffff;
+      z-index: 9;
 
       span {
         color: #454545;

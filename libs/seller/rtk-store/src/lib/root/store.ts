@@ -25,8 +25,6 @@ const persistConfig = {
   whitelist: [
     userSlice.name,
     workspaceSlice.name,
-    mediaSlice.name,
-    kycSlice.name,
     inviteSlice.name,
     userPreferenceSlice.name,
     tableConfigSlice.name,

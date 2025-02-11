@@ -20,7 +20,7 @@ export const LinkWhatsappSuccessfulContent: React.FC<
     <div className="link-whatsapp-status">
       <img
         src={isSuccess ? Z_SVGS.SuccessConnect : Z_SVGS.ConnectError}
-        alt={isSuccess ? 'success-connect' : 'connect-error'}
+        alt={isSuccess ? 'success-connect' : 'connect-errprimaryor'}
       />
       <span className="link-whatsapp-status-header font-primary-semibold">
         {isSuccess
@@ -63,13 +63,13 @@ export const LinkWhatsappSuccessfulContent: React.FC<
         <img src={SHARED_SVGS.AcceptTick} style={{ width: 24, height: 24 }} />
       </div>
       {isSuccess ? (
-        <span className="link-whatsapp-status-txt font-primary">
+        <span className="link-whatsapp-status-txt font-">
           If you are missing chats or facing issues, please click on{' '}
           <b>Sync Chat</b>
           {' '}with WhatsApp from the top bar
         </span>
       ) : (
-        <span className="link-whatsapp-status-txt font-primary">
+        <span className="link-whatsapp-status-txt font-primary-regular">
           Connect error. Please refetch the QR and rescan the the QR
         </span>
       )}
