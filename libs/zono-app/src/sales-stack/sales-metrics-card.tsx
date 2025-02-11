@@ -200,7 +200,7 @@ export const SalesMetricsCard: React.FC<Props> = ({
         ))}
       </View>
       <SalesClockInCard showClockinModal={showClockinModal} />
-      {/* {enableTripStockEntry && <TripStockCard />} */}
+      {enableTripStockEntry && <TripStockCard />}
     </View>
   );
 };
