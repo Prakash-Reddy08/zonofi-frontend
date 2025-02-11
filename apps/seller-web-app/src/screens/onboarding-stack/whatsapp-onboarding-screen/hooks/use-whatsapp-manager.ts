@@ -236,6 +236,7 @@ export const useWhatsappManager = () => {
         phone: '',
         profilePic: '',
       });
+      setWahaLinkQRCode(null)
       setInputDisabled(false);
     }
   }, [isLinkWhatsappOpen]);
