@@ -261,6 +261,7 @@ export enum ProductCardType {
   ORDER = 'Order',
   CATALOGUE = 'Catalogue',
   CART = 'Cart',
+  STOCK = 'Stock',
 }
 
 export enum AddProductToOrderModalType {

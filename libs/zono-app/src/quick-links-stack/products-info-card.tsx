@@ -76,6 +76,7 @@ interface ProductsInfoCardProps {
   needEditCount?: boolean;
   onChangeText?: (item: ProductVariants, text: string) => void;
   quantityValue?: string;
+  isUnMappedProduct?: boolean;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -110,6 +111,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   needEditCount = false,
   quantityValue = '',
   onChangeText,
+  isUnMappedProduct = false,
 }) => {
   const textInputRef = useRef<TextInput>(null);
 
@@ -148,17 +150,19 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   const isAddToCart = useMemo(
     () =>
       !isHideAddToCartOrOrder &&
+      !isUnMappedProduct &&
       !item?.isLocked &&
       type !== ProductCardType.ORDER,
-    [isHideAddToCartOrOrder, item?.isLocked, type]
+    [isHideAddToCartOrOrder, item?.isLocked, type, isUnMappedProduct]
   );
 
   const isAddToOrder = useMemo(
     () =>
       !isHideAddToCartOrOrder &&
+      !isUnMappedProduct &&
       !item?.isLocked &&
       type === ProductCardType.ORDER,
-    [isHideAddToCartOrOrder, item?.isLocked, type]
+    [isHideAddToCartOrOrder, item?.isLocked, type, isUnMappedProduct]
   );
 
   const isPriceOrDiscountEdit = React.useMemo(
@@ -209,6 +213,19 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 </View>
               )}
             </View>
+
+            {isUnMappedProduct && (
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  {
+                    color: colors['lightTheme'].danger,
+                  },
+                ]}
+              >
+                {Strings.UNMAPPED}
+              </Text>
+            )}
             {!!item?.categories?.length && (
               <CategoryTagList items={item.categories} isExpandable />
             )}
@@ -362,7 +379,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     );
   };
 
-  console.log('index--->', index);
   return (
     <TouchableOpacity
       onPress={() => {
@@ -440,35 +456,46 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
       </View>
       <ProductsInfoCardData />
 
-      {needEditCount && (
-        <View style={[globalStyles.pR12]}>
-          <TextInput
-            ref={textInputRef}
-            style={[
-              globalStyles.borderWidth1,
-              globalStyles.borderRd6,
-              globalStyles.pV0,
-              globalStyles.pH10,
-              globalStyles.ttHovesMedium16,
-              {
-                height: 42,
-                width: 90,
-                borderColor: colors['lightTheme'].dimGray,
-                color: colors['lightTheme'].black,
-                // textAlign: 'center',
-                // textAlignVertical:'center'
-              },
-            ]}
-            onChangeText={(text) => {
-              if (!isUndefined(onChangeText)) {
-                onChangeText(item, text);
-              }
-            }}
-            value={quantityValue}
-            placeholder="QTY"
-            placeholderTextColor={colors['lightTheme'].mistGray}
-            keyboardType={InputKeyboardType.PHONE}
-          />
+      {type === ProductCardType.STOCK && (
+        <View style={[globalStyles.pR12, globalStyles.justifyContentCenter]}>
+          {needEditCount ? (
+            <TextInput
+              ref={textInputRef}
+              style={[
+                globalStyles.borderWidth1,
+                globalStyles.borderRd6,
+                globalStyles.pV0,
+                globalStyles.pH10,
+                globalStyles.ttHovesMedium16,
+                {
+                  height: 42,
+                  width: 90,
+                  borderColor: colors['lightTheme'].dimGray,
+                  color: colors['lightTheme'].black,
+                  // textAlign: 'center',
+                  // textAlignVertical:'center'
+                },
+              ]}
+              onChangeText={(text) => {
+                if (!isUndefined(onChangeText)) {
+                  onChangeText(item, text);
+                }
+              }}
+              value={quantityValue}
+              placeholder="QTY"
+              placeholderTextColor={colors['lightTheme'].mistGray}
+              keyboardType={InputKeyboardType.PHONE}
+            />
+          ) : (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                {
+                  color: colors['lightTheme'].black,
+                },
+              ]}
+            >{`Qty: ${quantityValue}`}</Text>
+          )}
         </View>
       )}
     </TouchableOpacity>

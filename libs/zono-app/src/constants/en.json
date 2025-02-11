@@ -948,6 +948,7 @@
   "SELECT_TO_ASSIGN_TAGS": "SELECT TO ASSIGN TAGS",
   "CUSTOMER_ADDED": "Customer added successfully!",
   "USER_CREATED": "User created successfully!",
+  "USER_UPDATED": "Existing customer details are updated",
   "MEMEBER_ASSIGNED": "Team Member assigned successfully!",
   "SELECT_TEAM_MEMEBER_SUB": "Select the team members to assign to this customer",
   "SEARCH_CFS": "Search with CFA name",
@@ -1195,5 +1196,17 @@
   "DISPATCH_DETAILS": "DISPATCH DETAILS",
   "DISPATCH_BOX_OR_WEIGHT_TXT": " Please enter the number of boxes you are sending or the total weightof the package",
   "CREATE_DISPATCH_NOTE": "Create Dispatch Note",
-  "UPLOAD_DISPATCH": "Upload Dispatch"
+  "UPLOAD_DISPATCH": "Upload Dispatch",
+  "VIEW_TRIP": "View Trip",
+  "UNMAPPED": "Unmapped",
+  "CONTINUE_TO_PREVIEW": "Continue to Preview",
+  "CONFIRM_STOCK": "Confirm Stock",
+  "TRIP_STOCK_ISSUE": "Trip Stock Issue",
+  "STOCK_CONFIRMATION_TEXT": "Once you confirm, you won’t be able to make any edits until tomorrow.",
+  "PROCEED_TEXT": "Are you sure you want to proceed?",
+  "STOCK_SUCCESS_PRIMARY_TXT": "Trip stock issue saved successfully!",
+  "STOCK_SUCCESS_SECONDARY_TXT": "You can preview it on the home page, but edits will be locked until tomorrow.",
+  "GO_TO_ROUTES": "Go to Routes",
+  "BACK_TO_HOME": "Back to Home",
+  "I_CONFIRM": "I Confirm"
 }

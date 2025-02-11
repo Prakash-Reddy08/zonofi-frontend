@@ -10,6 +10,7 @@ import CancelBox from './cancel_box.png';
 import VehicleHandle from './vehicle_handle.png';
 import ZotokLocation from './zotok_location.png';
 import CurrentLocation from './current_location.png';
+import StockConfirm from './stock_confirm.png';
 
 export const PNGS = {
   RuppeeIcon,
@@ -24,4 +25,5 @@ export const PNGS = {
   VehicleHandle,
   ZotokLocation,
   CurrentLocation,
+  StockConfirm,
 };
