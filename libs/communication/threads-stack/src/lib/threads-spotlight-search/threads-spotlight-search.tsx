@@ -8,6 +8,7 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
   const {
     isSearchOpen,
     dropdownVisible,
+    setDropdownVisible,
     query,
     openSearch,
     closeSearch,
@@ -58,6 +59,9 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
               onChange={handleInputChange}
               onKeyDown={(e) => {
                 e.stopPropagation();
+                if (e.key === 'Escape') {
+                  dropdownVisible ? setDropdownVisible(false) : closeSearch();
+                }
                 if (e.key === 'ArrowDown') {
                   e.currentTarget.blur();
                 }

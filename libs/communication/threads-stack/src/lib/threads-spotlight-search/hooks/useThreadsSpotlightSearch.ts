@@ -1,4 +1,7 @@
-import { useGetPaginatedThreadsList } from '@zonofi/chats-common';
+import {
+  ChannelCustomType,
+  useGetPaginatedThreadsList,
+} from '@zonofi/chats-common';
 import { ChatActionType } from '@zonofi/common';
 import {
   dispatch,
@@ -12,21 +15,27 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState, useCallback } from 'react';
 
-const useKeyboardNavigation = (totalItems: number) => {
+const useKeyboardNavigation = (
+  totalItems: number,
+  resetBtnIndex: () => void
+) => {
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
   const handleKeyDown = (event: React.KeyboardEvent) => {
     switch (event.key) {
       case 'ArrowDown':
+        resetBtnIndex();
         setFocusedIndex((prevIndex) =>
           prevIndex < totalItems - 1 ? prevIndex + 1 : 0
         );
         break;
       case 'ArrowUp':
+        resetBtnIndex();
         setFocusedIndex((prevIndex) =>
           prevIndex > 0 ? prevIndex - 1 : totalItems - 1
         );
         break;
       case 'Escape':
+        resetBtnIndex();
         setFocusedIndex(-1);
         break;
       default:
@@ -68,8 +77,9 @@ export const useThreadsSpotlightSearch = () => {
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
-  const { fetchChannelMetadataByIds } =
-    useGetPaginatedThreadsList('customerthread');
+  const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
+    ChannelCustomType.CustomerThread
+  );
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);
@@ -87,7 +97,8 @@ export const useThreadsSpotlightSearch = () => {
 
   const { focusedIndex, setFocusedIndex, handleKeyDown } =
     useKeyboardNavigation(
-      searchThreadsAPIResponse.data?.customerThreads?.length || 0
+      searchThreadsAPIResponse.data?.customerThreads?.length || 0,
+      () => setFocusedBtnIndex(0)
     );
   const { focusedBtnIndex, setFocusedBtnIndex, handleItemKeyDown } =
     useButtonNavigation(BUTTONS_COUNT);
@@ -179,7 +190,11 @@ export const useThreadsSpotlightSearch = () => {
       if (event.key === 'Escape') {
         dropdownVisible ? setDropdownVisible(false) : closeSearch();
       }
-      if (focusedIndex && focusedBtnIndex && event.key === 'Enter') {
+      if (
+        focusedIndex !== -1 &&
+        focusedBtnIndex !== -1 &&
+        event.key === 'Enter'
+      ) {
         const foundChannel =
           searchThreadsAPIResponse?.data?.customerThreads?.[focusedIndex];
         if (focusedBtnIndex === 0) {
@@ -233,6 +248,7 @@ export const useThreadsSpotlightSearch = () => {
   return {
     isSearchOpen,
     dropdownVisible,
+    setDropdownVisible,
     query,
     openSearch,
     closeSearch,

@@ -9,7 +9,7 @@ export const IncorrectCredsSnackbar: React.FC<IncorrectCredsSnackbarProps> = ({
   errorTxt,
 }) => {
   return (
-    <div className="font-primary incorrect-creds-snackbar">
+    <div className="font-primary-regular incorrect-creds-snackbar">
       <img src={SVGS.ErrorIconRed} alt="error" />
       {errorTxt}
     </div>

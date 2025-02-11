@@ -22,6 +22,10 @@ import {
   useGetProductsList,
   usePagination,
   StockToolTip,
+  GradientButton,
+  ProductCardType,
+  ProductStockGroupModalRef,
+  ProductStockGroupModal,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 
@@ -35,11 +39,14 @@ export const ProductStockScreen: React.FC<
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const flatlistRef = useRef<FlatList>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
-
+  const productStockGroupModalRef =
+    React.useRef<ProductStockGroupModalRef>(null);
+  const [isEditQnty, setIsEditQnty] = React.useState<boolean>(true);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const showStockToolTip = useAppSelector(getShowStockToolTip);
   const handleGoBack = () => {
-    navigation.canGoBack() && navigation.goBack();
+    if (isEditQnty) navigation.canGoBack() && navigation.goBack();
+    else setIsEditQnty(true);
   };
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
@@ -84,7 +91,7 @@ export const ProductStockScreen: React.FC<
   }, [productsResponse, config]);
 
   const handleEndReached = () => {
-    if (!isEmpty(productsResponse?.data?.products)) {
+    if (isEditQnty && !isEmpty(productsResponse?.data?.products)) {
       nextPage();
     }
   };
@@ -105,6 +112,18 @@ export const ProductStockScreen: React.FC<
     [productsList]
   );
 
+  const filteredProduct = React.useMemo(
+    () => productsList.filter((product) => product.stockQuantity),
+    [productsList]
+  );
+
+  const handleSubmit = () => {
+    if (isEditQnty) setIsEditQnty(false);
+    else {
+      productStockGroupModalRef.current?.onOpenCofirm();
+    }
+  };
+
   return (
     <View
       style={[
@@ -113,8 +132,9 @@ export const ProductStockScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={'Trip Stock Issue'}
-        onCrossPress={handleGoBack}
+        headerText={Strings.TRIP_STOCK_ISSUE}
+        onCrossPress={isEditQnty && handleGoBack}
+        onGoBack={!isEditQnty && handleGoBack}
         subHeaderText={''}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
       />
@@ -136,60 +156,76 @@ export const ProductStockScreen: React.FC<
               />
             ))
         ) : (
-          <KeyboardAwareScrollView
-            ref={scrollViewRef}
-            keyboardShouldPersistTaps={'handled'}
-            enableOnAndroid={true}
+          // <KeyboardAwareScrollView
+          //   ref={scrollViewRef}
+          //   keyboardShouldPersistTaps={'handled'}
+          //   enableOnAndroid={true}
+          //   showsVerticalScrollIndicator={false}
+          //   enableAutomaticScroll={true}
+          // >
+          <FlatList
+            ref={flatlistRef}
+            data={isEditQnty ? productsList : filteredProduct}
+            keyExtractor={(item) => item?.id?.toString()}
+            renderItem={({ item, index }) => (
+              <ProductsInfoCard
+                type={ProductCardType.STOCK}
+                item={item}
+                index={index}
+                key={index}
+                requiredSecondSection={<></>}
+                isDisabled
+                mainCardStyle={{
+                  paddingVertical: 6,
+                }}
+                productImageStyle={{
+                  width: 40,
+                  height: 42,
+                }}
+                needEditCount={isEditQnty}
+                onChangeText={onChangeText}
+                quantityValue={item?.stockQuantity}
+              />
+            )}
             showsVerticalScrollIndicator={false}
-            enableAutomaticScroll={true}
-          >
-            <FlatList
-              ref={flatlistRef}
-              data={productsList}
-              keyExtractor={(item) => item?.id?.toString()}
-              renderItem={({ item, index }) => (
-                <ProductsInfoCard
-                  item={item}
-                  index={index}
-                  key={index}
-                  requiredSecondSection={<></>}
-                  isDisabled
-                  mainCardStyle={{
-                    paddingVertical: 6,
-                  }}
-                  productImageStyle={{
-                    width: 40,
-                    height: 42,
-                  }}
-                  needEditCount
-                  onChangeText={onChangeText}
-                  quantityValue={item?.stockQuantity}
+            ListFooterComponent={
+              config.paginatedLoading ? (
+                <ActivityIndicator
+                  size={'large'}
+                  color={colors['lightTheme'].secondaryBlack}
                 />
-              )}
-              showsVerticalScrollIndicator={false}
-              ListFooterComponent={
-                config.paginatedLoading ? (
-                  <ActivityIndicator
-                    size={'large'}
-                    color={colors['lightTheme'].secondaryBlack}
-                  />
-                ) : null
-              }
-              contentContainerStyle={[globalStyles.pB100]}
-              ListEmptyComponent={() => (
-                <EmptyStateView
-                  icon={<SVGS.NoProduct />}
-                  headerText={Strings.NO_PRODUCT}
-                />
-              )}
-              onEndReachedThreshold={0.3}
-              onEndReached={handleEndReached}
-              keyboardShouldPersistTaps="handled"
-            />
-            {showStockToolTip && productsList.length > 0 && <StockToolTip />}
-          </KeyboardAwareScrollView>
+              ) : null
+            }
+            contentContainerStyle={[globalStyles.pB100]}
+            ListEmptyComponent={() => (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={Strings.NO_PRODUCT}
+              />
+            )}
+            onEndReachedThreshold={0.3}
+            onEndReached={handleEndReached}
+            keyboardShouldPersistTaps="handled"
+          />
+
+          // </KeyboardAwareScrollView>
         )}
+        {showStockToolTip && productsList.length > 0 && <StockToolTip />}
+        <GradientButton
+          gradientColor={Array(2).fill(colors.lightTheme.black)}
+          text={
+            isEditQnty ? Strings.CONTINUE_TO_PREVIEW : Strings.CONFIRM_STOCK
+          }
+          onPress={handleSubmit}
+          containerStyle={[
+            globalStyles.alignItemsCenter,
+            globalStyles.mB100,
+            globalStyles.p16,
+            globalStyles.borderRd12,
+          ]}
+        />
       </View>
+      <ProductStockGroupModal ref={productStockGroupModalRef} />
     </View>
   );
 };

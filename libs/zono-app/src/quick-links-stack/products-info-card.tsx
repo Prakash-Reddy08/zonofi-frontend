@@ -114,7 +114,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   isUnMappedProduct = false,
 }) => {
   const textInputRef = useRef<TextInput>(null);
-  
+
   const selectedIds = useAppSelector(getSelectedIds);
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -379,7 +379,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     );
   };
 
-  console.log('index--->', index);
   return (
     <TouchableOpacity
       onPress={() => {
@@ -457,35 +456,46 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
       </View>
       <ProductsInfoCardData />
 
-      {needEditCount && (
-        <View style={[globalStyles.pR12]}>
-          <TextInput
-            ref={textInputRef}
-            style={[
-              globalStyles.borderWidth1,
-              globalStyles.borderRd6,
-              globalStyles.pV0,
-              globalStyles.pH10,
-              globalStyles.ttHovesMedium16,
-              {
-                height: 42,
-                width: 90,
-                borderColor: colors['lightTheme'].dimGray,
-                color: colors['lightTheme'].black,
-                // textAlign: 'center',
-                // textAlignVertical:'center'
-              },
-            ]}
-            onChangeText={(text) => {
-              if (!isUndefined(onChangeText)) {
-                onChangeText(item, text);
-              }
-            }}
-            value={quantityValue}
-            placeholder="QTY"
-            placeholderTextColor={colors['lightTheme'].mistGray}
-            keyboardType={InputKeyboardType.PHONE}
-          />
+      {type === ProductCardType.STOCK && (
+        <View style={[globalStyles.pR12, globalStyles.justifyContentCenter]}>
+          {needEditCount ? (
+            <TextInput
+              ref={textInputRef}
+              style={[
+                globalStyles.borderWidth1,
+                globalStyles.borderRd6,
+                globalStyles.pV0,
+                globalStyles.pH10,
+                globalStyles.ttHovesMedium16,
+                {
+                  height: 42,
+                  width: 90,
+                  borderColor: colors['lightTheme'].dimGray,
+                  color: colors['lightTheme'].black,
+                  // textAlign: 'center',
+                  // textAlignVertical:'center'
+                },
+              ]}
+              onChangeText={(text) => {
+                if (!isUndefined(onChangeText)) {
+                  onChangeText(item, text);
+                }
+              }}
+              value={quantityValue}
+              placeholder="QTY"
+              placeholderTextColor={colors['lightTheme'].mistGray}
+              keyboardType={InputKeyboardType.PHONE}
+            />
+          ) : (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                {
+                  color: colors['lightTheme'].black,
+                },
+              ]}
+            >{`Qty: ${quantityValue}`}</Text>
+          )}
         </View>
       )}
     </TouchableOpacity>

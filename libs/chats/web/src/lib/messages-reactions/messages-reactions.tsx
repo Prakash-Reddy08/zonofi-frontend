@@ -42,7 +42,7 @@ export const MessagesReactions: React.FC<MessageReactionProps> = ({
       <div key={reaction?.emoji} className="message-reactions-container">
         <Emoji unified={reaction?.emoji} size={12} />
         {reaction?.count > 1 && (
-          <span className="font-primary">{reaction.count}</span>
+          <span className="font-primary-regular">{reaction.count}</span>
         )}
       </div>
     );

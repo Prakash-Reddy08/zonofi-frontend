@@ -26,6 +26,7 @@ import {
   SelectedProduct,
   CheckoutScreenData,
   CurrentPage,
+  FooterFocusedAction,
 } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
@@ -64,7 +65,10 @@ export const useChatActionCreateOrder = () => {
   const [referenceFiles, setReferenceFiles] = useState<string[]>([]);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
-
+  const [triggerFooterKeyboardEvent, setTriggerFooterKeyboardEvents] =
+    useState(false);
+  const [footerFocusedAction, setFooterFocusedAction] =
+    useState<FooterFocusedAction | null>(null);
   const {
     callCartAPI,
     productsInCart,
@@ -77,14 +81,13 @@ export const useChatActionCreateOrder = () => {
     onApplyDiscount,
     onDeleteUnmapped,
     onReplaceUnMappedProduct,
-    manualMappingResponse,
+    addToCartAPIResponse,
+    addToCartAPI,
   } = useCart();
   const campaignId = actionDrawer?.entityId || '';
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
   const [checkoutOrderAPI, checkoutOrderAPIResponse] =
     useCheckoutOrdersMutation();
-  const [addToCartAPI, addToCartAPIResponse] =
-    useUpdateActiveOrderItemMutation();
   const [parseFileAPI, parseFileAPIResponse] = useParseFileMutation();
   const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
 
@@ -424,8 +427,7 @@ export const useChatActionCreateOrder = () => {
     if (
       checkoutOrderAPIResponse?.isSuccess ||
       editOrderResponse?.isSuccess ||
-      addToCartAPIResponse?.isSuccess ||
-      manualMappingResponse?.isSuccess
+      addToCartAPIResponse?.isSuccess
     ) {
       callCartAPI({
         workspaceId,
@@ -433,12 +435,7 @@ export const useChatActionCreateOrder = () => {
         sellerWorkspaceId: workspaceId,
       });
     }
-  }, [
-    checkoutOrderAPIResponse,
-    editOrderResponse,
-    addToCartAPIResponse,
-    manualMappingResponse,
-  ]);
+  }, [checkoutOrderAPIResponse, editOrderResponse, addToCartAPIResponse]);
 
   useEffect(() => {
     if (campaignId) {
@@ -454,7 +451,11 @@ export const useChatActionCreateOrder = () => {
         onCheckout();
       }
       if (event.key === 'Escape') {
-        imageUploadOpen && setImageUploadOpen(false);
+        if (imageUploadOpen) {
+          setImageUploadOpen(false);
+        } else {
+          onCloseDrawer();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -525,5 +526,9 @@ export const useChatActionCreateOrder = () => {
     applyingDiscount,
     onDeleteUnmapped,
     onReplaceUnMappedProduct,
+    triggerFooterKeyboardEvent,
+    footerFocusedAction,
+    setTriggerFooterKeyboardEvents,
+    setFooterFocusedAction,
   };
 };
