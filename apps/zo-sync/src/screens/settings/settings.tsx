@@ -316,7 +316,6 @@ export const Settings: React.FC = () => {
 
   return (
     <div className="settings">
-      <ToastContainer />
       {loading ? (
         <div className="page-loading-container">
           <div className="loading-spinner" />
