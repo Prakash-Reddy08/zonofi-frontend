@@ -347,3 +347,8 @@ export enum UploadActionType {
   INVOICE = 'Invoice',
   DISPATCH = 'Dispatch',
 }
+
+export enum CheckoutModalType {
+  NORMAL = 'normal',
+  FORCE = 'force',
+}

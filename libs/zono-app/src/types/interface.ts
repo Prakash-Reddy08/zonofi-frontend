@@ -220,7 +220,7 @@ export interface ConversationModalRef {
   onCreateIssue: () => void;
   onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
-  onCheckin: () => void;
+  onCheckInOrOut: () => void;
   onCollectPayment: () => void;
 }
 
