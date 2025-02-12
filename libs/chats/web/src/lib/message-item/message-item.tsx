@@ -60,7 +60,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
 
   const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
   const [reactionList, setReactionList] = useState<ReactionList[]>([]);
+  const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
+    useState<boolean>(false);
   console.log(msgActions);
+
+  const pickerContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (connectedThread) {
@@ -80,7 +84,13 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
       className={`message-item chat-${
         variant === 'sender' ? 'flexColumnAlEnd' : 'flexColumnAlStart'
       }`}
+      style={envelope?.actions?.reaction ? { gap: '5px'} : {}}
       data-key={msgId}
+      onMouseLeave={(e) => {
+        // e.stopPropagation();
+        setEmojiPickerShown(false);
+        setLoadMoreActionsClicked(false);
+      }}
     >
       <div className={`chat-flexRowAlEnd template-root ${variant}`}>
         {isIssue && (
@@ -104,10 +114,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             //   ? 'chat-flexRowAlStart'
             //   : 'chat-flexRowAlEnd'
           }
-          onMouseLeave={(e) => {
-            e.stopPropagation();
-            setEmojiPickerShown(false);
-          }}
         >
           {!isAppChannel && !isIssue && (
             <MessageActions
@@ -127,6 +133,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               // setMessageReactions={setMessageReactionsShown}
               footerRef={footerRef}
               envelope={envelope}
+              loadMoreActionsClicked={loadMoreActionsClicked}
+              setLoadMoreActionsClicked={setLoadMoreActionsClicked}
+              pickerContainerRef={pickerContainerRef}
+              pickerContainerWidth={pickerContainerRef?.current?.clientWidth || (ref?.current?.clientWidth || 0)}
             />
           )}
           <div>
@@ -173,7 +183,14 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
           </div>
         </div>
         {/* {messageReactionsShown && ( */}
-        <div className="message-item-reactions-container">
+        <div
+          className="message-item-reactions-container"
+          style={
+            variant === 'receiver'
+              ? { left: '33px', paddingLeft: '12px' }
+              : { right: 0, paddingRight: '12px' }
+          }
+        >
           <MessagesReactions
             envelope={envelope}
             reactionList={reactionList}
