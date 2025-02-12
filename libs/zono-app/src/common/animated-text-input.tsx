@@ -141,7 +141,7 @@ export const AnimatedTextInput = forwardRef(
         duration: 250,
         easing: Easing.linear,
       });
-      textRef.current.focus();
+      textRef.current?.focus();
     };
 
     const onBlur = () => {
