@@ -54,4 +54,9 @@ export const tripApi = Api.injectEndpoints({
   }),
 });
 
-export const { useTripCheckinMutation, useTripCheckoutMutation } = tripApi;
+export const {
+  useTripClockinMutation,
+  useTripClockoutMutation,
+  useTripCheckinMutation,
+  useTripCheckoutMutation,
+} = tripApi;

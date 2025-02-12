@@ -4,7 +4,16 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { getConfigValue } from '@zonofi/common';
-import { getCurrentLocation, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  ErrorVariants,
+  getCurrentLocation,
+  getUserData,
+  getWorkspaceId,
+  showToast,
+  useAppSelector,
+  useTripClockinMutation,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
 import { StyleProp, StyleSheet, TextStyle, View } from 'react-native';
@@ -28,6 +37,8 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const { onSuccess } = props;
     const bottomInsets = useSafeAreaInsets().bottom;
+    const workspaceId = useAppSelector(getWorkspaceId);
+    const userData = useAppSelector(getUserData);
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], [bottomInsets]);
     const {
       animatedHandleHeight,
@@ -45,6 +56,35 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
       onSuccess: onSuccessHandler,
       onError: onClose,
     });
+
+    const [tripClockin, tripClockinRes] = useTripClockinMutation();
+
+    React.useEffect(() => {
+      if (tripClockinRes.isSuccess) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Clocked in successful!',
+            type: ErrorVariants.SUCCESS,
+            responseStatus: '',
+          })
+        );
+        onSuccessHandler();
+      }
+      if (tripClockinRes.isError) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message:
+              tripClockinRes?.error?.data?.message?.message ||
+              'Clocked in failed!',
+            type: ErrorVariants.DANGER,
+            responseStatus: '',
+          })
+        );
+        onClose();
+      }
+    }, [tripClockinRes]);
     // Redux State
     const currentLocation = useAppSelector(getCurrentLocation);
     // Initial state with a default location
@@ -67,6 +107,21 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
       });
     };
 
+    const handleClockin = () => {
+      tripClockin({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          teamMemberId: userData?.inviteId || '',
+          clockInLocation: {
+            lat: location.latitude?.toString(),
+            lng: location.longitude?.toString(),
+            address: address,
+          },
+        },
+      });
+    };
     const actions: {
       icon: JSX.Element;
       title: string;
@@ -221,7 +276,7 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
             ))}
           </View>
           <GradientButton
-            onPress={() => onSalesClockinNout(currentTime)}
+            onPress={() => handleClockin()}
             isLoading={isLoading}
             text={Strings.CLOCK_IN_2}
             disabled={isLoading}
