@@ -14,7 +14,7 @@ export const ThreadsDashboardFilterCategory: React.FC<
         <div className="threads-dashboard-filter-category-header-name primary-font-semibold">
           {categoryName}
         </div>
-        <div className="threads-dashboard-filter-category-header-count">
+        <div className="threads-dashboard-filter-category-header-count primary-font-bold">
           {count}
         </div>
       </div>

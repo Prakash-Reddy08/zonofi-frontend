@@ -8,6 +8,7 @@
   border: 1px solid #dfe0e0;
   padding: 16px 18px;
   gap: 18px;
+  width: -webkit-fill-available;
   .divider {
     width: 100%;
     border-top: 1px solid #dfe0e0;
@@ -18,5 +19,6 @@
     width: 100%;
     gap: 8px;
     overflow-x: auto;
+    flex-wrap: nowrap;
   }
 }
