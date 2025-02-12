@@ -558,7 +558,7 @@ export const Settings: React.FC = () => {
                       />
                     </div>
 
-                    <div className="form-group">
+                    {/* <div className="form-group">
                         <label htmlFor="salesOrderDate">Sales Order Date:</label>
                         <input
                           type="text"
@@ -569,7 +569,7 @@ export const Settings: React.FC = () => {
                             onChangeVal('salesOrderDate', e.target.value)
                           }
                         />
-                      </div>
+                      </div> */}
                   </>
                 )}
 
