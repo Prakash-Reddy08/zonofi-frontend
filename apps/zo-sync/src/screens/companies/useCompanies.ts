@@ -6,6 +6,7 @@ import {
   TallyAPIProductsCustomers,
   TallyAPIVouchers,
 } from '@zonofi/sync-components';
+import { getTallySalesOrderInsert } from '@zonofi/sync-components';
 import {
   getSelectedErpType,
   getSettingsPreference,
@@ -268,6 +269,31 @@ export const useCompanies = () => {
     setIsSelectAll(!isSelectAll);
   };
 
+  const SyncOrder = async () => {
+    const hostname = config?.ipAddress
+      ? `http://${config.ipAddress}:${config.port}`
+      : `http://localhost:${config?.port}`;
+  
+    const xmlRequestData = getTallySalesOrderInsert('transactionFields');
+  
+    if (typeof xmlRequestData !== 'string') {
+      console.error('XML Request Data is not a string');
+      return;
+    }
+  
+    try {
+       // @ts-ignore
+      const orderResponse = await window.electron.gettallySalesOrderInsert({
+        hostname: hostname,
+        xmlReqData: xmlRequestData,
+      });
+      console.log('tallySalesOrderInsert', xmlRequestData);
+      console.log('orderResponse', orderResponse);
+    } catch (error) {
+      console.error('Error invoking remote method', error);
+    }
+  };
+
   const SyncData = async () => {
     setIsSyncing(true);
     try {
@@ -354,6 +380,7 @@ export const useCompanies = () => {
 
   return {
     SyncData,
+    SyncOrder,
     fetchCompaniesData,
     loading,
     isOnline,

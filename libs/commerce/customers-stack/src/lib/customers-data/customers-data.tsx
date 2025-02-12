@@ -74,6 +74,7 @@ interface CustomerListProps {
   customersList?: CustomerData[];
   buildData: (data?: SortBy) => Promise<void>;
   pageNo: number;
+  pageSize: number;
   bulkInvite: boolean;
   navigate: (path?: string) => void;
   setSortBy: (value: string) => void;
@@ -106,6 +107,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   customersList,
   buildData,
   pageNo,
+  pageSize,
   setSortBy,
   sortDirection,
   setSortDirection,
@@ -408,7 +410,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
-  const getRowCellDataMap = (customersList: CustomerData[]) => {
+  const getRowCellDataMap = (customersList: CustomerData[], pageNo: number, pageSize: number) => {
     return customersList.map((item: CustomerData, index: number) => {
       console.log(item, 'each customerStastu');
       const isChecked = selectedRowIds?.includes(item?.id);
@@ -497,7 +499,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             </div>
           ):null
         ),
-        slNumber: index + 1,
+        // slNumber: index + 1,
+        slNumber: (pageNo - 1) * pageSize + index + 1,
         customerSelection: {
           slNumber: item?.id,
           title: (
@@ -1098,7 +1101,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     <>
       <AllInclusiveTable
         columns={columns}
-        data={getRowCellDataMap(customersList ?? []) ?? []}
+        // data={getRowCellDataMap(customersList ?? []) ?? []}
+        data={getRowCellDataMap(customersList ?? [], pageNo, pageSize) ?? []}
         wrapperClassName="fixActionColumn customer-data-table"
         overrideCellWidth={true}
       />

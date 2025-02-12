@@ -22,11 +22,7 @@ import {
   usePublishMessage,
 } from '@zonofi/chats-common';
 import { useGetMediaActions } from '@zonofi/chats-native';
-import {
-  CheckinModalType,
-  ConversationModalRef,
-  UploadActionType,
-} from '../../types';
+import { ConversationModalRef, UploadActionType } from '../../types';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { Toast, UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
@@ -60,7 +56,6 @@ export const ConversationModalGroup = forwardRef(
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
     const uploadActionModalRef = React.useRef<BottomSheetModal>(null);
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
-    const checkinModalRef = React.useRef<BottomSheetModal>(null);
     const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
@@ -72,7 +67,11 @@ export const ConversationModalGroup = forwardRef(
     const { channelId, sellerWorkspaceId, customerId } =
       useGetCurrentChannelData();
     const { checkLocationPermission } = useCheckLocation({
-      onSuccess: () => checkinModalRef.current?.present(),
+      onSuccess: () => {
+        navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
+          screen: ZONOAPPROUTES.CHECKIN_SCREEN,
+        });
+      },
     });
 
     const onUploadNavigate = (file: {
@@ -309,10 +308,6 @@ export const ConversationModalGroup = forwardRef(
               docNumber: (data as InvoiceMessage)?.invoiceNumber,
             },
           ]}
-        />
-        <CheckInModal
-          ref={checkinModalRef}
-          type={CheckinModalType.HOME_SCREEN}
         />
         <CollectPaymentModal
           ref={collectPaymentModalRef}

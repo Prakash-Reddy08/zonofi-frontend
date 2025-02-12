@@ -224,6 +224,20 @@ import PhoneBlueCircle from './phone_blue.svg';
 import Vehicle from './vehicle.svg';
 import SearchCircle from './search_circle.svg';
 import FilterCircle from './filter_circle.svg';
+import WeightInKg from './weight_kg.svg';
+import Box from './box.svg';
+import DriverIcon from './driver_name.svg';
+import VehicleNo from './vehicle_no.svg';
+import TruckIcon from './truck.svg';
+import PhoneDial from './phone_dial.svg';
+import CityLocation from './city_location.svg';
+import LocationBlack from './location_black.svg';
+import Pincode from './pincode.svg';
+import InfoRedIcon from './info_red.svg';
+import CurrentLocationIcon from './current_location.svg';
+import CheckinSuccessBlack from './checkin_success_black.svg';
+import CheckinFailed from './checkin_fail.svg';
+import TripStockIssue from './stock-entry.svg';
 
 export const SVGS = {
   AddBlackBackground,
@@ -454,4 +468,18 @@ export const SVGS = {
   DispatchGreenTick,
   PhoneBlueCircle,
   Vehicle,
+  WeightInKg,
+  Box,
+  DriverIcon,
+  VehicleNo,
+  TruckIcon,
+  PhoneDial,
+  Pincode,
+  LocationBlack,
+  CityLocation,
+  InfoRedIcon,
+  CurrentLocationIcon,
+  CheckinSuccessBlack,
+  CheckinFailed,
+  TripStockIssue,
 };
