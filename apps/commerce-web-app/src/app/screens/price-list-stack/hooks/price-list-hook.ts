@@ -215,8 +215,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           .map((item) => ({
             ...item,
             ...productItem,
-            price: item?.price,
-            ptr: item?.ptr,
+            [field]: item?.[field],
+            
           }))[0] || null;
 
       let modifiedArr = [...modifiedData];
@@ -250,7 +250,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         );
 
         if (existingIndex !== -1) {
-          if (modifiedProducts[existingIndex].sellingPrice !== value) {
+          if (modifiedProducts[existingIndex].price !== value) {
             modifiedProducts[existingIndex] = {
               ...modifiedProducts[existingIndex],
               ...tempArr,
@@ -369,17 +369,26 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             ptr: Number(modData?.ptr ? modData?.ptr : item.ptr),
           };
         }),
-        priceConditions: {
+        priceConditions: [
           ...(!_.isEmpty(priceListData?.cfaIds)
-            ? { cfaIds: priceListData?.cfaIds }
-            : {}),
+            ? priceListData?.cfaIds.map((id) => ({
+                criteria: CriteriaEnum.CFA,
+                id: id,
+              }))
+            : []),
           ...(!_.isEmpty(priceListData?.customerIds)
-            ? { customerIds: priceListData?.customerIds }
-            : {}),
+            ? priceListData?.customerIds.map((id) => ({
+                criteria: CriteriaEnum.CUSTOMER,
+                id: id,
+              }))
+            : []),
           ...(!_.isEmpty(priceListData?.segmentIds)
-            ? { channelIds: priceListData?.segmentIds }
-            : {}),
-        },
+            ? priceListData?.segmentIds.map((id) => ({
+                criteria: CriteriaEnum.SEGMENT,
+                id: id,
+              }))
+            : []),
+        ],
       },
     });
   };
@@ -548,6 +557,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               id: pvItems?.productVariantId,
               sellingPrice: ((pvItems?.price || 0) / 100).toString() || '',
               marginPrice: ((pvItems?.PTR || 0) / 100)?.toString() || '',
+              price: ((pvItems?.mPrice || 0) / 100)?.toString() || '',
+              ptr: ((pvItems?.mPTR || 0) / 100)?.toString() || '',
               isModified: false,
             };
           }),
@@ -621,6 +632,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             id: pvItems.productVariantId,
             sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
             marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+            price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
+            ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
           };
         });
       setColumnData(data);
@@ -642,6 +655,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                 productVariantId: any;
                 price: any;
                 PTR: any;
+                mPrice: any;
+                mPTR: any;
               },
               index: number
             ) => ({
@@ -656,6 +671,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               id: items.productVariantId,
               sellingPrice: ((items.price || 0) / 100).toString() || '',
               marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+              price: ((items.mPrice || 0) / 100)?.toString() || '',
+              ptr: ((items.mPTR || 0) / 100)?.toString() || '',
               isPreviouslyModified: true,
             })
           );
@@ -699,6 +716,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           id: pvItems.productVariantId,
           sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
           marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+          price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
+          ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
         };
       });
     setColumnData(data);
@@ -719,6 +738,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           id: items.productVariantId,
           sellingPrice: ((items.price || 0) / 100).toString() || '',
           marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+          price: ((items.mPrice || 0) / 100)?.toString() || '',
+          ptr: ((items.mPTR || 0) / 100)?.toString() || '',
           isPreviouslyModified: true,
         }));
 

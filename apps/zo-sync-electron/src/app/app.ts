@@ -15,6 +15,8 @@ import {
 } from 'fs';
 import * as path from 'path';
 import * as xml2js from 'xml2js';
+import * as XLSX from 'xlsx';
+import * as fs from 'fs';
 import cron, { ScheduledTask } from 'node-cron';
 import { blobToBase64, convertToBlob } from './helpers';
 export default class App {
@@ -191,6 +193,7 @@ export default class App {
     App.application.on('window-all-closed', App.onWindowAllClosed); // Quit when all windows are closed.
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
+    let selectedFolderPath = null;
 
     ipcMain.handle(
       'getVoucherAlterIds',
@@ -269,7 +272,7 @@ export default class App {
           let maxAlterId = 0;
 
           if (response?.data) {
-            console.log("data",response?.data);
+            console.log('data', response?.data);
             parser.parseString(response?.data, (err, result) => {
               if (err) {
                 console.error('Error parsing XML:', err);
@@ -639,7 +642,6 @@ export default class App {
       if (result.canceled) {
         return { success: false, folderPath: null };
       }
-
       return { success: true, folderPath: result.filePaths[0] };
     });
 
@@ -939,5 +941,39 @@ export default class App {
         console.error('Main window not found!');
       }
     }
+
+    ipcMain.handle('saveSalesOrdersExcel', async (_event, data) => {
+      console.log('hi');
+      const savedPreferencesconfig = loadPreferences();
+      console.log('savedPreferencesconfiged',savedPreferencesconfig);
+      const selectedFolderPath = savedPreferencesconfig.settings.folderPath;
+      console.log('SalesselectedFolderPath', selectedFolderPath);
+      if (!selectedFolderPath) {
+        return { success: false, error: 'No folder selected' };
+      }
+
+      try {
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'SalesOrders');
+
+        const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
+        const filePath = path.join(
+          selectedFolderPath,
+          `SalesOrders_${timestamp}.xlsx`
+        );
+
+        if (!fs.existsSync(selectedFolderPath)) {
+          fs.mkdirSync(selectedFolderPath, { recursive: true });
+        }
+
+        XLSX.writeFile(workbook, filePath);
+
+        return { success: true, filePath };
+      } catch (error) {
+        console.error('Error saving Excel file:', error);
+        return { success: false, error: error.message };
+      }
+    });
   }
 }

@@ -223,7 +223,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 startAdornment={
                   <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
                 }
-                placeholder="Enter"
+                placeholder="Enter Mobile Number"
                 disabled={isEdit}
                 inputFieldProps={{
                   name: 'mobile',
@@ -252,7 +252,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 startAdornment={
                   <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
                 }
-                placeholder="Enter"
+                placeholder="Enter Mobile Number"
                 disabled={isEdit}
                 inputFieldProps={{
                   name: 'mobile2',

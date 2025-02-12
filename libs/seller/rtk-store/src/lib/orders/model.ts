@@ -1423,6 +1423,8 @@ export interface PoDetailsSummaryData {
   };
   uploadedDate: string;
   orderStatus: string;
+  poNumber?: string;
+  poFileId?: string;
 }
 
 export interface PODivision {

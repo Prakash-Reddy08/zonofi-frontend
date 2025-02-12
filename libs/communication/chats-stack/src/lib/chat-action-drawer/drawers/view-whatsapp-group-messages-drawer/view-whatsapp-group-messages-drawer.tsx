@@ -36,30 +36,30 @@ const convertWhatsAppMessageToEnvelope = (
   message: WhatsAppMessage,
   workspaceId: string
 ): typeof messageEnvelopeSchema._type => {
-  const isFromMe = message.fromMe;
+  const isFromMe = message?.fromMe;
   return {
     channel: 'whatsapp',
     message: {
       type: MessageType.TEXT,
-      sId: isFromMe ? workspaceId : message.from,
-      _id: message.id,
-      text: message.body,
-      cAt: Number(`${message.timestamp}0000000`),
+      sId: isFromMe ? workspaceId : message?.from,
+      _id: message?.id,
+      text: message?.body,
+      cAt: Number(`${message?.timestamp}0000000`),
       user: {
-        id: message.from,
-        firstName: message.name,
+        id: message?.from,
+        firstName: message?.name,
       },
       waConfig: {
-        whatsappPhoneNo: message.from,
+        whatsappPhoneNo: message?.from,
         wabaId: null,
-        displayName: message.name,
-        id: message.from,
+        displayName: message?.name,
+        id: message?.from,
         provider: 'whatsapp',
       },
     },
-    timetoken: Number(`${message.timestamp}0000000`),
+    timetoken: Number(`${message?.timestamp}0000000`),
     actions: {},
-    uuid: message.id,
+    uuid: message?.id,
   };
 };
 
@@ -99,7 +99,37 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
             ) : (
               <span style={{ display: 'flex', alignItems: 'center' }}>
                 {' '}
-                <span style={{ display: 'flex' }}> <img width={30} height={30} style={{ borderRadius: '50%', marginRight: '10px' }} src={waGroupMessagesInfo?.groupInfo?.icon} alt="avatar" /> </span>{' '}
+                <span style={{ display: 'flex' }}> 
+                  {waGroupMessagesInfo?.groupInfo?.icon ? (
+                    <img 
+                      width={30} 
+                      height={30} 
+                      style={{ borderRadius: '50%', marginRight: '10px' }} 
+                      src={waGroupMessagesInfo.groupInfo.icon} 
+                      alt="avatar" 
+                    />
+                  ) : (
+                    <div 
+                      style={{ 
+                        // marginLeft: '12px',
+                        background: '#E5EFFF',
+                        color: '#000',
+                        padding: '4px',
+                        borderRadius: '4px',
+                        fontSize: '8px',
+                        fontFamily: 'Segoe-UI',
+                        width: '30px',
+                        height: '30px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginRight: '10px',
+                      }}
+                    >
+                      {waGroupMessagesInfo?.groupInfo?.name?.[0]?.toUpperCase() || 'G'}
+                    </div>
+                  )}
+                </span>{' '}
                 <span style={{ display: 'flex', flexDirection: 'column' }}>
                 <span>
                   {' '}
