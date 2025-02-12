@@ -107,7 +107,6 @@ import { ReactComponent as OrderedWeb } from './ordered.svg';
 import ExpandEmojies from './ExpandEmojies.svg';
 import ExpandEmojiesSelected from './ExpandEmojiesSelected.svg';
 import HamburgerMenu from './HamburgerMenu.svg';
-import LoadMoreEmojies from './LoadMoreEmojies.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -116,7 +115,6 @@ export const ChatSVGS = {
   InfoIcon: isWeb() ? InfoIconWeb : InfoIconNative,
   WhatsappIcon,
   ZoeyIcon,
-  LoadMoreEmojies: LoadMoreEmojies,
   TemplateBackground,
   ChatBackground,
   ArrowDown: isWeb() ? ArrowDownWeb : ArrowDownNative,
