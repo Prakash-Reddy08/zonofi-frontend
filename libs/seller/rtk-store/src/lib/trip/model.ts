@@ -47,3 +47,35 @@ export enum CustomerVisitStatus {
 }
 
 export interface VisitLocationStatus {}
+
+export interface TripClockinRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    teamMemberId: string;
+    clockInLocation: {
+      lat: string;
+      lng: string;
+      address: string;
+    };
+  };
+}
+
+export interface TripClockinResponse {}
+
+export interface TripClockoutRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    clockOutTime: string;
+    teamMemberId: string;
+    clockOutLocation: {
+      lat: string;
+      lng: string;
+      address: string;
+    };
+  };
+}
+export interface TripClockoutResponse {}

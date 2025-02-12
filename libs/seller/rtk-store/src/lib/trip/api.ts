@@ -2,6 +2,10 @@ import { Api } from '../api';
 import {
   TripCheckinRequest,
   TripCheckoutRequest,
+  TripClockinRequest,
+  TripClockinResponse,
+  TripClockoutRequest,
+  TripClockoutResponse,
   TripVisitResponse,
 } from './model';
 
@@ -20,7 +24,27 @@ export const tripApi = Api.injectEndpoints({
     tripCheckout: builder.mutation<TripVisitResponse, TripCheckoutRequest>({
       query(arg) {
         return {
-          url: `orgs/api/visit/check-out`,
+          url: `hub/orgs/api/visit/check-out`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+        };
+      },
+    }),
+    tripClockin: builder.mutation<TripClockinResponse, TripClockinRequest>({
+      query(arg) {
+        return {
+          url: 'hub/orgs/api/trip/clock-in',
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+        };
+      },
+    }),
+    tripClockout: builder.mutation<TripClockoutResponse, TripClockoutRequest>({
+      query(arg) {
+        return {
+          url: 'hub/orgs/api/trip/clock-out',
           method: 'POST',
           params: arg.params,
           body: arg.body,
