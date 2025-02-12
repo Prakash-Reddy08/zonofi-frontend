@@ -160,6 +160,7 @@ export const ConversationScreen: React.FC<
     );
   }, [
     customerId,
+    channelName,
     customerName,
     sellerWorkspaceId,
     workspaceId,

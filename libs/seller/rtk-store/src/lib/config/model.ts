@@ -16,6 +16,7 @@ export enum ConfigModule {
   CREDIT_LIMIT = 'Credit Limit',
   WBA = 'WBA',
   PRICING = 'Pricing',
+  FIELD_AUTOMATION = 'FieldAutomation',
 }
 
 export interface ConfigSummaryRequest {
@@ -69,6 +70,10 @@ export interface Config {
   displayCreditLimitOnApproval?: boolean;
   orderSplitBy?: OrderSplitBy;
   catalogueView?: CatalogueView;
+  enableGeoTagging?: boolean;
+  geoFencingRadius?: number;
+  enableTripStockEntry?: boolean;
+  disableRetailingWithoutCheckIn?: boolean;
 }
 
 export interface ConfigDetailsResponse {
@@ -132,4 +137,11 @@ export enum CatalogueView {
   ListWithImagesView = 'ListWithImagesView',
   ThumbnailView = 'ThumbnailView',
   ListView = 'ListView',
+}
+
+export interface FieldAutomationConfig {
+  enableGeoTagging: boolean;
+  geoFencingRadius: number;
+  enableTripStockEntry: boolean;
+  disableRetailingWithoutCheckIn: boolean;
 }

@@ -10,7 +10,6 @@ import {
 } from 'react-router-dom';
 import {
   InviteLoadingScreen,
-  OrderDetailsScreen,
   ViewInvoiceScreen,
   ReviewInvoicesScreen,
   CatalogueScreen,
@@ -20,13 +19,13 @@ import {
   CatalogScreen,
   CatalogImageSearchScreen,
   OrderDetailsScreenV2,
+  UnauthorizedScreen,
+  ProductDetailsScreen,
+  ReorderScreen,
+  ErrorScreenV2,
+  GstScreen,
 } from '../../screens';
 import { isGuestAuthenticated } from '@zonofi/zono-money-store';
-import { GstScreen } from '../../screens/v1/whatsapp-flow-stack/gst-kyc-screen/gst-screen';
-import { UnauthorizedScreen } from '../../screens/v2/unauthorized-screen/unauthorized-screee';
-import { ErrorScreenV2 } from '../../screens/v2/error-screen/error-screen';
-import { ProductDetailsScreen } from '../../screens/v2/product-details-screen/product-details-screen';
-import { ReorderScreen } from '../../screens/v2/reorder-screen/reorder-screen';
 
 export const AppNavigator = () => {
   return (

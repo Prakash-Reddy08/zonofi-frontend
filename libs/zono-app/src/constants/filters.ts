@@ -272,20 +272,20 @@ const getDate = (diff: number = 0) => {
 };
 
 const formatDate = (date: Date) =>
-  new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
 export const DATE_RANGE_FILTER_STATES: Record<DateRangeKeys, DateRangeItem> = {
   [DateRangeKeys.Today]: {
     startDate: formatDate(getDate()),
-    endDate: formatDate(getDate()),
+    endDate: formatDate(getDate(-1)),
   },
   [DateRangeKeys.Yesterday]: {
     startDate: formatDate(getDate(1)),
-    endDate: formatDate(getDate(1)),
+    endDate: formatDate(getDate()),
   },
   [DateRangeKeys.ThisWeek]: {
     startDate: formatDate(getDate(new Date().getDay())),
-    endDate: formatDate(getDate()),
+    endDate: formatDate(getDate(-1)),
   },
   [DateRangeKeys.LastWeek]: {
     startDate: formatDate(getDate(new Date().getDay() + 8)),
@@ -295,13 +295,13 @@ export const DATE_RANGE_FILTER_STATES: Record<DateRangeKeys, DateRangeItem> = {
     startDate: formatDate(
       new Date(new Date().getFullYear(), new Date().getMonth(), 1)
     ),
-    endDate: formatDate(getDate()),
+    endDate: formatDate(getDate(-1)),
   },
   [DateRangeKeys.Last3Months]: {
     startDate: formatDate(
       new Date(new Date().getFullYear(), new Date().getMonth() - 3, 1)
     ),
-    endDate: formatDate(getDate()),
+    endDate: formatDate(getDate(-1)),
   },
 };
 

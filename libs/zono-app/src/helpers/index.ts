@@ -47,3 +47,4 @@ export * from './upload-product-image-to-bot';
 export * from './group-customers-by-initial';
 export * from './get-formatted-date-time';
 export * from './get-mime-type-from-ext';
+export * from './get-haversine-distance';

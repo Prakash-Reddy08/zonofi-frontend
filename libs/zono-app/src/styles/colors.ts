@@ -159,6 +159,7 @@ const common = {
   silverSand: '#BABCC8',
   darkYellow: '#FFAB00',
   limeGreen: '#2ABB7F',
+  limeGreen12: '#2ABB7F1F',
   frenchPassBlue: '#BEEBFC',
   lightPurple: '#8C3CFF',
   lavenderPurple: '#B784FF',
@@ -241,9 +242,10 @@ const common = {
   honeyDew: '#EAF8F2',
   lightCream: '#FFF7E6',
   goldenYellow: '#D99100',
-  cyanLight:'#CEEAF9',
+  cyanLight: '#CEEAF9',
   paleRose: '#FCEBE7',
   mistGray: '#D9D9D9',
+  phantomBlack: '#1F1F1F',
 };
 
 const zonoDigitalColors = {

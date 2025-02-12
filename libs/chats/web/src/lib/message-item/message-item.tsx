@@ -104,6 +104,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             //   ? 'chat-flexRowAlStart'
             //   : 'chat-flexRowAlEnd'
           }
+          onMouseLeave={(e) => {
+            e.stopPropagation();
+            setEmojiPickerShown(false);
+          }}
         >
           {!isAppChannel && !isIssue && (
             <MessageActions
@@ -122,6 +126,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               messageTimetoken={timetoken as string}
               // setMessageReactions={setMessageReactionsShown}
               footerRef={footerRef}
+              envelope={envelope}
             />
           )}
           <div>
@@ -169,7 +174,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
         </div>
         {/* {messageReactionsShown && ( */}
         <div className="message-item-reactions-container">
-          <MessagesReactions envelope={envelope} reactionList={reactionList} setReactionList={setReactionList} />
+          <MessagesReactions
+            envelope={envelope}
+            reactionList={reactionList}
+            setReactionList={setReactionList}
+          />
         </div>
         {/* )} */}
       </div>
