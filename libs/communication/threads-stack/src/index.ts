@@ -9,3 +9,5 @@ export * from './lib/thread-payments/thread-payments';
 export * from './lib/thread-activities/thread-activities';
 export * from './lib/thread-summary/tab-content';
 export * from './lib/threads-dashboard-header/threads-dashboard-header';
+export * from './lib/threads-dashboard-filter-category/threads-dashboard-filter-category';
+export * from './lib/threads-dashboard-views/threads-dashboard-all-view';

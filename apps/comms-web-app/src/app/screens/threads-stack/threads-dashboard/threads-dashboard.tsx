@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import './threads-dashboard.scss';
-import { ThreadsDashboardHeader } from '@zonofi/comms-threads-stack';
+import {
+  ThreadsDashboardAllView,
+  ThreadsDashboardHeader,
+} from '@zonofi/comms-threads-stack';
 
 export const ThreadsDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState(1);
@@ -12,7 +15,9 @@ export const ThreadsDashboard: React.FC = () => {
         setActiveTab={setActiveTab}
       />
       <div className="divider" />
-      
+      <div className="threads-dashboard-categories-container">
+        <ThreadsDashboardAllView />
+      </div>
     </div>
   );
 };
