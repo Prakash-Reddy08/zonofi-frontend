@@ -171,25 +171,29 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
                 paddingRight: text ? '85px' : '40px',
               }}
               disabled={disabled}
-            />
-
-            {/* {getConnectedWabaAccountsResponse?.data?.length &&
+            >
+              {/* {getConnectedWabaAccountsResponse?.data?.length &&
               getConnectedWabaAccountsResponse?.data?.length > 1 && ( */}
+            </textarea>
             <span
               style={{
                 display: 'flex',
+                position: 'absolute',
+                right: '12px',
                 // position: 'absolute',
                 // right: '55px',
                 // top: '50%',
                 // transform: 'translateY(-50%)',
                 color: theme.text.secondary,
+                background: theme.chat.input.background,
                 cursor: 'pointer',
               }}
             >
               <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
             </span>
             {/* )} */}
-
+          </div>
+          <div className="input__emoji-msgSend-container">
             <div className="input__emoji-toggle">
               <button
                 aria-label={'Add an emoji'}

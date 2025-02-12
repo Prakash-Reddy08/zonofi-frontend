@@ -16,6 +16,7 @@ import {
 import { MessageEnvelope } from '@zonofi/common';
 import { MessageTagKeyProps, useGetMessageData } from '@zonofi/chats-common';
 import { useTagManagement } from '@zonofi/chats-common';
+import { useOuterClick } from '../helpers';
 const TAG_MAP = {
   order: [
     'create_order',
@@ -56,7 +57,7 @@ export const ApplyTagPopover: React.FC<{
 
   const { theme } = useContext(ThemeContext);
 
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const [anchorEl, setAnchorEl] = useState(null);
   const [updateTag, updateTagResponse] = useAddMessageReactionMutation();
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -86,14 +87,14 @@ export const ApplyTagPopover: React.FC<{
   };
   const [selectedTab, setSelectedTab] = useState<string>('');
 
-  const getParentTab = (tag : MessageTagKeyProps['sub_tag']) => {
+  const getParentTab = (tag: MessageTagKeyProps['sub_tag']) => {
     for (const [category, tags] of Object.entries(TAG_MAP)) {
       if (tags.includes(tag)) {
-        return category
+        return category;
       }
     }
-    return 'null'
-  }
+    return 'null';
+  };
 
   React.useEffect(() => {
     console.log({ selectedTag });
@@ -180,14 +181,21 @@ export const ApplyTagPopover: React.FC<{
     handleClose();
   };
 
-  const [latestSelectedSubTag, setLatestSelectedSubTag] = useState<MessageTagKeyProps["sub_tag"]>(selectedTag?.sub_tag);
+  const [latestSelectedSubTag, setLatestSelectedSubTag] = useState<
+    MessageTagKeyProps['sub_tag']
+  >(selectedTag?.sub_tag);
 
-  const handleSubTagChange = (tag : MessageTagKeyProps["sub_tag"]) => {
+  const handleSubTagChange = (tag: MessageTagKeyProps['sub_tag']) => {
     setLatestSelectedSubTag(tag); // Store only the latest sub_tag
   };
 
+  const popoverRef = useOuterClick((event) => {
+      if ((event.target as Element).closest('apply-tag')) return;
+      setAnchorEl(null);
+    });
+
   return (
-    <div onClick={handleClick} className="apply-tag">
+    <div onClick={handleClick} className="apply-tag" ref={popoverRef}>
       <div
         style={{
           borderRadius: 4,
@@ -213,6 +221,7 @@ export const ApplyTagPopover: React.FC<{
         open={open}
         anchorEl={anchorEl}
         onClose={handleClose}
+        
         anchorOrigin={{
           vertical: 'bottom',
           horizontal: 'center',
@@ -220,6 +229,11 @@ export const ApplyTagPopover: React.FC<{
         transformOrigin={{
           vertical: 'top',
           horizontal: 'left',
+        }}
+        slotProps={{
+          paper: {
+            onClick: (e) => e.stopPropagation() // Prevent clicks inside from closing
+          }
         }}
       >
         <div className="apply-tag-popup">
@@ -231,7 +245,6 @@ export const ApplyTagPopover: React.FC<{
             <span
               className="apply-tag-clear"
               onClick={(e) => {
-                e.stopPropagation();
                 // setSelectedTag({ tag: null, sub_tag: 'null' });
                 handleClose();
               }}
@@ -252,7 +265,10 @@ export const ApplyTagPopover: React.FC<{
                   setSelectedTag((prev) => ({
                     ...prev,
                     tag: newValue,
-                    sub_tag: newValue === getParentTab(latestSelectedSubTag) ? latestSelectedSubTag : 'null',
+                    sub_tag:
+                      newValue === getParentTab(latestSelectedSubTag)
+                        ? latestSelectedSubTag
+                        : 'null',
                   }));
                 }}
                 orientation="vertical"
@@ -274,7 +290,9 @@ export const ApplyTagPopover: React.FC<{
                     onChange={() => {
                       handleSubTagChange(tag);
                       setSelectedTag({
-                        tag: getParentTab(tag) as MessageTagKeyProps['tag'] || 'business', // Ensure `tag` is always defined
+                        tag:
+                          (getParentTab(tag) as MessageTagKeyProps['tag']) ||
+                          'business', // Ensure `tag` is always defined
                         sub_tag: tag, // Update `sub_tag`
                       });
                     }}
