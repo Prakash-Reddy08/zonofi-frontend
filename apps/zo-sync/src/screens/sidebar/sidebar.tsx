@@ -207,8 +207,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         </div>
       </div>
       <div className="sidebar_bottomsection">
-        <p>© 2024 Zono Tradetech</p>
-        <p>v1.2</p>
+        <p>© 2025 Zono Tradetech</p>
       </div>
     </div>
   );
