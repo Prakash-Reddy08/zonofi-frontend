@@ -280,7 +280,8 @@ export const useCart = () => {
             );
           }
         });
-        return lines?.sort((a, b) => a?.sequence - b?.sequence);
+        // return lines?.sort((a, b) => a?.sequence - b?.sequence);
+        return lines;
       });
     }
   }, [cartAPIResponse]);
