@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageActions } from '../message-actions';
 import {
   AvatarVariant,
@@ -62,9 +62,24 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   const [reactionList, setReactionList] = useState<ReactionList[]>([]);
   const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
     useState<boolean>(false);
+  const [reactionSelected, setReactionSelected] = useState<
+    number | undefined
+  >();
+
   console.log(msgActions);
 
   const pickerContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const handleReactionInfo = useCallback(
+    (reaction, index: number | undefined) => {
+      // const reactionSelectedForInfo = e.target.value
+      console.log(reaction?.emoji, index);
+      setReactionSelected((prevIndex) =>
+        prevIndex === index ? undefined : index
+      );
+    },
+    []
+  );
 
   useEffect(() => {
     if (connectedThread) {
@@ -84,7 +99,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
       className={`message-item chat-${
         variant === 'sender' ? 'flexColumnAlEnd' : 'flexColumnAlStart'
       }`}
-      style={envelope?.actions?.reaction ? { gap: '5px'} : {}}
+      style={envelope?.actions?.reaction ? { marginBottom: '26px' } : {}}
       data-key={msgId}
       onMouseLeave={(e) => {
         // e.stopPropagation();
@@ -136,7 +151,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               loadMoreActionsClicked={loadMoreActionsClicked}
               setLoadMoreActionsClicked={setLoadMoreActionsClicked}
               pickerContainerRef={pickerContainerRef}
-              pickerContainerWidth={pickerContainerRef?.current?.clientWidth || (ref?.current?.clientWidth || 0)}
+              pickerContainerWidth={
+                pickerContainerRef?.current?.clientWidth ||
+                ref?.current?.clientWidth ||
+                0
+              }
             />
           )}
           <div>
@@ -195,6 +214,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             envelope={envelope}
             reactionList={reactionList}
             setReactionList={setReactionList}
+            onReactionSelectCallback={handleReactionInfo}
+            reactionSelected={reactionSelected}
           />
         </div>
         {/* )} */}
