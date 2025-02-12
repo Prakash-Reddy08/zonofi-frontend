@@ -83,9 +83,11 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     refOrderNumber,
     invoices,
     customerId,
+    poFileId,
   }: {
     orderId: string;
     customerId: string;
+    poFileId: string;
     refOrderNumber: string;
     invoices: {
       id: string;
@@ -103,6 +105,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             fileName: refOrderNumber,
             customerId:
               customerId || selectedCustomer?.id || selectedPrincipal?.inviteId,
+            poFileId: poFileId,
             type: type,
             downloadtype: downloadtype,
           });
@@ -191,6 +194,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           <DownloadView
             orderId={item?.id?.toString()}
             customerId={item?.customerId ?? ''}
+            poFileId={item?.poFile.id ?? ''}
             refOrderNumber={
               item?.orderMetaData?.refOrderNumber || item?.id?.toString()
             }
