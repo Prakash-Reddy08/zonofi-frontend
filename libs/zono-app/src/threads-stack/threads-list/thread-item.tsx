@@ -76,21 +76,24 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     dispatch(updateCurrentChannel(channelId));
     dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
     updateLastVisitTimetoken(pubnub, channelId);
-
     if (isCustomerThread) {
-      if (isDistributor) {
-        dispatch(
-          updateSelectedPrincipal({
-            ...selectedPrincipal,
-            inviteId: customerId,
-            principalWorkspaceId: sellerWorkspaceId,
-            spaceName: channelName,
-          })
-        );
-      } else if (isSales && disableRetailingWithoutCheckIn) {
+      dispatch(
+        updateSelectedPrincipal({
+          ...selectedPrincipal,
+          inviteId: customerId,
+          principalWorkspaceId: sellerWorkspaceId,
+          spaceName: channelName,
+        })
+      );
+      if (isSales && disableRetailingWithoutCheckIn) {
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
           screen: ZONOAPPROUTES.CHECKIN_SCREEN,
+        });
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
         });
       }
     } else if (isIssueThread) {
