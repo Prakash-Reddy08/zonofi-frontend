@@ -78,23 +78,14 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     updateLastVisitTimetoken(pubnub, channelId);
 
     if (isCustomerThread) {
-      if (isDistributor) {
-        dispatch(
-          updateSelectedPrincipal({
-            ...selectedPrincipal,
-            inviteId: customerId,
-            principalWorkspaceId: sellerWorkspaceId,
-            spaceName: channelName,
-          })
-        );
-      }
-      // else if (isSales && disableRetailingWithoutCheckIn) {
-      //   //@ts-ignore
-      //   navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
-      //     screen: ZONOAPPROUTES.CHECKIN_SCREEN,
-      //   });
-      // }
-
+      dispatch(
+        updateSelectedPrincipal({
+          ...selectedPrincipal,
+          inviteId: customerId,
+          principalWorkspaceId: sellerWorkspaceId,
+          spaceName: channelName,
+        })
+      );
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
         screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
