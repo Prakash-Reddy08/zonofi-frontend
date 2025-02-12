@@ -47,17 +47,16 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   const watchId = React.useRef<number>(null);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
   const checkinLocation = useAppSelector(getCurrentLocation);
-  const { geoFencingRadius, enableGeoTagging } = useAppSelector(
-    getFieldAutomationConfig
-  );
+  // const { geoFencingRadius, enableGeoTagging } = useAppSelector(
+  //   getFieldAutomationConfig
+  // );
   const [salesmanLocation, setSalesmanLocation] = React.useState({
     // 17.4201543,78.3455879
     latitude: 17.4201543,
     longitude: 78.3455879,
   });
 
-  const [salesmanDistance, setSalesmanDistance] =
-    React.useState<number>(geoFencingRadius);
+  const [salesmanDistance, setSalesmanDistance] = React.useState<number>(100);
   const onCheckin = (lat: number, lng: number) => {};
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -75,10 +74,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
     React.useState<boolean>(false);
 
   //api
-  const isSalesManPermittedToCheckin = React.useMemo(
-    () => !enableGeoTagging || salesmanDistance <= geoFencingRadius,
-    [geoFencingRadius, salesmanDistance, enableGeoTagging]
-  );
+  const isSalesManPermittedToCheckin = React.useMemo(() => false, []);
 
   // bottom sheet
   const bottomSheetRef = React.useRef<BottomSheet>(null);
