@@ -15,10 +15,11 @@ interface AssignSegmentsAndRoutesProps {
   refreshCustomerScreen?: () => void;
   type: 'assign' | 'remove';
   onClose: () => void;
+  tab?: number;
 }
 export const AssignSegmentsAndRoutes: React.FC<
   AssignSegmentsAndRoutesProps
-> = ({ selectedCustomers, refreshCustomerScreen,onClose, type }) => {
+> = ({ selectedCustomers, refreshCustomerScreen, onClose, type, tab }) => {
   const {
     clearAllSelected,
     routes,
@@ -37,10 +38,14 @@ export const AssignSegmentsAndRoutes: React.FC<
     isAssigningCustomers,
     createNewChannel,
     creatingNewChannel,
-  } = useAssignSegmentsAndRoutes({ selectedCustomers, refreshCustomerScreen });
+  } = useAssignSegmentsAndRoutes({
+    selectedCustomers,
+    refreshCustomerScreen,
+    tab,
+  });
   return (
     <SegmentsAndRoutes
-    tabs={tabs}
+      tabs={tabs}
       selectedRoutes={selectedRouteSegments.length}
       selectedCustomerSegments={selectedCustomerSegments.length}
       selectedTab={selectedTab}

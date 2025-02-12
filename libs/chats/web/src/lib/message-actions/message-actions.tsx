@@ -64,14 +64,14 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   const { processReactionUpdate, updateReactionToken } =
     useReactionManagement(envelope);
 
-  const getEmojiCount = useMemo(() => {
-    if (msgCardWidth < 150 && variant === 'receiver') return 1;
-    if (msgCardWidth >= 150 && msgCardWidth <= 200 && variant === 'receiver')
-      return 2;
-    if (msgCardWidth >= 200 && msgCardWidth <= 275 && variant === 'receiver')
-      return 3;
-    return 4;
-  }, [msgCardWidth]);
+  // const getEmojiCount = useMemo(() => {
+  //   if (msgCardWidth < 150 && variant === 'receiver') return 1;
+  //   if (msgCardWidth >= 150 && msgCardWidth <= 200 && variant === 'receiver')
+  //     return 2;
+  //   if (msgCardWidth >= 200 && msgCardWidth <= 275 && variant === 'receiver')
+  //     return 3;
+  //   return 4;
+  // }, [msgCardWidth]);
 
   const handleReactionSelect = async (emojiObjectOrId: any) => {
     try {
@@ -220,21 +220,21 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
               : 'emoji-picker-container'
           }
           ref={pickerRef}
-          onMouseLeave={() => {
-            setEmojiPickerShown(false);
-          }}
           style={
             toDisplayEmojiPickerAtTop
               ? variant === 'receiver'
                 ? {
                     top: `calc(-1*${292}px)`,
-                    right: '-30px',
+                    left: '45px',
                   }
                 : {
-                    top: `calc(-1*${292}px)`,
+                    top: `calc(-1*${280}px)`,
                     right: 0,
                   }
-              : { top: 0 }
+              : {
+                  top: 0,
+                  ...(variant === 'receiver' ? { left: '33px' } : { right: 0 }),
+                }
           }
         >
           <EmojiPicker
