@@ -51,6 +51,7 @@ export const useUploadedBulkFileView = () => {
   const fileName = searchParams.get('fileName');
 
   const [formattedData, setFormattedData] = useState([]);
+  const [isPriceListDisplay, setIsPriceListDisplay] = useState<boolean>(false);
 
   const [fetchRecordsAPI, fetchRecordsAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -73,6 +74,8 @@ export const useUploadedBulkFileView = () => {
   };
 
   const screenColumnConfig = useMemo(() => {
+    console.log('entity: ', entity);
+    setIsPriceListDisplay(false);
     switch (entity) {
       case 'CFA_MASTER':
         return 'bulkCfaUpload';
@@ -88,6 +91,9 @@ export const useUploadedBulkFileView = () => {
         return 'bulkLedgerUpload';
       case 'INVOICE_INBOUND':
         return 'bulkInvoiceUpload';
+      case 'PRICE_LIST':
+        setIsPriceListDisplay(true);
+        return 'bulkPriceListUpload';
       default:
         return 'bulkCfaUpload';
     }
@@ -283,8 +289,10 @@ export const useUploadedBulkFileView = () => {
   const selectedConfig: any = {
     rowNo: { name: 'Row No' },
     ...filteredColumns,
-    reason: { name: 'Reason', field: 'component' },
-    taskStatus: { name: 'Task Status' },
+    ...(screenColumnConfig !== 'bulkPriceListUpload' && {
+      reason: { name: 'Reason', field: 'component' },
+      taskStatus: { name: 'Task Status' },
+    }),
   };
 
   const [sortBy, setSortBy] = useState('');
@@ -758,6 +766,64 @@ export const useUploadedBulkFileView = () => {
     });
   };
 
+  const getPriceListData = () => {
+    interface priceListTableListType {
+      rowNo?: number;
+      id?: string;
+      code: string;
+      name: string;
+      productSku: string;
+      productPts: string;
+      priceListItems: string;
+      productPtr: string;
+      productName: string;
+    }
+
+    let priceListTableList: priceListTableListType[] = [];
+
+    fetchRecordsAPIResponse?.data?.records?.forEach((item, index) => {
+      priceListTableList?.push({
+        rowNo: index + 1,
+        code: item?.code,
+        name: item?.name,
+        productSku: '',
+        productPts: '',
+        productPtr: '',
+        productName: '',
+        priceListItems: item?.priceListItems,
+      });
+
+      item?.priceListItems &&
+        JSON.parse(item?.priceListItems)?.forEach((product) => {
+          priceListTableList?.push({
+            code: '',
+            name: '',
+            productSku: product?.skuCode || '-',
+            productPts: product?.pts || '-',
+            priceListItems: '',
+            productPtr: product?.ptr || '-',
+            productName: product?.name || '-',
+          });
+        });
+    });
+
+    return priceListTableList?.map((item, index) => {
+      return {
+        rowNo: item?.rowNo,
+        priceListName: item?.name,
+        code: item?.code,
+        sku: item?.productSku,
+        price: item?.productPts,
+        priceWithMargin: item?.productPtr,
+        productName: item?.productName,
+      };
+    });
+  };
+
+  useEffect(() => {
+    console.log('getColumnData: ', getPriceListData());
+  }, [fetchRecordsAPIResponse]);
+
   useEffect(() => {
     if (fetchRecordsAPIResponse?.isSuccess) {
       const newParsedArray = fetchRecordsAPIResponse?.data?.records?.map(
@@ -802,6 +868,10 @@ export const useUploadedBulkFileView = () => {
           };
         }
       );
+      console.log(
+        'fetchRecordsAPIResponse: ',
+        fetchRecordsAPIResponse.data.records
+      );
       setFormattedData(newParsedArray);
       setEditableData(newParsedArray);
     }
@@ -830,5 +900,7 @@ export const useUploadedBulkFileView = () => {
     setOpenCalender,
     dateSelectionRange,
     setDateSelectionRange,
+    getPriceListData,
+    isPriceListDisplay,
   };
 };
