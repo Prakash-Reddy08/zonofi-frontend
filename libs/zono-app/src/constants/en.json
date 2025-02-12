@@ -782,6 +782,8 @@
   "SORRY_NO": "Sorry, No results found",
   "MEMBERS2": "Members",
   "CHECKED_IN": "Checked In",
+  "CHECK_IN_SUCCESS": "Check-in successfull",
+  "CHECK_IN_ERROR": "Check-in Unsuccessful!.\nYou are not in customer location. Visit the customer location to Check in.",
   "COMPLETED_CHECKIN_TXT": "You have completed the check in at",
   "ADD_DISCOUNT": "+ Add Discount",
   "PLUS_DISCOUNT": "+ Discount",

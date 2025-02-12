@@ -53,7 +53,7 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
     post({
       body: {
         teamMemberId: userDetails.inviteId || '',
-        customer_Id: checkinCustomer?.id || 's',
+        customer_Id: checkinCustomer?.id || '',
         lat: lat?.toString(),
         lng: lng?.toString(),
         visitedDateTime: moment().toISOString(),
