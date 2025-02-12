@@ -80,6 +80,8 @@ export const ConnectedAccountsDisplay: React.FC<
     );
   }
 
+  console.log(defaultPhone, 'this is the default phone');
+
   return (
     <div
       className={`msg-input-root-connections`}
@@ -93,8 +95,8 @@ export const ConnectedAccountsDisplay: React.FC<
           <div className="connection-summary" onClick={handleClick}>
             <div className="connection-info">
               {defaultPhone?.displayName?.length &&
-              defaultPhone?.displayName?.length > 13
-                ? `${defaultPhone.displayName.slice(0, 13)}...`
+              defaultPhone?.displayName?.length > 12
+                ? `${defaultPhone.displayName.slice(0, 12)}...`
                 : defaultPhone?.displayName}
             </div>
             {isExpanded ? (
