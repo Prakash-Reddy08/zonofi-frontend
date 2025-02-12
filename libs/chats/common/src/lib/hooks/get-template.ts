@@ -263,10 +263,16 @@ const getMediaTemplateFromObject = (
         }
       : { type: 'HEADER', format: 'DOCUMENT' }
   ) as TemplateComponents;
+
+  const captionValue = (media: Media[]) => {
+    const caption = media.find(({ caption }) => caption)?.caption;
+    return caption;
+  };
+
   return {
     media: {
       params: mediaParams,
-      components: [...mediaComponents, { type: 'BODY', text: text }],
+      components: [...mediaComponents, { type: 'BODY', text: captionValue(media) || text }],
     },
   };
 };

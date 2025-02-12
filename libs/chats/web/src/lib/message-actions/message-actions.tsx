@@ -264,7 +264,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
           >
             {actions?.map(
               (action, index) =>
-                ['Copy', 'Message Info'].includes(action?.title) && (
+                ['Copy', 'Message Info', 'Modify Tags'].includes(action?.title) && (
                   <ActionItem key={index} {...action} />
                 )
             )}

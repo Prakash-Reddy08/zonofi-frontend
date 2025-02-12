@@ -71,11 +71,13 @@ export interface MessageTemplateProps {
   envelope: MessageEnvelope;
   scrollToItem?: (msgId: string) => void;
   customStyles?: any;
+  replyData?: any;
 }
 
 export interface FileParams {
   link?: string;
   filename?: string;
+  caption?: string;
 }
 
 export interface ImageViewProps extends FileParams {
@@ -91,7 +93,8 @@ export type MessageActionKeys =
   | 'issue'
   | 'delete'
   | 'parse'
-  | 'info';
+  | 'info'
+  | 'updateTag';
 //   | 'edit'
 //   | 'star'
 //   | 'pin'

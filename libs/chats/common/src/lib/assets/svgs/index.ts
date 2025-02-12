@@ -107,6 +107,7 @@ import { ReactComponent as OrderedWeb } from './ordered.svg';
 import ExpandEmojies from './ExpandEmojies.svg';
 import ExpandEmojiesSelected from './ExpandEmojiesSelected.svg';
 import HamburgerMenu from './HamburgerMenu.svg';
+import { ReactComponent as TagBlackOutline} from './tag-black-outline.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -180,4 +181,5 @@ export const ChatSVGS = {
   Ordered: isWeb() ? OrderedWeb : OrderedNative,
   ExpandEmojies: ExpandEmojies,
   HamburgerMenu: HamburgerMenu,
+  Tag: TagBlackOutline,
 };
