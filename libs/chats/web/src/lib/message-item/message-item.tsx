@@ -152,9 +152,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               setLoadMoreActionsClicked={setLoadMoreActionsClicked}
               pickerContainerRef={pickerContainerRef}
               pickerContainerWidth={
-                pickerContainerRef?.current?.clientWidth ||
-                ref?.current?.clientWidth ||
-                0
+                pickerContainerRef?.current?.clientWidth || 253
               }
             />
           )}
