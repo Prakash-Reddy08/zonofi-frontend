@@ -5,7 +5,7 @@ import {
   ImageSourcePropType,
   ImageStyle,
   StyleSheet,
-  TextInput,
+  TextInput as RNTextInput,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -24,7 +24,7 @@ import Icon from 'react-native-easy-icon';
 import { PNGS, SVGS } from '../assets';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { PromotionTag } from '../cart-stack';
-import { AddToCart, NewTag, Text } from '../common';
+import { AddToCart, NewTag, Text, TextInput } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { AddToOrder, LineDiscountDetails } from '../order-stack';
 import { colors, globalStyles } from '../styles';
@@ -113,7 +113,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onChangeText,
   isUnMappedProduct = false,
 }) => {
-  const textInputRef = useRef<TextInput>(null);
+  const textInputRef = useRef<RNTextInput>(null);
 
   const selectedIds = useAppSelector(getSelectedIds);
   const isUserPermittedToEditPrice = useGetIsUserPermitted([

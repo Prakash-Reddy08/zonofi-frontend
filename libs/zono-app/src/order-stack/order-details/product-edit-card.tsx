@@ -12,13 +12,13 @@ import {
   ImageSourcePropType,
   Keyboard,
   StyleSheet,
-  TextInput,
+  TextInput as RNTextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
-import { Tag, Text } from '../../common';
+import { Tag, Text, TextInput } from '../../common';
 import { Strings } from '../../constants';
 import { useGetIsUserPermitted } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
@@ -67,8 +67,8 @@ export const ProductEditCard: React.FC<Props> = ({
         }
       : (PNGS.DefaultProductImg as ImageSourcePropType)
   );
-  const priceTextInputRef = React.useRef<TextInput>(null);
-  const addToOrderRef = React.useRef<TextInput>(null);
+  const priceTextInputRef = React.useRef<RNTextInput>(null);
+  const addToOrderRef = React.useRef<RNTextInput>(null);
   const isShowImage =
     useAppSelector(getCatalogConfig) === CatalogueView.ListWithImagesView;
   const isDistributor = useGetLoggedInUserType() === 'distributor';
@@ -309,7 +309,7 @@ export const ProductEditCard: React.FC<Props> = ({
           >
             <View style={[isEditable && globalStyles.gap4]}>
               {isPriceOrDiscountEdit ? (
-                <View style={[styles.priceContainer]} focusable={true}>
+                <View style={[styles.priceContainer]}>
                   <Icon
                     name={'rupee'}
                     type="font-awesome"
@@ -318,7 +318,6 @@ export const ProductEditCard: React.FC<Props> = ({
                     color={colors['lightTheme'].black}
                   />
                   <TextInput
-                    allowFontScaling={false}
                     ref={priceTextInputRef}
                     style={styles.priceTextInput}
                     value={`${isEdit ? price : data.newPrice}`}

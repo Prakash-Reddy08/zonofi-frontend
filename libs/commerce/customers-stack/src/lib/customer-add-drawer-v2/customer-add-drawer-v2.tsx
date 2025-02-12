@@ -451,7 +451,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         createCustomersAPIResponse?.data?.message ===
         'All operations successful'
       ) {
-        if (customerDetails?.id) {
+         if (customerDetails?.id || isOpenDrawer?.type === 'edit') {
           dispatch(
             showToast({
               message: 'Customer details updated!',
