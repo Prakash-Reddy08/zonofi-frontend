@@ -22,8 +22,8 @@ export const useOrderDetailsList = (
   const getModifiedImageUrl = (url: string) => {
     try {
       const urlObj = new URL(url);
-      urlObj.searchParams.set('width', '1024');
-      urlObj.searchParams.set('height', '1024');
+      urlObj.searchParams.set('width', '100');
+      urlObj.searchParams.set('height', '100');
       return urlObj.toString();
     } catch {
       return url;
