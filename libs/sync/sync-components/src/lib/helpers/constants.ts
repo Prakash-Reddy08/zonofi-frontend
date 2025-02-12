@@ -1,3 +1,5 @@
+import { GetSalesOrderResponse } from "../../../../sync-store/src/lib/mdm";
+
 export function getTallyVoucherRequestPayload(alterId: string): string {
   return `
     <ENVELOPE>
@@ -313,197 +315,7 @@ export const tallyCustomersGroupRequestPayload = `
     </BODY>
 </ENVELOPE>`;
 
-export const getTallySalesOrderInsert = (productTitle: string) => {
-    const responses = [
-      {
-        sellerDetails: {
-          sellerName: 'Sridhar Inc.',
-          sellerAddress: {
-            addressLine1:
-              '134/2, Platinum Street, White Field Rd, Opp. SLN Terminus, Kondapur',
-            addressLine2: '',
-            city: 'HYDERABAD',
-            state: 'Telengana',
-          },
-          companyEmail: 'sri_inc@yopmail.com',
-        },
-        buyerDetails: {
-          buyerName: 'Venkat',
-          buyerAddress: {
-            addressLine1: '',
-            addressLine2: '',
-            city: '',
-            country: 'India',
-          },
-          mobileNo: '0919866386222',
-          gstIn: 'RYTYUThj9898',
-          contactName: 'Kushal',
-          distributorCode: '310701',
-          pinCode: '310701',
-        },
-        orderDetails: {
-          orderNumber: 'VSRINC-3544',
-          orderQty: 41,
-          orderDate: '13/11/2024',
-          orderStatus: 'SubmittedByCustomer',
-          invoiceQty: 0,
-          totalSku: 6,
-        },
-        mappedOrderLine: [
-          {
-            transaction: {
-              productTitle: 'LUX',
-              productCode: 'LUX123',
-              productPrice: '1050',
-              ledgerName: 'SGST',
-            },            
-          },
-          {
-            transaction: {
-              productTitle: 'RIN',
-              productCode: 'LUX123',
-              productPrice: '1050',
-              ledgerName: 'SGST',
-            },            
-          },
-        ],
-        netOrderDetails: {
-          subTotal: 16398,
-          discount: '1110.00',
-          grossAmt: '15288.00',
-          cgst: 0,
-          sgst: 0,
-          netAmount: '15288.00',
-          amntInWords: 'Fifteen Thousand Two Hundred Eighty-Eight Rupees Only',
-          tax: '0.00',
-        },
-      },
-      {
-        sellerDetails: {
-          sellerName: 'Raj Traders',
-          sellerAddress: {
-            addressLine1: '12, Market Street, Secunderabad',
-            addressLine2: '',
-            city: 'HYDERABAD',
-            state: 'Telengana',
-          },
-          companyEmail: 'raj_traders@yopmail.com',
-        },
-        buyerDetails: {
-          buyerName: 'Venkat',
-          buyerAddress: {
-            addressLine1: '',
-            addressLine2: '',
-            city: '',
-            country: 'India',
-          },
-          mobileNo: '0923456789012',
-          gstIn: 'ZXCVBNM1234',
-          contactName: 'Suresh',
-          distributorCode: '410801',
-          pinCode: '410801',
-        },
-        orderDetails: {
-          orderNumber: 'RT-5678',
-          orderQty: 30,
-          orderDate: '15/11/2024',
-          orderStatus: 'SubmittedByCustomer',
-          invoiceQty: 0,
-          totalSku: 4,
-        },
-        mappedOrderLine: [
-          {
-            transaction: {
-              productTitle: 'LUX',
-              productCode: 'PRS654',
-              productPrice: '1750',
-              ledgerName: 'Venkat',
-            },
-          },
-          {
-            transaction: {
-              productTitle: 'RIN',
-              productCode: 'PRS654',
-              productPrice: '1750',
-              ledgerName: 'Venkat',
-            },
-          },
-        ],
-        netOrderDetails: {
-          subTotal: 18000,
-          discount: '1200.00',
-          grossAmt: '16800.00',
-          cgst: 0,
-          sgst: 0,
-          netAmount: '16800.00',
-          amntInWords: 'Sixteen Thousand Eight Hundred Rupees Only',
-          tax: '0.00',
-        },
-      },
-      {
-        sellerDetails: {
-          sellerName: 'Raj Traders',
-          sellerAddress: {
-            addressLine1: '12, Market Street, Secunderabad',
-            addressLine2: '',
-            city: 'HYDERABAD',
-            state: 'Telengana',
-          },
-          companyEmail: 'raj_traders@yopmail.com',
-        },
-        buyerDetails: {
-          buyerName: 'Venkat',
-          buyerAddress: {
-            addressLine1: '',
-            addressLine2: '',
-            city: '',
-            country: 'India',
-          },
-          mobileNo: '0923456789012',
-          gstIn: 'ZXCVBNM1234',
-          contactName: 'Suresh',
-          distributorCode: '410801',
-          pinCode: '410801',
-        },
-        orderDetails: {
-          orderNumber: 'RT-5678',
-          orderQty: 30,
-          orderDate: '15/11/2024',
-          orderStatus: 'SubmittedByCustomer',
-          invoiceQty: 0,
-          totalSku: 4,
-        },
-        mappedOrderLine: [
-          {
-            transaction: {
-              productTitle: 'LUX',
-              productCode: 'PRS654',
-              productPrice: '1750',
-              ledgerName: 'Venkat',
-            },
-          },
-          {
-            transaction: {
-              productTitle: 'RIN',
-              productCode: 'PRS654',
-              productPrice: '1750',
-              ledgerName: 'Venkat',
-            },
-          },
-        ],
-        netOrderDetails: {
-          subTotal: 18000,
-          discount: '1200.00',
-          grossAmt: '16800.00',
-          cgst: 0,
-          sgst: 0,
-          netAmount: '16800.00',
-          amntInWords: 'Sixteen Thousand Eight Hundred Rupees Only',
-          tax: '0.00',
-        },
-      },
-    ];
-
+export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
     return `
       <ENVELOPE>
           <HEADER>
@@ -515,18 +327,19 @@ export const getTallySalesOrderInsert = (productTitle: string) => {
                       <REPORTNAME>Vouchers</REPORTNAME>
                   </REQUESTDESC>
                   <REQUESTDATA>
-                      ${responses
+                      ${orders
                         .map(
-                          (response) => `
+                          (order) => `
                       <TALLYMESSAGE xmlns:UDF="TallyUDF">
                           <VOUCHER VCHTYPE="Sales Order" ACTION="Create">
-                              <DATE>20250102</DATE>   
-                              <PARTYNAME>${response.buyerDetails.buyerName}</PARTYNAME>
+                              <DATE>${order?.date}</DATE>   
+                              <PARTYNAME>${order?.customerFirmName}</PARTYNAME>
+                              <VOUCHERNUMBER>78</VOUCHERNUMBER>
                               <VOUCHERTYPENAME>Sales Order</VOUCHERTYPENAME>
-                              <REFERENCE>${response.orderDetails.orderNumber}</REFERENCE>
-                              <PARTYLEDGERNAME>${response.buyerDetails.buyerName}</PARTYLEDGERNAME>
+                              <REFERENCE>${order?.refOrderNumber}</REFERENCE>
+                              <PARTYLEDGERNAME>${order?.customerFirmName}</PARTYLEDGERNAME>
                               <LEDGERENTRIES.LIST>
-                                  <LEDGERNAME>${response.buyerDetails.buyerName}</LEDGERNAME>
+                                  <LEDGERNAME>${order?.customerFirmName}</LEDGERNAME>
                                   <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
                                   <LEDGERFROMITEM>No</LEDGERFROMITEM>
                                   <ISPARTYLEDGER>Yes</ISPARTYLEDGER>
@@ -534,30 +347,30 @@ export const getTallySalesOrderInsert = (productTitle: string) => {
                                   <AMOUNT>-1000.00</AMOUNT>
                               </LEDGERENTRIES.LIST>
     
-                              ${response.mappedOrderLine
+                              ${order.lines
                                 .map(
                                   (item) => `
                               <ALLINVENTORYENTRIES.LIST>
-                                  <STOCKITEMNAME>${item.transaction.productTitle}</STOCKITEMNAME>
+                                  <STOCKITEMNAME>${item?.name}</STOCKITEMNAME>
                                   <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
                                   <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
-                                  <RATE>${item.transaction.productPrice}.00/Nos</RATE>
-                                  <AMOUNT>${item.transaction.productPrice}.00</AMOUNT>
-                                  <ACTUALQTY>1 Nos</ACTUALQTY>
-                                  <BILLEDQTY>1 Nos</BILLEDQTY>
+                                  <RATE>${item?.proratedUnitPriceWithTax}/Nos</RATE>
+                                  <AMOUNT>${item?.proratedUnitPriceWithTax}.00</AMOUNT>
+                                  <ACTUALQTY>${item?.quantity}Nos</ACTUALQTY>
+                                  <BILLEDQTY>${item?.quantity}Nos</BILLEDQTY>
                                   <BATCHALLOCATIONS.LIST>
                                       <GODOWNNAME>Main Location</GODOWNNAME>
                                       <ORDERDUEDATE>2 Days</ORDERDUEDATE>
                                   </BATCHALLOCATIONS.LIST>
                                   <ACCOUNTINGALLOCATIONS.LIST>
-                                      <STOCKITEMNAME>${item.transaction.productTitle}</STOCKITEMNAME>
-                                      <RATE>100.00/NOS</RATE>
-                                      <AMOUNT>1000.00</AMOUNT>
-                                      <ACTUALQTY> 20 NOS</ACTUALQTY>
-                                      <BILLEDQTY> 10 NOS</BILLEDQTY>
+                                      <STOCKITEMNAME>${item?.name}</STOCKITEMNAME>
+                                      <RATE>${item?.proratedUnitPriceWithTax}/NOS</RATE>
+                                      <AMOUNT>${item?.proratedUnitPriceWithTax}</AMOUNT>
+                                      <ACTUALQTY>${item?.quantity}NOS</ACTUALQTY>
+                                      <BILLEDQTY>${item?.quantity}NOS</BILLEDQTY>
                                   </ACCOUNTINGALLOCATIONS.LIST>
                               </ALLINVENTORYENTRIES.LIST>
-                              `
+                              ` 
                                 )
                                 .join('')}
                           </VOUCHER>

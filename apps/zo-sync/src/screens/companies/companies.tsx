@@ -69,7 +69,7 @@ export const Companies: React.FC = () => {
                   {Syncing ? 'Syncing...' : 'Sync Now'}
                 </button>
               </li>
-              {/* <li className="syncnow">
+              <li className="syncnow">
                 <button
                   onClick={SyncOrder}
                   disabled={Syncing}
@@ -77,7 +77,7 @@ export const Companies: React.FC = () => {
 
                   {Syncing ? 'Syncing in progress...' : 'Sync Order'}
                 </button>
-              </li> */}
+              </li>
 
               <span className="Refreshpipeline">|</span>
               <li className="refresh">
