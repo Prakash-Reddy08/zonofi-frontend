@@ -413,17 +413,17 @@ export const useSyncHistory = () => {
       if (Array.isArray(response) && response.length && selectedErpType === 'CUSTOM') {
         const formattedData = response.flatMap((order: any) =>
           order.lines?.map((line: any) => ({
-            OrderNumber: order.refOrderNumber || "N/A",
-            poNumber: order.poNumber || "N/A",
-            OrderDate: order.date || "N/A",
-            SKUCode: line.sku || "N/A",
-            ProductTitle: line.name || "N/A",
-            PTS: line.listPrice || "N/A",
-            OrderedQTY: line.quantity || "N/A",
-            OrderedAMT: order.subTotalWithTax || "N/A",
-            cfaName: order.cfaCode || "N/A",
-            CustomerName: order.customerFirmName || "N/A",
-            customerCode: order.customerCode || "N/A",
+            OrderNumber: order?.refOrderNumber || "N/A",
+            poNumber: order?.poNumber || "N/A",
+            OrderDate: order?.date || "N/A",
+            SKUCode: line?.sku || "N/A",
+            ProductTitle: line?.name || "N/A",
+            PTS: line?.listPrice || "N/A",
+            OrderedQTY: line?.quantity || "N/A",
+            OrderedAMT: order?.subTotalWithTax || "N/A",
+            cfaName: order?.cfaCode || "N/A",
+            CustomerName: order?.customerFirmName || "N/A",
+            customerCode: order?.customerCode || "N/A",
           })) || []
         );
 
