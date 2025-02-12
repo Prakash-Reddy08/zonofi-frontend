@@ -1,8 +1,9 @@
-.apply-tag {
+.apply-tag:hover {
 }
 
-.apply-tag-icon-btn {
+.apply-tag-icon-btn:hover {
   padding: 0;
+  background-color: #2B8EC5;
 }
 
 .apply-tag-icon {
@@ -34,10 +35,10 @@
   text-align: center;
   font-variant-numeric: lining-nums proportional-nums;
   font-family: 'Segoe UI';
-  font-size: 14px;
+  font-size: 16px;
   font-style: normal;
   font-weight: 600;
-  line-height: 20px;
+  line-height: 22px;
 }
 
 .apply-tag-clear {
@@ -57,8 +58,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-width: 437px;
-  min-height: 440px;
+  width: 354px;
+  height: 448px;
   overflow: hidden;
 }
 
@@ -222,13 +223,14 @@
   overflow-y: auto;
   display: flex;
   flex-direction: row;
-  padding: 8px 12px
+  padding: 0px
 }
 
 .apply-tag-filter {
   display: flex;
   align-items: center;
   padding: 8px 12px;
+  gap: 5px;
   .apply-tag-filter-checkbox {
     display: flex;
     align-items: center;
@@ -256,6 +258,6 @@
   padding: 12px;
   border-top: 1px solid #e0e0e0;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
 }
