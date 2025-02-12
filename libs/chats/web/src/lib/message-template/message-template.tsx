@@ -302,26 +302,29 @@ const MessageTemplateView = forwardRef(
                   />
                 )}
                 {messageTag?.tag !== 'personal' && (
-                   <ApplyTagPopover
-                   envelope={envelope}
-                   selectedTag={selectedTag}
-                   setSelectedTag={setSelectedTag}
-                   trigger={<MessageTagNew tagKey={messageTag?.tag} />}
-                 />
+                  //  <ApplyTagPopover
+                  //  envelope={envelope}
+                  //  selectedTag={selectedTag}
+                  //  setSelectedTag={setSelectedTag}
+                  //  trigger={
+                   <MessageTagNew tagKey={messageTag?.tag}
+                    />
+                  // }
+                //  />
                 )}
                 {messageTag?.sub_tag &&
                   messageTag?.sub_tag !== 'unknown' &&
                   messageTag?.sub_tag !== 'null' && (
                     <MessageTagNew tagKey={messageTag?.sub_tag} />
                   )}
-                {/* {(messageTag?.tag !== 'personal' ||
+                {(messageTag?.tag !== 'personal' ||
                   messageTag?.sub_tag !== 'null') && (
                   <ApplyTagPopover
                     envelope={envelope}
                     selectedTag={selectedTag}
                     setSelectedTag={setSelectedTag}
                   />
-                )} */}
+                )}
               </>
             )}
           </div>
