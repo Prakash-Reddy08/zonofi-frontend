@@ -1,14 +1,14 @@
 .message-item {
-  gap: 2px;
+  gap: 8px;
   padding: 4px;
 
   &-reactions-container {
     display: flex;
-    gap: 4px;
-    padding-right: 12px;
+    gap: 2px;
+    // padding-right: 12px;
     position: absolute;
-    right: 0;
-    bottom: -12px;
+    // right: 0;
+    bottom: -26px;
   }
 
   .template-root {
@@ -68,6 +68,16 @@
 
     .message-actions {
       display: flex;
+      padding: 8px 0;
+      border-radius: 8px;
+      position: absolute;
+      // display: none;
+      box-shadow: 0px 2px 8px 0px rgba(0, 0, 0, 0.2);
+      z-index: 1;
+      width: 140px;
+      gap: 2px;
+      flex-direction: column;
+      margin: 0 2px;
     }
 
     .message-actions-container {
@@ -76,7 +86,7 @@
       border-radius: 6px;
       border: 1px solid #e0e0e0;
       backdrop-filter: blur(5px);
-      background: rgb(255 255 255 / 80%);
+      background: rgb(255 255 255 /100%);
       transition: all 0.3s ease-in-out;
     }
 

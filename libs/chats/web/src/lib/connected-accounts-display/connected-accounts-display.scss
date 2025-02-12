@@ -20,7 +20,7 @@ $font-famiily: 'Segoe-UI';
 .phone-connection {
   width: 100%;
   max-width: 400px;
-  background: $background-white;
+  // background: $background-white;
   border-radius: 12px;
   // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   overflow: hidden;
@@ -37,30 +37,31 @@ $font-famiily: 'Segoe-UI';
   }
 
   .connection-summary {
-    padding: 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     cursor: pointer;
     // border-bottom: 1px solid $border-color;
-    background: $background-white;
+    // background: $background-white;
     border-radius: 12px;
-    position: relative;
-    z-index: 20;
 
     &:hover {
-      background-color: $hover-background;
+      // background-color: ;
     }
 
     .connection-info {
       display: flex;
       align-items: center;
       gap: 12px;
+      align-self: flex-start;
       font-size: 14px;
       font-family: $font-famiily;
       font-weight: 400;
       color: 'black';
       white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      text-wrap: nowrap;
       .icon {
         color: $primary-color;
       }

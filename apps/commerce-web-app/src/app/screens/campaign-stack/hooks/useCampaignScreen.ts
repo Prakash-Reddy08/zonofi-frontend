@@ -123,50 +123,52 @@ export const useCampaingScreen = () => {
     });
   };
 
-  const kebabMenuOptions: KebabMenuCampaignProps = {
-    options: [
-      ...(isUserPermittedToPublishCampaign
-        ? [
-            {
-              text: 'Resend ',
-              onClick: (campaignId, name) => {
-                setCampaignId(campaignId);
-                onClickPublish(campaignId);
+  const kebabMenuOptions = (customersCount: number): KebabMenuCampaignProps => {
+    return {
+      options: [
+        ...(isUserPermittedToPublishCampaign && customersCount > 0
+          ? [
+              {
+                text: 'Resend ',
+                onClick: (campaignId, name) => {
+                  setCampaignId(campaignId);
+                  onClickPublish(campaignId);
+                },
+                icon: SHARED_SVGS.ResendIcon,
               },
-              icon: SHARED_SVGS.ResendIcon,
-            },
-          ]
-        : []),
-      {
-        text: 'Share',
-        onClick: (campaignId: string, name: string) => {
-          shareUrll(campaignId, name);
+            ]
+          : []),
+        {
+          text: 'Share',
+          onClick: (campaignId: string, name: string) => {
+            shareUrll(campaignId, name);
+          },
+          icon: SHARED_SVGS.ShareIcon,
         },
-        icon: SHARED_SVGS.ShareIcon,
-      },
-    ],
-    optionsForNotPublished: [
-      ...(isUserPermittedToPublishCampaign
-        ? [
-            {
-              text: 'Publish ',
-              onClick: (campaignId, name) => {
-                setCampaignId(campaignId);
-                onClickPublish(campaignId);
-              },
+      ],
+      optionsForNotPublished: [
+        ...(isUserPermittedToPublishCampaign && customersCount > 0
+          ? [
+              {
+                text: 'Publish ',
+                onClick: (campaignId, name) => {
+                  setCampaignId(campaignId);
+                  onClickPublish(campaignId);
+                },
 
-              icon: SHARED_SVGS.RightBlack,
-            },
-          ]
-        : []),
-      {
-        text: 'Share',
-        onClick: (campaignId: string, name: string) => {
-          shareUrll(campaignId, name);
+                icon: SHARED_SVGS.RightBlack,
+              },
+            ]
+          : []),
+        {
+          text: 'Share',
+          onClick: (campaignId: string, name: string) => {
+            shareUrll(campaignId, name);
+          },
+          icon: SHARED_SVGS.ShareIcon,
         },
-        icon: SHARED_SVGS.ShareIcon,
-      },
-    ],
+      ],
+    };
   };
 
   const getColor = (status: string) => {
