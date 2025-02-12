@@ -1,6 +1,11 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { userApi } from './api';
-import { SendOTPResponse, User, UserPermissionsResponse } from './model';
+import {
+  SendOTPResponse,
+  User,
+  UserPermissionsResponse,
+  UserTokens,
+} from './model';
 import { RootState } from '../root';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
@@ -18,8 +23,7 @@ export interface UserAuthState {
     ipAddress: string | undefined;
     port: string | undefined;
     startDate: string | undefined;
-    voucherStartDate
-    : string | undefined;
+    voucherStartDate: string | undefined;
     salesOrderDate: string | undefined;
     folderPath: string | undefined;
     syncType: string | undefined;
@@ -74,7 +78,7 @@ export const initialUserAuthState: UserAuthState = {
     },
     batchSize: 5000,
     isSyncMaster: true,
-    isSyncVoucher: true
+    isSyncVoucher: true,
   },
 };
 
@@ -142,6 +146,10 @@ export const userSlice = createSlice({
     updatePreferences(state, action: PayloadAction<any>) {
       state.preference = action.payload;
     },
+    onRefreshToken(state, action: PayloadAction<UserTokens>) {
+      state.userData.refreshToken = action.payload.refreshToken;
+      state.token = action.payload.token;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -171,6 +179,7 @@ export const {
   updateOtp,
   updateSelectedErpType,
   updatePreferences,
+  onRefreshToken,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -206,4 +215,9 @@ export const getSelectedErpType = createSelector(
 export const getSettingsPreference = createSelector(
   getUserAuthState,
   (state) => state.preference
+);
+
+export const getRefreshToken = createSelector(
+  getUserAuthState,
+  (state) => state.userData.refreshToken
 );
