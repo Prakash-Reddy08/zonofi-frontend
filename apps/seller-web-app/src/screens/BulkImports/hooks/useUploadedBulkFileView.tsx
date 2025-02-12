@@ -51,7 +51,6 @@ export const useUploadedBulkFileView = () => {
   const fileName = searchParams.get('fileName');
 
   const [formattedData, setFormattedData] = useState([]);
-  const [isPriceListDisplay, setIsPriceListDisplay] = useState<boolean>(false);
 
   const [fetchRecordsAPI, fetchRecordsAPIResponse] =
     useLazyGetBulkImportDataQuery();
@@ -74,8 +73,6 @@ export const useUploadedBulkFileView = () => {
   };
 
   const screenColumnConfig = useMemo(() => {
-    console.log('entity: ', entity);
-    setIsPriceListDisplay(false);
     switch (entity) {
       case 'CFA_MASTER':
         return 'bulkCfaUpload';
@@ -92,7 +89,6 @@ export const useUploadedBulkFileView = () => {
       case 'INVOICE_INBOUND':
         return 'bulkInvoiceUpload';
       case 'PRICE_LIST':
-        setIsPriceListDisplay(true);
         return 'bulkPriceListUpload';
       default:
         return 'bulkCfaUpload';
@@ -821,10 +817,6 @@ export const useUploadedBulkFileView = () => {
   };
 
   useEffect(() => {
-    console.log('getColumnData: ', getPriceListData());
-  }, [fetchRecordsAPIResponse]);
-
-  useEffect(() => {
     if (fetchRecordsAPIResponse?.isSuccess) {
       const newParsedArray = fetchRecordsAPIResponse?.data?.records?.map(
         (i) => {
@@ -868,10 +860,6 @@ export const useUploadedBulkFileView = () => {
           };
         }
       );
-      console.log(
-        'fetchRecordsAPIResponse: ',
-        fetchRecordsAPIResponse.data.records
-      );
       setFormattedData(newParsedArray);
       setEditableData(newParsedArray);
     }
@@ -901,6 +889,5 @@ export const useUploadedBulkFileView = () => {
     dateSelectionRange,
     setDateSelectionRange,
     getPriceListData,
-    isPriceListDisplay,
   };
 };

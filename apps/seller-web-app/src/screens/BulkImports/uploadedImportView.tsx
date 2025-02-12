@@ -10,7 +10,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { BulkUploadHeader } from '@zonofi/commerce-bulk-upload-stack';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUploadedBulkFileView } from './hooks/useUploadedBulkFileView';
 
 export const UploadedBulkFileView: React.FC = () => {
@@ -41,8 +41,10 @@ export const UploadedBulkFileView: React.FC = () => {
     dateSelectionRange,
     setDateSelectionRange,
     getPriceListData,
-    isPriceListDisplay,
   } = useUploadedBulkFileView();
+
+  const [searchParams] = useSearchParams();
+  const entity = searchParams.get('entity');
 
   return (
     <div
@@ -107,7 +109,7 @@ export const UploadedBulkFileView: React.FC = () => {
               setOpen: setOpenCalender,
             }}
             search={{}}
-            tabs={{
+            tabs={entity !== 'PRICE_LIST' && {
               setSelectedTab: setSelectedTab,
               selectedTab: selectedTab,
               tabContent: tabs,
@@ -141,7 +143,7 @@ export const UploadedBulkFileView: React.FC = () => {
             <AllInclusiveTable
               columns={columns}
               data={
-                isPriceListDisplay
+                entity === 'PRICE_LIST'
                   ? getPriceListData()
                   : getRowCellDataMap(editableData ?? []) ?? []
               }
