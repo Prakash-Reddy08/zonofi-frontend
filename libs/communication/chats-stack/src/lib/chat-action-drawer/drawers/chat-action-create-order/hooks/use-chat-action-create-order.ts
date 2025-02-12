@@ -305,8 +305,6 @@ export const useChatActionCreateOrder = () => {
             text: response,
           };
 
-          const formData = new FormData();
-
           formData.append('activity', JSON.stringify(activity));
           publishToBotAPI({
             body: { formData: formData, sellerWorkspaceId: workspaceId },
