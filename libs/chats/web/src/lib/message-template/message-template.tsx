@@ -31,7 +31,7 @@ import { ReplyView } from './reply-view';
 import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
 import { Banner } from './banner';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { MessageTagPopover } from './message-tag-popover';
 import {
   dispatch,
@@ -375,7 +375,7 @@ console.log(waGroupMessages, 'waGroupMessagesData')
             <span className="group-info-icon">{waGroup?.name?.slice(0, 2)}</span>
             <span className="group-info-name">{waGroup?.name}</span>
             <span className="group-info-arrow">
-              <ChevronRight height={16} width={16} />
+              <ChevronRight height={20} width={20} />
             </span>
           </span>
         )}
@@ -403,7 +403,7 @@ console.log(waGroupMessages, 'waGroupMessagesData')
             </>
           )}
           {msgTime}
-          {variant === 'receiver' && envelope?.message?.type === 'text' && (
+          { envelope?.message?.waConfig?.whatsappPhoneNo && envelope?.message?.type === 'text' && (
             <>
               {' '}
               <div
@@ -729,6 +729,25 @@ const ActionsOptionsPopover: React.FC<any> = ({paymentExtraActions, orderExtraAc
       <Button
         ref={anchorRef}
         onClick={handleToggle}
+        sx={
+          open
+            ? {
+                '&.MuiButton-root:hover': {
+                  background: '#DCF0FB 0% 0% no-repeat padding-box',
+                },
+                background: '#DCF0FB 0% 0% no-repeat padding-box',
+                padding: '0px 0px',
+
+                minWidth: '32px',
+              }
+            : {
+                '&.MuiButton-root:hover': {
+                  background: '#DCF0FB 0% 0% no-repeat padding-box',
+                },
+                padding: '0px 0px',
+                minWidth: '32px',
+              }
+        }
         style={{
           minWidth: 'unset',
           padding: '4px 8px',
@@ -739,10 +758,14 @@ const ActionsOptionsPopover: React.FC<any> = ({paymentExtraActions, orderExtraAc
           fontSize: 10,
         }}
       >
-        <img
-          src={SHARED_SVGS.KebabMenuIcon}
-          style={{ width: 12, height: 12, marginRight: 4 }}
-        />
+       <CustomSvg
+                svg={SHARED_SVGS.KebabMenuIcon2}
+                height={20}
+                width={20}
+                colors={{
+                  fill: open ? '#1976d2' : '#454545',
+                }}
+              />
       </Button>
       <Popper
         open={open}

@@ -214,8 +214,10 @@ export const ApplyTagPopover: React.FC<{ initialTag: { tag: string; subTag: stri
           <div className="apply-tag-footer">
             <span
               className="apply-tag-clear-filter-container-text"
-              onClick={() => {
+              onClick={e => {
+                e.stopPropagation();
                 setSelectedTag({ tag: '', subTag: '' });
+                handleClose();  
               }}
             >
               
