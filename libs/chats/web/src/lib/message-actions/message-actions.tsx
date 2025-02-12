@@ -155,7 +155,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             ...(actionsLoading ? { display: 'flex' } : {}),
             ...(variant === 'sender'
               ? { right: 0 }
-              : msgCardWidth < (pickerContainerWidth || 275)
+              : msgCardWidth < pickerContainerWidth
               ? { left: '33px' }
               : { right: 0 }),
           }}
@@ -267,19 +267,27 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             className="message-actions"
             style={{
               ...(actionsLoading
-                ? { display: 'flex', bottom: `calc(-1 * ${posX})` }
+                ? { display: 'flex' }
                 : {}),
               background: colors.white,
+              zIndex: 100,
+              top: '4px',
               ...(variant === 'receiver'
                 ? {
                     display: 'flex',
                     flexDirection: 'column',
                     position: 'absolute',
-                    right: pickerContainerWidth
-                      ? `${msgCardWidth - pickerContainerWidth}px`
-                      : '0px',
+                    right:
+                      msgCardWidth - pickerContainerWidth < 0
+                        ? `${msgCardWidth - pickerContainerWidth}px`
+                        : '0px',
                   }
-                : { right: 0 }),
+                : {
+                    display: 'flex',
+                    flexDirection: 'column',
+                    position: 'absolute',
+                    right: 0,
+                  }),
             }}
           >
             {actions?.map(

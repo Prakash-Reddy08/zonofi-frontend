@@ -8,6 +8,7 @@
   position: relative;
   z-index: 5;
   justify-content: space-between;
+  align-items: center;
   width: 100%;
 
   &__hidden {
@@ -22,11 +23,12 @@
     width: 100%;
 
     .wrapper {
+      display: flex;
       border-radius: 4px;
       padding: 4px 8px;
       width: 100%;
-      display: flex;
       gap: 4px;
+      align-items: center;
       // flex-direction: column;
 
       &__disabled {
@@ -58,7 +60,16 @@
         z-index: 50;
       }
 
+      &__emoji-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
       &__emoji-toggle button {
+        width: 28px;
+        height: 28px;
+        padding:5px;
         background: none;
         border: none;
         color: transparent;
@@ -92,6 +103,12 @@
     button {
       border: none;
       background: none;
+      width: 28px;
+      height: 28px;
+      padding: 5px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
 
       &.send {
         color: #ffffff;
