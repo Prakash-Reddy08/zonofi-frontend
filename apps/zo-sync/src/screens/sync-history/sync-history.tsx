@@ -164,13 +164,13 @@ export const Synchistory: React.FC = () => {
                   {isSyncing ? 'Syncing...' : 'Sync Now'}
                 </button>                
               )}
-               {/* <button
+               <button
                   className="sync-now-btn"
                   onClick={SyncOrder}
                   type="button"
                 >
                   {isSyncing ? 'Syncing...' : 'Sync Order'}
-                </button> */}
+                </button>
 
             <div className="refresh">
               <button

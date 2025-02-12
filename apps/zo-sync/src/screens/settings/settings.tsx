@@ -116,7 +116,7 @@ export const Settings: React.FC = () => {
     setIsSaved(true);
     setChanged(false);
     localStorage.setItem('settingsSaved', 'true');
-    SaveChangesNavigation();
+    // SaveChangesNavigation();
   };
 
   const onChangeVal = (name, value) => {

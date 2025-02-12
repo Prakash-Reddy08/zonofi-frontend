@@ -193,31 +193,7 @@ export default class App {
     App.application.on('window-all-closed', App.onWindowAllClosed); // Quit when all windows are closed.
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
-
-    ipcMain.handle('saveSalesOrdersExcel', async (_event, data) => {
-      console.log('hi');
-      try {
-          const worksheet = XLSX.utils.json_to_sheet(data);
-          const workbook = XLSX.utils.book_new();
-          XLSX.utils.book_append_sheet(workbook, worksheet, "SalesOrders");
-  
-          // const folderPath = path.join(__dirname, 'exports');
-          const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
-          const folderPath = path.join('/Users/kiritibjss/Desktop/salesorder');
-          const filePath = `${folderPath}/SalesOrders_${timestamp}.xlsx`;
-  
-          if (!fs.existsSync(folderPath)) {
-              fs.mkdirSync(folderPath, { recursive: true });
-          }
-  
-          XLSX.writeFile(workbook, filePath);
-  
-          return { success: true, filePath };
-      } catch (error) {
-          console.error("Error saving Excel file:", error);
-          return { success: false, error: error.message };
-      }
-  });
+    let selectedFolderPath = null;
   
     ipcMain.handle(
       'getVoucherAlterIds',
@@ -660,15 +636,44 @@ export default class App {
     // Handler for folder selection
     ipcMain.handle('selectFolder', async () => {
       const result = await dialog.showOpenDialog({
-        properties: ['openDirectory'],
+          properties: ['openDirectory'],
       });
-
+  
       if (result.canceled) {
-        return { success: false, folderPath: null };
+          return { success: false, folderPath: null };
       }
+  
+      selectedFolderPath = result.filePaths[0];
+      return { success: true, folderPath: selectedFolderPath };
+  });
 
-      return { success: true, folderPath: result.filePaths[0] };
-    });
+  ipcMain.handle('saveSalesOrdersExcel', async (_event, data) => {
+    console.log('hi');
+    console.log('selectedFolderPath',selectedFolderPath);
+    if (!selectedFolderPath) {
+        return { success: false, error: 'No folder selected' };
+    }
+
+    try {
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "SalesOrders");
+
+        const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
+        const filePath = path.join(selectedFolderPath, `SalesOrders_${timestamp}.xlsx`);
+
+        if (!fs.existsSync(selectedFolderPath)) {
+            fs.mkdirSync(selectedFolderPath, { recursive: true });
+        }
+
+        XLSX.writeFile(workbook, filePath);
+
+        return { success: true, filePath };
+    } catch (error) {
+        console.error("Error saving Excel file:", error);
+        return { success: false, error: error.message };
+    }
+});
 
     ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
       console.log('folderPath: ', folderPath);
