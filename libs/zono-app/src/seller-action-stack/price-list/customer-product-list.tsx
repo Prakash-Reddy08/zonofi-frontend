@@ -1,4 +1,4 @@
-import { TextInput, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import {
   PriceProductListItem,
   getSavedProductIds,
@@ -7,7 +7,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { isUndefined } from 'lodash';
 import { colors, globalStyles } from '../../styles';
-import { ProductImageCard, Text } from '../../common';
+import { ProductImageCard, Text, TextInput } from '../../common';
 import { Strings } from '../../constants';
 import { InputKeyboardType } from '../../types';
 import { formatToIndianCurrency } from '../../helpers';

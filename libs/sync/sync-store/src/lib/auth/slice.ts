@@ -20,6 +20,7 @@ export interface UserAuthState {
     startDate: string | undefined;
     voucherStartDate
     : string | undefined;
+    salesOrderDate: string | undefined;
     folderPath: string | undefined;
     syncType: string | undefined;
     frequency: number | undefined;
@@ -61,6 +62,7 @@ export const initialUserAuthState: UserAuthState = {
     port: undefined,
     startDate: undefined,
     voucherStartDate: undefined,
+    salesOrderDate: undefined,
     folderPath: undefined,
     syncType: 'Manual Sync',
     frequency: 1,
