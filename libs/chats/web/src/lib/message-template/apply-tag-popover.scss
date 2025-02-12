@@ -53,14 +53,16 @@
   align-self: stretch;
 }
 
-.apply-tag-popup {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 437px;
-  min-height: 440px;
-  overflow: hidden;
-}
+// .apply-tag-popup-container {
+//   position: relative;
+  
+//   .popup-content {
+//     position: absolute;
+//     z-index: 1000;
+//     max-height: 80vh;
+//     overflow-y: auto;
+//   }
+// }
 
 .apply-tag-tabs-loading {
   display: flex;
@@ -258,4 +260,11 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.popup-content {
+  border-radius: 8px;
+  padding: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  border: none;
 }

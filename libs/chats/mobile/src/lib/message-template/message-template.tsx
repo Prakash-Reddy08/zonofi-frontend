@@ -59,6 +59,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     bannerData,
     failedToSend,
     waConfigName,
+    repliedForMessageData
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -106,7 +107,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             </Text>
           </View>
         )}
-        {repliedForMessage && (
+        {repliedForMessage || repl && (
           <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
         )}
         <MessageTag text={tag} />
