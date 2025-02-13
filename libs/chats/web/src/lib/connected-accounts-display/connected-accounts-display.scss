@@ -37,7 +37,6 @@ $font-famiily: 'Segoe-UI';
   }
 
   .connection-summary {
-    padding: 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -45,8 +44,6 @@ $font-famiily: 'Segoe-UI';
     // border-bottom: 1px solid $border-color;
     // background: $background-white;
     border-radius: 12px;
-    position: relative;
-    z-index: 20;
 
     &:hover {
       // background-color: ;
@@ -56,11 +53,15 @@ $font-famiily: 'Segoe-UI';
       display: flex;
       align-items: center;
       gap: 12px;
+      align-self: flex-start;
       font-size: 14px;
       font-family: $font-famiily;
       font-weight: 400;
       color: 'black';
       white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      text-wrap: nowrap;
       .icon {
         color: $primary-color;
       }

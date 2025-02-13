@@ -88,6 +88,8 @@ export const useUploadedBulkFileView = () => {
         return 'bulkLedgerUpload';
       case 'INVOICE_INBOUND':
         return 'bulkInvoiceUpload';
+      case 'PRICE_LIST':
+        return 'bulkPriceListUpload';
       default:
         return 'bulkCfaUpload';
     }
@@ -283,12 +285,24 @@ export const useUploadedBulkFileView = () => {
   const selectedConfig: any = {
     rowNo: { name: 'Row No' },
     ...filteredColumns,
-    reason: { name: 'Reason', field: 'component' },
-    taskStatus: { name: 'Task Status' },
+    ...(screenColumnConfig !== 'bulkPriceListUpload' && {
+      reason: { name: 'Reason', field: 'component' },
+      taskStatus: { name: 'Task Status' },
+    }),
   };
 
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
+  const [customersListDrawer, setCustomersListDrawer] = useState<{
+    open: boolean;
+    customerList: {
+      customerId: string;
+      customerName: string;
+    }[];
+  }>({
+    open: false,
+    customerList: [],
+  });
 
   const navigate = useNavigate();
 
@@ -758,6 +772,84 @@ export const useUploadedBulkFileView = () => {
     });
   };
 
+  const getPriceListData = () => {
+    interface priceListTableListType {
+      rowNo?: number;
+      id?: string;
+      rowType?: string;
+      code: string;
+      name: string;
+      productSku: string;
+      productPts: string;
+      priceListItems: string;
+      productPtr: string;
+      productName: string;
+      customers?: {
+        customerId: string;
+        customerName: string;
+      }[];
+    }
+
+    let priceListTableList: priceListTableListType[] = [];
+
+    fetchRecordsAPIResponse?.data?.records?.forEach((item, index) => {
+      priceListTableList?.push({
+        rowNo: index + 1,
+        rowType: 'parent',
+        code: item?.code,
+        name: item?.name,
+        productSku: '',
+        productPts: '',
+        productPtr: '',
+        productName: '',
+        priceListItems: item?.priceListItems,
+        customers: item?.customers,
+      });
+
+      item?.priceListItems &&
+        JSON.parse(item?.priceListItems)?.forEach((product) => {
+          priceListTableList?.push({
+            code: '',
+            name: '',
+            productSku: product?.skuCode || '-',
+            productPts: product?.pts || '-',
+            priceListItems: '',
+            productPtr: product?.ptr || '-',
+            productName: product?.name || '-',
+            customers: item?.customers,
+          });
+        });
+    });
+
+    return priceListTableList?.map((item, index) => {
+      return {
+        rowNo: item?.rowNo,
+        priceListName: item?.name,
+        code: item?.code,
+        sku: item?.productSku,
+        price: item?.productPts,
+        priceWithMargin: item?.productPtr,
+        productName: item?.productName,
+        customers:
+          item?.rowType === 'parent' ? (
+            <span
+              className="erp-sync-pricelist-link"
+              onClick={() =>
+                setCustomersListDrawer({
+                  open: true,
+                  customerList: item?.customers,
+                })
+              }
+            >
+              View Customers
+            </span>
+          ) : (
+            <></>
+          ),
+      };
+    });
+  };
+
   useEffect(() => {
     if (fetchRecordsAPIResponse?.isSuccess) {
       const newParsedArray = fetchRecordsAPIResponse?.data?.records?.map(
@@ -830,5 +922,8 @@ export const useUploadedBulkFileView = () => {
     setOpenCalender,
     dateSelectionRange,
     setDateSelectionRange,
+    getPriceListData,
+    customersListDrawer,
+    setCustomersListDrawer,
   };
 };
