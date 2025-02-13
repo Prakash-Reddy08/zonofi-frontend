@@ -391,14 +391,14 @@ const MessageTemplateView = forwardRef(
                   messageTag?.sub_tag !== 'null' && (
                     <MessageTagNew tagKey={messageTag?.sub_tag} />
                   )}
-                {(messageTag?.tag !== 'personal' ||
+                {/* {(messageTag?.tag !== 'personal' ||
                   messageTag?.sub_tag !== 'null') && (
                   <ApplyTagPopover
                     envelope={envelope}
                     selectedTag={selectedTag}
                     setSelectedTag={setSelectedTag}
                   />
-                )}
+                )} */}
               </>
             )}
           </div>

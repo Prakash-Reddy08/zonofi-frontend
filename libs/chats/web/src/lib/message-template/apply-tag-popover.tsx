@@ -8,12 +8,16 @@ import { Box, Divider, Skeleton, Tab, Radio } from '@mui/material';
 import { isNull } from 'lodash';
 import { truncate } from 'fs';
 import {
+  dispatch,
+  getChatActionDrawer,
   getCurrentChannel,
   getWorkspaceId,
+  updateChatActionDrawer,
   useAddMessageReactionMutation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { MessageEnvelope } from '@zonofi/common';
+import { ChatActionType, MessageEnvelope } from '@zonofi/common';
+import { Popup } from 'reactjs-popup';
 import { MessageTagKeyProps, useGetMessageData } from '@zonofi/chats-common';
 import { useTagManagement } from '@zonofi/chats-common';
 import { useOuterClick } from '../helpers';
@@ -47,7 +51,8 @@ export const ApplyTagPopover: React.FC<{
     React.SetStateAction<MessageTagKeyProps | null>
   >;
   envelope: MessageEnvelope;
-}> = ({ selectedTag, setSelectedTag, envelope }) => {
+  trigger: any;
+}> = ({ selectedTag, setSelectedTag, envelope, trigger }) => {
   // const {
   //   getLastActionTimetokenForSubTag,
   //   updateLastActionTimetoken,
@@ -101,6 +106,8 @@ export const ApplyTagPopover: React.FC<{
     }
     return 'null';
   };
+
+  const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
   React.useEffect(() => {
     console.log('i am noticing a change', chatActionDrawer);
