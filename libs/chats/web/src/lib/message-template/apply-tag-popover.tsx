@@ -118,6 +118,16 @@ export const ApplyTagPopover: React.FC<ApplyTagPopoverProps> = ({
   ]);
 
   React.useEffect(() => {
+   if(!open) {
+    dispatch(updateChatActionDrawer({
+      open: false,
+      type: ChatActionType.TAG_MANAGEMENT,
+     
+    }))
+   }
+  }, [open])
+
+  React.useEffect(() => {
     if (selectedTag) {
       const parentTab = getParentTab(selectedTag.sub_tag);
       setSelectedTab(parentTab);
