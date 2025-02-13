@@ -12,7 +12,7 @@ const PhoneList: React.FC<PhoneListProps> = ({ phones, onSelect }) => {
   
   return (
     <div className="phone-list">
-      {phones.map((phone) => (
+      {phones.filter(phone => phone?.id).map((phone) => (
         <div onClick={() => {onSelect(phone?.id)}} style={{cursor: 'pointer'}} key={phone?.id} className="phone-item">
           <div className="phone-avatar">
             {phone?.avatar ? (

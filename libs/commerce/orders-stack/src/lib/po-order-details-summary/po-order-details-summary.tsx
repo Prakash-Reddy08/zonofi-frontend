@@ -16,6 +16,8 @@ export interface PoOrderDetailsSummaryProps {
   summary: PoDetailsSummaryData;
   onDownload?: () => void;
   handleApplyDiscount?: (data: HandleDiscountPayload) => void;
+  updatePOFileAPI: any;
+  updatePOFileAPIResponse: any;
 }
 
 interface SummaryItem {
@@ -36,6 +38,8 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
   summary,
   onDownload,
   handleApplyDiscount,
+  updatePOFileAPI,
+  updatePOFileAPIResponse,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -47,7 +51,19 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
       return status;
     }
   };
-
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      case 'MAPPED':
+      case 'MAPPING':
+        return 'DRAFT';
+      default:
+        return status;
+    }
+  };
   const totalOrderValue =
     Number(summary?.totalWithTax) -
     Number(summary?.tax) +
@@ -61,6 +77,12 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
       value: summary?.uploadedDate
         ? moment(summary?.uploadedDate).format('DD/MM/YYYY')
         : '-',
+    },
+    {
+      id: 'poNumber',
+      header: 'PO Number',
+      value:
+        (!_.isUndefined(summary?.poNumber) ? summary?.poNumber : '-') ?? '-',
     },
     {
       id: 'skuCount',
@@ -224,6 +246,17 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
                 handleApplyDiscount && handleApplyDiscount(payload),
             }}
             valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
+            poFileId={summary?.poFileId}
+            updatePOFileAPI={updatePOFileAPI}
+            updatePOFileAPIResponse={updatePOFileAPIResponse}
+            showPOEdit={
+              summary?.orderStatus
+                ? [
+                    OrderStatusEnum.DRAFT,
+                    OrderStatusEnum.ADDING_ITEMS,
+                  ].includes(getStatus(summary?.orderStatus) as any)
+                : false
+            }
           />
         )}
       </View>

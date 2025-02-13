@@ -86,6 +86,7 @@ import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
+
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -1233,7 +1234,6 @@ const Customers: React.FC = () => {
     );
   };
   useEffect(() => {
-   
     let ctrl = new AbortController();
     const fetchData = async () => {
       try {
@@ -1659,9 +1659,7 @@ const Customers: React.FC = () => {
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         customerDetailsDivisionSummary={undefined}
         selectedId={0}
-        setIsOpenDeatilsDrawer={function (val: boolean): void {
-          throw new Error('Function not implemented.');
-        }}
+        setIsOpenDeatilsDrawer={function (val: boolean): void {}}
         editOpenedFromList={false}
       />
 

@@ -1,8 +1,19 @@
-import BottomSheet from '@gorhom/bottom-sheet';
+import BottomSheet, {
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
 import {
+  dispatch,
+  ErrorVariants,
   getCheckinCustomer,
   getCurrentLocation,
-  useAppSelector
+  getFieldAutomationConfig,
+  getUserData,
+  getWorkspaceId,
+  showToast,
+  updateTodayVisitedCustomerIds,
+  useAppSelector,
+  useTripCheckinMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -17,6 +28,7 @@ import {
   SVGS,
   Text,
   TopHeader,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import React from 'react';
@@ -33,15 +45,20 @@ interface Info {
   val: string;
   isLoading?: boolean;
 }
-const PERMITTED_RADIUS = 400;
+
 export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   navigation,
   route,
 }) => {
   // Using a ref to keep track of the watch ID so that we can clear it on unmount
   const watchId = React.useRef<number>(null);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
   const checkinLocation = useAppSelector(getCurrentLocation);
+  const { geoFencingRadius, enableGeoTagging } = useAppSelector(
+    getFieldAutomationConfig
+  );
   const [salesmanLocation, setSalesmanLocation] = React.useState({
     // 17.4201543,78.3455879
     latitude: 17.4201543,
@@ -49,8 +66,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   });
 
   const [salesmanDistance, setSalesmanDistance] =
-    React.useState<number>(PERMITTED_RADIUS);
-  const onCheckin = (lat: number, lng: number) => {};
+    React.useState<number>(geoFencingRadius);
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
   };
@@ -67,10 +83,39 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
     React.useState<boolean>(false);
 
   //api
+  const [checkin, checkinResponse] = useTripCheckinMutation();
   const isSalesManPermittedToCheckin = React.useMemo(
-    () => salesmanDistance <= PERMITTED_RADIUS,
-    [salesmanDistance]
+    () => !enableGeoTagging || salesmanDistance <= geoFencingRadius,
+    [geoFencingRadius, salesmanDistance, enableGeoTagging]
   );
+
+  // bottom sheet
+  const bottomSheetRef = React.useRef<BottomSheet>(null);
+  const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+  const {
+    animatedHandleHeight,
+    animatedSnapPoints,
+    animatedContentHeight,
+    handleContentLayout,
+  } = useBottomSheetDynamicSnapPoints(snapPoints);
+
+  const onCheckin = (lat: number, lng: number) => {
+    checkin({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        teamMemberId: userData.inviteId || '',
+        customer_Id: checkinCustomer?.id || '',
+        checkInLocation: {
+          lat: location.latitude.toString(),
+          lng: location.longitude.toString(),
+          address: 'ABC',
+          pincode: '123445',
+        },
+      },
+    });
+  };
 
   const info: Info[] = [
     {
@@ -133,6 +178,44 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
       .finally(() => setIsBuyerAddresLoading(false));
   }, [location]);
 
+  React.useEffect(() => {
+    if (checkinResponse.isSuccess) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.CHECK_IN_SUCCESS,
+          responseStatus: '',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      dispatch(
+        updateTodayVisitedCustomerIds({
+          payload: [checkinCustomer?.id],
+        })
+      );
+      setTimeout(
+        () =>
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+            screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+          }),
+        400
+      );
+    }
+    if (checkinResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message:
+            checkinResponse.error?.data?.message?.message ||
+            Strings.CHECK_IN_ERROR,
+          responseStatus: '',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [checkinResponse, checkinCustomer?.id]);
+
   const startWatchingPosition = () => {
     watchId.current = navigator.geolocation?.watchPosition(
       (position) => {
@@ -154,12 +237,10 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
       }
     );
   };
-
   return (
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.mB60,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
@@ -174,6 +255,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
           style={[
             styles.container,
             {
+              bottom: animatedContentHeight.value,
               overflow: 'hidden',
             },
           ]}
@@ -182,8 +264,8 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
             style={styles.map}
             initialRegion={{
               ...salesmanLocation,
-              latitudeDelta: 0.0922,
-              longitudeDelta: 0.0421,
+              latitudeDelta: 0.015,
+              longitudeDelta: 0.015,
             }}
           >
             <Marker
@@ -198,7 +280,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
             <Marker coordinate={salesmanLocation} icon={PNGS.ZotokLocation} />
             <Circle
               center={salesmanLocation}
-              radius={PERMITTED_RADIUS}
+              radius={geoFencingRadius}
               strokeColor={
                 colors['lightTheme'][
                   isSalesManPermittedToCheckin ? 'checkGreen' : 'red70Opacity'
@@ -214,7 +296,13 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
         </View>
       </View>
       <BottomSheet
-        snapPoints={['40%', '60%']}
+        ref={bottomSheetRef}
+        index={0}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
+        snapPoints={animatedSnapPoints}
+        enablePanDownToClose={false}
+        enableDynamicSizing={true}
         handleIndicatorStyle={[
           {
             backgroundColor: colors['lightTheme'].silverSand,
@@ -222,75 +310,81 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
           },
         ]}
       >
-        <View
-          style={[
-            globalStyles.alignSelfFlexStart,
-            globalStyles.mH16,
-            globalStyles.gap20,
-          ]}
-        >
-          {info.map((item, key) => (
-            <View key={key} style={[globalStyles.flexRow, globalStyles.gap12]}>
-              {item.icon}
-              <View style={globalStyles.gap4}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      maxWidth: ACTUAL_WIDTH * 0.8,
-                      color: colors['lightTheme'].textSecondary,
-                    },
-                  ]}
-                >
-                  {item.title}
-                </Text>
-                {!!item.val &&
-                  (item?.isLoading ? (
-                    <ShimmerView
-                      height={ACTUAL_HEIGHT * 0.05}
-                      width={ACTUAL_WIDTH * 0.8}
-                      visible={false}
-                      shimmerStyle={[globalStyles.borderRd6]}
-                    />
-                  ) : (
-                    <Text
-                      numberOfLines={3}
-                      ellipsizeMode="tail"
-                      style={[
-                        globalStyles.ttHovesRegular14,
-                        {
-                          maxWidth: ACTUAL_WIDTH * 0.8,
-                          color: colors['lightTheme'].black,
-                        },
-                      ]}
-                    >
-                      {item.val}
-                    </Text>
-                  ))}
+        <BottomSheetView onLayout={handleContentLayout}>
+          <View
+            style={[
+              globalStyles.alignSelfFlexStart,
+              globalStyles.mH16,
+              globalStyles.gap20,
+            ]}
+          >
+            {info.map((item, key) => (
+              <View
+                key={key}
+                style={[globalStyles.flexRow, globalStyles.gap12]}
+              >
+                {item.icon}
+                <View style={globalStyles.gap4}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium12,
+                      {
+                        maxWidth: ACTUAL_WIDTH * 0.8,
+                        color: colors['lightTheme'].textSecondary,
+                      },
+                    ]}
+                  >
+                    {item.title}
+                  </Text>
+                  {!!item.val &&
+                    (item?.isLoading ? (
+                      <ShimmerView
+                        height={ACTUAL_HEIGHT * 0.05}
+                        width={ACTUAL_WIDTH * 0.8}
+                        visible={false}
+                        shimmerStyle={[globalStyles.borderRd6]}
+                      />
+                    ) : (
+                      <Text
+                        numberOfLines={3}
+                        ellipsizeMode="tail"
+                        style={[
+                          globalStyles.ttHovesRegular14,
+                          {
+                            maxWidth: ACTUAL_WIDTH * 0.8,
+                            color: colors['lightTheme'].black,
+                          },
+                        ]}
+                      >
+                        {item.val}
+                      </Text>
+                    ))}
+                </View>
               </View>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
 
-        <GradientButton
-          onPress={() => {
-            onCheckin(location.latitude, location.longitude);
-          }}
-          containerStyle={[
-            globalStyles.alignItemsCenter,
-            globalStyles.borderRd12,
-            globalStyles.pV16,
-            globalStyles.mH16,
-            globalStyles.mT30,
-          ]}
-          gradientColor={Array(2).fill(
-            colors['lightTheme'][
-              isSalesManPermittedToCheckin ? 'black' : 'grey'
-            ]
-          )}
-          text="Yes, Check-in"
-          isLoading={false}
-        />
+          <GradientButton
+            onPress={() => {
+              onCheckin(location.latitude, location.longitude);
+            }}
+            isLoading={checkinResponse.isLoading}
+            disabled={checkinResponse.isLoading}
+            containerStyle={[
+              globalStyles.alignItemsCenter,
+              globalStyles.borderRd12,
+              globalStyles.pV16,
+              globalStyles.mH16,
+              globalStyles.mT30,
+            ]}
+            gradientColor={Array(2).fill(
+              colors['lightTheme'][
+                isSalesManPermittedToCheckin ? 'black' : 'grey'
+              ]
+            )}
+            text="Yes, Check-in"
+          />
+        </BottomSheetView>
       </BottomSheet>
     </View>
   );

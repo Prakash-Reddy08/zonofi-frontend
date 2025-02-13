@@ -305,8 +305,6 @@ export const useChatActionCreateOrder = () => {
             text: response,
           };
 
-          const formData = new FormData();
-
           formData.append('activity', JSON.stringify(activity));
           publishToBotAPI({
             body: { formData: formData, sellerWorkspaceId: workspaceId },
@@ -451,7 +449,11 @@ export const useChatActionCreateOrder = () => {
         onCheckout();
       }
       if (event.key === 'Escape') {
-        imageUploadOpen && setImageUploadOpen(false);
+        if (imageUploadOpen) {
+          setImageUploadOpen(false);
+        } else {
+          onCloseDrawer();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);

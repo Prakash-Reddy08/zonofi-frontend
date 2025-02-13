@@ -28,7 +28,7 @@ import dayjs from 'dayjs';
 import moment from 'moment';
 
 const steps = ['Details', 'Products', 'Customers', 'Preview'];
-interface CreareCampaignProps {
+interface CreateCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
   open: boolean;
@@ -36,6 +36,8 @@ interface CreareCampaignProps {
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
   setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
+  customerRefresh?:  () => void;
+  productRefresh?: () => void;
 }
 
 export interface fileData {
@@ -76,7 +78,7 @@ const campaignInitialState: CampaignDataProps = {
   dateError: '',
 };
 
-export const useCreateCampaign = (props: CreareCampaignProps) => {
+export const useCreateCampaign = (props: CreateCampaignProps) => {
   const {
     onClose,
     actionType,
@@ -85,6 +87,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setRecentAddedProductIds,
     setIsDetailsUpdated,
     setIsScheduled,
+    customerRefresh,
+    productRefresh,
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>(steps[0]);
@@ -140,7 +144,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     });
   };
 
-
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
     setFileUploaded(false);
@@ -159,8 +162,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
     setParsedCustomerData([]);
     setOpenCustomerUploadDrawer(false);
     onClose && onClose();
-    cancelUpload()
-    setCampaignData(campaignInitialState)
+    cancelUpload();
+    setCampaignData(campaignInitialState);
   };
 
   const onChange = (key: string, val: any) => {
@@ -179,8 +182,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
       sellerWorkspaceId: workspace.id,
     });
   };
-
-
 
   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -563,7 +564,8 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
 
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
-      !_.isEmpty(campaignData?.selectedCampaignId)
+      !_.isEmpty(campaignData?.selectedCampaignId) ||
+      campaignId
     ) {
       formData.append(
         'id',
@@ -588,20 +590,22 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
           setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
         setRecentAddedProductIds && setRecentAddedProductIds([]);
         setIsDetailsUpdated && setIsDetailsUpdated(false);
+        customerRefresh && customerRefresh()
       }
       if (actionType === CampaignActionType.PRODUCT_EDIT) {
         setRecentAddedProductIds &&
           setRecentAddedProductIds(campaignData?.productsIds ?? []);
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
         setIsDetailsUpdated && setIsDetailsUpdated(false);
+        productRefresh && productRefresh()
       }
       if (createCampaignResponse?.data?.id) {
         onChange('selectedCampaignId', createCampaignResponse?.data?.id);
       }
       if (actionType === CampaignActionType.PREVIEW) {
         setSuccessModal(true);
-        cancelUpload()
-        setCampaignData(campaignInitialState)
+        cancelUpload();
+        setCampaignData(campaignInitialState);
       }
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
@@ -623,7 +627,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
             type: MultiToastType.SUCCESS,
           })
         );
-        getCampaignDetails()
+        getCampaignDetails();
       }
       if (actionType === CampaignActionType.CUSTOMER_EDIT) {
         const actionToastContentData = actionToastContent({
@@ -638,7 +642,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
             type: MultiToastType.SUCCESS,
           })
         );
-        getCustomerList()
       }
       if (actionType === CampaignActionType.PRODUCT_EDIT) {
         const actionToastContentData = actionToastContent({
@@ -653,7 +656,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
             type: MultiToastType.SUCCESS,
           })
         );
-        getProductList()
       }
     }
   }, [createCampaignResponse]);

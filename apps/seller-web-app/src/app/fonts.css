@@ -94,16 +94,3 @@
   font-family: 'Segoe-UI-SemiLight';
   src: url('../assets/fonts/Segoe-UI-SemiLight.ttf') format('truetype');
 }
-
-.font-primary {
-  font-family: Segoe-UI;
-}
-
-.font-primary-semibold {
-  font-family: Segoe-UI-SemiBold;
-}
-
-.font-primary-bold {
-  font-family: Segoe-UI-Bold;
-}
-

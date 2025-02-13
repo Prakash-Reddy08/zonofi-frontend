@@ -492,8 +492,8 @@ export type WorkspaceColumnKey =
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
-| 'checkBox'  
-| 'slNumber'
+  | 'checkBox'
+  | 'slNumber'
   | 'customerSelection'
   | 'customerName'
   // | 'status'
@@ -632,6 +632,15 @@ export type BulkHeadDivisionColumnKey =
   | 'headDivisionName'
   | 'headDivisionCode'
   | 'actions';
+
+export type BulkPriceListUploadColumnKey =
+  | 'priceListName'
+  | 'code'
+  | 'sku'
+  | 'productName'
+  | 'price'
+  | 'priceWithMargin'
+  | 'customers';
 
 export type CfaSelectCustomerColumnKey =
   | 'customerName'
@@ -1225,6 +1234,7 @@ export type TableKey =
   | 'bulkUploadImportsConfig'
   | 'bulkDivisionUpload'
   | 'bulkHeadDivisionUpload'
+  | 'bulkPriceListUpload'
   | 'paymentTransaction'
   | 'bulkProductUpload'
   | 'principalUser'
@@ -1270,7 +1280,7 @@ export type TableKey =
   | 'invoiceReport'
   | 'salesTeamCheckInReport'
   | 'paymentReport'
-  | 'principalSellerPayments'
+  | 'principalSellerPayments';
 
 export type BankAccountColumnKey =
   | 'bankName'

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActionIntention,
   DiscountType,
   POLineData,
   PoFile,
@@ -297,9 +298,6 @@ export const useCreateOrderWorkbook = ({
     if (openDiscountForRowIndex !== null) return;
     if (onKeyDownEvent.key === 'Escape') {
       onKeyDownEvent.preventDefault();
-      if (!showDropdown) {
-        onCloseDrawer();
-      }
       return;
     } else if (onKeyDownEvent.key === 'ArrowRight') {
       onKeyDownEvent.preventDefault();
@@ -460,6 +458,9 @@ export const useCreateOrderWorkbook = ({
       }
     } else if (e.key === 'Escape') {
       e.preventDefault();
+      if (showDropdown) {
+        e.stopPropagation();
+      }
       setShowDropdown(false);
       setActiveProductItem(-1);
     } else if (e.shiftKey && e.key === 'Tab') {
@@ -716,7 +717,11 @@ export const useCreateOrderWorkbook = ({
         sellerWorkspaceId: workspaceId,
       });
       setSearchKey('');
-      if (editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId) {
+      if (
+        editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId &&
+        editOrderResponse?.originalArgs?.actionIntention !==
+          ActionIntention.DELETE
+      ) {
         setActiveCell(4);
       }
     }

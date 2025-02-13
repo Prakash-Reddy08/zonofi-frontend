@@ -782,6 +782,8 @@
   "SORRY_NO": "Sorry, No results found",
   "MEMBERS2": "Members",
   "CHECKED_IN": "Checked In",
+  "CHECK_IN_SUCCESS": "Check-in successfull",
+  "CHECK_IN_ERROR": "Check-in Unsuccessful!.\nYou are not in customer location. Visit the customer location to Check in.",
   "COMPLETED_CHECKIN_TXT": "You have completed the check in at",
   "ADD_DISCOUNT": "+ Add Discount",
   "PLUS_DISCOUNT": "+ Discount",
@@ -1197,5 +1199,16 @@
   "DISPATCH_BOX_OR_WEIGHT_TXT": " Please enter the number of boxes you are sending or the total weightof the package",
   "CREATE_DISPATCH_NOTE": "Create Dispatch Note",
   "UPLOAD_DISPATCH": "Upload Dispatch",
-  "UNMAPPED": "Unmapped"
+  "VIEW_TRIP": "View Trip",
+  "UNMAPPED": "Unmapped",
+  "CONTINUE_TO_PREVIEW": "Continue to Preview",
+  "CONFIRM_STOCK": "Confirm Stock",
+  "TRIP_STOCK_ISSUE": "Trip Stock Issue",
+  "STOCK_CONFIRMATION_TEXT": "Once you confirm, you won’t be able to make any edits until tomorrow.",
+  "PROCEED_TEXT": "Are you sure you want to proceed?",
+  "STOCK_SUCCESS_PRIMARY_TXT": "Trip stock issue saved successfully!",
+  "STOCK_SUCCESS_SECONDARY_TXT": "You can preview it on the home page, but edits will be locked until tomorrow.",
+  "GO_TO_ROUTES": "Go to Routes",
+  "BACK_TO_HOME": "Back to Home",
+  "I_CONFIRM": "I Confirm"
 }

@@ -31,7 +31,8 @@ import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { MessageBody } from './message-body';
 import { Banner } from './banner';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { MessageTagPopover } from './message-tag-popover';
 import {
   dispatch,
   getCurrentChannel,
@@ -69,7 +70,8 @@ const MessageTemplateView = forwardRef(
       waConfigName,
       waGroup,
       handleGetWaGroupMessages,
-      waGroupMessages
+      waGroupMessages,
+      repliedForMessageData
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -81,7 +83,32 @@ const MessageTemplateView = forwardRef(
     const { customerId = '' } = currentChannel || {};
 
     const [selectedTag, setSelectedTag] = useState<MessageTagKeyProps | null>(
-      messageTag ?? { tag: 'business', sub_tag: 'unknown' }
+      () => {
+        if (!envelope?.actions?.tags) {
+          return { tag: 'business', sub_tag: 'unknown' }; // Default fallback
+        }
+
+        // Extract the latest tag by sorting based on `actionTimetoken`
+        const latestTagEntry = Object.entries(envelope.actions.tags)
+          .map(([key, actions]) => ({
+            key,
+            latestTimetoken: Math.max(
+              ...actions.map((action) => Number(action.actionTimetoken))
+            ),
+          }))
+          .sort((a, b) => b.latestTimetoken - a.latestTimetoken)[0]; // Get the highest timetoken
+
+        if (!latestTagEntry) {
+          return { tag: 'business', sub_tag: 'unknown' }; // Fallback if no valid entry is found
+        }
+
+        try {
+          return JSON.parse(latestTagEntry.key) as MessageTagKeyProps;
+        } catch (error) {
+          console.warn('Error parsing tag key:', latestTagEntry.key, error);
+          return { tag: 'business', sub_tag: 'unknown' }; // Fallback on parse error
+        }
+      }
     ); // Default fallback;
 
     const actionPress = (type: ChatActionType) => {
@@ -237,7 +264,7 @@ const MessageTemplateView = forwardRef(
       messageTag?.sub_tag as SupportSubTag
     );
 
-console.log(waGroupMessages, 'waGroupMessagesData')
+    console.log(waGroupMessages, 'waGroupMessagesData');
 
     return (
       <div
@@ -275,7 +302,15 @@ console.log(waGroupMessages, 'waGroupMessagesData')
                   />
                 )}
                 {messageTag?.tag !== 'personal' && (
-                  <MessageTagNew tagKey={messageTag?.tag} />
+                  //  <ApplyTagPopover
+                  //  envelope={envelope}
+                  //  selectedTag={selectedTag}
+                  //  setSelectedTag={setSelectedTag}
+                  //  trigger={
+                   <MessageTagNew tagKey={messageTag?.tag}
+                    />
+                  // }
+                //  />
                 )}
                 {messageTag?.sub_tag &&
                   messageTag?.sub_tag !== 'unknown' &&
@@ -307,8 +342,12 @@ console.log(waGroupMessages, 'waGroupMessagesData')
             Forwarded
           </div>
         )}
-        {repliedForMessage && (
-          <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
+        {(repliedForMessage || repliedForMessageData) && (
+          <ReplyView 
+            envelope={repliedForMessage} 
+            replyData={repliedForMessageData} 
+            scrollToItem={scrollToItem} 
+          />
         )}
         <MessageTag text={tag} />
         {renderedComponents}
@@ -377,7 +416,7 @@ console.log(waGroupMessages, 'waGroupMessagesData')
             <span className="group-info-icon">{waGroup?.name?.slice(0, 2)}</span>
             <span className="group-info-name">{waGroup?.name}</span>
             <span className="group-info-arrow">
-              <ChevronRight height={16} width={16} />
+              <ChevronRight height={20} width={20} />
             </span>
           </span>
         )}
@@ -405,7 +444,7 @@ console.log(waGroupMessages, 'waGroupMessagesData')
             </>
           )}
           {msgTime}
-          {variant === 'receiver' && envelope?.message?.type === 'text' && (
+          { envelope?.message?.waConfig?.whatsappPhoneNo && envelope?.message?.type === 'text' && (
             <>
               {' '}
               <div
@@ -520,12 +559,13 @@ const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename }, index) => (
+      {file?.map(({ link, filename, caption }, index) => (
         <ImageView
           key={index}
           link={link}
           filename={filename}
           templateName={templateName}
+          caption={caption}
         />
       ))}
     </div>
@@ -732,6 +772,25 @@ const ActionsOptionsPopover: React.FC<any> = ({
       <Button
         ref={anchorRef}
         onClick={handleToggle}
+        sx={
+          open
+            ? {
+                '&.MuiButton-root:hover': {
+                  background: '#DCF0FB 0% 0% no-repeat padding-box',
+                },
+                background: '#DCF0FB 0% 0% no-repeat padding-box',
+                padding: '0px 0px',
+
+                minWidth: '32px',
+              }
+            : {
+                '&.MuiButton-root:hover': {
+                  background: '#DCF0FB 0% 0% no-repeat padding-box',
+                },
+                padding: '0px 0px',
+                minWidth: '32px',
+              }
+        }
         style={{
           minWidth: 'unset',
           padding: '4px 8px',
@@ -742,10 +801,14 @@ const ActionsOptionsPopover: React.FC<any> = ({
           fontSize: 10,
         }}
       >
-        <img
-          src={SHARED_SVGS.KebabMenuIcon}
-          style={{ width: 12, height: 12, marginRight: 4 }}
-        />
+       <CustomSvg
+                svg={SHARED_SVGS.KebabMenuIcon2}
+                height={20}
+                width={20}
+                colors={{
+                  fill: open ? '#1976d2' : '#454545',
+                }}
+              />
       </Button>
       <Popper
         open={open}

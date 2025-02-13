@@ -284,12 +284,14 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                           }}
                           customButton={(handleOpen) => (
                             <COMMS_SVGS.DiscountTag
-                              ref={discountRef}
+                              ref={activeRow === rowIndex ? discountRef : null}
                               onClick={handleOpen}
                               className="create-order-workbook-table-discount-icon"
                             />
                           )}
-                          discountRef={discountRef}
+                          discountRef={
+                            activeRow === rowIndex ? discountRef : null
+                          }
                           showPopOver={openDiscountForRowIndex === rowIndex}
                           setOpenDiscountForRowIndex={
                             setOpenDiscountForRowIndex

@@ -182,7 +182,9 @@ export const useWhatsappManager = () => {
   const updateWahaQrCodeApi = (id?: string, phoneNumber?: string) => {
     if (id) {
       setSelectedWahaId(id);
-      setPhoneNumber(phoneNumber);
+      setPhoneNumber(phoneNumber?.slice(2));
+      setInputDisabled(true);
+      setIsEdit(false);
       const interval = setInterval(() => {
         fetchUpdateWahaQrCodeApi(id);
       }, 20000);
@@ -234,6 +236,8 @@ export const useWhatsappManager = () => {
         phone: '',
         profilePic: '',
       });
+      setWahaLinkQRCode(null)
+      setInputDisabled(false);
     }
   }, [isLinkWhatsappOpen]);
 

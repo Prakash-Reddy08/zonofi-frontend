@@ -1,12 +1,15 @@
 .msg-input-root {
   display: flex;
-  flex-direction: column;
+  // flex-direction: column;
   border-top: 1px solid #00000014;
   box-shadow: 2px -3px 6px 0px #0000000f;
   box-sizing: border-box;
   border-radius: 8px 8px 0 0;
   position: relative;
   z-index: 5;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
 
   &__hidden {
     display: none;
@@ -17,13 +20,16 @@
     flex-direction: row;
     align-items: center;
     padding: 4px;
+    width: 100%;
 
     .wrapper {
+      display: flex;
       border-radius: 4px;
       padding: 4px 8px;
       width: 100%;
-      display: flex;
-      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+      // flex-direction: column;
 
       &__disabled {
         background-color: #ffffff80;
@@ -33,11 +39,19 @@
     .input {
       display: flex;
       flex-direction: row;
-      gap: 2px; 
+      gap: 2px;
+      position: relative;
       align-items: center;
       justify-content: space-between;
       flex: 1;
       overflow: hidden;
+
+      &__emoji-msgSend-container {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        justify-content: center;
+      }
 
       &__emoji-picker {
         bottom: 0px;
@@ -46,7 +60,16 @@
         z-index: 50;
       }
 
+      &__emoji-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
       &__emoji-toggle button {
+        width: 28px;
+        height: 28px;
+        padding:5px;
         background: none;
         border: none;
         color: transparent;
@@ -80,6 +103,12 @@
     button {
       border: none;
       background: none;
+      width: 28px;
+      height: 28px;
+      padding: 5px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
 
       &.send {
         color: #ffffff;

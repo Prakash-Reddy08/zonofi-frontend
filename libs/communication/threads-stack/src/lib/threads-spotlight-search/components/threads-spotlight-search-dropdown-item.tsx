@@ -113,7 +113,6 @@ export const ThreadsSpotlightSearchDropdownItem: React.FC<
                   }
                   onClick={onClick}
                   onKeyDown={(e) => {
-                    e.preventDefault();
                     if (e.key === 'Enter') return;
                     handleItemKeyDown(e);
                     handleKeyDown(e);
