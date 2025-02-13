@@ -139,7 +139,6 @@ import { ReactComponent as DeleteIconRed } from './delete-icon-red.svg';
 import { ReactComponent as DiscountTag } from './discount-tag.svg';
 import KanbanMenu from './kanban-menu.svg';
 import RedirectBlack from './redirect-black.svg';
-import OrderIcon from './order-new.svg';
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
 export const COMMS_SVGS = {
@@ -284,5 +283,4 @@ export const COMMS_SVGS = {
   DiscountTag,
   KanbanMenu,
   RedirectBlack,
-  OrderIcon,
 };

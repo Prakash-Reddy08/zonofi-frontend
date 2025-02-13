@@ -1,64 +1,29 @@
 import React from 'react';
 import { ThreadsDashboardFilterCategory } from '../threads-dashboard-filter-category/threads-dashboard-filter-category';
 import { ThreadsDashboardCategoryThread } from '../threads-dashboard-category-thread/threads-dashboard-category-thread';
+import { FilterCategoryData, TabsCategories } from './model';
 
-interface ThreadsDashboardAllViewProps {}
-export const ThreadsDashboardAllView: React.FC = () => {
+interface ThreadsDashboardAllViewProps {
+  data: FilterCategoryData[TabsCategories.All];
+}
+export const ThreadsDashboardAllView: React.FC<
+  ThreadsDashboardAllViewProps
+> = ({ data }) => {
+  const { campaign, order } = data;
   return (
     <>
-      <ThreadsDashboardFilterCategory categoryName="Campaign" count={232}>
-        <ThreadsDashboardCategoryThread
-          categoryType="Campaign"
-          channelName="Prakash Org"
-        />
-        <ThreadsDashboardCategoryThread
-          categoryType="Campaign"
-          channelName="ABcd Ord"
-        />
-        <ThreadsDashboardCategoryThread
-          categoryType="Campaign"
-          channelName="sadfsa Org"
-        />
-        <ThreadsDashboardCategoryThread
-          categoryType="Campaign"
-          channelName="asrewe Org"
-        />
+      <ThreadsDashboardFilterCategory
+        categoryName="Campaign"
+        count={campaign.length}
+      >
+        {campaign.map((data) => (
+          <ThreadsDashboardCategoryThread data={data} categoryType="Campaign" />
+        ))}
       </ThreadsDashboardFilterCategory>
-      <ThreadsDashboardFilterCategory categoryName="Order" count={99}>
-        <ThreadsDashboardCategoryThread
-          categoryType="Campaign"
-          channelName="Prakash Org"
-        />
-      </ThreadsDashboardFilterCategory>
-      <ThreadsDashboardFilterCategory categoryName="Order" count={99}>
-        <ThreadsDashboardCategoryThread
-          categoryType="Campaign"
-          channelName="Prakash Org"
-        />
-      </ThreadsDashboardFilterCategory>
-      <ThreadsDashboardFilterCategory categoryName="Order" count={99}>
-        <ThreadsDashboardCategoryThread
-          categoryType="Campaign"
-          channelName="Prakash Org"
-        />
-      </ThreadsDashboardFilterCategory>
-      <ThreadsDashboardFilterCategory categoryName="Order" count={99}>
-        <ThreadsDashboardCategoryThread
-          categoryType="Campaign"
-          channelName="Prakash Org"
-        />
-      </ThreadsDashboardFilterCategory>
-      <ThreadsDashboardFilterCategory categoryName="Order" count={99}>
-        <ThreadsDashboardCategoryThread
-          categoryType="Campaign"
-          channelName="Prakash Org"
-        />
-      </ThreadsDashboardFilterCategory>
-      <ThreadsDashboardFilterCategory categoryName="Order" count={99}>
-        <ThreadsDashboardCategoryThread
-          categoryType="Campaign"
-          channelName="Prakash Org"
-        />
+      <ThreadsDashboardFilterCategory categoryName="Order" count={order.length}>
+        {order.map((data) => (
+          <ThreadsDashboardCategoryThread categoryType="Order" data={data} />
+        ))}
       </ThreadsDashboardFilterCategory>
     </>
   );
