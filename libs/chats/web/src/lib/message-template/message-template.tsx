@@ -71,7 +71,7 @@ const MessageTemplateView = forwardRef(
       waGroup,
       handleGetWaGroupMessages,
       waGroupMessages,
-      repliedForMessageData
+      repliedForMessageData,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -281,12 +281,42 @@ const MessageTemplateView = forwardRef(
       >
         {variant === 'receiver' && (
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <div
-              className="user-name comms-font-size-small"
-              style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
-            >
-              {userName}
-            </div>
+            {envelope?.uuid !== 'group-message' && (
+              <div
+                className="user-name comms-font-size-small"
+                style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
+              >
+                {userName}
+              </div>
+            )}
+            {envelope?.uuid === 'group-message' && (
+              <div
+                className="user-name comms-font-size-small"
+                style={{
+                  ...chatStyles.fontSemiBold12,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  width: '100%',
+                  padding: '4px 12px',
+                }}
+              >
+                <div
+                  style={{ color: userNameColor, padding: '4px 0px', marginRight: '16px' }}
+                  className="user-name comms-font-size-small"
+                >
+                  {userName}
+                </div>
+                {envelope?.uuid === 'group-message' ? (
+                  <div
+                    className="user-name-number comms-font-size-mini"
+                    style={{ color: '#B0B0B0' ,padding: '4px 0px' }}
+                  >
+                    {`~ +${envelope?.message?.waConfig?.whatsappPhoneNo.slice(0, 2)} ${envelope?.message?.waConfig?.whatsappPhoneNo.slice(2)}`}
+                  </div>
+                ) : null}
+              </div>
+            )}
             {messageTag?.tag && (
               <>
                 {(messageTag?.tag !== 'personal' ||
@@ -307,10 +337,9 @@ const MessageTemplateView = forwardRef(
                   //  selectedTag={selectedTag}
                   //  setSelectedTag={setSelectedTag}
                   //  trigger={
-                   <MessageTagNew tagKey={messageTag?.tag}
-                    />
+                  <MessageTagNew tagKey={messageTag?.tag} />
                   // }
-                //  />
+                  //  />
                 )}
                 {messageTag?.sub_tag &&
                   messageTag?.sub_tag !== 'unknown' &&
@@ -343,10 +372,10 @@ const MessageTemplateView = forwardRef(
           </div>
         )}
         {(repliedForMessage || repliedForMessageData) && (
-          <ReplyView 
-            envelope={repliedForMessage} 
-            replyData={repliedForMessageData} 
-            scrollToItem={scrollToItem} 
+          <ReplyView
+            envelope={repliedForMessage}
+            replyData={repliedForMessageData}
+            scrollToItem={scrollToItem}
           />
         )}
         <MessageTag text={tag} />
@@ -400,7 +429,7 @@ const MessageTemplateView = forwardRef(
             }}
           />
         )}
-        {(waGroup) && (
+        {waGroup && (
           <span
             className="chat-flexRowAlCenter group-info-container"
             onClick={() => {
@@ -413,7 +442,9 @@ const MessageTemplateView = forwardRef(
               );
             }}
           >
-            <span className="group-info-icon">{waGroup?.name?.slice(0, 2)}</span>
+            <span className="group-info-icon">
+              {waGroup?.name?.slice(0, 2)}
+            </span>
             <span className="group-info-name">{waGroup?.name}</span>
             <span className="group-info-arrow">
               <ChevronRight height={20} width={20} />
@@ -444,21 +475,23 @@ const MessageTemplateView = forwardRef(
             </>
           )}
           {msgTime}
-          { envelope?.message?.waConfig?.whatsappPhoneNo && envelope?.message?.type === 'text' && (
-            <>
-              {' '}
-              <div
-                style={{
-                  height: 10,
-                  width: 1,
-                  backgroundColor: theme.text.secondary,
-                  margin: '0 4px',
-                  opacity: 0.5,
-                }}
-              />
-              <WhatssappAccountTag displayName={waConfigName} />
-            </>
-          )}
+          {envelope?.message?.waConfig?.whatsappPhoneNo &&
+            envelope?.message?.type === 'text' &&
+            envelope?.uuid !== 'group-message' && (
+              <>
+                {' '}
+                <div
+                  style={{
+                    height: 10,
+                    width: 1,
+                    backgroundColor: theme.text.secondary,
+                    margin: '0 4px',
+                    opacity: 0.5,
+                  }}
+                />
+                <WhatssappAccountTag displayName={waConfigName} />
+              </>
+            )}
         </span>
         {messageTag?.tag &&
           messageTag?.sub_tag !== 'null' &&
@@ -801,14 +834,14 @@ const ActionsOptionsPopover: React.FC<any> = ({
           fontSize: 10,
         }}
       >
-       <CustomSvg
-                svg={SHARED_SVGS.KebabMenuIcon2}
-                height={20}
-                width={20}
-                colors={{
-                  fill: open ? '#1976d2' : '#454545',
-                }}
-              />
+        <CustomSvg
+          svg={SHARED_SVGS.KebabMenuIcon2}
+          height={20}
+          width={20}
+          colors={{
+            fill: open ? '#1976d2' : '#454545',
+          }}
+        />
       </Button>
       <Popper
         open={open}

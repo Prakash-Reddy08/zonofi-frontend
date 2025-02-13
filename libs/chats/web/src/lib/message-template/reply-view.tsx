@@ -9,6 +9,7 @@ import {
   useGetMessageData,
   useRenderComponent,
 } from '@zonofi/chats-common';
+import { isNaN } from 'lodash';
 
 export const ReplyView: React.FC<MessageTemplateProps> = ({
   envelope,
@@ -24,6 +25,17 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
     TemplateComponents
   );
 
+  let replyName = replyData?.name;
+  if (!isNaN(Number(replyName))) {
+    const firstTwo = replyName.slice(0, 2);
+    const remaining = replyName.slice(2);
+    replyName = `+${firstTwo} ${remaining}`;
+  }
+  let replyNumber = replyData?.participant;
+  replyNumber = replyNumber?.slice(0, 12);
+
+  replyNumber = `+${replyNumber.slice(0, 2)} ${replyNumber.slice(2)}`;
+
   return (
     <div
       className="reply-view"
@@ -31,8 +43,21 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
       onClick={() => scrollToItem(msgId)}
     >
       {replyData?.body ? (
-        <div className={`comms-font-size-regular`}
-        style={chatStyles.fontRegular12}>{replyData?.body} </div>
+        <>
+          <div style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
+            <div
+              className="comms-font-size-small"
+              style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
+            >{`~ ${replyName}`}</div>
+            {/* <div className="comms-font-size-mini reply-number" style={{color: '#B0B0B0'}}>{replyNumber}</div> */}
+          </div>
+          <div
+            className={`comms-font-size-regular`}
+            style={chatStyles.fontRegular12}
+          >
+            {replyData?.body}
+          </div>
+        </>
       ) : (
         <>
           <div

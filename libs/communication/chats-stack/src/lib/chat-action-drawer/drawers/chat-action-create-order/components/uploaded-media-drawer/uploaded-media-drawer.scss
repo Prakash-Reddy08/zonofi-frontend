@@ -36,16 +36,30 @@
     }
 
     &-image {
+      display: flex;
+      padding: 12px 0px 0px 0px;
+      flex-direction: column;
+      gap: 12px;
+      align-self: stretch;
       border-radius: 8px;
-      padding-top: 8px;
-      background-color: #ffffff;
-
-      .display-image {
-        display: block;
-        max-width: unset;
-        max-height: unset;
+      background-color: #fff;
+      .divider {
         width: 100%;
+        height: 1px;
+        background-color: #d9d9d9;
+      }
+      &-name {
+        display: flex;
+        padding: 0px 12px;
+        justify-content: flex-start;
+        align-items: center;
+        font-size: 12px;
+      }
+      .display-image {
+        width: -webkit-fill-available;
         border-radius: 8px;
+        margin: 0px 10px 8px 10px;
+        overflow: hidden;
       }
     }
 
