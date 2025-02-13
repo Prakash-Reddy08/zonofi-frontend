@@ -4,7 +4,7 @@ import { ScrollView, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { Text, TouchableEvent } from '../common';
 import { ACTUAL_WIDTH } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { Route } from '../types';
+import { Route, TabBarRefObject } from '../types';
 
 const MAX_TAB_WIDTH = 150;
 
@@ -19,9 +19,6 @@ interface TabBarProps {
   activeTabHandle?: (index: number, isUpdateTabViewScroll?: boolean) => void;
 }
 
-interface TabBarRefObject {
-  onTabScroll: (index: number) => void;
-}
 export const TabBar = forwardRef(
   (props: TabBarProps, ref: Ref<TabBarRefObject>) => {
     const {

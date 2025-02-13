@@ -15,8 +15,11 @@ import {
 } from 'fs';
 import * as path from 'path';
 import * as xml2js from 'xml2js';
+import * as XLSX from 'xlsx';
+import * as fs from 'fs';
 import cron, { ScheduledTask } from 'node-cron';
 import { blobToBase64, convertToBlob } from './helpers';
+
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
   // be closed automatically when the JavaScript object is garbage collected.
@@ -183,6 +186,26 @@ export default class App {
     // so this class has no dependencies. This
     // makes the code easier to write tests for
 
+    // Define log file location
+    const logFilePath = path.join(app.getPath('userData'), 'app.log');
+
+    // Ensure log file exists
+    fs.writeFileSync(logFilePath, '', { flag: 'a' });
+
+    // Override console.log
+    const originalConsoleLog = console.log;
+    console.log = (...args) => {
+      const logMessage = `[${new Date().toISOString()}] ${args.join(' ')}\n`;
+
+      // Write to file
+      fs.appendFileSync(logFilePath, logMessage);
+
+      // Print to console as well
+      originalConsoleLog(...args);
+    };
+
+    console.log('process.env[`NX_APP_ENV`]: ', process.env[`NX_APP_ENV`]);
+
     const parser = new xml2js.Parser();
 
     App.BrowserWindow = browserWindow;
@@ -269,7 +292,7 @@ export default class App {
           let maxAlterId = 0;
 
           if (response?.data) {
-            console.log("data",response?.data);
+            console.log('data', response?.data);
             parser.parseString(response?.data, (err, result) => {
               if (err) {
                 console.error('Error parsing XML:', err);
@@ -639,7 +662,6 @@ export default class App {
       if (result.canceled) {
         return { success: false, folderPath: null };
       }
-
       return { success: true, folderPath: result.filePaths[0] };
     });
 
@@ -939,5 +961,39 @@ export default class App {
         console.error('Main window not found!');
       }
     }
+
+    ipcMain.handle('saveSalesOrdersExcel', async (_event, data) => {
+      console.log('hi');
+      const savedPreferencesconfig = loadPreferences();
+      console.log('savedPreferencesconfiged', savedPreferencesconfig);
+      const selectedFolderPath = savedPreferencesconfig.settings.folderPath;
+      console.log('SalesselectedFolderPath', selectedFolderPath);
+      if (!selectedFolderPath) {
+        return { success: false, error: 'No folder selected' };
+      }
+
+      try {
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'SalesOrders');
+
+        const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
+        const filePath = path.join(
+          selectedFolderPath,
+          `SalesOrders_${timestamp}.xlsx`
+        );
+
+        if (!fs.existsSync(selectedFolderPath)) {
+          fs.mkdirSync(selectedFolderPath, { recursive: true });
+        }
+
+        XLSX.writeFile(workbook, filePath);
+
+        return { success: true, filePath };
+      } catch (error) {
+        console.error('Error saving Excel file:', error);
+        return { success: false, error: error.message };
+      }
+    });
   }
 }

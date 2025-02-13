@@ -305,8 +305,6 @@ export const useChatActionCreateOrder = () => {
             text: response,
           };
 
-          const formData = new FormData();
-
           formData.append('activity', JSON.stringify(activity));
           publishToBotAPI({
             body: { formData: formData, sellerWorkspaceId: workspaceId },
@@ -474,7 +472,11 @@ export const useChatActionCreateOrder = () => {
             imgs = [...imgs, ...i?.presignedUrls];
           }
         });
+        console.log('imgs: ', imgs);
         setReferenceFiles(imgs);
+      }
+      else{
+        setReferenceFiles([]);
       }
     }
   }, [cartAPIResponse]);

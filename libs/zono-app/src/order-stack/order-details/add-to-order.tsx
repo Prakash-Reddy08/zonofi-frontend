@@ -111,7 +111,14 @@ export const AddToOrder = React.forwardRef(
       );
     };
     return data?.quantity ? (
-      <View style={[globalStyles.alignSelfFlexEnd, globalStyles.gap4]}>
+      <View
+        style={[
+          globalStyles.alignSelfFlexEnd,
+          {
+            gap: 6.5
+          },
+        ]}
+      >
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
           {isDelete && <DeleteButton />}
           <View

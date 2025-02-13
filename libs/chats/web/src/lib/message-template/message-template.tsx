@@ -305,12 +305,42 @@ const MessageTemplateView = forwardRef(
       >
         {variant === 'receiver' && (
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <div
-              className="user-name comms-font-size-small"
-              style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
-            >
-              {userName}
-            </div>
+            {envelope?.uuid !== 'group-message' && (
+              <div
+                className="user-name comms-font-size-small"
+                style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
+              >
+                {userName}
+              </div>
+            )}
+            {envelope?.uuid === 'group-message' && (
+              <div
+                className="user-name comms-font-size-small"
+                style={{
+                  ...chatStyles.fontSemiBold12,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  width: '100%',
+                  padding: '4px 12px',
+                }}
+              >
+                <div
+                  style={{ color: userNameColor, padding: '4px 0px', marginRight: '16px' }}
+                  className="user-name comms-font-size-small"
+                >
+                  {userName}
+                </div>
+                {envelope?.uuid === 'group-message' ? (
+                  <div
+                    className="user-name-number comms-font-size-mini"
+                    style={{ color: '#B0B0B0' ,padding: '4px 0px' }}
+                  >
+                    {`~ +${envelope?.message?.waConfig?.whatsappPhoneNo.slice(0, 2)} ${envelope?.message?.waConfig?.whatsappPhoneNo.slice(2)}`}
+                  </div>
+                ) : null}
+              </div>
+            )}
             {messageTag?.tag && (
               <>
                 {(messageTag?.tag !== 'personal' ||
@@ -361,14 +391,14 @@ const MessageTemplateView = forwardRef(
                   messageTag?.sub_tag !== 'null' && (
                     <MessageTagNew tagKey={messageTag?.sub_tag} />
                   )}
-                {/* {(messageTag?.tag !== 'personal' ||
+                {(messageTag?.tag !== 'personal' ||
                   messageTag?.sub_tag !== 'null') && (
                   <ApplyTagPopover
                     envelope={envelope}
                     selectedTag={selectedTag}
                     setSelectedTag={setSelectedTag}
                   />
-                )} */}
+                )}
               </>
             )}
           </div>

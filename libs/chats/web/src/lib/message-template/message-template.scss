@@ -41,7 +41,7 @@
 
   .message-tag {
     position: absolute;
-    z-index: 10;
+    // z-index: 10;
 
     .tag-text {
       border-radius: 4px;
@@ -118,7 +118,7 @@
   }
 
   .message-body {
-    padding: 8px 12px;
+    padding: 0px 12px;
     white-space: pre-line;
     line-height: 18px;
     word-wrap: break-word;
