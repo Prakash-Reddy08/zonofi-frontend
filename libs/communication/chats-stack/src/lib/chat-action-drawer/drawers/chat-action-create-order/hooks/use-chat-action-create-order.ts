@@ -332,7 +332,7 @@ export const useChatActionCreateOrder = () => {
   };
 
   const onImageUploadSearch = () => {
-    getDocumentAsync({ type: 'image/*' }).then((result) => {
+    getDocumentAsync({ type: 'image/*, application/pdf' }).then((result) => {
       console.log(result);
       if (result) {
         const file = result?.output?.[0]?.file;
@@ -474,8 +474,7 @@ export const useChatActionCreateOrder = () => {
         });
         console.log('imgs: ', imgs);
         setReferenceFiles(imgs);
-      }
-      else{
+      } else {
         setReferenceFiles([]);
       }
     }
