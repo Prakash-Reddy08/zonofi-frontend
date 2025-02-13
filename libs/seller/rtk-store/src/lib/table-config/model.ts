@@ -639,7 +639,8 @@ export type BulkPriceListUploadColumnKey =
   | 'sku'
   | 'productName'
   | 'price'
-  | 'priceWithMargin';
+  | 'priceWithMargin'
+  | 'customers';
 
 export type CfaSelectCustomerColumnKey =
   | 'customerName'

@@ -12,6 +12,7 @@ import {
 import { BulkUploadHeader } from '@zonofi/commerce-bulk-upload-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUploadedBulkFileView } from './hooks/useUploadedBulkFileView';
+import { PriceListAssignedCustomerList } from '@zonofi/commerce-price-list-stack';
 
 export const UploadedBulkFileView: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -41,6 +42,8 @@ export const UploadedBulkFileView: React.FC = () => {
     dateSelectionRange,
     setDateSelectionRange,
     getPriceListData,
+    customersListDrawer,
+    setCustomersListDrawer
   } = useUploadedBulkFileView();
 
   const [searchParams] = useSearchParams();
@@ -109,11 +112,13 @@ export const UploadedBulkFileView: React.FC = () => {
               setOpen: setOpenCalender,
             }}
             search={{}}
-            tabs={entity !== 'PRICE_LIST' && {
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-            }}
+            tabs={
+              entity !== 'PRICE_LIST' && {
+                setSelectedTab: setSelectedTab,
+                selectedTab: selectedTab,
+                tabContent: tabs,
+              }
+            }
           />
           <AppliedSmartFilterView />
         </div>
@@ -151,6 +156,17 @@ export const UploadedBulkFileView: React.FC = () => {
             />
           )}
         </div>
+        <PriceListAssignedCustomerList
+          open={customersListDrawer?.open}
+          onClose={() =>
+            setCustomersListDrawer({
+              open: false,
+              customerList: [],
+            })
+          }
+          customerList={customersListDrawer?.customerList}
+          headingText="View Customers"
+        />
       </div>
     </div>
   );

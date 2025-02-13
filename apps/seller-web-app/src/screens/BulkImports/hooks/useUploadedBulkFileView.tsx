@@ -293,6 +293,16 @@ export const useUploadedBulkFileView = () => {
 
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
+  const [customersListDrawer, setCustomersListDrawer] = useState<{
+    open: boolean;
+    customerList: {
+      customerId: string;
+      customerName: string;
+    }[];
+  }>({
+    open: false,
+    customerList: [],
+  });
 
   const navigate = useNavigate();
 
@@ -766,6 +776,7 @@ export const useUploadedBulkFileView = () => {
     interface priceListTableListType {
       rowNo?: number;
       id?: string;
+      rowType?: string;
       code: string;
       name: string;
       productSku: string;
@@ -773,6 +784,10 @@ export const useUploadedBulkFileView = () => {
       priceListItems: string;
       productPtr: string;
       productName: string;
+      customers?: {
+        customerId: string;
+        customerName: string;
+      }[];
     }
 
     let priceListTableList: priceListTableListType[] = [];
@@ -780,6 +795,7 @@ export const useUploadedBulkFileView = () => {
     fetchRecordsAPIResponse?.data?.records?.forEach((item, index) => {
       priceListTableList?.push({
         rowNo: index + 1,
+        rowType: 'parent',
         code: item?.code,
         name: item?.name,
         productSku: '',
@@ -787,6 +803,7 @@ export const useUploadedBulkFileView = () => {
         productPtr: '',
         productName: '',
         priceListItems: item?.priceListItems,
+        customers: item?.customers,
       });
 
       item?.priceListItems &&
@@ -799,6 +816,7 @@ export const useUploadedBulkFileView = () => {
             priceListItems: '',
             productPtr: product?.ptr || '-',
             productName: product?.name || '-',
+            customers: item?.customers,
           });
         });
     });
@@ -812,6 +830,22 @@ export const useUploadedBulkFileView = () => {
         price: item?.productPts,
         priceWithMargin: item?.productPtr,
         productName: item?.productName,
+        customers:
+          item?.rowType === 'parent' ? (
+            <span
+              className="erp-sync-pricelist-link"
+              onClick={() =>
+                setCustomersListDrawer({
+                  open: true,
+                  customerList: item?.customers,
+                })
+              }
+            >
+              View Customers
+            </span>
+          ) : (
+            <></>
+          ),
       };
     });
   };
@@ -889,5 +923,7 @@ export const useUploadedBulkFileView = () => {
     dateSelectionRange,
     setDateSelectionRange,
     getPriceListData,
+    customersListDrawer,
+    setCustomersListDrawer
   };
 };
