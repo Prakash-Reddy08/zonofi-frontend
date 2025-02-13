@@ -37,5 +37,12 @@ export const BuyerThreadsList: React.FC = () => {
     return [...customerData, ...threadData];
   }, [customerThreads, groupThreads, issueThreads]);
 
-  return <ThreadsList data={threads} type="all" isLoading={false} />;
+  return (
+    <ThreadsList
+      data={threads}
+      type={null}
+      isLoading={false}
+      filtersApplied={false}
+    />
+  );
 };

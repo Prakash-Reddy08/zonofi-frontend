@@ -533,6 +533,9 @@ export type ThreadsStackParamList = {
   MessageInfoScreen: {
     msgEnvolope: MessageEnvelope;
   };
+  RouteCustomersScreen: {
+    id: string;
+  };
 };
 
 /**

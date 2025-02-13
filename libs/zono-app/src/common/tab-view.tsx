@@ -3,7 +3,12 @@ import { colors, globalStyles } from '../styles';
 import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
 import React from 'react';
-import { DateRangeInString, FilterSelectionItemOptions, Route } from '../types';
+import {
+  DateRangeInString,
+  FilterSelectionItemOptions,
+  Route,
+  TabBarRefObject,
+} from '../types';
 import { SceneView } from './scene-view';
 import {
   DrawerActions,
@@ -84,10 +89,6 @@ interface headerProp extends TopHeaderProps {
   showMenuOption?: boolean;
   subHeaderText?: string;
   headerTextWidth?: number;
-}
-
-interface TabBarRefObject {
-  onTabScroll: (index: number) => void;
 }
 
 export const TabView: React.FC<TabViewProps> = ({
