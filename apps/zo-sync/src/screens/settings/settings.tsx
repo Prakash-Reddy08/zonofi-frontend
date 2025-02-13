@@ -41,6 +41,7 @@ export const Settings: React.FC = () => {
     folderPath: '',
     startDate: '',
     voucherStartDate: '',
+    salesOrderDate: '',
     batchSize: '',
     isSyncMaster: true,
     isSyncVoucher: true,
@@ -83,6 +84,7 @@ export const Settings: React.FC = () => {
         port: config?.port,
         startDate: config?.startDate,
         voucherStartDate: config?.voucherStartDate,
+        salesOrderDate: config?.salesOrderDate,
         folderPath: config?.folderPath,
         syncType: config?.syncType,
         frequency: config?.frequency,
@@ -101,6 +103,7 @@ export const Settings: React.FC = () => {
           port: config?.port,
           startDate: config?.startDate,
           voucherStartDate: config?.voucherStartDate,
+          salesOrderDate: config.salesOrderDate,
           folderPath: config?.folderPath,
           syncType: config?.syncType,
           frequency: config?.frequency,
@@ -163,6 +166,7 @@ export const Settings: React.FC = () => {
       port: getSettingsConfig?.port || '9000',
       startDate: getSettingsConfig?.startDate,
       voucherStartDate: getSettingsConfig?.voucherStartDate,
+      salesOrderDate: getSettingsConfig?.salesOrderDate,
       syncType: getSettingsConfig?.syncType,
       frequency: getSettingsConfig?.frequency,
       folderPath: getSettingsConfig?.folderPath,
@@ -298,6 +302,7 @@ export const Settings: React.FC = () => {
           port: pref?.settings?.port || '9000',
           startDate: pref?.settings?.startDate,
           voucherStartDate: pref?.settings?.voucherStartDate,
+          salesOrderDate: pref?.settings?.salesOrderDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
           frequency: pref?.settings?.frequency,
@@ -311,7 +316,6 @@ export const Settings: React.FC = () => {
 
   return (
     <div className="settings">
-      <ToastContainer />
       {loading ? (
         <div className="page-loading-container">
           <div className="loading-spinner" />
@@ -552,6 +556,19 @@ export const Settings: React.FC = () => {
                         }
                       />
                     </div>
+
+                    {/* <div className="form-group">
+                        <label htmlFor="salesOrderDate">Sales Order Date:</label>
+                        <input
+                          type="text"
+                          id="salesOrderDate"
+                          placeholder="YYYY-MM-DD"
+                          value={config?.salesOrderDate}
+                          onChange={(e) =>
+                            onChangeVal('salesOrderDate', e.target.value)
+                          }
+                        />
+                      </div> */}
                   </>
                 )}
 

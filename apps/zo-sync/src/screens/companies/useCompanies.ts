@@ -15,6 +15,7 @@ import {
   getWorkspaces,
   useAppSelector,
   useErpFileUploadMutation,
+  useGetSalesOrdersMutation,
 } from '@zonofi/sync-store';
 import { useNavigate } from 'react-router-dom';
 import { isNull } from 'lodash';
@@ -23,6 +24,7 @@ import { toast } from 'react-toastify';
 export const useCompanies = () => {
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
+  const [salesOrderApi, resSalesOrder] = useGetSalesOrdersMutation();
   const [isSelectAll, setIsSelectAll] = useState(false);
   const [companiesList, setCompaniesList] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -260,39 +262,45 @@ export const useCompanies = () => {
     }
   };
 
-  const handleSelectAll = () => {
-    if (isSelectAll) {
-      setSelectedCompanies([]);
-    } else {
-      setSelectedCompanies(companiesList.map((company) => company.id));
-    }
-    setIsSelectAll(!isSelectAll);
-  };
-
-  const SyncOrder = async () => {
-    const hostname = config?.ipAddress
-      ? `http://${config.ipAddress}:${config.port}`
-      : `http://localhost:${config?.port}`;
-  
-    const xmlRequestData = getTallySalesOrderInsert('transactionFields');
-  
-    if (typeof xmlRequestData !== 'string') {
-      console.error('XML Request Data is not a string');
-      return;
-    }
-  
+  const SyncOrder = async (): Promise<void> => {
     try {
-       // @ts-ignore
+      console.log("Starting order synchronization...");
+  
+      // Fetch sales order data
+      const response: any = await salesOrderApi({
+        params: {
+          sellerWorkspaceId: SellerworkspaceId,
+          timestamp: config.salesOrderDate,
+        },
+      }).unwrap();
+  
+      console.log("Sales order data received:", response);
+      
+      const hostname = config?.ipAddress
+        ? `http://${config.ipAddress}:${config.port}`
+        : `http://localhost:${config?.port}`;
+  
+      console.log("Using hostname:", hostname);
+  
+      const xmlRequestData = getTallySalesOrderInsert(response);
+      if (!xmlRequestData || typeof xmlRequestData !== "string") {
+        console.error("Invalid XML request data");
+        return;
+      }
+      console.log('xmlRequestData',xmlRequestData);
+  
+      // @ts-ignore
       const orderResponse = await window.electron.gettallySalesOrderInsert({
-        hostname: hostname,
+        hostname,
         xmlReqData: xmlRequestData,
       });
-      console.log('tallySalesOrderInsert', xmlRequestData);
-      console.log('orderResponse', orderResponse);
+  
+      console.log("Tally Sales Order Insert Response:", orderResponse);
     } catch (error) {
-      console.error('Error invoking remote method', error);
+      console.error("Error in SyncOrder:", error);
     }
   };
+  
 
   const SyncData = async () => {
     setIsSyncing(true);
