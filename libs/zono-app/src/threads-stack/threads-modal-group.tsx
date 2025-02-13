@@ -7,7 +7,6 @@ import {
   dispatch,
   getWorkspaceId,
   store,
-  updateFilterLoader,
   updateMobileFiltersByScreen,
   useGetThreadFiltersMutation,
   useLazyGetAllLocationsQuery,
@@ -37,14 +36,12 @@ export const ThreadsModalGroup = forwardRef(
     const addCustomerModalRef = React.useRef<BottomSheetModal>(null);
     const [hasDefaultCfas, setHasDefaultCfas] = useState(false);
 
-    const [fetchThreadFilters, threadFiltersResponse] =
-      useGetThreadFiltersMutation();
+    const [fetchThreadFilters] = useGetThreadFiltersMutation();
     const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
       useLazyGetAllLocationsQuery();
     const workspaceId = getWorkspaceId(store.getState());
 
     useEffect(() => {
-      dispatch(updateFilterLoader(true));
       dispatch(
         updateMobileFiltersByScreen({
           screen: filterScreen,
@@ -69,14 +66,6 @@ export const ThreadsModalGroup = forwardRef(
         },
       });
     }, [selectedTab]);
-
-    useEffect(() => {
-      if (threadFiltersResponse.isSuccess && threadFiltersResponse.data) {
-        dispatch(updateFilterLoader(false));
-      } else if (threadFiltersResponse.isError) {
-        dispatch(updateFilterLoader(false));
-      }
-    }, [threadFiltersResponse]);
 
     useEffect(() => {
       fetchCFAsLoaction({

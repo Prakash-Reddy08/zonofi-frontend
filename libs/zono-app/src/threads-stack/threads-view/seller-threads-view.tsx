@@ -1,9 +1,7 @@
 import { ChannelCustomType, sortThreads } from '@zonofi/chats-common';
 import {
-  dispatch,
   getWorkspace,
   MobileSiftScreen,
-  updateFilterLoader,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React, { useMemo } from 'react';
@@ -97,7 +95,6 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
   const onTabChange = (tabIndex: number, isUpdateTabIndex = false) => {
     // case of swipe tab
     if (isUpdateTabIndex) pagerViewRef.current?.setPage(tabIndex);
-    dispatch(updateFilterLoader(true));
 
     setSelectedTab(tabIndex);
     const screenWidth = ACTUAL_WIDTH;
