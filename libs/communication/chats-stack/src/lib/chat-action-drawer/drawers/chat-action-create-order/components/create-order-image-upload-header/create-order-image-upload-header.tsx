@@ -71,6 +71,9 @@ export const CreateOrderImageUploadHeader: React.FC<
               label="Upload"
               size="small"
               isLoading={isUploadingFile}
+              style={{
+                width: '70px'
+              }}
             />
           </div>
         )}

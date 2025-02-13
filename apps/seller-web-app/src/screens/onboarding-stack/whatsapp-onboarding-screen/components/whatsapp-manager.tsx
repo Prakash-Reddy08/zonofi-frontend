@@ -152,9 +152,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   };
 
   const wabakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+    const isActive =
+      status === ConnectedUsersStatusEnum.active ||
+      status === ConnectedUsersStatusEnum.WORKING;
     return [
-      ...(status === ConnectedUsersStatusEnum.active ||
-      status === ConnectedUsersStatusEnum.WORKING
+      ...(isActive
         ? [
             {
               text: 'Make As Default',
@@ -166,21 +168,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           ]
         : []),
       {
-        text:
-          status === ConnectedUsersStatusEnum.active ||
-          status === ConnectedUsersStatusEnum.WORKING
-            ? 'Disconnect'
-            : 'Connect',
-        icon:
-          status === ConnectedUsersStatusEnum.active ||
-          status === ConnectedUsersStatusEnum.WORKING
-            ? SHARED_SVGS.Minus
-            : SHARED_SVGS.AcceptTick,
+        text: isActive ? 'Disconnect' : 'Connect',
+        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.AcceptTick,
+        fontColor: isActive ? '#DD360C' : '#262626',
         onClick: (id) => {
-          if (
-            status === ConnectedUsersStatusEnum.active ||
-            status === ConnectedUsersStatusEnum.WORKING
-          ) {
+          if (isActive) {
             setWarningModal({
               open: true,
               heading: `Disconnect WABA Account`,
@@ -200,23 +192,16 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   };
 
   const wahakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+    const isActive =
+      status === ConnectedUsersStatusEnum.active ||
+      status === ConnectedUsersStatusEnum.WORKING;
     return [
       {
-        text:
-          status === ConnectedUsersStatusEnum.active ||
-          status === ConnectedUsersStatusEnum.WORKING
-            ? 'Disconnect'
-            : 'Connect',
-        icon:
-          status === ConnectedUsersStatusEnum.active ||
-          status === ConnectedUsersStatusEnum.WORKING
-            ? SHARED_SVGS.Minus
-            : SHARED_SVGS.AcceptTick,
+        text: isActive ? 'Disconnect' : 'Connect',
+        fontColor: isActive ? '#DD360C' : '#262626',
+        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.connectIcon,
         onClick: (id, payload) => {
-          if (
-            status === ConnectedUsersStatusEnum.active ||
-            status === ConnectedUsersStatusEnum.WORKING
-          ) {
+          if (isActive) {
             setWarningModal({
               open: true,
               heading: `Disconnect WhatsApp Account`,
@@ -234,7 +219,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       },
       {
         text: 'Remove',
-        icon: SHARED_SVGS.Minus,
+        icon: SHARED_SVGS.DeleteIconRed,
+        fontColor: '#DD360C',
         onClick: (id) => {
           setWarningModal({
             open: true,
@@ -333,11 +319,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         </div>
       </section> */}
 
-      <section className="whatsapp-manager__accounts font-primary">
+      <section className="whatsapp-manager__accounts font-primary-regular">
         <div className="whatsapp-manager__accounts-header">
           <span className="font-primary-semibold">WABA Accounts</span>
           <div
-            className="whatsapp-manager__accounts-connect-waba-button font-primary"
+            className="whatsapp-manager__accounts-connect-waba-button font-primary-regular"
             onClick={() => {
               setIsWabaOpen(true);
             }}
@@ -361,7 +347,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           }}
         >
           {isDataLoading ? (
-              <TableSkeleton columnCount={7} />
+            <TableSkeleton columnCount={7} />
           ) : (
             <>
               <AllInclusiveTable
@@ -392,7 +378,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         </div>
       </section>
 
-      <section className="whatsapp-manager__personal font-primary">
+      <section className="whatsapp-manager__personal font-primary-regular">
         <div className="whatsapp-manager__personal-header">
           <span className="font-primary-semibold">
             Personal WhatsApp Accounts
@@ -423,7 +409,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           }}
         >
           {isDataLoading ? (
-              <TableSkeleton columnCount={7} />
+            <TableSkeleton columnCount={7} />
           ) : (
             <>
               <AllInclusiveTable

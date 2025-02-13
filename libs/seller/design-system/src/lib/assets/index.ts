@@ -122,8 +122,11 @@ import DownloadApp from './svgs/download-app.svg';
 import UnReadBellIcon from './svgs/unread-bellicon.svg';
 import BellIcon from './svgs/bell-nav.svg';
 import Aprroval from './svgs/approval.svg';
+import { ReactComponent as ApprovalComponent } from './svgs/approval.svg';
 import PauseBotton from './svgs/pauseButton.svg';
+import { ReactComponent as PauseButtonComponent } from './svgs/pauseButton.svg';
 import SandTimer from './svgs/sandTimer.svg';
+import { ReactComponent as SandTimerComponent } from './svgs/sandTimer.svg';
 import FileIcon from './svgs/File';
 import UserAccessIcon from './svgs/useAccess';
 import DivisionsIcon from './svgs/divisions';
@@ -346,8 +349,11 @@ export const Z_SVGS = {
   DebitCardIcon: DebitCardIcon,
   NetBankingIcon: NetBankingIcon,
   Approval: Aprroval,
+  ApprovalComponent: ApprovalComponent,
   SandTimer: SandTimer,
+  SandTimerComponent: SandTimerComponent,
   PauseBotton: PauseBotton,
+  PauseButtonComponent: PauseButtonComponent,
   FileIcon: FileIcon,
   UserAccessIcon: UserAccessIcon,
   DivisionsIcon: DivisionsIcon,

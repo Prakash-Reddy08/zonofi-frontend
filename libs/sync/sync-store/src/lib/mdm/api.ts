@@ -9,7 +9,9 @@ import {
   BulkImportDataResponse,
   BulkImportDataResponseUpload,
   GetErpColumnMappingResponse,
-  GetErpColumnMappingRequest
+  GetErpColumnMappingRequest,
+  GetSalesOrderRequest,
+  GetSalesOrderResponse
 } from './model';
 
 export const erpApi = Api.injectEndpoints({
@@ -106,6 +108,19 @@ export const erpApi = Api.injectEndpoints({
         };
       },
     }),
+    getSalesOrders: builder.mutation<
+    GetSalesOrderResponse,
+    GetSalesOrderRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/sales-orders`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
+    
     getErpColumnMapping: builder.mutation<
           GetErpColumnMappingResponse,
           GetErpColumnMappingRequest
@@ -128,5 +143,6 @@ export const {
   useLazyGetErpSyncSettingsQuery,
   useUpdateErpSyncSettingsQuery,
   useLazyGetUploadBatchUploadQuery,
-  useGetErpColumnMappingMutation
+  useGetErpColumnMappingMutation,
+  useGetSalesOrdersMutation
 } = erpApi;

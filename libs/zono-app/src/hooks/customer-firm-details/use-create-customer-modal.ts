@@ -25,6 +25,7 @@ import {
   TeamMember,
   useAddCustomersMutation,
   hideToast,
+  clearSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -148,6 +149,7 @@ export const useCreateCustomerModal = ({
       return () => {
         dispatch(updateSelectedCfaDivisionDetails([]));
         dispatch(updateAllSelectedItem({}));
+        dispatch(clearSelectedCfaWithDivisions());
         dispatch(clearShowDivisionIds());
         setModalType(MODAL_TYPES.ADD_CUSTOMER);
       };
@@ -232,13 +234,16 @@ export const useCreateCustomerModal = ({
 
   useEffect(() => {
     if (
-      createCustomersAPIResponse.data &&
-      createCustomersAPIResponse?.data?.createdCustomers
+      (createCustomersAPIResponse.data &&
+        createCustomersAPIResponse?.data?.createdCustomers?.length) ||
+      createCustomersAPIResponse?.data?.updatedCustomers?.length
     ) {
+      const isNewUser =
+        createCustomersAPIResponse?.data?.createdCustomers?.length;
       dispatch(
         showToast({
           canDisplay: true,
-          message: Strings.USER_CREATED,
+          message: isNewUser ? Strings.USER_CREATED : Strings.USER_UPDATED,
           responseStatus: 'Success',
           type: ErrorVariants.SUCCESS,
         })
@@ -300,13 +305,15 @@ export const useCreateCustomerModal = ({
       assignTeamMemberResponse?.data?.errors ||
       assignTeamMemberResponse.isError
     ) {
+      const errorMessage = assignTeamMemberResponse?.error?.data?.message
+        ?.message?.length
+        ? assignTeamMemberResponse?.error?.data?.message?.message?.join('\n')
+        : assignTeamMemberResponse?.error?.data?.message ||
+          Strings.SOMETHING_WENT_WRONG;
       dispatch(
         showToast({
           canDisplay: true,
-          message:
-            assignTeamMemberResponse?.error?.data?.message?.message?.join(
-              '\n'
-            ) || Strings.SOMETHING_WENT_WRONG,
+          message: errorMessage,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })
@@ -393,7 +400,7 @@ export const useCreateCustomerModal = ({
         senderWorkspaceId: workspaceId,
         phone: '091' + (newCustomerInfo?.mobile || ''),
         customerDetails: customerDetails,
-        ...(cfaData.length > 1 ? { cfa: cfaData } : {}),
+        ...(cfaData.length > 0 ? { cfa: cfaData } : {}),
       };
 
       createCustomersAPI({
@@ -436,11 +443,16 @@ export const useCreateCustomerModal = ({
 
   const onSaveTeamMember = () => {
     const newAssignedTeam = selectedTeamMemberData.map((member) => member?.id);
+    const isNewUser =
+      createCustomersAPIResponse?.data?.createdCustomers?.length;
+    const inviteId =
+      createCustomersAPIResponse?.data?.[
+        isNewUser ? 'createdCustomers' : 'updatedCustomers'
+      ]?.[0]?.inviteId;
+
     assignTeamMember({
       workspaceId: workspaceId,
-      customerIds: [
-        createCustomersAPIResponse?.data?.createdCustomers[0]?.inviteId,
-      ],
+      customerIds: [inviteId],
       teamMemberIds: newAssignedTeam,
     });
     setIsMemberAssignedCalled(true);

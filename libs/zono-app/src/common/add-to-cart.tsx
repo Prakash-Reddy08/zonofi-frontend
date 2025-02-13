@@ -15,7 +15,6 @@ import {
   TouchableOpacity,
   View,
   ActivityIndicator,
-  TextInput,
   StyleSheet,
   Platform,
 } from 'react-native';
@@ -35,6 +34,7 @@ import { SVGS } from '../assets';
 import { Text } from './text';
 import { getFormattedAmount } from '@zonofi/common';
 import { ToastAndroid } from 'react-native';
+import { TextInput } from './text-input';
 
 enum AddToCartVariant {
   CART = 'cart',

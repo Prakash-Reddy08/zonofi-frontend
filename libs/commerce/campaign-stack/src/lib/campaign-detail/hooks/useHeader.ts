@@ -7,10 +7,11 @@ import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 interface HeaderProps {
   onPublish: () => void;
   isPublished: boolean;
+  customerCount?: number
 }
 
 export const useHeader = (props: HeaderProps) => {
-  const { onPublish, isPublished } = props;
+  const { onPublish, isPublished, customerCount } = props;
   const [openAction, setOpenAction] = useState(false);
   const [params] = useSearchParams();
   const getColor = (status: PublishStatus) => {
@@ -54,7 +55,7 @@ export const useHeader = (props: HeaderProps) => {
 
   const actionButtonOptions = {
     options: [
-      ...(isUserPermittedToPublishCampaign
+      ...(isUserPermittedToPublishCampaign && customerCount && customerCount > 0
         ? [
             {
               text: isPublished ? 'Resend' : 'Publish',

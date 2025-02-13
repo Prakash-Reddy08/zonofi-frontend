@@ -7,6 +7,8 @@ import {
 } from '@zonofi/commerce-sales-settings-stack';
 import { WhatsAppAccountManager } from './whatsapp-account-manager-screen';
 import { useWhatsappManager } from './hooks/use-whatsapp-manager';
+import { MultiToast } from '@zonofi/seller-design-system';
+import { MultiToastType, dispatch, updateActionToastDataVisibility } from '@zonofi/seller-rtk-store';
 
 interface Props {}
 
@@ -66,6 +68,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     seIsQrConnectfetched,
     warningModal,
     setWarningModal,
+    actionToastData
   } = useWhatsappManager();
 
   const { theme } = useContext(ThemeContext);
@@ -190,6 +193,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         updateWahaQrCodeApi={updateWahaQrCodeApi}
         isQrConnectfetched={isQrConnectfetched}
         seIsQrConnectfetched={seIsQrConnectfetched}
+        actionToastData={actionToastData}
       />
       <WarningModal
         open={warningModal?.open}
@@ -213,6 +217,21 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
             : SHARED_PNGS.Disconnect
         }
       />
+
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </>
   );
 };
