@@ -96,11 +96,11 @@ export const useERPDataSyncSetup = (goToList) => {
       title: 'Ledger Master',
       onClick: () => onSelectAnyMaster('ledger'),
     },
-    {
-      id: 'pricelist',
-      title: 'Price List',
-      onClick: () => onSelectAnyMaster('pricelist'),
-    },
+    // {
+    //   id: 'pricelist',
+    //   title: 'Price List',
+    //   onClick: () => onSelectAnyMaster('pricelist'),
+    // },
   ];
 
   const openFileSelector = (selectedMaster?: string) => {

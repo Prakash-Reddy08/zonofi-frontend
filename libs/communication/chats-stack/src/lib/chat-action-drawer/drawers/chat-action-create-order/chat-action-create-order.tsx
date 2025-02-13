@@ -186,7 +186,7 @@ export const ChatActionCreateOrder: React.FC = () => {
           isOpen={isReferenceDrawerOpen}
         />
       }
-      haveSecondaryDrawer={true}
+      haveSecondaryDrawer={false}
       isSecondaryDrawerOpen={isReferenceDrawerOpen}
       width="80%"
       primaryDrawerWidth="70%"
