@@ -235,15 +235,15 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             toDisplayEmojiPickerAtTop
               ? variant === 'receiver'
                 ? {
-                    top: `calc(-1*${292}px)`,
-                    left: '45px',
+                    top: `calc(-1*${280}px)`,
+                    left: '33px',
                   }
                 : {
                     top: `calc(-1*${280}px)`,
                     right: 0,
                   }
               : {
-                  top: 0,
+                  top: '5px',
                   ...(variant === 'receiver' ? { left: '33px' } : { right: 0 }),
                 }
           }
