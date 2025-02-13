@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import {
   Box,
 } from '@mui/material';
-import {  ZoInputText, ZoSelect } from '@zonofi/zo-components';
+import {  ZoInputText, ZoSelect, ZoInputTextArea } from '@zonofi/zo-components';
 import {  globalStyles } from '@zonofi/shared';
 import { CampaignMessage } from '@zonofi/seller-rtk-store';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -109,7 +109,7 @@ export const CampaignTemplateDropDown: React.FC<
             singleSelect={true}
             required={true}
             disabled={false}
-            focusInput={item?.isActive}
+            // focusInput={item?.isActive}
             onFocus={() => {
               const updatedData = campaignData?.messages?.map((x) => {
                 if (x?.msgId === item?.msgId) {
@@ -145,20 +145,18 @@ export const CampaignTemplateDropDown: React.FC<
             marginLeft: '40px',
           }}
         >
-          <ZoInputText
+          <ZoInputTextArea
             focusInput={item?.isActive}
-            name={item?.id}
             value={item?.value}
             placeholder={`Enter Text`}
-            inputFieldProps={{
-              name: item?.id,
-              value: item?.value,
-              onChange: (e) => {
+            maxRows={6}
+            onChange={
+              (e) => {
                 const updatedData = campaignData?.messages?.map((x) => {
                   if (x?.msgId === item?.msgId) {
                     return {
                       ...x,
-                      value: e.target.value,
+                      value: e.target.value?.replace('\n',''),
                       isActive: true,
                     };
                   }
@@ -166,8 +164,16 @@ export const CampaignTemplateDropDown: React.FC<
                 });
                 setData(updatedData ?? []);
                 onChange('messages', updatedData);
-              },
-              type: 'text',
+              }
+            }
+            inputFieldProps={{
+              value: item?.value,
+              maxLength: 250,
+            }}
+            inputTextAreaStyle={{
+              height: 'auto',
+              minHeight: '90px',
+              overflow: 'scroll',
             }}
             required={true}
             onFocus={() => {
