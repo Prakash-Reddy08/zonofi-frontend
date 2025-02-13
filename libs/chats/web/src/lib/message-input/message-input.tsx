@@ -179,7 +179,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               style={{
                 display: 'flex',
                 position: 'absolute',
-                right: '12px',
+                right: '8px',
                 // position: 'absolute',
                 // right: '55px',
                 // top: '50%',
@@ -187,6 +187,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
                 color: theme.text.secondary,
                 background: theme.chat.input.background,
                 cursor: 'pointer',
+                flex: 1,
               }}
             >
               <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
@@ -237,7 +238,6 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               {loader ? <CircularProgress size={20} /> : <ChatSVGS.Airplane />}
             </button>
           </div>
-
           <MediaPreview files={file} handleRemoveFile={onRemoveFile} />
         </div>
       </div>

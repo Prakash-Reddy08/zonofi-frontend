@@ -12,6 +12,7 @@ import {
 
 export const ReplyView: React.FC<MessageTemplateProps> = ({
   envelope,
+  replyData,
   scrollToItem = () => {},
 }) => {
   const { variant, userName, userNameColor, template, msgId } =
@@ -29,13 +30,20 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
       style={{ borderLeftColor: userNameColor }}
       onClick={() => scrollToItem(msgId)}
     >
-      <div
-        className="comms-font-size-small"
-        style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
-      >
-        {variant === 'sender' ? 'You' : userName}
-      </div>
-      {renderedComponents}
+      {replyData?.body ? (
+        <div className={`comms-font-size-regular`}
+        style={chatStyles.fontRegular12}>{replyData?.body} </div>
+      ) : (
+        <>
+          <div
+            className="comms-font-size-small"
+            style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
+          >
+            {variant === 'sender' ? 'You' : userName}
+          </div>
+          {renderedComponents}
+        </>
+      )}
     </div>
   );
 };
