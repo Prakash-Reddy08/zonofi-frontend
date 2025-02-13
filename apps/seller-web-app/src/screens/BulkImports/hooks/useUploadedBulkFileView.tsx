@@ -924,6 +924,6 @@ export const useUploadedBulkFileView = () => {
     setDateSelectionRange,
     getPriceListData,
     customersListDrawer,
-    setCustomersListDrawer
+    setCustomersListDrawer,
   };
 };

@@ -43,7 +43,7 @@ export const UploadedBulkFileView: React.FC = () => {
     setDateSelectionRange,
     getPriceListData,
     customersListDrawer,
-    setCustomersListDrawer
+    setCustomersListDrawer,
   } = useUploadedBulkFileView();
 
   const [searchParams] = useSearchParams();
