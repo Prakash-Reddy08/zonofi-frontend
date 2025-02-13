@@ -241,7 +241,7 @@ export const ApplyTagPopover: React.FC<ApplyTagPopoverProps> = ({
                 ))}
               </Tabs>
             </div>
-            <div className="apply-tag-filters" style={{ background: 'white', maxHeight: '300px', overflowY: 'auto' }}>
+            <div className="apply-tag-filters" style={{ background: 'white', height: '300px', overflowY: 'auto' }}>
               {TAG_MAP[selectedTab as keyof typeof TAG_MAP]?.map((tag: any) => (
                 <div className="apply-tag-filter">
                   <Radio
