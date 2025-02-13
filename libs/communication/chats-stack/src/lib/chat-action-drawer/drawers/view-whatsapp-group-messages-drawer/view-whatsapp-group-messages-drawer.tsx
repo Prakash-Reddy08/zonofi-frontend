@@ -75,10 +75,11 @@ const convertWhatsAppMessageToEnvelope = (
         id: message?.from,
         provider: 'whatsapp',
       },
+
     },
     timetoken: Number(`${message?.timestamp}0000000`),
     actions: {},
-    uuid: message?.id,
+    uuid: 'group-message',
   };
 };
 
