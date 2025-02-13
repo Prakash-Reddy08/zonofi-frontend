@@ -956,9 +956,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         />
         <div
           style={{
-            ...theme.fontConfig.semiBold,
+            ...theme.fontConfig.regular,
             paddingTop: 6,
-            ...globalStyles.font16,
+            ...globalStyles.font14,
           }}
         >
           {title}
