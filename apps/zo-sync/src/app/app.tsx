@@ -10,13 +10,16 @@ const App: React.FC = () => {
   useApp();
 
   return (
-    <><ToastContainer /><Router>
-      <Routes>
-        <Route path="/syncfile" element={<Syncfiles />} />
-        <Route path="/home" element={<Home />} />
-        <Route path="/" element={<Login />} />
-      </Routes>
-    </Router></>
+    <>
+      <ToastContainer />
+      <Router>
+        <Routes>
+          <Route path="/syncfile" element={<Syncfiles />} />
+          <Route path="/home" element={<Home />} />
+          <Route path="/" element={<Login />} />
+        </Routes>
+      </Router>
+    </>
   );
 };
 
