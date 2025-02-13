@@ -156,7 +156,7 @@ export const CampaignTemplateDropDown: React.FC<
                   if (x?.msgId === item?.msgId) {
                     return {
                       ...x,
-                      value: e.target.value,
+                      value: e.target.value?.replace('\n',''),
                       isActive: true,
                     };
                   }
