@@ -118,7 +118,7 @@ export const ApplyTagPopover: React.FC<ApplyTagPopoverProps> = ({
   ]);
 
   React.useEffect(() => {
-    if (selectedTag?.sub_tag) {
+    if (selectedTag) {
       const parentTab = getParentTab(selectedTag.sub_tag);
       setSelectedTab(parentTab);
     }
@@ -167,21 +167,23 @@ export const ApplyTagPopover: React.FC<ApplyTagPopoverProps> = ({
     setLatestSelectedSubTag(tag); // Store only the latest sub_tag
   };
 
+  console.log(TAG_MAP[selectedTab as keyof typeof TAG_MAP], selectedTab, selectedTag, latestSelectedSubTag, 'this is the tag map data we needz')
+
   return (
-    <div>
+    // <div>
       <Popup
         trigger={trigger}
         open={open}
         onClose={handleClose}
         position={['bottom right']}
         closeOnDocumentClick
-
+        lockScroll={true}
         // className="apply-tag-popup-container"
         // mouseEnterDelay={0}
         // mouseLeaveDelay={0}
         // on={['click']}
       >
-        <div className="apply-tag-popup">
+        <div style={{ background: 'white' }}>
           <div
             className="apply-tag-header comms-font-size-regular"
             style={{ ...theme.fontConfig.semiBold }}
@@ -203,18 +205,11 @@ export const ApplyTagPopover: React.FC<ApplyTagPopoverProps> = ({
             </span>
           </div>
           <div className="apply-tag-tabs-and-filters">
-            <div style={{ minWidth: 172, borderRight: '1px solid #D9D9D9' }}>
+            <div style={{ minWidth: 172, borderRight: '1px solid #D9D9D9', background: 'white' }}>
               <Tabs
                 value={selectedTab}
                 onChange={(_, newValue) => {
-                  setSelectedTag((prev) => ({
-                    ...prev,
-                    tag: newValue,
-                    sub_tag:
-                      newValue === getParentTab(latestSelectedSubTag)
-                        ? latestSelectedSubTag
-                        : 'null',
-                  }));
+                  setSelectedTab(newValue);
                 }}
                 orientation="vertical"
                 sx={{
@@ -236,7 +231,7 @@ export const ApplyTagPopover: React.FC<ApplyTagPopoverProps> = ({
                 ))}
               </Tabs>
             </div>
-            <div className="apply-tag-filters">
+            <div className="apply-tag-filters" style={{ background: 'white', maxHeight: '300px', overflowY: 'auto' }}>
               {TAG_MAP[selectedTab as keyof typeof TAG_MAP]?.map((tag: any) => (
                 <div className="apply-tag-filter">
                   <Radio
@@ -299,6 +294,6 @@ export const ApplyTagPopover: React.FC<ApplyTagPopoverProps> = ({
           </div>
         </div>
       </Popup>
-    </div>
+    // </div>
   );
 };

@@ -42,6 +42,7 @@ import {
 import { ApplyTagPopover } from './apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
 import { MessageTag } from './message-tag';
+import Popup from 'reactjs-popup';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -71,7 +72,7 @@ const MessageTemplateView = forwardRef(
       waGroup,
       handleGetWaGroupMessages,
       waGroupMessages,
-      repliedForMessageData
+      repliedForMessageData,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -266,6 +267,29 @@ const MessageTemplateView = forwardRef(
 
     console.log(waGroupMessages, 'waGroupMessagesData');
 
+
+    
+
+    const formatTagText = (text: string) => {
+      return text
+        .split('_')
+        .map(
+          (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+        )
+        .join(' ');
+    };
+
+    //@ts-ignore
+    const tagData = tagDataMap[messageTag?.tag];
+    const displayText = isOrderTag
+      ? formatTagText(messageTag?.tag || '')
+      : isPaymentTag
+      ? formatTagText(messageTag?.tag || '')
+      : isSupportTag
+      ? formatTagText(messageTag?.tag || '')
+      : tagData?.displayText || 'Unknown';
+    const backgroundColor = '#8C8C8C';
+
     return (
       <div
         ref={ref}
@@ -302,12 +326,35 @@ const MessageTemplateView = forwardRef(
                   />
                 )}
                 {messageTag?.tag !== 'personal' && (
-                   <ApplyTagPopover
-                   envelope={envelope}
-                   selectedTag={selectedTag}
-                   setSelectedTag={setSelectedTag}
-                   trigger={<MessageTagNew tagKey={messageTag?.tag} />}
-                 />
+                  // <Popup trigger={<div>Hello</div>} position={['bottom right']} on={['click']} closeOnDocumentClick>
+                  //   <div>Bye </div>
+                  // </Popup>
+                  <ApplyTagPopover
+                    envelope={envelope}
+                    selectedTag={selectedTag}
+                    setSelectedTag={setSelectedTag}
+                    trigger={
+                      <div
+                        style={{
+                          backgroundColor: backgroundColor,
+                          color: 'white',
+                          padding: '2px 4px',
+                          gap: 2,
+                          borderRadius: 4,
+                          display: 'flex',
+                          alignItems: 'center',
+                          marginLeft: 4,
+                        }}
+                        className="comms-font-size-mini thread-tag"
+                      >
+                        <img
+                          src={SHARED_SVGS.TagWhiteIcon}
+                          style={{ width: 10, height: 10 }}
+                        />
+                        <span>{displayText}</span>
+                      </div>
+                    }
+                  />
                 )}
                 {messageTag?.sub_tag &&
                   messageTag?.sub_tag !== 'unknown' &&
@@ -340,10 +387,10 @@ const MessageTemplateView = forwardRef(
           </div>
         )}
         {(repliedForMessage || repliedForMessageData) && (
-          <ReplyView 
-            envelope={repliedForMessage} 
-            replyData={repliedForMessageData} 
-            scrollToItem={scrollToItem} 
+          <ReplyView
+            envelope={repliedForMessage}
+            replyData={repliedForMessageData}
+            scrollToItem={scrollToItem}
           />
         )}
         <MessageTag text={tag} />
@@ -397,7 +444,7 @@ const MessageTemplateView = forwardRef(
             }}
           />
         )}
-        {(waGroup) && (
+        {waGroup && (
           <span
             className="chat-flexRowAlCenter group-info-container"
             onClick={() => {
@@ -410,7 +457,9 @@ const MessageTemplateView = forwardRef(
               );
             }}
           >
-            <span className="group-info-icon">{waGroup?.name?.slice(0, 2)}</span>
+            <span className="group-info-icon">
+              {waGroup?.name?.slice(0, 2)}
+            </span>
             <span className="group-info-name">{waGroup?.name}</span>
             <span className="group-info-arrow">
               <ChevronRight height={20} width={20} />
@@ -441,21 +490,22 @@ const MessageTemplateView = forwardRef(
             </>
           )}
           {msgTime}
-          { envelope?.message?.waConfig?.whatsappPhoneNo && envelope?.message?.type === 'text' && (
-            <>
-              {' '}
-              <div
-                style={{
-                  height: 10,
-                  width: 1,
-                  backgroundColor: theme.text.secondary,
-                  margin: '0 4px',
-                  opacity: 0.5,
-                }}
-              />
-              <WhatssappAccountTag displayName={waConfigName} />
-            </>
-          )}
+          {envelope?.message?.waConfig?.whatsappPhoneNo &&
+            envelope?.message?.type === 'text' && (
+              <>
+                {' '}
+                <div
+                  style={{
+                    height: 10,
+                    width: 1,
+                    backgroundColor: theme.text.secondary,
+                    margin: '0 4px',
+                    opacity: 0.5,
+                  }}
+                />
+                <WhatssappAccountTag displayName={waConfigName} />
+              </>
+            )}
         </span>
         {messageTag?.tag &&
           messageTag?.sub_tag !== 'null' &&
@@ -798,14 +848,14 @@ const ActionsOptionsPopover: React.FC<any> = ({
           fontSize: 10,
         }}
       >
-       <CustomSvg
-                svg={SHARED_SVGS.KebabMenuIcon2}
-                height={20}
-                width={20}
-                colors={{
-                  fill: open ? '#1976d2' : '#454545',
-                }}
-              />
+        <CustomSvg
+          svg={SHARED_SVGS.KebabMenuIcon2}
+          height={20}
+          width={20}
+          colors={{
+            fill: open ? '#1976d2' : '#454545',
+          }}
+        />
       </Button>
       <Popper
         open={open}
