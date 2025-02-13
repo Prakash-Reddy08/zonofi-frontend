@@ -196,7 +196,9 @@ export const ThreadSummary: React.FC = () => {
     icon: any,
     marginLeft: number,
     marginRight: number,
-    marginBottom: number
+    marginBottom: number,
+    width: number,
+    height: number
   ) => {
     return (
       <div
@@ -206,16 +208,22 @@ export const ThreadSummary: React.FC = () => {
           marginBottom,
         }}
       >
-        <img src={icon} style={{ marginRight, marginLeft }} alt="" />
+        <img
+          src={icon}
+          style={{ marginRight, marginLeft }}
+          alt=""
+          width={width}
+          height={height}
+        />
         <div
           style={{
             ...theme.fontConfig.regular,
             ...globalStyles.font12,
-            color: '#676769',
+            color: '#8C8C8C',
             fontWeight: 400,
-            fontSize: 16,
+            fontSize: 12,
+            marginRight: 16,
           }}
-          className="comms-font-size-regular"
         >
           {name}
         </div>
@@ -331,194 +339,217 @@ export const ThreadSummary: React.FC = () => {
       }}
     >
       <div
-        style={{ borderBottom: 'none', padding: 8, backgroundColor: '#fff' }}
+        style={{
+          borderBottom: 'none',
+          backgroundColor: '#fff',
+          border: '1px solid #d5ae3',
+          borderRadius: 5,
+          height: 'auto',
+          flexDirection: 'column',
+          display: 'flex',
+          margin: 12,
+          paddingTop: 12,
+          paddingBottom: 8,
+        }}
       >
-        <div className="pn-header__left thread-summary">
-          <Avatar
-            size="medium"
-            title={title}
-            id={channel?.id}
-            variant={customer?.isActive === 0 ? 'locked' : 'user'}
-            emojiId={channel?.emojiId}
-          />
-          <div>
-            <div
-              style={{
-                ...theme.fontConfig.semiBold,
-                ...globalStyles.mB2,
-                fontFamily: 'Segoe-UI',
-                fontWeight: 400,
-              }}
-              className="pn-header__left__text thread-summary-text comms-font-size-regular"
-            >
-              {title}
-              <img
-                src={
-                  customer?.isActive === 0
-                    ? SHARED_SVGS?.LockIconNew
-                    : SHARED_SVGS?.UnLockIconNew
-                }
-                alt="summaryIsActive"
+        <div>
+          <div className="pn-header__left thread-summary">
+            <Avatar
+              size="large"
+              title={title}
+              id={channel?.id}
+              variant={customer?.isActive === 0 ? 'locked' : 'user'}
+              emojiId={channel?.emojiId}
+            />
+            <div>
+              <div
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  ...globalStyles.mB2,
+                  fontFamily: 'Segoe-UI',
+                  fontWeight: 400,
+                }}
+                className="pn-header__left__text thread-summary-text comms-font-size-regular"
+              >
+                {title}
+                <img
+                  src={
+                    customer?.isActive === 0
+                      ? SHARED_SVGS?.LockIconNew
+                      : SHARED_SVGS?.UnLockIconNew
+                  }
+                  alt="summaryIsActive"
+                />
+              </div>
+
+              <CustomerSegmentDrawer
+                isOpen={segmentDrawerType !== null}
+                tab={tab}
+                onClose={() => setSegmentDrawerType(null)}
+                type={segmentDrawerType}
+                selectedCustomers={customerIdObj}
+                refreshCustomerScreen={refreshCustomerScreen}
               />
             </div>
-
-            <CustomerSegmentDrawer
-              isOpen={segmentDrawerType !== null}
-              tab={tab}
-              onClose={() => setSegmentDrawerType(null)}
-              type={segmentDrawerType}
-              selectedCustomers={customerIdObj}
-              refreshCustomerScreen={refreshCustomerScreen}
-            />
           </div>
         </div>
-      </div>
 
-      <div className="thread-summary-customer-details-container">
-        <div style={{ borderBottom: '1px solid #F0F0F0' }}>
-          <div className="thread-summary-name-mobile">
-            {renderDetailItem(
-              customerDetails?.name,
-              SHARED_SVGS.UserIcon,
-              0,
-              5,
-              8
-            )}
-            {renderDetailItem(
-              channel?.customerIsLoading
-                ? '-----'
-                : customerDetails?.mobile
-                ? formatPhoneNumber(customerDetails?.mobile)
-                : 'N/A',
-              SHARED_SVGS.PhoneIcon,
-              0,
-              4,
-              8
-            )}
-          </div>
+        <div className="thread-summary-customer-details-container">
+          <div style={{ borderBottom: '1px solid #F0F0F0' }}>
+            <div className="thread-summary-name-mobile">
+              {renderDetailItem(
+                customerDetails?.name,
+                SHARED_SVGS.UserIcon,
+                0,
+                5,
+                8,
+                16,
+                16
+              )}
+              {renderDetailItem(
+                channel?.customerIsLoading
+                  ? '-----'
+                  : customerDetails?.mobile
+                  ? formatPhoneNumber(customerDetails?.mobile)
+                  : 'N/A',
+                SHARED_SVGS.PhoneIcon,
+                0,
+                4,
+                8,
+                16,
+                16
+              )}
+            </div>
 
-          {renderDetailItem(
-            customerDetails?.email,
-            SHARED_SVGS.Email,
-            3,
-            8.6,
-            0
-          )}
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenter,
-              paddingTop: 8,
-              paddingBottom: 8,
-            }}
-          >
-            <img
-              src={SHARED_SVGS.Location}
-              alt={''}
-              style={{ height: 16, width: 16, ...globalStyles.mR3 }}
-            />
+            {renderDetailItem(
+              customerDetails?.email,
+              SHARED_SVGS.Email,
+              3,
+              8.6,
+              0,
+              11,
+              13
+            )}
             <div
               style={{
-                ...theme.fontConfig.regular,
-                ...globalStyles.font12,
-                color: '#676769',
-                fontWeight: 400,
-                fontSize: 14,
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                paddingTop: 8,
+                paddingBottom: 8,
+                gap: 4,
               }}
             >
-              {!isEmpty(customer) && !isEmpty(customer?.cityName)
-                ? `${customer?.cityName ?? 'NA'}`
-                : 'N/A'}
+              <img
+                src={SHARED_SVGS.Location}
+                alt={''}
+                style={{ height: 13, width: 15, ...globalStyles.mB0 }}
+              />
+              <div
+                style={{
+                  ...theme.fontConfig.regular,
+                  ...globalStyles.font12,
+                  color: '#8C8C8C',
+                  fontWeight: 400,
+                  fontSize: 12,
+                }}
+              >
+                {!isEmpty(customer) && !isEmpty(customer?.cityName)
+                  ? `${customer?.cityName ?? 'NA'}`
+                  : 'N/A'}
+              </div>
             </div>
           </div>
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-start',
-            gap: '4px',
-            fontFamily: 'Segoe-UI',
-            alignSelf: 'stretch',
-            margin: 4,
-          }}
-        >
-          <span
-            className="summary-route-header"
-            style={{ fontFamily: 'Segoe-UI' }}
-          >
-            segments
-          </span>
           <div
             style={{
               display: 'flex',
-              flexWrap: 'wrap',
-              maxHeight: 'calc(2 * 1.5em)',
-              overflow: 'hidden',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              gap: '4px',
+              fontFamily: 'Segoe-UI',
+              alignSelf: 'stretch',
+              marginTop: 8,
+              marginBottom: 8,
+              marginLeft: 4,
+              marginRight: 4,
             }}
           >
-            <Chips tags={updatedChipSegment} />
-            <button
-              onClick={() => {
-                setSegmentDrawerType('assign');
-                setTab(1);
-              }}
-              className="summary-route-button"
+            <span
+              className="summary-route-header"
+              style={{ fontFamily: 'Segoe-UI' }}
             >
-              <img
-                src={SHARED_SVGS?.AddCircleIcon}
-                alt="AddCircle"
-                width={12}
-                height={12}
-              />
-              <p
-                className="summary-route-add"
-                style={{ fontFamily: 'Segoe-UI' }}
+              segments
+            </span>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                maxHeight: 'calc(2 * 1.5em)',
+                overflow: 'hidden',
+              }}
+            >
+              <Chips tags={updatedChipSegment} />
+              <button
+                onClick={() => {
+                  setSegmentDrawerType('assign');
+                  setTab(1);
+                }}
+                className="summary-route-button"
               >
-                Add
-              </p>
-            </button>
+                <img
+                  src={SHARED_SVGS?.PlusIconBlack}
+                  alt="AddCircle"
+                  width={12}
+                  height={12}
+                />
+                <p
+                  className="summary-route-add"
+                  style={{ fontFamily: 'Segoe-UI' }}
+                >
+                  Add
+                </p>
+              </button>
+            </div>
           </div>
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-start',
-            gap: '4px',
-            fontFamily: 'Segoe-UI',
-            alignSelf: 'stretch',
-            margin: 4,
-          }}
-        >
-          <span
-            className="summary-route-header"
-            style={{ fontFamily: 'Segoe-UI' }}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              gap: '4px',
+              fontFamily: 'Segoe-UI',
+              alignSelf: 'stretch',
+              margin: 4,
+            }}
           >
-            routes
-          </span>
-          <div>
-            <Chips tags={updatedChipRoute} />
-            <button
-              onClick={() => {
-                setSegmentDrawerType('assign');
-                setTab(0);
-              }}
-              className="summary-route-button"
+            <span
+              className="summary-route-header"
+              style={{ fontFamily: 'Segoe-UI' }}
             >
-              <img
-                src={SHARED_SVGS?.AddCircleIcon}
-                alt="AddCircle"
-                width={12}
-                height={12}
-              />
-              <p
-                className="summary-route-add"
-                style={{ fontFamily: 'Segoe-UI' }}
+              routes
+            </span>
+            <div>
+              <Chips tags={updatedChipRoute} />
+              <button
+                onClick={() => {
+                  setSegmentDrawerType('assign');
+                  setTab(0);
+                }}
+                className="summary-route-button"
               >
-                Add
-              </p>
-            </button>
+                <img
+                  src={SHARED_SVGS?.PlusIconBlack}
+                  alt="AddCircle"
+                  width={12}
+                  height={12}
+                />
+                <p
+                  className="summary-route-add"
+                  style={{ fontFamily: 'Segoe-UI' }}
+                >
+                  Add
+                </p>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -532,10 +563,11 @@ export const ThreadSummary: React.FC = () => {
         <div
           style={{
             ...theme.fontConfig.semiBold,
-            ...globalStyles.font12,
-            color: '#808285',
+            ...globalStyles.font14,
+            color: '#000',
             ...globalStyles.mL14,
-            ...globalStyles.font12,
+
+            fontWeight: 600,
           }}
           className="comms-font-size-regular"
         >
@@ -597,9 +629,11 @@ export const ThreadSummary: React.FC = () => {
             className="comms-font-size-regular"
             style={{
               ...theme.fontConfig.semiBold,
-              color: '#808285',
-              ...globalStyles.font12,
+              ...globalStyles.font14,
+              color: '#000',
               ...globalStyles.mL14,
+
+              fontWeight: 600,
             }}
           >
             Recent Orders
@@ -625,9 +659,11 @@ export const ThreadSummary: React.FC = () => {
             className="comms-font-size-regular"
             style={{
               ...theme.fontConfig.semiBold,
-              color: '#808285',
-              ...globalStyles.font12,
+              ...globalStyles.font14,
+              color: '#000',
               ...globalStyles.mL14,
+
+              fontWeight: 600,
             }}
           >
             Recent Payments
