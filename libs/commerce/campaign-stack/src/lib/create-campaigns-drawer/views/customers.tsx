@@ -193,7 +193,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           />,
         ]}
       />
-      <AppliedSmartFilterView />
       {campaignCustomersResponse?.isLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={3} />

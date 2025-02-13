@@ -83,6 +83,7 @@ export const CampaignDetail = () => {
   const { customersData } = useCustomersList({
     setWarningModal,
     campaginDetails: campaginDetails?.data,
+    openCampaignDrawer
   });
   const { productsdata } = useProductsList({
     setWarningModal,
