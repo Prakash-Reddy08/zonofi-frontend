@@ -1,13 +1,17 @@
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton, ZoInputText, ZoSwitch } from '@zonofi/zo-components';
 import React from 'react';
-import { UpiIds } from '../../hooks/interface';
+import { AddUpiIdsErrors, UpiIds } from '../../hooks/interface';
 
 interface AddUpiIdDrawerBodyProps {
   companyName: string;
   addUpiIdsData: UpiIds;
+  addUpiIdsErrors: AddUpiIdsErrors;
   onQRCodeImageUpload: () => void;
-  handleUpiIdsChange: (field: keyof UpiIds, val: any) => void;
+  handleUpiIdsChange: (
+    field: keyof UpiIds,
+    val: File | string | boolean
+  ) => void;
 }
 
 export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({

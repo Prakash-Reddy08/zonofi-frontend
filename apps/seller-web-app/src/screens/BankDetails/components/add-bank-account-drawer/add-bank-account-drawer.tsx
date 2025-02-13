@@ -1,11 +1,10 @@
-import { Drawer } from '@mui/material';
 import React from 'react';
 import { AddBankAccountDrawerBody } from './add-bank-account-drawer-body';
 import './add-bank-account-drawer.scss';
 import { AddBankAccountDrawerHeader } from './add-bank-account-drawer-header';
 import { AddBankAccountDrawerFooter } from './add-bank-account-drawer-footer';
 import { DrawerWrapper } from '@zonofi/commerce-common';
-import { BankDetails } from '../../hooks/interface';
+import { AddBankDetailsErrors, BankDetails } from '../../hooks/interface';
 
 interface AddBankAccountDrawerProps {
   open: boolean;
@@ -14,6 +13,7 @@ interface AddBankAccountDrawerProps {
   closeDrawer: () => void;
   companyName: string;
   addBankDetailsData: BankDetails;
+  addBankDetailsErrors: AddBankDetailsErrors;
   handleBankDetailsChange: (
     field: keyof BankDetails,
     value: string | boolean
@@ -27,6 +27,7 @@ export const AddBankAccountDrawer: React.FC<AddBankAccountDrawerProps> = ({
   closeDrawer,
   companyName,
   addBankDetailsData,
+  addBankDetailsErrors,
   handleBankDetailsChange,
 }) => {
   return (
@@ -35,6 +36,7 @@ export const AddBankAccountDrawer: React.FC<AddBankAccountDrawerProps> = ({
       <AddBankAccountDrawerBody
         companyName={companyName}
         addBankDetailsData={addBankDetailsData}
+        addBankDetailsErrors={addBankDetailsErrors}
         handleBankDetailsChange={handleBankDetailsChange}
       />
       <AddBankAccountDrawerFooter onClick={onSubmit} isDisabled={isDisabled} />

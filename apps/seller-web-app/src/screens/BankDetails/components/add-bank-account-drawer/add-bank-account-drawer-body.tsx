@@ -1,12 +1,12 @@
-import { SHARED_SVGS } from '@zonofi/shared';
-import { ZoInputText, ZoSelect, ZoSwitch } from '@zonofi/zo-components';
+import { ZoInputText, ZoSwitch } from '@zonofi/zo-components';
 import React from 'react';
 import { AddBankAccountDrawerBodyDropdown } from './add-bank-account-drawer-body-dropdown';
-import { BankDetails } from '../../hooks/interface';
+import { AddBankDetailsErrors, BankDetails } from '../../hooks/interface';
 
 interface AddBankAccountDrawerBodyProps {
   companyName: string;
   addBankDetailsData: BankDetails;
+  addBankDetailsErrors: AddBankDetailsErrors;
   handleBankDetailsChange: (
     field: keyof BankDetails,
     value: string | boolean
@@ -15,8 +15,12 @@ interface AddBankAccountDrawerBodyProps {
 
 export const AddBankAccountDrawerBody: React.FC<
   AddBankAccountDrawerBodyProps
-> = ({ companyName, addBankDetailsData, handleBankDetailsChange }) => {
-  const bankNames = ['HDFC Bank', 'ICICI Bank', 'Indian Bank', 'Axis Bank'];
+> = ({
+  companyName,
+  addBankDetailsData,
+  addBankDetailsErrors,
+  handleBankDetailsChange,
+}) => {
   return (
     <div className="add-bank-account-drawer-body">
       <div className="add-bank-account-drawer-body-content">
@@ -38,6 +42,11 @@ export const AddBankAccountDrawerBody: React.FC<
               handleBankDetailsChange('accountHolderName', val);
             }}
             placeholder="Enter Account Holder Name"
+            inputFieldProps={{
+              style: {
+                textTransform: 'uppercase',
+              },
+            }}
           />
         </div>
         <div className="add-bank-account-drawer-body-content-input">
@@ -46,10 +55,21 @@ export const AddBankAccountDrawerBody: React.FC<
           </span>
           <ZoInputText
             name=""
+            error={!addBankDetailsErrors.accountNumber.success}
             onBlur={(val: string) => {
               handleBankDetailsChange('accountNumber', val);
             }}
             placeholder="Enter Account Number"
+            helperText={
+              !addBankDetailsErrors.accountNumber.success &&
+              'Invalid Account Number'
+            }
+            showIcon={!addBankDetailsErrors.accountNumber.success}
+            helperTextProps={{
+              style: {
+                color: 'red',
+              },
+            }}
           />
         </div>
         <div className="add-bank-account-drawer-body-content-input">
@@ -58,10 +78,25 @@ export const AddBankAccountDrawerBody: React.FC<
           </span>
           <ZoInputText
             name=""
+            error={!addBankDetailsErrors.ifscCode.success}
             onBlur={(val: string) => {
               handleBankDetailsChange('ifscCode', val);
             }}
             placeholder="Enter IFSC Code"
+            inputFieldProps={{
+              style: {
+                textTransform: 'uppercase',
+              },
+            }}
+            helperText={
+              !addBankDetailsErrors.ifscCode.success && 'Invalid IFSC Code'
+            }
+            showIcon={!addBankDetailsErrors.ifscCode.success}
+            helperTextProps={{
+              style: {
+                color: 'red',
+              },
+            }}
           />
         </div>
         <AddBankAccountDrawerBodyDropdown

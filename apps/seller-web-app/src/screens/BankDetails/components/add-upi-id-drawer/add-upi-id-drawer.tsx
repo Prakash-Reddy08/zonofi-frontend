@@ -4,7 +4,7 @@ import { AddUpiIdDrawerHeader } from './add-upi-id-drawer-header';
 import { AddUpiIdDrawerBody } from './add-upi-id-drawer-body';
 import { AddUpiIdDrawerFooter } from './add-upi-id-drawer-footer';
 import { DrawerWrapper } from '@zonofi/commerce-common';
-import { UpiIds } from '../../hooks/interface';
+import { AddUpiIdsErrors, UpiIds } from '../../hooks/interface';
 
 interface AddUpiIdDrawerProps {
   open: boolean;
@@ -14,6 +14,7 @@ interface AddUpiIdDrawerProps {
   companyName: string;
   addUpiIdsData: UpiIds;
   onQRCodeImageUpload: () => void;
+  addUpiIdsErrors: AddUpiIdsErrors;
   handleUpiIdsChange: (field: keyof UpiIds, any) => void;
 }
 
@@ -24,6 +25,7 @@ export const AddUpiIdDrawer: React.FC<AddUpiIdDrawerProps> = ({
   closeDrawer,
   companyName,
   addUpiIdsData,
+  addUpiIdsErrors,
   onQRCodeImageUpload,
   handleUpiIdsChange,
 }) => {
@@ -34,6 +36,7 @@ export const AddUpiIdDrawer: React.FC<AddUpiIdDrawerProps> = ({
         <AddUpiIdDrawerBody
           companyName={companyName}
           addUpiIdsData={addUpiIdsData}
+          addUpiIdsErrors={addUpiIdsErrors}
           onQRCodeImageUpload={onQRCodeImageUpload}
           handleUpiIdsChange={handleUpiIdsChange}
         />

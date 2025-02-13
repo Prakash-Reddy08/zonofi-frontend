@@ -6,7 +6,8 @@ import { BankDetailsUpiIds } from './components/bank-details/bank-details-upi-id
 import { useBankDetailsScreen } from './hooks/use-bank-details-screen';
 import { AddBankAccountDrawer } from './components/add-bank-account-drawer/add-bank-account-drawer';
 import { AddUpiIdDrawer } from './components/add-upi-id-drawer/add-upi-id-drawer';
-import { ToastMessage } from './components/shared/toast-message';
+import { ZoToast } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 export const BankDetailsScreen: React.FC = () => {
   const {
@@ -21,14 +22,15 @@ export const BankDetailsScreen: React.FC = () => {
     isAddBankAccountAllowed,
     onAddBankAccountDetails,
     addBankDetailsData,
+    addBankDetailsErrors,
     onCloseAddUpiId,
     onAddUpiIdDetails,
     handleUpiIdsChange,
     addUpiIdDrawerOpen,
     isAddUpiIdAllowed,
     addUpiIdsData,
+    addUpiIdsErrors,
     onQRCodeImageUpload,
-    bankAccountsData,
     bankAccountsTableColumns,
     upiIdsTableColumns,
   } = useBankDetailsScreen();
@@ -40,10 +42,7 @@ export const BankDetailsScreen: React.FC = () => {
         onButtonClick={onButtonClick}
       />
       <div className="bank-details-screen-tables">
-        <BankDetailsBankAccounts
-          columns={bankAccountsTableColumns}
-          data={bankAccountsData}
-        />
+        <BankDetailsBankAccounts columns={bankAccountsTableColumns} data={[]} />
         <BankDetailsUpiIds columns={upiIdsTableColumns} />
       </div>
       <AddBankAccountDrawer
@@ -53,6 +52,7 @@ export const BankDetailsScreen: React.FC = () => {
         onSubmit={onAddBankAccountDetails}
         isDisabled={!isAddBankAccountAllowed}
         addBankDetailsData={addBankDetailsData}
+        addBankDetailsErrors={addBankDetailsErrors}
         handleBankDetailsChange={handleBankDetailsChange}
       />
       <AddUpiIdDrawer
@@ -62,10 +62,15 @@ export const BankDetailsScreen: React.FC = () => {
         onSubmit={onAddUpiIdDetails}
         isDisabled={!isAddUpiIdAllowed}
         addUpiIdsData={addUpiIdsData}
+        addUpiIdsErrors={addUpiIdsErrors}
         onQRCodeImageUpload={onQRCodeImageUpload}
         handleUpiIdsChange={handleUpiIdsChange}
       />
-      {showToastMessage && <ToastMessage toastMessage={toastMessage} />}
+      <ZoToast
+        displayToast={showToastMessage}
+        toastMessage={toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };
