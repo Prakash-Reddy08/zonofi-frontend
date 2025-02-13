@@ -16,18 +16,18 @@ import { FeedsModal } from '../bottom-navigation-stack';
 import { SmartFilter } from '../smart-filter';
 import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { useNavigation } from '@react-navigation/native';
-import { ChannelCustomType } from '@zonofi/chats-common';
 import { AddCustomerModal } from '../sales-stack';
 import { Toast } from '../common';
 
 interface ThreadsModalGroupProps {
-  selectedTab: ChannelCustomType;
-  filterScreen: MobileSiftScreen;
+  filterScreen?: MobileSiftScreen;
 }
 
 export const ThreadsModalGroup = forwardRef(
   (
-    { selectedTab, filterScreen }: ThreadsModalGroupProps,
+    {
+      filterScreen = MobileSiftScreen.CUSTOMER_THREADS,
+    }: ThreadsModalGroupProps,
     ref: Ref<ThreadScreenModalRef>
   ) => {
     const navigation = useNavigation();
@@ -50,11 +50,9 @@ export const ThreadsModalGroup = forwardRef(
         })
       );
       const channelType =
-        selectedTab === 'customerthread'
-          ? 'C'
-          : selectedTab === 'issuethread'
+        filterScreen === MobileSiftScreen.ISSUE_THREADS
           ? ChannelTypeEnum.ISSUETHREAD
-          : ChannelTypeEnum.GROUPTHREAD;
+          : 'C';
 
       fetchThreadFilters({
         workspaceId,
@@ -65,7 +63,7 @@ export const ThreadsModalGroup = forwardRef(
           sellerWorkspaceId: workspaceId,
         },
       });
-    }, [selectedTab]);
+    }, [filterScreen]);
 
     useEffect(() => {
       fetchCFAsLoaction({
