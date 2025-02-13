@@ -41,7 +41,7 @@ export const ZoToast: React.FC<ToastMessageProps> = ({
   endAdornment,
   backgroundColor,
   type,
-  toastTime = 3,
+  toastTime = 2,
 }) => {
   const [showToast, setShowToast] = useState<boolean>(false);
 
@@ -51,7 +51,7 @@ export const ZoToast: React.FC<ToastMessageProps> = ({
     }
     const timer = setTimeout(() => {
       setShowToast(false);
-    }, (toastTime + 1) * 1000);
+    }, (toastTime + 0.2) * 1000);
 
     return () => clearTimeout(timer);
   }, [displayToast]);
