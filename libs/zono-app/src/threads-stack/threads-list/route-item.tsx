@@ -1,10 +1,11 @@
 import { ChannelByFolder } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
+import { Text } from '../../common';
 
 interface RouteItemProps {
   data: ChannelByFolder;
