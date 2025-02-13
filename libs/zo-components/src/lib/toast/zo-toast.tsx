@@ -29,18 +29,9 @@ interface ToastMessageProps {
    */
   type?: 'success' | 'failure';
   /**
-   * The toast appears has slide-in animation when triggered.
-   * Give the amount of time to slide-in
-   */
-  slideInDuration?: string;
-  /**
-   * Give the amount of time to slide-out
-   */
-  slideOutDuration?: string;
-  /**
    * Give the no. of seconds to display the toast
    */
-  toastTime: string;
+  toastTime?: number;
 }
 
 export const ZoToast: React.FC<ToastMessageProps> = ({
@@ -50,9 +41,7 @@ export const ZoToast: React.FC<ToastMessageProps> = ({
   endAdornment,
   backgroundColor,
   type,
-  slideInDuration,
-  slideOutDuration,
-  toastTime,
+  toastTime = 3,
 }) => {
   const [showToast, setShowToast] = useState<boolean>(false);
 
@@ -62,7 +51,7 @@ export const ZoToast: React.FC<ToastMessageProps> = ({
     }
     const timer = setTimeout(() => {
       setShowToast(false);
-    }, (parseFloat(toastTime) + 1) * 1000);
+    }, (toastTime + 1) * 1000);
 
     return () => clearTimeout(timer);
   }, [displayToast]);
@@ -74,9 +63,7 @@ export const ZoToast: React.FC<ToastMessageProps> = ({
         style={
           {
             backgroundColor: backgroundColor,
-            '--slide-in-duration': slideInDuration,
-            '--slide-out-duration': slideOutDuration,
-            '--fade-out-delay': toastTime,
+            '--fade-out-delay': toastTime + 's',
           } as React.CSSProperties
         }
       >

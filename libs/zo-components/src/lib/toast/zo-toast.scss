@@ -13,9 +13,8 @@
   z-index: 999;
   left: 50%;
   transform: translateX(-50%);
-  animation: toast-slide-in var(--slide-in-duration, 0.5s) ease-out forwards,
-    toast-slide-out var(--slide-out-duration, 0.5s) ease-in
-      var(--fade-out-delay, 2.5s) forwards;
+  animation: toast-slide-in 0.5s ease-out forwards,
+    toast-slide-out 0.5s ease-in var(--fade-out-delay, 2.5s) forwards;
 
   &-message {
     font-size: 14px;
