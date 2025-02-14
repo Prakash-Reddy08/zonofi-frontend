@@ -103,7 +103,7 @@ export const getThreadOrderItem = (
           dispatch(
             updateChatActionDrawer({
               open: true,
-              type: ChatActionType.VIEW_ORDER,
+              type: ChatActionType.CREATE_ORDER,
               animations: false,
               entityId:
                 order?.poFile.importSource === OrderImportSourceEnum.MANUAL
