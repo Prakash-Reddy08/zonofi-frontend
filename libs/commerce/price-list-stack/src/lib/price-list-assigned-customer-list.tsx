@@ -2,7 +2,7 @@ import { Drawer, IconButton } from '@mui/material';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import { isNull } from 'lodash';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 
 interface PriceListAssignedCustomerListProps {
   open: boolean;
@@ -18,6 +18,32 @@ export const PriceListAssignedCustomerList: React.FC<
   PriceListAssignedCustomerListProps
 > = ({ open, onClose, headingText, customerList }) => {
   const { theme } = useContext(ThemeContext);
+  const [searchKey, setSearchKey] = useState('');
+  const [filteredList, setFilteredList] = useState<
+    {
+      customerId: string;
+      customerName: string;
+    }[]
+  >([]);
+
+  useEffect(() => {
+    setFilteredList([...customerList]);
+  }, [customerList]);
+
+  useEffect(() => {
+    if (searchKey?.length !== 0) {
+      setFilteredList(() => {
+        return customerList?.filter((i) => {
+          return i?.customerName
+            ?.toLowerCase()
+            ?.includes(searchKey?.toLowerCase());
+        });
+      });
+    } else {
+      setFilteredList([...customerList]);
+    }
+  }, [searchKey]);
+
   return (
     <Drawer
       open={open}
@@ -32,19 +58,35 @@ export const PriceListAssignedCustomerList: React.FC<
           display: 'flex',
           flexDirection: 'row',
           justifyContent: 'space-between',
-          padding: 20,
+          padding: '16px 20px',
           backgroundColor: theme.drawer.header,
           alignItems: 'center',
         }}
       >
-        <span
+        <div
           style={{
-            fontSize: 20,
+            display: 'flex',
+            gap: 10,
+            alignItems: 'baseline',
           }}
-          className="font-primary-semibold"
         >
-          {headingText}
-        </span>
+          <span
+            style={{
+              fontSize: 20,
+            }}
+            className="primary-font-semibold"
+          >
+            {headingText}
+          </span>
+          <span
+            style={{
+              fontSize: 13,
+            }}
+            className="primary-font-semibold"
+          >
+            (Total: {customerList?.length})
+          </span>
+        </div>
         <div style={{ display: 'flex', gap: 14 }}>
           <IconButton aria-label="close">
             <img
@@ -57,20 +99,41 @@ export const PriceListAssignedCustomerList: React.FC<
         </div>
       </div>
       <div
+        style={{
+          display: 'flex',
+          margin: 15,
+        }}
+      >
+        <input
+          style={{
+            flex: '1',
+            border: '1px solid #c0bdbd',
+            borderRadius: 3,
+            fontSize: 14,
+            padding: 8,
+          }}
+          value={searchKey}
+          onChange={(e) => {
+            setSearchKey(e?.target?.value);
+          }}
+          placeholder="Search Customer by Name"
+        />
+      </div>
+      <div
         className=""
         style={{
           display: 'flex',
           flexDirection: 'column',
           gap: 10,
-          padding: 22,
+          padding: '8px 22px',
           flex: 1,
           overflow: 'auto',
         }}
       >
-        {customerList?.filter((i) => !isNull(i?.customerName))?.length === 0 ? (
+        {filteredList?.filter((i) => !isNull(i?.customerName))?.length === 0 ? (
           <span className="primary-font-regular">No Customers Found</span>
         ) : (
-          customerList?.map((i) => {
+          filteredList?.map((i) => {
             if (!i?.customerName) {
               return null;
             }
@@ -94,11 +157,11 @@ export const PriceListAssignedCustomerList: React.FC<
                     gap: 5,
                   }}
                 >
-                  <span className="font-primary-semibold">
+                  <span className="primary-font-regular">
                     {i?.customerName}
                   </span>
                   <span
-                    className="font-primary"
+                    className="primary-font"
                     style={{ color: '#8c8c8c', fontSize: 12 }}
                   >
                     {i?.customerId}

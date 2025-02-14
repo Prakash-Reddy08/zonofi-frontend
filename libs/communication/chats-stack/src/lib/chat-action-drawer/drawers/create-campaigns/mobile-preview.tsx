@@ -95,7 +95,7 @@ export const processProductText = (
             `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
           return message;
         })
-        .replace(/\*/g, '');
+        .replace(/\*/g, '')?.replace(/\n/g, '<br>');
 
       return (
         <div

@@ -42,6 +42,7 @@ import {
 import { ApplyTagPopover } from './apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
 import { MessageTag } from './message-tag';
+import Popup from 'reactjs-popup';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -266,6 +267,29 @@ const MessageTemplateView = forwardRef(
 
     console.log(waGroupMessages, 'waGroupMessagesData');
 
+
+    
+
+    const formatTagText = (text: string) => {
+      return text
+        .split('_')
+        .map(
+          (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+        )
+        .join(' ');
+    };
+
+    //@ts-ignore
+    const tagData = tagDataMap[messageTag?.tag];
+    const displayText = isOrderTag
+      ? formatTagText(messageTag?.tag || '')
+      : isPaymentTag
+      ? formatTagText(messageTag?.tag || '')
+      : isSupportTag
+      ? formatTagText(messageTag?.tag || '')
+      : tagData?.displayText || 'Unknown';
+    const backgroundColor = '#8C8C8C';
+
     return (
       <div
         ref={ref}
@@ -332,28 +356,49 @@ const MessageTemplateView = forwardRef(
                   />
                 )}
                 {messageTag?.tag !== 'personal' && (
-                  //  <ApplyTagPopover
-                  //  envelope={envelope}
-                  //  selectedTag={selectedTag}
-                  //  setSelectedTag={setSelectedTag}
-                  //  trigger={
-                  <MessageTagNew tagKey={messageTag?.tag} />
-                  // }
-                  //  />
+                  // <Popup trigger={<div>Hello</div>} position={['bottom right']} on={['click']} closeOnDocumentClick>
+                  //   <div>Bye </div>
+                  // </Popup>
+                  <ApplyTagPopover
+                    envelope={envelope}
+                    selectedTag={selectedTag}
+                    setSelectedTag={setSelectedTag}
+                    trigger={
+                      <div
+                        style={{
+                          backgroundColor: backgroundColor,
+                          color: 'white',
+                          padding: '2px 4px',
+                          gap: 2,
+                          borderRadius: 4,
+                          display: 'flex',
+                          alignItems: 'center',
+                          marginLeft: 4,
+                        }}
+                        className="comms-font-size-mini thread-tag"
+                      >
+                        <img
+                          src={SHARED_SVGS.TagWhiteIcon}
+                          style={{ width: 10, height: 10 }}
+                        />
+                        <span>{displayText}</span>
+                      </div>
+                    }
+                  />
                 )}
                 {messageTag?.sub_tag &&
                   messageTag?.sub_tag !== 'unknown' &&
                   messageTag?.sub_tag !== 'null' && (
                     <MessageTagNew tagKey={messageTag?.sub_tag} />
                   )}
-                {(messageTag?.tag !== 'personal' ||
+                {/* {(messageTag?.tag !== 'personal' ||
                   messageTag?.sub_tag !== 'null') && (
                   <ApplyTagPopover
                     envelope={envelope}
                     selectedTag={selectedTag}
                     setSelectedTag={setSelectedTag}
                   />
-                )}
+                )} */}
               </>
             )}
           </div>
@@ -476,8 +521,7 @@ const MessageTemplateView = forwardRef(
           )}
           {msgTime}
           {envelope?.message?.waConfig?.whatsappPhoneNo &&
-            envelope?.message?.type === 'text' &&
-            envelope?.uuid !== 'group-message' && (
+            envelope?.message?.type === 'text' && (
               <>
                 {' '}
                 <div
