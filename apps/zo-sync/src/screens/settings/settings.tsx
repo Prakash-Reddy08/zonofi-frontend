@@ -425,9 +425,11 @@ export const Settings: React.FC = () => {
                         />
                       </div>
                     )}
-                   {!vouchersAlterId && (
+                    {!vouchersAlterId && (
                       <div className="form-group">
-                        <label htmlFor="voucherStartDate">Voucher Start Date:</label>
+                        <label htmlFor="voucherStartDate">
+                          Voucher Start Date:
+                        </label>
                         <input
                           type="text"
                           id="voucherStartDate"
@@ -457,6 +459,7 @@ export const Settings: React.FC = () => {
                         onClick={handleSelectFolder}
                         className="select-folder-btn"
                         disabled={isSyncing}
+                        type='button'
                       >
                         <span>Select Folder</span>
                       </button>
@@ -535,29 +538,34 @@ export const Settings: React.FC = () => {
                       />
                     </div>
 
-                    <div className="custom-checkbox">
-                      <label htmlFor="batchSize">Sync Master Data:</label>
-                      <input
-                        type="checkbox"
-                        checked={config.isSyncMaster}
-                        onChange={(e) =>
-                          onChangeVal('isSyncMaster', e.target.checked)
-                        }
-                      />
+                    <div className="custom-checkbox-group">
+                      <label>Sync Data:</label>
+                      <div className="checkbox-container">
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={config.isSyncMaster}
+                            onChange={(e) =>
+                              onChangeVal('isSyncMaster', e.target.checked)
+                            }
+                          />
+                          Master Data
+                        </label>
+
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={config.isSyncVoucher}
+                            onChange={(e) =>
+                              onChangeVal('isSyncVoucher', e.target.checked)
+                            }
+                          />
+                          Voucher Data
+                        </label>
+                      </div>
                     </div>
 
-                    <div className="custom-checkboxs">
-                      <label htmlFor="batchSize">Sync Voucher Data: </label>
-                      <input
-                        type="checkbox"
-                        checked={config.isSyncVoucher}
-                        onChange={(e) =>
-                          onChangeVal('isSyncVoucher', e.target.checked)
-                        }
-                      />
-                    </div>
-
-                    {/* <div className="form-group">
+                    <div className="form-group">
                         <label htmlFor="salesOrderDate">Sales Order Date:</label>
                         <input
                           type="text"
@@ -568,7 +576,7 @@ export const Settings: React.FC = () => {
                             onChangeVal('salesOrderDate', e.target.value)
                           }
                         />
-                      </div> */}
+                      </div>
                   </>
                 )}
 
