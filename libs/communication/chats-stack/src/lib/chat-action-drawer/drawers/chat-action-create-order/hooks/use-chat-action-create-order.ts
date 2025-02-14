@@ -286,53 +286,111 @@ export const useChatActionCreateOrder = () => {
       const formData = new FormData();
       formData.append('file', uploadedFile);
 
-      parseFileAPI({
-        sellerWorkspaceId: workspaceId,
-        body: formData,
-      })
-        .unwrap()
-        .then((response: any) => {
-          console.log(response);
+      if (!uploadedFile?.type?.toLowerCase()?.includes('csv')) {
+        console.log('parse and create order');
+        parseFileAPI({
+          sellerWorkspaceId: workspaceId,
+          body: formData,
+        })
+          .unwrap()
+          .then((response: any) => {
+            console.log(response);
 
-          const activity = {
-            type: 'create',
-            intent: 'order',
-            conversation: { id: uuidv4() },
-            channelId: currentChannel?.id,
-            inviteId: customerId,
-            workspaceId: workspaceId,
-            sellerInviteId: userInviteId,
-            text: response,
-          };
+            const activity = {
+              type: 'create',
+              intent: 'order',
+              conversation: { id: uuidv4() },
+              channelId: currentChannel?.id,
+              inviteId: customerId,
+              workspaceId: workspaceId,
+              sellerInviteId: userInviteId,
+              text: response,
+            };
 
-          formData.append('activity', JSON.stringify(activity));
-          publishToBotAPI({
-            body: { formData: formData, sellerWorkspaceId: workspaceId },
-          })
-            .unwrap()
-            .then((res: any) => {
-              console.log(res);
-              setFileDetails({
-                size: '',
-                name: '',
-                type: '',
-              });
-              setImageUploadOpen(false);
-              callCartAPI({
-                workspaceId,
-                customerId: customerId || '',
-                sellerWorkspaceId: workspaceId,
-              });
+            formData.append('activity', JSON.stringify(activity));
+            publishToBotAPI({
+              body: { formData: formData, sellerWorkspaceId: workspaceId },
             })
-            .catch((err) => {
-              console.log(err);
+              .unwrap()
+              .then((res: any) => {
+                console.log(res);
+                setFileDetails({
+                  size: '',
+                  name: '',
+                  type: '',
+                });
+                setImageUploadOpen(false);
+                callCartAPI({
+                  workspaceId,
+                  customerId: customerId || '',
+                  sellerWorkspaceId: workspaceId,
+                });
+              })
+              .catch((err) => {
+                console.log(err);
+              });
+          });
+      } else {
+        console.log('no parse and create order');
+        const activity = {
+          type: 'create',
+          intent: 'order',
+          conversation: { id: uuidv4() },
+          channelId: currentChannel?.id,
+          inviteId: customerId,
+          workspaceId: workspaceId,
+          sellerInviteId: userInviteId,
+        };
+
+        formData.append('activity', JSON.stringify(activity));
+        publishToBotAPI({
+          body: { formData: formData, sellerWorkspaceId: workspaceId },
+        })
+          .unwrap()
+          .then((res: any) => {
+            console.log(res);
+            setFileDetails({
+              size: '',
+              name: '',
+              type: '',
             });
-        });
+            setImageUploadOpen(false);
+            callCartAPI({
+              workspaceId,
+              customerId: customerId || '',
+              sellerWorkspaceId: workspaceId,
+            });
+          })
+          .catch((err) => {
+            console.log(err);
+          });
+      }
     }
   };
 
+  const onCancelUpload = () => {
+    setUploadedFile(undefined);
+    setFileDetails({
+      name: '',
+      size: '',
+      type: '',
+    });
+  };
+
   const onImageUploadSearch = () => {
-    getDocumentAsync({ type: 'image/*, application/pdf' }).then((result) => {
+    const allowedExtensions = [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-excel',
+      'text/csv',
+      'image/*',
+      'application/pdf',
+    ];
+
+    const fileTypesAllowed = {
+      type: allowedExtensions?.join(','),
+      multiple: false,
+    };
+    getDocumentAsync(fileTypesAllowed).then((result) => {
       console.log(result);
       if (result) {
         const file = result?.output?.[0]?.file;
@@ -480,8 +538,6 @@ export const useChatActionCreateOrder = () => {
     }
   }, [cartAPIResponse]);
 
-  console.log('referenceTab: ', referenceTab);
-
   return {
     isOpen,
     tabs,
@@ -521,6 +577,7 @@ export const useChatActionCreateOrder = () => {
     footerRef,
     checkoutScreenData,
     onUploadSelectedFile,
+    onCancelUpload,
     isUploadingFile,
     onApplyOrderLevelDiscount,
     onApplyLineLevelDiscount,

@@ -75,6 +75,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     footerFocusedAction,
     setTriggerFooterKeyboardEvents,
     setFooterFocusedAction,
+    onCancelUpload,
   } = useChatActionCreateOrder();
 
   return (
@@ -105,6 +106,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                 onImageUploadClick={onImageUploadClick}
                 onCloseImageUpload={onCloseImageUpload}
                 onUploadSelectedFile={onUploadSelectedFile}
+                onCancelUpload={onCancelUpload}
                 fileDetails={fileDetails}
                 isFileError={isFileError}
                 imageUploadOpen={imageUploadOpen}
