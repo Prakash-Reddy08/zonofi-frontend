@@ -166,6 +166,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
             className="input comms-font-size-regular"
             style={{
               alignItems: !isMultiline ? 'center' : 'flex-start',
+              border: `1px solid #d9d9d9`,
             }}
           >
             <div
@@ -211,7 +212,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
                   style={{
                     display: 'flex',
                     position: 'absolute',
-                    top: '5px',
+                    top: '7px',
                     right: '8px',
                     // position: 'absolute',
                     // right: '55px',

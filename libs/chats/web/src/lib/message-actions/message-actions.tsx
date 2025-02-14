@@ -271,7 +271,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
                 : {}),
               background: colors.white,
               zIndex: 100,
-              top: '4px',
+              top: 0,
               ...(variant === 'receiver'
                 ? {
                     display: 'flex',
