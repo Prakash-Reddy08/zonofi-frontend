@@ -300,15 +300,16 @@ input[type='number'] {
   -moz-appearance: textfield;
 }
 
-.custom-checkbox-container {
+.custom-checkbox-group {
   display: flex;
-  gap: 20px;
   align-items: center;
+  gap: 10px;
 }
 
-.custom-checkbox {
+.checkbox-container {
   display: flex;
-  align-items: center;
+  gap: 10px;
+  margin-left: 65px;
 }
 
 .custom-checkbox input[type="checkbox"] {
