@@ -57,10 +57,11 @@ interface CustomersListProps {
     }>
   >;
   campaginDetails?: CampaignDetails;
+  openCampaignDrawer?: boolean;
 }
 
 export const useCustomersList = (props: CustomersListProps) => {
-  const { setWarningModal, campaginDetails } = props;
+  const { setWarningModal, campaginDetails, openCampaignDrawer } = props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -261,7 +262,7 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   useEffect(() => {
     getCustomerList();
-  }, [pageNo, pageSize, appliedFilters]);
+  }, [pageNo, pageSize, !openCampaignDrawer ? appliedFilters : null]);
 
   useEffect(() => {
     if (customerCode && customerCode?.length > 1) {
