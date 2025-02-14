@@ -100,6 +100,7 @@ export interface TripStockCreateResponse {}
 
 export interface TripStockCreateRequest {
   sellerWorkspaceId: string;
+  tripId: string;
   productList: StockProductItem[];
 }
 

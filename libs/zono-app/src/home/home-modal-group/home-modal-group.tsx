@@ -76,6 +76,13 @@ export const HomeModalGroup = forwardRef(
       [setOpenDateRange, setDateRange]
     );
 
+    const onClockInNOutSuccess = React.useCallback(() => {
+      isClockout && // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
+          screen: ZONOAPPROUTES.PRODUCT_STOCK_SCREEN,
+        });
+    }, [isClockout]);
+
     return (
       <React.Fragment>
         <TeamInviteWelcomeModal
@@ -87,14 +94,7 @@ export const HomeModalGroup = forwardRef(
         <SalesClockInNOutModal
           ref={salesClockinRef}
           isClockOutType={!isClockout}
-          onSuccess={() => {
-            !isClockout && // @ts-ignore
-              navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
-                screen: isClockout
-                  ? ZONOAPPROUTES.PRODUCT_STOCK_SCREEN
-                  : ZONOAPPROUTES.ATTENDANCE_SCREEN,
-              });
-          }}
+          onSuccess={onClockInNOutSuccess}
         />
         <DatePickerModal
           locale="en"

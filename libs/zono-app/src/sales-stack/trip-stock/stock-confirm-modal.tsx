@@ -14,6 +14,7 @@ import { Strings } from '../../constants';
 import {
   dispatch,
   ErrorVariants,
+  getCurrentTrip,
   getWorkspaceId,
   showToast,
   StockProductItem,
@@ -33,7 +34,7 @@ export const StockConfirmModal = React.forwardRef<BottomSheetModal, Props>(
       useTripStockCreateMutation();
     //redux
     const workspaceId = useAppSelector(getWorkspaceId);
-
+    const tripId = useAppSelector(getCurrentTrip)?.tripId;
     // dynamict layout
     const {
       animatedHandleHeight,
@@ -47,6 +48,7 @@ export const StockConfirmModal = React.forwardRef<BottomSheetModal, Props>(
     };
     const onCreateTripStock = () => {
       createTripStock({
+        tripId: tripId || '',
         sellerWorkspaceId: workspaceId,
         productList: stockProductList,
       });

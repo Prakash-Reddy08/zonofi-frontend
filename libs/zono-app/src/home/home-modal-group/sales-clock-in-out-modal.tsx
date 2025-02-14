@@ -35,7 +35,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
     const onSuccessHandler = React.useCallback(() => {
       onSuccess?.();
       onClose();
-    }, []);
+    }, [onSuccess]);
 
     const { onSalesClockIn, onSalesClockOut, isLoading } = useGetSalesClockIn({
       onSuccess: onSuccessHandler,

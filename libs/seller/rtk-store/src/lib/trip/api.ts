@@ -71,9 +71,9 @@ export const tripApi = Api.injectEndpoints({
       TripStockCreateRequest
     >({
       query(arg) {
-        const { sellerWorkspaceId, productList } = arg;
+        const { sellerWorkspaceId, tripId, productList } = arg;
         return {
-          url: `hub/orgs/api/trip-stock/${sellerWorkspaceId}`,
+          url: `hub/orgs/api/trip-stock/${tripId}`,
           method: 'POST',
           params: {
             sellerWorkspaceId,
