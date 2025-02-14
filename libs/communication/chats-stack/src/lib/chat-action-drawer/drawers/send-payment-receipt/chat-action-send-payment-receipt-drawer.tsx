@@ -18,9 +18,11 @@ import { usePaymentReceiptDrawer } from './components/usePaymentReceiptDrawer';
 import { PaymentActionList } from './components/PaymentActionList';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
 import { MessageType } from '@zonofi/common';
+import { GetString } from '@zonofi/zo-components';
+import './chat-action-send-payment-receipt-drawer.scss'
 
 interface ChatDrawerForPaymentReceiptProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;
@@ -95,6 +97,19 @@ export const ChatActionSendPaymentReceipt: React.FC<
   //   ? enterPaymentsResponse?.data?.payments
   //   : paymentsResponse?.data?.payments;
 
+  const renderUploadPayment = () => {
+    return (
+      <div
+        className="chat-action-upload-payment-button"
+        style={theme.fontConfig.semiBold}
+        onClick={() => {}}
+      >
+        <img src={SHARED_SVGS.FileUploadBlue} />
+        <GetString text="Upload" fontColor="#33a7e8" fontSize="14px" fontStyle='semibold' />
+      </div>
+    );
+  };
+
   const columnConfig = UseTableConfigSelector('SellerPayments');
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
@@ -117,7 +132,16 @@ export const ChatActionSendPaymentReceipt: React.FC<
           <div style={{ padding: '0px 16px' }}>
             <CustomHeader
               left={['heading']}
-              right={['filter', 'columns', 'calendar', 'other', 'pagination']}
+              right={[
+                'filter',
+                'break',
+                'action',
+                'break',
+                'columns',
+                'calendar',
+                'other',
+                'pagination',
+              ]}
               filter={{
                 listInputItemOptions: [ListInputItemOptions.paymentStatus],
                 stringInputItemOptions: [],
@@ -138,6 +162,8 @@ export const ChatActionSendPaymentReceipt: React.FC<
                 pageSize: pageSize,
                 setPageSize: onSelectPage,
               }}
+              actionJsxElement={renderUploadPayment()}
+
               // search={{
               //   renderSearchCard: renderSearchCard,
               //   handleKeyEnter: handleKeyEnter,
