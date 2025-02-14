@@ -1405,6 +1405,7 @@ export interface PoOrderDetailsResponse {
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
   tags?: { id: number; name: string }[];
+  totalQuantity?: string;
 }
 
 export interface PoDetailsSummaryData {
