@@ -431,7 +431,6 @@ export interface CustomerSegment {
   channelId: string;
   channelName: string;
   folderType: string;
-  
 }
 export interface AssignedTeamMember {
   id: string;
@@ -443,7 +442,7 @@ export interface AssignedTeamMember {
 }
 
 export interface AssignRouterCustomer {
-  id: string; 
+  id: string;
   invitedWorkspaceId?: string;
   teamMemberId?: string;
   phone?: string;
@@ -913,6 +912,7 @@ export interface CreateCustomerRequest {
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
   location?: number[];
+  languageCode?: string;
 }
 
 export interface CreateCusomerBlukRequest {
