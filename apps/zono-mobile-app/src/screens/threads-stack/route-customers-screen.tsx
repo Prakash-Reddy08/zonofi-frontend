@@ -78,7 +78,7 @@ export const RouteCustomersScreen: React.FC<
         subHeaderText={
           isLoading ? (
             '...'
-          ) : channelDetails?.customers?.length ? (
+          ) : routeCustomers?.length > 0 ? (
             <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
               <SVGS.CustomerGroup />
               <Text
@@ -87,8 +87,8 @@ export const RouteCustomersScreen: React.FC<
                   { color: colors['lightTheme'].textSecondary },
                 ]}
               >
-                {`${channelDetails?.customers?.length} ${
-                  channelDetails?.customers?.length > 1
+                {`${routeCustomers?.length} ${
+                  routeCustomers?.length > 1
                     ? Strings.CUSTOMERS
                     : Strings.CUSTOMER
                 }`}
@@ -99,9 +99,10 @@ export const RouteCustomersScreen: React.FC<
           )
         }
         onGoBack={() => navigation.goBack()}
+        showBorderBottom={true}
       />
       <ThreadsList
-        data={routeCustomers}
+        data={routeCustomers || []}
         type={ThreadsScreenTabs.Customers}
         isLoading={isLoading}
         filtersApplied={true}
