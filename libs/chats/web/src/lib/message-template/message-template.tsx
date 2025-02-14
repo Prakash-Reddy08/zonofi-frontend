@@ -274,7 +274,7 @@ const MessageTemplateView = forwardRef(
       return text
         .split('_')
         .map(
-          (word) => word?.charAt(0).toUpperCase() + word?.slice(1).toLowerCase()
+          (word) => word?.charAt(0)?.toUpperCase() + word?.slice(1)?.toLowerCase()
         )
         .join(' ');
     };
@@ -714,7 +714,7 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
   const formatTagText = (text: string) => {
     return text
       .split('_')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .map((word) => word?.charAt(0)?.toUpperCase() + word?.slice(1)?.toLowerCase())
       .join(' ');
   };
 
