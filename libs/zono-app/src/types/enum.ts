@@ -348,6 +348,11 @@ export enum UploadActionType {
   DISPATCH = 'Dispatch',
 }
 
+export enum CheckoutModalType {
+  NORMAL = 'normal',
+  FORCE = 'force',
+}
+
 export enum ThreadsScreenTabs {
   Routes = 'Routes',
   Customers = 'Customers',

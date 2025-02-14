@@ -43,33 +43,54 @@
       align-self: stretch;
       border-radius: 8px;
       background-color: #fff;
+      cursor: pointer;
+
       .divider {
         width: 100%;
         height: 1px;
         background-color: #d9d9d9;
       }
-      &-name {
+
+      &-header {
         display: flex;
-        padding: 0px 12px;
-        justify-content: flex-start;
+        justify-content: space-between;
         align-items: center;
-        font-size: 12px;
+        padding: 0px 12px;
       }
-      .display-image {
-        width: -webkit-fill-available;
-        border-radius: 8px;
-        margin: 0px 10px 8px 10px;
+
+      &-name {
+        font-size: 13px;
+
+        white-space: nowrap;
+        width: 45%;
         overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      &-date {
+        font-size: 13px;
+        color: #8c8c8c;
+      }
+
+      &-container {
+        padding: 12px;
+      }
+
+      .display-image {
+        border-radius: 8px;
+        overflow: hidden;
+        width: 100%;
+        height: auto;
       }
     }
 
     &-file-box {
       background-color: #fff;
-      border-radius: 6px;
-      padding: 10px;
-      gap: 8px;
+      border-radius: 8px;
+      padding: 18px 18px;
+      gap: 12px;
       display: flex;
-      justify-content: space-between;
+      cursor: pointer;
 
       &-left {
         display: flex;
@@ -84,6 +105,10 @@
           color: #808285;
         }
       }
+    }
+
+    &-file-box:hover {
+      color: #2c9ad9 !important;
     }
   }
 }
