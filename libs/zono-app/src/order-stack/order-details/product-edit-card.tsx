@@ -11,13 +11,14 @@ import {
   Image,
   ImageSourcePropType,
   Keyboard,
-  TextInput,
+  StyleSheet,
+  TextInput as RNTextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
-import { Tag, Text } from '../../common';
+import { Tag, Text, TextInput } from '../../common';
 import { Strings } from '../../constants';
 import { useGetIsUserPermitted } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
@@ -25,6 +26,7 @@ import { OrderEditActionType } from '../../types';
 import { AddToOrder } from './add-to-order';
 import { LineDiscountDetails } from './line-discount-details';
 import { getFormattedAmount } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
 
 const IMAGE_WIDTH = 84;
 const IMAGE_HEIGHT = 96;
@@ -65,8 +67,8 @@ export const ProductEditCard: React.FC<Props> = ({
         }
       : (PNGS.DefaultProductImg as ImageSourcePropType)
   );
-  const priceTextInputRef = React.useRef<TextInput>(null);
-  const addToOrderRef = React.useRef<TextInput>(null);
+  const priceTextInputRef = React.useRef<RNTextInput>(null);
+  const addToOrderRef = React.useRef<RNTextInput>(null);
   const isShowImage =
     useAppSelector(getCatalogConfig) === CatalogueView.ListWithImagesView;
   const isDistributor = useGetLoggedInUserType() === 'distributor';
@@ -307,34 +309,27 @@ export const ProductEditCard: React.FC<Props> = ({
           >
             <View style={[isEditable && globalStyles.gap4]}>
               {isPriceOrDiscountEdit ? (
-                <TextInput
-                  ref={priceTextInputRef}
-                  style={[
-                    globalStyles.flex1,
-                    globalStyles.borderWidth1,
-                    globalStyles.borderRd8,
-                    globalStyles.pR2,
-                    globalStyles.pH8,
-                    globalStyles.ttHovesDemiBold16,
-                    {
-                      paddingVertical: 0,
-                      borderColor: colors['lightTheme'].textSecondary,
-                      color: colors['lightTheme'].textPrimary,
-                      maxWidth: 50,
-                      minWidth: 50,
-                      maxHeight: 35,
-                    },
-                  ]}
-                  value={`₹${isEdit ? price : data.newPrice}`}
-                  onChangeText={(text) => {
-                    if (!isNaN(Number(text.slice(1))))
-                      onChangePrice(text.slice(1));
-                  }}
-                  keyboardType="numeric"
-                  textAlign="left"
-                  onBlur={onUpdatePrice}
-                  onFocus={onFocus}
-                />
+                <View style={[styles.priceContainer]}>
+                  <Icon
+                    name={'rupee'}
+                    type="font-awesome"
+                    size={14}
+                    style={styles.rupeeIcon}
+                    color={colors['lightTheme'].black}
+                  />
+                  <TextInput
+                    ref={priceTextInputRef}
+                    style={styles.priceTextInput}
+                    value={`${isEdit ? price : data.newPrice}`}
+                    onChangeText={(text) => {
+                      onChangePrice(text);
+                    }}
+                    keyboardType="numeric"
+                    textAlign="left"
+                    onBlur={onUpdatePrice}
+                    onFocus={onFocus}
+                  />
+                </View>
               ) : (
                 <Text
                   style={[
@@ -387,3 +382,25 @@ export const ProductEditCard: React.FC<Props> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  priceContainer: {
+    ...globalStyles.flexRowAlCenter,
+    ...globalStyles.borderWidth1,
+    ...globalStyles.borderRd8,
+    ...globalStyles.pH4,
+    borderColor: colors['lightTheme'].textSecondary,
+  },
+  priceTextInput: {
+    ...globalStyles.ttHovesDemiBold16,
+    paddingVertical: 0,
+    color: colors['lightTheme'].textPrimary,
+    maxWidth: 70,
+    minWidth: 70,
+    maxHeight: 35,
+  },
+  rupeeIcon: {
+    marginRight: -2,
+    marginTop: 2,
+  },
+});

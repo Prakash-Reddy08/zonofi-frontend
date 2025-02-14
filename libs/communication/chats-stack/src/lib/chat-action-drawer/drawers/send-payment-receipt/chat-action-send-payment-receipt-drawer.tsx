@@ -3,6 +3,7 @@ import {
   dispatch,
   getChatActionDrawer,
   ListInputItemOptions,
+  updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -67,6 +68,7 @@ export const ChatActionSendPaymentReceipt: React.FC<
     selectedOptions,
     getRowCellDataMap,
     sendPaymentReceipt,
+    getPaymentsData,
   } = usePaymentReceiptDrawer({ publishMessage });
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -78,7 +80,7 @@ export const ChatActionSendPaymentReceipt: React.FC<
       <div className="action-footer">
         <div className="action-bar">
           <span className="selected-text" style={theme.fontConfig.semiBold}>
-            {`${selectedOptions.length} PaymentReceipt Selected`}
+            {`${selectedOptions.length} Payment Receipt Selected`}
           </span>
           <button
             style={theme.fontConfig.semiBold}
@@ -90,6 +92,9 @@ export const ChatActionSendPaymentReceipt: React.FC<
         </div>
       </div>
     );
+  };
+  const handleKeyEnter = () => {
+    getPaymentsData('keyEnter');
   };
   // const { sendOrderRecipt } = useOrderReceiptDrawerHook();
 
@@ -133,6 +138,7 @@ export const ChatActionSendPaymentReceipt: React.FC<
             <CustomHeader
               left={['heading']}
               right={[
+                'search',
                 'filter',
                 'break',
                 'action',

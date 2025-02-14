@@ -26,6 +26,7 @@ import {
   SelectedProduct,
   CheckoutScreenData,
   CurrentPage,
+  FooterFocusedAction,
 } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
@@ -64,7 +65,10 @@ export const useChatActionCreateOrder = () => {
   const [referenceFiles, setReferenceFiles] = useState<string[]>([]);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
-
+  const [triggerFooterKeyboardEvent, setTriggerFooterKeyboardEvents] =
+    useState(false);
+  const [footerFocusedAction, setFooterFocusedAction] =
+    useState<FooterFocusedAction | null>(null);
   const {
     callCartAPI,
     productsInCart,
@@ -76,13 +80,14 @@ export const useChatActionCreateOrder = () => {
     editOrderResponse,
     onApplyDiscount,
     onDeleteUnmapped,
+    onReplaceUnMappedProduct,
+    addToCartAPIResponse,
+    addToCartAPI,
   } = useCart();
   const campaignId = actionDrawer?.entityId || '';
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
   const [checkoutOrderAPI, checkoutOrderAPIResponse] =
     useCheckoutOrdersMutation();
-  const [addToCartAPI, addToCartAPIResponse] =
-    useUpdateActiveOrderItemMutation();
   const [parseFileAPI, parseFileAPIResponse] = useParseFileMutation();
   const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
 
@@ -300,8 +305,6 @@ export const useChatActionCreateOrder = () => {
             text: response,
           };
 
-          const formData = new FormData();
-
           formData.append('activity', JSON.stringify(activity));
           publishToBotAPI({
             body: { formData: formData, sellerWorkspaceId: workspaceId },
@@ -440,8 +443,17 @@ export const useChatActionCreateOrder = () => {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.key === 's') {
+        event.preventDefault();
+        if (orderSummary?.totalSKUCount === 0) return;
+        onCheckout();
+      }
       if (event.key === 'Escape') {
-        imageUploadOpen && setImageUploadOpen(false);
+        if (imageUploadOpen) {
+          setImageUploadOpen(false);
+        } else {
+          onCloseDrawer();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -460,7 +472,11 @@ export const useChatActionCreateOrder = () => {
             imgs = [...imgs, ...i?.presignedUrls];
           }
         });
+        console.log('imgs: ', imgs);
         setReferenceFiles(imgs);
+      }
+      else{
+        setReferenceFiles([]);
       }
     }
   }, [cartAPIResponse]);
@@ -511,5 +527,10 @@ export const useChatActionCreateOrder = () => {
     onApplyLineLevelDiscount,
     applyingDiscount,
     onDeleteUnmapped,
+    onReplaceUnMappedProduct,
+    triggerFooterKeyboardEvent,
+    footerFocusedAction,
+    setTriggerFooterKeyboardEvents,
+    setFooterFocusedAction,
   };
 };

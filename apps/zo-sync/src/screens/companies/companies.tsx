@@ -9,6 +9,7 @@ export const Companies: React.FC = () => {
     isOnline,
     SyncData,
     Syncing,
+    SyncOrder,
     fetchCompaniesData,
     Refreshing,
     companiesList,
@@ -68,6 +69,15 @@ export const Companies: React.FC = () => {
                   {Syncing ? 'Syncing...' : 'Sync Now'}
                 </button>
               </li>
+              {/* <li className="syncnow">
+                <button
+                  onClick={SyncOrder}
+                  disabled={Syncing}
+                >
+
+                  {Syncing ? 'Syncing in progress...' : 'Sync Order'}
+                </button>
+              </li> */}
 
               <span className="Refreshpipeline">|</span>
               <li className="refresh">
@@ -101,7 +111,9 @@ export const Companies: React.FC = () => {
                 <li
                   key={company.id}
                   className={`company-item ${
-                    company.status === 'Connected' ? 'connected' : 'disconnected'
+                    company.status === 'Connected'
+                      ? 'connected'
+                      : 'disconnected'
                   }`}
                 >
                   <div className="item_left_sec">
@@ -112,9 +124,11 @@ export const Companies: React.FC = () => {
                       <h2>{company.name}</h2>
                     </div>
                   </div>
-                  
+
                   {isActive && Syncing && (
-                    <span className="sync-status">{company.name} Syncing...</span>
+                    <span className="sync-status">
+                      {company.name} Syncing...
+                    </span>
                   )}
 
                   <div className="status_sec">

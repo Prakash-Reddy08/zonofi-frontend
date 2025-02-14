@@ -63,6 +63,10 @@ export const UploadedMediaDrawerBody: React.FC<
         {images?.length > 0 ? (
           images?.map((obj, index) => (
             <div className="uploaded-media-drawer-body-image">
+              <div className="primary-font-semibold uploaded-media-drawer-body-image-name">
+                {obj?.fileName}
+              </div>
+              <div className="divider" />
               <img
                 src={obj?.fileUrl}
                 alt="uploaded media"

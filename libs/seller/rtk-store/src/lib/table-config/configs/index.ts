@@ -25,6 +25,7 @@ export * from './bulk-cfa-upload-config';
 export * from './bulk-imports-config';
 export * from './bulk-division-upload-config';
 export * from './bulk-head-division-upload-config';
+export * from './bulk-price-list-upload-config';
 export * from './payment-transaction-config';
 export * from './bulk-product-upload-config';
 export * from './principal-user-config';

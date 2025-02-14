@@ -47,7 +47,7 @@ export const ProductsScreen: React.FC<
     }, 2000);
   }, []);
 
-  const FirstRoute = () => {
+  const FirstRoute = React.useCallback(() => {
     return (
       <ProductsView
         shimmerHeight={ACTUAL_HEIGHT * 0.15}
@@ -55,12 +55,15 @@ export const ProductsScreen: React.FC<
         onRefresh={onRefresh}
       />
     );
-  };
-  const SecondRoute = () => (
-    <SchemesView
-      refreshing={currentTabIndex === 1 && refreshing}
-      onRefresh={onRefresh}
-    />
+  }, [currentTabIndex, onRefresh, refreshing]);
+  const SecondRoute = React.useCallback(
+    () => (
+      <SchemesView
+        refreshing={currentTabIndex === 1 && refreshing}
+        onRefresh={onRefresh}
+      />
+    ),
+    [currentTabIndex, onRefresh, refreshing]
   );
 
   const handlePresentModalPress = React.useCallback(() => {
@@ -151,7 +154,7 @@ export const ProductsScreen: React.FC<
         }}
         showBelowTabHeader={true}
       />
-      {totalSkuCounts > 0 && (
+      {selectedPrincipal?.inviteId && totalSkuCounts > 0 && (
         <>
           <ViewCart
             totalSkuCounts={totalSkuCounts}

@@ -18,6 +18,7 @@ import { isEmpty } from 'lodash';
 import { useLocation } from 'react-router-dom';
 import { CheckboxNavigate, SHARED_SVGS } from '@zonofi/shared';
 import { MessageType } from '@zonofi/common';
+import { PaymentStatusTags } from '@zonofi/seller-design-system';
 
 export const usePaymentReceiptDrawer = ({ publishMessage }) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -81,31 +82,13 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
         : startDate,
       pageNo: pageNo,
       pageSize: pageSize,
+      searchKey: searchText,
       sellerWorkspaceId: workspaceId,
       ...(status ? { status } : []),
       ...(inviteId ? { inviteId } : []),
       includeSettlement: true,
     };
     fetchPayments(requestObject);
-    // if (action === 'fetch') {
-    //   fetchPayments(requestObject);
-    //   fetchPaymentsSummaryData(requestObject);
-    // } else if (action === 'search') {
-    //   searchPayments({
-    //     ...requestObject,
-    //     searchKey: searchText,
-    //   });
-    // } else if (action === 'keyEnter') {
-    //   enterPayments({
-    //     ...requestObject,
-    //     searchKey: searchText,
-    //   });
-    // } else if (action === 'download') {
-    //   downloadPayments({
-    //     ...requestObject,
-    //     isCsv: true,
-    //   });
-    // }
   };
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
@@ -197,7 +180,7 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
         typeOfPayment: item?.paymentType ?? '-',
         modeOfPayment: item?.paymentMode ?? '-',
         amount: item?.amountPaid,
-        // status: <PaymentStatusTags paymentStatus={item?.status} />,
+        status: <PaymentStatusTags paymentStatus={item?.status} />,
       };
     });
   };
@@ -219,6 +202,8 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     sortDirection,
     appliedFilters,
     dateSelectionRange,
+    searchText,
+
   ]);
   return {
     pageNo,
@@ -250,5 +235,6 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     getRowCellDataMap,
     selectedOptions,
     sendPaymentReceipt,
+    getPaymentsData,
   };
 };

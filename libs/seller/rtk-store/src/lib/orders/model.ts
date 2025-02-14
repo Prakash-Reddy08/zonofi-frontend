@@ -1167,6 +1167,7 @@ export interface POLineData {
   poFileId?: string;
   assetUrl?: string;
   assetUrls?: { redirectUrl: string; filename: string }[];
+  // sequence?: number;
 }
 
 export interface PoProduct {
@@ -1391,6 +1392,7 @@ export interface PoOrderDetailsResponse {
   totalWithTax: string;
   tax: string;
   discount: string;
+  orderDiscount?: OrderDiscount;
   discountedPrice: string;
   discountedPriceWithTax: string;
   userType: string;
@@ -1421,6 +1423,8 @@ export interface PoDetailsSummaryData {
   };
   uploadedDate: string;
   orderStatus: string;
+  poNumber?: string;
+  poFileId?: string;
 }
 
 export interface PODivision {
@@ -1709,8 +1713,12 @@ export interface UpdateOrderRequest {
     discountType?: DiscountType;
   };
   isDispatchPOFile?: boolean;
+  actionIntention?: ActionIntention;
 }
 
+export enum ActionIntention {
+  DELETE = 'DELETE',
+}
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;

@@ -316,6 +316,7 @@ import Campaign from './svgs/campaign.svg';
 import DefaultPicture from './svgs/default-picture.svg';
 import TimeIcon from './svgs/time-icon.svg';
 import ArrowLeftIcon from './svgs/arrowLeft.svg';
+import NonSelectIcon from './svgs/none_select.svg';
 import View from './svgs/view-icon.svg';
 import CloseRed from './svgs/closeRed.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
@@ -676,6 +677,7 @@ export const SHARED_SVGS = {
   DefaultCheckboxNew,
   CheckedCheckboxNew,
   NeutralCheckboxNew,
+  NonSelectIcon,
   Rupee,
   FileNew,
   FileUpload,

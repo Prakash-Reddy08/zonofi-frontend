@@ -20,6 +20,7 @@ import {
   ChatActionViewIssueThreadDrawer,
   ChatActionViewOrderDrawer,
   ChatActionViewPaymentDrawer,
+  ViewWhatsappGroupMessagesDrawer,
 } from '@zonofi/communication-chats-stack';
 import { useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
@@ -152,6 +153,13 @@ const ThreadsRight: React.FC<{
     );
   }, [actionDrawer]);
 
+  const showWaGroupMessagesDrawer = useMemo(() => {
+    return (
+      actionDrawer?.open &&
+      actionDrawer?.type === ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES
+    );
+  }, [actionDrawer]);
+
   useEffect(() => {
     if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
       if (viewportWidth > 766) {
@@ -190,6 +198,7 @@ const ThreadsRight: React.FC<{
         </div>
       )}
       {showIssueThread ? <ChatActionViewIssueThreadDrawer /> : null}
+      {showWaGroupMessagesDrawer ? <ViewWhatsappGroupMessagesDrawer /> : null}
 
       {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
         <div

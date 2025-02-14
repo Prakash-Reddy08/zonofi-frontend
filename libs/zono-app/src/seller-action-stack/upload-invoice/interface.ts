@@ -13,3 +13,10 @@ export interface OrderNumbers {
   orderValue: string;
   orderDate: string;
 }
+
+export interface InvoiceNumbers {
+  docNumber: string;
+  id: string;
+  amount: number;
+  invoiceDate: string;
+}

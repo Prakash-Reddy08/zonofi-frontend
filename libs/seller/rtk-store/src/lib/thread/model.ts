@@ -75,7 +75,7 @@ export interface SearchThreadsResponse {
   groupsAndIssueThreads: ThreadItem[];
 }
 
-interface SearchCustomerItem {
+export interface SearchCustomerItem {
   channel_channelSubType: null;
   inviteId: string;
   phone: string;
@@ -385,6 +385,7 @@ export interface AddMessageReactionRequest {
     value: string;
     messageId: string;
     waConfigId: string;
+    actionTimeTokenForLastAction?: string | undefined;
   };
   params: {
     sellerWorkspaceId: string;
