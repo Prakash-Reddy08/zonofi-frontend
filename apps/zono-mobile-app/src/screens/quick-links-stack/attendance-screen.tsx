@@ -11,7 +11,7 @@ import {
   EmptyStateView,
   globalStyles,
   ListShimmerLoader,
-  SalesClockinModal,
+  SalesClockInNOutModal,
   Strings,
   SVGS,
   Text,
@@ -23,6 +23,7 @@ import React from 'react';
 import { RefreshControl, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { QuickLinksStackNavProps } from '@zonofi/zono-app';
+import { getTodayClockInData, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const AttendanceScreen: React.FC<
   QuickLinksStackNavProps<'AttendanceScreen'>
@@ -34,12 +35,19 @@ export const AttendanceScreen: React.FC<
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [refreshing, setRefreshing] = React.useState(false);
   const clockinRef = React.useRef<BottomSheetModal>(null);
+  const todayClockinData = useAppSelector(getTodayClockInData);
+  const isClockOut = React.useMemo(() => {
+    if (todayClockinData.clockIn) {
+      return !!todayClockinData.clockOut;
+    }
+
+    return true;
+  }, [todayClockinData]);
 
   const { data, isLoading, totalRecords } = useGetAttendanceHistory({
     dateRange,
     isRefetch: refreshing,
   });
-
   const showClockinModal = () => clockinRef.current?.present();
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -54,10 +62,10 @@ export const AttendanceScreen: React.FC<
     },
     [setOpenDateRange, setDateRange]
   );
-  const onRefresh = () => {
+  const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => setRefreshing(false), 1000);
-  };
+  }, []);
 
   return (
     <View
@@ -151,7 +159,11 @@ export const AttendanceScreen: React.FC<
         saveLabel="apply"
         label="Select Range"
       />
-      <SalesClockinModal ref={clockinRef} onSuccess={onRefresh} />
+      <SalesClockInNOutModal
+        ref={clockinRef}
+        isClockOutType={!isClockOut}
+        onSuccess={onRefresh}
+      />
     </View>
   );
 };

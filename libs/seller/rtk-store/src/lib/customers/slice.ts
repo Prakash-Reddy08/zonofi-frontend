@@ -64,7 +64,6 @@ export interface CustomersState {
   filterSearchedCustomer: Customers;
   divsionSortDirection: string;
   allAssignedCustomers: CustomerAssignedDetail[];
-  checkinCustomer: CheckinCustomer | null;
   sellerCustomerDetail: CustomerSearchResponse | null;
   fieldError: FieldErrorStates;
   selectedCfasDivision: CfaData[];
@@ -372,12 +371,6 @@ export const customersSlice = createSlice({
     ) {
       state.allAssignedCustomers = action.payload;
     },
-    updateCheckinCustomer(
-      state,
-      action: PayloadAction<CheckinCustomer>
-    ) {
-      state.checkinCustomer = action.payload;
-    },
     updateSellerCustomerDetails(
       state,
       action: PayloadAction<CustomerSearchResponse>
@@ -461,7 +454,6 @@ export const {
   clearSession,
   setDivisionSortDirection,
   updateAllAssignedCustomers,
-  updateCheckinCustomer,
   updateSellerCustomerDetails,
   updateErrorMessage,
   clearErrorMessage,
@@ -505,11 +497,6 @@ export const getCustomerSummary = createSelector(
 export const getAllAssignedCustomers = createSelector(
   getCustomersSliceState,
   (state) => state.allAssignedCustomers
-);
-
-export const getCheckinCustomer = createSelector(
-  getCustomersSliceState,
-  (state) => state.checkinCustomer
 );
 
 export const getSellerCustomerDetail = createSelector(
