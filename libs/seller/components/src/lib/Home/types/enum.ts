@@ -57,6 +57,7 @@ export enum OrderVariants {
   CANCEL = 'cancel',
   MODIFIED = 'modified',
   CONFIRMED = 'confirmed',
+  DRAFT = 'draft',
   BILLED = 'billed',
   WAITING = 'waiting',
   SUBMITTED = 'Submitted',

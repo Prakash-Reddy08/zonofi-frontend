@@ -22,7 +22,7 @@ export * from './notification-bell';
 export * from './chart-header';
 export * from './quick-links';
 export * from './checkins-view-sales-rep';
-export * from './check-in-modal';
+export * from './checkin-modal';
 export * from './empty-card';
 export * from './principal-details-bottom-modal';
 export * from './promotions-view';

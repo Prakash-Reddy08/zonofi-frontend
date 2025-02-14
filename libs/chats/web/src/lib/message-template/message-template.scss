@@ -41,7 +41,7 @@
 
   .message-tag {
     position: absolute;
-    z-index: 10;
+    // z-index: 10;
 
     .tag-text {
       border-radius: 4px;
@@ -118,7 +118,7 @@
   }
 
   .message-body {
-    padding: 8px 12px;
+    padding: 0px 12px;
     white-space: pre-line;
     line-height: 18px;
     word-wrap: break-word;
@@ -166,6 +166,38 @@
       }
     }
   }
+
+  .group-info-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    .group-info-name {
+      color: #000;
+      font-family: var(--Typeface-Family-Body-1, "Segoe-UI");
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 20px; /* 142.857% */
+      margin-left: 4px;
+    }
+
+    .group-info-arrow {
+      margin-left: 12px;
+    }
+
+    .group-info-icon {
+      margin-left: 12px;
+      background: #E5EFFF;
+      color: #000;
+      padding: 4px;
+      border-radius: 4px;
+      font-size: 8px;
+      font-family: var(--Typeface-Family-Body-1, "Segoe-UI");
+    }
+  }
+
 
   .message-failure {
     gap: 5px;

@@ -6,27 +6,30 @@ import {
   getWorkspace,
   TrackEventType,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { ChannelCustomType } from '@zonofi/chats-common';
-import { Strings } from '../../constants';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { TouchableEvent } from '../../common';
+import { ThreadsScreenTabs } from '../../types';
 
 interface ThreadsTabNavigatorProps {
   selectedTab: number;
   onTabPress: (val: number) => void;
 }
 
-const MIN_TAB_WIDTH = 120;
+const MIN_TAB_WIDTH = ACTUAL_WIDTH / 3;
 
 interface ThreadsTabData {
   headerText: string;
   hasUnread: boolean;
+  eventType?: TrackEventType;
 }
 
 export const ThreadsTabNavigator = forwardRef(
   (props: ThreadsTabNavigatorProps, ref: Ref<ScrollView>) => {
     const workspace = useAppSelector(getWorkspace);
     const isBuyerAndSeller = workspace?.isBuyer && workspace?.isSeller;
+    const loggedInUser = useGetLoggedInUserType();
 
     const {
       customerThreadUnreadCount,
@@ -34,30 +37,39 @@ export const ThreadsTabNavigator = forwardRef(
       groupThreadUnreadCount,
     } = useAppSelector(getTotalUnreadCountByType);
 
-    const threadsData: Partial<Record<ChannelCustomType, ThreadsTabData>> =
-      useMemo(
-        () => ({
-          customerThreads: {
+    const threadsData: Partial<Record<ThreadsScreenTabs, ThreadsTabData>> =
+      useMemo(() => {
+        const data: Partial<Record<ThreadsScreenTabs, ThreadsTabData>> = {
+          [ThreadsScreenTabs.Routes]: {
+            headerText: Strings.ROUTES,
+            hasUnread: false,
+          },
+          [ThreadsScreenTabs.Customers]: {
             headerText: isBuyerAndSeller ? Strings.PARTIES : Strings.CUSTOMERS,
             hasUnread: customerThreadUnreadCount > 0,
           },
-          issuethread: {
+          [ThreadsScreenTabs.Issues]: {
             headerText: Strings.ISSUES,
             hasUnread: issueThreadUnreadCount > 0,
             eventType: TrackEventType.CLICK_ISSUES,
           },
-          groupthread: {
+          [ThreadsScreenTabs.Groups]: {
             headerText: Strings.GROUPS,
             hasUnread: groupThreadUnreadCount > 0,
           },
-        }),
-        [
-          customerThreadUnreadCount,
-          groupThreadUnreadCount,
-          isBuyerAndSeller,
-          issueThreadUnreadCount,
-        ]
-      );
+        };
+
+        if (loggedInUser !== 'sales') {
+          delete data[ThreadsScreenTabs.Routes];
+        }
+        return data;
+      }, [
+        customerThreadUnreadCount,
+        groupThreadUnreadCount,
+        isBuyerAndSeller,
+        issueThreadUnreadCount,
+        loggedInUser,
+      ]);
 
     return (
       <View>
@@ -65,12 +77,12 @@ export const ThreadsTabNavigator = forwardRef(
           ref={ref}
           style={[
             globalStyles.borderBWith1,
-            { borderBottomColor: colors['lightTheme'].background },
+            {
+              borderBottomColor: colors['lightTheme'].background,
+            },
           ]}
           contentContainerStyle={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.flex1,
-            globalStyles.pH12,
             {
               backgroundColor: colors['lightTheme'].white,
             },
@@ -108,6 +120,7 @@ const ThreadsTab: React.FC<ThreadsTabProps> = ({
         globalStyles.flexRowAlCenterJcCenter,
         globalStyles.gap4,
         selectedTab === id ? styles.selectedTab : styles.tab,
+        globalStyles.flex1,
         { minWidth: MIN_TAB_WIDTH },
       ]}
     >

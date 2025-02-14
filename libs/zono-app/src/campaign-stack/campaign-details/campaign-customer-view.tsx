@@ -170,7 +170,7 @@ const CampaignCustomerViewComponent: React.FC<
             )}
             keyboardShouldPersistTaps={'handled'}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={[globalStyles.pB50]}
+            contentContainerStyle={[globalStyles.pB100]}
             onEndReachedThreshold={0.5}
             onEndReached={handleEndReached}
             ListFooterComponent={

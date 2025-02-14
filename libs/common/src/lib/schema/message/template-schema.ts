@@ -30,6 +30,7 @@ const buttonSchema = z.object({
 const fileSchema = z.object({
   link: z.string(),
   filename: z.string().optional(),
+  caption: z.string().optional(),
 });
 
 export const componentSchema = z.object({

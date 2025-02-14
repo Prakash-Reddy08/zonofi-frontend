@@ -2,15 +2,8 @@ import { useNavigation } from '@react-navigation/native';
 import { padStart } from 'lodash';
 import moment from 'moment';
 import React from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
-import { Text } from '../common';
+import { ActionCard, Text } from '../common';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { useGetClockinTime, useGetSalesClockIn } from '../hooks';
 import { colors, globalStyles } from '../styles';
@@ -31,7 +24,6 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
     clockoutTime,
     totalWorkingHours,
     lastClockin,
-    onSalesClockinNout,
   } = useGetSalesClockIn({});
   const { hours, mins } = useGetClockinTime(
     clockinTime as string,
@@ -48,11 +40,7 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
   };
 
   const onClockInNOut = () => {
-    if (isClockOut) {
-      showClockinModal();
-    } else {
-      onSalesClockinNout(new Date());
-    }
+    showClockinModal();
   };
 
   const totalWorkedHours = React.useMemo(() => {
@@ -62,81 +50,38 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
   }, [hours, mins]);
 
   return (
-    <View>
-      <Divider style={[globalStyles.divider, globalStyles.mB12]} />
-      <Pressable
-        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH16]}
-        onPress={onCardPress}
-      >
-        <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
-          <SVGS.ClockIn />
-          <View style={[globalStyles.flexRow]}>
-            <View>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold12,
-                  {
-                    color: colors['lightTheme'].tertiaryTextBlack,
-                  },
-                ]}
-              >
-                {moment().format('DD MMM')}
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium12,
-                    {
-                      color: colors['lightTheme'].textPrimaryGrey,
-                    },
-                  ]}
-                >
-                  {' '}
-                  {moment().format('dddd')}
-                </Text>
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold12,
-                  {
-                    color: colors['lightTheme'].tertiaryTextBlack,
-                  },
-                ]}
-              >
-                {`${totalWorkedHours} / 8h`}
-              </Text>
-            </View>
-            <SVGS.ArrowRightXS style={[globalStyles.mT2]} />
-          </View>
-        </View>
-        <TouchableOpacity
-          onPress={onClockInNOut}
-          disabled={isLoading}
+    <ActionCard
+      showDivider={true}
+      onCardPress={onCardPress}
+      leftIcon={<SVGS.ClockIn />}
+      primaryText={
+        <Text
           style={[
-            globalStyles.alCentJcCenter,
-            globalStyles.borderRd24,
-            globalStyles.pV12,
-            globalStyles.pH18,
+            globalStyles.ttHovesDemiBold12,
             {
-              backgroundColor: colors['lightTheme'].black,
+              color: colors['lightTheme'].tertiaryTextBlack,
             },
           ]}
         >
-          {isLoading ? (
-            <ActivityIndicator color={colors['lightTheme'].white} />
-          ) : (
-            <Text
-              style={[
-                globalStyles.textAlignCenter,
-                globalStyles.ttHovesDemiBold14,
-                {
-                  color: colors['lightTheme'].white,
-                },
-              ]}
-            >
-              {isClockOut ? Strings.CLOCK_IN : Strings.CLOCK_OUT}
-            </Text>
-          )}
-        </TouchableOpacity>
-      </Pressable>
-    </View>
+          {moment().format('DD MMM')}
+          <Text
+            style={[
+              globalStyles.ttHovesMedium12,
+              {
+                color: colors['lightTheme'].textPrimaryGrey,
+              },
+            ]}
+          >
+            {' '}
+            {moment().format('dddd')}
+          </Text>
+        </Text>
+      }
+      secondaryText={`${totalWorkedHours} / 8h`}
+      actionButtonText={isClockOut ? Strings.CLOCK_IN : Strings.CLOCK_OUT}
+      actionButtonVariant={'filled'}
+      onActionPress={onClockInNOut}
+      isLoading={isLoading}
+    />
   );
 };

@@ -5,8 +5,6 @@ import {
   GetConnectedUsersApiResponse,
   CreateLinkApiRequest,
   CreateLinkApiResponse,
-  UpdateWahaLinkQRCodeResponse,
-  UpdateWahaLinkQRCodeRequest,
   UpdateWahaQRCodeResponse,
   UpdateWahaQRCodeRequest,
   DeleteUserEntryResponse,
@@ -14,7 +12,9 @@ import {
   makeWabaAsDefaultResponse,
   makeWabaAsDefaultRequest,
   DisconnectWahaResponse,
-  DisconnectWahaRequest
+  DisconnectWahaRequest,
+  GetWaGroupMessagesRequest,
+  GetWaGroupMessagesResponse,
 } from './model';
 
 export const getConnectedUsersDataApi = Api.injectEndpoints({
@@ -28,18 +28,6 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
           url: `hub/orgs/api/whatsapp-config`,
           method: 'GET',
           params: args,
-        };
-      },
-    }),
-    updateWahaLinkQRCode: builder.query<
-      UpdateWahaLinkQRCodeResponse,
-      UpdateWahaLinkQRCodeRequest
-    >({
-      query(arg) {
-        return {
-          url: 'hub/orgs/api/whatsapp-config',
-          method: 'GET',
-          params: arg,
         };
       },
     }),
@@ -97,8 +85,8 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
     }),
 
     disconnectWaha: builder.mutation<
-     DisconnectWahaResponse,
-     DisconnectWahaRequest
+      DisconnectWahaResponse,
+      DisconnectWahaRequest
     >({
       query(arg) {
         return {
@@ -108,16 +96,32 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
         };
       },
     }),
-    
+    getWaGroupMessages: builder.query<
+      GetWaGroupMessagesResponse,
+      GetWaGroupMessagesRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/waha/session/${arg.sessionId}/chats/${arg.messageId}/messages`,
+          method: 'GET',
+          params: {
+            lte: arg.lte,
+            timestamp: arg.timestamp,
+            limit: arg.limit,
+            sellerWorkspaceId: arg.sellerWorkspaceId,
+          }
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useLazyGetConnectedUsersDataApiQuery,
   useCreateLinkUserApiMutation,
-  useLazyUpdateWahaLinkQRCodeQuery,
   useLazyUpdateWahaQRCodeQuery,
   useDeleteUserEntryMutation,
   useDisconnectWahaMutation,
-  useMakeWabaAsDefaultMutation
+  useMakeWabaAsDefaultMutation,
+  useLazyGetWaGroupMessagesQuery
 } = getConnectedUsersDataApi;

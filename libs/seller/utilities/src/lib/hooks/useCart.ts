@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
+  ActionIntention,
+  DiscountType,
   POLineData,
   SelectedLine,
   useCartSummaryMutation,
   useEditOrderMutation,
   useLazyGetCartQuery,
+  useManualProductMappingMutation,
+  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 
 interface callCartAPIProps {
@@ -20,6 +24,8 @@ export const useCart = () => {
   const [getCartAPI, cartAPIResponse] = useLazyGetCartQuery();
   const [getCartSummaryAPI, cartSummaryAPIResponse] = useCartSummaryMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [addToCartAPI, addToCartAPIResponse] =
+    useUpdateActiveOrderItemMutation();
 
   const [productsInCart, setProductsInCart] = useState<POLineData[]>([]);
 
@@ -96,14 +102,21 @@ export const useCart = () => {
     sellerWorkspaceId: string,
     customerId: string
   ) => {
-    onChangeQuantity(selectedLine, 0, sellerWorkspaceId, customerId);
+    onChangeQuantity(
+      selectedLine,
+      0,
+      sellerWorkspaceId,
+      customerId,
+      ActionIntention.DELETE
+    );
   };
 
   const onChangeQuantity = (
     selectedLine: SelectedLine,
     qty: number,
     sellerWorkspaceId: string,
-    customerId: string
+    customerId: string,
+    actionIntention?: ActionIntention
   ) => {
     if (qty === selectedLine?.quantity) {
       return;
@@ -128,6 +141,7 @@ export const useCart = () => {
         ],
         orderId: selectedLine?.orderId?.toString(),
       },
+      ...(actionIntention ? { actionIntention } : {}),
     });
   };
 
@@ -153,7 +167,100 @@ export const useCart = () => {
           },
         ],
         orderId: selectedLine?.orderId?.toString(),
+        poFileId: selectedLine?.poFileId?.toString(),
       },
+    });
+  };
+
+  const onReplaceUnMappedProduct = (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string,
+    newSelectedProduct: {
+      productVariantId: number;
+      moq: number;
+    }
+  ) => {
+    addToCartAPI({
+      body: {
+        customerId: customerId || '',
+        sellerWorkspaceId: sellerWorkspaceId,
+        source: 'whatsapp',
+        poFileId: selectedLine?.poFileId,
+        lines: [
+          {
+            productVariantId: newSelectedProduct?.productVariantId,
+            quantity: newSelectedProduct?.moq,
+            operator: 'add',
+            poFileLineId: selectedLine?.poFileLineId,
+          },
+        ],
+      },
+      sellerWorkspaceId: sellerWorkspaceId,
+    });
+  };
+
+  const onApplyDiscount = (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string,
+    discount: number,
+    discountType: DiscountType,
+    isOrderLevel: boolean
+  ) => {
+    if (isOrderLevel) {
+      editOrder({
+        workspaceId: sellerWorkspaceId,
+        body: {
+          customerId: customerId,
+          lines: [
+            {
+              quantity: selectedLine.quantity,
+              productVariantId: selectedLine?.productVariantId,
+            },
+          ],
+          discount: discount,
+          discountType: discountType,
+          orderId: selectedLine?.orderId?.toString(),
+        },
+      });
+    } else {
+      editOrder({
+        workspaceId: sellerWorkspaceId,
+        body: {
+          customerId: customerId,
+          lines: [
+            {
+              quantity: selectedLine.quantity,
+              productVariantId: selectedLine?.productVariantId,
+              discount: discount,
+              discountType: discountType,
+            },
+          ],
+          orderId: selectedLine?.orderId?.toString(),
+        },
+      });
+    }
+  };
+
+  const onDeleteUnmapped = (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string
+  ) => {
+    editOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: 0,
+            poFileLineId: selectedLine?.poFileLineId,
+          },
+        ],
+        poFileId: selectedLine?.poFileId,
+      },
+      actionIntention: ActionIntention.DELETE,
     });
   };
 
@@ -173,6 +280,7 @@ export const useCart = () => {
             );
           }
         });
+        // return lines?.sort((a, b) => a?.sequence - b?.sequence);
         return lines;
       });
     }
@@ -190,5 +298,10 @@ export const useCart = () => {
     onChangeQuantity,
     editOrderResponse,
     onReplace,
+    onApplyDiscount,
+    onDeleteUnmapped,
+    onReplaceUnMappedProduct,
+    addToCartAPI,
+    addToCartAPIResponse,
   };
 };

@@ -14,6 +14,12 @@
   &-left {
     display: flex;
     gap: 8px;
+    &.show {
+      display: flex;
+    }
+    &.hide {
+      visibility: hidden;
+    }
   }
 
   &-container {
@@ -95,6 +101,10 @@
     height: 95%;
     width: 100%;
     font-size: 15px !important;
+    &.unmapped-product {
+      color: #ff0000;
+      caret-color: #000;
+    }
   }
 
   &-title {
@@ -128,6 +138,10 @@
   &-add-discount {
     font-size: 13px;
     color: #32a7e8;
+    cursor: pointer;
+  }
+
+  &-discount-icon {
     cursor: pointer;
   }
 }

@@ -2,7 +2,7 @@ import React, { Ref, forwardRef } from 'react';
 import {
   Pressable,
   StyleProp,
-  TextInput,
+  TextInput as RNTextInput,
   View,
   ViewStyle,
   Platform,
@@ -23,6 +23,7 @@ import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import { isUndefined } from 'lodash';
 import { Text } from './text';
 import { ValidationRule, useInput } from '@zonofi/common';
+import { TextInput } from './text-input';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -55,6 +56,8 @@ interface AnimatedTextInputProps {
   prefixTextStyle?: StyleProp<TextStyle>;
   checkFocus?: boolean;
   displayErrorTop?: TextStyle;
+  leftIcon?: React.ReactNode;
+  isLeftIcon?: boolean;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -90,6 +93,8 @@ export const AnimatedTextInput = forwardRef(
       prefixTextStyle,
       checkFocus = true,
       displayErrorTop,
+      leftIcon,
+      isLeftIcon = false,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -107,7 +112,7 @@ export const AnimatedTextInput = forwardRef(
       }
     };
 
-    const textRef = React.useRef<TextInput>(null);
+    const textRef = React.useRef<RNTextInput>(null);
 
     React.useEffect(() => {
       if (autofocus) {
@@ -136,7 +141,7 @@ export const AnimatedTextInput = forwardRef(
         duration: 250,
         easing: Easing.linear,
       });
-      textRef.current.focus();
+      textRef.current?.focus();
     };
 
     const onBlur = () => {
@@ -145,7 +150,7 @@ export const AnimatedTextInput = forwardRef(
           duration: 250,
           easing: Easing.linear,
         });
-        textRef.current.blur();
+        textRef.current?.blur();
       }
     };
 
@@ -169,7 +174,7 @@ export const AnimatedTextInput = forwardRef(
     };
 
     const onClear = () => {
-      textRef.current.clear();
+      textRef.current?.clear();
     };
 
     const checkTheValue = (text: string) => {
@@ -201,6 +206,7 @@ export const AnimatedTextInput = forwardRef(
             },
           ]}
         >
+          {isLeftIcon && leftIcon}
           {prefix && (!checkFocus || textRef?.current?.isFocused()) && (
             <Text
               style={
@@ -272,7 +278,7 @@ export const AnimatedTextInput = forwardRef(
               animatedStyle.animatedText,
               {
                 backgroundColor: 'white',
-                left: 12,
+                left: isLeftIcon && !textRef?.current?.isFocused() ? 40 : 12,
                 color:
                   errors.length > 0
                     ? colors['lightTheme'].darkRed

@@ -1,4 +1,5 @@
 import {
+  getFieldAutomationConfig,
   getUserData,
   useAppSelector,
   useGetLoggedInUserType,
@@ -20,6 +21,7 @@ import { SalesClockInCard } from './sales-clockin-card';
 import { padStartZero } from '../helpers';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { TripStockCard } from './trip-stock-card';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 const LOADER_SIZE = 60;
@@ -39,6 +41,8 @@ export const SalesMetricsCard: React.FC<Props> = ({
     useAppSelector(getUserData);
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
+  const { enableTripStockEntry } =
+    useAppSelector(getFieldAutomationConfig) || {};
 
   const isLoading = React.useMemo(
     () =>
@@ -197,6 +201,7 @@ export const SalesMetricsCard: React.FC<Props> = ({
         ))}
       </View>
       <SalesClockInCard showClockinModal={showClockinModal} />
+      {enableTripStockEntry && <TripStockCard />}
     </View>
   );
 };

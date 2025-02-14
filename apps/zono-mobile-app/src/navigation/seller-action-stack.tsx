@@ -16,6 +16,7 @@ import {
   PriceListSearchScreen,
   SendCampaignListScreen,
   SendLedgerScreen,
+  UploadDispatchScreen,
   UploadInvoiceScreen,
 } from '../screens';
 import { withAddProductProvider, ZONOAPPROUTES } from '@zonofi/zono-app';
@@ -92,6 +93,10 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.DISPATCH_DETAILS_SCREEN}
         component={DispatchDetailsScreen}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.UPLOAD_DISPATCH_SCREEN}
+        component={UploadDispatchScreen}
       />
     </Stack.Navigator>
   );

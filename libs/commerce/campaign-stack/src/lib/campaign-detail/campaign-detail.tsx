@@ -83,6 +83,7 @@ export const CampaignDetail = () => {
   const { customersData } = useCustomersList({
     setWarningModal,
     campaginDetails: campaginDetails?.data,
+    openCampaignDrawer
   });
   const { productsdata } = useProductsList({
     setWarningModal,
@@ -210,6 +211,7 @@ export const CampaignDetail = () => {
               setOpenCampaignDrawer(true);
             }}
             isRefreshing={isRefreshing}
+            openCampaignDrawer={openCampaignDrawer}
           />
         )}
 
@@ -392,6 +394,8 @@ export const CampaignDetail = () => {
           setOpenCampaignDrawer(false);
           getCampaignDetails();
         }}
+        customerRefresh={() =>  customersData?.getCustomerList()}
+        productRefresh={() => productsdata?.getProductList()}
         actionType={actionType}
         setRecentAddedCustomerIds={setRecentAddedCustomerIds}
         setRecentAddedProductIds={setRecentAddedProductIds}

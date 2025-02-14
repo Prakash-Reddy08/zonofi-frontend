@@ -145,7 +145,7 @@ export const customersApi = Api.injectEndpoints({
             const routesData = handleConvertToTreeInput(
               data?.routes as CustomerThreadTreeTypeFilter
             );
-            console.log(routesData, 'return the routessssss');
+
             dispatch(
               addTreeInputItems({
                 inputItems: routesData?.TreeData as TreeInput[],
@@ -197,6 +197,7 @@ export const customersApi = Api.injectEndpoints({
         return {
           url: `hub/orgs/api/customers/${workspaceId}?${queryParams}`,
           method: 'GET',
+          cache: 'no-cache',
         };
       },
     }),

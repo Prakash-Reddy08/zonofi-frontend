@@ -54,7 +54,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   fetchDeletedUserEntry,
   makeWabaAsDefaultApi,
   disconnectWahaUser,
-  updateWahaQrCodeApi
+  updateWahaQrCodeApi,
+  setWarningModal,
 }) => {
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
@@ -86,10 +87,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       case ConnectedUsersStatusEnum.STARTING:
         return 'Starting';
       case ConnectedUsersStatusEnum.STOPPED:
-        return 'Inactive';
+        return 'Disconnected';
       case ConnectedUsersStatusEnum.active:
-      case ConnectedUsersStatusEnum.active:
-        return 'Active';
+      case ConnectedUsersStatusEnum.WORKING:
+        return 'Connected';
       default:
         return status;
     }
@@ -142,7 +143,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           ...globalStyles.flexRowAlCenterJcCenter,
           ...globalStyles.pL8,
           ...globalStyles.pR8,
-          width: 'auto',
+          width: 'fit-content',
         }}
       >
         <GetString text={getStatus(status)} fontColor={color} fontSize="12px" />
@@ -151,49 +152,85 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   };
 
   const wabakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+    const isActive =
+      status === ConnectedUsersStatusEnum.active ||
+      status === ConnectedUsersStatusEnum.WORKING;
     return [
+      ...(isActive
+        ? [
+            {
+              text: 'Make As Default',
+              icon: SHARED_SVGS.RightBlack,
+              onClick: (id) => {
+                makeWabaAsDefaultApi(id, true);
+              },
+            },
+          ]
+        : []),
       {
-        text: 'Make Ad Default',
-        icon: SHARED_SVGS.RightBlack,
+        text: isActive ? 'Disconnect' : 'Connect',
+        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.AcceptTick,
+        fontColor: isActive ? '#DD360C' : '#262626',
         onClick: (id) => {
-          makeWabaAsDefaultApi(id)
-        },
-      },
-      {
-        text: 'Remove',
-        icon: SHARED_SVGS.Minus,
-        onClick: (id) => {
-          fetchDeletedUserEntry(id)
+          if (isActive) {
+            setWarningModal({
+              open: true,
+              heading: `Disconnect WABA Account`,
+              description: `Are you sure you want to proceed?`,
+
+              onClick: () => {
+                disconnectWahaUser(id);
+              },
+              varient: 'disconnect',
+            });
+          } else {
+            makeWabaAsDefaultApi(id, true);
+          }
         },
       },
     ];
   };
 
   const wahakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+    const isActive =
+      status === ConnectedUsersStatusEnum.active ||
+      status === ConnectedUsersStatusEnum.WORKING;
     return [
       {
-        text:
-          status === ConnectedUsersStatusEnum.active ||
-          status === ConnectedUsersStatusEnum.WORKING
-            ? 'Disconnect'
-            : 'Connect',
-        icon: SHARED_SVGS.RightBlack,
+        text: isActive ? 'Disconnect' : 'Connect',
+        fontColor: isActive ? '#DD360C' : '#262626',
+        icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.connectIcon,
         onClick: (id, payload) => {
-          if(status === ConnectedUsersStatusEnum.active ||
-            status === ConnectedUsersStatusEnum.WORKING) {
-              disconnectWahaUser(id)
-            } else {
-              setIsLinkWhatsappOpen(true);
-              updateWahaQrCodeApi(id, payload)
-            }
-
+          if (isActive) {
+            setWarningModal({
+              open: true,
+              heading: `Disconnect WhatsApp Account`,
+              description: `Are you sure you want to proceed?`,
+              onClick: () => {
+                disconnectWahaUser(id);
+              },
+              varient: 'disconnect',
+            });
+          } else {
+            setIsLinkWhatsappOpen(true);
+            updateWahaQrCodeApi(id, payload);
+          }
         },
       },
       {
         text: 'Remove',
-        icon: SHARED_SVGS.Minus,
+        icon: SHARED_SVGS.DeleteIconRed,
+        fontColor: '#DD360C',
         onClick: (id) => {
-          fetchDeletedUserEntry(id)
+          setWarningModal({
+            open: true,
+            heading: `Remove WhatsApp Account`,
+            description: `Are you sure you want to proceed?`,
+            onClick: () => {
+              fetchDeletedUserEntry(id);
+            },
+            varient: 'delete',
+          });
         },
       },
     ];
@@ -244,7 +281,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         WhatsApp Account Manager
       </Typography>
 
-      <section className="whatsapp-manager__usage font-primary">
+      {/* <section className="whatsapp-manager__usage font-primary">
         <span className="font-primary-semibold">Usage</span>
         <div className="whatsapp-manager__usage-grid">
           <UsageCard
@@ -280,13 +317,13 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             amount={usageData.serviceTemplateCredit}
           />
         </div>
-      </section>
+      </section> */}
 
-      <section className="whatsapp-manager__accounts font-primary">
+      <section className="whatsapp-manager__accounts font-primary-regular">
         <div className="whatsapp-manager__accounts-header">
           <span className="font-primary-semibold">WABA Accounts</span>
           <div
-            className="whatsapp-manager__accounts-connect-waba-button font-primary"
+            className="whatsapp-manager__accounts-connect-waba-button font-primary-regular"
             onClick={() => {
               setIsWabaOpen(true);
             }}
@@ -310,7 +347,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           }}
         >
           {isDataLoading ? (
-            <TableSkeleton columnCount={3} />
+            <TableSkeleton columnCount={7} />
           ) : (
             <>
               <AllInclusiveTable
@@ -341,7 +378,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         </div>
       </section>
 
-      <section className="whatsapp-manager__personal font-primary">
+      <section className="whatsapp-manager__personal font-primary-regular">
         <div className="whatsapp-manager__personal-header">
           <span className="font-primary-semibold">
             Personal WhatsApp Accounts
@@ -368,11 +405,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             ...(connectedUserData?.filter((x) => x?.provider === 'WAHA')
               ?.length === 0
               ? { minHeight: '216px' }
-              : {maxHeight: '216px'}),
+              : {}),
           }}
         >
           {isDataLoading ? (
-            <TableSkeleton columnCount={3} />
+            <TableSkeleton columnCount={7} />
           ) : (
             <>
               <AllInclusiveTable

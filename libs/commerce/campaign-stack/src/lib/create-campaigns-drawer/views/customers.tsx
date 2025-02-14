@@ -1,6 +1,7 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  MultiToast,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -22,6 +23,7 @@ import {
   StringInputItemOptions,
   TreeInputItemOptions,
   CampaignCustomer,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import { CreateCampaignDropdown } from './create-campaign-dropdown';
 import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers';
@@ -45,7 +47,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   openCustomerUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
-  addCustomerSuccess
+  addCustomerSuccess,
 }) => {
   const { customersIds, draftCustomerIds, assignedCustomerIds } = campaignData;
   const {
@@ -62,13 +64,19 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     customersData,
     campaignCustomersResponse,
     handleKeyEnter,
-    removeCustomer
+    removeCustomer,
+    searchAddPageSize,
+    setSearchAddPageSize,
+    searchAddPageNo,
+    setSearchAddPageNo,
+    actionToastData,
   } = useCustomersList({
     campaignData,
     onChange,
     addCustomerSuccess,
     setOpenCustomersDrawer,
-    openCustomerUploadDrawer
+    openCustomersDrawer,
+    openCustomerUploadDrawer,
   });
 
   React.useEffect(() => {
@@ -77,59 +85,25 @@ export const CustomersList: React.FC<CustomersListProps> = ({
 
   const getCustomerData = (customerList: CampaignCustomer[]) => {
     return customerList?.map((item) => ({
-      firmName: {
-        title: (
-          <div className="campaign-customer-list-avatar-name">
-            <Avatar size={32} title={item.firmName} cfa={true} />
-            <div
-              style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
-            >
-              <GetString
-                text={item.firmName || 'NA'}
-                fontColor="#32A7E8"
-                style={{ cursor: 'pointer' }}
-              />
-              <GetString
-                text={`${item.firstName} | ${
-                  item.phoneNumber ? item.phoneNumber.slice(3) : ''
-                }`}
-                fontColor="#595959"
-                fontSize="12px"
-              />
-            </div>
+      firmName: (
+        <div className="campaign-customer-list-avatar-name">
+          <Avatar size={32} title={item.firmName} cfa={true} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <GetString
+              text={item.firmName || 'NA'}
+              fontColor="#32A7E8"
+              style={{ cursor: 'pointer' }}
+            />
+            <GetString
+              text={`${item.firstName} | ${
+                item.phoneNumber ? item.phoneNumber.slice(3) : ''
+              }`}
+              fontColor="#595959"
+              fontSize="12px"
+            />
           </div>
-        ),
-        image: (
-          <img
-            src={
-              assignedCustomerIds?.includes(item.inviteId)
-                ? SHARED_SVGS.ChechBoxGreySVG
-                : customersIds?.includes(item.inviteId)
-                ? SHARED_SVGS.CheckBoxBlueSVG
-                : SHARED_SVGS.UncheckedBox
-            }
-            width={'15px'}
-            height={'15px'}
-            style={{
-              paddingLeft: '4px',
-              paddingRight: '12px',
-              cursor: assignedCustomerIds?.includes(item.inviteId)
-                ? 'default'
-                : 'pointer',
-            }}
-            onClick={() => {
-              if (!assignedCustomerIds?.includes(item?.inviteId)) {
-                customersIds?.some((id) => item?.inviteId === id)
-                  ? onChange(
-                      'customersIds',
-                      customersIds?.filter((x) => x !== item?.inviteId)
-                    )
-                  : onChange('customersIds', [...customersIds, item?.inviteId]);
-              }
-            }}
-          />
-        ),
-      },
+        </div>
+      ),
       segment: (
         <TexWithTruncate
           title={
@@ -145,7 +119,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         <div
           style={{ cursor: 'pointer' }}
           onClick={() => {
-            removeCustomer([item?.inviteId])
+            removeCustomer([item?.inviteId]);
           }}
         >
           <CustomSvg
@@ -177,11 +151,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         }}
         customHeight={64}
         pagination={{
-          startRecord:
-            campaignCustomersResponse?.data?.data?.startRecord ?? 0,
+          startRecord: campaignCustomersResponse?.data?.data?.startRecord ?? 0,
           endRecord: campaignCustomersResponse?.data?.data?.endRecord ?? 0,
-          totalRecords:
-            campaignCustomersResponse?.data?.data?.totalItems ?? 0,
+          totalRecords: campaignCustomersResponse?.data?.data?.totalItems ?? 0,
           setPageNo: setPageNo,
           pageNo: pageNo,
           lastPage: Math.ceil(
@@ -194,8 +166,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         search={{
           handleKeyEnter: handleKeyEnter,
           searchData: campaignCustomersResponse?.data?.data?.customers ?? [],
-          searchActiveScreen: 'campaignAddCustomers',
+          searchActiveScreen: 'addCampaignCustomers',
           placeholderText: 'Search by Firm Name',
+          showEnterIcon: true,
         }}
         filter={{
           listInputItemOptions: [
@@ -220,7 +193,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           />,
         ]}
       />
-      <AppliedSmartFilterView />
       {campaignCustomersResponse?.isLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={3} />
@@ -242,6 +214,20 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         />
       )}
 
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
       <SearchSelectCustomersDrawer
         drawerOpen={openCustomersDrawer}
         onClose={() => {
@@ -253,10 +239,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         customersIds={draftCustomerIds}
         onChange={onChange}
         customersListResponse={customersListResponse}
-        setPageNo={setPageNo}
-        pageNo={pageNo}
-        pageSize={pageSize}
-        setPageSize={setPageSize}
+        setPageNo={setSearchAddPageNo}
+        pageNo={searchAddPageNo}
+        pageSize={searchAddPageSize}
+        setPageSize={setSearchAddPageSize}
         searchAddCustomers={searchAddCustomers}
         isMappingLoading={isMappingLoading}
       />

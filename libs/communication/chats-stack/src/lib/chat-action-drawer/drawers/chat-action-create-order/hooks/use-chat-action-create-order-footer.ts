@@ -1,0 +1,127 @@
+import {
+  getChatActionDrawer,
+  getCurrentChannel,
+  getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
+  PoFile,
+  useAppSelector,
+  useLazyGetCartQuery,
+  useUpdatePoFileMutation,
+} from '@zonofi/seller-rtk-store';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CurrentPage } from './interface';
+import { PopupActions } from 'reactjs-popup/dist/types';
+
+interface ChatActionCreateOrderFooterProps {
+  cartAPIResponse: ReturnType<typeof useLazyGetCartQuery>[1];
+  callCartAPI: (val: any) => void;
+}
+export const useChatActionCreateOrderFooter = ({
+  cartAPIResponse,
+  callCartAPI,
+}: ChatActionCreateOrderFooterProps) => {
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { entityId: orderId } = actionDrawer;
+  const popupRef = useRef<PopupActions>(null);
+
+  const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
+
+  const [discountInputValue, setDiscountInputVaue] = useState<number>();
+  const [discountType, setDiscountType] = useState<'percent' | 'direct'>(
+    'percent'
+  );
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [addPoNumber, setAddPoNumber] = useState(false);
+  const [newPoNumber, setNewPoNumber] = useState('');
+
+  const currentPage: CurrentPage = useMemo(() => {
+    const pathName = window.location.pathname;
+    if (pathName.includes('customers/manual'))
+      return CurrentPage.SEARCH_AND_ADD_PRODUCT;
+    if (pathName.includes('/customers')) {
+      return CurrentPage.CUSTOMERS_PAGE;
+    }
+    return CurrentPage.THREADS;
+  }, []);
+  const customerId = useMemo(
+    () =>
+      currentPage === CurrentPage.THREADS
+        ? currentChannel?.customerId
+        : [
+            CurrentPage.SEARCH_AND_ADD_PRODUCT,
+            CurrentPage.CUSTOMERS_PAGE,
+          ].includes(currentPage)
+        ? selectedCustomer?.id
+        : '',
+    [currentChannel, currentPage, selectedCustomer]
+  );
+
+  const poFileId = useMemo(
+    () =>
+      orderId
+        ? cartAPIResponse?.data?.pofileId
+        : cartAPIResponse?.data?.files?.[0]?.id,
+    [cartAPIResponse]
+  );
+  const handleUpdatePONumber = (newPoNumber: string) => {
+    if (newPoNumber) {
+      updatePOFileAPI({
+        body: {
+          poNumber: newPoNumber,
+          customerId: customerId || '',
+          workpsaceId: currentChannel?.workspaceId || '',
+          poFileId: poFileId,
+        },
+        inviteId: selectedPrincipal.sellerId,
+        fetchPoDetails: false,
+      });
+    }
+  };
+  const currentPoNumber = useMemo(
+    () =>
+      orderId
+        ? cartAPIResponse?.data?.poNumber
+        : cartAPIResponse?.data?.files?.find(
+            (file: PoFile) => file?.number && file?.number.trim()
+          )?.number,
+    [cartAPIResponse]
+  );
+  const onPopupClose = () => {
+    setIsPopupOpen(false);
+    popupRef?.current?.close();
+  };
+  useEffect(() => {
+    setNewPoNumber(currentPoNumber || '');
+  }, [currentPoNumber]);
+  useEffect(() => {
+    if (updatePOFileAPIResponse?.isSuccess) {
+      callCartAPI({
+        workspaceId: currentChannel?.workspaceId,
+        customerId: customerId,
+        sellerWorkspaceId: currentChannel?.workspaceId,
+      });
+      setAddPoNumber(false);
+    }
+  }, [updatePOFileAPIResponse]);
+  return {
+    discountInputValue,
+    setDiscountInputVaue,
+    discountType,
+    setDiscountType,
+    isPopupOpen,
+    setIsPopupOpen,
+    addPoNumber,
+    setAddPoNumber,
+    newPoNumber,
+    setNewPoNumber,
+    handleUpdatePONumber,
+    currentPoNumber,
+    updatePOFileAPIResponse,
+    poFileId,
+    onPopupClose,
+    popupRef,
+  };
+};

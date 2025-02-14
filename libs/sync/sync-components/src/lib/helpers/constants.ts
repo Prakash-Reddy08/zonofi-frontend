@@ -1,5 +1,7 @@
+import { GetSalesOrderResponse } from "../../../../sync-store/src/lib/mdm";
+
 export function getTallyVoucherRequestPayload(alterId: string): string {
-    return `
+  return `
     <ENVELOPE>
         <HEADER>
             <VERSION>1</VERSION>
@@ -25,7 +27,7 @@ export function getTallyVoucherRequestPayload(alterId: string): string {
 }
 
 export function getTallyStockitemRequestPayload(alterId: string): string {
-    return `
+  return `
     <ENVELOPE>
         <HEADER>
             <VERSION>1</VERSION>
@@ -54,7 +56,7 @@ export function getTallyStockitemRequestPayload(alterId: string): string {
 }
 
 export function getTallyCustomerRequestPayload(alterId: string): string {
-    return `
+  return `
     <ENVELOPE>
         <HEADER>
             <VERSION>1</VERSION>
@@ -82,9 +84,11 @@ export function getTallyCustomerRequestPayload(alterId: string): string {
     </ENVELOPE>`;
 }
 
-
-export function getCustomVoucherDataPayload(fromDate: string, toDate: string): string {
-    return `
+export function getCustomVoucherDataPayload(
+  fromDate: string,
+  toDate: string
+): string {
+  return `
     <ENVELOPE>
         <HEADER>
             <VERSION>1</VERSION>
@@ -112,8 +116,11 @@ export function getCustomVoucherDataPayload(fromDate: string, toDate: string): s
     </ENVELOPE>`;
 }
 
-export function getCustomStockItemPayload(fromDate: string, toDate: string): string {
-    return `
+export function getCustomStockItemPayload(
+  fromDate: string,
+  toDate: string
+): string {
+  return `
     <ENVELOPE>
         <HEADER>
             <VERSION>1</VERSION>
@@ -141,8 +148,11 @@ export function getCustomStockItemPayload(fromDate: string, toDate: string): str
     </ENVELOPE>`;
 }
 
-export function getCustomerDataPayload(fromDate: string, toDate: string): string {
-    return `
+export function getCustomerDataPayload(
+  fromDate: string,
+  toDate: string
+): string {
+  return `
     <ENVELOPE>
         <HEADER>
             <VERSION>1</VERSION>
@@ -169,7 +179,6 @@ export function getCustomerDataPayload(fromDate: string, toDate: string): string
         </BODY>
     </ENVELOPE>`;
 }
-
 
 // export function getVoucherRegisterPayload(fromDate: string, toDate: string): string {
 //     return `
@@ -306,4 +315,74 @@ export const tallyCustomersGroupRequestPayload = `
     </BODY>
 </ENVELOPE>`;
 
+export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
+    return `
+      <ENVELOPE>
+          <HEADER>
+              <TALLYREQUEST>Import Data</TALLYREQUEST>
+          </HEADER>
+          <BODY>
+              <IMPORTDATA>
+                  <REQUESTDESC>
+                      <REPORTNAME>Vouchers</REPORTNAME>
+                  </REQUESTDESC>
+                  <REQUESTDATA>
+                      ${orders
+                        .map(
+                          (order) => `
+                      <TALLYMESSAGE xmlns:UDF="TallyUDF">
+                          <VOUCHER VCHTYPE="Sales Order" ACTION="Create">
+                              <DATE>${order?.date}</DATE>   
+                              <PARTYNAME>${order?.customerFirmName}</PARTYNAME>
+                              <VOUCHERNUMBER>78</VOUCHERNUMBER>
+                              <VOUCHERTYPENAME>Sales Order</VOUCHERTYPENAME>
+                              <REFERENCE>${order?.refOrderNumber}</REFERENCE>
+                              <PARTYLEDGERNAME>${order?.customerFirmName}</PARTYLEDGERNAME>
+                              <LEDGERENTRIES.LIST>
+                                  <LEDGERNAME>${order?.customerFirmName}</LEDGERNAME>
+                                  <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+                                  <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                                  <ISPARTYLEDGER>Yes</ISPARTYLEDGER>
+                                  <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
+                                  <AMOUNT>-1000.00</AMOUNT>
+                              </LEDGERENTRIES.LIST>
+    
+                              ${order.lines
+                                .map(
+                                  (item) => `
+                              <ALLINVENTORYENTRIES.LIST>
+                                  <STOCKITEMNAME>${item?.name}</STOCKITEMNAME>
+                                  <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                                  <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+                                  <RATE>${item?.proratedUnitPriceWithTax}/Nos</RATE>
+                                  <AMOUNT>${item?.proratedUnitPriceWithTax}.00</AMOUNT>
+                                  <ACTUALQTY>${item?.quantity}Nos</ACTUALQTY>
+                                  <BILLEDQTY>${item?.quantity}Nos</BILLEDQTY>
+                                  <BATCHALLOCATIONS.LIST>
+                                      <GODOWNNAME>Main Location</GODOWNNAME>
+                                      <ORDERDUEDATE>2 Days</ORDERDUEDATE>
+                                  </BATCHALLOCATIONS.LIST>
+                                  <ACCOUNTINGALLOCATIONS.LIST>
+                                      <STOCKITEMNAME>${item?.name}</STOCKITEMNAME>
+                                      <RATE>${item?.proratedUnitPriceWithTax}/NOS</RATE>
+                                      <AMOUNT>${item?.proratedUnitPriceWithTax}</AMOUNT>
+                                      <ACTUALQTY>${item?.quantity}NOS</ACTUALQTY>
+                                      <BILLEDQTY>${item?.quantity}NOS</BILLEDQTY>
+                                  </ACCOUNTINGALLOCATIONS.LIST>
+                              </ALLINVENTORYENTRIES.LIST>
+                              ` 
+                                )
+                                .join('')}
+                          </VOUCHER>
+                      </TALLYMESSAGE>
+                      `
+                        )
+                        .join('')}
+                  </REQUESTDATA>
+              </IMPORTDATA>
+          </BODY>
+      </ENVELOPE>
+      `;
+  };
 
+  

@@ -7,6 +7,7 @@ import {
   addRecentThreadSearchList,
   dispatch,
   getAllRecentThreadSearchList,
+  getCustomerThreads,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateCurrentChannel,
@@ -25,6 +26,7 @@ import {
   ThreadSearchView,
 } from '../thread-search-view';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { useGetPaginatedThreadsList, ChannelCustomType } from '@zonofi/chats-common';
 
 export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -32,6 +34,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
   const workSpaceId = useAppSelector(getWorkspaceId);
+  const customerThreads = useAppSelector(getCustomerThreads);
   const [searchThreads, response] = useLazySearchThreadsQuery();
   const [createThread, threadResponse] = useCreateThreadMutation();
   const [openDrawer, setOpenDrawer] = React.useState(false);
@@ -39,6 +42,10 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   const [searchText, setSearchText] = React.useState('');
   const [searchData, setSearchData] = React.useState<RecentThreadSearcList[]>(
     []
+  );
+
+  const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
+    ChannelCustomType.CustomerThread
   );
   const loggedInUser = useGetLoggedInUserType();
   const inputRef = React.useRef(null);
@@ -132,6 +139,14 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
       secondDesc: thread.distributorCode,
       thirdDesc: thread?.phone && '+91 ' + thread?.phone?.substring(3),
       onClick: () => {
+        const foundChannel = customerThreads?.find(
+          (th) => th.id === thread?.channelId
+        );
+        if (!foundChannel && thread?.channelId) {
+           fetchChannelMetadataByIds([thread.channelId]);
+        }
+        thread?.channelId && dispatch(updateCurrentChannel(thread.channelId));
+        
         if (thread.channelId) {
           getSearchList(
             thread.channelId,

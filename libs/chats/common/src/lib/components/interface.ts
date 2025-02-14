@@ -39,6 +39,9 @@ export interface MessageListProps {
   isAppChannel: boolean;
   navigateToIssueThread: (threadId: string) => void;
   channelId?: string;
+  footerRef?: React.RefObject<HTMLDivElement | null>;
+  messages?: MessageEnvelope[];
+  dontShowGroupMessages?: boolean;
 }
 
 // MESSAGE ITEM
@@ -48,20 +51,33 @@ export interface MessageItemProps {
   navigateToIssueThread: (threadId: string) => void;
   scrollToItem: (msgId: string) => void;
   channelId: string;
+  footerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 // MESSAGE TEMPLATE
 export type MessageVariant = 'sender' | 'receiver';
 
+export interface ReactionList {
+  emoji: string;
+  count: number;
+}
+
+export interface Reactions {
+  uuid: string;
+  actionTimetoken: number | string;
+}
+
 export interface MessageTemplateProps {
   envelope: MessageEnvelope;
   scrollToItem?: (msgId: string) => void;
   customStyles?: any;
+  replyData?: any;
 }
 
 export interface FileParams {
   link?: string;
   filename?: string;
+  caption?: string;
 }
 
 export interface ImageViewProps extends FileParams {
@@ -77,7 +93,8 @@ export type MessageActionKeys =
   | 'issue'
   | 'delete'
   | 'parse'
-  | 'info';
+  | 'info'
+  // | 'updateTag';
 //   | 'edit'
 //   | 'star'
 //   | 'pin'

@@ -8,6 +8,8 @@ import {
   getAllChannelsAndThreads,
   ChannelTypeEnum,
   TrackEventType,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 
 export type ChatActions =
@@ -62,11 +64,27 @@ export const useGetChatActions = (
   const user = getUserData(store.getState());
   const isMember = user?.workspaceRoles?.[0] === 'member';
   const currentChannel = getAllChannelsAndThreads(store.getState())[channelId];
-  const { type, customerId = '', isLockedCustomer } = currentChannel || {};
+  const {
+    type,
+    customerId = '',
+    isLockedCustomer,
+    channelName,
+  } = currentChannel || {};
   const isChannel = !type?.includes('TH');
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
   const actionPress = (type: ChatActionType) => {
+    if (isLockedCustomer && type === ChatActionType.CREATE_ORDER) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: `${channelName} is Locked`,
+          type: MultiToastType.ERROR,
+        })
+      );
+      return;
+    }
     dispatch(
       updateChatActionDrawer({
         open: true,
@@ -111,9 +129,11 @@ export const useGetChatActions = (
       color: colors.azureishWhite,
       disabled: isMember,
       eventType: TrackEventType.CLICKS_CREATE_ORDER,
+      hideInMobile: false,
+      hideInWeb: true,
     },
     createOrderNew: {
-      title: 'Create Order New',
+      title: 'Create Order',
       icon: 'CreateOrder',
       onPress: () => actionPress(ChatActionType.CREATE_ORDER),
       color: colors.azureishWhite,
@@ -121,20 +141,19 @@ export const useGetChatActions = (
       hideInMobile: true,
       hideInWeb: false,
     },
-    dispatch: {
-      title: isWeb() ? 'Upload Dispatch Note' : 'Upload Dispatch',
-      icon: 'Dispatch',
-      onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
-      color: colors.veryPaleOrange,
-      hideInMobile: true,
-      disabled: isMember,
-    },
     uploadInvoice: {
       title: 'Upload Invoice',
       icon: 'UploadInvoice',
       onPress: () => actionPress(ChatActionType.CREATE_INVOICE_ACTION),
       color: colors.sereneBlue,
       eventType: TrackEventType.UPLOAD_INVOICE,
+      disabled: isMember,
+    },
+    dispatch: {
+      title: isWeb() ? 'Upload Dispatch Note' : 'Upload Dispatch',
+      icon: 'Dispatch',
+      onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
+      color: colors.veryPaleOrange,
       disabled: isMember,
     },
     sendDispatch: {

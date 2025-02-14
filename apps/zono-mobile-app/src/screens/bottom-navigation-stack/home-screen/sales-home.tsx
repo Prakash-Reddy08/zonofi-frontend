@@ -1,10 +1,19 @@
 import {
+  ConfigModule,
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetConfigDetailsQuery,
+  useLazyTripClockInHistoryQuery,
+} from '@zonofi/seller-rtk-store';
+import {
   AllCustomersChartCard,
   CustomersByOrderValueCard,
   DateRangeInString,
   SalesLeaderBoard,
   SalesMetricsCard,
 } from '@zonofi/zono-app';
+import moment from 'moment';
 import React from 'react';
 
 interface SalesHomeProps {
@@ -14,6 +23,28 @@ interface SalesHomeProps {
 }
 
 export const SalesHome: React.FC<SalesHomeProps> = (props) => {
+  const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
+  const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
+
+  React.useEffect(() => {
+    fetchConfigDetails({
+      workspaceId,
+      module: ConfigModule.FIELD_AUTOMATION,
+      rollback: false,
+    });
+  }, []);
+
+  React.useEffect(() => {
+    fetchTodayClockInHistory({
+      sellerWorkspaceId: workspaceId,
+      teamMemberId: userData?.inviteId || '',
+      startDate: moment(props.dateRange?.startDate).format('YYYY-MM-DD'),
+      endDate: moment(props.dateRange?.endDate).format('YYYY-MM-DD'),
+    });
+  }, []);
+
   return (
     <React.Fragment>
       <SalesMetricsCard {...props} showClockinModal={props.openClockInModal} />

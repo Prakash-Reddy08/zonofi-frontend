@@ -49,7 +49,10 @@ export const CreateOrderWorkbookDropdown: React.FC<
   };
 
   const isReplaceProduct = useMemo(() => {
-    return !isUndefined(dataRows?.[activeRow]?.productVariantId);
+    return (
+      !isUndefined(dataRows?.[activeRow]?.productVariantId) ||
+      !isUndefined(dataRows?.[activeRow]?.poFileLineId)
+    );
   }, [dataRows, activeRow]);
 
   return (
@@ -106,11 +109,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
                       ? 'create-order-workbook-table-dropdown-result-list-active'
                       : ''
                   }`}
-                  onClick={() =>
-                    isAddingToCart || isAddedAlready
-                      ? {}
-                      : onSelectProduct(item)
-                  }
+                  onClick={onClick}
                   aria-disabled={isAddingToCart}
                   ref={(ref) => (dropdownListItemsRef.current[index] = ref)}
                 >

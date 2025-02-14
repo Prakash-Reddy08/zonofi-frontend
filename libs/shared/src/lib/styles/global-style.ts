@@ -337,6 +337,9 @@ export const globalStyles = StyleSheet.create({
   mR16: {
     marginRight: 16,
   },
+  mR24: {
+    marginRight: 24,
+  },
   m4: { margin: 4 },
   mV12: {
     marginVertical: 12,

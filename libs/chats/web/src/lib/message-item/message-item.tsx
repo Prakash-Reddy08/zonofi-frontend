@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageActions } from '../message-actions';
 import {
   AvatarVariant,
@@ -7,6 +7,7 @@ import {
   useGetMessageData,
   useGetTotalMessageCount,
   ChatSVGS,
+  ReactionList,
 } from '@zonofi/chats-common';
 import { MessageTemplate } from '../message-template';
 import { Avatar } from '../avatar';
@@ -30,6 +31,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   navigateToIssueThread,
   scrollToItem,
   channelId,
+  footerRef,
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -51,17 +53,33 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     msgType,
     text = '',
     msgTime,
+    timetoken,
   } = useGetMessageData(envelope);
 
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
 
   const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
-  const [messageReactionsShown, setMessageReactionsShown] =
+  const [reactionList, setReactionList] = useState<ReactionList[]>([]);
+  const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
     useState<boolean>(false);
-
-  const { channel, timetoken } = envelope;
+  const [reactionSelected, setReactionSelected] = useState<
+    number | undefined
+  >();
 
   console.log(msgActions);
+
+  const pickerContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const handleReactionInfo = useCallback(
+    (reaction, index: number | undefined) => {
+      // const reactionSelectedForInfo = e.target.value
+      console.log(reaction?.emoji, index);
+      setReactionSelected((prevIndex) =>
+        prevIndex === index ? undefined : index
+      );
+    },
+    []
+  );
 
   useEffect(() => {
     if (connectedThread) {
@@ -81,7 +99,13 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
       className={`message-item chat-${
         variant === 'sender' ? 'flexColumnAlEnd' : 'flexColumnAlStart'
       }`}
+      style={envelope?.actions?.reaction ? { marginBottom: '26px' } : {}}
       data-key={msgId}
+      onMouseLeave={(e) => {
+        // e.stopPropagation();
+        setEmojiPickerShown(false);
+        setLoadMoreActionsClicked(false);
+      }}
     >
       <div className={`chat-flexRowAlEnd template-root ${variant}`}>
         {isIssue && (
@@ -112,6 +136,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                 (ref.current?.clientHeight || 250) +
                 (variant === 'receiver' ? 30 : 0)
               }
+              msgCardWidth={ref.current?.clientWidth || 0}
               actions={msgActions}
               variant={variant}
               actionsLoading={actionsLoading}
@@ -120,7 +145,15 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               channelId={channelId}
               msgId={msgId}
               messageTimetoken={timetoken as string}
-              setMessageReactions={setMessageReactionsShown}
+              // setMessageReactions={setMessageReactionsShown}
+              footerRef={footerRef}
+              envelope={envelope}
+              loadMoreActionsClicked={loadMoreActionsClicked}
+              setLoadMoreActionsClicked={setLoadMoreActionsClicked}
+              pickerContainerRef={pickerContainerRef}
+              pickerContainerWidth={
+                pickerContainerRef?.current?.clientWidth || 253
+              }
             />
           )}
           <div>
@@ -166,11 +199,24 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             )}
           </div>
         </div>
-        {messageReactionsShown && (
-          <div className="message-item-reactions-container">
-            <MessagesReactions reactionId="1f60a" />
-          </div>
-        )}
+        {/* {messageReactionsShown && ( */}
+        <div
+          className="message-item-reactions-container"
+          style={
+            variant === 'receiver'
+              ? { left: '33px', paddingLeft: '12px' }
+              : { right: 0, paddingRight: '12px' }
+          }
+        >
+          <MessagesReactions
+            envelope={envelope}
+            reactionList={reactionList}
+            setReactionList={setReactionList}
+            onReactionSelectCallback={handleReactionInfo}
+            reactionSelected={reactionSelected}
+          />
+        </div>
+        {/* )} */}
       </div>
     </div>
   );

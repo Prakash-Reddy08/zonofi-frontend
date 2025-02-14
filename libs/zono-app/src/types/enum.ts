@@ -22,6 +22,11 @@ export enum InputKeyboardType {
   PHONE = 'phone-pad',
 }
 
+export enum InputType {
+  TEXT = 'text',
+  CHECKBOX = 'checkbox',
+}
+
 export enum ImportSourceEnum {
   UPLOAD = 'upload',
   EMAIL = 'e-mail',
@@ -143,9 +148,9 @@ export enum InviteUserType {
   SALES_LOWER = 'sales',
 }
 
-export enum CheckinModalType {
-  HOME_SCREEN = 'home-screen-checkin',
-  CUTOMER_SCREEN = 'cusotmer-screen-checkin',
+export enum PromotionType {
+  FREE_PRODUCT = 'buy_x_get_y_free',
+  PRODUCT_DISCOUNT = 'product_discount',
 }
 
 export enum FirmDetailsFieldErrors {
@@ -195,6 +200,7 @@ export enum ProductCardType {
   ORDER = 'Order',
   CATALOGUE = 'Catalogue',
   CART = 'Cart',
+  STOCK = 'Stock',
 }
 
 export enum AddProductToOrderModalType {
@@ -265,4 +271,16 @@ export enum SearchType {
 export enum UploadActionType {
   INVOICE = 'Invoice',
   DISPATCH = 'Dispatch',
+}
+
+export enum CheckoutModalType {
+  NORMAL = 'normal',
+  FORCE = 'force',
+}
+
+export enum ThreadsScreenTabs {
+  Routes = 'Routes',
+  Customers = 'Customers',
+  Issues = 'Issues',
+  Groups = 'Groups',
 }

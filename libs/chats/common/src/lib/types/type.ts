@@ -28,15 +28,10 @@ export type TemplateButtonKeys =
   | 'view_invoice'
   | 'download_invoice'
   | 'accept_payment'
+  | 'confirm_payment'
   | 'reject_payment'
   | 'review_invoice'
   | 'view_dispatch';
-
-export type ChannelCustomType =
-  | 'customerthread'
-  | 'groupthread'
-  | 'issuethread'
-  | 'all';
 
 export type BannerTypeKeys =
   | 'impression'

@@ -9,10 +9,13 @@ contextBridge.exposeInMainWorld('electron', {
   getVouchers: async (payload) => ipcRenderer.invoke('getVouchers', payload),
   getVoucherAlterIds: async (payload) =>
     ipcRenderer.invoke('getVoucherAlterIds', payload),
+  getVoucherAlterIdsAfter: async (payload) =>
+    ipcRenderer.invoke('getVoucherAlterIdsAfter', payload),
   getCompanies: async (payload) => ipcRenderer.invoke('getCompanies', payload),
   getInvoices: async (payload) => ipcRenderer.invoke('getInvoices', payload),
   getCustomerGroups: async (payload) =>
     ipcRenderer.invoke('getInvoices', payload),
+  gettallySalesOrderInsert: async (payload) => ipcRenderer.invoke('gettallySalesOrderInsert',payload),
   selectFolder: async () => ipcRenderer.invoke('selectFolder'),
   getLocalFiles: async (payload) =>
     ipcRenderer.invoke('getLocalFiles', payload),
@@ -25,6 +28,7 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('setPreferences', payload),
   setAlterId1: async (payload) => ipcRenderer.invoke('setAlterId1', payload),
   setAlterId2: async (payload) => ipcRenderer.invoke('setAlterId2', payload),
+  saveSalesOrdersExcel: async (payload) => ipcRenderer.invoke('saveSalesOrdersExcel', payload),
   onSyncData: (callback) =>
     ipcRenderer.on('sync-data', (_, data) => {
       console.log('Received sync-data in Preload: ', data);

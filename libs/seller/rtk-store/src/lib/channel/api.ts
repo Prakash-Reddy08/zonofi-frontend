@@ -31,16 +31,16 @@ import {
   SendCampaignResponse,
   PublishToBotRes,
   GenerateShortUrlRequest,
+  ChannelByFolder,
+  ChannelByFolderRequest,
 } from './model';
 import {
   commsSlice,
-  getWaConfigId,
   updateChannelMemberRoleLoader,
   upsertChannel,
 } from './slice';
 import { ErrorVariants, showToast } from '../toast';
 import { isWeb } from '@zonofi/common';
-import { useAppSelector } from '../root';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -445,11 +445,10 @@ export const communicationApi = Api.injectEndpoints({
     }),
     publishMessage: builder.mutation<void, PublishMessagePayload>({
       query(arg) {
-        
         return {
           url: 'hub/communication-v2/api/communicate/send',
           method: 'POST',
-          body: {...arg},
+          body: { ...arg },
         };
       },
     }),
@@ -612,6 +611,20 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    getChannelByFolder: builder.query<
+      ChannelByFolder[],
+      ChannelByFolderRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId } = arg;
+        return {
+          url: `hub/communication-v2/api/channels/folder/${sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg,
+          cache: 'no-cache',
+        };
+      },
+    }),
   }),
 });
 
@@ -644,4 +657,5 @@ export const {
   useSendCampaignsMutation,
   useGenerateShortUrlMutation,
   useLazyGetUserChannelGroupsQuery,
+  useLazyGetChannelByFolderQuery,
 } = communicationApi;
