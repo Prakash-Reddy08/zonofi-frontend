@@ -21,7 +21,7 @@ export const ProductStockGroupModal = React.forwardRef<
   useImperativeHandle(ref, () => ({
     onOpenCofirm: () => stockConfirmModalRef?.current?.present(),
   }));
-  
+
   return (
     <>
       <StockConfirmModal
@@ -39,7 +39,7 @@ export const ProductStockGroupModal = React.forwardRef<
           text: Strings.GO_TO_ROUTES,
           onPress: () => {
             // @ts-ignore
-            navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+            navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
               screen: ZONOAPPROUTES.THREAD_SCREEN,
             });
           },
