@@ -222,20 +222,20 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           })
         ),
     },
-    // updateTag: {
-    //   title: 'Modify Tags',
-    //   icon: 'Tag',
-    //   condition: hasTags,
-    //   onPress: () => {
-    //      dispatch(
-    //       updateChatActionDrawer({
-    //         open: true,
-    //         type: ChatActionType.TAG_MANAGEMENT,
-    //         msgEnvolope: envelope,
-    //       })
-    //      )
-    //   }
-    // },
+    updateTag: {
+      title: 'Modify Tags',
+      icon: 'Tag',
+      condition: hasTags,
+      onPress: () => {
+         dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.TAG_MANAGEMENT,
+            msgEnvolope: envelope,
+          })
+         )
+      }
+    },
     // star: {
     //   title: '',
     //   icon: '',
