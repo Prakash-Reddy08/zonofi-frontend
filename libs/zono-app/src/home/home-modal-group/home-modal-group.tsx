@@ -88,12 +88,12 @@ export const HomeModalGroup = forwardRef(
           ref={salesClockinRef}
           isClockOutType={!isClockout}
           onSuccess={() => {
-            // @ts-ignore
-            navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
-              screen: isClockout
-                ? ZONOAPPROUTES.PRODUCT_STOCK_SCREEN
-                : ZONOAPPROUTES.ATTENDANCE_SCREEN,
-            });
+            !isClockout && // @ts-ignore
+              navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
+                screen: isClockout
+                  ? ZONOAPPROUTES.PRODUCT_STOCK_SCREEN
+                  : ZONOAPPROUTES.ATTENDANCE_SCREEN,
+              });
           }}
         />
         <DatePickerModal

@@ -74,7 +74,7 @@ export const tripSlice = createSlice({
           const clonedTodayHistory = cloneDeep(foundTodayHistory);
           // sort so that latest clockin time will come first
           const clockInSorted = clonedTodayHistory?.dayActivity?.sort((a, b) =>
-            moment(b.clockIn, 'hh:mm:ss').diff(moment(a.clockIn, 'hh:mm:ss'))
+            moment(b.clockIn).diff(moment(a.clockIn))
           );
           // agar h to take first one;
           const clockIn = clockInSorted?.[0]?.clockIn;

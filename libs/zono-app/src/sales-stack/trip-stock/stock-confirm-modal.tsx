@@ -55,7 +55,10 @@ export const StockConfirmModal = React.forwardRef<BottomSheetModal, Props>(
       if (createTripStockResponse.isSuccess) {
         onClose();
         onSuccess();
-      } else {
+      }
+
+      if (createTripStockResponse.isError) {
+        onClose();
         dispatch(
           showToast({
             canDisplay: true,
@@ -113,6 +116,8 @@ export const StockConfirmModal = React.forwardRef<BottomSheetModal, Props>(
           </View>
           <GradientButton
             text={Strings.I_CONFIRM}
+            isLoading={createTripStockResponse.isLoading}
+            disabled={createTripStockResponse.isLoading}
             gradientColor={Array(2).fill(colors['lightTheme'].black)}
             containerStyle={[
               globalStyles.p16,
