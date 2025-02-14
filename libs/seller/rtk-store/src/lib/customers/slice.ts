@@ -18,7 +18,6 @@ import {
   FieldErrorStates,
   FieldErrorStateKeys,
   CfaData,
-  CheckinCustomer,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
@@ -103,7 +102,6 @@ export const initialCustomerState: CustomersState = {
   paymentFilterInputs: defaultFilterInfo,
   divsionSortDirection: 'DESC',
   allAssignedCustomers: [],
-  checkinCustomer: null,
   sellerCustomerDetail: null,
   fieldError: {},
   selectedCfasDivision: [],
