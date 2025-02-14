@@ -53,7 +53,7 @@ export const processText = (
                 }</span>`
               : messages[parseInt(number) - 1]
             : `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
-          return message;
+          return message.replace(/\n/g, '<br>');
         })
         .replace(/\*/g, '')?.replace(/\n/g, '<br>'); // Remove any remaining asterisks
 
