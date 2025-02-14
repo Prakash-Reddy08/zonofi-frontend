@@ -211,8 +211,8 @@ export const SearchSelectCustomersDrawer: React.FC<
             }}
           />
         </div>
+          <AppliedSmartFilterView />
 
-        <AppliedSmartFilterView />
         <div style={{ margin: '12px 16px', height: '90%' }}>
           {customersListResponse?.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>

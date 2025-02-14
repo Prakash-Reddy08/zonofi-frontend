@@ -149,7 +149,7 @@ export const CampaignTemplateDropDown: React.FC<
             focusInput={item?.isActive}
             value={item?.value}
             placeholder={`Enter Text`}
-            maxRows={6}
+            maxRows={4}
             onChange={
               (e) => {
                 const updatedData = campaignData?.messages?.map((x) => {
@@ -172,7 +172,7 @@ export const CampaignTemplateDropDown: React.FC<
             }}
             inputTextAreaStyle={{
               height: 'auto',
-              minHeight: '90px',
+              minHeight: '60px',
               overflow: 'scroll',
             }}
             required={true}

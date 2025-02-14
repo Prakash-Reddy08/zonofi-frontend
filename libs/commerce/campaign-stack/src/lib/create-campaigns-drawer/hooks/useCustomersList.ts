@@ -230,7 +230,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     searchAddPageNo,
     searchAddPageSize,
     openCustomersDrawer,
-    Object.keys(appliedFilters)?.length && appliedFilters,
+    (openCustomersDrawer ? Object.keys(appliedFilters)?.length && appliedFilters : null)
   ]);
 
   useEffect(() => {
@@ -281,6 +281,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const customersData = [
     ...(campaignCustomersResponse?.data?.data?.customers ?? []),
   ];
+
 
   // const parsedCheckboxData = {
   //   checkboxIcon: (() => {
