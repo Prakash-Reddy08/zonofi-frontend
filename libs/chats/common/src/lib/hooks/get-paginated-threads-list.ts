@@ -63,7 +63,6 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
 
   const filter = useMemo(() => {
     const constantFilter = `channel.custom.title != ""`;
-    const exceptInbound = `channel.id != "${uuid}_inbound_v1"`;
     const sIdFilter = sIds.map((x) => `custom.sid == "${x}"`).join('||');
     const filterType =
       type === ChannelCustomType.All
@@ -71,8 +70,8 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
         : type === ChannelCustomType.Zoai
         ? `channel.custom.title == "zo.ai"`
         : `channel.custom.type == "${type}"`;
-    return `(${filterType}) && ${constantFilter} && (${exceptInbound})`;
-  }, [sIds, type, uuid]);
+    return `(${filterType}) && ${constantFilter}`;
+  }, [sIds, type]);
 
   const processChannelData = useCallback(
     (channel: any, sellerId: string, lastTimetoken: string) => {

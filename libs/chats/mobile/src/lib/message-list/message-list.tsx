@@ -88,6 +88,7 @@ export const MessageList: React.FC<MessageListProps> = ({
             conversationStyles.flexRowAlCenterJcCenter,
             msgListStyles.dateContainer,
           ]}
+          key={item}
         >
           <Text
             style={[
@@ -103,10 +104,12 @@ export const MessageList: React.FC<MessageListProps> = ({
       // Render item
       return (
         <MessageItem
+          key={item.timetoken}
           isAppChannel={isAppChannel}
           envelope={item}
           navigateToIssueThread={navigateToIssueThread}
           scrollToItem={scrollToItem}
+          channelId={channelId}
         />
       );
     }
@@ -174,7 +177,6 @@ export const MessageList: React.FC<MessageListProps> = ({
             contentContainerStyle={styles.list}
             inverted={isEmpty(groupedMessages) ? false : true}
             estimatedItemSize={300}
-            keyExtractor={(_, index) => index.toString()}
             onEndReached={() => {
               setLoadMore(true);
             }}

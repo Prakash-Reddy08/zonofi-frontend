@@ -44,4 +44,5 @@ export const conversationStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-start',
   },
+  gap8: { gap: 8 },
 });
