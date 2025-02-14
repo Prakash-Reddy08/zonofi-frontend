@@ -177,7 +177,10 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
             id: line?.poFileLineId ?? '',
             lineDiscount: line?.lineDiscount as any,
             modeOfOrder: '',
-            productVariantId: line?.productVariant?.productVariantId ?? 0,
+            productVariantId:
+              (line?.productVariant?.productVariantId ||
+                line?.productVariant?.id) ??
+              0,
             promotionId: Number(line?.promotionIds?.[0]) ?? 0,
             promotionName: line?.promotionNames?.[0] ?? '',
             proratedLinePrice: line?.proratedLinePrice ?? '',
