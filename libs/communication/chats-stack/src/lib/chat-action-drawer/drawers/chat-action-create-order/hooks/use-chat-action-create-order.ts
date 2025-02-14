@@ -472,7 +472,11 @@ export const useChatActionCreateOrder = () => {
             imgs = [...imgs, ...i?.presignedUrls];
           }
         });
+        console.log('imgs: ', imgs);
         setReferenceFiles(imgs);
+      }
+      else{
+        setReferenceFiles([]);
       }
     }
   }, [cartAPIResponse]);

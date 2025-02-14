@@ -347,3 +347,10 @@ export enum UploadActionType {
   INVOICE = 'Invoice',
   DISPATCH = 'Dispatch',
 }
+
+export enum ThreadsScreenTabs {
+  Routes = 'Routes',
+  Customers = 'Customers',
+  Issues = 'Issues',
+  Groups = 'Groups',
+}

@@ -111,7 +111,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     });
   };
 
-    let messageTag: MessageTagKeyProps | undefined;
+  let messageTag: MessageTagKeyProps | undefined;
   if (envelope?.actions?.tags) {
     // Get all tags with their timetokens
     const tagEntries = Object.entries(envelope.actions.tags).map(
@@ -130,13 +130,8 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     }
   }
 
-
-
-  const hasTags = (messageTag?.tag !== 'personal' ||
-    messageTag?.sub_tag !== 'null') 
-
-    console.log(hasTags, message?.text ,' ============> this is tag entries test');
-
+  const hasTags =
+    messageTag?.tag !== 'personal' || messageTag?.sub_tag !== 'null';
 
   const msgActions: MessageActionsData = {
     copy: {
