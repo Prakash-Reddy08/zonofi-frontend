@@ -149,14 +149,14 @@ export const CampaignTemplateDropDown: React.FC<
             focusInput={item?.isActive}
             value={item?.value}
             placeholder={`Enter Text`}
-            maxRows={6}
+            maxRows={4}
             onChange={
               (e) => {
                 const updatedData = campaignData?.messages?.map((x) => {
                   if (x?.msgId === item?.msgId) {
                     return {
                       ...x,
-                      value: e.target.value,
+                      value: e.target.value?.replace('\n',''),
                       isActive: true,
                     };
                   }
@@ -172,7 +172,7 @@ export const CampaignTemplateDropDown: React.FC<
             }}
             inputTextAreaStyle={{
               height: 'auto',
-              minHeight: '90px',
+              minHeight: '60px',
               overflow: 'scroll',
             }}
             required={true}

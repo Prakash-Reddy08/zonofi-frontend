@@ -214,7 +214,6 @@ export default class App {
     App.application.on('window-all-closed', App.onWindowAllClosed); // Quit when all windows are closed.
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
-    let selectedFolderPath = null;
 
     ipcMain.handle(
       'getVoucherAlterIds',

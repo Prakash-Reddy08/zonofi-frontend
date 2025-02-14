@@ -10,7 +10,7 @@ import { SellerThreadsView } from './seller-threads-view';
 interface ThreadsViewProps {
   selectedTab: number;
   setSelectedTab: (val: number) => void;
-  filterScreen: MobileSiftScreen;
+  filterScreen?: MobileSiftScreen;
 }
 
 export const ThreadsView: React.FC<ThreadsViewProps> = (props) => {

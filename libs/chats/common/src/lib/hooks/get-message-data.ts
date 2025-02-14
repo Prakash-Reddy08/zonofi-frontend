@@ -34,7 +34,7 @@ import {
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSetMessageStatus } from './set-message-status';
 import { TemplateKeys, ThreadInfo } from '../types';
 
@@ -157,7 +157,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     (x) => !isUndefined(rFor) && x.message._id === rFor
   ) as MessageEnvelope;
   const repliedForMessageData = message?.replyData;
-  console.log(rFor, 'this is rFor 667');
   const { msgActions, actionsLoading, messageTag } =
     useGetMessageActionsMap(envelope);
   const { setMessageSeen } = useSetMessageStatus();
