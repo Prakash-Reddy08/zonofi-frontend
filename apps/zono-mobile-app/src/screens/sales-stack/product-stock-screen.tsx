@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, View } from 'react-native';
 import {
   MobileSiftScreen,
   ProductVariants,
+  StockProductItem,
   TreeFilterKeys,
   getShowStockToolTip,
   useAppSelector,
@@ -117,6 +118,17 @@ export const ProductStockScreen: React.FC<
     [productsList]
   );
 
+  const stockProductList: StockProductItem[] = React.useMemo(
+    () =>
+      filteredProduct.map((item) => ({
+        variantProductId: item?.productVariantId || 0,
+        productName:
+          item?.name || item?.shortName || item?.shortDescription || '',
+        quantity: Number(item.stockQuantity || '0'),
+      })),
+    [filteredProduct]
+  );
+
   const handleSubmit = () => {
     if (isEditQnty) setIsEditQnty(false);
     else {
@@ -219,13 +231,16 @@ export const ProductStockScreen: React.FC<
           onPress={handleSubmit}
           containerStyle={[
             globalStyles.alignItemsCenter,
-            globalStyles.mB100,
+            globalStyles.mB16,
             globalStyles.p16,
             globalStyles.borderRd12,
           ]}
         />
       </View>
-      <ProductStockGroupModal ref={productStockGroupModalRef} />
+      <ProductStockGroupModal
+        ref={productStockGroupModalRef}
+        stockProductList={stockProductList}
+      />
     </View>
   );
 };

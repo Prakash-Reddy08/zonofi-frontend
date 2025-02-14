@@ -1,17 +1,22 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useNavigation } from '@react-navigation/native';
+import { StockProductItem } from '@zonofi/seller-rtk-store';
 import React, { useImperativeHandle } from 'react';
-import { StockConfirmModal } from './stock-confirm-modal';
-import { ProductStockGroupModalRef } from '../../types';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 import { SuccessModal } from '../../modals';
-import { Strings } from '../../constants';
+import { ProductStockGroupModalRef } from '../../types';
+import { StockConfirmModal } from './stock-confirm-modal';
 
-interface ProductStockGroupModalProps {}
+interface ProductStockGroupModalProps {
+  stockProductList: StockProductItem[];
+}
 export const ProductStockGroupModal = React.forwardRef<
   ProductStockGroupModalRef,
   ProductStockGroupModalProps
->((props, ref) => {
+>(({ stockProductList }, ref) => {
   const stockConfirmModalRef = React.useRef<BottomSheetModal>(null);
   const stockSuccessModalRef = React.useRef<BottomSheetModal>(null);
+  const navigation = useNavigation();
 
   useImperativeHandle(ref, () => ({
     onOpenCofirm: () => stockConfirmModalRef?.current?.present(),
@@ -22,9 +27,9 @@ export const ProductStockGroupModal = React.forwardRef<
       <StockConfirmModal
         ref={stockConfirmModalRef}
         onSuccess={() => {
-          stockConfirmModalRef?.current?.dismiss();
           stockSuccessModalRef?.current?.present();
         }}
+        stockProductList={stockProductList}
       />
       <SuccessModal
         ref={stockSuccessModalRef}
@@ -32,11 +37,21 @@ export const ProductStockGroupModal = React.forwardRef<
         secondaryText={Strings.STOCK_SUCCESS_SECONDARY_TXT}
         primaryBtn={{
           text: Strings.GO_TO_ROUTES,
-          onPress: () => {},
+          onPress: () => {
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+              screen: ZONOAPPROUTES.THREAD_SCREEN,
+            });
+          },
         }}
         secondaryBtn={{
           text: Strings.BACK_TO_HOME,
-          onPress: () => {},
+          onPress: () => {
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+              screen: ZONOAPPROUTES.HOME_SCREEN,
+            });
+          },
         }}
       />
     </>

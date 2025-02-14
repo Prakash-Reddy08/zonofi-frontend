@@ -11,6 +11,7 @@ import {
   getUserData,
   getWorkspaceId,
   showToast,
+  updateCurrentTrip,
   updateTodayVisitedCustomerIds,
   useAppSelector,
   useTripCheckinMutation,
@@ -193,6 +194,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
           payload: [checkinCustomer?.id],
         })
       );
+      dispatch(updateCurrentTrip({ visitId: checkinResponse.data?.id }));
       setTimeout(
         () =>
           // @ts-ignore

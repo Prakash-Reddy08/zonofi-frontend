@@ -69,7 +69,6 @@ export interface TopHeaderProps {
   subHeaderTextWidth?: number;
   truncateText?: boolean;
   extraAction?: boolean | JSX.Element;
-
   filterScreen?: MobileSiftScreen;
 }
 

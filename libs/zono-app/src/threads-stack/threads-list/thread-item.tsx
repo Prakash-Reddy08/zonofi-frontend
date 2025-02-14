@@ -34,13 +34,11 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const pubnub = usePubNub();
   const navigation = useNavigation();
   const loggedInUser = useGetLoggedInUserType();
-  const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const isSales = loggedInUser === InviteUserType.SALES_LOWER;
 
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const { disableRetailingWithoutCheckIn } = useAppSelector(
-    getFieldAutomationConfig
-  );
+  const { disableRetailingWithoutCheckIn } =
+    useAppSelector(getFieldAutomationConfig) || {};
 
   const {
     id: channelId,
