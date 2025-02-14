@@ -34,7 +34,7 @@ import {
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSetMessageStatus } from './set-message-status';
 import { TemplateKeys, ThreadInfo } from '../types';
 
@@ -114,7 +114,13 @@ export enum PaymentSubTag {
 
 export interface MessageTagKeyProps {
   tag: 'business' | 'personal' | 'urgent' | null | '';
-  sub_tag: OrderSubTag | PaymentSubTag | SupportSubTag | 'unknown' | 'null' | '';
+  sub_tag:
+    | OrderSubTag
+    | PaymentSubTag
+    | SupportSubTag
+    | 'unknown'
+    | 'null'
+    | '';
 }
 
 export const useGetMessageData = (envelope: MessageEnvelope) => {
@@ -138,7 +144,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     sId,
     intent,
     waConfig,
-    waGroup
+    waGroup,
   } = message || {};
 
   const type =
@@ -150,9 +156,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const repliedForMessage = messages?.find(
     (x) => !isUndefined(rFor) && x.message._id === rFor
   ) as MessageEnvelope;
-  const repliedForMessageData = message?.replyData
-  console.log(rFor, 'this is rFor 667')
-  const { msgActions, actionsLoading , messageTag} = useGetMessageActionsMap(envelope);
+  const repliedForMessageData = message?.replyData;
+  const { msgActions, actionsLoading, messageTag } =
+    useGetMessageActionsMap(envelope);
   const { setMessageSeen } = useSetMessageStatus();
 
   useEffect(() => {
@@ -254,13 +260,13 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const templateName = Object.keys(template)?.[0] as TemplateKeys;
   const bannerData = getCampaignStatus(templateName, statusMap);
 
-
   const waConfigName = startCase(
-    camelCase(waConfig?.displayName || waConfig?.whatsappPhoneNo)
+    camelCase(waConfig?.displayName || waConfig?.whatsappPhoneNo || '')
   );
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [getWaGroupMessages, GetWaGroupMessagesResponse] = useLazyGetWaGroupMessagesQuery();
+  const [getWaGroupMessages, GetWaGroupMessagesResponse] =
+    useLazyGetWaGroupMessagesQuery();
   const handleGetWaGroupMessages = () => {
     const params = {
       sessionId: waConfig?.id || '',
@@ -269,18 +275,20 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       timestamp: waGroup?.timestamp || 0,
       limit: 10,
       // lte: String(timetoken),
-    }
+    };
 
     getWaGroupMessages(params);
-
   };
 
   useEffect(() => {
-    GetWaGroupMessagesResponse?.data && dispatch(updateWaGroupMessagesInfo(GetWaGroupMessagesResponse?.data));
+    GetWaGroupMessagesResponse?.data &&
+      dispatch(updateWaGroupMessagesInfo(GetWaGroupMessagesResponse?.data));
   }, [GetWaGroupMessagesResponse?.data]);
 
   useEffect(() => {
-    dispatch(updateWaGroupMessagesLoading(GetWaGroupMessagesResponse?.isLoading));
+    dispatch(
+      updateWaGroupMessagesLoading(GetWaGroupMessagesResponse?.isLoading)
+    );
   }, [GetWaGroupMessagesResponse?.isLoading]);
 
   const lastActionTimetokens = useRef(new Map<string, string>());
@@ -307,7 +315,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       tagActions.reduce(
         (latest, action) =>
           Number(action?.actionTimetoken) > Number(latest)
-            ? action?.actionTimetoken.toString()
+            ? action?.actionTimetoken?.toString()
             : latest,
         '0'
       ) || undefined

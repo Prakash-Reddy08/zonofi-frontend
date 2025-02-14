@@ -355,7 +355,7 @@ export const ThreadSummary: React.FC = () => {
         <div>
           <div className="pn-header__left thread-summary">
             <Avatar
-              size="large"
+              size="medium"
               title={title}
               id={channel?.id}
               variant={customer?.isActive === 0 ? 'locked' : 'user'}
@@ -368,6 +368,7 @@ export const ThreadSummary: React.FC = () => {
                   ...globalStyles.mB2,
                   fontFamily: 'Segoe-UI',
                   fontWeight: 400,
+
                 }}
                 className="pn-header__left__text thread-summary-text comms-font-size-regular"
               >

@@ -6,6 +6,7 @@ import {
   PoFile,
   Product,
   SelectedLine,
+  getChatActionDrawer,
   getCurrentChannel,
   getSelectedCustomerDetails,
   getWorkspaceId,
@@ -20,7 +21,7 @@ import { DiscountPayloadData } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 
 interface useCreateOrderWorkbookProps {
-  callCartAPI: (val: any) => void;
+  callCartAPI: () => void;
   productsInCart: POLineData[];
   cartAPIResponse: any;
   onDelete: (
@@ -101,6 +102,8 @@ export const useCreateOrderWorkbook = ({
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const [showDropdown, setShowDropdown] = useState(false);
@@ -164,7 +167,21 @@ export const useCreateOrderWorkbook = ({
 
   const onSelectProduct = async (selectedProduct: Product) => {
     const poFileId = productsInCart.find((p) => p.poFileId)?.poFileId;
-    if (selectedProduct?.productVariants?.[0]?.productVariantId) {
+    const orderId = actionDrawer?.entityId;
+    if (selectedProduct?.productVariants?.[0]?.productVariantId && orderId) {
+      const selectedLine: any = {
+        quantity: null,
+        productVariantId:
+          selectedProduct?.productVariants?.[0]?.productVariantId,
+        orderId: productsInCart?.find((p) => p.orderId)?.orderId,
+      };
+      onChangeQuantity(
+        selectedLine,
+        selectedProduct?.productVariants?.[0]?.minOrderQty,
+        workspaceId,
+        customerId || ''
+      );
+    } else if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       await addToCartAPI({
         body: {
           customerId: customerId || '',
@@ -220,11 +237,7 @@ export const useCreateOrderWorkbook = ({
             setActiveCell(4);
             // setActiveRow(activeRow + 1);
             setSearchKey('');
-            callCartAPI({
-              workspaceId,
-              customerId: customerId || '',
-              sellerWorkspaceId: workspaceId,
-            });
+            callCartAPI();
           }
         });
     }
@@ -650,11 +663,7 @@ export const useCreateOrderWorkbook = ({
 
   useEffect(() => {
     if (workspaceId) {
-      callCartAPI({
-        workspaceId,
-        customerId: customerId || '',
-        sellerWorkspaceId: workspaceId,
-      });
+      callCartAPI();
     }
   }, [workspaceId]);
 
@@ -711,11 +720,7 @@ export const useCreateOrderWorkbook = ({
 
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
-      callCartAPI({
-        workspaceId,
-        customerId: customerId || '',
-        sellerWorkspaceId: workspaceId,
-      });
+      callCartAPI();
       setSearchKey('');
       if (
         editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId &&
