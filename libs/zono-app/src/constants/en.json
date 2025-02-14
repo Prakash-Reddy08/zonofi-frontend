@@ -1211,5 +1211,6 @@
   "GO_TO_ROUTES": "Go to Routes",
   "BACK_TO_HOME": "Back to Home",
   "I_CONFIRM": "I Confirm",
-  "NO_ROUTES_FOUND": "No Routes Found"
+  "NO_ROUTES_FOUND": "No Routes Found",
+  "ROUTE": "Route"
 }
