@@ -17,7 +17,7 @@ import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
 
 interface CreateOrderWorkbookProps {
-  callCartAPI: (val: any) => void;
+  callCartAPI: () => void;
   productsInCart: POLineData[];
   cartAPIResponse: any;
   onDelete: (

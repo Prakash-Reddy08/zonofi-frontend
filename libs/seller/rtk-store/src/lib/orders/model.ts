@@ -1167,7 +1167,7 @@ export interface POLineData {
   poFileId?: string;
   assetUrl?: string;
   assetUrls?: { redirectUrl: string; filename: string }[];
-  sequence?: number;
+  // sequence?: number;
 }
 
 export interface PoProduct {
@@ -1405,6 +1405,7 @@ export interface PoOrderDetailsResponse {
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
   tags?: { id: number; name: string }[];
+  totalQuantity?: string;
 }
 
 export interface PoDetailsSummaryData {

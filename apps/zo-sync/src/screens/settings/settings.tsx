@@ -116,7 +116,7 @@ export const Settings: React.FC = () => {
     setIsSaved(true);
     setChanged(false);
     localStorage.setItem('settingsSaved', 'true');
-    // SaveChangesNavigation();
+    SaveChangesNavigation();
   };
 
   const onChangeVal = (name, value) => {
@@ -316,7 +316,6 @@ export const Settings: React.FC = () => {
 
   return (
     <div className="settings">
-      <ToastContainer />
       {loading ? (
         <div className="page-loading-container">
           <div className="loading-spinner" />
@@ -558,7 +557,7 @@ export const Settings: React.FC = () => {
                       />
                     </div>
 
-                    <div className="form-group">
+                    {/* <div className="form-group">
                         <label htmlFor="salesOrderDate">Sales Order Date:</label>
                         <input
                           type="text"
@@ -569,7 +568,7 @@ export const Settings: React.FC = () => {
                             onChangeVal('salesOrderDate', e.target.value)
                           }
                         />
-                      </div>
+                      </div> */}
                   </>
                 )}
 

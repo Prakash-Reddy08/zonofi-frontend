@@ -87,8 +87,7 @@ export type PagerProps = Omit<
 };
 
 export interface TabBarRefObject {
-  getXCoordinates: () => number[];
-  onTabTriggerAction: (index: number) => void;
+  onTabScroll: (index: number) => void;
 }
 
 export interface CartScreenModalGroupRefObject {

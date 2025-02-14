@@ -155,7 +155,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             ...(actionsLoading ? { display: 'flex' } : {}),
             ...(variant === 'sender'
               ? { right: 0 }
-              : msgCardWidth < (pickerContainerWidth || 275)
+              : msgCardWidth < pickerContainerWidth
               ? { left: '33px' }
               : { right: 0 }),
           }}
@@ -235,15 +235,15 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             toDisplayEmojiPickerAtTop
               ? variant === 'receiver'
                 ? {
-                    top: `calc(-1*${292}px)`,
-                    left: '45px',
+                    top: `calc(-1*${280}px)`,
+                    left: '33px',
                   }
                 : {
                     top: `calc(-1*${280}px)`,
                     right: 0,
                   }
               : {
-                  top: 0,
+                  top: '5px',
                   ...(variant === 'receiver' ? { left: '33px' } : { right: 0 }),
                 }
           }
@@ -267,24 +267,32 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             className="message-actions"
             style={{
               ...(actionsLoading
-                ? { display: 'flex', bottom: `calc(-1 * ${posX})` }
+                ? { display: 'flex' }
                 : {}),
               background: colors.white,
+              zIndex: 100,
+              top: '4px',
               ...(variant === 'receiver'
                 ? {
                     display: 'flex',
                     flexDirection: 'column',
                     position: 'absolute',
-                    right: pickerContainerWidth
-                      ? `${msgCardWidth - pickerContainerWidth}px`
-                      : '0px',
+                    right:
+                      msgCardWidth - pickerContainerWidth < 0
+                        ? `${msgCardWidth - pickerContainerWidth}px`
+                        : '0px',
                   }
-                : { right: 0 }),
+                : {
+                    display: 'flex',
+                    flexDirection: 'column',
+                    position: 'absolute',
+                    right: 0,
+                  }),
             }}
           >
             {actions?.map(
               (action, index) =>
-                ['Copy', 'Message Info'].includes(action?.title) && (
+                ['Copy', 'Message Info', 'Modify Tags'].includes(action?.title) && (
                   <ActionItem key={index} {...action} />
                 )
             )}

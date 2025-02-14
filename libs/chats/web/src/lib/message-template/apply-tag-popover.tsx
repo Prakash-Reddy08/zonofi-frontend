@@ -8,12 +8,16 @@ import { Box, Divider, Skeleton, Tab, Radio } from '@mui/material';
 import { isNull } from 'lodash';
 import { truncate } from 'fs';
 import {
+  dispatch,
+  getChatActionDrawer,
   getCurrentChannel,
   getWorkspaceId,
+  updateChatActionDrawer,
   useAddMessageReactionMutation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { MessageEnvelope } from '@zonofi/common';
+import { ChatActionType, MessageEnvelope } from '@zonofi/common';
+import { Popup } from 'reactjs-popup';
 import { MessageTagKeyProps, useGetMessageData } from '@zonofi/chats-common';
 import { useTagManagement } from '@zonofi/chats-common';
 import { useOuterClick } from '../helpers';
@@ -47,7 +51,8 @@ export const ApplyTagPopover: React.FC<{
     React.SetStateAction<MessageTagKeyProps | null>
   >;
   envelope: MessageEnvelope;
-}> = ({ selectedTag, setSelectedTag, envelope }) => {
+  trigger: any;
+}> = ({ selectedTag, setSelectedTag, envelope, trigger }) => {
   // const {
   //   getLastActionTimetokenForSubTag,
   //   updateLastActionTimetoken,
@@ -87,26 +92,55 @@ export const ApplyTagPopover: React.FC<{
   };
   const [selectedTab, setSelectedTab] = useState<string>('');
 
+  const [latestSelectedSubTag, setLatestSelectedSubTag] = useState<
+    MessageTagKeyProps['sub_tag']
+  >(selectedTag?.sub_tag);
+
   const getParentTab = (tag: MessageTagKeyProps['sub_tag']) => {
     for (const [category, tags] of Object.entries(TAG_MAP)) {
       if (tags.includes(tag)) {
         return category;
+      } else {
+        return 'order';
       }
     }
     return 'null';
   };
 
+  const chatActionDrawer = useAppSelector(getChatActionDrawer);
+
   React.useEffect(() => {
-    console.log({ selectedTag });
-    if (selectedTag?.sub_tag) {
-      console.log('SelectedTag.sub_tag exists');
-      // Find which category the subtag belongs to
-      for (const [category, tags] of Object.entries(TAG_MAP)) {
-        if (tags.includes(selectedTag?.sub_tag)) {
-          setSelectedTab(category);
-          break;
-        }
-      }
+    console.log('i am noticing a change', chatActionDrawer);
+
+    if (
+      chatActionDrawer?.open &&
+      chatActionDrawer?.type === ChatActionType?.TAG_MANAGEMENT &&
+      chatActionDrawer?.msgEnvolope?.message?._id === envelope?.message?._id
+    ) {
+      console.log('popup should be open');
+      setAnchorEl(true);
+    }
+  }, [
+    chatActionDrawer?.open,
+    chatActionDrawer?.type,
+    chatActionDrawer?.msgEnvolope?.message?._id,
+    envelope?.message?._id,
+  ]);
+
+  React.useEffect(() => {
+   if(!open) {
+    dispatch(updateChatActionDrawer({
+      open: false,
+      type: ChatActionType.TAG_MANAGEMENT,
+     
+    }))
+   }
+  }, [open])
+
+  React.useEffect(() => {
+    if (selectedTag) {
+      const parentTab = getParentTab(selectedTag.sub_tag);
+      setSelectedTab(parentTab);
     }
   }, [selectedTag]);
 
@@ -115,6 +149,16 @@ export const ApplyTagPopover: React.FC<{
       handleClose();
     }
   }, [updateTagResponse?.isSuccess]);
+
+  React.useEffect(() => {
+    if (selectedTag?.sub_tag === 'unknown') {
+      setSelectedTag({
+        tag: 'business', // Ensure `tag` is always defined
+        sub_tag: '', // Update `sub_tag`
+      });
+    }
+    setSelectedTab('order');
+  }, []);
 
   const tabs = React.useMemo(() => {
     return tabsData.map((tab) => (
@@ -181,67 +225,34 @@ export const ApplyTagPopover: React.FC<{
     handleClose();
   };
 
-  const [latestSelectedSubTag, setLatestSelectedSubTag] = useState<
-    MessageTagKeyProps['sub_tag']
-  >(selectedTag?.sub_tag);
-
   const handleSubTagChange = (tag: MessageTagKeyProps['sub_tag']) => {
     setLatestSelectedSubTag(tag); // Store only the latest sub_tag
   };
 
-  const popoverRef = useOuterClick((event) => {
-      if ((event.target as Element).closest('apply-tag')) return;
-      setAnchorEl(null);
-    });
+  console.log(TAG_MAP[selectedTab as keyof typeof TAG_MAP], selectedTab, selectedTag, latestSelectedSubTag, 'this is the tag map data we needz')
 
   return (
-    <div onClick={handleClick} className="apply-tag" ref={popoverRef}>
-      <div
-        style={{
-          borderRadius: 4,
-          backgroundColor: anchorEl ? '#2B8EC5' : 'transparent',
-          padding: 4,
-          display: 'flex',
-          alignItems: 'center',
-          marginLeft: 4,
-          cursor: 'pointer',
-        }}
-      >
-        <img
-          src={
-            anchorEl
-              ? SHARED_SVGS.EditPencilIconWhite
-              : SHARED_SVGS.EditPencilIcon
-          }
-          style={{ width: 10, height: 10 }}
-        />
-      </div>
-      <Popover
-        id={''}
+    // <div>
+      <Popup
+        trigger={trigger}
         open={open}
-        anchorEl={anchorEl}
         onClose={handleClose}
-        
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'center',
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'left',
-        }}
-        slotProps={{
-          paper: {
-            onClick: (e) => e.stopPropagation() // Prevent clicks inside from closing
-          }
-        }}
+        position={['bottom right']}
+        closeOnDocumentClick
+        lockScroll={true}
+        // className="apply-tag-popup-container"
+        // mouseEnterDelay={0}
+        // mouseLeaveDelay={0}
+        // on={['click']}
       >
-        <div className="apply-tag-popup">
+        <div style={{ background: 'white' }}>
           <div
             className="apply-tag-header comms-font-size-regular"
             style={{ ...theme.fontConfig.semiBold }}
           >
-            <span className="apply-tag-header-name">Tags</span>
+            <span className="apply-tag-header-name primary-font-semibold">
+              Modify Tags
+            </span>
             <span
               className="apply-tag-clear"
               onClick={(e) => {
@@ -258,18 +269,11 @@ export const ApplyTagPopover: React.FC<{
             </span>
           </div>
           <div className="apply-tag-tabs-and-filters">
-            <div style={{ minWidth: 172, borderRight: '1px solid #D9D9D9' }}>
+            <div style={{ minWidth: 172, borderRight: '1px solid #D9D9D9', background: 'white' }}>
               <Tabs
-                value={selectedTab}
+                value={selectedTab.length > 0 ? selectedTab : 'order'}
                 onChange={(_, newValue) => {
-                  setSelectedTag((prev) => ({
-                    ...prev,
-                    tag: newValue,
-                    sub_tag:
-                      newValue === getParentTab(latestSelectedSubTag)
-                        ? latestSelectedSubTag
-                        : 'null',
-                  }));
+                  setSelectedTab(newValue);
                 }}
                 orientation="vertical"
                 sx={{
@@ -281,7 +285,7 @@ export const ApplyTagPopover: React.FC<{
                 {tabs}
               </Tabs>
             </div>
-            <div className="apply-tag-filters">
+            <div className="apply-tag-filters" style={{ background: 'white', height: '300px', overflowY: 'auto' }}>
               {TAG_MAP[selectedTab as keyof typeof TAG_MAP]?.map((tag: any) => (
                 <div className="apply-tag-filter">
                   <Radio
@@ -349,7 +353,7 @@ export const ApplyTagPopover: React.FC<{
             )}
           </div>
         </div>
-      </Popover>
-    </div>
+      </Popup>
+    // </div>
   );
 };

@@ -14,6 +14,7 @@ import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
 import {
   ChatActionType,
+  MediaType,
   MessageType,
   messageEnvelopeSchema,
 } from '@zonofi/common';
@@ -30,6 +31,13 @@ interface WhatsAppMessage {
   body: string;
   name: string;
   status: string | null;
+  mediaUrl?: string;
+  replyTo?: {
+    id: string;
+    paticipant: string;
+    body: string;
+    name: string;
+  };
 }
 
 const convertWhatsAppMessageToEnvelope = (
@@ -37,18 +45,29 @@ const convertWhatsAppMessageToEnvelope = (
   workspaceId: string
 ): typeof messageEnvelopeSchema._type => {
   const isFromMe = message?.fromMe;
+  
   return {
     channel: 'whatsapp',
+    
     message: {
-      type: MessageType.TEXT,
+      type: message?.hasMedia ? MessageType.MEDIA : MessageType.TEXT,
       sId: isFromMe ? workspaceId : message?.from,
-      _id: message?.id,
+      replyData: message?.replyTo,
+      _id: message?.body,
       text: message?.body,
       cAt: Number(`${message?.timestamp}0000000`),
       user: {
         id: message?.from,
         firstName: message?.name,
       },
+      media: message?.hasMedia ? [{
+        cntType: "image/jpeg",
+        name: "Image",
+        type: MediaType.IMAGE,
+        _id: message?.id,
+        cUrl: message?.mediaUrl,
+        path: message?.mediaUrl,
+      }] : [],
       waConfig: {
         whatsappPhoneNo: message?.from,
         wabaId: null,
@@ -56,10 +75,11 @@ const convertWhatsAppMessageToEnvelope = (
         id: message?.from,
         provider: 'whatsapp',
       },
+
     },
     timetoken: Number(`${message?.timestamp}0000000`),
     actions: {},
-    uuid: message?.id,
+    uuid: 'group-message',
   };
 };
 

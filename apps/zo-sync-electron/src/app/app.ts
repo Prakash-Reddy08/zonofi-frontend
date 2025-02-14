@@ -19,6 +19,7 @@ import * as XLSX from 'xlsx';
 import * as fs from 'fs';
 import cron, { ScheduledTask } from 'node-cron';
 import { blobToBase64, convertToBlob } from './helpers';
+
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
   // be closed automatically when the JavaScript object is garbage collected.
@@ -185,6 +186,26 @@ export default class App {
     // so this class has no dependencies. This
     // makes the code easier to write tests for
 
+    // Define log file location
+    const logFilePath = path.join(app.getPath('userData'), 'app.log');
+
+    // Ensure log file exists
+    fs.writeFileSync(logFilePath, '', { flag: 'a' });
+
+    // Override console.log
+    const originalConsoleLog = console.log;
+    console.log = (...args) => {
+      const logMessage = `[${new Date().toISOString()}] ${args.join(' ')}\n`;
+
+      // Write to file
+      fs.appendFileSync(logFilePath, logMessage);
+
+      // Print to console as well
+      originalConsoleLog(...args);
+    };
+
+    console.log('process.env[`NX_APP_ENV`]: ', process.env[`NX_APP_ENV`]);
+
     const parser = new xml2js.Parser();
 
     App.BrowserWindow = browserWindow;
@@ -193,7 +214,6 @@ export default class App {
     App.application.on('window-all-closed', App.onWindowAllClosed); // Quit when all windows are closed.
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
-    let selectedFolderPath = null;
 
     ipcMain.handle(
       'getVoucherAlterIds',
@@ -945,7 +965,7 @@ export default class App {
     ipcMain.handle('saveSalesOrdersExcel', async (_event, data) => {
       console.log('hi');
       const savedPreferencesconfig = loadPreferences();
-      console.log('savedPreferencesconfiged',savedPreferencesconfig);
+      console.log('savedPreferencesconfiged', savedPreferencesconfig);
       const selectedFolderPath = savedPreferencesconfig.settings.folderPath;
       console.log('SalesselectedFolderPath', selectedFolderPath);
       if (!selectedFolderPath) {

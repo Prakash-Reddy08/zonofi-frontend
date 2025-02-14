@@ -352,3 +352,10 @@ export enum CheckoutModalType {
   NORMAL = 'normal',
   FORCE = 'force',
 }
+
+export enum ThreadsScreenTabs {
+  Routes = 'Routes',
+  Customers = 'Customers',
+  Issues = 'Issues',
+  Groups = 'Groups',
+}
