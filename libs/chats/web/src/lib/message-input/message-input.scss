@@ -83,7 +83,7 @@
         border: none;
         color: transparent;
         cursor: pointer;
-      }
+      }      
     }
 
     &__textarea {
@@ -185,18 +185,19 @@
       }
 
       .remove {
+        display: flex;
         position: absolute;
         top: -8px;
         right: -8px;
         background: white;
         border-radius: 16px;
-        color: #33a7e8;
-        display: none;
+        color: black;
         cursor: pointer;
+        transition: color border-color 0.5s ease-in-out;
       }
-
+      
       .item:hover .remove {
-        display: block;
+        color: #33a7e8;
       }
     }
   }
