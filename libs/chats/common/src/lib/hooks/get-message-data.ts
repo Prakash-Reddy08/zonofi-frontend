@@ -261,7 +261,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const bannerData = getCampaignStatus(templateName, statusMap);
 
   const waConfigName = startCase(
-    camelCase(waConfig?.displayName || waConfig?.whatsappPhoneNo)
+    camelCase(waConfig?.displayName || waConfig?.whatsappPhoneNo || '')
   );
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -315,7 +315,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       tagActions.reduce(
         (latest, action) =>
           Number(action?.actionTimetoken) > Number(latest)
-            ? action?.actionTimetoken.toString()
+            ? action?.actionTimetoken?.toString()
             : latest,
         '0'
       ) || undefined

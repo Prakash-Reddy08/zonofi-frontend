@@ -1032,6 +1032,7 @@ export const ProductsScreen: React.FC = () => {
         productVariants: [
           {
             ...selectedProduct?.productVariants?.[0],
+            assets: undefined,
             quantity: Number(
               selectedProduct?.productVariants?.[0]?.quantity ?? 0
             ),

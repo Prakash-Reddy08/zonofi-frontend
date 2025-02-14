@@ -6,7 +6,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyClockInHistoryQuery,
   useLazyGetConfigDetailsQuery,
   getNotifyOrderStatus,
 } from '@zonofi/seller-rtk-store';
@@ -46,13 +45,8 @@ export const HomeScreen: React.FC<
   const userData = useAppSelector(getUserData);
   const orderStatus = useAppSelector(getNotifyOrderStatus);
 
-  const { workspaceRoles } = userData || {};
-  const isAdmin = workspaceRoles?.[0] === 'adm';
-
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
-  const [fetchHistory] = useLazyClockInHistoryQuery();
   const isBuyer = loggedInUserType === 'distributor';
-  const isSales = loggedInUserType === 'sales';
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
   const [dateRange, setDateRange] =
@@ -98,17 +92,6 @@ export const HomeScreen: React.FC<
       rollback: false,
     });
   }, []);
-
-  React.useEffect(() => {
-    if (isSales) {
-      fetchHistory({
-        sellerWorkspaceId: workspaceId,
-        teamMemberId: userData?.inviteId || '',
-        startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
-      });
-    }
-  }, [isSales]);
 
   const onBeSellerPress = () => {
     //@ts-ignore

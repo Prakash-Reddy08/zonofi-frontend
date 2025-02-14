@@ -150,7 +150,7 @@ export const AnimatedTextInput = forwardRef(
           duration: 250,
           easing: Easing.linear,
         });
-        textRef.current.blur();
+        textRef.current?.blur();
       }
     };
 
@@ -174,7 +174,7 @@ export const AnimatedTextInput = forwardRef(
     };
 
     const onClear = () => {
-      textRef.current.clear();
+      textRef.current?.clear();
     };
 
     const checkTheValue = (text: string) => {

@@ -11,25 +11,68 @@ import { BottomSheetModalWrapper, GradientButton, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { PNGS } from '../../assets';
 import { Strings } from '../../constants';
+import {
+  dispatch,
+  ErrorVariants,
+  getCurrentTrip,
+  getWorkspaceId,
+  showToast,
+  StockProductItem,
+  useAppSelector,
+  useTripStockCreateMutation,
+} from '@zonofi/seller-rtk-store';
 
 interface Props {
   onSuccess: () => void;
+  stockProductList: StockProductItem[];
 }
 export const StockConfirmModal = React.forwardRef<BottomSheetModal, Props>(
-  ({ onSuccess }, ref) => {
+  ({ onSuccess, stockProductList }, ref) => {
     const bottomInset = useSafeAreaInsets().bottom;
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], [bottomInset]);
+    //api
+    const [createTripStock, createTripStockResponse] =
+      useTripStockCreateMutation();
+    //redux
+    const workspaceId = useAppSelector(getWorkspaceId);
+    const tripId = useAppSelector(getCurrentTrip)?.tripId;
+    // dynamict layout
     const {
       animatedHandleHeight,
       animatedSnapPoints,
       animatedContentHeight,
       handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
+    } = useBottomSheetDynamicSnapPoints(['CONTENT_HEIGHT']);
 
     const onClose = () => {
       ref?.current?.dismiss();
     };
+    const onCreateTripStock = () => {
+      createTripStock({
+        tripId: tripId || '',
+        sellerWorkspaceId: workspaceId,
+        productList: stockProductList,
+      });
+    };
+    React.useEffect(() => {
+      if (createTripStockResponse.isSuccess) {
+        onClose();
+        onSuccess();
+      }
 
+      if (createTripStockResponse.isError) {
+        onClose();
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message:
+              createTripStockResponse.error?.data?.message?.message ||
+              Strings.SOMETHING_WENT_WRONG,
+            type: ErrorVariants.DANGER,
+            responseStatus: '',
+          })
+        );
+      }
+    }, [createTripStockResponse]);
     return (
       <BottomSheetModalWrapper
         ref={ref}
@@ -75,6 +118,8 @@ export const StockConfirmModal = React.forwardRef<BottomSheetModal, Props>(
           </View>
           <GradientButton
             text={Strings.I_CONFIRM}
+            isLoading={createTripStockResponse.isLoading}
+            disabled={createTripStockResponse.isLoading}
             gradientColor={Array(2).fill(colors['lightTheme'].black)}
             containerStyle={[
               globalStyles.p16,
@@ -82,7 +127,7 @@ export const StockConfirmModal = React.forwardRef<BottomSheetModal, Props>(
               globalStyles.mB16,
               globalStyles.borderRd12,
             ]}
-            onPress={onSuccess}
+            onPress={onCreateTripStock}
           />
         </BottomSheetView>
       </BottomSheetModalWrapper>
