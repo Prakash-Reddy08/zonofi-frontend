@@ -128,8 +128,8 @@ export const ConversationScreen: React.FC<
     route.name,
   ]);
 
-  const onCheckin = () => {
-    ref.current?.onCheckin();
+  const onCheckInOrOut = () => {
+    ref.current?.onCheckInOrOut();
     dispatch(
       updateCheckinCustomer({
         id: customerId || '',
@@ -369,7 +369,7 @@ export const ConversationScreen: React.FC<
           dispatch(closeChatActionDrawer());
           navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
         }}
-        onCheckin={isSales && onCheckin}
+        onCheckInOrOut={isSales && onCheckInOrOut}
         navigateToIssueThread={onIssueThreadCreateSuccess}
         issueThreadId={route.params?.id}
         headerRightSection={[

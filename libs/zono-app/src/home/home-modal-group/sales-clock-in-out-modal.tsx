@@ -21,13 +21,27 @@ import { colors, globalStyles } from '../../styles';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   onSuccess?: () => void;
+  isClockOutType?: boolean;
 }
 // Initialize with map key API
 Geocoder.init(getConfigValue('GOOGLE_MAP_API_KEY'));
-export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
+export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
-    const { onSuccess } = props;
+    const { onSuccess, isClockOutType } = props;
     const bottomInsets = useSafeAreaInsets().bottom;
+
+    const onClose = React.useCallback(() => ref?.current?.close(), []);
+    const { currentTime } = useGetCurrentTime();
+    const onSuccessHandler = React.useCallback(() => {
+      onSuccess?.();
+      onClose();
+    }, [onSuccess]);
+
+    const { onSalesClockIn, onSalesClockOut, isLoading } = useGetSalesClockIn({
+      onSuccess: onSuccessHandler,
+      onError: onClose,
+    });
+
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], [bottomInsets]);
     const {
       animatedHandleHeight,
@@ -35,16 +49,7 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-    const onClose = () => ref?.current?.close();
-    const { currentTime } = useGetCurrentTime();
-    const onSuccessHandler = () => {
-      onSuccess?.();
-      onClose();
-    };
-    const { onSalesClockinNout, isLoading } = useGetSalesClockIn({
-      onSuccess: onSuccessHandler,
-      onError: onClose,
-    });
+
     // Redux State
     const currentLocation = useAppSelector(getCurrentLocation);
     // Initial state with a default location
@@ -66,6 +71,15 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
         longitude,
       });
     };
+
+    const handleSubmit = React.useCallback(() => {
+      const func = isClockOutType ? onSalesClockOut : onSalesClockIn;
+      func({
+        lat: location.latitude?.toString() || '',
+        lng: location.longitude?.toString() || '',
+        address: address,
+      });
+    }, [isClockOutType, onSalesClockOut, onSalesClockIn, location, address]);
 
     const actions: {
       icon: JSX.Element;
@@ -143,7 +157,9 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {Strings.CONFIRM_CLOCK_IN}
+            {isClockOutType
+              ? Strings.CONFIRM_CLOCK_OUT
+              : Strings.CONFIRM_CLOCK_IN}
           </Text>
           <View
             style={[
@@ -221,9 +237,9 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
             ))}
           </View>
           <GradientButton
-            onPress={() => onSalesClockinNout(currentTime)}
+            onPress={handleSubmit}
             isLoading={isLoading}
-            text={Strings.CLOCK_IN_2}
+            text={isClockOutType ? Strings.YES_CLOCK_OUT : Strings.CLOCK_IN_2}
             disabled={isLoading}
             gradientColor={Array(2).fill(colors['lightTheme'].black)}
             containerStyle={[
