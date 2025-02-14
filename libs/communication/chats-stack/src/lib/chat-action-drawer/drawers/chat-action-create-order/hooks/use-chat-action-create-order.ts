@@ -63,7 +63,14 @@ export const useChatActionCreateOrder = () => {
   const [referenceTab, setReferenceTab] = useState<number>(0);
   const [isReferenceDrawerOpen, setIsReferenceDrawerOpen] =
     useState<boolean>(false);
-  const [referenceFiles, setReferenceFiles] = useState<string[]>([]);
+  const [referenceFiles, setReferenceFiles] = useState<
+    {
+      url: string;
+      filename: string;
+      uploadeddate: string;
+      uploadedby: string;
+    }[]
+  >([]);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
   const [triggerFooterKeyboardEvent, setTriggerFooterKeyboardEvents] =
@@ -525,10 +532,15 @@ export const useChatActionCreateOrder = () => {
         'files' in orderOrCartAPIResponse.data &&
         orderOrCartAPIResponse?.data?.files?.length > 0
       ) {
-        let imgs: string[] = [];
+        let imgs: {
+          url: string;
+          filename: string;
+          uploadeddate: string;
+          uploadedby: string;
+        }[] = [];
         orderOrCartAPIResponse?.data?.files?.forEach((i) => {
           if (i.presignedUrls) {
-            imgs = [...imgs, ...(i?.presignedUrls || [])];
+            imgs = [...imgs, ...([...i?.presignedUrls] || [])];
           }
         });
         console.log('imgs: ', imgs);
