@@ -14,6 +14,7 @@ import {
   updateCurrentTrip,
   updateTodayVisitedCustomerIds,
   useAppSelector,
+  useLazySearchCustomerQuery,
   useTripCheckinMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -56,15 +57,12 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
+  const [fetchCustomerDetails, customerDetailsResponse] =
+    useLazySearchCustomerQuery();
   const checkinLocation = useAppSelector(getCurrentLocation);
   const { geoFencingRadius, enableGeoTagging } = useAppSelector(
     getFieldAutomationConfig
   );
-  const [salesmanLocation, setSalesmanLocation] = React.useState({
-    // 17.4201543,78.3455879
-    latitude: 17.4201543,
-    longitude: 78.3455879,
-  });
 
   const [salesmanDistance, setSalesmanDistance] =
     React.useState<number>(geoFencingRadius);
@@ -72,16 +70,20 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
     navigation.canGoBack() && navigation.goBack();
   };
 
-  // Initial state with a default location
-  const [location, setLocation] = React.useState({
+  // Initial state with a default salesmanLocation
+  const [salesmanLocation, setSalesmanLocation] = React.useState({
     latitude: checkinLocation?.lat || 17.4215689,
     longitude: checkinLocation?.lng || 78.3480865,
-    latitudeDelta: 0.0922,
-    longitudeDelta: 0.0421,
+    address: '',
+    isLoading: false,
   });
-  const [address, setAddress] = React.useState<string>('');
-  const [isBuyerAddressLoading, setIsBuyerAddresLoading] =
-    React.useState<boolean>(false);
+
+  const [customerLocation, setCustomerLocation] = React.useState({
+    latitude: 0,
+    longitude: 0,
+    address: '',
+    isLoading: false,
+  });
 
   //api
   const [checkin, checkinResponse] = useTripCheckinMutation();
@@ -109,8 +111,8 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
         teamMemberId: userData.inviteId || '',
         customer_Id: checkinCustomer?.id || '',
         checkInLocation: {
-          lat: location.latitude.toString(),
-          lng: location.longitude.toString(),
+          lat: salesmanLocation.latitude.toString(),
+          lng: salesmanLocation.longitude.toString(),
           address: 'ABC',
           pincode: '123445',
         },
@@ -118,19 +120,33 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
     });
   };
 
+  const getLatLngTxt = (lat: number | string, lng: number | string) => {
+    if (lat && lng) return `Lat & Lon: ${lat}, ${lng}`;
+    return '';
+  };
+
   const info: Info[] = [
     {
       icon: <SVGS.ZotokLocation />,
       title: 'Buyer Location',
-      isLoading: isBuyerAddressLoading,
-      val: `${address ? `${address}\n` : ''}Lat & Lon: ${location.latitude}, ${
-        location.longitude
-      }`,
+      isLoading:
+        customerDetailsResponse.isUninitialized ||
+        customerDetailsResponse.isLoading ||
+        customerDetailsResponse.isFetching,
+      val: `${
+        customerLocation?.address ? `${customerLocation?.address}\n` : ''
+      }${getLatLngTxt(customerLocation.latitude, customerLocation.longitude)}`,
     },
     {
       icon: <SVGS.CurrentLocationIcon />,
       title: 'Your Location',
-      val: `Lat & Lon: ${salesmanLocation.latitude}, ${salesmanLocation.longitude}`,
+      isLoading: salesmanLocation.isLoading,
+      val: `${
+        salesmanLocation?.address ? `${salesmanLocation?.address}\n` : ''
+      }${getLatLngTxt(
+        salesmanLocation?.latitude,
+        salesmanLocation?.longitude
+      )}`,
     },
     {
       icon: <SVGS.TimeWithCalender style={globalStyles.mT16} />,
@@ -140,7 +156,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   ];
 
   React.useEffect(() => {
-    setLocation((prev) => ({
+    setSalesmanLocation((prev) => ({
       ...prev,
       latitude: checkinLocation?.lat || 17.4215689,
       longitude: checkinLocation?.lng || 78.3480865,
@@ -157,27 +173,53 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   }, []);
 
   React.useEffect(() => {
-    // Calculate the distance between the user's location and the target location.
+    // Calculate the distance between the user's location and the target salesmanLocation.
     const distance = getHaversineDistance(
-      location.latitude,
-      location.longitude,
+      customerLocation.latitude,
+      customerLocation.longitude,
       salesmanLocation.latitude,
       salesmanLocation.longitude
     );
     setSalesmanDistance(distance);
-  }, [location, salesmanLocation]);
+  }, [salesmanLocation, customerLocation]);
 
   React.useEffect(() => {
-    setIsBuyerAddresLoading(true);
+    setSalesmanLocation((prev) => ({ ...prev, isLoading: true }));
     // Reverse geocode to get the address
-    Geocoder.from(location.latitude, location.longitude)
+    Geocoder.from(salesmanLocation.latitude, salesmanLocation.longitude)
       .then((json) => {
         const address = json.results[0].formatted_address;
-        setAddress(address);
+        setSalesmanLocation((prev) => ({ ...prev, address }));
       })
       .catch((error) => console.warn('Error getting address: ', error))
-      .finally(() => setIsBuyerAddresLoading(false));
-  }, [location]);
+      .finally(() =>
+        setSalesmanLocation((prev) => ({ ...prev, isLoading: true }))
+      );
+  }, [salesmanLocation]);
+
+  React.useEffect(() => {
+    fetchCustomerDetails({
+      workspaceId: workspaceId,
+      inviteId: checkinCustomer?.id || '',
+      includeCFA: false,
+      includeInactive: false,
+      isNoCache: true,
+    });
+  }, []);
+
+  React.useEffect(() => {
+    if (
+      customerDetailsResponse.isSuccess &&
+      customerDetailsResponse.data?.location?.lat &&
+      customerDetailsResponse.data?.location?.lng
+    ) {
+      setCustomerLocation((prev) => ({
+        ...prev,
+        latitude: customerDetailsResponse.data?.location?.lat,
+        longitude: customerDetailsResponse.data?.location?.lng,
+      }));
+    }
+  }, [customerDetailsResponse]);
 
   React.useEffect(() => {
     if (checkinResponse.isSuccess) {
@@ -222,7 +264,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
     watchId.current = navigator.geolocation?.watchPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
-        setLocation((prev) => ({
+        setSalesmanLocation((prev) => ({
           ...prev,
           latitude,
           longitude,
@@ -239,6 +281,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
       }
     );
   };
+
   return (
     <View
       style={[
@@ -272,8 +315,8 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
           >
             <Marker
               coordinate={{
-                latitude: location.latitude,
-                longitude: location.longitude,
+                latitude: salesmanLocation.latitude,
+                longitude: salesmanLocation.longitude,
               }}
               icon={PNGS.CurrentLocation}
               title="Your location"
@@ -368,7 +411,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
           <GradientButton
             onPress={() => {
-              onCheckin(location.latitude, location.longitude);
+              onCheckin(salesmanLocation.latitude, salesmanLocation.longitude);
             }}
             isLoading={checkinResponse.isLoading}
             disabled={checkinResponse.isLoading}
