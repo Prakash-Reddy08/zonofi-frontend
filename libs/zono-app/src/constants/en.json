@@ -1022,9 +1022,11 @@
   "CONFIRM_PAYMENT": "Confirmation of payment",
   "SENT_SUCCESSFULLY": "has been sent successfully to",
   "CONFIRM_CLOCK_IN": "Confirm Clock In",
+  "CONFIRM_CLOCK_OUT": "Confirm Clock Out",
   "CLOCK_IN": "Clock In",
   "CLOCK_IN_2": "Clock in",
   "CLOCK_OUT": "Clock Out",
+  "YES_CLOCK_OUT": "Yes, Clock Out",
   "WORK_HOURS": "Work Hours",
   "ATTENDANCE": "Attendance",
   "HISTORY": "History",
@@ -1211,5 +1213,9 @@
   "GO_TO_ROUTES": "Go to Routes",
   "BACK_TO_HOME": "Back to Home",
   "I_CONFIRM": "I Confirm",
-  "CHECKOUT_PROMPT": "Please check out in order to proceed with the other actions."
+  "CHECKOUT_PROMPT": "Please check out in order to proceed with the other actions.",
+  "CLOCKED_IN_SUCCESS": "Clocked In Successfully",
+  "CLOCKED_OUT_SUCCESS": "Clocked Out Successfully",
+  "CLOCKED_IN_FAILED": "Failed to Clocked In, Please try again!",
+  "CLOCKED_OUT_FAILED": "Failed to Clocked Out, Please try again!"
 }

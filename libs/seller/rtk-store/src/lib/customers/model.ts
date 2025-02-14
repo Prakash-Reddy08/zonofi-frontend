@@ -1011,12 +1011,6 @@ export interface CustomerAssignedDetail {
   companyName: string;
 }
 
-export interface CheckinCustomer {
-  id: string;
-  name: string;
-  physicalAddress: PhysicalAddress;
-}
-
 export interface AllCustomersAssignedParams {
   workspaceId: string;
   teamMemberId: string;

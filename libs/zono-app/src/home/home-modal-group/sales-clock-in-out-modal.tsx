@@ -4,16 +4,7 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { getConfigValue } from '@zonofi/common';
-import {
-  dispatch,
-  ErrorVariants,
-  getCurrentLocation,
-  getUserData,
-  getWorkspaceId,
-  showToast,
-  useAppSelector,
-  useTripClockinMutation,
-} from '@zonofi/seller-rtk-store';
+import { getCurrentLocation, useAppSelector } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
 import { StyleProp, StyleSheet, TextStyle, View } from 'react-native';
@@ -30,15 +21,27 @@ import { colors, globalStyles } from '../../styles';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   onSuccess?: () => void;
+  isClockOutType?: boolean;
 }
 // Initialize with map key API
 Geocoder.init(getConfigValue('GOOGLE_MAP_API_KEY'));
-export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
+export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
-    const { onSuccess } = props;
+    const { onSuccess, isClockOutType } = props;
     const bottomInsets = useSafeAreaInsets().bottom;
-    const workspaceId = useAppSelector(getWorkspaceId);
-    const userData = useAppSelector(getUserData);
+
+    const onClose = React.useCallback(() => ref?.current?.close(), []);
+    const { currentTime } = useGetCurrentTime();
+    const onSuccessHandler = React.useCallback(() => {
+      onSuccess?.();
+      onClose();
+    }, []);
+
+    const { onSalesClockIn, onSalesClockOut, isLoading } = useGetSalesClockIn({
+      onSuccess: onSuccessHandler,
+      onError: onClose,
+    });
+
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], [bottomInsets]);
     const {
       animatedHandleHeight,
@@ -46,45 +49,7 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-    const onClose = () => ref?.current?.close();
-    const { currentTime } = useGetCurrentTime();
-    const onSuccessHandler = () => {
-      onSuccess?.();
-      onClose();
-    };
-    const { onSalesClockinNout, isLoading } = useGetSalesClockIn({
-      onSuccess: onSuccessHandler,
-      onError: onClose,
-    });
 
-    const [tripClockin, tripClockinRes] = useTripClockinMutation();
-
-    React.useEffect(() => {
-      if (tripClockinRes.isSuccess) {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: 'Clocked in successful!',
-            type: ErrorVariants.SUCCESS,
-            responseStatus: '',
-          })
-        );
-        onSuccessHandler();
-      }
-      if (tripClockinRes.isError) {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message:
-              tripClockinRes?.error?.data?.message?.message ||
-              'Clocked in failed!',
-            type: ErrorVariants.DANGER,
-            responseStatus: '',
-          })
-        );
-        onClose();
-      }
-    }, [tripClockinRes]);
     // Redux State
     const currentLocation = useAppSelector(getCurrentLocation);
     // Initial state with a default location
@@ -107,21 +72,15 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
       });
     };
 
-    const handleClockin = () => {
-      tripClockin({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          teamMemberId: userData?.inviteId || '',
-          clockInLocation: {
-            lat: location.latitude?.toString(),
-            lng: location.longitude?.toString(),
-            address: address,
-          },
-        },
+    const handleSubmit = React.useCallback(() => {
+      const func = isClockOutType ? onSalesClockOut : onSalesClockIn;
+      func({
+        lat: location.latitude?.toString() || '',
+        lng: location.longitude?.toString() || '',
+        address: address,
       });
-    };
+    }, [isClockOutType, onSalesClockOut, onSalesClockIn, location, address]);
+
     const actions: {
       icon: JSX.Element;
       title: string;
@@ -198,7 +157,9 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {Strings.CONFIRM_CLOCK_IN}
+            {isClockOutType
+              ? Strings.CONFIRM_CLOCK_OUT
+              : Strings.CONFIRM_CLOCK_IN}
           </Text>
           <View
             style={[
@@ -276,9 +237,9 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
             ))}
           </View>
           <GradientButton
-            onPress={() => handleClockin()}
+            onPress={handleSubmit}
             isLoading={isLoading}
-            text={Strings.CLOCK_IN_2}
+            text={isClockOutType ? Strings.YES_CLOCK_OUT : Strings.CLOCK_IN_2}
             disabled={isLoading}
             gradientColor={Array(2).fill(colors['lightTheme'].black)}
             containerStyle={[

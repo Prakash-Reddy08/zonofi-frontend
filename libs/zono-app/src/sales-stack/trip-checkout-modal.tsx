@@ -11,14 +11,26 @@ import { ImageSourcePropType, View } from 'react-native';
 import { Image } from 'react-native';
 import { PNGS } from '../assets';
 import { Strings } from '../constants';
+import {
+  dispatch,
+  ErrorVariants,
+  getCheckinCustomer,
+  getCurrentTrip,
+  getUserData,
+  getWorkspaceId,
+  showToast,
+  useAppSelector,
+  useTripCheckoutMutation,
+} from '@zonofi/seller-rtk-store';
 interface Props {
   type: CheckoutModalType;
+  onSuccess: () => void;
 }
 const IMAGE_HEIGHT = 228;
 const IMAGE_WIDTH = 135;
 
-export const CheckoutModal = React.forwardRef<BottomSheetModal, Props>(
-  ({ type }, ref) => {
+export const TripCheckoutModal = React.forwardRef<BottomSheetModal, Props>(
+  ({ type, onSuccess }, ref) => {
     const onClose = () => ref?.current?.dismiss();
     const {
       animatedSnapPoints,
@@ -26,6 +38,53 @@ export const CheckoutModal = React.forwardRef<BottomSheetModal, Props>(
       animatedContentHeight,
       animatedHandleHeight,
     } = useBottomSheetDynamicSnapPoints(['CONTENT_HEIGHT']);
+    //api
+    const [checkout, checkoutResponse] = useTripCheckoutMutation();
+    //redux-state
+    const workspaceId = useAppSelector(getWorkspaceId);
+    const teamMemberId = useAppSelector(getUserData)?.inviteId;
+    const checkinCustomer = useAppSelector(getCheckinCustomer);
+    const currentTrip = useAppSelector(getCurrentTrip);
+    const onCheckout = () => {
+      checkout({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          teamMemberId: teamMemberId || '',
+          customer_Id: checkinCustomer?.id || '',
+          visitId: currentTrip.visitId!,
+        },
+      });
+    };
+
+    React.useEffect(() => {
+      if (checkoutResponse.isSuccess) {
+        onSuccess();
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.CHECKOUT_SUCCESS,
+            responseStatus: '',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+      }
+      if (checkoutResponse.isError) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message:
+              checkoutResponse?.error?.data?.message ||
+              Strings.SOMETHING_WENT_WRONG,
+            responseStatus: '',
+            type: ErrorVariants.DANGER,
+          })
+        );
+        onClose();
+      }
+    }, [checkoutResponse]);
+
     <BottomSheetModalWrapper
       ref={ref}
       snapPoints={animatedSnapPoints}
@@ -64,7 +123,7 @@ export const CheckoutModal = React.forwardRef<BottomSheetModal, Props>(
               globalStyles.p16,
               globalStyles.alCentJcCenter,
             ]}
-            onPress={onClose}
+            onPress={onCheckout}
             text={Strings.CHECK_OUT}
           />
         </View>

@@ -3,7 +3,7 @@ import {
   getUserData,
   getWorkspaceId,
   useAppSelector,
-  useLazyClockInHistoryQuery,
+  useLazyTripClockInHistoryQuery,
 } from '@zonofi/seller-rtk-store';
 import { DateRangeInString } from '../types';
 import React from 'react';
@@ -18,7 +18,7 @@ export const useGetAttendanceHistory = ({ dateRange, isRefetch }: Params) => {
   const userData = useAppSelector(getUserData);
   const [data, setData] = React.useState<AttendanceRecord[]>([]);
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const [fetchHistory, historyRes] = useLazyClockInHistoryQuery();
+  const [fetchHistory, historyRes] = useLazyTripClockInHistoryQuery();
 
   const getData = () => {
     fetchHistory({

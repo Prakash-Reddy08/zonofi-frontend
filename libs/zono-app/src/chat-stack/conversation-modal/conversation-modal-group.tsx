@@ -40,9 +40,8 @@ import {
   CreateOrderModal,
 } from '../../seller-action-stack';
 import { InvoiceDownloadModal } from '../../quick-links-stack';
-import { CheckInModal } from '../../bottom-navigation-stack';
 import { useCheckLocation } from '../../hooks';
-import { CheckoutModal } from '../../sales-stack';
+import { TripCheckoutModal } from '../../sales-stack';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -333,7 +332,15 @@ export const ConversationModalGroup = forwardRef(
           onClose={() => collectPaymentModalRef.current?.close()}
           onUploadPic={handleUploadPic}
         />
-        <CheckoutModal ref={checkoutModalRef} type={CheckoutModalType.NORMAL} />
+        <TripCheckoutModal
+          ref={checkoutModalRef}
+          onSuccess={() => {
+            navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+              screen: ZONOAPPROUTES.THREAD_SCREEN,
+            });
+          }}
+          type={CheckoutModalType.NORMAL}
+        />
         <Toast />
       </React.Fragment>
     );
