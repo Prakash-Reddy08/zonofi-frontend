@@ -2,6 +2,7 @@ import { NewSwitchTabs, Theme, ThemeContext } from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import {
+  getChatActionDrawer,
   getCurrentChannel,
   getSelectedCustomerDetails,
   useAppSelector,
@@ -26,6 +27,7 @@ interface ChatActionCreateOrderHeaderProps {
   isFileError: boolean;
   imageUploadOpen: boolean;
   isUploadingFile: boolean;
+  refOrderNumber?: string;
 }
 
 export const ChatActionCreateOrderHeader: React.FC<
@@ -46,11 +48,13 @@ export const ChatActionCreateOrderHeader: React.FC<
   isFileError,
   imageUploadOpen,
   isUploadingFile,
+  refOrderNumber,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { orderStatus } = actionDrawer;
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -92,7 +96,9 @@ export const ChatActionCreateOrderHeader: React.FC<
           <div className="headerleft_section">
             <div className="title">
               <span className="head" style={theme.fontConfig.semiBold}>
-                Create Order for "{channelTitle}"
+                {orderStatus === 'SubmittedByCustomer'
+                  ? `Edit Order - ${refOrderNumber}`
+                  : `SubmittedByCustomer Order for "${channelTitle}"`}
               </span>
             </div>
             <div className="switch-tab-button-container">

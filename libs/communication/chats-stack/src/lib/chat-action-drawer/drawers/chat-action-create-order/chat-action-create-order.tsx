@@ -75,6 +75,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     footerFocusedAction,
     setTriggerFooterKeyboardEvents,
     setFooterFocusedAction,
+    refOrderNumber,
   } = useChatActionCreateOrder();
 
   return (
@@ -109,6 +110,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                 isFileError={isFileError}
                 imageUploadOpen={imageUploadOpen}
                 isUploadingFile={isUploadingFile}
+                refOrderNumber={refOrderNumber}
               />
               <div className="divider" />
               {tab === 0 ? (

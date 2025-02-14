@@ -75,13 +75,14 @@ const onButtonPress = (
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
-    const { customerId, entityId, suggestions } = payload;
+    const { customerId, entityId, suggestions, status } = payload;
     dispatch(
       updateChatActionDrawer({
         open: true,
         type: type as ChatActionType,
         customerId,
         entityId,
+        orderStatus: status,
         suggestions,
       })
     );
