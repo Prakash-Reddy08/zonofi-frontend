@@ -1,6 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { mappingReportConfig } from './configs/mapping-report-config';
+import { wabaUserReportConfig } from './configs/waba-user-config';
 
 import {
   cfaTrackPOConfig,
@@ -214,6 +215,7 @@ export const initialTableConfigState: TableConfig = {
     bulkInvoiceUpload: bulkInvoiceUploadConfig,
     principalUser: principalUserConfig,
     mappingReport: mappingReportConfig,
+    wabaUser: wabaUserReportConfig,
     chatActionCreateInvoice: chatActionCreateInvoiceConfig,
     chatActionSendPrices: chatActionSendPricesConfig,
     chatActionSendPricesEdit: chatActionSendPricesEditConfig,

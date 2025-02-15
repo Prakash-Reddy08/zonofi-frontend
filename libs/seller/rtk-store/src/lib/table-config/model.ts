@@ -353,6 +353,16 @@ export type MappingReportColumnKey =
   | 'mappingendtime'
   | 'mappingstarttime';
 
+export type WabaUserReportColumnKey =
+  | 'sNo'
+  | 'principal'
+  | 'wabaphonenumber'
+  | 'wabaId'
+  | 'projectName'
+  | 'currentVersion'
+  | 'newVersion'
+  | 'action';
+
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
 export type PrincipalOrdersColumnKey =
@@ -492,8 +502,8 @@ export type WorkspaceColumnKey =
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
-| 'checkBox'  
-| 'slNumber'
+  | 'checkBox'
+  | 'slNumber'
   | 'customerSelection'
   | 'customerName'
   // | 'status'
@@ -1271,6 +1281,7 @@ export type TableKey =
   | 'salesTeamCheckInReport'
   | 'paymentReport'
   | 'principalSellerPayments'
+  | 'wabaUser';
 
 export type BankAccountColumnKey =
   | 'bankName'

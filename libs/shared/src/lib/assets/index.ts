@@ -266,6 +266,8 @@ import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
 import CheckIcon from './svgs/check.svg';
 import EditPencilIcon from './svgs/edit.svg';
+import superAdminUpdateIcon from './svgs/adminVector.svg';
+import superAdminRewindIcon from './svgs/Rewind.svg';
 import SampleProductIcon from './svgs/sample-product-icon.svg';
 import ResendIcon from './svgs/resend.svg';
 import ZoCoinIcon from './svgs/zo-coin.svg';
@@ -334,15 +336,15 @@ import ToggleOpen from './svgs/toggle_open.svg';
 import ToggleClose from './svgs/toggle_close.svg';
 import InvalidFile from './pngs/invalid-file.png';
 import ImageUpload from './pngs/image-upload.png';
-
+import { ReactComponent as WabaUserIcon } from './svgs/wabaUserIcon.svg';
 import tagBlackIcon from './svgs/tagBlack.svg';
 import wabaIcon from './svgs/waba.svg';
 import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
-import Delete from './pngs/delete.png'
-import Disconnect from './pngs/disconnect.png'
+import Delete from './pngs/delete.png';
+import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 
@@ -360,6 +362,7 @@ export const SHARED_PNGS = {
 export const SHARED_SVGS = {
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
+
   RoiIcon: RoiIcon,
   DownArrowBlue: DownArrowBlue,
   ListView: ListView,
@@ -446,7 +449,10 @@ export const SHARED_SVGS = {
   sidebarAppsAndConcentIcon,
   sidebarReturnsIcon,
   sidebarConfigSettingsIcon,
+  superAdminUpdateIcon,
+  superAdminRewindIcon,
   Sms,
+  WabaUserIcon,
   connectIcon: connect,
   CustomersSideBarIcon: customersSideBarIcon,
   opsMetricsSideBarIcon: opsMetricsSideBarIcon,

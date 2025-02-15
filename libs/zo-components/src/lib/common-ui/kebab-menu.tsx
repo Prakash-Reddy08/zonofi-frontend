@@ -76,7 +76,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
             style: {
               width: '200px',
               left: '780px',
-              height: '110px',
+              height: 'auto',
             },
           },
         }}
