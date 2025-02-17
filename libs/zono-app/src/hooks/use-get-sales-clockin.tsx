@@ -1,6 +1,7 @@
 import {
   dispatch,
   ErrorVariants,
+  getFieldAutomationConfig,
   getTodayClockInData,
   getUserData,
   getWorkspaceId,
@@ -14,19 +15,25 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { useNavigation } from '@react-navigation/native';
 interface Params {
   onSuccess?: () => void;
   onError?: () => void;
 }
 
 export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
+  // redux
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const { enableTripStockEntry = false } =
+    useAppSelector(getFieldAutomationConfig) || {};
   const todayClockinHistory = useAppSelector(getTodayClockInData);
+  // api
   const [tripClockIn, tripClockInResponse] = useTripClockinMutation();
   const [tripClockOut, tripClockOutResponse] = useTripClockoutMutation();
   const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
+  const navigation = useNavigation();
   const isClockin = React.useMemo(
     () => !!todayClockinHistory?.clockIn,
     [todayClockinHistory?.clockIn]
@@ -133,13 +140,29 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
   }, [tripClockOutResponse, handleResponse]);
 
   React.useEffect(() => {
-    if (tripClockInResponse.isSuccess)
+    if (tripClockInResponse.isSuccess) {
+      if (enableTripStockEntry) {
+        // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
+          screen: ZONOAPPROUTES.PRODUCT_STOCK_SCREEN,
+        });
+      }
       dispatch(
         updateCurrentTrip({
           tripId: tripClockInResponse.data?.id,
         })
       );
-  }, [tripClockInResponse]);
+    }
+  }, [tripClockInResponse, enableTripStockEntry]);
+
+  React.useEffect(() => {
+    if (tripClockOutResponse.isSuccess)
+      dispatch(
+        updateCurrentTrip({
+          tripId: '',
+        })
+      );
+  }, [tripClockOutResponse]);
 
   return {
     isClockin,

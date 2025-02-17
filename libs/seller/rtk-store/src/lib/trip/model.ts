@@ -88,9 +88,6 @@ export interface TripClockoutResponse {
   clockOutLocation: TripLocation;
   status: string;
 }
-
-export interface TripStockListResponse {}
-
 export interface TripStockListRequest {
   tripId: string;
   sellerWorkspaceId: string;
@@ -105,9 +102,14 @@ export interface TripStockCreateRequest {
 }
 
 export interface StockProductItem {
+  // create
   variantProductId: number;
   productName: string;
   quantity: number;
+
+  // fetch
+  id?: string;
+  tripId?: string;
 }
 
 export interface Trip {
@@ -118,7 +120,7 @@ export interface Trip {
 export interface CheckinCustomer {
   id: string;
   name: string;
-  physicalAddress: PhysicalAddress;
+  physicalAddress?: PhysicalAddress;
 }
 
 export interface TripClockInHistoryResponse {
