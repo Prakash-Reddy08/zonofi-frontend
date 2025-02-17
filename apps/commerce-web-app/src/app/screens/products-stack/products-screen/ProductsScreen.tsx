@@ -19,6 +19,7 @@ import { View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  SegmentActionsFooter,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -99,6 +100,12 @@ export const ProductsScreen: React.FC = () => {
     downloadProductList,
     onDownloadClick,
     setSelectedId,
+    setEnableProducts,
+    setDisableProducts,
+    disableProducts,
+    enableProducts,
+    disableOrEnableMultipleProducts,
+    disableEnableProductResponse,
   } = useProductScreen();
 
   const renderSearchCard = (
@@ -139,6 +146,7 @@ export const ProductsScreen: React.FC = () => {
           overflow: 'hidden',
           margin: 8,
           height: '100%',
+          justifyContent: 'space-between',
         }}
       >
         {selectedTab === 0 && (
@@ -233,6 +241,8 @@ export const ProductsScreen: React.FC = () => {
                         setCategoryEdit={setCategoryEdit}
                         setCategoryActionType={setCategoryActionType}
                         downloadProductList={downloadProductList}
+                        setEnableProducts={setEnableProducts}
+                        setDisableProducts={setDisableProducts}
                       />,
                     ]
                   : []
@@ -290,6 +300,8 @@ export const ProductsScreen: React.FC = () => {
                 columnConfig={columnConfig}
                 onClickEdit={onClickEdit}
                 onClickDisableEnable={onClickDisableEnable}
+                enableProducts={enableProducts}
+                disableProducts={disableProducts}
               />
             ) : filterEmpty ? (
               <EmptyView
@@ -321,18 +333,47 @@ export const ProductsScreen: React.FC = () => {
         {selectedTab === 0 &&
         userType === 'principal' &&
         selectedIds.length > 0 ? (
-          <ProductCategoryMap
-            selectedIds={selectedIds}
-            setSelectedIds={setSelectedIds}
-            fetchProducts={getProducts}
-            setCategoryEdit={setCategoryEdit}
-            setToastMsg={setToastMsg}
-            categoryActionType={categoryActionType}
-            selectedCategories={productsData
-              ?.filter((x) => selectedIds?.includes(x?.productVariantId))
-              ?.map((y) => y?.categories)
-              ?.flat()}
-          />
+          categoryEdit ? (
+            <ProductCategoryMap
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              fetchProducts={getProducts}
+              setCategoryEdit={setCategoryEdit}
+              setToastMsg={setToastMsg}
+              categoryActionType={categoryActionType}
+              selectedCategories={productsData
+                ?.filter((x) => selectedIds?.includes(x?.productVariantId))
+                ?.map((y) => y?.categories)
+                ?.flat()}
+            />
+          ) : enableProducts || disableProducts ? (
+            <SegmentActionsFooter
+              selectedCountText={`${selectedIds.length} Products Selected`}
+              onClearSelection={() => setSelectedIds([])}
+              onClose={() => {
+                setSelectedIds([]);
+                setEnableProducts(false);
+                setDisableProducts(false);
+              }}
+              isLoading={disableEnableProductResponse?.isLoading}
+              primaryBtnAction={
+                enableProducts
+                  ? () => {
+                      disableOrEnableMultipleProducts();
+                      setEnableProducts(false);
+                    }
+                  : () => {
+                      disableOrEnableMultipleProducts();
+                      setDisableProducts(false);
+                    }
+              }
+              primaryBtnText={enableProducts ? 'Enable' : 'Disable'}
+              primaryBtnIcon={enableProducts ? 'check' : 'close'}
+              primaryBtnIconType={'antdesign'}
+              bgColor="#132C45"
+              selectedSegments={selectedIds.length}
+            />
+          ) : null
         ) : (
           selectedTab === 0 &&
           toast && (

@@ -156,7 +156,9 @@ import DropdownDownArrow from './svgs/arrow_down.svg';
 import DropdownUpArrow from './svgs/arrow_up.svg';
 import UpArrowWhite from './svgs/arrow_up_white.svg';
 import UpArrowGrey from './svgs/arrow_up_gray.svg';
-
+import { ReactComponent as BlockSvg } from './svgs/block.svg';
+import { ReactComponent as CheckTick } from './svgs/check-tick.svg';
+import CheckboxDisabled from './svgs/checkbox-disabled.svg';
 export const SVGS = {
   DownloadCircle: DownloadCircle,
   DownloadBlue: DownloadBlue,
@@ -308,6 +310,9 @@ export const SVGS = {
   DropdownUpArrow,
   UpArrowWhite,
   UpArrowGrey,
+  BlockSvg,
+  CheckTick,
+  CheckboxDisabled,
 };
 
 export const PNGS = {

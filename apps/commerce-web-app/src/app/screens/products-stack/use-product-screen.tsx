@@ -139,6 +139,8 @@ export const useProductScreen = () => {
   const [sortBy, setSortBy] = useState('');
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [categoryEdit, setCategoryEdit] = useState(false);
+  const [enableProducts, setEnableProducts] = useState(false);
+  const [disableProducts, setDisableProducts] = useState(false);
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -166,7 +168,10 @@ export const useProductScreen = () => {
   );
 
   let tempColumnConfig = useMemo(() => {
-    if (userType === 'principal' && categoryEdit) {
+    if (
+      userType === 'principal' &&
+      (categoryEdit || enableProducts || disableProducts)
+    ) {
       const modifiedConfig: Record<any, ColumnConfig> = {
         ...productsConfig,
         skuCode: {
@@ -190,7 +195,7 @@ export const useProductScreen = () => {
     } else {
       return productsConfig;
     }
-  }, [categoryEdit]);
+  }, [categoryEdit, enableProducts, disableProducts]);
 
   const showImage = useMemo(() => {
     if (getConfigAPIResponse?.isSuccess && getConfigAPIResponse?.data) {
@@ -614,6 +619,8 @@ export const useProductScreen = () => {
 
   useEffect(() => {
     if (disableEnableProductResponse.isSuccess) {
+      setEnableProducts(false);
+      setDisableProducts(false);
       setTimeout(() => {
         getProducts();
       }, 500);
@@ -733,6 +740,30 @@ export const useProductScreen = () => {
     });
   };
 
+  const disableOrEnableMultipleProducts = () => {
+    const selectedProducts = productsResponse?.data?.products?.filter(
+      (product) => selectedIds.includes(product.id)
+    );
+    const selectedProductVariants = selectedProducts.map((product) => {
+      const productVariant = product.productVariants[0];
+      return {
+        ...productVariant,
+        assets: undefined,
+        quantity: Number(productVariant?.quantity ?? 0),
+        enabled: !productVariant.enabled,
+      };
+    });
+    disableEnableProduct({
+      workspaceId,
+      body: {
+        parentSku: selectedProducts[0]?.productVariants[0]?.sku,
+        name: selectedProducts[0]?.productVariants[0]?.name,
+        productVariants: selectedProductVariants,
+        customFields: {},
+        productAttributes: [],
+      },
+    });
+  };
   const onOpenDrawer = (id: number) => {
     setIsOpenDeatilsDrawer(true);
     setSelectedId(id);
@@ -981,6 +1012,12 @@ export const useProductScreen = () => {
     downloadProductList,
     onDownloadClick,
     setSelectedId,
+    setEnableProducts,
+    setDisableProducts,
+    enableProducts,
+    disableProducts,
+    disableOrEnableMultipleProducts,
+    disableEnableProductResponse,
   };
 };
 
