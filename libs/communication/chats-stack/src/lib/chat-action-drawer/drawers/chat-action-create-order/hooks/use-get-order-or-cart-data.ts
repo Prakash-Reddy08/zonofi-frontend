@@ -9,7 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useCart } from '@zonofi/seller-utilities';
 import _ from 'lodash';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 interface UseOrderORCartData {
   customerId?: string;
@@ -52,7 +52,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     addToCartAPI,
   } = useCart();
 
-  const callOrderOrCartAPI = () => {
+  const callOrderOrCartAPI = useCallback(() => {
     orderId && orderStatus === 'SubmittedByCustomer'
       ? isPoFile
         ? fetchPoFile({
@@ -81,7 +81,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
           customerId: customerId || '',
           sellerWorkspaceId: workspaceId,
         });
-  };
+  }, [customerId, isPoFile, orderId, orderStatus, workspaceId]);
 
   useEffect(() => {
     if (fetchPoFileResponse?.isSuccess && fetchPoFileResponse?.data) {
