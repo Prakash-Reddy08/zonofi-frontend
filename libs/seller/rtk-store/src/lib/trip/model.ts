@@ -118,7 +118,7 @@ export interface Trip {
 export interface CheckinCustomer {
   id: string;
   name: string;
-  physicalAddress: PhysicalAddress;
+  physicalAddress?: PhysicalAddress;
 }
 
 export interface TripClockInHistoryResponse {
