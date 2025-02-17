@@ -35,6 +35,7 @@ import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useProductScreen } from '../use-products-screen';
 import { ExtraComponents } from '../extra-components';
+import { ZoToast } from '@zonofi/zo-components';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -107,6 +108,7 @@ export const ProductsScreen: React.FC = () => {
     enableProducts,
     disableOrEnableMultipleProducts,
     disableEnableProductResponse,
+    showToastMessage,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -364,11 +366,9 @@ export const ProductsScreen: React.FC = () => {
                 enableProducts
                   ? () => {
                       disableOrEnableMultipleProducts();
-                      setEnableProducts(false);
                     }
                   : () => {
                       disableOrEnableMultipleProducts();
-                      setDisableProducts(false);
                     }
               }
               primaryBtnText={enableProducts ? 'Enable' : 'Disable'}
@@ -465,6 +465,12 @@ export const ProductsScreen: React.FC = () => {
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
         extraComponents={toastMsg.extraComponents}
+      />
+      <ZoToast
+        displayToast={showToastMessage !== null}
+        toastMessage={showToastMessage}
+        type="success"
+        startAdornment={<SVGS.TickDoneCheck />}
       />
     </>
   );

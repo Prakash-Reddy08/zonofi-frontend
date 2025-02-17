@@ -120,6 +120,8 @@ export const useProductScreen = ({ extraComponents }) => {
   const [categoryEdit, setCategoryEdit] = useState(false);
   const [enableProducts, setEnableProducts] = useState(false);
   const [disableProducts, setDisableProducts] = useState(false);
+  const [showToastMessage, setShowToastMessage] = useState<null | string>(null);
+
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -592,7 +594,8 @@ export const useProductScreen = ({ extraComponents }) => {
 
   const disableOrEnableMultipleProducts = () => {
     const selectedProducts = productsResponse?.data?.products?.filter(
-      (product) => selectedIds.includes(product.id)
+      (product) =>
+        selectedIds.includes(product.productVariants[0].productVariantId)
     );
     const selectedProductVariants = selectedProducts.map((product) => {
       const productVariant = product.productVariants[0];
@@ -888,6 +891,13 @@ export const useProductScreen = ({ extraComponents }) => {
       setTimeout(() => {
         getProducts();
       }, 500);
+      if (disableProducts) {
+        setShowToastMessage(`${selectedIds.length} Product(s) disabled`);
+      } else if (enableProducts) {
+        setShowToastMessage(`${selectedIds.length} Product(s) enabled`);
+      }
+      setEnableProducts(false);
+      setDisableProducts(false);
     }
   }, [disableEnableProductResponse]);
   useEffect(() => {
@@ -961,5 +971,7 @@ export const useProductScreen = ({ extraComponents }) => {
     disableProducts,
     disableOrEnableMultipleProducts,
     disableEnableProductResponse,
+    showToastMessage,
+    setShowToastMessage,
   };
 };
