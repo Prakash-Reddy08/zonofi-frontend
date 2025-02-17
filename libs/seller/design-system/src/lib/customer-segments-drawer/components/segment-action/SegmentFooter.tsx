@@ -10,7 +10,7 @@ interface SegmentActionsFooterProps {
   onClose?: () => void;
   primaryBtnAction: () => void;
   primaryBtnText: string;
-  primaryBtnIcon: string;
+  primaryBtnIcon?: string;
   hideCloseButton?: boolean;
   primaryBtnIconType?: IconType;
   iconSize?: number;
@@ -18,6 +18,7 @@ interface SegmentActionsFooterProps {
   isLoading?: boolean;
   primaryBtnStyles?: React.CSSProperties;
   bgColor?: string;
+  PrimaryBtnSvgIcon?: React.FunctionComponent;
 }
 
 export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
@@ -27,6 +28,7 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
   primaryBtnAction,
   primaryBtnText,
   primaryBtnIcon,
+  PrimaryBtnSvgIcon,
   hideCloseButton = false,
   primaryBtnIconType = 'antdesign',
   primaryBtnStyles,
@@ -64,12 +66,18 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
           style={primaryBtnStyles}
         >
           {primaryBtnText}
-          <Icon
-            name={primaryBtnIcon}
-            type={primaryBtnIconType}
-            size={iconSize}
-            color={selectedSegments === 0 || isLoading ? '#454545' : '#ffffff'}
-          />
+          {primaryBtnIcon ? (
+            <Icon
+              name={primaryBtnIcon}
+              type={primaryBtnIconType}
+              size={iconSize}
+              color={
+                selectedSegments === 0 || isLoading ? '#454545' : '#ffffff'
+              }
+            />
+          ) : PrimaryBtnSvgIcon ? (
+            <PrimaryBtnSvgIcon />
+          ) : null}
         </button>
       </div>
     </div>
