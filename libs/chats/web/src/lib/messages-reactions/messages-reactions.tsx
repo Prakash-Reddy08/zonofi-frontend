@@ -9,12 +9,16 @@ interface MessageReactionProps {
   envelope: MessageEnvelope;
   reactionList: ReactionList[];
   setReactionList: React.Dispatch<React.SetStateAction<ReactionList[]>>;
+  onReactionSelectCallback: (e: any, i: number) => void;
+  reactionSelected: number | undefined;
 }
 
 export const MessagesReactions: React.FC<MessageReactionProps> = ({
   envelope,
   reactionList,
   setReactionList,
+  onReactionSelectCallback,
+  reactionSelected
 }) => {
   // console.log(envelope);
 
@@ -37,12 +41,22 @@ export const MessagesReactions: React.FC<MessageReactionProps> = ({
 
   // console.log(reactionList);
 
-  return reactionList?.map((reaction) => {
+  return reactionList?.map((reaction,index) => {
     return (
-      <div key={reaction?.emoji} className="message-reactions-container">
-        <Emoji unified={reaction?.emoji} size={12} />
+      <div
+        key={reaction?.emoji}
+        className="message-reactions-container"
+        onClick={(e) => {
+          e.stopPropagation();
+          onReactionSelectCallback(reaction, index);
+        }}
+        style={reactionSelected === index ? {border: "1px solid #32A7E8"} : {}}
+      >
+        <div className="message-reactions-emoji-container">
+          <Emoji unified={reaction?.emoji} size={16}/>
+        </div>
         {reaction?.count > 1 && (
-          <span className="font-primary-regular">{reaction.count}</span>
+          <span className="primary-font-regular reaction-count">{reaction.count}</span>
         )}
       </div>
     );

@@ -1,14 +1,33 @@
 import React from 'react';
+import { COMMS_SVGS } from '../../../../../assets';
+import { SHARED_SVGS } from '@zonofi/shared';
+import moment from 'moment';
 
 interface UploadedMediaDrawerBodyProps {
-  referenceFiles: string[];
+  referenceFiles: {
+    url: string;
+    filename: string;
+    uploadeddate: string;
+    uploadedby: string;
+  }[];
   tab: number;
 }
 
 export const UploadedMediaDrawerBody: React.FC<
   UploadedMediaDrawerBodyProps
 > = ({ referenceFiles, tab }) => {
-  const categorizeFiles = (urls: string[]) => {
+  const onClickFileBox = (url: string) => {
+    window.open(url);
+  };
+
+  const categorizeFiles = (
+    files: {
+      url: string;
+      filename: string;
+      uploadeddate: string;
+      uploadedby: string;
+    }[]
+  ) => {
     const imageExtensions = [
       'jpg',
       'jpeg',
@@ -20,35 +39,38 @@ export const UploadedMediaDrawerBody: React.FC<
       'tiff',
     ];
     let images: {
-      fileName: string;
-      fileType: string | undefined;
-      fileUrl: string;
-    }[] = [];
-    let others: {
-      fileName: string;
-      fileType: string | undefined;
-      fileUrl: string;
+      url: string;
+      filename: string;
+      uploadeddate: string;
+      uploadedby: string;
+      fileType: string;
     }[] = [];
 
-    urls.forEach((url) => {
+    let others: {
+      url: string;
+      filename: string;
+      uploadeddate: string;
+      uploadedby: string;
+      fileType: string | undefined;
+    }[] = [];
+
+    files?.forEach((file) => {
       try {
-        const urlObj = new URL(url);
+        const urlObj = new URL(file?.url);
         const pathname = urlObj.pathname;
         const fileName = pathname.substring(pathname.lastIndexOf('/') + 1);
         const fileType = fileName?.includes('.')
           ? fileName?.split('.')?.pop()?.toLowerCase()
           : 'unknown';
 
-        const fileInfo = { fileName, fileType, fileUrl: url };
-
         if (fileType && imageExtensions.includes(fileType)) {
-          images.push(fileInfo);
+          images.push({ ...file, fileType });
         } else {
-          others.push(fileInfo);
+          others.push({ ...file, fileType });
         }
       } catch (error) {
-        console.error('Invalid URL:', url);
-        others.push({ fileName: 'invalid', fileType: 'unknown', fileUrl: url });
+        console.error('Invalid URL:', file?.url);
+        others.push({ ...file, filename: 'invalid', fileType: 'unknown' });
       }
     });
 
@@ -61,16 +83,42 @@ export const UploadedMediaDrawerBody: React.FC<
     return (
       <div className="uploaded-media-drawer-body">
         {images?.length > 0 ? (
-          images?.map((obj, index) => (
-            <div className="uploaded-media-drawer-body-image">
-              <img
-                src={obj?.fileUrl}
-                alt="uploaded media"
-                className="display-image"
-                key={index}
-              />
-            </div>
-          ))
+          images?.map((obj, index) => {
+            return (
+              <div
+                className="uploaded-media-drawer-body-image"
+                onClick={() => onClickFileBox(obj?.url)}
+              >
+                <div className="uploaded-media-drawer-body-image-header">
+                  <span className="uploaded-media-drawer-body-image-name primary-font-semibold ">
+                    {obj?.filename}
+                  </span>
+                  <span className="uploaded-media-drawer-body-image-date primary-font-regular">
+                    {`Uploaded on ${moment(obj?.uploadeddate).format(
+                      'Do MMM YYYY'
+                    )} by `}{' '}
+                    <span className="primary-font-semibold">
+                      {obj?.uploadedby}
+                    </span>
+                  </span>
+                </div>
+                <div className="divider" />
+                <div className="uploaded-media-drawer-body-image-container">
+                  <img
+                    src={obj?.url}
+                    alt="uploaded media"
+                    className="display-image"
+                    key={index}
+                    onError={(e) => {
+                      console.warn(`Image failed to load: ${obj?.url}`);
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = SHARED_SVGS.Warning;
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })
         ) : (
           <div className="uploaded-media-drawer-body-empty">
             <span className="primary-font-regular">No Images Found</span>
@@ -84,16 +132,19 @@ export const UploadedMediaDrawerBody: React.FC<
     <div className="uploaded-media-drawer-body">
       {others?.length > 0 ? (
         others?.map((obj, index) => (
-          <div className="uploaded-media-drawer-body-file-box">
+          <div
+            className="uploaded-media-drawer-body-file-box"
+            onClick={() => onClickFileBox(obj?.url)}
+          >
+            <COMMS_SVGS.FileBlue width={20} height={'auto'} />
             <div className="uploaded-media-drawer-body-file-box-left">
               <span className="uploaded-media-drawer-body-file-box-left-title  primary-font-semibold">
-                {obj?.fileName}
+                {obj?.filename}
               </span>
               <span className="uploaded-media-drawer-body-file-box-left-subtitle  primary-font-regular">
                 {obj?.fileType}
               </span>
             </div>
-            <div></div>
           </div>
         ))
       ) : (

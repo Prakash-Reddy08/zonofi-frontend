@@ -15,12 +15,7 @@ import { ChatDetailsHeader } from './chat-details-header';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import './create-campaigns.scss';
 import _, { template } from 'lodash';
-import {
-  Box,
-  FormControlLabel,
-  Radio,
-  RadioGroup
-} from '@mui/material';
+import { Box, FormControlLabel, Radio, RadioGroup } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
@@ -29,6 +24,7 @@ import {
   GetString,
   ZoDatePicker,
   ZoInputText,
+  ZoInputTextArea,
   ZoSelect,
   ZoTimePicker,
 } from '@zonofi/zo-components';
@@ -670,7 +666,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                 singleSelect={true}
                                 required={true}
                                 disabled={false}
-                                focusInput={item?.isActive}
+                                // focusInput={item?.isActive}
                                 onFocus={() => {
                                   const updatedData =
                                     selectedTemplate?.messages?.map((x) => {
@@ -706,30 +702,34 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                 marginTop: '12px',
                               }}
                             >
-                              <ZoInputText
+                              <ZoInputTextArea
                                 focusInput={item?.isActive}
-                                name={item?.id}
                                 value={item?.value}
                                 placeholder={`Enter Text`}
+                                maxRows={4}
+                                onChange={(e) => {
+                                  const updatedData =
+                                    selectedTemplate?.messages?.map((x) => {
+                                      // Match by msgId to ensure correct update
+                                      if (x?.msgId === item?.msgId) {
+                                        return {
+                                          ...x,
+                                          value: e.target.value?.replace('\n', ''),
+                                          isActive: true,
+                                        };
+                                      }
+                                      return { ...x, isActive: false };
+                                    });
+                                  setData(updatedData ?? []);
+                                }}
                                 inputFieldProps={{
-                                  name: item?.id,
                                   value: item?.value,
-                                  onChange: (e) => {
-                                    const updatedData =
-                                      selectedTemplate?.messages?.map((x) => {
-                                        // Match by msgId to ensure correct update
-                                        if (x?.msgId === item?.msgId) {
-                                          return {
-                                            ...x,
-                                            value: e.target.value,
-                                            isActive: true,
-                                          };
-                                        }
-                                        return { ...x, isActive: false };
-                                      });
-                                    setData(updatedData ?? []);
-                                  },
-                                  type: 'text',
+                                  maxLength: 250,
+                                }}
+                                inputTextAreaStyle={{
+                                  height: 'auto',
+                                  minHeight: '60px',
+                                  overflow: 'scroll',
                                 }}
                                 required={true}
                                 onFocus={() => {

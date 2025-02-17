@@ -7,11 +7,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import React from 'react';
-import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../assets';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { Text } from '../text';
+import { TextInput } from '../text-input';
+
 const INPUT_HEIGHT = 36;
 interface SearchComponentProps {
   screen: MobileSiftScreen;

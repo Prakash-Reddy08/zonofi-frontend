@@ -28,6 +28,10 @@
         font-size: 14px;
         line-height: 20px;
         cursor: pointer;
+        white-space: nowrap;
+        width: 100px;
+        overflow: hidden;
+        text-overflow: ellipsis;
 
         &-error {
           color: #dd360c;
@@ -45,6 +49,11 @@
           cursor: pointer;
         }
       }
+    }
+
+    &-btns {
+      display: flex;
+      gap: 8px;
     }
   }
 

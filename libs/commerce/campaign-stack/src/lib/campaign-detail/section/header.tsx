@@ -23,6 +23,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   const navigate = useNavigate();
   const { actionButtonOptions, openAction, getColor, setOpenAction } =
     useHeader({
+      customerCount: campaginDetails?.data?.customerCount,
       onPublish,
       isPublished: campaginDetails?.data?.status
         ? campaginDetails?.data?.status === PublishStatus?.PUBLISHED

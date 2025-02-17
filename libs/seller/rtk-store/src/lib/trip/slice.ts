@@ -1,0 +1,137 @@
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import {
+  CheckinCustomer,
+  ClockInData,
+  CustomerVisitStatus,
+  Trip,
+} from './model';
+import { RootState } from '../root';
+import { tripApi } from './api';
+import moment from 'moment';
+import { cloneDeep } from 'lodash';
+
+export const TRIP_FEATURE_KEY = 'trip';
+
+export interface TripState {
+  currentTrip: Trip;
+  todayVisitedCustomers: Record<string, CustomerVisitStatus>;
+  checkinCustomer: CheckinCustomer | null;
+  todayClockInData: ClockInData;
+}
+
+export const initialTripState = {
+  currentTrip: {
+    tripId: '',
+    visitId: '',
+  },
+  checkinCustomer: null,
+  todayVisitedCustomers: {},
+  todayClockInData: {
+    totalWorkingHours: {
+      hours: 0,
+      minutes: 0,
+    },
+  },
+};
+
+export const tripSlice = createSlice({
+  name: TRIP_FEATURE_KEY,
+  initialState: initialTripState,
+  reducers: {
+    updateCurrentTrip(state, action: PayloadAction<Trip>) {
+      const oldPayload = state.currentTrip;
+      state.currentTrip = { ...oldPayload, ...action.payload };
+    },
+    updateCheckinCustomer(state, action: PayloadAction<CheckinCustomer>) {
+      state.checkinCustomer = action.payload;
+    },
+    updateTodayVisitedCustomers(
+      state,
+      action: PayloadAction<{
+        customerId: string;
+        visitStatus: CustomerVisitStatus;
+      }>
+    ) {
+      const todayVisitedCustomers: Record<string, CustomerVisitStatus> =
+        state.todayVisitedCustomers;
+      todayVisitedCustomers[action.payload.customerId] =
+        action.payload.visitStatus;
+      state.todayVisitedCustomers = todayVisitedCustomers;
+    },
+    updateTodayClockInData(state, action: PayloadAction<ClockInData>) {
+      state.todayClockInData = action.payload;
+    },
+  },
+  extraReducers(builder) {
+    builder.addMatcher(
+      tripApi.endpoints.tripClockInHistory.matchFulfilled,
+      (state, action) => {
+        const foundTodayHistory = action.payload.records.find(
+          (history) => history?.date === moment().format('YYYY-MM-DD')
+        );
+
+        if (foundTodayHistory) {
+          const clonedTodayHistory = cloneDeep(foundTodayHistory);
+          // sort so that latest clockin time will come first
+          const clockInSorted = clonedTodayHistory?.dayActivity?.sort((a, b) =>
+            moment(b.clockIn).diff(moment(a.clockIn))
+          );
+          // agar h to take first one;
+          const clockIn = clockInSorted?.[0]?.clockIn;
+          const lastClockIn = clockInSorted?.at(-1)?.clockIn;
+          const clockOut = clockInSorted?.[0]?.clockOut;
+
+          const totalWorkingHours = clonedTodayHistory?.totalWorkingHours || {
+            hours: 0,
+            minutes: 0,
+          };
+
+          const payload: ClockInData = {
+            lastClockIn,
+            clockIn,
+            clockOut,
+            totalWorkingHours,
+          };
+
+          const updatedAction = {
+            ...action,
+            payload,
+          };
+          tripSlice.caseReducers.updateTodayClockInData(state, updatedAction);
+        }
+      }
+    );
+  },
+});
+
+export const tripReducers = tripSlice.reducer;
+
+export const {
+  updateCurrentTrip,
+  updateCheckinCustomer,
+  updateTodayVisitedCustomers,
+  updateTodayClockInData,
+} = tripSlice.actions;
+
+export const getTripState = (rootState: RootState): TripState =>
+  rootState[TRIP_FEATURE_KEY];
+
+export const getCurrentTrip = createSelector(
+  getTripState,
+  (state) => state.currentTrip
+);
+
+export const getTodayVisitedCustomers = createSelector(
+  getTripState,
+  (state) => state.todayVisitedCustomers
+);
+
+export const getCheckinCustomer = createSelector(
+  getTripState,
+  (state) => state.checkinCustomer
+);
+
+export const getTodayClockInData = createSelector(
+  getTripState,
+  (state) => state.todayClockInData
+);

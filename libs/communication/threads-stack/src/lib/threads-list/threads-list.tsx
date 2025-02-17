@@ -69,12 +69,19 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       const filtered = threadsData?.filter(({ id }) =>
         filteredChannels.includes(id)
       );
-      console.log(filtered, 'return the filtereds');
       const notFoundIds = threadsData
         .filter((x) => !filtered?.includes(x))
         .map(({ id }) => id);
-      console.log(notFoundIds, 'return the notFound Ids');
       if (notFoundIds.length) fetchChannelMetadataByIds(notFoundIds);
+
+      if (filtered.length !== filteredChannels.length) {
+        const foundIds = filtered.map(({ id }) => id);
+        const notFoundIds = filteredChannels.filter(
+          (x) => !foundIds.includes(x)
+        );
+        if (notFoundIds.length) fetchChannelMetadataByIds(notFoundIds);
+      }
+
       return sortThreads(filtered);
     }
     return sortThreads(threadsData);
