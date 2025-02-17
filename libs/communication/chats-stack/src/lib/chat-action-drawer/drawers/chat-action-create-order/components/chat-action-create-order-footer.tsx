@@ -27,6 +27,8 @@ interface ChatActionCreateOrderFooterProps {
   footerFocusedAction: FooterFocusedAction | null;
   setTriggerFooterKeyboardEvents: (val: boolean) => void;
   setFooterFocusedAction: (val: FooterFocusedAction | null) => void;
+  onCancel: () => void;
+  isCancellingOrder: boolean;
 }
 
 export const ChatActionCreateOrderFooter: React.FC<
@@ -44,6 +46,8 @@ export const ChatActionCreateOrderFooter: React.FC<
   footerFocusedAction,
   setTriggerFooterKeyboardEvents,
   setFooterFocusedAction,
+  onCancel,
+  isCancellingOrder,
 }) => {
   const {
     discountInputValue,
@@ -366,6 +370,17 @@ export const ChatActionCreateOrderFooter: React.FC<
           </div>
           <div className="hline">|</div>
         </div>
+        {orderStatus === 'SubmittedByCustomer' && (
+          <ZoButton
+            onClick={onCancel}
+            type="submit"
+            variant="primaryDanger"
+            label={'Cancel'}
+            disabled={orderSummary?.totalSKUCount === 0}
+            isLoading={isCancellingOrder}
+            size={'small'}
+          />
+        )}
         <ZoButton
           onClick={onCheckout}
           endIcon={
@@ -395,6 +410,7 @@ export const ChatActionCreateOrderFooter: React.FC<
           label={orderStatus === 'SubmittedByCustomer' ? 'Accept' : 'Checkout'}
           disabled={orderSummary?.totalSKUCount === 0}
           isLoading={isCheckingOut}
+          size={orderStatus === 'SubmittedByCustomer' ? 'small' : 'medium'}
         />
       </div>
       {addPoNumber && (
