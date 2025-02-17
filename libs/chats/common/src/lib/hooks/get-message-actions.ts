@@ -22,6 +22,7 @@ import { isOwnMessage } from '../functions';
 import { MessageActionsData } from '../components';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { useParseFile } from './parse-file';
+import { MessageTagKeyProps } from './get-message-data';
 
 const handleCopy = async (text: string) => {
   Clipboard.setString(text);
@@ -109,6 +110,28 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       status: 'success',
     });
   };
+
+  let messageTag: MessageTagKeyProps | undefined;
+  if (envelope?.actions?.tags) {
+    // Get all tags with their timetokens
+    const tagEntries = Object.entries(envelope.actions.tags).map(
+      ([key, actions]) => ({
+        key,
+        timetoken: actions[0]?.actionTimetoken || 0,
+      })
+    );
+    // Sort by timetoken in descending order and get the latest tag
+    const latestTag = tagEntries.sort(
+      (a, b) => Number(b.timetoken) - Number(a.timetoken)
+    )[0];
+
+    if (latestTag) {
+      messageTag = JSON.parse(latestTag.key) as MessageTagKeyProps;
+    }
+  }
+
+  const hasTags =
+    messageTag?.tag !== 'personal' || messageTag?.sub_tag !== 'null';
 
   const msgActions: MessageActionsData = {
     copy: {
@@ -199,10 +222,19 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           })
         ),
     },
-    // edit: {
-    //   title: 'Edit',
-    //   icon: 'Edit',
-    //   condition: false,
+    // updateTag: {
+    //   title: 'Modify Tags',
+    //   icon: 'Tag',
+    //   condition: hasTags,
+    //   onPress: () => {
+    //      dispatch(
+    //       updateChatActionDrawer({
+    //         open: true,
+    //         type: ChatActionType.TAG_MANAGEMENT,
+    //         msgEnvolope: envelope,
+    //       })
+    //      )
+    //   }
     // },
     // star: {
     //   title: '',
@@ -216,5 +248,5 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     // },
   };
 
-  return { msgActions, actionsLoading: fileParseLoading };
+  return { msgActions, actionsLoading: fileParseLoading, messageTag };
 };

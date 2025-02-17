@@ -29,6 +29,10 @@ interface MessageActionsWebProps extends MessageActionProps {
   // setMessageReactions: React.Dispatch<React.SetStateAction<boolean>>;
   footerRef?: React.RefObject<HTMLDivElement | null>;
   envelope: MessageEnvelope;
+  loadMoreActionsClicked: boolean;
+  setLoadMoreActionsClicked: React.Dispatch<React.SetStateAction<boolean>>;
+  pickerContainerRef: React.MutableRefObject<HTMLDivElement | null>;
+  pickerContainerWidth: number;
 }
 
 export const MessageActions: React.FC<MessageActionsWebProps> = ({
@@ -45,33 +49,37 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   // setMessageReactions,
   footerRef,
   envelope,
+  loadMoreActionsClicked,
+  setLoadMoreActionsClicked,
+  pickerContainerRef,
+  pickerContainerWidth,
 }) => {
   const [addMessageReactionApi, addMessageReactionApiResponse] =
     useAddMessageReactionMutation();
   const channel = useAppSelector(getCurrentChannelId);
   const workspaceId = useAppSelector(getWorkspaceId);
   const waConfigId = useAppSelector(getWaConfigId);
-  console.log(waConfigId);
-  const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
-    useState<boolean>(false);
+  // const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
+  //   useState<boolean>(false);
   // const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
   const handleLoadMoreMenuClicked = () => {
     setEmojiPickerShown(false);
     setLoadMoreActionsClicked((prev) => !prev);
+    console.log(pickerContainerWidth);
   };
 
   const { getValidUnifiedId } = useMessageReactions();
   const { processReactionUpdate, updateReactionToken } =
     useReactionManagement(envelope);
 
-  const getEmojiCount = useMemo(() => {
-    if (msgCardWidth < 150 && variant === 'receiver') return 1;
-    if (msgCardWidth >= 150 && msgCardWidth <= 200 && variant === 'receiver')
-      return 2;
-    if (msgCardWidth >= 200 && msgCardWidth <= 275 && variant === 'receiver')
-      return 3;
-    return 4;
-  }, [msgCardWidth]);
+  // const getEmojiCount = useMemo(() => {
+  //   if (msgCardWidth < 150 && variant === 'receiver') return 1;
+  //   if (msgCardWidth >= 150 && msgCardWidth <= 200 && variant === 'receiver')
+  //     return 2;
+  //   if (msgCardWidth >= 200 && msgCardWidth <= 275 && variant === 'receiver')
+  //     return 3;
+  //   return 4;
+  // }, [msgCardWidth]);
 
   const handleReactionSelect = async (emojiObjectOrId: any) => {
     try {
@@ -124,9 +132,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
     setEmojiPickerShown(false);
   });
 
-  const pickerContainerRef = useRef<HTMLDivElement | null>(null);
-
-  const pickerContainerWidth = pickerContainerRef?.current?.clientWidth;
+  // const pickerContainerRef = useRef<HTMLDivElement | null>(null);
 
   const emojiContainerRect =
     pickerContainerRef?.current?.getBoundingClientRect();
@@ -134,6 +140,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   const toDisplayEmojiPickerAtTop =
     (emojiContainerRect?.bottom || 0) + 250 > (footerRect?.top || 0);
 
+  // const pickerContainerWidth = pickerContainerRef?.current?.clientWidth || ;
   console.log('footerRect', footerRect?.top);
   console.log('pickerRect', emojiContainerRect?.bottom);
 
@@ -148,7 +155,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             ...(actionsLoading ? { display: 'flex' } : {}),
             ...(variant === 'sender'
               ? { right: 0 }
-              : msgCardWidth < (pickerContainerWidth || 273)
+              : msgCardWidth < pickerContainerWidth
               ? { left: '33px' }
               : { right: 0 }),
           }}
@@ -204,7 +211,11 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             ) : null;
           })}
           <div
-            className="message-actions-actions"
+            className={
+              loadMoreActionsClicked
+                ? 'message-actions-actions-clicked'
+                : 'message-actions-actions'
+            }
             onClick={handleLoadMoreMenuClicked}
           >
             <img src={ChatSVGS.HamburgerMenu} alt="HamburgerMenu" />
@@ -220,21 +231,21 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
               : 'emoji-picker-container'
           }
           ref={pickerRef}
-          onMouseLeave={() => {
-            setEmojiPickerShown(false);
-          }}
           style={
             toDisplayEmojiPickerAtTop
               ? variant === 'receiver'
                 ? {
-                    top: `calc(-1*${292}px)`,
-                    right: '-30px',
+                    top: `calc(-1*${280}px)`,
+                    left: '33px',
                   }
                 : {
-                    top: `calc(-1*${292}px)`,
+                    top: `calc(-1*${280}px)`,
                     right: 0,
                   }
-              : { top: 0 }
+              : {
+                  top: 0,
+                  ...(variant === 'receiver' ? { left: '33px' } : { right: 0 }),
+                }
           }
         >
           <EmojiPicker
@@ -256,15 +267,32 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             className="message-actions"
             style={{
               ...(actionsLoading
-                ? { display: 'flex', bottom: `calc(-1 * ${posX})` }
+                ? { display: 'flex' }
                 : {}),
               background: colors.white,
-              right: 0,
+              zIndex: 100,
+              top: 0,
+              ...(variant === 'receiver'
+                ? {
+                    display: 'flex',
+                    flexDirection: 'column',
+                    position: 'absolute',
+                    right:
+                      msgCardWidth - pickerContainerWidth < 0
+                        ? `${msgCardWidth - pickerContainerWidth}px`
+                        : '0px',
+                  }
+                : {
+                    display: 'flex',
+                    flexDirection: 'column',
+                    position: 'absolute',
+                    right: 0,
+                  }),
             }}
           >
             {actions?.map(
               (action, index) =>
-                ['Copy', 'Message Info'].includes(action?.title) && (
+                ['Copy', 'Message Info', 'Modify Tags'].includes(action?.title) && (
                   <ActionItem key={index} {...action} />
                 )
             )}

@@ -87,8 +87,7 @@ export type PagerProps = Omit<
 };
 
 export interface TabBarRefObject {
-  getXCoordinates: () => number[];
-  onTabTriggerAction: (index: number) => void;
+  onTabScroll: (index: number) => void;
 }
 
 export interface CartScreenModalGroupRefObject {
@@ -220,7 +219,7 @@ export interface ConversationModalRef {
   onCreateIssue: () => void;
   onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
-  onCheckin: () => void;
+  onCheckInOrOut: () => void;
   onCollectPayment: () => void;
 }
 

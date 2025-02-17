@@ -179,11 +179,15 @@ export const CampaignScreen: React.FC<{}> = () => {
           <KebabMenu
             options={
               item?.status === PublishStatus.PUBLISHED
-                ? kebabMenuOptions.options.map((option) => ({
+                ? kebabMenuOptions(
+                    item?.customersCount ? item?.customersCount : 0
+                  ).options.map((option) => ({
                     ...option,
                     onClick: () => option.onClick(item.id, item?.name),
                   }))
-                : kebabMenuOptions.optionsForNotPublished.map((option) => ({
+                : kebabMenuOptions(
+                    item?.customersCount ? item?.customersCount : 0
+                  ).optionsForNotPublished.map((option) => ({
                     ...option,
                     onClick: () => option.onClick(item.id, item?.name),
                   }))

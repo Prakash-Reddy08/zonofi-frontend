@@ -51,6 +51,7 @@ interface CampaignCustomersProps {
   isRefreshing: boolean;
   isDownloadLoading: boolean;
   downloadCampaignCustomer: () => void;
+  openCampaignDrawer: boolean
 }
 
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
@@ -78,7 +79,8 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   setFilterTab,
   isRefreshing,
   isDownloadLoading,
-  downloadCampaignCustomer
+  downloadCampaignCustomer,
+  openCampaignDrawer
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -218,7 +220,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           />,
         ]}
       />
-      <AppliedSmartFilterView />
+      {!openCampaignDrawer &&  <AppliedSmartFilterView />}
       {isLoading || isRefreshing ? (
         <div style={{ width: '100%', display: 'flex' }}>
           <TableSkeleton columnCount={7} />

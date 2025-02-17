@@ -7,35 +7,41 @@ import { getConfigValue } from '@zonofi/common';
 import { getCurrentLocation, useAppSelector } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import {
-  ImageSourcePropType,
-  StyleProp,
-  StyleSheet,
-  TextStyle,
-  View,
-} from 'react-native';
+import { StyleProp, StyleSheet, TextStyle, View } from 'react-native';
 import Geocoder from 'react-native-geocoding';
 import LinearGradient from 'react-native-linear-gradient';
 import MapView, { MapPressEvent, Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { PNGS, SVGS } from '../../assets';
+import { SVGS } from '../../assets';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { useGetCurrentTime, useGetSalesClockIn } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
-import { Image } from 'react-native';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
-const IMG_SIZE = 165;
 interface Props {
   onSuccess?: () => void;
+  isClockOutType?: boolean;
 }
 // Initialize with map key API
 Geocoder.init(getConfigValue('GOOGLE_MAP_API_KEY'));
-export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
+export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
-    const { onSuccess } = props;
+    const { onSuccess, isClockOutType } = props;
     const bottomInsets = useSafeAreaInsets().bottom;
+
+    const onClose = React.useCallback(() => ref?.current?.close(), []);
+    const { currentTime } = useGetCurrentTime();
+    const onSuccessHandler = React.useCallback(() => {
+      onSuccess?.();
+      onClose();
+    }, [onSuccess]);
+
+    const { onSalesClockIn, onSalesClockOut, isLoading } = useGetSalesClockIn({
+      onSuccess: onSuccessHandler,
+      onError: onClose,
+    });
+
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], [bottomInsets]);
     const {
       animatedHandleHeight,
@@ -43,16 +49,7 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-    const onClose = () => ref?.current?.close();
-    const { currentTime } = useGetCurrentTime();
-    const onSuccessHandler = () => {
-      onSuccess?.();
-      onClose();
-    };
-    const { onSalesClockinNout, isLoading } = useGetSalesClockIn({
-      onSuccess: onSuccessHandler,
-      onError: onClose,
-    });
+
     // Redux State
     const currentLocation = useAppSelector(getCurrentLocation);
     // Initial state with a default location
@@ -74,6 +71,15 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
         longitude,
       });
     };
+
+    const handleSubmit = React.useCallback(() => {
+      const func = isClockOutType ? onSalesClockOut : onSalesClockIn;
+      func({
+        lat: location.latitude?.toString() || '',
+        lng: location.longitude?.toString() || '',
+        address: address,
+      });
+    }, [isClockOutType, onSalesClockOut, onSalesClockIn, location, address]);
 
     const actions: {
       icon: JSX.Element;
@@ -140,11 +146,7 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
         ]}
       >
         <BottomSheetView
-          style={[
-            globalStyles.flex1,
-            globalStyles.alignItemsCenter,
-            globalStyles.pH20,
-          ]}
+          style={[globalStyles.flex1, globalStyles.pH20]}
           onLayout={handleContentLayout}
         >
           <Text
@@ -155,23 +157,11 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {Strings.CONFIRM_CLOCK_IN}
+            {isClockOutType
+              ? Strings.CONFIRM_CLOCK_OUT
+              : Strings.CONFIRM_CLOCK_IN}
           </Text>
-          <Image
-            source={PNGS.ClockTimer as ImageSourcePropType}
-            style={{ height: IMG_SIZE, width: IMG_SIZE }}
-          />
-          <Text
-            style={[
-              globalStyles.ttHovesDemiBold32,
-              {
-                color: colors['lightTheme'].primaryTextBlack,
-              },
-            ]}
-          >
-            {formatTime(currentTime)}
-          </Text>
-          {/* <View
+          <View
             style={[
               styles.container,
               {
@@ -192,8 +182,8 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
                 }}
               />
             </MapView>
-          </View> */}
-          {/* <View
+          </View>
+          <View
             style={[
               globalStyles.alignSelfFlexStart,
               globalStyles.mT20,
@@ -245,11 +235,11 @@ export const SalesClockinModal = React.forwardRef<BottomSheetModal, Props>(
                 </View>
               </View>
             ))}
-          </View> */}
+          </View>
           <GradientButton
-            onPress={() => onSalesClockinNout(currentTime)}
+            onPress={handleSubmit}
             isLoading={isLoading}
-            text={Strings.CLOCK_IN_2}
+            text={isClockOutType ? Strings.YES_CLOCK_OUT : Strings.CLOCK_IN_2}
             disabled={isLoading}
             gradientColor={Array(2).fill(colors['lightTheme'].black)}
             containerStyle={[

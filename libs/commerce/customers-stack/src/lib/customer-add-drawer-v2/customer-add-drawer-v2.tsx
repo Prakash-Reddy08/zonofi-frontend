@@ -104,6 +104,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     cfas: [],
     cfaMap: {},
     allCfa: [],
+    language: '',
   });
 
   React.useEffect(() => {
@@ -146,6 +147,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         division: '',
         cfas: [],
         cfaMap: {},
+        language: '',
       });
     }
   }, [isOpenDrawer]);
@@ -240,6 +242,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       }, {} as Record<string, any>);
     }
 
+    console.log(formData?.language, 'RETUREN');
+
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: '091' + formData?.mobile,
@@ -279,6 +283,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           },
         }),
         postalCode: formData?.pin,
+        ...(formData?.language
+          ? { languageCode: formData.language === 'English' ? 'en' : 'hi' }
+          : {}),
         stateCode: formData?.stateCode,
         countryCode: 'IN',
         cityName: formData?.city,
@@ -451,7 +458,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         createCustomersAPIResponse?.data?.message ===
         'All operations successful'
       ) {
-        if (customerDetails?.id) {
+        if (customerDetails?.id || isOpenDrawer?.type === 'edit') {
           dispatch(
             showToast({
               message: 'Customer details updated!',
@@ -587,6 +594,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         division: customerDetails.division?.[0]?.divisionCode
           ? customerDetails?.division[0]?.divisionCode
           : '',
+        language: '',
       });
     }
   }, [customerDetailsRes]);
@@ -644,7 +652,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         creditLimit: details?.grossCreditLimit?.toString() || '',
         creditLimitPeriod: details?.creditLimitPeriod?.toString() || '',
         allCfa: transformData(details?.cfa) || [],
-
+        language: details?.languageCode === 'en' ? 'English' : 'Hindi',
         // Ensure missing required fields are provided
         segments: details?.segments || [],
         routes: details?.routes || [],

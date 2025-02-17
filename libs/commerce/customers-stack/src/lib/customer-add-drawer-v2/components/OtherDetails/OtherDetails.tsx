@@ -44,6 +44,7 @@ import { number } from 'prop-types';
 import { CustomerDrawerCfaAccordionSection } from '../../customer-drawer-cfa-accordion-section';
 import CfaDivision from './CfaDivision';
 import { textTransform } from '@mui/system';
+import { FirmDetails } from '@zonofi/seller-components';
 
 // Sample segments data
 const segments = [
@@ -899,6 +900,34 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   name={''}
                 />
               </div>
+            </div>
+          </section>
+          <section className="credit-settings" style={{ marginTop: '16px' }}>
+            <h3>Language Setting</h3>
+            <div
+              style={{
+                flexDirection: 'column',
+                width: '50%',
+                maxWidth: 400,
+                marginBottom: 12,
+              }}
+            >
+              <ZoSelect
+                title="Language"
+                value={formData?.language}
+                onSelectValue={(selected) => {
+                  handleInputChange('language', selected);
+                }}
+                placeholder="Select Language"
+                options={['English', 'Hindi']?.map((i) => {
+                  return {
+                    value: i,
+                    label: i,
+                  };
+                })} // Assuming stateOptions is an array of options
+                singleSelect={true} // Enabling single select mode
+                showAvatar={false}
+              />
             </div>
           </section>
 

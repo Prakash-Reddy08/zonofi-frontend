@@ -3,10 +3,18 @@ import BottomSheet, {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import {
+  dispatch,
+  ErrorVariants,
   getCheckinCustomer,
   getCurrentLocation,
   getFieldAutomationConfig,
+  getUserData,
+  getWorkspaceId,
+  showToast,
+  updateCurrentTrip,
+  updateTodayVisitedCustomerIds,
   useAppSelector,
+  useTripCheckinMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -21,10 +29,10 @@ import {
   SVGS,
   Text,
   TopHeader,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import React from 'react';
-import { LayoutChangeEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import Geocoder from 'react-native-geocoding';
 import LinearGradient from 'react-native-linear-gradient';
@@ -45,6 +53,8 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 }) => {
   // Using a ref to keep track of the watch ID so that we can clear it on unmount
   const watchId = React.useRef<number>(null);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
   const checkinLocation = useAppSelector(getCurrentLocation);
   const { geoFencingRadius, enableGeoTagging } = useAppSelector(
@@ -58,7 +68,6 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
   const [salesmanDistance, setSalesmanDistance] =
     React.useState<number>(geoFencingRadius);
-  const onCheckin = (lat: number, lng: number) => {};
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
   };
@@ -75,6 +84,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
     React.useState<boolean>(false);
 
   //api
+  const [checkin, checkinResponse] = useTripCheckinMutation();
   const isSalesManPermittedToCheckin = React.useMemo(
     () => !enableGeoTagging || salesmanDistance <= geoFencingRadius,
     [geoFencingRadius, salesmanDistance, enableGeoTagging]
@@ -89,6 +99,24 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
     animatedContentHeight,
     handleContentLayout,
   } = useBottomSheetDynamicSnapPoints(snapPoints);
+
+  const onCheckin = (lat: number, lng: number) => {
+    checkin({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        teamMemberId: userData.inviteId || '',
+        customer_Id: checkinCustomer?.id || '',
+        checkInLocation: {
+          lat: location.latitude.toString(),
+          lng: location.longitude.toString(),
+          address: 'ABC',
+          pincode: '123445',
+        },
+      },
+    });
+  };
 
   const info: Info[] = [
     {
@@ -150,6 +178,45 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
       .catch((error) => console.warn('Error getting address: ', error))
       .finally(() => setIsBuyerAddresLoading(false));
   }, [location]);
+
+  React.useEffect(() => {
+    if (checkinResponse.isSuccess) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.CHECK_IN_SUCCESS,
+          responseStatus: '',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      dispatch(
+        updateTodayVisitedCustomerIds({
+          payload: [checkinCustomer?.id],
+        })
+      );
+      dispatch(updateCurrentTrip({ visitId: checkinResponse.data?.id }));
+      setTimeout(
+        () =>
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+            screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+          }),
+        400
+      );
+    }
+    if (checkinResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message:
+            checkinResponse.error?.data?.message?.message ||
+            Strings.CHECK_IN_ERROR,
+          responseStatus: '',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [checkinResponse, checkinCustomer?.id]);
 
   const startWatchingPosition = () => {
     watchId.current = navigator.geolocation?.watchPosition(
@@ -303,6 +370,8 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
             onPress={() => {
               onCheckin(location.latitude, location.longitude);
             }}
+            isLoading={checkinResponse.isLoading}
+            disabled={checkinResponse.isLoading}
             containerStyle={[
               globalStyles.alignItemsCenter,
               globalStyles.borderRd12,
@@ -316,7 +385,6 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
               ]
             )}
             text="Yes, Check-in"
-            isLoading={false}
           />
         </BottomSheetView>
       </BottomSheet>
