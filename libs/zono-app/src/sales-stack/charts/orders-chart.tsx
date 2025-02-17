@@ -62,7 +62,7 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
   const headingData = React.useMemo(
     () => [
       {
-        label: Strings.TOTAl_X_ORDERS.replace(
+        label: Strings.TOTAL_X_ORDERS.replace(
           'X',
           loggedInUser === 'sales' ? 'Your' : 'Salesmen'
         ),

@@ -4,7 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import React, { Ref, forwardRef, useMemo } from 'react';
-import { AppName, ImportSourceEnum, PoFileTemplateStatus } from '../types';
+import { ImportSourceEnum } from '../types';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { BottomSheetModalWrapper, Text } from '../common';
 import {

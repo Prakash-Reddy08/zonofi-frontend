@@ -191,7 +191,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                 containerStyle={globalStyles.flex1}
               />
               <HeaderWithSub
-                header={Strings.BAlANCE_AMOUNT}
+                header={Strings.BALANCE_AMOUNT}
                 sub={getFormattedAmount(
                   (item?.invoiceAmount || 0) - (item?.paidAmount || 0)
                 )}

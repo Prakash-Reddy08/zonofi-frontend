@@ -1,4 +1,3 @@
-import { TouchableOpacity } from 'react-native';
 import React from 'react';
 import { colors, globalStyles } from '../../styles';
 import { Text, TouchableEvent } from '../../common';
