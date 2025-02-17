@@ -75,6 +75,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     footerFocusedAction,
     setTriggerFooterKeyboardEvents,
     setFooterFocusedAction,
+    refOrderNumber,
     onCancelUpload,
   } = useChatActionCreateOrder();
 
@@ -111,6 +112,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                 isFileError={isFileError}
                 imageUploadOpen={imageUploadOpen}
                 isUploadingFile={isUploadingFile}
+                refOrderNumber={refOrderNumber}
               />
               <div className="divider" />
               {tab === 0 ? (
@@ -190,9 +192,8 @@ export const ChatActionCreateOrder: React.FC = () => {
       }
       haveSecondaryDrawer={true}
       isSecondaryDrawerOpen={isReferenceDrawerOpen}
-      width="80%"
-      primaryDrawerWidth="70%"
-      secondaryDrawerWidth="30%"
+      width="90%"
+      primaryDrawerWidth="65%"
     />
   );
 };

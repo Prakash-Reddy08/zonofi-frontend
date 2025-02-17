@@ -67,6 +67,7 @@ interface ButtonPayload {
   entityId?: string;
   suggestions?: string[];
   status?: string;
+  orderType?: string;
 }
 
 const onButtonPress = (
@@ -75,13 +76,14 @@ const onButtonPress = (
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
-    const { customerId, entityId, suggestions } = payload;
+    const { customerId, entityId, suggestions, status } = payload;
     dispatch(
       updateChatActionDrawer({
         open: true,
         type: type as ChatActionType,
         customerId,
         entityId,
+        orderStatus: status,
         suggestions,
       })
     );
@@ -108,7 +110,8 @@ const TemplateButtonsMap = (
     text: buttonText || 'View Order',
     onPress: () =>
       onButtonPress(
-        (props as ButtonPayload)?.status === 'SubmittedByCustomer'
+        (props as ButtonPayload)?.status === 'SubmittedByCustomer' &&
+          (props as ButtonPayload)?.orderType !== OrderImportSourceEnum.MANUAL
           ? ChatActionType.CREATE_ORDER
           : ChatActionType.VIEW_ORDER,
         props
@@ -812,6 +815,7 @@ export const useGetTemplateFromData = (
           ? String(msgData?.orderId)
           : msgData?.poFileId || msgData?.poNumber),
       status: msgData?.status,
+      orderType: msgData?.orderType,
     },
     upload_invoice: {
       customerId: msgCustomerId,

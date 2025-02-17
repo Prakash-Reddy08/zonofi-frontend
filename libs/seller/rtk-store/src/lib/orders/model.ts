@@ -1118,7 +1118,13 @@ export interface PoFile {
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
-  presignedUrls?: string[];
+  presignedUrls?: {
+    url: string;
+    filename: string;
+    uploadeddate: string;
+    uploadedby: string;
+    'content-disposition': string;
+  }[];
   // orderLines?: POLineData[];
 }
 

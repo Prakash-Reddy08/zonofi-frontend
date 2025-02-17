@@ -45,6 +45,7 @@ export interface CompleteCustomerFormData {
   // License Details
   gst: string;
   cst: string;
+  language: string;
 
   // // OLD CODE
 

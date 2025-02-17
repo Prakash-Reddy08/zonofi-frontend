@@ -258,12 +258,13 @@ export interface ActionDrawer {
   channelId?: string;
   msgEnvolope?: MessageEnvelope;
   campaignId?: string;
+  orderStatus?: string;
 }
 
 export interface BotMessage {
   type: string;
   intent?: string;
-  channelType?:string;
+  channelType?: string;
   conversation: { id: string };
   channelId: string;
   inviteId: string;
