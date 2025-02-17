@@ -6,6 +6,7 @@ import React from 'react';
 
 import '../wabaUser.scss';
 import { useNavigate } from 'react-router-dom';
+import { fontFamily } from '@mui/system';
 
 interface WabaUserListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
@@ -16,12 +17,20 @@ interface WabaUserListProps {
 export const versionControl = (
   version: string,
   date: string,
-  hoverText: string
+  hoverText: string,
+  screen: string
 ) => {
   return (
     <div className="version-control-container">
       <div className="version-title-container">
-        <span className="version-title-container-text">{version}</span>
+        <span
+          className="version-title-container-text"
+          style={{
+            fontWeight: screen === 'details' ? 600 : 400,
+          }}
+        >
+          {version}
+        </span>
         {hoverText && (
           <div
             className={`version-title-container-hover ${hoverText.toLowerCase()}`}
@@ -68,8 +77,8 @@ export const WabaUserList: React.FC<WabaUserListProps> = ({
       wabaphonenumber: item?.wabaphonenumber,
       wabaId: item?.wabaId,
       projectName: item?.projectName,
-      currentVersion: versionControl('v40.23', '5', 'latest'),
-      newVersion: versionControl('v40.23', '5', 'upgrade'),
+      currentVersion: versionControl('v40.23', '5', 'latest', 'each'),
+      newVersion: versionControl('v40.23', '5', 'upgrade', 'each'),
       action: (
         <KebabMenu options={wabakebabMenuOptions()} CamId={key.toString()} />
       ),

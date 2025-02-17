@@ -346,6 +346,8 @@ import SendArrowBlack from './svgs/sendArrowBlack.svg';
 import Delete from './pngs/delete.png';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
+import upgradeIcon from './svgs/upgrade.svg';
+import compairIcon from './svgs/Compair.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 
 export const SHARED_PNGS = {
@@ -695,4 +697,6 @@ export const SHARED_SVGS = {
   LeftDown: leftDown,
   TagWhiteIcon: tagWhiteIcon,
   SendArrowBlack: SendArrowBlack,
+  upgradeIcon,
+  compairIcon,
 };

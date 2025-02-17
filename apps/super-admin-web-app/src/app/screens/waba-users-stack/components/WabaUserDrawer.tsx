@@ -12,6 +12,7 @@ import React, { useState } from 'react';
 import { versionControl } from './WabaUserList';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import { Share } from 'react-native';
 
 interface wabaUserDrawerProps {
   versionUpgradeDrawer: boolean;
@@ -99,12 +100,20 @@ export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
                     boxSizing: 'border-box',
                     background: '#ffffff',
                     borderRadius: '8px',
+                    paddingBottom:
+                      expandedSupplier === key ? '16px' : undefined,
                   }}
                 >
                   <div className="each-list-item-container">
                     <div className="each-list-item-container-header">
-                      {versionControl('v40.23', '5', 'latest')}
-                      <ListItemSecondaryAction>
+                      {versionControl('v40.23', '5', 'latest', 'details')}
+                      <ListItemSecondaryAction
+                        sx={{
+                          position: 'relative',
+                          right: '0px',
+                          top: '16px',
+                        }}
+                      >
                         <IconButton onClick={() => handleToggle(key)}>
                           {expandedSupplier === key ? (
                             <ExpandLessIcon />
@@ -156,7 +165,34 @@ export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
                           <li>{eachtext}</li>
                         ))}
                       </ul>
-                      <button
+                      <div className="version-button-container">
+                        <button
+                          type="button"
+                          className="version-upgrade-button"
+                        >
+                          <img
+                            src={SHARED_SVGS?.upgradeIcon}
+                            alt="UpgradeImage"
+                          />
+                          <span className="version-upgrade-button-text">
+                            Upgrade
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          className="version-compair-button"
+                        >
+                          <img
+                            src={SHARED_SVGS?.compairIcon}
+                            alt="UpgradeImage"
+                          />
+                          <span className="version-upgrade-comapair-text">
+                            Compair
+                          </span>
+                        </button>
+                      </div>
+
+                      {/* <button
                         type="button"
                         className="version-list-content-container-button"
                       >
@@ -167,7 +203,7 @@ export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
                         <span className="version-list-content-container-button-text">
                           Compare & upgrade
                         </span>
-                      </button>
+                      </button> */}
                     </div>
                   </Collapse>
                 </Box>
