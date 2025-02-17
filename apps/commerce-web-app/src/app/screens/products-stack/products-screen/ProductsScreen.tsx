@@ -19,6 +19,7 @@ import { View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  SegmentActionsFooter,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -34,6 +35,7 @@ import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useProductScreen } from '../use-products-screen';
 import { ExtraComponents } from '../extra-components';
+import { ZoToast } from '@zonofi/zo-components';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -100,6 +102,13 @@ export const ProductsScreen: React.FC = () => {
     downloadProductList,
     onDownloadClick,
     setSelectedId,
+    setEnableProducts,
+    setDisableProducts,
+    disableProducts,
+    enableProducts,
+    disableOrEnableMultipleProducts,
+    disableEnableProductResponse,
+    showToastMessage,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -144,6 +153,7 @@ export const ProductsScreen: React.FC = () => {
           overflow: 'hidden',
           margin: 8,
           height: '100%',
+          justifyContent: 'space-between',
         }}
       >
         {selectedTab === 0 && (
@@ -238,6 +248,8 @@ export const ProductsScreen: React.FC = () => {
                         setCategoryEdit={setCategoryEdit}
                         setCategoryActionType={setCategoryActionType}
                         downloadProductList={downloadProductList}
+                        setEnableProducts={setEnableProducts}
+                        setDisableProducts={setDisableProducts}
                       />,
                     ]
                   : []
@@ -273,7 +285,6 @@ export const ProductsScreen: React.FC = () => {
             zIndex: -1,
             flex: 1,
           }}
-          maxHeight={selectedIds?.length > 0 ? '81%' : '100%'}
         >
           {selectedTab === 0 ? (
             isLoading ? (
@@ -295,6 +306,8 @@ export const ProductsScreen: React.FC = () => {
                 columnConfig={columnConfig}
                 onClickEdit={onClickEdit}
                 onClickDisableEnable={onClickDisableEnable}
+                enableProducts={enableProducts}
+                disableProducts={disableProducts}
               />
             ) : filterEmpty ? (
               <EmptyView
@@ -326,18 +339,48 @@ export const ProductsScreen: React.FC = () => {
         {selectedTab === 0 &&
         userType === 'principal' &&
         selectedIds.length > 0 ? (
-          <ProductCategoryMap
-            selectedIds={selectedIds}
-            setSelectedIds={setSelectedIds}
-            fetchProducts={getProducts}
-            setCategoryEdit={setCategoryEdit}
-            setToastMsg={setToastMsg}
-            categoryActionType={categoryActionType}
-            selectedCategories={productsData
-              ?.filter((x) => selectedIds?.includes(x?.productVariantId))
-              ?.map((y) => y?.categories)
-              ?.flat()}
-          />
+          categoryEdit ? (
+            <ProductCategoryMap
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              fetchProducts={getProducts}
+              setCategoryEdit={setCategoryEdit}
+              setToastMsg={setToastMsg}
+              categoryActionType={categoryActionType}
+              selectedCategories={productsData
+                ?.filter((x) => selectedIds?.includes(x?.productVariantId))
+                ?.map((y) => y?.categories)
+                ?.flat()}
+            />
+          ) : enableProducts || disableProducts ? (
+            <SegmentActionsFooter
+              selectedCountText={`${selectedIds.length} Products Selected`}
+              onClearSelection={() => setSelectedIds([])}
+              onClose={() => {
+                setSelectedIds([]);
+                setEnableProducts(false);
+                setDisableProducts(false);
+              }}
+              isLoading={disableEnableProductResponse?.isLoading}
+              primaryBtnAction={
+                enableProducts
+                  ? () => {
+                      disableOrEnableMultipleProducts();
+                    }
+                  : () => {
+                      disableOrEnableMultipleProducts();
+                    }
+              }
+              primaryBtnText={enableProducts ? 'Enable' : 'Disable'}
+              primaryBtnIcon={enableProducts ? 'check' : undefined}
+              PrimaryBtnSvgIcon={
+                enableProducts ? undefined : SVGS.BlockWhiteSvg
+              }
+              primaryBtnIconType={'antdesign'}
+              bgColor="#132C45"
+              selectedSegments={selectedIds.length}
+            />
+          ) : null
         ) : (
           selectedTab === 0 &&
           toast && (
@@ -422,6 +465,12 @@ export const ProductsScreen: React.FC = () => {
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
         extraComponents={toastMsg.extraComponents}
+      />
+      <ZoToast
+        displayToast={showToastMessage !== null}
+        toastMessage={showToastMessage}
+        type="success"
+        startAdornment={<SVGS.TickDoneCheck />}
       />
     </>
   );

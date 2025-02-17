@@ -17,6 +17,8 @@ interface CreateProductDropdownProps {
   setCategoryEdit: (val: boolean) => any;
   setCategoryActionType: (val: string) => void;
   downloadProductList: () => void;
+  setEnableProducts: (val: boolean) => void;
+  setDisableProducts: (val: boolean) => void;
 }
 
 export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
@@ -28,6 +30,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   setCategoryEdit,
   setCategoryActionType,
   downloadProductList,
+  setEnableProducts,
+  setDisableProducts,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -220,48 +224,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               <Hoverable>
                 {({ hovered }) => (
                   <Pressable
-                    style={{
-                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
-                    }}
-                    onPress={() => {
-                      setCategoryEdit(true);
-                      setCategoryActionType('remove');
-                      setPopup(false);
-                    }}
-                  >
-                    <View style={[styles.listItem]}>
-                      <View style={{ marginLeft: -3 }}>
-                        <CustomSvg
-                          //@ts-ignore
-                          svg={SVGS.DeleteIcon}
-                          colors={{
-                            fill: hovered ? '#33A7E8' : theme.text.primary,
-                          }}
-                          height={25}
-                          width={25}
-                        />
-                      </View>
-
-                      <Text
-                        style={[
-                          styles.listText,
-                          {
-                            paddingLeft: 3,
-                            color: hovered ? '#33A7E8' : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                          },
-                        ]}
-                      >
-                        Remove Category
-                      </Text>
-                    </View>
-                  </Pressable>
-                )}
-              </Hoverable>
-              <Hoverable>
-                {({ hovered }) => (
-                  <Pressable
                     onPress={downloadProductList}
                     style={{
                       backgroundColor: hovered ? '#e8f4fb' : 'transparent',
@@ -287,6 +249,129 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                         ]}
                       >
                         Download Products
+                      </Text>
+                    </View>
+                  </Pressable>
+                )}
+              </Hoverable>
+              <Hoverable>
+                {({ hovered }) => (
+                  <Pressable
+                    style={{
+                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                    }}
+                    onPress={() => {
+                      setEnableProducts(true);
+                      setDisableProducts(false);
+                      setPopup(false);
+                    }}
+                  >
+                    <View style={[styles.listItem]}>
+                      <View style={{ marginLeft: -3 }}>
+                        <CustomSvg
+                          svg={SVGS.CheckTick}
+                          colors={{
+                            fill: hovered ? '#33A7E8' : theme.text.primary,
+                          }}
+                          height={25}
+                          width={25}
+                        />
+                      </View>
+
+                      <Text
+                        style={[
+                          styles.listText,
+                          {
+                            paddingLeft: 3,
+                            color: hovered ? '#33A7E8' : theme.text.primary,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                          },
+                        ]}
+                      >
+                        Enable Products
+                      </Text>
+                    </View>
+                  </Pressable>
+                )}
+              </Hoverable>
+              <Hoverable>
+                {({ hovered }) => (
+                  <Pressable
+                    style={{
+                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                    }}
+                    onPress={() => {
+                      setDisableProducts(true);
+                      setEnableProducts(false);
+                      setPopup(false);
+                    }}
+                  >
+                    <View style={[styles.listItem]}>
+                      <View style={{ marginLeft: -3 }}>
+                        <CustomSvg
+                          //@ts-ignore
+                          svg={SVGS.BlockSvg}
+                          colors={{}}
+                          height={25}
+                          width={25}
+                        />
+                      </View>
+
+                      <Text
+                        style={[
+                          styles.listText,
+                          {
+                            paddingLeft: 3,
+                            color: '#DD360C',
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                          },
+                        ]}
+                      >
+                        Disable Products
+                      </Text>
+                    </View>
+                  </Pressable>
+                )}
+              </Hoverable>
+              <Hoverable>
+                {({ hovered }) => (
+                  <Pressable
+                    style={{
+                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                    }}
+                    onPress={() => {
+                      setCategoryEdit(true);
+                      setCategoryActionType('remove');
+                      setPopup(false);
+                    }}
+                  >
+                    <View style={[styles.listItem]}>
+                      <View style={{ marginLeft: -3 }}>
+                        <CustomSvg
+                          //@ts-ignore
+                          svg={SVGS.DeleteIcon}
+                          colors={{
+                            fill: '#DD360C',
+                          }}
+                          height={25}
+                          width={25}
+                        />
+                      </View>
+
+                      <Text
+                        style={[
+                          styles.listText,
+                          {
+                            paddingLeft: 3,
+                            color: '#DD360C',
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                          },
+                        ]}
+                      >
+                        Remove Category
                       </Text>
                     </View>
                   </Pressable>
