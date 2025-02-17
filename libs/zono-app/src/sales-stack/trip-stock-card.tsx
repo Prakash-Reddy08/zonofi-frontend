@@ -4,9 +4,11 @@ import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
 import { useNavigation } from '@react-navigation/native';
 import { ZONOAPPROUTES } from '../constants';
+import { getTripStockList, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const TripStockCard: React.FC = () => {
   const navigation = useNavigation();
+  const tripStockListCount = useAppSelector(getTripStockList)?.length || 0;
 
   return (
     <ActionCard
@@ -14,17 +16,22 @@ export const TripStockCard: React.FC = () => {
       onCardPress={() => {}}
       leftIcon={<SVGS.TripStockIssue />}
       primaryText={'Trip Stock Issue'}
-      secondaryText={'6 Products'}
+      secondaryText={`${tripStockListCount} Products`}
       secondaryTextStyle={[
         globalStyles.ttHovesRegular12,
         { color: colors['lightTheme'].textPrimaryGrey },
       ]}
-      actionButtonText={'Fill Stock'}
+      actionButtonText={tripStockListCount ? 'Fill Stock' : 'View Stock'}
       actionButtonVariant={'outlined'}
       onActionPress={() => {
         // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
-          screen: ZONOAPPROUTES.PRODUCT_STOCK_SCREEN,
+          screen:
+            ZONOAPPROUTES[
+              tripStockListCount
+                ? 'PRODUCT_STOCK_LIST_SCREEN'
+                : 'PRODUCT_STOCK_SCREEN'
+            ],
         });
       }}
       isLoading={false}
