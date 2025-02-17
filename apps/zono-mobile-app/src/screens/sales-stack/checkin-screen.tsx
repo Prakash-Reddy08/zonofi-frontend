@@ -3,6 +3,7 @@ import BottomSheet, {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import {
+  CustomerVisitStatus,
   dispatch,
   ErrorVariants,
   getCheckinCustomer,
@@ -12,7 +13,7 @@ import {
   getWorkspaceId,
   showToast,
   updateCurrentTrip,
-  updateTodayVisitedCustomerIds,
+  updateTodayVisitedCustomers,
   useAppSelector,
   useLazySearchCustomerQuery,
   useTripCheckinMutation,
@@ -21,6 +22,7 @@ import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   colors,
+  formatAddress,
   getHaversineDistance,
   globalStyles,
   GradientButton,
@@ -54,6 +56,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 }) => {
   // Using a ref to keep track of the watch ID so that we can clear it on unmount
   const watchId = React.useRef<number>(null);
+  // Reference for MapView
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
@@ -74,15 +77,16 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   const [salesmanLocation, setSalesmanLocation] = React.useState({
     latitude: checkinLocation?.lat || 17.4215689,
     longitude: checkinLocation?.lng || 78.3480865,
+  });
+  const [salesmanAddress, setSalesmanAddress] = React.useState({
     address: '',
     isLoading: false,
   });
 
   const [customerLocation, setCustomerLocation] = React.useState({
-    latitude: 0,
-    longitude: 0,
+    latitude: 17.4215689,
+    longitude: 78.3480865,
     address: '',
-    isLoading: false,
   });
 
   //api
@@ -91,7 +95,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
     () => !enableGeoTagging || salesmanDistance <= geoFencingRadius,
     [geoFencingRadius, salesmanDistance, enableGeoTagging]
   );
-
+  console.log('salesmanDistance => ', salesmanDistance, geoFencingRadius);
   // bottom sheet
   const bottomSheetRef = React.useRef<BottomSheet>(null);
   const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
@@ -111,10 +115,10 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
         teamMemberId: userData.inviteId || '',
         customer_Id: checkinCustomer?.id || '',
         checkInLocation: {
-          lat: salesmanLocation.latitude.toString(),
-          lng: salesmanLocation.longitude.toString(),
-          address: 'ABC',
-          pincode: '123445',
+          lat: salesmanLocation?.latitude.toString(),
+          lng: salesmanLocation?.longitude.toString(),
+          address: salesmanAddress.address,
+          pincode: '',
         },
       },
     });
@@ -140,9 +144,9 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
     {
       icon: <SVGS.CurrentLocationIcon />,
       title: 'Your Location',
-      isLoading: salesmanLocation.isLoading,
+      isLoading: salesmanAddress?.isLoading,
       val: `${
-        salesmanLocation?.address ? `${salesmanLocation?.address}\n` : ''
+        salesmanAddress?.address ? `${salesmanAddress?.address}\n` : ''
       }${getLatLngTxt(
         salesmanLocation?.latitude,
         salesmanLocation?.longitude
@@ -154,7 +158,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
       val: `${moment().format('dddd, DD MMM YYYY - hh:mm:ss A')}`,
     },
   ];
-
+  // 17.432576,78.3515648
   React.useEffect(() => {
     setSalesmanLocation((prev) => ({
       ...prev,
@@ -184,16 +188,16 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   }, [salesmanLocation, customerLocation]);
 
   React.useEffect(() => {
-    setSalesmanLocation((prev) => ({ ...prev, isLoading: true }));
+    setSalesmanAddress((prev) => ({ ...prev, isLoading: true }));
     // Reverse geocode to get the address
     Geocoder.from(salesmanLocation.latitude, salesmanLocation.longitude)
       .then((json) => {
         const address = json.results[0].formatted_address;
-        setSalesmanLocation((prev) => ({ ...prev, address }));
+        setSalesmanAddress((prev) => ({ ...prev, address }));
       })
       .catch((error) => console.warn('Error getting address: ', error))
       .finally(() =>
-        setSalesmanLocation((prev) => ({ ...prev, isLoading: true }))
+        setSalesmanAddress((prev) => ({ ...prev, isLoading: false }))
       );
   }, [salesmanLocation]);
 
@@ -217,6 +221,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
         ...prev,
         latitude: customerDetailsResponse.data?.location?.lat,
         longitude: customerDetailsResponse.data?.location?.lng,
+        address: formatAddress(customerDetailsResponse.data?.physicalAddress),
       }));
     }
   }, [customerDetailsResponse]);
@@ -232,8 +237,9 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
         })
       );
       dispatch(
-        updateTodayVisitedCustomerIds({
-          payload: [checkinCustomer?.id],
+        updateTodayVisitedCustomers({
+          customerId: checkinCustomer?.id || '',
+          visitStatus: CustomerVisitStatus.CHECKED_IN,
         })
       );
       dispatch(updateCurrentTrip({ visitId: checkinResponse.data?.id }));
@@ -307,8 +313,9 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
         >
           <MapView
             style={styles.map}
-            initialRegion={{
-              ...salesmanLocation,
+            region={{
+              latitude: customerLocation.latitude,
+              longitude: customerLocation.longitude,
               latitudeDelta: 0.015,
               longitudeDelta: 0.015,
             }}
@@ -322,9 +329,18 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
               title="Your location"
             />
 
-            <Marker coordinate={salesmanLocation} icon={PNGS.ZotokLocation} />
+            <Marker
+              coordinate={{
+                latitude: customerLocation.latitude,
+                longitude: customerLocation.longitude,
+              }}
+              icon={PNGS.ZotokLocation}
+            />
             <Circle
-              center={salesmanLocation}
+              center={{
+                latitude: customerLocation.latitude,
+                longitude: customerLocation.longitude,
+              }}
               radius={geoFencingRadius}
               strokeColor={
                 colors['lightTheme'][

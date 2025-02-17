@@ -21,7 +21,7 @@ export const TripStockCard: React.FC = () => {
         globalStyles.ttHovesRegular12,
         { color: colors['lightTheme'].textPrimaryGrey },
       ]}
-      actionButtonText={tripStockListCount ? 'Fill Stock' : 'View Stock'}
+      actionButtonText={tripStockListCount ? 'View Stock' : 'Fill Stock'}
       actionButtonVariant={'outlined'}
       onActionPress={() => {
         // @ts-ignore
