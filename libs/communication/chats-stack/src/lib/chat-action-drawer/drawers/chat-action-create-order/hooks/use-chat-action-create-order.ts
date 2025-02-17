@@ -599,6 +599,7 @@ export const useChatActionCreateOrder = () => {
         orderOrCartAPIResponse?.data?.presignedUrls?.forEach((i) => {
           imgs.push(i);
         });
+        setReferenceFiles(imgs);
       } else {
         setReferenceFiles([]);
       }
