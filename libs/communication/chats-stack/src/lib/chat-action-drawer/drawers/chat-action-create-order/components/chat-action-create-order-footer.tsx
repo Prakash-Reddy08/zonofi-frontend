@@ -62,6 +62,7 @@ export const ChatActionCreateOrderFooter: React.FC<
     poFileId,
     onPopupClose,
     popupRef,
+    orderStatus,
   } = useChatActionCreateOrderFooter({ cartAPIResponse, callCartAPI });
 
   return (
@@ -391,7 +392,7 @@ export const ChatActionCreateOrderFooter: React.FC<
           }}
           type="submit"
           variant="primary"
-          label="Checkout"
+          label={orderStatus === 'SubmittedByCustomer' ? 'Accept' : 'Checkout'}
           disabled={orderSummary?.totalSKUCount === 0}
           isLoading={isCheckingOut}
         />

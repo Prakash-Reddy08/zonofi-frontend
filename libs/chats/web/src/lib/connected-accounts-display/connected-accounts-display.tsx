@@ -100,9 +100,13 @@ export const ConnectedAccountsDisplay: React.FC<
                 : defaultPhone?.displayName}
             </div>
             {isExpanded ? (
-              <ChevronUp className="chevron-icon" />
+              <div style={{ display: 'flex', position: 'relative', bottom: '1px', alignItems:'center', justifyContent: 'center'}}>
+                <ChevronUp className="chevron-icon" />
+              </div>
             ) : (
-              <ChevronDown className="chevron-icon" />
+              <div style={{ display: 'flex', position: 'relative', bottom: '1px', alignItems:'center', justifyContent: 'center'}}>
+                <ChevronDown className="chevron-icon" />
+              </div>
             )}
           </div>
         </div>
@@ -137,13 +141,12 @@ export const ConnectedAccountsDisplay: React.FC<
         sx={{
           '& .MuiPaper-root': {
             borderRadius: '10px',
-            paddingTop: '5px'
           },
         }}
       >
         <div className="connection-details">
-          <div className="action-buttons">
-            {/* <button className="manage-phones" onClick={onManagePhones}>
+          {/* <div className="action-buttons">
+            <button className="manage-phones" onClick={onManagePhones}>
               <img
                 width={16}
                 height={16}
@@ -151,12 +154,12 @@ export const ConnectedAccountsDisplay: React.FC<
                 alt="Phone Icon"
               />
               Manage Phones
-            </button> */}
-            {/* <button className="sync-whatsapp" onClick={onSyncWhatsApp}>
+            </button>
+            <button className="sync-whatsapp" onClick={onSyncWhatsApp}>
             <img width={16} height={16} src={SHARED_SVGS.WhatsAppIcon} alt="WhatsApp Icon" />
             Sync with WhatsApp
-          </button> */}
-          </div>
+          </button>
+          </div> */}
 
           <span className="section-title">Status of Connected Phones</span>
           <PhoneList

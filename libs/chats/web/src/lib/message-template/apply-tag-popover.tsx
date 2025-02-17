@@ -128,14 +128,15 @@ export const ApplyTagPopover: React.FC<{
   ]);
 
   React.useEffect(() => {
-   if(!open) {
-    dispatch(updateChatActionDrawer({
-      open: false,
-      type: ChatActionType.TAG_MANAGEMENT,
-     
-    }))
-   }
-  }, [open])
+    if (!open && chatActionDrawer?.type === ChatActionType?.TAG_MANAGEMENT) {
+      dispatch(
+        updateChatActionDrawer({
+          open: false,
+          type: ChatActionType.TAG_MANAGEMENT,
+        })
+      );
+    }
+  }, [open]);
 
   React.useEffect(() => {
     if (selectedTag) {
@@ -229,131 +230,144 @@ export const ApplyTagPopover: React.FC<{
     setLatestSelectedSubTag(tag); // Store only the latest sub_tag
   };
 
-  console.log(TAG_MAP[selectedTab as keyof typeof TAG_MAP], selectedTab, selectedTag, latestSelectedSubTag, 'this is the tag map data we needz')
+  console.log(
+    TAG_MAP[selectedTab as keyof typeof TAG_MAP],
+    selectedTab,
+    selectedTag,
+    latestSelectedSubTag,
+    'this is the tag map data we needz'
+  );
 
   return (
     // <div>
-      <Popup
-        trigger={trigger}
-        open={open}
-        onClose={handleClose}
-        position={['bottom right']}
-        closeOnDocumentClick
-        lockScroll={true}
-        // className="apply-tag-popup-container"
-        // mouseEnterDelay={0}
-        // mouseLeaveDelay={0}
-        // on={['click']}
-      >
-        <div style={{ background: 'white' }}>
-          <div
-            className="apply-tag-header comms-font-size-regular"
-            style={{ ...theme.fontConfig.semiBold }}
+    <Popup
+      trigger={trigger}
+      open={open}
+      onClose={handleClose}
+      position={['bottom right']}
+      closeOnDocumentClick
+      lockScroll={true}
+      // className="apply-tag-popup-container"
+      // mouseEnterDelay={0}
+      // mouseLeaveDelay={0}
+      // on={['click']}
+    >
+      <div style={{ background: 'white' }}>
+        <div
+          className="apply-tag-header comms-font-size-regular"
+          style={{ ...theme.fontConfig.semiBold }}
+        >
+          <span className="apply-tag-header-name primary-font-semibold">
+            Modify Tags
+          </span>
+          <span
+            className="apply-tag-clear"
+            onClick={(e) => {
+              // setSelectedTag({ tag: null, sub_tag: 'null' });
+              handleClose();
+            }}
           >
-            <span className="apply-tag-header-name primary-font-semibold">
-              Modify Tags
-            </span>
-            <span
-              className="apply-tag-clear"
-              onClick={(e) => {
-                // setSelectedTag({ tag: null, sub_tag: 'null' });
-                handleClose();
+            <img
+              src={SHARED_SVGS?.CrossIcon}
+              alt="close Icon"
+              width={16}
+              height={16}
+            />
+          </span>
+        </div>
+        <div className="apply-tag-tabs-and-filters">
+          <div
+            style={{
+              minWidth: 172,
+              borderRight: '1px solid #D9D9D9',
+              background: 'white',
+            }}
+          >
+            <Tabs
+              value={selectedTab.length > 0 ? selectedTab : 'order'}
+              onChange={(_, newValue) => {
+                setSelectedTab(newValue);
+              }}
+              orientation="vertical"
+              sx={{
+                '& .MuiTabs-indicator': {
+                  display: 'none',
+                },
               }}
             >
-              <img
-                src={SHARED_SVGS?.CrossIcon}
-                alt="close Icon"
-                width={16}
-                height={16}
-              />
-            </span>
+              {tabs}
+            </Tabs>
           </div>
-          <div className="apply-tag-tabs-and-filters">
-            <div style={{ minWidth: 172, borderRight: '1px solid #D9D9D9', background: 'white' }}>
-              <Tabs
-                value={selectedTab.length > 0 ? selectedTab : 'order'}
-                onChange={(_, newValue) => {
-                  setSelectedTab(newValue);
-                }}
-                orientation="vertical"
-                sx={{
-                  '& .MuiTabs-indicator': {
-                    display: 'none',
-                  },
-                }}
-              >
-                {tabs}
-              </Tabs>
-            </div>
-            <div className="apply-tag-filters" style={{ background: 'white', height: '300px', overflowY: 'auto' }}>
-              {TAG_MAP[selectedTab as keyof typeof TAG_MAP]?.map((tag: any) => (
-                <div className="apply-tag-filter">
-                  <Radio
-                    size="small"
-                    checked={latestSelectedSubTag === tag}
-                    onChange={() => {
-                      handleSubTagChange(tag);
-                      setSelectedTag({
-                        tag:
-                          (getParentTab(tag) as MessageTagKeyProps['tag']) ||
-                          'business', // Ensure `tag` is always defined
-                        sub_tag: tag, // Update `sub_tag`
-                      });
-                    }}
-                    sx={{
-                      '&.Mui-checked': {
-                        color: '#32A7E8',
-                      },
-                    }}
-                  />
-                  <span className="apply-tag-filter-tag">
-                    {' '}
-                    <img
-                      src={SHARED_SVGS.TagBlackIcon}
-                      width={16}
-                      height={16}
-                    />{' '}
-                  </span>
-                  <span className="apply-tag-filter-text comms-font-size-regular">
-                    {tag
-                      .split('_')
-                      .map(
-                        (word) => word.charAt(0).toUpperCase() + word.slice(1)
-                      )
-                      .join(' ')}
-                  </span>
-                </div>
-              ))}
-            </div>
+          <div
+            className="apply-tag-filters"
+            style={{ background: 'white', height: '300px', overflowY: 'auto' }}
+          >
+            {TAG_MAP[selectedTab as keyof typeof TAG_MAP]?.map((tag: any) => (
+              <div className="apply-tag-filter">
+                <Radio
+                  size="small"
+                  checked={latestSelectedSubTag === tag}
+                  onChange={() => {
+                    handleSubTagChange(tag);
+                    setSelectedTag({
+                      tag:
+                        (getParentTab(tag) as MessageTagKeyProps['tag']) ||
+                        'business', // Ensure `tag` is always defined
+                      sub_tag: tag, // Update `sub_tag`
+                    });
+                  }}
+                  sx={{
+                    '&.Mui-checked': {
+                      color: '#32A7E8',
+                    },
+                  }}
+                />
+                <span className="apply-tag-filter-tag">
+                  {' '}
+                  <img
+                    src={SHARED_SVGS.TagBlackIcon}
+                    width={16}
+                    height={16}
+                  />{' '}
+                </span>
+                <span className="apply-tag-filter-text comms-font-size-regular">
+                  {tag
+                    .split('_')
+                    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                    .join(' ')}
+                </span>
+              </div>
+            ))}
           </div>
+        </div>
 
-          <div className="apply-tag-footer">
-            {/* <span
+        <div className="apply-tag-footer">
+          {/* <span
               className="apply-tag-clear-filter-container-text"
               onClick={() => {
                 setSelectedTag({ tag: '', sub_tag: '' });
               }}
             ></span> */}
-            {tabs?.length !== 0 && (
-              <div
-                className={`apply-tag-apply-btn ${
-                  updateTagResponse?.isLoading
-                    ? 'apply-tag-apply-btn-loading'
-                    : ''
-                } `}
-                onClick={handleTagUpdate}
+          {tabs?.length !== 0 && (
+            <div
+              className={`apply-tag-apply-btn ${
+                updateTagResponse?.isLoading
+                  ? 'apply-tag-apply-btn-loading'
+                  : ''
+              } `}
+              onClick={handleTagUpdate}
+            >
+              <span
+                className="comms-font-size-regular"
+                style={theme.fontConfig.semiBold}
               >
-                <span
-                  className="comms-font-size-regular"
-                  style={theme.fontConfig.semiBold}
-                >
-                  {updateTagResponse?.isLoading ? 'Applying...' : 'Save'}
-                </span>
-              </div>
-            )}
-          </div>
+                {updateTagResponse?.isLoading ? 'Applying...' : 'Save'}
+              </span>
+            </div>
+          )}
         </div>
-      </Popup>
+      </div>
+    </Popup>
     // </div>
   );
 };

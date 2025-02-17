@@ -24,7 +24,7 @@ export const useChatActionCreateOrderFooter = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const { entityId: orderId } = actionDrawer;
+  const { entityId: orderId, orderStatus } = actionDrawer;
   const popupRef = useRef<PopupActions>(null);
 
   const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
@@ -61,10 +61,10 @@ export const useChatActionCreateOrderFooter = ({
 
   const poFileId = useMemo(
     () =>
-      orderId
+      orderId && orderStatus === 'SubmittedByCustomer'
         ? cartAPIResponse?.data?.pofileId
         : cartAPIResponse?.data?.files?.[0]?.id,
-    [cartAPIResponse]
+    [cartAPIResponse, orderId, orderStatus]
   );
   const handleUpdatePONumber = (newPoNumber: string) => {
     if (newPoNumber) {
@@ -82,12 +82,12 @@ export const useChatActionCreateOrderFooter = ({
   };
   const currentPoNumber = useMemo(
     () =>
-      orderId
+      orderId && orderStatus === 'SubmittedByCustomer'
         ? cartAPIResponse?.data?.poNumber
         : cartAPIResponse?.data?.files?.find(
             (file: PoFile) => file?.number && file?.number.trim()
           )?.number,
-    [cartAPIResponse]
+    [cartAPIResponse, orderId, orderStatus]
   );
   const onPopupClose = () => {
     setIsPopupOpen(false);
@@ -123,5 +123,6 @@ export const useChatActionCreateOrderFooter = ({
     poFileId,
     onPopupClose,
     popupRef,
+    orderStatus,
   };
 };

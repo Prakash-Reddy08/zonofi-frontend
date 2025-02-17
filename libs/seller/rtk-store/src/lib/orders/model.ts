@@ -1118,7 +1118,13 @@ export interface PoFile {
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
-  presignedUrls?: string[];
+  presignedUrls?: {
+    url: string;
+    filename: string;
+    uploadeddate: string;
+    uploadedby: string;
+    'content-disposition': string;
+  }[];
   // orderLines?: POLineData[];
 }
 
@@ -1406,6 +1412,13 @@ export interface PoOrderDetailsResponse {
   promotionNames?: Array<string>;
   tags?: { id: number; name: string }[];
   totalQuantity?: string;
+  presignedUrls?: {
+    url: string;
+    filename: string;
+    uploadeddate: string;
+    uploadedby: string;
+    'content-disposition': string;
+  }[];
 }
 
 export interface PoDetailsSummaryData {
