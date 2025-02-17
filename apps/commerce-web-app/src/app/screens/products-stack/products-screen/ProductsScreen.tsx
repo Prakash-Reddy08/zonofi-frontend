@@ -32,7 +32,8 @@ import {
 } from '@zonofi/commerce-products-stack';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useProductScreen } from '../use-product-screen';
+import { useProductScreen } from '../use-products-screen';
+import { ExtraComponents } from '../extra-components';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -99,7 +100,11 @@ export const ProductsScreen: React.FC = () => {
     downloadProductList,
     onDownloadClick,
     setSelectedId,
-  } = useProductScreen();
+  } = useProductScreen({
+    extraComponents: (setIsOpenDownloads) => (
+      <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
+    ),
+  });
 
   const renderSearchCard = (
     item: any,
