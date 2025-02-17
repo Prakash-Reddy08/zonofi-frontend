@@ -16,12 +16,13 @@ import {
   updateShowLoaderState,
   getCurrentChannel,
   store,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Strings } from '../../constants';
 import { useGetIsUserPermitted } from '../get-is-user-permitted';
-import { ErrorVariants, FirmDetailsFieldErrors } from '../../types';
+import { FirmDetailsFieldErrors } from '../../types';
 
 const isValidPhone = (str: string) => {
   return /^\d{13}$/.test(str);

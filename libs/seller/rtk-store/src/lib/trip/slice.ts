@@ -3,6 +3,7 @@ import {
   CheckinCustomer,
   ClockInData,
   CustomerVisitStatus,
+  StockProductItem,
   Trip,
 } from './model';
 import { RootState } from '../root';
@@ -17,6 +18,7 @@ export interface TripState {
   todayVisitedCustomers: Record<string, CustomerVisitStatus>;
   checkinCustomer: CheckinCustomer | null;
   todayClockInData: ClockInData;
+  tripStockList: StockProductItem[];
 }
 
 export const initialTripState = {
@@ -32,6 +34,7 @@ export const initialTripState = {
       minutes: 0,
     },
   },
+  tripStockList: [],
 };
 
 export const tripSlice = createSlice({
@@ -60,6 +63,9 @@ export const tripSlice = createSlice({
     },
     updateTodayClockInData(state, action: PayloadAction<ClockInData>) {
       state.todayClockInData = action.payload;
+    },
+    updateTripStockList(state, action: PayloadAction<StockProductItem[]>) {
+      state.tripStockList = action.payload;
     },
   },
   extraReducers(builder) {
@@ -101,6 +107,17 @@ export const tripSlice = createSlice({
         }
       }
     );
+    builder.addMatcher(
+      tripApi.endpoints.tripStockList.matchFulfilled,
+      (state, action) => {
+        const tripStockList = action.payload;
+        if (tripStockList?.length)
+          tripSlice.caseReducers.updateTripStockList(state, {
+            ...action,
+            payload: tripStockList,
+          });
+      }
+    );
   },
 });
 
@@ -134,4 +151,9 @@ export const getCheckinCustomer = createSelector(
 export const getTodayClockInData = createSelector(
   getTripState,
   (state) => state.todayClockInData
+);
+
+export const getTripStockList = createSelector(
+  getTripState,
+  (state) => state.tripStockList
 );
