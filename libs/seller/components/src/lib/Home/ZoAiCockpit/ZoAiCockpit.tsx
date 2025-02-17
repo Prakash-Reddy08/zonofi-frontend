@@ -12,7 +12,6 @@ import {
 import './ZoAiCockpit.scss';
 import { useZoAiCockpit } from './hooks/useZoAiCockpit';
 import { KpiList } from '../KpiList/KpiList';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ZoAiCockpitSkeleton } from './hooks/ZoAiCockpitSkeleton';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
 

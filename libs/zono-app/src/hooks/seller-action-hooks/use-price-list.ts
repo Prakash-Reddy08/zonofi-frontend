@@ -21,11 +21,11 @@ import {
   clearPriceListSearchData,
   usePriceListSearchMutation,
   ProductInPriceListSearchResponse,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import uuid from 'react-native-uuid';
-import { ErrorVariants } from '../../types';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { Strings, ZONOAPPROUTES } from '../../constants';

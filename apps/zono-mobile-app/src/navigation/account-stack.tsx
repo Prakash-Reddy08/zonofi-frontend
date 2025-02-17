@@ -3,7 +3,6 @@ import { AccountStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import {
   AboutScreen,
-  AccountScreen,
   FirmDetailsScreen,
   NotificationSettingScreen,
   PersonalDetailsScreen,
@@ -16,26 +15,6 @@ type AccountStackProps = {};
 export const AccountStack: React.FC<AccountStackProps> = () => {
   return (
     <Stack.Navigator>
-      <Stack.Screen
-        name={ZONOAPPROUTES.ACCOUNT_SCREEN}
-        component={AccountScreen}
-        options={{
-          headerShown: false,
-        }}
-        // options={{
-        //   header: (props) => (
-        //     <Header
-        //       backgroundColor={colors['lightTheme'].white}
-        //       textColor={colors['lightTheme'].charcoal}
-        //       title={Strings.MY_ACC}
-        //       onPress={() => {
-        //         const nav = props.navigation;
-        //         nav.canGoBack() && nav.goBack();
-        //       }}
-        //     />
-        //   ),
-        // }}
-      />
       <Stack.Screen
         name={ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN}
         component={PersonalDetailsScreen}

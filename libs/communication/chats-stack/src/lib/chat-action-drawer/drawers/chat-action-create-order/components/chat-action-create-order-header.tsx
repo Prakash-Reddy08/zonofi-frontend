@@ -2,6 +2,7 @@ import { NewSwitchTabs, Theme, ThemeContext, Tooltip } from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import {
+  OrderStatusEnum,
   getChatActionDrawer,
   getCurrentChannel,
   getSelectedCustomerDetails,
@@ -10,6 +11,7 @@ import {
 import { CreateOrderImageUploadHeader } from './create-order-image-upload-header/create-order-image-upload-header';
 import { CurrentPage, FileDetails } from '../hooks/interface';
 import { isEmpty } from 'lodash';
+import { OrderStatusTags } from '@zonofi/commerce-common';
 
 interface ChatActionCreateOrderHeaderProps {
   tabs: any[];
@@ -57,6 +59,7 @@ export const ChatActionCreateOrderHeader: React.FC<
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { orderStatus } = actionDrawer;
+
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -66,6 +69,21 @@ export const ChatActionCreateOrderHeader: React.FC<
     }
     return CurrentPage.THREADS;
   }, []);
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+      case 'ORDER_SUBMITTED':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      case 'WaitingForCNF':
+        return 'WAITING FOR CNF';
+      default:
+        return status?.toUpperCase();
+    }
+  };
+
   const channelTitle = useMemo(() => {
     if (
       currentPage === CurrentPage.THREADS &&
@@ -99,10 +117,21 @@ export const ChatActionCreateOrderHeader: React.FC<
           <div className="headerleft_section">
             <div className="title">
               <span className="head" style={theme.fontConfig.semiBold}>
-                {orderStatus === 'SubmittedByCustomer'
+                {[
+                  OrderStatusEnum.DRAFT,
+                  OrderStatusEnum.ADDING_ITEMS,
+                  'Submitted',
+                  OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+                  OrderStatusEnum.ORDER_SUBMITTED,
+                ].includes(orderStatus || '')
                   ? `Edit Order - ${refOrderNumber}`
-                  : `SubmittedByCustomer Order for "${channelTitle}"`}
+                  : `Order for "${channelTitle}"`}
               </span>
+              <OrderStatusTags
+                orderStatus={getStatus(orderStatus || '')}
+                inList={false}
+                isBold={true}
+              />
             </div>
             <div className="switch-tab-button-container">
               <NewSwitchTabs

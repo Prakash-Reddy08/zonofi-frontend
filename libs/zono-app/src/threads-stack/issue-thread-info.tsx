@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar, Text } from '../common';
+import { Text } from '../common';
 import { IssueStatus } from '@zonofi/chats-native';
 import {
   IssueStatus as IssueStatusEnum,

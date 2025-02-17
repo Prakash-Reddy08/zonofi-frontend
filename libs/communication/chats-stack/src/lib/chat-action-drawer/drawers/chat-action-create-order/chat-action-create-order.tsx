@@ -77,6 +77,8 @@ export const ChatActionCreateOrder: React.FC = () => {
     setFooterFocusedAction,
     refOrderNumber,
     onCancelUpload,
+    onCancel,
+    isCancellingOrder,
   } = useChatActionCreateOrder();
 
   return (
@@ -91,6 +93,7 @@ export const ChatActionCreateOrder: React.FC = () => {
             primaryBtnClick={onCloseDrawer}
             productQuantity={checkoutScreenData.productsQuantity}
             onClose={onCloseDrawer}
+            type={checkoutScreenData.type}
           />
         ) : (
           <div className="chat-action-create-order-drawer">
@@ -171,6 +174,8 @@ export const ChatActionCreateOrder: React.FC = () => {
                 setFooterFocusedAction={setFooterFocusedAction}
                 triggerFooterKeyboardEvent={triggerFooterKeyboardEvent}
                 setTriggerFooterKeyboardEvents={setTriggerFooterKeyboardEvents}
+                onCancel={onCancel}
+                isCancellingOrder={isCancellingOrder}
               />
             </div>
           </div>

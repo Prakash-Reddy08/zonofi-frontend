@@ -1,13 +1,7 @@
 import { InputKeyboardType } from './enum';
 import { StyleProp, TextStyle } from 'react-native';
 import { DateFilter } from '../helpers';
-import { ValidationResult, ValidationRule } from '@zonofi/common';
-
-export interface InputValueResult {
-  isValid: boolean;
-  result: ValidationResult[];
-  value: string;
-}
+import { ValidationRule } from '@zonofi/common';
 
 export interface Inputs {
   title?: string;
