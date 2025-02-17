@@ -274,7 +274,7 @@ const MessageTemplateView = forwardRef(
       return text
         .split('_')
         .map(
-          (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+          (word) => word?.charAt(0)?.toUpperCase() + word?.slice(1)?.toLowerCase()
         )
         .join(' ');
     };
@@ -336,7 +336,7 @@ const MessageTemplateView = forwardRef(
                     className="user-name-number comms-font-size-mini"
                     style={{ color: '#B0B0B0' ,padding: '4px 0px' }}
                   >
-                    {`~ +${envelope?.message?.waConfig?.whatsappPhoneNo.slice(0, 2)} ${envelope?.message?.waConfig?.whatsappPhoneNo.slice(2)}`}
+                    {`~ +${envelope?.message?.waConfig?.whatsappPhoneNo?.slice(0, 2)} ${envelope?.message?.waConfig?.whatsappPhoneNo?.slice(2)}`}
                   </div>
                 ) : null}
               </div>
@@ -714,7 +714,7 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
   const formatTagText = (text: string) => {
     return text
       .split('_')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .map((word) => word?.charAt(0)?.toUpperCase() + word?.slice(1)?.toLowerCase())
       .join(' ');
   };
 
