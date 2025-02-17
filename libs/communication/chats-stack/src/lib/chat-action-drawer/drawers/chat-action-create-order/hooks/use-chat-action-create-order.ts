@@ -579,11 +579,26 @@ export const useChatActionCreateOrder = () => {
         }[] = [];
         orderOrCartAPIResponse?.data?.files?.forEach((i) => {
           if (i.presignedUrls) {
-            imgs = [...imgs, ...([...i?.presignedUrls] || [])];
+            imgs = imgs.concat(i?.presignedUrls || []);
           }
         });
         console.log('imgs: ', imgs);
         setReferenceFiles(imgs);
+      } else if (
+        orderOrCartAPIResponse?.data &&
+        'presignedUrls' in orderOrCartAPIResponse.data &&
+        orderOrCartAPIResponse?.data?.presignedUrls &&
+        orderOrCartAPIResponse?.data?.presignedUrls?.length > 0
+      ) {
+        const imgs: {
+          url: string;
+          filename: string;
+          uploadeddate: string;
+          uploadedby: string;
+        }[] = [];
+        orderOrCartAPIResponse?.data?.presignedUrls?.forEach((i) => {
+          imgs.push(i);
+        });
       } else {
         setReferenceFiles([]);
       }
