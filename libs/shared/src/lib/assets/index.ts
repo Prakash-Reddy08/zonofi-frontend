@@ -346,9 +346,6 @@ import Delete from './pngs/delete.png';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
 import ErrorIconRed from './svgs/error-icon-red.svg';
-import upgradeIcon from './svgs/upgrade.svg';
-import compairIcon from './svgs/Compair.svg';
-import closeBlackIcon from './svgs/closeBlackIcon.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 
@@ -697,7 +694,5 @@ export const SHARED_SVGS = {
   LeftDown: leftDown,
   TagWhiteIcon: tagWhiteIcon,
   SendArrowBlack: SendArrowBlack,
-  upgradeIcon,
-  compairIcon,
   zoeyIcon,
 };
