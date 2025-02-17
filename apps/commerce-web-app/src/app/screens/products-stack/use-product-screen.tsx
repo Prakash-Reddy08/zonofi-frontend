@@ -951,6 +951,9 @@ export const useProductScreen = () => {
     });
   }, []);
 
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [enableProducts, disableProducts]);
   return {
     selectedTab,
     setSelectedTab,

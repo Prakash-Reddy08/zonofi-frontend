@@ -278,7 +278,6 @@ export const ProductsScreen: React.FC = () => {
             zIndex: -1,
             flex: 1,
           }}
-          maxHeight={selectedIds?.length > 0 ? '81%' : '100%'}
         >
           {selectedTab === 0 ? (
             isLoading ? (
@@ -368,7 +367,10 @@ export const ProductsScreen: React.FC = () => {
                     }
               }
               primaryBtnText={enableProducts ? 'Enable' : 'Disable'}
-              primaryBtnIcon={enableProducts ? 'check' : 'close'}
+              primaryBtnIcon={enableProducts ? 'check' : undefined}
+              PrimaryBtnSvgIcon={
+                enableProducts ? undefined : SVGS.BlockWhiteSvg
+              }
               primaryBtnIconType={'antdesign'}
               bgColor="#132C45"
               selectedSegments={selectedIds.length}
