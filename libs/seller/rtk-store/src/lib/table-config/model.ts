@@ -1290,7 +1290,7 @@ export type TableKey =
   | 'invoiceReport'
   | 'salesTeamCheckInReport'
   | 'paymentReport'
-  | 'wabaUser';
+  | 'wabaUser'
   | 'principalSellerPayments';
 
 export type BankAccountColumnKey =
