@@ -1,0 +1,30 @@
+.threads-dashboard-filter-category {
+  display: flex;
+  flex-direction: column;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  padding: 12px 10px;
+  gap: 12px;
+  min-width: 268px;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    &-name {
+      color: #000;
+      font-size: 14px;
+    }
+    &-count {
+      color: #595959;
+      font-size: 12px;
+    }
+  }
+  &-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+}
