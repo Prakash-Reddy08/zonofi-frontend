@@ -961,39 +961,35 @@ export default class App {
         console.error('Main window not found!');
       }
     }
-
-    ipcMain.handle('saveSalesOrdersExcel', async (_event, data) => {
-      console.log('hi');
+    
+    ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
       const selectedFolderPath = savedPreferencesconfig.settings.folderPath;
       console.log('SalesselectedFolderPath', selectedFolderPath);
+    
       if (!selectedFolderPath) {
         return { success: false, error: 'No folder selected' };
       }
-
+    
       try {
         const worksheet = XLSX.utils.json_to_sheet(data);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, 'SalesOrders');
-
+        const csvContent = XLSX.utils.sheet_to_csv(worksheet);
+    
         const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
-        const filePath = path.join(
-          selectedFolderPath,
-          `SalesOrders_${timestamp}.xlsx`
-        );
-
+        const filePath = path.join(selectedFolderPath, `SalesOrders_${timestamp}.csv`);
+    
         if (!fs.existsSync(selectedFolderPath)) {
           fs.mkdirSync(selectedFolderPath, { recursive: true });
         }
-
-        XLSX.writeFile(workbook, filePath);
-
+    
+        fs.writeFileSync(filePath, csvContent, 'utf8');
+    
         return { success: true, filePath };
       } catch (error) {
-        console.error('Error saving Excel file:', error);
+        console.error('Error saving CSV file:', error);
         return { success: false, error: error.message };
       }
-    });
+    });    
   }
 }

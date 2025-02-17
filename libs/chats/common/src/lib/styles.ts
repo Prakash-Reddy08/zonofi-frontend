@@ -1,4 +1,4 @@
-import { theme } from '@zonofi/common';
+import { colors, theme } from '@zonofi/common';
 import { StyleSheet } from 'react-native';
 
 export const chatStyles = StyleSheet.create({
@@ -106,5 +106,10 @@ export const chatStyles = StyleSheet.create({
     color: '#bd2d09',
     ...theme.fontConfig.regular,
     fontSize: 10,
+  },
+  fontSemiBold16White: {
+    ...theme.fontConfig.semiBold,
+    fontSize: 16,
+    color: colors.white,
   },
 });

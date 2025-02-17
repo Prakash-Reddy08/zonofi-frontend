@@ -1,7 +1,8 @@
-import { NewSwitchTabs, Theme, ThemeContext } from '@zonofi/shared';
+import { NewSwitchTabs, Theme, ThemeContext, Tooltip } from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import {
+  getChatActionDrawer,
   getCurrentChannel,
   getSelectedCustomerDetails,
   useAppSelector,
@@ -22,10 +23,12 @@ interface ChatActionCreateOrderHeaderProps {
   onImageUploadClick: () => void;
   onCloseImageUpload: () => void;
   onUploadSelectedFile: () => void;
+  onCancelUpload: () => void;
   fileDetails: FileDetails;
   isFileError: boolean;
   imageUploadOpen: boolean;
   isUploadingFile: boolean;
+  refOrderNumber?: string;
 }
 
 export const ChatActionCreateOrderHeader: React.FC<
@@ -42,15 +45,18 @@ export const ChatActionCreateOrderHeader: React.FC<
   onImageUploadClick,
   onCloseImageUpload,
   onUploadSelectedFile,
+  onCancelUpload,
   fileDetails,
   isFileError,
   imageUploadOpen,
   isUploadingFile,
+  refOrderNumber,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { orderStatus } = actionDrawer;
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -83,6 +89,7 @@ export const ChatActionCreateOrderHeader: React.FC<
           onImageUploadSearch={onImageUploadSearch}
           onCloseImageUpload={onCloseImageUpload}
           onUploadSelectedFile={onUploadSelectedFile}
+          onCancelUpload={onCancelUpload}
           fileDetails={fileDetails}
           isFileError={isFileError}
           isUploadingFile={isUploadingFile}
@@ -92,7 +99,9 @@ export const ChatActionCreateOrderHeader: React.FC<
           <div className="headerleft_section">
             <div className="title">
               <span className="head" style={theme.fontConfig.semiBold}>
-                Create Order for "{channelTitle}"
+                {orderStatus === 'SubmittedByCustomer'
+                  ? `Edit Order - ${refOrderNumber}`
+                  : `SubmittedByCustomer Order for "${channelTitle}"`}
               </span>
             </div>
             <div className="switch-tab-button-container">
@@ -151,21 +160,35 @@ export const ChatActionCreateOrderHeader: React.FC<
             </span>
           )}
         </div> */}
-            <COMMS_SVGS.AddImage
-              style={{
-                cursor: 'pointer',
-                width: '24px',
-                height: '24px',
-              }}
-              onClick={onImageUploadClick}
-            />
-            <div className="close">
-              <COMMS_SVGS.CloseCross
-                // color={colors.gray.primary}
-                onClick={onCloseDrawer}
-                style={{ cursor: 'pointer' }}
-              />
-            </div>
+            <Tooltip title="Image Upload">
+              <div className="image-upload">
+                <COMMS_SVGS.AddImage
+                  style={
+                    {
+                      // cursor: 'pointer',
+                      // width: '24px',
+                      // height: '24px',
+                    }
+                  }
+                  onClick={onImageUploadClick}
+                />
+              </div>
+            </Tooltip>
+            {/* <div className="separator"></div>
+            <Tooltip title="Download">
+              <div className="download">
+                <COMMS_SVGS.DownloadBlackComponent />
+              </div>
+            </Tooltip> */}
+            <Tooltip title="Close">
+              <div className="close">
+                <COMMS_SVGS.CloseCross
+                  // color={colors.gray.primary}
+                  onClick={onCloseDrawer}
+                  // style={{ cursor: 'pointer' }}
+                />
+              </div>
+            </Tooltip>
           </div>
         </>
       )}

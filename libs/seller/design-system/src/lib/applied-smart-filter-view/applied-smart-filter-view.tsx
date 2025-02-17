@@ -767,6 +767,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: 44,
+    paddingLeft: 16,
     zIndex: -1,
   },
   regularText: {

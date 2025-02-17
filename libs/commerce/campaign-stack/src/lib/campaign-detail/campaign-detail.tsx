@@ -211,6 +211,7 @@ export const CampaignDetail = () => {
               setOpenCampaignDrawer(true);
             }}
             isRefreshing={isRefreshing}
+            openCampaignDrawer={openCampaignDrawer}
           />
         )}
 

@@ -416,21 +416,25 @@ export const useSyncHistory = () => {
             OrderNumber: order?.refOrderNumber || "N/A",
             poNumber: order?.poNumber || "N/A",
             OrderDate: order?.date || "N/A",
+            Status: order?.state || "N/A",
             SKUCode: line?.sku || "N/A",
+            InvoicedAmt: line?.proratedLinePriceWithTax || "N/A",
             ProductTitle: line?.name || "N/A",
             PTS: line?.listPrice || "N/A",
             OrderedQTY: line?.quantity || "N/A",
             OrderedAMT: order?.subTotalWithTax || "N/A",
+            InvoicedItems: order?.totalQuantity || "N/A",
             cfaName: order?.cfaCode || "N/A",
             CustomerName: order?.customerFirmName || "N/A",
             customerCode: order?.customerCode || "N/A",
+            SKUcount: "1"
           })) || []
         );
 
         console.log("Formatted Data for Excel:", formattedData);
 
         // @ts-ignore
-        const { success, filePath } = await window.electron.saveSalesOrdersExcel(formattedData);
+        const { success, filePath } = await window.electron.saveSalesOrdersCSV(formattedData);
 
         if (success) {
           console.log(`Excel file successfully saved at: ${filePath}`);
