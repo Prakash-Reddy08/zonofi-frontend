@@ -29,4 +29,7 @@ export const ERPDataSyncPricelistConfig: Record<any, ColumnConfig> = {
     name: 'Customers',
     isComponent: true,
   },
+  mappingStatus: {
+    name: 'Mapping Status',
+  },
 };
