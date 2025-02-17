@@ -21,6 +21,18 @@ export const Syncfiles: React.FC = () => {
         option: newVal,
       })
     );
+          // @ts-ignore
+          window.electron?.getPreferences()?.then((pref) => {
+            // @ts-ignore
+            window.electron.setPreferences({
+              ...pref,
+              settings: {
+                ...pref?.settings,
+                selectedErpType: newVal,
+              },
+            });
+          });
+    
   };
 
   useEffect(() => {

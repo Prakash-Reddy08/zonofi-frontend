@@ -332,6 +332,7 @@ import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
+import FileUploadBlue from './svgs/file-upload-blue.svg'
 import ToggleOpen from './svgs/toggle_open.svg';
 import ToggleClose from './svgs/toggle_close.svg';
 import InvalidFile from './pngs/invalid-file.png';
@@ -688,6 +689,7 @@ export const SHARED_SVGS = {
   Rupee,
   FileNew,
   FileUpload,
+  FileUploadBlue,
   Right,
   VectorIcon,
   ToggleOpen,

@@ -1,8 +1,8 @@
 import React from 'react';
-import { TextInput, View } from 'react-native';
+import { TextInput as RNTextInput, View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
-import { Text } from '../../common';
+import { Text, TextInput } from '../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
@@ -14,7 +14,7 @@ interface CampaignNameCardProps {
   onChangeText: (text: string) => void;
   errorMessage?: string;
   showError?: boolean;
-  inputRef: React.Ref<TextInput>;
+  inputRef: React.Ref<RNTextInput>;
   showLoader?: boolean;
 }
 

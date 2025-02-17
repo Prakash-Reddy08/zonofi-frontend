@@ -14,7 +14,7 @@ import {
   useAppSelector,
   useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { CircularProgress } from '@mui/material';
 import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
@@ -77,7 +77,9 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   updatePOFileAPIResponse,
 }) => {
   const [searchParams] = useSearchParams();
-  const customerId = searchParams.get('customerId');
+  const location = useLocation();
+  const customerId =
+    searchParams.get('customerId') || location?.state?.customerId;
   const currentTheme = useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);

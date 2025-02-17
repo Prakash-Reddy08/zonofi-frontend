@@ -80,6 +80,8 @@ export const ConnectedAccountsDisplay: React.FC<
     );
   }
 
+  console.log(defaultPhone, 'this is the default phone');
+
   return (
     <div
       className={`msg-input-root-connections`}
@@ -93,14 +95,18 @@ export const ConnectedAccountsDisplay: React.FC<
           <div className="connection-summary" onClick={handleClick}>
             <div className="connection-info">
               {defaultPhone?.displayName?.length &&
-              defaultPhone?.displayName?.length > 13
-                ? `${defaultPhone.displayName.slice(0, 13)}...`
+              defaultPhone?.displayName?.length > 12
+                ? `${defaultPhone.displayName.slice(0, 12)}...`
                 : defaultPhone?.displayName}
             </div>
             {isExpanded ? (
-              <ChevronUp className="chevron-icon" />
+              <div style={{ display: 'flex', position: 'relative', bottom: '1px', alignItems:'center', justifyContent: 'center'}}>
+                <ChevronUp className="chevron-icon" />
+              </div>
             ) : (
-              <ChevronDown className="chevron-icon" />
+              <div style={{ display: 'flex', position: 'relative', bottom: '1px', alignItems:'center', justifyContent: 'center'}}>
+                <ChevronDown className="chevron-icon" />
+              </div>
             )}
           </div>
         </div>
@@ -139,7 +145,7 @@ export const ConnectedAccountsDisplay: React.FC<
         }}
       >
         <div className="connection-details">
-          <div className="action-buttons">
+          {/* <div className="action-buttons">
             <button className="manage-phones" onClick={onManagePhones}>
               <img
                 width={16}
@@ -149,11 +155,11 @@ export const ConnectedAccountsDisplay: React.FC<
               />
               Manage Phones
             </button>
-            {/* <button className="sync-whatsapp" onClick={onSyncWhatsApp}>
+            <button className="sync-whatsapp" onClick={onSyncWhatsApp}>
             <img width={16} height={16} src={SHARED_SVGS.WhatsAppIcon} alt="WhatsApp Icon" />
             Sync with WhatsApp
-          </button> */}
-          </div>
+          </button>
+          </div> */}
 
           <span className="section-title">Status of Connected Phones</span>
           <PhoneList

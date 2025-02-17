@@ -27,13 +27,21 @@ import {
 import { isEqual } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSelectedFilterIds, hasAppliedFilters } from '../../smart-filter';
+import { ThreadsScreenTabs } from '../../types';
+
+const THREADS_SCREEN_TABS_MAP = {
+  [ThreadsScreenTabs.Routes]: ChannelCustomType.CustomerThread,
+  [ThreadsScreenTabs.Customers]: ChannelCustomType.CustomerThread,
+  [ThreadsScreenTabs.Issues]: ChannelCustomType.IssueThread,
+  [ThreadsScreenTabs.Groups]: ChannelCustomType.GroupThread,
+};
 
 export const useApplyThreadsFilter = ({
   screen,
   type,
 }: {
   screen: MobileSiftScreen;
-  type: ChannelCustomType;
+  type: ThreadsScreenTabs;
 }) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
@@ -43,7 +51,9 @@ export const useApplyThreadsFilter = ({
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const closedIssueThreadsCount = useAppSelector(getClosedIssueThreads).length;
   const [post, response] = useApplyThreadsFilterMutation();
-  const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(type);
+  const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
+    THREADS_SCREEN_TABS_MAP[type]
+  );
   const [filteredCustomerThreads, setFilteredCustomerThreads] =
     useState<ChannelDetails[]>(customerThreads);
   const [filteredIssueThreads, setFilteredIssueThreads] =

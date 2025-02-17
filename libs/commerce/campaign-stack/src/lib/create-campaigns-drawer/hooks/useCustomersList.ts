@@ -23,7 +23,7 @@ import {
   getActionToastData,
   updateSearchActive,
   updateSearchKey,
-  dispatch
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
@@ -170,9 +170,16 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     const formData = new FormData();
     //@ts-ignore
     formData.append('sendNow', false);
-    customerIds.forEach((id) => {
-      formData.append('customerIds[]', id);
-    });
+
+    const newCustomerIds = customerIds?.filter(
+      (id) => !campaignData.assignedCustomerIds?.includes(id)
+    );
+    if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
+      newCustomerIds.forEach((id) => {
+        formData.append('customerIds[]', id);
+      });
+    }
+
     formData.append('id', campaignId);
 
     await createCampaign({
@@ -203,7 +210,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     if (createCampaignResponse.isSuccess) {
       getCampaignCustomer();
       if (campaignId) {
-        addCustomerSuccess()
+        addCustomerSuccess();
       }
     }
   }, [createCampaignResponse]);
@@ -216,23 +223,22 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     pageSize,
     pageNo,
   ]);
-  
+
   useEffect(() => {
     buildData();
   }, [
     searchAddPageNo,
     searchAddPageSize,
     openCustomersDrawer,
-    Object.keys(appliedFilters)?.length && appliedFilters,
+    (openCustomersDrawer ? Object.keys(appliedFilters)?.length && appliedFilters : null)
   ]);
 
   useEffect(() => {
-    if(openCustomersDrawer) {
+    if (openCustomersDrawer) {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
     }
-  },[openCustomersDrawer])
-
+  }, [openCustomersDrawer]);
 
   const searchAddCustomers = () => {
     if (
@@ -247,7 +253,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
     }
-    
   };
 
   useEffect(() => {
@@ -261,6 +266,11 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         'customersIds',
         customersData?.map((x) => x?.inviteId)
       );
+      const assignedCustomerIds =
+        campaignCustomersResponse?.data?.data?.customers?.map(
+          (x) => x?.inviteId
+        );
+      onChange('assignedCustomerIds', assignedCustomerIds);
       onChange(
         'totalCustomers',
         campaignCustomersResponse?.data?.data?.totalItems
@@ -271,6 +281,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const customersData = [
     ...(campaignCustomersResponse?.data?.data?.customers ?? []),
   ];
+
 
   // const parsedCheckboxData = {
   //   checkboxIcon: (() => {
@@ -530,7 +541,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     '',
     () => {},
     '',
-    () => {},
+    () => {}
   );
 
   const getCustomerList = () => {
@@ -612,9 +623,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     searchAddCustomers,
     handleKeyEnter,
     removeCustomer,
-    searchAddPageSize, 
+    searchAddPageSize,
     setSearchAddPageSize,
-    searchAddPageNo, 
+    searchAddPageNo,
     setSearchAddPageNo,
     actionToastData,
     isMappingLoading:

@@ -9,7 +9,6 @@ import {
   useAppSelector,
   useCheckoutOrdersMutation,
   useLazyGetCartQuery,
-  useUpdateActiveOrderItemMutation,
   useParseFileMutation,
   usePublishToBotMutation,
   getUserInviteId,
@@ -17,10 +16,11 @@ import {
   getCartModalState,
   getSelectedCustomerDetails,
   toggleCartModal,
+  useUpdateOrderMutation,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
-import { useCart } from '@zonofi/seller-utilities';
 import {
   FileDetails,
   SelectedProduct,
@@ -30,6 +30,8 @@ import {
 } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
+import _ from 'lodash';
+import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -42,6 +44,7 @@ export const useChatActionCreateOrder = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const { entityId: orderId, orderStatus } = actionDrawer;
   const [imageUploadOpen, setImageUploadOpen] = useState<boolean>(false);
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [fileDetails, setFileDetails] = useState<FileDetails>({
@@ -62,34 +65,27 @@ export const useChatActionCreateOrder = () => {
   const [referenceTab, setReferenceTab] = useState<number>(0);
   const [isReferenceDrawerOpen, setIsReferenceDrawerOpen] =
     useState<boolean>(false);
-  const [referenceFiles, setReferenceFiles] = useState<string[]>([]);
+  const [referenceFiles, setReferenceFiles] = useState<
+    {
+      url: string;
+      filename: string;
+      uploadeddate: string;
+      uploadedby: string;
+    }[]
+  >([]);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
     useState(false);
   const [triggerFooterKeyboardEvent, setTriggerFooterKeyboardEvents] =
     useState(false);
   const [footerFocusedAction, setFooterFocusedAction] =
     useState<FooterFocusedAction | null>(null);
-  const {
-    callCartAPI,
-    productsInCart,
-    cartSummaryAPIResponse,
-    cartAPIResponse,
-    onDelete,
-    onReplace,
-    onChangeQuantity,
-    editOrderResponse,
-    onApplyDiscount,
-    onDeleteUnmapped,
-    onReplaceUnMappedProduct,
-    addToCartAPIResponse,
-    addToCartAPI,
-  } = useCart();
-  const campaignId = actionDrawer?.entityId || '';
+  const campaignId = null || '';
   const [getCartAPI, getCartAPIResponse] = useLazyGetCartQuery();
   const [checkoutOrderAPI, checkoutOrderAPIResponse] =
     useCheckoutOrdersMutation();
   const [parseFileAPI, parseFileAPIResponse] = useParseFileMutation();
   const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
+  const [submitOrder, submitResponse] = useUpdateOrderMutation();
 
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
@@ -112,6 +108,23 @@ export const useChatActionCreateOrder = () => {
         : '',
     [currentChannel, currentPage, selectedCustomer]
   );
+  const {
+    callOrderOrCartAPI,
+    productsInCart,
+    cartSummaryAPIResponse,
+    orderOrCartAPIResponse,
+    onDelete,
+    onReplace,
+    onChangeQuantity,
+    editOrderResponse,
+    onApplyDiscount,
+    onDeleteUnmapped,
+    onReplaceUnMappedProduct,
+    addToCartAPIResponse,
+    addToCartAPI,
+    submittedOrderSummary,
+    refOrderNumber,
+  } = useGetOrderOrCartData({ customerId });
   const isOpen = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
@@ -130,7 +143,11 @@ export const useChatActionCreateOrder = () => {
         {
           tabName: '',
           tabIcon: COMMS_SVGS.OrderNotepad,
-          tabInfo: cartSummaryAPIResponse?.data?.totalSKUCount || '',
+          tabInfo:
+            (orderId && orderStatus === 'SubmittedByCustomer'
+              ? submittedOrderSummary
+              : orderSummary
+            )?.totalSKUCount || '',
         },
         { tabName: 'Campaign', tabIcon: '' },
         { tabName: 'All Products', tabIcon: '' },
@@ -140,11 +157,15 @@ export const useChatActionCreateOrder = () => {
       {
         tabName: '',
         tabIcon: COMMS_SVGS.OrderNotepad,
-        tabInfo: cartSummaryAPIResponse?.data?.totalSKUCount || '',
+        tabInfo:
+          (orderId && orderStatus === 'SubmittedByCustomer'
+            ? submittedOrderSummary
+            : orderSummary
+          )?.totalSKUCount || '',
       },
       { tabName: 'All Products', tabIcon: '' },
     ];
-  }, [campaignId, cartSummaryAPIResponse]);
+  }, [campaignId, orderSummary, orderId, orderStatus, submittedOrderSummary]);
 
   const referenceTabs = useMemo(() => {
     return [
@@ -154,8 +175,12 @@ export const useChatActionCreateOrder = () => {
   }, []);
 
   const isCheckingOut = useMemo(() => {
-    return getCartAPIResponse?.isLoading || checkoutOrderAPIResponse?.isLoading;
-  }, [getCartAPIResponse, checkoutOrderAPIResponse]);
+    return (
+      getCartAPIResponse?.isLoading ||
+      checkoutOrderAPIResponse?.isLoading ||
+      submitResponse?.isLoading
+    );
+  }, [getCartAPIResponse, checkoutOrderAPIResponse, submitResponse]);
 
   const isUploadingFile = useMemo(() => {
     return (
@@ -203,58 +228,88 @@ export const useChatActionCreateOrder = () => {
   };
 
   const onCheckout = () => {
-    getCartAPI({
-      workspaceId: selectedPrincipal?.sellerId,
-      params: {
-        customerId: customerId || '',
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-      },
-    })
-      ?.unwrap()
-      ?.then((res) => {
-        let poFileIds = res?.files?.map((i) => {
-          return i?.id;
-        });
-        if (poFileIds && poFileIds?.length !== 0) {
-          checkoutOrderAPI({
-            customerId: customerId || '',
-            sellerWorkspaceId: selectedPrincipal?.sellerId,
-            poFileIds: poFileIds,
-          }).then((checkoutRes) => {
-            if ('data' in checkoutRes) {
-              setCheckoutScreenData({
-                showScreen: true,
-                orderId:
-                  checkoutRes?.data?.orders
-                    ?.map((order) => order?.refOrderNumber || '')
-                    .join(', ') || '',
-                channelName:
-                  currentChannel?.channelName || selectedCustomer?.name || '',
-                productsQuantity:
-                  cartSummaryAPIResponse.data?.totalSKUCount.toString() || '',
-              });
-            }
+    if (orderId && orderStatus === 'SubmittedByCustomer') {
+      submitOrder({
+        workspaceId: selectedPrincipal?.sellerId,
+        body: [
+          {
+            orderId: productsInCart?.[0]?.orderId,
+            status: OrderStatusEnum.APPROVED,
+          },
+        ],
+      }).then((res) => {
+        if ('data' in res) {
+          setCheckoutScreenData({
+            showScreen: true,
+            orderId: res?.data?.refOrderNumber || '',
+            channelName:
+              currentChannel?.channelName || selectedCustomer?.name || '',
+            productsQuantity: submittedOrderSummary.totalSKUCount.toString(),
           });
         }
       });
+    } else {
+      getCartAPI({
+        workspaceId: selectedPrincipal?.sellerId,
+        params: {
+          customerId: customerId || '',
+          sellerWorkspaceId: selectedPrincipal?.sellerId,
+        },
+      })
+        ?.unwrap()
+        ?.then((res) => {
+          let poFileIds = res?.files?.map((i) => {
+            return i?.id;
+          });
+          if (poFileIds && poFileIds?.length !== 0) {
+            checkoutOrderAPI({
+              customerId: customerId || '',
+              sellerWorkspaceId: selectedPrincipal?.sellerId,
+              poFileIds: poFileIds,
+            }).then((checkoutRes) => {
+              if ('data' in checkoutRes) {
+                setCheckoutScreenData({
+                  showScreen: true,
+                  orderId:
+                    checkoutRes?.data?.orders
+                      ?.map((order) => order?.refOrderNumber || '')
+                      .join(', ') || '',
+                  channelName:
+                    currentChannel?.channelName || selectedCustomer?.name || '',
+                  productsQuantity:
+                    cartSummaryAPIResponse.data?.totalSKUCount.toString() || '',
+                });
+              }
+            });
+          }
+        });
+    }
   };
 
   const handleAddToCart = (selectedProduct: SelectedProduct) => {
-    addToCartAPI({
-      body: {
-        customerId: customerId || '',
+    if (orderId && orderStatus === 'SubmittedByCustomer') {
+      handleChangeQuantity({
+        ...selectedProduct,
+        newQty: selectedProduct?.minOrderQty,
+        orderId: Number(productsInCart?.[0]?.orderId),
+      });
+    } else {
+      addToCartAPI({
+        body: {
+          customerId: customerId || '',
+          sellerWorkspaceId: workspaceId,
+          source: 'whatsapp',
+          lines: [
+            {
+              productVariantId: selectedProduct?.productVariantId,
+              quantity: selectedProduct?.minOrderQty,
+              operator: 'add',
+            },
+          ],
+        },
         sellerWorkspaceId: workspaceId,
-        source: 'whatsapp',
-        lines: [
-          {
-            productVariantId: selectedProduct?.productVariantId,
-            quantity: selectedProduct?.minOrderQty,
-            operator: 'add',
-          },
-        ],
-      },
-      sellerWorkspaceId: workspaceId,
-    });
+      });
+    }
   };
 
   const handleRemoveFromCart = (selectedProduct: SelectedProduct) => {
@@ -286,55 +341,103 @@ export const useChatActionCreateOrder = () => {
       const formData = new FormData();
       formData.append('file', uploadedFile);
 
-      parseFileAPI({
-        sellerWorkspaceId: workspaceId,
-        body: formData,
-      })
-        .unwrap()
-        .then((response: any) => {
-          console.log(response);
+      if (!uploadedFile?.type?.toLowerCase()?.includes('csv')) {
+        console.log('parse and create order');
+        parseFileAPI({
+          sellerWorkspaceId: workspaceId,
+          body: formData,
+        })
+          .unwrap()
+          .then((response: any) => {
+            console.log(response);
 
-          const activity = {
-            type: 'create',
-            intent: 'order',
-            conversation: { id: uuidv4() },
-            channelId: currentChannel?.id,
-            inviteId: customerId,
-            workspaceId: workspaceId,
-            sellerInviteId: userInviteId,
-            text: response,
-          };
+            const activity = {
+              type: 'create',
+              intent: 'order',
+              conversation: { id: uuidv4() },
+              channelId: currentChannel?.id,
+              inviteId: customerId,
+              workspaceId: workspaceId,
+              sellerInviteId: userInviteId,
+              text: response,
+            };
 
-          const formData = new FormData();
-
-          formData.append('activity', JSON.stringify(activity));
-          publishToBotAPI({
-            body: { formData: formData, sellerWorkspaceId: workspaceId },
-          })
-            .unwrap()
-            .then((res: any) => {
-              console.log(res);
-              setFileDetails({
-                size: '',
-                name: '',
-                type: '',
-              });
-              setImageUploadOpen(false);
-              callCartAPI({
-                workspaceId,
-                customerId: customerId || '',
-                sellerWorkspaceId: workspaceId,
-              });
+            formData.append('activity', JSON.stringify(activity));
+            publishToBotAPI({
+              body: { formData: formData, sellerWorkspaceId: workspaceId },
             })
-            .catch((err) => {
-              console.log(err);
+              .unwrap()
+              .then((res: any) => {
+                console.log(res);
+                setFileDetails({
+                  size: '',
+                  name: '',
+                  type: '',
+                });
+                setImageUploadOpen(false);
+                callOrderOrCartAPI();
+              })
+              .catch((err) => {
+                console.log(err);
+              });
+          });
+      } else {
+        console.log('no parse and create order');
+        const activity = {
+          type: 'create',
+          intent: 'order',
+          conversation: { id: uuidv4() },
+          channelId: currentChannel?.id,
+          inviteId: customerId,
+          workspaceId: workspaceId,
+          sellerInviteId: userInviteId,
+        };
+
+        formData.append('activity', JSON.stringify(activity));
+        publishToBotAPI({
+          body: { formData: formData, sellerWorkspaceId: workspaceId },
+        })
+          .unwrap()
+          .then((res: any) => {
+            console.log(res);
+            setFileDetails({
+              size: '',
+              name: '',
+              type: '',
             });
-        });
+            setImageUploadOpen(false);
+            callOrderOrCartAPI();
+          })
+          .catch((err) => {
+            console.log(err);
+          });
+      }
     }
   };
 
+  const onCancelUpload = () => {
+    setUploadedFile(undefined);
+    setFileDetails({
+      name: '',
+      size: '',
+      type: '',
+    });
+  };
+
   const onImageUploadSearch = () => {
-    getDocumentAsync({ type: 'image/*' }).then((result) => {
+    const allowedExtensions = [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-excel',
+      'text/csv',
+      'image/*',
+      'application/pdf',
+    ];
+
+    const fileTypesAllowed = {
+      type: allowedExtensions?.join(','),
+      multiple: false,
+    };
+    getDocumentAsync(fileTypesAllowed).then((result) => {
       console.log(result);
       if (result) {
         const file = result?.output?.[0]?.file;
@@ -429,11 +532,7 @@ export const useChatActionCreateOrder = () => {
       editOrderResponse?.isSuccess ||
       addToCartAPIResponse?.isSuccess
     ) {
-      callCartAPI({
-        workspaceId,
-        customerId: customerId || '',
-        sellerWorkspaceId: workspaceId,
-      });
+      callOrderOrCartAPI();
     }
   }, [checkoutOrderAPIResponse, editOrderResponse, addToCartAPIResponse]);
 
@@ -466,20 +565,30 @@ export const useChatActionCreateOrder = () => {
   }, [imageUploadOpen]);
 
   useEffect(() => {
-    if (cartAPIResponse?.isSuccess) {
-      if (cartAPIResponse?.data?.files?.length > 0) {
-        let imgs: string[] = [];
-        cartAPIResponse?.data?.files?.forEach((i) => {
-          if (i?.presignedUrls) {
-            imgs = [...imgs, ...i?.presignedUrls];
+    if (orderOrCartAPIResponse?.isSuccess) {
+      if (
+        orderOrCartAPIResponse?.data &&
+        'files' in orderOrCartAPIResponse.data &&
+        orderOrCartAPIResponse?.data?.files?.length > 0
+      ) {
+        let imgs: {
+          url: string;
+          filename: string;
+          uploadeddate: string;
+          uploadedby: string;
+        }[] = [];
+        orderOrCartAPIResponse?.data?.files?.forEach((i) => {
+          if (i.presignedUrls) {
+            imgs = [...imgs, ...([...i?.presignedUrls] || [])];
           }
         });
+        console.log('imgs: ', imgs);
         setReferenceFiles(imgs);
+      } else {
+        setReferenceFiles([]);
       }
     }
-  }, [cartAPIResponse]);
-
-  console.log('referenceTab: ', referenceTab);
+  }, [orderOrCartAPIResponse]);
 
   return {
     isOpen,
@@ -498,10 +607,13 @@ export const useChatActionCreateOrder = () => {
     onCloseDrawer,
     onCheckout,
     isCheckingOut,
-    orderSummary,
-    callCartAPI,
+    orderSummary:
+      orderId && orderStatus === 'SubmittedByCustomer'
+        ? submittedOrderSummary
+        : orderSummary,
+    callCartAPI: callOrderOrCartAPI,
     productsInCart,
-    cartAPIResponse,
+    cartAPIResponse: orderOrCartAPIResponse,
     onDelete,
     onReplace,
     onChangeQuantity,
@@ -520,6 +632,7 @@ export const useChatActionCreateOrder = () => {
     footerRef,
     checkoutScreenData,
     onUploadSelectedFile,
+    onCancelUpload,
     isUploadingFile,
     onApplyOrderLevelDiscount,
     onApplyLineLevelDiscount,
@@ -530,5 +643,6 @@ export const useChatActionCreateOrder = () => {
     footerFocusedAction,
     setTriggerFooterKeyboardEvents,
     setFooterFocusedAction,
+    refOrderNumber,
   };
 };

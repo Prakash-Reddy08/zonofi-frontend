@@ -76,6 +76,7 @@ export const Login: React.FC = () => {
           })
         );
       }
+      console.log("Settings Api Response",seterpSettings);
 
       // @ts-ignore
       window.electron?.getPreferences()?.then((pref) => {
