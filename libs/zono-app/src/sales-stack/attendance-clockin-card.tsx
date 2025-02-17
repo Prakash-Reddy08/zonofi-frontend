@@ -10,7 +10,11 @@ import {
 } from '../bottom-navigation-stack';
 import { Text } from '../common';
 import { Strings } from '../constants';
-import { useGetClockinTime, useGetSalesClockIn } from '../hooks';
+import {
+  useCheckLocation,
+  useGetClockinTime,
+  useGetSalesClockIn,
+} from '../hooks';
 import { colors, globalStyles } from '../styles';
 
 interface AttendanceClockInCardProps {
@@ -39,10 +43,11 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
     totalWorkingHours,
     lastClockin as string
   );
-
-  const onClockInNOut = () => {
-    showClockinModal();
-  };
+  const { checkLocationPermission } = useCheckLocation({
+    onSuccess: () => {
+      showClockinModal();
+    },
+  });
 
   const totalWorkedHours = React.useMemo(() => {
     return `${hours}h, ${mins}m`;
@@ -70,7 +75,7 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
     },
     {
       header: Strings.CLOCK_OUT,
-      sub: clockoutTime ? moment(clockoutTime).format('HH:mm:ss'): '-',
+      sub: clockoutTime ? moment(clockoutTime).format('HH:mm:ss') : '-',
       icon: (
         <Icon
           type="feather"
@@ -121,7 +126,7 @@ export const AttendanceClockInCard: React.FC<AttendanceClockInCardProps> = ({
             </View>
           </View>
           <TouchableOpacity
-            onPress={onClockInNOut}
+            onPress={checkLocationPermission}
             disabled={isLoading}
             style={[
               globalStyles.alCentJcCenter,

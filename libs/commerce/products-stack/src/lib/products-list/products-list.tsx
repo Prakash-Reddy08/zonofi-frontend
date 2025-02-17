@@ -69,6 +69,8 @@ export interface ProductsListProps {
   categoryEdit?: boolean;
   categoryActionType?: string;
   onSelect?: (selectedProduct: ProductVariants) => any;
+  enableProducts?: boolean;
+  disableProducts?: boolean;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -91,6 +93,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   categoryEdit,
   categoryActionType,
   onSelect,
+  enableProducts,
+  disableProducts,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -468,67 +472,74 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       }
       return {
         id: product.id,
-        productWithImage: categoryEdit ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TouchableOpacity
-              onPress={() => {
-                if (
-                  categoryActionType === 'remove' &&
-                  product?.categories?.length === 0
-                ) {
-                  return;
-                }
-
-                if (selectedIds?.includes(product?.productVariantId)) {
-                  setSelectedIds(
-                    selectedIds.filter((x) => x !== product?.productVariantId)
-                  );
-                  setSelectedRows(
-                    selectedRows.filter(
-                      (x) => x?.id !== product?.productVariantId
-                    )
-                  );
-                } else {
-                  setSelectedIds([...selectedIds, product?.productVariantId]);
-                  setSelectedRows([...selectedRows, product]);
-                }
-              }}
-              disabled={
-                categoryActionType === 'remove' &&
-                product?.categories?.length === 0
-              }
-              style={{
-                paddingRight: 20,
-                paddingLeft: 5,
-              }}
-            >
-              <Image
-                source={{
-                  uri:
+        productWithImage:
+          categoryEdit || enableProducts || disableProducts ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <TouchableOpacity
+                onPress={() => {
+                  if (
                     categoryActionType === 'remove' &&
                     product?.categories?.length === 0
-                      ? SVGS.CheckBoxGrey
-                      : selectedIds?.includes(product?.productVariantId)
-                      ? SVGS.Checked
-                      : SVGS.DefaultCheck,
+                  ) {
+                    return;
+                  }
+
+                  if (selectedIds?.includes(product?.productVariantId)) {
+                    setSelectedIds(
+                      selectedIds.filter((x) => x !== product?.productVariantId)
+                    );
+                    setSelectedRows(
+                      selectedRows.filter(
+                        (x) => x?.id !== product?.productVariantId
+                      )
+                    );
+                  } else {
+                    if (enableProducts && product.enabled) return;
+                    if (disableProducts && !product.enabled) return;
+                    setSelectedIds([...selectedIds, product?.productVariantId]);
+                    setSelectedRows([...selectedRows, product]);
+                  }
                 }}
+                disabled={
+                  categoryActionType === 'remove' &&
+                  product?.categories?.length === 0
+                }
                 style={{
-                  height: 15,
-                  width: 15,
+                  paddingRight: 20,
+                  paddingLeft: 5,
                 }}
+              >
+                <Image
+                  source={{
+                    uri:
+                      enableProducts && product.enabled
+                        ? SVGS.CheckboxDisabled
+                        : disableProducts && !product.enabled
+                        ? SVGS.CheckboxDisabled
+                        : categoryActionType === 'remove' &&
+                          product?.categories?.length === 0
+                        ? SVGS.CheckBoxGrey
+                        : selectedIds?.includes(product?.productVariantId)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck,
+                  }}
+                  style={{
+                    height: 15,
+                    width: 15,
+                  }}
+                />
+              </TouchableOpacity>
+              <ProductTitleWithImage
+                product={product}
+                onClick={() => onOpenDrawer(Number(product?.id))}
               />
-            </TouchableOpacity>
+            </View>
+          ) : (
             <ProductTitleWithImage
               product={product}
               onClick={() => onOpenDrawer(Number(product?.id))}
             />
-          </View>
-        ) : (
-          <ProductTitleWithImage
-            product={product}
-            onClick={() => onOpenDrawer(Number(product?.id))}
-          />
-        ),
+          ),
         skuCode: categoryEdit
           ? {
               title: product.sku,
@@ -1101,6 +1112,23 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           setSelectedIds([]);
         } else {
           setSelectedIds(temp);
+        }
+      } else if (enableProducts || disableProducts) {
+        let ids: number[] = [];
+        if (enableProducts) {
+          ids = data
+            ?.filter((x: ProductVariants) => !x?.enabled && x?.id)
+            ?.map((x: any) => x?.id);
+        }
+        if (disableProducts) {
+          ids = data
+            ?.filter((x: ProductVariants) => x?.enabled && x?.id)
+            ?.map((x: any) => x?.id);
+        }
+        if (selectedIds?.length !== 0) {
+          setSelectedIds([]);
+        } else {
+          setSelectedIds(ids);
         }
       } else {
         const temp = data

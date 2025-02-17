@@ -809,6 +809,10 @@ export interface CustomerSearchResponse {
   dlExpiry: string;
   customerGroups: CustomerGroups[];
   cfa: CustomerSearchCFA[];
+  location: {
+    lat: number;
+    lng: number;
+  };
   stateDetails?: {
     id: string;
     createdDate: string | null;
