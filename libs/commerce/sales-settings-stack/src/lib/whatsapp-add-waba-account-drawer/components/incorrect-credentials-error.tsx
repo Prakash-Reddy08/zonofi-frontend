@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/zono-money-design-system';
+import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './incorrect-credentials-error.scss';
 interface IncorrectCredsSnackbarProps {
@@ -10,7 +10,7 @@ export const IncorrectCredsSnackbar: React.FC<IncorrectCredsSnackbarProps> = ({
 }) => {
   return (
     <div className="font-primary-regular incorrect-creds-snackbar">
-      <img src={SVGS.ErrorIconRed} alt="error" />
+      <img src={SHARED_SVGS.ErrorIconRed} alt="error" />
       {errorTxt}
     </div>
   );
