@@ -1,7 +1,4 @@
-import {
-  ListingPageBaseLayout,
-  ThemeContext,
-} from '@zonofi/shared';
+import { ListingPageBaseLayout, ThemeContext } from '@zonofi/shared';
 import './wabaUser.scss';
 import React, { useContext } from 'react';
 import { WabaUserList } from './components/WabaUserList';
@@ -23,7 +20,6 @@ export const WabaUserScreen: React.FC = () => {
     versionUpgradeDrawer,
   } = wabaUserComponent();
 
-  console.log(versionUpgradeDrawer, 'return the versionUpgradeDrawer');
   const data = [
     {
       principal: 'John Doe',
@@ -105,9 +101,16 @@ export const WabaUserScreen: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <div className="waba-container">
+      <div
+        style={{
+          paddingLeft: '16px',
+          zIndex: 9,
+          marginTop: 8,
+          marginBottom: 8,
+        }}
+      >
         <CustomHeader
-          heading={{ text: 'WABA User' }}
+          heading={{ text: 'WABA List' }}
           left={['heading']}
           right={['pagination', 'break', 'other']}
           filter={{}}

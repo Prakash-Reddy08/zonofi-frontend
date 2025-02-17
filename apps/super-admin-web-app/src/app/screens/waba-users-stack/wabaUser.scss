@@ -18,11 +18,6 @@
     font-style: normal;
     font-weight: 400;
     line-height: 20px;
-    &:hover {
-      color: #32a7e8;
-      text-decoration: underline;
-      cursor: pointer;
-    }
   }
 }
 .version-control-container {
@@ -94,6 +89,9 @@
   align-self: stretch;
   border-bottom: 1px solid #d9d9d9;
   background: #fff;
+  position: sticky;
+  z-index: 99999;
+  top: 0;
 
   &-header {
     display: flex;
@@ -120,6 +118,10 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+  &-close-icon {
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out, opacity 0.2s ease-in-out;
   }
 }
 
@@ -186,6 +188,16 @@
       font-weight: 600;
       line-height: 20px; /* 142.857% */
     }
+  }
+  &-eachlist {
+    margin-bottom: 4px;
+    color: #000;
+    font-variant-numeric: lining-nums proportional-nums;
+    font-family: 'Segoe-UI';
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
   }
 }
 

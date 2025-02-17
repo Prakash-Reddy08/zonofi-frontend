@@ -69,16 +69,14 @@ export const WabaUserList: React.FC<WabaUserListProps> = ({
       principal: (
         <div className="principal-container">
           <ZoAvatar title={item?.principal} />
-          <span className="principal-container-name" onClick={() => {}}>
-            {item?.principal}
-          </span>
+          <span className="principal-container-name">{item?.principal}</span>
         </div>
       ),
       wabaphonenumber: item?.wabaphonenumber,
       wabaId: item?.wabaId,
       projectName: item?.projectName,
-      currentVersion: versionControl('v40.23', '5', 'latest', 'each'),
-      newVersion: versionControl('v40.23', '5', 'upgrade', 'each'),
+      currentVersion: versionControl('v40.23', '5 days', 'Latest', 'each'),
+      newVersion: versionControl('v40.23', '5 days', 'Upgrade', 'each'),
       action: (
         <KebabMenu options={wabakebabMenuOptions()} CamId={key.toString()} />
       ),
