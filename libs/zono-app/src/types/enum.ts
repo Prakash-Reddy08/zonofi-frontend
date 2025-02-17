@@ -359,3 +359,8 @@ export enum ThreadsScreenTabs {
   Issues = 'Issues',
   Groups = 'Groups',
 }
+
+export enum LanguageCode {
+  ENGLISH = 'en',
+  HINDI = 'hi',
+}

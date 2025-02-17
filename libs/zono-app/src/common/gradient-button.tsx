@@ -34,7 +34,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   isLoading = false,
   text,
   icon,
-  gradientColor = Object.values(colors['lightTheme'].darkBlueGradient),
+  gradientColor = [colors['lightTheme'].black, colors['lightTheme'].black],
   containerStyle = [
     globalStyles.alignItemsCenter,
     globalStyles.borderRd10,

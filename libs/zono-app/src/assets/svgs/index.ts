@@ -239,6 +239,8 @@ import CheckinSuccessBlack from './checkin_success_black.svg';
 import CheckinFailed from './checkin_fail.svg';
 import TripStockIssue from './stock-entry.svg';
 import CustomerGroup from './customer_group.svg';
+import Language from './language.svg';
+import { LanguageSymbols } from './language-symbols';
 
 export const SVGS = {
   AddBlackBackground,
@@ -484,4 +486,6 @@ export const SVGS = {
   CheckinFailed,
   TripStockIssue,
   CustomerGroup,
+  Language,
+  ...LanguageSymbols,
 };

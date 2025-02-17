@@ -1219,5 +1219,6 @@
   "CLOCKED_IN_FAILED": "Failed to Clocked In, Please try again!",
   "CLOCKED_OUT_FAILED": "Failed to Clocked Out, Please try again!",
   "NO_ROUTES_FOUND": "No Routes Found",
-  "ROUTE": "Route"
+  "ROUTE": "Route",
+  "LANGUAGE_SELECTION": "Language Selection"
 }

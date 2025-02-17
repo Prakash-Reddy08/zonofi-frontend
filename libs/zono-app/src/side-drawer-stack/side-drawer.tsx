@@ -26,19 +26,29 @@ import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { getFormattedName } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native';
 import { useGetHeaderText } from '../hooks';
 import { titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
-import { InviteUserType } from '../types';
+import { InviteUserType, LanguageCode } from '../types';
 import DeviceInfo from 'react-native-device-info';
 
-export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
-  props
-) => {
-  const user = useAppSelector(getUserData);
+interface SideDrawerProps extends DrawerContentComponentProps {
+  onLanguageSelectionPress: () => void;
+}
+
+export const SideDrawer: React.FC<SideDrawerProps> = ({
+  onLanguageSelectionPress,
+  ...props
+}) => {
+  const {
+    workspaceRoles = [],
+    firstName = '',
+    email,
+    mobile,
+  } = useAppSelector(getUserData);
 
   const workspace = getWorkspace(store.getState());
   const [fetchProfilePic, profilePicRes] = useLazyGetDocumentsQuery();
@@ -46,32 +56,39 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   const loggedInUserType = useGetLoggedInUserType();
   const { subHeaderText } = useGetHeaderText();
   const [logout] = useLogoutMutation();
+  const currentLanguage = useMemo(() => {
+    const code = Strings.getLanguage();
+    const lang = Object.entries(LanguageCode).find(
+      ([_, value]) => value === code
+    );
+    return lang?.[0];
+  }, []);
 
   const onLayoutChange = (event: LayoutChangeEvent) => {
     setHeight(event.nativeEvent.layout.height);
   };
 
   const profilePicTag = React.useMemo(() => {
-    let tag = user?.workspaceRoles?.[0];
+    let tag = workspaceRoles?.[0];
 
     if (
-      user?.workspaceRoles?.length > 1 &&
+      workspaceRoles?.length > 1 &&
       loggedInUserType === InviteUserType.CFA_LOWER
     ) {
-      if (user.workspaceRoles[0] === Strings.ADM) {
-        tag = `${Strings.ADMIN}/${user.workspaceRoles[1]}`;
+      if (workspaceRoles[0] === Strings.ADM) {
+        tag = `${Strings.ADMIN}/${workspaceRoles[1]}`;
       } else {
-        tag = user.workspaceRoles[1];
+        tag = workspaceRoles[1];
       }
     } else if (
-      user?.workspaceRoles?.length > 0 &&
-      user.workspaceRoles[0] === Strings.ADM
+      workspaceRoles?.length > 0 &&
+      workspaceRoles[0] === Strings.ADM
     ) {
       tag = Strings.ADMIN;
     }
 
     return tag;
-  }, [user, loggedInUserType]);
+  }, [workspaceRoles, loggedInUserType]);
 
   const onLogout = () => {
     logout();
@@ -143,11 +160,31 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
     >
       <BackButton />
       <View style={[globalStyles.gap8]} onLayout={onLayoutChange}>
-        <Avatar
-          title={user?.firstName || ''}
-          profileUrl={profilePicRes?.data?.[0]?.url}
-          size={56}
-        />
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <Avatar
+            title={firstName}
+            profileUrl={profilePicRes?.data?.[0]?.url}
+            size={56}
+          />
+          <TouchableOpacity
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.gap4,
+              globalStyles.pH20,
+            ]}
+            onPress={onLanguageSelectionPress}
+          >
+            <SVGS.Language />
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].primaryTextBlack },
+              ]}
+            >
+              {currentLanguage}
+            </Text>
+          </TouchableOpacity>
+        </View>
         <View style={[globalStyles.gap6, globalStyles.mL16]}>
           <View
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.gap6]}
@@ -165,7 +202,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                 ]}
                 selectable
               >
-                {titleTruncate(getFormattedName(user?.firstName), 20)}
+                {titleTruncate(getFormattedName(firstName), 20)}
               </Text>
               {profilePicTag && (
                 <Text
@@ -177,10 +214,10 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                     globalStyles.pV2,
                     globalStyles.pH6,
                     globalStyles.mT2,
+                    globalStyles.alignSelfFlexStart,
                     {
-                      color: '#2ABB7F',
-                      backgroundColor: '#CDFAE4',
-                      alignSelf: 'flex-start',
+                      color: colors['lightTheme'].limeGreen,
+                      backgroundColor: colors['lightTheme'].roseQuartz,
                     },
                   ]}
                 >
@@ -204,21 +241,19 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
               globalStyles.ttHovesRegular12,
               globalStyles.lineHeight14,
               {
-                color: '#626F86',
+                color: colors['lightTheme'].darkGrey,
               },
             ]}
             selectable
           >
-            {`${user?.email || ''} ${
-              user?.mobile ? `· +91 ${user?.mobile?.slice(3)}` : ''
-            }`}
+            {`${email || ''} ${mobile ? `· +91 ${mobile?.slice(3)}` : ''}`}
           </Text>
           <Text
             style={[
               globalStyles.ttHovesRegular12,
               globalStyles.lineHeight14,
               {
-                color: '#626F86',
+                color: colors['lightTheme'].darkGrey,
               },
             ]}
             selectable
@@ -277,7 +312,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                 <Text
                   style={[
                     globalStyles.ttHovesMedium18,
-                    { color: item?.color || '#626F86' },
+                    { color: item?.color || colors['lightTheme'].darkGrey },
                   ]}
                 >
                   {item.name}
@@ -295,7 +330,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                   globalStyles.ttHovesRegular16,
                   globalStyles.lineHeight16,
                   globalStyles.mB18,
-                  { color: '#B3B9C4', letterSpacing: -0.14 },
+                  { color: colors['lightTheme'].midGrey, letterSpacing: -0.14 },
                 ]}
               >
                 {`${Strings.POWERED_BY_ZOTOK.replace(
