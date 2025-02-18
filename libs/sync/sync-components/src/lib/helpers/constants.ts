@@ -351,7 +351,6 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
                                 <ALLINVENTORYENTRIES.LIST>
                                     <STOCKITEMNAME>${item?.name}</STOCKITEMNAME>
                                     <RATE>${item?.proratedLinePriceWithTax} NOS</RATE>
-                                    <DISCOUNT>{order?.discount}</DISCOUNT>
                                     <AMOUNT>${item?.proratedLinePriceWithTax}</AMOUNT>
                                     <ACTUALQTY>${item?.quantity}</ACTUALQTY>
                                     <BILLEDQTY>${item?.quantity}</BILLEDQTY>

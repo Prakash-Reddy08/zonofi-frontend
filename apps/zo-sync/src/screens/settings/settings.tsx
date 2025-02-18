@@ -595,7 +595,7 @@ export const Settings: React.FC = () => {
                 )}
 
                 <div className="syncOrder">
-                  <label htmlFor="isSalesOrder">Sync Order:</label>
+                  <label htmlFor="isSalesOrder">Sync Sales Order:</label>
                   <input
                     type="checkbox"
                     checked={config?.isSalesOrder}
