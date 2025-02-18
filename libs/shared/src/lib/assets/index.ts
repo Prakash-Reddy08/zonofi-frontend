@@ -167,7 +167,7 @@ import UpIcon from './svgs/up-icon.svg';
 import { ReactComponent as UpIconComponent } from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
 import TrendingUp from './svgs/trending-up.svg';
-import DownLoad from './svgs/download.svg';
+import { ReactComponent as Download } from './svgs/download.svg';
 import { ReactComponent as DownloadComponent } from './svgs/download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
@@ -413,7 +413,7 @@ export const SHARED_SVGS = {
   Assets: Assets,
   orderTagIcon: orderTagIcon,
   TagIcon: TagIcon,
-  Download: DownLoad,
+  Download: Download,
   TrendingUp: TrendingUp,
   TrendingDown: TrendingDown,
   Plus: Plus,

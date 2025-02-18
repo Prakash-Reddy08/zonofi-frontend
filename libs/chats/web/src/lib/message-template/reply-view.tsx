@@ -48,7 +48,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
             <div
               className="comms-font-size-small"
               style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
-            >{`~ ${replyName}`}</div>
+            >{`~${replyName}`}</div>
             {/* <div className="comms-font-size-mini reply-number" style={{color: '#B0B0B0'}}>{replyNumber}</div> */}
           </div>
           <div

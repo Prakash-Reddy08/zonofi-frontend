@@ -26,6 +26,7 @@ export interface AvatarProps {
   variant?: AvatarVariant;
   emojiId?: string;
   imgUrl?: string;
+  className?: string;
 }
 
 // UNREAD COUNT BUBBLE

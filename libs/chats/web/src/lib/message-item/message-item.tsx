@@ -120,6 +120,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             title={userName}
             variant={avatarVariant as AvatarVariant}
             size="mini"
+            className="group-thread-message-avatar"
           />
         )}
         <div
