@@ -125,7 +125,7 @@ export const ChatActionCreateOrderHeader: React.FC<
                   OrderStatusEnum.ORDER_SUBMITTED,
                 ].includes(orderStatus || '')
                   ? `Edit Order - ${refOrderNumber}`
-                  : `Order for "${channelTitle}"`}
+                  : `Create Order for "${channelTitle}"`}
               </span>
               <OrderStatusTags
                 orderStatus={getStatus(orderStatus || '')}
