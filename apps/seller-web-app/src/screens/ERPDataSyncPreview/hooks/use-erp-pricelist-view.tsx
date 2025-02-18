@@ -1,6 +1,7 @@
 import {
   BulkImportDataRecord,
   BulkImportStatus,
+  BulkRecordMappingStatus,
   ErrorVariants,
   dispatch,
   getAppliedFilters,
@@ -15,7 +16,11 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ERPDataSyncPricelistConfig } from '../configs/pricelist';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { TextPair, confirmModalDataCustomer } from '@zonofi/seller-components';
+import {
+  MappingStatusTag,
+  TextPair,
+  confirmModalDataCustomer,
+} from '@zonofi/seller-components';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface tableListType {
@@ -34,6 +39,7 @@ interface tableListType {
     customerId: string;
     customerName: string;
   }[];
+  mapping_status: BulkRecordMappingStatus;
 }
 
 export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
@@ -183,6 +189,7 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
         toBeProcessed: item?.toBeProcessed,
         sNo: (index + 1)?.toString(),
         customers: item?.customers,
+        mapping_status: item?.mapping_status,
       });
 
       JSON.parse(item?.priceListItems)?.forEach((product) => {
@@ -199,6 +206,7 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           toBeProcessed: false,
           sNo: '',
           customers: item?.customers,
+          mapping_status: null,
         });
       });
     });
@@ -229,6 +237,20 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
             >
               View Customers
             </span>
+          ) : (
+            <></>
+          ),
+        mappingStatus:
+          item?.rowType === 'parent' ? (
+            <MappingStatusTag
+              status={
+                item?.mapping_status === 'MAPPING_NOT_FOUND'
+                  ? 'NEW'
+                  : item?.mapping_status
+              }
+              entity="PRICE LIST"
+              subText={''} // getMappingBasedOnText(item?.mapping_criteria?.criteria)
+            />
           ) : (
             <></>
           ),

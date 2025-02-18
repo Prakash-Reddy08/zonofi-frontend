@@ -18,6 +18,7 @@ import {
   toggleCartModal,
   useUpdateOrderMutation,
   OrderStatusEnum,
+  useCancelOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -27,6 +28,7 @@ import {
   CheckoutScreenData,
   CurrentPage,
   FooterFocusedAction,
+  CheckoutScreenDataTypeEnum,
 } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
@@ -59,6 +61,7 @@ export const useChatActionCreateOrder = () => {
       orderId: '',
       channelName: '',
       productsQuantity: '',
+      type: undefined,
     });
 
   const [tab, setTab] = useState(0);
@@ -86,6 +89,7 @@ export const useChatActionCreateOrder = () => {
   const [parseFileAPI, parseFileAPIResponse] = useParseFileMutation();
   const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
+  const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
 
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
@@ -182,6 +186,10 @@ export const useChatActionCreateOrder = () => {
     );
   }, [getCartAPIResponse, checkoutOrderAPIResponse, submitResponse]);
 
+  const isCancellingOrder = useMemo(() => {
+    return cancelOrderResponse?.isLoading;
+  }, [cancelOrderResponse]);
+
   const isUploadingFile = useMemo(() => {
     return (
       parseFileAPIResponse?.isLoading || publishToBotAPIResponse?.isLoading
@@ -212,6 +220,7 @@ export const useChatActionCreateOrder = () => {
       orderId: '',
       channelName: '',
       productsQuantity: '',
+      type: undefined,
     });
   };
 
@@ -245,6 +254,7 @@ export const useChatActionCreateOrder = () => {
             channelName:
               currentChannel?.channelName || selectedCustomer?.name || '',
             productsQuantity: submittedOrderSummary.totalSKUCount.toString(),
+            type: CheckoutScreenDataTypeEnum.APPROVE,
           });
         }
       });
@@ -278,12 +288,22 @@ export const useChatActionCreateOrder = () => {
                     currentChannel?.channelName || selectedCustomer?.name || '',
                   productsQuantity:
                     cartSummaryAPIResponse.data?.totalSKUCount.toString() || '',
+                  type: CheckoutScreenDataTypeEnum.CHECKOUT,
                 });
               }
             });
           }
         });
     }
+  };
+
+  const onCancel = () => {
+    cancelOrder({
+      workspaceId: selectedPrincipal?.sellerId,
+      customerId: customerId || '',
+      orderId: productsInCart?.[0]?.orderId,
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+    });
   };
 
   const handleAddToCart = (selectedProduct: SelectedProduct) => {
@@ -579,10 +599,26 @@ export const useChatActionCreateOrder = () => {
         }[] = [];
         orderOrCartAPIResponse?.data?.files?.forEach((i) => {
           if (i.presignedUrls) {
-            imgs = [...imgs, ...([...i?.presignedUrls] || [])];
+            imgs = imgs.concat(i?.presignedUrls || []);
           }
         });
         console.log('imgs: ', imgs);
+        setReferenceFiles(imgs);
+      } else if (
+        orderOrCartAPIResponse?.data &&
+        'presignedUrls' in orderOrCartAPIResponse.data &&
+        orderOrCartAPIResponse?.data?.presignedUrls &&
+        orderOrCartAPIResponse?.data?.presignedUrls?.length > 0
+      ) {
+        const imgs: {
+          url: string;
+          filename: string;
+          uploadeddate: string;
+          uploadedby: string;
+        }[] = [];
+        orderOrCartAPIResponse?.data?.presignedUrls?.forEach((i) => {
+          imgs.push(i);
+        });
         setReferenceFiles(imgs);
       } else {
         setReferenceFiles([]);
@@ -644,5 +680,7 @@ export const useChatActionCreateOrder = () => {
     setTriggerFooterKeyboardEvents,
     setFooterFocusedAction,
     refOrderNumber,
+    onCancel,
+    isCancellingOrder,
   };
 };
