@@ -13,19 +13,21 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
   const { theme } = currentTheme;
 
   const getStatusTag = (isActive: boolean) => {
-    const color = isActive ? '#00C17F' : '#C93532';
+    const color = isActive ? '#000' : '#000';
     const iconName = isActive ? 'unlock' : 'lock';
     const text = isActive ? 'UNLOCKED' : 'LOCKED';
     return (
       <View
         style={{
-          width: 75,
-          height: 18,
-          backgroundColor: isActive ? '#64E6BA1A' : '#E85B491A',
-          borderRadius: 2,
+          width: 86,
+          height: 24,
+          backgroundColor: isActive ? '#EAF8F2' : '#E85B491A',
+          borderRadius: 4,
           flexDirection: 'row',
-          justifyContent: 'space-around',
+          justifyContent: 'space-between',
           alignItems: 'center',
+          paddingHorizontal:8,
+          paddingVertical:4,
         }}
       >
         <Icon type={'evilicon'} name={iconName} size={14} color={color} />

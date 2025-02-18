@@ -59,17 +59,18 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         <DrawerTab
           focused={focus}
           text="Details"
-          icon={
-            focus ? (
-              isPharmConnect ? (
-                <img src={SVGS.DetailsGreen} />
-              ) : (
-                <img src={SVGS.DetailsBlue} />
-              )
-            ) : (
-              <img src={SVGS.Details} />
-            )
-          }
+          icon={<></>}
+          // icon={
+          //   focus ? (
+          //     isPharmConnect ? (
+          //       <img src={SVGS.DetailsGreen} />
+          //     ) : (
+          //       <img src={SVGS.DetailsBlue} />
+          //     )
+          //   ) : (
+          //     <img src={SVGS.Details} />
+          //   )
+          // }
         />
       ),
       tabView: (
@@ -84,18 +85,19 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       tabOption: (focus: boolean) => (
         <DrawerTab
           focused={focus}
-          text="CFAs"
-          icon={
-            focus ? (
-              isPharmConnect ? (
-                <img src={SVGS.CFAGreen} />
-              ) : (
-                <img src={SVGS.CFAblue} />
-              )
-            ) : (
-              <img src={SVGS.CFA} />
-            )
-          }
+          text="CFA's/Divisions"
+          icon={<></>}
+          // icon={
+          //   focus ? (
+          //     isPharmConnect ? (
+          //       <img src={SVGS.CFAGreen} />
+          //     ) : (
+          //       <img src={SVGS.CFAblue} />
+          //     )
+          //   ) : (
+          //     <img src={SVGS.CFA} />
+          //   )
+          // }
         />
       ),
       tabView: (
@@ -237,7 +239,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 flexDirection: 'row',
                 justifyContent: 'space-between',
                 padding: 20,
-                backgroundColor: theme.drawer.header,
+                paddingBottom:0,
+                // backgroundColor: theme.drawer.header,
+                backgroundColor:'white',
                 alignItems: 'flex-start',
               }}
             >
@@ -252,8 +256,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   <Text
                     style={{
                       color: theme.text.primary,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                      fontSize: 22,
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      fontSize: 16,
                       marginRight: 8,
                     }}
                   >
@@ -261,7 +265,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   </Text>
                   <CustomerListStatusTag isActive={customerDetails.isActive} />
                 </View>
-                <Text>{renderStatus(customerDetails.status)}</Text>
+                {/* <Text>{renderStatus(customerDetails.status)}</Text> */}
               </View>
               {isHovered ? (
                 <img
@@ -286,6 +290,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
             <TabNavigator
               TabList={salesView ? tabs : tabs.slice(0, 2)}
               setSelectedTab={setSelectedTab}
+              backgroundColor='white'
             />
           </>
         )}

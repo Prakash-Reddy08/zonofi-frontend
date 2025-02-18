@@ -21,7 +21,7 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
   const [showDivisions, setShowDivisions] = useState(0);
 
   return (
-    <View style={{ maxHeight: '85%', padding: 20, paddingRight: 5 }}>
+    <View style={{ maxHeight: '85%', padding: 0, backgroundColor:'#ECF0F4'}}>
       {isLoading ? (
         <LoadingSpinner size={'large'} />
       ) : (
@@ -30,8 +30,7 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
           style={{
             overflow: 'scroll',
             maxHeight: '80vh',
-            paddingRight: 10,
-            paddingBottom: 50,
+            padding:16,
           }}
         >
           {data?.length > 0 ? (

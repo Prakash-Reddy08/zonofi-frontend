@@ -9,6 +9,7 @@ export interface TabNavigatorProps {
   separator?: JSX.Element;
   selectedTab?: number;
   hideTabHeader?: boolean;
+  backgroundColor?: string;
 }
 
 export interface TabBarItem {
@@ -22,6 +23,7 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({
   separator,
   selectedTab,
   hideTabHeader = false,
+  backgroundColor,
 }) => {
   const tabs = TabList.length === 0 ? 1 : TabList.length;
   const TAB_SIZE = 100 / tabs + 1;
@@ -36,7 +38,8 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({
             flexDirection: 'row',
             width: '100%',
             alignItems: 'center',
-            backgroundColor: theme.drawer.header,
+            // backgroundColor: theme.drawer.header,
+            backgroundColor: backgroundColor || 'white',
           }}
         >
           {TabList.map((item, index) => {
