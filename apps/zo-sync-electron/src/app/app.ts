@@ -973,15 +973,17 @@ export default class App {
       }
     
       try {
+        const salesOrderFolderPath = path.join(selectedFolderPath, 'Sales Order');
+    
+        if (!fs.existsSync(salesOrderFolderPath)) {
+          fs.mkdirSync(salesOrderFolderPath, { recursive: true });
+        }
+    
         const worksheet = XLSX.utils.json_to_sheet(data);
         const csvContent = XLSX.utils.sheet_to_csv(worksheet);
     
         const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
-        const filePath = path.join(selectedFolderPath, `SalesOrders_${timestamp}.csv`);
-    
-        if (!fs.existsSync(selectedFolderPath)) {
-          fs.mkdirSync(selectedFolderPath, { recursive: true });
-        }
+        const filePath = path.join(salesOrderFolderPath, `SalesOrders_${timestamp}.csv`);
     
         fs.writeFileSync(filePath, csvContent, 'utf8');
     
@@ -990,6 +992,6 @@ export default class App {
         console.error('Error saving CSV file:', error);
         return { success: false, error: error.message };
       }
-    });    
+    });   
   }
 }
