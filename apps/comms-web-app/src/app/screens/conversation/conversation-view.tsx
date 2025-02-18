@@ -428,6 +428,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
             entityId:
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
+            orderStatus: fetchPOFileAPIResponse?.data?.orderState,
           })
         );
       } else {
@@ -439,6 +440,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
             entityId:
               (envelope?.message?.data as OrderMessage)?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
+            orderStatus: fetchPOFileAPIResponse?.data?.orderState,
           })
         );
       }
@@ -447,36 +449,36 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   useEffect(() => {
     if (fetchOrderAPIResponse?.isSuccess) {
-      if (
-        [
-          OrderStatusEnum.ADDING_ITEMS,
-          OrderStatusEnum.SUBMITTED,
-          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-        ]?.includes(fetchOrderAPIResponse?.data?.status as OrderStatusEnum)
-      ) {
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.CREATE_ORDER,
-            customerId,
-            entityId: (
-              envelope?.message?.data as OrderMessage
-            )?.orderId?.toString(),
-          })
-        );
-      } else {
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.VIEW_ORDER,
-            customerId,
-            entityId: (
-              envelope?.message?.data as OrderMessage
-            )?.orderId?.toString(),
-          })
-        );
-      }
+      //   if (
+      //     [
+      //       OrderStatusEnum.ADDING_ITEMS,
+      //       OrderStatusEnum.SUBMITTED,
+      //       OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+      //     ]?.includes(fetchOrderAPIResponse?.data?.status as OrderStatusEnum)
+      //   ) {
+      //     dispatch(
+      //       updateChatActionDrawer({
+      //         open: true,
+      //         type: ChatActionType.CREATE_ORDER,
+      //         customerId,
+      //         entityId: (
+      //           envelope?.message?.data as OrderMessage
+      //         )?.orderId?.toString(),
+      //       })
+      //     );
+      //   } else {
+      dispatch(
+        updateChatActionDrawer({
+          open: true,
+          type: ChatActionType.VIEW_ORDER,
+          customerId,
+          entityId: (
+            envelope?.message?.data as OrderMessage
+          )?.orderId?.toString(),
+        })
+      );
     }
+    // }
   }, [fetchOrderAPIResponse]);
 
   return (
