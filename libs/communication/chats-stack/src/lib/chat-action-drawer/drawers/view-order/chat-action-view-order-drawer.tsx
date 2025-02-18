@@ -20,6 +20,7 @@ import {
   useUpdateQtyOrRemapOrderMutation,
   useUpdateDiscountAndPriceOrderMutation,
   UpdatedLine,
+  updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import { TableSkeleton, ThemeContext, WarningModal } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
@@ -252,6 +253,13 @@ export const ChatActionViewOrderDrawer: React.FC<{
 
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
+    dispatch(
+      updateSelectedMessage({
+        action: null,
+        isLoading: false,
+        envelope: undefined,
+      })
+    );
     setData(undefined);
     setEditLineId(-1);
     setSearchActive(false);

@@ -41,7 +41,7 @@ export interface MessageListProps {
   channelId?: string;
   footerRef?: React.RefObject<HTMLDivElement | null>;
   messages?: MessageEnvelope[];
-  dontShowGroupMessages?: boolean;
+  showGroupMessages?: boolean;
 }
 
 // MESSAGE ITEM
@@ -94,7 +94,7 @@ export type MessageActionKeys =
   | 'delete'
   | 'parse'
   | 'info'
-  // | 'updateTag';
+  | 'updateTag';
 //   | 'edit'
 //   | 'star'
 //   | 'pin'

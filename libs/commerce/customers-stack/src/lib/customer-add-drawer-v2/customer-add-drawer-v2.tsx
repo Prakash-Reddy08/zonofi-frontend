@@ -152,7 +152,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [isOpenDrawer]);
 
-  console.log(formData, 'return the formdata');
+ 
 
   const transformData = (cfaList) => {
     const hashCode = (str: string) => {
@@ -242,7 +242,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       }, {} as Record<string, any>);
     }
 
-    console.log(formData?.language, 'RETUREN');
+    const filterCFAData = formData?.allCfa?.filter(
+      (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
+    );
 
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
@@ -296,8 +298,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           ? Number(formData.creditLimitPeriod)
           : undefined,
       },
-      ...(formData?.allCfa &&
-        formData?.allCfa.length > 0 && { cfa: formData?.allCfa }),
+      ...(filterCFAData && filterCFAData.length > 0 && { cfa: filterCFAData }),
     };
 
     if (customerDetails?.id !== '') {
@@ -453,7 +454,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   };
   useEffect(() => {
     if (createCustomersAPIResponse?.isSuccess) {
-      console.log(createCustomersAPIResponse, 'return the customerApi');
+     
       if (
         createCustomersAPIResponse?.data?.message ===
         'All operations successful'
@@ -486,7 +487,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         });
       }
     } else if (createCustomersAPIResponse?.isError) {
-      console.log(createCustomersAPIResponse?.isError, 'return the error');
+  
       setErrorModal({
         show: true,
         message: createCustomersAPIResponse?.data?.message,
@@ -532,7 +533,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   // Add useEffect to set form data when customerDetails is available
   React.useEffect(() => {
-    console.log(customerDetails, 'return the customerDetailss');
+  
     if (customerDetails && isOpenDrawer?.type === 'edit') {
       setFormData({
         // Basic details

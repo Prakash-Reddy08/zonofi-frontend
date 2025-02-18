@@ -19,6 +19,9 @@ import {
   useUpdateOrderMutation,
   OrderStatusEnum,
   useCancelOrderMutation,
+  showToast,
+  ErrorVariants,
+  updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -90,7 +93,7 @@ export const useChatActionCreateOrder = () => {
   const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
-
+  const [showCancelPopup, setShowCancelPopup] = useState(false);
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -208,6 +211,13 @@ export const useChatActionCreateOrder = () => {
     setIsReferenceDrawerOpen(false);
     if (currentPage === CurrentPage.THREADS) {
       dispatch(closeChatActionDrawer());
+      dispatch(
+        updateSelectedMessage({
+          action: null,
+          isLoading: false,
+          envelope: undefined,
+        })
+      );
     } else if (
       [CurrentPage.SEARCH_AND_ADD_PRODUCT, CurrentPage.CUSTOMERS_PAGE].includes(
         currentPage
@@ -248,14 +258,17 @@ export const useChatActionCreateOrder = () => {
         ],
       }).then((res) => {
         if ('data' in res) {
-          setCheckoutScreenData({
-            showScreen: true,
-            orderId: res?.data?.refOrderNumber || '',
-            channelName:
-              currentChannel?.channelName || selectedCustomer?.name || '',
-            productsQuantity: submittedOrderSummary.totalSKUCount.toString(),
-            type: CheckoutScreenDataTypeEnum.APPROVE,
-          });
+          dispatch(
+            showToast({
+              message: `Order ${
+                res?.data?.refOrderNumber || ''
+              }Submitted successfully`,
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+          onCloseDrawer();
         }
       });
     } else {
@@ -278,25 +291,28 @@ export const useChatActionCreateOrder = () => {
               poFileIds: poFileIds,
             }).then((checkoutRes) => {
               if ('data' in checkoutRes) {
-                setCheckoutScreenData({
-                  showScreen: true,
-                  orderId:
-                    checkoutRes?.data?.orders
-                      ?.map((order) => order?.refOrderNumber || '')
-                      .join(', ') || '',
-                  channelName:
-                    currentChannel?.channelName || selectedCustomer?.name || '',
-                  productsQuantity:
-                    cartSummaryAPIResponse.data?.totalSKUCount.toString() || '',
-                  type: CheckoutScreenDataTypeEnum.CHECKOUT,
-                });
+                dispatch(
+                  showToast({
+                    message: `Order ${
+                      checkoutRes?.data?.orders
+                        ?.map((order) => order?.refOrderNumber || '')
+                        .join(', ') || ''
+                    }Submitted successfully`,
+                    type: ErrorVariants.SUCCESS,
+                    canDisplay: true,
+                    responseStatus: 'Success',
+                  })
+                );
+                onCloseDrawer();
               }
             });
           }
         });
     }
   };
-
+  const onCancelConfirmation = () => {
+    setShowCancelPopup(true);
+  };
   const onCancel = () => {
     cancelOrder({
       workspaceId: selectedPrincipal?.sellerId,
@@ -625,7 +641,20 @@ export const useChatActionCreateOrder = () => {
       }
     }
   }, [orderOrCartAPIResponse]);
-
+  useEffect(() => {
+    if (cancelOrderResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: `Order Cancelled successfully`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      setShowCancelPopup(false);
+      onCloseDrawer();
+    }
+  }, [cancelOrderResponse]);
   return {
     isOpen,
     tabs,
@@ -682,5 +711,8 @@ export const useChatActionCreateOrder = () => {
     refOrderNumber,
     onCancel,
     isCancellingOrder,
+    onCancelConfirmation,
+    showCancelPopup,
+    setShowCancelPopup,
   };
 };

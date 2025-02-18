@@ -255,6 +255,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
                 ? [
                     OrderStatusEnum.DRAFT,
                     OrderStatusEnum.ADDING_ITEMS,
+                    OrderStatusEnum.SUBMITTED,
                   ].includes(getStatus(summary?.status) as any)
                 : false
             }

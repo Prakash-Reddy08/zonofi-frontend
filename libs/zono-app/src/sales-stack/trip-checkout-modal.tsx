@@ -95,8 +95,8 @@ export const TripCheckoutModal = React.forwardRef<BottomSheetModal, Props>(
             type: ErrorVariants.DANGER,
           })
         );
-        onClose();
       }
+      onClose();
     }, [checkoutResponse]);
 
     return (
