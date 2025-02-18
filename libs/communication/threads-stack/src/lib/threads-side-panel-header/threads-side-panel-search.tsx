@@ -43,7 +43,6 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   const [searchData, setSearchData] = React.useState<RecentThreadSearcList[]>(
     []
   );
-
   const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
     ChannelCustomType.CustomerThread
   );
@@ -129,6 +128,8 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
     }
   };
 
+  const customerThreads = useAppSelector(getCustomerThreads);
+
   // getting the API response for CUSTOMER THREAD and converting the as per the UI props
   const customerThread: ThreadSearchItemProps[] =
     response?.data?.customerThreads?.map((thread) => ({
@@ -148,6 +149,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
         thread?.channelId && dispatch(updateCurrentChannel(thread.channelId));
         
         if (thread.channelId) {
+          
           getSearchList(
             thread.channelId,
             thread.channelName || thread.companyName || '-',
