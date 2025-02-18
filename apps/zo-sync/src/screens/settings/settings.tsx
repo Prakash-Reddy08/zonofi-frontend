@@ -574,24 +574,22 @@ export const Settings: React.FC = () => {
                         </label>
                       </div>
                     </div>
-
-                    {!config?.latestAuditLogDate && (
-                      <div className="form-group">
-                        <label htmlFor="salesOrderDate">
-                          Sales Order Date:
-                        </label>
-                        <input
-                          type="text"
-                          id="salesOrderDate"
-                          placeholder="YYYY-MM-DD"
-                          value={config.salesOrderDate}
-                          onChange={(e) =>
-                            onChangeVal('salesOrderDate', e.target.value)
-                          }
-                        />
-                      </div>
-                    )}
                   </>
+                )}
+
+                {!config?.latestAuditLogDate && (
+                  <div className="form-group">
+                    <label htmlFor="salesOrderDate">Sales Order Date:</label>
+                    <input
+                      type="text"
+                      id="salesOrderDate"
+                      placeholder="YYYY-MM-DD"
+                      value={config.salesOrderDate}
+                      onChange={(e) =>
+                        onChangeVal('salesOrderDate', e.target.value)
+                      }
+                    />
+                  </div>
                 )}
 
                 <div className="syncOrder">
