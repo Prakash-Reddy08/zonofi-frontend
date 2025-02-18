@@ -254,7 +254,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
                 ? [
                     OrderStatusEnum.DRAFT,
                     OrderStatusEnum.ADDING_ITEMS,
-                    'Submitted',
+                    OrderStatusEnum.SUBMITTED,
                     OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
                     OrderStatusEnum.ORDER_SUBMITTED,
                   ].includes(getStatus(summary?.orderStatus) as any)

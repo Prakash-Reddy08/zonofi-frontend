@@ -31,10 +31,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
     const remaining = replyName.slice(2);
     replyName = `+${firstTwo} ${remaining}`;
   }
-  let replyNumber = replyData?.participant;
-  replyNumber = replyNumber?.slice(0, 12);
 
-  replyNumber = `+${replyNumber.slice(0, 2)} ${replyNumber.slice(2)}`;
 
   return (
     <div

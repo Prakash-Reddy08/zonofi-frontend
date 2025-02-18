@@ -379,6 +379,18 @@ export const ChatActionCreateOrderFooter: React.FC<
             disabled={orderSummary?.totalSKUCount === 0}
             isLoading={isCancellingOrder}
             size={'small'}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === 'Enter') {
+                onCancel();
+                setFooterFocusedAction(null);
+                setTriggerFooterKeyboardEvents(false);
+              }
+              if (e.shiftKey && e.key === 'Tab') {
+                e.preventDefault();
+                setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+              }
+            }}
           />
         )}
         <ZoButton
@@ -397,7 +409,11 @@ export const ChatActionCreateOrderFooter: React.FC<
               setFooterFocusedAction(null);
               setTriggerFooterKeyboardEvents(false);
             }
-            if (e.shiftKey && e.key === 'Tab') {
+            if (
+              e.shiftKey &&
+              e.key === 'Tab' &&
+              orderStatus !== 'SubmittedByCustomer'
+            ) {
               e.preventDefault();
               setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
             }
@@ -415,15 +431,15 @@ export const ChatActionCreateOrderFooter: React.FC<
       </div>
       {addPoNumber && (
         <div className="add-po-number-wrapper">
-          <div className="add-po-number-wrapper-left">PO Number</div>
-          <div className="add-po-number-wrapper-right">
+          <div className="add-po-number-wrapper-left">
+            PO Number
             <input
               onBlur={() => {}}
               name="poNumber"
               onChange={(e) => setNewPoNumber(e.target.value)}
               value={newPoNumber}
               placeholder={'Enter PO Number'}
-              className={'add-po-number-wrapper-right-input'}
+              className={'add-po-number-wrapper-left-input'}
               autoFocus={true}
               onKeyDown={(e) => {
                 e.stopPropagation();
@@ -442,6 +458,8 @@ export const ChatActionCreateOrderFooter: React.FC<
                 }
               }}
             />
+          </div>
+          <div className="add-po-number-wrapper-right">
             <button
               className="add-po-number-wrapper-right-save"
               onClick={() => {
@@ -484,9 +502,6 @@ export const ChatActionCreateOrderFooter: React.FC<
               }}
               onKeyDown={(e) => {
                 e.stopPropagation();
-                if (!e.shiftKey && e.key === 'Tab') {
-                  e.preventDefault();
-                }
                 if (e.key === 'Escape' || e.key === 'Enter') {
                   e.preventDefault();
                   setAddPoNumber(false);
@@ -502,6 +517,28 @@ export const ChatActionCreateOrderFooter: React.FC<
             >
               Cancel
             </button>
+            {currentPoNumber !== undefined &&
+              currentPoNumber?.toString().length > 0 && (
+                <button
+                  className="add-po-number-wrapper-right-remove"
+                  onClick={() => {
+                    handleUpdatePONumber('');
+                  }}
+                  onKeyDown={(e) => {
+                    e.stopPropagation();
+                    if (!e.shiftKey && e.key === 'Tab') {
+                      e.preventDefault();
+                    }
+                    if (e.key === 'Escape' || e.key === 'Enter') {
+                      e.preventDefault();
+                      handleUpdatePONumber('');
+                      setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
+                    }
+                  }}
+                >
+                  Remove
+                </button>
+              )}
           </div>
         </div>
       )}

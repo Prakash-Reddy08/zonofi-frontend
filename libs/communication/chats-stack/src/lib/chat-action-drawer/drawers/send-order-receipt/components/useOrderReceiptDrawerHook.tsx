@@ -89,6 +89,7 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
           total: eachOrder?.total,
           discount: eachOrder?.discount,
           orderNumber: eachOrder?.orderMetaData?.refOrderNumber,
+          poFileId: eachOrder?.poFile?.id,
         }));
     }
     publishMessage(MessageType.ORDER_RECEIPT, filteredSelectedData);

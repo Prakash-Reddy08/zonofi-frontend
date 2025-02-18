@@ -1,4 +1,4 @@
-.chat-action-view-issue-container {
+.chat-action-view-group-messages-container {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -6,7 +6,7 @@
   max-width: 26vw;
 }
 
-.chat-action-view-issue {
+.chat-action-view-group-messages {
   &-header {
     display: flex;
     align-items: center;

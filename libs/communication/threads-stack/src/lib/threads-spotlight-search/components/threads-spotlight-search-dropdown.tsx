@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect } from 'react';
 import '../threads-spotlight-search-style.scss';
 import { ThreadsSpotlightSearchDropdownItem } from './threads-spotlight-search-dropdown-item';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
@@ -16,16 +16,13 @@ interface SpotlightSearchDropdownProps {
     pincode: string;
   }[];
   focusedIndex: number;
-  handleKeyDown: (event: React.KeyboardEvent) => void;
-  setFocusedIndex: (value: React.SetStateAction<number>) => void;
   handleMouseEnter: (index: number) => void;
-  handleMouseLeave: () => void;
   handleMouseHoverBtn: (index: number) => void;
-  handleItemKeyDown: (event: React.KeyboardEvent) => void;
   focusedBtnIndex: number;
-  setFocusedBtnIndex: (value: React.SetStateAction<number>) => void;
   searchText: string;
   isSearching: boolean;
+  isKeyboardFocus: boolean;
+  handleCustomerClick: (channelId: string) => void;
   handleCreateOrderClick: (customerId: string, channelId: string) => void;
   handleSendPaymentRequest: (customerId: string, channelId: string) => void;
   handleSendInvoice: (customerId: string, channelId: string) => void;
@@ -36,20 +33,29 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
 > = ({
   customerData = [],
   activeData,
-  handleKeyDown,
   focusedIndex,
   handleMouseEnter,
-  handleMouseLeave,
   handleMouseHoverBtn,
-  handleItemKeyDown,
   focusedBtnIndex,
-  setFocusedBtnIndex,
   searchText,
   isSearching,
+  isKeyboardFocus,
+  handleCustomerClick,
   handleCreateOrderClick,
   handleSendInvoice,
   handleSendPaymentRequest,
 }) => {
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    if (focusedIndex >= 0 && itemRefs.current[focusedIndex]) {
+      itemRefs.current[focusedIndex]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest', // Align the focused item in the center of the dropdown
+      });
+    }
+  }, [focusedIndex]);
+
   return (
     <div
       className="threads-spotlight-search-dropdown"
@@ -94,18 +100,17 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
             <ThreadsSpotlightSearchDropdownItem
               key={index}
               index={index}
+              ref={(el) => (itemRefs.current[index] = el)}
               isFocusedItem={focusedIndex === index}
               item={item}
               handleMouseEnter={() => handleMouseEnter(index)}
-              handleMouseLeave={handleMouseLeave}
               handleMouseHoverBtn={handleMouseHoverBtn}
-              handleItemKeyDown={handleItemKeyDown}
               focusedBtnIndex={focusedBtnIndex}
-              setFocusedBtnIndex={setFocusedBtnIndex}
+              isKeyboardFocus={isKeyboardFocus}
+              handleCustomerClick={handleCustomerClick}
               handleCreateOrderClick={handleCreateOrderClick}
               handleSendPaymentRequest={handleSendPaymentRequest}
               handleSendInvoice={handleSendInvoice}
-              handleKeyDown={handleKeyDown}
             />
           ))
         ) : (
