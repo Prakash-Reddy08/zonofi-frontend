@@ -75,6 +75,10 @@ export const ChatActionCreateOrder: React.FC = () => {
     footerFocusedAction,
     setTriggerFooterKeyboardEvents,
     setFooterFocusedAction,
+    refOrderNumber,
+    onCancelUpload,
+    onCancel,
+    isCancellingOrder,
   } = useChatActionCreateOrder();
 
   return (
@@ -89,6 +93,7 @@ export const ChatActionCreateOrder: React.FC = () => {
             primaryBtnClick={onCloseDrawer}
             productQuantity={checkoutScreenData.productsQuantity}
             onClose={onCloseDrawer}
+            type={checkoutScreenData.type}
           />
         ) : (
           <div className="chat-action-create-order-drawer">
@@ -105,10 +110,12 @@ export const ChatActionCreateOrder: React.FC = () => {
                 onImageUploadClick={onImageUploadClick}
                 onCloseImageUpload={onCloseImageUpload}
                 onUploadSelectedFile={onUploadSelectedFile}
+                onCancelUpload={onCancelUpload}
                 fileDetails={fileDetails}
                 isFileError={isFileError}
                 imageUploadOpen={imageUploadOpen}
                 isUploadingFile={isUploadingFile}
+                refOrderNumber={refOrderNumber}
               />
               <div className="divider" />
               {tab === 0 ? (
@@ -167,6 +174,8 @@ export const ChatActionCreateOrder: React.FC = () => {
                 setFooterFocusedAction={setFooterFocusedAction}
                 triggerFooterKeyboardEvent={triggerFooterKeyboardEvent}
                 setTriggerFooterKeyboardEvents={setTriggerFooterKeyboardEvents}
+                onCancel={onCancel}
+                isCancellingOrder={isCancellingOrder}
               />
             </div>
           </div>
@@ -188,9 +197,8 @@ export const ChatActionCreateOrder: React.FC = () => {
       }
       haveSecondaryDrawer={true}
       isSecondaryDrawerOpen={isReferenceDrawerOpen}
-      width="80%"
-      primaryDrawerWidth="70%"
-      secondaryDrawerWidth="30%"
+      width="90%"
+      primaryDrawerWidth="65%"
     />
   );
 };

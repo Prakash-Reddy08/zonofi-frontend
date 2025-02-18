@@ -23,11 +23,17 @@ export interface FormattedProduct {
   discount: null;
 }
 
+export enum CheckoutScreenDataTypeEnum {
+  CHECKOUT = 'CHECKOUT',
+  APPROVE = 'APPROVE',
+}
+
 export interface CheckoutScreenData {
   showScreen: boolean;
   orderId: string;
   channelName: string;
   productsQuantity: string;
+  type?: CheckoutScreenDataTypeEnum;
 }
 
 export enum CurrentPage {

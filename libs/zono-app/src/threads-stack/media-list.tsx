@@ -1,20 +1,14 @@
 import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
 import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  EmptyStateView,
-  SVGS,
-  Strings,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
-import {
   ActivityIndicator,
   FlatList,
   Image,
   TouchableOpacity,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { colors, globalStyles } from '../styles';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { EmptyStateView } from '../common';
 
 interface MediaListProps {
   media: SignedUrlResponse[];

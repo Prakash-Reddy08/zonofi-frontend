@@ -92,6 +92,7 @@ export const MyAccount: React.FC = () => {
       formatted: '',
       suburb: '',
     },
+    language: '',
   });
   const [userDetails, setUserDetails] = useState({
     username: userData?.firstName,
@@ -144,6 +145,7 @@ export const MyAccount: React.FC = () => {
         formatted: physicalAddress?.formatted ?? '',
         suburb: physicalAddress?.suburb ?? initialAddress?.suburb ?? '',
       },
+      language: workspaceData?.isoLanguageCode === 'en' ? 'English' : 'Hindi',
     });
     setDetails({
       timeZone: workspaceData?.timeZone ?? '',
@@ -152,6 +154,8 @@ export const MyAccount: React.FC = () => {
   };
 
   useEffect(() => {
+    const firmDetaisLanguageConfig =
+      firmDetails.language === 'English' ? 'en' : 'hi';
     if (
       firmDetails.gstin !== workspaceData?.businessDetails?.gstin ||
       firmDetails.firmEmail !== workspaceData?.businessDetails?.companyEmail ||
@@ -165,6 +169,7 @@ export const MyAccount: React.FC = () => {
       firmDetails.physicalAddress.state !== physicalAddress?.state ||
       details.timeZone !== workspaceData?.timeZone ||
       details.currency !== workspaceData?.defaultCurrencyCode ||
+      firmDetaisLanguageConfig !== workspaceData?.isoLanguageCode ||
       _.isNull(physicalAddress)
     ) {
       setIsworkspaceUpdated(true);
@@ -249,6 +254,9 @@ export const MyAccount: React.FC = () => {
         companyEmail: firmDetails.firmEmail,
         routeHierarchy: hierarchy.routeHierarchy,
         gstin: firmDetails.gstin,
+        ...(firmDetails?.language
+          ? { isoLanguageCode: firmDetails.language === "Hindi" ? "hi" : "en" }
+          : {}),
       });
     }
   };

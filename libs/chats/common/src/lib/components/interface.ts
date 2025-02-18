@@ -94,7 +94,7 @@ export type MessageActionKeys =
   | 'delete'
   | 'parse'
   | 'info'
-  // | 'updateTag';
+  | 'updateTag';
 //   | 'edit'
 //   | 'star'
 //   | 'pin'

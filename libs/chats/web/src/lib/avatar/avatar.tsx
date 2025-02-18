@@ -20,7 +20,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   const display = getEmojiFromId(emojiId) || getNameInitials(title || id);
   return (
     <div
-      className={`pn-avatar pn-avatar__${size} ${variant}-avatar`}
+      className={`pn-avatar pn-avatar__${size} ${variant}-avatar primary-font-regular`}
       style={
         ['user', 'locked'].includes(variant) ? { backgroundColor: bgColor } : {}
       }
@@ -52,7 +52,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       ) : (
         <span
           className={`avatar-text comms-avatar-font-size-${size}`}
-          style={theme.fontConfig.regular}
+          // style={theme.fontConfig.regular}
         >
           {display}
         </span>

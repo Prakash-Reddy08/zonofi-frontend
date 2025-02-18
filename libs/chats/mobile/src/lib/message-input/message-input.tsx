@@ -1,31 +1,47 @@
 import {
-  ChatSVGS,
   MessageInputProps,
   chatStyles,
   useMessageInputCore,
 } from '@zonofi/chats-common';
-import { theme } from '@zonofi/common';
-import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
-import React, { useState } from 'react';
+import { ChatActionType, theme } from '@zonofi/common';
 import {
-  ActivityIndicator,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+  dispatch,
+  getCurrentChannel,
+  getFieldAutomationConfig,
+  updateChatActionDrawer,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import React, { useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import Animated, { Layout } from 'react-native-reanimated';
 import { ChatActionsButton, ChatActionsMenu } from '../chat-actions-menu';
 import { conversationStyles } from '../styles';
 import { FilePreview } from './file-preview';
 import { ReplyTo } from './reply-to';
 import { messageInputStyles } from './styles';
+import { InputBox } from './input-box';
+import { Text } from '../text';
+
+type InputVariant = 'default' | 'quick-action';
 
 export const MessageInput: React.FC<MessageInputProps> = ({
   hidden,
   channelId: subChannelId,
 }) => {
-  const channel = useAppSelector(getCurrentChannelId);
-  const channelId = subChannelId || channel;
+  const channel = useAppSelector(getCurrentChannel);
+  const channelId = subChannelId || channel?.id || '';
+  const loggedInUser = useGetLoggedInUserType();
+  const { disableRetailingWithoutCheckIn } =
+    useAppSelector(getFieldAutomationConfig) || {};
+
+  const variant: InputVariant = React.useMemo(
+    () =>
+      loggedInUser === 'sales' && disableRetailingWithoutCheckIn
+        ? 'quick-action'
+        : 'default',
+    [loggedInUser, disableRetailingWithoutCheckIn]
+  );
 
   const {
     disabled,
@@ -54,55 +70,19 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           onCrossPress={() => handleFileChange([])}
         />
       )}
-
       <ReplyTo />
-      <View style={[conversationStyles.flexRowAlCenter]}>
-        <ChatActionsButton
-          isRotated={showActionsMenu}
-          setIsRotated={setShowActionsMenu}
-        />
-        <View
-          style={[
-            conversationStyles.flexRowAlCenterJcFlexStart,
-            conversationStyles.flex1,
-            messageInputStyles.inputBox,
-          ]}
-        >
-          <TextInput
-            placeholder={
-              disabled
-                ? 'You can send only template messages'
-                : 'Type message...'
-            }
-            placeholderTextColor={theme.text.secondary}
-            style={[
-              conversationStyles.flex1,
-              chatStyles.fontRegular16Primary,
-              messageInputStyles.input,
-            ]}
-            onChangeText={handleInputChange}
-            value={text}
-            keyboardType="default"
-            returnKeyType="done"
-            multiline={true}
-            scrollEnabled={true}
-            editable={!disabled}
-          />
-          <TouchableOpacity disabled={inputDisabled} onPress={sendMessage}>
-            {loader ? (
-              <ActivityIndicator color={theme.text.highlight} size={'small'} />
-            ) : (
-              <ChatSVGS.Airplane
-                style={{
-                  color: inputDisabled
-                    ? theme.text.secondary
-                    : theme.text.highlight,
-                }}
-              />
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
+      <InputContent
+        variant={variant}
+        disabled={disabled}
+        inputDisabled={inputDisabled}
+        sendMessage={sendMessage}
+        handleInputChange={handleInputChange}
+        text={text}
+        loader={loader}
+        showActionsMenu={showActionsMenu}
+        setShowActionsMenu={setShowActionsMenu}
+        customerId={channel?.customerId}
+      />
       {showActionsMenu && (
         <ChatActionsMenu
           onClose={() => setShowActionsMenu(false)}
@@ -110,5 +90,105 @@ export const MessageInput: React.FC<MessageInputProps> = ({
         />
       )}
     </Animated.View>
+  );
+};
+
+interface InputContentProps {
+  variant: InputVariant;
+  disabled: boolean;
+  inputDisabled: boolean;
+  sendMessage: () => void;
+  handleInputChange: (text: string) => void;
+  text: string;
+  loader: boolean;
+  showActionsMenu: boolean;
+  setShowActionsMenu: (show: boolean) => void;
+  customerId?: string;
+}
+
+const InputContent: React.FC<InputContentProps> = ({
+  variant,
+  disabled,
+  inputDisabled,
+  sendMessage,
+  handleInputChange,
+  text,
+  loader,
+  showActionsMenu,
+  setShowActionsMenu,
+  customerId = '',
+}) => {
+  const onActionPress = (type: ChatActionType) => {
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type,
+        customerId,
+      })
+    );
+  };
+
+  if (variant === 'quick-action') {
+    return (
+      <View style={[conversationStyles.gap8]}>
+        <InputBox
+          disabled={disabled}
+          inputDisabled={inputDisabled}
+          sendMessage={sendMessage}
+          handleInputChange={handleInputChange}
+          text={text}
+          loader={loader}
+        />
+        <View
+          style={[
+            conversationStyles.flexRowAlCenterJcSpaceBetn,
+            messageInputStyles.optionsContainer,
+          ]}
+        >
+          <ChatActionsButton
+            isRotated={showActionsMenu}
+            setIsRotated={setShowActionsMenu}
+          />
+          <QuickActionButton
+            text="Create Order"
+            onPress={() => onActionPress(ChatActionType.SEND_ORDERS)}
+          />
+          <QuickActionButton
+            text="Collect Payment"
+            onPress={() => onActionPress(ChatActionType.COLLECT_PAYMENT)}
+          />
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View style={[conversationStyles.flexRowAlCenter]}>
+      <ChatActionsButton
+        isRotated={showActionsMenu}
+        setIsRotated={setShowActionsMenu}
+      />
+      <InputBox
+        disabled={disabled}
+        inputDisabled={inputDisabled}
+        sendMessage={sendMessage}
+        handleInputChange={handleInputChange}
+        text={text}
+        loader={loader}
+      />
+    </View>
+  );
+};
+
+const QuickActionButton: React.FC<{ text: string; onPress: () => void }> = ({
+  text,
+  onPress,
+}) => {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={[messageInputStyles.quickActionButton]}
+    >
+      <Text style={[chatStyles.fontSemiBold16White]}>{text}</Text>
+    </TouchableOpacity>
   );
 };

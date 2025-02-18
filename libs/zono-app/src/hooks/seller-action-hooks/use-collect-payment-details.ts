@@ -30,8 +30,8 @@ import { useNavigation } from '@react-navigation/native';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Media, MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
-import { InputKeyboardType } from '../../types';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { Encoding, InputKeyboardType } from '../../types';
 
 const paymentModeList = [
   { id: 1, name: Strings.CASH, type: 'CASH' },
