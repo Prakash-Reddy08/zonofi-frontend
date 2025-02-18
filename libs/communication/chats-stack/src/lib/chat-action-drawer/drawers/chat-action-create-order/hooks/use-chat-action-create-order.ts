@@ -21,6 +21,7 @@ import {
   useCancelOrderMutation,
   showToast,
   ErrorVariants,
+  updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -92,7 +93,7 @@ export const useChatActionCreateOrder = () => {
   const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
-
+  const [showCancelPopup, setShowCancelPopup] = useState(false);
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -210,6 +211,13 @@ export const useChatActionCreateOrder = () => {
     setIsReferenceDrawerOpen(false);
     if (currentPage === CurrentPage.THREADS) {
       dispatch(closeChatActionDrawer());
+      dispatch(
+        updateSelectedMessage({
+          action: null,
+          isLoading: false,
+          envelope: undefined,
+        })
+      );
     } else if (
       [CurrentPage.SEARCH_AND_ADD_PRODUCT, CurrentPage.CUSTOMERS_PAGE].includes(
         currentPage
@@ -302,7 +310,9 @@ export const useChatActionCreateOrder = () => {
         });
     }
   };
-
+  const onCancelConfirmation = () => {
+    setShowCancelPopup(true);
+  };
   const onCancel = () => {
     cancelOrder({
       workspaceId: selectedPrincipal?.sellerId,
@@ -641,6 +651,7 @@ export const useChatActionCreateOrder = () => {
           responseStatus: 'Success',
         })
       );
+      setShowCancelPopup(false);
       onCloseDrawer();
     }
   }, [cancelOrderResponse]);
@@ -700,5 +711,8 @@ export const useChatActionCreateOrder = () => {
     refOrderNumber,
     onCancel,
     isCancellingOrder,
+    onCancelConfirmation,
+    showCancelPopup,
+    setShowCancelPopup,
   };
 };
