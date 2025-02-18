@@ -26,8 +26,7 @@ import {
   ThreadSearchView,
 } from '../thread-search-view';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { useGetPaginatedThreadsList } from '@zonofi/chats-common';
-import { ChannelCustomType } from '@zonofi/chats-common';
+import { useGetPaginatedThreadsList, ChannelCustomType } from '@zonofi/chats-common';
 
 export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -35,6 +34,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
   const workSpaceId = useAppSelector(getWorkspaceId);
+  const customerThreads = useAppSelector(getCustomerThreads);
   const [searchThreads, response] = useLazySearchThreadsQuery();
   const [createThread, threadResponse] = useCreateThreadMutation();
   const [openDrawer, setOpenDrawer] = React.useState(false);
@@ -147,6 +147,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
            fetchChannelMetadataByIds([thread.channelId]);
         }
         thread?.channelId && dispatch(updateCurrentChannel(thread.channelId));
+        
         if (thread.channelId) {
           
           getSearchList(

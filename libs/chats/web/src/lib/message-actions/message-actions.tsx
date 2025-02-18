@@ -243,7 +243,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
                     right: 0,
                   }
               : {
-                  top: '5px',
+                  top: 0,
                   ...(variant === 'receiver' ? { left: '33px' } : { right: 0 }),
                 }
           }
@@ -271,7 +271,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
                 : {}),
               background: colors.white,
               zIndex: 100,
-              top: '4px',
+              top: 0,
               ...(variant === 'receiver'
                 ? {
                     display: 'flex',

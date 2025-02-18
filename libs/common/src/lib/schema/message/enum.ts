@@ -98,6 +98,7 @@ export type MessageActionType =
   | 'delete'
   | 'forward'
   | 'issue'
+  | 'view_order'
   | 'download_invoice'
   | 'accept_payment'
   | 'reject_payment'

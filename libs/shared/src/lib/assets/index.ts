@@ -330,6 +330,7 @@ import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
+import FileUploadBlue from './svgs/file-upload-blue.svg';
 import ToggleOpen from './svgs/toggle_open.svg';
 import ToggleClose from './svgs/toggle_close.svg';
 import InvalidFile from './pngs/invalid-file.png';
@@ -341,9 +342,11 @@ import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
-import Delete from './pngs/delete.png'
-import Disconnect from './pngs/disconnect.png'
+import Delete from './pngs/delete.png';
+import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
+import ErrorIconRed from './svgs/error-icon-red.svg';
+import zoeyIcon from './svgs/zoey-icon.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 
 export const SHARED_PNGS = {
@@ -369,6 +372,7 @@ export const SHARED_SVGS = {
   SampleProductIcon: SampleProductIcon,
   ShareIcon: ShareIcon,
   CloneIcon: CloneIcon,
+  ErrorIconRed: ErrorIconRed,
   Copy: Copy,
   CheckIcon: CheckIcon,
   EditPencilIcon: EditPencilIcon,
@@ -680,6 +684,7 @@ export const SHARED_SVGS = {
   Rupee,
   FileNew,
   FileUpload,
+  FileUploadBlue,
   Right,
   VectorIcon,
   ToggleOpen,
@@ -689,4 +694,5 @@ export const SHARED_SVGS = {
   LeftDown: leftDown,
   TagWhiteIcon: tagWhiteIcon,
   SendArrowBlack: SendArrowBlack,
+  zoeyIcon,
 };

@@ -798,10 +798,10 @@ export const useUploadedBulkFileView = () => {
         rowType: 'parent',
         code: item?.code,
         name: item?.name,
-        productSku: '',
-        productPts: '',
-        productPtr: '',
-        productName: '',
+        productSku: '-',
+        productName: '-',
+        productPts: '-',
+        productPtr: '-',
         priceListItems: item?.priceListItems,
         customers: item?.customers,
       });
@@ -812,10 +812,10 @@ export const useUploadedBulkFileView = () => {
             code: '',
             name: '',
             productSku: product?.skuCode || '-',
-            productPts: product?.pts || '-',
+            productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
             priceListItems: '',
-            productPtr: product?.ptr || '-',
-            productName: product?.name || '-',
+            productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
+            productName: product?.productName || '-',
             customers: item?.customers,
           });
         });

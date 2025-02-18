@@ -28,9 +28,14 @@
       padding-top: 16px;
       .switch-tab-button-container {
         padding: 0px !important;
+        gap: 20px;
       }
     }
     .title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
       .head {
         font-size: 16px;
         line-height: 22px;
@@ -286,6 +291,65 @@
         justify-content: center;
         display: flex;
       }
+
+      .image-upload {
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        display: flex;
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+      }
+      .image-upload:hover {
+        background: #ebf6fd;
+        color: #32a7e8;
+      }
+      .image-upload:focus {
+        background: #ebf6fd;
+        color: #32a7e8;
+      }
+
+      .separator {
+        border: 1px solid #bfbfbf;
+        height: 25px;
+      }
+
+      .download {
+        cursor: pointer;
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+        align-items: center;
+        justify-content: center;
+        display: flex;
+      }
+      .download:hover {
+        background: #ebf6fd;
+        color: #32a7e8;
+      }
+      .download:focus {
+        background: #ebf6fd;
+        color: #32a7e8;
+      }
+
+      .close {
+        cursor: pointer;
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+        align-items: center;
+        justify-content: center;
+        display: flex;
+      }
+      .close:hover {
+        background: #ebf6fd;
+        color: #32a7e8;
+      }
+      .close:focus {
+        background: #ebf6fd;
+        color: #32a7e8;
+      }
     }
   }
   .dhamakaSale {
@@ -484,7 +548,7 @@
       position: fixed;
       bottom: 0;
       width: -webkit-fill-available;
-      &-right {
+      &-left {
         display: flex;
         align-items: center;
         gap: 12px;
@@ -498,6 +562,11 @@
             border: 1px solid rgba(50, 167, 232, 1);
           }
         }
+      }
+      &-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
         &-save {
           width: max-content;
           min-width: 60px;
@@ -523,6 +592,20 @@
           background-color: transparent;
           &:focus {
             background-color: rgb(161, 210, 237);
+          }
+        }
+        &-remove {
+          width: max-content;
+          min-width: 60px;
+          border: 1px solid transparent;
+          border-radius: 4px;
+          height: 36px;
+          padding: 8px;
+          border: 1px solid rgb(222, 60, 18);
+          background-color: rgb(222, 60, 18);
+          color: #ffffff;
+          &:focus {
+            box-shadow: 0px 0px 0px 4px rgb(245, 167, 167);
           }
         }
       }

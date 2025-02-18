@@ -5,10 +5,10 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { BottomSheetModalWrapper, TouchableEvent } from '../../common';
-import { colors, globalStyles } from '../../styles';
-import { Divider, Text } from '../../common';
-import { Strings } from '../../constants';
+import { BottomSheetModalWrapper, TouchableEvent } from '../common';
+import { colors, globalStyles } from '../styles';
+import { Divider, Text } from '../common';
+import { Strings } from '../constants';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 
 interface ThreadActionModalProps {
