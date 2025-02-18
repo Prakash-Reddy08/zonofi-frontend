@@ -7,7 +7,6 @@ import {
   AnimatedTextInputRef,
   DocumentView,
   Encoding,
-  ErrorVariants,
   GradientButton,
   PaymentDetailSection,
   Strings,
@@ -30,6 +29,7 @@ import ImagePicker, {
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   DocumentMimeTypes,
+  ErrorVariants,
   dispatch,
   getCurrentChannel,
   getUserData,

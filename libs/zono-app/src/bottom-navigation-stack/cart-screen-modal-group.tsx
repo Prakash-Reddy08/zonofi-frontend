@@ -2,6 +2,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   CheckoutOrder,
   ComOrderDataLine,
+  ErrorVariants,
   POLineData,
   POLines,
   dispatch,
@@ -30,7 +31,6 @@ import { AddOrderDiscountModal, OrderLineDetailModal } from '../order-stack';
 import {
   CartScreenModalGroupRefObject,
   DiscountType,
-  ErrorVariants,
   OrderDiscountLevel,
 } from '../types';
 import { SearchBottomSheetModal } from './search-modal';

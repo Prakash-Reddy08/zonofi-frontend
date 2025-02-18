@@ -16,7 +16,6 @@ import { getFormattedName } from '../../helpers';
 import { DatePickerModal } from '../../common';
 import { useCheckLocation } from '../../hooks';
 import { useNavigation } from '@react-navigation/native';
-import { ZONOAPPROUTES } from '../../constants';
 
 interface HomeModalGroupProps {
   dateRange: DateRangeInDate;
@@ -76,12 +75,6 @@ export const HomeModalGroup = forwardRef(
       [setOpenDateRange, setDateRange]
     );
 
-    const onClockInNOutSuccess = React.useCallback(() => {
-      isClockout && // @ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
-          screen: ZONOAPPROUTES.PRODUCT_STOCK_SCREEN,
-        });
-    }, [isClockout]);
 
     return (
       <React.Fragment>
@@ -94,7 +87,6 @@ export const HomeModalGroup = forwardRef(
         <SalesClockInNOutModal
           ref={salesClockinRef}
           isClockOutType={!isClockout}
-          onSuccess={onClockInNOutSuccess}
         />
         <DatePickerModal
           locale="en"

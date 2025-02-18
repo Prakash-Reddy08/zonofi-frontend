@@ -132,6 +132,11 @@ $font-size-ratios-1441: (
 
   .avatar-text {
     color: var(--avatar__text__color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 500;
+    font-size: 12px;
   }
 
   .avatar-image {

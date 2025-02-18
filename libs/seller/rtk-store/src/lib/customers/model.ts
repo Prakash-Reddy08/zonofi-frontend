@@ -809,6 +809,10 @@ export interface CustomerSearchResponse {
   dlExpiry: string;
   customerGroups: CustomerGroups[];
   cfa: CustomerSearchCFA[];
+  location: {
+    lat: number;
+    lng: number;
+  };
   stateDetails?: {
     id: string;
     createdDate: string | null;
@@ -820,6 +824,7 @@ export interface CustomerSearchResponse {
   };
   grossCreditLimit: number;
   creditLimitPeriod: number;
+  languageCode: string;
 }
 
 export interface CustomerSearchCFA {
@@ -900,6 +905,7 @@ export interface CustomerDetailsData {
   status: string;
   telephone: string;
   creditLimitPeriod: number;
+  language: string;
 }
 
 export interface CreateCustomerRequest {

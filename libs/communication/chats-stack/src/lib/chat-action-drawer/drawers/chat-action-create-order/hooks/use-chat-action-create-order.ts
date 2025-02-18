@@ -18,6 +18,10 @@ import {
   toggleCartModal,
   useUpdateOrderMutation,
   OrderStatusEnum,
+  useCancelOrderMutation,
+  showToast,
+  ErrorVariants,
+  updateSelectedMessage,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -27,6 +31,7 @@ import {
   CheckoutScreenData,
   CurrentPage,
   FooterFocusedAction,
+  CheckoutScreenDataTypeEnum,
 } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
@@ -59,6 +64,7 @@ export const useChatActionCreateOrder = () => {
       orderId: '',
       channelName: '',
       productsQuantity: '',
+      type: undefined,
     });
 
   const [tab, setTab] = useState(0);
@@ -86,7 +92,8 @@ export const useChatActionCreateOrder = () => {
   const [parseFileAPI, parseFileAPIResponse] = useParseFileMutation();
   const [publishToBotAPI, publishToBotAPIResponse] = usePublishToBotMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
-
+  const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
+  const [showCancelPopup, setShowCancelPopup] = useState(false);
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -182,6 +189,10 @@ export const useChatActionCreateOrder = () => {
     );
   }, [getCartAPIResponse, checkoutOrderAPIResponse, submitResponse]);
 
+  const isCancellingOrder = useMemo(() => {
+    return cancelOrderResponse?.isLoading;
+  }, [cancelOrderResponse]);
+
   const isUploadingFile = useMemo(() => {
     return (
       parseFileAPIResponse?.isLoading || publishToBotAPIResponse?.isLoading
@@ -200,6 +211,13 @@ export const useChatActionCreateOrder = () => {
     setIsReferenceDrawerOpen(false);
     if (currentPage === CurrentPage.THREADS) {
       dispatch(closeChatActionDrawer());
+      dispatch(
+        updateSelectedMessage({
+          action: null,
+          isLoading: false,
+          envelope: undefined,
+        })
+      );
     } else if (
       [CurrentPage.SEARCH_AND_ADD_PRODUCT, CurrentPage.CUSTOMERS_PAGE].includes(
         currentPage
@@ -212,6 +230,7 @@ export const useChatActionCreateOrder = () => {
       orderId: '',
       channelName: '',
       productsQuantity: '',
+      type: undefined,
     });
   };
 
@@ -239,13 +258,17 @@ export const useChatActionCreateOrder = () => {
         ],
       }).then((res) => {
         if ('data' in res) {
-          setCheckoutScreenData({
-            showScreen: true,
-            orderId: res?.data?.refOrderNumber || '',
-            channelName:
-              currentChannel?.channelName || selectedCustomer?.name || '',
-            productsQuantity: submittedOrderSummary.totalSKUCount.toString(),
-          });
+          dispatch(
+            showToast({
+              message: `Order ${
+                res?.data?.refOrderNumber || ''
+              }Submitted successfully`,
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+          onCloseDrawer();
         }
       });
     } else {
@@ -268,22 +291,35 @@ export const useChatActionCreateOrder = () => {
               poFileIds: poFileIds,
             }).then((checkoutRes) => {
               if ('data' in checkoutRes) {
-                setCheckoutScreenData({
-                  showScreen: true,
-                  orderId:
-                    checkoutRes?.data?.orders
-                      ?.map((order) => order?.refOrderNumber || '')
-                      .join(', ') || '',
-                  channelName:
-                    currentChannel?.channelName || selectedCustomer?.name || '',
-                  productsQuantity:
-                    cartSummaryAPIResponse.data?.totalSKUCount.toString() || '',
-                });
+                dispatch(
+                  showToast({
+                    message: `Order ${
+                      checkoutRes?.data?.orders
+                        ?.map((order) => order?.refOrderNumber || '')
+                        .join(', ') || ''
+                    }Submitted successfully`,
+                    type: ErrorVariants.SUCCESS,
+                    canDisplay: true,
+                    responseStatus: 'Success',
+                  })
+                );
+                onCloseDrawer();
               }
             });
           }
         });
     }
+  };
+  const onCancelConfirmation = () => {
+    setShowCancelPopup(true);
+  };
+  const onCancel = () => {
+    cancelOrder({
+      workspaceId: selectedPrincipal?.sellerId,
+      customerId: customerId || '',
+      orderId: productsInCart?.[0]?.orderId,
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+    });
   };
 
   const handleAddToCart = (selectedProduct: SelectedProduct) => {
@@ -579,17 +615,46 @@ export const useChatActionCreateOrder = () => {
         }[] = [];
         orderOrCartAPIResponse?.data?.files?.forEach((i) => {
           if (i.presignedUrls) {
-            imgs = [...imgs, ...([...i?.presignedUrls] || [])];
+            imgs = imgs.concat(i?.presignedUrls || []);
           }
         });
         console.log('imgs: ', imgs);
+        setReferenceFiles(imgs);
+      } else if (
+        orderOrCartAPIResponse?.data &&
+        'presignedUrls' in orderOrCartAPIResponse.data &&
+        orderOrCartAPIResponse?.data?.presignedUrls &&
+        orderOrCartAPIResponse?.data?.presignedUrls?.length > 0
+      ) {
+        const imgs: {
+          url: string;
+          filename: string;
+          uploadeddate: string;
+          uploadedby: string;
+        }[] = [];
+        orderOrCartAPIResponse?.data?.presignedUrls?.forEach((i) => {
+          imgs.push(i);
+        });
         setReferenceFiles(imgs);
       } else {
         setReferenceFiles([]);
       }
     }
   }, [orderOrCartAPIResponse]);
-
+  useEffect(() => {
+    if (cancelOrderResponse?.isSuccess) {
+      dispatch(
+        showToast({
+          message: `Order Cancelled successfully`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      setShowCancelPopup(false);
+      onCloseDrawer();
+    }
+  }, [cancelOrderResponse]);
   return {
     isOpen,
     tabs,
@@ -644,5 +709,10 @@ export const useChatActionCreateOrder = () => {
     setTriggerFooterKeyboardEvents,
     setFooterFocusedAction,
     refOrderNumber,
+    onCancel,
+    isCancellingOrder,
+    onCancelConfirmation,
+    showCancelPopup,
+    setShowCancelPopup,
   };
 };

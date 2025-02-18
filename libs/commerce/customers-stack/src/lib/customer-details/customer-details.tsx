@@ -259,6 +259,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               value={customerDetails?.creditLimitPeriod || '-'}
             />
           </div>
+          <div style={styles.row}>
+            <DetailsItem
+              heading={'Language'}
+              value={customerDetails?.language}
+            />
+          </div>
         </div>
       ),
       divider: true,
