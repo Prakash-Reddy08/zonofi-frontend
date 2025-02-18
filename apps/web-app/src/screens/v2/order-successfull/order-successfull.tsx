@@ -7,6 +7,7 @@ import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
 import { getConfigValue } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
+import { onClickBackToWhatsapp } from '@zonofi/zono-money-whatsapp-stack';
 
 export const OrderSuccessfull: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -15,16 +16,6 @@ export const OrderSuccessfull: React.FC = () => {
   const skuCount = Number(params?.get('skuCount'));
   const { seller, waConfig } = inviteDetails;
   const successType = params?.get('successType');
-
-  const onClickBackToWhatsapp = () => {
-    if (waConfig?.whatsappPhoneNo && waConfig?.whatsappPhoneNo?.trim()) {
-      window.location.href = `https://wa.me/${waConfig.whatsappPhoneNo}`;
-    } else if (seller?.workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
-      window.location.href = getConfigValue('WAPP_REDIRECT_BJ_GROUP');
-    } else {
-      window.location.href = getConfigValue('WAPP_REDIRECT');
-    }
-  };
 
   return (
     <div
@@ -56,7 +47,12 @@ export const OrderSuccessfull: React.FC = () => {
           sx={{ all: 'unset' }}
           className="backto_whatsapp"
           style={{ ...theme.fontConfig.condensedSemiBold }}
-          onClick={onClickBackToWhatsapp}
+          onClick={() =>
+            onClickBackToWhatsapp({
+              whatsappPhoneNo: waConfig?.whatsappPhoneNo,
+              workspaceId: seller?.workspaceId,
+            })
+          }
         >
           Back to WhatsApp
         </Button>
