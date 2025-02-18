@@ -7,7 +7,6 @@ export * from './orders-and-dashboard-info';
 export * from './latest-order-card';
 export * from './three-vertical-sections-card';
 export * from './header-with-sub';
-export * from './track-po-card';
 export * from './orders-screen-header';
 export * from './section-slider-all';
 export * from './feeds-modal';
