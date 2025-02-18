@@ -4,8 +4,15 @@ import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ThreadsSpotlightSearchDropdown } from './components/threads-spotlight-search-dropdown';
 import { useThreadsSpotlightSearch } from './hooks/useThreadsSpotlightSearch';
 
-export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
+interface ThreadsSpotlightSearchProps {
+  // isSpotlightSearchOpen: boolean;
+  // openSpotlightSearch: () => void;
+  // closeSpotlightSearch: () => void;
+}
+
+export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = () => {
   const {
+    isKeyboardFocus,
     isSearchOpen,
     dropdownVisible,
     setDropdownVisible,
@@ -17,13 +24,10 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
     searchThreadsAPIResponse,
     focusedIndex,
     handleMouseEnter,
-    handleMouseLeave,
-    setFocusedIndex,
     handleMouseHoverBtn,
-    handleItemKeyDown,
     focusedBtnIndex,
-    setFocusedBtnIndex,
     isSearching,
+    handleCustomerClick,
     handleCreateOrderClick,
     handleSendPaymentRequest,
     handleSendInvoice,
@@ -83,16 +87,13 @@ export const ThreadsSpotlightSearch: React.FunctionComponent = () => {
               }
               activeData={[]}
               focusedIndex={focusedIndex}
-              handleKeyDown={handleKeyDown}
-              setFocusedIndex={setFocusedIndex}
+              isKeyboardFocus={isKeyboardFocus}
               handleMouseEnter={handleMouseEnter}
-              handleMouseLeave={handleMouseLeave}
               handleMouseHoverBtn={handleMouseHoverBtn}
-              handleItemKeyDown={handleItemKeyDown}
               focusedBtnIndex={focusedBtnIndex}
-              setFocusedBtnIndex={setFocusedBtnIndex}
               searchText={query}
               isSearching={isSearching}
+              handleCustomerClick={handleCustomerClick}
               handleCreateOrderClick={handleCreateOrderClick}
               handleSendPaymentRequest={handleSendPaymentRequest}
               handleSendInvoice={handleSendInvoice}

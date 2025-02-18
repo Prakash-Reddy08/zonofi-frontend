@@ -35,10 +35,11 @@ export const MessageList: React.FC<MessageListProps> = ({
   channelId: subChannelId,
   footerRef,
   messages = [],
-  dontShowGroupMessages,
+  showGroupMessages,
 }) => {
   const channel = useAppSelector(getCurrentChannelId);
   const channelId = subChannelId || channel;
+
 
   const {
     prevChannelId,
@@ -56,7 +57,7 @@ export const MessageList: React.FC<MessageListProps> = ({
 
   const chatActionDrawer = useAppSelector(getChatActionDrawer);
   const allMessages: (string | MessageEnvelope)[] = useMemo(() => {
-    if (!dontShowGroupMessages) {
+    if (showGroupMessages) {
       const gMsgs = groupMessagesByDay(messages);
       const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
         .filter(([_, msgList]) =>
@@ -71,7 +72,10 @@ export const MessageList: React.FC<MessageListProps> = ({
         }, []);
       return msgs;
     } else return groupedMessages;
-  }, [messages, dontShowGroupMessages, groupedMessages]);
+  }, [messages, showGroupMessages, groupedMessages]);
+
+  channelId === '8958cc11-a8fc-4b5d-8b8a-f5a2cb4a82d4' &&
+    console.log('channelId i want to know', channelId, groupedMessages, allMessages);
 
   const listRef = useRef<HTMLDivElement>(null);
   const lastItemRef = useRef<HTMLDivElement>(null);
@@ -157,7 +161,7 @@ export const MessageList: React.FC<MessageListProps> = ({
           }}
         >
           {allMessages.map((item) => {
-            console.log(item);
+            channelId === '8958cc11-a8fc-4b5d-8b8a-f5a2cb4a82d4' && console.log(item, 'item is rendering' );
             if (typeof item === 'string') {
               return (
                 <div
