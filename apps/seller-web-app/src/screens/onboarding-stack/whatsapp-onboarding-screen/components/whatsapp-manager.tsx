@@ -246,10 +246,12 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         serviceProvider: 'Redington Group',
         status: getStatusTag(item?.status),
         action: (
-          <KebabMenu
-            options={wabakebabMenuOptions(item?.status)}
-            CamId={item?.id}
-          />
+          <div className="whatsapp-manager-kebab-menu">
+            <KebabMenu
+              options={wabakebabMenuOptions(item?.status)}
+              CamId={item?.id}
+            />
+          </div>
         ),
       })) ?? []
     );
@@ -262,11 +264,13 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         mobileNumber: item?.whatsappPhoneNo,
         status: getStatusTag(item?.status),
         action: (
-          <KebabMenu
-            options={wahakebabMenuOptions(item?.status)}
-            CamId={item?.id}
-            payload={item?.whatsappPhoneNo}
-          />
+          <div className="whatsapp-manager-kebab-menu">
+            <KebabMenu
+              options={wahakebabMenuOptions(item?.status)}
+              CamId={item?.id}
+              payload={item?.whatsappPhoneNo}
+            />
+          </div>
         ),
       })) ?? []
     );
