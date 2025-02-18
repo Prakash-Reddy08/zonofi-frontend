@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { CheckinLocation, ClockInHistory } from './modal';
+import { CurrentLocation, ClockInHistory } from './modal';
 import { salesApi } from './api';
 import { RootState } from '../root';
 import moment from 'moment';
@@ -8,7 +8,7 @@ import { cloneDeep } from 'lodash';
 export const SALES_SLICE_KEY = 'Sales';
 export interface SalesState {
   todayClockInHistory: ClockInHistory;
-  checkinLocation: CheckinLocation | null;
+  currentLocation: CurrentLocation | null;
 }
 
 export const initialSalesState: SalesState = {
@@ -21,7 +21,7 @@ export const initialSalesState: SalesState = {
       minutes: 0,
     },
   },
-  checkinLocation: null,
+  currentLocation: null,
 };
 
 export const salesSlice = createSlice({
@@ -31,8 +31,8 @@ export const salesSlice = createSlice({
     updateTodayClockInHistory(state, action: PayloadAction<ClockInHistory>) {
       state.todayClockInHistory = action.payload;
     },
-    updateCheckinLocation(state, action: PayloadAction<CheckinLocation>) {
-      state.checkinLocation = action.payload;
+    updateCurrentLocation(state, action: PayloadAction<CurrentLocation>) {
+      state.currentLocation = action.payload;
     },
   },
   extraReducers(builder) {
@@ -86,7 +86,7 @@ export const salesSlice = createSlice({
 
 export const salesReducer = salesSlice.reducer;
 
-export const { updateTodayClockInHistory, updateCheckinLocation } =
+export const { updateTodayClockInHistory, updateCurrentLocation } =
   salesSlice.actions;
 
 export const getSalesSliceState = (rootState: RootState): SalesState =>
@@ -97,7 +97,7 @@ export const getTodayClockInHistory = createSelector(
   (state) => state.todayClockInHistory
 );
 
-export const getCheckinLocation = createSelector(
+export const getCurrentLocation = createSelector(
   getSalesSliceState,
-  (state) => state.checkinLocation
+  (state) => state.currentLocation
 );

@@ -7,7 +7,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
-  MainSideDrawer,
+  SideDrawer,
   ZONOAPPROUTES,
   colors,
 } from '@zonofi/zono-app';
@@ -54,7 +54,7 @@ export const SideDrawerStack: React.FC = () => {
           borderRightColor: colors['lightTheme'].teal,
         },
       }}
-      drawerContent={(props) => <MainSideDrawer {...props} />}
+      drawerContent={(props) => <SideDrawer {...props} />}
     >
       <Drawer.Screen
         name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}

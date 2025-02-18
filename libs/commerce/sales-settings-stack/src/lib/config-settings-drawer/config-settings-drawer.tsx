@@ -40,6 +40,7 @@ import {
   CreateConfigSettingsRequest,
   dispatch,
   showToast,
+  CatalogueView,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
@@ -200,6 +201,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       default: obj?.default ?? '',
       hierarchy: obj?.hierarchy?.length > 0 ? obj?.hierarchy[0] : '',
     };
+
     if (configDetailsRes?.data) {
       settingsObj.createDate = getSelectedDay(
         configDetailsRes?.data?.updatedDate

@@ -1,5 +1,4 @@
 import {
-  ErrorVariants,
   FirmDetailsFieldErrors,
   FirmDetailsStatus,
   FirmSection,
@@ -12,6 +11,7 @@ import {
 import { SafeAreaView, ScrollView } from 'react-native';
 import { AccountStackNavProps } from '@zonofi/zono-app';
 import {
+  ErrorVariants,
   PhysicalAddress,
   dispatch,
   getWorkspace,

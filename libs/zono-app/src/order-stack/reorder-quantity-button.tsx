@@ -1,20 +1,18 @@
 import {
   dispatch,
   useAppSelector,
-  useDeleteFromActiveOrderMutation,
-  useUpdateActiveOrderItemMutation,
   updateReOrderProductList,
   getReOrderProductsList,
   ComOrderDataLine,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, ActivityIndicator, TextInput, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import { InputKeyboardType } from '../types';
-import { GradientButton } from '../common';
+import { GradientButton, TextInput } from '../common';
 
 enum AddToCartVariant {
   CART = 'cart',

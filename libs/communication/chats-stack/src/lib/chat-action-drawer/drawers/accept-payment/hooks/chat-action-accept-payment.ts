@@ -187,7 +187,7 @@ export const useAcceptPayment = () => {
       // { fieldName: 'Reference Number', fieldKey: 'referenceTransactionNumber' },
       { fieldName: 'Narration', fieldKey: 'narration' },
     ],
-    BANK_TRANSFER: [
+    BNTR: [
       { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
       { fieldName: 'Bank Name', fieldKey: 'bankName' },
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
@@ -217,13 +217,13 @@ export const useAcceptPayment = () => {
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
       { fieldName: 'Narration', fieldKey: 'narration' },
     ],
-    CHEQUE: [
+    CHQ: [
       { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
       { fieldName: 'Bank Name', fieldKey: 'bankName' },
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
       { fieldName: 'Narration', fieldKey: 'narration' },
     ],
-    DEMAND_DRAFT: [
+    DD: [
       { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
       { fieldName: 'Bank Name', fieldKey: 'bankName' },
       { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
@@ -480,77 +480,60 @@ export const useAcceptPayment = () => {
     if (paymentParsedDataResponse?.data && paymentParsedDataResponse?.isSuccess) {
       console.log('response?.data', paymentParsedDataResponse?.data);
       console.log('response?.data?.paymentMode', paymentParsedDataResponse?.data?.paymentMode);
-      if(paymentParsedDataResponse?.data?.paymentMode === 'UPI') {
+        // Set base payment details
         setPaymentDetails({
           bankTransactionId: '',
           upiTransactionId: '',
-          bankReference: paymentParsedDataResponse?.data?.bankReference,
-          paymentAmount: Number(paymentParsedDataResponse?.data?.amountPaid) ,
-          upiId: paymentParsedDataResponse?.data?.upiId,
-          paymentMode: 'UPI',
+          bankReference: paymentParsedDataResponse?.data?.bankReference || '',
+          paymentAmount: paymentParsedDataResponse?.data?.amountPaid || 0,
+          paymentMode: paymentParsedDataResponse?.data?.paymentMode || '',
           paymentDate: !_.isEmpty(paymentParsedDataResponse?.data?.paymentDate)
             ? dayjs(paymentParsedDataResponse?.data?.paymentDate, 'YYYY-MM-DD')
             : '',
+          upiId: '',
         });
-      } else {
-        setPaymentDetails({
-          bankTransactionId: '',
-          upiTransactionId: '',
-          bankReference: paymentParsedDataResponse?.data?.bankReference,
-          paymentAmount: Number(paymentParsedDataResponse?.data?.amountPaid) ,
-          upiId: paymentParsedDataResponse?.data?.upiId,
-          paymentMode: paymentParsedDataResponse?.data?.paymentMode,
-          paymentDate: !_.isEmpty(paymentParsedDataResponse?.data?.paymentDate)
-            ? dayjs(paymentParsedDataResponse?.data?.paymentDate, 'YYYY-MM-DD')
-            : '',
+  
+        // Get fields for the current payment mode
+        const currentFields = fieldPaymentModeMapping[paymentParsedDataResponse?.data?.paymentMode as PaymentModeEnum] || [];
+        
+        // Update payment details with mode-specific fields
+        currentFields.forEach((field) => {
+          console.log('field', field, paymentParsedDataResponse?.data[field.fieldKey], paymentParsedDataResponse?.data, 'you fkn work');
+          setPaymentDetails(prevState => ({
+            ...prevState,
+            [field.fieldKey]: paymentParsedDataResponse?.data[field.fieldKey] || ''
+          }));
         });
-      } 
-    }
+      }
   }, [paymentParsedDataResponse]);
 
 
   useEffect(() => {
     if (response?.data && response?.isSuccess) {
-    
-      if(response?.data?.paymentMode === 'UPI') {
-        setPaymentDetails({
-          bankTransactionId: '',
-          upiTransactionId: '',
-          bankReference: response?.data?.bankReference,
-          paymentAmount: response?.data?.amountPaid,
-          paymentMode: response?.data?.paymentMode,
-          paymentDate: !_.isEmpty(response?.data?.paymentDate)
-            ? dayjs(response?.data?.paymentDate, 'YYYY-MM-DD')
-            : '',
-          upiId: response?.data?.upiId,
-          paymentRefCode: response?.data?.paymentRefCode,
-          narration: response?.data?.narration,
-        });
-      } else {
-        setPaymentDetails({
-          bankTransactionId: '',
-          upiTransactionId: '',
-          bankReference: response?.data?.bankReference,
-          paymentAmount: response?.data?.amountPaid,
-          paymentMode: response?.data?.paymentMode,
-          paymentDate: !_.isEmpty(response?.data?.paymentDate)
-            ? dayjs(response?.data?.paymentDate, 'YYYY-MM-DD')
-            : '',
-          upiId: '',
-        });
+      // Set base payment details
+      setPaymentDetails({
+        bankTransactionId: '',
+        upiTransactionId: '',
+        bankReference: response?.data?.bankReference || '',
+        paymentAmount: response?.data?.amountPaid || 0,
+        paymentMode: response?.data?.paymentMode || '',
+        paymentDate: !_.isEmpty(response?.data?.paymentDate)
+          ? dayjs(response?.data?.paymentDate, 'YYYY-MM-DD')
+          : '',
+        upiId: '',
+      });
 
-        const currentFields = fieldPaymentModeMapping[response?.data?.paymentMode as PaymentModeEnum] || [];
-        currentFields.forEach((field) => {
-          setPaymentDetails(prevState => ({
-            ...prevState,
-            [field.fieldKey]: response?.data[field.fieldKey as keyof typeof response.data] || ''
-          }));
-        });
-
-
-      }
-
-
+      // Get fields for the current payment mode
+      const currentFields = fieldPaymentModeMapping[response?.data?.paymentMode as PaymentModeEnum] || [];
+      
+      // Update payment details with mode-specific fields
+      currentFields.forEach((field) => {
+        console.log('field', field, response?.data[field.fieldKey], response?.data, 'you fkn work');
+        setPaymentDetails(prevState => ({
+          ...prevState,
+          [field.fieldKey]: response?.data[field.fieldKey] || ''
+        }));
+      });
     }
   }, [response]);
 

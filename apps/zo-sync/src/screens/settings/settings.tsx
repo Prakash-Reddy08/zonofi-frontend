@@ -41,9 +41,12 @@ export const Settings: React.FC = () => {
     folderPath: '',
     startDate: '',
     voucherStartDate: '',
+    salesOrderDate: '',
     batchSize: '',
     isSyncMaster: true,
     isSyncVoucher: true,
+    isSalesOrder: false,
+    latestAuditLogDate: '',
   });
   const [isSaved, setIsSaved] = useState(false);
   const [isChanged, setChanged] = useState(false);
@@ -83,12 +86,15 @@ export const Settings: React.FC = () => {
         port: config?.port,
         startDate: config?.startDate,
         voucherStartDate: config?.voucherStartDate,
+        salesOrderDate: config?.salesOrderDate,
         folderPath: config?.folderPath,
         syncType: config?.syncType,
         frequency: config?.frequency,
         batchSize: config?.batchSize,
-        isSyncMaster: config.isSyncMaster,
-        isSyncVoucher: config.isSyncVoucher,
+        isSyncMaster: config?.isSyncMaster,
+        isSyncVoucher: config?.isSyncVoucher,
+        isSalesOrder: config?.isSalesOrder,
+        latestAuditLogDate: config?.latestAuditLogDate,
       })
     );
     // @ts-ignore
@@ -101,12 +107,15 @@ export const Settings: React.FC = () => {
           port: config?.port,
           startDate: config?.startDate,
           voucherStartDate: config?.voucherStartDate,
+          salesOrderDate: config.salesOrderDate,
           folderPath: config?.folderPath,
           syncType: config?.syncType,
           frequency: config?.frequency,
           batchSize: config?.batchSize,
           isSyncMaster: config.isSyncMaster,
           isSyncVoucher: config.isSyncVoucher,
+          isSalesOrder: config.isSalesOrder,
+          latestAuditLogDate: config?.latestAuditLogDate,
         },
       });
     });
@@ -163,12 +172,15 @@ export const Settings: React.FC = () => {
       port: getSettingsConfig?.port || '9000',
       startDate: getSettingsConfig?.startDate,
       voucherStartDate: getSettingsConfig?.voucherStartDate,
+      salesOrderDate: getSettingsConfig?.salesOrderDate,
       syncType: getSettingsConfig?.syncType,
       frequency: getSettingsConfig?.frequency,
       folderPath: getSettingsConfig?.folderPath,
       batchSize: getSettingsConfig?.batchSize?.toString(),
       isSyncMaster: getSettingsConfig.isSyncMaster,
       isSyncVoucher: getSettingsConfig.isSyncVoucher,
+      isSalesOrder: getSettingsConfig?.isSalesOrder,
+      latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
     });
   }, [getSettingsConfig, location?.pathname]);
 
@@ -298,12 +310,15 @@ export const Settings: React.FC = () => {
           port: pref?.settings?.port || '9000',
           startDate: pref?.settings?.startDate,
           voucherStartDate: pref?.settings?.voucherStartDate,
+          salesOrderDate: pref?.settings?.salesOrderDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
           frequency: pref?.settings?.frequency,
           batchSize: pref?.settings?.batchSize,
           isSyncMaster: pref?.settings?.isSyncMaster,
           isSyncVoucher: pref?.settings?.isSyncVoucher,
+          isSalesOrder: pref?.settings?.isSalesOrder,
+          latestAuditLogDate: pref?.settings?.latestAuditLogDate,
         })
       );
     });
@@ -311,7 +326,6 @@ export const Settings: React.FC = () => {
 
   return (
     <div className="settings">
-      <ToastContainer />
       {loading ? (
         <div className="page-loading-container">
           <div className="loading-spinner" />
@@ -421,9 +435,11 @@ export const Settings: React.FC = () => {
                         />
                       </div>
                     )}
-                   {!vouchersAlterId && (
+                    {!vouchersAlterId && (
                       <div className="form-group">
-                        <label htmlFor="voucherStartDate">Voucher Start Date:</label>
+                        <label htmlFor="voucherStartDate">
+                          Voucher Start Date:
+                        </label>
                         <input
                           type="text"
                           id="voucherStartDate"
@@ -453,6 +469,7 @@ export const Settings: React.FC = () => {
                         onClick={handleSelectFolder}
                         className="select-folder-btn"
                         disabled={isSyncing}
+                        type="button"
                       >
                         <span>Select Folder</span>
                       </button>
@@ -531,29 +548,62 @@ export const Settings: React.FC = () => {
                       />
                     </div>
 
-                    <div className="custom-checkbox">
-                      <label htmlFor="batchSize">Sync Master Data:</label>
-                      <input
-                        type="checkbox"
-                        checked={config.isSyncMaster}
-                        onChange={(e) =>
-                          onChangeVal('isSyncMaster', e.target.checked)
-                        }
-                      />
+                    <div className="custom-checkbox-group">
+                      <label>Sync Data:</label>
+                      <div className="checkbox-container">
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={config.isSyncMaster}
+                            onChange={(e) =>
+                              onChangeVal('isSyncMaster', e.target.checked)
+                            }
+                          />
+                          Master Data
+                        </label>
+
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={config.isSyncVoucher}
+                            onChange={(e) =>
+                              onChangeVal('isSyncVoucher', e.target.checked)
+                            }
+                          />
+                          Voucher Data
+                        </label>
+                      </div>
                     </div>
 
-                    <div className="custom-checkboxs">
-                      <label htmlFor="batchSize">Sync Voucher Data: </label>
-                      <input
-                        type="checkbox"
-                        checked={config.isSyncVoucher}
-                        onChange={(e) =>
-                          onChangeVal('isSyncVoucher', e.target.checked)
-                        }
-                      />
-                    </div>
+                    {!config?.latestAuditLogDate && (
+                      <div className="form-group">
+                        <label htmlFor="salesOrderDate">
+                          Sales Order Date:
+                        </label>
+                        <input
+                          type="text"
+                          id="salesOrderDate"
+                          placeholder="YYYY-MM-DD"
+                          value={config.salesOrderDate}
+                          onChange={(e) =>
+                            onChangeVal('salesOrderDate', e.target.value)
+                          }
+                        />
+                      </div>
+                    )}
                   </>
                 )}
+
+                <div className="syncOrder">
+                  <label htmlFor="isSalesOrder">Sync Sales Order:</label>
+                  <input
+                    type="checkbox"
+                    checked={config?.isSalesOrder}
+                    onChange={(e) =>
+                      onChangeVal('isSalesOrder', e.target.checked)
+                    }
+                  />
+                </div>
 
                 <div className="savebutton">
                   <button

@@ -1,25 +1,45 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { EmptyConversationView } from './empty-conversation-view';
 import './message-list.scss';
 import { isEmpty } from 'lodash';
 import {
   MessageListProps,
   chatStyles,
+  groupMessagesByDay,
   useMessageListCore,
 } from '@zonofi/chats-common';
 import { UnreadCountBubble } from './unread-count-bubble';
-import { displayDateTime, colors, elementInViewport } from '@zonofi/common';
+import {
+  displayDateTime,
+  colors,
+  elementInViewport,
+  MessageEnvelope,
+  ChatActionType,
+} from '@zonofi/common';
 import { MessageItem } from '../message-item';
-import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getChatActionDrawer,
+  getCurrentChannelId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const MessageList: React.FC<MessageListProps> = ({
   isAppChannel,
   navigateToIssueThread,
   channelId: subChannelId,
-  footerRef
+  footerRef,
+  messages = [],
+  showGroupMessages,
 }) => {
   const channel = useAppSelector(getCurrentChannelId);
   const channelId = subChannelId || channel;
+
 
   const {
     prevChannelId,
@@ -34,6 +54,28 @@ export const MessageList: React.FC<MessageListProps> = ({
     goToBottom,
     toBottom,
   } = useMessageListCore({ channelId });
+
+  const chatActionDrawer = useAppSelector(getChatActionDrawer);
+  const allMessages: (string | MessageEnvelope)[] = useMemo(() => {
+    if (showGroupMessages) {
+      const gMsgs = groupMessagesByDay(messages);
+      const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
+        .filter(([_, msgList]) =>
+          msgList.some(({ actions }) =>
+            isEmpty(Object.keys(actions?.['deleted'] || {}))
+          )
+        )
+        .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
+          acc.push(...v);
+          acc.push(k);
+          return acc;
+        }, []);
+      return msgs;
+    } else return groupedMessages;
+  }, [messages, showGroupMessages, groupedMessages]);
+
+  channelId === '8958cc11-a8fc-4b5d-8b8a-f5a2cb4a82d4' &&
+    console.log('channelId i want to know', channelId, groupedMessages, allMessages);
 
   const listRef = useRef<HTMLDivElement>(null);
   const lastItemRef = useRef<HTMLDivElement>(null);
@@ -95,7 +137,10 @@ export const MessageList: React.FC<MessageListProps> = ({
   ]);
 
   return (
-    <div className="pn-msg-list">
+    <div
+      className="pn-msg-list"
+      
+    >
       <UnreadCountBubble
         unreadMessages={unreadMessages}
         scrollToBottom={scrollToBottom}
@@ -107,9 +152,16 @@ export const MessageList: React.FC<MessageListProps> = ({
           ref={listRef}
           className="pn-msg-list-scroller"
           onScroll={handleScroll}
+          style={{
+            overflow:
+              chatActionDrawer?.open &&
+              chatActionDrawer?.type === ChatActionType?.TAG_MANAGEMENT
+                ? 'unset'
+                : 'scroll',
+          }}
         >
-          {groupedMessages.map((item) => {
-            console.log(item)
+          {allMessages.map((item) => {
+            channelId === '8958cc11-a8fc-4b5d-8b8a-f5a2cb4a82d4' && console.log(item, 'item is rendering' );
             if (typeof item === 'string') {
               return (
                 <div

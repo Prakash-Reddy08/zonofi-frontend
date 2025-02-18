@@ -30,8 +30,8 @@ import { useNavigation } from '@react-navigation/native';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Media, MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import { Encoding, Strings, ZONOAPPROUTES } from '../../constants';
-import { InputKeyboardType } from '../../types';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { Encoding, InputKeyboardType } from '../../types';
 
 const paymentModeList = [
   { id: 1, name: Strings.CASH, type: 'CASH' },
@@ -47,19 +47,19 @@ const paymentModeList = [
 ];
 
 const getValueOrNA = (value: string | undefined) =>
-  value && value.trim() !== '' ? value : 'N.A.';
+  value && value.trim() !== '' && value !== 'undefined' ? value : 'N.A.';
 
 const getValueOrEmptyDate = (dateValue: string | undefined) => {
   if (
     isEmpty(dateValue) ||
     isUndefined(dateValue) ||
-    isNaN(new Date(dateValue).getTime())
+    isNaN(new Date(dateValue).getTime()) ||
+    dateValue === 'undefined'
   ) {
     return 'N.A.';
   }
   return dateValue;
 };
-
 const getPaymentModeName = (type: string | undefined): string => {
   const mode = paymentModeList.find((item) => item.type === type);
   return mode ? mode.name : 'N.A.';
@@ -430,11 +430,10 @@ export const useCollectPaymentDetails = (
 
       switch (item.label) {
         case Strings.PAYMENT_MODE:
-          payload.paymentMode = value?.toLowerCase();
+          payload.paymentMode = value;
           break;
         case Strings.AMOUNT_PAID:
           payload.amountPaid = Number(value.replace(/,/g, '')) || 0;
-          payload.allocatedAmount = Number(value.replace(/,/g, '')) || 0;
           break;
         case Strings.CURRENCY_CODE:
           payload.currencyCode = value;

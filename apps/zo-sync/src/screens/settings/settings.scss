@@ -1,6 +1,7 @@
 .settings {
   padding: 24px 0;
   margin: 0;
+  overflow: auto;
   .setting_top_sec {
     padding: 0px 24px 24px;
     margin: 0 0 40px !important;
@@ -285,6 +286,12 @@
       line-height: 22px;
     }
   }
+  .syncOrder{
+    display: flex;
+    gap: 64px;
+    margin-left: 1px;
+    margin-top: 20px;
+  }
 }
 
 /* Hide arrows for Chrome, Edge, and Safari */
@@ -299,15 +306,16 @@ input[type='number'] {
   -moz-appearance: textfield;
 }
 
-.custom-checkbox-container {
+.custom-checkbox-group {
   display: flex;
-  gap: 20px;
   align-items: center;
+  gap: 10px;
 }
 
-.custom-checkbox {
+.checkbox-container {
   display: flex;
-  align-items: center;
+  gap: 10px;
+  margin-left: 65px;
 }
 
 .custom-checkbox input[type="checkbox"] {

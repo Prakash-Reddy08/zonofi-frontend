@@ -32,6 +32,10 @@ import {
   useCartSummaryMutation,
   useLazyListCartQuery,
   getPrincipalWorkspaceDetails,
+  useGetTrackPODetailsMutation,
+  useGetOrderDetailsMutation,
+  OrderImportSourceEnum,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { Conversation } from '@zonofi/chats-web';
 import {
@@ -65,6 +69,7 @@ import {
   FileUploadOutput,
   InvoiceMessage,
   MessageActionType,
+  OrderMessage,
   PaymentMessage,
 } from '@zonofi/common';
 import { Toast } from '@zonofi/seller-design-system';
@@ -100,6 +105,9 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const [updateThread, updateThreadResponse] = useUpdateThreadStateMutation();
   const [downloadInvoiceAPI, downloadInvoiceAPIResponse] =
     useDownloadOrderInvoiceMutation();
+  const [fetchOrderAPI, fetchOrderAPIResponse] = useGetOrderDetailsMutation();
+  const [fetchPOFileAPI, fetchPOFileAPIResponse] =
+    useGetTrackPODetailsMutation();
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [showOptInModal, setShowOptInModal] = useState(false);
 
@@ -189,6 +197,37 @@ export const ConversationView: React.FC<ConversationProps> = ({
             downloadType: 'AIOCD',
           },
         });
+      } else if (action === 'view_order') {
+        if (
+          (envelope?.message?.data as OrderMessage)?.orderType !==
+          OrderImportSourceEnum.MANUAL
+        ) {
+          fetchPOFileAPI({
+            workspaceId: sellerWorkspaceId,
+            body: {
+              includeInvoice: true,
+              includeTax: true,
+              pofileId:
+                (envelope?.message?.data as OrderMessage)?.poFileId ||
+                (envelope?.message?.data as OrderMessage)?.poNumber,
+              sortBy: 'sequence',
+              sortDirection: 'ASC',
+            },
+          });
+        } else {
+          fetchOrderAPI({
+            workspaceId: sellerWorkspaceId,
+            orderId: (envelope?.message?.data as OrderMessage)?.orderId,
+            dispatchFilters: false,
+            body: {
+              includeInvoice: true,
+              includeTax: true,
+              includeCustomer: true,
+              includePromotions: true,
+              customerId,
+            },
+          });
+        }
       }
     }
   }, [action, loggedInUser, envelope, sellerWorkspaceId]);
@@ -333,18 +372,17 @@ export const ConversationView: React.FC<ConversationProps> = ({
   };
 
   const onCartOpen = () => {
-    dispatch(openCartModal());
-    // if (locked) {
-    //   onCustomerLocked();
-    //   return;
-    // }
-    // dispatch(
-    //   updateChatActionDrawer({
-    //     open: true,
-    //     type: ChatActionType.CREATE_ORDER,
-    //     customerId,
-    //   })
-    // );
+    if (locked) {
+      onCustomerLocked();
+      return;
+    }
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type: ChatActionType.CREATE_ORDER,
+        customerId,
+      })
+    );
   };
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
@@ -372,6 +410,77 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   const cartButtonStyle = theme.headerCartButton;
   const cartCount = response?.data?.totalSKUCount ?? 0;
+
+  useEffect(() => {
+    if (fetchPOFileAPIResponse?.isSuccess) {
+      if (
+        [
+          OrderStatusEnum.ADDING_ITEMS,
+          OrderStatusEnum.SUBMITTED,
+          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+        ]?.includes(fetchPOFileAPIResponse?.data?.orderState)
+      ) {
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.CREATE_ORDER,
+            customerId,
+            entityId:
+              (envelope?.message?.data as OrderMessage)?.poFileId ||
+              (envelope?.message?.data as OrderMessage)?.poNumber,
+            orderStatus: fetchPOFileAPIResponse?.data?.orderState,
+          })
+        );
+      } else {
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.VIEW_ORDER,
+            customerId,
+            entityId:
+              (envelope?.message?.data as OrderMessage)?.poFileId ||
+              (envelope?.message?.data as OrderMessage)?.poNumber,
+            orderStatus: fetchPOFileAPIResponse?.data?.orderState,
+          })
+        );
+      }
+    }
+  }, [fetchPOFileAPIResponse]);
+
+  useEffect(() => {
+    if (fetchOrderAPIResponse?.isSuccess) {
+      //   if (
+      //     [
+      //       OrderStatusEnum.ADDING_ITEMS,
+      //       OrderStatusEnum.SUBMITTED,
+      //       OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+      //     ]?.includes(fetchOrderAPIResponse?.data?.status as OrderStatusEnum)
+      //   ) {
+      //     dispatch(
+      //       updateChatActionDrawer({
+      //         open: true,
+      //         type: ChatActionType.CREATE_ORDER,
+      //         customerId,
+      //         entityId: (
+      //           envelope?.message?.data as OrderMessage
+      //         )?.orderId?.toString(),
+      //       })
+      //     );
+      //   } else {
+      dispatch(
+        updateChatActionDrawer({
+          open: true,
+          type: ChatActionType.VIEW_ORDER,
+          customerId,
+          entityId: (
+            envelope?.message?.data as OrderMessage
+          )?.orderId?.toString(),
+        })
+      );
+    }
+    // }
+  }, [fetchOrderAPIResponse]);
+
   return (
     <>
       <Conversation

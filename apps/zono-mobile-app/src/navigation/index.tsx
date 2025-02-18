@@ -54,6 +54,7 @@ import NewRelic from 'newrelic-react-native-agent';
 import { getConfigValue } from '@zonofi/common';
 import { isNull } from 'lodash';
 import { CampaignStack } from './campaign-stack';
+import { SalesStack } from './sales-stack';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -111,13 +112,17 @@ export const AppNavigator = () => {
         name={ZONOAPPROUTES.CAMPAIGN_STACK}
         component={CampaignStack}
       />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.SALES_STACK}
+        component={SalesStack}
+      />
     </RootStack.Group>
   );
 };
 
 export const RootNavigator = () => {
   const linking = {
-    prefixes: [getConfigValue('APP_ENDPOINT')],
+    prefixes: [getConfigValue('DEEP_LINK'), getConfigValue('APP_ENDPOINT')],
   };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserId);

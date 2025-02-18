@@ -8,16 +8,6 @@ export interface SelectedProduct {
   newQty?: number;
 }
 
-export interface UploadedDetails {
-  uploadedBy: string;
-  uploadedDate: string;
-}
-export interface ReferenceImage {
-  fileDetails: FileDetails;
-  uploadedDetails?: UploadedDetails;
-  file: File;
-}
-
 export interface FileDetails {
   size: string;
   name: string;
@@ -33,15 +23,28 @@ export interface FormattedProduct {
   discount: null;
 }
 
+export enum CheckoutScreenDataTypeEnum {
+  CHECKOUT = 'CHECKOUT',
+  APPROVE = 'APPROVE',
+}
+
 export interface CheckoutScreenData {
   showScreen: boolean;
   orderId: string;
   channelName: string;
   productsQuantity: string;
+  type?: CheckoutScreenDataTypeEnum;
 }
 
 export enum CurrentPage {
   THREADS = 'THREADS',
   SEARCH_AND_ADD_PRODUCT = 'SEARCH_AND_ADD_PRODUCT',
   CUSTOMERS_PAGE = 'CUSTOMERS_PAGE',
+}
+
+export enum FooterFocusedAction {
+  ADD_PO_NUMBER = 'ADD_PO_NUMBER',
+  MODIFY_PO_NUMBER = 'MODIFY_PO_NUMBER',
+  DISCOUNT = 'DISCOUNT',
+  CHECKOUT = 'CHECKOUT',
 }

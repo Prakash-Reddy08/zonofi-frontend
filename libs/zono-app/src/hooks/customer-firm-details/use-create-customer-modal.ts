@@ -1,6 +1,6 @@
 import React from 'react';
 import { Ref, useEffect, useMemo, useState } from 'react';
-import { ErrorVariants, InputKeyboardType, MODAL_TYPES } from '../../types';
+import { InputKeyboardType, MODAL_TYPES } from '../../types';
 import {
   DivisionDaum,
   dispatch,
@@ -24,16 +24,18 @@ import {
   clearShowDivisionIds,
   TeamMember,
   useAddCustomersMutation,
+  ErrorVariants,
+  hideToast,
+  clearSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { Strings } from '../../constants';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   mobileNumberValidate,
   valueRequired,
   nameLenValidation,
 } from '@zonofi/common';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { isEmpty } from 'lodash';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface UseCreateCustomerModalParams {
   ref: Ref<BottomSheetModal>;
@@ -54,8 +56,7 @@ export const useCreateCustomerModal = ({
   >([]);
   const [loading, setLoading] = useState(false);
   const [hasDefaultDivision, setHasDefaultDivision] = useState(false);
-  const navigation = useNavigation();
-
+  const [isMemberAssignedCalled, setIsMemberAssignedCalled] = useState(false);
   const [newCustomerInfo, setNewCustomerInfo] = useState({
     firmName: '',
     contactName: '',
@@ -145,9 +146,11 @@ export const useCreateCustomerModal = ({
 
   useFocusEffect(
     React.useCallback(() => {
+      setModalType(MODAL_TYPES.ADD_CUSTOMER);
       return () => {
         dispatch(updateSelectedCfaDivisionDetails([]));
         dispatch(updateAllSelectedItem({}));
+        dispatch(clearSelectedCfaWithDivisions());
         dispatch(clearShowDivisionIds());
         setModalType(MODAL_TYPES.ADD_CUSTOMER);
       };
@@ -232,13 +235,16 @@ export const useCreateCustomerModal = ({
 
   useEffect(() => {
     if (
-      createCustomersAPIResponse.data &&
-      createCustomersAPIResponse?.data?.createdCustomers
+      (createCustomersAPIResponse.data &&
+        createCustomersAPIResponse?.data?.createdCustomers?.length) ||
+      createCustomersAPIResponse?.data?.updatedCustomers?.length
     ) {
+      const isNewUser =
+        createCustomersAPIResponse?.data?.createdCustomers?.length;
       dispatch(
         showToast({
           canDisplay: true,
-          message: Strings.USER_CREATED,
+          message: isNewUser ? Strings.USER_CREATED : Strings.USER_UPDATED,
           responseStatus: 'Success',
           type: ErrorVariants.SUCCESS,
         })
@@ -253,6 +259,7 @@ export const useCreateCustomerModal = ({
         });
         dispatch(updateAllSelectedItem({}));
         setModalType(MODAL_TYPES.TEAM_MEMBER);
+        dispatch(hideToast());
       }, 1000);
     } else if (
       createCustomersAPIResponse?.data?.errors ||
@@ -270,6 +277,9 @@ export const useCreateCustomerModal = ({
           type: ErrorVariants.DANGER,
         })
       );
+      setTimeout(() => {
+        dispatch(hideToast());
+      }, 2000);
     }
   }, [createCustomersAPIResponse]);
 
@@ -289,16 +299,29 @@ export const useCreateCustomerModal = ({
         SetSelectedTeamMemberData([]);
         //@ts-ignore
         ref.current?.dismiss();
+        setModalType(MODAL_TYPES.ADD_CUSTOMER);
+        dispatch(hideToast());
       }, 1000);
-    } else if (assignTeamMemberResponse.isError) {
+    } else if (
+      assignTeamMemberResponse?.data?.errors ||
+      assignTeamMemberResponse.isError
+    ) {
+      const errorMessage = assignTeamMemberResponse?.error?.data?.message
+        ?.message?.length
+        ? assignTeamMemberResponse?.error?.data?.message?.message?.join('\n')
+        : assignTeamMemberResponse?.error?.data?.message ||
+          Strings.SOMETHING_WENT_WRONG;
       dispatch(
         showToast({
           canDisplay: true,
-          message: Strings.SOMETHING_WENT_WRONG,
-          responseStatus: 'Success',
-          type: ErrorVariants.SUCCESS,
+          message: errorMessage,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
         })
       );
+      setTimeout(() => {
+        dispatch(hideToast());
+      }, 2000);
     }
   }, [assignTeamMemberResponse]);
 
@@ -378,7 +401,7 @@ export const useCreateCustomerModal = ({
         senderWorkspaceId: workspaceId,
         phone: '091' + (newCustomerInfo?.mobile || ''),
         customerDetails: customerDetails,
-        ...(cfaData.length > 1 ? { cfa: cfaData } : {}),
+        ...(cfaData.length > 0 ? { cfa: cfaData } : {}),
       };
 
       createCustomersAPI({
@@ -421,13 +444,28 @@ export const useCreateCustomerModal = ({
 
   const onSaveTeamMember = () => {
     const newAssignedTeam = selectedTeamMemberData.map((member) => member?.id);
+    const isNewUser =
+      createCustomersAPIResponse?.data?.createdCustomers?.length;
+    const inviteId =
+      createCustomersAPIResponse?.data?.[
+        isNewUser ? 'createdCustomers' : 'updatedCustomers'
+      ]?.[0]?.inviteId;
+
     assignTeamMember({
       workspaceId: workspaceId,
-      customerIds: [
-        createCustomersAPIResponse?.data?.createdCustomers[0]?.inviteId,
-      ],
+      customerIds: [inviteId],
       teamMemberIds: newAssignedTeam,
     });
+    setIsMemberAssignedCalled(true);
+  };
+
+  const onAssignMemberLeftPress = () => {
+    ref?.current?.close();
+    setTimeout(() => {
+      SetSelectedTeamMemberData([]);
+      setIsMemberAssignedCalled(false);
+      setModalType(MODAL_TYPES.ADD_CUSTOMER);
+    }, 100);
   };
 
   return {
@@ -461,5 +499,7 @@ export const useCreateCustomerModal = ({
     assignTeamMemberResponse,
     createCustomersAPIResponse,
     hasDefaultDivision,
+    isMemberAssignedCalled,
+    onAssignMemberLeftPress,
   };
 };

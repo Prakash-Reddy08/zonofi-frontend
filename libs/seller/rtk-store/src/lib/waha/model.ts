@@ -1,5 +1,6 @@
 export interface GetConnectedUsersApiRequest {
   sellerWorkspaceId: string;
+  id?: string;
 }
 export interface CreateLinkApiRequest {
   body: {
@@ -20,13 +21,6 @@ export interface CreateLinkApiResponse {
   message: string;
   waConfigSaved: WaConfig;
   qrCode: string;
-}
-
-export interface UpdateWahaLinkQRCodeResponse {}
-
-export interface UpdateWahaLinkQRCodeRequest {
-  sellerWorkspaceId: string;
-  id: string;
 }
 
 export enum ConnectedUsersStatusEnum {
@@ -86,33 +80,58 @@ export interface UpdateWahaQRCodeRequest {
   sellerWorkspaceId: string;
 }
 
-
-export interface DeleteUserEntryResponse {
-  
-}
+export interface DeleteUserEntryResponse {}
 
 export interface DeleteUserEntryRequest {
   id: string;
   sellerWorkspaceId: string;
 }
 
-export interface makeWabaAsDefaultResponse {
-  
-}
+export interface makeWabaAsDefaultResponse {}
 
 export interface makeWabaAsDefaultRequest {
-    sellerWorkspaceId: string;
-    waConfigId: string;
-    workspaceId: string;
-    provider: string;
-    isDefault: boolean;
-    active: boolean;
+  sellerWorkspaceId: string;
+  waConfigId: string;
+  workspaceId: string;
+  provider: string;
+  isDefault: boolean;
+  active: boolean;
 }
 
-export interface DisconnectWahaResponse {
-  
-}
+export interface DisconnectWahaResponse {}
 export interface DisconnectWahaRequest {
   id: string;
   sellerWorkspaceId: string;
+}
+
+export interface GetWaGroupMessagesResponse {
+  groupInfo: {
+    id: string;
+    name: string;
+    icon: string;
+    size: number;
+    participants: {
+      id: string;
+      name: string;
+    }[];
+  };
+  messages: {
+    id: string;
+    timestamp: number;
+    from: string;
+    fromMe: boolean;
+    hasMedia: boolean;
+    body: string;
+    name: string;
+    status: string | null;
+  }[];
+}
+
+export interface GetWaGroupMessagesRequest {
+  sessionId: string;
+  messageId: string;
+  sellerWorkspaceId: string;
+  limit: number;
+  lte?: string;
+  timestamp?: number;
 }

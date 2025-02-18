@@ -1,4 +1,5 @@
 import {
+  ErrorVariants,
   POLineData,
   TrackEventType,
   dispatch,
@@ -15,7 +16,6 @@ import {
   TouchableOpacity,
   View,
   ActivityIndicator,
-  TextInput,
   StyleSheet,
   Platform,
 } from 'react-native';
@@ -25,7 +25,6 @@ import Icon from 'react-native-easy-icon';
 import { flatMap, isEmpty, isUndefined } from 'lodash';
 import {
   CartAction,
-  ErrorVariants,
   ImportSourceEnum,
   InputKeyboardType,
   ProductCardType,
@@ -35,6 +34,7 @@ import { SVGS } from '../assets';
 import { Text } from './text';
 import { getFormattedAmount } from '@zonofi/common';
 import { ToastAndroid } from 'react-native';
+import { TextInput } from './text-input';
 
 enum AddToCartVariant {
   CART = 'cart',

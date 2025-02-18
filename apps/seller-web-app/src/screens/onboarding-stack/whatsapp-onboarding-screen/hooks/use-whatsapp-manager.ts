@@ -4,12 +4,16 @@ import {
   useAppSelector,
   useCreateLinkUserApiMutation,
   CreateLinkApiResponse,
-  useLazyUpdateWahaLinkQRCodeQuery,
   useDeleteUserEntryMutation,
   useMakeWabaAsDefaultMutation,
+  updateActionToastData,
   useDisconnectWahaMutation,
   useLazyUpdateWahaQRCodeQuery,
   ConnectedUsersStatusEnum,
+  getActionToastData,
+  actionToastContent,
+  dispatch,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
@@ -39,8 +43,8 @@ export const useWhatsappManager = () => {
   const [createWabaAccountApi, createWabaAccountApiResponse] =
     useCreateLinkUserApiMutation();
 
-  const [updateWahaLinkUserApi, updateWahaLinkUserApiResponse] =
-    useLazyUpdateWahaLinkQRCodeQuery();
+  const [getConnectedUsersById, getConnectedUsersByIdResponse] =
+    useLazyGetConnectedUsersDataApiQuery();
 
   const [deleteUserEntry, deleteUserEntryResonse] =
     useDeleteUserEntryMutation();
@@ -54,6 +58,7 @@ export const useWhatsappManager = () => {
     useLazyUpdateWahaQRCodeQuery();
 
   const [selectedWahaId, setSelectedWahaId] = useState<string>('');
+  const [wabaResponse, setWabaResponse] = useState('');
 
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [isLinkWhatsappOpen, setIsLinkWhatsappOpen] = useState(false);
@@ -79,6 +84,15 @@ export const useWhatsappManager = () => {
     phone: '',
   });
 
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  });
+  const actionToastData = useAppSelector(getActionToastData);
+
   const isConnectedUsersListLoading = useMemo(() => {
     return getConnectedUsersDataResponse.isLoading;
   }, []);
@@ -88,10 +102,19 @@ export const useWhatsappManager = () => {
   }, [createLinkUserApiResponse]);
 
   const onFetchQR = () => {
-    const alreadyExists = userList.some(
-      (user) => user?.mobileNumber === phoneNumber
+    const alreadyExists = getConnectedUsersDataResponse?.data?.some(
+      (user) => user?.whatsappPhoneNo?.includes(phoneNumber)
     );
-    !alreadyExists &&
+    if (alreadyExists) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Account already exists',
+          type: MultiToastType.ERROR,
+        })
+      );
+    } else {
       createLinkUserApi({
         body: {
           workspaceId: workspaceId,
@@ -102,9 +125,10 @@ export const useWhatsappManager = () => {
           sellerWorkspaceId: workspaceId,
         },
       });
+      setInputDisabled(true);
+      setIsEdit(true);
+    }
 
-    setInputDisabled(true);
-    setIsEdit(true);
   };
 
   const onChange = (key: string, val: any) => {
@@ -122,17 +146,33 @@ export const useWhatsappManager = () => {
     });
   };
 
+  const fetchContectedUserById = (id) => {
+    getConnectedUsersById({
+      sellerWorkspaceId: workspaceId,
+      id,
+    });
+  };
+
+  useEffect(() => {
+    if (createWabaAccountApiResponse?.isSuccess) {
+      setWabaResponse(
+        createWabaAccountApiResponse?.data?.waConfigSaved?.displayName ?? ''
+      );
+      fetchConnectedUsersData();
+    }
+  }, [createWabaAccountApiResponse]);
+
   useEffect(() => {
     fetchConnectedUsersData();
   }, []);
 
   useEffect(() => {
-    getConnectedUsersDataResponse?.isSuccess && fetchConnectedUsersData();
+    if (createLinkUserApiResponse?.isSuccess) {
+      fetchConnectedUsersData();
+    }
   }, [createLinkUserApiResponse]);
 
   const fetchUpdateWahaQrCodeApi = (id?: string) => {
-    setSelectedWahaId(id || createLinkUserApiResponse?.data?.waConfigSaved?.id);
-
     updateWahaQrCode({
       id: id || createLinkUserApiResponse?.data?.waConfigSaved?.id,
       sellerWorkspaceId: workspaceId,
@@ -141,7 +181,10 @@ export const useWhatsappManager = () => {
 
   const updateWahaQrCodeApi = (id?: string, phoneNumber?: string) => {
     if (id) {
-      setPhoneNumber(phoneNumber);
+      setSelectedWahaId(id);
+      setPhoneNumber(phoneNumber?.slice(2));
+      setInputDisabled(true);
+      setIsEdit(false);
       const interval = setInterval(() => {
         fetchUpdateWahaQrCodeApi(id);
       }, 20000);
@@ -160,11 +203,6 @@ export const useWhatsappManager = () => {
   };
 
   useEffect(() => {
-    if (!isLinkWhatsappOpen) {
-      clearInterval(timeIntervalId);
-      clearInterval(getCalltimeIntervalId);
-    }
-
     if (
       (isLinkWhatsappOpen &&
         createLinkUserApiResponse?.data?.waConfigSaved?.id) ||
@@ -172,23 +210,36 @@ export const useWhatsappManager = () => {
     ) {
       clearInterval(getCalltimeIntervalId);
       const interval = setInterval(() => {
-        fetchConnectedUsersData();
+        fetchContectedUserById(
+          _.isEmpty(selectedWahaId)
+            ? createLinkUserApiResponse?.data?.waConfigSaved?.id
+            : selectedWahaId
+        );
       }, 4000);
       setGetCalltimeIntervalId(interval);
       setTimeout(() => {
         clearInterval(getCalltimeIntervalId);
       }, 200000);
     }
-  }, [isLinkWhatsappOpen, createLinkUserApiResponse, updateWahaQrCodeResponse]);
-
+  }, [createLinkUserApiResponse, updateWahaQrCodeResponse]);
 
   useEffect(() => {
-    if(!isLinkWhatsappOpen) {
+    if (!isLinkWhatsappOpen) {
       clearInterval(timeIntervalId);
       clearInterval(getCalltimeIntervalId);
+      setSelectedWahaId('');
+      setPhoneNumber('');
+      seIsQrConnectfetched({
+        fetched: false,
+        success: false,
+        name: '',
+        phone: '',
+        profilePic: '',
+      });
+      setWahaLinkQRCode(null)
+      setInputDisabled(false);
     }
-
-  },[isLinkWhatsappOpen])
+  }, [isLinkWhatsappOpen]);
 
   useEffect(() => {
     if (
@@ -196,7 +247,11 @@ export const useWhatsappManager = () => {
       createLinkUserApiResponse?.isSuccess
     ) {
       fetchUpdateWahaQrCodeApi();
-      setSelectedWahaId(createLinkUserApiResponse?.data?.waConfigSaved?.id);
+
+      fetchContectedUserById(
+        createLinkUserApiResponse?.data?.waConfigSaved?.id
+      );
+
       const interval = setInterval(() => {
         fetchUpdateWahaQrCodeApi();
       }, 20000);
@@ -216,6 +271,27 @@ export const useWhatsappManager = () => {
   useEffect(() => {
     if (makeWabaAsDefaultResponse?.isSuccess) {
       fetchConnectedUsersData();
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'updated',
+        entity: 'whatsApp user',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (makeWabaAsDefaultResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Something Went Wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [makeWabaAsDefaultResponse]);
 
@@ -230,7 +306,28 @@ export const useWhatsappManager = () => {
 
   useEffect(() => {
     if (DisconnectWahaResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'disconnected',
+        entity: 'whatsApp user',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
       fetchConnectedUsersData();
+    } else if (DisconnectWahaResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Something Went Wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [DisconnectWahaResponse]);
 
@@ -244,6 +341,27 @@ export const useWhatsappManager = () => {
   useEffect(() => {
     if (deleteUserEntryResonse?.isSuccess && deleteUserEntryResonse?.data) {
       fetchConnectedUsersData();
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'deleted',
+        entity: 'whatsApp user',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (deleteUserEntryResonse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Something Went Wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [deleteUserEntryResonse]);
 
@@ -295,7 +413,7 @@ export const useWhatsappManager = () => {
       waConfigId,
       provider: 'redington',
       isDefault: true,
-      active
+      active,
     });
   };
 
@@ -317,13 +435,10 @@ export const useWhatsappManager = () => {
 
   useEffect(() => {
     if (
-      getConnectedUsersDataResponse?.data &&
-      getConnectedUsersDataResponse?.isSuccess &&
-      !_.isEmpty(selectedWahaId)
+      getConnectedUsersByIdResponse?.data &&
+      getConnectedUsersByIdResponse?.isSuccess
     ) {
-      const connection = getConnectedUsersDataResponse?.data?.find(
-        (x) => x?.id === selectedWahaId
-      );
+      const connection = getConnectedUsersByIdResponse?.data?.[0];
 
       if (connection?.status === ConnectedUsersStatusEnum.WORKING) {
         seIsQrConnectfetched({
@@ -333,6 +448,9 @@ export const useWhatsappManager = () => {
           phone: connection?.whatsappPhoneNo,
           profilePic: connection?.profilePic,
         });
+        clearInterval(timeIntervalId);
+        clearInterval(getCalltimeIntervalId);
+        fetchConnectedUsersData();
       } else if (
         connection?.status === ConnectedUsersStatusEnum.FAILED ||
         connection?.status === ConnectedUsersStatusEnum.STOPPED
@@ -346,7 +464,7 @@ export const useWhatsappManager = () => {
         });
       }
     }
-  }, [getConnectedUsersDataResponse]);
+  }, [getConnectedUsersByIdResponse]);
 
   return {
     phoneNumber,
@@ -378,5 +496,10 @@ export const useWhatsappManager = () => {
     isLinkWhatsappOpen,
     setIsLinkWhatsappOpen,
     isQrConnectfetched,
+    seIsQrConnectfetched,
+    wabaResponse,
+    warningModal,
+    setWarningModal,
+    actionToastData,
   };
 };
