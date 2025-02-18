@@ -286,6 +286,12 @@
       line-height: 22px;
     }
   }
+  .syncOrder{
+    display: flex;
+    gap: 64px;
+    margin-left: 1px;
+    margin-top: 20px;
+  }
 }
 
 /* Hide arrows for Chrome, Edge, and Safari */
