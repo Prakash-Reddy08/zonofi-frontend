@@ -192,7 +192,7 @@ export const SendLedgerScreen: React.FC<
             },
           ]}
         >
-          {Strings.Transactions}
+          {Strings.TRANSACTIONS}
         </Text>
       </View>
 

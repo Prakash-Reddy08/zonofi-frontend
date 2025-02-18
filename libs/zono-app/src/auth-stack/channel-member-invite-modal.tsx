@@ -64,7 +64,7 @@ export const ChannelMemberInviteModal = forwardRef(
                   },
                 ]}
               >
-                {Strings.ACCEPT_Invitation}
+                {Strings.ACCEPT_INVITATION}
               </Text>
               <TouchableOpacity activeOpacity={0.7} onPress={onClose}>
                 <Icon

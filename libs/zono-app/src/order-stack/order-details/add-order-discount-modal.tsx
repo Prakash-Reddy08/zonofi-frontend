@@ -405,7 +405,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                               : styles.buttonText,
                           ]}
                         >
-                          {Strings.RUPEE}
+                          {Strings.RUPEE_SIGN}
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity

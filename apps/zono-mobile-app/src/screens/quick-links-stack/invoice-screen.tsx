@@ -62,7 +62,7 @@ export const InvoiceScreen: React.FC<
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.Transactions}
+          {Strings.TRANSACTIONS}
         </Text>
       </View>
       <SearchFilterHeader

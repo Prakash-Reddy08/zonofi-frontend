@@ -169,7 +169,7 @@ export const CampaignDetailsView: React.FC<CampaignDetailsViewProps> = ({
           title={
             campaignDetails.data?.type === upperCase(Strings.ORDER)
               ? Strings.BOOK_ORDERS
-              : Strings.BOOK_ENQUIRES
+              : Strings.BOOK_ENQUIRIES
           }
           subHeading={Strings.DISPLAY_PRODUCTS_PRICE}
           titleStyle={{ color: colors['lightTheme'].secondaryBlack }}
