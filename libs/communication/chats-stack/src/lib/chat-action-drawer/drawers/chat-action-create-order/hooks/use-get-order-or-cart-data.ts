@@ -129,14 +129,20 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
             product: {
               sku: line?.productVariant?.sku || '',
               MOQ: line?.productVariant?.MOQ,
-              description: line.productVariant?.translations?.[0]?.name || '',
-              name: line.productVariant?.translations?.[0]?.name || '',
+              description:
+                line?.productVariant?.translations?.[0]?.name ||
+                line?.distributorProductName ||
+                '',
+              name:
+                line?.productVariant?.translations?.[0]?.name ||
+                line?.distributorProductName ||
+                '',
               packSize: line?.productVariant?.packSize,
               productVariantId: line?.productVariant?.productVariantId,
               dtProductName: '',
             },
-            quantity: line.quantity || 0,
-            sequence: line.sequence ?? 0,
+            quantity: line?.quantity || 0,
+            sequence: line?.sequence ?? 0,
           });
         });
         return lines?.sort((a, b) => a?.sequence - b?.sequence);
