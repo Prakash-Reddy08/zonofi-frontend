@@ -205,6 +205,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
                       }}
                       src={SHARED_SVGS.EditPencilIcon}
                       alt=""
+                      style={{ cursor: 'pointer' }}
                     />
                   }
                   position={['bottom right']}
