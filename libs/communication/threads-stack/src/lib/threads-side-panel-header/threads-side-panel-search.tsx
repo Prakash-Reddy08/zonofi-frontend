@@ -128,7 +128,6 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
     }
   };
 
-  const customerThreads = useAppSelector(getCustomerThreads);
 
   // getting the API response for CUSTOMER THREAD and converting the as per the UI props
   const customerThread: ThreadSearchItemProps[] =
