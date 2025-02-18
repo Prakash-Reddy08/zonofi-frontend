@@ -1581,6 +1581,7 @@ export interface TrackPODetailsRequest {
     sortDirection?: string;
   };
   dispatchFilters?: boolean;
+  isFirstCall?: boolean;
 }
 
 export interface DownloadOrderRequest {
@@ -2348,6 +2349,7 @@ export interface GetCartRequest {
     includeSummary?: boolean;
     importSource?: 'manual' | 'upload' | 'whatsapp';
   };
+  isFirstCall?: boolean;
 }
 
 export interface SelectedLine extends OrderDataLine, LineInOrder {}
