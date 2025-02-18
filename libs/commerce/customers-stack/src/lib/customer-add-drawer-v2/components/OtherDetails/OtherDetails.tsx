@@ -675,7 +675,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <ZoInputText
                 title="Address"
                 required={false}
-                placeholder="Enter Address"
+                placeholder="Address"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 inputFieldProps={{
@@ -692,7 +692,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <ZoInputText
                   title="Pin Code"
                   required={false}
-                  placeholder="Enter Pin Code"
+                  placeholder="Pin Code"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
@@ -708,7 +708,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <ZoInputText
                   title="City"
                   required={false}
-                  placeholder="Enter City"
+                  placeholder="City"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
@@ -776,7 +776,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   <ZoInputText
                     title="Address"
                     required={false}
-                    placeholder="Enter Address"
+                    placeholder="Address"
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
                     inputFieldProps={{
@@ -793,7 +793,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     <ZoInputText
                       title="Pin Code"
                       required={false}
-                      placeholder="Enter Pin Code"
+                      placeholder="Pin Code"
                       onFocus={() => setIsFocused(true)}
                       onBlur={() => setIsFocused(false)}
                       inputFieldProps={{
@@ -809,7 +809,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     <ZoInputText
                       title="City"
                       required={false}
-                      placeholder="Enter City"
+                      placeholder="City"
                       onFocus={() => setIsFocused(true)}
                       onBlur={() => setIsFocused(false)}
                       inputFieldProps={{
@@ -871,7 +871,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <ZoInputText
                   title="Credit Limit"
                   value={formData.creditLimit || ''}
-                  placeholder="Enter Credit Limit"
+                  placeholder="Credit Limit"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
@@ -888,7 +888,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <ZoInputText
                   title="Credit Days"
                   required={false}
-                  placeholder="Enter Credit Days"
+                  placeholder="Credit Days"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
@@ -942,7 +942,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <ZoInputText
                   title="GST Number"
                   required={false}
-                  placeholder="Enter GST Number"
+                  placeholder="GST Number"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
@@ -968,7 +968,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <ZoInputText
                   title="CST Number"
                   required={false}
-                  placeholder="Enter CST Number"
+                  placeholder="CST Number"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
