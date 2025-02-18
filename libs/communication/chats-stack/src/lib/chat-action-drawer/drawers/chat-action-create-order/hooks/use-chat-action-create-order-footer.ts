@@ -67,18 +67,16 @@ export const useChatActionCreateOrderFooter = ({
     [cartAPIResponse, orderId, orderStatus]
   );
   const handleUpdatePONumber = (newPoNumber: string) => {
-    if (newPoNumber) {
-      updatePOFileAPI({
-        body: {
-          poNumber: newPoNumber,
-          customerId: customerId || '',
-          workpsaceId: currentChannel?.workspaceId || '',
-          poFileId: poFileId,
-        },
-        inviteId: selectedPrincipal.sellerId,
-        fetchPoDetails: false,
-      });
-    }
+    updatePOFileAPI({
+      body: {
+        poNumber: newPoNumber,
+        customerId: customerId || '',
+        workpsaceId: currentChannel?.workspaceId || '',
+        poFileId: poFileId,
+      },
+      inviteId: selectedPrincipal.sellerId,
+      fetchPoDetails: false,
+    });
   };
   const currentPoNumber = useMemo(
     () =>
