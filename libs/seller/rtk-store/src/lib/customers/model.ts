@@ -824,6 +824,7 @@ export interface CustomerSearchResponse {
   };
   grossCreditLimit: number;
   creditLimitPeriod: number;
+  languageCode: string;
 }
 
 export interface CustomerSearchCFA {
@@ -904,6 +905,7 @@ export interface CustomerDetailsData {
   status: string;
   telephone: string;
   creditLimitPeriod: number;
+  language: string;
 }
 
 export interface CreateCustomerRequest {
