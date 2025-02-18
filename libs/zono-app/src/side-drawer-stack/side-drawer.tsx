@@ -26,13 +26,13 @@ import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { getFormattedName } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native';
 import { useGetHeaderText } from '../hooks';
 import { titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
-import { InviteUserType, LanguageCode } from '../types';
+import { InviteUserType } from '../types';
 import DeviceInfo from 'react-native-device-info';
 
 interface SideDrawerProps extends DrawerContentComponentProps {
@@ -56,13 +56,6 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const { subHeaderText } = useGetHeaderText();
   const [logout] = useLogoutMutation();
-  const currentLanguage = useMemo(() => {
-    const code = Strings.getLanguage();
-    const lang = Object.entries(LanguageCode).find(
-      ([_, value]) => value === code
-    );
-    return lang?.[0];
-  }, []);
 
   const onLayoutChange = (event: LayoutChangeEvent) => {
     setHeight(event.nativeEvent.layout.height);
@@ -181,7 +174,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}
             >
-              {currentLanguage}
+              {Strings.LANGUAGE}
             </Text>
           </TouchableOpacity>
         </View>

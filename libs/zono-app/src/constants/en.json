@@ -1,4 +1,5 @@
 {
+  "LANGUAGE": "English",
   "ADD_A_CUSTOMER": "Add a Customer",
   "ADD_CUSTOMER": "Add Customer",
   "ADD_MEMBERS": "Add members",
@@ -390,6 +391,7 @@
   "X_FEATURE_COMING_SOON": "X feature is coming soon…",
   "NOTIFY_YOU": "We will notify you once this feature is available.",
   "REORDER": "Reorder",
+  "ADMIN": "Admin",
   "ADM": "adm",
   "ENABLE": "Enable",
   "OK": "OK",
