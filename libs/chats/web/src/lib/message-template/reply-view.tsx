@@ -31,10 +31,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
     const remaining = replyName.slice(2);
     replyName = `+${firstTwo} ${remaining}`;
   }
-  let replyNumber = replyData?.participant;
-  replyNumber = replyNumber?.slice(0, 12);
 
-  replyNumber = `+${replyNumber.slice(0, 2)} ${replyNumber.slice(2)}`;
 
   return (
     <div
@@ -49,7 +46,6 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
               className="comms-font-size-small"
               style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
             >{`~ ${replyName}`}</div>
-            {/* <div className="comms-font-size-mini reply-number" style={{color: '#B0B0B0'}}>{replyNumber}</div> */}
           </div>
           <div
             className={`comms-font-size-regular`}
