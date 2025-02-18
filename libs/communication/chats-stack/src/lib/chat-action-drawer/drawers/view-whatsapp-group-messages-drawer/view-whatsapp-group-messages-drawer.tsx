@@ -109,9 +109,9 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   return (
-    <div className="chat-action-view-issue-container">
-      <div className="chat-action-view-issue-header">
-        <div className="chat-action-view-issue-channel-info">
+    <div className="chat-action-view-group-messages-container">
+      <div className="chat-action-view-group-messages-header">
+        <div className="chat-action-view-group-messages-channel-info">
           <span style={{ ...theme.fontConfig.semiBold }}>
             {isWaGroupMessagesLoading ? (
               <Skeleton
@@ -204,7 +204,7 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
             )}
           </span>
         </div>
-        <div className="chat-action-view-issue-channel-action primary-font-semibold">
+        <div className="chat-action-view-group-messages-channel-action primary-font-semibold">
           <COMMS_SVGS.CloseCross
             onClick={() => {
               dispatch(
@@ -217,15 +217,16 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
             color="black"
             width={13}
             height={13}
-            className="chat-action-view-issue-header-close"
+            className="chat-action-view-group-messages-header-close"
           />
         </div>
       </div>
-      <div className="chat-action-view-issue-info-section">
-        <div className="chat-action-view-issue-conversation conversation">
+      <div className="chat-action-view-group-messages-info-section">
+        <div className="chat-action-view-group-messages-conversation conversation">
           <MessageList
             isAppChannel={false}
             navigateToIssueThread={() => {}}
+            showGroupMessages={true}
             channelId={''}
             messages={convertWhatsAppDataToEnvelopes(
               waGroupMessagesInfo,
