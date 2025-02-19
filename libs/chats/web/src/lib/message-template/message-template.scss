@@ -36,8 +36,14 @@
   }
 
   .user-name {
-    padding-inline: 6px;
-    padding-top: 4px;
+    // padding-inline: 6px;
+    // padding-top: 4px;
+  }
+
+  .message-tags {
+    display: flex;
+    gap: 4px;
+    font-family: var(--Typeface-Family-Body-1);
   }
 
   .message-tag {

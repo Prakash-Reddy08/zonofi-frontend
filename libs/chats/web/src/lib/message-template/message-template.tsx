@@ -302,7 +302,14 @@ const MessageTemplateView = forwardRef(
         }}
       >
         {variant === 'receiver' && (
-          <div style={{ display: 'flex', alignItems: 'center' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              paddingInline: '4px',
+              paddingTop: '6px',
+            }}
+          >
             {envelope?.uuid !== 'group-message' && (
               <div
                 className="user-name comms-font-size-small"
@@ -348,20 +355,20 @@ const MessageTemplateView = forwardRef(
                 ) : null}
               </div>
             )}
+            {(messageTag?.tag !== 'personal' ||
+              messageTag?.sub_tag !== 'null') && (
+              <div
+                style={{
+                  height: 10,
+                  width: 1,
+                  backgroundColor: theme.text.secondary,
+                  margin: '0 4px',
+                  opacity: 0.5,
+                }}
+              />
+            )}
             {messageTag?.tag && (
-              <>
-                {(messageTag?.tag !== 'personal' ||
-                  messageTag?.sub_tag !== 'null') && (
-                  <div
-                    style={{
-                      height: 10,
-                      width: 1,
-                      backgroundColor: theme.text.secondary,
-                      margin: '0 4px',
-                      opacity: 0.5,
-                    }}
-                  />
-                )}
+              <div className="message-tags">
                 {messageTag?.tag !== 'personal' && (
                   // <Popup trigger={<div>Hello</div>} position={['bottom right']} on={['click']} closeOnDocumentClick>
                   //   <div>Bye </div>
@@ -380,7 +387,6 @@ const MessageTemplateView = forwardRef(
                           borderRadius: 4,
                           display: 'flex',
                           alignItems: 'center',
-                          marginLeft: 4,
                         }}
                         className="comms-font-size-mini thread-tag"
                       >
@@ -406,7 +412,7 @@ const MessageTemplateView = forwardRef(
                     setSelectedTag={setSelectedTag}
                   />
                 )} */}
-              </>
+              </div>
             )}
           </div>
         )}
@@ -646,7 +652,7 @@ const TemplateComponents = (
     </div>
   ),
   image: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
+    <div onClick={() => {console.log(`templateType: <image>, fileinfo: ${file?.map(({ link, filename, caption }, index) => ( [link, filename, caption]))}`)}}>
       {text.length > 0 && (
         <div
           className={`message-header message-header-${variant} comms-font-size-regular`}
@@ -668,7 +674,7 @@ const TemplateComponents = (
   ),
   body: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
+    <div onClick={() => {console.log(`templateType: <document>, fileinfo: ${file?.map(({ link, filename, caption }, index) => ( [link, filename, caption]))}`)}}>
       {text.length > 0 && (
         <div
           className="message-header comms-font-size-medium"

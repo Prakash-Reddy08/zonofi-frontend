@@ -66,7 +66,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     number | undefined
   >();
 
-  console.log(msgActions);
+  // console.log(msgActions);
 
   const pickerContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -189,13 +189,13 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                 )}
                 <span
                   className="lastReply"
-                  style={{ ...chatStyles.fontRegular12Secondary }}
+                  style={{ ...chatStyles.fontRegular12Secondary, color: '#555555' }}
                 >
                   {`Last reply ${displayDateTime(
                     connectedThread?.latestMessageTimeToken || '0'
                   )}`}
                 </span>
-                <ChatSVGS.Redirect />
+                <ChatSVGS.Redirect className="redirect"/>
               </div>
             )}
           </div>
