@@ -31,6 +31,7 @@ interface WhatsAppMessage {
   hasMedia: boolean;
   body: string;
   name: string;
+  fileName?: string;
   status: string | null;
   mediaUrl?: string;
   mimeType?: string;
@@ -71,7 +72,7 @@ const convertWhatsAppMessageToEnvelope = (
         ? [
             {
               cntType: message?.mimeType || '',
-              name: `file_${Date.now()}`,
+              name: message?.fileName || `file_${Date.now()}`,
               type: getMediaType(message?.mimeType || ''),
               _id: message?.id,
               cUrl: message?.mediaUrl,
