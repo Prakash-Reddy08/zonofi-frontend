@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { AddCustomerHeader } from './add-member-header';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors, globalStyles } from '../../styles';
 import { GradientButton, Toast } from '../../common';
 import { AssignComponent } from './assign-component';

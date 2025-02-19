@@ -1,6 +1,6 @@
 import { colors, globalStyles } from '../../../styles';
 import { Text } from '../../../common';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';

@@ -10,7 +10,7 @@ import {
 } from '../common';
 import { colors, globalStyles } from '../styles';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';

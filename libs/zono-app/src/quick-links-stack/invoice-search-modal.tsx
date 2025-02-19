@@ -7,7 +7,7 @@ import {
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
 import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { colors, globalStyles } from '../styles';
 import { InvoiceSearchView } from './invoice-search-view';
 

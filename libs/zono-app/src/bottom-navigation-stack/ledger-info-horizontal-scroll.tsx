@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { IconInfoBox } from './icon-info-box';
 import { colors, globalStyles } from '../styles';
 import {

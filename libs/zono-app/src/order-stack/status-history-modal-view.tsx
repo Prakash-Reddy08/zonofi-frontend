@@ -3,7 +3,7 @@ import React from 'react';
 import { colors, globalStyles } from '../styles';
 import { TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { ClaimStatus, OrderStatus } from '../types';
 import _ from 'lodash';
 import { SvgStepperElement } from './stepper-svg-element';

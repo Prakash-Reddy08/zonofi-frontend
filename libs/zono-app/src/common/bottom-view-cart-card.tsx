@@ -1,6 +1,6 @@
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, fonts, globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { View, ViewStyle } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
@@ -8,7 +8,7 @@ import { Text } from './text';
 import { SVGS } from '../assets';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from './touchable-event';
-
+import { Strings } from '../locales';
 interface CartProps {
   totalSkuCounts: number;
   totalOrderValue?: string;

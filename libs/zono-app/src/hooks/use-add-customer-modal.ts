@@ -6,7 +6,7 @@ import {
   updateSelectedCfaDivisionDetails,
 } from '@zonofi/seller-rtk-store';
 import { CfaData, DivisionItem } from '@zonofi/seller-rtk-store';
-import { Strings } from '@zonofi/zono-app';
+import { Strings } from '../locales';
 import { uniqBy, isEmpty } from 'lodash';
 
 interface UseCustomerModalResult {

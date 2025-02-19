@@ -19,11 +19,13 @@ import { RefreshControl } from 'react-native';
 import { SVGS } from '../assets';
 import { LatestOrderCard } from '../bottom-navigation-stack';
 import { EmptyStateView, ListShimmerLoader } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
 import { DateRangeInString } from '../types';
 import { getSelectedFilterIds } from '../smart-filter';
+import { Strings } from '../locales';
+
 interface TaggedOrderViewProps {
   navigate: (orderId: string, customerId?: string) => void;
   dateRange: DateRangeInString;

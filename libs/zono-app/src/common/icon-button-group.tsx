@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { globalStyles, colors } from '../styles';
 import { IconWithTextButton } from './icon-with-text-button';
 import { OrderVariants } from '../types';

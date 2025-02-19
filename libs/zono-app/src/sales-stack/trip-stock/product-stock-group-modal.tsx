@@ -2,11 +2,11 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import { StockProductItem } from '@zonofi/seller-rtk-store';
 import React, { useImperativeHandle } from 'react';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { SuccessModal } from '../../modals';
 import { ProductStockGroupModalRef } from '../../types';
 import { StockConfirmModal } from './stock-confirm-modal';
-
+import { Strings } from '../../locales';
 interface ProductStockGroupModalProps {
   stockProductList: StockProductItem[];
 }

@@ -16,7 +16,7 @@ import {
 import _, { debounce } from 'lodash';
 import React, { useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { Tag } from './tag';
 import { Text } from './text';

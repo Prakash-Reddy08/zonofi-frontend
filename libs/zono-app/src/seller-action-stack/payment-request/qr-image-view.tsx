@@ -7,15 +7,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
 import { Text } from '../../common';
 import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
+import { globalStyles, colors } from '../../styles';
+import { Strings } from '../../locales';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 
 interface QRImageViewProps {
   handleSelect?: (item: SignedUrlResponse) => void;

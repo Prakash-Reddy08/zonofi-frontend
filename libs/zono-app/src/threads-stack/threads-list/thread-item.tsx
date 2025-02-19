@@ -24,10 +24,11 @@ import { Pressable, TouchableOpacity, View } from 'react-native';
 import { Avatar, Tag, Text } from '../../common';
 import { IssueThreadAvatar } from '../issue-thread-avatar';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { MessageCounter } from '../show-message-counter';
 import { usePubNub } from 'pubnub-react';
 import { InviteUserType } from '../../types';
+import { Strings } from '../../locales';
 
 interface ThreadItemProps {
   data: ChannelDetails;

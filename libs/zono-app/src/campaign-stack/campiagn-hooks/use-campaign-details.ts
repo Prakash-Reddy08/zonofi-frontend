@@ -15,7 +15,7 @@ import {
   CampaignFunnelDataState,
   CampaignDetailsDataState,
 } from '../../types';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 export const useCampaignDetails = (
   campaignId: string,

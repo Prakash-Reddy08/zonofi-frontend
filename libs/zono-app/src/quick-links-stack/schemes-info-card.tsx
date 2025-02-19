@@ -3,7 +3,7 @@ import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { Scheme } from '@zonofi/seller-rtk-store';
 import { SchemeTypes, Status } from '../types';
 import { getSchemeStartEndDates, getSchemeStatusConfig } from '../helpers';

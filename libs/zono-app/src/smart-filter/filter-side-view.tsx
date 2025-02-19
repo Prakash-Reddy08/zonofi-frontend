@@ -7,7 +7,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isUndefined } from 'lodash';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { FilterSelectionItem } from './filter-selection-item';
 import { Text } from '../common';
 import { FilterCommonProps } from './interface';

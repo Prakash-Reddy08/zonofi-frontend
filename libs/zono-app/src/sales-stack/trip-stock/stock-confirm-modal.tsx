@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { PNGS } from '../../assets';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import {
   dispatch,
   ErrorVariants,

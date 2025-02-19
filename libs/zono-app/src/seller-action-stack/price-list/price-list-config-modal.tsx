@@ -10,7 +10,7 @@ import { isEmpty } from 'lodash';
 import { BottomSheetModalWrapper, Divider, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { MODAL_TYPES } from '../../types';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { PriceInstructionComponent } from './price-instructions-component';
 import { InstructionListComp } from './instructions-list-component';
 

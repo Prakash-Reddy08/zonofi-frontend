@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   getSelectedPrincipalAccount,

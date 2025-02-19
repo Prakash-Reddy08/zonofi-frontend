@@ -8,7 +8,7 @@ import Icon from 'react-native-easy-icon';
 import { isUndefined } from 'lodash';
 import { colors, globalStyles } from '../../styles';
 import { ProductImageCard, Text, TextInput } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { InputKeyboardType } from '../../types';
 import { formatToIndianCurrency } from '../../helpers';
 

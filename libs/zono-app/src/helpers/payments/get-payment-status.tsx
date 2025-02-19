@@ -1,5 +1,5 @@
 import { PaymentStatusCode } from '@zonofi/common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors } from '../../styles';
 
 export const getPaymentStatusName = (status: string) => {

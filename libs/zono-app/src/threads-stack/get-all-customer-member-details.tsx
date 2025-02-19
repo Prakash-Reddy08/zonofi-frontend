@@ -1,6 +1,6 @@
 import { LoggedInUserType, TrackEventType } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { colors } from '../styles';
 import { AdminType, InviteUserType } from '../types';
 

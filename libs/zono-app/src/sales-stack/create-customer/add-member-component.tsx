@@ -2,9 +2,9 @@ import { ScrollView, TextInputProps, View } from 'react-native';
 import { upperCase } from 'lodash';
 import { AnimatedTextInputRef } from '../../types';
 import { AddCustomerHeader } from './add-member-header';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors, globalStyles } from '../../styles';
-import { Toast,Text, AnimatedTextInput, GradientButton } from '../../common';
+import { Toast, Text, AnimatedTextInput, GradientButton } from '../../common';
 import { AssignComponent } from './assign-component';
 
 interface AddMemberComponentProps {

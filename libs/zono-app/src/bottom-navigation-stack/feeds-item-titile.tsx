@@ -1,6 +1,6 @@
 import React from 'react';
 import { OrderStatus } from '../types';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { isEmpty, isNull } from 'lodash';
 
 interface FeedsItemTitleProps {

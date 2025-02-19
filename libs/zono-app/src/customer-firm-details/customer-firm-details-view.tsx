@@ -10,7 +10,7 @@ import {
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { FirmSection } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { SVGS } from '../assets';
 import {
   mobileNumberValidate,

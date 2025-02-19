@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { CampaignDetails } from '@zonofi/seller-rtk-store';
 
 export const useCampaignType = (campaignDetails?: CampaignDetails) => {

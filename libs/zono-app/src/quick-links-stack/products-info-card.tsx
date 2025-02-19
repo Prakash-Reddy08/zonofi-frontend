@@ -25,7 +25,7 @@ import { PNGS, SVGS } from '../assets';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { PromotionTag } from '../cart-stack';
 import { AddToCart, NewTag, Text, TextInput } from '../common';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import { AddToOrder, LineDiscountDetails } from '../order-stack';
 import { colors, globalStyles } from '../styles';
 import {
@@ -36,6 +36,7 @@ import {
 } from '../types';
 import { CategoryTagList } from './category-tag-list';
 import { useGetIsUserPermitted } from '../hooks';
+import { Strings } from '../locales';
 
 const IMAGE_WIDTH = 84,
   IMAGE_HEIGHT = 96;

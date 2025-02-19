@@ -14,11 +14,12 @@ import moment from 'moment';
 import React from 'react';
 import Geocoder from 'react-native-geocoding';
 import PagerView from 'react-native-pager-view';
-import { ACTUAL_HEIGHT, Strings } from '../../constants';
+import { ACTUAL_HEIGHT } from '../../constants';
 import { globalStyles } from '../../styles';
 import { CheckInErroView } from './checkin-error-view';
 import { CheckInRequestView } from './checkin-request-view';
 import { CheckInSuccessView } from './checkin-success-view';
+import { Strings } from '../../locales';
 
 // Initialize with map key API
 Geocoder.init(getConfigValue('GOOGLE_MAP_API_KEY'));
@@ -74,8 +75,8 @@ export const CheckInModalView: React.FC<CheckInModalViewProps> = ({
       );
     } else if (response?.isError) {
       if (
-        // @ts-ignore
-        response.error?.data?.message?.message === Strings.DUPLICATE_CHECKIN
+        (response.error as any)?.data?.message?.message ===
+        Strings.DUPLICATE_CHECKIN
       ) {
         dispatch(
           updateTodayVisitedCustomerIds({

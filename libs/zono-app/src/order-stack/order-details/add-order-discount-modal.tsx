@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { BottomSheetModalWrapper, Text, TextInput } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
 import { DiscountType, OrderDiscountLevel } from '../../types';

@@ -3,8 +3,9 @@ import { View } from 'react-native';
 import { UploadFile } from '../../types';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { DocumentView } from '../upload-invoice';
+import { Strings } from '../../locales';
 
 interface PaymentDocumentViewProps {
   uploadedFiles: UploadFile | null;

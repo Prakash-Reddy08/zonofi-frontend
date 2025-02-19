@@ -11,11 +11,11 @@ import {
   Switch,
   Text,
 } from '../../common';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { SVGS } from '../../assets';
 import { useRef } from 'react';
 import { AnimatedTextInputRef } from '../../types';
-
+import { Strings } from '../../locales';
 interface PriceInstructionComponentProps {
   onSelectInstruction: () => void;
   inputValue: string;

@@ -1,13 +1,5 @@
 import React from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
-import {
-  Text,
-  SVGS,
-  colors,
-  globalStyles,
-  Strings,
-  useGetIsUserPermitted,
-} from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import {
@@ -16,6 +8,11 @@ import {
   getShowDivisionIds,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { globalStyles, colors } from '../styles';
+import { Text } from '../common';
+import { Strings } from '../locales';
+import { useGetIsUserPermitted } from '../hooks';
+import { SVGS } from '../assets';
 
 interface CFADivisonListItem {
   item: Location;

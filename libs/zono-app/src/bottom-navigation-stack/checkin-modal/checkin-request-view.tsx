@@ -2,7 +2,7 @@ import { CheckinCustomer, CurrentLocation } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import MapView, { MapPressEvent } from 'react-native-maps';
 import { SVGS } from '../../assets';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { camelCase, isUndefined, startCase } from 'lodash';
 import { colors, globalStyles } from '../../styles';
 import moment from 'moment';
@@ -14,6 +14,7 @@ import { StyleSheet } from 'react-native';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import Geocoder from 'react-native-geocoding';
+import { Strings } from '../../locales';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 

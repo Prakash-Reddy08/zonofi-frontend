@@ -9,7 +9,7 @@ import { ScrollView, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { PNGS, SVGS } from '../assets';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { useFocusEffect } from '@react-navigation/native';
 import { IconInfoBox } from '../bottom-navigation-stack';
@@ -17,6 +17,7 @@ import { Image } from 'react-native';
 import { Text } from '../common';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { Strings } from '../locales';
 
 interface RevenueMetricsCardProps {
   isRefetch: boolean;

@@ -6,7 +6,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -19,7 +19,7 @@ import { Divider } from 'react-native-paper';
 import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
-
+import { Strings } from '../locales';
 interface InvoiceInfoCardProps {
   item: Invoice;
   isShowCustomerName?: boolean;

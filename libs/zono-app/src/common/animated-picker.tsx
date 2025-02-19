@@ -7,7 +7,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { colors, globalStyles } from '../styles';
 import { Picker } from '@react-native-picker/picker';
 

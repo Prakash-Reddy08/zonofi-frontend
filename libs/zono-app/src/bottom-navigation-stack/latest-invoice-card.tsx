@@ -3,7 +3,7 @@ import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { DownloadButton, Text } from '../common';
 import { Invoice } from '@zonofi/seller-rtk-store';
 import { getInvoiceStatus, getInvoiceStyle } from '../helpers';

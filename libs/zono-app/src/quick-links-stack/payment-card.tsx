@@ -8,9 +8,9 @@ import { StyleProp, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { PaymentStatusCode, getCalculatedAmount } from '@zonofi/common';
 import { Divider, Text } from '../common';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import moment from 'moment';
-
+import { Strings } from '../locales';
 interface Props {
   item: PaymentList;
   onPress: (id: string) => void;

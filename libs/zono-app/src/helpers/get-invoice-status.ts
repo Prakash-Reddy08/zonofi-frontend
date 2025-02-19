@@ -1,5 +1,5 @@
 import { camelCase, startCase } from 'lodash';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { colors } from '../styles';
 import { InvoiceStatusEnum } from '../types';
 

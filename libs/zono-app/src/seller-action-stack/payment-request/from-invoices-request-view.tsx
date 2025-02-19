@@ -9,16 +9,11 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import {
-  AnimatedSearchBar,
-  GradientButton,
-  Strings,
-  ZONOAPPROUTES,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
 import { Text } from '../../common';
-
+import { globalStyles, colors } from '../../styles';
+import { ZONOAPPROUTES } from '../../constants';
+import { AnimatedSearchBar } from '../../common';
+import { Strings } from '../../locales';
 interface FromInvoicesRequestViewProps {
   navigation: any;
 }

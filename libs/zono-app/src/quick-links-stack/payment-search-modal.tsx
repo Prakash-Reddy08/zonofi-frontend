@@ -7,10 +7,11 @@ import {
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
 import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { PaymentSearchView } from './payment-search-view';
 import { useNavigation } from '@react-navigation/native';
+import { Strings } from '../locales';
 
 interface PaymentSearchModalProps {}
 

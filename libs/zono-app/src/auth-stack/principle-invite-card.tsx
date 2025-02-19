@@ -6,7 +6,7 @@ import { Avatar, Text } from '../common';
 import { titleTruncate } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { getFormattedName } from '../helpers';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { SVGS } from '../assets';
 
 interface InviteItem extends PrincipalInvite {

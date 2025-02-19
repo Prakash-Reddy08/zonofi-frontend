@@ -12,7 +12,7 @@ import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
 } from '../../bottom-navigation-stack';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { getFormattedAmount } from '@zonofi/common';
 import { SVGS } from '../../assets';
 import { isEmpty, uniq } from 'lodash';

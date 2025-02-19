@@ -4,7 +4,7 @@ import { Divider, EmptyStateView, SectionList, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ThreadItem } from './thread-item';
 import { SVGS } from '../../assets';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { ClosedThreadActionHeader } from './closed-thread-action-header';
 import {
   ChannelCustomType,

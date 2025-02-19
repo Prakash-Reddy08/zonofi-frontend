@@ -3,7 +3,7 @@ import React, { forwardRef, Ref } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { BottomSheetModalWrapper, GradientButton } from '../../common';
 import { colors, globalStyles } from '../../styles';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { LanguageCode } from '../../types';
 import { SVGS } from '../../assets';
 import { LanguageItem, LanguageItemData } from './language-item';

@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
 import { formatAddress } from '../helpers';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { InputKeyboardType } from '../types';
 import { pincodeValidate } from '@zonofi/common';
 import { SVGS } from '../assets';

@@ -3,9 +3,10 @@ import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { Text } from '../../common';
+import { Strings } from '../../locales';
 
 interface RouteItemProps {
   data: ChannelByFolder;

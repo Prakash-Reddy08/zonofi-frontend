@@ -11,7 +11,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { Divider } from 'react-native-paper';
 import { Text } from './text';
 

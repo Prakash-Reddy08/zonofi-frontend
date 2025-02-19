@@ -2,7 +2,7 @@ import React from 'react';
 import { ActivityIndicator, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { Text } from 'react-native';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface UploadInvoiceButtonProps {
   isDisable: boolean;

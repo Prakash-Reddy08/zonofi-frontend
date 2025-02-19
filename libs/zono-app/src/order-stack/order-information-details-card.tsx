@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';
 import { HeaderWithSub } from '../bottom-navigation-stack';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { OrderLedgerAccordion } from './order-ledger-accordion';
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';

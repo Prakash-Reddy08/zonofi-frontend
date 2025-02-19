@@ -1,8 +1,9 @@
 import React from 'react';
 import { SVGS } from '../../assets';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { ThreadDetailSection } from '../thread-detail-section';
 import { useNavigation } from '@react-navigation/native';
+import { Strings } from '../../locales';
 
 export const ThreadMediaComponent: React.FC = () => {
   const navigation = useNavigation();

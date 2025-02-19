@@ -1,7 +1,7 @@
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
-import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { ACTUAL_HEIGHT } from '../constants';
 import {
   RecentSearchTypes,
   clearRecentSearches,
@@ -19,7 +19,7 @@ import { Divider } from 'react-native-paper';
 import { Text } from './text';
 import { SearchType } from '../types';
 import { ImageSearchLoader } from './image-search-loader';
-
+import { Strings } from '../locales';
 interface SearchViewProps<T> {
   recentSearchType: RecentSearchTypes;
   searchedResponseItems: T[];

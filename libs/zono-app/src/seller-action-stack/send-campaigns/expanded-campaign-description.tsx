@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View, TouchableOpacity, TextStyle } from 'react-native';
 import { globalStyles } from '../../styles';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface ExpandedCampaignDescriptionProps {
   description: string;

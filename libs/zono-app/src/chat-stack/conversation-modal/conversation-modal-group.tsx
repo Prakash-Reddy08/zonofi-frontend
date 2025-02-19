@@ -30,7 +30,7 @@ import {
   ConversationModalRef,
   UploadActionType,
 } from '../../types';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { Toast, UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
 import { CreateIssueModal } from './create-issue-modal';
@@ -42,7 +42,7 @@ import {
 import { InvoiceDownloadModal } from '../../quick-links-stack';
 import { useCheckLocation } from '../../hooks';
 import { TripCheckoutModal } from '../../sales-stack';
-
+import { Strings } from '../../locales';
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
   action: MessageActionType | null | undefined;

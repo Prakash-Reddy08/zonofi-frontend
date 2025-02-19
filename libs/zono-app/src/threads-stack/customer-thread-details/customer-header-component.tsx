@@ -4,12 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { Avatar, Divider, Text } from '../../common';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { formatAddress } from '../../helpers';
 import { CartCountButton } from '../../cart-stack';
@@ -17,6 +12,7 @@ import { useChannelDetails } from '../useChannelDetails';
 import { CustomerActionsInfoScroll } from './customer-actions-info-component';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { Strings } from '../../locales';
 
 interface CustomerHeaderComponentInterface {
   isShowLoader: boolean;
@@ -128,7 +124,7 @@ export const CustomerHeaderComponent: React.FC<
                 visible={!isShowLoader}
                 height={ACTUAL_HEIGHT * 0.02}
                 width={ACTUAL_WIDTH * 0.3}
-                shimmerStyle={[globalStyles.mT6,globalStyles.borderRd6]}
+                shimmerStyle={[globalStyles.mT6, globalStyles.borderRd6]}
               >
                 <Text
                   style={[

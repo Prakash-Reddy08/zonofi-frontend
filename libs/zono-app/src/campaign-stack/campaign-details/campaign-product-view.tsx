@@ -9,12 +9,13 @@ import {
   MobileSiftScreen,
   ProductVariants,
 } from '@zonofi/seller-rtk-store';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { ProductsInfoCard } from '../../quick-links-stack';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
 import { ChipFilter } from '../../smart-filter';
+import { Strings } from '../../locales';
 
 interface CampaignProductsViewProps {
   productVariantsData: ProductVariants[];

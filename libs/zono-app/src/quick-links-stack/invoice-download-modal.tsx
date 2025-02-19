@@ -4,7 +4,7 @@ import {
 } from '@gorhom/bottom-sheet';
 import { forwardRef, RefObject, useMemo } from 'react';
 import { globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { DownloadFileUrlData } from '../hooks';
 import {
   getSelectedPrincipalAccount,

@@ -13,7 +13,7 @@ import {
 import { isEmpty } from 'lodash';
 import { forwardRef, Ref, useEffect, useMemo, useState } from 'react';
 import { ModalWrapper, ThreadMemberItem, ThreadMemberList } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface CreateIssueModalProps {
   envelope: MessageEnvelope;

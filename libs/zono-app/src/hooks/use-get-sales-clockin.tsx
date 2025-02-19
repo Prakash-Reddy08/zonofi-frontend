@@ -15,8 +15,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
+import { Strings } from '../locales';
 interface Params {
   onSuccess?: () => void;
   onError?: () => void;

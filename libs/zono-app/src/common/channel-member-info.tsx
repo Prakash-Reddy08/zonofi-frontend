@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Avatar } from './avatar';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { camelCase, startCase } from 'lodash';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';

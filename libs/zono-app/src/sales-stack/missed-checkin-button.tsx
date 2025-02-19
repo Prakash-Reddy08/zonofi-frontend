@@ -1,6 +1,6 @@
 import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { Text } from '../common';
 
 interface Props {

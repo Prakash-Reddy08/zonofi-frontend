@@ -11,7 +11,7 @@ import moment from 'moment';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { SVGS } from '../assets';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
@@ -24,6 +24,8 @@ import { padStartZero } from '../helpers';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { TripStockCard } from './trip-stock-card';
+import { Strings } from '../locales';
+
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 const LOADER_SIZE = 60;

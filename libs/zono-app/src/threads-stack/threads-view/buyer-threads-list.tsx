@@ -5,7 +5,7 @@ import {
   getIssueThreads,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { sortThreads } from '@zonofi/chats-common';
 import { ThreadsList } from '../threads-list';
 

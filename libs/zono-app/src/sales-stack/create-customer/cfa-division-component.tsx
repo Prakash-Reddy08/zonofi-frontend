@@ -4,9 +4,9 @@ import { upperCase } from 'lodash';
 import { colors, globalStyles } from '../../styles';
 import { AddCustomerHeader } from './add-member-header';
 import { MODAL_TYPES } from '../../types';
-import { ACTUAL_HEIGHT, Strings } from '../../constants';
+import { ACTUAL_HEIGHT } from '../../constants';
 import { GradientButton, ListShimmerLoader, Text } from '../../common';
-
+import { Strings } from '../../locales';
 interface CFAsDivisionComponentProps {
   onLeftPress: () => void;
   cfasData: any[];

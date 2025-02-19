@@ -2,11 +2,12 @@ import React, { useRef } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { ValidationRule } from '@zonofi/common';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { AnimatedTextInput, Switch, Text } from '../../common';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../types';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { Strings } from '../../locales';
 
 export interface CampaignTrackingCTWAProps {
   onCTWASwitch: () => void;

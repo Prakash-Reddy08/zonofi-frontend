@@ -5,7 +5,7 @@ import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { OrderLedgerDetails } from '../..';
 import { Text } from '../../../common';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { colors, globalStyles } from '../../../styles';
 import { OrderInfoCard } from './order-info-card';
 

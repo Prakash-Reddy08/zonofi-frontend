@@ -2,7 +2,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 import { View } from 'react-native';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { Text } from '../common';
 
 interface Props {}

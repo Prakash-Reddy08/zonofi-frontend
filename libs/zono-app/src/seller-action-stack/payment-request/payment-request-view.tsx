@@ -4,19 +4,13 @@ import { Invoice } from '@zonofi/seller-rtk-store';
 import { PaymentDetailSection } from './payment-detail-section';
 import { isEmpty } from 'lodash';
 import { QRCodeList } from './qr-code-list';
-import {
-  AnimatedTextInput,
-  GradientButton,
-  InputKeyboardType,
-  QRManageSelectionModal,
-  Strings,
-  colors,
-  formatToIndianCurrency,
-  globalStyles,
-  usePaymentRequest,
-} from '@zonofi/zono-app';
-import { Text } from '../../common';
-
+import { AnimatedTextInput, GradientButton, Text } from '../../common';
+import { globalStyles, colors } from '../../styles';
+import { Strings } from '../../locales';
+import { InputKeyboardType } from '../../types';
+import { formatToIndianCurrency } from '../../helpers';
+import { usePaymentRequest } from '../../hooks';
+import { QRManageSelectionModal } from './qa-manage-modal';
 interface PaymentRequestViewProps {
   navigation: any;
   onAddNewQRPress?: () => void;

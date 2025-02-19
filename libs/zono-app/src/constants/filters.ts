@@ -7,8 +7,8 @@ import {
   SortFilterInput,
   TreeFilterKeys,
 } from '@zonofi/seller-rtk-store';
-import Strings from './strings';
 import { FilterSelectionItemOptions, TemplateTypeEnum } from '../types';
+import { Strings } from '../locales';
 
 export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
   [ListFilterKeys.ImportSource]: {

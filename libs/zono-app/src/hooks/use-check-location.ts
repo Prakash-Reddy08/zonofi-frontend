@@ -7,7 +7,7 @@ import {
   openSettings,
 } from 'react-native-permissions';
 import Geolocation from '@react-native-community/geolocation';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { dispatch, updateCurrentLocation } from '@zonofi/seller-rtk-store';
 
 interface Params {

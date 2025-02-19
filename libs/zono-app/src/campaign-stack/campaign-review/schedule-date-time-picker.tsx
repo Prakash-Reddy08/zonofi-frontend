@@ -4,7 +4,8 @@ import moment from 'moment';
 import { DateTimePickerComp } from './date-time-picker-component';
 import { SVGS } from '../../assets';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
+import { Strings } from '../../locales';
 
 interface ScheduleDateTimePickerProps {
   schedule: {

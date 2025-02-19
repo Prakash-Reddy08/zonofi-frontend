@@ -16,7 +16,8 @@ import LottieView from 'lottie-react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Divider, Text } from '../../common';
 import { CampaignaCustomerStatus } from '../../types';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
+import { Strings } from '../../locales';
 
 interface CustomerItemView {
   item: AllContactsData;

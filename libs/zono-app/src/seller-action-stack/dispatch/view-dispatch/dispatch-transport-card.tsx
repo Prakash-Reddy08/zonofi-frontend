@@ -7,7 +7,7 @@ import React from 'react';
 import { Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { PNGS, SVGS } from '../../../assets';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 
 interface Props {
   data?: DispatchListDetailsRes;

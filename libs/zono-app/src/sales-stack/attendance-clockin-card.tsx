@@ -9,7 +9,7 @@ import {
   ThreeVerticalSectionsCard,
 } from '../bottom-navigation-stack';
 import { Text } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import {
   useCheckLocation,
   useGetClockinTime,

@@ -28,7 +28,7 @@ import {
   hideToast,
   clearSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   mobileNumberValidate,

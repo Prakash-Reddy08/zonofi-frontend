@@ -14,7 +14,7 @@ import {
 import React from 'react';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { v4 as uuidv4 } from 'uuid';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { UploadFileToBotApi } from '../../helpers';
 import { Encoding, ProductAssetSubTypeEnum } from '../../types';
 import {
@@ -26,6 +26,7 @@ import {
 import { getFilePathWithExt, getValidateProductPayload } from './helper';
 import { SellerActionStackParamList } from '../../navigation';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Strings } from '../../locales';
 
 const defaultProductVariant = {
   name: '',

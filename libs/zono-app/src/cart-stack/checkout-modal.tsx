@@ -2,7 +2,7 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import React, { Ref, forwardRef, useMemo } from 'react';
 import { ImportSourceEnum } from '../types';
 import { ActivityIndicator, Divider } from 'react-native-paper';
@@ -20,7 +20,7 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-
+import { Strings } from '../locales';
 interface CheckoutModalProps {
   variant?: 'success' | 'delete';
   primaryButtonOnPress?: () => void;

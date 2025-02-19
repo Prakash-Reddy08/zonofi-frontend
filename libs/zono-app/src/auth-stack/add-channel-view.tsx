@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import { globalStyles, colors } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { AnimatedTextInput, GradientButton, Text } from '../common';
 import { AnimatedTextInputRef, AuthState, InputKeyboardType } from '../types';
-import { useUserSendOtpMutation } from '@zonofi/seller-rtk-store';
+import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import {
   mobileNumberValidate,
   valueRequired,
@@ -33,7 +33,7 @@ export const AddChannelView: React.FC<AddChannelViewProps> = ({
   const inputRef = React.useRef<AnimatedTextInputRef>();
   const [isValid, setIsValid] = React.useState(false);
 
-  const [addChannel, response] = useUserSendOtpMutation();
+  const [addChannel, response] = useSendOTPMutation();
 
   const onSubmit = () => {
     if (channel === 'email') {

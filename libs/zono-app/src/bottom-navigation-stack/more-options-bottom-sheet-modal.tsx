@@ -11,10 +11,11 @@ import React, { Ref, forwardRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SVGS } from '../assets';
 import { BlurBackground, Text } from '../common';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';
 import { InviteUserType } from '../types';
+import { Strings } from '../locales';
 
 interface MoreOptionBottomSheetModalProps {
   onChange: (index: number) => void;
@@ -54,7 +55,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
         name: Strings.VIEW_PENDING_INVOICES,
         icon: <SVGS.PlaceOrderLight />,
         onPress: () => {
-          onBackDropClick();
+          onBackDropClick?.();
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.INVOICE_SCREEN,
             params: {

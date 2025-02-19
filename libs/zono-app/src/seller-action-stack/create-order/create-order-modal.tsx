@@ -17,11 +17,11 @@ import { useNavigation } from '@react-navigation/native';
 import DocumentPicker from 'react-native-document-picker';
 import { v4 as uuidv4 } from 'uuid';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { UploadFileToBotApi } from '../../helpers';
 import { SVGS } from '../../assets';
 import { ThreadActionModal } from '../../threads-stack';
-
+import { Strings } from '../../locales';
 interface CreateOrderModalProps {
   onClose: () => void;
 }

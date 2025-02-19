@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { getFormattedAmount } from '@zonofi/common';
 import { Text } from '../common';
 

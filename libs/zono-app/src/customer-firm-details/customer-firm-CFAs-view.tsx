@@ -1,18 +1,14 @@
 import React, { useCallback } from 'react';
 import { ScrollView, View, FlatList } from 'react-native';
 import { DivisionDaum, Location } from '@zonofi/seller-rtk-store';
-import {
-  CFADivisonListItem,
-  colors,
-  Divider,
-  DivisionItemView,
-  EmptyStateView,
-  globalStyles,
-  Strings,
-  SVGS,
-  Text,
-  useCustomerFirmCfaDivision,
-} from '@zonofi/zono-app';
+import { globalStyles, colors } from '../styles';
+import { Text } from '../common';
+import { Strings } from '../locales';
+import { SVGS } from '../assets';
+import { DivisionItemView } from './division-item-view';
+import { CFADivisonListItem } from './cfa-divisions-list-item';
+import { EmptyStateView, Divider } from '../common';
+import { useCustomerFirmCfaDivision } from '../hooks';
 
 interface CustomerFirmCFAsDivisionViewProps {
   onCfasDivisionSave: (item: any) => void;
@@ -54,30 +50,33 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            {divisions?.map((division: DivisionDaum) => (
-              <DivisionItemView
-                key={division.id}
-                item={division}
-                cfaId={item.id}
-                onPress={() => {
-                  const cfa = {
-                    id: item.id,
-                    supplierName: item.supplierName,
-                    fulfillmentLocationCode:
-                      item.fulfillmentLocationCode ?? item.cfaCode,
-                  };
+            {divisions?.map((item) => {
+              const division = item as DivisionDaum;
+              return (
+                <DivisionItemView
+                  key={division.id}
+                  item={division}
+                  cfaId={item.id}
+                  onPress={() => {
+                    const cfa = {
+                      id: item.id,
+                      supplierName: item?.supplierName,
+                      fulfillmentLocationCode:
+                        item?.fulfillmentLocationCode ?? item?.cfaCode,
+                    };
 
-                  const selectedDivision = {
-                    id: division.id,
-                    name: division.name,
-                    code: division.code,
-                    isActive: division.isActive ?? true,
-                  };
-                  onDivisionSelection?.(cfa, selectedDivision);
-                }}
-                isEdit={item.id === editCfaId}
-              />
-            ))}
+                    const selectedDivision = {
+                      id: division.id,
+                      name: division.name,
+                      code: division.code,
+                      isActive: division.isActive ?? true,
+                    };
+                    onDivisionSelection?.(cfa, selectedDivision);
+                  }}
+                  isEdit={item.id === editCfaId}
+                />
+              );
+            })}
           </View>
         </>
       );

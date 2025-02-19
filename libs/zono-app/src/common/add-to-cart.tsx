@@ -20,7 +20,7 @@ import {
   Platform,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import Icon from 'react-native-easy-icon';
 import { flatMap, isEmpty, isUndefined } from 'lodash';
 import {

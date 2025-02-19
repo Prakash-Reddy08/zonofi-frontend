@@ -3,7 +3,7 @@ import { colors, globalStyles } from '../../styles';
 import { TouchableOpacity, View } from 'react-native';
 import { Text } from '../../common';
 import { getCalculatedAmount } from '@zonofi/common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 type DiscountDetailsProps = {
   discount: LineDiscount;

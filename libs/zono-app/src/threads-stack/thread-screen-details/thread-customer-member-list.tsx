@@ -19,7 +19,7 @@ import { Avatar } from '../../common';
 import { hasValue } from '../../helpers';
 import { getConfigValue } from '@zonofi/common';
 import { camelCase, isEmpty, startCase } from 'lodash';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { useChannelDetails } from '../useChannelDetails';
 import { useThreadApiCalls } from '../useThreadApiCalls';
 import { useNavigation } from '@react-navigation/native';
@@ -30,6 +30,7 @@ import { createCustomerMemberList } from '../get-member-customer';
 import { ThreadDetailsModalGroup } from '../thread-details-modal-group';
 import { createBottomThreadOptions } from '../get-bottom-thread-actions';
 import { generateCustomerMemeberDetails } from '../get-all-customer-member-details';
+import { Strings } from '../../locales';
 
 export const ThreadCustomerMemberList: React.FC = () => {
   const {

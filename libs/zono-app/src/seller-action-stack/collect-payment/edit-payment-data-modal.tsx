@@ -12,7 +12,8 @@ import {
 } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
+import { Strings } from '../../locales';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaymentEditableData } from '@zonofi/seller-rtk-store';

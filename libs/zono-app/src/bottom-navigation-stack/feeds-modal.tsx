@@ -12,7 +12,7 @@ import {
 import { useEventsPagination } from '../helpers';
 import { FeedsListItem } from './feeds-list-item';
 import moment from 'moment';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { FlashList } from '@shopify/flash-list/src';
 import { BottomSheetModalWrapper, Text } from '../common';
 

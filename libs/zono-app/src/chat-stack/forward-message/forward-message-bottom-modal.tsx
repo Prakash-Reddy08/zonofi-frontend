@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import {
   RecentSearchTypes,
   dispatch,

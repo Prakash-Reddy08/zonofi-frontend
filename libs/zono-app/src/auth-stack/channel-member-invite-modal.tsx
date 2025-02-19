@@ -4,9 +4,8 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import React, { Ref, forwardRef, useMemo } from 'react';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { Strings } from '../constants';
+import { Ref, forwardRef, useMemo } from 'react';
+import { Strings } from '../locales';
 import { colors, globalStyles } from '../styles';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
 import Icon from 'react-native-easy-icon';

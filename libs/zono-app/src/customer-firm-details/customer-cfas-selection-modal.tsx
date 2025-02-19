@@ -12,17 +12,14 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  AddCustomerHeader,
-  CfaItemView,
-  colors,
-  globalStyles,
-  Strings,
-  Text,
-} from '@zonofi/zono-app';
 import { BottomSheetModalWrapper, GradientButton } from '../common';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { globalStyles, colors } from '../styles';
+import { Text } from '../common';
+import { Strings } from '../locales';
+import { CfaItemView } from './cfa-item-view';
+import { AddCustomerHeader } from '../sales-stack';
 
 interface CustomerCFAsDivisionSelectionModalProps {
   onBackdropPress: () => void;

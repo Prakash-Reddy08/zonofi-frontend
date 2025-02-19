@@ -5,7 +5,7 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { globalStyles } from '../../styles';
 import {
   getSelectedPrincipalAccount,

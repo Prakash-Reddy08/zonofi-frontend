@@ -1,7 +1,7 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
 import { BackHandler, Platform, ToastAndroid } from 'react-native';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 
 export const useBackPressExitApp = () => {
   const [backPressCount, setBackPressCount] = useState(0);

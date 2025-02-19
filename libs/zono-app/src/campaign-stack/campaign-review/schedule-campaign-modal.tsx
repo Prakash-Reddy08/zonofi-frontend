@@ -12,7 +12,7 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../../styles';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useScheduleDateTime } from '../campiagn-hooks';
 import { ScheduleDateTimePicker } from './schedule-date-time-picker';

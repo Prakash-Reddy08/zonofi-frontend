@@ -3,8 +3,9 @@ import { InputKeyboardType } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ProductImageCard, TextInput, Text } from '../../common';
 import { formatToIndianCurrency } from '../../helpers';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
+import { Strings } from '../../locales';
 
 interface ProductListItemProps {
   item: ProductVariantStateData;

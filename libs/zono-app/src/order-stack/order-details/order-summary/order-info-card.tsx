@@ -5,7 +5,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../../assets';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { getCalculatedAmount } from '@zonofi/common';
 import { Text, View } from 'react-native';
 import { Tag } from '../../../common';
@@ -18,7 +18,10 @@ interface OrderInfoCardProps {
   onPressTags: () => void;
 }
 
-export const OrderInfoCard: React.FC<OrderInfoCardProps> = ({ data, onPressTags }) => {
+export const OrderInfoCard: React.FC<OrderInfoCardProps> = ({
+  data,
+  onPressTags,
+}) => {
   const isDistributor = useGetLoggedInUserType() === 'distributor';
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const infoLines = [

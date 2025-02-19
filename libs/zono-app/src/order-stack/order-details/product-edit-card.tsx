@@ -19,7 +19,7 @@ import {
 import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
 import { Tag, Text, TextInput } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { useGetIsUserPermitted } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';

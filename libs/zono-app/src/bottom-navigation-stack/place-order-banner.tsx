@@ -2,7 +2,7 @@ import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 import { TouchableOpacity, View } from 'react-native';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { GradientButton, Text } from '../common';
 import { SVGS } from '../assets';
 import {
@@ -22,6 +22,7 @@ import { InviteUserType } from '../types';
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
 import { getSelectedFilterIds } from '../smart-filter';
+import { Strings } from '../locales';
 
 interface PlaceOrderBannerProps {
   navigateToProducts: () => void;

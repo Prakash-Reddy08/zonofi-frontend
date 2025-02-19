@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { SVGS } from '../assets';
 import { Divider, getOrderSvg, ListShimmerLoader, Text } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import {
   FileTypeEnum,
   getImportSource,
@@ -28,6 +28,7 @@ import Icon from 'react-native-easy-icon';
 import { OrderTagChip } from '../order-stack';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
+import { Strings } from '../locales';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;

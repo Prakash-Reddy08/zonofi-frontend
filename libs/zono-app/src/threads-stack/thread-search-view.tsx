@@ -12,7 +12,7 @@ import {
   useCreateThreadMutation,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { ThreadDetailItemProps } from './thread-detail-item';
 import { upperCase } from 'lodash';
 import { colors, globalStyles } from '../styles';
@@ -22,6 +22,7 @@ import {
 } from './thread-detail-section';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { useNavigation } from '@react-navigation/native';
+import { Strings } from '../locales';
 
 export const ThreadSearchView: React.FC = () => {
   const navigation = useNavigation();

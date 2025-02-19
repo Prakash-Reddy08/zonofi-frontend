@@ -16,12 +16,7 @@ import {
   useLazyGetDocumentsQuery,
   useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { getFormattedName } from '../helpers';
@@ -34,6 +29,7 @@ import { titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { InviteUserType } from '../types';
 import DeviceInfo from 'react-native-device-info';
+import { Strings } from '../locales';
 
 interface SideDrawerProps extends DrawerContentComponentProps {
   onLanguageSelectionPress: () => void;

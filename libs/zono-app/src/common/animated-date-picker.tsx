@@ -15,7 +15,7 @@ import Animated, {
   Easing,
   interpolate,
 } from 'react-native-reanimated';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import moment from 'moment';
 import { isUndefined } from 'lodash';
 import { Text } from './text';

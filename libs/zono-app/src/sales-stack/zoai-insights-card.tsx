@@ -5,7 +5,7 @@ import {
   useZoaiReportMutation,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';

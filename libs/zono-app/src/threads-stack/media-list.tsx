@@ -7,8 +7,9 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { EmptyStateView } from '../common';
+import { Strings } from '../locales';
 
 interface MediaListProps {
   media: SignedUrlResponse[];

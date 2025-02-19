@@ -4,7 +4,7 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { Text } from '../common';
 
 interface LatestInvoiceCardProps {}

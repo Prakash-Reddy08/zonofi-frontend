@@ -5,15 +5,11 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import {
-  BottomSheetModalWrapper,
-  SVGS,
-  Strings,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
 import { Divider } from 'react-native-paper';
-import { Text } from '../../common';
+import { BottomSheetModalWrapper, Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
+import { SVGS } from '../../assets';
+import { Strings } from '../../locales';
 
 interface QRManageSelectionModalProps {
   onClosePress: () => void;

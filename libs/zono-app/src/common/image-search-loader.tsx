@@ -1,11 +1,11 @@
 import { ActivityIndicator, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { SVGS } from '../assets';
 import { Text } from './text';
 import { getImageSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { Image } from 'react-native';
-
+import { Strings } from '../locales';
 export interface ImageSearchLoaderProps {
   isLoading: boolean;
 }

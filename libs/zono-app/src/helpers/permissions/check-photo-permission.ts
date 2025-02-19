@@ -7,7 +7,7 @@ import {
   openSettings,
   Permission,
 } from 'react-native-permissions';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface Params {
   onSuccess: () => void;

@@ -10,7 +10,7 @@ import { colors, globalStyles } from '../styles';
 import { ImageSourcePropType, View } from 'react-native';
 import { Image } from 'react-native';
 import { PNGS } from '../assets';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import {
   CustomerVisitStatus,
   dispatch,
@@ -26,6 +26,7 @@ import {
   useAppSelector,
   useTripCheckoutMutation,
 } from '@zonofi/seller-rtk-store';
+import { Strings } from '../locales';
 interface Props {
   type: CheckoutModalType;
   onSuccess: () => void;

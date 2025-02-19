@@ -11,7 +11,7 @@ import { QRImageView } from './qr-image-view';
 import { QRImageViewSkeleton } from './qr-image-view-skeleton';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '../../hooks';
 

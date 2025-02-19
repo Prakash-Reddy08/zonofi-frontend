@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import moment from 'moment';
 import { formatDateTime, formatTo12Hour } from '../../helpers';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 export const useScheduleDateTime = () => {
   const [schedule, setSchedule] = useState({
@@ -87,6 +87,6 @@ export const useScheduleDateTime = () => {
     onConfirmTime,
     errorMessage,
     setSchedule,
-    setModalState
+    setModalState,
   };
 };

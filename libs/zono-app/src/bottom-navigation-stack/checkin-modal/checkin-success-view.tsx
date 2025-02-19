@@ -3,7 +3,7 @@ import { Linking } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { SVGS } from '../../assets';
 import { GradientButton, Text } from '../../common';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import { CheckinCustomer } from '@zonofi/seller-rtk-store';

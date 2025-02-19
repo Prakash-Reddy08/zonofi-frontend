@@ -17,10 +17,11 @@ import {
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { Avatar, Text } from '../common';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 import { getFormattedName } from '../helpers';
 import { colors, fonts, globalStyles } from '../styles';
 import { getCalculatedAmount } from '@zonofi/common';
+import { Strings } from '../locales';
 
 const IMAGE_DIMENTION = 60;
 interface Props {

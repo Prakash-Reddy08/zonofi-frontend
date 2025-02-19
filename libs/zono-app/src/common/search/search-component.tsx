@@ -9,7 +9,7 @@ import { debounce } from 'lodash';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../assets';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { colors, globalStyles } from '../../styles';
 import { Text } from '../text';
 import { TextInput } from '../text-input';

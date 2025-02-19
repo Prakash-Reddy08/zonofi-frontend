@@ -20,7 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty, isNull, isUndefined } from 'lodash';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { useGetIsUserPermitted } from '../get-is-user-permitted';
 import { FirmDetailsFieldErrors } from '../../types';
 

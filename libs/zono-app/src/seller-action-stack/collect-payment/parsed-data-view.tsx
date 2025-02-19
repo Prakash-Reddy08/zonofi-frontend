@@ -3,12 +3,12 @@ import { View } from 'react-native';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { DocumentAction, DocumentActionsView } from './document-actions-view';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import moment from 'moment';
 import { formatToIndianCurrency } from '../../helpers';
-
+import { Strings } from '../../locales';
 interface ParsedDataViewProps {
   parsedData: { label: string; value: string }[];
   docActions: DocumentAction[];

@@ -10,10 +10,11 @@ import {
   getTemplateCampaignType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { CampaignTemplateMessageBody } from '../select-campaign-template';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { Strings } from '../../locales';
 
 interface CampaignTemplateBuilderProps {
   mediafile: MediaFile | null;

@@ -10,13 +10,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView } from 'react-native';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_WIDTH } from '../../constants';
 import { ThreadsTabNavigator } from './thread-tab-navigator';
 import PagerView from 'react-native-pager-view';
 import { globalStyles } from '../../styles';
 import { ThreadsList, ThreadsSection } from '../threads-list';
 import { useApplyThreadsFilter } from '../../hooks';
 import { ThreadsScreenTabs } from '../../types';
+import { Strings } from '../../locales';
 
 const MAX_THREAD_TAB_WIDTH = 180;
 

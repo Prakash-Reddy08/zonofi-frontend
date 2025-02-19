@@ -1,7 +1,7 @@
 import { Ref, forwardRef } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import { SVGS } from '../../assets';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { getMetricValue } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { useAllPaginatedCustomerList } from '../campiagn-hooks';

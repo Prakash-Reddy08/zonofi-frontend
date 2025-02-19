@@ -22,13 +22,13 @@ import React from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { isEmpty, isUndefined } from 'lodash';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { cleanCurrencyString } from '../../helpers';
 import moment from 'moment';
 import { valueRequired } from '@zonofi/common';
-
+import { Strings } from '../../locales';
 interface SentPaymentRequestPayload {
   amount: number;
   inviteId: string;

@@ -8,7 +8,7 @@ import {
 } from '../../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { View } from 'react-native';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import {
   ErrorVariants,
   RecentSearchTypes,

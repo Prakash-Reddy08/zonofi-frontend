@@ -1,7 +1,7 @@
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { ACTUAL_HEIGHT } from '../constants';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
@@ -12,7 +12,7 @@ import { EmptyStateView } from './empty-state-view';
 import { OfflinePaymentDetails } from '@zonofi/seller-rtk-store';
 import { MutableRefObject } from 'react';
 import { Text } from './text';
-
+import { Strings } from '../locales';
 interface props {
   paymentDetailsResponse?: OfflinePaymentDetails;
   modalRef?: MutableRefObject<any>;

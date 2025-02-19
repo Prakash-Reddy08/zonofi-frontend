@@ -1,14 +1,10 @@
-import {
-  View,
-  ActivityIndicator,
-  ColorValue,
-} from 'react-native';
+import { View, ActivityIndicator, ColorValue } from 'react-native';
 import { globalStyles, colors } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { StyleProp } from 'react-native';
 import { ViewStyle } from 'react-native';
 import { Switch, Text, TouchableEvent } from '../common';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 
 export interface ThreadDetailItemProps {

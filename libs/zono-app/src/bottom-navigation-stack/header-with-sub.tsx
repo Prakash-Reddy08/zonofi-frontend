@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Tooltip } from '@rneui/themed';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { Text } from '../common';
 
 interface HeaderWithSubProps {

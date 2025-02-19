@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SVGS } from '../../assets';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { formatToIndianCurrency } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { Text } from '../../common';
@@ -13,6 +13,7 @@ import {
 import { useChannelDetails } from '../useChannelDetails';
 import moment from 'moment';
 import { ScrollView } from 'react-native';
+import { Strings } from '../../locales';
 
 export const CustomerActionsInfoScroll: React.FC = () => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);

@@ -1,5 +1,5 @@
 import { Image, Pressable, View } from 'react-native';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import {
   CumulativeScheme,
@@ -18,6 +18,7 @@ import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { getFormattedAmount } from '@zonofi/common';
 import { Text } from '../common';
+import { Strings } from '../locales';
 
 interface Props {
   scheme: CumulativeScheme;

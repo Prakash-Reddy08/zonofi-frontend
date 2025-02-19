@@ -7,7 +7,7 @@ import {
   VictoryChart,
   VictoryLabel,
 } from 'victory-native';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
 import { checkIfDateIsOfCurrentYear, getChartDateLabel } from '../../helpers';
 import { colors, globalStyles } from '../../styles';
 import { PaymentsChartData } from '../../types';
@@ -15,6 +15,7 @@ import { Box } from './commons';
 import { EmptyChartView } from './commons/empty-chart-view';
 import { LoadingChartView } from './commons/loading-chart-view';
 import { Text } from '../../common';
+import { Strings } from '../../locales';
 interface Props {
   data: PaymentsChartData;
 }
