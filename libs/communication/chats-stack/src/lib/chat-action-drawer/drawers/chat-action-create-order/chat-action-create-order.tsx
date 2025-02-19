@@ -83,6 +83,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     onCancelConfirmation,
     showCancelPopup,
     setShowCancelPopup,
+    onChangePrice,
   } = useChatActionCreateOrder();
 
   return (
@@ -143,6 +144,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                       setTriggerFooterKeyboardEvents
                     }
                     setFooterFocusedAction={setFooterFocusedAction}
+                    onChangePrice={onChangePrice}
                   />
                 ) : tab === 1 && campaignId ? (
                   <CreateOrderRecommendedProducts

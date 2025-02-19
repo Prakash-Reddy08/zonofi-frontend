@@ -51,6 +51,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     onReplaceUnMappedProduct,
     addToCartAPIResponse,
     addToCartAPI,
+    onChangePrice,
   } = useCart();
 
   const callOrderOrCartAPI = useCallback(() => {
@@ -262,5 +263,6 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     submittedOrderSummary,
     refOrderNumber,
     setIsFirstCall,
+    onChangePrice,
   };
 };
