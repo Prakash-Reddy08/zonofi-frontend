@@ -18,6 +18,7 @@ interface callCartAPIProps {
   includeActiveOrders?: boolean;
   includeSummary?: boolean;
   importSource?: 'manual' | 'upload' | 'whatsapp';
+  isFirstCall?: boolean;
 }
 
 export const useCart = () => {
@@ -36,6 +37,7 @@ export const useCart = () => {
     includeActiveOrders = true,
     includeSummary = false,
     importSource,
+    isFirstCall,
   }: callCartAPIProps) => {
     if (workspaceId && customerId && sellerWorkspaceId) {
       getCartAPI({
@@ -47,6 +49,7 @@ export const useCart = () => {
           includeSummary: includeSummary,
           ...(importSource ? { importSource: importSource } : {}),
         },
+        isFirstCall,
       });
       getCartSummaryAPI({
         customerId,

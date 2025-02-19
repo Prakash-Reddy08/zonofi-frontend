@@ -25,6 +25,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     []
   );
   const [refOrderNumber, setRefOrderNumber] = useState('');
+  const [isFirstCall, setIsFirstCall] = useState(true);
   const [submittedOrderSummary, setSubmittedOrderSummary] =
     useState<cartSummary>({
       totalFreeQuantity: 0,
@@ -63,6 +64,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
               pofileId: String(orderId),
               sortBy: 'sequence',
             },
+            isFirstCall,
           })
         : fetchOrder({
             workspaceId,
@@ -75,13 +77,16 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
               includePromotions: true,
               customerId: customerId || '',
             },
+            isFirstCall,
           })
       : callCartAPI({
           workspaceId,
           customerId: customerId || '',
           sellerWorkspaceId: workspaceId,
+          isFirstCall,
         });
-  }, [customerId, isPoFile, orderId, orderStatus, workspaceId]);
+    setIsFirstCall(false);
+  }, [customerId, isPoFile, orderId, orderStatus, workspaceId, isFirstCall]);
 
   useEffect(() => {
     if (fetchPoFileResponse?.isSuccess && fetchPoFileResponse?.data) {
@@ -256,5 +261,6 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     addToCartAPI,
     submittedOrderSummary,
     refOrderNumber,
+    setIsFirstCall,
   };
 };
