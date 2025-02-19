@@ -72,10 +72,33 @@
       position: absolute;
       top: 5px;
       right: 5px;
+      width: 24px;
+      height: 24px;
       background: white;
-      border-radius: 5px;
-      padding: 1px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0px 2px 6px rgb(0 0 0 / 15%);
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
       cursor: pointer;
+
+      &:hover {
+        background-color: #ebf6fd;
+      }
+
+      .custom-download-icon {
+        width: 20px;
+        height: 20px;
+        position: absolute;
+        fill: #454545;
+        color: #454545;
+
+        &:hover {
+          fill: #32a7e8;
+          color: #32a7e8;
+        }
+      }
     }
   }
 
@@ -111,23 +134,15 @@
       align-items: center;
     }
 
-    .custom-download-icon-container {
-      box-shadow: 0px 2px 6px rgb(0 0 0 / 15%);
-      border: 1px solid #d9d9d9;
-      background-color: white;
-      border-radius: 4px;
-    }
-    .custom-download-icon-container:hover {
-      background-color: #ebf6fd;
-    }
-    .custom-download-icon {
-      width: 20px;
-      height: 20px;
-      color: #454545;
-    }
-    .custom-download-icon:hover {
-      color: #32a7e8;
-    }
+    // .custom-download-icon-container {
+      // box-shadow: 0px 2px 6px rgb(0 0 0 / 15%);
+      // border: 1px solid #d9d9d9;
+      // background-color: white;
+      // border-radius: 4px;
+    // }
+    // .custom-download-icon-container:hover {
+    //   background-color: #ebf6fd;
+    // }
   }
 
   .message-header {

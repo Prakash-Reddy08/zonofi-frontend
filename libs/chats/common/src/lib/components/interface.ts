@@ -78,6 +78,7 @@ export interface MessageTemplateProps {
 export interface FileParams {
   link?: string;
   filename?: string;
+  fileName?:string;
   caption?: string;
 }
 
