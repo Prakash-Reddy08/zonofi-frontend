@@ -128,7 +128,7 @@ const Customers: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
-  const [formEdited, setFormEdited] = useState(false);
+  const [formEdited, setFormEdited] = useState<boolean>(false);
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -188,6 +188,8 @@ const Customers: React.FC = () => {
     open: false,
     type: 'new',
   });
+
+  console.log('isOpenDrawer', isOpenDrawer);
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
@@ -1623,7 +1625,7 @@ const Customers: React.FC = () => {
           setOpenSelectionModal(false);
         }}
       />
-      {/* {isOpenDrawer?.type === 'edit' ? (
+      {isOpenDrawer?.type === 'edit' ? (
         <CustomerAddDrawer
           isOpenDrawer={isOpenDrawer}
           formEdited={formEdited}
@@ -1649,8 +1651,8 @@ const Customers: React.FC = () => {
           }}
           editOpenedFromList={false}
         />
-      )} */}
-      <CustomerAddDrawerV2
+      )}
+      {/* <CustomerAddDrawerV2
         getCustomers={buildData}
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
@@ -1661,7 +1663,7 @@ const Customers: React.FC = () => {
         selectedId={0}
         setIsOpenDeatilsDrawer={function (val: boolean): void {}}
         editOpenedFromList={false}
-      />
+      /> */}
 
       {actionToastData.visibility && (
         <MultiToast
