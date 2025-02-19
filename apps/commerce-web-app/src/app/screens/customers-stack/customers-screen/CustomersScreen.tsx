@@ -624,9 +624,9 @@ const Customers: React.FC = () => {
     } else {
       const updatedConfig = {
         ...selectedConfig,
-        checkBox:{
+        checkBox: {
           ...selectedConfig?.checkBox,
-          isCheckboxField:bulkInvite || assignSegments ||  removeSegments
+          isCheckboxField: bulkInvite || assignSegments || removeSegments,
         },
       };
       setUpdatedColumnConfig(updatedConfig);
@@ -1528,6 +1528,7 @@ const Customers: React.FC = () => {
               customersList={listData}
               buildData={buildData}
               pageNo={pageNo}
+              pageSize={pageSize}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
