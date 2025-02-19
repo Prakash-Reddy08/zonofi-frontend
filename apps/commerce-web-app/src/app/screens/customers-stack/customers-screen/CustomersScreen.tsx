@@ -4,7 +4,6 @@ import {
   CustomersData,
   CustomerDetailsDrawer,
   CustomerAddDrawer,
-  CustomerAddDrawerV2,
   DownloadCustomersDrawer,
 } from '@zonofi/commerce-customers-stack';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
@@ -86,7 +85,6 @@ import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -128,7 +126,6 @@ const Customers: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
-  const [formEdited, setFormEdited] = useState<boolean>(false);
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -188,8 +185,6 @@ const Customers: React.FC = () => {
     open: false,
     type: 'new',
   });
-
-  console.log('isOpenDrawer', isOpenDrawer);
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
@@ -629,9 +624,9 @@ const Customers: React.FC = () => {
     } else {
       const updatedConfig = {
         ...selectedConfig,
-        checkBox: {
+        checkBox:{
           ...selectedConfig?.checkBox,
-          isCheckboxField: bulkInvite || assignSegments || removeSegments,
+          isCheckboxField:bulkInvite || assignSegments ||  removeSegments
         },
       };
       setUpdatedColumnConfig(updatedConfig);
@@ -664,13 +659,8 @@ const Customers: React.FC = () => {
             disabled={assignSegments || removeSegments}
             onOpen={() => {
               setPopup(true);
-              setFormEdited(false);
             }}
-            onClose={() => {
-              setFormEdited(true);
-
-              setPopup(false);
-            }}
+            onClose={() => setPopup(false)}
             icon={
               <View
                 style={[
@@ -1236,6 +1226,7 @@ const Customers: React.FC = () => {
     );
   };
   useEffect(() => {
+    console.log('useEffect running');
     let ctrl = new AbortController();
     const fetchData = async () => {
       try {
@@ -1537,7 +1528,6 @@ const Customers: React.FC = () => {
               customersList={listData}
               buildData={buildData}
               pageNo={pageNo}
-              pageSize={pageSize}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
@@ -1625,46 +1615,14 @@ const Customers: React.FC = () => {
           setOpenSelectionModal(false);
         }}
       />
-      {isOpenDrawer?.type === 'edit' ? (
-        <CustomerAddDrawer
-          isOpenDrawer={isOpenDrawer}
-          formEdited={formEdited}
-          setFormEdited={setFormEdited}
-          setIsOpenDrawer={setIsOpenDrawer}
-          getCustomers={buildData}
-          customerDetailsResponse={getCustomerDetailsResponse?.data}
-          getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
-          getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
-        />
-      ) : (
-        <CustomerAddDrawerV2
-          getCustomers={buildData}
-          isOpenDrawer={isOpenDrawer}
-          setIsOpenDrawer={setIsOpenDrawer}
-          setFormEdited={setFormEdited}
-          customerDetailsResponse={getCustomerDetailsResponse?.data}
-          getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
-          customerDetailsDivisionSummary={undefined}
-          selectedId={0}
-          setIsOpenDeatilsDrawer={function (val: boolean): void {
-            throw new Error('Function not implemented.');
-          }}
-          editOpenedFromList={false}
-        />
-      )}
-      {/* <CustomerAddDrawerV2
-        getCustomers={buildData}
+      <CustomerAddDrawer
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
-        setFormEdited={setFormEdited}
+        getCustomers={buildData}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
-        customerDetailsDivisionSummary={undefined}
-        selectedId={0}
-        setIsOpenDeatilsDrawer={function (val: boolean): void {}}
-        editOpenedFromList={false}
-      /> */}
-
+        getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
+      />
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[
