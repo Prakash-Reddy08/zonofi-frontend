@@ -187,7 +187,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
               Order CSV
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             onPress={() => {
               onSubmit && onSubmit('sheet', 'XLSX');
               // popupRef?.current?.close();
@@ -216,7 +216,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
             >
               Order XLSX
             </Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           {!isEmpty(invoices) && (
             <>
               <Divider

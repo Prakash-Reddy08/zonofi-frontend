@@ -117,6 +117,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     return <div>Loading...</div>;
   }
 
+  
+
   return !isOtherDetailsOpen ? (
     <div
       style={{
@@ -126,6 +128,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       }}
     >
       <div className="customer-form-header">
+  
         <h2>{isEdit ? 'Edit customer' : 'Add new customer'}</h2>
         <button
           className="close-button"
@@ -412,7 +415,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             isLoading={isLoading}
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
-             
               onSubmit(formData);
             }}
           />

@@ -256,7 +256,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   const [cfaSearchTerm, setCfaSearchTerm] = useState('');
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
-  console.log(cfaDivisionData, 'rerererer');
+  
 
   const [isFocused, setIsFocused] = useState(false);
 
@@ -316,7 +316,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     return result;
   };
 
-  console.log(formData, 'formData');
+  
 
   // Effects
   useEffect(() => {
@@ -440,7 +440,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <h2>Other details (Optional)</h2>
             <div className="breadcrumb">
               <button className="back-button-addNewProduct" onClick={onBack}>
-                Add new customer
+                {isEdit ? 'Edit Customer' : 'Add new customer'}
               </button>{' '}
               / Customer list
             </div>
@@ -1040,7 +1040,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <ZoButton
           className="font-semiBold"
           style={{ width: '48%' }}
-          label="Add Customer"
+          label={isEdit ? 'Update Customer' : 'Add Customer'}
           variant="primary"
           size="medium"
           shape="squared"
