@@ -302,3 +302,14 @@ export enum ThreadsScreenTabs {
   Issues = 'Issues',
   Groups = 'Groups',
 }
+
+export enum CartSearchModalType {
+  SEARCH = 'search',
+  REMAP = 'remap',
+  REPLACE = 'replace',
+}
+
+export enum RemapProductType {
+  REMAP = 'remap',
+  REPLACE = 'replace',
+}

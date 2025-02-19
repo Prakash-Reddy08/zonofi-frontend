@@ -1,31 +1,33 @@
+import { getFormattedAmount } from '@zonofi/common';
 import {
-  ErrorVariants,
   POLineData,
   TrackEventType,
-  dispatch,
   getActivePOOrderLines,
   getSelectedPrincipalAccount,
-  showToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useMemo, useState } from 'react';
+import { flatMap, isUndefined } from 'lodash';
+import React, { useMemo, useState } from 'react';
 import {
-  TouchableOpacity,
-  View,
   ActivityIndicator,
   StyleSheet,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
-import { flatMap, isEmpty, isUndefined } from 'lodash';
-import { ImportSourceEnum, InputKeyboardType, ProductCardType } from '../types';
-import { GradientButton } from './gradient-button';
 import { SVGS } from '../assets';
-import { Text } from './text';
-import { getFormattedAmount } from '@zonofi/common';
-import { TextInput } from './text-input';
+import { Strings } from '../constants';
 import { useCart } from '../hooks';
+import { colors, globalStyles } from '../styles';
+import {
+  ImportSourceEnum,
+  InputKeyboardType,
+  ProductCardType,
+  RemapProductType,
+} from '../types';
+import { GradientButton } from './gradient-button';
+import { Text } from './text';
+import { TextInput } from './text-input';
 
 enum AddToCartVariant {
   CART = 'cart',
@@ -40,6 +42,10 @@ interface AddToCartProps {
   variant?: AddToCartVariant;
   productCardType?: ProductCardType;
   isShowTotalAmount?: boolean;
+  remapLine?: POLineData;
+  onOpenRemapModal?: (product: POLineData) => void;
+  onCloseRemapModal?: () => void;
+  remapType?: RemapProductType;
 }
 
 const EMPTY_CART_LOADER_SIZE = 18,
@@ -53,18 +59,24 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   variant = AddToCartVariant.LIST,
   isShowTotalAmount = true,
   productCardType,
+  remapLine,
+  remapType,
+  onOpenRemapModal,
+  onCloseRemapModal,
 }) => {
   const {
     onIncrement,
     onDecrement,
     onChangeQuantity,
     onDelete,
-    callCartAPI,
     onAddToCart,
     onReplaceUnMappedProduct,
+    onReplace,
     editOrderResponse,
     addToCartAPIResponse,
-  } = useCart();
+  } = useCart({
+    onCloseRemapModal,
+  });
   let orderLines = useAppSelector(getActivePOOrderLines);
   if (selectedOrder?.poFile) {
     orderLines = flatMap(selectedOrder?.poFileRes?.files, 'lines');
@@ -153,64 +165,6 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     [selectedOrder, defaultMOQ]
   );
 
-  const displayToast = (message: string, variant: ErrorVariants) => {
-    dispatch(
-      showToast({
-        canDisplay: true,
-        message,
-        responseStatus: '',
-        type: variant,
-      })
-    );
-  };
-
-  React.useEffect(() => {
-    if (editOrderResponse?.isSuccess && !editOrderResponse?.isLoading) {
-      callCartAPI({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
-        customerId: selectedPrincipal?.inviteId,
-        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-        includeActiveOrders: true,
-        includeSummary: true,
-        importSource: ImportSourceEnum.WHATSAPP,
-      });
-    }
-  }, [editOrderResponse?.isSuccess]);
-
-  React.useEffect(() => {
-    if (addToCartAPIResponse?.isSuccess && !addToCartAPIResponse?.isLoading) {
-      callCartAPI({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
-        customerId: selectedPrincipal?.inviteId,
-        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-        includeActiveOrders: true,
-        includeSummary: true,
-        importSource: ImportSourceEnum.WHATSAPP,
-      });
-    }
-  }, [addToCartAPIResponse?.isSuccess]);
-
-  useEffect(() => {
-    if (addToCartAPIResponse.isSuccess && addToCartAPIResponse.data) {
-      if (
-        addToCartAPIResponse.data.errors &&
-        !isEmpty(addToCartAPIResponse.data.errors)
-      ) {
-        displayToast(
-          addToCartAPIResponse.data?.errors?.[0]?.msg,
-          ErrorVariants.DANGER
-        );
-      } else if (
-        addToCartAPIResponse.originalArgs?.body?.lines?.[0]?.quantity ===
-        minOrderQty
-      ) {
-        displayToast(Strings.PRODUCT_ADDED, ErrorVariants.SUCCESS);
-      }
-    } else if (addToCartAPIResponse.isError) {
-      displayToast(Strings.FAILED_TO_UPDATE_PRODUCT, ErrorVariants.DANGER);
-    }
-  }, [addToCartAPIResponse, minOrderQty]);
-
   const DeleteButton = () => {
     return (
       <TouchableOpacity
@@ -236,15 +190,16 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     <GradientButton
       onPress={() => {
         console.log('selectedOrder :>> ', product, selectedOrder);
-        if (selectedOrder.productVariantId) {
-          onAddToCart(
-            { ...(selectedOrder || {}), moq: minOrderQty },
-            selectedPrincipal?.principalWorkspaceId,
-            selectedPrincipal?.inviteId
-          );
-        } else {
-          onReplaceUnMappedProduct(
-            selectedOrder,
+        if (
+          (remapLine && remapType === RemapProductType.REMAP) ||
+          remapType === RemapProductType.REPLACE
+        ) {
+          const func =
+            remapType === RemapProductType.REPLACE
+              ? onReplace
+              : onReplaceUnMappedProduct;
+          func(
+            remapLine,
             selectedPrincipal?.principalWorkspaceId,
             selectedPrincipal?.inviteId,
             {
@@ -252,10 +207,20 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               moq: selectedOrder?.minOrderQty,
             }
           );
+        } else if (selectedOrder?.productVariantId) {
+          onAddToCart(
+            { ...(selectedOrder || {}), moq: minOrderQty },
+            selectedPrincipal?.principalWorkspaceId,
+            selectedPrincipal?.inviteId
+          );
+        } else {
+          onOpenRemapModal?.(selectedOrder);
         }
       }}
       text={
-        selectedOrder?.productVariantId
+        remapLine
+          ? remapType?.toUpperCase() || ''
+          : selectedOrder?.productVariantId
           ? Strings.ADD_TO_CART
           : Strings.MAP_PRODUCT
       }

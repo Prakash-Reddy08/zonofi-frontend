@@ -1,12 +1,21 @@
 import {
   ActionIntention,
   DiscountType,
+  dispatch,
+  ErrorVariants,
+  getSelectedPrincipal,
   SelectedLine,
+  showToast,
+  useAppSelector,
   useCartSummaryMutation,
   useEditOrderMutation,
   useLazyGetCartQuery,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
+import { Strings } from '../../constants';
+import React from 'react';
+import { ImportSourceEnum } from '../../types';
 
 interface callCartAPIProps {
   workspaceId: string;
@@ -17,12 +26,30 @@ interface callCartAPIProps {
   importSource?: 'manual' | 'upload' | 'whatsapp';
 }
 
-export const useCart = () => {
+interface Params {
+  onCloseRemapModal?: () => void;
+}
+export const useCart = ({ onCloseRemapModal }: Params) => {
   const [getCartAPI, cartAPIResponse] = useLazyGetCartQuery();
   const [getCartSummaryAPI, cartSummaryAPIResponse] = useCartSummaryMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [replaceOrder, replaceOrderResponse] = useEditOrderMutation();
+  const [deleteOrder, deleteOrderResponse] = useEditOrderMutation();
+  const [remapOrder, remapOrderResponse] = useUpdateActiveOrderItemMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
+
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const displayToast = (message: string, variant: ErrorVariants) => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message,
+        responseStatus: '',
+        type: variant,
+      })
+    );
+  };
 
   const callCartAPI = ({
     workspaceId,
@@ -97,20 +124,6 @@ export const useCart = () => {
     });
   };
 
-  const onDelete = (
-    selectedLine: SelectedLine,
-    sellerWorkspaceId: string,
-    customerId: string
-  ) => {
-    onChangeQuantity(
-      selectedLine,
-      0,
-      sellerWorkspaceId,
-      customerId,
-      ActionIntention.DELETE
-    );
-  };
-
   const onAddToCart = (
     selectedLine: SelectedLine,
     sellerWorkspaceId: string,
@@ -134,13 +147,11 @@ export const useCart = () => {
       sellerWorkspaceId: sellerWorkspaceId,
     });
   };
-
   const onChangeQuantity = (
     selectedLine: SelectedLine,
     qty: number,
     sellerWorkspaceId: string,
-    customerId: string,
-    actionIntention?: ActionIntention
+    customerId: string
   ) => {
     if (qty === selectedLine?.quantity) {
       return;
@@ -152,7 +163,9 @@ export const useCart = () => {
       operator = 'minus';
     }
 
-    editOrder({
+    const isDelete = qty === 0;
+    const func = isDelete ? deleteOrder : editOrder;
+    func({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: customerId,
@@ -165,7 +178,7 @@ export const useCart = () => {
         ],
         orderId: selectedLine?.orderId?.toString(),
       },
-      ...(actionIntention ? { actionIntention } : {}),
+      ...(isDelete ? { actionIntention: ActionIntention.DELETE } : {}),
     });
   };
 
@@ -178,7 +191,7 @@ export const useCart = () => {
       moq: number;
     }
   ) => {
-    editOrder({
+    replaceOrder({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: customerId,
@@ -205,7 +218,7 @@ export const useCart = () => {
       moq: number;
     }
   ) => {
-    addToCartAPI({
+    remapOrder({
       body: {
         customerId: customerId || '',
         sellerWorkspaceId: sellerWorkspaceId,
@@ -267,41 +280,159 @@ export const useCart = () => {
     }
   };
 
-  const onDeleteUnmapped = (
+  const onDelete = (
     selectedLine: SelectedLine,
     sellerWorkspaceId: string,
-    customerId: string
+    customerId: string,
+    isUnMapped?: boolean
   ) => {
-    editOrder({
+    const payload = {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: customerId,
         lines: [
           {
             quantity: 0,
-            poFileLineId: selectedLine?.poFileLineId,
+            ...(isUnMapped
+              ? { poFileLineId: selectedLine?.poFileLineId }
+              : { productVariantId: selectedLine?.productVariantId }),
           },
         ],
-        poFileId: selectedLine?.poFileId,
+        ...(isUnMapped
+          ? { poFileId: selectedLine?.poFileId }
+          : { orderId: selectedLine?.orderId?.toString() }),
       },
       actionIntention: ActionIntention.DELETE,
-    });
+    };
+
+    deleteOrder(payload);
   };
+
+  // side effects
+
+  // fetch cart and its summary after product.
+  React.useEffect(() => {
+    const isFetchCart =
+      (editOrderResponse?.isSuccess && !editOrderResponse?.isLoading) ||
+      (addToCartAPIResponse?.isSuccess && !addToCartAPIResponse?.isLoading) ||
+      (replaceOrderResponse?.isSuccess && !replaceOrderResponse?.isLoading) ||
+      (remapOrderResponse?.isSuccess && !remapOrderResponse?.isLoading) ||
+      (deleteOrderResponse?.isSuccess && !deleteOrderResponse?.isLoading);
+
+    if (isFetchCart) {
+      callCartAPI({
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        customerId: selectedPrincipal?.inviteId,
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        includeActiveOrders: true,
+        includeSummary: true,
+        importSource: ImportSourceEnum.WHATSAPP,
+      });
+    }
+  }, [
+    editOrderResponse?.isSuccess,
+    addToCartAPIResponse?.isSuccess,
+    replaceOrderResponse?.isSuccess,
+    remapOrderResponse?.isSuccess,
+    replaceOrderResponse?.isSuccess,
+    deleteOrderResponse?.isSuccess,
+  ]);
+
+  React.useEffect(() => {
+    if (addToCartAPIResponse?.isSuccess && !addToCartAPIResponse?.isLoading) {
+      callCartAPI({
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        customerId: selectedPrincipal?.inviteId,
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        includeActiveOrders: true,
+        includeSummary: true,
+        importSource: ImportSourceEnum.WHATSAPP,
+      });
+    }
+  }, [addToCartAPIResponse?.isSuccess]);
+
+  React.useEffect(() => {
+    if (remapOrderResponse?.isSuccess && !replaceOrderResponse?.isLoading) {
+      displayToast(
+        Strings.PRODUCT_X_SUCCESSFULLY.replace('X', Strings.REMAPPED),
+        ErrorVariants.SUCCESS
+      );
+    }
+    if (remapOrderResponse?.isError) {
+      displayToast(
+        Strings.PRODUCT_X_FAILED.replace('X', Strings.REMAPPED),
+        ErrorVariants.DANGER
+      );
+    }
+    onCloseRemapModal?.();
+  }, [remapOrderResponse]);
+
+  React.useEffect(() => {
+    if (replaceOrderResponse?.isSuccess && !replaceOrderResponse?.isLoading) {
+      displayToast(
+        Strings.PRODUCT_X_SUCCESSFULLY.replace('X', Strings.REPLACED),
+        ErrorVariants.SUCCESS
+      );
+    }
+    if (replaceOrderResponse?.isError) {
+      displayToast(
+        Strings.PRODUCT_X_FAILED.replace('X', Strings.REPLACED),
+        ErrorVariants.DANGER
+      );
+    }
+    onCloseRemapModal?.();
+  }, [replaceOrderResponse]);
+
+  React.useEffect(() => {
+    if (deleteOrderResponse?.isSuccess && !deleteOrderResponse?.isLoading) {
+      displayToast(
+        Strings.PRODUCT_X_SUCCESSFULLY.replace('X', Strings.DELETED),
+        ErrorVariants.SUCCESS
+      );
+    }
+    if (deleteOrderResponse?.isError) {
+      displayToast(
+        Strings.PRODUCT_X_FAILED.replace('X', Strings.DELETED),
+        ErrorVariants.DANGER
+      );
+    }
+  }, [deleteOrderResponse]);
+
+  React.useEffect(() => {
+    if (addToCartAPIResponse.isSuccess && addToCartAPIResponse.data) {
+      if (
+        addToCartAPIResponse.data.errors &&
+        !isEmpty(addToCartAPIResponse.data.errors)
+      ) {
+        displayToast(
+          addToCartAPIResponse.data?.errors?.[0]?.msg,
+          ErrorVariants.DANGER
+        );
+      } else {
+        displayToast(Strings.PRODUCT_ADDED, ErrorVariants.SUCCESS);
+      }
+    } else if (addToCartAPIResponse.isError) {
+      displayToast(Strings.FAILED_TO_UPDATE_PRODUCT, ErrorVariants.DANGER);
+    }
+  }, [addToCartAPIResponse]);
+
   return {
     callCartAPI,
-    cartAPIResponse,
-    cartSummaryAPIResponse,
     onIncrement,
     onDecrement,
     onDelete,
     onAddToCart,
     onChangeQuantity,
-    editOrderResponse,
     onReplace,
     onApplyDiscount,
-    onDeleteUnmapped,
     onReplaceUnMappedProduct,
     addToCartAPI,
+    cartAPIResponse,
+    cartSummaryAPIResponse,
+    editOrderResponse,
     addToCartAPIResponse,
+    replaceOrderResponse,
+    remapOrderResponse,
+    deleteOrderResponse,
   };
 };

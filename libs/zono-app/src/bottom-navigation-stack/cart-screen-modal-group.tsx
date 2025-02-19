@@ -30,8 +30,10 @@ import { mapPoLineDataToComOrderDataLine } from '../helpers';
 import { AddOrderDiscountModal, OrderLineDetailModal } from '../order-stack';
 import {
   CartScreenModalGroupRefObject,
+  CartSearchModalType,
   DiscountType,
   OrderDiscountLevel,
+  RemapProductType,
 } from '../types';
 import { SearchBottomSheetModal } from './search-modal';
 
@@ -52,6 +54,9 @@ export const CartScreenModalGroup = forwardRef(
     const [deleteLines, setDeleteLines] = React.useState<POLineData[]>([]);
     const [deletePoId, setDeletePoId] = React.useState<string>('');
     const [selectedLine, setselectedLine] = React.useState<ComOrderDataLine>();
+    const [selectedPoLine, setSelectedPoLine] = React.useState<POLineData>();
+    const [cartSearchModalType, setCartSearchModalType] =
+      React.useState<CartSearchModalType>(CartSearchModalType.SEARCH);
 
     // Modal references
     const congratulationsCartModalRef = React.useRef<BottomSheetModal>(null);
@@ -89,8 +94,19 @@ export const CartScreenModalGroup = forwardRef(
     };
 
     const showSearchModal = () => {
+      setCartSearchModalType(CartSearchModalType.SEARCH);
       searchModalRef?.current?.present();
     };
+
+    const showRemapModal = (poLine: POLineData, type: RemapProductType) => {
+      setCartSearchModalType(type);
+      setSelectedPoLine(poLine);
+      searchModalRef?.current?.present();
+    };
+
+    const onUpdatePoLine = React.useCallback((poLine?: POLineData) => {
+      setSelectedPoLine(poLine);
+    }, []);
 
     const showOrderLineDetailModal = (data: POLines) => {
       if (currentTabIndex === 0) {
@@ -157,6 +173,7 @@ export const CartScreenModalGroup = forwardRef(
       showCheckOutModal,
       showOrderLineDetailModal,
       showAddDiscountModal,
+      showRemapModal
     }));
 
     const onManualDelete = () => {
@@ -349,7 +366,12 @@ export const CartScreenModalGroup = forwardRef(
           deleteLinesCount={deleteLines?.length}
         />
 
-        <SearchBottomSheetModal ref={searchModalRef} />
+        <SearchBottomSheetModal
+          ref={searchModalRef}
+          remapLine={selectedPoLine!}
+          onUpdatePoLine={onUpdatePoLine}
+          searchType={cartSearchModalType}
+        />
         <OrderLineDetailModal
           ref={orderLineDetailModalRef}
           orderLine={selectedLine}
