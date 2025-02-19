@@ -131,6 +131,7 @@ export const useChatActionCreateOrder = () => {
     addToCartAPI,
     submittedOrderSummary,
     refOrderNumber,
+    setIsFirstCall,
   } = useGetOrderOrCartData({ customerId });
   const isOpen = useMemo(
     () =>
@@ -225,6 +226,7 @@ export const useChatActionCreateOrder = () => {
     ) {
       dispatch(toggleCartModal());
     }
+    setIsFirstCall(true);
     setCheckoutScreenData({
       showScreen: false,
       orderId: '',

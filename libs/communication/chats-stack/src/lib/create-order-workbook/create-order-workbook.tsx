@@ -137,7 +137,10 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   });
 
   const discountRef = useRef<any>(null);
-  if (cartAPIResponse?.isLoading) {
+  if (
+    cartAPIResponse?.isLoading &&
+    cartAPIResponse?.originalArgs?.isFirstCall
+  ) {
     return <TableSkeleton columnCount={3} />;
   }
 
