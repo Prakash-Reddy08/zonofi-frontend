@@ -121,6 +121,8 @@ export interface GetWaGroupMessagesResponse {
     from: string;
     fromMe: boolean;
     hasMedia: boolean;
+    mediaUrl?: string;
+    mimeType?: string;
     body: string;
     name: string;
     status: string | null;
