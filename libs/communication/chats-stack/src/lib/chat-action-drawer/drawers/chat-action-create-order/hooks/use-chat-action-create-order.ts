@@ -131,6 +131,7 @@ export const useChatActionCreateOrder = () => {
     addToCartAPI,
     submittedOrderSummary,
     refOrderNumber,
+    setIsFirstCall,
   } = useGetOrderOrCartData({ customerId });
   const isOpen = useMemo(
     () =>
@@ -225,6 +226,7 @@ export const useChatActionCreateOrder = () => {
     ) {
       dispatch(toggleCartModal());
     }
+    setIsFirstCall(true);
     setCheckoutScreenData({
       showScreen: false,
       orderId: '',
@@ -262,7 +264,7 @@ export const useChatActionCreateOrder = () => {
             showToast({
               message: `Order ${
                 res?.data?.refOrderNumber || ''
-              }Submitted successfully`,
+              } Approved successfully`,
               type: ErrorVariants.SUCCESS,
               canDisplay: true,
               responseStatus: 'Success',
@@ -297,7 +299,7 @@ export const useChatActionCreateOrder = () => {
                       checkoutRes?.data?.orders
                         ?.map((order) => order?.refOrderNumber || '')
                         .join(', ') || ''
-                    }Submitted successfully`,
+                    } Submitted successfully`,
                     type: ErrorVariants.SUCCESS,
                     canDisplay: true,
                     responseStatus: 'Success',

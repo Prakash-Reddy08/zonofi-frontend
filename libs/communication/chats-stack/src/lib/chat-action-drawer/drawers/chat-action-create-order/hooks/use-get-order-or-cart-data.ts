@@ -25,6 +25,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     []
   );
   const [refOrderNumber, setRefOrderNumber] = useState('');
+  const [isFirstCall, setIsFirstCall] = useState(true);
   const [submittedOrderSummary, setSubmittedOrderSummary] =
     useState<cartSummary>({
       totalFreeQuantity: 0,
@@ -63,6 +64,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
               pofileId: String(orderId),
               sortBy: 'sequence',
             },
+            isFirstCall,
           })
         : fetchOrder({
             workspaceId,
@@ -75,13 +77,16 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
               includePromotions: true,
               customerId: customerId || '',
             },
+            isFirstCall,
           })
       : callCartAPI({
           workspaceId,
           customerId: customerId || '',
           sellerWorkspaceId: workspaceId,
+          isFirstCall,
         });
-  }, [customerId, isPoFile, orderId, orderStatus, workspaceId]);
+    setIsFirstCall(false);
+  }, [customerId, isPoFile, orderId, orderStatus, workspaceId, isFirstCall]);
 
   useEffect(() => {
     if (fetchPoFileResponse?.isSuccess && fetchPoFileResponse?.data) {
@@ -129,14 +134,20 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
             product: {
               sku: line?.productVariant?.sku || '',
               MOQ: line?.productVariant?.MOQ,
-              description: line.productVariant?.translations?.[0]?.name || '',
-              name: line.productVariant?.translations?.[0]?.name || '',
+              description:
+                line?.productVariant?.translations?.[0]?.name ||
+                line?.distributorProductName ||
+                '',
+              name:
+                line?.productVariant?.translations?.[0]?.name ||
+                line?.distributorProductName ||
+                '',
               packSize: line?.productVariant?.packSize,
               productVariantId: line?.productVariant?.productVariantId,
               dtProductName: '',
             },
-            quantity: line.quantity || 0,
-            sequence: line.sequence ?? 0,
+            quantity: line?.quantity || 0,
+            sequence: line?.sequence ?? 0,
           });
         });
         return lines?.sort((a, b) => a?.sequence - b?.sequence);
@@ -250,5 +261,6 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     addToCartAPI,
     submittedOrderSummary,
     refOrderNumber,
+    setIsFirstCall,
   };
 };

@@ -90,9 +90,9 @@ export const UploadedMediaDrawerBody: React.FC<
                 onClick={() => onClickFileBox(obj?.url)}
               >
                 <div className="uploaded-media-drawer-body-image-header">
-                  <span className="uploaded-media-drawer-body-image-name primary-font-semibold ">
+                  {/* <span className="uploaded-media-drawer-body-image-name primary-font-semibold ">
                     {obj?.filename}
-                  </span>
+                  </span> */}
                   <span className="uploaded-media-drawer-body-image-date primary-font-regular">
                     {`Uploaded on ${moment(obj?.uploadeddate).format(
                       'Do MMM YYYY'
