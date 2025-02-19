@@ -93,6 +93,9 @@
       height: 40px;
       padding: 0 10px;
       border-bottom: 2px solid #efefef;
+      &.price-input-field {
+        width: 80px;
+      }
     }
   }
 
