@@ -98,7 +98,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
       }`}
     >
       <div
-        className="bussiness-metric-card-header"
+        className="bussiness-metric-card-header  seller-font-size-regular"
         style={theme.fontConfig.regular}
       >
         {metricsData?.title}
@@ -113,9 +113,10 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             }}
           >
             <div
-              style={{ ...theme.fontConfig.semiBold, ...globalStyles.font20 }}
+              style={{ ...theme.fontConfig.semiBold }}
+              className="seller-font-size-heading"
             >
-              {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE 
+              {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
                 ? getCalculatedAmount(
                     metricsData?.data?.currTotal
                       ? (metricsData?.data?.currTotal / 100).toString()
@@ -130,7 +131,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             <TogglePopUp
               heading={metricsData?.title}
               value={
-                metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE 
+                metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
                   ? getFormattedAmount(metricsData?.data?.currTotal / 100) ??
                     '0'
                   : getFormattedAmount(metricsData?.data?.currTotal) ?? '0'
@@ -145,8 +146,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
           <div
             style={{
               ...theme.fontConfig.semiBold,
-              ...globalStyles.font20,
             }}
+            className="seller-font-size-heading"
           >
             {metricsData?.data?.currTotal}
           </div>
@@ -165,9 +166,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             <span
               style={{
                 ...theme.fontConfig.semiBold,
-                ...globalStyles.font12,
                 color: isAbs ? '#DD360C' : '#3FC227',
               }}
+              className="seller-font-size-small"
             >
               {' '}
               {Math.abs(
@@ -210,7 +211,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             tick={<CustomTick />}
             interval={0}
           />
-          
+
           <Tooltip />
           {compare && (
             <Bar

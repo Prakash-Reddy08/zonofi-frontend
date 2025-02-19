@@ -15,18 +15,19 @@
     justify-content: space-between;
     width: 100%;
     .business-metrics-heading {
-      font-size: 18px;
       color: #151515;
       line-height: 24px;
     }
     .metrics-filters {
       display: flex;
       align-items: center;
+      gap: 25px;
+
       .week-selection-filter {
         display: flex;
         align-items: center;
         height: 28px;
-        margin-right: 28px;
+
         .week-selection-check {
           width: 8px;
           height: 8px;
@@ -45,9 +46,7 @@
       }
       .filter-selection {
         border: 1px solid #dcdfe4;
-        width: 94px;
-        height: 36px;
-        margin-left: 24px;
+        padding: 5px 10px;
         display: flex;
         flex-direction: row;
         align-items: center;
@@ -55,15 +54,13 @@
         cursor: pointer;
         border-radius: 4px;
         .filter-selection-heading {
-           margin-left: 10px;
-           line-height: 24px;
+          margin-left: 10px;
+          line-height: 24px;
         }
       }
       .filter-selection-active {
-        border: 1px solid #32A7E8;
-        width: 94px;
-        height: 36px;
-        margin-left: 24px;
+        border: 1px solid #32a7e8;
+        padding: 5px 10px;
         display: flex;
         flex-direction: row;
         align-items: center;
@@ -71,11 +68,10 @@
         cursor: pointer;
         border-radius: 4px;
         .filter-selection-heading {
-           margin-left: 10px;
-           line-height: 24px;
+          margin-left: 10px;
+          line-height: 24px;
         }
       }
-      
     }
   }
   .business-metrics-content {
