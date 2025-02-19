@@ -160,7 +160,8 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
         totalDiscount: Number(fetchPoFileResponse?.data?.discount) || 0,
         totalTax: Number(fetchPoFileResponse?.data?.tax) || 0,
         totalItemsCount: Number(fetchPoFileResponse?.data?.totalQuantity) || 0,
-        totalOrderValue: Number(fetchPoFileResponse?.data?.total) || 0,
+        totalOrderValue:
+          parseFloat(fetchPoFileResponse?.data?.subTotal || '0') || 0,
         grossOrderNumber: 0,
       });
       setRefOrderNumber(fetchPoFileResponse?.data?.refOrderNumber || '');
