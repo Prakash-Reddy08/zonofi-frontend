@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { PNGS } from '../../Assets';
 import { Skeleton } from '@mui/material';
 import {
@@ -53,6 +53,10 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   const isAbs = metricsData?.data?.percentageIncrease
     ? metricsData?.data?.percentageIncrease < 0
     : false;
+  const isZero = !(
+    metricsData?.data?.percentageIncrease &&
+    metricsData?.data?.percentageIncrease !== 0
+  );
   const tickStyles = {
     fill: '#6A6A6A',
     fontFamily: 'Segoe-UI',
@@ -154,13 +158,17 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         )}
 
         <div style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}>
-          <img
-            alt="trending-up"
-            src={
-              isAbs ? SHARED_SVGS.TrendingDownIcon : SHARED_SVGS.TrendingUpIcon
-            }
-            style={{ marginRight: '4px' }}
-          />
+          {!isZero && (
+            <img
+              alt="trending-up"
+              src={
+                isAbs
+                  ? SHARED_SVGS.TrendingDownIcon
+                  : SHARED_SVGS.TrendingUpIcon
+              }
+              style={{ marginRight: '4px' }}
+            />
+          )}
 
           <span>
             <span
