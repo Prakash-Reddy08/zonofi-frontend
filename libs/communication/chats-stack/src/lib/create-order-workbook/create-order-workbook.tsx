@@ -262,7 +262,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                         handleKeyPress={(e: any) => {
                           handleKeyPress(e, rowIndex);
                         }}
-                        onPriceBlue={onPriceBlur}
+                        onPriceBlur={onPriceBlur}
                       />
                     ) : discountApplied ? (
                       <div className="create-order-workbook-table-discount">
@@ -653,7 +653,7 @@ const PriceInputField = ({
   setActiveRow,
   setActiveCell,
   handleKeyPress,
-  onPriceBlue,
+  onPriceBlur,
 }: {
   initialVal: any;
   rowIndex: number;
@@ -662,7 +662,7 @@ const PriceInputField = ({
   setActiveRow: (val: any) => any;
   setActiveCell: () => any;
   handleKeyPress: (e: any) => any;
-  onPriceBlue: () => void;
+  onPriceBlur: () => void;
 }) => {
   const [val, setVal] = useState(initialVal);
   const ref = useRef<HTMLInputElement>(null);
@@ -727,7 +727,7 @@ const PriceInputField = ({
         onChange(e);
       }}
       onBlur={() => {
-        onPriceBlue();
+        onPriceBlur();
       }}
       onFocus={(e) => {
         e.target.select();
