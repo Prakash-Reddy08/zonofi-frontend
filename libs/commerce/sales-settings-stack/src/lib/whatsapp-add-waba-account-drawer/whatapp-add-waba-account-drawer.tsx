@@ -104,7 +104,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 name="projectID"
                 onBlur={() => {}}
                 required={true}
-                placeholder="companyname@email.com"
+                placeholder="Enter Project ID"
                 inputFieldProps={{
                   name: 'projectId',
                   value: wabaAccountDetails?.projectId || '',
