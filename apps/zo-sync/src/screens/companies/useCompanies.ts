@@ -264,43 +264,66 @@ export const useCompanies = () => {
 
   const SyncOrder = async (): Promise<void> => {
     try {
-      console.log("Starting order synchronization...");
-  
-      // Fetch sales order data
-      const response: any = await salesOrderApi({
-        params: {
-          sellerWorkspaceId: SellerworkspaceId,
-          timestamp: config.salesOrderDate,
-        },
-      }).unwrap();
-  
-      console.log("Sales order data received:", response);
-      
-      const hostname = config?.ipAddress
-        ? `http://${config.ipAddress}:${config.port}`
-        : `http://localhost:${config?.port}`;
-  
-      console.log("Using hostname:", hostname);
-  
-      const xmlRequestData = getTallySalesOrderInsert(response);
-      if (!xmlRequestData || typeof xmlRequestData !== "string") {
-        console.error("Invalid XML request data");
-        return;
+      console.log('Starting order synchronization...');
+
+      if (config?.port) {
+        setLoading(true);
+        const hostname = config?.ipAddress
+          ? `http://${config.ipAddress}:${config.port}`
+          : `http://localhost:${config?.port}`;
+
+        const response: any = await salesOrderApi({
+          params: {
+            sellerWorkspaceId: SellerworkspaceId,
+            timestamp: config.latestAuditLogDate ?? config.salesOrderDate,
+          },
+        }).unwrap();
+
+        const auditTimestamps = response.map(
+          (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
+        );
+
+        const latestTimestamp = Math.max(...auditTimestamps);
+
+        const latestDate =
+          latestTimestamp > 0
+            ? new Date(latestTimestamp).toISOString().split('T')[0]
+            : null;
+
+        console.log('Latest Audit Log Date:', latestDate);
+
+        // @ts-ignore
+        window.electron?.getPreferences()?.then((pref) => {
+          // @ts-ignore
+          window.electron.setPreferences({
+            ...pref,
+            settings: {
+              ...pref?.settings,
+              latestAuditLogDate: latestDate,
+            },
+          });
+        });
+
+        const xmlRequestData = getTallySalesOrderInsert(response);
+        if (!xmlRequestData || typeof xmlRequestData !== 'string') {
+          console.error('Invalid XML request data');
+          return;
+        }
+
+        console.log('xmlRequestData', xmlRequestData);
+
+        // @ts-ignore
+        const orderResponse = await window.electron.gettallySalesOrderInsert({
+          hostname,
+          xmlReqData: xmlRequestData,
+        });
+
+        console.log('Tally Sales Order Insert Response:', orderResponse);
       }
-      console.log('xmlRequestData',xmlRequestData);
-  
-      // @ts-ignore
-      const orderResponse = await window.electron.gettallySalesOrderInsert({
-        hostname,
-        xmlReqData: xmlRequestData,
-      });
-  
-      console.log("Tally Sales Order Insert Response:", orderResponse);
     } catch (error) {
-      console.error("Error in SyncOrder:", error);
+      console.error('Error in SyncOrder:', error);
     }
   };
-  
 
   const SyncData = async () => {
     setIsSyncing(true);
@@ -375,6 +398,9 @@ export const useCompanies = () => {
 
       if (!isNull(combinedXmlDataVouchers)) {
         uploadVoucherDataCallback(combinedXmlDataVouchers);
+      }
+      if (config?.isSalesOrder === true) {
+        await SyncOrder();
       }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
