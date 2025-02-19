@@ -262,7 +262,7 @@ export const useChatActionCreateOrder = () => {
             showToast({
               message: `Order ${
                 res?.data?.refOrderNumber || ''
-              } Submitted successfully`,
+              } Approved successfully`,
               type: ErrorVariants.SUCCESS,
               canDisplay: true,
               responseStatus: 'Success',
