@@ -246,7 +246,11 @@ export const useThreadsSpotlightSearch = () => {
         }
       }
     };
-    window.addEventListener('keydown', handleKeyDownGlobal);
+    if (isSearchOpen) {
+      window.addEventListener('keydown', handleKeyDownGlobal);
+    } else {
+      window.removeEventListener('keydown', handleKeyDownGlobal);
+    }
 
     return () => {
       window.removeEventListener('keydown', handleKeyDownGlobal);
@@ -261,6 +265,7 @@ export const useThreadsSpotlightSearch = () => {
     handleSendPaymentRequest,
     searchThreadsAPIResponse,
     totalItems,
+    isSearchOpen,
   ]);
   useEffect(() => {
     if (query.trim().length <= 0) return;
