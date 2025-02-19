@@ -15,7 +15,6 @@
     justify-content: space-between;
     width: 100%;
     .segment-analysis-heading {
-      font-size: 18px;
       color: #151515;
       line-height: 24px;
     }
@@ -125,9 +124,6 @@
   }
   .segment-analysis-content {
     display: flex;
-    flex-wrap: wrap;
-    width: 100%;
-    gap: 4px;
-    justify-content: space-evenly;
+    justify-content: space-between;
   }
 }

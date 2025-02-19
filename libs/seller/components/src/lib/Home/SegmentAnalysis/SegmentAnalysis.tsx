@@ -43,7 +43,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
     <div className="segment-analysis-root">
       <div className="segment-analysis-header">
         <div
-          className="segment-analysis-heading"
+          className="segment-analysis-heading seller-font-size-heading"
           style={theme.fontConfig.semiBold}
         >
           Segment Analysis

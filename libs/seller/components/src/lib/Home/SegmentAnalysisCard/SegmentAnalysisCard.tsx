@@ -114,9 +114,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         <text
           fill="#151515"
           fontFamily="Segoe-UI"
-          fontSize={10}
           textAnchor={textAnchor}
           cursor={'pointer'}
+          className="seller-font-size-small"
         >
           {name?.length > 14
             ? `${name?.slice(0, 10)}... (${percentage}%)`
@@ -164,14 +164,14 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   return (
     <div className="segment-analysis-card-root">
       <div
-        className="segment-analysis-card-header"
+        className="segment-analysis-card-header seller-font-size-sub-heading"
         style={theme.fontConfig.semiBold}
       >
         {headerText}
       </div>
       {drilldown && (
         <div
-          className="segment-analysis-card-sub-header"
+          className="segment-analysis-card-sub-header seller-font-size-medium"
           style={theme.fontConfig.semiBold}
           onClick={() => {
             setDrillDown(false);
@@ -185,20 +185,18 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
 
       <PieChart
         width={400}
-        height={400}
+        height={350}
         className={drilldown ? 'custom-recharts-wrapper' : ''}
       >
         {/* <Tooltip content={<CustomTooltip />} /> */}
         <Pie
           data={pieChartData?.length > 0 ? pieChartData : isPieChart ?? []}
           dataKey="value"
-          cx="50%"
-          cy="50%"
           minAngle={10}
           startAngle={90}
           endAngle={-270}
           innerRadius={50}
-          outerRadius={90}
+          outerRadius={100}
           fill="#151515"
           label={
             pieChartData?.length > 0
