@@ -620,7 +620,7 @@ export const useChatActionCreateOrder = () => {
           uploadedby: string;
         }[] = [];
         orderOrCartAPIResponse?.data?.files?.forEach((i) => {
-          if (i.orderSourceFiles) {
+          if (i?.orderSourceFiles) {
             imgs = imgs.concat(i?.orderSourceFiles || []);
           }
         });
