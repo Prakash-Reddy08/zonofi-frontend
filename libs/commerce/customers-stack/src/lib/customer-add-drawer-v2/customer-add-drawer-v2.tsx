@@ -104,6 +104,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     cfas: [],
     cfaMap: {},
     allCfa: [],
+    language: '',
   });
 
   React.useEffect(() => {
@@ -146,11 +147,10 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         division: '',
         cfas: [],
         cfaMap: {},
+        language: '',
       });
     }
   }, [isOpenDrawer]);
-
-  console.log(formData, 'return the formdata');
 
   const transformData = (cfaList) => {
     const hashCode = (str: string) => {
@@ -240,6 +240,12 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       }, {} as Record<string, any>);
     }
 
+    const filterCFAData = Array.isArray(formData?.allCfa)
+      ? formData.allCfa.filter(
+          (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
+        )
+      : [];
+
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: '091' + formData?.mobile,
@@ -279,6 +285,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           },
         }),
         postalCode: formData?.pin,
+        ...(formData?.language
+          ? { languageCode: formData.language === 'English' ? 'en' : 'hi' }
+          : {}),
         stateCode: formData?.stateCode,
         countryCode: 'IN',
         cityName: formData?.city,
@@ -289,8 +298,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           ? Number(formData.creditLimitPeriod)
           : undefined,
       },
-      ...(formData?.allCfa &&
-        formData?.allCfa.length > 0 && { cfa: formData?.allCfa }),
+      ...(filterCFAData && filterCFAData.length > 0 && { cfa: filterCFAData }),
     };
 
     if (customerDetails?.id !== '') {
@@ -446,12 +454,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   };
   useEffect(() => {
     if (createCustomersAPIResponse?.isSuccess) {
-      console.log(createCustomersAPIResponse, 'return the customerApi');
       if (
         createCustomersAPIResponse?.data?.message ===
         'All operations successful'
       ) {
-         if (customerDetails?.id || isOpenDrawer?.type === 'edit') {
+        if (customerDetails?.id || isOpenDrawer?.type === 'edit') {
           dispatch(
             showToast({
               message: 'Customer details updated!',
@@ -479,7 +486,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         });
       }
     } else if (createCustomersAPIResponse?.isError) {
-      console.log(createCustomersAPIResponse?.isError, 'return the error');
       setErrorModal({
         show: true,
         message: createCustomersAPIResponse?.data?.message,
@@ -525,7 +531,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   // Add useEffect to set form data when customerDetails is available
   React.useEffect(() => {
-    console.log(customerDetails, 'return the customerDetailss');
     if (customerDetails && isOpenDrawer?.type === 'edit') {
       setFormData({
         // Basic details
@@ -587,6 +592,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         division: customerDetails.division?.[0]?.divisionCode
           ? customerDetails?.division[0]?.divisionCode
           : '',
+        language: '',
       });
     }
   }, [customerDetailsRes]);
@@ -644,7 +650,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         creditLimit: details?.grossCreditLimit?.toString() || '',
         creditLimitPeriod: details?.creditLimitPeriod?.toString() || '',
         allCfa: transformData(details?.cfa) || [],
-
+        language: details?.languageCode === 'en' ? 'English' : 'Hindi',
         // Ensure missing required fields are provided
         segments: details?.segments || [],
         routes: details?.routes || [],

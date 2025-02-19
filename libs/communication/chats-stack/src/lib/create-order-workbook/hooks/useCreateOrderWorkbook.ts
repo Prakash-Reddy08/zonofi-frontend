@@ -6,6 +6,7 @@ import {
   PoFile,
   Product,
   SelectedLine,
+  getChatActionDrawer,
   getCurrentChannel,
   getSelectedCustomerDetails,
   getWorkspaceId,
@@ -18,9 +19,10 @@ import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
 import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface useCreateOrderWorkbookProps {
-  callCartAPI: (val: any) => void;
+  callCartAPI: () => void;
   productsInCart: POLineData[];
   cartAPIResponse: any;
   onDelete: (
@@ -69,6 +71,14 @@ interface useCreateOrderWorkbookProps {
   footerFocusedAction: FooterFocusedAction | null;
   setTriggerFooterKeyboardEvents: (val: boolean) => void;
   setFooterFocusedAction: (val: FooterFocusedAction | null) => void;
+  onChangePrice: (
+    selectedLine: SelectedLine,
+    qty: number,
+    newPrice: number,
+    sellerWorkspaceId: string,
+    customerId: string,
+    actionIntention?: ActionIntention
+  ) => void;
 }
 export enum CurrentPage {
   THREADS = 'THREADS',
@@ -93,6 +103,7 @@ export const useCreateOrderWorkbook = ({
   footerFocusedAction,
   setTriggerFooterKeyboardEvents,
   setFooterFocusedAction,
+  onChangePrice,
 }: useCreateOrderWorkbookProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const tdRef = useRef<HTMLTableCellElement>(null);
@@ -101,8 +112,12 @@ export const useCreateOrderWorkbook = ({
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
-  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
 
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const isUserAllowedToEditPrice = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showKeys, setShowKeys] = useState(true);
   const [searchKey, setSearchKey] = useState('');
@@ -147,7 +162,11 @@ export const useCreateOrderWorkbook = ({
       )?.number,
     [cartAPIResponse]
   );
-  const onChangeValue = (name: string, value: string, rowIndex: number) => {
+  const onChangeValue = (
+    name: keyof RowItem,
+    value: string,
+    rowIndex: number
+  ) => {
     setDataRows((prevState) => {
       return prevState?.map((i, index) => {
         if (index === rowIndex) {
@@ -164,7 +183,21 @@ export const useCreateOrderWorkbook = ({
 
   const onSelectProduct = async (selectedProduct: Product) => {
     const poFileId = productsInCart.find((p) => p.poFileId)?.poFileId;
-    if (selectedProduct?.productVariants?.[0]?.productVariantId) {
+    const orderId = actionDrawer?.entityId;
+    if (selectedProduct?.productVariants?.[0]?.productVariantId && orderId) {
+      const selectedLine: any = {
+        quantity: null,
+        productVariantId:
+          selectedProduct?.productVariants?.[0]?.productVariantId,
+        orderId: productsInCart?.find((p) => p.orderId)?.orderId,
+      };
+      onChangeQuantity(
+        selectedLine,
+        selectedProduct?.productVariants?.[0]?.minOrderQty,
+        workspaceId,
+        customerId || ''
+      );
+    } else if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       await addToCartAPI({
         body: {
           customerId: customerId || '',
@@ -209,6 +242,7 @@ export const useCreateOrderWorkbook = ({
                     orderLineId: itemAddedToCart?.id,
                     poFileId: res?.orders?.[0]?.pofileId,
                     oldQty: itemAddedToCart?.quantity,
+                    newPrice: Number(itemAddedToCart?.discountedUnitPrice),
                     isUnmappedProduct: itemAddedToCart?.productVariantId
                       ? false
                       : true,
@@ -220,11 +254,7 @@ export const useCreateOrderWorkbook = ({
             setActiveCell(4);
             // setActiveRow(activeRow + 1);
             setSearchKey('');
-            callCartAPI({
-              workspaceId,
-              customerId: customerId || '',
-              sellerWorkspaceId: workspaceId,
-            });
+            callCartAPI();
           }
         });
     }
@@ -288,6 +318,12 @@ export const useCreateOrderWorkbook = ({
   ) => {
     onChangeValue('qty', onChangeEvent?.target?.value, rowIndex);
   };
+  const onPriceChange = (
+    onChangeEvent: React.ChangeEvent<HTMLInputElement>,
+    rowIndex: number
+  ) => {
+    onChangeValue('newPrice', onChangeEvent?.target?.value, rowIndex);
+  };
   console.log('dataRows', dataRows);
   const handleKeyPress = (
     onKeyDownEvent:
@@ -304,6 +340,8 @@ export const useCreateOrderWorkbook = ({
       console.log('keyboardEvent right:', activeCell);
       if (dataRows?.[rowIndex]?.productVariantId) {
         if (activeCell === 1) {
+          setActiveCell(2);
+        } else if (activeCell === 2) {
           setActiveCell(3);
         } else if (activeCell === 3) {
           if (openDiscountForRowIndex) setOpenDiscountForRowIndex(null);
@@ -331,6 +369,8 @@ export const useCreateOrderWorkbook = ({
         setActiveCell(3);
       } else if (activeCell === 3) {
         if (openDiscountForRowIndex) setOpenDiscountForRowIndex(null);
+        setActiveCell(2);
+      } else if (activeCell === 2) {
         setActiveCell(1);
       }
       return;
@@ -496,6 +536,8 @@ export const useCreateOrderWorkbook = ({
       if (activeCell === 4) {
         setActiveCell(3);
       } else if (activeCell === 3) {
+        setActiveCell(2);
+      } else if (activeCell === 2) {
         setActiveCell(1);
       } else if (activeCell === 1) {
         if (activeRow === 0) {
@@ -542,9 +584,13 @@ export const useCreateOrderWorkbook = ({
         }
       } else if (activeCell === 1) {
         if (dataRows?.[activeRow]?.productVariantId) {
-          setActiveCell(3);
+          setActiveCell(2);
         } else if (dataRows?.[activeRow]?.poFileLineId) {
           setActiveCell(6);
+        }
+      } else if (activeCell === 2) {
+        if (dataRows?.[activeRow]?.productVariantId) {
+          setActiveCell(3);
         }
       } else if (activeCell === 3) {
         if (dataRows?.[activeRow]?.productVariantId) {
@@ -570,6 +616,24 @@ export const useCreateOrderWorkbook = ({
       orderId: selectedRow?.orderId,
     };
     onChangeQuantity(selectedLine, newQty, workspaceId, customerId || '');
+  };
+  const onPriceBlur = () => {
+    const selectedRow = dataRows?.[activeRow];
+    if (selectedRow?.discountedPrice === selectedRow?.newPrice) return;
+    const newPrice = selectedRow?.newPrice;
+    const selectedLine: any = {
+      quantity: null,
+      productVariantId: selectedRow?.productVariantId,
+      orderId: selectedRow?.orderId,
+    };
+    console.log('selectedLine: ', selectedLine, newPrice);
+    onChangePrice(
+      selectedLine,
+      selectedRow.qty,
+      newPrice,
+      workspaceId,
+      customerId || ''
+    );
   };
 
   const onApplyDiscount = (val: DiscountPayloadData, rowIndex: number) => {
@@ -643,6 +707,7 @@ export const useCreateOrderWorkbook = ({
           discountType: undefined,
           oldQty: 0,
           isUnmappedProduct: false,
+          newPrice: 0,
         };
       });
     });
@@ -650,11 +715,7 @@ export const useCreateOrderWorkbook = ({
 
   useEffect(() => {
     if (workspaceId) {
-      callCartAPI({
-        workspaceId,
-        customerId: customerId || '',
-        sellerWorkspaceId: workspaceId,
-      });
+      callCartAPI();
     }
   }, [workspaceId]);
 
@@ -682,6 +743,7 @@ export const useCreateOrderWorkbook = ({
         orderLineId: line?.orderLineId,
         poFileId: line?.poFileId,
         oldQty: line?.quantity,
+        newPrice: Number(line?.discountedUnitPrice),
         isUnmappedProduct: line?.productVariantId ? false : true,
       };
     });
@@ -702,6 +764,7 @@ export const useCreateOrderWorkbook = ({
             discountedPrice: undefined,
             discountType: undefined,
             oldQty: 0,
+            newPrice: 0,
             isUnmappedProduct: false,
           };
         }),
@@ -711,11 +774,7 @@ export const useCreateOrderWorkbook = ({
 
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
-      callCartAPI({
-        workspaceId,
-        customerId: customerId || '',
-        sellerWorkspaceId: workspaceId,
-      });
+      callCartAPI();
       setSearchKey('');
       if (
         editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId &&
@@ -846,5 +905,8 @@ export const useCreateOrderWorkbook = ({
     footerFocusedAction,
     setTriggerFooterKeyboardEvents,
     setFooterFocusedAction,
+    onPriceBlur,
+    onPriceChange,
+    isUserAllowedToEditPrice,
   };
 };

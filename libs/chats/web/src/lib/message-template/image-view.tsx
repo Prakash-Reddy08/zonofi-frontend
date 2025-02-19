@@ -9,6 +9,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
   link = '',
   filename = '',
   templateName,
+  caption,
 }) => {
   const { downloadFile, loading } = useFileDownloader();
 
@@ -22,6 +23,9 @@ export const ImageView: React.FC<ImageViewProps> = ({
           window.open(link, '_blank');
         }}
       />
+      <div className="image-caption">
+        {caption || ''}
+      </div>
       {filename.length > 0 && (
         <button
           className="download-button"

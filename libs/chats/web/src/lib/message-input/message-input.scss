@@ -8,6 +8,7 @@
   position: relative;
   z-index: 5;
   justify-content: space-between;
+  align-items: flex-end;
   width: 100%;
 
   &__hidden {
@@ -20,13 +21,20 @@
     align-items: center;
     padding: 4px;
     width: 100%;
+    box-sizing: border-box;
+    height: 100%;
+    position: relative;
 
     .wrapper {
+      display: flex;
       border-radius: 4px;
       padding: 4px 8px;
       width: 100%;
-      display: flex;
       gap: 4px;
+      align-items: flex-end;
+      box-sizing: border-box;
+      position: relative;
+      height: 100%;
       // flex-direction: column;
 
       &__disabled {
@@ -38,6 +46,7 @@
       display: flex;
       flex-direction: row;
       gap: 2px;
+      border-radius: 8px;
       position: relative;
       align-items: center;
       justify-content: space-between;
@@ -47,7 +56,10 @@
       &__emoji-msgSend-container {
         display: flex;
         gap: 4px;
-        align-items: center;
+        align-items: flex-end;
+        bottom: 5px;
+        position: relative;
+        height: 100%;
         justify-content: center;
       }
 
@@ -58,12 +70,21 @@
         z-index: 50;
       }
 
+      &__emoji-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
       &__emoji-toggle button {
+        width: 28px;
+        height: 28px;
+        padding: 5px;
         background: none;
         border: none;
         color: transparent;
         cursor: pointer;
-      }
+      }      
     }
 
     &__textarea {
@@ -89,9 +110,24 @@
       }
     }
 
+    &__textarea-container {
+      display: flex;
+      width: 100%;
+      border-radius: 8px;
+      box-shadow: none;
+      box-sizing: border-box;
+      border: none;
+    }
+
     button {
       border: none;
       background: none;
+      width: 28px;
+      height: 28px;
+      padding: 5px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
 
       &.send {
         color: #ffffff;
@@ -108,6 +144,8 @@
       flex-direction: row;
       align-items: center;
       overflow-x: auto;
+      padding-left: 12px;
+      padding-bottom: 12px;
       overflow-y: hidden;
       padding-top: 10px;
 
@@ -148,18 +186,19 @@
       }
 
       .remove {
+        display: flex;
         position: absolute;
         top: -8px;
         right: -8px;
         background: white;
         border-radius: 16px;
-        color: #33a7e8;
-        display: none;
+        color: black;
         cursor: pointer;
+        transition: color border-color 0.5s ease-in-out;
       }
-
+      
       .item:hover .remove {
-        display: block;
+        color: #33a7e8;
       }
     }
   }
@@ -186,4 +225,14 @@
       cursor: pointer;
     }
   }
+}
+
+.message-chat-action-menu-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  bottom: 5px;
+  height: 100%;
 }

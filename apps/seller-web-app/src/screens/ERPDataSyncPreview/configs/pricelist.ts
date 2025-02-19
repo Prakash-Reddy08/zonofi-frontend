@@ -16,11 +16,20 @@ export const ERPDataSyncPricelistConfig: Record<any, ColumnConfig> = {
   productSku: {
     name: 'SKU',
   },
+  productTitle: {
+    name: 'Product Title',
+  },
   productPts: {
     name: 'Price',
+  },
+  productPtr: {
+    name: 'Price with Margin',
   },
   customers: {
     name: 'Customers',
     isComponent: true,
+  },
+  mappingStatus: {
+    name: 'Mapping Status',
   },
 };

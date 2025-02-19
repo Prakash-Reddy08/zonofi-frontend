@@ -6,7 +6,7 @@ import {
   Text,
   Toast,
 } from '../../common';
-import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { View } from 'react-native';
 import { Strings } from '../../constants';
 import {

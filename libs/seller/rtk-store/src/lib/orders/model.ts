@@ -1118,7 +1118,13 @@ export interface PoFile {
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
-  presignedUrls?: string[];
+  orderSourceFiles?: {
+    url: string;
+    filename: string;
+    uploadeddate: string;
+    uploadedby: string;
+    'content-disposition': string;
+  }[];
   // orderLines?: POLineData[];
 }
 
@@ -1405,6 +1411,14 @@ export interface PoOrderDetailsResponse {
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
   tags?: { id: number; name: string }[];
+  totalQuantity?: string;
+  orderSourceFiles?: {
+    url: string;
+    filename: string;
+    uploadeddate: string;
+    uploadedby: string;
+    'content-disposition': string;
+  }[];
 }
 
 export interface PoDetailsSummaryData {
@@ -1567,6 +1581,7 @@ export interface TrackPODetailsRequest {
     sortDirection?: string;
   };
   dispatchFilters?: boolean;
+  isFirstCall?: boolean;
 }
 
 export interface DownloadOrderRequest {
@@ -2177,6 +2192,7 @@ export interface LineInOrder {
   orderId: number;
   poFileId?: string;
   orderLineId?: number;
+  discount?: number;
 }
 
 export interface POLineData {
@@ -2334,6 +2350,7 @@ export interface GetCartRequest {
     includeSummary?: boolean;
     importSource?: 'manual' | 'upload' | 'whatsapp';
   };
+  isFirstCall?: boolean;
 }
 
 export interface SelectedLine extends OrderDataLine, LineInOrder {}

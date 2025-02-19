@@ -7,7 +7,8 @@ import {
 import { colors, theme, titleTruncate } from '@zonofi/common';
 import {
   ChannelTypeEnum,
-  getTodayVisitCustomerIds,
+  CustomerVisitStatus,
+  getTodayVisitedCustomers,
   IssueStatus as IssueStatusEnum,
   TrackEventType,
   useAppSelector,
@@ -24,7 +25,7 @@ import { TouchableEvent } from '../touchable-event';
 
 interface ChatHeaderMobileProps extends ChatHeaderProps {
   // actions
-  onCheckin?: (() => void) | false;
+  onCheckInOrOut?: (() => void) | false;
 
   rightSection?: JSX.Element[];
   isIssueThread?: boolean;
@@ -37,7 +38,7 @@ interface ChatHeaderMobileProps extends ChatHeaderProps {
 export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   onGoBack,
   onOpenDetails,
-  onCheckin = false,
+  onCheckInOrOut = false,
 
   rightSection = [],
   isIssueThread = false,
@@ -65,8 +66,9 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   } = useTooltip(isShowCheckinToolTip);
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
 
-  const visitedCustomers = useAppSelector(getTodayVisitCustomerIds);
-  const isAreadyCheckedIn = !!visitedCustomers[customerId || ''];
+  const visitedCustomers = useAppSelector(getTodayVisitedCustomers);
+  const isAreadyCheckedIn =
+    visitedCustomers[customerId || ''] === CustomerVisitStatus.CHECKED_IN;
 
   return (
     <>
@@ -117,11 +119,8 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
         <View style={[conversationStyles.flexRowAlCenter, styles.rightSection]}>
           {!isIssueThread &&
             type === ChannelTypeEnum.CUSTOMERTHREAD &&
-            onCheckin && (
-              <TouchableOpacity
-                onPress={onCheckin}
-                disabled={isAreadyCheckedIn}
-              >
+            onCheckInOrOut && (
+              <TouchableOpacity onPress={onCheckInOrOut}>
                 {isAreadyCheckedIn && <ChatSVGS.GreenTickCheckIn />}
                 {!isAreadyCheckedIn && (
                   <View ref={checkinRef} onLayout={onCheckInLayout}>

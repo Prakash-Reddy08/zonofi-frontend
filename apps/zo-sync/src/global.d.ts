@@ -18,7 +18,7 @@ declare global {
       setPreferences: ({ preferences }) => Promise<any>;
       setAlterId1: ({ workspaceId }) => Promise<any>;
       setAlterId2: ({ workspaceId }) => Promise<any>;
-      saveSalesOrdersExcel: (event: string, data: any) => Promise<{ success: boolean; filePath?: string }>;
+      saveSalesOrdersCSV: (event: string, data: any) => Promise<{ success: boolean; filePath?: string }>;
     };
   }
 }

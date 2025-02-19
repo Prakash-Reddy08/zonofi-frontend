@@ -1,18 +1,21 @@
 import React, { forwardRef, Ref } from 'react';
 import { DateRangeInDate, HomeModalGroupRef } from '../../types';
 import { TeamInviteWelcomeModal } from '../../auth-stack';
-import { SalesClockinModal } from './sales-clockin-modal';
+import { SalesClockInNOutModal } from './sales-clock-in-out-modal';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   dispatch,
+  getTodayClockInData,
   getUserData,
   getWorkspace,
   store,
   updateUser,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedName } from '../../helpers';
 import { DatePickerModal } from '../../common';
 import { useCheckLocation } from '../../hooks';
+import { useNavigation } from '@react-navigation/native';
 
 interface HomeModalGroupProps {
   dateRange: DateRangeInDate;
@@ -29,6 +32,16 @@ export const HomeModalGroup = forwardRef(
     const userData = getUserData(store.getState());
     const userName = getFormattedName(userData?.firstName || '');
     const [openDateRange, setOpenDateRange] = React.useState(false);
+    const todayClockinData = useAppSelector(getTodayClockInData);
+    const navigation = useNavigation();
+    const isClockout = React.useMemo(() => {
+      if (todayClockinData?.clockIn) {
+        return !!todayClockinData.clockOut;
+      }
+
+      return true;
+    }, [todayClockinData]);
+
     const { checkLocationPermission } = useCheckLocation({
       onSuccess: () => {
         salesClockinRef.current?.present();
@@ -62,6 +75,7 @@ export const HomeModalGroup = forwardRef(
       [setOpenDateRange, setDateRange]
     );
 
+
     return (
       <React.Fragment>
         <TeamInviteWelcomeModal
@@ -70,7 +84,10 @@ export const HomeModalGroup = forwardRef(
           workspaceName={workspaceName}
           onOkayPress={onTeamInviteOkayPress}
         />
-        <SalesClockinModal ref={salesClockinRef} />
+        <SalesClockInNOutModal
+          ref={salesClockinRef}
+          isClockOutType={!isClockout}
+        />
         <DatePickerModal
           locale="en"
           mode="range"

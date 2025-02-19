@@ -1,94 +1,168 @@
 import {
   dispatch,
   ErrorVariants,
-  getTodayClockInHistory,
+  getFieldAutomationConfig,
+  getTodayClockInData,
   getUserData,
   getWorkspaceId,
   showToast,
+  TripLocation,
+  updateCurrentTrip,
   useAppSelector,
-  useLazyClockInHistoryQuery,
-  useSalesClockInNOutMutation,
+  useLazyTripClockInHistoryQuery,
+  useTripClockinMutation,
+  useTripClockoutMutation,
 } from '@zonofi/seller-rtk-store';
-import { isUndefined } from 'lodash';
 import moment from 'moment';
 import React from 'react';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { useNavigation } from '@react-navigation/native';
 interface Params {
   onSuccess?: () => void;
   onError?: () => void;
 }
 
 export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
+  // redux
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
-  const todayClockinHistory = useAppSelector(getTodayClockInHistory);
-  const [salesClockin, salesClockinRes] = useSalesClockInNOutMutation();
-  const [fetchTodayClockInHistory] = useLazyClockInHistoryQuery();
+  const { enableTripStockEntry = false } =
+    useAppSelector(getFieldAutomationConfig) || {};
+  const todayClockinHistory = useAppSelector(getTodayClockInData);
+  // api
+  const [tripClockIn, tripClockInResponse] = useTripClockinMutation();
+  const [tripClockOut, tripClockOutResponse] = useTripClockoutMutation();
+  const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
+  const navigation = useNavigation();
   const isClockin = React.useMemo(
     () => !!todayClockinHistory?.clockIn,
     [todayClockinHistory?.clockIn]
   );
-  const isClockOut = React.useMemo(
-    () =>
-      isUndefined(todayClockinHistory?.clockOut)
-        ? true
-        : !!todayClockinHistory?.clockOut,
-    [todayClockinHistory?.clockOut]
-  );
 
-  const onSalesClockinNout = React.useCallback(
-    (currentTime: Date) => {
-      salesClockin({
-        parms: {
+  const isClockOut = React.useMemo(() => {
+    if (todayClockinHistory.clockIn) {
+      return !!todayClockinHistory?.clockOut;
+    }
+    return true;
+  }, [todayClockinHistory]);
+
+  const onSalesClockIn = React.useCallback(
+    (location: TripLocation) => {
+      tripClockIn({
+        params: {
           sellerWorkspaceId,
         },
         body: {
-          teamMemberId: userData?.inviteId,
-          date: moment(currentTime).format('YYYY-MM-DD'),
-          ...(isClockOut
-            ? { clockInTime: moment(currentTime).format('HH:mm:ss') }
-            : { clockOutTime: moment(currentTime).format('HH:mm:ss') }),
+          teamMemberId: userData?.inviteId || '',
+          clockInLocation: location,
         },
       });
     },
-    [isClockOut, sellerWorkspaceId, userData?.inviteId, salesClockin]
+    [sellerWorkspaceId, userData?.inviteId, tripClockIn]
+  );
+
+  const onSalesClockOut = React.useCallback(
+    (location: TripLocation) => {
+      tripClockOut({
+        params: {
+          sellerWorkspaceId: sellerWorkspaceId,
+        },
+        body: {
+          clockOutTime: moment().format(),
+          teamMemberId: userData?.inviteId || '',
+          clockOutLocation: location,
+        },
+      });
+    },
+    [tripClockOut, sellerWorkspaceId, userData?.inviteId]
+  );
+
+  const refreshClockInHistory = React.useCallback(() => {
+    fetchTodayClockInHistory({
+      teamMemberId: userData?.inviteId || '',
+      sellerWorkspaceId,
+      startDate: moment().format('YYYY-MM-DD'),
+      endDate: moment().format('YYYY-MM-DD'),
+    });
+  }, [fetchTodayClockInHistory, sellerWorkspaceId, userData?.inviteId]);
+
+  const showNotification = React.useCallback(
+    (status: 'Success' | 'Error', message: string, type: ErrorVariants) => {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          responseStatus: status,
+          message,
+          type,
+        })
+      );
+    },
+    []
+  );
+
+  const handleResponse = React.useCallback(
+    (response: any, successMessage: string, errorMessage: string) => {
+      if (response.isSuccess) {
+        refreshClockInHistory();
+        showNotification(
+          'Success',
+          response.data?.message || successMessage,
+          ErrorVariants.SUCCESS
+        );
+        onSuccess?.();
+      }
+      if (response.isError) {
+        showNotification(
+          'Error',
+          response.error?.data?.message || errorMessage,
+          ErrorVariants.DANGER
+        );
+        onError?.();
+      }
+    },
+    [refreshClockInHistory, showNotification, onSuccess, onError]
   );
 
   React.useEffect(() => {
-    const isClockedin = !!salesClockinRes?.originalArgs?.body?.clockInTime;
-    if (salesClockinRes.isSuccess) {
-      fetchTodayClockInHistory({
-        teamMemberId: userData?.inviteId,
-        sellerWorkspaceId,
-        startDate: moment().format('YYYY-MM-DD'),
-        endDate: moment().format('YYYY-MM-DD'),
-      });
+    handleResponse(
+      tripClockInResponse,
+      Strings.CLOCKED_IN_SUCCESS,
+      Strings.CLOCKED_IN_FAILED
+    );
+  }, [tripClockInResponse, handleResponse]);
 
+  React.useEffect(() => {
+    handleResponse(
+      tripClockOutResponse,
+      Strings.CLOCKED_OUT_SUCCESS,
+      Strings.CLOCKED_OUT_FAILED
+    );
+  }, [tripClockOutResponse, handleResponse]);
+
+  React.useEffect(() => {
+    if (tripClockInResponse.isSuccess) {
+      if (enableTripStockEntry) {
+        // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
+          screen: ZONOAPPROUTES.PRODUCT_STOCK_SCREEN,
+        });
+      }
       dispatch(
-        showToast({
-          canDisplay: true,
-          responseStatus: 'Success',
-          message: salesClockinRes.data?.message
-            ? salesClockinRes.data?.message
-            : `Clocked ${isClockedin ? 'In' : 'Out'} Successfully`,
-          type: ErrorVariants.SUCCESS,
+        updateCurrentTrip({
+          tripId: tripClockInResponse.data?.id,
         })
       );
-      onSuccess?.();
     }
-    if (salesClockinRes.isError) {
+  }, [tripClockInResponse, enableTripStockEntry]);
+
+  React.useEffect(() => {
+    if (tripClockOutResponse.isSuccess)
       dispatch(
-        showToast({
-          canDisplay: true,
-          responseStatus: 'Error',
-          message: `Failed to Clocked ${
-            isClockedin ? 'In' : 'Out'
-          }, Please try again!`,
-          type: ErrorVariants.DANGER,
+        updateCurrentTrip({
+          tripId: '',
         })
       );
-      onError?.();
-    }
-  }, [salesClockinRes]);
+  }, [tripClockOutResponse]);
 
   return {
     isClockin,
@@ -97,8 +171,8 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
     clockinTime: todayClockinHistory?.clockIn,
     clockoutTime: todayClockinHistory?.clockOut,
     totalWorkingHours: todayClockinHistory?.totalWorkingHours,
-    salesClockinRes,
-    onSalesClockinNout,
-    isLoading: salesClockinRes.isLoading,
+    onSalesClockIn,
+    onSalesClockOut,
+    isLoading: tripClockInResponse.isLoading || tripClockOutResponse.isLoading,
   };
 };

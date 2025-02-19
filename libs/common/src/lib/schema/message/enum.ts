@@ -90,6 +90,7 @@ export enum ChatActionType {
   MESSAGE_INFO = 'Message Info',
   NONE = 'None',
   VIEW_WHATSAPP_GROUP_MESSAGES = 'View Whatsapp Group Messages',
+  TAG_MANAGEMENT = 'Modify Tags',
 }
 
 export type MessageActionType =
@@ -97,6 +98,7 @@ export type MessageActionType =
   | 'delete'
   | 'forward'
   | 'issue'
+  | 'view_order'
   | 'download_invoice'
   | 'accept_payment'
   | 'reject_payment'

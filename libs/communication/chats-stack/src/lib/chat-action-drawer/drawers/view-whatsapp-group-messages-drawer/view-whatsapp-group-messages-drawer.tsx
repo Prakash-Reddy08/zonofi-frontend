@@ -14,6 +14,7 @@ import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
 import {
   ChatActionType,
+  MediaType,
   MessageType,
   messageEnvelopeSchema,
 } from '@zonofi/common';
@@ -30,6 +31,13 @@ interface WhatsAppMessage {
   body: string;
   name: string;
   status: string | null;
+  mediaUrl?: string;
+  replyTo?: {
+    id: string;
+    paticipant: string;
+    body: string;
+    name: string;
+  };
 }
 
 const convertWhatsAppMessageToEnvelope = (
@@ -37,18 +45,33 @@ const convertWhatsAppMessageToEnvelope = (
   workspaceId: string
 ): typeof messageEnvelopeSchema._type => {
   const isFromMe = message?.fromMe;
+
   return {
     channel: 'whatsapp',
+
     message: {
-      type: MessageType.TEXT,
+      type: message?.hasMedia ? MessageType.MEDIA : MessageType.TEXT,
       sId: isFromMe ? workspaceId : message?.from,
-      _id: message?.id,
+      replyData: message?.replyTo,
+      _id: message?.body,
       text: message?.body,
       cAt: Number(`${message?.timestamp}0000000`),
       user: {
         id: message?.from,
         firstName: message?.name,
       },
+      media: message?.hasMedia
+        ? [
+            {
+              cntType: 'image/jpeg',
+              name: 'Image',
+              type: MediaType.IMAGE,
+              _id: message?.id,
+              cUrl: message?.mediaUrl,
+              path: message?.mediaUrl,
+            },
+          ]
+        : [],
       waConfig: {
         whatsappPhoneNo: message?.from,
         wabaId: null,
@@ -59,12 +82,17 @@ const convertWhatsAppMessageToEnvelope = (
     },
     timetoken: Number(`${message?.timestamp}0000000`),
     actions: {},
-    uuid: message?.id,
+    uuid: 'group-message',
   };
 };
 
-const convertWhatsAppDataToEnvelopes = (data: GetWaGroupMessagesResponse, workspaceId: string) => {
-  return [...data.messages].reverse().map(message => convertWhatsAppMessageToEnvelope(message, workspaceId));
+const convertWhatsAppDataToEnvelopes = (
+  data: GetWaGroupMessagesResponse,
+  workspaceId: string
+) => {
+  return [...data.messages]
+    .reverse()
+    .map((message) => convertWhatsAppMessageToEnvelope(message, workspaceId));
 };
 
 export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
@@ -78,17 +106,13 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
 
   const isWaGroupMessagesLoading = useAppSelector(getWaGroupMessagesLoading);
   const waGroupMessagesInfo = useAppSelector(getWaGroupMessagesInfo);
-  const workspaceId = useAppSelector(getWorkspaceId)
-
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   return (
-    <div className="chat-action-view-issue-container">
-      <div className="chat-action-view-issue-header">
-        <div className="chat-action-view-issue-channel-info">
-          <span
-            
-            style={{ ...theme.fontConfig.semiBold }}
-          >
+    <div className="chat-action-view-group-messages-container">
+      <div className="chat-action-view-group-messages-header">
+        <div className="chat-action-view-group-messages-channel-info">
+          <span style={{ ...theme.fontConfig.semiBold }}>
             {isWaGroupMessagesLoading ? (
               <Skeleton
                 animation="wave"
@@ -99,57 +123,88 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
             ) : (
               <span style={{ display: 'flex', alignItems: 'center' }}>
                 {' '}
-                <span style={{ display: 'flex' }}> 
+                <span style={{ display: 'flex' }}>
                   {waGroupMessagesInfo?.groupInfo?.icon ? (
-                    <img 
-                      width={30} 
-                      height={30} 
-                      style={{ borderRadius: '50%', marginRight: '10px' }} 
-                      src={waGroupMessagesInfo.groupInfo.icon} 
-                      alt="avatar" 
+                    <img
+                      width={32}
+                      height={32}
+                      style={{ borderRadius: '50%', marginRight: '10px' }}
+                      src={waGroupMessagesInfo.groupInfo.icon}
+                      alt="avatar"
                     />
                   ) : (
-                    <div 
-                      style={{ 
+                    <div
+                      style={{
                         // marginLeft: '12px',
                         background: '#E5EFFF',
                         color: '#000',
                         padding: '4px',
-                        borderRadius: '4px',
+                        borderRadius: '50%',
+                        boxSizing: 'border-box',
                         fontSize: '8px',
                         fontFamily: 'Segoe-UI',
-                        width: '30px',
-                        height: '30px',
+                        width: '32px',
+                        height: '32px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         marginRight: '10px',
                       }}
                     >
-                      {waGroupMessagesInfo?.groupInfo?.name?.[0]?.toUpperCase() || 'G'}
+                      {/* {waGroupMessagesInfo?.groupInfo?.name?.[0]?.toUpperCase() ||
+                        'G'} */}
+                      <img
+                        src={COMMS_SVGS.GroupIconFallback}
+                        alt="fallback-icon"
+                        width={32}
+                        height={32}
+                      />
                     </div>
                   )}
                 </span>{' '}
-                <span style={{ display: 'flex', flexDirection: 'column' }}>
-                <span>
-                  {' '}
-                  {startCase(
-                    camelCase(waGroupMessagesInfo?.groupInfo?.name || '-')
-                  )}{' '}
-                </span>{' '}
-                <span style={{ fontSize: '10px', color: '#8c8c8c'}}>
-                  {waGroupMessagesInfo?.groupInfo?.participants?.slice(0, 3)
-                    .map(participant => participant.name.length > 15 ? `${participant.name.slice(0, 15)}...` : participant.name)
-                    .join(', ')}
-                  {waGroupMessagesInfo?.groupInfo?.participants?.length > 3 ? '...' : ''} 
-                  ({waGroupMessagesInfo?.groupInfo?.participants?.length} participants)
-                </span>
+                <span
+                  className="primary-font-semibold"
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    fontSize: '14px',
+                    lineHeight: '20px',
+                  }}
+                >
+                  <span>
+                    {' '}
+                    {startCase(
+                      camelCase(waGroupMessagesInfo?.groupInfo?.name || '-')
+                    )}{' '}
+                  </span>{' '}
+                  <span
+                    className="primary-font-regular"
+                    style={{
+                      fontSize: '10px',
+                      color: '#8c8c8c',
+                      lineHeight: '16px',
+                    }}
+                  >
+                    {waGroupMessagesInfo?.groupInfo?.participants
+                      ?.slice(0, 3)
+                      .map((participant) =>
+                        participant.name.length > 15
+                          ? `${participant.name.slice(0, 15)}...`
+                          : participant.name
+                      )
+                      .join(', ')}
+                    {waGroupMessagesInfo?.groupInfo?.participants?.length > 3
+                      ? '...'
+                      : ''}
+                    ({waGroupMessagesInfo?.groupInfo?.participants?.length}{' '}
+                    participants)
+                  </span>
                 </span>
               </span>
             )}
           </span>
         </div>
-        <div className="chat-action-view-issue-channel-action">
+        <div className="chat-action-view-group-messages-channel-action primary-font-semibold">
           <COMMS_SVGS.CloseCross
             onClick={() => {
               dispatch(
@@ -159,21 +214,26 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
                 })
               );
             }}
-            color="#808285"
+            color="black"
             width={13}
             height={13}
-            className="chat-action-view-issue-header-close"
+            className="chat-action-view-group-messages-header-close"
           />
         </div>
       </div>
-      <div className="chat-action-view-issue-info-section"></div>
-      <div className="chat-action-view-issue-conversation conversation">
-        <MessageList
-          isAppChannel={false}
-          navigateToIssueThread={() => {}}
-          channelId={''}
-          messages={convertWhatsAppDataToEnvelopes(waGroupMessagesInfo, workspaceId)}
-        />
+      <div className="chat-action-view-group-messages-info-section">
+        <div className="chat-action-view-group-messages-conversation conversation">
+          <MessageList
+            isAppChannel={false}
+            navigateToIssueThread={() => {}}
+            showGroupMessages={true}
+            channelId={''}
+            messages={convertWhatsAppDataToEnvelopes(
+              waGroupMessagesInfo,
+              workspaceId
+            )}
+          />
+        </div>
       </div>
     </div>
   );

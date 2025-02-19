@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import {
   BottomNavigationStackNavProps,
-  THREADS_TABS_ARRAY,
+  ThreadsScreenTabs,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import {
@@ -23,6 +23,16 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 
+const THREADS_FILTER_SCREEN: Record<
+  ThreadsScreenTabs,
+  MobileSiftScreen | undefined
+> = {
+  [ThreadsScreenTabs.Issues]: MobileSiftScreen.ISSUE_THREADS,
+  [ThreadsScreenTabs.Customers]: MobileSiftScreen.CUSTOMER_THREADS,
+  [ThreadsScreenTabs.Routes]: undefined,
+  [ThreadsScreenTabs.Groups]: undefined,
+};
+
 export const ThreadsScreen: React.FC<
   BottomNavigationStackNavProps<'ThreadsScreen'>
 > = ({ navigation, route }) => {
@@ -37,14 +47,13 @@ export const ThreadsScreen: React.FC<
     ref.current?.onShowFilterModal();
   }, []);
 
-  const filterScreen = useMemo(
-    () =>
-      THREADS_TABS_ARRAY[selectedTab] === 'customerthread'
-        ? MobileSiftScreen.CUSTOMER_THREADS
-        : MobileSiftScreen.ISSUE_THREADS,
-
-    [selectedTab]
-  );
+  const filterScreen: MobileSiftScreen | undefined = useMemo(() => {
+    const tab = Object.values(ThreadsScreenTabs).slice(
+      loggedInUser !== 'sales' ? 1 : 0
+    )[selectedTab];
+    const screen = THREADS_FILTER_SCREEN?.[tab];
+    return screen;
+  }, [selectedTab, loggedInUser]);
 
   const handleSearchModalPress = () => {
     //@ts-ignore
@@ -87,11 +96,7 @@ export const ThreadsScreen: React.FC<
           setSelectedTab={setSelectedTab}
         />
       </View>
-      <ThreadsModalGroup
-        ref={ref}
-        selectedTab={THREADS_TABS_ARRAY[selectedTab]}
-        filterScreen={filterScreen}
-      />
+      <ThreadsModalGroup ref={ref} filterScreen={filterScreen} />
     </>
   );
 };

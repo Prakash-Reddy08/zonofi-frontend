@@ -407,6 +407,7 @@ export const ordersApi = Api.injectEndpoints({
         orderId: number;
         dispatchFilters: boolean;
         body: any;
+        isFirstCall?: boolean;
       }
     >({
       query: (args) => ({

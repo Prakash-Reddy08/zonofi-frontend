@@ -69,7 +69,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         <div className="sidebat_top_sec">
           <ul>
             <li>
-              <span className="icon">
+              <span className="iconBackArrow">
                 <img
                   src={ZO_SVGS.BackArrow}
                   alt="Back to Syncfile"
@@ -77,7 +77,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                   style={{ cursor: 'pointer' }}
                 />
               </span>
-              {erpSystemCode === 'TALLY' ? 'Tally Sync Setup' : 'Custom Setup'}
+            </li>
+            <li>
+            {erpSystemCode === 'TALLY' ? 'Tally Sync Setup' : 'Custom Setup'}
             </li>
           </ul>
         </div>
@@ -181,6 +183,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Ledgers
               </a>
             </li>
+            {/* {erpSystemCode === 'CUSTOM' && (
+              <li
+                className={`pricelist ${
+                  isActive('/home?screen=pricelist') ? 'active' : ''
+                }`}
+              >
+                <a
+                  onClick={() =>
+                    handleNavigation('pricelist', '/home?screen=pricelist')
+                  }
+                >
+                  Price List
+                </a>
+              </li>
+            )} */}
           </ul>
         </div>
         <div className="sidebar_last_sec">
@@ -205,10 +222,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         </div>
       </div>
       <div className="sidebar_bottomsection">
-        <p>© 2024 Zono Tradetech</p>
-        <p>v1.2</p>
+        <p>© 2025 Zono Tradetech</p>
       </div>
     </div>
   );
-  
 };

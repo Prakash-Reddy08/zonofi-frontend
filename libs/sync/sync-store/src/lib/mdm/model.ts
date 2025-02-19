@@ -782,8 +782,9 @@ export interface Line {
   listPrice: string
   quantity: string
   sequence: number
-  proratedUnitPriceWithTax: string
+  proratedUnitPrice: string
   proratedLinePriceWithTax: string
+  proratedUnitPriceWithTax: string
   proratedLineTax: string
 }
 

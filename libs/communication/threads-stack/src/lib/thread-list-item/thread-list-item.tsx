@@ -475,31 +475,31 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
       open={createPopup}
       onOpen={() => setCreatePopup(true)}
       onClose={() => setCreatePopup(false)}
+      topContainerStyles={{ width: '100%' }}
       icon={
         <div
           style={{
             ...globalStyles.flexRowAlCenter,
             ...globalStyles.displayFlex,
             cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            alignSelf: 'stretch',
+            width: '100%',
+            justifyContent: 'space-between',
           }}
         >
-          <div className="add-button-container">
-            <div
-              style={{
-                ...theme.fontConfig.regular,
-                ...{ fontSize: 28, marginTop: -5 },
-              }}
-              className="comms-font-size-large add-button-text"
-            >
-              +
-            </div>
-          </div>
-          <p
-            style={theme.fontConfig.medium}
-            className="comms-font-size-medium add-button-text"
-          >
-            Add members
+          <p className=" addMember-container">
+            Add members (
+            {(channel?.teamMembers?.length ?? 0) +
+              (channel?.customers?.length ?? 0) +
+              (channel?.teamMembers?.length ?? 0)}
+            )
           </p>
+          <div className="add-button-container">
+            <span className="add-button-container-icon">+</span>
+            <span className="add-button-container-text">Add</span>
+          </div>
         </div>
       }
       iconStyles={{
@@ -613,13 +613,22 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
     actionType: string
   ) => {
     return (
-      <div className="thread-list-item-container">
+      <div
+        className="thread-list-item-container"
+        style={{ backgroundColor: 'transparent' }}
+      >
         <div className="thread-list-item">
           <div
             style={{
               ...globalStyles.flexRowAlCenter,
               ...globalStyles.displayFlex,
               cursor: 'pointer',
+              justifyContent: 'center',
+              margin: 'auto',
+              backgroundColor: '#FCEBE7',
+              border: '1px solid #F7CFC5',
+              borderRadius: 6,
+              padding: '8px 16px 8px 0px',
             }}
             onClick={() => {
               setOpenWarningModal(true);
@@ -672,7 +681,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
             />
             <div
               style={{
-                ...theme.fontConfig.medium,
+                ...theme.fontConfig.regular,
                 color: 'rgb(213 64 27)',
                 marginTop: -4,
               }}
@@ -937,7 +946,7 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         }}
       >
         <Avatar
-          size="large"
+          size="medium"
           title={title}
           id={channel?.id}
           variant={isActive ? 'user' : 'locked'}
@@ -947,9 +956,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
         />
         <div
           style={{
-            ...theme.fontConfig.semiBold,
+            ...theme.fontConfig.regular,
             paddingTop: 6,
-            ...globalStyles.font16,
+            ...globalStyles.font14,
           }}
         >
           {title}

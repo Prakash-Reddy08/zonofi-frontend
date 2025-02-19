@@ -1,11 +1,17 @@
 import { Api } from '../api';
 import {
+  StockProductItem,
   TripCheckinRequest,
   TripCheckoutRequest,
+  TripClockInHistoryRequest,
+  TripClockInHistoryResponse,
   TripClockinRequest,
   TripClockinResponse,
   TripClockoutRequest,
   TripClockoutResponse,
+  TripStockCreateRequest,
+  TripStockCreateResponse,
+  TripStockListRequest,
   TripVisitResponse,
 } from './model';
 
@@ -51,7 +57,55 @@ export const tripApi = Api.injectEndpoints({
         };
       },
     }),
+    tripStockList: builder.query<StockProductItem[], TripStockListRequest>({
+      query(arg) {
+        return {
+          url: 'hub/orgs/api/trip-stock',
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+    tripStockCreate: builder.mutation<
+      TripStockCreateResponse,
+      TripStockCreateRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, tripId, productList } = arg;
+        return {
+          url: `hub/orgs/api/trip-stock/${tripId}`,
+          method: 'POST',
+          params: {
+            sellerWorkspaceId,
+          },
+          body: productList,
+        };
+      },
+    }),
+    tripClockInHistory: builder.query<
+      TripClockInHistoryResponse,
+      TripClockInHistoryRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/orgs/api/trip',
+          method: 'GET',
+          params: arg,
+          headers: {
+            'Cache-control': 'no-cache',
+          },
+        };
+      },
+    }),
   }),
 });
 
-export const { useTripCheckinMutation, useTripCheckoutMutation } = tripApi;
+export const {
+  useTripClockinMutation,
+  useTripClockoutMutation,
+  useTripCheckinMutation,
+  useTripCheckoutMutation,
+  useLazyTripStockListQuery,
+  useTripStockCreateMutation,
+  useLazyTripClockInHistoryQuery,
+} = tripApi;

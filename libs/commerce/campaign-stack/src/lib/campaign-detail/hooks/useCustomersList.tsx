@@ -31,8 +31,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounce, isError } from 'lodash';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  ALL_ROUTES,
   CustomPopUp,
   CustomSvg,
   SHARED_SVGS,
@@ -46,6 +47,7 @@ import Popup from 'reactjs-popup';
 import { on } from 'events';
 import { CustomerKebabMenu } from '@zonofi/seller-components';
 import moment from 'moment';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface CustomersListProps {
   setWarningModal: React.Dispatch<
@@ -57,10 +59,16 @@ interface CustomersListProps {
     }>
   >;
   campaginDetails?: CampaignDetails;
+  openCampaignDrawer?: boolean;
 }
 
 export const useCustomersList = (props: CustomersListProps) => {
-  const { setWarningModal, campaginDetails } = props;
+  const { setWarningModal, campaginDetails, openCampaignDrawer } = props;
+  const navigate = useNavigate();
+  const {getChannelDetailsByCustomer} = useGetChannelDetails({ onSuccess: (data) => {
+    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path)
+  }})
+
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -261,7 +269,7 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   useEffect(() => {
     getCustomerList();
-  }, [pageNo, pageSize, appliedFilters]);
+  }, [pageNo, pageSize, !openCampaignDrawer ? appliedFilters : null]);
 
   useEffect(() => {
     if (customerCode && customerCode?.length > 1) {
@@ -411,8 +419,12 @@ export const useCustomersList = (props: CustomersListProps) => {
         name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
         profilePic: '',
         status: '',
-        isHyperLink: false,
-        onClick: () => {},
+        isHyperLinkWithNoUnderline: false,
+
+        onClick: () => { 
+          // navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path)
+          getChannelDetailsByCustomer(item?.inviteId, 'C');
+        },
         textStyle: { color: '#32A7E8' },
         textOverflowLimit: 25,
       },

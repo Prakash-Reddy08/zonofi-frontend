@@ -11,7 +11,7 @@ import { FirmDetailsConstants, allowedDocumentTypes } from './constants';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { UploadOption } from '@zonofi/seller-design-system';
 import { AddressErrorMsg, FirmDetails_ } from './FirmAddress';
-import { ZoInputText } from '@zonofi/zo-components';
+import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
 interface FirmDetailsProps {
   firmDetails: FirmDetails_;
   setFirmDetails: React.Dispatch<React.SetStateAction<FirmDetails_>>;
@@ -295,7 +295,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
             flexDirection: 'row',
             width: '100%',
             flexWrap: 'wrap',
-            marginBottom: 12,
+
             gap: 16,
           }}
         >
@@ -440,6 +440,44 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               </>
             )}
           </View>
+        </View>
+        <View
+          style={{
+            flexDirection: 'column',
+            width: '50%',
+            maxWidth: 400,
+            marginBottom: 12,
+          }}
+        >
+          <ZoSelect
+            title="Language"
+            value={firmDetails?.language || ''}
+            onSelectValue={(selected) => {
+              setIsSaveActive(true);
+              setAddressErrorMsg({
+                ...addressErrorMsg,
+                state: { isShow: false, msg: '' },
+              });
+              setFirmDetails({
+                ...firmDetails,
+                language: selected,
+              });
+            }}
+            disabled={isDisabled}
+            placeholder="Select State"
+            options={['English', 'Hindi']?.map((i) => {
+              return {
+                value: i,
+                label: i,
+              };
+            })} // Assuming stateOptions is an array of options
+            singleSelect={true} // Enabling single select mode
+            showAvatar={false}
+          />
+          <ErrorMessage
+            message={addressErrorMsg?.state.msg}
+            isShow={addressErrorMsg?.state.isShow}
+          />
         </View>
       </View>
     </View>

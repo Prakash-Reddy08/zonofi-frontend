@@ -120,20 +120,20 @@ export const useSyncHistory = () => {
             COMPLETED
           </span>
         );
-        case ListErpUploadsStatus.NO_DATA_FOUND:
-          return (
-            <span
-              style={{
-                padding: '4px 7px',
-                backgroundColor: '#c936311a',
-                borderRadius: 4,
-                color: '#c93631',
-                fontSize: 10,
-              }}
-            >
-              NO_DATA_FOUND
-            </span>
-          );
+      case ListErpUploadsStatus.NO_DATA_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#c936311a',
+              borderRadius: 4,
+              color: '#c93631',
+              fontSize: 10,
+            }}
+          >
+            NO_DATA_FOUND
+          </span>
+        );
       case ListErpUploadsStatus.FAILED:
         return (
           <span
@@ -399,50 +399,86 @@ export const useSyncHistory = () => {
 
   const SyncOrder = async (): Promise<void> => {
     try {
-      console.log("Starting order synchronization...");
+      console.log('Starting order synchronization...');
 
       const response: any = await salesOrderApi({
         params: {
           sellerWorkspaceId: SellerworkspaceId,
-          timestamp: config.salesOrderDate,
+          timestamp: config.latestAuditLogDate ?? config.salesOrderDate,
         },
       }).unwrap();
 
-      console.log("Sales order data received:", response);
+      const auditTimestamps = response.map(
+        (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
+      );
 
-      if (Array.isArray(response) && response.length && selectedErpType === 'CUSTOM') {
-        const formattedData = response.flatMap((order: any) =>
-          order.lines?.map((line: any) => ({
-            OrderNumber: order.refOrderNumber || "N/A",
-            poNumber: order.poNumber || "N/A",
-            OrderDate: order.date || "N/A",
-            SKUCode: line.sku || "N/A",
-            ProductTitle: line.name || "N/A",
-            PTS: line.listPrice || "N/A",
-            OrderedQTY: line.quantity || "N/A",
-            OrderedAMT: order.subTotalWithTax || "N/A",
-            cfaName: order.cfaCode || "N/A",
-            CustomerName: order.customerFirmName || "N/A",
-            customerCode: order.customerCode || "N/A",
-          })) || []
+      const latestTimestamp = Math.max(...auditTimestamps);
+
+      const latestDate =
+        latestTimestamp > 0
+          ? new Date(latestTimestamp).toISOString().split('T')[0]
+          : null;
+
+      console.log('Latest Audit Log Date:', latestDate);
+
+      // @ts-ignore
+      window.electron?.getPreferences()?.then((pref) => {
+        // @ts-ignore
+        window.electron.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            latestAuditLogDate: latestDate,
+          },
+        });
+      });
+
+      console.log('Sales order data received:', response);
+
+      if (
+        Array.isArray(response) &&
+        response.length &&
+        selectedErpType === 'CUSTOM'
+      ) {
+        const formattedData = response.flatMap(
+          (order: any) =>
+            order.lines?.map((line: any) => ({
+              OrderNumber: order?.refOrderNumber || 'N/A',
+              poNumber: order?.poNumber || 'N/A',
+              OrderDate: order?.date || 'N/A',
+              Status: order?.state || 'N/A',
+              SKUCode: line?.sku || 'N/A',
+              InvoicedAmt: line?.proratedLinePriceWithTax || 'N/A',
+              ProductTitle: line?.name || 'N/A',
+              PTS: line?.listPrice || 'N/A',
+              OrderedQTY: line?.quantity || 'N/A',
+              OrderedAMT: order?.subTotalWithTax || 'N/A',
+              InvoicedItems: order?.totalQuantity || 'N/A',
+              cfaName: order?.cfaCode || 'N/A',
+              CustomerName: order?.customerFirmName || 'N/A',
+              customerCode: order?.customerCode || 'N/A',
+              SKUcount: '1',
+            })) || []
         );
 
-        console.log("Formatted Data for Excel:", formattedData);
+        console.log('Formatted Data for Excel:', formattedData);
 
         // @ts-ignore
-        const { success, filePath } = await window.electron.saveSalesOrdersExcel(formattedData);
+        const { success, filePath } = await window.electron.saveSalesOrdersCSV(
+          formattedData
+        );
 
         if (success) {
           console.log(`Excel file successfully saved at: ${filePath}`);
         } else {
-          console.error("Failed to save Excel file");
+          console.error('Failed to save Excel file');
           return;
         }
       } else {
-        console.error("No valid orders found in the response.");
+        console.error('No valid orders found in the response.');
       }
-        } catch (error) {
-      console.error("Error in SyncOrder:", error);
+    } catch (error) {
+      console.error('Error in SyncOrder:', error);
     }
   };
 
@@ -491,6 +527,9 @@ export const useSyncHistory = () => {
             });
           } else {
             setIsSyncing(false);
+          }
+          if (config?.isSalesOrder === true) {
+            SyncOrder();
           }
         }
       )
@@ -548,6 +587,6 @@ export const useSyncHistory = () => {
     config,
     isSyncing,
     syncNow,
-    SyncOrder
+    SyncOrder,
   };
 };
