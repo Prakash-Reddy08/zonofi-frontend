@@ -356,7 +356,7 @@ const MessageTemplateView = forwardRef(
               </div>
             )}
             {(messageTag?.tag !== 'personal' ||
-              messageTag?.sub_tag !== 'null') && (
+              messageTag?.sub_tag !== 'null') && envelope?.uuid !== 'group-message' && (
               <div
                 style={{
                   height: 10,
@@ -368,7 +368,7 @@ const MessageTemplateView = forwardRef(
               />
             )}
             {messageTag?.tag && (
-              <div className="message-tags">
+              <div className="message-tags primary-font-semibold">
                 {messageTag?.tag !== 'personal' && (
                   // <Popup trigger={<div>Hello</div>} position={['bottom right']} on={['click']} closeOnDocumentClick>
                   //   <div>Bye </div>
