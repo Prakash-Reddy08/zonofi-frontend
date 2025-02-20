@@ -117,6 +117,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     return <div>Loading...</div>;
   }
 
+  
+
   return !isOtherDetailsOpen ? (
     <div
       style={{
@@ -126,6 +128,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       }}
     >
       <div className="customer-form-header">
+  
         <h2>{isEdit ? 'Edit customer' : 'Add new customer'}</h2>
         <button
           className="close-button"
@@ -179,7 +182,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               <ZoInputText
                 title="Company Name"
                 required={true}
-                placeholder="Enter Company Name"
+                placeholder="Company Name"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 inputFieldProps={{
@@ -202,7 +205,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               <ZoInputText
                 title="Customer Name"
                 required={true}
-                placeholder="Enter Customer Name"
+                placeholder="Customer Name"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 inputFieldProps={{
@@ -223,7 +226,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 startAdornment={
                   <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
                 }
-                placeholder="Enter Mobile Number"
+                placeholder="Mobile Number"
                 disabled={isEdit}
                 inputFieldProps={{
                   name: 'mobile',
@@ -252,7 +255,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 startAdornment={
                   <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
                 }
-                placeholder="Enter Mobile Number"
+                placeholder="Mobile Number"
                 disabled={isEdit}
                 inputFieldProps={{
                   name: 'mobile2',
@@ -285,7 +288,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               <ZoInputText
                 title="Email"
                 required={false}
-                placeholder="Enter Email"
+                placeholder="Email"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 inputFieldProps={{
@@ -300,7 +303,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             <div className="form-row" style={{ marginBottom: 20 }}>
               <ZoInputText
                 title="Customer Code"
-                placeholder="Enter Customer Code"
+                placeholder="Customer Code"
                 disabled={isEdit}
                 inputFieldProps={{
                   name: 'code',
@@ -412,7 +415,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             isLoading={isLoading}
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
-             
               onSubmit(formData);
             }}
           />
