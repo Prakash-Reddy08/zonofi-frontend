@@ -431,7 +431,6 @@ export interface CustomerSegment {
   channelId: string;
   channelName: string;
   folderType: string;
-  
 }
 export interface AssignedTeamMember {
   id: string;
@@ -443,7 +442,7 @@ export interface AssignedTeamMember {
 }
 
 export interface AssignRouterCustomer {
-  id: string; 
+  id: string;
   invitedWorkspaceId?: string;
   teamMemberId?: string;
   phone?: string;
@@ -810,6 +809,10 @@ export interface CustomerSearchResponse {
   dlExpiry: string;
   customerGroups: CustomerGroups[];
   cfa: CustomerSearchCFA[];
+  location: {
+    lat: number;
+    lng: number;
+  };
   stateDetails?: {
     id: string;
     createdDate: string | null;
@@ -821,6 +824,7 @@ export interface CustomerSearchResponse {
   };
   grossCreditLimit: number;
   creditLimitPeriod: number;
+  languageCode: string;
 }
 
 export interface CustomerSearchCFA {
@@ -901,6 +905,7 @@ export interface CustomerDetailsData {
   status: string;
   telephone: string;
   creditLimitPeriod: number;
+  language: string;
 }
 
 export interface CreateCustomerRequest {
@@ -913,6 +918,7 @@ export interface CreateCustomerRequest {
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
   location?: number[];
+  languageCode?: string;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -1009,12 +1015,6 @@ export interface CustomerAssignedDetail {
   status: string;
   phone: string;
   companyName: string;
-}
-
-export interface CheckinCustomer {
-  id: string;
-  name: string;
-  physicalAddress: PhysicalAddress;
 }
 
 export interface AllCustomersAssignedParams {

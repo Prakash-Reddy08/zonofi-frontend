@@ -68,6 +68,7 @@ $border-color: #e0e0e0;
       width: 100%;
       background-color: white;
       border-radius: 8px;
+      overflow: hidden;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
 
@@ -113,5 +114,19 @@ $border-color: #e0e0e0;
     color: #666;
     background-color: $secondary-color;
     border-radius: 8px;
+  }
+
+  &-kebab-menu {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    transition: all 0.3s ease-out;
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
   }
 }

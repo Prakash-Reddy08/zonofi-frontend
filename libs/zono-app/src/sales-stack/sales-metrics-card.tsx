@@ -1,9 +1,11 @@
 import {
+  getCurrentTrip,
   getFieldAutomationConfig,
   getUserData,
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetVisitsQuery,
+  useLazyTripStockListQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
@@ -41,7 +43,14 @@ export const SalesMetricsCard: React.FC<Props> = ({
     useAppSelector(getUserData);
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
-  const { enableTripStockEntry } = useAppSelector(getFieldAutomationConfig);
+  const tripId = useAppSelector(getCurrentTrip)?.tripId || '';
+  const { enableTripStockEntry } =
+    useAppSelector(getFieldAutomationConfig) || {};
+  const [tripStockList] = useLazyTripStockListQuery();
+
+  React.useEffect(() => {
+    if (tripId) tripStockList({ tripId, sellerWorkspaceId: workspaceId });
+  }, [tripId, tripStockList, workspaceId]);
 
   const isLoading = React.useMemo(
     () =>
@@ -200,7 +209,7 @@ export const SalesMetricsCard: React.FC<Props> = ({
         ))}
       </View>
       <SalesClockInCard showClockinModal={showClockinModal} />
-      {enableTripStockEntry && <TripStockCard />}
+      {!!tripId && enableTripStockEntry && <TripStockCard />}
     </View>
   );
 };

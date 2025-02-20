@@ -621,6 +621,7 @@ export const communicationApi = Api.injectEndpoints({
           url: `hub/communication-v2/api/channels/folder/${sellerWorkspaceId}`,
           method: 'GET',
           params: arg,
+          cache: 'no-cache',
         };
       },
     }),

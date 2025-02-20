@@ -1,4 +1,9 @@
 .kebab-menu {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+
   &-option-list {
     position: absolute;
     right: 0;

@@ -4,6 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
   dispatch,
+  ErrorVariants,
   getReOrderCustomerId,
   getReOrderProductsList,
   getSearchKey,
@@ -19,7 +20,7 @@ import { OrderedProductsInfoCard } from './ordered-product-card-info';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ViewCart } from '../common/bottom-view-cart-card';
-import { ErrorVariants, InviteUserType } from '../types';
+import { InviteUserType } from '../types';
 
 interface Props {
   handleCloseModalPress?: () => void;

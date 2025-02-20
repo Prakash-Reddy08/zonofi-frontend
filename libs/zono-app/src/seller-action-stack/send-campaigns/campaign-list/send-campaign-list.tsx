@@ -12,13 +12,9 @@ import {
   getMobileAppliedFilterByScreen,
   MobileSiftScreen,
   ListFilterKeys,
+  SortDirection,
 } from '@zonofi/seller-rtk-store';
-import {
-  Strings,
-  ACTUAL_WIDTH,
-  ACTUAL_HEIGHT,
-  InitialSortValues,
-} from '../../../constants';
+import { Strings, ACTUAL_WIDTH, ACTUAL_HEIGHT } from '../../../constants';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../../assets';
@@ -97,7 +93,10 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
 
   const sortField = useMemo(() => {
     if (appliedFilters?.sortFilter?.field === '') {
-      return InitialSortValues.initialCampaignSort;
+      return {
+        field: 'createdDate',
+        direction: SortDirection.DESCENDING,
+      };
     }
     return appliedFilters?.sortFilter;
   }, [appliedFilters?.sortFilter]);

@@ -5,35 +5,6 @@
   border-radius: 10px;
   background-color: #e0dedec5;
 
-  &-icon-btn {
-    width: 28px;
-    height: 28px;
-    display: flex;
-    padding: 0px 4px;
-    justify-content: center;
-    align-items: center;
-    border-radius: 3px;
-    transition: background-color 0.3s ease;
-
-    &:hover {
-      background-color: #ebf6fd;
-
-      &-svg {
-        color: #32a7e8;
-      }
-    }
-
-    &-svg {
-      width: 20px;
-      height: 20px;
-      transition: color 0.3s ease;
-
-      &:hover {
-        color: #32a7e8;
-      }
-    }
-  }
-
   &-keyboard-shortcut {
     font-size: 12px;
     color: #888;
@@ -140,6 +111,8 @@
     }
 
     &-item-container {
+      display: flex;
+      flex-direction: column;
       padding: 8px 0px;
       gap: 8px;
     }
@@ -151,7 +124,8 @@
       justify-content: space-between;
       align-items: center;
       border-radius: 6px;
-      height: 52px;
+      min-height: 50px;
+      max-height: 120px;
       gap: 8px;
 
       &.focused {
@@ -213,34 +187,6 @@
   }
 }
 
-.tooltip-container {
-  position: relative;
-  display: inline-block;
-}
-
-.tooltip-text {
-  visibility: hidden;
-  background-color: #333;
-  color: #fff;
-  text-align: center;
-  border-radius: 4px;
-  padding: 10px;
-  font-size: 12px;
-  position: absolute;
-  top: 120%;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  z-index: 1;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
-  opacity: 0;
-  transition: opacity 0.2s ease-in-out;
-}
-
-.tooltip-container:hover .tooltip-text {
-  visibility: visible;
-  opacity: 1;
-}
 .spotlight-search-dropdown-loading {
   display: flex;
   width: 100%;

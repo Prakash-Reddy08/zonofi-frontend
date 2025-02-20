@@ -168,7 +168,7 @@ import UpIcon from './svgs/up-icon.svg';
 import { ReactComponent as UpIconComponent } from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
 import TrendingUp from './svgs/trending-up.svg';
-import DownLoad from './svgs/download.svg';
+import { ReactComponent as Download } from './svgs/download.svg';
 import { ReactComponent as DownloadComponent } from './svgs/download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
@@ -333,6 +333,7 @@ import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
+import FileUploadBlue from './svgs/file-upload-blue.svg';
 import ToggleOpen from './svgs/toggle_open.svg';
 import ToggleClose from './svgs/toggle_close.svg';
 import InvalidFile from './pngs/invalid-file.png';
@@ -344,8 +345,8 @@ import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
-import Delete from './pngs/delete.png'
-import Disconnect from './pngs/disconnect.png'
+import Delete from './pngs/delete.png';
+import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
 import CloseBlack from './svgs/closeBlack.svg';
 import BankIcon from './svgs/bank.svg';
@@ -355,6 +356,8 @@ import BankAccount from './svgs/bankAccount.svg';
 import Upi from './svgs/upi.svg';
 import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
 import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
+import ErrorIconRed from './svgs/error-icon-red.svg';
+import zoeyIcon from './svgs/zoey-icon.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 
 export const SHARED_PNGS = {
@@ -380,6 +383,7 @@ export const SHARED_SVGS = {
   SampleProductIcon: SampleProductIcon,
   ShareIcon: ShareIcon,
   CloneIcon: CloneIcon,
+  ErrorIconRed: ErrorIconRed,
   Copy: Copy,
   CheckIcon: CheckIcon,
   EditPencilIcon: EditPencilIcon,
@@ -420,7 +424,7 @@ export const SHARED_SVGS = {
   Assets: Assets,
   orderTagIcon: orderTagIcon,
   TagIcon: TagIcon,
-  Download: DownLoad,
+  Download: Download,
   TrendingUp: TrendingUp,
   TrendingDown: TrendingDown,
   Plus: Plus,
@@ -696,6 +700,7 @@ export const SHARED_SVGS = {
   Rupee,
   FileNew,
   FileUpload,
+  FileUploadBlue,
   Right,
   VectorIcon,
   ToggleOpen,
@@ -711,4 +716,5 @@ export const SHARED_SVGS = {
   DropdownOpen,
   BankAccount,
   Upi,
+  zoeyIcon,
 };

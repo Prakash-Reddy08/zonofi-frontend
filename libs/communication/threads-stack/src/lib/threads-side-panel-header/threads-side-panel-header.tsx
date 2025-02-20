@@ -45,6 +45,8 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const [hovered, setHovered] = useState(false);
   const loggedInUserType = useGetLoggedInUserType();
   const [open, setOpen] = useState(false);
+  const [isSpotlightSearchOpen, setIsSpotlightSearchOpen] =
+    useState<boolean>(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
   const [generateShortUrlAPI, generateShortUrlAPIResponse] =
     useGenerateShortUrlMutation();
@@ -64,6 +66,14 @@ export const ThreadsSidePanelHeader: React.FC = () => {
     }
 
     setOpen(false);
+  };
+
+  const openSpotlightSearch = () => {
+    setIsSpotlightSearchOpen(true);
+  };
+
+  const closeSpotlightSearch = () => {
+    setIsSpotlightSearchOpen(false);
   };
 
   function handleListKeyDown(event: React.KeyboardEvent) {
@@ -153,7 +163,23 @@ export const ThreadsSidePanelHeader: React.FC = () => {
         </div> */}
 
         {/* <div style={{display: 'flex', alignItems: 'center'}}> */}
-        <ThreadsSpotlightSearch />
+        <div className="thread-left-spotlight-tooltip-container">
+          <button
+            onClick={() => openSpotlightSearch()}
+            className="thread-left-spotlight-icon-btn"
+          >
+            <COMMS_SVGS.Search className="thread-left-spotlight-icon-btn-svg" />
+          </button>
+          <span className="tooltip-text comms-font-size-medium primary-font-regular">
+            Spotlight search
+          </span>
+        </div>
+        {isSpotlightSearchOpen && (
+          <ThreadsSpotlightSearch
+            isSpotlightSearchOpen={isSpotlightSearchOpen}
+            closeSpotlightSearch={closeSpotlightSearch}
+          />
+        )}
         {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
           <ThreadsFilter />
         )}

@@ -21,6 +21,17 @@ export const Syncfiles: React.FC = () => {
         option: newVal,
       })
     );
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      // @ts-ignore
+      window.electron.setPreferences({
+        ...pref,
+        settings: {
+          ...pref?.settings,
+          selectedErpType: newVal,
+        },
+      });
+    });
   };
 
   useEffect(() => {
@@ -36,25 +47,25 @@ export const Syncfiles: React.FC = () => {
   };
 
   const onLogout = () => {
-      dispatch(logOut());
+    dispatch(logOut());
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
       // @ts-ignore
-      window.electron?.getPreferences()?.then((pref) => {
-        console.log('Preferences Response:', pref);
-        // @ts-ignore
-        window.electron
-          .setPreferences({
-            ...pref,
-            userData: undefined,
-          })
-          .then((res) => {
-            console.log('Preferences updated on logout:', res);
-            navigate('/');
-          })
-          .catch((err) => {
-            console.error('Error updating preferences on logout:', err);
-          });
-      });
-    };
+      window.electron
+        .setPreferences({
+          ...pref,
+          userData: undefined,
+        })
+        .then((res) => {
+          console.log('Preferences updated on logout:', res);
+          navigate('/');
+        })
+        .catch((err) => {
+          console.error('Error updating preferences on logout:', err);
+        });
+    });
+  };
 
   return (
     <div className="syncfiles">
