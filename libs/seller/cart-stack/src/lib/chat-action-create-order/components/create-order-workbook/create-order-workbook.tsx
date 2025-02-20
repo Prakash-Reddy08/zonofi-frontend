@@ -2,11 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import './create-order-workbook.scss';
 import { TailSpin } from 'react-loader-spinner';
 import { getFormattedAmount } from '@zonofi/common';
-import { TableSkeleton } from '@zonofi/shared';
+import { SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { useCreateOrderWorkbook } from './hooks/useCreateOrderWorkbook';
 import { CreateOrderWorkbookDropdown } from './components/create-order-workbook-dropdown';
-import { COMMS_SVGS } from '../assets';
 import { isUndefined } from 'lodash';
 import {
   ActionIntention,
@@ -15,7 +14,7 @@ import {
   SelectedLine,
 } from '@zonofi/seller-rtk-store';
 import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
-import { FooterFocusedAction } from '../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
+import { FooterFocusedAction } from '../../hooks/interface';
 
 interface CreateOrderWorkbookProps {
   callCartAPI: () => void;
@@ -167,18 +166,18 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
           }`}
         >
           <div className="create-order-workbook-keys-container">
-            <COMMS_SVGS.EnterKey />
+            <SHARED_SVGS.EnterKey />
             <b>Enter</b> to replace
           </div>
           <div className="create-order-workbook-keys-container">
-            <COMMS_SVGS.UpArrowKey />
-            <COMMS_SVGS.DownArrowKey />
-            <COMMS_SVGS.RightArrowKey />
-            <COMMS_SVGS.LeftArrowKey />
+            <SHARED_SVGS.UpArrowKey />
+            <SHARED_SVGS.DownArrowKey />
+            <SHARED_SVGS.RightArrowKey />
+            <SHARED_SVGS.LeftArrowKey />
             <b>Arrow</b> to move cells
           </div>
           <div className="create-order-workbook-keys-container">
-            <COMMS_SVGS.DeleteKey />
+            <SHARED_SVGS.DeleteKey />
             <b>Del</b> to remove
           </div>
         </div>
@@ -329,7 +328,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                               : undefined,
                           }}
                           customButton={(handleOpen) => (
-                            <COMMS_SVGS.DiscountTag
+                            <SHARED_SVGS.DiscountTag
                               ref={activeRow === rowIndex ? discountRef : null}
                               onClick={handleOpen}
                               className="create-order-workbook-table-discount-icon"

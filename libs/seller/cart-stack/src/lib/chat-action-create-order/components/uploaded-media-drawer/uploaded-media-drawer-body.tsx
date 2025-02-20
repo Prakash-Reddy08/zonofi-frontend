@@ -1,5 +1,4 @@
 import React from 'react';
-import { COMMS_SVGS } from '../../../../../assets';
 import { SHARED_SVGS } from '@zonofi/shared';
 import moment from 'moment';
 
@@ -136,7 +135,7 @@ export const UploadedMediaDrawerBody: React.FC<
             className="uploaded-media-drawer-body-file-box"
             onClick={() => onClickFileBox(obj?.url)}
           >
-            <COMMS_SVGS.FileBlue width={20} height={'auto'} />
+            <SHARED_SVGS.FileBlue width={20} height={'auto'} />
             <div className="uploaded-media-drawer-body-file-box-left">
               <span className="uploaded-media-drawer-body-file-box-left-title  primary-font-semibold">
                 {obj?.filename}

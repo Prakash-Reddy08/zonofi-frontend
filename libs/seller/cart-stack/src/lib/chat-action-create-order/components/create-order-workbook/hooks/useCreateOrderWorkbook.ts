@@ -18,7 +18,7 @@ import { isUndefined } from 'lodash';
 import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
-import { FooterFocusedAction } from '../../chat-action-drawer/drawers/chat-action-create-order/hooks/interface';
+import { FooterFocusedAction } from '../../../hooks/interface';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface useCreateOrderWorkbookProps {

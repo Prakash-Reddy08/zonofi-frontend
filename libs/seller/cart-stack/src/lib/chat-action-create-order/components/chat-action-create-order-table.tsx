@@ -1,6 +1,5 @@
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React from 'react';
-import { COMMS_SVGS } from '../../../../assets';
 
 export const ChatActionCreateOrderTable: React.FC<any> = ({
   filteredResults,
@@ -36,7 +35,7 @@ export const ChatActionCreateOrderTable: React.FC<any> = ({
                 <td>
                   <div className="product-info">
                     <span className="product-image">
-                      <COMMS_SVGS.ProductImage />
+                      <SHARED_SVGS.ProductImage />
                     </span>
                     <div className="product-content-section">
                       <div
@@ -67,13 +66,15 @@ export const ChatActionCreateOrderTable: React.FC<any> = ({
                       <div className="product-offer">
                         {product?.offer ? (
                           <>
-                            <COMMS_SVGS.FreeOffer />
+                            <SHARED_SVGS.FreeOffer />
                             <span className="offer">{product?.offer}</span>
                           </>
                         ) : product?.discount ? (
                           <>
-                            <COMMS_SVGS.DiscountOffer />
-                            <span className="discount">{product?.discount}</span>
+                            <SHARED_SVGS.DiscountOffer />
+                            <span className="discount">
+                              {product?.discount}
+                            </span>
                           </>
                         ) : null}
                       </div>
@@ -93,9 +94,9 @@ export const ChatActionCreateOrderTable: React.FC<any> = ({
                       Add to Cart
                       <span className="carticon">
                         {activeRow === index ? (
-                          <COMMS_SVGS.Rightarrow />
+                          <SHARED_SVGS.Rightarrow />
                         ) : (
-                          <COMMS_SVGS.RightArrowCart />
+                          <SHARED_SVGS.RightArrowCart />
                         )}
                       </span>
                     </button>
@@ -107,7 +108,7 @@ export const ChatActionCreateOrderTable: React.FC<any> = ({
                     >
                       Remove
                       <span className="carticon">
-                        <COMMS_SVGS.DeleteIcon />
+                        <SHARED_SVGS.DeleteIcon />
                       </span>
                     </button>
                   )}

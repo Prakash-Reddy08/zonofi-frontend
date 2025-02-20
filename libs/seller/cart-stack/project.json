@@ -1,7 +1,7 @@
 {
-  "name": "commerce-cart-stack",
+  "name": "seller-cart-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/commerce/cart-stack/src",
+  "sourceRoot": "libs/seller/cart-stack/src",
   "projectType": "library",
   "tags": [],
   "targets": {
@@ -9,14 +9,14 @@
       "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": ["libs/commerce/cart-stack/**/*.{ts,tsx,js,jsx}"]
+        "lintFilePatterns": ["libs/seller/cart-stack/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "libs/commerce/cart-stack/jest.config.ts"
+        "jestConfig": "libs/seller/cart-stack/jest.config.ts"
       }
     }
   }

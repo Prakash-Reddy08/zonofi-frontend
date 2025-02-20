@@ -1,17 +1,14 @@
-import React, { useState } from 'react';
-import { ZoButton, ZoInputText } from '@zonofi/zo-components';
+import React from 'react';
+import { ZoButton } from '@zonofi/zo-components';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   DiscountType,
   cartSummary,
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '../../../../assets';
-import Popup from 'reactjs-popup';
-import { CircularProgress, MenuItem, Select } from '@mui/material';
+import { CircularProgress } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useChatActionCreateOrderFooter } from '../hooks/use-chat-action-create-order-footer';
-import { SVGS } from '@zonofi/commerce-design-system';
 import { FooterFocusedAction } from '../hooks/interface';
 
 interface ChatActionCreateOrderFooterProps {
@@ -156,7 +153,9 @@ export const ChatActionCreateOrderFooter: React.FC<
               }
             >
               <img
-                src={!poFileId ? SVGS.UpArrowGrey : SVGS.UpArrowWhite}
+                src={
+                  !poFileId ? SHARED_SVGS.UpArrowGrey : SHARED_SVGS.UpArrowWhite
+                }
                 alt=""
               />
               Add PO Number
@@ -233,7 +232,7 @@ export const ChatActionCreateOrderFooter: React.FC<
                     footerFocusedAction === FooterFocusedAction.DISCOUNT
                   }
                 >
-                  <COMMS_SVGS.AddIcon /> Discount
+                  <SHARED_SVGS.AddIcon /> Discount
                 </button>
                 {isPopupOpen && (
                   <div className="chat-action-create-order-discount-popup primary-font-regular">
@@ -365,7 +364,7 @@ export const ChatActionCreateOrderFooter: React.FC<
             <span className="title">Net Order Value</span>
             <span className="value">
               {getFormattedAmount(orderSummary?.grossOrderValue)}
-              {/* <COMMS_SVGS.InfoIconValue /> */}
+              {/* <SHARED_SVGS.InfoIconValue /> */}
             </span>
           </div>
           <div className="hline">|</div>
@@ -397,9 +396,9 @@ export const ChatActionCreateOrderFooter: React.FC<
           onClick={onCheckout}
           endIcon={
             orderSummary?.totalSKUCount === 0 ? (
-              <COMMS_SVGS.RightArrowBlack />
+              <SHARED_SVGS.RightArrowBlack />
             ) : (
-              <COMMS_SVGS.Rightarrow />
+              <SHARED_SVGS.Rightarrow />
             )
           }
           onKeyDown={(e) => {

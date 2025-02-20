@@ -349,6 +349,37 @@ import ErrorIconRed from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 
+import { ReactComponent as RightArrow } from './right-arrow.svg';
+import { ReactComponent as RightArrowBlack } from './right_arrow_black.svg';
+import { ReactComponent as RightArrowCart } from './right_arrow_cart.svg';
+import { ReactComponent as OrderNotepad } from './order-notepad.svg';
+import { ReactComponent as UpArrowKey } from './up-arrow-key.svg';
+import { ReactComponent as DownArrowKey } from './down-arrow-key.svg';
+import { ReactComponent as LeftArrowKey } from './left-arrow-key.svg';
+import { ReactComponent as RightArrowKey } from './right-arrow-key.svg';
+import { ReactComponent as EnterKey } from './enter-key.svg';
+import { ReactComponent as DeleteKey } from './delete-key.svg';
+import { ReactComponent as MinusIconBlue } from './minus-icon-blue.svg';
+import { ReactComponent as PlusIconBlue } from './add-icon-blue.svg';
+// import { ReactComponent as DeleteIconRed } from './delete-icon-red.svg';
+import { ReactComponent as DiscountTag } from './discount-tag.svg';
+import { ReactComponent as AddIcon } from './Add.svg';
+import { ReactComponent as InfoIconValue } from './Info_white.svg';
+import { ReactComponent as MicrophoneIcon } from './microphone_icon.svg';
+// import { ReactComponent as CloseCross } from './close.svg';
+import { ReactComponent as AddImage } from './add_image.svg';
+import { ReactComponent as DownloadBlackComponent } from './download-black.svg';
+import { ReactComponent as Search } from './search.svg';
+import { ReactComponent as ProductImage } from './image_1.svg';
+import { ReactComponent as FreeOffer } from './free.svg';
+import { ReactComponent as DiscountOffer } from './Discount_offer.svg';
+// import { ReactComponent as DeleteIcon } from './delete.svg';
+import { ReactComponent as FileBlue } from './file-blue.svg';
+// import { ReactComponent as OrderNotepad } from './order-notepad.svg';
+import { ReactComponent as Rightarrow } from './right_arrow.svg';
+import UpArrowWhite from './svgs/arrow_up_white.svg';
+import UpArrowGrey from './svgs/arrow_up_gray.svg';
+
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
@@ -695,4 +726,31 @@ export const SHARED_SVGS = {
   TagWhiteIcon: tagWhiteIcon,
   SendArrowBlack: SendArrowBlack,
   zoeyIcon,
+
+  RightArrow,
+  RightArrowCart,
+  RightArrowBlack,
+  OrderNotepad,
+  UpArrowKey,
+  DownArrowKey,
+  LeftArrowKey,
+  RightArrowKey,
+  DeleteKey,
+  MinusIconBlue,
+  PlusIconBlue,
+  DiscountTag,
+  EnterKey,
+  AddIcon,
+  InfoIconValue,
+  MicrophoneIcon,
+  AddImage,
+  DownloadBlackComponent,
+  Search,
+  ProductImage,
+  FreeOffer,
+  DiscountOffer,
+  FileBlue,
+  Rightarrow,
+  UpArrowWhite,
+  UpArrowGrey,
 };

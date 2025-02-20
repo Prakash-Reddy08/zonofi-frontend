@@ -25,7 +25,6 @@ import {
   getUserRoles,
   getUserData,
 } from '@zonofi/seller-rtk-store';
-import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
 import {
   FileDetails,
@@ -35,7 +34,7 @@ import {
   FooterFocusedAction,
   CheckoutScreenDataTypeEnum,
 } from './interface';
-import { getDocumentAsync } from '@zonofi/shared';
+import { SHARED_SVGS, getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
@@ -154,7 +153,7 @@ export const useChatActionCreateOrder = () => {
       return [
         {
           tabName: '',
-          tabIcon: COMMS_SVGS.OrderNotepad,
+          tabIcon: SHARED_SVGS.OrderNotepad,
           tabInfo:
             (orderId && orderStatus === 'SubmittedByCustomer'
               ? submittedOrderSummary
@@ -168,7 +167,7 @@ export const useChatActionCreateOrder = () => {
     return [
       {
         tabName: '',
-        tabIcon: COMMS_SVGS.OrderNotepad,
+        tabIcon: SHARED_SVGS.OrderNotepad,
         tabInfo:
           (orderId && orderStatus === 'SubmittedByCustomer'
             ? submittedOrderSummary

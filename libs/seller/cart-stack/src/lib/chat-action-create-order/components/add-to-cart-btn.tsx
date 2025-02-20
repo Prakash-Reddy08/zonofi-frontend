@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import './add-to-cart-btn.scss';
 import { ZoButton } from '@zonofi/zo-components';
-import { COMMS_SVGS } from '../../../../assets';
 import { CircularProgress } from '@mui/material';
 import { getChatActionDrawer, useAppSelector } from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
 interface AddToCartBtnProps {
   isLoading: boolean;
   isAddedToCart: boolean;
@@ -37,14 +37,14 @@ export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
       }
       isLoading={isAddingToCart}
       variant={'secondary'}
-      endIcon={<COMMS_SVGS.RightArrowCart />}
+      endIcon={<SHARED_SVGS.RightArrowCart />}
     />
   ) : (
     <div className="create-order-cart-qty-wrapper">
       <div className="create-order-cart-qty-wrapper-qty">
         <div className="create-order-cart-qty-wrapper-qty-toggler">
           <ZoButton
-            endIcon={<COMMS_SVGS.MinusIconBlue />}
+            endIcon={<SHARED_SVGS.MinusIconBlue />}
             className="create-order-cart-qty-wrapper-qty-toggler-btn-minus-icon"
             label={''}
             onClick={() => {
@@ -72,7 +72,7 @@ export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
             )}
           </div>
           <ZoButton
-            endIcon={<COMMS_SVGS.PlusIconBlue />}
+            endIcon={<SHARED_SVGS.PlusIconBlue />}
             className="create-order-cart-qty-wrapper-qty-toggler-btn-plus-icon"
             label={''}
             onClick={() => {
@@ -90,7 +90,7 @@ export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
           handleDelete();
         }}
         className="create-order-cart-qty-wrapper-remove-btn"
-        endIcon={<COMMS_SVGS.DeleteIconRed />}
+        endIcon={<SHARED_SVGS.DeleteIconRed />}
       />
     </div>
   );

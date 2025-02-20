@@ -1,6 +1,11 @@
-import { NewSwitchTabs, Theme, ThemeContext, Tooltip } from '@zonofi/shared';
+import {
+  NewSwitchTabs,
+  SHARED_SVGS,
+  Theme,
+  ThemeContext,
+  Tooltip,
+} from '@zonofi/shared';
 import React, { useMemo } from 'react';
-import { COMMS_SVGS } from '../../../../assets';
 import {
   OrderStatusEnum,
   getChatActionDrawer,
@@ -159,14 +164,14 @@ export const ChatActionCreateOrderHeader: React.FC<
                 </div>
                 <div className="middle">
                   <span className="speakerImg">
-                    <COMMS_SVGS.MicrophoneIcon
+                    <SHARED_SVGS.MicrophoneIcon
                       style={{ width: '48px', height: '48px' }}
                     />
                   </span>
                   <span style={theme.fontConfig.semiBold}>Listening...</span>
                 </div>
                 <div className="right" onClick={closeMicrophonePopup}>
-                  <COMMS_SVGS.CloseCross
+                  <SHARED_SVGS.CloseCross
                     style={{
                       cursor: 'pointer',
                       width: '16px',
@@ -178,7 +183,7 @@ export const ChatActionCreateOrderHeader: React.FC<
             </div>
           ) : (
             <span className="microphoneIcon">
-              <COMMS_SVGS.Microphone
+              <SHARED_SVGS.Microphone
                 style={{
                   cursor: 'pointer',
                   width: '24px',
@@ -191,7 +196,7 @@ export const ChatActionCreateOrderHeader: React.FC<
         </div> */}
             <Tooltip title="Image Upload">
               <div className="image-upload">
-                <COMMS_SVGS.AddImage
+                <SHARED_SVGS.AddImage
                   style={
                     {
                       // cursor: 'pointer',
@@ -206,12 +211,12 @@ export const ChatActionCreateOrderHeader: React.FC<
             {/* <div className="separator"></div>
             <Tooltip title="Download">
               <div className="download">
-                <COMMS_SVGS.DownloadBlackComponent />
+                <SHARED_SVGS.DownloadBlackComponent />
               </div>
             </Tooltip> */}
             <Tooltip title="Close">
               <div className="close">
-                <COMMS_SVGS.CloseCross
+                <SHARED_SVGS.CloseCross
                   // color={colors.gray.primary}
                   onClick={onCloseDrawer}
                   // style={{ cursor: 'pointer' }}
@@ -258,7 +263,7 @@ const InputField: React.FC<InputFieldProps> = ({
         width: '100%',
       }}
     >
-      <COMMS_SVGS.Search
+      <SHARED_SVGS.Search
         style={{ width: '20px', height: '20px', marginRight: '8px' }}
       />
       <input
@@ -282,7 +287,7 @@ const InputField: React.FC<InputFieldProps> = ({
         className="comms-font-size-small"
       />
       {value && (
-        <COMMS_SVGS.CloseCross
+        <SHARED_SVGS.CloseCross
           style={{
             width: '12px',
             height: '12px',
