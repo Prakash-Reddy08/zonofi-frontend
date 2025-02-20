@@ -9,7 +9,7 @@ import {
 import { RootState } from '../root';
 import { tripApi } from './api';
 import moment from 'moment';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, isNull } from 'lodash';
 
 export const TRIP_FEATURE_KEY = 'trip';
 
@@ -83,9 +83,20 @@ export const tripSlice = createSlice({
             moment(b.clockIn).diff(moment(a.clockIn))
           );
           // agar h to take first one;
-          const clockIn = clockInSorted?.[0]?.clockIn;
+          const latestTripData = clockInSorted?.[0];
+          const clockIn = latestTripData?.clockIn;
           const lastClockIn = clockInSorted?.at(-1)?.clockIn;
-          const clockOut = clockInSorted?.[0]?.clockOut;
+          const clockOut = latestTripData?.clockOut;
+          const tripId = latestTripData?.tripId;
+
+          if (isNull(clockOut)) {
+            tripSlice.caseReducers.updateCurrentTrip(state, {
+              ...action,
+              payload: {
+                tripId,
+              },
+            });
+          }
 
           const totalWorkingHours = clonedTodayHistory?.totalWorkingHours || {
             hours: 0,

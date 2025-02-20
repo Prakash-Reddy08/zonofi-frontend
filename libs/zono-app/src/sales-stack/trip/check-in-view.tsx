@@ -14,18 +14,31 @@ import BottomSheet, {
 } from '@gorhom/bottom-sheet';
 import MapView, { Circle, Marker } from 'react-native-maps';
 import {
+  CustomerVisitStatus,
+  dispatch,
+  ErrorVariants,
   getCheckinCustomer,
+  getCurrentChannelId,
   getCurrentLocation,
   getFieldAutomationConfig,
   getUserData,
   getWorkspaceId,
+  showToast,
   store,
+  updateTodayVisitedCustomers,
+  updateCurrentTrip,
+  updateUnreadMessageCount,
   useAppSelector,
   useLazySearchCustomerQuery,
   useTripCheckinMutation,
 } from '@zonofi/seller-rtk-store';
 import { PNGS, SVGS } from '../../assets';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../../constants';
 import moment from 'moment';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
@@ -70,6 +83,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
 
   const userData = getUserData(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
+  const channelId = useAppSelector(getCurrentChannelId);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
   const checkinLocation = useAppSelector(getCurrentLocation);
   const { geoFencingRadius, enableGeoTagging } = useAppSelector(
@@ -145,7 +159,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
     }));
   }, [checkinLocation]);
 
-  const onCheckin = (lat: number, lng: number) => {
+  const onCheckin = () => {
     checkin({
       params: {
         sellerWorkspaceId: workspaceId,
@@ -243,6 +257,47 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
       }
     };
   }, []);
+
+  React.useEffect(() => {
+    if (checkinResponse.isSuccess) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.CHECK_IN_SUCCESS,
+          responseStatus: '',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      dispatch(
+        updateTodayVisitedCustomers({
+          customerId: checkinCustomer?.id || '',
+          visitStatus: CustomerVisitStatus.CHECKED_IN,
+        })
+      );
+      dispatch(updateCurrentTrip({ visitId: checkinResponse.data?.id }));
+      dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
+      setTimeout(
+        () =>
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+            screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+          }),
+        400
+      );
+    }
+    if (checkinResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message:
+            checkinResponse.error?.data?.message?.message ||
+            Strings.CHECK_IN_ERROR,
+          responseStatus: '',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [checkinResponse, checkinCustomer?.id]);
 
   return (
     <>
@@ -361,9 +416,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
             ))}
           </View>
           <GradientButton
-            onPress={() => {
-              onCheckin(salesmanLocation.latitude, salesmanLocation.longitude);
-            }}
+            onPress={onCheckin}
             isLoading={checkinResponse.isLoading}
             disabled={checkinResponse.isLoading}
             containerStyle={[
