@@ -259,7 +259,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                       />{' '}
                       Assign Team Members
                     </MenuItem>
-                    <MenuItem
+                    {/* <MenuItem
                       onClick={(e) => {
                         handleClose(e);
                         setOpenModal(true);
@@ -280,7 +280,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                         alt="inviteCustomer"
                       />{' '}
                       Invite Customers
-                    </MenuItem>
+                    </MenuItem> */}
                   </MenuList>
                 </ClickAwayListener>
               </Paper>
