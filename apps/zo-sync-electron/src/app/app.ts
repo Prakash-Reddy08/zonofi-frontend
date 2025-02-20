@@ -961,39 +961,37 @@ export default class App {
         console.error('Main window not found!');
       }
     }
-
-    ipcMain.handle('saveSalesOrdersExcel', async (_event, data) => {
-      console.log('hi');
+    
+    ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
       const selectedFolderPath = savedPreferencesconfig.settings.folderPath;
       console.log('SalesselectedFolderPath', selectedFolderPath);
+    
       if (!selectedFolderPath) {
         return { success: false, error: 'No folder selected' };
       }
-
+    
       try {
-        const worksheet = XLSX.utils.json_to_sheet(data);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, 'SalesOrders');
-
-        const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
-        const filePath = path.join(
-          selectedFolderPath,
-          `SalesOrders_${timestamp}.xlsx`
-        );
-
-        if (!fs.existsSync(selectedFolderPath)) {
-          fs.mkdirSync(selectedFolderPath, { recursive: true });
+        const salesOrderFolderPath = path.join(selectedFolderPath, 'Sales Order');
+    
+        if (!fs.existsSync(salesOrderFolderPath)) {
+          fs.mkdirSync(salesOrderFolderPath, { recursive: true });
         }
-
-        XLSX.writeFile(workbook, filePath);
-
+    
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const csvContent = XLSX.utils.sheet_to_csv(worksheet);
+    
+        const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
+        const filePath = path.join(salesOrderFolderPath, `SalesOrders_${timestamp}.csv`);
+    
+        fs.writeFileSync(filePath, csvContent, 'utf8');
+    
         return { success: true, filePath };
       } catch (error) {
-        console.error('Error saving Excel file:', error);
+        console.error('Error saving CSV file:', error);
         return { success: false, error: error.message };
       }
-    });
+    });   
   }
 }

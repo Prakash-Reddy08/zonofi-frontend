@@ -85,7 +85,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
             })}
             {ProgressBar({
               percentage: `${
-                funnel?.engagedCount?.percentage?.toFixed(2) ?? 0
+                funnel?.engaged?.percentage?.toFixed(2) ?? 0
               }`,
               bgColor: '#CEABFF',
             })}
@@ -117,7 +117,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
               style={{ padding: '4px' }}
             />
             <GetString
-              text={`${funnel?.engagedCount?.number ?? 0}`}
+              text={`${funnel?.engaged?.number ?? 0}`}
               style={{ padding: '4px' }}
             />
             <GetString

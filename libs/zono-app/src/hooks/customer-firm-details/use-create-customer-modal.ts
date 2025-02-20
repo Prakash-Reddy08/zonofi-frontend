@@ -1,6 +1,6 @@
 import React from 'react';
 import { Ref, useEffect, useMemo, useState } from 'react';
-import { ErrorVariants, InputKeyboardType, MODAL_TYPES } from '../../types';
+import { InputKeyboardType, MODAL_TYPES } from '../../types';
 import {
   DivisionDaum,
   dispatch,
@@ -24,6 +24,7 @@ import {
   clearShowDivisionIds,
   TeamMember,
   useAddCustomersMutation,
+  ErrorVariants,
   hideToast,
   clearSelectedCfaWithDivisions,
 } from '@zonofi/seller-rtk-store';

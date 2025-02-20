@@ -164,7 +164,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                       </span>
                     )}
                     {isNumber(item?.ptr) && item?.ptr > 1 && <span> • </span>}
-                    {isNumber(item?.ptr) && item?.ptr > 1 && (
+                    {isNumber(item?.ptr) && item?.ptr > 1 && margin > 0 && (
                       <span className="catalog-list-item-info-price-container-margin font-primary">
                         {`Margin: ₹${margin.toFixed(2)}`}
                       </span>

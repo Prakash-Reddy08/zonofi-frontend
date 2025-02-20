@@ -19,9 +19,11 @@ import {
   addStringInputItems,
   clearAppliedFilter,
   dispatch,
+  getAppliedFilters,
   updateAppliedFilters,
   updateListInputItem,
   updateStringInputItems,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomSwitchTabs } from '../custom-switch-tabs/custom-switch-tabs';
 import { multiSectionDigitalClockClasses } from '@mui/x-date-pickers';
@@ -102,6 +104,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
   const [selectedTabIds, setSelectedTabIds] = useState<string[]>(
     tabs?.tabItems?.[0]?.tabIds ?? []
   );
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const setInitializer = () => {
     let searchInputsData: SearchInputs = {};
@@ -137,7 +140,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
       }
     });
     setExpandedListInputs(expandedListInputsData);
-    const listInputItemsData = listInputItems?.map((x) => ({
+    let listInputItemsData = listInputItems?.map((x) => ({
       key: x?.key,
       value: x?.secondaryOptions
         ? [...x?.options, ...x?.secondaryOptions]?.map((y) => ({
@@ -151,16 +154,21 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
             selected: false,
           })),
     }));
-    listInputItemsData?.map((data) => {
+    listInputItemsData = listInputItemsData?.map((data) => {
+      if(appliedFilters?.listInputItem?.[data?.key]){
+        data.value = appliedFilters?.listInputItem?.[data?.key]
+      }
       dispatch(
         addListInputItems({
-          inputItems: data?.value,
+          inputItems: appliedFilters?.listInputItem?.[data?.key] ?? data?.value,
           key: data?.key,
         })
       );
+      return data;
     });
     setSelectedListInputItems(listInputItemsData);
   };
+  console.log(selectedListInputItems, 'debug hoga 2')
 
   useEffect(() => {
     setInitializer();

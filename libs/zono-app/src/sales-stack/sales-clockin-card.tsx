@@ -24,7 +24,6 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
     clockoutTime,
     totalWorkingHours,
     lastClockin,
-    onSalesClockinNout,
   } = useGetSalesClockIn({});
   const { hours, mins } = useGetClockinTime(
     clockinTime as string,
@@ -41,11 +40,7 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
   };
 
   const onClockInNOut = () => {
-    if (isClockOut) {
-      showClockinModal();
-    } else {
-      onSalesClockinNout(new Date());
-    }
+    showClockinModal();
   };
 
   const totalWorkedHours = React.useMemo(() => {
@@ -83,7 +78,7 @@ export const SalesClockInCard: React.FC<SalesClockInCardProps> = ({
         </Text>
       }
       secondaryText={`${totalWorkedHours} / 8h`}
-      actionButtonText={isClockOut ? Strings.CLOCK_IN : Strings.VIEW_TRIP}
+      actionButtonText={isClockOut ? Strings.CLOCK_IN : Strings.CLOCK_OUT}
       actionButtonVariant={'filled'}
       onActionPress={onClockInNOut}
       isLoading={isLoading}

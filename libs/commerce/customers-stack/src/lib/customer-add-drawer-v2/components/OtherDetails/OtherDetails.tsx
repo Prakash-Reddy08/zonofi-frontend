@@ -44,6 +44,7 @@ import { number } from 'prop-types';
 import { CustomerDrawerCfaAccordionSection } from '../../customer-drawer-cfa-accordion-section';
 import CfaDivision from './CfaDivision';
 import { textTransform } from '@mui/system';
+import { FirmDetails } from '@zonofi/seller-components';
 
 // Sample segments data
 const segments = [
@@ -255,7 +256,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   const [cfaSearchTerm, setCfaSearchTerm] = useState('');
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
-  console.log(cfaDivisionData, 'rerererer');
+  
 
   const [isFocused, setIsFocused] = useState(false);
 
@@ -315,7 +316,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     return result;
   };
 
-  console.log(formData, 'formData');
+  
 
   // Effects
   useEffect(() => {
@@ -439,7 +440,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <h2>Other details (Optional)</h2>
             <div className="breadcrumb">
               <button className="back-button-addNewProduct" onClick={onBack}>
-                Add new customer
+                {isEdit ? 'Edit Customer' : 'Add new customer'}
               </button>{' '}
               / Customer list
             </div>
@@ -674,7 +675,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <ZoInputText
                 title="Address"
                 required={false}
-                placeholder="Enter Address"
+                placeholder="Address"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 inputFieldProps={{
@@ -691,7 +692,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <ZoInputText
                   title="Pin Code"
                   required={false}
-                  placeholder="Enter Pin Code"
+                  placeholder="Pin Code"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
@@ -707,7 +708,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <ZoInputText
                   title="City"
                   required={false}
-                  placeholder="Enter City"
+                  placeholder="City"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
@@ -775,7 +776,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   <ZoInputText
                     title="Address"
                     required={false}
-                    placeholder="Enter Address"
+                    placeholder="Address"
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
                     inputFieldProps={{
@@ -792,7 +793,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     <ZoInputText
                       title="Pin Code"
                       required={false}
-                      placeholder="Enter Pin Code"
+                      placeholder="Pin Code"
                       onFocus={() => setIsFocused(true)}
                       onBlur={() => setIsFocused(false)}
                       inputFieldProps={{
@@ -808,7 +809,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     <ZoInputText
                       title="City"
                       required={false}
-                      placeholder="Enter City"
+                      placeholder="City"
                       onFocus={() => setIsFocused(true)}
                       onBlur={() => setIsFocused(false)}
                       inputFieldProps={{
@@ -870,7 +871,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <ZoInputText
                   title="Credit Limit"
                   value={formData.creditLimit || ''}
-                  placeholder="Enter Credit Limit"
+                  placeholder="Credit Limit"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
@@ -887,7 +888,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <ZoInputText
                   title="Credit Days"
                   required={false}
-                  placeholder="Enter Credit Days"
+                  placeholder="Credit Days"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
@@ -899,6 +900,34 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   name={''}
                 />
               </div>
+            </div>
+          </section>
+          <section className="credit-settings" style={{ marginTop: '16px' }}>
+            <h3>Language Setting</h3>
+            <div
+              style={{
+                flexDirection: 'column',
+                width: '50%',
+                maxWidth: 400,
+                marginBottom: 12,
+              }}
+            >
+              <ZoSelect
+                title="Language"
+                value={formData?.language}
+                onSelectValue={(selected) => {
+                  handleInputChange('language', selected);
+                }}
+                placeholder="Select Language"
+                options={['English', 'Hindi']?.map((i) => {
+                  return {
+                    value: i,
+                    label: i,
+                  };
+                })} // Assuming stateOptions is an array of options
+                singleSelect={true} // Enabling single select mode
+                showAvatar={false}
+              />
             </div>
           </section>
 
@@ -913,7 +942,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <ZoInputText
                   title="GST Number"
                   required={false}
-                  placeholder="Enter GST Number"
+                  placeholder="GST Number"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
@@ -939,7 +968,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 <ZoInputText
                   title="CST Number"
                   required={false}
-                  placeholder="Enter CST Number"
+                  placeholder="CST Number"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
@@ -1011,7 +1040,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <ZoButton
           className="font-semiBold"
           style={{ width: '48%' }}
-          label="Add Customer"
+          label={isEdit ? 'Update Customer' : 'Add Customer'}
           variant="primary"
           size="medium"
           shape="squared"

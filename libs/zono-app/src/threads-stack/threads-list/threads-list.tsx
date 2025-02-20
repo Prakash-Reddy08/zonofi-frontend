@@ -134,7 +134,6 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         sections={data}
         renderListItem={(item) => <ThreadItem key={item.id} data={item} />}
         renderTitle={(title) => <RenderTitle title={title} />}
-        keyExtractor={(_, index) => `${index}`}
         ItemSeparatorComponent={ItemSeparatorComponent}
         ListEmptyComponent={<ListEmptyComponent type={type} />}
         ListHeaderComponent={<ListHeaderComponent type={type} />}
@@ -156,7 +155,6 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         renderItem={({ item }) => (
           <RouteItem key={item.channelId} data={item} />
         )}
-        keyExtractor={({ channelId }) => channelId}
         ItemSeparatorComponent={ItemSeparatorComponent}
         ListEmptyComponent={<ListEmptyComponent type={type} />}
         onEndReachedThreshold={0.5}
@@ -174,7 +172,6 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       contentContainerStyle={{ backgroundColor: colors['lightTheme'].white }}
       showsVerticalScrollIndicator={false}
       renderItem={({ item }) => <ThreadItem key={item.id} data={item} />}
-      keyExtractor={({ id }) => id}
       ItemSeparatorComponent={ItemSeparatorComponent}
       ListEmptyComponent={<ListEmptyComponent type={type} />}
       ListHeaderComponent={<ListHeaderComponent type={type} />}

@@ -40,15 +40,11 @@ interface CustomerAddDrawerProps {
   bulkCustomerEdit?: boolean;
   currentBulkEdit?: CustomerFormDetails;
   handleBulkEdit?: (val: any) => any;
-  formEdited?: any;
-  setFormEdited?: any;
 }
 
 export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   isOpenDrawer,
   setIsOpenDrawer,
-  formEdited,
-  setFormEdited,
   getCustomers,
   customerDetailsResponse,
   getCustomerDetailsIsLoading,
@@ -106,7 +102,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     useState<CustomerFormDetails>(detailsInitialState);
   const [bulkEditRow, setBulkEditRow] =
     useState<CustomerFormDetails>(detailsInitialState);
-
+  const [formEdited, setFormEdited] = useState(false);
   const [errorModal, setErrorModal] = useState({
     show: false,
     message: '',
@@ -420,6 +416,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const onSave = () => {
     const validation = inputValidator();
     if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
       setErrorModal({
         show: true,
         message: validation?.errorMessage,
@@ -741,7 +738,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         }
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
-      } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
+      }else if (createCustomersAPIResponse?.data?.errors[0]?.message){
         setErrorModal({
           show: true,
           message: createCustomersAPIResponse?.data?.errors[0]?.message,

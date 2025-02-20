@@ -171,7 +171,7 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
     cursor: pointer;
     .group-info-name {
       color: #000;
@@ -184,16 +184,26 @@
     }
 
     .group-info-arrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
       margin-left: 12px;
+      flex: 1;
     }
 
     .group-info-icon {
+      display: flex;
+      justify-content: center;
+      align-items:center;
       margin-left: 12px;
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
       background: #E5EFFF;
       color: #000;
       padding: 4px;
-      border-radius: 4px;
-      font-size: 8px;
+      border-radius: 50%;
+      font-size: 10px;
       font-family: var(--Typeface-Family-Body-1, "Segoe-UI");
     }
   }
