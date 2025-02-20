@@ -32,4 +32,11 @@ export const ERPDataSyncPricelistConfig: Record<any, ColumnConfig> = {
   mappingStatus: {
     name: 'Mapping Status',
   },
+  reason: {
+    name: 'Reason',
+    field: 'component',
+  },
+  taskStatus: {
+    name: 'Task Status',
+  },
 };
