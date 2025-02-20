@@ -38,7 +38,7 @@ import {
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
-import { NewOrderCart } from '@zonofi/seller-cart-stack';
+// import { NewOrderCart } from '@zonofi/seller-cart-stack';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
@@ -290,7 +290,7 @@ const AppNavigator: React.FC = () => {
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}
-      <NewOrderCart />
+      {/* <NewOrderCart /> */}
       <PushNotificationPopUp />
     </>
   );
