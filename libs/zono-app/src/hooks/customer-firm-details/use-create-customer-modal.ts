@@ -75,6 +75,7 @@ export const useCreateCustomerModal = ({
   // Hooks
   const searchedKey = useAppSelector(getSearchKey) ?? '';
   const workspaceData = useAppSelector(getWorkspace);
+  const userData = useAppSelector(getUserData);
   const workspaceId = workspaceData.id;
 
   // API Queries
@@ -212,7 +213,7 @@ export const useCreateCustomerModal = ({
     if (fetchTeamMembersResponse.isSuccess && fetchTeamMembersResponse.data) {
       const teamMemberData = fetchTeamMembersResponse.data;
       const notTheAdminData = teamMemberData?.filter(
-        (item) => item.userType !== null
+        (item) => item.userType !== null && item.userId !== userData.id
       );
 
       if (searchedKey?.length > 2) {
@@ -227,7 +228,6 @@ export const useCreateCustomerModal = ({
               ?.includes(searchedKey?.toLowerCase())
           );
         });
-
         setTeamMemeberData(filteredData);
       } else {
         setTeamMemeberData(notTheAdminData);
