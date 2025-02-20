@@ -176,7 +176,9 @@ export const ThreadsSidePanelHeader: React.FC = () => {
         </div>
         {isSpotlightSearchOpen && (
           <ThreadsSpotlightSearch
+            isSpotlightSearchOpen={isSpotlightSearchOpen}
             closeSpotlightSearch={closeSpotlightSearch}
+            setIsSpotlightSearchOpen={setIsSpotlightSearchOpen}
           />
         )}
         {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (

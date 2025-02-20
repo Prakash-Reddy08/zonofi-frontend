@@ -16,7 +16,10 @@ import {
 import React, { useEffect, useState, useCallback } from 'react';
 
 const BUTTONS_COUNT = 4;
-export const useThreadsSpotlightSearch = () => {
+export const useThreadsSpotlightSearch = (
+  isSpotlightSearchOpen: boolean,
+  setSpotlightSearchOpen: React.Dispatch<React.SetStateAction<boolean>>
+) => {
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
@@ -216,7 +219,9 @@ export const useThreadsSpotlightSearch = () => {
         setFocusedBtnIndex((prevIndex) => (prevIndex + 1) % BUTTONS_COUNT);
       }
       if (event.key === 'Escape') {
-        dropdownVisible ? setDropdownVisible(false) : closeSearch();
+        dropdownVisible
+          ? setDropdownVisible(false)
+          : setSpotlightSearchOpen(false);
       }
       if (
         focusedIndex !== -1 &&
@@ -227,26 +232,30 @@ export const useThreadsSpotlightSearch = () => {
           searchThreadsAPIResponse?.data?.customerThreads?.[focusedIndex];
         if (focusedBtnIndex === 0) {
           handleCustomerClick(foundChannel?.channelId || '');
+          setSpotlightSearchOpen(false);
         }
         if (focusedBtnIndex === 1) {
           handleCreateOrderClick(
             foundChannel?.inviteId || '',
             foundChannel?.channelId || ''
           );
+          setSpotlightSearchOpen(false);
         } else if (focusedBtnIndex === 2) {
           handleSendInvoice(
             foundChannel?.inviteId || '',
             foundChannel?.channelId || ''
           );
+          setSpotlightSearchOpen(false);
         } else if (focusedBtnIndex === 3) {
           handleSendPaymentRequest(
             foundChannel?.inviteId || '',
             foundChannel?.channelId || ''
           );
+          setSpotlightSearchOpen(false);
         }
       }
     };
-    if (isSearchOpen) {
+    if (isSpotlightSearchOpen) {
       window.addEventListener('keydown', handleKeyDownGlobal);
     } else {
       window.removeEventListener('keydown', handleKeyDownGlobal);
@@ -266,6 +275,7 @@ export const useThreadsSpotlightSearch = () => {
     searchThreadsAPIResponse,
     totalItems,
     isSearchOpen,
+    setSpotlightSearchOpen,
   ]);
   useEffect(() => {
     if (query.trim().length <= 0) return;
