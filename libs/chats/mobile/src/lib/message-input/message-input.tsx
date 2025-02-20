@@ -174,6 +174,7 @@ const InputContent: React.FC<InputContentProps> = ({
         handleInputChange={handleInputChange}
         text={text}
         loader={loader}
+        style={conversationStyles.flex1}
       />
     </View>
   );
