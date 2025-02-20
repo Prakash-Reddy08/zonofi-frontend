@@ -131,7 +131,7 @@ export const getTallyCustomerWithDateRange = (
                               <FETCH>NAME,PARENT,GUID,PARTYGSTIN,BILLCREDITPERIOD,LEDGERMOBILE,LEDGERCOUNTRYISCODE,COUNTRYOFRESIDENCE,ISDELETED,ALTERID,EMAIL,PRIORSTATENAME,LEDGSTREGDETAILS.LIST,GSTIN,LEDMAILINGDETAILS.LIST,ADDRESS.LIST,ADDRESS,PINCODE,PRICELEVEL</FETCH>
                               <FILTER>IsCustomerGroup</FILTER>
                           </COLLECTION>
-                          <SYSTEM TYPE="Formulae" NAME="IsCustomerGroup">$PARENT = ${groupCondition}</SYSTEM>
+                          <SYSTEM TYPE="Formulae" NAME="IsCustomerGroup">${groupCondition}</SYSTEM>
                       </TDLMESSAGE>
                   </TDL>
               </DESC>
