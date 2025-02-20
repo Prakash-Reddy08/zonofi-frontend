@@ -8,7 +8,7 @@ import { Customers } from '../customers/customers';
 import { Synchistory } from '../sync-history/sync-history';
 import { Invoices } from '../invoices/invoices';
 import { Ledger } from '../ledgers/ledger';
-import { PriceList } from '../pricelist/pricelist';
+// import { PriceList } from '../pricelist/pricelist';
 import { getSelectedErpType, useAppSelector } from '@zonofi/sync-store';
 
 import { Vouchers } from '../vouchers/vouchers';
@@ -51,8 +51,8 @@ export const Home: React.FC = () => {
           return <Invoices />;
         case 'ledgers':
           return <Ledger />;
-        case 'pricelist':
-          return <PriceList />;
+        // case 'pricelist':
+        //   return <PriceList />;
         default:
           return <SettingInstructions />;
       }
@@ -75,8 +75,8 @@ export const Home: React.FC = () => {
         return <Invoices />;
       case 'ledgers':
         return <Ledger />;
-      case 'pricelist':
-        return <PriceList />;
+      // case 'pricelist':
+      //   return <PriceList />;
       default:
         return <Settings />;
     }
