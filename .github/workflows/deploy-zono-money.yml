@@ -31,8 +31,10 @@ jobs:
         run: echo ${{ github.event.inputs.env }}
 
       - name: Check Branch for PROD Deployment
-        if: github.event.inputs.env == 'prod' && startsWith(github.event_name, 'push') && !startsWith(github.ref, 'refs/tags/')
-        run: exit 1
+        if: github.event.inputs.env == 'prod' && !startsWith(github.ref, 'refs/tags/')
+        run: |
+          echo "Error: Production deployments are only allowed with tags"
+          exit 1
 
       - name: Check out code
         uses: actions/checkout@v4

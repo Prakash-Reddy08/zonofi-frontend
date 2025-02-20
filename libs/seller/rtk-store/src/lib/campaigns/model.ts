@@ -337,6 +337,7 @@ export interface CampaignFunnelDetails {
   MESSAGE_SENT: FunnelCount;
   MESSAGE_SEEN: FunnelCount;
   MESSAGE_ENGAGED: FunnelCount;
+  engaged: FunnelCount;
 }
 
 export interface ReturnOnInvestmentsDetails {
