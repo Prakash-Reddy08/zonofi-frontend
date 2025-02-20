@@ -288,6 +288,11 @@ export const useOrderDetailsScreen = () => {
           OrderStatusEnum.ADDING_ITEMS,
           OrderStatusEnum.ORDER_CREATED,
           OrderStatusEnum.DRAFT,
+          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+          OrderStatusEnum.SUBMITTED_BY_CFA,
+          OrderStatusEnum.SUBMITTED_BY_SALES,
+          OrderStatusEnum.SUBMITTED,
+          OrderStatusEnum.SUBMITTED_2,
         ].includes((orderDetails?.status || '') as any)
       ) {
         hideAddToCart = false;
