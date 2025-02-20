@@ -62,6 +62,12 @@ interface CustomersListProps {
   openCampaignDrawer?: boolean;
 }
 
+interface SuccessMessage {
+  id: CampaignMessageEnum;
+  text: string;
+  imgUrl: string;
+}
+
 export const useCustomersList = (props: CustomersListProps) => {
   const { setWarningModal, campaginDetails, openCampaignDrawer } = props;
   const navigate = useNavigate();
@@ -160,7 +166,8 @@ export const useCustomersList = (props: CustomersListProps) => {
       campaignCustomersResponse?.data?.data?.filter?.find(
         (x) => x?.type === 'segments'
       );
-    let messages =
+    let successMessages: SuccessMessage[] = [];
+    const messages =
       statusArray?.options
         ?.map((x) => {
           return {
@@ -183,14 +190,12 @@ export const useCustomersList = (props: CustomersListProps) => {
           x?.name === CampaignMessageEnum.MESSAGE_SENT
       )
     ) {
-      messages = [
-        ...messages,
-        {
-          id: CampaignMessageEnum.MESSAGE_SENT,
-          text: 'Success',
-          imgUrl: SHARED_SVGS.RightBlue,
-        },
-      ];
+      successMessages = [{
+        id: CampaignMessageEnum.MESSAGE_SENT,
+        text: 'Sent',
+        imgUrl: SHARED_SVGS.RightBlue,
+      }]
+     
     }
 
     const customerSegments =
@@ -210,6 +215,7 @@ export const useCustomersList = (props: CustomersListProps) => {
         multiSelection: true,
         textWithImage: true,
         options: [
+          ...successMessages,
           {
             id: CampaignMessageEnum.MESSAGE_SEEN,
             text: 'Impressions',
@@ -225,9 +231,14 @@ export const useCustomersList = (props: CustomersListProps) => {
             text: 'Ordered',
             imgUrl: SHARED_SVGS.OrderIcon_,
           },
+          ...messages.map(item => ({
+            id: item?.text === 'Other' ? 'ERROR' : item?.id,
+            text: item?.text === 'Other' ? 'Error' : item?.text,
+            imgUrl: item?.imgUrl,
+          })),
         ],
-        secondaryOptionsHeader: 'SENT',
-        secondaryOptions: messages,
+        // secondaryOptionsHeader: Ot'SENT',
+        // secondaryOptions: messages,
       },
       ...(!_.isEmpty(customerSegments)
         ? [
