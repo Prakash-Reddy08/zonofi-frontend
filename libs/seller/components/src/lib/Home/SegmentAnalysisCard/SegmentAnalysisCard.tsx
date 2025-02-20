@@ -9,6 +9,7 @@ import { useSegmentAnalysisCard } from './hooks/useSegmentAnalysisCard';
 import { PieChart, Pie, Cell } from 'recharts';
 import './SegmentAnalysisCard.scss';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
+import { HorizantalBarGraph } from '../HorizantalBarGraph/HorizantalBarGraph';
 
 interface SegmentAnalysisCardProps {
   appliedFiltersData: DashboardAppliedFilter[];
@@ -77,6 +78,22 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     }
     return null;
   };
+
+  const maxVisibleBars = 5;
+  const [showAll, setShowAll] = React.useState(false);
+  const [viewMore, setViewMore] = React.useState(false);
+
+  const displayedData = pieChartData
+    ? showAll
+      ? pieChartData
+      : pieChartData.slice(0, maxVisibleBars)
+    : [];
+
+  const chartHeight = displayedData.length * 55;
+
+  React.useEffect(() => {
+    if (pieChartData) setViewMore(pieChartData.length > maxVisibleBars);
+  }, [pieChartData, maxVisibleBars]);
 
   const renderLabel = (
     { x, y, name, percent, cx, cy },
@@ -215,7 +232,14 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         ];
 
   return (
-    <div className="segment-analysis-card-root">
+    <div
+      className="segment-analysis-card-root"
+      style={
+        {
+          '--height': `${showAll ? chartHeight + 300 : 650}px`,
+        } as React.CSSProperties
+      }
+    >
       <div
         className="segment-analysis-card-header seller-font-size-sub-heading"
         style={theme.fontConfig.semiBold}
@@ -348,6 +372,12 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             {hoveredLabel?.name}
           </div>
         )}
+      <HorizantalBarGraph
+        data={displayedData}
+        showAll={showAll}
+        setShowAll={setShowAll}
+        viewMore={viewMore}
+      />
     </div>
   );
 };
