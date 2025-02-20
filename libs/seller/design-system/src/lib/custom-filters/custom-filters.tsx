@@ -629,7 +629,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                   height: 32,
                   width: 132,
                   borderRadius: 4,
-                  flexDirection: 'row',https://github.com/nitinmp/zonofi/pull/5818
+                  flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
