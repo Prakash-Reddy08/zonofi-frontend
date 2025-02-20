@@ -38,6 +38,8 @@ import FilterNew from './FilterNew.svg';
 import ToolTip from './ToolTip.svg';
 import Calendar from './calendarIcon.svg';
 import CalendarFaded from './calender-faded.svg';
+import Pricelist from './Pricelist.svg';
+import PricelistDark from './PricelistDark.svg';
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
@@ -80,4 +82,6 @@ export const ZO_SVGS = {
   ToolTip : ToolTip,
   Calendar : Calendar,
   CalendarFaded : CalendarFaded,
+  Pricelist : Pricelist,
+  PricelistDark : PricelistDark,
 };

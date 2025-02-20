@@ -111,7 +111,6 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
             <GetString
               text={`${
                 funnel?.MESSAGE_SEEN?.number ??
-                funnel?.MESSAGE_DELIVERED?.number ??
                 0
               }`}
               style={{ padding: '4px' }}
