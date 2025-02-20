@@ -410,6 +410,7 @@ export interface CampaignCustomersRequest {
   searchKey?: string;
   stats?: string;
   sellerWorkspaceId: string;
+  isActive?: number;
 }
 
 export interface CampaignProduct {
