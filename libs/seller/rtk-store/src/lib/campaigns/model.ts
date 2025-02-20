@@ -83,6 +83,9 @@ export enum CampaignMessageEnum {
   ORDERED = 'ORDERED',
   engaged = 'engaged',
   ordered = 'ordered',
+  ERROR = 'ERROR',
+  SENT = 'SENT',
+  IMPRESSIONS = 'IMPRESSIONS',
 }
 
 export interface CreateCampaignRequest {
