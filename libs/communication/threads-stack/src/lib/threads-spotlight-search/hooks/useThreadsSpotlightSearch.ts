@@ -18,7 +18,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 const BUTTONS_COUNT = 4;
 export const useThreadsSpotlightSearch = (
   isSpotlightSearchOpen: boolean,
-  setSpotlightSearchOpen: React.Dispatch<React.SetStateAction<boolean>>
+  closeSpotlightSearch: () => void
 ) => {
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
@@ -26,7 +26,6 @@ export const useThreadsSpotlightSearch = (
   const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
     ChannelCustomType.CustomerThread
   );
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const [isKeyboardFocus, setIsKeyboardFocus] = useState<boolean>(true);
@@ -35,12 +34,6 @@ export const useThreadsSpotlightSearch = (
   const workSpaceId = useAppSelector(getWorkspaceId);
   const [isSearching, setIsSearching] = useState(false);
   const customerThreads = useAppSelector(getCustomerThreads);
-
-  const openSearch = () => setIsSearchOpen(true);
-  const closeSearch = () => {
-    setQuery('');
-    setIsSearchOpen(false);
-  };
 
   const totalItems =
     searchThreadsAPIResponse.data?.customerThreads?.length || 0;
@@ -114,7 +107,7 @@ export const useThreadsSpotlightSearch = (
         await fetchChannelMetadataByIds([channelId]);
       }
       dispatch(updateCurrentChannel(channelId));
-      closeSearch();
+      closeSpotlightSearch();
     },
     [customerThreads]
   );
@@ -135,7 +128,7 @@ export const useThreadsSpotlightSearch = (
           customerId,
         })
       );
-      closeSearch();
+      closeSpotlightSearch();
     },
     [customerThreads]
   );
@@ -156,7 +149,7 @@ export const useThreadsSpotlightSearch = (
           customerId,
         })
       );
-      closeSearch();
+      closeSpotlightSearch();
     },
     [customerThreads]
   );
@@ -177,7 +170,7 @@ export const useThreadsSpotlightSearch = (
           customerId,
         })
       );
-      closeSearch();
+      closeSpotlightSearch();
     },
     [customerThreads]
   );
@@ -219,9 +212,7 @@ export const useThreadsSpotlightSearch = (
         setFocusedBtnIndex((prevIndex) => (prevIndex + 1) % BUTTONS_COUNT);
       }
       if (event.key === 'Escape') {
-        dropdownVisible
-          ? setDropdownVisible(false)
-          : setSpotlightSearchOpen(false);
+        dropdownVisible ? setDropdownVisible(false) : closeSpotlightSearch();
       }
       if (
         focusedIndex !== -1 &&
@@ -232,26 +223,22 @@ export const useThreadsSpotlightSearch = (
           searchThreadsAPIResponse?.data?.customerThreads?.[focusedIndex];
         if (focusedBtnIndex === 0) {
           handleCustomerClick(foundChannel?.channelId || '');
-          setSpotlightSearchOpen(false);
         }
         if (focusedBtnIndex === 1) {
           handleCreateOrderClick(
             foundChannel?.inviteId || '',
             foundChannel?.channelId || ''
           );
-          setSpotlightSearchOpen(false);
         } else if (focusedBtnIndex === 2) {
           handleSendInvoice(
             foundChannel?.inviteId || '',
             foundChannel?.channelId || ''
           );
-          setSpotlightSearchOpen(false);
         } else if (focusedBtnIndex === 3) {
           handleSendPaymentRequest(
             foundChannel?.inviteId || '',
             foundChannel?.channelId || ''
           );
-          setSpotlightSearchOpen(false);
         }
       }
     };
@@ -274,8 +261,8 @@ export const useThreadsSpotlightSearch = (
     handleSendPaymentRequest,
     searchThreadsAPIResponse,
     totalItems,
-    isSearchOpen,
-    setSpotlightSearchOpen,
+    isSpotlightSearchOpen,
+    closeSpotlightSearch,
   ]);
   useEffect(() => {
     if (query.trim().length <= 0) return;
@@ -298,12 +285,9 @@ export const useThreadsSpotlightSearch = (
   }, [query]);
   return {
     isKeyboardFocus,
-    isSearchOpen,
     dropdownVisible,
     setDropdownVisible,
     query,
-    openSearch,
-    closeSearch,
     handleKeyDown,
     handleInputChange,
     focusedIndex,

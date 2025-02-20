@@ -7,13 +7,11 @@ import { useThreadsSpotlightSearch } from './hooks/useThreadsSpotlightSearch';
 interface ThreadsSpotlightSearchProps {
   closeSpotlightSearch: () => void;
   isSpotlightSearchOpen: boolean;
-  setIsSpotlightSearchOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = ({
   closeSpotlightSearch,
   isSpotlightSearchOpen,
-  setIsSpotlightSearchOpen,
 }) => {
   const {
     isKeyboardFocus,
@@ -32,10 +30,7 @@ export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = ({
     handleCreateOrderClick,
     handleSendPaymentRequest,
     handleSendInvoice,
-  } = useThreadsSpotlightSearch(
-    isSpotlightSearchOpen,
-    setIsSpotlightSearchOpen
-  );
+  } = useThreadsSpotlightSearch(isSpotlightSearchOpen, closeSpotlightSearch);
 
   return (
     <div
