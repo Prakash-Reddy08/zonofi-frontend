@@ -397,7 +397,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                                 ...theme.fontConfig.semiBold,
                               }}
                               value={
-                                searchInputs<CampaignCustomers ? searchInputs[item?.key] : ''
+                                searchInputs ? searchInputs[item?.key] : ''
                               }
                               onChange={(e) => {
                                 setSearchInputs({
