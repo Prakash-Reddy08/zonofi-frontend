@@ -397,7 +397,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                                 ...theme.fontConfig.semiBold,
                               }}
                               value={
-                                searchInputs<CampaignCustomers ? searchInputs[item?.key] : ''
+                                searchInputs ? searchInputs[item?.key] : ''
                               }
                               onChange={(e) => {
                                 setSearchInputs({
@@ -629,7 +629,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
                   height: 32,
                   width: 132,
                   borderRadius: 4,
-                  flexDirection: 'row',
+                  flexDirection: 'row',https://github.com/nitinmp/zonofi/pull/5818
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
