@@ -287,10 +287,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
               }}
             />
             <GetString
-              text={`${
-                funnel?.MESSAGE_SEEN?.number ??
-                0
-              }`}
+              text={`${funnel?.MESSAGE_SEEN?.number ?? 0}`}
               style={{
                 padding: '4px',
                 height: '64px',
@@ -414,15 +411,6 @@ const MobilePreview = ({
             border: 'none',
           }}
         >
-          <img
-            src={product?.imgUrl}
-            alt="Uploaded"
-            style={{
-              width: '80%',
-              height: '100%',
-              borderRadius: 16,
-            }}
-          />
           <img
             src={SHARED_SVGS.Image}
             alt="Uploaded"
@@ -549,7 +537,7 @@ const MobilePreview = ({
       </div>
     </div>
   ) : (
-    <div>
+    <div className="campaign-mobile-preview-msg-carousel-template">
       <div className="campaign-mobile-preview-carousel-name">
         <div>
           {processText(
