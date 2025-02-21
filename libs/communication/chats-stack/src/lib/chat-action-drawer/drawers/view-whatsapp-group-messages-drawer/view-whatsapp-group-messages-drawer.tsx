@@ -14,6 +14,7 @@ import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
 import {
   ChatActionType,
+  ImageFileExtentions,
   MediaType,
   MessageType,
   messageEnvelopeSchema,
@@ -30,8 +31,10 @@ interface WhatsAppMessage {
   hasMedia: boolean;
   body: string;
   name: string;
+  fileName?: string;
   status: string | null;
   mediaUrl?: string;
+  mimeType?: string;
   replyTo?: {
     id: string;
     paticipant: string;
@@ -39,6 +42,12 @@ interface WhatsAppMessage {
     name: string;
   };
 }
+
+const getMediaType = (cntType: string): MediaType => {
+  return cntType.includes('image') || ImageFileExtentions.includes(cntType)
+    ? MediaType.IMAGE
+    : MediaType.DOCUMENT;
+};
 
 const convertWhatsAppMessageToEnvelope = (
   message: WhatsAppMessage,
@@ -48,7 +57,6 @@ const convertWhatsAppMessageToEnvelope = (
 
   return {
     channel: 'whatsapp',
-
     message: {
       type: message?.hasMedia ? MessageType.MEDIA : MessageType.TEXT,
       sId: isFromMe ? workspaceId : message?.from,
@@ -63,9 +71,9 @@ const convertWhatsAppMessageToEnvelope = (
       media: message?.hasMedia
         ? [
             {
-              cntType: 'image/jpeg',
-              name: 'Image',
-              type: MediaType.IMAGE,
+              cntType: message?.mimeType || '',
+              name: message?.fileName || `file_${Date.now()}`,
+              type: getMediaType(message?.mimeType || ''),
               _id: message?.id,
               cUrl: message?.mediaUrl,
               path: message?.mediaUrl,
@@ -110,7 +118,10 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
 
   return (
     <div className="chat-action-view-group-messages-container">
-      <div className="chat-action-view-group-messages-header">
+      <div
+        className="pn-header chat-action-view-group-messages-header"
+        style={{ paddingInline: '16px' }}
+      >
         <div className="chat-action-view-group-messages-channel-info">
           <span style={{ ...theme.fontConfig.semiBold }}>
             {isWaGroupMessagesLoading ? (

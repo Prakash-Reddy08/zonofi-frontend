@@ -1419,6 +1419,7 @@ export interface PoOrderDetailsResponse {
     uploadedby: string;
     'content-disposition': string;
   }[];
+  subTotal?: string;
 }
 
 export interface PoDetailsSummaryData {

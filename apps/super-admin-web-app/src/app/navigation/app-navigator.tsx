@@ -8,6 +8,7 @@ import {
 } from '../screens';
 import { PrincipalUserScreen } from '../screens/principal-users-stack';
 import { MappingReportScreen } from '../screens/mappingl-report-stack/mapping-report-screen';
+import { WabaUserScreen } from '../screens';
 
 export const AppNavigator = () => {
   return (
@@ -26,7 +27,9 @@ export const AppNavigator = () => {
         path={USERS_LIST.MAPPING_REPORT}
         element={<MappingReportScreen />}
       />
-
+      <Route path={USERS_LIST.WABA_USERS} element={<WabaUserScreen />}>
+      
+      </Route>
     </Routes>
   );
 };

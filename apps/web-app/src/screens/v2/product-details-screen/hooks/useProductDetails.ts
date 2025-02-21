@@ -41,12 +41,27 @@ export const useProductDetails = () => {
   const fromSource = searchParams.get('source');
   const sourceOrderId = searchParams.get('orderId');
   const hideImages = searchParams.get('hImg') === 'true';
+  const hidePrice = searchParams?.get('hp') === 'true';
+
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
 
   const params = useParams();
   const { productVariantId } = params;
+
+  const {
+    callCartAPI,
+    cartAPIResponse,
+    productsInCart,
+    setProductsInCart,
+    cartSummaryAPIResponse,
+    onIncrement,
+    onDecrement,
+    onDelete,
+    onChangeQuantity,
+    editOrderResponse,
+  } = useCart();
 
   const [error, setError] = useState({
     show: false,
@@ -69,19 +84,8 @@ export const useProductDetails = () => {
   });
   const [addedToCart, setAddedToCart] = useState(false);
   const [showImageGallery, setShowImageGallery] = useState(false);
-  const {
-    callCartAPI,
-    cartAPIResponse,
-    productsInCart,
-    setProductsInCart,
-    cartSummaryAPIResponse,
-    onIncrement,
-    onDecrement,
-    onDelete,
-    onChangeQuantity,
-    editOrderResponse,
-  } = useCart();
   const [isMoqError, setIsMoqError] = useState(false);
+
   const [getProductDetails, getProductDetailsResponse] =
     useGetProductDetailsMutation();
   const [fetchOrderDetailsAPI, fetchOrderDetailAPIResponse] =
@@ -90,7 +94,7 @@ export const useProductDetails = () => {
     useEditOrderMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
-  const hidePrice = searchParams?.get('hp') === 'true';
+
   const onAddToCart = (item: any) => {
     if (fromSource === 'order' && sourceOrderId) {
       addItemToSubmittedOrderAPI({
@@ -125,8 +129,17 @@ export const useProductDetails = () => {
   };
 
   const isLoading = useMemo(() => {
-    return addToCartAPIResponse?.isLoading || editOrderResponse?.isLoading;
-  }, [addToCartAPIResponse, editOrderResponse]);
+    return (
+      addToCartAPIResponse?.isLoading ||
+      editOrderResponse?.isLoading ||
+      addItemToSubmittedOrderAPIResponse?.isLoading
+    );
+  }, [
+    addToCartAPIResponse,
+    editOrderResponse,
+    addItemToSubmittedOrderAPIResponse,
+  ]);
+
   useEffect(() => {
     if (editOrderResponse.isError) {
       setIsMoqError(true);
@@ -135,6 +148,7 @@ export const useProductDetails = () => {
       }, 2000);
     }
   }, [editOrderResponse]);
+
   useEffect(() => {
     if (productVariantId) {
       getProductDetails({
@@ -217,7 +231,10 @@ export const useProductDetails = () => {
   }, [productsInCart, cartAPIResponse]);
 
   useEffect(() => {
-    if (addToCartAPIResponse?.isSuccess) {
+    if (
+      addToCartAPIResponse?.isSuccess ||
+      addItemToSubmittedOrderAPIResponse?.isSuccess
+    ) {
       if (fromSource === 'order') {
         fetchOrderDetailsAPI({
           workspaceId: workspaceId,
@@ -239,7 +256,7 @@ export const useProductDetails = () => {
         });
       }
     }
-  }, [addToCartAPIResponse]);
+  }, [addToCartAPIResponse, addItemToSubmittedOrderAPIResponse]);
 
   useEffect(() => {
     if (editOrderResponse?.isSuccess) {
@@ -294,6 +311,7 @@ export const useProductDetails = () => {
       }, 2000);
     }
   }, [addToCartAPIResponse]);
+
   return {
     productVariantId,
     productDetails,

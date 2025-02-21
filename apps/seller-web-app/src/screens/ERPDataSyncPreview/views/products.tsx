@@ -17,7 +17,7 @@ import { ProductListDrawer } from '@zonofi/commerce-products-stack';
 import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
 import { useErpProductView } from '../hooks/use-erp-product-view';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import { BulkImportStatus, ListInputItemOptions } from '@zonofi/seller-rtk-store';
 
 interface ProductsProps {
   onContinue: () => any;
@@ -60,7 +60,12 @@ export const Products: React.FC<ProductsProps> = ({
   } = useErpProductView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
   const tableHeaderRightItems = useMemo(() => {
     const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
-    if (erpBatchStatus === 'COMPLETED') {
+    if (
+      erpBatchStatus === BulkImportStatus.COMPLETED ||
+      erpBatchStatus === BulkImportStatus.FAILED ||
+      erpBatchStatus === BulkImportStatus.CONFIRMED ||
+      erpBatchStatus === BulkImportStatus.PROCESSING
+    ) {
       items.splice(2, 0, 'filter');
     }
     return items;

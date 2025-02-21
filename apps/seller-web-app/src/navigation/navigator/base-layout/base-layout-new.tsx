@@ -304,12 +304,14 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
 
   const renderWrapperComponent = () => (
     <>
-      {header && loggedInUserType !== 'principal' && (
-        <AppHeader
-          selectedSidebarKey={selectedSidebarKey}
-          toggleKeyboardShortcutsModal={() => setShowKeyboardShortcuts(true)}
-        />
-      )}
+      {header &&
+        loggedInUserType !== 'principal' &&
+        loggedInUserType !== 'super-admin' && (
+          <AppHeader
+            selectedSidebarKey={selectedSidebarKey}
+            toggleKeyboardShortcutsModal={() => setShowKeyboardShortcuts(true)}
+          />
+        )}
       {settingsHeader && !configSettingsHeader && <SalesSettingsHeader />}
       {/* {configSettingsHeader && <ConfigSettingsHeader />} */}
       {component}
