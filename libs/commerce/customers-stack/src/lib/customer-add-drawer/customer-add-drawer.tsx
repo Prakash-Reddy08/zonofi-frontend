@@ -19,6 +19,8 @@ import {
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
   useAddCustomersMutation,
+  LanguageCode,
+  LanguageLabel,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
@@ -41,6 +43,7 @@ interface CustomerAddDrawerProps {
   currentBulkEdit?: CustomerFormDetails;
   handleBulkEdit?: (val: any) => any;
 }
+
 
 export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   isOpenDrawer,
@@ -85,7 +88,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       shippingAddress1: '',
       shippingAddress2: '',
       shippingPin: '',
-      languageCode: '',
+      languageCode: {
+        label: '',
+        value: '',
+      },
       shippingCity: '',
       shippingState: {
         label: '',
@@ -123,12 +129,12 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const languageCodeOptions = [
     {
-      value: 'en',
-      label: 'English',
+      value: LanguageCode.ENGLISH,
+      label: LanguageLabel.ENGLISH,
     },
     {
-      value: 'hi',
-      label: 'Hindi',
+      value: LanguageCode.HINDI,
+      label: LanguageLabel.HINDI,
     },
   ];
 
@@ -692,7 +698,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         division: divisions || [],
         shippingSameAsPhysical: false,
         languageCode: {
-          label: details?.languageCode === 'en' ? 'English' : 'Hindi',
+          label: details?.languageCode === LanguageCode.ENGLISH ? LanguageLabel.ENGLISH : LanguageLabel.HINDI,
           value: details?.languageCode 
         },
       });
