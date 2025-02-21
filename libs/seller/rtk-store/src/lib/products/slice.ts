@@ -13,6 +13,10 @@ export interface ProductsState {
   modifiedProductsList: ModifiedProducts[];
   divisionsList: Division[];
   showStockTootTip: boolean;
+  stockListWithQuantity: {
+    productVariantId: number;
+    quantity: string;
+  }[];
 }
 
 export const initialProductsState: ProductsState = {
@@ -23,6 +27,7 @@ export const initialProductsState: ProductsState = {
   modifiedProductsList: [],
   divisionsList: [],
   showStockTootTip: true,
+  stockListWithQuantity: [],
 };
 
 export const productsSlice = createSlice({
@@ -48,6 +53,34 @@ export const productsSlice = createSlice({
     updateShowStockToolTip(state, action: PayloadAction<boolean>) {
       state.showStockTootTip = action.payload;
     },
+    updateStockWithQuantity: (
+      state,
+      action: PayloadAction<{
+        productVariantId: number;
+        quantity: string;
+      }>
+    ) => {
+      const { productVariantId, quantity } = action.payload;
+
+      if (quantity.trim() === '') {
+        state.stockListWithQuantity = state.stockListWithQuantity.filter(
+          (item) => item.productVariantId !== productVariantId
+        );
+      } else {
+        const existingProduct = state.stockListWithQuantity.find(
+          (item) => item.productVariantId === productVariantId
+        );
+
+        if (existingProduct) {
+          existingProduct.quantity = quantity;
+        } else {
+          state.stockListWithQuantity.push({ productVariantId, quantity });
+        }
+      }
+    },
+    clearStockWithQuantity: (state) => {
+      state.stockListWithQuantity = [];
+    },
   },
   extraReducers(builder) {
     builder.addMatcher(
@@ -66,6 +99,8 @@ export const {
   updateCreateProduct,
   updateModifiedProductsList,
   updateShowStockToolTip,
+  updateStockWithQuantity,
+  clearStockWithQuantity
 } = productsSlice.actions;
 
 export const getProductsSliceState = (rootState: RootState): ProductsState =>
@@ -94,4 +129,9 @@ export const getDivisionsList = createSelector(
 export const getShowStockToolTip = createSelector(
   getProductsSliceState,
   (state) => state.showStockTootTip
+);
+
+export const getStockListWithQuantity = createSelector(
+  getProductsSliceState,
+  (state) => state.stockListWithQuantity
 );
