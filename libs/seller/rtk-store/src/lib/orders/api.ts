@@ -52,6 +52,8 @@ import {
   CancelOrderResponse,
   CancelOrderRequest,
   GetCartRequest,
+  CreateTagRequest,
+  CreateTagResponse,
 } from './model';
 import {
   addListInputItems,
@@ -1248,7 +1250,7 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
-    createTag: builder.mutation<any, any>({
+    createTag: builder.mutation<CreateTagResponse, CreateTagRequest>({
       query(body) {
         return {
           url: `/hub/commerce-v2/tags`,
