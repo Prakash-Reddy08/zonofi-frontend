@@ -36,6 +36,16 @@ export const configApi = Api.injectEndpoints({
           cache: 'no-cache',
         };
       },
+      transformResponse: (response: ConfigDetailsResponse) => {
+        const config = response.config;
+        const transformedConfig = Object.fromEntries(
+          Object.entries(config).map(([key, value]) => [
+            key,
+            value === 'true' ? true : value === 'false' ? false : value,
+          ])
+        );
+        return { ...response, config: transformedConfig };
+      },
     }),
     createConfigSettings: builder.mutation<
       CreateConfigSettingsResponse,

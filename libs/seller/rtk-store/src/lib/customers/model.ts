@@ -25,7 +25,10 @@ export interface CustomerFormDetails {
   id?: string;
   inviteId?: string;
   country?: string;
-
+  languageCode?: {
+    label: string;
+    value: string;
+  };
   firmName: string;
   creditLimit: string;
   creditLimitPeriod: string;

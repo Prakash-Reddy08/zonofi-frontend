@@ -234,11 +234,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   return (
     <div
       className="segment-analysis-card-root"
-      style={
-        {
-          '--height': `${showAll ? chartHeight + 300 : 650}px`,
-        } as React.CSSProperties
-      }
+      style={{
+        height: `${showAll ? chartHeight + 300 : 650}px`,
+      }}
     >
       <div
         className="segment-analysis-card-header seller-font-size-sub-heading"

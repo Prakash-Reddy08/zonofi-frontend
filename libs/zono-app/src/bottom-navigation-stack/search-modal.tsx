@@ -2,6 +2,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
 import { Strings } from '../constants';
 import {
+  POLineData,
   RecentSearchTypes,
   dispatch,
   updateSearchKey,
@@ -11,17 +12,24 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ProductsScreenSearchView } from '../cart-stack/products-screen-search-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CartSearchModalType } from '../types';
 
-interface SearchBottomSheetModalProps {}
+interface SearchBottomSheetModalProps {
+  remapLine?: POLineData;
+  onUpdatePoLine: (line?: POLineData) => void;
+  searchType?: CartSearchModalType;
+}
 
 export const SearchBottomSheetModal = forwardRef(
   (props: SearchBottomSheetModalProps, ref: Ref<BottomSheetModal>) => {
+    const { remapLine, onUpdatePoLine, searchType } = props;
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const closeSearchModal = () => {
+
+    const closeSearchModal = React.useCallback(() => {
       ref?.current?.close();
-    };
+    }, []);
 
     return (
       <BottomSheetModalWrapper
@@ -53,7 +61,13 @@ export const SearchBottomSheetModal = forwardRef(
         </View>
         <ProductsScreenSearchView
           fromCart={true}
+          remapLine={remapLine}
+          remapProductType={searchType}
           closeSearch={closeSearchModal}
+          onCloseRemapModal={() => {
+            onUpdatePoLine(undefined);
+            closeSearchModal();
+          }}
         />
       </BottomSheetModalWrapper>
     );
