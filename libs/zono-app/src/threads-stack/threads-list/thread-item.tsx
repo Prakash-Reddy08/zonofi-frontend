@@ -16,6 +16,9 @@ import {
   updateCurrentChannel,
   updateUnreadMessageCount,
   getFieldAutomationConfig,
+  updateCheckinCustomer,
+  getTodayVisitedCustomers,
+  CustomerVisitStatus,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, TouchableOpacity, View } from 'react-native';
 import { Avatar, Tag, Text } from '../../common';
@@ -61,6 +64,10 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const channelTitle = channelName || description;
   const unreadCount = useAppSelector(getChannelUnreadMesssageCount(channelId));
   const [isTagsExpanded, setIsTagsExpanded] = React.useState<boolean>(false);
+  const isCheckedIn =
+    useAppSelector(getTodayVisitedCustomers)?.[customerId] ===
+    CustomerVisitStatus.CHECKED_IN;
+
   const remainingTagsCount = React.useMemo(
     () => threadTags.length - 2,
     [threadTags.length]
@@ -83,7 +90,13 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
           spaceName: channelName,
         })
       );
-      if (isSales && disableRetailingWithoutCheckIn) {
+      if (isSales && disableRetailingWithoutCheckIn && !isCheckedIn) {
+        dispatch(
+          updateCheckinCustomer({
+            id: customerId,
+            name: channelName,
+          })
+        );
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
           screen: ZONOAPPROUTES.CHECKIN_SCREEN,

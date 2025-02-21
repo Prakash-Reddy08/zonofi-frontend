@@ -632,7 +632,9 @@ export const useErpCustomerView = (
     };
     if (
       erpBatchStatus !== BulkImportStatus.COMPLETED &&
-      erpBatchStatus !== BulkImportStatus.FAILED
+      erpBatchStatus !== BulkImportStatus.FAILED &&
+      erpBatchStatus !== BulkImportStatus.CONFIRMED &&
+      erpBatchStatus !== BulkImportStatus.PROCESSING
     ) {
       const { taskStatus, reason, ...rest } = temp;
       return rest;

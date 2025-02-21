@@ -1,3 +1,21 @@
+export enum AndroidPermission {
+  CAMERA = 'android.permission.CAMERA',
+  WRITE_EXTERNAL_STORAGE = 'android.permission.WRITE_EXTERNAL_STORAGE',
+  READ_EXTERNAL_STORAGE = 'android.permission.READ_EXTERNAL_STORAGE',
+}
+
+export enum PermissionStatus {
+  GRANTED = 'granted',
+  DENIED = 'denied',
+  NEVER_ASK = 'never_ask_again',
+}
+
+export enum Encoding {
+  UTF = 'utf8',
+  ASCII = 'ascii',
+  BASE_64 = 'base64',
+}
+
 export enum TransactionTypes {
   INVOICE = 'INV',
   PAYMENT = 'PYMNT',
@@ -10,43 +28,9 @@ export enum Status {
   INACTIVE = 'Inactive',
 }
 
-export enum LatestOrderCardEnum {
-  UPLOAD = 'UPLOAD',
-  MANUAL = 'MANUAL',
-  EMAIL = 'E-MAIL',
-}
-
-export enum ReturnStatusEnum {
-  APPROVED = 'APPROVED',
-  SUBMITTED = 'SUBMITTED',
-  DRAFT = 'DRAFT',
-  INREVIEW = 'IN_REVIEW',
-}
-
 export enum SchemeTypes {
   BUYXGETY = 'buy_x_get_y_free',
   PRODUCTDISCOUNT = 'product_discount',
-}
-
-export enum AllReturnTypes {
-  IncorrectProduct = 'IP',
-  RejectedByPolicy = 'RBP',
-  NotSold = 'NS',
-  NotReceived = 'NR',
-  Damaged = 'D',
-  NonDamaged = 'ND',
-  PurchaseReturn = 'PR',
-  NearExpiry = 'NE',
-}
-
-export enum ReturnOrderLineStatusEnum {
-  Accepted = 'ACCEPTED',
-  Rejected = 'REJECTED',
-}
-
-export enum CategoryEnum {
-  NotExpired = 'NE',
-  Expired = 'E',
 }
 
 export enum InputKeyboardType {
@@ -82,13 +66,6 @@ export enum CartAction {
   add = 'add',
   remove = 'remove',
   delete = 'delete',
-}
-
-export enum PoFileTemplateStatus {
-  PARSING_FAILED = 'PARSING_FAILED',
-  TEMPLATE_NOT_AVAILABLE = 'TEMPLATE_NOT_AVAILABLE',
-  MAPPED = 'MAPPED',
-  ORDER_CREATED = 'ORDER_CREATED',
 }
 
 export enum OrderStatus {
@@ -139,28 +116,11 @@ export enum InvoiceStatusEnum {
   UNPAID = 'UD',
 }
 
-export enum ErrorVariants {
-  DANGER = 'DANGER',
-  SUCCESS = 'SUCCESS',
-  WARNING = 'WARNING',
-  NEUTRAL = 'NEUTRAL',
-}
-
-export enum PrincipalListItemType {
-  WORKSPACES = 'workspaces',
-  INVITES = 'invites',
-}
-
 export enum AsyncStorageKeys {
   HIDEINTROSCREENS = 'hideIntroScreens',
   GUDIDEDTOURCOMPLETE = 'guidedTourComplete',
   GUIDEDTOURSKIPPED = 'guidedTourSkipped',
   MAYBELATERPRESSED = 'maybelaterpressed',
-}
-
-export enum EmitterKeys {
-  PAGECHANGED = 'pageChange',
-  ONLASTPAGECHANGE = 'onLastPageChange',
 }
 
 export enum AddToCartVariant {
@@ -194,9 +154,6 @@ export enum NotificationPreference {
 }
 
 export enum AppName {
-  PHARMCONNECT = 'pharmconnect',
-  ZONO_DIGITAL = 'zono-digital',
-  SALES_REP = 'sales-rep',
   SELLER = 'SELLER',
 }
 
@@ -307,13 +264,6 @@ export enum VisitActivity {
   PAYMENT = 'Payment Collected',
 }
 
-export enum ThreadsTab {
-  CUSTOMER = 0,
-  ISSUE = 1,
-  GROUP = 2,
-  CHANNEL = 3,
-}
-
 export enum ProductAssetSubTypeEnum {
   FEATURED = 'featured',
   GALLERY = 'gallery',
@@ -321,6 +271,9 @@ export enum ProductAssetSubTypeEnum {
 }
 
 export const CampaignStatusDataMap = {
+  ERROR: 'Failed',
+  SENT: 'Sent',
+  IMPRESSIONS: 'Impression',
   ordered: 'Ordered',
   engaged: 'Engaged',
   MESSAGE_SENT: 'Sent',
@@ -329,13 +282,6 @@ export const CampaignStatusDataMap = {
   engagedCount: 'Engaged',
   orderedCount: 'Ordered',
 };
-
-export enum SuccessOrderType {
-  CANCEL = 'cancel',
-  CHECKOUT = 'checkout',
-  SUBMITTED = 'submitted',
-  APPROVED = 'approved',
-}
 
 export enum SearchType {
   TEXT = 'text',
@@ -358,4 +304,26 @@ export enum ThreadsScreenTabs {
   Customers = 'Customers',
   Issues = 'Issues',
   Groups = 'Groups',
+}
+
+export enum FirmDetailsErrorKeys {
+  GST_IN = 'gstin',
+  COMPANY_NAME = 'companyName',
+  SPACE_NAME = 'spaceName',
+  COMPANY_EMAIL = 'companyEmail',
+  COMPANY_PHONE = 'companyPhone',
+  COMPANY_PHONE1 = 'companyPhone1',
+  COMPANY_PHONE2 = 'companyPhone2',
+  POST_CODE = 'postcode',
+  CUSTOMER_DETAILCODE = 'customerCode',
+  CSTNUMBER = 'cstnumber',
+  DLNUMBER = 'dlNumber',
+  DLEXPIRY = 'dlExpiry',
+  ADDRESS = 'address',
+  ADDRESS1 = 'address1',
+  ADDRESS2 = 'address2',
+  CITY = 'city',
+  STATE = 'state',
+  SHIPPING_POST = 'shippingPostcode',
+  SHIPPING_CITY = 'shippingCity',
 }

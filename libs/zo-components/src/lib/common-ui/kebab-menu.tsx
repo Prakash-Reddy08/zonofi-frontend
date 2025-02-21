@@ -58,13 +58,13 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   const handleShare = () => {};
 
   return (
-    <div>
+    <div className='kebab-menu'>
       <img
         alt="kebab"
         src={SHARED_SVGS.KebabMenu}
         onClick={handleClick}
-        width={'20px'}
-        height={'20px'}
+        width={20}
+        height={20}
       />
       <Menu
         id="long-menu"

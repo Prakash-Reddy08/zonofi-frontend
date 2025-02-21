@@ -4,7 +4,6 @@ import {
   ACTUAL_WIDTH,
   CFAPreviewItem,
   EmptyStateView,
-  ErrorVariants,
   GradientButton,
   SVGS,
   Strings,
@@ -31,6 +30,7 @@ import {
   getSelectedCfaWithDivisions,
   removeCfaItem,
   updateShowDivisionIdsData,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import moment from 'moment';

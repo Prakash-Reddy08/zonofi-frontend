@@ -9,7 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useCart } from '@zonofi/seller-utilities';
 import _ from 'lodash';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 interface UseOrderORCartData {
   customerId?: string;
@@ -25,6 +25,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     []
   );
   const [refOrderNumber, setRefOrderNumber] = useState('');
+  const [isFirstCall, setIsFirstCall] = useState(true);
   const [submittedOrderSummary, setSubmittedOrderSummary] =
     useState<cartSummary>({
       totalFreeQuantity: 0,
@@ -50,9 +51,10 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     onReplaceUnMappedProduct,
     addToCartAPIResponse,
     addToCartAPI,
+    onChangePrice,
   } = useCart();
 
-  const callOrderOrCartAPI = () => {
+  const callOrderOrCartAPI = useCallback(() => {
     orderId && orderStatus === 'SubmittedByCustomer'
       ? isPoFile
         ? fetchPoFile({
@@ -63,6 +65,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
               pofileId: String(orderId),
               sortBy: 'sequence',
             },
+            isFirstCall,
           })
         : fetchOrder({
             workspaceId,
@@ -75,13 +78,16 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
               includePromotions: true,
               customerId: customerId || '',
             },
+            isFirstCall,
           })
       : callCartAPI({
           workspaceId,
           customerId: customerId || '',
           sellerWorkspaceId: workspaceId,
+          isFirstCall,
         });
-  };
+    setIsFirstCall(false);
+  }, [customerId, isPoFile, orderId, orderStatus, workspaceId, isFirstCall]);
 
   useEffect(() => {
     if (fetchPoFileResponse?.isSuccess && fetchPoFileResponse?.data) {
@@ -129,14 +135,20 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
             product: {
               sku: line?.productVariant?.sku || '',
               MOQ: line?.productVariant?.MOQ,
-              description: line.productVariant?.translations?.[0]?.name || '',
-              name: line.productVariant?.translations?.[0]?.name || '',
+              description:
+                line?.productVariant?.translations?.[0]?.name ||
+                line?.distributorProductName ||
+                '',
+              name:
+                line?.productVariant?.translations?.[0]?.name ||
+                line?.distributorProductName ||
+                '',
               packSize: line?.productVariant?.packSize,
               productVariantId: line?.productVariant?.productVariantId,
               dtProductName: '',
             },
-            quantity: line.quantity || 0,
-            sequence: line.sequence ?? 0,
+            quantity: line?.quantity || 0,
+            sequence: line?.sequence ?? 0,
           });
         });
         return lines?.sort((a, b) => a?.sequence - b?.sequence);
@@ -148,7 +160,8 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
         totalDiscount: Number(fetchPoFileResponse?.data?.discount) || 0,
         totalTax: Number(fetchPoFileResponse?.data?.tax) || 0,
         totalItemsCount: Number(fetchPoFileResponse?.data?.totalQuantity) || 0,
-        totalOrderValue: Number(fetchPoFileResponse?.data?.total) || 0,
+        totalOrderValue:
+          parseFloat(fetchPoFileResponse?.data?.subTotal || '0') || 0,
         grossOrderNumber: 0,
       });
       setRefOrderNumber(fetchPoFileResponse?.data?.refOrderNumber || '');
@@ -250,5 +263,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     addToCartAPI,
     submittedOrderSummary,
     refOrderNumber,
+    setIsFirstCall,
+    onChangePrice,
   };
 };

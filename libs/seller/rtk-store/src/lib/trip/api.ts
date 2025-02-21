@@ -1,5 +1,6 @@
 import { Api } from '../api';
 import {
+  StockProductItem,
   TripCheckinRequest,
   TripCheckoutRequest,
   TripClockInHistoryRequest,
@@ -11,7 +12,6 @@ import {
   TripStockCreateRequest,
   TripStockCreateResponse,
   TripStockListRequest,
-  TripStockListResponse,
   TripVisitResponse,
 } from './model';
 
@@ -57,7 +57,7 @@ export const tripApi = Api.injectEndpoints({
         };
       },
     }),
-    tripStockList: builder.query<TripStockListResponse, TripStockListRequest>({
+    tripStockList: builder.query<StockProductItem[], TripStockListRequest>({
       query(arg) {
         return {
           url: 'hub/orgs/api/trip-stock',

@@ -30,7 +30,8 @@
     padding: 0 24px;
 
     .form-group {
-      margin: 0 0 16px;
+      margin-top: 25px;
+      margin-bottom: 16px;
       padding: 0;
       display: flex;
       align-items: center;
@@ -43,6 +44,7 @@
         padding: 0;
         margin: 0;
         min-width: 138px;
+        font-weight: 900s;
       }
 
       input {
@@ -63,6 +65,16 @@
         outline: none;
         border: 1px solid #32a7e8;
       }
+      .select-folder-btn.blue {
+        background-color: #32a7e8;
+        color: white;
+      }
+      
+      .select-folder-btn.selected {
+        background-color: #a8a8a8;
+        color: #fff;
+      }
+      
     }
     .form-group.arrow {
       position: relative;
@@ -83,6 +95,7 @@
         background: #fff;
         position: relative;
         cursor: pointer;
+        margin-left: 15px
       }
       select:disabled {
         margin-left: 15px;
@@ -285,6 +298,12 @@
       font-weight: 400;
       line-height: 22px;
     }
+  }
+  .syncOrder{
+    display: flex;
+    gap: 27px;
+    margin-left: 1px;
+    margin-top: 20px;
   }
 }
 

@@ -83,6 +83,9 @@ export enum CampaignMessageEnum {
   ORDERED = 'ORDERED',
   engaged = 'engaged',
   ordered = 'ordered',
+  ERROR = 'ERROR',
+  SENT = 'SENT',
+  IMPRESSIONS = 'IMPRESSIONS',
 }
 
 export interface CreateCampaignRequest {
@@ -337,6 +340,7 @@ export interface CampaignFunnelDetails {
   MESSAGE_SENT: FunnelCount;
   MESSAGE_SEEN: FunnelCount;
   MESSAGE_ENGAGED: FunnelCount;
+  engaged: FunnelCount;
 }
 
 export interface ReturnOnInvestmentsDetails {
@@ -406,6 +410,7 @@ export interface CampaignCustomersRequest {
   searchKey?: string;
   stats?: string;
   sellerWorkspaceId: string;
+  isActive?: number;
 }
 
 export interface CampaignProduct {

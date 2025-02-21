@@ -167,7 +167,7 @@ import UpIcon from './svgs/up-icon.svg';
 import { ReactComponent as UpIconComponent } from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
 import TrendingUp from './svgs/trending-up.svg';
-import DownLoad from './svgs/download.svg';
+import { ReactComponent as Download } from './svgs/download.svg';
 import { ReactComponent as DownloadComponent } from './svgs/download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
@@ -332,7 +332,7 @@ import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
-import FileUploadBlue from './svgs/file-upload-blue.svg'
+import FileUploadBlue from './svgs/file-upload-blue.svg';
 import ToggleOpen from './svgs/toggle_open.svg';
 import ToggleClose from './svgs/toggle_close.svg';
 import InvalidFile from './pngs/invalid-file.png';
@@ -350,6 +350,9 @@ import connect from './svgs/connect.svg';
 import upgradeIcon from './svgs/upgrade.svg';
 import compairIcon from './svgs/Compair.svg';
 import closeBlackIcon from './svgs/closeBlackIcon.svg';
+import ErrorIconRed from './svgs/error-icon-red.svg';
+import zoeyIcon from './svgs/zoey-icon.svg';
+
 // import DownloadOutlineIcon from './svgs/Download.svg';
 
 export const SHARED_PNGS = {
@@ -376,6 +379,7 @@ export const SHARED_SVGS = {
   SampleProductIcon: SampleProductIcon,
   ShareIcon: ShareIcon,
   CloneIcon: CloneIcon,
+  ErrorIconRed: ErrorIconRed,
   Copy: Copy,
   CheckIcon: CheckIcon,
   EditPencilIcon: EditPencilIcon,
@@ -416,7 +420,7 @@ export const SHARED_SVGS = {
   Assets: Assets,
   orderTagIcon: orderTagIcon,
   TagIcon: TagIcon,
-  Download: DownLoad,
+  Download: Download,
   TrendingUp: TrendingUp,
   TrendingDown: TrendingDown,
   Plus: Plus,
@@ -703,4 +707,5 @@ export const SHARED_SVGS = {
   SendArrowBlack: SendArrowBlack,
   upgradeIcon,
   compairIcon,
+  zoeyIcon
 };
