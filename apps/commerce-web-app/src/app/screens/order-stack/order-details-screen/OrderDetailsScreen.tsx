@@ -841,6 +841,7 @@ export const OrderDetailsScreen: React.FC = () => {
         selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
       type: type,
       downloadtype: downloadtype,
+      poFileId: response?.data?.poFile?.id
     });
 
     // downloadOrderDetails({
