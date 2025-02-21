@@ -1,0 +1,10 @@
+@media screen and (max-width: 1440px) {
+  #cart-header-text {
+    font-size: 20px !important;
+  }
+}
+@media screen and (min-width: 1441px) {
+  #cart-header-text {
+    font-size: 22px !important;
+  }
+}
