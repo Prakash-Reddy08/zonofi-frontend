@@ -23,8 +23,7 @@
       align-items: center;
       .filter-selection {
         border: 1px solid #dcdfe4;
-        width: 94px;
-        height: 36px;
+        padding: 5px 10px;
         margin-left: 24px;
         display: flex;
         flex-direction: row;
@@ -32,7 +31,6 @@
         justify-content: center;
         cursor: pointer;
         border-radius: 4px;
-        margin-right: 16px;
         .filter-selection-heading {
           margin-left: 10px;
           line-height: 24px;
@@ -40,8 +38,7 @@
       }
       .filter-selection-active {
         border: 1px solid #32a7e8;
-        width: 94px;
-        height: 36px;
+        padding: 5px 10px;
         margin-left: 24px;
         display: flex;
         flex-direction: row;
@@ -49,7 +46,6 @@
         justify-content: center;
         cursor: pointer;
         border-radius: 4px;
-        margin-right: 16px;
         .filter-selection-heading {
           margin-left: 10px;
           line-height: 24px;
