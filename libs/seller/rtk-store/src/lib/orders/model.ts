@@ -2357,10 +2357,12 @@ export interface GetCartRequest {
 export interface SelectedLine extends OrderDataLine, LineInOrder {}
 
 export interface CreateTagRequest {
-  name: string;
+  name?: string;
   workspaceId: string;
-  isStatic: boolean;
+  isStatic?: boolean;
   sellerWorkspaceId: string;
+  id?: number;
+  isArchived?: boolean;
 }
 
 export interface CreateTagResponse {
