@@ -19,6 +19,8 @@ import {
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
   useAddCustomersMutation,
+  LanguageCode,
+  LanguageLabel,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
@@ -41,6 +43,7 @@ interface CustomerAddDrawerProps {
   currentBulkEdit?: CustomerFormDetails;
   handleBulkEdit?: (val: any) => any;
 }
+
 
 export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   isOpenDrawer,
@@ -85,6 +88,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       shippingAddress1: '',
       shippingAddress2: '',
       shippingPin: '',
+      languageCode: {
+        label: '',
+        value: '',
+      },
       shippingCity: '',
       shippingState: {
         label: '',
@@ -119,6 +126,17 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       label: string;
     }[]
   >([]);
+
+  const languageCodeOptions = [
+    {
+      value: LanguageCode.ENGLISH,
+      label: LanguageLabel.ENGLISH,
+    },
+    {
+      value: LanguageCode.HINDI,
+      label: LanguageLabel.HINDI,
+    },
+  ];
 
   const [divisionDropdownOptions, setDivisionDropdownOptions] = useState<
     { value: string; label: string }[]
@@ -233,6 +251,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const dropdownOptions = {
     state: stateOptions,
     shippingState: shippingStateOptions,
+    languageCode: languageCodeOptions,
   };
 
   const onChangeDropdown = (e: SelectChangeEvent<string>, name: string) => {
@@ -344,6 +363,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     dropdownOptions: {
       state: dropdownOptions?.state,
       shippingState: dropdownOptions?.shippingState,
+      languageCode: dropdownOptions?.languageCode,
     },
     onOpenDropdown: {
       state: onOpenStatesDropdown,
@@ -476,6 +496,8 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       phone2: customerDetails?.mobile2
         ? '091' + customerDetails?.mobile2
         : undefined,
+        languageCode: customerDetails?.languageCode?.value ?? 'en',
+
       customerDetails: {
         name: customerDetails?.name,
         companyName: customerDetails?.firmName,
@@ -675,6 +697,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         cfa: details?.cfa || [],
         division: divisions || [],
         shippingSameAsPhysical: false,
+        languageCode: {
+          label: details?.languageCode === LanguageCode.ENGLISH ? LanguageLabel.ENGLISH : LanguageLabel.HINDI,
+          value: details?.languageCode 
+        },
       });
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);

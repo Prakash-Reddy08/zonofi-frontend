@@ -82,11 +82,19 @@ export const useCampaignCustomer = ({
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 0) {
       let statsToSend = selectedStatsIds;
+
       if (selectedStatsIds === 'engagedCount') {
         statsToSend = 'ENGAGED';
-      } else if (statsToSend === 'orderedCount') {
+      } else if (selectedStatsIds === 'orderedCount') {
         statsToSend = 'ORDERED';
+      } else if (selectedStatsIds === 'SENT') {
+        statsToSend = 'MESSAGE_SENT';
+      } else if (selectedStatsIds === 'IMPRESSIONS') {
+        statsToSend = 'MESSAGE_SEEN';
+      } else if (selectedStatsIds === 'error') {
+        statsToSend = 'ERROR';
       }
+
       fetchCampaignCustomerApiCall(campaignId, statsToSend);
     }
   }, [campaignId, selectedStatsIds, pageNo, searchKey, selectedHeaderOptionId]);

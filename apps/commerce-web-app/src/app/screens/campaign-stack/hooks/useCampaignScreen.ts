@@ -253,6 +253,10 @@ export const useCampaingScreen = () => {
   ]);
 
   useEffect(() => {
+    setPageNo(1);
+  }, [appliedSiftFilters]);
+
+  useEffect(() => {
     if (searchKey !== '') {
       debounceSearch(searchKey);
     }

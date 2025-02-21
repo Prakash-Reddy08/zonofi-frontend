@@ -65,6 +65,7 @@ export const tripApi = Api.injectEndpoints({
           params: arg,
         };
       },
+      providesTags: ['trip-stock'],
     }),
     tripStockCreate: builder.mutation<
       TripStockCreateResponse,
@@ -81,6 +82,7 @@ export const tripApi = Api.injectEndpoints({
           body: productList,
         };
       },
+      invalidatesTags: ['trip-stock'],
     }),
     tripClockInHistory: builder.query<
       TripClockInHistoryResponse,
