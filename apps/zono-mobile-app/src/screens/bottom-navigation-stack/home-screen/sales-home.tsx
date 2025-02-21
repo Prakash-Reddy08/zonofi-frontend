@@ -34,7 +34,7 @@ export const SalesHome: React.FC<SalesHomeProps> = (props) => {
       module: ConfigModule.FIELD_AUTOMATION,
       rollback: false,
     });
-  }, []);
+  }, [fetchConfigDetails, workspaceId]);
 
   React.useEffect(() => {
     fetchTodayClockInHistory({

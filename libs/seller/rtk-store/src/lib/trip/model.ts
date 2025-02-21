@@ -13,6 +13,7 @@ export interface TripCheckinRequest {
       address: string;
       pincode: string;
     };
+    tripId: string;
   };
 }
 

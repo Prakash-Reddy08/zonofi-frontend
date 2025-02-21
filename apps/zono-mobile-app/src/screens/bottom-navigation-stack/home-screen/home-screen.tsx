@@ -91,7 +91,7 @@ export const HomeScreen: React.FC<
       module: ConfigModule.CATALOGUE,
       rollback: false,
     });
-  }, []);
+  }, [fetchConfigDetails, workspaceId]);
 
   const onBeSellerPress = () => {
     //@ts-ignore
