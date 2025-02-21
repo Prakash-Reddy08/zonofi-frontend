@@ -352,7 +352,7 @@ import compairIcon from './svgs/Compair.svg';
 import closeBlackIcon from './svgs/closeBlackIcon.svg';
 import ErrorIconRed from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
-
+import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 
 export const SHARED_PNGS = {
@@ -707,5 +707,6 @@ export const SHARED_SVGS = {
   SendArrowBlack: SendArrowBlack,
   upgradeIcon,
   compairIcon,
-  zoeyIcon
+  zoeyIcon,
+  ZoeyIconComponent: ZoeyIconComponent,
 };

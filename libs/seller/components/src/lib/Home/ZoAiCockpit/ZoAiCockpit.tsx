@@ -14,6 +14,7 @@ import { useZoAiCockpit } from './hooks/useZoAiCockpit';
 import { KpiList } from '../KpiList/KpiList';
 import { ZoAiCockpitSkeleton } from './hooks/ZoAiCockpitSkeleton';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
+import { ZoAiAnalysis } from '../ZoAiAnalysis/ZoAiAnalysis';
 
 interface ZoAICockpitProps {
   selectedDate: SelectedReportDate;
@@ -250,6 +251,16 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           </div>
         )}
       </div>
+      <div
+        style={{
+          flex: '1 1 0',
+          borderTop: '1px solid #D9D9D9',
+        }}
+      ></div>
+      <ZoAiAnalysis
+        kpiDetailsList={kpiDetailsList}
+        isKpiLoading={isKpiLoading}
+      />
     </div>
   );
 };
