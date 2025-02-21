@@ -46,20 +46,29 @@
     min-width: 180px;
     align-items: center;
     gap: 4px;
+    color: black;
     line-height: 1;
 
     &-sender {
       border-radius: 0px 0px 0px 12px;
-      padding: 8px;
+      padding: 8px 10px;
     }
 
     &-receiver {
       border-radius: 0px 0px 12px 0px;
-      padding: 8px;
+      padding: 8px 10px;
     }
 
     .replyCount {
       letter-spacing: -0.14px;
+    }
+
+    .lastReply {
+      color: #555555;
+    }
+    .redirect {
+      fill: #32a7e8;
+      color: #32a7e8;
     }
   }
 

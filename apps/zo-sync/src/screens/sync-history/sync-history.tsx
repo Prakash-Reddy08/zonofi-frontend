@@ -160,6 +160,11 @@ export const Synchistory: React.FC = () => {
                   className="sync-now-btn"
                   onClick={syncNow}
                   type="button"
+                  title={
+                    isSyncing
+                      ? 'Syncing in progress, please wait...'
+                      : 'Click to sync data from connected company'
+                  }
                 >
                   {isSyncing ? 'Syncing...' : 'Sync Now'}
                 </button>                
