@@ -127,7 +127,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       label: 'English',
     },
     {
-      value: 'hn',
+      value: 'hi',
       label: 'Hindi',
     },
   ];
