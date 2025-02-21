@@ -156,6 +156,7 @@ import AddCircleBlueIcon from './svgs/add_circel_blue.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CheckedBox from './svgs/Checked_Checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
+import { ReactComponent as CalendarRoundCorners } from './svgs/calendar.svg';
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
 import { ReactComponent as EditIconComponent } from './svgs/edit-icon.svg';
@@ -433,6 +434,7 @@ export const SHARED_SVGS = {
   EditIconComponent: EditIconComponent,
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
+  CalendarRoundCorners: CalendarRoundCorners,
   UncheckedBox: UncheckedBox,
   CheckedBox: CheckedBox,
   AddCircle: AddCircle,

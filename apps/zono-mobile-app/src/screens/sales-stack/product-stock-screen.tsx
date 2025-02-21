@@ -5,7 +5,11 @@ import {
   ProductVariants,
   StockProductItem,
   TreeFilterKeys,
+  clearStockWithQuantity,
+  dispatch,
   getShowStockToolTip,
+  getStockListWithQuantity,
+  updateStockWithQuantity,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -45,6 +49,8 @@ export const ProductStockScreen: React.FC<
   const [isEditQnty, setIsEditQnty] = React.useState<boolean>(true);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const showStockToolTip = useAppSelector(getShowStockToolTip);
+  const stockWithQuantity = useAppSelector(getStockListWithQuantity);
+
   const handleGoBack = () => {
     if (isEditQnty) navigation.canGoBack() && navigation.goBack();
     else setIsEditQnty(true);
@@ -55,6 +61,9 @@ export const ProductStockScreen: React.FC<
 
   useEffect(() => {
     resetPageNo();
+    return () => {
+      dispatch(clearStockWithQuantity());
+    };
   }, []);
 
   const { productsResponse } = useGetProductsList({
@@ -103,14 +112,14 @@ export const ProductStockScreen: React.FC<
 
   const onChangeText = useCallback(
     (product: ProductVariants, quantity: string) => {
-      const updatedList = productsList.map((item) =>
-        item.productVariantId === product.productVariantId
-          ? { ...item, stockQuantity: quantity }
-          : item
+      dispatch(
+        updateStockWithQuantity({
+          productVariantId: Number(product.productVariantId),
+          quantity,
+        })
       );
-      setProductsList(updatedList);
     },
-    [productsList]
+    []
   );
 
   const filteredProduct = React.useMemo(
@@ -196,7 +205,11 @@ export const ProductStockScreen: React.FC<
                 }}
                 needEditCount={isEditQnty}
                 onChangeText={onChangeText}
-                quantityValue={item?.stockQuantity}
+                quantityValue={
+                  stockWithQuantity?.find(
+                    (stock) => stock.productVariantId === item.productVariantId
+                  )?.quantity
+                }
               />
             )}
             showsVerticalScrollIndicator={false}
