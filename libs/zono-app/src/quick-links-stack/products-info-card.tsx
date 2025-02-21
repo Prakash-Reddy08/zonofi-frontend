@@ -33,6 +33,7 @@ import {
   InputKeyboardType,
   OrderEditActionType,
   ProductCardType,
+  RemapProductType,
 } from '../types';
 import { CategoryTagList } from './category-tag-list';
 import { useGetIsUserPermitted } from '../hooks';
@@ -76,7 +77,10 @@ interface ProductsInfoCardProps {
   needEditCount?: boolean;
   onChangeText?: (item: ProductVariants, text: string) => void;
   quantityValue?: string;
-  isUnMappedProduct?: boolean;
+  onCloseRemapModal?: () => void;
+  onOpenRemapModal?: (line: POLineData) => void;
+  remapType?: RemapProductType;
+  remapLine?: POLineData;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -111,7 +115,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   needEditCount = false,
   quantityValue = '',
   onChangeText,
-  isUnMappedProduct = false,
+  onOpenRemapModal,
+  onCloseRemapModal,
+  remapType,
+  remapLine,
 }) => {
   const textInputRef = useRef<RNTextInput>(null);
 
@@ -150,19 +157,17 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   const isAddToCart = useMemo(
     () =>
       !isHideAddToCartOrOrder &&
-      !isUnMappedProduct &&
       !item?.isLocked &&
       type !== ProductCardType.ORDER,
-    [isHideAddToCartOrOrder, item?.isLocked, type, isUnMappedProduct]
+    [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 
   const isAddToOrder = useMemo(
     () =>
       !isHideAddToCartOrOrder &&
-      !isUnMappedProduct &&
       !item?.isLocked &&
       type === ProductCardType.ORDER,
-    [isHideAddToCartOrOrder, item?.isLocked, type, isUnMappedProduct]
+    [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 
   const isPriceOrDiscountEdit = React.useMemo(
@@ -172,6 +177,11 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
       Boolean(item?.productVariantId) &&
       type === ProductCardType.CART,
     [isDistributor, isUserPermittedToEditPrice, item?.productVariantId, type]
+  );
+
+  const isUnMappedProduct = React.useMemo(
+    () => !item?.productVariantId,
+    [item?.productVariantId]
   );
 
   const ProductsInfoCardData = () => {
@@ -334,10 +344,14 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 >
                   <AddToCart
                     selectedOrder={lineData || item}
+                    onOpenRemapModal={onOpenRemapModal}
+                    onCloseRemapModal={onCloseRemapModal}
                     variant={
                       lineData ? AddToCartVariant.CART : AddToCartVariant.LIST
                     }
                     productCardType={type}
+                    remapLine={remapLine}
+                    remapType={remapType}
                   />
                 </View>
               )}

@@ -63,6 +63,7 @@ export interface CartScreenModalGroupRefObject {
   showCheckOutModal: () => void;
   showOrderLineDetailModal: (data: POLines) => void;
   showAddDiscountModal: (data: POLineData) => void;
+  showRemapModal: (data: POLineData) => void;
 }
 
 export interface ScreenHeaderModalGroupRefObject {
