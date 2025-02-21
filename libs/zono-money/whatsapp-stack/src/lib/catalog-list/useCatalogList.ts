@@ -11,14 +11,32 @@ export const useCatalogList = (
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fromSource = searchParams.get('source');
-
+  const hideAddToCart = searchParams.get('hideAddToCart');
+  const orderId = searchParams.get('orderId');
   const [quantityMap, setQuantityMap] = useState<Record<number, any>>({});
+
   const openProductDetails = (productVariantId: number) => {
     if (fromSource === 'order') {
+      const searchParams = new URLSearchParams();
+      if (hideAddToCart === 'true') {
+        searchParams.set('hideAddToCart', 'true');
+      }
+      if (catalogueView === CatalogueView.ListView) {
+        searchParams.set('hImg', 'true');
+      }
+      if (!showPrice) {
+        searchParams.set('hp', 'true');
+      }
+      if (fromSource) {
+        searchParams.set('source', fromSource);
+      }
+      if (orderId) {
+        searchParams.set('orderId', orderId);
+      }
       navigate(
-        `${WEBROUTES.PRODUCT_DETAILS}/${productVariantId}?hideAddToCart=true${
-          catalogueView === CatalogueView.ListView ? '&hImg=true' : ''
-        }${!showPrice ? '&hp=true' : ''}`
+        `${
+          WEBROUTES.PRODUCT_DETAILS
+        }/${productVariantId}?${searchParams.toString()}`
       );
     } else {
       const searchParams = new URLSearchParams();

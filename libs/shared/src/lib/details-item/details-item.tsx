@@ -110,18 +110,16 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   //   'sales_order_write',
   // ]);
   const handleUpdatePONumber = (newPoNumber: string) => {
-    if (newPoNumber) {
-      updatePOFileAPI?.({
-        body: {
-          poNumber: newPoNumber,
-          customerId: customerId || '',
-          workpsaceId: workspaceId || selectedPrincipal?.sellerId,
-          poFileId: poFileId,
-        },
-        inviteId: selectedPrincipal.sellerId,
-        fetchPoDetails: false,
-      });
-    }
+    updatePOFileAPI?.({
+      body: {
+        poNumber: newPoNumber,
+        customerId: customerId || '',
+        workpsaceId: workspaceId || selectedPrincipal?.sellerId,
+        poFileId: poFileId,
+      },
+      inviteId: selectedPrincipal.sellerId,
+      fetchPoDetails: false,
+    });
   };
   useEffect(() => {
     if (updatePOFileAPIResponse?.isSuccess) {
@@ -240,7 +238,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
                     />
                     <button
                       style={{
-                        color: '##ffff',
+                        color: '#ffff',
                         backgroundColor: 'rgba(50, 167, 232, 1)',
                         ...theme.fontConfig.semiBold,
                         padding: '4px 8px',
@@ -257,6 +255,27 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
                         <CircularProgress size={'sm'} color="secondary" />
                       ) : (
                         'Save'
+                      )}
+                    </button>
+                    <button
+                      style={{
+                        color: '#ffff',
+                        backgroundColor: 'rgb(222, 60, 18)',
+                        ...theme.fontConfig.semiBold,
+                        padding: '4px 8px',
+                        borderRadius: '4px',
+                        fontSize: 10,
+                        minWidth: '37px',
+                      }}
+                      className="primary-font-regular"
+                      onClick={() => {
+                        handleUpdatePONumber('');
+                      }}
+                    >
+                      {updatePOFileAPIResponse.isLoading ? (
+                        <CircularProgress size={'sm'} color="secondary" />
+                      ) : (
+                        'Remove'
                       )}
                     </button>
                   </div>

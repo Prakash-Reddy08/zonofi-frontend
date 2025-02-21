@@ -27,6 +27,7 @@ import {
   useCart,
 } from '@zonofi/zono-money-helpers';
 import { isEmpty } from 'lodash';
+import { onClickBackToWhatsapp } from '@zonofi/zono-money-whatsapp-stack';
 
 export const useOrderDetailsScreen = () => {
   const navigate = useNavigate();
@@ -42,7 +43,7 @@ export const useOrderDetailsScreen = () => {
   const { orderId } = params;
 
   const inviteDetails = useAppSelector(getCustomerInvite);
-  const { seller, inviteId } = inviteDetails;
+  const { seller, inviteId, waConfig } = inviteDetails;
 
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, fetchPoFileResponse] = useGetTrackPODetailsMutation();
@@ -140,6 +141,17 @@ export const useOrderDetailsScreen = () => {
       !['C', 'Customer'].includes(orderDetails?.userType)
     );
   }, [orderDetails]);
+
+  const primaryActionBtnText = useMemo(() => {
+    if (
+      (orderDetails?.status === OrderStatusEnum.ORDER_CREATED ||
+        orderDetails?.status?.toLowerCase()?.includes('submitted')) &&
+      !['C', 'Customer'].includes(orderDetails?.userType)
+    ) {
+      return 'Back To Whatsapp';
+    }
+    return 'Checkout';
+  }, [orderDetails?.status, orderDetails?.userType]);
 
   const getOrder = () => {
     if (isCart) {
@@ -244,6 +256,17 @@ export const useOrderDetailsScreen = () => {
   };
 
   const onConfirm = () => {
+    if (
+      (orderDetails?.status === OrderStatusEnum.ORDER_CREATED ||
+        orderDetails?.status?.toLowerCase()?.includes('submitted')) &&
+      !['C', 'Customer'].includes(orderDetails?.userType)
+    ) {
+      onClickBackToWhatsapp({
+        whatsappPhoneNo: waConfig?.whatsappPhoneNo,
+        workspaceId: seller?.workspaceId,
+      });
+      return;
+    }
     checkout({
       sellerWorkspaceId: seller?.workspaceId,
       customerId: inviteId,
@@ -259,10 +282,25 @@ export const useOrderDetailsScreen = () => {
         }`
       );
     } else if (orderId) {
+      let hideAddToCart = true;
+      if (
+        [
+          OrderStatusEnum.ADDING_ITEMS,
+          OrderStatusEnum.ORDER_CREATED,
+          OrderStatusEnum.DRAFT,
+          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+          OrderStatusEnum.SUBMITTED_BY_CFA,
+          OrderStatusEnum.SUBMITTED_BY_SALES,
+          OrderStatusEnum.SUBMITTED,
+          OrderStatusEnum.SUBMITTED_2,
+        ].includes((orderDetails?.status || '') as any)
+      ) {
+        hideAddToCart = false;
+      }
       navigate(
         `${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}${
           showPrice ? '' : '&hp=true'
-        }`
+        }${hideAddToCart ? '&hideAddToCart=true' : ''}`
       );
     } else {
       navigate(
@@ -537,5 +575,6 @@ export const useOrderDetailsScreen = () => {
     onBackBtnClick,
     moqError,
     hideGoBack,
+    primaryActionBtnText,
   };
 };

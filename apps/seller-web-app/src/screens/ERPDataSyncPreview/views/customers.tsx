@@ -19,6 +19,7 @@ import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
 import { useErpCustomerView } from '../hooks/use-erp-customer-view';
 import {
+  BulkImportStatus,
   EpochScreenType,
   ListInputItemOptions,
   SiftScreenEnum,
@@ -65,7 +66,12 @@ export const Customers: React.FC<CustomersProps> = ({
 
   const tableHeaderRightItems = useMemo(() => {
     const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
-    if (erpBatchStatus === 'COMPLETED') {
+    if (
+      erpBatchStatus === BulkImportStatus.COMPLETED ||
+      erpBatchStatus === BulkImportStatus.FAILED ||
+      erpBatchStatus === BulkImportStatus.CONFIRMED ||
+      erpBatchStatus === BulkImportStatus.PROCESSING
+    ) {
       items.splice(2, 0, 'filter');
     }
     return items;

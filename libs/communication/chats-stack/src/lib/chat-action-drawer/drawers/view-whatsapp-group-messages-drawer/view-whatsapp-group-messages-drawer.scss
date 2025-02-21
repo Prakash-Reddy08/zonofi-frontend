@@ -1,4 +1,4 @@
-.chat-action-view-issue-container {
+.chat-action-view-group-messages-container {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -6,17 +6,10 @@
   max-width: 26vw;
 }
 
-.chat-action-view-issue {
+.chat-action-view-group-messages {
   &-header {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    justify-content: space-between;
-    height: 52px;
-    border-block: 1px solid #d9d9d9;
-    border-inline: 1px solid #d9d9d9;
+    border-left: 1px solid #d9d9d9;
     padding-inline: 16px;
-    padding-block: 4px;
   }
 
   &-channel-info {

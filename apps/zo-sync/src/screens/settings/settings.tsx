@@ -12,7 +12,7 @@ import {
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export const Settings: React.FC = () => {
@@ -43,8 +43,10 @@ export const Settings: React.FC = () => {
     voucherStartDate: '',
     salesOrderDate: '',
     batchSize: '',
-    isSyncMaster: true,
-    isSyncVoucher: true,
+    isSyncMaster: false,
+    isSyncVoucher: false,
+    isSalesOrder: false,
+    latestAuditLogDate: '',
   });
   const [isSaved, setIsSaved] = useState(false);
   const [isChanged, setChanged] = useState(false);
@@ -67,7 +69,11 @@ export const Settings: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!config.isSyncMaster && !config.isSyncVoucher) {
+    if (
+      selectedErpType === 'TALLY' &&
+      !config.isSyncMaster &&
+      !config.isSyncVoucher
+    ) {
       toast.error(
         'Please select at least one checkbox before saving changes.',
         {
@@ -89,8 +95,10 @@ export const Settings: React.FC = () => {
         syncType: config?.syncType,
         frequency: config?.frequency,
         batchSize: config?.batchSize,
-        isSyncMaster: config.isSyncMaster,
-        isSyncVoucher: config.isSyncVoucher,
+        isSyncMaster: config?.isSyncMaster,
+        isSyncVoucher: config?.isSyncVoucher,
+        isSalesOrder: config?.isSalesOrder,
+        latestAuditLogDate: config?.latestAuditLogDate,
       })
     );
     // @ts-ignore
@@ -110,6 +118,8 @@ export const Settings: React.FC = () => {
           batchSize: config?.batchSize,
           isSyncMaster: config.isSyncMaster,
           isSyncVoucher: config.isSyncVoucher,
+          isSalesOrder: config.isSalesOrder,
+          latestAuditLogDate: config?.latestAuditLogDate,
         },
       });
     });
@@ -117,6 +127,10 @@ export const Settings: React.FC = () => {
     setChanged(false);
     localStorage.setItem('settingsSaved', 'true');
     SaveChangesNavigation();
+    toast.success('Changes Saved Succesfully.', {
+      position: 'top-right',
+      autoClose: 3000,
+    });
   };
 
   const onChangeVal = (name, value) => {
@@ -173,6 +187,8 @@ export const Settings: React.FC = () => {
       batchSize: getSettingsConfig?.batchSize?.toString(),
       isSyncMaster: getSettingsConfig.isSyncMaster,
       isSyncVoucher: getSettingsConfig.isSyncVoucher,
+      isSalesOrder: getSettingsConfig?.isSalesOrder,
+      latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
     });
   }, [getSettingsConfig, location?.pathname]);
 
@@ -309,6 +325,8 @@ export const Settings: React.FC = () => {
           batchSize: pref?.settings?.batchSize,
           isSyncMaster: pref?.settings?.isSyncMaster,
           isSyncVoucher: pref?.settings?.isSyncVoucher,
+          isSalesOrder: pref?.settings?.isSalesOrder,
+          latestAuditLogDate: pref?.settings?.latestAuditLogDate,
         })
       );
     });
@@ -457,9 +475,11 @@ export const Settings: React.FC = () => {
                       />
                       <button
                         onClick={handleSelectFolder}
-                        className="select-folder-btn"
+                        className={`select-folder-btn ${
+                          config?.folderPath ? 'selected' : 'blue'
+                        }`}
                         disabled={isSyncing}
-                        type='button'
+                        type="button"
                       >
                         <span>Select Folder</span>
                       </button>
@@ -470,7 +490,7 @@ export const Settings: React.FC = () => {
                 <div className="form-group">
                   <label>Sync Type:</label>
                   <div className="radio-group">
-                    <label
+                    {/* <label
                       className={`custom-radio ${
                         config?.syncType === 'Automatic Sync' ? 'select' : ''
                       }`}
@@ -486,7 +506,7 @@ export const Settings: React.FC = () => {
                       />
                       <span className="radio-icon"></span>
                       Automatic Sync
-                    </label>
+                    </label> */}
                     <label
                       className={`custom-radio ${
                         config?.syncType === 'Manual Sync' ? 'select' : ''
@@ -507,7 +527,7 @@ export const Settings: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="form-group arrow">
+                {/* <div className="form-group arrow">
                   <label htmlFor="syncFrequency">Sync Frequency:</label>
                   <select
                     id="syncFrequency"
@@ -521,7 +541,7 @@ export const Settings: React.FC = () => {
                     <option value="45">Every 45 Minutes</option>
                     <option value="60">Every 60 Minutes</option>
                   </select>
-                </div>
+                </div> */}
 
                 {selectedErpType === 'TALLY' && (
                   <>
@@ -564,21 +584,34 @@ export const Settings: React.FC = () => {
                         </label>
                       </div>
                     </div>
-
-                    <div className="form-group">
-                        <label htmlFor="salesOrderDate">Sales Order Date:</label>
-                        <input
-                          type="text"
-                          id="salesOrderDate"
-                          placeholder="YYYY-MM-DD"
-                          value={config?.salesOrderDate}
-                          onChange={(e) =>
-                            onChangeVal('salesOrderDate', e.target.value)
-                          }
-                        />
-                      </div>
                   </>
                 )}
+
+                {!config?.latestAuditLogDate && (
+                  <div className="form-group">
+                    <label htmlFor="salesOrderDate">Sales Order Date:</label>
+                    <input
+                      type="text"
+                      id="salesOrderDate"
+                      placeholder="YYYY-MM-DD"
+                      value={config.salesOrderDate}
+                      onChange={(e) =>
+                        onChangeVal('salesOrderDate', e.target.value)
+                      }
+                    />
+                  </div>
+                )}
+
+                <div className="syncOrder">
+                  <label htmlFor="isSalesOrder">Sync Sales Order:</label>
+                  <input
+                    type="checkbox"
+                    checked={config?.isSalesOrder}
+                    onChange={(e) =>
+                      onChangeVal('isSalesOrder', e.target.checked)
+                    }
+                  />
+                </div>
 
                 <div className="savebutton">
                   <button

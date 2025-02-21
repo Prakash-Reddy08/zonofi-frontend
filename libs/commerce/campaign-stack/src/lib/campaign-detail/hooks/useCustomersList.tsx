@@ -31,8 +31,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounce, isError } from 'lodash';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  ALL_ROUTES,
   CustomPopUp,
   CustomSvg,
   SHARED_SVGS,
@@ -46,6 +47,7 @@ import Popup from 'reactjs-popup';
 import { on } from 'events';
 import { CustomerKebabMenu } from '@zonofi/seller-components';
 import moment from 'moment';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 interface CustomersListProps {
   setWarningModal: React.Dispatch<
@@ -62,6 +64,11 @@ interface CustomersListProps {
 
 export const useCustomersList = (props: CustomersListProps) => {
   const { setWarningModal, campaginDetails, openCampaignDrawer } = props;
+  const navigate = useNavigate();
+  const {getChannelDetailsByCustomer} = useGetChannelDetails({ onSuccess: (data) => {
+    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path)
+  }})
+
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -125,6 +132,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
+      isActive: 1,
       pageNo: pageNo,
       pageSize,
       ...(stats ? { stats } : {}),
@@ -153,38 +161,36 @@ export const useCustomersList = (props: CustomersListProps) => {
       campaignCustomersResponse?.data?.data?.filter?.find(
         (x) => x?.type === 'segments'
       );
-    let messages =
-      statusArray?.options
-        ?.map((x) => {
-          return {
-            id: x?.name,
-            text: normalizeString(x?.name ?? ''),
-            imgUrl: SHARED_SVGS.ErrorIcon,
-          };
-        })
-        ?.filter(
-          (x) =>
-            !(x?.id === CampaignMessageEnum.MESSAGE_SEEN) &&
-            !(x?.id === CampaignMessageEnum.MESSAGE_DELIVERED) &&
-            !(x?.id === CampaignMessageEnum.MESSAGE_SENT)
-        ) ?? [];
-    if (
-      statusArray?.options?.some(
-        (x) =>
-          x?.name === CampaignMessageEnum.MESSAGE_SEEN ||
-          x?.name === CampaignMessageEnum.MESSAGE_DELIVERED ||
-          x?.name === CampaignMessageEnum.MESSAGE_SENT
-      )
-    ) {
-      messages = [
-        ...messages,
-        {
-          id: CampaignMessageEnum.MESSAGE_SENT,
-          text: 'Success',
-          imgUrl: SHARED_SVGS.RightBlue,
-        },
-      ];
-    }
+
+    // Define the desired order of status options
+    const statusOrder = [
+      CampaignMessageEnum.SENT,
+      CampaignMessageEnum.IMPRESSIONS,
+      CampaignMessageEnum.ENGAGED,
+      CampaignMessageEnum.ORDERED,
+      CampaignMessageEnum.ERROR
+    ];
+
+    // Define status display text and icons
+    const statusConfig = {
+      [CampaignMessageEnum.SENT]: { text: 'Sent', imgUrl: SHARED_SVGS.RightBlue },
+      [CampaignMessageEnum.IMPRESSIONS]: { text: 'Impressions', imgUrl: SHARED_SVGS.ViewIcon },
+      [CampaignMessageEnum.ENGAGED]: { text: 'Engaged', imgUrl: SHARED_SVGS.Click },
+      [CampaignMessageEnum.ORDERED]: { text: 'Ordered', imgUrl: SHARED_SVGS.OrderIcon_ },
+      [CampaignMessageEnum.ERROR]: { text: 'Error', imgUrl: SHARED_SVGS.ErrorIcon }
+    };
+
+    // Get available statuses from API response
+    const availableStatuses = new Set(statusArray?.options?.map(x => x?.name) ?? []);
+
+    // Create ordered status options array
+    const orderedStatusOptions = statusOrder
+      .filter(status => availableStatuses.has(status))
+      .map(status => ({
+        id: status === 'SENT' ? CampaignMessageEnum.MESSAGE_SENT : status === 'IMPRESSIONS' ? CampaignMessageEnum.MESSAGE_SEEN : status,
+        text: statusConfig[status].text,
+        imgUrl: statusConfig[status].imgUrl
+      }));
 
     const customerSegments =
       customerSegmentArray?.options?.map((x) => ({
@@ -202,25 +208,7 @@ export const useCustomersList = (props: CustomersListProps) => {
         expanded: true,
         multiSelection: true,
         textWithImage: true,
-        options: [
-          {
-            id: CampaignMessageEnum.MESSAGE_SEEN,
-            text: 'Impressions',
-            imgUrl: SHARED_SVGS.ViewIcon,
-          },
-          {
-            id: CampaignMessageEnum.ENGAGED,
-            text: 'Engaged',
-            imgUrl: SHARED_SVGS.Click,
-          },
-          {
-            id: CampaignMessageEnum.ORDERED,
-            text: 'Ordered',
-            imgUrl: SHARED_SVGS.OrderIcon_,
-          },
-        ],
-        secondaryOptionsHeader: 'SENT',
-        secondaryOptions: messages,
+        options: orderedStatusOptions,
       },
       ...(!_.isEmpty(customerSegments)
         ? [
@@ -263,6 +251,10 @@ export const useCustomersList = (props: CustomersListProps) => {
   useEffect(() => {
     getCustomerList();
   }, [pageNo, pageSize, !openCampaignDrawer ? appliedFilters : null]);
+
+  useEffect(() => {
+   setPageNo(1);
+  }, [appliedFilters]);
 
   useEffect(() => {
     if (customerCode && customerCode?.length > 1) {
@@ -412,8 +404,12 @@ export const useCustomersList = (props: CustomersListProps) => {
         name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
         profilePic: '',
         status: '',
-        isHyperLink: false,
-        onClick: () => {},
+        isHyperLinkWithNoUnderline: false,
+
+        onClick: () => { 
+          // navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path)
+          getChannelDetailsByCustomer(item?.inviteId, 'C');
+        },
         textStyle: { color: '#32A7E8' },
         textOverflowLimit: 25,
       },

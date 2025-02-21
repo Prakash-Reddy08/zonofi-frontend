@@ -89,7 +89,7 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         isAppChannel={isApp}
         navigateToIssueThread={navigateToIssueThread}
         footerRef={footerRef}
-        dontShowGroupMessages={true}
+        showGroupMessages={false}
       />
       {marketingMessageLimitExhausted && <MessageNotSent />}
       {optedOut && <CustomerOptedOut />}

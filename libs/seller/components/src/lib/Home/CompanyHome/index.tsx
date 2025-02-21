@@ -1,28 +1,20 @@
 import {
   ThemeContext,
-  globalStyles,
   NewSwitchTabs,
-  ReportsDateDefaultOptionsArray,
   SHARED_SVGS,
   DateFilter,
   SelectedReportDate,
   CustomPopUp,
 } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
-import { StyleSheet, Animated } from 'react-native';
+import { Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { TopHeader } from '../DistributorHome/TopHeader';
 import { LatestActivityReport } from '../LatestActivityReport/LatestActivityReport';
-import { RevenueMetrics } from '../RevenueMetrics/RevenueMetrics';
-import { DailySalesReport } from '../DailySalesReport/DailySalesReport';
-import { TopAndBottomCustomers } from '../TopAndBottomCustomers/TopAndBottomCustomers';
-import { TopAndBottomProducts } from '../TopAndBottomProducts/TopAndBottomProducts';
 import moment from 'moment';
-import { ReportsDateRangeSelector } from '../ReportsDateRangeSelector/ReportsDateRangeSelector';
-import { SalesTeamReport } from '../SalesTeamReport/SalesTeamReport';
 import './CompanyHome.scss';
 import DateList from '../DateList/DateList';
-import { DateRangeCalendar, Z_SVGS } from '@zonofi/seller-design-system';
+import { DateRangeCalendar } from '@zonofi/seller-design-system';
 import { BusinessMetrics } from '../BusinessMetrics/BusinessMetrics';
 import { ZoAICockpit } from '../ZoAiCockpit/ZoAiCockpit';
 import { SegmentAnalysis } from '../SegmentAnalysis/SegmentAnalysis';

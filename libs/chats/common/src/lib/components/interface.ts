@@ -26,6 +26,7 @@ export interface AvatarProps {
   variant?: AvatarVariant;
   emojiId?: string;
   imgUrl?: string;
+  className?: string;
 }
 
 // UNREAD COUNT BUBBLE
@@ -41,7 +42,7 @@ export interface MessageListProps {
   channelId?: string;
   footerRef?: React.RefObject<HTMLDivElement | null>;
   messages?: MessageEnvelope[];
-  dontShowGroupMessages?: boolean;
+  showGroupMessages?: boolean;
 }
 
 // MESSAGE ITEM
@@ -77,6 +78,7 @@ export interface MessageTemplateProps {
 export interface FileParams {
   link?: string;
   filename?: string;
+  fileName?:string;
   caption?: string;
 }
 
