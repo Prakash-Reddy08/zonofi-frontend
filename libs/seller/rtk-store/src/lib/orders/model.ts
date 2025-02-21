@@ -1419,6 +1419,7 @@ export interface PoOrderDetailsResponse {
     uploadedby: string;
     'content-disposition': string;
   }[];
+  subTotal?: string;
 }
 
 export interface PoDetailsSummaryData {
@@ -2354,3 +2355,22 @@ export interface GetCartRequest {
 }
 
 export interface SelectedLine extends OrderDataLine, LineInOrder {}
+
+export interface CreateTagRequest {
+  name: string;
+  workspaceId: string;
+  isStatic: boolean;
+  sellerWorkspaceId: string;
+}
+
+export interface CreateTagResponse {
+  name: string;
+  isStatic: boolean;
+  channelId: number;
+  criteria: null;
+  condition: null;
+  createdAt: string;
+  updatedAt: string;
+  isArchived: boolean;
+  id: number;
+}

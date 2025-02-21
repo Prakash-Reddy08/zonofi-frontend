@@ -42,12 +42,14 @@ console.log('TallyCustomerAPIcalled');
 
     console.log(
       'Request Payload Customers(Ledger): ',
-      getTallyCustomersWithAlterId(PRODUCT_CUSTOMER_ALTERID,groupNames)
+      // getTallyCustomersWithAlterId(PRODUCT_CUSTOMER_ALTERID,groupNames)
+      getTallyCustomersWithAlterId(PRODUCT_CUSTOMER_ALTERID)
+
     );
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
-      xmlReqData: getTallyCustomersWithAlterId(PRODUCT_CUSTOMER_ALTERID,groupNames),
+      xmlReqData: getTallyCustomersWithAlterId(PRODUCT_CUSTOMER_ALTERID),
       workspaceId,
     });
   } else {
@@ -67,13 +69,14 @@ console.log('TallyCustomerAPIcalled');
     groupNames = await extractGroupNames(customerGroupsResponse);
     console.log(
       'Request Payload Customers(Ledger): ',
-      getTallyCustomerWithDateRange(fromDate, toDate,groupNames)
+      // getTallyCustomerWithDateRange(fromDate, toDate,groupNames)
+      getTallyCustomerWithDateRange(fromDate, toDate)
     );
 
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
-      xmlReqData: getTallyCustomerWithDateRange(fromDate, toDate,groupNames),
+      xmlReqData: getTallyCustomerWithDateRange(fromDate, toDate),
       workspaceId,
     });
     console.log('customersResponse: ', customersResponse);

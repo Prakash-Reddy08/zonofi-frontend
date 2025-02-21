@@ -75,10 +75,6 @@ export const ConversationScreen: React.FC<
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const isSales = loggedInUser === 'sales';
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
-  const onCloseModal = () => {
-    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
-    dispatch(updateShowLoader(false));
-  };
 
   const onIssueThreadCreateSuccess = React.useCallback(
     (id: string = '') => {
@@ -97,7 +93,6 @@ export const ConversationScreen: React.FC<
     if (prevChannelIdRef.current) {
       dispatch(updateCurrentChannel(prevChannelIdRef.current));
       prevChannelIdRef.current = null;
-
       return;
     }
 

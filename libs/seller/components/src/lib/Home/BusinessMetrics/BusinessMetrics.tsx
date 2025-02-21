@@ -10,10 +10,6 @@ import {
 import { useBusinessMetrics } from './hooks/useBusinessMetrics';
 import { BusinessMetricsCard } from '../BusinessMetricCard/BusinessMetricCard';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
-import {
-  DashboardFilterEnum,
-  DashboardAppliedFilter,
-} from '@zonofi/seller-rtk-store';
 
 interface BusinessMetricsProps {
   selectedDate: SelectedReportDate;
@@ -60,17 +56,30 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
     <div className="business-metrics-root">
       <div className="business-metrics-header">
         <div
-          className="business-metrics-heading"
+          className="business-metrics-heading seller-font-size-heading"
           style={theme.fontConfig.semiBold}
         >
           Business Summary
         </div>
         <div className="metrics-filters">
+          <div className="week-selection-filter">
+            <div className="week-selection-check" />
+            <div
+              className="week-selection-text seller-font-size-regular"
+              style={theme.fontConfig.regular}
+            >
+              Current Value
+              {/* {selectedDate.label === DateFilter.TODAY ||
+              selectedDate.label === DateFilter.YESTERDAY
+                ? 'Today'
+                : `This ${getSelection()}`} */}
+            </div>
+          </div>
           {compare && (
             <div className="week-selection-filter">
               <div className="week-selection-uncheck" />
               <div
-                className="week-selection-text"
+                className="week-selection-text seller-font-size-regular"
                 style={theme.fontConfig.regular}
               >
                 Previous Value
@@ -81,20 +90,6 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
               </div>
             </div>
           )}
-          <div className="week-selection-filter">
-            <div className="week-selection-check" />
-            <div
-              className="week-selection-text"
-              style={theme.fontConfig.regular}
-            >
-              Current Value
-              {/* {selectedDate.label === DateFilter.TODAY ||
-              selectedDate.label === DateFilter.YESTERDAY
-                ? 'Today'
-                : `This ${getSelection()}`} */}
-            </div>
-          </div>
-
           <div
             className={
               filtersEdit ? 'filter-selection-active' : 'filter-selection'
@@ -112,7 +107,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
               width={20}
             />
             <div
-              className="filter-selection-heading"
+              className="filter-selection-heading  seller-font-size-regular"
               style={theme.fontConfig.regular}
             >
               Filter
