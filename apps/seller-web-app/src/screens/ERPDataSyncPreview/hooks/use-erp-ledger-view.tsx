@@ -329,7 +329,9 @@ export const useErpLedgerView = (onContinue, uploadBatchId) => {
   const tempConfig = useMemo(() => {
     if (
       erpBatchStatus !== BulkImportStatus.COMPLETED &&
-      erpBatchStatus !== BulkImportStatus.FAILED
+      erpBatchStatus !== BulkImportStatus.FAILED &&
+      erpBatchStatus !== BulkImportStatus.CONFIRMED &&
+      erpBatchStatus !== BulkImportStatus.PROCESSING
     ) {
       const { taskStatus, reason, ...rest } = ERPDataSyncLedgerConfig;
       return rest;

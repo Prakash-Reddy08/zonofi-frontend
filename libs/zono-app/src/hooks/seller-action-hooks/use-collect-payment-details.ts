@@ -430,7 +430,12 @@ export const useCollectPaymentDetails = (
 
       switch (item.label) {
         case Strings.PAYMENT_MODE:
-          payload.paymentMode = value;
+          {
+            const selectedMode = paymentModeList.find(
+              (mode) => mode.name === value
+            );
+            payload.paymentMode = selectedMode ? selectedMode.type : '';
+          }
           break;
         case Strings.AMOUNT_PAID:
           payload.amountPaid = Number(value.replace(/,/g, '')) || 0;
