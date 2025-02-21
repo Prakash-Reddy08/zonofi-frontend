@@ -222,6 +222,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     selected: false,
                     eitherOr: true,
                   },
+                  {
+                    id: 'Skipped',
+                    value: 'Skipped',
+                    selected: false,
+                    eitherOr: true,
+                  },
                 ],
               })
             );

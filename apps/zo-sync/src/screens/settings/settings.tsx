@@ -12,7 +12,7 @@ import {
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export const Settings: React.FC = () => {
@@ -43,8 +43,8 @@ export const Settings: React.FC = () => {
     voucherStartDate: '',
     salesOrderDate: '',
     batchSize: '',
-    isSyncMaster: true,
-    isSyncVoucher: true,
+    isSyncMaster: false,
+    isSyncVoucher: false,
     isSalesOrder: false,
     latestAuditLogDate: '',
   });
@@ -69,7 +69,11 @@ export const Settings: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!config.isSyncMaster && !config.isSyncVoucher) {
+    if (
+      selectedErpType === 'TALLY' &&
+      !config.isSyncMaster &&
+      !config.isSyncVoucher
+    ) {
       toast.error(
         'Please select at least one checkbox before saving changes.',
         {
@@ -123,6 +127,10 @@ export const Settings: React.FC = () => {
     setChanged(false);
     localStorage.setItem('settingsSaved', 'true');
     SaveChangesNavigation();
+    toast.success('Changes Saved Succesfully.', {
+      position: 'top-right',
+      autoClose: 3000,
+    });
   };
 
   const onChangeVal = (name, value) => {
@@ -467,7 +475,9 @@ export const Settings: React.FC = () => {
                       />
                       <button
                         onClick={handleSelectFolder}
-                        className="select-folder-btn"
+                        className={`select-folder-btn ${
+                          config?.folderPath ? 'selected' : 'blue'
+                        }`}
                         disabled={isSyncing}
                         type="button"
                       >
@@ -480,7 +490,7 @@ export const Settings: React.FC = () => {
                 <div className="form-group">
                   <label>Sync Type:</label>
                   <div className="radio-group">
-                    <label
+                    {/* <label
                       className={`custom-radio ${
                         config?.syncType === 'Automatic Sync' ? 'select' : ''
                       }`}
@@ -496,7 +506,7 @@ export const Settings: React.FC = () => {
                       />
                       <span className="radio-icon"></span>
                       Automatic Sync
-                    </label>
+                    </label> */}
                     <label
                       className={`custom-radio ${
                         config?.syncType === 'Manual Sync' ? 'select' : ''
@@ -517,7 +527,7 @@ export const Settings: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="form-group arrow">
+                {/* <div className="form-group arrow">
                   <label htmlFor="syncFrequency">Sync Frequency:</label>
                   <select
                     id="syncFrequency"
@@ -531,7 +541,7 @@ export const Settings: React.FC = () => {
                     <option value="45">Every 45 Minutes</option>
                     <option value="60">Every 60 Minutes</option>
                   </select>
-                </div>
+                </div> */}
 
                 {selectedErpType === 'TALLY' && (
                   <>
