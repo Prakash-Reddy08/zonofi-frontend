@@ -5,6 +5,7 @@ import {
   DateFilter,
   SelectedReportDate,
   CustomPopUp,
+  CustomSvg,
 } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { Animated } from 'react-native';
@@ -153,6 +154,15 @@ export const CompanyHome: React.FC = () => {
                       });
                     }}
                   >
+                    <CustomSvg
+                      svg={SHARED_SVGS.CalendarRoundCorners}
+                      colors={{
+                        fill: '#8C8C8C',
+                        stroke: '#8C8C8C',
+                      }}
+                      width={16}
+                      height={16}
+                    />
                     <span
                       className="company-home-selected-date-label"
                       style={theme.fontConfig.bold}
@@ -167,7 +177,7 @@ export const CompanyHome: React.FC = () => {
                       alt=""
                       width="12px"
                       height="6px"
-                      style={{ position: 'absolute', right: '12px' }}
+                      // style={{ position: 'absolute', right: '12px' }}
                       src={
                         openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
                       }
@@ -175,6 +185,15 @@ export const CompanyHome: React.FC = () => {
                   </div>
                 ) : (
                   <div className="report-drop-down">
+                    <CustomSvg
+                      svg={SHARED_SVGS.CalendarRoundCorners}
+                      colors={{
+                        fill: '#8C8C8C',
+                        stroke: '#8C8C8C',
+                      }}
+                      width={16}
+                      height={16}
+                    />
                     <span
                       className="company-home-selected-date-label"
                       style={theme.fontConfig.bold}
@@ -189,7 +208,7 @@ export const CompanyHome: React.FC = () => {
                       alt=""
                       width="12px"
                       height="6px"
-                      style={{ position: 'absolute', right: '12px' }}
+                      // style={{ position: 'absolute', right: '12px' }}
                       src={
                         openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
                       }
