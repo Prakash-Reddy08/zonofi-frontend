@@ -14,7 +14,7 @@ import './image-upload-modal-content.scss';
 
 interface MobilePreviewProps {
   campaignData: CampaignDataProps;
-  fileData: fileData;
+  fileData?: fileData;
   error: string;
   fileUploaded: boolean;
   openUploadModal: boolean;
@@ -32,7 +32,6 @@ export const processText = (
   theme: Theme,
   heighlightText?: boolean
 ) => {
-
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
   const processedText = campaignData?.templateDescription
     ?.split('\n\n')
@@ -55,7 +54,8 @@ export const processText = (
             : `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
           return message.replace(/\n/g, '<br>');
         })
-        .replace(/\*/g, '')?.replace(/\n/g, '<br>'); // Remove any remaining asterisks
+        .replace(/\*/g, '')
+        ?.replace(/\n/g, '<br>'); // Remove any remaining asterisks
 
       // Use dangerouslySetInnerHTML to inject HTML (with proper color) into the div
       return (

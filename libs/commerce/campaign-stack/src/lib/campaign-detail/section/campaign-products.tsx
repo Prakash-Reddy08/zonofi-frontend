@@ -16,7 +16,10 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { ListInputItemOptions, StringInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface CampaignProductsProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -116,7 +119,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
   return (
     <div className="customer-products-list">
       <CustomHeader
-        left={['heading']}
+        left={[]}
         right={[
           'search',
           'other',
@@ -127,7 +130,6 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
           //@ts-ignore
           'pagination',
         ]}
-        customHeading={customHeading()}
         customHeight={60}
         pagination={{
           startRecord: startRecord,
