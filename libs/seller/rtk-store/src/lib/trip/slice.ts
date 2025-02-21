@@ -168,3 +168,9 @@ export const getTripStockList = createSelector(
   getTripState,
   (state) => state.tripStockList
 );
+
+export const getCustomerVisitStatus = (customerId: string) =>
+  createSelector(
+    getTripState,
+    (state) => state.todayVisitedCustomers[customerId]
+  );

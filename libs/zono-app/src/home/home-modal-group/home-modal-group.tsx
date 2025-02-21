@@ -1,4 +1,4 @@
-import React, { forwardRef, Ref } from 'react';
+import React, { forwardRef, Ref, useCallback } from 'react';
 import { DateRangeInDate, HomeModalGroupRef } from '../../types';
 import { TeamInviteWelcomeModal } from '../../auth-stack';
 import { SalesClockInNOutModal } from './sales-clock-in-out-modal';
@@ -17,6 +17,7 @@ import { getFormattedName } from '../../helpers';
 import { DatePickerModal } from '../../common';
 import { useCheckLocation } from '../../hooks';
 import { ActiveCheckInModal } from '../../sales-stack';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface HomeModalGroupProps {
   dateRange: DateRangeInDate;
@@ -80,11 +81,13 @@ export const HomeModalGroup = forwardRef(
       [setOpenDateRange, setDateRange]
     );
 
-    React.useEffect(() => {
-      if (trip?.visitId) {
-        activeCheckinRef.current?.present();
-      }
-    }, [trip]);
+    useFocusEffect(
+      useCallback(() => {
+        if (trip?.visitId) {
+          activeCheckinRef.current?.present();
+        }
+      }, [trip])
+    );
 
     return (
       <React.Fragment>

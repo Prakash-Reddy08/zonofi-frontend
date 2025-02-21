@@ -16,6 +16,7 @@ export const ActiveCheckInModal = forwardRef(
     const { getChannelDetailsByCustomer, channelDetailsIsLoading } =
       useGetChannelDetails({
         onSuccess: (data) => {
+          ref?.current?.dismiss();
           // @ts-ignore
           navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
             screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
@@ -26,7 +27,6 @@ export const ActiveCheckInModal = forwardRef(
     const onButtonPress = () => {
       if (checkinCustomer?.id)
         getChannelDetailsByCustomer(checkinCustomer?.id, 'C');
-      ref?.current?.dismiss();
     };
 
     return (
