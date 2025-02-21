@@ -15,20 +15,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CartSearchModalType } from '../types';
 
 interface SearchBottomSheetModalProps {
-  selectedLine?: POLineData;
+  remapLine?: POLineData;
   onUpdatePoLine: (line?: POLineData) => void;
   searchType?: CartSearchModalType;
 }
 
 export const SearchBottomSheetModal = forwardRef(
   (props: SearchBottomSheetModalProps, ref: Ref<BottomSheetModal>) => {
-    const { selectedLine, onUpdatePoLine, searchType } = props;
+    const { remapLine, onUpdatePoLine, searchType } = props;
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const closeSearchModal = () => {
+
+    const closeSearchModal = React.useCallback(() => {
       ref?.current?.close();
-    };
+    }, []);
 
     return (
       <BottomSheetModalWrapper
@@ -60,7 +61,7 @@ export const SearchBottomSheetModal = forwardRef(
         </View>
         <ProductsScreenSearchView
           fromCart={true}
-          selectedLine={selectedLine}
+          remapLine={remapLine}
           remapProductType={searchType}
           closeSearch={closeSearchModal}
           onCloseRemapModal={() => {

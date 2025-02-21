@@ -28,7 +28,7 @@ interface ProductsScreenSearchViewProps {
   fromCart?: boolean;
   screen?: string;
   isShowInitialData?: boolean;
-  selectedLine?: POLineData;
+  remapLine?: POLineData;
   remapProductType?: RemapProductType;
   onCloseRemapModal: () => void;
 }
@@ -41,7 +41,7 @@ export const ProductsScreenSearchView: React.FC<
   fromCart = false,
   screen = '',
   isShowInitialData = true,
-  selectedLine = false,
+  remapLine,
   remapProductType,
   onCloseRemapModal,
 }) => {
@@ -126,7 +126,7 @@ export const ProductsScreenSearchView: React.FC<
               : () => {}
           }
           item={item}
-          remapLine={selectedLine}
+          remapLine={remapLine}
           onCloseRemapModal={onCloseRemapModal}
           isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
           remapType={remapProductType}

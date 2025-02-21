@@ -98,8 +98,12 @@ export const CartScreenModalGroup = forwardRef(
       searchModalRef?.current?.present();
     };
 
-    const showRemapModal = (poLine: POLineData, type: RemapProductType) => {
-      setCartSearchModalType(type);
+    const showRemapModal = (poLine: POLineData) => {
+      if (poLine?.productVariantId) {
+        setCartSearchModalType(RemapProductType.REPLACE);
+      } else {
+        setCartSearchModalType(RemapProductType.REMAP);
+      }
       setSelectedPoLine(poLine);
       searchModalRef?.current?.present();
     };
@@ -173,7 +177,7 @@ export const CartScreenModalGroup = forwardRef(
       showCheckOutModal,
       showOrderLineDetailModal,
       showAddDiscountModal,
-      showRemapModal
+      showRemapModal,
     }));
 
     const onManualDelete = () => {

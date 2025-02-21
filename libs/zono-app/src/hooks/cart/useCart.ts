@@ -3,7 +3,8 @@ import {
   DiscountType,
   dispatch,
   ErrorVariants,
-  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
+  POLineData,
   SelectedLine,
   showToast,
   useAppSelector,
@@ -14,7 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { Strings } from '../../constants';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ImportSourceEnum } from '../../types';
 
 interface callCartAPIProps {
@@ -39,7 +40,23 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
 
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const isLoading = useMemo(
+    () =>
+      editOrderResponse.isLoading ||
+      addToCartAPIResponse?.isLoading ||
+      replaceOrderResponse?.isLoading ||
+      remapOrderResponse?.isLoading ||
+      deleteOrderResponse?.isLoading,
+    [
+      editOrderResponse?.isLoading,
+      addToCartAPIResponse?.isLoading,
+      replaceOrderResponse?.isLoading,
+      remapOrderResponse?.isLoading,
+      deleteOrderResponse?.isLoading,
+    ]
+  );
+
   const displayToast = (message: string, variant: ErrorVariants) => {
     dispatch(
       showToast({
@@ -59,31 +76,28 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     includeSummary = false,
     importSource,
   }: callCartAPIProps) => {
+    console.log('callCartAPI => ', workspaceId, customerId, sellerWorkspaceId);
+
     if (workspaceId && customerId && sellerWorkspaceId) {
-      return Promise.all([
-        getCartAPI({
-          workspaceId,
-          params: {
-            sellerWorkspaceId: sellerWorkspaceId,
-            customerId,
-            includeActiveOrders: includeActiveOrders,
-            includeSummary: includeSummary,
-            ...(importSource ? { importSource: importSource } : {}),
-          },
-        }).unwrap(),
-        getCartSummaryAPI({
+      getCartAPI({
+        workspaceId,
+        params: {
+          sellerWorkspaceId: sellerWorkspaceId,
           customerId,
-          sellerWorkspaceId,
-        }).unwrap(),
-      ]);
+          includeActiveOrders: includeActiveOrders,
+          includeSummary: includeSummary,
+          ...(importSource ? { importSource: importSource } : {}),
+        },
+      });
+      getCartSummaryAPI({
+        customerId,
+        sellerWorkspaceId,
+      });
     }
-    Promise.reject(
-      'Provide required parameters: workspaceId, customerId, sellerWorkspaceId, Any of them is missing currently'
-    );
   };
 
   const onIncrement = (
-    selectedLine: SelectedLine,
+    selectedLine: POLineData,
     sellerWorkspaceId: string,
     customerId: string
   ) => {
@@ -100,11 +114,11 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
         ],
         orderId: selectedLine?.orderId?.toString(),
       },
-    }).unwrap();
+    });
   };
 
   const onDecrement = (
-    selectedLine: SelectedLine,
+    selectedLine: POLineData,
     sellerWorkspaceId: string,
     customerId: string
   ) => {
@@ -125,7 +139,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
   };
 
   const onAddToCart = (
-    selectedLine: SelectedLine,
+    selectedLine: POLineData,
     sellerWorkspaceId: string,
     customerId: string
   ) => {
@@ -140,7 +154,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
             productVariantId: selectedLine?.productVariantId,
             quantity: selectedLine.moq,
             operator: 'add',
-            poFileLineId: selectedLine?.poFileLineId,
+            poFileLineId: selectedLine?.id,
           },
         ],
       },
@@ -148,7 +162,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     });
   };
   const onChangeQuantity = (
-    selectedLine: SelectedLine,
+    selectedLine: POLineData,
     qty: number,
     sellerWorkspaceId: string,
     customerId: string
@@ -210,7 +224,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
   };
 
   const onReplaceUnMappedProduct = (
-    selectedLine: SelectedLine,
+    selectedLine: POLineData,
     sellerWorkspaceId: string,
     customerId: string,
     newSelectedProduct: {
@@ -229,7 +243,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
             productVariantId: newSelectedProduct?.productVariantId,
             quantity: newSelectedProduct?.moq,
             operator: 'add',
-            poFileLineId: selectedLine?.poFileLineId,
+            poFileLineId: selectedLine?.id,
           },
         ],
       },
@@ -238,7 +252,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
   };
 
   const onApplyDiscount = (
-    selectedLine: SelectedLine,
+    selectedLine: POLineData,
     sellerWorkspaceId: string,
     customerId: string,
     discount: number,
@@ -281,11 +295,13 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
   };
 
   const onDelete = (
-    selectedLine: SelectedLine,
+    selectedLine: POLineData,
     sellerWorkspaceId: string,
     customerId: string,
     isUnMapped?: boolean
   ) => {
+    console.log('inUnMapped', isUnMapped, customerId, sellerWorkspaceId);
+    console.log('selectedLine', selectedLine);
     const payload = {
       workspaceId: sellerWorkspaceId,
       body: {
@@ -294,7 +310,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
           {
             quantity: 0,
             ...(isUnMapped
-              ? { poFileLineId: selectedLine?.poFileLineId }
+              ? { poFileLineId: selectedLine?.id }
               : { productVariantId: selectedLine?.productVariantId }),
           },
         ],
@@ -330,12 +346,12 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
       });
     }
   }, [
-    editOrderResponse?.isSuccess,
-    addToCartAPIResponse?.isSuccess,
-    replaceOrderResponse?.isSuccess,
-    remapOrderResponse?.isSuccess,
-    replaceOrderResponse?.isSuccess,
-    deleteOrderResponse?.isSuccess,
+    editOrderResponse,
+    addToCartAPIResponse,
+    replaceOrderResponse,
+    remapOrderResponse,
+    replaceOrderResponse,
+    deleteOrderResponse,
   ]);
 
   React.useEffect(() => {
@@ -357,14 +373,15 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
         Strings.PRODUCT_X_SUCCESSFULLY.replace('X', Strings.REMAPPED),
         ErrorVariants.SUCCESS
       );
+      onCloseRemapModal?.();
     }
     if (remapOrderResponse?.isError) {
       displayToast(
         Strings.PRODUCT_X_FAILED.replace('X', Strings.REMAPPED),
         ErrorVariants.DANGER
       );
+      onCloseRemapModal?.();
     }
-    onCloseRemapModal?.();
   }, [remapOrderResponse]);
 
   React.useEffect(() => {
@@ -373,14 +390,15 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
         Strings.PRODUCT_X_SUCCESSFULLY.replace('X', Strings.REPLACED),
         ErrorVariants.SUCCESS
       );
+      onCloseRemapModal?.();
     }
     if (replaceOrderResponse?.isError) {
       displayToast(
         Strings.PRODUCT_X_FAILED.replace('X', Strings.REPLACED),
         ErrorVariants.DANGER
       );
+      onCloseRemapModal?.();
     }
-    onCloseRemapModal?.();
   }, [replaceOrderResponse]);
 
   React.useEffect(() => {
@@ -434,5 +452,6 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     replaceOrderResponse,
     remapOrderResponse,
     deleteOrderResponse,
+    isLoading,
   };
 };

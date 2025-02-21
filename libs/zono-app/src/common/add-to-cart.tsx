@@ -72,8 +72,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     onAddToCart,
     onReplaceUnMappedProduct,
     onReplace,
-    editOrderResponse,
-    addToCartAPIResponse,
+    isLoading,
   } = useCart({
     onCloseRemapModal,
   });
@@ -148,11 +147,6 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
 
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
 
-  const isLoading = useMemo(
-    () => editOrderResponse.isLoading || addToCartAPIResponse?.isLoading,
-    [editOrderResponse, addToCartAPIResponse]
-  );
-
   const getDefaultValueIfNotExists = (
     value: number | undefined,
     defaultValue: number
@@ -170,9 +164,10 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
       <TouchableOpacity
         onPress={() =>
           onDelete(
-            product,
+            selectedOrder,
             selectedPrincipal?.principalWorkspaceId,
-            selectedPrincipal?.inviteId
+            selectedPrincipal?.inviteId,
+            !selectedOrder?.productVariantId
           )
         }
         style={[
@@ -187,68 +182,70 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   };
 
   return product.quantity === 0 ? (
-    <GradientButton
-      onPress={() => {
-        console.log('selectedOrder :>> ', product, selectedOrder);
-        if (
-          (remapLine && remapType === RemapProductType.REMAP) ||
-          remapType === RemapProductType.REPLACE
-        ) {
-          const func =
+    <View style={[globalStyles.flexRowAlCenter, globalStyles.gap2]}>
+      <GradientButton
+        onPress={() => {
+          if (
+            (remapLine && remapType === RemapProductType.REMAP) ||
             remapType === RemapProductType.REPLACE
-              ? onReplace
-              : onReplaceUnMappedProduct;
-          func(
-            remapLine,
-            selectedPrincipal?.principalWorkspaceId,
-            selectedPrincipal?.inviteId,
-            {
-              productVariantId: selectedOrder?.productVariantId,
-              moq: selectedOrder?.minOrderQty,
-            }
-          );
-        } else if (selectedOrder?.productVariantId) {
-          onAddToCart(
-            { ...(selectedOrder || {}), moq: minOrderQty },
-            selectedPrincipal?.principalWorkspaceId,
-            selectedPrincipal?.inviteId
-          );
-        } else {
-          onOpenRemapModal?.(selectedOrder);
+          ) {
+            const func =
+              remapType === RemapProductType.REPLACE
+                ? onReplace
+                : onReplaceUnMappedProduct;
+            func(
+              remapLine,
+              selectedPrincipal?.principalWorkspaceId,
+              selectedPrincipal?.inviteId,
+              {
+                productVariantId: selectedOrder?.productVariantId,
+                moq: selectedOrder?.minOrderQty,
+              }
+            );
+          } else if (selectedOrder?.productVariantId) {
+            onAddToCart(
+              { ...(selectedOrder || {}), moq: minOrderQty },
+              selectedPrincipal?.principalWorkspaceId,
+              selectedPrincipal?.inviteId
+            );
+          } else {
+            onOpenRemapModal?.(selectedOrder);
+          }
+        }}
+        text={
+          remapLine
+            ? remapType?.toUpperCase() || ''
+            : selectedOrder?.productVariantId
+            ? Strings.ADD_TO_CART
+            : Strings.MAP_PRODUCT
         }
-      }}
-      text={
-        remapLine
-          ? remapType?.toUpperCase() || ''
-          : selectedOrder?.productVariantId
-          ? Strings.ADD_TO_CART
-          : Strings.MAP_PRODUCT
-      }
-      loaderColor={colors['lightTheme'].black}
-      isLoading={isLoading}
-      loaderStyle={[globalStyles.pH30]}
-      loaderSize={EMPTY_CART_LOADER_SIZE}
-      containerStyle={[
-        globalStyles.pH12,
-        styles(variant).addToCartButton,
-        globalStyles.alignItemsCenter,
-        {
-          borderWidth: 1.5,
-          borderBottomWidth: 3,
-          borderRadius: 50,
-          borderColor: colors['lightTheme'].black,
-        },
-      ]}
-      gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
-      textStyle={[
-        globalStyles.ttHovesDemiBold14,
-        globalStyles.textAlignCenter,
-        {
-          color: colors['lightTheme'].black,
-        },
-      ]}
-      disabled={isDisabled}
-    />
+        loaderColor={colors['lightTheme'].black}
+        isLoading={isLoading}
+        loaderStyle={[globalStyles.pH30]}
+        loaderSize={EMPTY_CART_LOADER_SIZE}
+        containerStyle={[
+          globalStyles.pH12,
+          styles(variant).addToCartButton,
+          globalStyles.alignItemsCenter,
+          {
+            borderWidth: 1.5,
+            borderBottomWidth: 3,
+            borderRadius: 50,
+            borderColor: colors['lightTheme'].black,
+          },
+        ]}
+        gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
+        textStyle={[
+          globalStyles.ttHovesDemiBold14,
+          globalStyles.textAlignCenter,
+          {
+            color: colors['lightTheme'].black,
+          },
+        ]}
+        disabled={isDisabled}
+      />
+      {productCardType === ProductCardType.CART && <DeleteButton />}
+    </View>
   ) : (
     <View
       style={[

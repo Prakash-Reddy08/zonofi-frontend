@@ -80,6 +80,7 @@ interface ProductsInfoCardProps {
   onCloseRemapModal?: () => void;
   onOpenRemapModal?: (line: POLineData) => void;
   remapType?: RemapProductType;
+  remapLine?: POLineData;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -117,6 +118,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onOpenRemapModal,
   onCloseRemapModal,
   remapType,
+  remapLine,
 }) => {
   const textInputRef = useRef<RNTextInput>(null);
 
@@ -348,6 +350,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                       lineData ? AddToCartVariant.CART : AddToCartVariant.LIST
                     }
                     productCardType={type}
+                    remapLine={remapLine}
                     remapType={remapType}
                   />
                 </View>
