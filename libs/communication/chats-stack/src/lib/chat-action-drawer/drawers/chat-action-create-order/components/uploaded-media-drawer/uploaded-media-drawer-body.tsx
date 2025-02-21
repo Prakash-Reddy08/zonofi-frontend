@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { COMMS_SVGS } from '../../../../../assets';
 import { SHARED_SVGS } from '@zonofi/shared';
 import moment from 'moment';
@@ -16,6 +16,9 @@ interface UploadedMediaDrawerBodyProps {
 export const UploadedMediaDrawerBody: React.FC<
   UploadedMediaDrawerBodyProps
 > = ({ referenceFiles, tab }) => {
+  const [loading, setLoading] = useState<{ [key: string]: boolean }>({});
+  const [error, setError] = useState<{ [key: string]: boolean }>({});
+
   const onClickFileBox = (url: string) => {
     window.open(url);
   };
@@ -53,7 +56,6 @@ export const UploadedMediaDrawerBody: React.FC<
       uploadedby: string;
       fileType: string | undefined;
     }[] = [];
-
     files?.forEach((file) => {
       try {
         const urlObj = new URL(file?.url);
@@ -78,7 +80,9 @@ export const UploadedMediaDrawerBody: React.FC<
   };
 
   const { images, others } = categorizeFiles(referenceFiles);
-
+  useEffect(() => {
+    setLoading({});
+  }, [tab]);
   if (tab === 0) {
     return (
       <div className="uploaded-media-drawer-body">
@@ -127,26 +131,107 @@ export const UploadedMediaDrawerBody: React.FC<
       </div>
     );
   }
-
   return (
     <div className="uploaded-media-drawer-body">
       {others?.length > 0 ? (
-        others?.map((obj, index) => (
-          <div
-            className="uploaded-media-drawer-body-file-box"
-            onClick={() => onClickFileBox(obj?.url)}
-          >
-            <COMMS_SVGS.FileBlue width={20} height={'auto'} />
-            <div className="uploaded-media-drawer-body-file-box-left">
-              <span className="uploaded-media-drawer-body-file-box-left-title  primary-font-semibold">
-                {obj?.filename}
-              </span>
-              <span className="uploaded-media-drawer-body-file-box-left-subtitle  primary-font-regular">
-                {obj?.fileType}
-              </span>
+        others?.map((obj) => {
+          const urlObj = new URL(obj?.url);
+          const pathname = urlObj.pathname;
+          const fileName = pathname.substring(pathname.lastIndexOf('/') + 1);
+          const fileType = fileName?.includes('.')
+            ? fileName?.split('.')?.pop()?.toLowerCase()
+            : 'unknown';
+          const getViewerUrl = (extension: string) => {
+            switch (extension?.toLowerCase()) {
+              case 'xlsx':
+              case 'xls':
+                // Microsoft Office Online viewer for Excel files
+                return `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
+                  obj?.url
+                )}`;
+              case 'pdf':
+                // Direct URL for PDFs (uses browser's native PDF viewer)
+                return obj?.url;
+              case 'csv':
+                // Google Docs viewer for CSV files
+                return `https://docs.google.com/viewer?url=${encodeURIComponent(
+                  obj?.url
+                )}&embedded=true`;
+              default:
+                // Default to Google Docs viewer
+                return `https://docs.google.com/viewer?url=${encodeURIComponent(
+                  obj?.url
+                )}&embedded=true`;
+            }
+          };
+          return (
+            <div
+              className="uploaded-media-drawer-body-file-box"
+              onClick={() => onClickFileBox(obj?.url)}
+            >
+              <COMMS_SVGS.FileBlue width={20} height={'auto'} />
+              <div className="uploaded-media-drawer-body-file-box-left">
+                <span className="uploaded-media-drawer-body-file-box-left-title  primary-font-semibold">
+                  {obj?.filename}
+                  <div className="pdf-container">
+                    {error[fileName] ? (
+                      <div className="pdf-container-loader">
+                        No Content Found
+                      </div>
+                    ) : (
+                      loading[fileName] !== false && (
+                        <div className="pdf-container-loader">Loading...</div>
+                      )
+                    )}
+                    {['xlsx', 'xls'].includes(fileType || '') ? (
+                      <iframe
+                        src={`${getViewerUrl(fileType || '')}`}
+                        title="PDF Preview"
+                        onLoad={() =>
+                          setLoading((prev) => ({ ...prev, [fileName]: false }))
+                        }
+                        onError={(e) => {
+                          console.log('errorLoad', e);
+                          if (
+                            e.currentTarget.contentWindow?.document.body.innerText.includes(
+                              '204'
+                            )
+                          ) {
+                            setError((prev) => ({ ...prev, [fileName]: true }));
+                          }
+                        }}
+                        loading="lazy"
+                        className="pdf-viewer"
+                      />
+                    ) : (
+                      <embed
+                        src={`${getViewerUrl(fileType || '')}#zoom=110`}
+                        title="PDF Preview"
+                        onError={(e) => {
+                          console.log('errorLoad', e);
+                          //   if (
+                          //     e.currentTarget.contentWindow?.document.body.innerText.includes(
+                          //       '204'
+                          //     )
+                          //   ) {
+                          setError((prev) => ({ ...prev, [fileName]: true }));
+                          //   }
+                        }}
+                        className="pdf-viewer"
+                        onLoad={() =>
+                          setLoading((prev) => ({ ...prev, [fileName]: false }))
+                        }
+                      />
+                    )}
+                  </div>
+                </span>
+                <span className="uploaded-media-drawer-body-file-box-left-subtitle  primary-font-regular">
+                  {obj?.fileType}
+                </span>
+              </div>
             </div>
-          </div>
-        ))
+          );
+        })
       ) : (
         <div className="uploaded-media-drawer-body-empty">
           <span className="primary-font-regular">No Files Found</span>
