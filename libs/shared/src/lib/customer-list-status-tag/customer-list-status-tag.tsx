@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface CustomerListStatusTagProps {
@@ -14,12 +15,13 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
 
   const getStatusTag = (isActive: boolean) => {
     const color = isActive ? '#000' : '#000';
-    const iconName = isActive ? 'unlock' : 'lock';
-    const text = isActive ? 'UNLOCKED' : 'LOCKED';
+    // const iconName = isActive ? 'unlock' : 'lock';
+    const iconName = isActive ? SHARED_SVGS?.UnLockNewIcon : SHARED_SVGS?.LockNewIcon; 
+    const text = isActive ? 'Unlocked' : 'Locked';
     return (
       <View
         style={{
-          width: 86,
+          width: 'auto',
           height: 24,
           backgroundColor: isActive ? '#EAF8F2' : '#E85B491A',
           borderRadius: 4,
@@ -28,15 +30,17 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
           alignItems: 'center',
           paddingHorizontal:8,
           paddingVertical:4,
+          gap:4,
         }}
       >
-        <Icon type={'evilicon'} name={iconName} size={14} color={color} />
+        {/* <Icon type={'evilicon'} name={iconName} size={14} color={color} /> */}
+        <img src={iconName} alt={text} />
         <Text
           style={{
-            fontSize: 10,
+            fontSize: 12,
             opacity: 10,
             color,
-            ...theme.fontConfig.semiBold,
+            ...theme.fontConfig.regular,
           }}
         >
           {text}

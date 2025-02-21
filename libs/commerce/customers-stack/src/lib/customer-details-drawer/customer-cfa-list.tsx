@@ -19,9 +19,10 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
   type,
 }) => {
   const [showDivisions, setShowDivisions] = useState(0);
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   return (
-    <View style={{ maxHeight: '85%', padding: 0, backgroundColor:'#ECF0F4'}}>
+    <View style={{ padding: 0, backgroundColor:'#ECF0F4', height:'100%', borderTopWidth:1, borderColor:'#d9d9d9'}}>
       {isLoading ? (
         <LoadingSpinner size={'large'} />
       ) : (
@@ -40,6 +41,8 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
                 data={i}
                 showDivisions={showDivisions}
                 setShowDivisions={setShowDivisions}
+                expandedIndex={expandedIndex}
+                setExpandedIndex={setExpandedIndex}
               />
             ))
           ) : (

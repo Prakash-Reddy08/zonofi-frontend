@@ -326,8 +326,8 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                               title={segment}
                               style={getSegmentStyle(index)}
                             >
-                              {segment.length > 15
-                                ? `${segment.slice(0, 15)}...`
+                              {segment.length > 10
+                                ? `${segment.slice(0, 10)}...`
                                 : segment}
                               <div
                                 className="closeIcon"
@@ -420,8 +420,8 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                               title={route}
                               style={getRouteStyle(index)}
                             >
-                              {route.length > 15
-                                ? `${route.slice(0, 15)}...`
+                              {route.length > 10
+                                ? `${route.slice(0, 10)}...`
                                 : route}
                               <div
                                 className="closeIcon"
@@ -489,7 +489,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           <div className="top_head_sec">
             <h3>Team Member</h3>
             <span className="add_teamMember" onClick={handleAddSegment}>
-              <span className="icon">+</span> Add
+              <span className="icon">+</span> <span className='text'>Add</span>
             </span>
           </div>
           <FormControl fullWidth>
