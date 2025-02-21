@@ -170,8 +170,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
 
     const maxTextLength = 15;
     const displayText =
-      name.length > maxTextLength
-        ? `${name.substring(0, maxTextLength)}...`
+      name?.length > maxTextLength
+        ? `${name?.substring(0, maxTextLength)}...`
         : name;
 
     return (
