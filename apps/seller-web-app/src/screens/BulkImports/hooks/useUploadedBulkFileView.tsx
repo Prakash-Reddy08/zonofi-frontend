@@ -16,6 +16,7 @@ import {
   getAppliedFilters,
   getSearchKey,
   clearAppliedFilter,
+  BulkImportDataMdmerror,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useJsonToCsv } from 'react-json-csv';
@@ -285,10 +286,8 @@ export const useUploadedBulkFileView = () => {
   const selectedConfig: any = {
     rowNo: { name: 'Row No' },
     ...filteredColumns,
-    ...(screenColumnConfig !== 'bulkPriceListUpload' && {
-      reason: { name: 'Reason', field: 'component' },
-      taskStatus: { name: 'Task Status' },
-    }),
+    reason: { name: 'Reason', field: 'component' },
+    taskStatus: { name: 'Task Status' },
   };
 
   const [sortBy, setSortBy] = useState('');
@@ -788,6 +787,8 @@ export const useUploadedBulkFileView = () => {
         customerId: string;
         customerName: string;
       }[];
+      mdmerror?: BulkImportDataMdmerror;
+      upload_status?: string;
     }
 
     let priceListTableList: priceListTableListType[] = [];
@@ -804,6 +805,8 @@ export const useUploadedBulkFileView = () => {
         productPtr: '-',
         priceListItems: item?.priceListItems,
         customers: item?.customers,
+        mdmerror: item?.mdmerror,
+        upload_status: item?.upload_status,
       });
 
       item?.priceListItems &&
@@ -846,6 +849,24 @@ export const useUploadedBulkFileView = () => {
           ) : (
             <></>
           ),
+        reason:
+          item?.rowType === 'parent' ? (
+            item?.mdmerror?.message ? (
+              <View style={{ minWidth: 230 }}>
+                <Text>{item?.mdmerror?.message}</Text>
+              </View>
+            ) : (
+              '-'
+            )
+          ) : (
+            ''
+          ),
+        taskStatus:
+          item?.rowType === 'parent'
+            ? item?.upload_status
+              ? getTaskTag(item?.upload_status)
+              : ''
+            : '',
       };
     });
   };

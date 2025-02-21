@@ -132,6 +132,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       id: campaignId,
       ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
+      isActive: 1,
       pageNo: pageNo,
       pageSize,
       ...(stats ? { stats } : {}),
@@ -186,7 +187,7 @@ export const useCustomersList = (props: CustomersListProps) => {
     const orderedStatusOptions = statusOrder
       .filter(status => availableStatuses.has(status))
       .map(status => ({
-        id: status,
+        id: status === 'SENT' ? CampaignMessageEnum.MESSAGE_SENT : status === 'IMPRESSIONS' ? CampaignMessageEnum.MESSAGE_SEEN : status,
         text: statusConfig[status].text,
         imgUrl: statusConfig[status].imgUrl
       }));
@@ -250,6 +251,10 @@ export const useCustomersList = (props: CustomersListProps) => {
   useEffect(() => {
     getCustomerList();
   }, [pageNo, pageSize, !openCampaignDrawer ? appliedFilters : null]);
+
+  useEffect(() => {
+   setPageNo(1);
+  }, [appliedFilters]);
 
   useEffect(() => {
     if (customerCode && customerCode?.length > 1) {
