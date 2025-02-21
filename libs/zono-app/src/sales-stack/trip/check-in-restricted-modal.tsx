@@ -12,8 +12,8 @@ export const CheckinRestrictedModal = forwardRef(
     return (
       <TripWarningModalWrapper
         ref={ref}
-        heading="Check-in Restricted"
-        prompt="You are not allowed to check in to this trip. Please contact your administrator for assistance."
+        heading="Missing Clock In"
+        prompt="You cannot check in without clocking in. Please go to Home to clock in."
         buttonText="Go to Home"
         onButtonPress={() =>
           // @ts-ignore

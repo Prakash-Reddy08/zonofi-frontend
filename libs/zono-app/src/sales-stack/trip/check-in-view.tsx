@@ -31,6 +31,7 @@ import {
   useAppSelector,
   useLazySearchCustomerQuery,
   useTripCheckinMutation,
+  getCurrentTrip,
 } from '@zonofi/seller-rtk-store';
 import { PNGS, SVGS } from '../../assets';
 import {
@@ -45,6 +46,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { GradientButton } from '../../common';
 import { formatAddress, getHaversineDistance } from '../../helpers';
 import Geocoder from 'react-native-geocoding';
+import { useNavigation } from '@react-navigation/native';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -63,6 +65,7 @@ const getLatLngTxt = (lat: number | string, lng: number | string) => {
 };
 
 export const CheckInView: React.FC<CheckInViewProps> = () => {
+  const navigation = useNavigation();
   const watchId = React.useRef<number>(null);
   // bottom sheet
   const bottomSheetRef = React.useRef<BottomSheet>(null);
@@ -86,6 +89,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
   const channelId = useAppSelector(getCurrentChannelId);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
   const checkinLocation = useAppSelector(getCurrentLocation);
+  const trip = useAppSelector(getCurrentTrip);
   const { geoFencingRadius, enableGeoTagging } = useAppSelector(
     getFieldAutomationConfig
   );
@@ -106,6 +110,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
   });
   const [salesmanAddress, setSalesmanAddress] = React.useState({
     address: '',
+    pincode: '',
     isLoading: false,
   });
   const [salesmanDistance, setSalesmanDistance] =
@@ -171,8 +176,9 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
           lat: salesmanLocation?.latitude.toString(),
           lng: salesmanLocation?.longitude.toString(),
           address: salesmanAddress.address,
-          pincode: '',
+          pincode: salesmanAddress.pincode,
         },
+        tripId: trip.tripId || '',
       },
     });
   };
@@ -208,7 +214,11 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
     Geocoder.from(salesmanLocation.latitude, salesmanLocation.longitude)
       .then((json) => {
         const address = json.results[0].formatted_address;
-        setSalesmanAddress((prev) => ({ ...prev, address }));
+        const pincode =
+          json.results[0].address_components.find((x) =>
+            x.types.includes('postal_code')
+          )?.short_name || '';
+        setSalesmanAddress((prev) => ({ ...prev, address, pincode }));
       })
       .catch((error) => console.warn('Error getting address: ', error))
       .finally(() =>

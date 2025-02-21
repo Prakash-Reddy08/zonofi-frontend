@@ -32,7 +32,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const channelId = subChannelId || channel?.id || '';
-  const isCustomerThread = channel?.type === ChannelTypeEnum.CUSTOMER;
+  const isCustomerThread = channel?.type === ChannelTypeEnum.CUSTOMERTHREAD;
   const loggedInUser = useGetLoggedInUserType();
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
