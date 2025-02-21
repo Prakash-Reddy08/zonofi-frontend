@@ -65,6 +65,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
 
   const renderAppSideBar = () => {
     const sideBarList = sideBarLeft(loggedInUser);
+    console.log(sideBarList, 'return the sideBarList');
 
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable && prop?.dynamicPath) {

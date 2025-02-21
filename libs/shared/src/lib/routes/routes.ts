@@ -13,6 +13,7 @@ export const USERS_LIST: any = {
   MANAGE_ACCESS: '/support/users/access',
   PRINCIPAL_USERS: '/principal/users',
   MAPPING_REPORT: '/mapping/reports',
+  WABA_USERS: '/waba/users',
 };
 
 export type allRoutesType = {
