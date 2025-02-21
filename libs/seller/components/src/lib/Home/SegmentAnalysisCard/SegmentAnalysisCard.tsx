@@ -4,9 +4,9 @@ import {
   SegmentAnalysisResponse,
   SegmentDimension,
 } from '@zonofi/seller-rtk-store';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { useSegmentAnalysisCard } from './hooks/useSegmentAnalysisCard';
-import { PieChart, Pie, Cell, Tooltip } from 'recharts';
+import { PieChart, Pie, Cell } from 'recharts';
 import './SegmentAnalysisCard.scss';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 
@@ -114,9 +114,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         <text
           fill="#151515"
           fontFamily="Segoe-UI"
-          fontSize={10}
           textAnchor={textAnchor}
           cursor={'pointer'}
+          className="seller-font-size-small"
         >
           {name?.length > 14
             ? `${name?.slice(0, 10)}... (${percentage}%)`
@@ -126,6 +126,59 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     );
   };
 
+  const renderCustomLabel = (props) => {
+    const RADIAN = Math.PI / 180;
+    const {
+      cx,
+      cy,
+      midAngle,
+      innerRadius,
+      outerRadius,
+      fill,
+      percent,
+      name,
+      index,
+    } = props;
+    const offsetLabel = 6 * index;
+    const sin = Math.sin(-RADIAN * midAngle);
+    const cos = Math.cos(-RADIAN * midAngle);
+    const radius = innerRadius + (outerRadius - innerRadius);
+    const sx = cx + (radius + 10) * cos;
+    const sy = cy + (radius + 10) * sin;
+    const mx = cx + (radius + 30 + offsetLabel) * cos;
+    const my = cy + (radius + 30 + offsetLabel) * sin;
+    const ex = mx + (cos >= 0 ? 1 : -1) * 12;
+    const ey = my - (sin >= 0 ? -1 : 1) * 2;
+    const textAnchor = cos >= 0 ? 'start' : 'end';
+
+    const maxTextLength = 15;
+    const displayText =
+      name.length > maxTextLength
+        ? `${name.substring(0, maxTextLength)}...`
+        : name;
+
+    return (
+      <g>
+        <path
+          d={`M${sx},${sy}L${mx},${my}L${ex},${ey}`}
+          stroke={fill}
+          fill="none"
+        />
+        <circle cx={ex} cy={ey} r={2} fill={fill} stroke="none" />
+        <text
+          x={ex + (cos >= 0 ? 1 : -1) * 5}
+          y={ey + (sin >= 0 ? 1 : -1) * 5}
+          textAnchor={textAnchor}
+          fill={fill}
+          className="primary-font-regular"
+          fontSize={13}
+          width={50}
+        >
+          {`${displayText} ${(percent * 100).toFixed(2)}%`}
+        </text>
+      </g>
+    );
+  };
   const getPieChartContainerPosition = (index: number) => {
     const container = document.querySelector(
       '.segment-analysis-card-root'
@@ -164,14 +217,14 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   return (
     <div className="segment-analysis-card-root">
       <div
-        className="segment-analysis-card-header"
+        className="segment-analysis-card-header seller-font-size-sub-heading"
         style={theme.fontConfig.semiBold}
       >
         {headerText}
       </div>
       {drilldown && (
         <div
-          className="segment-analysis-card-sub-header"
+          className="segment-analysis-card-sub-header seller-font-size-medium"
           style={theme.fontConfig.semiBold}
           onClick={() => {
             setDrillDown(false);
@@ -192,17 +245,15 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         <Pie
           data={pieChartData?.length > 0 ? pieChartData : isPieChart ?? []}
           dataKey="value"
-          cx="50%"
-          cy="50%"
           minAngle={10}
           startAngle={90}
           endAngle={-270}
           innerRadius={50}
-          outerRadius={90}
+          outerRadius={100}
           fill="#151515"
           label={
             pieChartData?.length > 0
-              ? (props) => renderLabel(props, chartOffsetX, chartOffsetY)
+              ? (props) => renderCustomLabel(props)
               : undefined
           }
         >

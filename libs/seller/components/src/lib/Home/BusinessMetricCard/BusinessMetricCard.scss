@@ -12,7 +12,6 @@
 
   .bussiness-metric-card-header {
     color: #6a6a6a;
-    font-size: 14px;
     line-height: 20px;
   }
   .bussiness-metric-card-content {
@@ -26,9 +25,9 @@
   border-right-width: 0px;
 }
 
-.recharts-wrapper {
-  width: 100% !important;
-}
+// .recharts-wrapper {
+//   width: 100% !important;
+// }
 
 .business-metric-skeleton-loader {
   display: flex;

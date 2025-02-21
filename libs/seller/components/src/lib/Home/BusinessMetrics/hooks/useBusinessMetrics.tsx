@@ -48,6 +48,8 @@ export const useBusinessMetrics = ({
   useEffect(() => {
     if (appliedFiltersData?.length > 0) {
       setFiltersOpen(true);
+    } else {
+      setFiltersOpen(false);
     }
   }, [appliedFiltersData]);
 
@@ -141,6 +143,10 @@ export const useBusinessMetrics = ({
       isError: totalPaymentsReceivedResponse?.isError,
     },
   ];
+
+  console.log('filtersEdit: ', filtersEdit);
+  console.log('filtersOpen: ', filtersOpen);
+  console.log('appliedFiltersData: ', appliedFiltersData);
 
   return {
     businesMetricsData: businesMetricsData,
