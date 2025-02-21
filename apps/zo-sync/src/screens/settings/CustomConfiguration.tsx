@@ -84,6 +84,22 @@ const CustomConfiguration: React.FC<Props> = ({
           </label>
         </div>
       </div>
+      <div className="form-group arrow" style={{ width: '460px' }}>
+        <label htmlFor="syncFrequency">Sync Frequency</label>
+        <span className="semiCol">:</span>
+        <select
+          id="syncFrequency"
+          value={config?.frequency}
+          onChange={(e) => onChangeVal('frequency', e.target.value)}
+          disabled={config?.syncType === 'Manual Sync'}
+        >
+          <option value="1">Every 1 Minute</option>
+          <option value="5">Every 5 Minutes</option>
+          <option value="30">Every 30 Minutes</option>
+          <option value="45">Every 45 Minutes</option>
+          <option value="60">Every 60 Minutes</option>
+        </select>
+      </div>
 
       <div className="form-group">
               <label htmlFor="salesOrderDate">Sales Order Date</label>

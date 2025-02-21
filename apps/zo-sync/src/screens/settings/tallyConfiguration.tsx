@@ -225,7 +225,7 @@ const TallyConfiguration: React.FC<Props> = ({
         </div>
       </div>
       <div className="form-group">
-        <label htmlFor="isSalesOrder">Sync Sales Order</label>
+        <label htmlFor="isSalesOrder">Export Order</label>
         <span className="semiCol">:</span>
         <input
           style={{ width: '14px' }}
@@ -234,6 +234,7 @@ const TallyConfiguration: React.FC<Props> = ({
           checked={config?.isSalesOrder}
           onChange={(e) => onChangeVal('isSalesOrder', e.target.checked)}
         />
+        <span style={{ fontSize: '14px' }}>Sales Order</span>
       </div>
       <div className="savebutton">
         <button type="submit" className="save-btn" disabled={!isChanged}>
