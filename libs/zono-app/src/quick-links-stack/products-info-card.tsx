@@ -127,25 +127,12 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   );
   const [removeProductId, setRemoveProductsId] = useState<number>();
 
-  const [imgUrl, setImgUrl] = React.useState<ImageSourcePropType>(
-    sortedAssets?.[0]?.redirectUrl
-      ? {
-          uri: sortedAssets?.[0]?.redirectUrl,
-        }
-      : (PNGS.DefaultProductImg as ImageSourcePropType)
-  );
-
   const isSelected = selectedIds?.some(
     (selectedItem) => selectedItem === item.productVariantId
   );
   const isLocalSelected = localSelectedIds?.some(
     (selectedItem) => selectedItem === item.productVariantId
   );
-
-  const onImgError = () => {
-    // set Default product img
-    setImgUrl(PNGS.DefaultProductImg as ImageSourcePropType);
-  };
 
   const isAddToCart = useMemo(
     () =>
@@ -449,8 +436,13 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               globalStyles.borderRd6,
               globalStyles.alignSelfCenter,
             ]}
-            source={imgUrl}
-            onError={onImgError}
+            source={
+              sortedAssets?.[0]?.redirectUrl
+                ? {
+                    uri: `${sortedAssets[0].redirectUrl}`,
+                  }
+                : (PNGS.DefaultProductImg as ImageSourcePropType)
+            }
           />
         )}
       </View>
