@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { PNGS } from '../../Assets';
 import { Skeleton } from '@mui/material';
 import {
@@ -53,6 +53,10 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   const isAbs = metricsData?.data?.percentageIncrease
     ? metricsData?.data?.percentageIncrease < 0
     : false;
+  const isZero = !(
+    metricsData?.data?.percentageIncrease &&
+    metricsData?.data?.percentageIncrease !== 0
+  );
   const tickStyles = {
     fill: '#6A6A6A',
     fontFamily: 'Segoe-UI',
@@ -90,6 +94,43 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
     );
   };
   const divsionBy = metricsData?.data?.currTotal / 100;
+
+  const CustomTooltip: React.FC<{ active?: boolean; payload?: any[] }> = ({
+    active,
+    payload,
+  }) => {
+    React.useEffect(() => {
+      console.log('payload: ', payload);
+    }, [payload]);
+    if (active && payload && payload.length) {
+      return (
+        <div className="custom-tooltip" style={customTooltipStyles}>
+          <span className="primary-font-regular">
+            {payload[0].payload.name}
+          </span>
+          <span
+            className="primary-font-regular"
+            style={{ color: payload[0].fill }}
+          >{`Before: ${payload[0].value}%`}</span>
+          <span
+            className="primary-font-regular"
+            style={{ color: payload[1].fill }}
+          >{`After: ${payload[1].value}%`}</span>
+        </div>
+      );
+    }
+    return null;
+  };
+
+  const customTooltipStyles: React.CSSProperties = {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '6px',
+    backgroundColor: '#ffffff',
+    padding: '10px',
+    borderRadius: '5px',
+    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+  };
 
   return (
     <div
@@ -154,13 +195,17 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         )}
 
         <div style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}>
-          <img
-            alt="trending-up"
-            src={
-              isAbs ? SHARED_SVGS.TrendingDownIcon : SHARED_SVGS.TrendingUpIcon
-            }
-            style={{ marginRight: '4px' }}
-          />
+          {!isZero && (
+            <img
+              alt="trending-up"
+              src={
+                isAbs
+                  ? SHARED_SVGS.TrendingDownIcon
+                  : SHARED_SVGS.TrendingUpIcon
+              }
+              style={{ marginRight: '4px' }}
+            />
+          )}
 
           <span>
             <span
@@ -212,7 +257,10 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             interval={0}
           />
 
-          <Tooltip />
+          <Tooltip
+            content={<CustomTooltip />}
+            cursor={{ fill: 'transparent' }}
+          />
           {compare && (
             <Bar
               yAxisId="left"

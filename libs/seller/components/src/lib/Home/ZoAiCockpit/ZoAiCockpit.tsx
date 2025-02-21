@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   ThemeContext,
   SelectedReportDate,
@@ -166,37 +166,62 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                   </div>
                 )}
 
-                <div
-                  style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}
-                >
-                  <img
-                    alt="trending-up"
-                    src={
-                      item?.isAbs
-                        ? SHARED_SVGS.TrendingDownIcon
-                        : SHARED_SVGS.TrendingUpIcon
-                    }
-                    style={{ marginRight: '4px' }}
-                  />
-
-                  <span
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                      color: item?.isAbs ? '#DD360C' : '#3FC227',
-                    }}
-                    className="seller-font-size-small"
+                {item?.comparison_percent ? (
+                  <div
+                    style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}
                   >
-                    {' '}
-                    {Math.abs(
-                      Math.round(
-                        (item?.comparison_percent
-                          ? item?.comparison_percent
-                          : 0 + Number.EPSILON) * 100
-                      ) / 100
-                    )}
-                    {'% '}
-                  </span>
-                </div>
+                    <img
+                      alt="trending-up"
+                      src={
+                        item?.comparison_percent < 0
+                          ? SHARED_SVGS.TrendingDownIcon
+                          : SHARED_SVGS.TrendingUpIcon
+                      }
+                      style={{ marginRight: '4px' }}
+                    />
+
+                    <span
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color:
+                          item?.comparison_percent < 0 ? '#DD360C' : '#3FC227',
+                      }}
+                      className="seller-font-size-small"
+                    >
+                      {' '}
+                      {Math.abs(
+                        Math.round(
+                          (item?.comparison_percent
+                            ? item?.comparison_percent
+                            : 0 + Number.EPSILON) * 100
+                        ) / 100
+                      )}
+                      {'% '}
+                    </span>
+                  </div>
+                ) : (
+                  <div
+                    style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}
+                  >
+                    <span
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color: item?.isAbs ? '#DD360C' : '#3FC227',
+                      }}
+                      className="seller-font-size-small"
+                    >
+                      {' '}
+                      {Math.abs(
+                        Math.round(
+                          (item?.comparison_percent
+                            ? item?.comparison_percent
+                            : 0 + Number.EPSILON) * 100
+                        ) / 100
+                      )}
+                      {'% '}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           ))
