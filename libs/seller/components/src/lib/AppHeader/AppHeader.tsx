@@ -38,7 +38,8 @@ const sidebarKeyDisplayTextMapForSuperAdmin = {
   [SUPER_ADMIN_ROUTES?.ROLES_LIST]: 'Roles & Access',
   [USERS_LIST?.USERS]: 'Platform Support Users',
   [USERS_LIST?.PRINCIPAL_USERS]: 'Platform Principal Users',
-  [USERS_LIST?.MAPPING_REPORT]: 'Platform Mapping Report'
+  [USERS_LIST?.MAPPING_REPORT]: 'Platform Mapping Report',
+  [USERS_LIST?.WABA_USERS]: 'Waba Users',
 };
 
 export const AppHeader = ({
