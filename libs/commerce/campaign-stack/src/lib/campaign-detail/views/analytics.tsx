@@ -13,6 +13,7 @@ import dayjs from 'dayjs';
 import { CampaignDataProps } from '../../create-campaigns-drawer/CreateCampaignsDrawer';
 import _ from 'lodash';
 import { globalStyles, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { CampaignFunnel } from './campaign-funnel';
 
 interface AnalyticsProps {
   data: {
@@ -189,12 +190,26 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
 
   return (
     <div className="campaign-analytics-card-wrapper">
-      <div className="campaign-analytics-card">
+      <div className="campaign-analytics-card" style={{}}>
         <div className="campaign-analytics-card-header">
           <GetString text={'Campaign Funnel'} fontStyle="semibold" />
           <GetString text={`${data?.data?.customerCount} Total Customers`} />
         </div>
-        <div
+        <CampaignFunnel
+          data={[
+            {
+              name: 'Sent',
+              value:
+                funnel?.MESSAGE_SENT?.number ??
+                funnel?.MESSAGE_DELIVERED?.number ??
+                0,
+            },
+            { name: 'Impressions', value: funnel?.engaged?.number ?? 0 },
+            { name: 'Engaged', value: funnel?.engaged?.number ?? 0 },
+            { name: 'Ordered', value: funnel?.orderedCount?.number ?? 0 },
+          ]}
+        />
+        {/* <div
           className="campaign-analytics-card-content"
           style={{ whiteSpace: 'nowrap' }}
         >
@@ -314,7 +329,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
               }}
             />
           </div>
-        </div>
+        </div> */}
       </div>
       {/* <div className="campaign-analytics-card">
         <div className="campaign-analytics-card-header">
