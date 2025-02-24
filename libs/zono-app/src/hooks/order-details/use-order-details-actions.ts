@@ -59,7 +59,7 @@ export const useOrderDetailsActions = ({
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
   // mapping of unmapped product
-  const [remapOrder] = useUpdateActiveOrderItemMutation();
+  const [remapOrder, remapOrderResponse] = useUpdateActiveOrderItemMutation();
 
   const onSaveChanges = (
     updatedLine: ComOrderDataLine,
@@ -144,13 +144,13 @@ export const useOrderDetailsActions = ({
         orderId: currentOrderId,
       },
     };
-    const func = selectedLine?.productVariantId
-      ? replaceOrderLine2
-      : remapOrder;
 
-    func(
-      selectedLine?.productVariantId ? mappedPayload : (unMappedPayload as any)
-    ).then((editOrderResponse: any) => {
+    if (!currentOrderId) {
+      remapOrder(unMappedPayload);
+      return;
+    }
+
+    replaceOrderLine2(mappedPayload).then((editOrderResponse: any) => {
       // res: { data: UpdateOrderResponse } | { error: any }
       if (editOrderResponse?.error || editOrderResponse?.data?.errors?.length) {
         dispatch(
@@ -369,5 +369,6 @@ export const useOrderDetailsActions = ({
     approveOrderResponse,
     approvePoResponse,
     checkoutResponse,
+    remapOrderResponse,
   };
 };
