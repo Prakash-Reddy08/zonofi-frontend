@@ -32,6 +32,9 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   scrollToItem,
   channelId,
   footerRef,
+  getWaGroupMessages,
+  getWaGroupMessagesResponse,
+  showGroupMessages
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -54,6 +57,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     text = '',
     msgTime,
     timetoken,
+    waConfig,
   } = useGetMessageData(envelope);
 
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
@@ -155,6 +159,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               pickerContainerWidth={
                 pickerContainerRef?.current?.clientWidth || 253
               }
+              showGroupMessages={showGroupMessages}
             />
           )}
           <div>
@@ -189,13 +194,16 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                 )}
                 <span
                   className="lastReply"
-                  style={{ ...chatStyles.fontRegular12Secondary, color: '#555555' }}
+                  style={{
+                    ...chatStyles.fontRegular12Secondary,
+                    color: '#555555',
+                  }}
                 >
                   {`Last reply ${displayDateTime(
                     connectedThread?.latestMessageTimeToken || '0'
                   )}`}
                 </span>
-                <ChatSVGS.Redirect className="redirect"/>
+                <ChatSVGS.Redirect className="redirect" />
               </div>
             )}
           </div>

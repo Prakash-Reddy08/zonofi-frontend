@@ -28,6 +28,7 @@ import {
   ColumnConfig,
   useCampaignCustomerReportDownloadMutation,
   CampaignDetails,
+  MetricData,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounce, isError } from 'lodash';
@@ -62,12 +63,17 @@ interface CustomersListProps {
   openCampaignDrawer?: boolean;
 }
 
+interface ModifiedCustomers extends Omit<CampaignCustomer, 'metric'> {
+  metrics: MetricData[];
+}
 export const useCustomersList = (props: CustomersListProps) => {
   const { setWarningModal, campaginDetails, openCampaignDrawer } = props;
   const navigate = useNavigate();
-  const {getChannelDetailsByCustomer} = useGetChannelDetails({ onSuccess: (data) => {
-    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path)
-  }})
+  const { getChannelDetailsByCustomer } = useGetChannelDetails({
+    onSuccess: (data) => {
+      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+    },
+  });
 
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
@@ -168,28 +174,50 @@ export const useCustomersList = (props: CustomersListProps) => {
       CampaignMessageEnum.IMPRESSIONS,
       CampaignMessageEnum.ENGAGED,
       CampaignMessageEnum.ORDERED,
-      CampaignMessageEnum.ERROR
+      CampaignMessageEnum.ERROR,
     ];
 
     // Define status display text and icons
     const statusConfig = {
-      [CampaignMessageEnum.SENT]: { text: 'Sent', imgUrl: SHARED_SVGS.RightBlue },
-      [CampaignMessageEnum.IMPRESSIONS]: { text: 'Impressions', imgUrl: SHARED_SVGS.ViewIcon },
-      [CampaignMessageEnum.ENGAGED]: { text: 'Engaged', imgUrl: SHARED_SVGS.Click },
-      [CampaignMessageEnum.ORDERED]: { text: 'Ordered', imgUrl: SHARED_SVGS.OrderIcon_ },
-      [CampaignMessageEnum.ERROR]: { text: 'Error', imgUrl: SHARED_SVGS.ErrorIcon }
+      [CampaignMessageEnum.SENT]: {
+        text: 'Sent',
+        imgUrl: SHARED_SVGS.RightBlue,
+      },
+      [CampaignMessageEnum.IMPRESSIONS]: {
+        text: 'Impressions',
+        imgUrl: SHARED_SVGS.ViewIcon,
+      },
+      [CampaignMessageEnum.ENGAGED]: {
+        text: 'Engaged',
+        imgUrl: SHARED_SVGS.Click,
+      },
+      [CampaignMessageEnum.ORDERED]: {
+        text: 'Ordered',
+        imgUrl: SHARED_SVGS.OrderIcon_,
+      },
+      [CampaignMessageEnum.ERROR]: {
+        text: 'Error',
+        imgUrl: SHARED_SVGS.ErrorIcon,
+      },
     };
 
     // Get available statuses from API response
-    const availableStatuses = new Set(statusArray?.options?.map(x => x?.name) ?? []);
+    const availableStatuses = new Set(
+      statusArray?.options?.map((x) => x?.name) ?? []
+    );
 
     // Create ordered status options array
     const orderedStatusOptions = statusOrder
-      .filter(status => availableStatuses.has(status))
-      .map(status => ({
-        id: status === 'SENT' ? CampaignMessageEnum.MESSAGE_SENT : status === 'IMPRESSIONS' ? CampaignMessageEnum.MESSAGE_SEEN : status,
+      .filter((status) => availableStatuses.has(status))
+      .map((status) => ({
+        id:
+          status === 'SENT'
+            ? CampaignMessageEnum.MESSAGE_SENT
+            : status === 'IMPRESSIONS'
+            ? CampaignMessageEnum.MESSAGE_SEEN
+            : status,
         text: statusConfig[status].text,
-        imgUrl: statusConfig[status].imgUrl
+        imgUrl: statusConfig[status].imgUrl,
       }));
 
     const customerSegments =
@@ -253,7 +281,7 @@ export const useCustomersList = (props: CustomersListProps) => {
   }, [pageNo, pageSize, !openCampaignDrawer ? appliedFilters : null]);
 
   useEffect(() => {
-   setPageNo(1);
+    setPageNo(1);
   }, [appliedFilters]);
 
   useEffect(() => {
@@ -357,131 +385,189 @@ export const useCustomersList = (props: CustomersListProps) => {
       }
     },
   };
+  const mergeMetricsByInviteId = (data: any[]) => {
+    const result: Record<string, ModifiedCustomers> = {};
+
+    data.forEach((item) => {
+      const { inviteId, metric, ...rest } = item;
+
+      if (!result[inviteId]) {
+        result[inviteId] = { ...rest, inviteId, metrics: [metric] };
+      } else {
+        result[inviteId].metrics.push(metric);
+      }
+    });
+
+    return Object.values(result);
+  };
   const getTableData = (data: CampaignCustomer[]) => {
-    return data?.map((item, index) => ({
-      sNo: {
-        title: (
-          index + (campaignCustomersResponse?.data?.data?.startRecord || 1)
-        )?.toString(),
-        image: (
-          <div
-            onClick={() => {
-              if (selectedIds?.includes(item?.inviteId)) {
-                setSelectedIds(
-                  selectedIds?.filter((x) => x !== item?.inviteId)
-                );
-              } else {
-                setSelectedIds([...selectedIds, item?.inviteId]);
-              }
-            }}
-            style={{
-              paddingRight: 20,
-              paddingLeft: 5,
-              cursor: 'pointer',
-            }}
-          >
-            <img
-              src={
-                selectedIds?.includes(item?.inviteId)
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.CheckBoxDefault
-              }
+    const rowIndexToRowSpanCount = new Map<number, number>();
+    const rowToColIndexToRender = new Map<number, number[]>();
+    const columnData: any = [];
+    let newIndex = 0;
+    mergeMetricsByInviteId(data)?.forEach((item, index) => {
+      rowIndexToRowSpanCount.set(newIndex, item?.metrics?.length || 1);
+      ++newIndex;
+      columnData.push({
+        sNo: {
+          title: (
+            index + (campaignCustomersResponse?.data?.data?.startRecord || 1)
+          )?.toString(),
+          image: (
+            <div
+              onClick={() => {
+                if (selectedIds?.includes(item?.inviteId)) {
+                  setSelectedIds(
+                    selectedIds?.filter((x) => x !== item?.inviteId)
+                  );
+                } else {
+                  setSelectedIds([...selectedIds, item?.inviteId]);
+                }
+              }}
               style={{
-                height: 15,
-                width: 15,
+                paddingRight: 20,
+                paddingLeft: 5,
+                cursor: 'pointer',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
-              alt=""
-            />
-          </div>
-        ),
-        isHyperLink: false,
-        navigate: () => {},
-        textOverflowLimit: 20,
-      },
-      customerCode: item?.customerCode ?? '-',
-      customerName: {
-        companyName: item?.firmName ?? '-',
-        name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
-        profilePic: '',
-        status: '',
-        isHyperLinkWithNoUnderline: false,
-
-        onClick: () => { 
-          // navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path)
-          getChannelDetailsByCustomer(item?.inviteId, 'C');
-        },
-        textStyle: { color: '#32A7E8' },
-        textOverflowLimit: 25,
-      },
-      sent:
-        item?.metric?.MESSAGE_SENT || item?.metric?.MESSAGE_DELIVERED ? (
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <CustomSvg
-              svg={SHARED_SVGS.RightIcon}
-              colors={{
-                fill: '#2ABB7F',
-              }}
-              height={20}
-              width={20}
-            />
-            <GetString
-              text={
-                item?.metric?.MESSAGE_SENT?.description ||
-                item?.metric?.MESSAGE_DELIVERED?.description
-              }
-              fontStyle="regular"
-              fontSize="10px"
-              fontColor="#2ABB7F"
-            />
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            {renderErrorIcon()}
-            {item?.metric && (
-              <TexWithTruncate
-                title={Object.keys(item?.metric)
-                  ?.map((key) => normalizeString(key ?? ''))
-                  ?.join(',')}
-                truncateValue={36}
-                color="#DD360C"
-                fontSize={10}
+            >
+              <img
+                src={
+                  selectedIds?.includes(item?.inviteId)
+                    ? SHARED_SVGS.CheckBoxBlueSVG
+                    : SHARED_SVGS.CheckBoxDefault
+                }
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+                alt=""
               />
-            )}
+            </div>
+          ),
+          isHyperLink: false,
+          navigate: () => {},
+          textOverflowLimit: 20,
+        },
+        customerCode: item?.customerCode ?? '-',
+        customerName: {
+          companyName: item?.firmName ?? '-',
+          name: `${item?.firstName ?? '-'} • ${item?.phoneNumber ?? '-'}`,
+          profilePic: '',
+          status: '',
+          isHyperLinkWithNoUnderline: false,
+
+          onClick: () => {
+            // navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path)
+            getChannelDetailsByCustomer(item?.inviteId, 'C');
+          },
+          textStyle: { color: '#32A7E8' },
+          textOverflowLimit: 25,
+        },
+        sent:
+          item?.metrics?.[0]?.MESSAGE_SENT ||
+          item?.metrics?.[0]?.MESSAGE_DELIVERED ? (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <CustomSvg
+                svg={SHARED_SVGS.RightIcon}
+                colors={{
+                  fill: '#2ABB7F',
+                }}
+                height={20}
+                width={20}
+              />
+              <GetString
+                text={
+                  item?.metrics?.[0]?.MESSAGE_SENT?.description ||
+                  item?.metrics?.[0]?.MESSAGE_DELIVERED?.description
+                }
+                fontStyle="regular"
+                fontSize="10px"
+                fontColor="#2ABB7F"
+              />
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              {renderErrorIcon()}
+              {item?.metrics?.[0] && (
+                <TexWithTruncate
+                  title={Object.keys(item?.metrics?.[0])
+                    ?.map((key) => normalizeString(key ?? ''))
+                    ?.join(',')}
+                  truncateValue={36}
+                  color="#DD360C"
+                  fontSize={10}
+                />
+              )}
+            </div>
+          ),
+        impressions: item?.metrics?.[0]?.MESSAGE_SEEN ? renderTickIcon() : '-',
+        engaged: item?.metrics?.[0]?.engaged ? renderTickIcon() : '-',
+        ordered: item?.metrics?.[0]?.ordered ? renderTickIcon() : '-',
+        roi: '-',
+        actions: (
+          <div>
+            <CustomerKebabMenu options={optionsAction} CamId="" item={item} />
           </div>
         ),
-      impressions: item?.metric?.MESSAGE_SEEN ? renderTickIcon() : '-',
-      engaged: item?.metric?.engaged ? renderTickIcon() : '-',
-      ordered: item?.metric?.ordered ? renderTickIcon() : '-',
-      roi: '-',
-      actions: (
-        <div>
-          <CustomerKebabMenu options={optionsAction} CamId="" item={item} />
-        </div>
-
-        // <div
-        //   style={{ cursor: 'pointer' }}
-        //   onClick={() => {
-        //     setWarningModal({
-        //       open: true,
-        //       heading: `Delete Customer`,
-        //       description: `${item?.firmName} will be removed from the campaign`,
-        //       onClick: () => {
-        //         removeCustomer([item?.inviteId]);
-        //       },
-        //     });
-        //   }}
-        // >
-        //   <CustomSvg
-        //     svg={SHARED_SVGS?.DeleteIconComponent}
-        //     colors={{
-        //       fill: '#DD360C',
-        //     }}
-        //     height={20}
-        //     width={20}
-        //   />
-        // </div>
-      ),
-    }));
+      });
+      for (let i = 1; i < item?.metrics?.length; i++) {
+        newIndex++;
+        columnData.push({
+          sNo: null,
+          customerCode: null,
+          customerName: null,
+          sent:
+            item?.metrics?.[i]?.MESSAGE_SENT ||
+            item?.metrics?.[i]?.MESSAGE_DELIVERED ? (
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <CustomSvg
+                  svg={SHARED_SVGS.RightIcon}
+                  colors={{
+                    fill: '#2ABB7F',
+                  }}
+                  height={20}
+                  width={20}
+                />
+                <GetString
+                  text={
+                    item?.metrics?.[i]?.MESSAGE_SENT?.description ||
+                    item?.metrics?.[i]?.MESSAGE_DELIVERED?.description
+                  }
+                  fontStyle="regular"
+                  fontSize="10px"
+                  fontColor="#2ABB7F"
+                />
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                {renderErrorIcon()}
+                {item?.metrics?.[i] && (
+                  <TexWithTruncate
+                    title={Object.keys(item?.metrics?.[i])
+                      ?.map((key) => normalizeString(key ?? ''))
+                      ?.join(',')}
+                    truncateValue={36}
+                    color="#DD360C"
+                    fontSize={10}
+                  />
+                )}
+              </div>
+            ),
+          impressions: item?.metrics?.[i]?.MESSAGE_SEEN
+            ? renderTickIcon()
+            : '-',
+          engaged: item?.metrics?.[i]?.engaged ? renderTickIcon() : '-',
+          ordered: item?.metrics?.[i]?.ordered ? renderTickIcon() : '-',
+          roi: null,
+          actions: null,
+        });
+        rowToColIndexToRender.set(columnData.length - 1, [3, 4, 5, 6]);
+      }
+    });
+    return { columnData, rowIndexToRowSpanCount, rowToColIndexToRender };
   };
 
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
@@ -507,7 +593,8 @@ export const useCustomersList = (props: CustomersListProps) => {
   );
 
   const handleKeyEnter = () => {};
-
+  const { columnData, rowIndexToRowSpanCount, rowToColIndexToRender } =
+    getTableData(campaignCustomersResponse?.data?.data?.customers ?? []);
   const customersData = {
     columns,
     pageNo,
@@ -521,9 +608,9 @@ export const useCustomersList = (props: CustomersListProps) => {
     isError: campaignCustomersResponse?.isError,
     onCancelSearch: () => dispatch(updateSearchKey('')),
     handleKeyEnter,
-    columnData: getTableData(
-      campaignCustomersResponse?.data?.data?.customers ?? []
-    ),
+    columnData,
+    rowIndexToRowSpanCount,
+    rowToColIndexToRender,
     getCustomerList,
     selectedIds,
     setSelectedIds,

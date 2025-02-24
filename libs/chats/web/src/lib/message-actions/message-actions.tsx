@@ -33,6 +33,7 @@ interface MessageActionsWebProps extends MessageActionProps {
   setLoadMoreActionsClicked: React.Dispatch<React.SetStateAction<boolean>>;
   pickerContainerRef: React.MutableRefObject<HTMLDivElement | null>;
   pickerContainerWidth: number;
+  showGroupMessages: boolean;
 }
 
 export const MessageActions: React.FC<MessageActionsWebProps> = ({
@@ -53,6 +54,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   setLoadMoreActionsClicked,
   pickerContainerRef,
   pickerContainerWidth,
+  showGroupMessages,
 }) => {
   const [addMessageReactionApi, addMessageReactionApiResponse] =
     useAddMessageReactionMutation();
@@ -155,45 +157,52 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             ...(actionsLoading ? { display: 'flex' } : {}),
             ...(variant === 'sender'
               ? { right: 0 }
+              : showGroupMessages
+              ? { right: 0 }
               : msgCardWidth < pickerContainerWidth
               ? { left: '33px' }
-              : { right: 0 }),
+              : { right: 0 })
           }}
           ref={pickerContainerRef}
         >
-          {selectedEmojis.map((emojiId) => (
-            <div
-              key={emojiId}
-              className="message-actions-container-reaction"
-              onClick={() => {
-                console.log(getValidUnifiedId(emojiId));
-                handleReactionSelect(emojiId);
-              }}
-            >
-              <Emoji unified={emojiId} size={20} />
-            </div>
-          ))}
-          <div
-            className={
-              !emojiPickerShown
-                ? `message-actions-reaction`
-                : `message-actions-selected`
-            }
-            onClick={(e) => {
-              e.stopPropagation(); // Prevent click from bubbling to the document
-              setTimeout(() => setEmojiPickerShown(true), 0);
-            }}
-          >
-            <img
-              src={
-                !emojiPickerShown
-                  ? ChatSVGS.ExpandEmojies
-                  : ChatSVGS.ExpandEmojiesSelected
-              }
-              alt="expandEmojies"
-            />
-          </div>
-          <div className="message-actions-separator" />
+          {!showGroupMessages &&
+            selectedEmojis.map((emojiId) => (
+              <div
+                key={emojiId}
+                className="message-actions-container-reaction"
+                onClick={() => {
+                  console.log(getValidUnifiedId(emojiId));
+                  handleReactionSelect(emojiId);
+                }}
+              >
+                <Emoji unified={emojiId} size={20} />
+              </div>
+            ))}
+          {!showGroupMessages && (
+            <>
+              <div
+                className={
+                  !emojiPickerShown
+                    ? `message-actions-reaction`
+                    : `message-actions-selected`
+                }
+                onClick={(e) => {
+                  e.stopPropagation(); // Prevent click from bubbling to the document
+                  setTimeout(() => setEmojiPickerShown(true), 0);
+                }}
+              >
+                <img
+                  src={
+                    !emojiPickerShown
+                      ? ChatSVGS.ExpandEmojies
+                      : ChatSVGS.ExpandEmojiesSelected
+                  }
+                  alt="expandEmojies"
+                />
+              </div>
+              <div className="message-actions-separator" />
+            </>
+          )}
           {actions.map(({ icon, onPress, title }) => {
             let Icon = null;
             if (['reply', 'forward'].includes(title?.toLocaleLowerCase())) {
@@ -266,9 +275,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
           <div
             className="message-actions"
             style={{
-              ...(actionsLoading
-                ? { display: 'flex' }
-                : {}),
+              ...(actionsLoading ? { display: 'flex' } : {}),
               background: colors.white,
               zIndex: 100,
               top: 0,
@@ -279,7 +286,9 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
                     position: 'absolute',
                     right:
                       msgCardWidth - pickerContainerWidth < 0
-                        ? `${msgCardWidth - pickerContainerWidth}px`
+                        ? !showGroupMessages
+                          ? `${msgCardWidth - pickerContainerWidth}px`
+                          : '0px'
                         : '0px',
                   }
                 : {
@@ -292,9 +301,9 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
           >
             {actions?.map(
               (action, index) =>
-                ['Copy', 'Message Info', 'Modify Tags'].includes(action?.title) && (
-                  <ActionItem key={index} {...action} />
-                )
+                ['Copy', 'Message Info', 'Modify Tags'].includes(
+                  action?.title
+                ) && <ActionItem key={index} {...action} />
             )}
           </div>
         )}

@@ -496,7 +496,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       phone2: customerDetails?.mobile2
         ? '091' + customerDetails?.mobile2
         : undefined,
-        languageCode: customerDetails?.languageCode?.value ?? 'en',
+     
 
       customerDetails: {
         name: customerDetails?.name,
@@ -504,7 +504,12 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         telephone: '091' + customerDetails?.mobile,
         email: customerDetails?.email,
         CSTNumber: customerDetails?.cst,
+        languageCode: customerDetails?.languageCode?.value ?? 'en',
         gstin: customerDetails?.gst,
+        physicalAddress: {
+          address1: customerDetails?.address1 || '',
+          address2: customerDetails?.address2 || '',
+        },
         ...(customerDetails?.dlNumber
           ? { dlNumber: customerDetails?.dlNumber }
           : {}),

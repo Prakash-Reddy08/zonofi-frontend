@@ -18,6 +18,7 @@ import { DatePickerModal } from '../../common';
 import { useCheckLocation } from '../../hooks';
 import { ActiveCheckInModal } from '../../sales-stack';
 import { useFocusEffect } from '@react-navigation/native';
+import { Strings } from '../../constants';
 
 interface HomeModalGroupProps {
   dateRange: DateRangeInDate;
@@ -36,6 +37,9 @@ export const HomeModalGroup = forwardRef(
     const userName = getFormattedName(userData?.firstName || '');
     const trip = useAppSelector(getCurrentTrip);
     const todayClockinData = useAppSelector(getTodayClockInData);
+    const [clockInHeadingTxt, setClockInHeadingTxt] = React.useState(
+      Strings.CONFIRM_CLOCK_IN
+    );
 
     const [openDateRange, setOpenDateRange] = React.useState(false);
 
@@ -55,7 +59,14 @@ export const HomeModalGroup = forwardRef(
 
     React.useImperativeHandle(ref, () => ({
       showTeamInviteModal: () => teamInviteWecomeRef.current?.present(),
-      showClockinModal: checkLocationPermission,
+      showClockinModal: (txt?: string) => {
+        if (txt) {
+          setClockInHeadingTxt(txt);
+        } else {
+          setClockInHeadingTxt(Strings.CONFIRM_CLOCK_IN);
+        }
+        checkLocationPermission();
+      },
       showDatePickerModal: setOpenDateRange,
     }));
 
@@ -99,6 +110,7 @@ export const HomeModalGroup = forwardRef(
         />
         <SalesClockInNOutModal
           ref={salesClockinRef}
+          clockInHeadingTxt={clockInHeadingTxt}
           isClockOutType={!isClockout}
         />
         <ActiveCheckInModal ref={activeCheckinRef} />

@@ -1006,6 +1006,7 @@
   "CLOCK_IN": "Clock In",
   "CLOCK_IN_2": "Clock in",
   "CLOCK_OUT": "Clock Out",
+  "YES_CLOCK_IN": "Yes, Clock In",
   "YES_CLOCK_OUT": "Yes, Clock Out",
   "WORK_HOURS": "Work Hours",
   "ATTENDANCE": "Attendance",
@@ -1219,5 +1220,6 @@
   "CANNOT_CHECK_IN_WITHOUT_CLOCKING_IN": "You cannot check in without clocking in. Please go to Home to clock in.",
   "GO_TO_HOME": "Go to Home",
   "YOUR_LOCATION": "Your location",
-  "YES_CHECK_IN": "Yes, Check-in"
+  "YES_CHECK_IN": "Yes, Check-in",
+  "CLOCKIN_HEADING_TEXT_TO_FILL_STOCK": "You have not clock-in yet.\n Clock-in first to fill the stock"
 }

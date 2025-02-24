@@ -242,6 +242,7 @@ export const ProductStockScreen: React.FC<
             isEditQnty ? Strings.CONTINUE_TO_PREVIEW : Strings.CONFIRM_STOCK
           }
           onPress={handleSubmit}
+          disabled={!filteredProduct?.length}
           containerStyle={[
             globalStyles.alignItemsCenter,
             globalStyles.mB16,
