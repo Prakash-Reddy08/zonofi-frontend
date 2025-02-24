@@ -76,7 +76,7 @@
   }
   .business-metrics-content {
     display: flex;
-    width: 100%;
-    justify-content: space-between;
+    flex: 1;
+    gap: 20px;
   }
 }
