@@ -130,9 +130,7 @@ export const tripSlice = createSlice({
           if (isNull(clockOut)) {
             tripSlice.caseReducers.updateCurrentTrip(state, {
               ...action,
-              payload: {
-                tripId,
-              },
+              payload: { tripId },
             });
           }
 
@@ -153,6 +151,11 @@ export const tripSlice = createSlice({
             payload,
           };
           tripSlice.caseReducers.updateTodayClockInData(state, updatedAction);
+        } else {
+          tripSlice.caseReducers.updateCurrentTrip(state, {
+            ...action,
+            payload: {},
+          });
         }
       }
     );
