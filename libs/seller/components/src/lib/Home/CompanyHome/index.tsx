@@ -65,17 +65,16 @@ export const CompanyHome: React.FC = () => {
   }, [tab]);
 
   return (
-    <LinearGradient
-      colors={Object.values(theme.linearGradient)}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      // @ts-ignore
+    <div
       style={{
         flex: 1,
-        maxHeight: '100vh',
-        paddingHorizontal: 15,
-        paddingVertical: 8,
-        paddingBottom: 15,
+        overflowY: 'auto',
+        display: 'flex',
+        flexDirection: 'column',
+        paddingInline: 15,
+        paddingBlock: 8,
+        backgroundImage: `radial-gradient(circle 250px at  left 200px top 200px, rgba(52, 73, 232, 0.12), rgba(119, 137, 240, 0.12), transparent 70%),
+         radial-gradient(circle 250px at bottom 200px right 200px, rgba(52, 167, 232, 0.12), rgba(119, 196, 240, 0.12), transparent 70%)`,
       }}
     >
       <TopHeader scrollPosition={scrollPosition} />
@@ -333,6 +332,6 @@ export const CompanyHome: React.FC = () => {
 
         null}
       </Animated.ScrollView>
-    </LinearGradient>
+    </div>
   );
 };
