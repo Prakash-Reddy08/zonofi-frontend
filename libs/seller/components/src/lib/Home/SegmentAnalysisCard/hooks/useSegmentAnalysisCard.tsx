@@ -35,6 +35,7 @@ export const useSegmentAnalysisCard = ({
       id: item?.id,
       name: item?.name,
       value: item?.currPercent ? Number(item?.currPercent) : 0,
+      valueIncrease: item?.percentInc ? Number(item?.percentInc) : 0,
     };
   });
   const mainColors = Object.keys(theme.pieChartColorVarients)?.map(
@@ -96,6 +97,6 @@ export const useSegmentAnalysisCard = ({
     subHeaderText: renderSubHeaderText(),
     selectedDrilldownObj,
     setselectedDrilldownObj,
-    getDrillDownProps
+    getDrillDownProps,
   };
 };

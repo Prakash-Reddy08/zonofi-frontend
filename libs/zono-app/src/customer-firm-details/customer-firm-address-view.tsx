@@ -75,7 +75,7 @@ export const CustomerFirmAddressView: React.FC<
   useEffect(() => {
     (async () => {
       const response = await getStates();
-      setStatesList(response.data);
+      setStatesList(response?.data);
     })();
   }, []);
 
@@ -90,7 +90,7 @@ export const CustomerFirmAddressView: React.FC<
       country: 'India',
       stateCode: getSellerCustomer?.stateDetails?.stateCode,
     };
-    setPhysicalAddressState(physicalAddress);
+    setPhysicalAddressState(physicalAddress as PhysicalAddress);
   }, [getSellerCustomer]);
 
   useEffect(() => {
@@ -109,8 +109,8 @@ export const CustomerFirmAddressView: React.FC<
       country: 'India',
       stateCode: getSellerCustomer?.stateDetails?.stateCode,
     };
-    setShippingAddressState(shippingAddress);
-    setOriginalShippingAddress(shippingAddress);
+    setShippingAddressState(shippingAddress as ShippingAddress);
+    setOriginalShippingAddress(shippingAddress as ShippingAddress);
   }, [getSellerCustomer, setShippingAddressState, setOriginalShippingAddress]);
 
   const handleIsAddressSameChange = () => {
@@ -126,7 +126,7 @@ export const CustomerFirmAddressView: React.FC<
         shippingState: physicalAddressState.state,
         address1: physicalAddressState?.address1,
         address2: physicalAddressState?.address2,
-        state: physicalAddressState.state,
+        state: String(physicalAddressState?.state),
         stateCode: physicalAddressState?.stateCode,
       });
     } else if (!isAddressSame) {
@@ -303,7 +303,7 @@ export const CustomerFirmAddressView: React.FC<
         address: formatAddress(getSellerCustomer?.physicalAddress) || '',
         postcode: getSellerCustomer?.postalCode || '',
         city: getSellerCustomer?.cityName || '',
-        state: getSellerCustomer?.stateDetails.name || '',
+        state: getSellerCustomer?.stateDetails?.name || '',
         country: 'India',
         shippingAddress: updatedData.shippingAddress,
         shippingPostcode: updatedData.shippingPostcode,
@@ -313,7 +313,7 @@ export const CustomerFirmAddressView: React.FC<
           address1: updatedData.address1,
           address2: updatedData.address2,
         },
-        stateCode: getSellerCustomer?.stateDetails.stateCode,
+        stateCode: getSellerCustomer?.stateDetails?.stateCode,
       };
     }
     onAddressSaveDetails?.({

@@ -157,6 +157,7 @@ import AddCircleBlueIcon from './svgs/add_circel_blue.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CheckedBox from './svgs/Checked_Checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
+import { ReactComponent as CalendarRoundCorners } from './svgs/calendar.svg';
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
 import { ReactComponent as EditIconComponent } from './svgs/edit-icon.svg';
@@ -267,6 +268,8 @@ import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
 import CheckIcon from './svgs/check.svg';
 import EditPencilIcon from './svgs/edit.svg';
+import superAdminUpdateIcon from './svgs/adminVector.svg';
+import superAdminRewindIcon from './svgs/Rewind.svg';
 import SampleProductIcon from './svgs/sample-product-icon.svg';
 import ResendIcon from './svgs/resend.svg';
 import ZoCoinIcon from './svgs/zo-coin.svg';
@@ -336,7 +339,7 @@ import ToggleOpen from './svgs/toggle_open.svg';
 import ToggleClose from './svgs/toggle_close.svg';
 import InvalidFile from './pngs/invalid-file.png';
 import ImageUpload from './pngs/image-upload.png';
-
+import { ReactComponent as WabaUserIcon } from './svgs/wabaUserIcon.svg';
 import tagBlackIcon from './svgs/tagBlack.svg';
 import wabaIcon from './svgs/waba.svg';
 import leftDown from './svgs/left_down.svg';
@@ -346,8 +349,12 @@ import SendArrowBlack from './svgs/sendArrowBlack.svg';
 import Delete from './pngs/delete.png';
 import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
+import upgradeIcon from './svgs/upgrade.svg';
+import compairIcon from './svgs/Compair.svg';
+import closeBlackIcon from './svgs/closeBlackIcon.svg';
 import ErrorIconRed from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
+import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 
 export const SHARED_PNGS = {
@@ -364,6 +371,7 @@ export const SHARED_PNGS = {
 export const SHARED_SVGS = {
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
+
   RoiIcon: RoiIcon,
   DownArrowBlue: DownArrowBlue,
   ListView: ListView,
@@ -427,6 +435,7 @@ export const SHARED_SVGS = {
   EditIconComponent: EditIconComponent,
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
+  CalendarRoundCorners: CalendarRoundCorners,
   UncheckedBox: UncheckedBox,
   CheckedBox: CheckedBox,
   AddCircle: AddCircle,
@@ -451,7 +460,11 @@ export const SHARED_SVGS = {
   sidebarAppsAndConcentIcon,
   sidebarReturnsIcon,
   sidebarConfigSettingsIcon,
+  superAdminUpdateIcon,
+  superAdminRewindIcon,
   Sms,
+  WabaUserIcon,
+  closeBlackIcon,
   connectIcon: connect,
   CustomersSideBarIcon: customersSideBarIcon,
   opsMetricsSideBarIcon: opsMetricsSideBarIcon,
@@ -696,5 +709,8 @@ export const SHARED_SVGS = {
   LeftDown: leftDown,
   TagWhiteIcon: tagWhiteIcon,
   SendArrowBlack: SendArrowBlack,
+  upgradeIcon,
+  compairIcon,
   zoeyIcon,
+  ZoeyIconComponent: ZoeyIconComponent,
 };

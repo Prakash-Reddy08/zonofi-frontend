@@ -306,6 +306,17 @@ export enum ThreadsScreenTabs {
   Groups = 'Groups',
 }
 
+export enum CartSearchModalType {
+  SEARCH = 'search',
+  REMAP = 'remap',
+  REPLACE = 'replace',
+}
+
+export enum RemapProductType {
+  REMAP = 'remap',
+  REPLACE = 'replace',
+}
+
 export enum FirmDetailsErrorKeys {
   GST_IN = 'gstin',
   COMPANY_NAME = 'companyName',

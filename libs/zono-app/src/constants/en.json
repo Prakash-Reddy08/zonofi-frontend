@@ -641,7 +641,7 @@
   "VIEW_MORE": "View More",
   "VIEW": "View",
   "VIEW_LESS": "View Less",
-  "POWERED_BY_ZOTOK": "Powered by Zotok • vX",
+  "POWERED_BY_ZOTOK": "Powered by Zotok • v X",
   "CONFIG_SETTINGS": "Config Settings",
   "PROMOTIONS": "Promotions",
   "TODAY": "Today",
@@ -1200,5 +1200,10 @@
   "CLOCKED_OUT_FAILED": "Failed to Clocked Out, Please try again!",
   "NO_ROUTES_FOUND": "No Routes Found",
   "ROUTE": "Route",
+  "PRODUCT_X_SUCCESSFULLY": "Product X successfully!",
+  "PRODUCT_X_FAILED": "Product failed to X!",
+  "REPLACED": "Replaced",
+  "REMAPPED": "Remapped",
+  "DELETED": "Deleted",
   "NO_TEAM_MEMBER": "Sorry, No such Team Member exist"
 }

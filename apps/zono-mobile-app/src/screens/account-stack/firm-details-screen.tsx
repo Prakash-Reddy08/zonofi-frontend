@@ -143,18 +143,22 @@ export const FirmDetailsScreen: React.FC<
     setFirmdetails(firmData);
 
     const firmAddress = {
-      address: getAddress([firm.neighborhood, firm?.formatted, firm?.suburb]),
+      address: getAddress([
+        String(firm.neighborhood),
+        String(firm?.formatted),
+        String(firm?.suburb),
+      ]),
       postcode: firm?.postcode,
       city: firm?.city,
       state: firm?.state,
       country: 'India',
     };
-    setFirmAddress(firmAddress);
+    setFirmAddress(firmAddress as FirmAddress);
 
     const firmOtherDetails = {
       gstin: workSpaceDetails?.businessDetails?.gstin,
     };
-    setFirmOther(firmOtherDetails);
+    setFirmOther(firmOtherDetails as FirmOther);
   }, [workSpaceDetails]);
 
   useEffect(() => {

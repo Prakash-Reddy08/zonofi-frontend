@@ -353,6 +353,16 @@ export type MappingReportColumnKey =
   | 'mappingendtime'
   | 'mappingstarttime';
 
+export type WabaUserReportColumnKey =
+  | 'sNo'
+  | 'principal'
+  | 'wabaphonenumber'
+  | 'wabaId'
+  | 'projectName'
+  | 'currentVersion'
+  | 'newVersion'
+  | 'action';
+
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
 export type PrincipalOrdersColumnKey =
@@ -1280,6 +1290,7 @@ export type TableKey =
   | 'invoiceReport'
   | 'salesTeamCheckInReport'
   | 'paymentReport'
+  | 'wabaUser'
   | 'principalSellerPayments';
 
 export type BankAccountColumnKey =
