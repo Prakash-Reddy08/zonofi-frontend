@@ -163,6 +163,25 @@ export const ZoDatePicker = (props: DatePickerProps) => {
     </div>
   );
 
+  // Helper function to parse and validate date value
+  const parseDate = (dateValue: string | dayjs.Dayjs | null) => {
+    if (!dateValue) return null;
+    
+    // If it's already a dayjs object, return it
+    if (dayjs.isDayjs(dateValue)) return dateValue;
+    
+    // Try parsing the string date in multiple formats
+    const formats = ['DD/MM/YYYY', 'DD-MM-YYYY', 'YYYY-MM-DD'];
+    for (const format of formats) {
+      const parsed = dayjs(dateValue, format);
+      if (parsed.isValid()) return parsed;
+    }
+    
+    // Fallback to regular parsing
+    const parsed = dayjs(dateValue);
+    return parsed.isValid() ? parsed : null;
+  };
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <div className="zoDatePicker font-regular" style={{ width: '100%' }}>
@@ -220,7 +239,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
             },
           }}
           onChange={(value) => onChange(value)}
-          value={value ? dayjs(value) : null}
+          value={parseDate(value)}
 
           slotProps={{
             textField: {
