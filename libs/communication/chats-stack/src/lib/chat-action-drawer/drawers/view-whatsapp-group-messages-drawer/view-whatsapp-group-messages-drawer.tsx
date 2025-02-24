@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 import './view-whatsapp-group-messages-drawer.scss';
 import {
   dispatch,
@@ -8,8 +8,13 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
+  updateWaGroupMessageBoundries,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  getGroupMessageBoundryTimestamps,
+  ThemeContext,
+} from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
 import {
@@ -22,6 +27,7 @@ import {
 import { Skeleton } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { camelCase, startCase } from 'lodash';
+import { GroupMessageTimestampsProps } from '@zonofi/seller-rtk-store';
 
 interface WhatsAppMessage {
   id: string;
@@ -103,6 +109,26 @@ const convertWhatsAppDataToEnvelopes = (
     .map((message) => convertWhatsAppMessageToEnvelope(message, workspaceId));
 };
 
+// export const getGroupMessageBoundryTimestamps = (
+//   messages: GetWaGroupMessagesResponse['messages']
+// ): GroupMessageTimestampsProps => {
+//   if (!messages.length) {
+//     return {
+//       topMessageTimestamp: '',
+//       bottomMessageTimestamp: '',
+//     };
+//   }
+
+//   const timestamps = messages.map((message) => message.timestamp);
+//   const highestTimestamp = Math.max(...timestamps).toString();
+//   const lowestTimestamp = Math.min(...timestamps).toString();
+
+//   return {
+//     topMessageTimestamp: highestTimestamp,
+//     bottomMessageTimestamp: lowestTimestamp,
+//   };
+// };
+
 export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -116,11 +142,26 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
   const waGroupMessagesInfo = useAppSelector(getWaGroupMessagesInfo);
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  useEffect(() => {
+    if (
+      waGroupMessagesInfo &&
+      waGroupMessagesInfo?.messages &&
+      waGroupMessagesInfo?.messages?.length > 0
+    ) {
+      const data = getGroupMessageBoundryTimestamps(
+        waGroupMessagesInfo.messages
+      );
+      console.log('Updated Timestamps:', data); // Debug log
+      dispatch(updateWaGroupMessageBoundries(data));
+    }
+  }, [waGroupMessagesInfo]);
+
   return (
     <div className="chat-action-view-group-messages-container">
       <div
         className="pn-header chat-action-view-group-messages-header"
         style={{ paddingInline: '16px' }}
+        key={waGroupMessagesInfo?.groupInfo?.name}
       >
         <div className="chat-action-view-group-messages-channel-info">
           <span style={{ ...theme.fontConfig.semiBold }}>
