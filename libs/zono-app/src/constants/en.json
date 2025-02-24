@@ -1207,5 +1207,6 @@
   "REMAPPED": "Remapped",
   "DELETED": "Deleted",
   "NO_TEAM_MEMBER": "Sorry, No such Team Member exist",
-  "CLOCKIN_HEADING_TEXT_TO_FILL_STOCK": "You have not clock-in yet.\n Clock-in first to fill the stock"
+  "CLOCKIN_HEADING_TEXT_TO_FILL_STOCK": "You have not clock-in yet.\n Clock-in first to fill the stock",
+  "ACTIVE_CHECKIN_PROMPT_X": "You have checked in at X, would you like to proceed with this"
 }
