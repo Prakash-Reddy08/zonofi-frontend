@@ -97,12 +97,46 @@ export const MessageList: React.FC<MessageListProps> = ({
   const [loadMore, setLoadMore] = useState(false);
   const [loadMoreGroupMessages, setLoadMoreGroupMessages] = useState(false);
 
-  const scrollToItem = useCallback((key: string) => {
-    const item = listRef.current?.querySelector(`[data-key="${key}"]`);
-    if (item) {
-      item.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, []);
+  const scrollToItem = useCallback(
+    (key: string) => {
+      // Check if the message exists in allMessages
+      if (
+        !allMessages.some(
+          (msg) => typeof msg === 'object' && msg?.message?._id === key
+        )
+      ) {
+        console.warn('Message not found in allMessages, skipping scroll');
+        return;
+      }
+
+      const item = listRef.current?.querySelector(
+        `[data-key="${key}"]`
+      ) as HTMLElement | null;
+
+      if (item && listRef.current) {
+        const parent = listRef.current;
+
+        if (showGroupMessages) {
+          // New behavior: Scroll item to center
+          const parentHeight = parent.clientHeight;
+          const itemTop = item.offsetTop;
+          const itemHeight = item.clientHeight;
+
+          const scrollPosition = itemTop - parentHeight / 2 + itemHeight / 2;
+          parent.scrollTo({
+            top: scrollPosition,
+            behavior: 'smooth',
+          });
+        } else {
+          // Original behavior: Just bring item into view
+          item.scrollIntoView({ behavior: 'smooth' });
+        }
+      } else {
+        console.warn('Message element not found in DOM, skipping scroll');
+      }
+    },
+    [showGroupMessages, allMessages]
+  );
 
   useEffect(() => {
     const fetchMoreHistory = async () => {
@@ -196,7 +230,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     <div className="pn-msg-list">
       <UnreadCountBubble
         unreadMessages={unreadMessages}
-        scrollToBottom={scrollToBottom}
+        scrollToBottom={!showGroupMessages ? scrollToBottom : () => {}}
       />
       {!fetchingMessages && isEmpty(groupedMessages) ? (
         <EmptyConversationView />
@@ -217,6 +251,7 @@ export const MessageList: React.FC<MessageListProps> = ({
         >
           {showGroupMessages && <div ref={firstGroupMessageItemRef} />}
           {allMessages.map((item) => {
+            showGroupMessages && console.log(item);
             channelId === '8958cc11-a8fc-4b5d-8b8a-f5a2cb4a82d4' &&
               console.log(item, 'item is rendering');
             if (typeof item === 'string') {

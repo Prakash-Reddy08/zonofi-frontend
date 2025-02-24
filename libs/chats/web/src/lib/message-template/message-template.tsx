@@ -32,12 +32,10 @@ import { ReplyView } from './reply-view';
 import { MessageBody } from './message-body';
 import { Banner } from './banner';
 import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { MessageTagPopover } from './message-tag-popover';
 import {
   dispatch,
   getCurrentChannel,
   updateChatActionDrawer,
-  updateWaGroupMessageData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
@@ -47,10 +45,12 @@ import Popup from 'reactjs-popup';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
-    const { envelope, scrollToItem = () => {}, customStyles } = props;
+    const { envelope, scrollToItem = () => {}, customStyles, key = '', showGroupMessages=false } = props;
     const {
       chat: { message: msgTheme },
     } = theme;
+
+    showGroupMessages && console.log("Envelope inside group Messages : ", envelope)
 
     const {
       variant,
@@ -64,6 +64,7 @@ const MessageTemplateView = forwardRef(
       isForwarded,
       repliedForMessage,
       tag,
+      msgId,
       actionButton,
       connectedThread,
       failedToSend,
@@ -437,6 +438,9 @@ const MessageTemplateView = forwardRef(
             envelope={repliedForMessage}
             replyData={repliedForMessageData}
             scrollToItem={scrollToItem}
+            key={key}
+            msgId={msgId}
+            showGroupMessages={showGroupMessages}
           />
         )}
         <MessageTag text={tag} />
@@ -609,11 +613,11 @@ const MessageTemplateView = forwardRef(
         {waGroup && (
           <span
             className="chat-flexRowAlCenter group-info-container"
-            onClick={() => {
+            onClick={async () => {
               (async () => {
                 await handleGetWaGroupMessages();
               })();
-              dispatch(
+              await dispatch(
                 updateChatActionDrawer({
                   open: true,
                   type: ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES,

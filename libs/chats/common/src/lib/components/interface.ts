@@ -32,7 +32,7 @@ export interface AvatarProps {
 // UNREAD COUNT BUBBLE
 export interface UnreadCountBubbleProps {
   unreadMessages: number;
-  scrollToBottom: () => void;
+  scrollToBottom?: () => void;
 }
 
 // MESSAGE LIST
@@ -56,6 +56,7 @@ export interface MessageItemProps {
   getWaGroupMessages?: any;
   getWaGroupMessagesResponse?: any;
   showGroupMessages?: boolean;
+  key?: string | number;
 }
 
 // MESSAGE TEMPLATE
@@ -76,6 +77,9 @@ export interface MessageTemplateProps {
   scrollToItem?: (msgId: string) => void;
   customStyles?: any;
   replyData?: any;
+  key?: string | number;
+  showGroupMessages?: boolean;
+  msgId?: string;
 }
 
 export interface FileParams {

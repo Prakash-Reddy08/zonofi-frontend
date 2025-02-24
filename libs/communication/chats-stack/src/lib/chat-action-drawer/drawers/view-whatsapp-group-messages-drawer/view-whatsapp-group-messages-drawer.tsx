@@ -67,7 +67,7 @@ const convertWhatsAppMessageToEnvelope = (
       type: message?.hasMedia ? MessageType.MEDIA : MessageType.TEXT,
       sId: isFromMe ? workspaceId : message?.from,
       replyData: message?.replyTo,
-      _id: message?.body,
+      _id: message?.id.split('_')[2],
       text: message?.body,
       cAt: Number(`${message?.timestamp}0000000`),
       user: {

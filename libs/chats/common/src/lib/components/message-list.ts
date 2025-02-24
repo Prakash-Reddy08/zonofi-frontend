@@ -22,7 +22,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getPresignedUrl, groupMessagesByDay } from '../functions';
 import { usePrevious, useSetMessageStatus } from '../hooks';
 import { isEmpty } from 'lodash';
-import { getGroupMessageBoundryTimestamps } from '@zonofi/seller-rtk-store';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;

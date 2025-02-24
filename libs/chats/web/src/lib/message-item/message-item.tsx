@@ -34,7 +34,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   footerRef,
   getWaGroupMessages,
   getWaGroupMessagesResponse,
-  showGroupMessages
+  showGroupMessages,
+  key = '',
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -105,6 +106,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
       }`}
       style={envelope?.actions?.reaction ? { marginBottom: '26px' } : {}}
       data-key={msgId}
+      key={timetoken}
       onMouseLeave={(e) => {
         // e.stopPropagation();
         setEmojiPickerShown(false);
@@ -167,6 +169,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               ref={ref}
               envelope={envelope}
               scrollToItem={scrollToItem}
+              key={key}
+              showGroupMessages={showGroupMessages}
             />
             {!isUndefined(connectedThread) && (
               <div

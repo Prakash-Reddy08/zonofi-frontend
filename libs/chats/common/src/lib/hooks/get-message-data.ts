@@ -295,6 +295,7 @@ export const useGetMessageData = (
 
     try {
       const res = await getWaGroupMessages(params).unwrap();
+      
       console.log('getwagroup', res);
 
       if (res && res?.groupInfo && res?.messages) {
