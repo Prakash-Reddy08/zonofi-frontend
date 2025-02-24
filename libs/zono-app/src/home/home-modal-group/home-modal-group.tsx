@@ -68,6 +68,7 @@ export const HomeModalGroup = forwardRef(
         checkLocationPermission();
       },
       showDatePickerModal: setOpenDateRange,
+      showActiveCheckinModal: () => activeCheckinRef.current?.present(),
     }));
 
     const onTeamInviteOkayPress = () => {
