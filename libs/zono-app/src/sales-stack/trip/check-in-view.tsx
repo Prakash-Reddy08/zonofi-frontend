@@ -328,7 +328,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
                 longitude: salesmanLocation.longitude,
               }}
               icon={PNGS.CurrentLocation as ImageURISource}
-              title="Your location"
+              title={Strings.YOUR_LOCATION}
             />
             <Marker
               coordinate={{
@@ -441,7 +441,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
                 isSalesManPermittedToCheckin ? 'black' : 'grey'
               ]
             )}
-            text="Yes, Check-in"
+            text={Strings.YES_CHECK_IN}
           />
         </BottomSheetView>
       </BottomSheet>
