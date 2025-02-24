@@ -39,6 +39,8 @@ export const AppNavigator = () => {
           <Route path=":inviteId" element={<InviteLoadingScreen />} />
         </Route>
         <Route path={WEBROUTES.GST_SCREEN} element={<GstScreen />} />
+        <Route path={WEBROUTES.KYC_SCREEN} element={<GstScreen />} />
+
         <Route path={WEBROUTES.OPPS} element={<Opps />} />
         <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
           <Route path=":id" element={<FacebookScreen />} />
