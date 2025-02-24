@@ -1118,7 +1118,7 @@ export interface PoFile {
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
-  presignedUrls?: {
+  orderSourceFiles?: {
     url: string;
     filename: string;
     uploadeddate: string;
@@ -1412,13 +1412,14 @@ export interface PoOrderDetailsResponse {
   promotionNames?: Array<string>;
   tags?: { id: number; name: string }[];
   totalQuantity?: string;
-  presignedUrls?: {
+  orderSourceFiles?: {
     url: string;
     filename: string;
     uploadeddate: string;
     uploadedby: string;
     'content-disposition': string;
   }[];
+  subTotal?: string;
 }
 
 export interface PoDetailsSummaryData {
@@ -2192,6 +2193,7 @@ export interface LineInOrder {
   orderId: number;
   poFileId?: string;
   orderLineId?: number;
+  discount?: number;
 }
 
 export interface POLineData {
@@ -2353,3 +2355,24 @@ export interface GetCartRequest {
 }
 
 export interface SelectedLine extends OrderDataLine, LineInOrder {}
+
+export interface CreateTagRequest {
+  name?: string;
+  workspaceId: string;
+  isStatic?: boolean;
+  sellerWorkspaceId: string;
+  id?: number;
+  isArchived?: boolean;
+}
+
+export interface CreateTagResponse {
+  name: string;
+  isStatic: boolean;
+  channelId: number;
+  criteria: null;
+  condition: null;
+  createdAt: string;
+  updatedAt: string;
+  isArchived: boolean;
+  id: number;
+}

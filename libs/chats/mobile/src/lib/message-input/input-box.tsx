@@ -4,6 +4,8 @@ import {
   TextInput,
   TouchableOpacity,
   ActivityIndicator,
+  StyleProp,
+  ViewStyle,
 } from 'react-native';
 import { messageInputStyles } from './styles';
 import { conversationStyles } from '../styles';
@@ -17,6 +19,7 @@ interface InputBoxProps {
   handleInputChange: (text: string) => void;
   text: string;
   loader: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
 export const InputBox: React.FC<InputBoxProps> = ({
@@ -26,13 +29,14 @@ export const InputBox: React.FC<InputBoxProps> = ({
   handleInputChange,
   text,
   loader,
+  style,
 }) => {
   return (
     <View
       style={[
         conversationStyles.flexRowAlCenterJcFlexStart,
-        // conversationStyles.flex1,
         messageInputStyles.inputBox,
+        style,
       ]}
     >
       <TextInput

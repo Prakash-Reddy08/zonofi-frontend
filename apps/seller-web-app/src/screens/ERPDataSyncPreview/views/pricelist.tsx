@@ -113,6 +113,8 @@ export const PriceList: React.FC<PriceListProps> = ({
                 columns={columns}
                 data={getColumnData() || []}
                 wrapperClassName={'fixActionColumn'}
+                isLastColumnFixed={true}
+                showFixedColumnShadow={true}
               />
             ) : (
               <div className="erp-error-screen">

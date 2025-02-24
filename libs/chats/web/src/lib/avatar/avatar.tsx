@@ -15,12 +15,13 @@ export const Avatar: React.FC<AvatarProps> = ({
   variant = 'user',
   emojiId = '',
   imgUrl,
+  className='',
 }) => {
   const bgColor = getBackgroundColor(id);
   const display = getEmojiFromId(emojiId) || getNameInitials(title || id);
   return (
     <div
-      className={`pn-avatar pn-avatar__${size} ${variant}-avatar primary-font-regular`}
+      className={`pn-avatar pn-avatar__${size} ${variant}-avatar ${className} primary-font-regular`}
       style={
         ['user', 'locked'].includes(variant) ? { backgroundColor: bgColor } : {}
       }

@@ -148,6 +148,31 @@ export const useCart = () => {
     });
   };
 
+  const onChangePrice = (
+    selectedLine: SelectedLine,
+    qty: number,
+    newPrice: number,
+    sellerWorkspaceId: string,
+    customerId: string,
+    actionIntention?: ActionIntention
+  ) => {
+    editOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: qty,
+            productVariantId: selectedLine?.productVariantId,
+            unitPrice: newPrice,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
+      ...(actionIntention ? { actionIntention } : {}),
+    });
+  };
+
   const onReplace = (
     selectedLine: SelectedLine,
     sellerWorkspaceId: string,
@@ -306,5 +331,6 @@ export const useCart = () => {
     onReplaceUnMappedProduct,
     addToCartAPI,
     addToCartAPIResponse,
+    onChangePrice,
   };
 };

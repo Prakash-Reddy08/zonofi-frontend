@@ -37,6 +37,7 @@ import {
   dispatch,
   getCurrentChannel,
   updateChatActionDrawer,
+  updateWaGroupMessageData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
@@ -73,6 +74,7 @@ const MessageTemplateView = forwardRef(
       handleGetWaGroupMessages,
       waGroupMessages,
       repliedForMessageData,
+      waConfig,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -267,14 +269,12 @@ const MessageTemplateView = forwardRef(
 
     console.log(waGroupMessages, 'waGroupMessagesData');
 
-
-    
-
     const formatTagText = (text: string) => {
       return text
         .split('_')
         .map(
-          (word) => word?.charAt(0)?.toUpperCase() + word?.slice(1)?.toLowerCase()
+          (word) =>
+            word?.charAt(0)?.toUpperCase() + word?.slice(1)?.toLowerCase()
         )
         .join(' ');
     };
@@ -304,7 +304,14 @@ const MessageTemplateView = forwardRef(
         }}
       >
         {variant === 'receiver' && (
-          <div style={{ display: 'flex', alignItems: 'center' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              paddingInline: '4px',
+              paddingTop: '6px',
+            }}
+          >
             {envelope?.uuid !== 'group-message' && (
               <div
                 className="user-name comms-font-size-small"
@@ -322,39 +329,49 @@ const MessageTemplateView = forwardRef(
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   width: '100%',
-                  padding: '4px 12px',
+                  // padding: '4px 12px',
                 }}
               >
                 <div
-                  style={{ color: userNameColor, padding: '4px 0px', marginRight: '16px' }}
-                  className="user-name comms-font-size-small"
+                  style={{
+                    color: userNameColor,
+                    // padding: '4px 0px',
+                    // marginRight: '16px',
+                  }}
+                  className="comms-font-size-small"
                 >
                   {userName}
                 </div>
                 {envelope?.uuid === 'group-message' ? (
                   <div
                     className="user-name-number comms-font-size-mini"
-                    style={{ color: '#B0B0B0' ,padding: '4px 0px' }}
+                    style={{ color: '#B0B0B0' }}
                   >
-                    {`~ +${envelope?.message?.waConfig?.whatsappPhoneNo?.slice(0, 2)} ${envelope?.message?.waConfig?.whatsappPhoneNo?.slice(2)}`}
+                    {`+${envelope?.message?.waConfig?.whatsappPhoneNo?.slice(
+                      0,
+                      2
+                    )} ${envelope?.message?.waConfig?.whatsappPhoneNo?.slice(
+                      2
+                    )}`}
                   </div>
                 ) : null}
               </div>
             )}
+            {(messageTag?.tag !== 'personal' ||
+              messageTag?.sub_tag !== 'null') &&
+              envelope?.uuid !== 'group-message' && (
+                <div
+                  style={{
+                    height: 10,
+                    width: 1,
+                    backgroundColor: theme.text.secondary,
+                    margin: '0 4px',
+                    opacity: 0.5,
+                  }}
+                />
+              )}
             {messageTag?.tag && (
-              <>
-                {(messageTag?.tag !== 'personal' ||
-                  messageTag?.sub_tag !== 'null') && (
-                  <div
-                    style={{
-                      height: 10,
-                      width: 1,
-                      backgroundColor: theme.text.secondary,
-                      margin: '0 4px',
-                      opacity: 0.5,
-                    }}
-                  />
-                )}
+              <div className="message-tags primary-font-semibold">
                 {messageTag?.tag !== 'personal' && (
                   // <Popup trigger={<div>Hello</div>} position={['bottom right']} on={['click']} closeOnDocumentClick>
                   //   <div>Bye </div>
@@ -373,7 +390,6 @@ const MessageTemplateView = forwardRef(
                           borderRadius: 4,
                           display: 'flex',
                           alignItems: 'center',
-                          marginLeft: 4,
                         }}
                         className="comms-font-size-mini thread-tag"
                       >
@@ -399,7 +415,7 @@ const MessageTemplateView = forwardRef(
                     setSelectedTag={setSelectedTag}
                   />
                 )} */}
-              </>
+              </div>
             )}
           </div>
         )}
@@ -425,6 +441,122 @@ const MessageTemplateView = forwardRef(
         )}
         <MessageTag text={tag} />
         {renderedComponents}
+        <span
+          className="chat-flexRowAlCenter message-footer comms-font-size-mini"
+          style={{
+            ...chatStyles.fontRegular10Secondary,
+            marginBottom: buttons.length > 0 ? 8 : 0,
+            lineHeight: '16px',
+          }}
+        >
+          {variant === 'sender' && (
+            <span style={{ gap: '2px' }}>
+              <ChatSVGS.Eye
+                height={6}
+                width={12}
+                color={theme.text.secondary}
+              />
+              {`${seen}/${delivered}`}
+              <Icon
+                name="dot-single"
+                type="entypo"
+                size={12}
+                color={theme.text.secondary}
+              />
+            </span>
+          )}
+          {msgTime}
+          {envelope?.message?.waConfig?.whatsappPhoneNo &&
+            envelope?.message?.type === 'text' && (
+              <>
+                {' '}
+                <div
+                  style={{
+                    height: 10,
+                    width: 1,
+                    backgroundColor: theme.text.secondary,
+                    margin: '0 8px',
+                    opacity: 0.5,
+                  }}
+                />
+                <WhatssappAccountTag displayName={waConfigName} />
+              </>
+            )}
+        </span>
+        <div className="button-container">
+          {buttons?.map(
+            (
+              {
+                text,
+                onPress,
+                color = theme.text.highlight,
+                isLoading = false,
+                disabled = false,
+              },
+              index
+            ) => {
+              return (
+                <Button
+                  variant="text"
+                  key={index}
+                  style={{
+                    ...chatStyles.fontSemiBold14Highlight,
+                    color: disabled ? theme.text.secondary : color,
+                    cursor: disabled ? 'not-allowed' : 'pointer',
+                  }}
+                  onClick={onPress}
+                  className="comms-font-size-regular"
+                  disabled={disabled}
+                >
+                  {isLoading ? 'Please Wait...' : text}
+                </Button>
+              );
+            }
+          )}
+        </div>
+        {messageTag?.tag &&
+          messageTag?.sub_tag !== 'null' &&
+          messageTag?.sub_tag &&
+          !isSupportTag && (
+            <>
+              {/* {' '}
+              <div
+                className="message-footer-divider"
+                style={{
+                  width: '100%',
+                  height: 1,
+                  backgroundColor: '#E5E5E5',
+                  // margin: '8px 0',
+                }}
+              /> */}
+              <span
+                style={{ display: 'flex', padding: 6, alignItems: 'center' }}
+              >
+                {isOrderTag &&
+                  orderActions.map((action) => (
+                    <ActionButtonOnMessage
+                      icon={action.icon}
+                      text={action.text}
+                      onPress={action.onPress}
+                    />
+                  ))}
+                {isPaymentTag &&
+                  paymentActions.map((action) => (
+                    <ActionButtonOnMessage
+                      icon={action.icon}
+                      text={action.text}
+                      onPress={action.onPress}
+                    />
+                  ))}
+                <ActionsOptionsPopover
+                  paymentExtraActions={paymentExtraActions}
+                  orderExtraActions={orderExtraActions}
+                  isPaymentTag={isPaymentTag}
+                  isOrderTag={isOrderTag}
+                />
+              </span>
+            </>
+          )}
         {actionButton && (
           <div
             className="wa-action comms-font-size-regular"
@@ -470,7 +602,7 @@ const MessageTemplateView = forwardRef(
               width: '100%',
               height: 1,
               backgroundColor: '#F0F0F0',
-              margin: '8px 0',
+              margin: '2px 0 0',
             }}
           />
         )}
@@ -478,138 +610,43 @@ const MessageTemplateView = forwardRef(
           <span
             className="chat-flexRowAlCenter group-info-container"
             onClick={() => {
-              handleGetWaGroupMessages();
+              (async () => {
+                await handleGetWaGroupMessages();
+              })();
               dispatch(
                 updateChatActionDrawer({
                   open: true,
                   type: ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES,
                 })
               );
+              // dispatch(
+              //   updateWaGroupMessageData({
+              //     sessionId: waConfig?.id || '',
+              //     messageId: waGroup?.id || '',
+              //     timestamp: waGroup?.timestamp || 0,
+              //   })
+              // );
             }}
           >
             <span className="group-info-icon">
               {waGroup?.name?.slice(0, 2)}
             </span>
-            <span className="group-info-name">{waGroup?.name}</span>
-            <span className="group-info-arrow">
-              <ChevronRight height={20} width={20} />
+            <span className="group-info-name">
+              <span className="group-info-name-header">Group message</span>
+              <span
+                style={{
+                  display: 'flex',
+                  color: 'var(--primary-cyan-prim-p-c6)',
+                }}
+              >
+                {waGroup?.name}
+                <span className="group-info-arrow">
+                  <ChevronRight height={20} width={20} />
+                </span>
+              </span>
             </span>
           </span>
         )}
-        <span
-          className="chat-flexRowAlCenter message-footer comms-font-size-mini"
-          style={{
-            ...chatStyles.fontRegular10Secondary,
-            marginBottom: buttons.length > 0 ? 8 : 0,
-          }}
-        >
-          {variant === 'sender' && (
-            <>
-              <ChatSVGS.Eye
-                height={6}
-                width={12}
-                color={theme.text.secondary}
-              />
-              {`${seen}/${delivered}`}
-              <Icon
-                name="dot-single"
-                type="entypo"
-                size={12}
-                color={theme.text.secondary}
-              />
-            </>
-          )}
-          {msgTime}
-          {envelope?.message?.waConfig?.whatsappPhoneNo &&
-            envelope?.message?.type === 'text' && (
-              <>
-                {' '}
-                <div
-                  style={{
-                    height: 10,
-                    width: 1,
-                    backgroundColor: theme.text.secondary,
-                    margin: '0 4px',
-                    opacity: 0.5,
-                  }}
-                />
-                <WhatssappAccountTag displayName={waConfigName} />
-              </>
-            )}
-        </span>
-        {messageTag?.tag &&
-          messageTag?.sub_tag !== 'null' &&
-          messageTag?.sub_tag &&
-          !isSupportTag && (
-            <>
-              {' '}
-              <div
-                style={{
-                  width: '100%',
-                  height: 1,
-                  backgroundColor: '#E5E5E5',
-                  margin: '8px 0',
-                }}
-              />
-              <span
-                style={{ display: 'flex', padding: 10, alignItems: 'center' }}
-              >
-                {isOrderTag &&
-                  orderActions.map((action) => (
-                    <ActionButtonOnMessage
-                      icon={action.icon}
-                      text={action.text}
-                      onPress={action.onPress}
-                    />
-                  ))}
-                {isPaymentTag &&
-                  paymentActions.map((action) => (
-                    <ActionButtonOnMessage
-                      icon={action.icon}
-                      text={action.text}
-                      onPress={action.onPress}
-                    />
-                  ))}
-                <ActionsOptionsPopover
-                  paymentExtraActions={paymentExtraActions}
-                  orderExtraActions={orderExtraActions}
-                  isPaymentTag={isPaymentTag}
-                  isOrderTag={isOrderTag}
-                />
-              </span>
-            </>
-          )}
-        <div className="button-container">
-          {buttons?.map(
-            (
-              {
-                text,
-                onPress,
-                color = theme.text.highlight,
-                isLoading = false,
-                disabled = false,
-              },
-              index
-            ) => {
-              return (
-                <Button
-                  variant="text"
-                  key={index}
-                  style={{
-                    ...chatStyles.fontSemiBold14Highlight,
-                    color: disabled ? theme.text.secondary : color,
-                    cursor: disabled ? 'not-allowed' : 'pointer',
-                  }}
-                  onClick={onPress}
-                  className="comms-font-size-regular"
-                  disabled={disabled}
-                >
-                  {isLoading ? 'Please Wait...' : text}
-                </Button>
-              );
-            }
-          )}
-        </div>
       </div>
     );
   }
@@ -627,7 +664,15 @@ const TemplateComponents = (
     </div>
   ),
   image: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
+    <div
+      onClick={() => {
+        console.log(
+          `templateType: <image>, fileinfo: ${file?.map(
+            ({ link, filename, caption }, index) => [link, filename, caption]
+          )}`
+        );
+      }}
+    >
       {text.length > 0 && (
         <div
           className={`message-header message-header-${variant} comms-font-size-regular`}
@@ -649,7 +694,15 @@ const TemplateComponents = (
   ),
   body: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
+    <div
+      onClick={() => {
+        console.log(
+          `templateType: <document>, fileinfo: ${file?.map(
+            ({ link, filename, caption }, index) => [link, filename, caption]
+          )}`
+        );
+      }}
+    >
       {text.length > 0 && (
         <div
           className="message-header comms-font-size-medium"
@@ -714,7 +767,9 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
   const formatTagText = (text: string) => {
     return text
       .split('_')
-      .map((word) => word?.charAt(0)?.toUpperCase() + word?.slice(1)?.toLowerCase())
+      .map(
+        (word) => word?.charAt(0)?.toUpperCase() + word?.slice(1)?.toLowerCase()
+      )
       .join(' ');
   };
 
@@ -739,12 +794,12 @@ const MessageTagNew: React.FC<any> = ({ tagKey }) => {
         backgroundColor: backgroundColor,
         color: 'white',
         ...theme.fontConfig.semiBold,
-        padding: '2px 4px',
+        // padding: '2px 4px',
         gap: 2,
         borderRadius: 4,
         display: 'flex',
         alignItems: 'center',
-        marginLeft: 4,
+        // marginLeft: 4,
       }}
       className="comms-font-size-mini thread-tag"
     >
@@ -763,13 +818,13 @@ const WhatssappAccountTag: React.FC<any> = ({ displayName }) => {
         color: '#595959',
         ...theme.fontConfig.regular,
         fontSize: 16,
-        padding: '2px 4px',
+        padding: 0,
         gap: 2,
         borderRadius: 4,
         display: 'flex',
         alignItems: 'center',
         maxWidth: 150,
-        marginLeft: 4,
+        // marginLeft: 4,
       }}
       className="comms-font-size-mini thread-tag"
     >

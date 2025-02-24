@@ -27,7 +27,7 @@ export const Synchistory: React.FC = () => {
     refreshing,
     isCalendarOpen,
     handleClear,
-    handleDone,
+    appliedFilter,
     handleIconClick,
     appliedFilters,
     state,
@@ -39,7 +39,6 @@ export const Synchistory: React.FC = () => {
     config,
     isSyncing,
     syncNow,
-    SyncOrder
   } = useSyncHistory();
  
 
@@ -147,7 +146,7 @@ export const Synchistory: React.FC = () => {
                       Clear
                     </button>
 
-                    <button onClick={handleDone} className="done-button">
+                    <button onClick={appliedFilter} className="done-button">
                       Done
                     </button>
                   </div>
@@ -160,6 +159,11 @@ export const Synchistory: React.FC = () => {
                   className="sync-now-btn"
                   onClick={syncNow}
                   type="button"
+                  title={
+                    isSyncing
+                      ? 'Syncing in progress, please wait...'
+                      : 'Click to sync data from connected company'
+                  }
                 >
                   {isSyncing ? 'Syncing...' : 'Sync Now'}
                 </button>                

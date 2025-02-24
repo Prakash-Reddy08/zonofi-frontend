@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 import './view-whatsapp-group-messages-drawer.scss';
 import {
   dispatch,
@@ -8,12 +8,18 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
+  updateWaGroupMessageBoundries,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  getGroupMessageBoundryTimestamps,
+  ThemeContext,
+} from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
 import {
   ChatActionType,
+  ImageFileExtentions,
   MediaType,
   MessageType,
   messageEnvelopeSchema,
@@ -21,6 +27,7 @@ import {
 import { Skeleton } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { camelCase, startCase } from 'lodash';
+import { GroupMessageTimestampsProps } from '@zonofi/seller-rtk-store';
 
 interface WhatsAppMessage {
   id: string;
@@ -30,8 +37,10 @@ interface WhatsAppMessage {
   hasMedia: boolean;
   body: string;
   name: string;
+  fileName?: string;
   status: string | null;
   mediaUrl?: string;
+  mimeType?: string;
   replyTo?: {
     id: string;
     paticipant: string;
@@ -39,6 +48,12 @@ interface WhatsAppMessage {
     name: string;
   };
 }
+
+const getMediaType = (cntType: string): MediaType => {
+  return cntType.includes('image') || ImageFileExtentions.includes(cntType)
+    ? MediaType.IMAGE
+    : MediaType.DOCUMENT;
+};
 
 const convertWhatsAppMessageToEnvelope = (
   message: WhatsAppMessage,
@@ -48,7 +63,6 @@ const convertWhatsAppMessageToEnvelope = (
 
   return {
     channel: 'whatsapp',
-
     message: {
       type: message?.hasMedia ? MessageType.MEDIA : MessageType.TEXT,
       sId: isFromMe ? workspaceId : message?.from,
@@ -63,9 +77,9 @@ const convertWhatsAppMessageToEnvelope = (
       media: message?.hasMedia
         ? [
             {
-              cntType: 'image/jpeg',
-              name: 'Image',
-              type: MediaType.IMAGE,
+              cntType: message?.mimeType || '',
+              name: message?.fileName || `file_${Date.now()}`,
+              type: getMediaType(message?.mimeType || ''),
               _id: message?.id,
               cUrl: message?.mediaUrl,
               path: message?.mediaUrl,
@@ -95,6 +109,26 @@ const convertWhatsAppDataToEnvelopes = (
     .map((message) => convertWhatsAppMessageToEnvelope(message, workspaceId));
 };
 
+// export const getGroupMessageBoundryTimestamps = (
+//   messages: GetWaGroupMessagesResponse['messages']
+// ): GroupMessageTimestampsProps => {
+//   if (!messages.length) {
+//     return {
+//       topMessageTimestamp: '',
+//       bottomMessageTimestamp: '',
+//     };
+//   }
+
+//   const timestamps = messages.map((message) => message.timestamp);
+//   const highestTimestamp = Math.max(...timestamps).toString();
+//   const lowestTimestamp = Math.min(...timestamps).toString();
+
+//   return {
+//     topMessageTimestamp: highestTimestamp,
+//     bottomMessageTimestamp: lowestTimestamp,
+//   };
+// };
+
 export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -108,9 +142,27 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
   const waGroupMessagesInfo = useAppSelector(getWaGroupMessagesInfo);
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  useEffect(() => {
+    if (
+      waGroupMessagesInfo &&
+      waGroupMessagesInfo?.messages &&
+      waGroupMessagesInfo?.messages?.length > 0
+    ) {
+      const data = getGroupMessageBoundryTimestamps(
+        waGroupMessagesInfo.messages
+      );
+      console.log('Updated Timestamps:', data); // Debug log
+      dispatch(updateWaGroupMessageBoundries(data));
+    }
+  }, [waGroupMessagesInfo]);
+
   return (
     <div className="chat-action-view-group-messages-container">
-      <div className="chat-action-view-group-messages-header">
+      <div
+        className="pn-header chat-action-view-group-messages-header"
+        style={{ paddingInline: '16px' }}
+        key={waGroupMessagesInfo?.groupInfo?.name}
+      >
         <div className="chat-action-view-group-messages-channel-info">
           <span style={{ ...theme.fontConfig.semiBold }}>
             {isWaGroupMessagesLoading ? (

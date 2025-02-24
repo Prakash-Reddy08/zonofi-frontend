@@ -1,3 +1,4 @@
+import { useFocusEffect } from '@react-navigation/native';
 import {
   ConfigModule,
   getUserData,
@@ -14,7 +15,7 @@ import {
   SalesMetricsCard,
 } from '@zonofi/zono-app';
 import moment from 'moment';
-import React from 'react';
+import React, { useCallback } from 'react';
 
 interface SalesHomeProps {
   dateRange: DateRangeInString;
@@ -28,13 +29,15 @@ export const SalesHome: React.FC<SalesHomeProps> = (props) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
 
-  React.useEffect(() => {
-    fetchConfigDetails({
-      workspaceId,
-      module: ConfigModule.FIELD_AUTOMATION,
-      rollback: false,
-    });
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchConfigDetails({
+        workspaceId,
+        module: ConfigModule.FIELD_AUTOMATION,
+        rollback: false,
+      });
+    }, [fetchConfigDetails, workspaceId])
+  );
 
   React.useEffect(() => {
     fetchTodayClockInHistory({

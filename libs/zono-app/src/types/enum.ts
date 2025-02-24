@@ -271,6 +271,9 @@ export enum ProductAssetSubTypeEnum {
 }
 
 export const CampaignStatusDataMap = {
+  ERROR: 'Failed',
+  SENT: 'Sent',
+  IMPRESSIONS: 'Impression',
   ordered: 'Ordered',
   engaged: 'Engaged',
   MESSAGE_SENT: 'Sent',
@@ -306,4 +309,37 @@ export enum ThreadsScreenTabs {
 export enum LanguageCode {
   ENGLISH = 'en',
   HINDI = 'hi',
+}
+
+export enum CartSearchModalType {
+  SEARCH = 'search',
+  REMAP = 'remap',
+  REPLACE = 'replace',
+}
+
+export enum RemapProductType {
+  REMAP = 'remap',
+  REPLACE = 'replace',
+}
+
+export enum FirmDetailsErrorKeys {
+  GST_IN = 'gstin',
+  COMPANY_NAME = 'companyName',
+  SPACE_NAME = 'spaceName',
+  COMPANY_EMAIL = 'companyEmail',
+  COMPANY_PHONE = 'companyPhone',
+  COMPANY_PHONE1 = 'companyPhone1',
+  COMPANY_PHONE2 = 'companyPhone2',
+  POST_CODE = 'postcode',
+  CUSTOMER_DETAILCODE = 'customerCode',
+  CSTNUMBER = 'cstnumber',
+  DLNUMBER = 'dlNumber',
+  DLEXPIRY = 'dlExpiry',
+  ADDRESS = 'address',
+  ADDRESS1 = 'address1',
+  ADDRESS2 = 'address2',
+  CITY = 'city',
+  STATE = 'state',
+  SHIPPING_POST = 'shippingPostcode',
+  SHIPPING_CITY = 'shippingCity',
 }

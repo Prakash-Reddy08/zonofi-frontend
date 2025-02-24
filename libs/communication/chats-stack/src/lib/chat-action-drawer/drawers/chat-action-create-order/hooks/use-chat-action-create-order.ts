@@ -22,6 +22,8 @@ import {
   showToast,
   ErrorVariants,
   updateSelectedMessage,
+  getUserRoles,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -37,6 +39,7 @@ import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -132,6 +135,7 @@ export const useChatActionCreateOrder = () => {
     submittedOrderSummary,
     refOrderNumber,
     setIsFirstCall,
+    onChangePrice,
   } = useGetOrderOrCartData({ customerId });
   const isOpen = useMemo(
     () =>
@@ -616,17 +620,17 @@ export const useChatActionCreateOrder = () => {
           uploadedby: string;
         }[] = [];
         orderOrCartAPIResponse?.data?.files?.forEach((i) => {
-          if (i.presignedUrls) {
-            imgs = imgs.concat(i?.presignedUrls || []);
+          if (i?.orderSourceFiles) {
+            imgs = imgs.concat(i?.orderSourceFiles || []);
           }
         });
         console.log('imgs: ', imgs);
         setReferenceFiles(imgs);
       } else if (
         orderOrCartAPIResponse?.data &&
-        'presignedUrls' in orderOrCartAPIResponse.data &&
-        orderOrCartAPIResponse?.data?.presignedUrls &&
-        orderOrCartAPIResponse?.data?.presignedUrls?.length > 0
+        'orderSourceFiles' in orderOrCartAPIResponse.data &&
+        orderOrCartAPIResponse?.data?.orderSourceFiles &&
+        orderOrCartAPIResponse?.data?.orderSourceFiles?.length > 0
       ) {
         const imgs: {
           url: string;
@@ -634,7 +638,7 @@ export const useChatActionCreateOrder = () => {
           uploadeddate: string;
           uploadedby: string;
         }[] = [];
-        orderOrCartAPIResponse?.data?.presignedUrls?.forEach((i) => {
+        orderOrCartAPIResponse?.data?.orderSourceFiles?.forEach((i) => {
           imgs.push(i);
         });
         setReferenceFiles(imgs);
@@ -716,5 +720,6 @@ export const useChatActionCreateOrder = () => {
     onCancelConfirmation,
     showCancelPopup,
     setShowCancelPopup,
+    onChangePrice,
   };
 };

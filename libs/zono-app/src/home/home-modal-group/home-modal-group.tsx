@@ -1,10 +1,11 @@
-import React, { forwardRef, Ref } from 'react';
+import React, { forwardRef, Ref, useCallback } from 'react';
 import { DateRangeInDate, HomeModalGroupRef } from '../../types';
 import { TeamInviteWelcomeModal } from '../../auth-stack';
 import { SalesClockInNOutModal } from './sales-clock-in-out-modal';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   dispatch,
+  getCurrentTrip,
   getTodayClockInData,
   getUserData,
   getWorkspace,
@@ -15,7 +16,9 @@ import {
 import { getFormattedName } from '../../helpers';
 import { DatePickerModal } from '../../common';
 import { useCheckLocation } from '../../hooks';
-import { useNavigation } from '@react-navigation/native';
+import { ActiveCheckInModal } from '../../sales-stack';
+import { useFocusEffect } from '@react-navigation/native';
+import { Strings } from '../../constants';
 
 interface HomeModalGroupProps {
   dateRange: DateRangeInDate;
@@ -27,13 +30,19 @@ export const HomeModalGroup = forwardRef(
     const { dateRange, setDateRange } = props;
     const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
     const salesClockinRef = React.useRef<BottomSheetModal>(null);
+    const activeCheckinRef = React.useRef<BottomSheetModal>(null);
     const workspace = getWorkspace(store.getState());
     const workspaceName = getFormattedName(workspace?.spaceName || '');
     const userData = getUserData(store.getState());
     const userName = getFormattedName(userData?.firstName || '');
-    const [openDateRange, setOpenDateRange] = React.useState(false);
+    const trip = useAppSelector(getCurrentTrip);
     const todayClockinData = useAppSelector(getTodayClockInData);
-    const navigation = useNavigation();
+    const [clockInHeadingTxt, setClockInHeadingTxt] = React.useState(
+      Strings.CONFIRM_CLOCK_IN
+    );
+
+    const [openDateRange, setOpenDateRange] = React.useState(false);
+
     const isClockout = React.useMemo(() => {
       if (todayClockinData?.clockIn) {
         return !!todayClockinData.clockOut;
@@ -47,9 +56,17 @@ export const HomeModalGroup = forwardRef(
         salesClockinRef.current?.present();
       },
     });
+
     React.useImperativeHandle(ref, () => ({
       showTeamInviteModal: () => teamInviteWecomeRef.current?.present(),
-      showClockinModal: checkLocationPermission,
+      showClockinModal: (txt?: string) => {
+        if (txt) {
+          setClockInHeadingTxt(txt);
+        } else {
+          setClockInHeadingTxt(Strings.CONFIRM_CLOCK_IN);
+        }
+        checkLocationPermission();
+      },
       showDatePickerModal: setOpenDateRange,
     }));
 
@@ -75,6 +92,13 @@ export const HomeModalGroup = forwardRef(
       [setOpenDateRange, setDateRange]
     );
 
+    useFocusEffect(
+      useCallback(() => {
+        if (trip?.visitId) {
+          activeCheckinRef.current?.present();
+        }
+      }, [trip])
+    );
 
     return (
       <React.Fragment>
@@ -86,8 +110,10 @@ export const HomeModalGroup = forwardRef(
         />
         <SalesClockInNOutModal
           ref={salesClockinRef}
+          clockInHeadingTxt={clockInHeadingTxt}
           isClockOutType={!isClockout}
         />
+        <ActiveCheckInModal ref={activeCheckinRef} />
         <DatePickerModal
           locale="en"
           mode="range"

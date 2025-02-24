@@ -105,17 +105,22 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
     (response: any, successMessage: string, errorMessage: string) => {
       if (response.isSuccess) {
         refreshClockInHistory();
-        showNotification(
-          'Success',
-          response.data?.message || successMessage,
-          ErrorVariants.SUCCESS
-        );
+        showNotification('Success', successMessage, ErrorVariants.SUCCESS);
         onSuccess?.();
       }
       if (response.isError) {
+        let resErrorMessage = '';
+        if (typeof response.error?.data?.message === 'string') {
+          resErrorMessage = response.error?.data?.message;
+        } else if (typeof response.error?.data?.message?.message === 'string') {
+          resErrorMessage = response.error?.data?.message.message;
+        } else if (Array.isArray(response.error?.data?.message)) {
+          resErrorMessage = response.error?.data?.message.join('\n');
+        }
+
         showNotification(
           'Error',
-          response.error?.data?.message || errorMessage,
+          resErrorMessage || errorMessage,
           ErrorVariants.DANGER
         );
         onError?.();

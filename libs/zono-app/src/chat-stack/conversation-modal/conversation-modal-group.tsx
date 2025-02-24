@@ -7,7 +7,8 @@ import {
   CustomerVisitStatus,
   dispatch,
   ErrorVariants,
-  getTodayVisitedCustomers,
+  getCustomerVisitStatus,
+  getFieldAutomationConfig,
   PaymentActionMessage,
   showToast,
   updateSelectedMessage,
@@ -43,16 +44,17 @@ import { InvoiceDownloadModal } from '../../quick-links-stack';
 import { useCheckLocation } from '../../hooks';
 import { TripCheckoutModal } from '../../sales-stack';
 import { Strings } from '../../locales';
+import { useNavigation } from '@react-navigation/native';
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
   action: MessageActionType | null | undefined;
-  navigation: any;
   onIssueThreadCreateSuccess: (id: string) => void;
 }
 
 export const ConversationModalGroup = forwardRef(
   (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
-    const { envelope, action, navigation, onIssueThreadCreateSuccess } = props;
+    const { envelope, action, onIssueThreadCreateSuccess } = props;
+    const navigation = useNavigation();
     const { timetoken, message } = envelope || {};
     const { _id: messageId, data } = message || {};
     const pubnub = usePubNub();
@@ -74,24 +76,29 @@ export const ConversationModalGroup = forwardRef(
     };
     const { channelId, sellerWorkspaceId, customerId } =
       useGetCurrentChannelData();
-    const todayVisitedCustomers = useAppSelector(getTodayVisitedCustomers);
+
+    const { disableRetailingWithoutCheckIn } =
+      useAppSelector(getFieldAutomationConfig) || {};
+    const customerVisitStatus = useAppSelector(
+      getCustomerVisitStatus(customerId || '')
+    );
+
     const { checkLocationPermission } = useCheckLocation({
       onSuccess: () => {
+        // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
           screen: ZONOAPPROUTES.CHECKIN_SCREEN,
         });
       },
     });
     const onCheckInOrOut = React.useCallback(() => {
-      if (
-        todayVisitedCustomers[customerId || ''] !==
-        CustomerVisitStatus.CHECKED_IN
-      ) {
+      if (customerVisitStatus !== CustomerVisitStatus.CHECKED_IN) {
         checkLocationPermission();
       } else {
         checkoutModalRef.current?.present();
       }
-    }, [todayVisitedCustomers, customerId]);
+    }, [customerVisitStatus]);
+
     const onUploadNavigate = (file: {
       uri: string;
       type: string;
@@ -99,6 +106,7 @@ export const ConversationModalGroup = forwardRef(
       name: string;
     }) => {
       uploadActionModalRef.current?.dismiss();
+      // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
         screen:
           uploadActionType === UploadActionType.INVOICE
@@ -251,7 +259,7 @@ export const ConversationModalGroup = forwardRef(
     };
 
     const handleUploadPic = (media: { path: string; mime: string }) => {
-      //   //@ts-ignore
+      //  @ts-ignore
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
         screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
         params: {
@@ -260,6 +268,14 @@ export const ConversationModalGroup = forwardRef(
         },
       });
       collectPaymentModalRef.current?.close();
+    };
+
+    const onTripCheckoutSuccess = () => {
+      checkoutModalRef.current?.dismiss();
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.THREAD_SCREEN,
+      });
     };
 
     return (
@@ -288,7 +304,6 @@ export const ConversationModalGroup = forwardRef(
         <CreateIssueModal
           ref={createIssueModalRef}
           envelope={envelope}
-          navigation={navigation}
           closeModal={() => {
             createIssueModalRef.current?.close();
             onCloseModal();
@@ -317,7 +332,7 @@ export const ConversationModalGroup = forwardRef(
         <InvoiceDownloadModal
           ref={invoiceDownloadModalRef}
           onClose={() => {
-            invoiceDownloadModalRef?.current.close();
+            invoiceDownloadModalRef?.current?.close();
             onCloseModal();
           }}
           invoices={[
@@ -334,11 +349,7 @@ export const ConversationModalGroup = forwardRef(
         />
         <TripCheckoutModal
           ref={checkoutModalRef}
-          onSuccess={() => {
-            navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-              screen: ZONOAPPROUTES.THREAD_SCREEN,
-            });
-          }}
+          onSuccess={onTripCheckoutSuccess}
           type={CheckoutModalType.NORMAL}
         />
         <Toast />
