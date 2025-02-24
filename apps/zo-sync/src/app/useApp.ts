@@ -47,7 +47,7 @@ export const useApp = () => {
         params: {
           syncType: 'Automatic',
           erpSystemCode,
-          companyCode,
+          companyCode : companyCode,
         },
         workspaceId: SellerworkspaceId,
         body: formData1,
@@ -75,7 +75,7 @@ export const useApp = () => {
           params: {
             syncType: 'Automatic',
             erpSystemCode,
-            companyCode,
+            companyCode : companyCode,
           },
           workspaceId: SellerworkspaceId,
           body: formData2,

@@ -347,7 +347,7 @@ export const useCompanies = () => {
           params: {
             syncType: 'Automatic',
             erpSystemCode,
-            companyCode,
+            companyCode : companyCode,
           },
           workspaceId: SellerworkspaceId,
           body: formData1,
@@ -376,7 +376,7 @@ export const useCompanies = () => {
           params: {
             syncType: 'Automatic',
             erpSystemCode,
-            companyCode,
+            companyCode : companyCode,
           },
           workspaceId: SellerworkspaceId,
           body: formData2,
