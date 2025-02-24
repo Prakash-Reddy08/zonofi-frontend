@@ -37,8 +37,8 @@ export const useCompanies = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const config = useAppSelector(getSettingsPreference);
   const companyCode = useAppSelector(getWorkspace)?.code;
-  console.log("companyCodeusecompanies",companyCode);
-  console.log("usecompaniesworkspace",workspace);
+  console.log("companycodeusecompanies",companyCode);
+  console.log("useCompaniesworkspace",workspace);
   const [Syncing, setIsSyncing] = useState(false);
   const [Refreshing, setRefreshing] = useState(false);
   const navigate = useNavigate();
