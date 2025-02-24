@@ -1,6 +1,8 @@
 import { Api } from '../api';
 import {
   StockProductItem,
+  TripCheckInHistoryRequest,
+  TripCheckInHistoryResponse,
   TripCheckinRequest,
   TripCheckoutRequest,
   TripClockInHistoryRequest,
@@ -65,6 +67,7 @@ export const tripApi = Api.injectEndpoints({
           params: arg,
         };
       },
+      providesTags: ['trip-stock'],
     }),
     tripStockCreate: builder.mutation<
       TripStockCreateResponse,
@@ -81,6 +84,7 @@ export const tripApi = Api.injectEndpoints({
           body: productList,
         };
       },
+      invalidatesTags: ['trip-stock'],
     }),
     tripClockInHistory: builder.query<
       TripClockInHistoryResponse,
@@ -89,6 +93,21 @@ export const tripApi = Api.injectEndpoints({
       query(arg) {
         return {
           url: 'hub/orgs/api/trip',
+          method: 'GET',
+          params: arg,
+          headers: {
+            'Cache-control': 'no-cache',
+          },
+        };
+      },
+    }),
+    tripCheckInHistory: builder.query<
+      TripCheckInHistoryResponse,
+      TripCheckInHistoryRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/orgs/api/visit/me',
           method: 'GET',
           params: arg,
           headers: {
@@ -108,4 +127,5 @@ export const {
   useLazyTripStockListQuery,
   useTripStockCreateMutation,
   useLazyTripClockInHistoryQuery,
+  useLazyTripCheckInHistoryQuery,
 } = tripApi;

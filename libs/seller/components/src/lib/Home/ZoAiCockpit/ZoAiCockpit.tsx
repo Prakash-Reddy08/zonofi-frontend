@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   ThemeContext,
   SelectedReportDate,
@@ -14,6 +14,7 @@ import { useZoAiCockpit } from './hooks/useZoAiCockpit';
 import { KpiList } from '../KpiList/KpiList';
 import { ZoAiCockpitSkeleton } from './hooks/ZoAiCockpitSkeleton';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
+import { ZoAiAnalysis } from '../ZoAiAnalysis/ZoAiAnalysis';
 
 interface ZoAICockpitProps {
   selectedDate: SelectedReportDate;
@@ -48,7 +49,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     <div className="zo-ai-cockpit-root">
       <div className="zo-ai-cockpit-header">
         <div
-          className="zo-ai-cockpit-heading"
+          className="zo-ai-cockpit-heading seller-font-size-heading"
           style={theme.fontConfig.semiBold}
         >
           ZoAI Cockpit
@@ -71,7 +72,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
               width={20}
             />
             <div
-              className="filter-selection-heading"
+              className="filter-selection-heading  seller-font-size-regular"
               style={theme.fontConfig.regular}
             >
               Filter
@@ -85,7 +86,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                 <div className="select-kpi-right-container">
                   <img src={SHARED_SVGS.KPIIcon} alt="" />
                   <span
-                    className="select-kpi-label"
+                    className="select-kpi-label seller-font-size-regular"
                     style={theme.fontConfig.regular}
                   >
                     Manage KPIs
@@ -136,7 +137,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
               style={{ backgroundColor: item?.color_code }}
             >
               <div
-                className="kpi-summary-card-header"
+                className="kpi-summary-card-header seller-font-size-regular"
                 style={theme.fontConfig.regular}
               >
                 {item?.kpi_name}
@@ -153,8 +154,8 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                   <div
                     style={{
                       ...theme.fontConfig.semiBold,
-                      ...globalStyles.font20,
                     }}
+                    className="seller-font-size-heading"
                   >
                     {Math.abs(
                       Math.round(
@@ -166,26 +167,27 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                   </div>
                 )}
 
-                <div
-                  style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}
-                >
-                  <img
-                    alt="trending-up"
-                    src={
-                      item?.isAbs
-                        ? SHARED_SVGS.TrendingDownIcon
-                        : SHARED_SVGS.TrendingUpIcon
-                    }
-                    style={{ marginRight: '4px' }}
-                  />
+                {item?.comparison_percent ? (
+                  <div
+                    style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}
+                  >
+                    <img
+                      alt="trending-up"
+                      src={
+                        item?.comparison_percent < 0
+                          ? SHARED_SVGS.TrendingDownIcon
+                          : SHARED_SVGS.TrendingUpIcon
+                      }
+                      style={{ marginRight: '4px' }}
+                    />
 
-                  <span>
                     <span
                       style={{
                         ...theme.fontConfig.semiBold,
-                        ...globalStyles.font12,
-                        color: item?.isAbs ? '#DD360C' : '#3FC227',
+                        color:
+                          item?.comparison_percent < 0 ? '#DD360C' : '#3FC227',
                       }}
+                      className="seller-font-size-small"
                     >
                       {' '}
                       {Math.abs(
@@ -197,14 +199,36 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                       )}
                       {'% '}
                     </span>
-                  </span>
-                </div>
+                  </div>
+                ) : (
+                  <div
+                    style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}
+                  >
+                    <span
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color: item?.isAbs ? '#DD360C' : '#3FC227',
+                      }}
+                      className="seller-font-size-small"
+                    >
+                      {' '}
+                      {Math.abs(
+                        Math.round(
+                          (item?.comparison_percent
+                            ? item?.comparison_percent
+                            : 0 + Number.EPSILON) * 100
+                        ) / 100
+                      )}
+                      {'% '}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           ))
         )}
         {!isKpiLoading && kpiDetailsList.length < 8 && (
-          <div className="kpi-summary-card align-center">
+          <div className="kpi-summary-card align-center kpi-summary-card-add">
             <div
               className="add-kpi-button"
               onClick={() => {
@@ -218,12 +242,25 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                 +
               </div>
             </div>
-            <div className="add-kpi-text" style={theme.fontConfig.regular}>
+            <div
+              className="add-kpi-text seller-font-size-small"
+              style={theme.fontConfig.regular}
+            >
               Add KPIs to your Cockpit
             </div>
           </div>
         )}
       </div>
+      <div
+        style={{
+          flex: '1 1 0',
+          borderTop: '1px solid #D9D9D9',
+        }}
+      ></div>
+      <ZoAiAnalysis
+        kpiDetailsList={kpiDetailsList}
+        isKpiLoading={isKpiLoading}
+      />
     </div>
   );
 };

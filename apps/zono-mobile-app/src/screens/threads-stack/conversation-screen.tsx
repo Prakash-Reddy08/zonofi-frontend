@@ -16,7 +16,6 @@ import {
   useAppSelector,
   getSelectedMessage,
   useGetLoggedInUserType,
-  updateSelectedMessage,
   updateShowLoader,
   getWorkspaceId,
   updateCheckinCustomer,
@@ -24,6 +23,8 @@ import {
   getUserData,
   updateIsDistributorFlow,
   useLazyGetCartQuery,
+  getCustomerVisitStatus,
+  CustomerVisitStatus,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -71,14 +72,13 @@ export const ConversationScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getUserData)?.inviteId;
+  const customerVisitStatus = useAppSelector(
+    getCustomerVisitStatus(customerId || '')
+  );
   // Derived State
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const isSales = loggedInUser === 'sales';
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
-  const onCloseModal = () => {
-    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
-    dispatch(updateShowLoader(false));
-  };
 
   const onIssueThreadCreateSuccess = React.useCallback(
     (id: string = '') => {
@@ -93,41 +93,6 @@ export const ConversationScreen: React.FC<
     onIssueThreadCreateSuccess
   );
 
-  const onGoBack = React.useCallback(() => {
-    if (prevChannelIdRef.current) {
-      dispatch(updateCurrentChannel(prevChannelIdRef.current));
-      prevChannelIdRef.current = null;
-
-      return;
-    }
-
-    dispatch(updateIsDistributorFlow(false));
-    if (isDistributor || isCustomerThread) {
-      dispatch(
-        updateSelectedPrincipal({
-          ...selectedPrincipal,
-          inviteId: '',
-          principalWorkspaceId: '',
-          spaceName: '',
-        })
-      );
-    }
-    dispatch(closeChatActionDrawer());
-    updateLastVisitTimetoken(pubnub, channelId);
-    if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
-      dispatch(updateCurrentChannel(''));
-    }
-    navigation.canGoBack() && navigation.goBack();
-    return true;
-  }, [
-    isDistributor,
-    isCustomerThread,
-    selectedPrincipal,
-    pubnub,
-    channelId,
-    route.name,
-  ]);
-
   const onCheckInOrOut = () => {
     ref.current?.onCheckInOrOut();
     dispatch(
@@ -138,6 +103,50 @@ export const ConversationScreen: React.FC<
       })
     );
   };
+
+  const onGoBack = React.useCallback(() => {
+    if (
+      isSales &&
+      isCustomerThread &&
+      customerVisitStatus === CustomerVisitStatus.CHECKED_IN
+    ) {
+      onCheckInOrOut();
+      return true;
+    } else {
+      if (prevChannelIdRef.current) {
+        dispatch(updateCurrentChannel(prevChannelIdRef.current));
+        prevChannelIdRef.current = null;
+        return true;
+      }
+
+      dispatch(updateIsDistributorFlow(false));
+      if (isDistributor || isCustomerThread) {
+        dispatch(
+          updateSelectedPrincipal({
+            ...selectedPrincipal,
+            inviteId: '',
+            principalWorkspaceId: '',
+            spaceName: '',
+          })
+        );
+      }
+      dispatch(closeChatActionDrawer());
+      updateLastVisitTimetoken(pubnub, channelId);
+      if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
+        dispatch(updateCurrentChannel(''));
+      }
+      navigation.canGoBack() && navigation.goBack();
+      return true;
+    }
+  }, [
+    channelId,
+    customerVisitStatus,
+    isCustomerThread,
+    isDistributor,
+    isSales,
+    route.name,
+    selectedPrincipal,
+  ]);
 
   const onCartPress = () => {
     onUpdateSelectedPrincipal();
@@ -382,7 +391,6 @@ export const ConversationScreen: React.FC<
         ref={ref}
         action={action}
         envelope={envelope as MessageEnvelope}
-        navigation={navigation}
         onIssueThreadCreateSuccess={onIssueThreadCreateSuccess}
       />
     </>

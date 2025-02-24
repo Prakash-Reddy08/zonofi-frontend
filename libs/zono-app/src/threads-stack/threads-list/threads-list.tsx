@@ -39,7 +39,10 @@ interface ThreadsListProps {
 function isChannelByFolderArray(
   data: ChannelDetails[] | ThreadsSection[] | ChannelByFolder[]
 ): data is ChannelByFolder[] {
-  return Array.isArray(data) && data.every((item) => 'customers' in item);
+  return (
+    Array.isArray(data) &&
+    data.every((item) => 'customers' in item && !isNaN(Number(item.customers)))
+  );
 }
 
 function isThreadsSectionArray(

@@ -65,6 +65,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
 }) => {
   const [searchParams] = useSearchParams();
   const hideAddToCart = searchParams?.get('hideAddToCart') === 'true';
+  const orderId = searchParams?.get('orderId');
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
@@ -173,6 +174,8 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
               <div className="quantity-input-loader">
                 <LoadingSpinner size={15} />
               </div>
+            ) : orderId ? (
+              'Add To Order'
             ) : (
               'Add To Cart'
             )}
