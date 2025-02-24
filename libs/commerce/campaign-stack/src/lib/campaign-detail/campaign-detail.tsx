@@ -100,12 +100,6 @@ export const CampaignDetail = () => {
     setSegmentDrawerType('assign');
   };
 
-  console.log(
-    segmentDrawerType,
-    customersData?.segmentType,
-    'returnt the customerDAAsA'
-  );
-
   React.useEffect(() => {
     if (customersData?.isSuccess || productsdata?.isSuccess) {
       setRemovalSuccess(true);

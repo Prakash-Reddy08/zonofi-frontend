@@ -12,9 +12,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
-  getGroupMessageBoundryTimestamps,
   ThemeContext,
 } from '@zonofi/shared';
+import { getGroupMessageBoundryTimestamps } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
 import {

@@ -80,8 +80,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   };
 
   const maxVisibleBars = 5;
-  const [showAll, setShowAll] = React.useState(false);
-  const [viewMore, setViewMore] = React.useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [viewMore, setViewMore] = useState(false);
+  const [parentSegementColor, setParentSegementColor] = useState<string>('');
 
   const displayedData = pieChartData
     ? showAll
@@ -90,6 +91,32 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     : [];
 
   const chartHeight = displayedData.length * 55;
+
+  const generateShade = (color: string, index: number) => {
+    const shadeFactor = (index + 1) * 0.2; // Adjust brightness
+    return shadeColor(color, shadeFactor);
+  };
+
+  const shadeColor = (color: string, percent: number) => {
+    let R = parseInt(color.substring(1, 3), 16);
+    let G = parseInt(color.substring(3, 5), 16);
+    let B = parseInt(color.substring(5, 7), 16);
+
+    R = Math.min(255, Math.floor(R * (1 + percent)));
+    G = Math.min(255, Math.floor(G * (1 + percent)));
+    B = Math.min(255, Math.floor(B * (1 + percent)));
+
+    return `rgb(${R}, ${G}, ${B})`;
+  };
+
+  const generateColors = (color: string) => {
+    const colors = [];
+    for (let i = 0; i < 10; i++) {
+      colors.push(generateShade(color, i));
+    }
+
+    return colors;
+  };
 
   React.useEffect(() => {
     if (pieChartData) setViewMore(pieChartData.length > maxVisibleBars);
@@ -260,7 +287,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
 
       <PieChart
         width={400}
-        height={400}
+        height={450}
         className={drilldown ? 'custom-recharts-wrapper' : ''}
       >
         {/* <Tooltip content={<CustomTooltip />} /> */}
@@ -285,7 +312,11 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
                 key={`cell-${index}`}
                 stroke="none"
                 cursor={'pointer'}
-                fill={colors[index % colors.length]}
+                fill={
+                  drilldown
+                    ? generateColors(parentSegementColor)[index % colors.length]
+                    : colors[index % colors.length]
+                }
                 onClick={
                   pieChartData?.length > 0
                     ? () => {
@@ -300,6 +331,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
                           );
                           setselectedDrilldownObj(entry);
                           setDrillDown(true);
+
+                          setParentSegementColor(colors[index % colors.length]);
                         }
                       }
                     : undefined // No action if not clickable
@@ -320,11 +353,14 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             startAngle={90}
             endAngle={-270}
             outerRadius={45}
-            fill="#151515"
             label={(props) => null}
           >
             {[selectedDrilldownObj].map((entry, index) => (
-              <Cell key={`cell-${index}`} stroke="none" fill={'#f3af3d'} />
+              <Cell
+                key={`cell-${index}`}
+                stroke="none"
+                fill={generateColors(parentSegementColor)[index]}
+              />
             ))}
           </Pie>
         )}

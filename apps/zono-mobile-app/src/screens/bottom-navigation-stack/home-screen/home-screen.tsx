@@ -74,7 +74,7 @@ export const HomeScreen: React.FC<
     ref.current?.showDatePickerModal(true);
   }, []);
 
-  const openClockInModal = () => ref.current?.showClockinModal();
+  const openClockInModal = (txt?: string) => ref.current?.showClockinModal(txt);
 
   React.useEffect(() => {
     if (orderStatus) {
