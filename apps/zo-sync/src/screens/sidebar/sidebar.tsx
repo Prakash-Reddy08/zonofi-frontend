@@ -183,7 +183,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Ledgers
               </a>
             </li>
-            {erpSystemCode === 'CUSTOM' && (
+            {/* {erpSystemCode === 'CUSTOM' && ( */}
               <li
                 className={`pricelist ${
                   isActive('/home?screen=pricelist') ? 'active' : ''
@@ -197,7 +197,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                   Price List
                 </a>
               </li>
-            )}
+            {/* )} */}
           </ul>
         </div>
         <div className="sidebar_last_sec">
