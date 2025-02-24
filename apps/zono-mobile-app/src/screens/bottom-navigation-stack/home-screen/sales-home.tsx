@@ -5,6 +5,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetConfigDetailsQuery,
+  useLazyTripCheckInHistoryQuery,
   useLazyTripClockInHistoryQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -26,6 +27,7 @@ interface SalesHomeProps {
 export const SalesHome: React.FC<SalesHomeProps> = (props) => {
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
+  const [fetchTodayCheckInHistory] = useLazyTripCheckInHistoryQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
 
@@ -45,6 +47,15 @@ export const SalesHome: React.FC<SalesHomeProps> = (props) => {
       teamMemberId: userData?.inviteId || '',
       startDate: moment(props.dateRange?.startDate).format('YYYY-MM-DD'),
       endDate: moment(props.dateRange?.endDate).format('YYYY-MM-DD'),
+    });
+  }, []);
+
+  React.useEffect(() => {
+    fetchTodayCheckInHistory({
+      startDate: moment().format('YYYY-MM-DD'),
+      endDate: moment().format('YYYY-MM-DD'),
+      sellerWorkspaceId: workspaceId,
+      isActive: true,
     });
   }, []);
 
