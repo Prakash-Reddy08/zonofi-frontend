@@ -687,6 +687,7 @@ export const useReactTableCell = (
                 column.color ?? (column.isHyperlink ? linkColor : defaultColor)
               );
             } catch (error) {
+              console.error(error);
               return null;
             }
           },
