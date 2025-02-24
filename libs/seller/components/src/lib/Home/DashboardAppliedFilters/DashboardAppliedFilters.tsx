@@ -14,6 +14,7 @@ import {
   DashboardAppliedFiltersEnum,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { toTitleCase } from '../helpers';
 
 interface DashboardAppliedFiltersFiltersProps {
   appliedFiltersData: DashboardAppliedFilter[];
@@ -110,12 +111,12 @@ export const DashboardAppliedFilters: React.FC<
     ];
   }, [appliedFiltersData]);
 
-  React.useEffect(() => {
-    if (filtersEdit) {
-      inputRef.current?.focus();
-      setOpenFilters(true);
-    }
-  }, [filtersEdit]);
+  // React.useEffect(() => {
+  //   if (filtersEdit) {
+  //     inputRef.current?.focus();
+  //     setOpenFilters(true);
+  //   }
+  // }, [filtersEdit]);
 
   const getDashBoardFilterBy = (
     segmentAnalysis: DashboardAppliedFiltersEnum
@@ -268,7 +269,7 @@ export const DashboardAppliedFilters: React.FC<
             className="dashboard-applied-filter-item-header"
             style={theme.fontConfig.regular}
           >
-            {item?.name}
+            {toTitleCase(item?.name)}
           </div>
           {item?.options?.slice(0, 2)?.map((x) => (
             <>
