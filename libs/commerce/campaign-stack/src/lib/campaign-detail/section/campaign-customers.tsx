@@ -6,7 +6,6 @@ import { GetString } from '@zonofi/zo-components';
 import React from 'react';
 import {
   AllInclusiveTable,
-  AllInclusiveTable2,
   CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
