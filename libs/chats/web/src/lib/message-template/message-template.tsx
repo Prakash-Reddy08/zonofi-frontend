@@ -37,6 +37,7 @@ import {
   dispatch,
   getCurrentChannel,
   updateChatActionDrawer,
+  updateWaGroupMessageData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
@@ -73,6 +74,7 @@ const MessageTemplateView = forwardRef(
       handleGetWaGroupMessages,
       waGroupMessages,
       repliedForMessageData,
+      waConfig,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -356,17 +358,18 @@ const MessageTemplateView = forwardRef(
               </div>
             )}
             {(messageTag?.tag !== 'personal' ||
-              messageTag?.sub_tag !== 'null') && envelope?.uuid !== 'group-message' && (
-              <div
-                style={{
-                  height: 10,
-                  width: 1,
-                  backgroundColor: theme.text.secondary,
-                  margin: '0 4px',
-                  opacity: 0.5,
-                }}
-              />
-            )}
+              messageTag?.sub_tag !== 'null') &&
+              envelope?.uuid !== 'group-message' && (
+                <div
+                  style={{
+                    height: 10,
+                    width: 1,
+                    backgroundColor: theme.text.secondary,
+                    margin: '0 4px',
+                    opacity: 0.5,
+                  }}
+                />
+              )}
             {messageTag?.tag && (
               <div className="message-tags primary-font-semibold">
                 {messageTag?.tag !== 'personal' && (
@@ -607,13 +610,22 @@ const MessageTemplateView = forwardRef(
           <span
             className="chat-flexRowAlCenter group-info-container"
             onClick={() => {
-              handleGetWaGroupMessages();
+              (async () => {
+                await handleGetWaGroupMessages();
+              })();
               dispatch(
                 updateChatActionDrawer({
                   open: true,
                   type: ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES,
                 })
               );
+              // dispatch(
+              //   updateWaGroupMessageData({
+              //     sessionId: waConfig?.id || '',
+              //     messageId: waGroup?.id || '',
+              //     timestamp: waGroup?.timestamp || 0,
+              //   })
+              // );
             }}
           >
             <span className="group-info-icon">
@@ -652,7 +664,15 @@ const TemplateComponents = (
     </div>
   ),
   image: (templateName: string, text: string, file?: FileParams[]) => (
-    <div onClick={() => {console.log(`templateType: <image>, fileinfo: ${file?.map(({ link, filename, caption }, index) => ( [link, filename, caption]))}`)}}>
+    <div
+      onClick={() => {
+        console.log(
+          `templateType: <image>, fileinfo: ${file?.map(
+            ({ link, filename, caption }, index) => [link, filename, caption]
+          )}`
+        );
+      }}
+    >
       {text.length > 0 && (
         <div
           className={`message-header message-header-${variant} comms-font-size-regular`}
@@ -674,7 +694,15 @@ const TemplateComponents = (
   ),
   body: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div onClick={() => {console.log(`templateType: <document>, fileinfo: ${file?.map(({ link, filename, caption }, index) => ( [link, filename, caption]))}`)}}>
+    <div
+      onClick={() => {
+        console.log(
+          `templateType: <document>, fileinfo: ${file?.map(
+            ({ link, filename, caption }, index) => [link, filename, caption]
+          )}`
+        );
+      }}
+    >
       {text.length > 0 && (
         <div
           className="message-header comms-font-size-medium"
