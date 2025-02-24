@@ -6,6 +6,7 @@ import {
   getSelectedErpType,
   getSettingsPreference,
   getUserData,
+  getWorkspace,
   getWorkspaceId,
   getWorkspaces,
   useAppSelector,
@@ -23,7 +24,9 @@ export const useApp = () => {
   const userData = useAppSelector(getUserData);
   const SellerworkspaceId = userData.workspaceId;
   const workspace = useAppSelector(getWorkspaces);
-  const companyCode = workspace[0]?.code;
+  const companyCode = useAppSelector(getWorkspace)?.code;
+  console.log("companyCodeusecompanies",companyCode);
+  console.log("usecompaniesworkspace",workspace);
 
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
 
@@ -44,7 +47,7 @@ export const useApp = () => {
         params: {
           syncType: 'Automatic',
           erpSystemCode,
-          companyCode,
+          companyCode : companyCode,
         },
         workspaceId: SellerworkspaceId,
         body: formData1,
@@ -72,7 +75,7 @@ export const useApp = () => {
           params: {
             syncType: 'Automatic',
             erpSystemCode,
-            companyCode,
+            companyCode : companyCode,
           },
           workspaceId: SellerworkspaceId,
           body: formData2,
