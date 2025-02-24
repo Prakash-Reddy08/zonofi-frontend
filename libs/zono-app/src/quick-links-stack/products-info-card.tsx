@@ -457,6 +457,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   }
                 : (PNGS.DefaultProductImg as ImageSourcePropType)
             }
+            resizeMode="cover"
           />
         )}
       </View>
