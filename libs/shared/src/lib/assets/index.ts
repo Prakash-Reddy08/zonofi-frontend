@@ -353,6 +353,7 @@ import compairIcon from './svgs/Compair.svg';
 import closeBlackIcon from './svgs/closeBlackIcon.svg';
 import ErrorIconRed from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
+import NoDataGraph from './pngs/no-data-graph.png';
 import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 
@@ -365,6 +366,7 @@ export const SHARED_PNGS = {
   CheckoutPng: CheckoutPng,
   Delete: Delete,
   Disconnect: Disconnect,
+  NoDataGraph: NoDataGraph
 };
 
 export const SHARED_SVGS = {
