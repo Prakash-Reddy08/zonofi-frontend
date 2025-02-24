@@ -435,19 +435,16 @@ export const useCustomersList = (props: CustomersListProps) => {
             />
           </div>
         ) : (
+          item?.metric?.error ?
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {renderErrorIcon()}
-            {item?.metric && (
               <TexWithTruncate
-                title={Object.keys(item?.metric)
-                  ?.map((key) => normalizeString(key ?? ''))
-                  ?.join(',')}
+                title={item?.metric?.error?.type ?? ''}
                 truncateValue={36}
                 color="#DD360C"
                 fontSize={10}
               />
-            )}
-          </div>
+          </div> : null
         ),
       impressions: item?.metric?.MESSAGE_SEEN ? renderTickIcon() : '-',
       engaged: item?.metric?.engaged ? renderTickIcon() : '-',

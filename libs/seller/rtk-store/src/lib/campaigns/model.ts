@@ -86,6 +86,7 @@ export enum CampaignMessageEnum {
   ERROR = 'ERROR',
   SENT = 'SENT',
   IMPRESSIONS = 'IMPRESSIONS',
+  error = 'error'
 }
 
 export interface CreateCampaignRequest {
@@ -351,6 +352,7 @@ export interface ReturnOnInvestmentsDetails {
 interface MetricDataItem {
   dateTime: string;
   description: string;
+  type?: string
 }
 
 export type MetricData = Record<CampaignMessageEnum, MetricDataItem>;
