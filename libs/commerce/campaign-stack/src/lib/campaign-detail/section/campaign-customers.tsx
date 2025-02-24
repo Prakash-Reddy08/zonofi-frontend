@@ -6,6 +6,7 @@ import { GetString } from '@zonofi/zo-components';
 import React from 'react';
 import {
   AllInclusiveTable,
+  AllInclusiveTable2,
   CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
@@ -52,6 +53,8 @@ interface CampaignCustomersProps {
   isDownloadLoading: boolean;
   downloadCampaignCustomer: () => void;
   openCampaignDrawer: boolean;
+  rowIndexToRowSpanCount: Map<number, number>;
+  rowToColIndexToRender: Map<number, number[]>;
 }
 
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
@@ -65,6 +68,8 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   setPageNo,
   setPageSize,
   columnData,
+  rowIndexToRowSpanCount,
+  rowToColIndexToRender,
   startRecord,
   endRecord,
   totalRecords,
@@ -245,10 +250,13 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           />
         </div>
       ) : (
-        <AllInclusiveTable
+        <AllInclusiveTable2
           columns={columns}
           data={columnData || []}
           overrideCellWidth={true}
+          columnIndicesAllowedToBeSpanned={[0, 1, 2, 7, 8]}
+          rowIndexToRowSpanCount={rowIndexToRowSpanCount}
+          rowToColIndexToRender={rowToColIndexToRender}
         />
       )}
     </div>

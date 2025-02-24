@@ -679,12 +679,17 @@ export const useReactTableCell = (
         return {
           id: columnKey,
           header: () => tableHeader(column),
-          cell: (data: { row: any }) =>
-            renderCell(
-              data,
-              columnKey as ColumnKey,
-              column.color ?? (column.isHyperlink ? linkColor : defaultColor)
-            ),
+          cell: (data: { row: any }) => {
+            try {
+              return renderCell(
+                data,
+                columnKey as ColumnKey,
+                column.color ?? (column.isHyperlink ? linkColor : defaultColor)
+              );
+            } catch (error) {
+              return null;
+            }
+          },
         };
       } else {
         return {
