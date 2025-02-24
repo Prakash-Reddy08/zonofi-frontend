@@ -11,6 +11,7 @@ import {
   getWorkspaceId,
   updateWaGroupMessagesInfo,
   updateWaGroupMessagesLoading,
+  updateWaGroupMessageData,
 } from '@zonofi/seller-rtk-store';
 import {
   ChatActionType,
@@ -32,7 +33,7 @@ import {
   isOwnMessage,
 } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
-import { MessageVariant } from '../components';
+import { MessageVariant, useMessageListCore } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect, useRef } from 'react';
 import { useSetMessageStatus } from './set-message-status';
@@ -123,7 +124,12 @@ export interface MessageTagKeyProps {
     | '';
 }
 
-export const useGetMessageData = (envelope: MessageEnvelope) => {
+export const useGetMessageData = (
+  envelope: MessageEnvelope
+  // getWaGroupMessages?: any,
+  // getWaGroupMessagesResponse?: any,
+) => {
+  // console.log('getWaGroupMessage',getWaGroupMessages);
   const {
     channel,
     message,
@@ -265,9 +271,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   );
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [getWaGroupMessages, GetWaGroupMessagesResponse] =
+  const [getWaGroupMessages, getWaGroupMessagesResponse] =
     useLazyGetWaGroupMessagesQuery();
-  const handleGetWaGroupMessages = () => {
+  const handleGetWaGroupMessages = async () => {
     const params = {
       sessionId: waConfig?.id || '',
       messageId: waGroup?.id || '',
@@ -277,19 +283,38 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
       // lte: String(timetoken),
     };
 
-    getWaGroupMessages(params);
+    console.log(params);
+
+    dispatch(
+      updateWaGroupMessageData({
+        sessionId: params.sessionId,
+        messageId: params.messageId,
+        timestamp: params.timestamp,
+      })
+    );
+
+    try {
+      const res = await getWaGroupMessages(params).unwrap();
+      console.log('getwagroup', res);
+
+      if (res && res?.groupInfo && res?.messages) {
+        dispatch(updateWaGroupMessagesInfo(res));
+      }
+    } catch (error) {
+      console.error('Error fetching WA group messages:', error);
+    }
   };
 
   useEffect(() => {
-    GetWaGroupMessagesResponse?.data &&
-      dispatch(updateWaGroupMessagesInfo(GetWaGroupMessagesResponse?.data));
-  }, [GetWaGroupMessagesResponse?.data]);
+    getWaGroupMessagesResponse?.data &&
+      dispatch(updateWaGroupMessagesInfo(getWaGroupMessagesResponse?.data));
+  }, [getWaGroupMessagesResponse?.data]);
 
   useEffect(() => {
     dispatch(
-      updateWaGroupMessagesLoading(GetWaGroupMessagesResponse?.isLoading)
+      updateWaGroupMessagesLoading(getWaGroupMessagesResponse?.isLoading)
     );
-  }, [GetWaGroupMessagesResponse?.isLoading]);
+  }, [getWaGroupMessagesResponse?.isLoading]);
 
   const lastActionTimetokens = useRef(new Map<string, string>());
 
@@ -356,8 +381,9 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     messageTag,
     waConfigName,
     waGroup,
+    waConfig,
     handleGetWaGroupMessages,
-    waGroupMessages: GetWaGroupMessagesResponse,
+    waGroupMessages: getWaGroupMessagesResponse,
     getLastActionTimetokenForSubTag,
     getLatestActionTimetokenForTag,
     updateLastActionTimetoken,
