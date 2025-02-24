@@ -10,7 +10,7 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import './styles.css';
 import _ from 'lodash';
 
-interface RowData {
+export interface RowData {
   subRows: any[];
   index: number;
   id: string;
@@ -88,12 +88,9 @@ interface AllInclusiveTableProps {
   isLastColumnFixed?: boolean;
   modifiedRowIndices?: any[];
   showFixedColumnShadow?: boolean;
-  columnIndicesAllowedToBeSpanned?: number[];
-  rowIndexToRowSpanCount: Map<number, number>;
-  rowToColIndexToRender: Map<number, number[]>;
 }
 
-export const AllInclusiveTable2: React.FC<AllInclusiveTableProps> = ({
+export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
   columns,
   data,
   ExpandableComponent = null,
@@ -116,9 +113,6 @@ export const AllInclusiveTable2: React.FC<AllInclusiveTableProps> = ({
   modifiedRowIndices = [],
   showFixedColumnShadow,
   colSpan,
-  columnIndicesAllowedToBeSpanned,
-  rowIndexToRowSpanCount,
-  rowToColIndexToRender,
 }) => {
   if (!containerRef) {
     containerRef = useRef<HTMLTableElement>(null);
@@ -139,18 +133,13 @@ export const AllInclusiveTable2: React.FC<AllInclusiveTableProps> = ({
     autoResetExpanded: false,
   });
 
-  const getRowStyle = (
-    evenRow: boolean,
-    row: any,
-    isSelected: boolean,
-    index: number
-  ) => {
+  const getRowStyle = (evenRow: boolean, row: any, isSelected: boolean) => {
     const styleObj = {
       // backgroundColor: evenRow ? 'transparent' : theme.table.secondRow,
       ...getStylesForExpdableRow({
         isExpandable,
         rowDepth: row.depth,
-        currentRowIndex: index,
+        currentRowIndex: row.index,
         totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
       }),
       ...(row?.original?.style ? row?.original.style : {}),
@@ -177,9 +166,7 @@ export const AllInclusiveTable2: React.FC<AllInclusiveTableProps> = ({
     }
 
     const styleObj: React.CSSProperties = {
-      verticalAlign: 'top',
       textAlign: 'left',
-      paddingTop: 12,
       paddingLeft: 12,
       paddingRight: overrideCellWidth ? 12 : 20,
       borderRadius:
@@ -199,7 +186,7 @@ export const AllInclusiveTable2: React.FC<AllInclusiveTableProps> = ({
         : theme.table.secondRow,
       ...(row?.original?.style ? row?.original.style : {}),
       borderTop: isSelected ? '1px solid #3A94F5' : '1px solid transparent',
-      borderBottom: isSelected ? '1px solid #3A94F5' : '1px solid #F0F0F0',
+      borderBottom: isSelected ? '1px solid #3A94F5' : '1px solid transparent',
     };
     const boxShadowStyle = isSelected
       ? { boxShadow: '0px 2px 0px #DDDDDD' }
@@ -241,7 +228,7 @@ export const AllInclusiveTable2: React.FC<AllInclusiveTableProps> = ({
       return (
         <tr
           key={`${row.id}_extra`}
-          style={getRowStyle(evenRow, row, isSelected, row.index)}
+          style={getRowStyle(evenRow, row, isSelected)}
           ref={(ref) =>
             listItemRefs ? (listItemRefs.current[index] = ref) : ref
           }
@@ -315,7 +302,7 @@ export const AllInclusiveTable2: React.FC<AllInclusiveTableProps> = ({
       setShowLastColumnShadow(false);
     }
   }, [data]);
-  let newIndex = 0;
+
   return (
     <div
       style={{
@@ -383,10 +370,7 @@ export const AllInclusiveTable2: React.FC<AllInclusiveTableProps> = ({
         </thead>
         <tbody>
           {tableInstance.getRowModel().rows.map((row, index) => {
-            if (!rowToColIndexToRender?.get(index)) {
-              newIndex = index;
-            }
-            const evenRow = newIndex % 2 === 0;
+            const evenRow = index % 2 === 0;
             const isSelected = currentActiveIndex === index;
             const fixedRowStyles = index === 0 &&
               isFixed && { position: 'sticky', zIndex: 9999, top: 35 };
@@ -397,6 +381,7 @@ export const AllInclusiveTable2: React.FC<AllInclusiveTableProps> = ({
                 zIndex: 9999,
                 top: 35,
               };
+
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td colSpan={colSpan && colSpan}>
@@ -408,7 +393,7 @@ export const AllInclusiveTable2: React.FC<AllInclusiveTableProps> = ({
                 <tr
                   key={row.id}
                   style={{
-                    ...getRowStyle(evenRow, row, isSelected, newIndex),
+                    ...getRowStyle(evenRow, row, isSelected),
                     ...fixedRowStyles,
                     ...fixedLastRowStyles,
                   }}
@@ -416,38 +401,25 @@ export const AllInclusiveTable2: React.FC<AllInclusiveTableProps> = ({
                     listItemRefs ? (listItemRefs.current[index] = ref) : ref
                   }
                 >
-                  {row.getVisibleCells().map((cell, cellIndex) => {
-                    if (
-                      rowToColIndexToRender?.get(index) &&
-                      !rowToColIndexToRender?.get(index)?.includes(cellIndex)
-                    ) {
-                      return null;
-                    }
-                    return (
-                      <td
-                        key={cell.id}
-                        style={getCellStyle(
-                          evenRow,
-                          isSelected,
-                          row,
-                          newIndex,
-                          cellIndex,
-                          modifiedRowIndices,
-                          row.getVisibleCells().length
-                        )}
-                        rowSpan={
-                          columnIndicesAllowedToBeSpanned?.includes(cellIndex)
-                            ? rowIndexToRowSpanCount?.get(index) || 1
-                            : 1
-                        }
-                      >
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext()
-                        )}
-                      </td>
-                    );
-                  })}
+                  {row.getVisibleCells().map((cell, cellIndex) => (
+                    <td
+                      key={cell.id}
+                      style={getCellStyle(
+                        evenRow,
+                        isSelected,
+                        row,
+                        index,
+                        cellIndex,
+                        modifiedRowIndices,
+                        row.getVisibleCells().length
+                      )}
+                    >
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </td>
+                  ))}
                 </tr>
                 {getRowFooter(evenRow, isSelected, index, row)}
               </>
@@ -459,4 +431,4 @@ export const AllInclusiveTable2: React.FC<AllInclusiveTableProps> = ({
   );
 };
 
-export default AllInclusiveTable2;
+export default AllInclusiveTable;
