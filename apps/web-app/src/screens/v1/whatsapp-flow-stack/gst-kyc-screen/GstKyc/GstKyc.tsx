@@ -652,7 +652,7 @@ export const GstKyc = ({
                 </div>
               )}
             </div>
-            {noGst && (
+            {!noGst && (
               <div className="each-form">
                 <label>GST</label>
                 <Input

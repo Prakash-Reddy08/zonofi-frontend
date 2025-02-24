@@ -279,6 +279,8 @@ export const CampaignStatusDataMap = {
   MESSAGE_SENT: 'Sent',
   MESSAGE_SEEN: 'Impression',
   MESSAGE_DELIVERED: 'Impression',
+  ENGAGED: 'Engaged',
+  ORDERED: 'Ordered',
   engagedCount: 'Engaged',
   orderedCount: 'Ordered',
 };
