@@ -80,7 +80,7 @@ export const TripCheckoutModal = React.forwardRef<BottomSheetModal, Props>(
         );
       }
       onClose();
-    }, [checkoutResponse]);
+    }, [checkoutResponse, selectedPrincipal?.inviteId]);
 
     return (
       <TripWarningModalWrapper

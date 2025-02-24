@@ -932,7 +932,6 @@ export interface CreateCustomerRequest {
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
   location?: number[];
-  languageCode?: string;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -962,6 +961,7 @@ export interface CreateCustomerDetails {
   customerCode?: string;
   distributorCode?: string;
   id?: string;
+  languageCode?: string;
 }
 
 export interface CreateCustomerShippingAddress {

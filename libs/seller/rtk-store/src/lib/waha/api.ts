@@ -106,10 +106,11 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
           method: 'GET',
           params: {
             lte: arg.lte,
+            gte: arg.gte,
             timestamp: arg.timestamp,
             limit: arg.limit,
             sellerWorkspaceId: arg.sellerWorkspaceId,
-          }
+          },
         };
       },
     }),
@@ -123,5 +124,5 @@ export const {
   useDeleteUserEntryMutation,
   useDisconnectWahaMutation,
   useMakeWabaAsDefaultMutation,
-  useLazyGetWaGroupMessagesQuery
+  useLazyGetWaGroupMessagesQuery,
 } = getConnectedUsersDataApi;

@@ -53,6 +53,9 @@ export interface MessageItemProps {
   scrollToItem: (msgId: string) => void;
   channelId: string;
   footerRef?: React.RefObject<HTMLDivElement | null>;
+  getWaGroupMessages?: any;
+  getWaGroupMessagesResponse?: any;
+  showGroupMessages?: boolean;
 }
 
 // MESSAGE TEMPLATE
