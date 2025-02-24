@@ -157,9 +157,11 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             ...(actionsLoading ? { display: 'flex' } : {}),
             ...(variant === 'sender'
               ? { right: 0 }
+              : showGroupMessages
+              ? { right: 0 }
               : msgCardWidth < pickerContainerWidth
               ? { left: '33px' }
-              : { right: 0 }),
+              : { right: 0 })
           }}
           ref={pickerContainerRef}
         >
@@ -284,7 +286,9 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
                     position: 'absolute',
                     right:
                       msgCardWidth - pickerContainerWidth < 0
-                        ? `${msgCardWidth - pickerContainerWidth}px`
+                        ? !showGroupMessages
+                          ? `${msgCardWidth - pickerContainerWidth}px`
+                          : '0px'
                         : '0px',
                   }
                 : {
