@@ -499,11 +499,11 @@ export const useCustomersList = (props: CustomersListProps) => {
               />
             </div>
           ) : (
-            item?.metric?.error ?
+            item?.metrics?.[0]?.error ?
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {renderErrorIcon()}
                 <TexWithTruncate
-                  title={item?.metric?.error?.type ?? ''}
+                  title={item?.metrics?.[0]?.error?.type ?? ''}
                   truncateValue={36}
                   color="#DD360C"
                   fontSize={10}
