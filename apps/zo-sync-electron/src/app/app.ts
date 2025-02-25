@@ -865,7 +865,7 @@ export default class App {
 
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
-        savedPreferencesconfig.settings.selectedErpType === 'TALLY' &&
+        savedPreferencesconfig.userData.selectedErpType === 'TALLY' &&
         savedPreferencesconfig.settings.frequency > 0
       ) {
         initializeCronJobs(savedPreferencesconfig.settings.frequency);
@@ -916,7 +916,7 @@ export default class App {
 
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
-        savedPreferencesconfig.settings.selectedErpType === 'CUSTOM' &&
+        savedPreferencesconfig.userData.selectedErpType === 'CUSTOM' &&
         savedPreferencesconfig.settings.frequency > 0 &&
         savedPreferencesconfig.settings.folderPath
       ) {

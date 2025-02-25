@@ -17,6 +17,7 @@ interface Props {
   productCustomerAlterId: boolean;
   vouchersAlterId: boolean;
   isChanged: boolean;
+  latestAuditLogDate: Date | null;
 }
 
 const TallyConfiguration: React.FC<Props> = ({
@@ -33,13 +34,14 @@ const TallyConfiguration: React.FC<Props> = ({
   productCustomerAlterId,
   vouchersAlterId,
   isChanged,
+  latestAuditLogDate,
 }) => {
   const [batchSizeError, setBatchSizeError] = useState('');
   return (
     <>
       <div className="form-group">
         <label htmlFor="ipAddress">IP Address</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <input
           type="text"
           id="ipAddress"
@@ -50,7 +52,7 @@ const TallyConfiguration: React.FC<Props> = ({
       </div>
       <div className="form-group">
         <label htmlFor="port">Port</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <input
           type="text"
           id="port"
@@ -61,7 +63,7 @@ const TallyConfiguration: React.FC<Props> = ({
       </div>
       <div className="form-group">
         <label>Sync Type</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <div className="radio-group">
           <label
             className={`custom-radio ${
@@ -95,9 +97,9 @@ const TallyConfiguration: React.FC<Props> = ({
           </label>
         </div>
       </div>
-      <div className="form-group arrow" style={{ width: '460px' }}>
+      <div className="form-group arrow" style={{ width: '418px' }}>
         <label htmlFor="syncFrequency">Sync Frequency</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <select
           id="syncFrequency"
           value={config?.frequency}
@@ -113,7 +115,7 @@ const TallyConfiguration: React.FC<Props> = ({
       </div>
       <div className="form-group">
         <label htmlFor="batchSize">Batch Size</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <div>
           <input
             type="number"
@@ -149,7 +151,7 @@ const TallyConfiguration: React.FC<Props> = ({
       {!productCustomerAlterId && (
         <div className="form-group">
           <label htmlFor="startDate">Master Start Date</label>
-          <span className="semiCol">:</span>
+          {/* <span className="semiCol">:</span> */}
           <DatePicker
             showIcon
             selected={masterStartDate}
@@ -167,7 +169,7 @@ const TallyConfiguration: React.FC<Props> = ({
       {!vouchersAlterId && (
         <div className="form-group">
           <label htmlFor="voucherStartDate">Voucher Start Date</label>
-          <span className="semiCol">:</span>
+          {/* <span className="semiCol">:</span> */}
           <DatePicker
             showIcon
             selected={voucherStartDate}
@@ -180,31 +182,37 @@ const TallyConfiguration: React.FC<Props> = ({
                 );
               }
             }}
-            dateFormat="yyyyMMdd"
+            dateFormat="yyyy-MM-dd"
             placeholderText="YYYY-MM-DD"
           />
         </div>
       )}
-      <div className="form-group">
-        <label htmlFor="salesOrderDate">Sales Order Date</label>
-        <span className="semiCol">:</span>
-        <DatePicker
-          showIcon
-          selected={salesOrderDate}
-          onChange={(date: Date | null) => {
-            if (date) {
-              setSalesOrderDate(date);
-              onChangeVal('salesOrderDate', moment(date).format('YYYY-MM-DD'));
-            }
-          }}
-          dateFormat="yyyy-MM-dd"
-          placeholderText="YYYY-MM-DD"
-        />
-      </div>
+      {!latestAuditLogDate && (
+        <div className="form-group">
+          <label htmlFor="salesOrderDate">Sales Order Date</label>
+          {/* <span className="semiCol">:</span> */}
+          <DatePicker
+            showIcon
+            selected={salesOrderDate}
+            onChange={(date: Date | null) => {
+              if (date) {
+                setSalesOrderDate(date);
+                onChangeVal(
+                  'salesOrderDate',
+                  moment(date).format('YYYY-MM-DD')
+                );
+              }
+            }}
+            dateFormat="yyyy-MM-dd"
+            placeholderText="YYYY-MM-DD"
+          />
+        </div>
+      )}
+
       <span className="line">line</span>
       <div className="custom-checkbox-group">
         <label>Import Data</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <div className="checkbox-container">
           <label>
             <input
@@ -225,8 +233,8 @@ const TallyConfiguration: React.FC<Props> = ({
         </div>
       </div>
       <div className="form-group">
-        <label htmlFor="isSalesOrder">Export Order</label>
-        <span className="semiCol">:</span>
+        <label htmlFor="isSalesOrder">Export Data</label>
+        {/* <span className="semiCol">:</span> */}
         <input
           style={{ width: '14px' }}
           type="checkbox"

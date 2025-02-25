@@ -121,7 +121,7 @@
         height: 36px;
       }
       select:disabled {
-        margin-left: 40px;
+        margin-left: 15px;
         background-color: #f0f0f0;
         color: #a8a8a8;
         cursor: not-allowed;
@@ -264,10 +264,13 @@
       padding: 14px;
       border-radius: 6px;
       cursor: pointer;
+      margin: 0 0 0 16px;
+      padding: 0 16px;
 
       span {
         font-weight: 500;
         white-space: nowrap;
+        line-height: 36px;
       }
     }
   }
