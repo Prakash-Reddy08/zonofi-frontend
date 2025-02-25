@@ -19,6 +19,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
 import TallyConfiguration from './tallyConfiguration';
 import CustomConfiguration from './CustomConfiguration';
+import { ZO_SVGS } from '../../assets/svg';
 
 export const Settings: React.FC = () => {
   const location = useLocation();
