@@ -498,18 +498,17 @@ export const useCustomersList = (props: CustomersListProps) => {
                 fontColor="#2ABB7F"
               />
             </div>
-          ) : (
-            item?.metrics?.[0]?.error ?
+          ) : item?.metrics?.[0]?.error ? (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {renderErrorIcon()}
-                <TexWithTruncate
-                  title={item?.metrics?.[0]?.error?.type ?? ''}
-                  truncateValue={36}
-                  color="#DD360C"
-                  fontSize={10}
-                />
-            </div> : null
-          ),
+              <TexWithTruncate
+                title={item?.metrics?.[0]?.error?.type ?? ''}
+                truncateValue={36}
+                color="#DD360C"
+                fontSize={10}
+              />
+            </div>
+          ) : null,
         impressions: item?.metrics?.[0]?.MESSAGE_SEEN ? renderTickIcon() : '-',
         engaged: item?.metrics?.[0]?.engaged ? renderTickIcon() : '-',
         ordered: item?.metrics?.[0]?.ordered ? renderTickIcon() : '-',
