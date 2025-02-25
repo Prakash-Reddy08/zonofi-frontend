@@ -78,6 +78,8 @@ export const CampaignDetail = () => {
     isDetailsUpdated,
     isScheduled,
     setIsScheduled,
+    selectedStatusFilter, 
+    setSelectedStatusFilter
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -85,6 +87,7 @@ export const CampaignDetail = () => {
     setWarningModal,
     campaginDetails: campaginDetails?.data,
     openCampaignDrawer,
+    selectedStatusFilter
   });
   const { productsdata } = useProductsList({
     setWarningModal,
@@ -218,6 +221,7 @@ export const CampaignDetail = () => {
               <Analytics
                 data={campaginDetails}
                 setSelectedTab={setSelectedTab}
+                setSelectedStatusFilter={setSelectedStatusFilter}
               />
             )}
             {selectedTab === 'Customers' && (

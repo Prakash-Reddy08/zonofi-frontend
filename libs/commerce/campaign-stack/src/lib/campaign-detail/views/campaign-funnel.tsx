@@ -173,10 +173,8 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
     );
   };
   const handleCellClick = (
-    event: React.MouseEvent,
     entry: { name: string; value: number }
   ) => {
-    console.log('check47', entry);
     navigateToCampaignCustomers(entry?.name);
   };
 
@@ -211,14 +209,14 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
           activeShape={renderActiveShape}
           onMouseEnter={(_, index) => setActiveIndex(index)}
           onMouseLeave={() => setActiveIndex(433)}
+          style={{ cursor: 'pointer' }}
+          onClick={(_, index) => handleCellClick(filteredData[index])}
         >
           {filteredData.map((entry, index) => (
             <Cell
               key={`cell-${index}`}
               fill={COLORS[index % COLORS.length]}
               style={{ cursor: 'pointer' }}
-              pointerEvents="auto"
-              onClick={(event) => handleCellClick(event, entry)}
             />
           ))}
         </Pie>
