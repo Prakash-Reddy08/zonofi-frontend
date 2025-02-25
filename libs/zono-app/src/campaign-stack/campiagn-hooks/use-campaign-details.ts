@@ -99,7 +99,7 @@ export const useCampaignDetails = (
                 },
                 {
                   name: Strings.ENGAGED,
-                  number: campaignFunnel.engagedCount?.number ?? 0,
+                  number: campaignFunnel.engaged?.number ?? 0,
                 },
                 {
                   name: Strings.ORDERED,

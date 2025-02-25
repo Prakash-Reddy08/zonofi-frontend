@@ -11,6 +11,7 @@ import {
   getSelectedErpType,
   getSettingsPreference,
   getUserData,
+  getWorkspace,
   getWorkspaceId,
   getWorkspaces,
   useAppSelector,
@@ -35,7 +36,9 @@ export const useCompanies = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const config = useAppSelector(getSettingsPreference);
-  const companyCode = workspace[0]?.code;
+  const companyCode = useAppSelector(getWorkspace)?.code;
+  console.log("companyCodeusecompanies",companyCode);
+  console.log("usecompaniesworkspace",workspace);
   const [Syncing, setIsSyncing] = useState(false);
   const [Refreshing, setRefreshing] = useState(false);
   const navigate = useNavigate();
@@ -344,7 +347,7 @@ export const useCompanies = () => {
           params: {
             syncType: 'Automatic',
             erpSystemCode,
-            companyCode,
+            companyCode : companyCode,
           },
           workspaceId: SellerworkspaceId,
           body: formData1,
@@ -373,7 +376,7 @@ export const useCompanies = () => {
           params: {
             syncType: 'Automatic',
             erpSystemCode,
-            companyCode,
+            companyCode : companyCode,
           },
           workspaceId: SellerworkspaceId,
           body: formData2,
