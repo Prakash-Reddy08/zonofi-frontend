@@ -51,8 +51,7 @@ export const Settings: React.FC = () => {
     isSyncMaster: false,
     isSyncVoucher: false,
     isSalesOrder: false,
-    latestAuditLogDate: '',
-    selectedErpType: '',
+    latestAuditLogDate: null,
   });
   const [isSaved, setIsSaved] = useState(false);
   const [isChanged, setChanged] = useState(false);
@@ -119,8 +118,6 @@ export const Settings: React.FC = () => {
           isSyncVoucher: config?.isSyncVoucher,
           isSalesOrder: config?.isSalesOrder,
           latestAuditLogDate: config?.latestAuditLogDate,
-          selectedErpType: config?.selectedErpType,
-
         })
       );
       //@ts-ignore
@@ -144,7 +141,6 @@ export const Settings: React.FC = () => {
             isSyncVoucher: config.isSyncVoucher,
             isSalesOrder: config.isSalesOrder,
             latestAuditLogDate: config?.latestAuditLogDate,
-            selectedErpType: config?.selectedErpType,
           },
         });
       }
@@ -219,7 +215,6 @@ export const Settings: React.FC = () => {
       isSyncVoucher: getSettingsConfig.isSyncVoucher,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
       latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
-      selectedErpType: getSettingsConfig?.selectedErpType,
     });
   }, [getSettingsConfig, location?.pathname]);
 
@@ -327,7 +322,6 @@ export const Settings: React.FC = () => {
           isSyncVoucher: pref?.settings?.isSyncVoucher,
           isSalesOrder: pref?.settings?.isSalesOrder,
           latestAuditLogDate: pref?.settings?.latestAuditLogDate,
-          selectedErpType: pref?.settings?.selectedErpType,
         })
       );
     });
@@ -421,6 +415,7 @@ export const Settings: React.FC = () => {
                     isChanged={isChanged}
                     salesOrderDate={startDate}
                     setSalesOrderDate={setStartDate}
+                    latestAuditLogDate={config.latestAuditLogDate}
                   />
                 ) : (
                   <CustomConfiguration
@@ -431,6 +426,7 @@ export const Settings: React.FC = () => {
                     isChanged={isChanged}
                     salesOrderDate={startDate}
                     setSalesOrderDate={setStartDate}
+                    latestAuditLogDate={config.latestAuditLogDate}
                   />
                 )}
               </form>

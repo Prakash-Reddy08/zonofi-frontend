@@ -41,8 +41,8 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     updateDashboardFiltersApi,
     filtersEdit,
     setFiltersEdit,
-    filtersOpen,
     setAppliedFiltersData,
+    onToggleFilter,
   } = useZoAiCockpit({ selectedDate, compare });
 
   return (
@@ -59,9 +59,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             className={
               filtersEdit ? 'filter-selection-active' : 'filter-selection'
             }
-            onClick={() => {
-              setFiltersEdit(!filtersEdit);
-            }}
+            onClick={onToggleFilter}
           >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}
@@ -117,7 +115,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           />
         </div>
       </div>
-      {(filtersOpen || filtersEdit) && (
+      {filtersEdit && (
         <DashboardAppliedFilters
           appliedFiltersData={appliedFiltersData}
           fetchDashboardFiltersApi={fetchDashboardFiltersApi}
@@ -155,7 +153,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                     style={{
                       ...theme.fontConfig.semiBold,
                     }}
-                    className="seller-font-size-heading"
+                    className="seller-font-size-heading-large"
                   >
                     {Math.abs(
                       Math.round(
@@ -228,13 +226,13 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           ))
         )}
         {!isKpiLoading && kpiDetailsList.length < 8 && (
-          <div className="kpi-summary-card align-center kpi-summary-card-add">
-            <div
-              className="add-kpi-button"
-              onClick={() => {
-                setOpenManageCockpit(true);
-              }}
-            >
+          <div
+            className="kpi-summary-card align-center kpi-summary-card-add"
+            onClick={() => {
+              setOpenManageCockpit(true);
+            }}
+          >
+            <div className="add-kpi-button">
               <div
                 className="add-kpi-button-text"
                 style={theme.fontConfig.bold}

@@ -122,6 +122,9 @@ export const ProductStockScreen: React.FC<
             product?.shortName ||
             product?.shortDescription ||
             '',
+          assets: product.assets,
+          promotions: product.promotions || [],
+          categories: product.categories || [],
         })
       );
     },

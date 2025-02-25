@@ -145,7 +145,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     () =>
       !isHideAddToCartOrOrder &&
       !item?.isLocked &&
-      type !== ProductCardType.ORDER,
+      (type === ProductCardType.CART || type === ProductCardType.CATALOGUE),
     [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 

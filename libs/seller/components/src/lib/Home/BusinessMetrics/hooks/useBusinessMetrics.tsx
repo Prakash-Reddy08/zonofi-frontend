@@ -44,13 +44,11 @@ export const useBusinessMetrics = ({
     filterType: DashboardFilterTypeEnum.BUSINESS_SUMMARY,
   });
 
-  useEffect(() => {
-    if (appliedFiltersData?.length > 0) {
-      setFiltersEdit(true);
-    } else {
-      setFiltersEdit(false);
+  const onToggleFilter = () => {
+    if (appliedFiltersData?.length === 0) {
+      setFiltersEdit(!filtersEdit);
     }
-  }, [appliedFiltersData]);
+  };
 
   const fetchBusinessReportApi = (
     fetchBusinessReport,
@@ -143,6 +141,14 @@ export const useBusinessMetrics = ({
     },
   ];
 
+  useEffect(() => {
+    if (appliedFiltersData?.length > 0) {
+      setFiltersEdit(true);
+    } else {
+      setFiltersEdit(false);
+    }
+  }, [appliedFiltersData]);
+
   console.log('filtersEdit: ', filtersEdit);
   // console.log('filtersOpen: ', filtersOpen);
   console.log('appliedFiltersData: ', appliedFiltersData);
@@ -157,5 +163,6 @@ export const useBusinessMetrics = ({
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
+    onToggleFilter,
   };
 };
