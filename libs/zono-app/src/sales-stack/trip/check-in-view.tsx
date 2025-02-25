@@ -124,7 +124,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
   const info: Info[] = [
     {
       icon: <SVGS.ZotokLocation />,
-      title: 'Buyer Location',
+      title: Strings.BUYER_LOCATION,
       isLoading:
         customerDetailsResponse.isUninitialized ||
         customerDetailsResponse.isLoading ||
@@ -135,7 +135,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
     },
     {
       icon: <SVGS.CurrentLocationIcon />,
-      title: 'Your Location',
+      title: Strings.YOUR_LOCATION,
       isLoading: salesmanAddress?.isLoading,
       val: `${
         salesmanAddress?.address ? `${salesmanAddress?.address}\n` : ''
