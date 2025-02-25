@@ -27,7 +27,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
-    filtersOpen,
+    // filtersOpen,
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
@@ -94,9 +94,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
             className={
               filtersEdit ? 'filter-selection-active' : 'filter-selection'
             }
-            onClick={() => {
-              setFiltersEdit(!filtersEdit);
-            }}
+            onClick={() => setFiltersEdit(true)}
           >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}
@@ -115,7 +113,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
           </div>
         </div>
       </div>
-      {(filtersOpen || filtersEdit) && (
+      {filtersEdit && (
         <DashboardAppliedFilters
           appliedFiltersData={appliedFiltersData}
           fetchDashboardFiltersApi={fetchDashboardFiltersApi}
@@ -127,12 +125,17 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
       )}
       <div className="business-metrics-content">
         {businesMetricsData?.map((data, index) => (
-          <BusinessMetricsCard
-            metricsData={data}
-            selectedDate={selectedDate}
-            compare={compare}
-            showHr={index === businesMetricsData?.length - 1 ? false : true}
-          />
+          <>
+            <BusinessMetricsCard
+              metricsData={data}
+              selectedDate={selectedDate}
+              compare={compare}
+              showHr={index === businesMetricsData?.length - 1 ? false : true}
+            />
+            {businesMetricsData?.length !== index + 1 && (
+              <div className="bussiness-metric-card-divider" />
+            )}
+          </>
         ))}
       </div>
     </div>

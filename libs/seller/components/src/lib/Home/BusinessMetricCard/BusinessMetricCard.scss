@@ -1,14 +1,8 @@
 .bussiness-metric-card-root {
   display: flex;
   flex-direction: column;
-  border-style: solid;
-  border-width: 0px;
-  border-right-width: 1px;
-  border-right-color: #dcdfe4;
-  min-width: 226px;
-  width: 24.5%;
-  gap: 10px;
-  padding: 0px 10px;
+  gap: 35px;
+  flex: 1;
 
   .bussiness-metric-card-header {
     color: #6a6a6a;
@@ -21,6 +15,12 @@
   }
 }
 
+.bussiness-metric-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .border-width-zero {
   border-right-width: 0px;
 }
@@ -28,6 +28,12 @@
 // .recharts-wrapper {
 //   width: 100% !important;
 // }
+
+.bussiness-metric-card-divider {
+  height: 100%;
+  width: 1px;
+  border-right: 1px solid #dcdfe4;
+}
 
 .business-metric-skeleton-loader {
   display: flex;
@@ -46,4 +52,12 @@
   padding: 10px;
   border-radius: 5px;
   box-shadow: '0px 4px 8px rgba(0, 0, 0, 0.1)';
+}
+
+.bussiness-metric-card-chart-container {
+  display: flex;
+  flex: 1;
+  min-height: 280px;
+  justify-content: center;
+  align-items: center;
 }
