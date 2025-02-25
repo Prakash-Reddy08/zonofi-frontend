@@ -15,15 +15,13 @@ import {
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
-import {
-  DateRangeInString,
-  EmptyStateView,
-  InvoiceInfoCard,
-  ListShimmerLoader,
-  SVGS,
-  globalStyles,
-  usePagination,
-} from '@zonofi/zono-app';
+import { DateRangeInString } from '../../types';
+import { usePagination } from '../../helpers';
+import { InvoiceInfoCard } from '../../quick-links-stack';
+import { globalStyles } from '../../styles';
+import { EmptyStateView, ListShimmerLoader } from '../../common';
+import { SVGS } from '../../assets';
+import { Strings } from '../../constants';
 
 interface PaymentInvoiceViewProps {
   dateRange?: DateRangeInString;
@@ -195,7 +193,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           ListEmptyComponent={() => (
             <EmptyStateView
               icon={<SVGS.NoProduct />}
-              headerText="No Invoices Found"
+              headerText={Strings.NO_INVOICES_FOUND}
             />
           )}
           refreshControl={

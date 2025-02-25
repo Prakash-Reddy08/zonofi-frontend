@@ -508,7 +508,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 }
               }}
               value={quantityValue}
-              placeholder="QTY"
+              placeholder={Strings.QTY}
               placeholderTextColor={colors['lightTheme'].mistGray}
               keyboardType={InputKeyboardType.PHONE}
             />
