@@ -374,6 +374,8 @@ export enum ListErpUploadsStatus {
   SENTTOQUEUE = 'SENT_TO_QUEUE',
   SKIPPED = 'SKIPPED',
   NO_DATA_FOUND = 'NO_DATA_FOUND',
+  EXISTING = 'EXISTING',
+  MAPPING_NOT_FOUND ='MAPPING_NOT_FOUND'
 }
 
 export interface ErpUploadBatchDetailsResponse {

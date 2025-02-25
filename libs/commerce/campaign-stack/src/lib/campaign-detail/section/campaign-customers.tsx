@@ -52,6 +52,8 @@ interface CampaignCustomersProps {
   isDownloadLoading: boolean;
   downloadCampaignCustomer: () => void;
   openCampaignDrawer: boolean;
+  rowIndexToRowSpanCount: Map<number, number>;
+  rowToColIndexToRender: Map<number, number[]>;
 }
 
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
@@ -65,6 +67,8 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   setPageNo,
   setPageSize,
   columnData,
+  rowIndexToRowSpanCount,
+  rowToColIndexToRender,
   startRecord,
   endRecord,
   totalRecords,
@@ -249,6 +253,14 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           columns={columns}
           data={columnData || []}
           overrideCellWidth={true}
+          columnIndicesAllowedToBeSpanned={[0, 1, 2, 7, 8]}
+          rowIndexToRowSpanCount={rowIndexToRowSpanCount}
+          rowToColIndexToRender={rowToColIndexToRender}
+          cellStyles={{
+            verticalAlign: 'top',
+            paddingTop: '12px',
+            borderBottom: '1px solid #F0F0F0',
+          }}
         />
       )}
     </div>

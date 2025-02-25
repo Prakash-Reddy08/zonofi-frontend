@@ -154,8 +154,9 @@ export interface ThreadDetailsModalRef {
 
 export interface HomeModalGroupRef {
   showTeamInviteModal: () => void;
-  showClockinModal: () => void;
+  showClockinModal: (txt?: string) => void;
   showDatePickerModal: (val: boolean) => void;
+  showActiveCheckinModal: () => void;
 }
 
 export interface RouteDataType {

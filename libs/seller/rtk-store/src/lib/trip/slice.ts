@@ -130,9 +130,7 @@ export const tripSlice = createSlice({
           if (isNull(clockOut)) {
             tripSlice.caseReducers.updateCurrentTrip(state, {
               ...action,
-              payload: {
-                tripId,
-              },
+              payload: { tripId },
             });
           }
 
@@ -153,6 +151,11 @@ export const tripSlice = createSlice({
             payload,
           };
           tripSlice.caseReducers.updateTodayClockInData(state, updatedAction);
+        } else {
+          tripSlice.caseReducers.updateCurrentTrip(state, {
+            ...action,
+            payload: {},
+          });
         }
       }
     );
@@ -165,6 +168,30 @@ export const tripSlice = createSlice({
             ...action,
             payload: tripStockList,
           });
+      }
+    );
+    builder.addMatcher(
+      tripApi.endpoints.tripCheckInHistory.matchFulfilled,
+      (state, action) => {
+        const startDate = action.meta.arg.originalArgs.startDate;
+        const endDate = action.meta.arg.originalArgs.endDate;
+        const isActive = action.meta.arg.originalArgs.isActive;
+        const visits = action.payload.visits;
+        const tripId = state.currentTrip.tripId;
+        if (
+          isActive &&
+          startDate === endDate &&
+          startDate === moment().format('YYYY-MM-DD') &&
+          visits.length &&
+          tripId === visits?.[0]?.tripId
+        ) {
+          tripSlice.caseReducers.updateCurrentTrip(state, {
+            ...action,
+            payload: {
+              visitId: visits?.[0]?.id,
+            },
+          });
+        }
       }
     );
   },

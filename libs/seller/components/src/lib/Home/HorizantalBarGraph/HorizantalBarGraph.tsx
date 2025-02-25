@@ -96,11 +96,11 @@ export const HorizantalBarGraph: React.FC<HorizantalBarGraphProps> = ({
           bottom: 5,
         }}
       >
-        <XAxis type="number" hide />
+        <XAxis type="number" domain={[-100, 100]} hide />
         <YAxis type="category" dataKey="name" hide />
         <ReferenceLine x={0} stroke="#000" />
-        <Tooltip content={<CustomTooltip />} cursor={{ fill: 'transparent' }} />
-        <Bar dataKey="valueIncrease" barSize={22} radius={[0, 4, 4, 0]}>
+        {/* <Tooltip content={<CustomTooltip />} cursor={{ fill: 'transparent' }} /> */}
+        <Bar dataKey="valueIncrease" barSize={15} radius={[0, 4, 4, 0]}>
           {data.map((entry, index) => (
             <Cell
               key={`cell-${index}`}
@@ -113,6 +113,27 @@ export const HorizantalBarGraph: React.FC<HorizantalBarGraphProps> = ({
             fill="#000"
             fontSize={13}
             className="primary-font-regular"
+            content={(props) => {
+              const { y, index } = props;
+              const entry = data[index];
+              let labelX = ((entry.valueIncrease + 100) / 200) * 400;
+
+              if (entry.valueIncrease < 0) {
+                labelX -= 125;
+              }
+
+              return (
+                <text
+                  x={labelX} // Adjust position if needed
+                  y={Number(y) + 15} // Adjust position if needed
+                  fill="#000"
+                  fontSize={13}
+                  className="primary-font-regular"
+                >
+                  {`${entry.name} ${entry.valueIncrease}%`}
+                </text>
+              );
+            }}
           />
         </Bar>
       </BarChart>

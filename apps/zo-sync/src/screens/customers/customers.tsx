@@ -324,46 +324,46 @@ export const Customers: React.FC = () => {
       fetchCustomerDetails();
     }, [currentPage]); 
   
-  useEffect(() => {
-    const fetchCustomerDetails = () => {
-      setLoading(true);
+  // useEffect(() => {
+  //   const fetchCustomerDetails = () => {
+  //     setLoading(true);
 
-      const params: any = {
-        pageNo: currentPage,
-        pageSize: 10,
-        entity: 'CUSTOMER_MASTER',
-        erpSystemCode,
-        sellerWorkspaceId,
-      };
+  //     const params: any = {
+  //       pageNo: currentPage,
+  //       pageSize: 10,
+  //       entity: 'CUSTOMER_MASTER',
+  //       erpSystemCode,
+  //       sellerWorkspaceId,
+  //     };
 
-      getUploadBatchDetails({ params })
-        .then((response: any) => {
-          const customers: Customer[] =
-            response?.data?.records?.map((item: any) => {
-              const suggestedMapping = item?.mapping_suggested?.[0] || {};
-              return {
-                customerId: item?.id || '-',
-                name: item?.customerDetails_name || '-',
-                status: item?.upload_status || '-',
-                firmName: item?.customerDetails_companyName || '-',
-                gstNumber: suggestedMapping?.gstin || '-',
-                mobileNumber: item?.phone || '-',
-                customerCode: suggestedMapping?.distributorCode || '-',
-              };
-            }) || [];
-          setCustomerRecords(customers);
-        })
-        .catch((error) => {
-          console.error('Error fetching batch details:', error);
-          setCustomerRecords([]);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    };
+  //     getUploadBatchDetails({ params })
+  //       .then((response: any) => {
+  //         const customers: Customer[] =
+  //           response?.data?.records?.map((item: any) => {
+  //             const suggestedMapping = item?.mapping_suggested?.[0] || {};
+  //             return {
+  //               customerId: item?.id || '-',
+  //               name: item?.customerDetails_name || '-',
+  //               status: item?.upload_status || '-',
+  //               firmName: item?.customerDetails_companyName || '-',
+  //               gstNumber: suggestedMapping?.gstin || '-',
+  //               mobileNumber: item?.phone || '-',
+  //               customerCode: suggestedMapping?.distributorCode || '-',
+  //             };
+  //           }) || [];
+  //         setCustomerRecords(customers);
+  //       })
+  //       .catch((error) => {
+  //         console.error('Error fetching batch details:', error);
+  //         setCustomerRecords([]);
+  //       })
+  //       .finally(() => {
+  //         setLoading(false);
+  //       });
+  //   };
 
-    fetchCustomerDetails();
-  }, []);
+  //   fetchCustomerDetails();
+  // }, []);
 
   const listCustomerCall = () => {
     listErpHistoryAPI({

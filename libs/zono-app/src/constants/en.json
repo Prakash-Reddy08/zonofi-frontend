@@ -1006,6 +1006,7 @@
   "CLOCK_IN": "Clock In",
   "CLOCK_IN_2": "Clock in",
   "CLOCK_OUT": "Clock Out",
+  "YES_CLOCK_IN": "Yes, Clock In",
   "YES_CLOCK_OUT": "Yes, Clock Out",
   "WORK_HOURS": "Work Hours",
   "ATTENDANCE": "Attendance",
@@ -1205,5 +1206,7 @@
   "REPLACED": "Replaced",
   "REMAPPED": "Remapped",
   "DELETED": "Deleted",
-  "NO_TEAM_MEMBER": "Sorry, No such Team Member exist"
+  "NO_TEAM_MEMBER": "Sorry, No such Team Member exist",
+  "CLOCKIN_HEADING_TEXT_TO_FILL_STOCK": "You have not clock-in yet.\n Clock-in first to fill the stock",
+  "ACTIVE_CHECKIN_PROMPT_X": "You have checked in at X, would you like to proceed with this?"
 }
