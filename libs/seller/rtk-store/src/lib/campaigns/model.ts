@@ -86,7 +86,7 @@ export enum CampaignMessageEnum {
   ERROR = 'ERROR',
   SENT = 'SENT',
   IMPRESSIONS = 'IMPRESSIONS',
-  error = 'error'
+  error = 'error',
   ERROR_2 = 'error',
 }
 
