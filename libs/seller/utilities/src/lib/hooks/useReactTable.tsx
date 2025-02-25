@@ -359,6 +359,7 @@ export const useReactTableCell = (
             navigate={value?.navigate}
             alignment={value?.alignment}
             textOverflowLimit={value?.textOverflowLimit}
+            containerStyle={value?.containerStyle}
           />
         );
       case 'checkboxText':

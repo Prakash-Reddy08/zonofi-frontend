@@ -450,6 +450,7 @@ export const useCustomersList = (props: CustomersListProps) => {
           isHyperLink: false,
           navigate: () => {},
           textOverflowLimit: 20,
+          containerStyle: { marginVertical: 12 },
         },
         customerCode: item?.customerCode ?? '-',
         customerName: {
@@ -466,6 +467,15 @@ export const useCustomersList = (props: CustomersListProps) => {
           textStyle: { color: '#32A7E8' },
           textOverflowLimit: 25,
         },
+        sentDate: item?.metrics?.[0]?.MESSAGE_SENT?.dateTime
+          ? moment(item?.metrics?.[0]?.MESSAGE_SENT?.dateTime).format(
+              'DD/MM/YYYY'
+            )
+          : item?.metrics?.[0]?.ERROR?.dateTime
+          ? moment(item?.metrics?.[0]?.ERROR?.dateTime).format('DD/MM/YYYY')
+          : item?.metrics?.[0]?.error?.dateTime
+          ? moment(item?.metrics?.[0]?.error?.dateTime).format('DD/MM/YYYY')
+          : '-',
         sent:
           item?.metrics?.[0]?.MESSAGE_SENT ||
           item?.metrics?.[0]?.MESSAGE_DELIVERED ? (
@@ -506,7 +516,6 @@ export const useCustomersList = (props: CustomersListProps) => {
         impressions: item?.metrics?.[0]?.MESSAGE_SEEN ? renderTickIcon() : '-',
         engaged: item?.metrics?.[0]?.engaged ? renderTickIcon() : '-',
         ordered: item?.metrics?.[0]?.ordered ? renderTickIcon() : '-',
-        roi: '-',
         actions: (
           <div>
             <CustomerKebabMenu options={optionsAction} CamId="" item={item} />
@@ -519,6 +528,15 @@ export const useCustomersList = (props: CustomersListProps) => {
           sNo: null,
           customerCode: null,
           customerName: null,
+          sentDate: item?.metrics?.[i]?.MESSAGE_SENT?.dateTime
+            ? moment(item?.metrics?.[i]?.MESSAGE_SENT?.dateTime).format(
+                'DD/MM/YYYY'
+              )
+            : item?.metrics?.[i]?.ERROR?.dateTime
+            ? moment(item?.metrics?.[i]?.ERROR?.dateTime).format('DD/MM/YYYY')
+            : item?.metrics?.[i]?.error?.dateTime
+            ? moment(item?.metrics?.[i]?.error?.dateTime).format('DD/MM/YYYY')
+            : '-',
           sent:
             item?.metrics?.[i]?.MESSAGE_SENT ||
             item?.metrics?.[i]?.MESSAGE_DELIVERED ? (
@@ -561,10 +579,9 @@ export const useCustomersList = (props: CustomersListProps) => {
             : '-',
           engaged: item?.metrics?.[i]?.engaged ? renderTickIcon() : '-',
           ordered: item?.metrics?.[i]?.ordered ? renderTickIcon() : '-',
-          roi: null,
           actions: null,
         });
-        rowToColIndexToRender.set(columnData.length - 1, [3, 4, 5, 6]);
+        rowToColIndexToRender.set(columnData.length - 1, [3, 4, 5, 6, 7]);
       }
     });
     return { columnData, rowIndexToRowSpanCount, rowToColIndexToRender };
