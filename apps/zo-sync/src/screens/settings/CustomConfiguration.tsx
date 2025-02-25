@@ -2,6 +2,7 @@ import React from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
+import { ZO_SVGS } from '../../assets/svg';
 
 interface Props {
   config: any;
@@ -24,6 +25,18 @@ const CustomConfiguration: React.FC<Props> = ({
   isChanged,
   latestAuditLogDate,
 }) => {
+    const CustomDateInput = React.forwardRef(({ value, onClick }: any, ref) => (
+      <div onClick={onClick} className="custom-date-input">
+        <span className={`date-placeholder ${value ? 'filled' : 'empty'}`}>
+          {value || 'YYYY-MM-DD'}
+        </span>
+        <img
+          src={ZO_SVGS.Calendar}
+           alt="Calendar Icon"
+          className="calendar-icon"
+        />
+      </div>
+    ));
   return (
     <>
       <div className="form-group">
@@ -107,7 +120,6 @@ const CustomConfiguration: React.FC<Props> = ({
                 <label htmlFor="salesOrderDate">Sales Order Date</label>
                 {/* <span className="semiCol">:</span> */}
                 <DatePicker
-                  showIcon
                   selected={salesOrderDate}
                   onChange={(date: Date | null) => {
                     if (date) {
@@ -120,6 +132,7 @@ const CustomConfiguration: React.FC<Props> = ({
                   }}
                   dateFormat="yyyy-MM-dd"
                   placeholderText="YYYY-MM-DD"
+                  customInput={<CustomDateInput />}
                 />
               </div>
             )}
