@@ -65,6 +65,7 @@ interface CustomersListProps {
   campaginDetails?: CampaignDetails;
   openCampaignDrawer?: boolean;
   selectedStatusFilter?: string;
+  setSelectedStatusFilter: React.Dispatch<React.SetStateAction<string>>
 }
 
 interface ModifiedCustomers extends Omit<CampaignCustomer, 'metric'> {
@@ -76,6 +77,7 @@ export const useCustomersList = (props: CustomersListProps) => {
     campaginDetails,
     openCampaignDrawer,
     selectedStatusFilter,
+    setSelectedStatusFilter
   } = props;
   const navigate = useNavigate();
   const { getChannelDetailsByCustomer } = useGetChannelDetails({
@@ -104,6 +106,7 @@ export const useCustomersList = (props: CustomersListProps) => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [segmentType, setSegmentType] = useState(false);
   const [activeItem, setActiveItem] = useState([{ id: '' }]);
+  const [apiCalled, setApiCalled] = useState(false);
 
   const optionsAction = [
     // {
@@ -411,56 +414,64 @@ export const useCustomersList = (props: CustomersListProps) => {
   };
 
   useEffect(() => {
+      if (!_.isEmpty(selectedStatusFilter) && apiCalled) {
+        setTimeout(() => {
+          const values = {
+            Sent: CampaignMessageEnum.MESSAGE_SENT,
+            Impressions: CampaignMessageEnum.MESSAGE_SEEN,
+            Engaged: CampaignMessageEnum.ENGAGED,
+            Ordered: CampaignMessageEnum.ORDERED,
+            Error: CampaignMessageEnum.ERROR,
+          };
+          let listInputItemsData = listInputItems
+            ?.map((x) => ({
+              key: x?.key,
+              value: x?.secondaryOptions
+                ? [...x?.options, ...x?.secondaryOptions]?.map((y) => ({
+                    id: y?.id,
+                    value: y?.text,
+                    selected: false,
+                  }))
+                : x?.options?.map((z) => ({
+                    id: z?.id,
+                    value: z?.text,
+                    selected: false,
+                  })),
+            }))
+            ?.find((x) => x?.key === ListInputItemOptions.messageStatus);
     
-    setTimeout(() => {
-      if (!_.isEmpty(selectedStatusFilter)) {
-        const values = {
-          Sent: CampaignMessageEnum.MESSAGE_SENT,
-          Impressions: CampaignMessageEnum.MESSAGE_SEEN,
-          Engaged: CampaignMessageEnum.ENGAGED,
-          Ordered: CampaignMessageEnum.ORDERED,
-          Error: CampaignMessageEnum.ERROR,
-        };
-        let listInputItemsData = listInputItems
-          ?.map((x) => ({
-            key: x?.key,
-            value: x?.secondaryOptions
-              ? [...x?.options, ...x?.secondaryOptions]?.map((y) => ({
-                  id: y?.id,
-                  value: y?.text,
-                  selected: false,
-                }))
-              : x?.options?.map((z) => ({
-                  id: z?.id,
-                  value: z?.text,
-                  selected: false,
-                })),
-          }))
-          ?.find((x) => x?.key === ListInputItemOptions.messageStatus);
-  
-        const appliedData = listInputItemsData?.value?.map((x) => {
-          //@ts-ignore
-          if (x?.id === values[selectedStatusFilter]) {
-            return {
-              ...x,
-              selected: true,
-            };
-          } else {
-            return x;
-          }
-        });
-        appliedData &&
-          dispatch(
-            updateListInputItem({
-              value: appliedData,
-              key: ListInputItemOptions.messageStatus,
-            })
-          );
-        dispatch(updateAppliedFilters());
+          const appliedData = listInputItemsData?.value?.map((x) => {
+            //@ts-ignore
+            if (x?.id === values[selectedStatusFilter]) {
+              return {
+                ...x,
+                selected: true,
+              };
+            } else {
+              return x;
+            }
+          });
+          appliedData &&
+            dispatch(
+              updateListInputItem({
+                value: appliedData,
+                key: ListInputItemOptions.messageStatus,
+              })
+            );
+          dispatch(updateAppliedFilters());
+          setApiCalled(false)
+          setSelectedStatusFilter('')
+        }, 300);
       }
-    },1300)
-   
-  }, [selectedStatusFilter]);
+
+  }, [selectedStatusFilter, apiCalled]);
+
+
+  useEffect(() => {
+      if(campaignCustomersResponse?.isSuccess) {
+        setApiCalled(true)
+      }
+  },[campaignCustomersResponse])
 
   const getTableData = (data: CampaignCustomer[]) => {
     const rowIndexToRowSpanCount = new Map<number, number>();

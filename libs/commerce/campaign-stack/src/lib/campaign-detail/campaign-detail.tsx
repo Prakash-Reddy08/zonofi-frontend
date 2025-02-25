@@ -87,7 +87,8 @@ export const CampaignDetail = () => {
     setWarningModal,
     campaginDetails: campaginDetails?.data,
     openCampaignDrawer,
-    selectedStatusFilter
+    selectedStatusFilter,
+    setSelectedStatusFilter
   });
   const { productsdata } = useProductsList({
     setWarningModal,
