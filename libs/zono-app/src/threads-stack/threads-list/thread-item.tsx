@@ -17,8 +17,7 @@ import {
   updateUnreadMessageCount,
   getFieldAutomationConfig,
   updateCheckinCustomer,
-  getTodayVisitedCustomers,
-  CustomerVisitStatus,
+  getCheckinCustomer,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, TouchableOpacity, View } from 'react-native';
 import { Avatar, Tag, Text } from '../../common';
@@ -28,13 +27,18 @@ import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
 import { MessageCounter } from '../show-message-counter';
 import { usePubNub } from 'pubnub-react';
 import { InviteUserType } from '../../types';
+import { isNull } from 'lodash';
 import { useCheckLocation } from '../../hooks';
 
 interface ThreadItemProps {
   data: ChannelDetails;
+  onActiveCheckIn: () => void;
 }
 
-const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
+const ThreadItemView: React.FC<ThreadItemProps> = ({
+  data,
+  onActiveCheckIn,
+}) => {
   const pubnub = usePubNub();
   const navigation = useNavigation();
   const loggedInUser = useGetLoggedInUserType();
@@ -75,9 +79,11 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const channelTitle = channelName || description;
   const unreadCount = useAppSelector(getChannelUnreadMesssageCount(channelId));
   const [isTagsExpanded, setIsTagsExpanded] = React.useState<boolean>(false);
+  const activeCheckinCustomer = useAppSelector(getCheckinCustomer);
   const isCheckedIn =
-    useAppSelector(getTodayVisitedCustomers)?.[customerId] ===
-    CustomerVisitStatus.CHECKED_IN;
+    !isNull(activeCheckinCustomer) && activeCheckinCustomer?.id === customerId;
+  const showActiveCheckinModal =
+    !isNull(activeCheckinCustomer) && activeCheckinCustomer?.id !== customerId;
 
   const remainingTagsCount = React.useMemo(
     () => threadTags.length - 2,
@@ -110,9 +116,15 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       );
 
       // If it is a customer thread and sales user and disableRetailingWithoutCheckIn config is true, navigate to check-in screen
-      if (isSales && disableRetailingWithoutCheckIn && !isCheckedIn) {
-        checkLocationPermission();
-        return; // Exit early to prevent further navigation
+      if (isSales && disableRetailingWithoutCheckIn) {
+        if (showActiveCheckinModal) {
+          onActiveCheckIn();
+          return;
+        }
+        if (!isCheckedIn) {
+          checkLocationPermission();
+          return; // Exit early to prevent further navigation
+        }
       }
     }
 
