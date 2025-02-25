@@ -788,6 +788,8 @@ export interface Line {
   proratedLinePriceWithTax: string
   proratedUnitPriceWithTax: string
   proratedLineTax: string
+  linePrice: string
+  uom: string
 }
 
 

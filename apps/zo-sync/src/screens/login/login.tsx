@@ -395,14 +395,16 @@ export const Login: React.FC = () => {
           </p>
         </div>
       </div>
-      <span className="icon">
-        <img
-          src={ZO_SVGS.BackBlackArrow}
-          alt="Back to login"
-          onClick={handleImageClick}
-          style={{ cursor: 'pointer' }}
-        />
-      </span>
+      {otpStep && (
+        <span className="icon">
+          <img
+            src={ZO_SVGS.BackBlackArrow}
+            alt="Back to login"
+            onClick={handleImageClick}
+            style={{ cursor: 'pointer' }}
+          />
+        </span>
+      )}
       <div className="login_right">
         <div className="login_control">
           <div className="logo">
