@@ -26,36 +26,43 @@
   }
   form {
     width: 100%;
-    max-width: 650px;
+    // max-width: 650px;
     padding: 0 24px;
 
     .form-group {
-      margin-top: 25px;
-      margin-bottom: 16px;
+      margin-top: 12px;
+      margin-bottom: 12px;
       padding: 0;
       display: flex;
       align-items: center;
 
       label {
-        font-size: 16px;
+        font-size: 14px;
         color: #000;
         font-weight: 400;
         line-height: 22px;
         padding: 0;
         margin: 0;
         min-width: 138px;
+        font-weight: 900s;
+        min-width: 200px;
+      }
+      span.semiCol {
+        width: 40px;
       }
 
       input {
         margin-left: 15px;
-        width: 100%;
-        padding: 10px 12px;
-        font-size: 14px;
+        width: 80%;
+        padding: 0px 8px;
+        font-size: 12px;
         border: 1px solid #d9d9d9;
-        border-radius: 6px;
+        border-radius: 4px;
         box-sizing: border-box;
-        line-height: 22px;
+        line-height: 15px;
         background: #fff;
+        height: 36px;
+        max-width: 200px;
       }
       input#port {
         color: #000;
@@ -64,7 +71,33 @@
         outline: none;
         border: 1px solid #32a7e8;
       }
+      .select-folder-btn.blue {
+        background-color: #32a7e8;
+        color: white;
+      }
+
+      .select-folder-btn.selected {
+        background-color: #a8a8a8;
+        color: #fff;
+      }
     }
+
+    .react-datepicker__input-container {
+      position: relative;
+    }
+
+    .react-datepicker__calendar-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .react-datepicker__input-container input {
+      padding-left: 35px;
+    }
+
     .form-group.arrow {
       position: relative;
       select {
@@ -75,16 +108,17 @@
         border: 1px solid #d9d9d9;
         border-radius: 6px;
         margin: 0;
-        padding: 10px 12px;
+        padding: 0px 12px;
         box-sizing: border-box;
         color: #000;
-        font-size: 16px;
+        font-size: 14px;
         line-height: 22px;
         background-image: none;
         background: #fff;
         position: relative;
         cursor: pointer;
-        margin-left: 15px
+        margin-left: 40px;
+        height: 36px;
       }
       select:disabled {
         margin-left: 15px;
@@ -142,6 +176,7 @@
         align-items: center;
         gap: 4px;
         cursor: pointer;
+        box-sizing: border-box;
 
         input[type='radio'] {
           position: absolute;
@@ -204,7 +239,7 @@
         opacity: 0.8;
       }
       .change-saved-btn {
-        font-size: 16px;
+        font-size: 14px;
         line-height: 22px;
         font-weight: 500;
         color: #2abb7f;
@@ -229,10 +264,13 @@
       padding: 14px;
       border-radius: 6px;
       cursor: pointer;
+      margin: 0 0 0 16px;
+      padding: 0 16px;
 
       span {
         font-weight: 500;
         white-space: nowrap;
+        line-height: 36px;
       }
     }
   }
@@ -283,16 +321,25 @@
       padding: 0;
       margin: 0;
       color: #8c8c8c;
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 400;
       line-height: 22px;
     }
   }
-  .syncOrder{
+  .syncOrder {
     display: flex;
-    gap: 27px;
     margin-left: 1px;
     margin-top: 20px;
+    label {
+      min-width: 200px;
+      font-size: 14px;
+    }
+    input {
+      margin-left: 16px;
+    }
+    span.semiCol {
+      width: 40px;
+    }
   }
 }
 
@@ -311,16 +358,30 @@ input[type='number'] {
 .custom-checkbox-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  label {
+    min-width: 200px;
+    font-size: 14px;
+  }
+  span.semiCol {
+    width: 40px;
+  }
 }
 
 .checkbox-container {
   display: flex;
   gap: 10px;
-  margin-left: 65px;
+  margin-left: 10px;
+  label {
+    font-size: 14px;
+    min-width: inherit;
+    padding-right: 20px;
+    input {
+      margin-right: 6px;
+    }
+  }
 }
 
-.custom-checkbox input[type="checkbox"] {
+.custom-checkbox input[type='checkbox'] {
   margin-top: 30px;
   margin-left: 28px;
   width: 18px;
@@ -332,7 +393,7 @@ input[type='number'] {
   transition: all 0.2s ease-in-out;
 }
 
-.custom-checkboxs input[type="checkbox"] {
+.custom-checkboxs input[type='checkbox'] {
   margin-top: 15px;
   margin-left: 15px;
   width: 18px;
@@ -346,8 +407,17 @@ input[type='number'] {
 
 .custom-checkbox label {
   margin-top: 20px;
-  font-size: 16px;
+  font-size: 14px;
   color: #333;
   cursor: pointer;
 }
 
+span.line {
+  font-size: 0;
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: #ccc;
+  margin: 20px 0px;
+
+}

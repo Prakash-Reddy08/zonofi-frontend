@@ -1,6 +1,7 @@
 import {
   dispatch,
   ErrorVariants,
+  getCurrentTrip,
   getFieldAutomationConfig,
   getTodayClockInData,
   getUserData,
@@ -17,6 +18,7 @@ import moment from 'moment';
 import React from 'react';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
+import { getModifiedErrorMessage } from '../helpers';
 interface Params {
   onSuccess?: () => void;
   onError?: () => void;
@@ -26,6 +28,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
   // redux
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const tripId = useAppSelector(getCurrentTrip)?.tripId || '';
   const { enableTripStockEntry = false } =
     useAppSelector(getFieldAutomationConfig) || {};
   const todayClockinHistory = useAppSelector(getTodayClockInData);
@@ -71,10 +74,11 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
           clockOutTime: moment().format(),
           teamMemberId: userData?.inviteId || '',
           clockOutLocation: location,
+          tripId: tripId,
         },
       });
     },
-    [tripClockOut, sellerWorkspaceId, userData?.inviteId]
+    [tripClockOut, sellerWorkspaceId, userData?.inviteId, tripId]
   );
 
   const refreshClockInHistory = React.useCallback(() => {
@@ -104,17 +108,13 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
     (response: any, successMessage: string, errorMessage: string) => {
       if (response.isSuccess) {
         refreshClockInHistory();
-        showNotification(
-          'Success',
-          response.data?.message || successMessage,
-          ErrorVariants.SUCCESS
-        );
+        showNotification('Success', successMessage, ErrorVariants.SUCCESS);
         onSuccess?.();
       }
       if (response.isError) {
         showNotification(
           'Error',
-          response.error?.data?.message || errorMessage,
+          getModifiedErrorMessage(response.error?.data, errorMessage),
           ErrorVariants.DANGER
         );
         onError?.();

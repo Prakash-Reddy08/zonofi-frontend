@@ -1,4 +1,5 @@
 import {
+  BulkImportDataMdmerror,
   BulkImportDataRecord,
   BulkImportStatus,
   BulkRecordMappingStatus,
@@ -22,6 +23,7 @@ import {
   confirmModalDataCustomer,
 } from '@zonofi/seller-components';
 import { getFormattedAmount } from '@zonofi/common';
+import { getTaskTag } from './getTaskStatus';
 
 interface tableListType {
   id: string;
@@ -40,6 +42,8 @@ interface tableListType {
     customerName: string;
   }[];
   mapping_status: BulkRecordMappingStatus;
+  upload_status: string;
+  mdmerror: BulkImportDataMdmerror;
 }
 
 export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
@@ -79,7 +83,9 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
   const tempConfig = useMemo(() => {
     if (
       erpBatchStatus !== BulkImportStatus.COMPLETED &&
-      erpBatchStatus !== BulkImportStatus.FAILED
+      erpBatchStatus !== BulkImportStatus.FAILED &&
+      erpBatchStatus !== BulkImportStatus.CONFIRMED &&
+      erpBatchStatus !== BulkImportStatus.PROCESSING
     ) {
       const { taskStatus, reason, ...rest } = ERPDataSyncPricelistConfig;
       return rest;
@@ -190,6 +196,8 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
         sNo: (index + 1)?.toString(),
         customers: item?.customers,
         mapping_status: item?.mapping_status,
+        upload_status: item?.upload_status,
+        mdmerror: item?.mdmerror,
       });
 
       JSON.parse(item?.priceListItems)?.forEach((product) => {
@@ -207,6 +215,8 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           sNo: '',
           customers: item?.customers,
           mapping_status: null,
+          upload_status: item?.upload_status,
+          mdmerror: item?.mdmerror,
         });
       });
     });
@@ -254,6 +264,14 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           ) : (
             <></>
           ),
+        reason: (
+          <div
+            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+          >
+            {item?.mdmerror?.message ?? '-'}
+          </div>
+        ),
+        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });
   };

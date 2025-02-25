@@ -12,8 +12,13 @@ import {
 } from '@zonofi/sync-store';
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import moment from 'moment';
+import TallyConfiguration from './tallyConfiguration';
+import CustomConfiguration from './CustomConfiguration';
 
 export const Settings: React.FC = () => {
   const location = useLocation();
@@ -21,7 +26,7 @@ export const Settings: React.FC = () => {
   const getSettingsConfig = useAppSelector(getSettingsPreference);
   const selectedErpType = useAppSelector(getSelectedErpType);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const companyCode = useAppSelector(getWorkspace)?.code;
+  const companyCode = useAppSelector(getWorkspace)?.code; // Do not remove this line
   const [loading, setLoading] = useState<boolean>(false);
   const [status, setStatus] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
@@ -43,14 +48,26 @@ export const Settings: React.FC = () => {
     voucherStartDate: '',
     salesOrderDate: '',
     batchSize: '',
-    isSyncMaster: true,
-    isSyncVoucher: true,
+    isSyncMaster: false,
+    isSyncVoucher: false,
     isSalesOrder: false,
-    latestAuditLogDate: '',
+    latestAuditLogDate: null,
   });
   const [isSaved, setIsSaved] = useState(false);
   const [isChanged, setChanged] = useState(false);
   const [isFirstTime, setIsFirstTime] = useState(true);
+
+  const [startDate, setStartDate] = useState<Date | null>(
+    config?.salesOrderDate ? new Date(config.salesOrderDate) : null
+  );
+
+  const [voucherStartDate, setVoucherStartDate] = useState<Date | null>(
+    config?.voucherStartDate ? new Date(config.voucherStartDate) : null
+  );
+
+  const [masterStartDate, setMasterStartDate] = useState<Date | null>(
+    config?.startDate ? new Date(config.startDate) : null
+  );
 
   useEffect(() => {
     const changesSaved = localStorage.getItem('settingsSaved');
@@ -67,9 +84,14 @@ export const Settings: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!config.isSyncMaster && !config.isSyncVoucher) {
+
+    if (
+      selectedErpType === 'TALLY' &&
+      !config.isSyncMaster &&
+      !config.isSyncVoucher
+    ) {
       toast.error(
         'Please select at least one checkbox before saving changes.',
         {
@@ -80,49 +102,61 @@ export const Settings: React.FC = () => {
       return;
     }
 
-    dispatch(
-      updatePreferences({
-        ipAddress: config?.ipAddress,
-        port: config?.port,
-        startDate: config?.startDate,
-        voucherStartDate: config?.voucherStartDate,
-        salesOrderDate: config?.salesOrderDate,
-        folderPath: config?.folderPath,
-        syncType: config?.syncType,
-        frequency: config?.frequency,
-        batchSize: config?.batchSize,
-        isSyncMaster: config?.isSyncMaster,
-        isSyncVoucher: config?.isSyncVoucher,
-        isSalesOrder: config?.isSalesOrder,
-        latestAuditLogDate: config?.latestAuditLogDate,
-      })
-    );
-    // @ts-ignore
-    window.electron?.getPreferences()?.then((pref) => {
-      // @ts-ignore
-      window.electron.setPreferences({
-        ...pref,
-        settings: {
+    try {
+      dispatch(
+        updatePreferences({
           ipAddress: config?.ipAddress,
           port: config?.port,
           startDate: config?.startDate,
           voucherStartDate: config?.voucherStartDate,
-          salesOrderDate: config.salesOrderDate,
+          salesOrderDate: config?.salesOrderDate,
           folderPath: config?.folderPath,
           syncType: config?.syncType,
           frequency: config?.frequency,
           batchSize: config?.batchSize,
-          isSyncMaster: config.isSyncMaster,
-          isSyncVoucher: config.isSyncVoucher,
-          isSalesOrder: config.isSalesOrder,
+          isSyncMaster: config?.isSyncMaster,
+          isSyncVoucher: config?.isSyncVoucher,
+          isSalesOrder: config?.isSalesOrder,
           latestAuditLogDate: config?.latestAuditLogDate,
-        },
+        })
+      );
+      //@ts-ignore
+      if (window.electron?.getPreferences) {
+        //@ts-ignore
+        const pref = await window.electron.getPreferences();
+        //@ts-ignore
+        await window.electron.setPreferences({
+          ...pref,
+          settings: {
+            ipAddress: config?.ipAddress,
+            port: config?.port,
+            startDate: config?.startDate,
+            voucherStartDate: config?.voucherStartDate,
+            salesOrderDate: config.salesOrderDate,
+            folderPath: config?.folderPath,
+            syncType: config?.syncType,
+            frequency: config?.frequency,
+            batchSize: config?.batchSize,
+            isSyncMaster: config.isSyncMaster,
+            isSyncVoucher: config.isSyncVoucher,
+            isSalesOrder: config.isSalesOrder,
+            latestAuditLogDate: config?.latestAuditLogDate,
+          },
+        });
+      }
+
+      setIsSaved(true);
+      setChanged(false);
+      localStorage.setItem('settingsSaved', 'true');
+
+      SaveChangesNavigation();
+      toast.success('Changes Saved Successfully.', {
+        position: 'top-right',
+        autoClose: 3000,
       });
-    });
-    setIsSaved(true);
-    setChanged(false);
-    localStorage.setItem('settingsSaved', 'true');
-    SaveChangesNavigation();
+    } catch (error) {
+      console.error('Error saving preferences:', error);
+    }
   };
 
   const onChangeVal = (name, value) => {
@@ -184,21 +218,6 @@ export const Settings: React.FC = () => {
     });
   }, [getSettingsConfig, location?.pathname]);
 
-  // const handleCheckConfiguration = () => {
-  //   erpSettings({
-  //     params: {
-  //       sellerWorkspaceId: workspaceId,
-  //     },
-  //   })
-  //     .then((seterpSettings) => {
-  //       if (seterpSettings?.data?.erpSystemCode === 'CUSTOM') {
-  //         setshowInstruction(true);
-  //       }
-  //     })
-  //     .catch((error) => {
-  //       console.error('Error fetching batch details:', error);
-  //     });
-  // };`
   const handleCheckConfiguration = () => {
     const masters = [
       'CUSTOMER_MASTER',
@@ -263,7 +282,9 @@ export const Settings: React.FC = () => {
       }
     };
 
-    if (workspaceId) fetchMappings();
+    if (workspaceId && selectedErpType === 'CUSTOM') {
+      fetchMappings();
+    }
   }, [workspaceId]);
 
   useEffect(() => {
@@ -275,24 +296,6 @@ export const Settings: React.FC = () => {
       console.log('falseeee');
     }
   }, [isAllMapped]);
-
-  // useEffect(() => {
-  //   const fetchBatchDetails = async () => {
-  //     try {
-  //       const seterpSettings = await erpSettings({
-  //         params: {
-  //           sellerWorkspaceId: workspaceId,
-  //         },
-  //       });
-  //       if (seterpSettings?.error) {
-  //         setshowInstruction(true);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching batch details:', error);
-  //     }
-  //   };
-  //   fetchBatchDetails();
-  // }, [workspaceId]);
 
   useEffect(() => {
     // @ts-ignore
@@ -398,220 +401,34 @@ export const Settings: React.FC = () => {
               </div>
               <form onSubmit={handleSubmit}>
                 {selectedErpType === 'TALLY' ? (
-                  <>
-                    <div className="form-group">
-                      <label htmlFor="ipAddress">IP Address:</label>
-                      <input
-                        type="text"
-                        id="ipAddress"
-                        placeholder="Enter the IP address"
-                        value={config?.ipAddress}
-                        onChange={(e) =>
-                          onChangeVal('ipAddress', e.target.value)
-                        }
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label htmlFor="port">Port:</label>
-                      <input
-                        type="text"
-                        id="port"
-                        placeholder="Enter the port number (Ex : 9000)"
-                        value={config?.port}
-                        onChange={(e) => onChangeVal('port', e.target.value)}
-                      />
-                    </div>
-                    {!productCustomerAlterId && (
-                      <div className="form-group">
-                        <label htmlFor="startDate">Master Start Date:</label>
-                        <input
-                          type="text"
-                          id="startDate"
-                          placeholder="YYYYMMDD"
-                          value={config?.startDate}
-                          onChange={(e) =>
-                            onChangeVal('startDate', e.target.value)
-                          }
-                        />
-                      </div>
-                    )}
-                    {!vouchersAlterId && (
-                      <div className="form-group">
-                        <label htmlFor="voucherStartDate">
-                          Voucher Start Date:
-                        </label>
-                        <input
-                          type="text"
-                          id="voucherStartDate"
-                          placeholder="YYYYMMDD"
-                          value={config?.voucherStartDate}
-                          onChange={(e) =>
-                            onChangeVal('voucherStartDate', e.target.value)
-                          }
-                        />
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div>
-                    <div className="form-group">
-                      <label htmlFor="port">Folder Path:</label>
-                      <input
-                        type="text"
-                        id="path"
-                        placeholder="Ex: D:/Documents/UserName/Desktop/Tally"
-                        value={config?.folderPath}
-                        onChange={(e) =>
-                          onChangeVal('folderPath', e.target.value)
-                        }
-                      />
-                      <button
-                        onClick={handleSelectFolder}
-                        className="select-folder-btn"
-                        disabled={isSyncing}
-                        type="button"
-                      >
-                        <span>Select Folder</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                <div className="form-group">
-                  <label>Sync Type:</label>
-                  <div className="radio-group">
-                    <label
-                      className={`custom-radio ${
-                        config?.syncType === 'Automatic Sync' ? 'select' : ''
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="syncType"
-                        value="Automatic Sync"
-                        checked={config?.syncType === 'Automatic Sync'}
-                        onChange={(e) =>
-                          onChangeVal('syncType', e.target.value)
-                        }
-                      />
-                      <span className="radio-icon"></span>
-                      Automatic Sync
-                    </label>
-                    <label
-                      className={`custom-radio ${
-                        config?.syncType === 'Manual Sync' ? 'select' : ''
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="syncType"
-                        value="Manual Sync"
-                        checked={config?.syncType === 'Manual Sync'}
-                        onChange={(e) =>
-                          onChangeVal('syncType', e.target.value)
-                        }
-                      />
-                      <span className="radio-icon"></span>
-                      Manual Sync
-                    </label>
-                  </div>
-                </div>
-
-                <div className="form-group arrow">
-                  <label htmlFor="syncFrequency">Sync Frequency:</label>
-                  <select
-                    id="syncFrequency"
-                    value={config?.frequency}
-                    onChange={(e) => onChangeVal('frequency', e.target.value)}
-                    disabled={config?.syncType === 'Manual Sync'}
-                  >
-                    <option value="1">Every 1 Minutes</option>
-                    <option value="5">Every 5 Minutes</option>
-                    <option value="30">Every 30 Minutes</option>
-                    <option value="45">Every 45 Minutes</option>
-                    <option value="60">Every 60 Minutes</option>
-                  </select>
-                </div>
-
-                {selectedErpType === 'TALLY' && (
-                  <>
-                    <div className="form-group">
-                      <label htmlFor="batchSize">Batch Size:</label>
-                      <input
-                        type="number"
-                        id="batchSize"
-                        placeholder="Enter the batch size (Ex : 5000)"
-                        value={config?.batchSize}
-                        onChange={(e) =>
-                          onChangeVal('batchSize', e.target.value)
-                        }
-                      />
-                    </div>
-
-                    <div className="custom-checkbox-group">
-                      <label>Sync Data:</label>
-                      <div className="checkbox-container">
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={config.isSyncMaster}
-                            onChange={(e) =>
-                              onChangeVal('isSyncMaster', e.target.checked)
-                            }
-                          />
-                          Master Data
-                        </label>
-
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={config.isSyncVoucher}
-                            onChange={(e) =>
-                              onChangeVal('isSyncVoucher', e.target.checked)
-                            }
-                          />
-                          Voucher Data
-                        </label>
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {!config?.latestAuditLogDate && (
-                  <div className="form-group">
-                    <label htmlFor="salesOrderDate">Sales Order Date:</label>
-                    <input
-                      type="text"
-                      id="salesOrderDate"
-                      placeholder="YYYY-MM-DD"
-                      value={config.salesOrderDate}
-                      onChange={(e) =>
-                        onChangeVal('salesOrderDate', e.target.value)
-                      }
-                    />
-                  </div>
-                )}
-
-                <div className="syncOrder">
-                  <label htmlFor="isSalesOrder">Sync Sales Order:</label>
-                  <input
-                    type="checkbox"
-                    checked={config?.isSalesOrder}
-                    onChange={(e) =>
-                      onChangeVal('isSalesOrder', e.target.checked)
-                    }
+                  <TallyConfiguration
+                    config={config}
+                    masterStartDate={masterStartDate}
+                    voucherStartDate={voucherStartDate}
+                    startDate={startDate}
+                    setMasterStartDate={setMasterStartDate}
+                    setVoucherStartDate={setVoucherStartDate}
+                    setStartDate={setStartDate}
+                    onChangeVal={onChangeVal}
+                    productCustomerAlterId={productCustomerAlterId}
+                    vouchersAlterId={vouchersAlterId}
+                    isChanged={isChanged}
+                    salesOrderDate={startDate}
+                    setSalesOrderDate={setStartDate}
+                    latestAuditLogDate={config.latestAuditLogDate}
                   />
-                </div>
-
-                <div className="savebutton">
-                  <button
-                    type="submit"
-                    className="save-btn"
-                    disabled={!isChanged}
-                  >
-                    Save Changes
-                  </button>
-                </div>
+                ) : (
+                  <CustomConfiguration
+                    config={config}
+                    onChangeVal={onChangeVal}
+                    handleSelectFolder={handleSelectFolder}
+                    isSyncing={isSyncing}
+                    isChanged={isChanged}
+                    salesOrderDate={startDate}
+                    setSalesOrderDate={setStartDate}
+                    latestAuditLogDate={config.latestAuditLogDate}
+                  />
+                )}
               </form>
             </div>
           )}

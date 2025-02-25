@@ -9,7 +9,8 @@ import {
 import { RootState } from '../root';
 import { tripApi } from './api';
 import moment from 'moment';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, isNull } from 'lodash';
+import { Asset, CategoryFilterItem, Promotion } from '../products';
 
 export const TRIP_FEATURE_KEY = 'trip';
 
@@ -19,9 +20,11 @@ export interface TripState {
   checkinCustomer: CheckinCustomer | null;
   todayClockInData: ClockInData;
   tripStockList: StockProductItem[];
+  showStockTootTip: boolean;
+  stockListWithQuantity: StockProductItem[];
 }
 
-export const initialTripState = {
+export const initialTripState: TripState = {
   currentTrip: {
     tripId: '',
     visitId: '',
@@ -35,6 +38,8 @@ export const initialTripState = {
     },
   },
   tripStockList: [],
+  showStockTootTip: true,
+  stockListWithQuantity: [],
 };
 
 export const tripSlice = createSlice({
@@ -67,6 +72,55 @@ export const tripSlice = createSlice({
     updateTripStockList(state, action: PayloadAction<StockProductItem[]>) {
       state.tripStockList = action.payload;
     },
+    updateShowStockToolTip(state, action: PayloadAction<boolean>) {
+      state.showStockTootTip = action.payload;
+    },
+    updateStockWithQuantity: (
+      state,
+      action: PayloadAction<{
+        productVariantId: number;
+        quantity: string;
+        name: string;
+        assets: Asset[];
+        promotions: Promotion[];
+        categories: CategoryFilterItem[];
+      }>
+    ) => {
+      const {
+        productVariantId,
+        quantity,
+        name,
+        assets,
+        promotions,
+        categories,
+      } = action.payload;
+
+      if (quantity.trim() === '') {
+        state.stockListWithQuantity = state.stockListWithQuantity.filter(
+          (item) => item.variantProductId !== productVariantId
+        );
+      } else {
+        const existingProduct = state.stockListWithQuantity.find(
+          (item) => item.variantProductId === productVariantId
+        );
+
+        if (existingProduct) {
+          existingProduct.quantity = Number(quantity);
+        } else {
+          state.stockListWithQuantity.push({
+            variantProductId: productVariantId,
+            quantity: Number(quantity),
+            productName: name,
+            assets,
+            categories,
+            promotions,
+          });
+        }
+      }
+    },
+    clearStockWithQuantity: (state) => {
+      state.stockListWithQuantity = [];
+    },
   },
   extraReducers(builder) {
     builder.addMatcher(
@@ -83,9 +137,16 @@ export const tripSlice = createSlice({
             moment(b.clockIn).diff(moment(a.clockIn))
           );
           // agar h to take first one;
-          const clockIn = clockInSorted?.[0]?.clockIn;
+          const latestTripData = clockInSorted?.[0];
+          const clockIn = latestTripData?.clockIn;
           const lastClockIn = clockInSorted?.at(-1)?.clockIn;
-          const clockOut = clockInSorted?.[0]?.clockOut;
+          const clockOut = latestTripData?.clockOut;
+          const tripId = latestTripData?.tripId;
+
+          tripSlice.caseReducers.updateCurrentTrip(state, {
+            ...action,
+            payload: { tripId: isNull(clockOut) ? tripId : '' },
+          });
 
           const totalWorkingHours = clonedTodayHistory?.totalWorkingHours || {
             hours: 0,
@@ -104,6 +165,11 @@ export const tripSlice = createSlice({
             payload,
           };
           tripSlice.caseReducers.updateTodayClockInData(state, updatedAction);
+        } else {
+          tripSlice.caseReducers.updateCurrentTrip(state, {
+            ...action,
+            payload: {},
+          });
         }
       }
     );
@@ -111,11 +177,46 @@ export const tripSlice = createSlice({
       tripApi.endpoints.tripStockList.matchFulfilled,
       (state, action) => {
         const tripStockList = action.payload;
-        if (tripStockList?.length)
-          tripSlice.caseReducers.updateTripStockList(state, {
+        tripSlice.caseReducers.updateTripStockList(state, {
+          ...action,
+          payload: tripStockList || [],
+        });
+      }
+    );
+    builder.addMatcher(
+      tripApi.endpoints.tripCheckInHistory.matchFulfilled,
+      (state, action) => {
+        const startDate = action.meta.arg.originalArgs.startDate;
+        const endDate = action.meta.arg.originalArgs.endDate;
+        const isActive = action.meta.arg.originalArgs.isActive;
+        const visits = action.payload.visits;
+
+        if (
+          isActive &&
+          startDate === endDate &&
+          startDate === moment().format('YYYY-MM-DD') &&
+          visits.length
+        ) {
+          tripSlice.caseReducers.updateCurrentTrip(state, {
             ...action,
-            payload: tripStockList,
+            payload: {
+              visitId: visits?.[0]?.id || '',
+              tripId: visits?.[0]?.tripId || '',
+            },
           });
+
+          const customerDetails = visits?.[0]?.customerDetails;
+
+          if (customerDetails)
+            tripSlice.caseReducers.updateCheckinCustomer(state, {
+              ...action,
+              payload: {
+                id: customerDetails?.id,
+                name: customerDetails?.name || customerDetails?.companyName,
+                physicalAddress: customerDetails?.physicalAddress,
+              },
+            });
+        }
       }
     );
   },
@@ -128,6 +229,9 @@ export const {
   updateCheckinCustomer,
   updateTodayVisitedCustomers,
   updateTodayClockInData,
+  updateShowStockToolTip,
+  updateStockWithQuantity,
+  clearStockWithQuantity,
 } = tripSlice.actions;
 
 export const getTripState = (rootState: RootState): TripState =>
@@ -156,4 +260,25 @@ export const getTodayClockInData = createSelector(
 export const getTripStockList = createSelector(
   getTripState,
   (state) => state.tripStockList
+);
+
+export const getCustomerVisitStatus = (customerId: string) =>
+  createSelector(
+    getTripState,
+    (state) => state.todayVisitedCustomers[customerId]
+  );
+
+export const getShowStockToolTip = createSelector(
+  getTripState,
+  (state) => state.showStockTootTip
+);
+
+export const getStockListWithQuantity = createSelector(
+  getTripState,
+  (state) => state.stockListWithQuantity
+);
+
+export const getCurrentTripWithStock = createSelector(
+  getTripState,
+  (state) => ({ ...state.currentTrip, stock: state.tripStockList })
 );

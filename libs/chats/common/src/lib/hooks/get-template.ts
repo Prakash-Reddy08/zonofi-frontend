@@ -168,7 +168,7 @@ const TemplateButtonsMap = (
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['accpetPayment', 'rejectPayment'].includes(x)
     ),
-    permissions: ['payments_write'],
+    permissions: ['payment_accept'],
   },
   confirm_payment: {
     text: 'Confirm Payment Received',
@@ -177,7 +177,7 @@ const TemplateButtonsMap = (
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['confirmPayment', 'rejectPayment'].includes(x)
     ),
-    permissions: ['payments_write'],
+    permissions: ['payment_accept'],
   },
   reject_payment: {
     text: 'Payment Not Received',
@@ -187,7 +187,7 @@ const TemplateButtonsMap = (
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['confirmPayment', 'rejectPayment'].includes(x)
     ),
-    permissions: ['payments_write'],
+    permissions: ['payment_accept'],
   },
   review_invoice: {
     text: 'Review Invoices',

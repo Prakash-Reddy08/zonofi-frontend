@@ -36,6 +36,12 @@ export const superAdminSideBarList = [
     disabled: true,
   },
   {
+    path: USERS_LIST?.WABA_USERS,
+    name: 'Waba Users',
+    icon: SHARED_SVGS.WabaUserIcon,
+    disabled: true,
+  },
+  {
     path: USERS_LIST?.MAPPING_REPORT,
     name: 'Mapping Report',
     icon: SHARED_SVGS.supportUsersSideBarIcon,

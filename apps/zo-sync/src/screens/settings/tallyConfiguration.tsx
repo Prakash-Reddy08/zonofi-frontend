@@ -1,0 +1,256 @@
+import React, { useState } from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import moment from 'moment';
+
+interface Props {
+  config: any;
+  masterStartDate: Date | null;
+  voucherStartDate: Date | null;
+  salesOrderDate: Date | null;
+  startDate: Date | null;
+  setMasterStartDate: (date: Date) => void;
+  setVoucherStartDate: (date: Date) => void;
+  setSalesOrderDate: (date: Date) => void;
+  setStartDate: (date: Date) => void;
+  onChangeVal: (key: string, value: any) => void;
+  productCustomerAlterId: boolean;
+  vouchersAlterId: boolean;
+  isChanged: boolean;
+  latestAuditLogDate: Date | null;
+}
+
+const TallyConfiguration: React.FC<Props> = ({
+  config,
+  masterStartDate,
+  voucherStartDate,
+  salesOrderDate,
+  startDate,
+  setMasterStartDate,
+  setVoucherStartDate,
+  setSalesOrderDate,
+  setStartDate,
+  onChangeVal,
+  productCustomerAlterId,
+  vouchersAlterId,
+  isChanged,
+  latestAuditLogDate,
+}) => {
+  const [batchSizeError, setBatchSizeError] = useState('');
+  return (
+    <>
+      <div className="form-group">
+        <label htmlFor="ipAddress">IP Address</label>
+        {/* <span className="semiCol">:</span> */}
+        <input
+          type="text"
+          id="ipAddress"
+          placeholder="Enter the IP address"
+          value={config?.ipAddress}
+          onChange={(e) => onChangeVal('ipAddress', e.target.value)}
+        />
+      </div>
+      <div className="form-group">
+        <label htmlFor="port">Port</label>
+        {/* <span className="semiCol">:</span> */}
+        <input
+          type="text"
+          id="port"
+          placeholder="Enter the port number (Ex : 9000)"
+          value={config?.port}
+          onChange={(e) => onChangeVal('port', e.target.value)}
+        />
+      </div>
+      <div className="form-group">
+        <label>Sync Type</label>
+        {/* <span className="semiCol">:</span> */}
+        <div className="radio-group">
+          <label
+            className={`custom-radio ${
+              config?.syncType === 'Automatic Sync' ? 'select' : ''
+            }`}
+          >
+            <input
+              type="radio"
+              name="syncType"
+              value="Automatic Sync"
+              checked={config?.syncType === 'Automatic Sync'}
+              onChange={(e) => onChangeVal('syncType', e.target.value)}
+            />
+            <span className="radio-icon"></span>
+            Automatic Sync
+          </label>
+          <label
+            className={`custom-radio ${
+              config?.syncType === 'Manual Sync' ? 'select' : ''
+            }`}
+          >
+            <input
+              type="radio"
+              name="syncType"
+              value="Manual Sync"
+              checked={config?.syncType === 'Manual Sync'}
+              onChange={(e) => onChangeVal('syncType', e.target.value)}
+            />
+            <span className="radio-icon"></span>
+            Manual Sync
+          </label>
+        </div>
+      </div>
+      <div className="form-group arrow" style={{ width: '418px' }}>
+        <label htmlFor="syncFrequency">Sync Frequency</label>
+        {/* <span className="semiCol">:</span> */}
+        <select
+          id="syncFrequency"
+          value={config?.frequency}
+          onChange={(e) => onChangeVal('frequency', e.target.value)}
+          disabled={config?.syncType === 'Manual Sync'}
+        >
+          <option value="1">Every 1 Minute</option>
+          <option value="5">Every 5 Minutes</option>
+          <option value="30">Every 30 Minutes</option>
+          <option value="45">Every 45 Minutes</option>
+          <option value="60">Every 60 Minutes</option>
+        </select>
+      </div>
+      <div className="form-group">
+        <label htmlFor="batchSize">Batch Size</label>
+        {/* <span className="semiCol">:</span> */}
+        <div>
+          <input
+            type="number"
+            id="batchSize"
+            placeholder="Enter batch size"
+            value={config?.batchSize || ''}
+            onChange={(e) => {
+              const value = e.target.value;
+
+              if (value.length <= 4) {
+                const numericValue = parseInt(value) || 0;
+                if (numericValue > 5000) {
+                  setBatchSizeError('Batch size cannot exceed 5000.');
+                } else {
+                  setBatchSizeError('');
+                }
+                onChangeVal('batchSize', numericValue);
+              }
+            }}
+          />
+
+          {batchSizeError && (
+            <div
+              className="batchError"
+              style={{ color: 'red', marginLeft: '15px', fontSize: '12px' }}
+            >
+              {batchSizeError}
+            </div>
+          )}
+        </div>
+      </div>
+      <span className="line">line</span>
+      {!productCustomerAlterId && (
+        <div className="form-group">
+          <label htmlFor="startDate">Master Start Date</label>
+          {/* <span className="semiCol">:</span> */}
+          <DatePicker
+            showIcon
+            selected={masterStartDate}
+            onChange={(date: Date | null) => {
+              if (date) {
+                setMasterStartDate(date);
+                onChangeVal('startDate', moment(date).format('YYYYMMDD'));
+              }
+            }}
+            dateFormat="yyyy-MM-dd"
+            placeholderText="YYYY-MM-DD"
+          />
+        </div>
+      )}
+      {!vouchersAlterId && (
+        <div className="form-group">
+          <label htmlFor="voucherStartDate">Voucher Start Date</label>
+          {/* <span className="semiCol">:</span> */}
+          <DatePicker
+            showIcon
+            selected={voucherStartDate}
+            onChange={(date: Date | null) => {
+              if (date) {
+                setVoucherStartDate(date);
+                onChangeVal(
+                  'voucherStartDate',
+                  moment(date).format('YYYYMMDD')
+                );
+              }
+            }}
+            dateFormat="yyyy-MM-dd"
+            placeholderText="YYYY-MM-DD"
+          />
+        </div>
+      )}
+      {!latestAuditLogDate && (
+        <div className="form-group">
+          <label htmlFor="salesOrderDate">Sales Order Date</label>
+          {/* <span className="semiCol">:</span> */}
+          <DatePicker
+            showIcon
+            selected={salesOrderDate}
+            onChange={(date: Date | null) => {
+              if (date) {
+                setSalesOrderDate(date);
+                onChangeVal(
+                  'salesOrderDate',
+                  moment(date).format('YYYY-MM-DD')
+                );
+              }
+            }}
+            dateFormat="yyyy-MM-dd"
+            placeholderText="YYYY-MM-DD"
+          />
+        </div>
+      )}
+
+      <span className="line">line</span>
+      <div className="custom-checkbox-group">
+        <label>Import Data</label>
+        {/* <span className="semiCol">:</span> */}
+        <div className="checkbox-container">
+          <label>
+            <input
+              type="checkbox"
+              checked={config.isSyncMaster}
+              onChange={(e) => onChangeVal('isSyncMaster', e.target.checked)}
+            />
+            Master Data
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={config.isSyncVoucher}
+              onChange={(e) => onChangeVal('isSyncVoucher', e.target.checked)}
+            />
+            Voucher Data
+          </label>
+        </div>
+      </div>
+      <div className="form-group">
+        <label htmlFor="isSalesOrder">Export Data</label>
+        {/* <span className="semiCol">:</span> */}
+        <input
+          style={{ width: '14px' }}
+          type="checkbox"
+          id="isSalesOrder"
+          checked={config?.isSalesOrder}
+          onChange={(e) => onChangeVal('isSalesOrder', e.target.checked)}
+        />
+        <span style={{ fontSize: '14px' }}>Sales Order</span>
+      </div>
+      <div className="savebutton">
+        <button type="submit" className="save-btn" disabled={!isChanged}>
+          Save Changes
+        </button>
+      </div>
+    </>
+  );
+};
+
+export default TallyConfiguration;

@@ -4,14 +4,14 @@ import { globalStyles } from '../styles/global-style';
 import { TogglePopUp } from '../toggle-pop-up/toggle-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
 
-interface  SummaryCurrencyValue {
-  value: any, 
-  popupLabel: string
+interface SummaryCurrencyValue {
+  value: any;
+  popupLabel: string;
 }
 
 export const SummaryCurrencyValue: React.FC<SummaryCurrencyValue> = ({
   value,
-  popupLabel
+  popupLabel,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -19,14 +19,14 @@ export const SummaryCurrencyValue: React.FC<SummaryCurrencyValue> = ({
     <div
       style={{ ...globalStyles.flexRowAlCenter, ...globalStyles.displayFlex }}
     >
-      <div
+      <span
         style={{
           ...theme.fontConfig.semiBold,
-          ...globalStyles.font20,
         }}
+        className=" seller-font-size-heading-large"
       >
         {getCalculatedAmount(value ? value?.toString() : '0')}
-      </div>
+      </span>
       <TogglePopUp
         heading={popupLabel}
         value={getFormattedAmount(value) ?? '0'}

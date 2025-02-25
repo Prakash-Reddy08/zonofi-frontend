@@ -97,18 +97,10 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
 
     const onCreateNewTag = (tagName: string) => {
       createTag({
-        workspaceId: sellerWorkspaceId,
-        sellerWorkspaceId: sellerWorkspaceId,
+        workspaceId: sellerWorkspaceId || workspaceId,
+        sellerWorkspaceId: sellerWorkspaceId || workspaceId,
         name: tagName,
-      });
-    };
-
-    const onDeleteTag = (tagId: number) => {
-      createTag({
-        workspaceId: sellerWorkspaceId,
-        sellerWorkspaceId: sellerWorkspaceId,
-        id: tagId,
-        isArchived: true,
+        isStatic: true,
       });
     };
 
@@ -429,7 +421,9 @@ const EmptyTagView: React.FC<EmptyTagViewProps> = ({
                 color: colors['lightTheme'].black,
               },
             ]}
-          >{`Create "${value}"`}</Text>
+          >
+            {Strings.CREATE_X.replace('X', value)}
+          </Text>
         </TouchableOpacity>
       )}
     </View>
