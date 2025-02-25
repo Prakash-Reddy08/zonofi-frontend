@@ -193,6 +193,7 @@ export const tripSlice = createSlice({
               tripId: visits?.[0]?.tripId || '',
             },
           });
+
           const customerDetails = visits?.[0]?.customerDetails;
 
           if (customerDetails)
@@ -264,4 +265,9 @@ export const getShowStockToolTip = createSelector(
 export const getStockListWithQuantity = createSelector(
   getTripState,
   (state) => state.stockListWithQuantity
+);
+
+export const getCurrentTripWithStock = createSelector(
+  getTripState,
+  (state) => ({ ...state.currentTrip, stock: state.tripStockList })
 );

@@ -144,6 +144,7 @@ export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
   onOpenAddCustomerModal: () => void;
+  onOpenActiveCheckInModal: () => void;
 }
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;

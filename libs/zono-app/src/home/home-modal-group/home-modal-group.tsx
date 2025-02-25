@@ -114,7 +114,7 @@ export const HomeModalGroup = forwardRef(
           clockInHeadingTxt={clockInHeadingTxt}
           isClockOutType={!isClockout}
         />
-        <ActiveCheckInModal ref={activeCheckinRef} />
+        <ActiveCheckInModal ref={activeCheckinRef} variant="home" />
         <DatePickerModal
           locale="en"
           mode="range"
