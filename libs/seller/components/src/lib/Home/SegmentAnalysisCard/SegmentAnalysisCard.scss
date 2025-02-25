@@ -6,15 +6,17 @@
   border: 1px solid #c9ccd680;
   border-radius: 8px;
   width: 32.3%;
-  overflow: hidden;
+  height: 464px;
   padding-top: 24px;
   .segment-analysis-card-header {
     color: #151515;
+    font-size: 14px;
     line-height: 20px;
     text-align: center;
   }
   .segment-analysis-card-sub-header {
     color: #151515;
+    font-size: 14px;
     z-index: 900000;
     .sub-header-span {
       color: #32a7e8;
@@ -28,9 +30,9 @@
   border-right-width: 0px;
 }
 
-// .recharts-wrapper {
-//   width: 100% !important;
-// }
+.recharts-wrapper {
+  width: 100% !important;
+}
 .recharts-surface {
   overflow: visible !important;
 }
