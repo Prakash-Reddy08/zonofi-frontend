@@ -130,6 +130,8 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     onPriceBlur,
     onPriceChange,
     isUserAllowedToEditPrice,
+    tableRef,
+    dropDownMaxHeight,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -190,7 +192,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
         </span>
       </div>
       <div className="create-order-workbook-table-root primary-font-regular">
-        <table className="create-order-workbook-table">
+        <table className="create-order-workbook-table" ref={tableRef}>
           <thead>
             <tr className="create-order-workbook-table-head-row primary-font-regular">
               <th>#</th>
@@ -249,7 +251,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                     activeRow === rowIndex &&
                     isUserAllowedToEditPrice ? (
                       <PriceInputField
-                        initialVal={row?.discountedPrice}
+                        initialVal={row?.discountedPrice || 0}
                         rowIndex={rowIndex}
                         inputActive={activeCell === 2 && activeRow === rowIndex}
                         onChange={(e) => {
@@ -447,6 +449,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                             : 'dropdown-bottom'
                         }
                         activeRow={activeRow}
+                        dropDownMaxHeight={dropDownMaxHeight}
                       />
                     )}
                 </tr>
@@ -714,6 +717,11 @@ const PriceInputField = ({
           e.currentTarget.blur();
         } else if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
           handleKeyPress(e);
+        }
+        if (e.key === 'ArrowDown') {
+          e.currentTarget.blur();
+        } else if (e.key === 'ArrowUp' && rowIndex !== 0) {
+          e.currentTarget.blur();
         }
       }}
       onChange={(e) => {

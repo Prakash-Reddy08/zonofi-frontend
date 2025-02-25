@@ -14,7 +14,7 @@ import {
   useGetCfaProductsListMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import { isUndefined } from 'lodash';
+import { isUndefined, set } from 'lodash';
 import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
 import { DiscountPayloadData } from '@zonofi/seller-design-system';
@@ -48,7 +48,8 @@ interface useCreateOrderWorkbookProps {
     selectedLine: SelectedLine,
     qty: number,
     sellerWorkspaceId: string,
-    customerId: string
+    customerId: string,
+    actionIntention?: ActionIntention
   ) => void;
   editOrderResponse: any;
   footerRef: React.RefObject<HTMLDivElement>;
@@ -107,7 +108,7 @@ export const useCreateOrderWorkbook = ({
 }: useCreateOrderWorkbookProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const tdRef = useRef<HTMLTableCellElement>(null);
-
+  const tableRef = useRef<HTMLTableElement>(null);
   const dropdownListItemsRef = useRef<any[]>([]);
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -125,6 +126,7 @@ export const useCreateOrderWorkbook = ({
   const [activeRow, setActiveRow] = useState<number>(0);
   const [dataRows, setDataRows] = useState<RowItem[]>([]);
   const [activeProductItem, setActiveProductItem] = useState(-1);
+  const [dropDownMaxHeight, setDropdownMaxHeight] = useState(260);
   const [dropdownPosition, setDropdownPosition] = useState('bottom');
   const [openDiscountForRowIndex, setOpenDiscountForRowIndex] = useState<
     number | null
@@ -195,7 +197,8 @@ export const useCreateOrderWorkbook = ({
         selectedLine,
         selectedProduct?.productVariants?.[0]?.minOrderQty,
         workspaceId,
-        customerId || ''
+        customerId || '',
+        ActionIntention.CREATE
       );
     } else if (selectedProduct?.productVariants?.[0]?.productVariantId) {
       await addToCartAPI({
@@ -251,7 +254,7 @@ export const useCreateOrderWorkbook = ({
                 return rowItem;
               });
             });
-            setActiveCell(4);
+            setActiveCell(2);
             // setActiveRow(activeRow + 1);
             setSearchKey('');
             callCartAPI();
@@ -777,11 +780,13 @@ export const useCreateOrderWorkbook = ({
       callCartAPI();
       setSearchKey('');
       if (
-        editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId &&
+        (editOrderResponse?.originalArgs?.body?.lines?.[0]?.poFileLineId ||
+          editOrderResponse?.originalArgs?.actionIntention ===
+            ActionIntention.CREATE) &&
         editOrderResponse?.originalArgs?.actionIntention !==
           ActionIntention.DELETE
       ) {
-        setActiveCell(4);
+        setActiveCell(2);
       }
     }
   }, [editOrderResponse]);
@@ -840,6 +845,7 @@ export const useCreateOrderWorkbook = ({
         ) {
           setDropdownPosition('top');
         } else {
+          setDropdownMaxHeight(260);
           setDropdownPosition('bottom');
         }
       }
@@ -855,8 +861,35 @@ export const useCreateOrderWorkbook = ({
       window.removeEventListener('resize', calculateDropdownPosition);
       window.removeEventListener('scroll', calculateDropdownPosition);
     };
-  }, [activeCell, activeRow, footerRef, dropdownRef, showDropdown]);
-
+  }, [activeCell, activeRow, footerRef, dropdownRef, tableRef, showDropdown]);
+  useEffect(() => {
+    const calculateDropdownHeight = () => {
+      if (!dropdownRef.current || !tableRef.current) return;
+      const dropdown = dropdownRef.current;
+      const parent = tableRef.current;
+      const rect = parent?.getBoundingClientRect();
+      const dropdownHeight = dropdown?.offsetHeight || 260; // Default height
+      const dropDownRect = dropdown?.getBoundingClientRect();
+      if (dropDownRect && rect && dropDownRect.top <= rect.top) {
+        setDropdownMaxHeight(dropdownHeight - rect.top);
+      } else {
+        setDropdownMaxHeight(260);
+      }
+    };
+    if (dropdownPosition === 'top') {
+      calculateDropdownHeight();
+    } else {
+      setDropdownMaxHeight(260);
+    }
+  }, [
+    activeCell,
+    activeRow,
+    footerRef,
+    dropdownRef,
+    tableRef,
+    showDropdown,
+    dropdownPosition,
+  ]);
   useEffect(() => {
     if (
       listProductsAPIResponse?.isSuccess &&
@@ -908,5 +941,7 @@ export const useCreateOrderWorkbook = ({
     onPriceBlur,
     onPriceChange,
     isUserAllowedToEditPrice,
+    tableRef,
+    dropDownMaxHeight,
   };
 };
