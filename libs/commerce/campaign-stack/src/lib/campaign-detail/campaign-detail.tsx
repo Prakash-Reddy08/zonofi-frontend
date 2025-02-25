@@ -215,7 +215,10 @@ export const CampaignDetail = () => {
             </div>
 
             {selectedTab === 'Analytics' && (
-              <Analytics data={campaginDetails} />
+              <Analytics
+                data={campaginDetails}
+                setSelectedTab={setSelectedTab}
+              />
             )}
             {selectedTab === 'Customers' && (
               <CampaignCustomers
