@@ -10,7 +10,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { Avatar } from '../../../../../shared/src/lib/avatar/avatar';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState, useRef } from 'react';
 import { StyleSheet, View, Image, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import CustomerCfaDivisionTag from './customer-cfa-division-tag';
@@ -45,10 +45,26 @@ const DivisionComponent = (props: {
   const { index, expandedIndex, setExpandedIndex, data } = props;
   const isExpanded = expandedIndex === index; // Check if this is the open accordion
   const [divisions, setDivisions] = useState(data.divisions);
+  const [isDeleted, setIsDeleted] = useState(false);
 
   // Menu state
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // const handleMenuClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+  //   event.stopPropagation(); // Prevent accordion from expanding
+  //   setAnchorEl(event.currentTarget);
+  // };
+
+  // const handleMenuClose = () => {
+  //   setAnchorEl(null);
+  // };
+
+  const handleDeleteCfaDivision = () => {
+    setIsDeleted(true); // <-- REMOVE COMPONENT
+    setAnchorEl(null);
+  };
 
   const handleMenuClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation(); // Prevent accordion from expanding
@@ -59,10 +75,24 @@ const DivisionComponent = (props: {
     setAnchorEl(null);
   };
 
-  const handleDeleteDivision = () => {
-    setDivisions([]); // Clear all divisions when delete is clicked
-    setAnchorEl(null); // Close the menu
-  };
+  // ✅ Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        handleMenuClose();
+      }
+    };
+
+    if (open) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [open]);
+
+  if (isDeleted) return null; // <-- If deleted, return nothing
 
   return (
     <div className='details_cfaDivision'>
@@ -175,10 +205,10 @@ const DivisionComponent = (props: {
                 return (
                   <div className='detailsSec'>
                     <span className='name'>{i?.name}</span>
-                    {/* <span className='code'>{i?.code}</span>
+                    {/* <span className='code'>{i?.code}</span> */}
                     <span className='status'>
                       {<CustomerCfaDivisionTag isActive={i.isActive} />}
-                    </span> */}
+                    </span>
                   </div>
                 );
               }
@@ -188,49 +218,56 @@ const DivisionComponent = (props: {
         </AccordionDetails>
       </Accordion>
       <div className='moreVert_icon'>
-        <Menu
-          anchorEl={anchorEl}
-          open={Boolean(anchorEl)}
-          onClose={() => setAnchorEl(null)}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'right',
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'right',
-          }}
-          disablePortal={false} // Ensure the menu is rendered in the body, not inside the parent
-          sx={{
-            zIndex: 2000, // Higher than the drawer's z-index
-            position: 'inherit',
-          }}
-        >
-          <MenuItem
-            onClick={() => {
-              setAnchorEl(null);
-              console.log("Edit clicked");
+        <div ref={menuRef}>
+          <Menu
+            anchorEl={anchorEl}
+            open={Boolean(anchorEl)}
+            // onClose={() => setAnchorEl(null)}
+            onClose={handleMenuClose}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'right',
+            }}
+            disablePortal={false} // Ensure the menu is rendered in the body, not inside the parent
+            disableEnforceFocus={true}
+            sx={{
+              zIndex: 2000, // Higher than the drawer's z-index
+              position: 'inherit',
             }}
           >
-            <span className="edit-icon">
-              <img src={SHARED_SVGS?.EditPencilIcon} alt="EditIcon" />
-            </span>
-            Edit
-          </MenuItem>
-          <MenuItem
-            // onClick={() => {
-            //   setAnchorEl(null);
-            //   console.log("Delete clicked");
-            // }}
-            onClick={() => handleDeleteDivision()}
-            className='delete'
-          >
-            <span className="delete-icon">
-              <img src={SHARED_SVGS?.DeleteIconRed} width={18} alt="DeleteIcon" />
-            </span>
-            Delete
-          </MenuItem>
-        </Menu>
+            <MenuItem
+              onClick={() => {
+                setAnchorEl(null);
+                console.log("Edit clicked");
+              }}
+            >
+              <span className="edit-icon">
+                <img src={SHARED_SVGS?.EditPencilIcon} alt="EditIcon" />
+              </span>
+              Edit
+            </MenuItem>
+            <MenuItem
+              // onClick={() => {
+              //   setAnchorEl(null);
+              //   console.log("Delete clicked");
+              // }}
+              onClick={() => {
+                handleDeleteCfaDivision();
+                handleMenuClose(); // ⬅ Close menu after deleting
+              }}
+              className='delete'
+            >
+              <span className="delete-icon" style={{ display: 'flex' }}>
+                <img src={SHARED_SVGS?.DeleteIconRed} width={18} alt="DeleteIcon" />
+              </span>
+              Delete
+            </MenuItem>
+          </Menu>
+        </div>
       </div>
     </div>
   );

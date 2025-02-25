@@ -1,7 +1,7 @@
 /* eslint-disable-next-line */
 import { View, ScrollView } from 'react-native';
 import React from 'react';
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { colors, DetailsItem } from '@zonofi/shared';
 import { CustomerDetailsData } from '@zonofi/seller-rtk-store';
 import { DetailsSection } from '@zonofi/commerce-common';
@@ -14,6 +14,12 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import CloseIcon from '@mui/icons-material/Close';
+import { ZoTooltip } from '@zonofi/zo-components';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import CheckIcon from '@mui/icons-material/Check';
+import Tooltip from '@mui/material/Tooltip';
+import DeleteIcon from '@mui/icons-material/Delete';
+import IconButton from '@mui/material/IconButton';
 
 // Handle 'Add Segment' click
 const handleAddSegment = () => {
@@ -154,6 +160,57 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
     routeCloseDialog();
   };
 
+  const [visibleSegments, setVisibleSegments] = useState(3);
+  useEffect(() => {
+    const updateSegmentCount = () => {
+      if (window.innerWidth < 1600) {
+        setVisibleSegments(2);
+      } else {
+        setVisibleSegments(3);
+      }
+    };
+
+    updateSegmentCount(); // Initial check
+    window.addEventListener("resize", updateSegmentCount);
+
+    return () => window.removeEventListener("resize", updateSegmentCount);
+  }, []);
+
+  const [visibleRoutes, setVisibleRoutes] = useState(3);
+
+  useEffect(() => {
+    const updateRouteCount = () => {
+      if (window.innerWidth < 1600) {
+        setVisibleRoutes(2);
+      } else {
+        setVisibleRoutes(3);
+      }
+    };
+
+    updateRouteCount(); // Initial check
+    window.addEventListener("resize", updateRouteCount);
+
+    return () => window.removeEventListener("resize", updateRouteCount);
+  }, []);
+
+  const [copied, setCopied] = useState(false);
+  const [copiedMobile, setCopiedMobile] = useState(false);
+
+  const copyMobileToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedMobile(true);
+    setTimeout(() => setCopiedMobile(false), 2000); // Reset after 2 seconds
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000); // Reset after 2 seconds
+    }).catch((err) => {
+      console.error('Failed to copy: ', err);
+    });
+  };
+
   const data = [
     {
       heading: 'Customer Details',
@@ -172,21 +229,82 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             </div>
           </div>
           <div className='row' style={styles.row}>
-            <DetailsItem
+            {/* <DetailsItem
               heading={'Phone Number'}
               value={`+91 ${customerDetails?.phoneNumber?.substring(3)}`}
+            /> */}
+            <DetailsItem
+              heading={'Phone Number'}
+              value={
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>+91 {customerDetails?.phoneNumber?.substring(3)}</span>
+                  <ZoTooltip title={copiedMobile ? 'Copied!' : 'Copy'} arrowDirection="top" theme="light">
+                    <span
+                      style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
+                      onClick={() => copyMobileToClipboard(`+91 ${customerDetails?.phoneNumber?.substring(3)}`)}
+                    >
+                      {copiedMobile ? (
+                        <>
+                          <CheckIcon style={{ color: '#589981', fontSize: '16px' }} />
+                          <span style={{ color: '#589981', fontSize: '14px' }}>Copied!</span>
+                        </>
+                      ) : (
+                        <ContentCopyIcon style={{ color: '#888', fontSize: '16px' }} />
+                      )}
+                    </span>
+                  </ZoTooltip>
+                </div>
+              }
             />
             <DetailsItem
               heading={'Phone Number 2'}
-              value={`+91 ${customerDetails?.phoneNumber2?.substring(3)}`}
+              // value={
+              //   `+91 ${customerDetails?.phoneNumber2?.substring(3)}`}
+              value={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>+91 {customerDetails?.phoneNumber2?.substring(3)}</span>
+              </div>
+              }
             />
           </div>
+          {/* <div className='row' style={styles.row}>
+            <DetailsItem
+              heading={'Email Id'}
+              // value={customerDetails?.emailId}
+              value={
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>{customerDetails?.emailId}</span>
+                  <ContentCopyIcon
+                    onClick={() => copyToClipboard(customerDetails?.emailId || '')}
+                    style={{ cursor: 'pointer', fontSize: '16px', color: '#589981' }}
+                  />
+                </div>
+              }
+            />
+          </div> */}
           <div className='row' style={styles.row}>
             <DetailsItem
               heading={'Email Id'}
-              value={customerDetails?.emailId}
+              value={
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>{customerDetails?.emailId}</span>
+                  <ZoTooltip title={copied ? 'Copied!' : 'Copy'} arrowDirection="top" theme="light">
+                    <span style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => copyToClipboard(customerDetails?.emailId || '')}>
+                      {copied ? (
+                        <>
+                          <CheckIcon style={{ color: '#589981', fontSize: '16px' }} />
+                          <span style={{ color: '#589981', fontSize: '14px' }}>Copied!</span>
+                        </>
+                      ) : (
+                        <ContentCopyIcon style={{ color: '#888', fontSize: '16px' }} />
+                      )}
+                    </span>
+                  </ZoTooltip>
+                </div>
+              }
             />
           </div>
+
         </div>
       ),
       divider: true,
@@ -319,16 +437,14 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     {segments.length > 0 ? (
                       <>
                         <ul>
-                          {segments.slice(0, 3).map((segment, index) => (
+                          {segments.slice(0, visibleSegments).map((segment, index) => (
                             <li
                               key={index}
                               className="segment_item"
                               title={segment}
                               style={getSegmentStyle(index)}
                             >
-                              {segment.length > 10
-                                ? `${segment.slice(0, 10)}...`
-                                : segment}
+                              {segment.length > 15 ? `${segment.slice(0, 15)}...` : segment}
                               <div
                                 className="closeIcon"
                                 onClick={() => segementOpenPopup(index)}
@@ -339,18 +455,36 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                             </li>
                           ))}
                         </ul>
-                        {segments.length > 3 && (
+                        {/* <ul>
+                          {segments.slice(0, visibleSegments).map((segment, index) => (
+                            <li key={index} className="segment_item" style={getSegmentStyle(index)}>
+                              <ZoTooltip title={segment} arrowDirection="top" theme="light">
+                                <div style={{ display: "inline-block" }}>
+                                  {segment.length > 15 ? `${segment.slice(0, 15)}...` : segment}
+                                </div>
+                              </ZoTooltip>
+                              <div
+                                className="closeIcon"
+                                onClick={() => segementOpenPopup(index)}
+                                style={{ cursor: "pointer", marginLeft: "5px" }}
+                              >
+                                <CloseIcon style={{ width: 16, height: 16 }} />
+                              </div>
+                            </li>
+                          ))}
+                        </ul> */}
+
+                        {segments.length > visibleSegments && (
                           <div className="more_segment_wrapper">
-                            <span className="more_segment">
-                              +{segments.length - 3}
-                            </span>
+                            <span className="more_segment">+{segments.length - visibleSegments}</span>
                             <div className="hover_segments">
                               <ul>
-                                {segments.slice(3).map((segment, index) => (
-                                  <li key={index}>{segment}
+                                {segments.slice(visibleSegments).map((segment, index) => (
+                                  <li key={index}>
+                                    {segment}
                                     <div
                                       className="closeIcon"
-                                      onClick={() => segementOpenPopup(index + 3)} // Offset index
+                                      onClick={() => segementOpenPopup(index + visibleSegments)}
                                       style={{ cursor: "pointer" }}
                                     >
                                       <CloseIcon style={{ width: 16, height: 16 }} />
@@ -365,6 +499,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     ) : (
                       ''
                     )}
+
                   </div>
                 </div>
                 {openDialog && (
@@ -413,16 +548,14 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     {routes.length > 0 ? (
                       <>
                         <ul>
-                          {routes.slice(0, 3).map((route, index) => (
+                          {routes.slice(0, visibleRoutes).map((route, index) => (
                             <li
                               key={index}
                               className="segment_item"
                               title={route}
                               style={getRouteStyle(index)}
                             >
-                              {route.length > 10
-                                ? `${route.slice(0, 10)}...`
-                                : route}
+                              {route.length > 15 ? `${route.slice(0, 15)}...` : route}
                               <div
                                 className="closeIcon"
                                 onClick={() => routeOpenPopup(index)}
@@ -433,18 +566,17 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                             </li>
                           ))}
                         </ul>
-                        {routes.length > 3 && (
+                        {routes.length > visibleRoutes && (
                           <div className="more_segment_wrapper">
-                            <span className="more_segment">
-                              +{routes.length - 3}
-                            </span>
+                            <span className="more_segment">+{routes.length - visibleRoutes}</span>
                             <div className="hover_segments">
                               <ul>
-                                {routes.slice(3).map((route, index) => (
-                                  <li key={index}>{route}
+                                {routes.slice(visibleRoutes).map((route, index) => (
+                                  <li key={index}>
+                                    {route}
                                     <div
                                       className="closeIcon"
-                                      onClick={() => routeOpenPopup(index + 3)} // Offset index
+                                      onClick={() => routeOpenPopup(index + visibleRoutes)}
                                       style={{ cursor: "pointer" }}
                                     >
                                       <CloseIcon style={{ width: 16, height: 16 }} />
@@ -459,6 +591,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     ) : (
                       ''
                     )}
+
                   </div>
                 </div>
                 {openDialogRoute && (

@@ -14,9 +14,9 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
   const { theme } = currentTheme;
 
   const getStatusTag = (isActive: boolean) => {
-    const color = isActive ? '#000' : '#000';
+    const color = isActive ? '#00C17F' : '#DD360C';
     // const iconName = isActive ? 'unlock' : 'lock';
-    const iconName = isActive ? SHARED_SVGS?.UnLockNewIcon : SHARED_SVGS?.LockNewIcon; 
+    const iconName = isActive ? SHARED_SVGS?.UnLockIconNew : SHARED_SVGS?.LockIconNew; 
     const text = isActive ? 'Unlocked' : 'Locked';
     return (
       <View
@@ -34,7 +34,7 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
         }}
       >
         {/* <Icon type={'evilicon'} name={iconName} size={14} color={color} /> */}
-        <img src={iconName} alt={text} />
+        <img src={iconName} alt={text} title={text} />
         <Text
           style={{
             fontSize: 12,

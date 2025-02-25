@@ -284,14 +284,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   >
                     {customerDetails.customerName}
                   </Text>
-                  <span title={'WhatsApp Disabled'}>
-                    <span className="icon" style={{ display: 'flex', alignItems: 'center' }}>
-                      <img width={24}
-                        src={SHARED_SVGS.WhatsAppDisableIcon}
-                        alt={'WhatsApp Disabled'}
-                      />
-                    </span>
-                  </span>
                   <CustomerListStatusTag isActive={customerDetails.isActive} />
                   {/* <span className='headStatus'>
                     {customerDetails.invitationNotSent && (
@@ -314,6 +306,14 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       <span className="new-entry">New Entry</span>
                     )}
                   </span> */}
+                  <span title={'WhatsApp Disabled'}>
+                    <span className="icon" style={{ display: 'flex', alignItems: 'center' }}>
+                      <img width={24}
+                        src={SHARED_SVGS.WhatsAppDisableIcon}
+                        alt={'WhatsApp Disabled'}
+                      />
+                    </span>
+                  </span>
                   <span className="invitesent" style={{fontFamily: theme.fontConfig.regular.fontFamily, backgroundColor: '#FFF7E6', borderRadius: '4px', fontSize: '12px', color: '#000', padding: '4px 8px', display:'flex', alignItems:'center', gap:'4px' }}>
                     <img width={16}
                       src={SHARED_SVGS.InviteSentIcon}
