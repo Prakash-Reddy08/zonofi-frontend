@@ -28,6 +28,7 @@ import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
 import { MessageCounter } from '../show-message-counter';
 import { usePubNub } from 'pubnub-react';
 import { InviteUserType } from '../../types';
+import { useCheckLocation } from '../../hooks';
 
 interface ThreadItemProps {
   data: ChannelDetails;
@@ -38,7 +39,17 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const navigation = useNavigation();
   const loggedInUser = useGetLoggedInUserType();
   const isSales = loggedInUser === InviteUserType.SALES_LOWER;
-
+  const { checkLocationPermission } = useCheckLocation({
+    onSuccess: () => {
+      dispatch(
+        updateCheckinCustomer({
+          id: customerId,
+          name: channelName,
+        })
+      );
+      navigateToScreen(ZONOAPPROUTES.SALES_STACK, ZONOAPPROUTES.CHECKIN_SCREEN);
+    },
+  });
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
@@ -100,16 +111,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
 
       // If it is a customer thread and sales user and disableRetailingWithoutCheckIn config is true, navigate to check-in screen
       if (isSales && disableRetailingWithoutCheckIn && !isCheckedIn) {
-        dispatch(
-          updateCheckinCustomer({
-            id: customerId,
-            name: channelName,
-          })
-        );
-        navigateToScreen(
-          ZONOAPPROUTES.SALES_STACK,
-          ZONOAPPROUTES.CHECKIN_SCREEN
-        );
+        checkLocationPermission();
         return; // Exit early to prevent further navigation
       }
     }

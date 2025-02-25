@@ -58,6 +58,7 @@ export const tripApi = Api.injectEndpoints({
           body: arg.body,
         };
       },
+      invalidatesTags: ['trip-clockout'],
     }),
     tripStockList: builder.query<StockProductItem[], TripStockListRequest>({
       query(arg) {
@@ -65,9 +66,12 @@ export const tripApi = Api.injectEndpoints({
           url: 'hub/orgs/api/trip-stock',
           method: 'GET',
           params: arg,
+          headers: {
+            'Cache-control': 'no-cache',
+          },
         };
       },
-      providesTags: ['trip-stock'],
+      providesTags: ['trip-stock', 'trip-clockout'],
     }),
     tripStockCreate: builder.mutation<
       TripStockCreateResponse,
