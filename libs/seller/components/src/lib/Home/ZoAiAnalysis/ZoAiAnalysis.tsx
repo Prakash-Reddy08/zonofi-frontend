@@ -1,8 +1,8 @@
+import React from 'react';
 import { KpiDetailsResponse } from '@zonofi/seller-rtk-store';
-import React, { useEffect } from 'react';
-import './ZoAiAnalysis.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoAiAnalysisSkeleton } from './ZoaiAnalysisSkeleton';
+import './ZoAiAnalysis.scss';
 
 interface ZoAiAnalysisProps {
   kpiDetailsList: KpiDetailsResponse[];
