@@ -86,6 +86,7 @@ export enum CampaignMessageEnum {
   ERROR = 'ERROR',
   SENT = 'SENT',
   IMPRESSIONS = 'IMPRESSIONS',
+  error = 'error',
   ERROR_2 = 'error',
 }
 
@@ -342,6 +343,7 @@ export interface CampaignFunnelDetails {
   MESSAGE_SEEN: FunnelCount;
   MESSAGE_ENGAGED: FunnelCount;
   engaged: FunnelCount;
+  error: FunnelCount;
 }
 
 export interface ReturnOnInvestmentsDetails {
@@ -352,6 +354,7 @@ export interface ReturnOnInvestmentsDetails {
 interface MetricDataItem {
   dateTime: string;
   description: string;
+  type?: string
 }
 
 export type MetricData = Record<CampaignMessageEnum, MetricDataItem>;
