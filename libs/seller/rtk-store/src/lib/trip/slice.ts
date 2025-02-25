@@ -143,12 +143,10 @@ export const tripSlice = createSlice({
           const clockOut = latestTripData?.clockOut;
           const tripId = latestTripData?.tripId;
 
-          if (isNull(clockOut)) {
-            tripSlice.caseReducers.updateCurrentTrip(state, {
-              ...action,
-              payload: { tripId },
-            });
-          }
+          tripSlice.caseReducers.updateCurrentTrip(state, {
+            ...action,
+            payload: { tripId: isNull(clockOut) ? tripId : '' },
+          });
 
           const totalWorkingHours = clonedTodayHistory?.totalWorkingHours || {
             hours: 0,
@@ -179,11 +177,10 @@ export const tripSlice = createSlice({
       tripApi.endpoints.tripStockList.matchFulfilled,
       (state, action) => {
         const tripStockList = action.payload;
-        if (tripStockList?.length)
-          tripSlice.caseReducers.updateTripStockList(state, {
-            ...action,
-            payload: tripStockList,
-          });
+        tripSlice.caseReducers.updateTripStockList(state, {
+          ...action,
+          payload: tripStockList || [],
+        });
       }
     );
     builder.addMatcher(

@@ -66,6 +66,9 @@ export const tripApi = Api.injectEndpoints({
           url: 'hub/orgs/api/trip-stock',
           method: 'GET',
           params: arg,
+          headers: {
+            'Cache-control': 'no-cache',
+          },
         };
       },
       providesTags: ['trip-stock', 'trip-clockout'],
