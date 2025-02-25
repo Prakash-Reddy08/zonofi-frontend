@@ -2,6 +2,10 @@ import {
   CampaignDetails,
   CampaignMessage,
   WhatsappTemplateData,
+  dispatch,
+  updateListInputItem,
+  CampaignMessageEnum,
+  ListInputItemOptions
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext, useEffect, useState } from 'react';
@@ -20,6 +24,7 @@ interface AnalyticsProps {
     isLoading: boolean;
     data?: CampaignDetails;
   };
+  setSelectedTab?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 const campaignInitialState: CampaignDataProps = {
@@ -53,7 +58,10 @@ const campaignInitialState: CampaignDataProps = {
   productList: [],
   dateError: '',
 };
-export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
+export const Analytics: React.FC<AnalyticsProps> = ({
+  data,
+  setSelectedTab,
+}) => {
   const [campaignData, setCampaignData] =
     useState<CampaignDataProps>(campaignInitialState);
   const ProgressBar: React.FC<{ percentage: string; bgColor: string }> = ({
@@ -190,7 +198,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
 
   return (
     <div className="campaign-analytics-card-wrapper">
-      <div className="campaign-analytics-card" style={{}}>
+      <div className="campaign-analytics-card">
         <div className="campaign-analytics-card-header">
           <GetString text={'Campaign Funnel'} fontStyle="semibold" />
           <GetString text={`${data?.data?.customerCount} Total Customers`} />
@@ -207,7 +215,26 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
             { name: 'Impressions', value: funnel?.engaged?.number ?? 0 },
             { name: 'Engaged', value: funnel?.engaged?.number ?? 0 },
             { name: 'Ordered', value: funnel?.orderedCount?.number ?? 0 },
+            { name: 'Error', value: funnel?.error?.number ?? 0 },
           ]}
+          navigateToCampaignCustomers={(status: string) => {
+            setSelectedTab && setSelectedTab('Customers');
+             const values = {
+              'Sent' : CampaignMessageEnum.MESSAGE_SENT,
+              'Impressions': CampaignMessageEnum.MESSAGE_SEEN,
+              'Engaged': CampaignMessageEnum.ENGAGED,
+              'Ordered':  CampaignMessageEnum.ORDERED,
+              'Error': CampaignMessageEnum.ERROR,
+             }
+            dispatch(
+              updateListInputItem({
+                //@ts-ignore
+                value: values[status],
+                key: ListInputItemOptions.messageStatus,
+              })
+            );
+          }}
+          isDataLoading={data?.isLoading}
         />
         {/* <div
           className="campaign-analytics-card-content"

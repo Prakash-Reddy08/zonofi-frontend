@@ -1,4 +1,4 @@
-import React, { PureComponent } from 'react';
+import React, { PureComponent, useState } from 'react';
 import {
   PieChart,
   Pie,
@@ -6,20 +6,30 @@ import {
   ResponsiveContainer,
   Cell,
   Legend,
+  Sector,
 } from 'recharts';
-import { SHARED_PNGS, globalStyles } from '@zonofi/shared';
+import { ChartSkeleton, SHARED_PNGS, globalStyles } from '@zonofi/shared';
+import '../campaign-detail.scss';
 
-const COLORS = ['#0067FF', '#32A7E8', '#8C3CFF', '#2ABB7F'];
+const COLORS = ['#0067FF', '#32A7E8', '#8C3CFF', '#2ABB7F', '#DD360C'];
 
 interface CampaignFunnelProps {
   data: {
     name: string;
     value: number;
   }[];
+  isDataLoading: boolean;
+  navigateToCampaignCustomers: (status: string) => void;
 }
 
-export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({ data }) => {
+export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
+  data,
+  isDataLoading,
+  navigateToCampaignCustomers,
+}) => {
+  const [activeIndex, setActiveIndex] = useState<number>(0);
   const isDataEmpty = data?.every((x) => x?.value === 0);
+  const filteredData = data?.filter((x) => x?.value !== 0);
   const renderLegend = (props: any) => {
     const { payload } = props;
     return (
@@ -77,7 +87,7 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({ data }) => {
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
 
-    return (
+    return activeIndex == index ? null : (
       <text
         x={x}
         y={y}
@@ -91,7 +101,90 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({ data }) => {
     );
   };
 
-  return isDataEmpty ? (
+  const renderActiveShape = (props: any) => {
+    const RADIAN = Math.PI / 180;
+    const {
+      cx,
+      cy,
+      midAngle,
+      innerRadius,
+      outerRadius,
+      startAngle,
+      endAngle,
+      fill,
+      payload,
+      percent,
+      value,
+    } = props;
+    const sin = Math.sin(-RADIAN * midAngle);
+    const cos = Math.cos(-RADIAN * midAngle);
+    const sx = cx + (outerRadius + 10) * cos;
+    const sy = cy + (outerRadius + 10) * sin;
+    const mx = cx + (outerRadius + 30) * cos;
+    const my = cy + (outerRadius + 30) * sin;
+    const ex = mx + (cos >= 0 ? 1 : -1) * 22;
+    const ey = my;
+    const textAnchor = cos >= 0 ? 'start' : 'end';
+
+    return (
+      <g>
+        <Sector
+          cx={cx}
+          cy={cy}
+          innerRadius={innerRadius}
+          outerRadius={outerRadius}
+          startAngle={startAngle}
+          endAngle={endAngle}
+          fill={fill}
+        />
+        <Sector
+          cx={cx}
+          cy={cy}
+          startAngle={startAngle}
+          endAngle={endAngle}
+          innerRadius={outerRadius + 2}
+          outerRadius={outerRadius + 10}
+          fill={fill}
+        />
+        <path
+          d={`M${sx},${sy}L${mx},${my}L${ex},${ey}`}
+          stroke={fill}
+          fill="none"
+        />
+        <circle cx={ex} cy={ey} r={2} fill={fill} stroke="none" />
+        <text
+          x={ex + (cos >= 0 ? 1 : -1) * 12}
+          y={ey}
+          textAnchor={textAnchor}
+          fill="#333"
+          fontFamily={'Segoe-UI-Bold'}
+        >{`${value}`}</text>
+        <text
+          x={ex + (cos >= 0 ? 1 : -1) * 12}
+          y={ey}
+          dy={18}
+          textAnchor={textAnchor}
+          fill="#333"
+          fontFamily={'Segoe-UI'}
+        >
+          {payload.name}
+        </text>
+      </g>
+    );
+  };
+  const handleCellClick = (
+    event: React.MouseEvent,
+    entry: { name: string; value: number }
+  ) => {
+    console.log('check47', entry);
+    navigateToCampaignCustomers(entry?.name);
+  };
+
+  return isDataLoading ? (
+    <div className="campaign-funnel-skeleton-loader">
+      <ChartSkeleton />
+    </div>
+  ) : isDataEmpty ? (
     <div
       style={{
         height: 450,
@@ -100,7 +193,7 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({ data }) => {
         ...globalStyles.flexColAlCenterJcCenter,
       }}
     >
-      <img src={SHARED_PNGS.NoDataGraph} style={{height: 350}} />
+      <img src={SHARED_PNGS.NoDataGraph} style={{ height: 350 }} />
     </div>
   ) : (
     <ResponsiveContainer width="100%" height={450}>
@@ -108,18 +201,27 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({ data }) => {
         <Pie
           dataKey="value"
           isAnimationActive={false}
-          data={data}
+          data={filteredData}
           cx="50%"
           cy="50%"
           outerRadius={140}
           strokeWidth={0.5}
           label={renderCustomLabel}
+          activeIndex={activeIndex ?? 89}
+          activeShape={renderActiveShape}
+          onMouseEnter={(_, index) => setActiveIndex(index)}
+          onMouseLeave={() => setActiveIndex(433)}
         >
-          {data.map((entry, index) => (
-            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+          {filteredData.map((entry, index) => (
+            <Cell
+              key={`cell-${index}`}
+              fill={COLORS[index % COLORS.length]}
+              style={{ cursor: 'pointer' }}
+              pointerEvents="auto"
+              onClick={(event) => handleCellClick(event, entry)}
+            />
           ))}
         </Pie>
-        <Tooltip />
         <Legend content={renderLegend} verticalAlign="bottom" align="center" />
       </PieChart>
     </ResponsiveContainer>
