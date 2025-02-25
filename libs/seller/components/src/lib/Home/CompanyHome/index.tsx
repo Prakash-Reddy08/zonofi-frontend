@@ -73,8 +73,8 @@ export const CompanyHome: React.FC = () => {
         flexDirection: 'column',
         paddingInline: 15,
         paddingBlock: 8,
-        backgroundImage: `radial-gradient(circle 250px at  left 200px top 200px, rgba(52, 73, 232, 0.12), rgba(119, 137, 240, 0.12), transparent 70%),
-         radial-gradient(circle 250px at bottom 200px right 200px, rgba(52, 167, 232, 0.12), rgba(119, 196, 240, 0.12), transparent 70%)`,
+        backgroundImage: `radial-gradient(circle 315px at  left 280px top 300px, rgba(52, 73, 232, 0.46), rgba(119, 137, 240, 0.33), transparent 70%),
+         radial-gradient(circle 250px at bottom 350px right 200px, rgba(52, 167, 232, 0.55), rgba(119, 196, 240, 0.40), transparent 70%)`,
       }}
     >
       <TopHeader scrollPosition={scrollPosition} />
