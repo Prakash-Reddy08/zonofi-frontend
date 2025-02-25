@@ -86,6 +86,7 @@ export enum CampaignMessageEnum {
   ERROR = 'ERROR',
   SENT = 'SENT',
   IMPRESSIONS = 'IMPRESSIONS',
+  ERROR_2 = 'error',
 }
 
 export interface CreateCampaignRequest {
@@ -725,8 +726,8 @@ export interface CampaignCustomerReportDownloadRequest {
   pageSize: number;
   campaignId?: string;
   filters: {
-      campaignStatus?: string[];
-      segments?: string[];
-      routes?: string[];
+    campaignStatus?: string[];
+    segments?: string[];
+    routes?: string[];
   };
 }
