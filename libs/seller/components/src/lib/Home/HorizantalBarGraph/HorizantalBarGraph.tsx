@@ -99,8 +99,8 @@ export const HorizantalBarGraph: React.FC<HorizantalBarGraphProps> = ({
         <XAxis type="number" domain={[-100, 100]} hide />
         <YAxis type="category" dataKey="name" hide />
         <ReferenceLine x={0} stroke="#000" />
-        <Tooltip content={<CustomTooltip />} cursor={{ fill: 'transparent' }} />
-        <Bar dataKey="valueIncrease" barSize={22} radius={[0, 4, 4, 0]}>
+        {/* <Tooltip content={<CustomTooltip />} cursor={{ fill: 'transparent' }} /> */}
+        <Bar dataKey="valueIncrease" barSize={15} radius={[0, 4, 4, 0]}>
           {data.map((entry, index) => (
             <Cell
               key={`cell-${index}`}

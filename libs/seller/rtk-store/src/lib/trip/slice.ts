@@ -20,10 +20,7 @@ export interface TripState {
   todayClockInData: ClockInData;
   tripStockList: StockProductItem[];
   showStockTootTip: boolean;
-  stockListWithQuantity: {
-    productVariantId: number;
-    quantity: string;
-  }[];
+  stockListWithQuantity: StockProductItem[];
 }
 
 export const initialTripState: TripState = {
@@ -82,23 +79,28 @@ export const tripSlice = createSlice({
       action: PayloadAction<{
         productVariantId: number;
         quantity: string;
+        name: string;
       }>
     ) => {
-      const { productVariantId, quantity } = action.payload;
+      const { productVariantId, quantity, name } = action.payload;
 
       if (quantity.trim() === '') {
         state.stockListWithQuantity = state.stockListWithQuantity.filter(
-          (item) => item.productVariantId !== productVariantId
+          (item) => item.variantProductId !== productVariantId
         );
       } else {
         const existingProduct = state.stockListWithQuantity.find(
-          (item) => item.productVariantId === productVariantId
+          (item) => item.variantProductId === productVariantId
         );
 
         if (existingProduct) {
-          existingProduct.quantity = quantity;
+          existingProduct.quantity = Number(quantity);
         } else {
-          state.stockListWithQuantity.push({ productVariantId, quantity });
+          state.stockListWithQuantity.push({
+            variantProductId: productVariantId,
+            quantity: Number(quantity),
+            productName: name,
+          });
         }
       }
     },
@@ -168,6 +170,41 @@ export const tripSlice = createSlice({
             ...action,
             payload: tripStockList,
           });
+      }
+    );
+    builder.addMatcher(
+      tripApi.endpoints.tripCheckInHistory.matchFulfilled,
+      (state, action) => {
+        const startDate = action.meta.arg.originalArgs.startDate;
+        const endDate = action.meta.arg.originalArgs.endDate;
+        const isActive = action.meta.arg.originalArgs.isActive;
+        const visits = action.payload.visits;
+
+        if (
+          isActive &&
+          startDate === endDate &&
+          startDate === moment().format('YYYY-MM-DD') &&
+          visits.length
+        ) {
+          tripSlice.caseReducers.updateCurrentTrip(state, {
+            ...action,
+            payload: {
+              visitId: visits?.[0]?.id || '',
+              tripId: visits?.[0]?.tripId || '',
+            },
+          });
+          const customerDetails = visits?.[0]?.customerDetails;
+
+          if (customerDetails)
+            tripSlice.caseReducers.updateCheckinCustomer(state, {
+              ...action,
+              payload: {
+                id: customerDetails?.id,
+                name: customerDetails?.name || customerDetails?.companyName,
+                physicalAddress: customerDetails?.physicalAddress,
+              },
+            });
+        }
       }
     );
   },

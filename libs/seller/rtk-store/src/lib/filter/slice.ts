@@ -615,7 +615,7 @@ export const filtersSlice = createSlice({
           sortFilter: defaultSort,
         };
       }
-      if (defaultDateRange) {
+      if (!state.appliedMobileFilters[screen]?.dateRange && defaultDateRange) {
         state.appliedMobileFilters[screen] = {
           ...state.appliedMobileFilters[screen],
           dateRange: { ...defaultDateRange, isDefault: true },
