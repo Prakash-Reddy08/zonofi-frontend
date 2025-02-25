@@ -16,8 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   BottomNavigationStackNavProps,
-  CheckInsView,
-  DatePickerModal,
+  CheckInsList,
   DateRangeInString,
   DaybookModalGroup,
   DaybookRoutes,
@@ -277,7 +276,7 @@ export const DayBookScreen: React.FC<
   const CheckInsRoute = React.useCallback(
     (props: { absoluteHeaderHeight: number }) => {
       return (
-        <CheckInsView
+        <CheckInsList
           paddingTop={props?.absoluteHeaderHeight}
           dateRange={dateRange}
         />

@@ -1,7 +1,9 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  dispatch,
   getCheckinCustomer,
-  getCurrentTrip,
+  getCurrentTripWithStock,
+  updateCheckinCustomer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -20,17 +22,20 @@ import { View } from 'react-native';
 export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   navigation,
 }) => {
-  const trip = useAppSelector(getCurrentTrip);
+  const trip = useAppSelector(getCurrentTripWithStock);
   const checkinCustomer = useAppSelector(getCheckinCustomer);
 
   const restrictCheckinRef = useRef<BottomSheetModal>(null);
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
+    if (!trip?.tripId) {
+      dispatch(updateCheckinCustomer(null));
+    }
   };
 
   useEffect(() => {
-    if (!trip.tripId) {
+    if (!trip.tripId || !trip.stock.length) {
       restrictCheckinRef.current?.present();
     }
   }, [trip]);
@@ -50,10 +55,13 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
             subHeaderText={checkinCustomer?.name || 'N/A'}
             subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
           />
-          <CheckInView />
+          <CheckInView onGoBack={handleGoBack} />
         </View>
       )}
-      <CheckinRestrictedModal ref={restrictCheckinRef} />
+      <CheckinRestrictedModal
+        ref={restrictCheckinRef}
+        variant={!trip.tripId ? 'missing-clock-in' : 'missing-stock'}
+      />
     </>
   );
 };

@@ -1,3 +1,4 @@
+import { Asset, CategoryFilterItem, Promotion } from '../products';
 import { PhysicalAddress } from '../workspace';
 
 export interface TripCheckinRequest {
@@ -77,6 +78,7 @@ export interface TripClockoutRequest {
     clockOutTime: string;
     teamMemberId: string;
     clockOutLocation: TripLocation;
+    tripId: string;
   };
 }
 export interface TripClockoutResponse {
@@ -111,6 +113,11 @@ export interface StockProductItem {
   // fetch
   id?: string;
   tripId?: string;
+
+  //extra
+  assets?: Asset[];
+  categories?: CategoryFilterItem[];
+  promotions?: Promotion[];
 }
 
 export interface Trip {

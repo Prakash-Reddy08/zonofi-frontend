@@ -34,6 +34,7 @@ interface ThreadsListProps {
   type: ThreadsScreenTabs | null;
   isLoading: boolean;
   filtersApplied: boolean;
+  onActiveCheckIn: () => void;
 }
 
 function isChannelByFolderArray(
@@ -106,6 +107,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   type,
   isLoading,
   filtersApplied,
+  onActiveCheckIn,
 }) => {
   const { fetchChannelMetadata, hasNextPage } = useGetPaginatedThreadsList(
     type ? THREADS_SCREEN_TABS_MAP[type] : ChannelCustomType.All
@@ -174,7 +176,13 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       estimatedItemSize={180}
       contentContainerStyle={{ backgroundColor: colors['lightTheme'].white }}
       showsVerticalScrollIndicator={false}
-      renderItem={({ item }) => <ThreadItem key={item.id} data={item} />}
+      renderItem={({ item }) => (
+        <ThreadItem
+          key={item.id}
+          data={item}
+          onActiveCheckIn={onActiveCheckIn}
+        />
+      )}
       ItemSeparatorComponent={ItemSeparatorComponent}
       ListEmptyComponent={<ListEmptyComponent type={type} />}
       ListHeaderComponent={<ListHeaderComponent type={type} />}

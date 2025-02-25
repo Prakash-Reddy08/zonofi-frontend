@@ -6,6 +6,7 @@ import {
   ViewStyle,
   StyleProp,
   ImageURISource,
+  BackHandler,
 } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import BottomSheet, {
@@ -50,7 +51,9 @@ import { useNavigation } from '@react-navigation/native';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
-interface CheckInViewProps {}
+interface CheckInViewProps {
+  onGoBack: () => void;
+}
 
 interface Info {
   icon: JSX.Element;
@@ -64,7 +67,7 @@ const getLatLngTxt = (lat: number | string, lng: number | string) => {
   return '';
 };
 
-export const CheckInView: React.FC<CheckInViewProps> = () => {
+export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
   const navigation = useNavigation();
   const watchId = React.useRef<number>(null);
   // bottom sheet
@@ -124,7 +127,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
   const info: Info[] = [
     {
       icon: <SVGS.ZotokLocation />,
-      title: 'Buyer Location',
+      title: Strings.BUYER_LOCATION,
       isLoading:
         customerDetailsResponse.isUninitialized ||
         customerDetailsResponse.isLoading ||
@@ -135,7 +138,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
     },
     {
       icon: <SVGS.CurrentLocationIcon />,
-      title: 'Your Location',
+      title: Strings.YOUR_LOCATION,
       isLoading: salesmanAddress?.isLoading,
       val: `${
         salesmanAddress?.address ? `${salesmanAddress?.address}\n` : ''
@@ -309,6 +312,17 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
     }
   }, [checkinResponse, checkinCustomer?.id]);
 
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        onGoBack();
+        return true;
+      }
+    );
+    return () => backHandler.remove();
+  }, []);
+
   return (
     <>
       <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
@@ -328,7 +342,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
                 longitude: salesmanLocation.longitude,
               }}
               icon={PNGS.CurrentLocation as ImageURISource}
-              title="Your location"
+              title={Strings.YOUR_LOCATION}
             />
             <Marker
               coordinate={{
@@ -440,7 +454,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
             gradientColor={Array(2).fill(
               colors['lightTheme'][checkinResponse.isLoading ? 'grey' : 'black']
             )}
-            text="Yes, Check-in"
+            text={Strings.YES_CHECK_IN}
           />
         </BottomSheetView>
       </BottomSheet>

@@ -2,10 +2,6 @@ import {
   CampaignDetails,
   CampaignMessage,
   WhatsappTemplateData,
-  dispatch,
-  updateListInputItem,
-  CampaignMessageEnum,
-  ListInputItemOptions
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext, useEffect, useState } from 'react';
@@ -25,6 +21,7 @@ interface AnalyticsProps {
     data?: CampaignDetails;
   };
   setSelectedTab?: React.Dispatch<React.SetStateAction<string>>;
+  setSelectedStatusFilter?: React.Dispatch<React.SetStateAction<string>>
 }
 
 const campaignInitialState: CampaignDataProps = {
@@ -61,6 +58,7 @@ const campaignInitialState: CampaignDataProps = {
 export const Analytics: React.FC<AnalyticsProps> = ({
   data,
   setSelectedTab,
+  setSelectedStatusFilter,
 }) => {
   const [campaignData, setCampaignData] =
     useState<CampaignDataProps>(campaignInitialState);
@@ -219,20 +217,8 @@ export const Analytics: React.FC<AnalyticsProps> = ({
           ]}
           navigateToCampaignCustomers={(status: string) => {
             setSelectedTab && setSelectedTab('Customers');
-             const values = {
-              'Sent' : CampaignMessageEnum.MESSAGE_SENT,
-              'Impressions': CampaignMessageEnum.MESSAGE_SEEN,
-              'Engaged': CampaignMessageEnum.ENGAGED,
-              'Ordered':  CampaignMessageEnum.ORDERED,
-              'Error': CampaignMessageEnum.ERROR,
-             }
-            dispatch(
-              updateListInputItem({
-                //@ts-ignore
-                value: values[status],
-                key: ListInputItemOptions.messageStatus,
-              })
-            );
+            setSelectedStatusFilter && setSelectedStatusFilter(status)
+          
           }}
           isDataLoading={data?.isLoading}
         />
