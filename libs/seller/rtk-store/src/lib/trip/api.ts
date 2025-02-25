@@ -65,7 +65,7 @@ export const tripApi = Api.injectEndpoints({
         return {
           url: 'hub/orgs/api/trip-stock',
           method: 'GET',
-          params: arg,
+          params: { ...arg, random: Math.random() },
           headers: {
             'Cache-control': 'no-cache',
           },

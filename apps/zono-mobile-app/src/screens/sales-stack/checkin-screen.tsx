@@ -1,7 +1,9 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  dispatch,
   getCheckinCustomer,
   getCurrentTripWithStock,
+  updateCheckinCustomer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -27,6 +29,9 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
+    if (!trip?.tripId) {
+      dispatch(updateCheckinCustomer(null));
+    }
   };
 
   useEffect(() => {
@@ -50,7 +55,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
             subHeaderText={checkinCustomer?.name || 'N/A'}
             subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
           />
-          <CheckInView />
+          <CheckInView onGoBack={handleGoBack} />
         </View>
       )}
       <CheckinRestrictedModal
