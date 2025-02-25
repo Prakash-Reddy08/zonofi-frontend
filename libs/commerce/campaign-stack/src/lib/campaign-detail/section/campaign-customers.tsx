@@ -253,13 +253,14 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           columns={columns}
           data={columnData || []}
           overrideCellWidth={true}
-          columnIndicesAllowedToBeSpanned={[0, 1, 2, 7, 8]}
+          columnIndicesAllowedToBeSpanned={[0, 1, 2, 8]}
           rowIndexToRowSpanCount={rowIndexToRowSpanCount}
           rowToColIndexToRender={rowToColIndexToRender}
           cellStyles={{
             verticalAlign: 'top',
             paddingTop: '12px',
             borderBottom: '1px solid #F0F0F0',
+            backgroundColor: '#FCFCFC',
           }}
         />
       )}
