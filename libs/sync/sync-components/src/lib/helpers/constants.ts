@@ -1,3 +1,4 @@
+import { GetSalesOrderResponse } from '../../../../sync-store/src/lib/mdm';
 
 export function getTallyVoucherRequestPayload(alterId: string): string {
   return `
@@ -313,72 +314,94 @@ export const tallyCustomersGroupRequestPayload = `
         </DESC>
     </BODY>
 </ENVELOPE>`;
-//   return `
-//         <ENVELOPE>
-//             <HEADER>
-//                 <TALLYREQUEST>Import Data</TALLYREQUEST>
-//             </HEADER>
-//             <BODY>
-//                 <IMPORTDATA>
-//                     <REQUESTDESC>
-//                         <REPORTNAME>Vouchers</REPORTNAME>
-//                     </REQUESTDESC>
-//                     <REQUESTDATA>
-//                         ${orders
-//                           .map(
-//                             (order) => `
-//                         <TALLYMESSAGE xmlns:UDF="TallyUDF">
-//                             <VOUCHER REMOTEID="${
-//                               order?.refOrderNumber
-//                             }" VCHTYPE="Sales Order" ACTION="${
-//                               order?.state === 'Cancelled' ? 'Cancel' : 'Create'
-//                             }">
-//                                 <DATE>${order?.date}</DATE>   
-//                                 <VCHSTATUSDATE>${order?.date}</VCHSTATUSDATE>
-//                                 <PARTYNAME>${
-//                                   order?.customerFirmName
-//                                 }</PARTYNAME>
-//                                 <VOUCHERTYPENAME>Sales Order</VOUCHERTYPENAME>
-//                                 <PARTYLEDGERNAME>${
-//                                   order?.customerFirmName
-//                                 }</PARTYLEDGERNAME>
-//                                 <REFERENCE>${order?.refOrderNumber}</REFERENCE>
-  
-//                                 ${order.lines
-//                                   .map(
-//                                     (item) => `
-//                                 <ALLINVENTORYENTRIES.LIST>
-//                                     <STOCKITEMNAME>${item?.name}</STOCKITEMNAME>
-//                                     <RATE>${item?.listPrice}${item?.uom || ''}</RATE>
-//                                     <AMOUNT>${item?.linePrice}</AMOUNT>
-//                                     <ACTUALQTY>${item?.quantity}${item?.uom || ''}</ACTUALQTY>
-//                                     <BILLEDQTY>${item?.quantity}${item?.uom || ''}</BILLEDQTY>
-//                                     <BATCHALLOCATIONS.LIST> 
-//                                         <GODOWNNAME>Main Location</GODOWNNAME>
-//                                         <AMOUNT>${item?.linePrice}</AMOUNT>
-//                                         <ACTUALQTY>${item?.quantity}${item?.uom || ''}</ACTUALQTY>
-//                                         <BILLEDQTY>${item?.quantity}${item?.uom || ''}</BILLEDQTY>
-//                                         <ORDERDUEDATE JD="45626" P="${order?.date}">${order?.date}</ORDERDUEDATE>
-//                                     </BATCHALLOCATIONS.LIST>
-//                                 </ALLINVENTORYENTRIES.LIST>
-//                                 `
-//                                   )
-//                                   .join('')}
-//                                     <LEDGERENTRIES.LIST>
-//                                     <LEDGERNAME>${
-//                                       order?.customerFirmName
-//                                     }</LEDGERNAME>
-//                                     <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
-//                                     <AMOUNT>-${order?.total}</AMOUNT>
-//                                 </LEDGERENTRIES.LIST>
-//                             </VOUCHER>
-//                         </TALLYMESSAGE>
-//                         `
-//                           )
-//                           .join('')}
-//                     </REQUESTDATA>
-//                 </IMPORTDATA>
-//             </BODY>
-//         </ENVELOPE>
-//         `;
-// };
+
+export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
+  return `
+            <ENVELOPE>
+                <HEADER>
+                    <TALLYREQUEST>Import Data</TALLYREQUEST>
+                </HEADER>
+                <BODY>
+                    <IMPORTDATA>
+                        <REQUESTDESC>
+                            <REPORTNAME>Vouchers</REPORTNAME>
+                        </REQUESTDESC>
+                        <REQUESTDATA>
+                            ${orders
+                              .map(
+                                (order) => `
+                            <TALLYMESSAGE xmlns:UDF="TallyUDF">
+                                <VOUCHER REMOTEID="${
+                                  order?.refOrderNumber
+                                }" VCHTYPE="Sales Order" ACTION="${
+                                  order?.state === 'Cancelled'
+                                    ? 'Cancel'
+                                    : 'Create'
+                                }">
+                                    <DATE>${order?.date}</DATE>   
+                                    <VCHSTATUSDATE>${
+                                      order?.date
+                                    }</VCHSTATUSDATE>
+                                    <PARTYNAME>${
+                                      order?.customerFirmName
+                                    }</PARTYNAME>
+                                    <VOUCHERTYPENAME>Sales Order</VOUCHERTYPENAME>
+                                    <PARTYLEDGERNAME>${
+                                      order?.customerFirmName
+                                    }</PARTYLEDGERNAME>
+                                    <REFERENCE>${
+                                      order?.refOrderNumber
+                                    }</REFERENCE>
+      
+                                    ${order.lines
+                                      .map(
+                                        (item) => `
+                                    <ALLINVENTORYENTRIES.LIST>
+                                        <STOCKITEMNAME>${
+                                          item?.name
+                                        }</STOCKITEMNAME>
+                                        <RATE>${item?.listPrice}${
+                                          item?.uom || ''
+                                        }</RATE>
+                                        <AMOUNT>${item?.linePrice}</AMOUNT>
+                                        <ACTUALQTY>${item?.quantity}${
+                                          item?.uom || ''
+                                        }</ACTUALQTY>
+                                        <BILLEDQTY>${item?.quantity}${
+                                          item?.uom || ''
+                                        }</BILLEDQTY>
+                                        <BATCHALLOCATIONS.LIST> 
+                                            <GODOWNNAME>Main Location</GODOWNNAME>
+                                            <AMOUNT>${item?.linePrice}</AMOUNT>
+                                            <ACTUALQTY>${item?.quantity}${
+                                          item?.uom || ''
+                                        }</ACTUALQTY>
+                                            <BILLEDQTY>${item?.quantity}${
+                                          item?.uom || ''
+                                        }</BILLEDQTY>
+                                            <ORDERDUEDATE JD="45626" P="${
+                                              order?.date
+                                            }">${order?.date}</ORDERDUEDATE>
+                                        </BATCHALLOCATIONS.LIST>
+                                    </ALLINVENTORYENTRIES.LIST>
+                                    `
+                                      )
+                                      .join('')}
+                                        <LEDGERENTRIES.LIST>
+                                        <LEDGERNAME>${
+                                          order?.customerFirmName
+                                        }</LEDGERNAME>
+                                        <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+                                        <AMOUNT>-${order?.total}</AMOUNT>
+                                    </LEDGERENTRIES.LIST>
+                                </VOUCHER>
+                            </TALLYMESSAGE>
+                            `
+                              )
+                              .join('')}
+                        </REQUESTDATA>
+                    </IMPORTDATA>
+                </BODY>
+            </ENVELOPE>
+            `;
+};

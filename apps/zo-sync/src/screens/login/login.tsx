@@ -50,6 +50,7 @@ export const Login: React.FC = () => {
   const userDetails = useAppSelector(getUserData);
 
   const onSubmit = async () => {
+    setShow(true);
     isMobile
       ? await post({ authChannel: 'mobile', mobile: `091${value}` })
       : await post({ authChannel: 'email', email: value });
@@ -57,7 +58,6 @@ export const Login: React.FC = () => {
     setShowResendOtpButton(true);
     setTimer(120);
     setResendEnabled(false);
-    setShow(true);
     setError(response?.data?.mobile?.message);
   };
 
