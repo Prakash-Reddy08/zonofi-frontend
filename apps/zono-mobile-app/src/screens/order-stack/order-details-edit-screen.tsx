@@ -134,6 +134,7 @@ export const OrderDetailsEditScreen: React.FC<
     approveOrderResponse,
     approvePoResponse,
     checkoutResponse,
+    remapOrderResponse,
   } = useOrderDetailsActions({
     sellerWorkspaceId,
     customerId,
@@ -283,6 +284,7 @@ export const OrderDetailsEditScreen: React.FC<
   // side effects
   useOrderDetailsSideEffects({
     data,
+    remapOrderResponse,
     editOrderResponse,
     replaceOrderLineResponse,
     approveOrderResponse,

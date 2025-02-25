@@ -164,3 +164,42 @@ export interface TripLocation {
   lng: string;
   address: string;
 }
+
+export interface TripCheckInHistoryResponse {
+  visits: TripVisit[];
+}
+
+export interface TripVisit {
+  id: string;
+  tripId: string;
+  checkInLocation: TripCheckInLocation;
+  checkInTime: string;
+  checkOutTime: string | null;
+  status: string;
+  locationStatus: string | null;
+  customerDetails: TripCustomerDetails;
+}
+
+export interface TripCheckInLocation {
+  lat: string;
+  lng: string;
+  address: string;
+  pincode: string;
+}
+
+export interface TripCustomerDetails {
+  id: string;
+  phone: string;
+  name: string;
+  companyName: string;
+  physicalAddress: PhysicalAddress;
+  cityName: string | null;
+  location: number[];
+}
+
+export interface TripCheckInHistoryRequest {
+  startDate: string; //2025-02-24
+  endDate: string; // 2025-02-24
+  sellerWorkspaceId: string;
+  isActive?: boolean;
+}
