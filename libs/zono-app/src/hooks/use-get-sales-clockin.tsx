@@ -1,6 +1,7 @@
 import {
   dispatch,
   ErrorVariants,
+  getCurrentTrip,
   getFieldAutomationConfig,
   getTodayClockInData,
   getUserData,
@@ -17,6 +18,7 @@ import moment from 'moment';
 import React from 'react';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
+import { getModifiedErrorMessage } from '../helpers';
 interface Params {
   onSuccess?: () => void;
   onError?: () => void;
@@ -26,6 +28,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
   // redux
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const tripId = useAppSelector(getCurrentTrip)?.tripId || '';
   const { enableTripStockEntry = false } =
     useAppSelector(getFieldAutomationConfig) || {};
   const todayClockinHistory = useAppSelector(getTodayClockInData);
@@ -71,10 +74,11 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
           clockOutTime: moment().format(),
           teamMemberId: userData?.inviteId || '',
           clockOutLocation: location,
+          tripId: tripId,
         },
       });
     },
-    [tripClockOut, sellerWorkspaceId, userData?.inviteId]
+    [tripClockOut, sellerWorkspaceId, userData?.inviteId, tripId]
   );
 
   const refreshClockInHistory = React.useCallback(() => {
@@ -108,18 +112,9 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
         onSuccess?.();
       }
       if (response.isError) {
-        let resErrorMessage = '';
-        if (typeof response.error?.data?.message === 'string') {
-          resErrorMessage = response.error?.data?.message;
-        } else if (typeof response.error?.data?.message?.message === 'string') {
-          resErrorMessage = response.error?.data?.message.message;
-        } else if (Array.isArray(response.error?.data?.message)) {
-          resErrorMessage = response.error?.data?.message.join('\n');
-        }
-
         showNotification(
           'Error',
-          resErrorMessage || errorMessage,
+          getModifiedErrorMessage(response.error?.data, errorMessage),
           ErrorVariants.DANGER
         );
         onError?.();

@@ -31,6 +31,7 @@ import {
   ProductCardType,
   ProductStockGroupModalRef,
   ProductStockGroupModal,
+  mapStockProductToProductVariant,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 
@@ -116,26 +117,18 @@ export const ProductStockScreen: React.FC<
         updateStockWithQuantity({
           productVariantId: Number(product.productVariantId),
           quantity,
+          name:
+            product?.name ||
+            product?.shortName ||
+            product?.shortDescription ||
+            '',
+          assets: product.assets,
+          promotions: product.promotions || [],
+          categories: product.categories || [],
         })
       );
     },
     []
-  );
-
-  const filteredProduct = React.useMemo(
-    () => productsList.filter((product) => product.stockQuantity),
-    [productsList]
-  );
-
-  const stockProductList: StockProductItem[] = React.useMemo(
-    () =>
-      filteredProduct.map((item) => ({
-        variantProductId: item?.productVariantId || 0,
-        productName:
-          item?.name || item?.shortName || item?.shortDescription || '',
-        quantity: Number(item.stockQuantity || '0'),
-      })),
-    [filteredProduct]
   );
 
   const handleSubmit = () => {
@@ -144,6 +137,11 @@ export const ProductStockScreen: React.FC<
       productStockGroupModalRef.current?.onOpenCofirm();
     }
   };
+
+  const filteredProduct = React.useMemo(
+    () => stockWithQuantity.map(mapStockProductToProductVariant),
+    [stockWithQuantity]
+  );
 
   return (
     <View
@@ -206,9 +204,12 @@ export const ProductStockScreen: React.FC<
                 needEditCount={isEditQnty}
                 onChangeText={onChangeText}
                 quantityValue={
-                  stockWithQuantity?.find(
-                    (stock) => stock.productVariantId === item.productVariantId
-                  )?.quantity
+                  stockWithQuantity
+                    ?.find(
+                      (stock) =>
+                        stock.variantProductId === item.productVariantId
+                    )
+                    ?.quantity?.toString() || ''
                 }
               />
             )}
@@ -242,7 +243,7 @@ export const ProductStockScreen: React.FC<
             isEditQnty ? Strings.CONTINUE_TO_PREVIEW : Strings.CONFIRM_STOCK
           }
           onPress={handleSubmit}
-          disabled={!filteredProduct?.length}
+          disabled={!stockWithQuantity?.length}
           containerStyle={[
             globalStyles.alignItemsCenter,
             globalStyles.mB16,
@@ -251,10 +252,7 @@ export const ProductStockScreen: React.FC<
           ]}
         />
       </View>
-      <ProductStockGroupModal
-        ref={productStockGroupModalRef}
-        stockProductList={stockProductList}
-      />
+      <ProductStockGroupModal ref={productStockGroupModalRef} />
     </View>
   );
 };

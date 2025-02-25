@@ -31,6 +31,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
+    onToggleFilter,
   } = useBusinessMetrics({
     selectedDate,
     compare,
@@ -94,7 +95,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
             className={
               filtersEdit ? 'filter-selection-active' : 'filter-selection'
             }
-            onClick={() => setFiltersEdit(true)}
+            onClick={onToggleFilter}
           >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}

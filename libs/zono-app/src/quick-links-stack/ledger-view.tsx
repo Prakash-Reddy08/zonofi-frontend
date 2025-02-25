@@ -21,7 +21,7 @@ import {
   LedgerPaymentDetails,
   ListShimmerLoader,
 } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { usePagination } from '../helpers';
 import { getSelectedFilterIds } from '../smart-filter';
 import { DateRangeInString } from '../types';
@@ -258,7 +258,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
           ListEmptyComponent={() => (
             <EmptyStateView
               icon={<SVGS.NoProduct />}
-              headerText="No Transactions Found"
+              headerText={Strings.NO_TRANSACTIONS_FOUND}
             />
           )}
           refreshControl={

@@ -20,6 +20,8 @@ interface AnalyticsProps {
     isLoading: boolean;
     data?: CampaignDetails;
   };
+  setSelectedTab?: React.Dispatch<React.SetStateAction<string>>;
+  setSelectedStatusFilter?: React.Dispatch<React.SetStateAction<string>>
 }
 
 const campaignInitialState: CampaignDataProps = {
@@ -53,7 +55,11 @@ const campaignInitialState: CampaignDataProps = {
   productList: [],
   dateError: '',
 };
-export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
+export const Analytics: React.FC<AnalyticsProps> = ({
+  data,
+  setSelectedTab,
+  setSelectedStatusFilter,
+}) => {
   const [campaignData, setCampaignData] =
     useState<CampaignDataProps>(campaignInitialState);
   const ProgressBar: React.FC<{ percentage: string; bgColor: string }> = ({
@@ -190,7 +196,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
 
   return (
     <div className="campaign-analytics-card-wrapper">
-      <div className="campaign-analytics-card" style={{}}>
+      <div className="campaign-analytics-card">
         <div className="campaign-analytics-card-header">
           <GetString text={'Campaign Funnel'} fontStyle="semibold" />
           <GetString text={`${data?.data?.customerCount} Total Customers`} />
@@ -207,7 +213,14 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
             { name: 'Impressions', value: funnel?.engaged?.number ?? 0 },
             { name: 'Engaged', value: funnel?.engaged?.number ?? 0 },
             { name: 'Ordered', value: funnel?.orderedCount?.number ?? 0 },
+            { name: 'Error', value: funnel?.error?.number ?? 0 },
           ]}
+          navigateToCampaignCustomers={(status: string) => {
+            setSelectedTab && setSelectedTab('Customers');
+            setSelectedStatusFilter && setSelectedStatusFilter(status)
+          
+          }}
+          isDataLoading={data?.isLoading}
         />
         {/* <div
           className="campaign-analytics-card-content"
