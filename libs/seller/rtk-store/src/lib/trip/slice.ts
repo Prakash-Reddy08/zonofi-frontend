@@ -10,6 +10,7 @@ import { RootState } from '../root';
 import { tripApi } from './api';
 import moment from 'moment';
 import { cloneDeep, isNull } from 'lodash';
+import { Asset, CategoryFilterItem, Promotion } from '../products';
 
 export const TRIP_FEATURE_KEY = 'trip';
 
@@ -80,9 +81,19 @@ export const tripSlice = createSlice({
         productVariantId: number;
         quantity: string;
         name: string;
+        assets: Asset[];
+        promotions: Promotion[];
+        categories: CategoryFilterItem[];
       }>
     ) => {
-      const { productVariantId, quantity, name } = action.payload;
+      const {
+        productVariantId,
+        quantity,
+        name,
+        assets,
+        promotions,
+        categories,
+      } = action.payload;
 
       if (quantity.trim() === '') {
         state.stockListWithQuantity = state.stockListWithQuantity.filter(
@@ -100,6 +111,9 @@ export const tripSlice = createSlice({
             variantProductId: productVariantId,
             quantity: Number(quantity),
             productName: name,
+            assets,
+            categories,
+            promotions,
           });
         }
       }
