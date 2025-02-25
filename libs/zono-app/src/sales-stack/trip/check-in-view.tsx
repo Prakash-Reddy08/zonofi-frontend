@@ -6,6 +6,7 @@ import {
   ViewStyle,
   StyleProp,
   ImageURISource,
+  BackHandler,
 } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import BottomSheet, {
@@ -50,7 +51,9 @@ import { useNavigation } from '@react-navigation/native';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
-interface CheckInViewProps {}
+interface CheckInViewProps {
+  onGoBack: () => void;
+}
 
 interface Info {
   icon: JSX.Element;
@@ -64,7 +67,7 @@ const getLatLngTxt = (lat: number | string, lng: number | string) => {
   return '';
 };
 
-export const CheckInView: React.FC<CheckInViewProps> = () => {
+export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
   const navigation = useNavigation();
   const watchId = React.useRef<number>(null);
   // bottom sheet
@@ -308,6 +311,17 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
       );
     }
   }, [checkinResponse, checkinCustomer?.id]);
+
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        onGoBack();
+        return true;
+      }
+    );
+    return () => backHandler.remove();
+  }, []);
 
   return (
     <>
