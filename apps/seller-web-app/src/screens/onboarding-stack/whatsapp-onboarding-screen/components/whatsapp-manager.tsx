@@ -3,17 +3,20 @@ import { Typography } from '@mui/material';
 import { EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
 import { Spinner } from '@zonofi/commerce-common';
+import { useNavigate } from 'react-router-dom';
 import {
   ConnectedUsersStatusEnum,
   GetConnectedUsersApiResponse,
 } from '@zonofi/seller-rtk-store';
 import {
+  ALL_ROUTES,
   AllInclusiveTable,
   SHARED_SVGS,
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
+import './waba-connection-status.scss'
 
 export interface UsageData {
   marketingCentralBalance: number;
@@ -57,6 +60,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   updateWahaQrCodeApi,
   setWarningModal,
 }) => {
+  const navigate = useNavigate();
   const usageData: UsageData = {
     marketingCentralBalance: 0.0,
     marketingTemplateCredit: 0.0,
@@ -236,10 +240,98 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     ];
   };
 
+  const dummyData: GetConnectedUsersApiResponse[] = [
+    {
+      id: '1',
+      createdDate: '2024-02-01T10:00:00Z',
+      updatedDate: '2024-02-10T12:00:00Z',
+      workspaceId: 'workspace_123',
+      wabaId: 'waba_001',
+      whatsappPhoneNoId: 'wpn_001',
+      whatsappPhoneNo: '+1234567890',
+      namespaceId: 'namespace_001',
+      provider: 'redington',
+      sid: 'sid_001',
+      qualityRating: 'HIGH',
+      messageLimit: '1000',
+      isDefault: true,
+      status: ConnectedUsersStatusEnum.WORKING, // ✅ Correct Enum Usage
+      displayName: 'John Doe',
+      profilePic: 'https://example.com/john_doe.jpg',
+      projectId: 'project_001',
+    },
+    {
+      id: '2',
+      createdDate: '2024-01-15T09:30:00Z',
+      updatedDate: '2024-02-08T11:45:00Z',
+      workspaceId: 'workspace_456',
+      wabaId: 'waba_002',
+      whatsappPhoneNoId: null,
+      whatsappPhoneNo: '+1987654321',
+      namespaceId: null,
+      provider: 'redington',
+      sid: null,
+      qualityRating: 'MEDIUM',
+      messageLimit: '500',
+      isDefault: false,
+      status: ConnectedUsersStatusEnum.FAILED, // ✅ Correct Enum Usage
+      displayName: 'Jane Smith',
+      profilePic: 'https://example.com/jane_smith.jpg',
+      projectId: 'project_002',
+    },
+    {
+      id: '3',
+      createdDate: '2024-02-05T14:20:00Z',
+      updatedDate: '2024-02-11T16:10:00Z',
+      workspaceId: 'workspace_789',
+      wabaId: 'waba_003',
+      whatsappPhoneNoId: 'wpn_003',
+      whatsappPhoneNo: '+1122334455',
+      namespaceId: 'namespace_003',
+      provider: 'redington',
+      sid: 'sid_003',
+      qualityRating: 'LOW',
+      messageLimit: '250',
+      isDefault: false,
+      status: ConnectedUsersStatusEnum.SCAN_QR_CODE, // ✅ Correct Enum Usage
+      displayName: 'Michael Johnson',
+      profilePic: 'https://example.com/michael_johnson.jpg',
+      projectId: 'project_003',
+    },
+    {
+      id: '4',
+      createdDate: '2024-01-20T08:00:00Z',
+      updatedDate: '2024-02-09T10:30:00Z',
+      workspaceId: 'workspace_999',
+      wabaId: 'waba_004',
+      whatsappPhoneNoId: 'wpn_004',
+      whatsappPhoneNo: '+1223344556',
+      namespaceId: 'namespace_004',
+      provider: 'WhatsApp',
+      sid: 'sid_004',
+      qualityRating: 'HIGH',
+      messageLimit: '2000',
+      isDefault: true,
+      status: ConnectedUsersStatusEnum.STOPPED, // ✅ Correct Enum Usage
+      displayName: 'Emily Davis',
+      profilePic: 'https://example.com/emily_davis.jpg',
+      projectId: 'project_004',
+    },
+  ];
+
   const getWabaData = (data: GetConnectedUsersApiResponse[]) => {
     return (
       data?.map((item) => ({
-        wabaId: item?.wabaId ?? '-',
+        wabaId: (
+          <div
+            onClick={() =>
+              navigate(`${ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path}?id=${item.id}`)
+            }
+            className="whataspp-manager-waba-id"
+          >
+            {item?.wabaId ?? '-'}
+          </div>
+        ),
         displayName: item?.displayName ?? '-',
         whatsAppNumber: item?.whatsappPhoneNo ?? '-',
         messageLimit: item?.messageLimit ?? '-',
@@ -275,6 +367,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       })) ?? []
     );
   };
+  connectedUserData = [...connectedUserData, ...dummyData];
 
   return (
     <div className="whatsapp-manager">
