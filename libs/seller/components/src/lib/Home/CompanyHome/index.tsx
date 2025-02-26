@@ -1,28 +1,21 @@
 import {
   ThemeContext,
-  globalStyles,
   NewSwitchTabs,
-  ReportsDateDefaultOptionsArray,
   SHARED_SVGS,
   DateFilter,
   SelectedReportDate,
   CustomPopUp,
+  CustomSvg,
 } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
-import { StyleSheet, Animated } from 'react-native';
+import { Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { TopHeader } from '../DistributorHome/TopHeader';
 import { LatestActivityReport } from '../LatestActivityReport/LatestActivityReport';
-import { RevenueMetrics } from '../RevenueMetrics/RevenueMetrics';
-import { DailySalesReport } from '../DailySalesReport/DailySalesReport';
-import { TopAndBottomCustomers } from '../TopAndBottomCustomers/TopAndBottomCustomers';
-import { TopAndBottomProducts } from '../TopAndBottomProducts/TopAndBottomProducts';
 import moment from 'moment';
-import { ReportsDateRangeSelector } from '../ReportsDateRangeSelector/ReportsDateRangeSelector';
-import { SalesTeamReport } from '../SalesTeamReport/SalesTeamReport';
 import './CompanyHome.scss';
 import DateList from '../DateList/DateList';
-import { DateRangeCalendar, Z_SVGS } from '@zonofi/seller-design-system';
+import { DateRangeCalendar } from '@zonofi/seller-design-system';
 import { BusinessMetrics } from '../BusinessMetrics/BusinessMetrics';
 import { ZoAICockpit } from '../ZoAiCockpit/ZoAiCockpit';
 import { SegmentAnalysis } from '../SegmentAnalysis/SegmentAnalysis';
@@ -73,17 +66,16 @@ export const CompanyHome: React.FC = () => {
   }, [tab]);
 
   return (
-    <LinearGradient
-      colors={Object.values(theme.linearGradient)}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      // @ts-ignore
+    <div
       style={{
         flex: 1,
-        maxHeight: '100vh',
-        paddingHorizontal: 15,
-        paddingVertical: 8,
-        paddingBottom: 15,
+        overflowY: 'auto',
+        display: 'flex',
+        flexDirection: 'column',
+        paddingInline: 15,
+        paddingBlock: 8,
+        backgroundImage: `radial-gradient(circle 315px at  left 280px top 300px, rgba(52, 73, 232, 0.46), rgba(119, 137, 240, 0.33), transparent 70%),
+         radial-gradient(circle 250px at bottom 350px right 200px, rgba(52, 167, 232, 0.55), rgba(119, 196, 240, 0.40), transparent 70%)`,
       }}
     >
       <TopHeader scrollPosition={scrollPosition} />
@@ -162,6 +154,15 @@ export const CompanyHome: React.FC = () => {
                       });
                     }}
                   >
+                    <CustomSvg
+                      svg={SHARED_SVGS.CalendarRoundCorners}
+                      colors={{
+                        fill: '#8C8C8C',
+                        stroke: '#8C8C8C',
+                      }}
+                      width={16}
+                      height={16}
+                    />
                     <span
                       className="company-home-selected-date-label"
                       style={theme.fontConfig.bold}
@@ -176,7 +177,7 @@ export const CompanyHome: React.FC = () => {
                       alt=""
                       width="12px"
                       height="6px"
-                      style={{ position: 'absolute', right: '12px' }}
+                      // style={{ position: 'absolute', right: '12px' }}
                       src={
                         openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
                       }
@@ -184,6 +185,15 @@ export const CompanyHome: React.FC = () => {
                   </div>
                 ) : (
                   <div className="report-drop-down">
+                    <CustomSvg
+                      svg={SHARED_SVGS.CalendarRoundCorners}
+                      colors={{
+                        fill: '#8C8C8C',
+                        stroke: '#8C8C8C',
+                      }}
+                      width={16}
+                      height={16}
+                    />
                     <span
                       className="company-home-selected-date-label"
                       style={theme.fontConfig.bold}
@@ -198,7 +208,7 @@ export const CompanyHome: React.FC = () => {
                       alt=""
                       width="12px"
                       height="6px"
-                      style={{ position: 'absolute', right: '12px' }}
+                      // style={{ position: 'absolute', right: '12px' }}
                       src={
                         openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
                       }
@@ -328,6 +338,6 @@ export const CompanyHome: React.FC = () => {
 
         null}
       </Animated.ScrollView>
-    </LinearGradient>
+    </div>
   );
 };

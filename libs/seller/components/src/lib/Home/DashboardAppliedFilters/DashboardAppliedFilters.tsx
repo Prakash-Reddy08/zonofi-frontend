@@ -14,6 +14,7 @@ import {
   DashboardAppliedFiltersEnum,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { toTitleCase } from '../helpers';
 
 interface DashboardAppliedFiltersFiltersProps {
   appliedFiltersData: DashboardAppliedFilter[];
@@ -110,12 +111,12 @@ export const DashboardAppliedFilters: React.FC<
     ];
   }, [appliedFiltersData]);
 
-  React.useEffect(() => {
-    if (filtersEdit) {
-      inputRef.current?.focus();
-      setOpenFilters(true);
-    }
-  }, [filtersEdit]);
+  // React.useEffect(() => {
+  //   if (filtersEdit) {
+  //     inputRef.current?.focus();
+  //     setOpenFilters(true);
+  //   }
+  // }, [filtersEdit]);
 
   const getDashBoardFilterBy = (
     segmentAnalysis: DashboardAppliedFiltersEnum
@@ -138,7 +139,7 @@ export const DashboardAppliedFilters: React.FC<
                 </div>
                 <div
                   className="top-container-item-cross"
-                  style={{...theme.fontConfig.regular}}
+                  style={{ ...theme.fontConfig.regular }}
                   onClick={() => {
                     const newOptions = options?.filter(
                       (y) => y?.id !== option?.id
@@ -153,7 +154,13 @@ export const DashboardAppliedFilters: React.FC<
                     });
                   }}
                 >
-                   <img src={SHARED_SVGS?.Default} alt="close Icon" width={22} height={22} style={{marginTop:5}}/>
+                  <img
+                    src={SHARED_SVGS?.Default}
+                    alt="close Icon"
+                    width={22}
+                    height={22}
+                    style={{ marginTop: 5 }}
+                  />
                 </div>
               </div>
             ))}
@@ -262,7 +269,7 @@ export const DashboardAppliedFilters: React.FC<
             className="dashboard-applied-filter-item-header"
             style={theme.fontConfig.regular}
           >
-            {item?.name}
+            {toTitleCase(item?.name)}
           </div>
           {item?.options?.slice(0, 2)?.map((x) => (
             <>
@@ -279,7 +286,7 @@ export const DashboardAppliedFilters: React.FC<
                 </div>
                 <div
                   className="filter-close-item"
-                  style={{...theme.fontConfig.regular,marginLeft:0}}
+                  style={{ ...theme.fontConfig.regular, marginLeft: 0 }}
                   onClick={() => {
                     const newOptions = item?.options?.filter(
                       (y) => y?.id !== x?.id
@@ -294,7 +301,13 @@ export const DashboardAppliedFilters: React.FC<
                     });
                   }}
                 >
-                  <img src={SHARED_SVGS?.Default} alt="close Icon" width={20} height={20} style={{marginTop:5}}/>
+                  <img
+                    src={SHARED_SVGS?.Default}
+                    alt="close Icon"
+                    width={20}
+                    height={20}
+                    style={{ marginTop: 5 }}
+                  />
                 </div>
               </div>
             </>
@@ -318,7 +331,7 @@ export const DashboardAppliedFilters: React.FC<
                 onChange={(e) => {
                   setTextInput(e.target.value);
                 }}
-                style={{ ...theme.fontConfig.regular, width: '80%' }}
+                style={{ ...theme.fontConfig.regular }}
                 placeholder={isAppliedFilters ? '' : 'No Filters'}
                 className="dashboard-applied-filter-input"
               />

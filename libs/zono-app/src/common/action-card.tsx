@@ -130,7 +130,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
                 {actionButtonText}
               </Text>
             )}
-            {rightIcon && rightIcon}
+            {!!rightIcon && rightIcon}
           </TouchableOpacity>
         )}
       </Pressable>
