@@ -5,17 +5,17 @@ import './uploaded-media-drawer-toggle.scss';
 interface UploadedMediaDrawerToggleProps {
   onClick: () => void;
   isOpen: boolean;
-  className?: string;
 }
 
-export const UploadedMediaDrawerToggle: React.FC<UploadedMediaDrawerToggleProps> = ({
-  onClick,
-  isOpen,
-  className,
-}) => {
+export const UploadedMediaDrawerToggle: React.FC<
+  UploadedMediaDrawerToggleProps
+> = ({ onClick, isOpen }) => {
   return (
-    <div className={`${className && className} drawer-toggle`} onClick={onClick}>
-      <img src={isOpen ? SHARED_SVGS.ToggleOpen : SHARED_SVGS.ToggleClose} alt="" />
+    <div className={'uploaded-media-drawer-toggle'} onClick={onClick}>
+      <img
+        src={!isOpen ? SHARED_SVGS.ToggleOpen : SHARED_SVGS.ToggleClose}
+        alt=""
+      />
     </div>
   );
 };

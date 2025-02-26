@@ -14,10 +14,9 @@ import {
   useAppSelector,
   useGetCampaignProductsMutation,
   getMobileAppliedFilterByScreen,
-  getMobileFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../helpers';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { getSelectedFilterIds } from '../../smart-filter';
 
 export const useCampaignProduct = (
@@ -40,9 +39,6 @@ export const useCampaignProduct = (
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
   );
-  const productFilters = useAppSelector(
-    getMobileFilterByScreen(MobileSiftScreen.CAMPAIGN_PRODUCTS)
-  );
   const selectedCategoryIds = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.CampaignProductCategories
@@ -50,7 +46,7 @@ export const useCampaignProduct = (
 
   useEffect(() => {
     resetPageNo();
-  }, [searchKey]);
+  }, [searchKey, selectedCategoryIds]);
 
   const fetchCampaignProductApiCall = (campaignId: string) => {
     fetchCampaignProduct({
@@ -65,6 +61,7 @@ export const useCampaignProduct = (
         : {}),
     });
   };
+
   useEffect(() => {
     if (campaignId && selectedHeaderOptionId === 1) {
       fetchCampaignProductApiCall(campaignId);
@@ -100,9 +97,10 @@ export const useCampaignProduct = (
 
       if (
         isEmpty(
-          productFilters.filters.listFilter?.[
-            ListFilterKeys.CampaignProductCategories
-          ]
+          appliedFilters?.listFilter?.[ListFilterKeys.CampaignProductCategories]
+        ) ||
+        isUndefined(
+          appliedFilters?.listFilter?.[ListFilterKeys.CampaignProductCategories]
         )
       ) {
         const categoryChipItems = categoryCodes?.reduce((acc, filterItem) => {
@@ -118,10 +116,12 @@ export const useCampaignProduct = (
           ];
         }, [] as InputItem[]);
 
-        const updatedFilter = [
-          { id: '', value: 'All', selected: true, isDefault: true },
-          ...categoryChipItems,
-        ];
+        categoryChipItems.unshift({
+          id: '',
+          value: 'All',
+          selected: true,
+          isDefault: true,
+        });
 
         dispatch(
           updateMobileFiltersByScreen({
@@ -130,7 +130,7 @@ export const useCampaignProduct = (
               listFilter: {
                 [ListFilterKeys.CampaignProductCategories]: {
                   multiSelect: false,
-                  value: updatedFilter,
+                  value: categoryChipItems,
                 },
               },
             },
@@ -178,6 +178,6 @@ export const useCampaignProduct = (
     productCount: totalProducts,
     selectedCategoryIds,
     fetchCampaignProductApiCall,
-    resetPageNo
+    resetPageNo,
   };
 };

@@ -1,16 +1,23 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { CatalogueView, ConfigModule } from './model';
+import { CatalogueView, ConfigModule, FieldAutomationConfig } from './model';
 import { configApi } from './api';
 import { RootState } from '../root';
 
 const CONFIQ_FEATURE_KEY = 'ConfigSettings';
 
-export interface ConfigState {
+interface ConfigState {
   catologueView: CatalogueView;
+  fieldAutomationConfig: FieldAutomationConfig;
 }
 
 const initialState: ConfigState = {
   catologueView: CatalogueView.ListView,
+  fieldAutomationConfig: {
+    enableGeoTagging: false,
+    geoFencingRadius: 100,
+    enableTripStockEntry: false,
+    disableRetailingWithoutCheckIn: false,
+  },
 };
 
 export const configSlice = createSlice({
@@ -20,19 +27,46 @@ export const configSlice = createSlice({
     updateCatalogConfig(state, action: PayloadAction<CatalogueView>) {
       state.catologueView = action.payload;
     },
+    updateFieldAutomationConfig(
+      state,
+      action: PayloadAction<Partial<FieldAutomationConfig>>
+    ) {
+      const oldConfig = state.fieldAutomationConfig || {};
+      state.fieldAutomationConfig = {
+        ...oldConfig,
+        ...action.payload,
+      };
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
       configApi.endpoints.getConfigDetails.matchFulfilled,
       (state, action) => {
-        if (action.meta.arg.originalArgs?.module === ConfigModule.CATALOGUE) {
-          const catalogueView =
-            action?.payload?.config?.catalogueView ?? CatalogueView.ListView;
-          const updatedAction = {
-            ...action,
-            payload: catalogueView,
-          };
-          configSlice.caseReducers.updateCatalogConfig(state, updatedAction);
+        const originalArgs = action.meta.arg.originalArgs;
+        const config = action?.payload?.config;
+        switch (originalArgs.module) {
+          case ConfigModule.CATALOGUE: {
+            configSlice.caseReducers.updateCatalogConfig(state, {
+              ...action,
+              payload: config?.catalogueView ?? CatalogueView.ListView,
+            });
+            break;
+          }
+          case ConfigModule.FIELD_AUTOMATION: {
+            configSlice.caseReducers.updateFieldAutomationConfig(state, {
+              ...action,
+              payload: {
+                enableGeoTagging: config.enableGeoTagging,
+                disableRetailingWithoutCheckIn:
+                  config.disableRetailingWithoutCheckIn,
+                enableTripStockEntry: config.enableTripStockEntry,
+                geoFencingRadius: config.geoFencingRadius,
+              },
+            });
+            break;
+          }
+          default:
+            break;
         }
       }
     );
@@ -49,4 +83,7 @@ export const getCatalogConfig = createSelector(
   (state) => state.catologueView
 );
 
-export const catalogueReducer = configSlice.reducer;
+export const getFieldAutomationConfig = createSelector(
+  getConfigState,
+  (state) => state.fieldAutomationConfig
+);

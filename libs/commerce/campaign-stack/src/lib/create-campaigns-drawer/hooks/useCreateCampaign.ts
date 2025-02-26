@@ -71,6 +71,7 @@ const campaignInitialState: CampaignDataProps = {
   endDate: '',
   startTime: '',
   endTime: '',
+  totalCustomers: 0,
   productList: [],
   dateError: '',
 };
@@ -622,6 +623,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
             type: MultiToastType.SUCCESS,
           })
         );
+        getCampaignDetails()
       }
       if (actionType === CampaignActionType.CUSTOMER_EDIT) {
         const actionToastContentData = actionToastContent({
@@ -636,6 +638,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
             type: MultiToastType.SUCCESS,
           })
         );
+        getCustomerList()
       }
       if (actionType === CampaignActionType.PRODUCT_EDIT) {
         const actionToastContentData = actionToastContent({
@@ -650,6 +653,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
             type: MultiToastType.SUCCESS,
           })
         );
+        getProductList()
       }
     }
   }, [createCampaignResponse]);

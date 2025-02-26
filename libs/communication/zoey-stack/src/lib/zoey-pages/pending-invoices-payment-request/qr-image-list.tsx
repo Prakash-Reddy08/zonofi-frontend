@@ -187,7 +187,6 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     fetchUploadedFiles();
   };
 
-  console.log(deleteFileName, 'return the deleteFileDetails');
 
   const handleDefault = () => {
     setDefaultWarningModel(false);

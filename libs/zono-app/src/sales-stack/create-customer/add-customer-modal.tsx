@@ -67,6 +67,8 @@ export const AddCustomerModal = forwardRef(
       assignTeamMemberResponse,
       createCustomersAPIResponse,
       hasDefaultDivision,
+      isMemberAssignedCalled,
+      onAssignMemberLeftPress,
     } = useCreateCustomerModal({ ref, hasDefaultCfas });
 
     const renderAllCfaItem = (
@@ -191,10 +193,14 @@ export const AddCustomerModal = forwardRef(
               isSaveDisabled={isEmpty(selectedTeamMemberData)}
               isLoading={assignTeamMemberResponse.isLoading}
               customerName={
-                createCustomersAPIResponse?.data &&
-                createCustomersAPIResponse?.data?.createdCustomers[0]
+                (createCustomersAPIResponse?.data &&
+                  createCustomersAPIResponse?.data?.createdCustomers?.[0]
+                    ?.customerDetails?.companyName) ||
+                createCustomersAPIResponse?.data?.updatedCustomers?.[0]
                   ?.customerDetails?.companyName
               }
+              isMemberAssignedCalled={isMemberAssignedCalled}
+              leftButtonPress={onAssignMemberLeftPress}
             />
           );
         default:

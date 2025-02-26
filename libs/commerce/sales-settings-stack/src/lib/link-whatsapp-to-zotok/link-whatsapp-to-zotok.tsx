@@ -1,10 +1,27 @@
 import React from 'react';
 import { Spinner } from '@zonofi/commerce-common';
-import { Z_SVGS } from '@zonofi/seller-design-system';
-import { DrawerWrapperNew, ZoButton, ZoInputText } from '@zonofi/zo-components';
+import { MultiToast, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  DrawerWrapperNew,
+  GetString,
+  ZoButton,
+  ZoInputText,
+} from '@zonofi/zo-components';
 import './link-whatsapp-to-zotok.scss';
 import { LinkWhatsappSuccessfulContent } from './components/link-whatsapp-successful-drawer';
-
+import { globalStyles } from '@zonofi/shared';
+import {
+  ActionToastDataType,
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
+export interface qrConnectedData {
+  fetched: boolean;
+  success: boolean;
+  name: string;
+  profilePic: string;
+  phone: string;
+}
 interface LinkToWhatsAppAccountDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -18,17 +35,16 @@ interface LinkToWhatsAppAccountDrawerProps {
   setInputDisabled: React.Dispatch<React.SetStateAction<boolean>>;
   wahaLinkQRCode: string;
   setWahaLinkQRCode: React.Dispatch<React.SetStateAction<string>>;
+  updateWahaQrCodeApi: (id?: string) => void;
+  isQrConnectfetched: qrConnectedData;
+  seIsQrConnectfetched: React.Dispatch<React.SetStateAction<qrConnectedData>>;
+  actionToastData: ActionToastDataType;
 }
 
 export interface ConnectStatus {
   success?: boolean;
   response?: string | null;
 }
-
-// interface Error {
-//   state: boolean;
-//   message: string;
-// }
 
 export const LinkToWhatsAppAccountDrawer: React.FC<
   LinkToWhatsAppAccountDrawerProps
@@ -45,44 +61,19 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
   setInputDisabled,
   wahaLinkQRCode,
   setWahaLinkQRCode,
+  updateWahaQrCodeApi,
+  isQrConnectfetched,
+  seIsQrConnectfetched,
+  actionToastData,
 }) => {
-  const [countryCode, setCountryCode] = React.useState<string>('91');
-  // const [isLoading, setIsLoading] = React.useState<boolean>(false);
-  // const [isEdit, setIsEdit] = React.useState<boolean>(false);
-  // const [inputDisabled, setInputDisabled] = React.useState<boolean>(false);
-  const [connectStatus, setConnectStatus] = React.useState<ConnectStatus>({
-    success: true,
-    response: '',
-  });
-  // const [error, setError] = React.useState<Error>({
-  //   state: false,
-  //   message: '',
-  // });
-
-  // const handleFetch = () => {
-  //   // if (mobileNumber?.length < 10 || mobileNumber?.length > 10) {
-  //   // setError({ state: true, message: 'Invalid Mobile Number' });
-
-  //   //   setTimeout(() => {
-  //   //     // setError({ state: false, message: '' });
-  //   //   }, 2000);
-  //   //   return;
-  //   // }
-  //   // setError({ state: false, message: '' });
-  //   // setIsLoading(true);
-  //   // setTimeout(() => {
-  //   setInputDisabled(true);
-  //   setIsEdit(true);
-  //   // setIsLoading(false);
-  //   // }, 1500);
-  // };
-
   const handleEdit = () => {
     setInputDisabled(false);
     setIsEdit(false);
   };
 
-  const handleRefresh = () => {};
+  const handleRefresh = () => {
+    updateWahaQrCodeApi();
+  };
 
   const steps = [
     {
@@ -124,7 +115,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
             onClick={onClose}
           />
         </div>
-        {!connectStatus?.response ? (
+        {!isQrConnectfetched?.fetched ? (
           <div className="link-whatsapp-account-drawer-body font-primary">
             <div className="whatsapp-connect__container">
               {steps.map((step, index) => (
@@ -138,22 +129,28 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                       <span>{step.number}</span>
                     </div>
                     <div className="whatsapp-connect__details">
-                      <h3 className="whatsapp-connect__title">{step.title}</h3>
+                      <GetString
+                        text={step.title}
+                        fontStyle={'semibold'}
+                        fontSize="14px"
+                      />
+
                       {step.input && (
                         <>
-                          <div className="whatsapp-connect__input-mobile">
+                          <div
+                            className="whatsapp-connect__input-mobile"
+                            style={{ ...globalStyles.mT10 }}
+                          >
                             <ZoInputText
                               placeholder="Enter Number"
                               name="whatsapp-mobile-number"
                               onBlur={() => {}}
                               startAdornment={
-                                <span className="font-primary">
-                                  +{countryCode}
-                                </span>
+                                <span className="font-primary-regular">{'+91 '}</span>
                               }
                               endAdornment={
                                 <span
-                                  className="whatsapp-connect__input-mobile-field font-primary"
+                                  className="whatsapp-connect__input-mobile-field font-primary-regular"
                                   style={{
                                     fontWeight: '400',
                                     fontSize: '12px',
@@ -249,7 +246,9 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                 </div>
                 {/* </div> */}
                 <ZoButton
-                  onClick={handleRefresh}
+                  onClick={() => {
+                    handleRefresh();
+                  }}
                   size="medium"
                   label="Click To Refresh QR"
                   className="whatsapp-connect__QR-container-button font-primary-semibold"
@@ -259,12 +258,36 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
           </div>
         ) : (
           <LinkWhatsappSuccessfulContent
-            isSuccess={connectStatus?.success}
-            phoneNumber={mobileNumber}
-            setConnectStatus={setConnectStatus}
+            isSuccess={isQrConnectfetched?.success}
+            phoneNumber={isQrConnectfetched?.phone}
+            name={isQrConnectfetched?.name}
+            profilePic={isQrConnectfetched?.profilePic}
+            setConnectStatus={() => {
+              seIsQrConnectfetched({
+                fetched: false,
+                success: false,
+                name: '',
+                profilePic: '',
+                phone: '',
+              });
+            }}
           />
         )}
       </div>
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </DrawerWrapperNew>
   );
 };

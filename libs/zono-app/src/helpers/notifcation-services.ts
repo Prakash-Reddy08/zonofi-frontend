@@ -3,7 +3,11 @@ import { NavigationService } from './navigation-service';
 import { ZONOAPPROUTES } from '../constants';
 import messaging from '@react-native-firebase/messaging';
 import { ImportSourceEnum } from '../types';
-import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateNotifyOrderStatus,
+  updateSelectedPrincipal,
+} from '@zonofi/seller-rtk-store';
 
 export const useNotificationServices = () => {
   // Create a notification channel
@@ -71,8 +75,19 @@ export const useNotificationServices = () => {
     });
   };
 
+  const navigateToOrdersList = (status: string) => {
+    dispatch(updateNotifyOrderStatus(status));
+    NavigationService.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+      screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+    });
+  };
+  
   // Handle the action when a notification is pressed
   const handleNotificationPress = (data: any) => {
+    if (data?.status) {
+      navigateToOrdersList(data.status);
+    }
+
     if (typeof data?.id === 'string' || typeof data?.orderId === 'string') {
       navigateToOrderDetailScreen(
         data?.principalWorkspaceId,
@@ -124,6 +139,14 @@ export const useNotificationServices = () => {
     });
   };
 
+  const backgroundEventListener = () => {
+    return notifee.onBackgroundEvent(async ({ type, detail }) => {
+      if (type === EventType.PRESS) {
+        handleNotificationPress(detail.notification?.data);
+      }
+    });
+  };
+
   // const onBackgroundDisplayNotification = () => {
   //   return messaging().setBackgroundMessageHandler(async (remoteMessage) => {
   //     await displayNotification(
@@ -135,21 +158,13 @@ export const useNotificationServices = () => {
   //   });
   // };
 
-  // const backgroundEventListener = () => {
-  //   return notifee.onBackgroundEvent(async ({ type, detail }) => {
-  //     if (type === EventType.PRESS) {
-  //       handleNotificationPress(detail.notification.data);
-  //     }
-  //   });
-  // };
-
   return {
     foregroundEventListener,
     onNotificationListener,
     onAppBootstrap,
     onMessagingInitialNotification,
     onBackgroundNotification,
-    // backgroundEventListener,
+    backgroundEventListener,
     // onBackgroundDisplayNotification,
   };
 };

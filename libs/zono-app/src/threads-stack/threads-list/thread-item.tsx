@@ -15,6 +15,7 @@ import {
   getChannelUnreadMesssageCount,
   updateCurrentChannel,
   updateUnreadMessageCount,
+  getFieldAutomationConfig,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, TouchableOpacity, View } from 'react-native';
 import { Avatar, Tag, Text } from '../../common';
@@ -23,6 +24,7 @@ import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
 import { MessageCounter } from '../show-message-counter';
 import { usePubNub } from 'pubnub-react';
+import { InviteUserType } from '../../types';
 
 interface ThreadItemProps {
   data: ChannelDetails;
@@ -31,9 +33,14 @@ interface ThreadItemProps {
 const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const pubnub = usePubNub();
   const navigation = useNavigation();
-  const isDistributor = useGetLoggedInUserType() === 'distributor';
+  // const loggedInUser = useGetLoggedInUserType();
+  // const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
+  // const isSales = loggedInUser === InviteUserType.SALES_LOWER;
 
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  // const { disableRetailingWithoutCheckIn } = useAppSelector(
+  //   getFieldAutomationConfig
+  // );
 
   const {
     id: channelId,
@@ -69,7 +76,8 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
     dispatch(updateCurrentChannel(channelId));
     dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
     updateLastVisitTimetoken(pubnub, channelId);
-    if (isDistributor || isCustomerThread) {
+
+    if (isCustomerThread) {
       dispatch(
         updateSelectedPrincipal({
           ...selectedPrincipal,
@@ -78,8 +86,11 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
           spaceName: channelName,
         })
       );
-    }
-    if (isIssueThread) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
+    } else if (isIssueThread) {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
         screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,

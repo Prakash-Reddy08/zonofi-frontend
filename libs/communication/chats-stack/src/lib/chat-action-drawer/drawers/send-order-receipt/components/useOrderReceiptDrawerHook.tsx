@@ -1,8 +1,10 @@
 import { MessageType } from '@zonofi/common';
+
 import {
   closeChatActionDrawer,
   dispatch,
   getAppliedFilters,
+  getCartModalState,
   getCurrentChannel,
   getSearchKey,
   getSelectedFilterIds,
@@ -11,10 +13,12 @@ import {
   ListOrderRequest,
   OrderData,
   OrderFilterRequest,
+  PoFile,
   useAppSelector,
   useListOrdersMutation,
   useOrdersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 import { isEmpty } from 'lodash';
 
@@ -37,11 +41,15 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentDate = new Date(moment().format());
-  const [showSearchCard, setShowSearchCard] = useState(true);
+  const [isSearchShow, setIsSearchShow] = useState(false);
+
   const addDays = (date: Date) => {
     const date_ = new Date(date);
     return date_.setDate(date_.getDate() + 1);
   };
+  const cartModal = useAppSelector(getCartModalState);
+
+  const [filteredData, setFilteredData] = useState<PoFile[] | OrderData[]>([]);
   const searchTerm = useAppSelector(getSearchKey);
   const defaultInitialDates = {
     startDate: new Date(moment().subtract(7, 'days').format()),
@@ -58,10 +66,14 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
 
-    const onCloseActionDrawer = () => {
-      dispatch(closeChatActionDrawer());
-    };
-
+  const onCloseActionDrawer = () => {
+    dispatch(closeChatActionDrawer());
+  };
+  useEffect(() => {
+    if (orderSearchResponse?.isSuccess) {
+      setFilteredData(orderSearchResponse?.data?.order);
+    }
+  }, [orderSearchResponse]);
   const sendOrderRecipt = () => {
     const selectedOrdersIdsRes = new Set(
       selectedOrderIds.map((each) => String(each?.id)) // Convert to string if needed
@@ -76,6 +88,7 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
           skuCount: eachOrder?.skucount,
           total: eachOrder?.total,
           discount: eachOrder?.discount,
+          orderNumber: eachOrder?.orderMetaData?.refOrderNumber,
         }));
     }
     publishMessage(MessageType.ORDER_RECEIPT, filteredSelectedData);
@@ -230,6 +243,10 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
     }
   }, [response]);
 
+  useEffect(() => {
+    fetchOrders();
+  }, [searchTerm]);
+
   const getOrders = (type?: string) => {
     if (pageNo && pageSize) {
       const params: ListOrderRequest = {
@@ -255,7 +272,8 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
           endDate: !isEmpty(selectedDateFilters)
             ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
             : endDate,
-          searchKeyword: type === 'enter' || type === 'search' ? '' : '',
+          searchKeyword:
+            type === 'enter' || type === 'search' ? searchTerm : '',
           filterModel: {
             divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
@@ -272,23 +290,35 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
           Object.keys(appliedFilters)?.length === 0 ? true : false,
       };
       fetch(params);
-      // if (type === 'search') {
-      //   if (searchTerm?.length > 5) {
-      //     setShowSearchCard(true);
-      //     fetch(params);
-      //   }
-      // } else if (type === 'enter') {
-      //   if (searchTerm?.length > 5) {
-      //     setShowSearchCard(false);
-      //     setIsSearchShow(true);
-      //     fetch(params);
-      //   }
-      // } else {
-      //   setShowSearchCard(false);
-      //   fetch(params);
-      // }
+      if (type === 'search') {
+        if (searchTerm?.length ?? 0 > 5) {
+          fetch(params);
+        }
+      } else if (type === 'enter') {
+        if (searchTerm?.length ?? 0 > 5) {
+          setIsSearchShow(true);
+          fetch(params);
+        }
+      } else {
+        fetch(params);
+      }
     }
   };
+
+  const fetchOrders = () => {
+    if (!_.isEmpty(searchTerm)) {
+      if (searchTerm?.length ?? 0 > 2) {
+        getOrders('search');
+      }
+    } else {
+      if (!cartModal) {
+        getOrders();
+      }
+    }
+  };
+  useEffect(() => {
+    fetchOrders();
+  }, [searchTerm]);
 
   useEffect(() => {
     getOrders('');
@@ -312,7 +342,6 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
     setOpenCalender,
     dateSelectionRange,
     setDateSelectionRange,
-    showSearchCard,
     ordersList,
     setSortBy,
     sortDirection,
@@ -321,5 +350,11 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
     sendOrderRecipt,
     selectedOrderIds,
     setSelectedOrderIds,
+
+    filteredData,
+    setFilteredData,
+    setIsSearchShow,
+    isSearchShow,
+    orderSearchResponse,
   };
 };

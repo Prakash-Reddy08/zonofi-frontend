@@ -29,6 +29,9 @@ import {
   useGetLoggedInUserType,
   ColumnKey,
   ColumnConfig,
+  updateSearchActive,
+  dispatch,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import { isEmpty } from 'lodash';
@@ -184,26 +187,11 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const renderStatus = (inviteStatus: InviteStatus) => {
     switch (inviteStatus) {
       case InviteStatus.ACCEPT:
-        return (
-          <Image
-            source={{ uri: Z_SVGS.Approval }}
-            style={{ height: 12, width: 12 }}
-          />
-        );
+        return <Z_SVGS.ApprovalComponent />;
       case InviteStatus.PENDING:
-        return (
-          <Image
-            source={{ uri: Z_SVGS.SandTimer }}
-            style={{ height: 12, width: 12 }}
-          />
-        );
+        return <Z_SVGS.SandTimerComponent />;
       case InviteStatus.NOT_INVITED:
-        return (
-          <Image
-            source={{ uri: Z_SVGS.PauseBotton }}
-            style={{ height: 12, width: 12 }}
-          />
-        );
+        return <Z_SVGS.PauseButtonComponent />;
       default:
         return null;
     }
@@ -717,6 +705,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               customerList: item?.teamCustomers ?? [],
             });
             setOpenAddActionModal(true);
+            dispatch(updateSearchActive(false));
+            dispatch(updateSearchKey(''));
           },
         },
         status:

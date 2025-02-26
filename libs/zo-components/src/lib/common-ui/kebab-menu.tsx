@@ -10,23 +10,27 @@ export interface KebabMenuProps {
   options: {
     text: string;
     icon?: string;
+    fontColor?: string;
     onClick: () => void;
   }[];
   CamId?: string;
+  payload?: any;
 }
 
 export interface KebabMenuCampaignProps {
   options: {
     text: string;
     icon?: string;
+    fontColor?: string;
     onClick: ([campaignId]: string, name: string) => void;
   }[];
-  optionsForNotPublished: {
+  optionsForNotPublished?: {
     text: string;
     icon?: string;
     onClick: ([campaignId]: string, name: string) => void;
   }[];
   CamId?: string;
+  payload?: any
 }
 
 export interface KebabMenuCamapaignDetailsProps{
@@ -40,6 +44,7 @@ export interface KebabMenuCamapaignDetailsProps{
 export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   options,
   CamId,
+  payload
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const navigate = useNavigate();
@@ -91,12 +96,12 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
               option?.text === 'Share'
                 ? () => {
                     if (CamId) {
-                      option?.onClick(CamId);
+                      option?.onClick(CamId, payload);
                     }
                   }
                 : () => {
                     if (CamId) {
-                      option?.onClick(CamId);
+                      option?.onClick(CamId, payload);
                     }
                   }
             }
@@ -104,6 +109,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
             <GetString
               className="kebab-menu-option"
               text={option.text}
+              fontColor={option.fontColor}
               icon={option.icon}
             />
           </MenuItem>

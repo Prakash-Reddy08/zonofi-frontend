@@ -7,16 +7,13 @@ interface UploadedMediaDrawerHeaderProps {
   setTab: (val: number) => any;
 }
 
-export const UploadedMediaDrawerHeader: React.FC<UploadedMediaDrawerHeaderProps> = ({
-  tabs,
-  tab,
-  setTab
-}) => {
-
+export const UploadedMediaDrawerHeader: React.FC<
+  UploadedMediaDrawerHeaderProps
+> = ({ tabs, tab, setTab }) => {
   const currentTheme = React.useContext(ThemeContext);
   const theme = currentTheme.theme;
   return (
-    <div className="uploaded-media-drawer-header" >
+    <div className="uploaded-media-drawer-header">
       <div className="title">
         <span className="head" style={theme.fontConfig.semiBold}>
           Reference
@@ -34,6 +31,6 @@ export const UploadedMediaDrawerHeader: React.FC<UploadedMediaDrawerHeaderProps>
           }}
         />
       </div>
-    </div >
-  )
-}
+    </div>
+  );
+};

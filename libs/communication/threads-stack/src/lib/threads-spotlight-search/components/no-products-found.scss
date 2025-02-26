@@ -1,0 +1,22 @@
+.no-products-found {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  width: 100%;
+  text-align: center;
+  &-title {
+    font-size: 14px;
+    color: rgba(0, 0, 0, 1);
+  }
+  padding: 42px 0;
+  &-img {
+    width: 20px;
+    height: 20px;
+  }
+  &-text {
+    font-size: 12px;
+    color: rgba(140, 140, 140, 1);
+  }
+}

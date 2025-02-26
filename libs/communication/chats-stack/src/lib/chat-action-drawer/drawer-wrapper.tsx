@@ -14,7 +14,7 @@ export const DrawerWrapper: React.FC<DrawerWrapperProps> = ({
   open,
   children,
   variant = 'default',
-  width = '68%'
+  width = '68%',
 }) => {
   return (
     <Drawer

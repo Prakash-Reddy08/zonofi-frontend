@@ -9,6 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 import { Avatar, SHARED_SVGS } from '@zonofi/shared';
+import { ZoAvatar, AvatarSizeVariants } from '@zonofi/zo-components';
 
 // Optional: Add a CSS file for styling
 
@@ -109,7 +110,7 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   const [openTreeRoute, setOpenTreeRoute] = useState<{
     [key: string]: boolean;
   }>({});
-  console.log(treeInputKey, 'return the treeInputKey');
+ 
   const dispatch = useDispatch();
   const filterInputs = useSelector(getFilters);
   const treeInputItem = filterInputs.treeInputItem as TreeInputItem;
@@ -118,7 +119,7 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   if (localSearchKey) {
     dataToRender = filterTreeBySearchKey(dataToRender, localSearchKey);
   }
-  console.log(dataToRender, 'return the dataToRender');
+  
 
   const onTreeItemPress = (id: string) => {
     setOpenTreeRoute((prev) => ({
@@ -145,31 +146,35 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
           style={{
             display: 'flex',
             alignItems: 'center',
-            marginBottom: '14px',
+            gap:'4px',
+            marginTop:'4px',
+            marginBottom: '4px',
+            height:'32px',
           }}
         >
           {item?.TreeData?.length > 0 ? (
             <>
-              <button className="arrow-icon" style={{ marginLeft: '-5px'}}>
+              <button className="arrow-icon" style={{ marginLeft: '-5px' }}>
                 {openTreeRoute[item?.id] ? '▼' : '▶'}
               </button>
               <span
                 className="tree-item-text"
-                style={{ fontFamily: 'Segoe-UI' }}
+                style={{ fontFamily: 'Segoe-UI', textTransform: 'capitalize' }}
               >
                 {item?.value}
               </span>
             </>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap:'8px' }}>
               <div
                 className="checkbox-icon"
-                style={{ marginTop: 6, paddingRight: 6 }}
+                style={{ marginTop: 5, paddingRight: 0, cursor:'pointer' }}
               >
                 {item?.selected ? (
                   <span className="checkbox-selected">
                     <img
                       src={SHARED_SVGS?.CheckBoxBlueSVG}
+                      width={16} height={16} sizes='16'
                       alt="checkBoxBlue"
                     />
                   </span>
@@ -177,15 +182,20 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
                   <span className="checkbox-unselected">
                     <img
                       src={SHARED_SVGS?.CheckBoxDefault}
-                      alt="checkBoxBlue"
+                      alt="CheckBoxDefault"
                     />
                   </span>
                 )}
               </div>
-              <Avatar title={item?.value} size={24} />
+              {/* <Avatar title={item?.value} size={24} /> */}
+              <ZoAvatar
+                title={item?.value}
+                shape="round"
+                variant={AvatarSizeVariants.LARGE}
+              />
               <span
                 className="tree-item-text"
-                style={{ padding: 6, fontFamily: 'Segoe-UI', fontSize: 14 }}
+                style={{ padding: 0, fontFamily: 'Segoe-UI', fontSize: 14, textTransform: 'capitalize' }}
               >
                 {item?.value}
               </span>

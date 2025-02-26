@@ -6,6 +6,11 @@ import {
   store,
   updateChatActionDrawer,
   updateSelectedMessage,
+  useLazyGetWaGroupMessagesQuery,
+  useAppSelector,
+  getWorkspaceId,
+  updateWaGroupMessagesInfo,
+  updateWaGroupMessagesLoading,
 } from '@zonofi/seller-rtk-store';
 import {
   ChatActionType,
@@ -19,7 +24,7 @@ import {
   theme,
   titleTruncate,
 } from '@zonofi/common';
-import { isPlainObject, isUndefined, startCase } from 'lodash';
+import { camelCase, isPlainObject, isUndefined, startCase } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 import {
   getCampaignStatus,
@@ -29,7 +34,7 @@ import {
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
-import { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useSetMessageStatus } from './set-message-status';
 import { TemplateKeys, ThreadInfo } from '../types';
 
@@ -89,19 +94,27 @@ export enum OrderSubTag {
   DELIVERY_ENQUIRY = 'delivery_enquiry',
   RETURN = 'return',
   STOCK_UPDATE = 'stock_update',
+  NEGOTIATION = 'negotiation',
+  DISCOUNT = 'discount',
+}
+
+export enum SupportSubTag {
+  ISSUE = 'issue',
+  SUPPORT_REQUEST = 'support_request',
+  QUERY = 'query',
 }
 
 export enum PaymentSubTag {
   PAYMENT = 'payment',
   INVOICE = 'invoice',
-  NEGOTIATION = 'negotiation',
-  DISCOUNT = 'discount',
   LEDGER = 'ledger',
+  CREDIT_NOTE = 'credit_note',
+  REFUND = 'refund',
 }
 
-interface MessageTag {
-  tag: 'business' | 'personal' | 'urgent';
-  sub_tag: OrderSubTag | PaymentSubTag | 'unknown' | 'null';
+export interface MessageTagKeyProps {
+  tag: 'business' | 'personal' | 'urgent' | null | '';
+  sub_tag: OrderSubTag | PaymentSubTag | SupportSubTag | 'unknown' | 'null' | '';
 }
 
 export const useGetMessageData = (envelope: MessageEnvelope) => {
@@ -124,6 +137,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     data,
     sId,
     intent,
+    waConfig,
+    waGroup
   } = message || {};
 
   const type =
@@ -237,11 +252,84 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const templateName = Object.keys(template)?.[0] as TemplateKeys;
   const bannerData = getCampaignStatus(templateName, statusMap);
 
-  let messageTag: MessageTag | undefined;
+  let messageTag: MessageTagKeyProps | undefined;
   if (envelope?.actions?.tags) {
-    const tagKey = Object.keys(envelope.actions.tags)[0];
+    // Get all tags with their timetokens
+    const tagEntries = Object.entries(envelope.actions.tags).map(
+      ([key, actions]) => ({
+        key,
+        timetoken: actions[0]?.actionTimetoken || 0,
+      })
+    );
+    tagEntries?.length > 5 &&
+      console.log(tagEntries, 'this is tag entries test');
+    // Sort by timetoken in descending order and get the latest tag
+    const latestTag = tagEntries.sort(
+      (a, b) => Number(b.timetoken) - Number(a.timetoken)
+    )[0];
 
-    messageTag = JSON.parse(tagKey) as MessageTag;
+    if (latestTag) {
+      messageTag = JSON.parse(latestTag.key) as MessageTagKeyProps;
+    }
+  }
+
+  const waConfigName = startCase(
+    camelCase(waConfig?.displayName || waConfig?.whatsappPhoneNo)
+  );
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [getWaGroupMessages, GetWaGroupMessagesResponse] = useLazyGetWaGroupMessagesQuery();
+  const handleGetWaGroupMessages = () => {
+    const params = {
+      sessionId: waConfig?.id || '',
+      messageId: waGroup?.id || '',
+      sellerWorkspaceId: workspaceId,
+      timestamp: waGroup?.timestamp || 0,
+      limit: 10,
+      // lte: String(timetoken),
+    }
+
+    getWaGroupMessages(params);
+
+  };
+
+  useEffect(() => {
+    GetWaGroupMessagesResponse?.data && dispatch(updateWaGroupMessagesInfo(GetWaGroupMessagesResponse?.data));
+  }, [GetWaGroupMessagesResponse?.data]);
+
+  useEffect(() => {
+    dispatch(updateWaGroupMessagesLoading(GetWaGroupMessagesResponse?.isLoading));
+  }, [GetWaGroupMessagesResponse?.isLoading]);
+
+  const lastActionTimetokens = useRef(new Map<string, string>());
+
+  function getLastActionTimetokenForSubTag(subTag: string): string | undefined {
+    return lastActionTimetokens.current.get(subTag);
+  }
+
+  function updateLastActionTimetoken(subTag: string, newToken: string): void {
+    lastActionTimetokens.current.set(subTag, newToken);
+  }
+
+  function getLatestActionTimetokenForTag(
+    tags: Record<string, any>,
+    tagKey: string
+  ): string | undefined {
+    const tagActions = tags?.[tagKey] || [];
+
+    if (!tagActions.length) {
+      return undefined; // No actions exist for this tag, return undefined
+    }
+
+    return (
+      tagActions.reduce(
+        (latest, action) =>
+          Number(action?.actionTimetoken) > Number(latest)
+            ? action?.actionTimetoken.toString()
+            : latest,
+        '0'
+      ) || undefined
+    ); // Ensure we never return "0"
   }
 
   return {
@@ -275,5 +363,12 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     timetoken: String(timetoken),
     bannerData,
     messageTag,
+    waConfigName,
+    waGroup,
+    handleGetWaGroupMessages,
+    waGroupMessages: GetWaGroupMessagesResponse,
+    getLastActionTimetokenForSubTag,
+    getLatestActionTimetokenForTag,
+    updateLastActionTimetoken,
   };
 };
