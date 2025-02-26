@@ -173,8 +173,8 @@ export const CatalogScreen: React.FC = () => {
       ) : isEmpty ? (
         <FallBackScreen
           image={SVGS.EmptySearch}
-          message="Oops! No results found."
-          description="Try refining your search or explore other categories."
+          message="Oops! No products found."
+          description=""
         />
       ) : productsList?.length > 0 ? (
         <>
