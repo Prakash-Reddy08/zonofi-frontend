@@ -183,6 +183,10 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
             <COMMS_SVGS.DeleteKey />
             <b>Del</b> to remove
           </div>
+          <div className="create-order-workbook-keys-container">
+            <COMMS_SVGS.EscapeKey />
+            <b>Escape</b> to close
+          </div>
         </div>
         <span
           className="create-order-workbook-keys-hide primary-font-semibold"
@@ -243,6 +247,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                         : 'create-order-workbook-table-title'
                     }`}
                     onClick={() => {
+                      if (row?.discountedPrice === undefined) return;
                       setActiveRow(rowIndex);
                       setActiveCell(2);
                     }}
