@@ -84,7 +84,7 @@ export const OrderListReceipt: React.FC<OrdersListProps> = ({
   const handleClick = (item) => {
     if (selectedIds?.some((obj) => obj.id === item?.id)) {
       setSelectedIds?.(selectedIds.filter((x) => x.id !== item?.id));
-    } else {
+    } else if (selectedIds.length < 1) {
       setSelectedIds?.([
         ...selectedIds,
         {
