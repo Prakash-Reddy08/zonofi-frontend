@@ -50,6 +50,7 @@ export const Login: React.FC = () => {
   const userDetails = useAppSelector(getUserData);
 
   const onSubmit = async () => {
+    setShow(true);
     isMobile
       ? await post({ authChannel: 'mobile', mobile: `091${value}` })
       : await post({ authChannel: 'email', email: value });
@@ -57,7 +58,6 @@ export const Login: React.FC = () => {
     setShowResendOtpButton(true);
     setTimer(120);
     setResendEnabled(false);
-    setShow(true);
     setError(response?.data?.mobile?.message);
   };
 
@@ -253,17 +253,27 @@ export const Login: React.FC = () => {
   };
 
   useEffect(() => {
-    if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
+    if (
+      verifyOtpResponse?.isSuccess &&
+      verifyOtpResponse?.data?.token &&
+      workspacesResponse?.data?.length
+    ) {
+      const workspaceCode = workspacesResponse?.data[0]?.code;
+
       fetchWorkspaces();
       // @ts-ignore
       window.electron
         .setPreferences({
           ...userPref,
-          userData: { ...verifyOtpResponse?.data },
+          userData: {
+            ...verifyOtpResponse.data,
+            code: workspaceCode,
+          },
         })
-        .then((res) => console.log(res));
+        .then((res) => console.log(res))
+        .catch((err) => console.error('Error setting preferences:', err));
     }
-  }, [verifyOtpResponse]);
+  }, [verifyOtpResponse, workspacesResponse]);
 
   const handleChange = (e: any) => {
     const text = e.target.value;
@@ -395,14 +405,16 @@ export const Login: React.FC = () => {
           </p>
         </div>
       </div>
-      <span className="icon">
-        <img
-          src={ZO_SVGS.BackBlackArrow}
-          alt="Back to login"
-          onClick={handleImageClick}
-          style={{ cursor: 'pointer' }}
-        />
-      </span>
+      {otpStep && (
+        <span className="icon">
+          <img
+            src={ZO_SVGS.BackBlackArrow}
+            alt="Back to login"
+            onClick={handleImageClick}
+            style={{ cursor: 'pointer' }}
+          />
+        </span>
+      )}
       <div className="login_right">
         <div className="login_control">
           <div className="logo">

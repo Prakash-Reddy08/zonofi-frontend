@@ -1734,6 +1734,7 @@ export interface UpdateOrderRequest {
 
 export enum ActionIntention {
   DELETE = 'DELETE',
+  CREATE = 'CREATE',
 }
 export interface UpdatedLine {
   productVariantId?: number;

@@ -147,6 +147,7 @@ const InputContent: React.FC<InputContentProps> = ({
           style={[
             conversationStyles.flexRowAlCenterJcSpaceBetn,
             messageInputStyles.optionsContainer,
+            conversationStyles.gap8,
           ]}
         >
           <ChatActionsButton
@@ -166,7 +167,7 @@ const InputContent: React.FC<InputContentProps> = ({
     );
   }
   return (
-    <View style={[conversationStyles.flexRowAlCenter]}>
+    <View style={[conversationStyles.flexRowAlCenter, conversationStyles.gap8]}>
       <ChatActionsButton
         isRotated={showActionsMenu}
         setIsRotated={setShowActionsMenu}

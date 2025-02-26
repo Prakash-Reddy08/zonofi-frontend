@@ -19,6 +19,7 @@ import { DateRangeCalendar } from '@zonofi/seller-design-system';
 import { BusinessMetrics } from '../BusinessMetrics/BusinessMetrics';
 import { ZoAICockpit } from '../ZoAiCockpit/ZoAiCockpit';
 import { SegmentAnalysis } from '../SegmentAnalysis/SegmentAnalysis';
+import { DateDropdown } from '../DateDropdown/date-dropdown';
 
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -27,7 +28,7 @@ export const CompanyHome: React.FC = () => {
   const dateRef = useRef(null);
   const popupRef = useRef(null);
 
-  const [openDateList, setOpenDateList] = useState(false);
+  const [isDateDropdownOpen, setIsDateDropdownOpen] = useState<boolean>(false);
 
   const [selectedDate, setSelectedDate] = useState<SelectedReportDate>({
     label: DateFilter.This_Week,
@@ -64,6 +65,22 @@ export const CompanyHome: React.FC = () => {
     });
   }, [tab]);
 
+  React.useEffect(() => {
+    const handleMouseClickOutside = (event: MouseEvent) => {
+      if (dateRef.current && !dateRef.current.contains(event.target as Node)) {
+        setIsDateDropdownOpen(false);
+      }
+    };
+
+    if (isDateDropdownOpen) {
+      document.addEventListener('mousedown', handleMouseClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleMouseClickOutside);
+    };
+  }, [isDateDropdownOpen]);
+
   return (
     <div
       style={{
@@ -73,8 +90,8 @@ export const CompanyHome: React.FC = () => {
         flexDirection: 'column',
         paddingInline: 15,
         paddingBlock: 8,
-        backgroundImage: `radial-gradient(circle 250px at  left 200px top 200px, rgba(52, 73, 232, 0.12), rgba(119, 137, 240, 0.12), transparent 70%),
-         radial-gradient(circle 250px at bottom 200px right 200px, rgba(52, 167, 232, 0.12), rgba(119, 196, 240, 0.12), transparent 70%)`,
+        backgroundImage: `radial-gradient(circle 315px at  left 280px top 300px, rgba(52, 73, 232, 0.46), rgba(119, 137, 240, 0.33), transparent 70%),
+         radial-gradient(circle 250px at bottom 350px right 200px, rgba(52, 167, 232, 0.55), rgba(119, 196, 240, 0.40), transparent 70%)`,
       }}
     >
       <TopHeader scrollPosition={scrollPosition} />
@@ -134,7 +151,7 @@ export const CompanyHome: React.FC = () => {
           />
 
           <div className="company-home-report-header-right-container">
-            <CustomPopUp
+            {/* <CustomPopUp
               popupRef={dateRef}
               icon={
                 selectedDate?.label === DateFilter.CUSTOM_DATE ? (
@@ -245,7 +262,15 @@ export const CompanyHome: React.FC = () => {
                   />
                 )
               }
+            /> */}
+            <DateDropdown
+              popupRef={dateRef}
+              isDropdownOpen={isDateDropdownOpen}
+              setIsDropdownOpen={setIsDateDropdownOpen}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
             />
+
             {tab === 0 && (
               <div className="campare-check-box-container ">
                 <img

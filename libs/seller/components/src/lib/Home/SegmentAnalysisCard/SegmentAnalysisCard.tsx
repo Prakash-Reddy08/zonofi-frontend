@@ -195,7 +195,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     const ey = my - (sin >= 0 ? -1 : 1) * 2;
     const textAnchor = cos >= 0 ? 'start' : 'end';
 
-    const maxTextLength = 10;
+    const maxTextLength = 15;
     const displayText =
       name?.length > maxTextLength
         ? `${name?.substring(0, maxTextLength)}...`
@@ -262,7 +262,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     <div
       className="segment-analysis-card-root"
       style={{
-        height: `${showAll ? chartHeight + 350 : 700}px`,
+        height: `${showAll ? chartHeight + 300 : 650}px`,
       }}
     >
       <div

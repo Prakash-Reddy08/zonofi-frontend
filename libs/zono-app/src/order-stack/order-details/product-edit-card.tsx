@@ -60,13 +60,6 @@ export const ProductEditCard: React.FC<Props> = ({
   const [price, setPrice] = React.useState(data.price.toString());
   const [isEdit, setIsEdit] = React.useState(false);
   const [isAddToOrderFocus, setIsAddOrderFocus] = React.useState(false);
-  const [imgUrl, setImgUrl] = React.useState<ImageSourcePropType>(
-    data?.assetUrl
-      ? {
-          uri: data.assetUrl,
-        }
-      : (PNGS.DefaultProductImg as ImageSourcePropType)
-  );
   const priceTextInputRef = React.useRef<RNTextInput>(null);
   const addToOrderRef = React.useRef<RNTextInput>(null);
   const isShowImage =
@@ -87,10 +80,6 @@ export const ProductEditCard: React.FC<Props> = ({
     [data?.promotionNames]
   );
 
-  const onImgError = () => {
-    // set Default product img
-    setImgUrl(PNGS.DefaultProductImg as ImageSourcePropType);
-  };
   const onChangePrice = (price: string) => {
     setPrice(price);
   };
@@ -155,7 +144,6 @@ export const ProductEditCard: React.FC<Props> = ({
     >
       {isShowImage && (
         <Image
-          source={imgUrl}
           style={[
             globalStyles.borderRd6,
             globalStyles.borderWidth1,
@@ -165,7 +153,14 @@ export const ProductEditCard: React.FC<Props> = ({
               borderColor: colors['lightTheme'].snowColor,
             },
           ]}
-          onError={onImgError}
+          source={
+            data?.assetUrl
+              ? {
+                  uri: `${data.assetUrl}`,
+                }
+              : (PNGS.DefaultProductImg as ImageSourcePropType)
+          }
+          resizeMode="cover"
         />
       )}
       <ThreeVerticalSectionsCard
