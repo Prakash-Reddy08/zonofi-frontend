@@ -386,7 +386,10 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
     >
       <Button
         style={{
-          background: inlineTotal() < 0 ? 'grey' : 'rgb(52, 167, 232)',
+          background:
+            inlineTotal() < 0 || discountInputValue === undefined
+              ? 'grey'
+              : 'rgb(52, 167, 232)',
           ...theme.fontConfig.semiBold,
           fontWeight: 500,
           width: '100%',
@@ -395,7 +398,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           cursor: 'pointer',
           textTransform: 'none',
         }}
-        disabled={inlineTotal() < 0}
+        disabled={inlineTotal() < 0 || discountInputValue === undefined}
         onClick={() =>
           props.handleApplyDiscount({
             discount: discountInputValue || 0,
