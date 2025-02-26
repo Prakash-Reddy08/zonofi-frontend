@@ -3,7 +3,6 @@ import {
   getFieldAutomationConfig,
   getUserData,
   useAppSelector,
-  useGetLoggedInUserType,
   useLazyGetVisitsQuery,
   useLazyTripStockListQuery,
 } from '@zonofi/seller-rtk-store';
@@ -17,7 +16,7 @@ import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { padStart } from 'lodash';
-import { DateRangeInString, InviteUserType } from '../types';
+import { DateRangeInString } from '../types';
 import { Text } from '../common';
 import { SalesClockInCard } from './sales-clockin-card';
 import { padStartZero } from '../helpers';
@@ -42,7 +41,6 @@ export const SalesMetricsCard: React.FC<Props> = ({
   const { inviteId: customerId = '', workspaceId = '' } =
     useAppSelector(getUserData);
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
-  const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
   const tripId = useAppSelector(getCurrentTrip)?.tripId || '';
   const { enableTripStockEntry } =
     useAppSelector(getFieldAutomationConfig) || {};
@@ -66,7 +64,7 @@ export const SalesMetricsCard: React.FC<Props> = ({
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
       teamMemberId: customerId,
       sellerWorkspaceId: workspaceId,
-      isSeller: !isSales,
+      isSeller: false,
     });
   };
 
