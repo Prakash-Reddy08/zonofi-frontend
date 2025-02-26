@@ -293,14 +293,22 @@ export const useOrderDetailsScreen = () => {
           OrderStatusEnum.SUBMITTED_BY_SALES,
           OrderStatusEnum.SUBMITTED,
           OrderStatusEnum.SUBMITTED_2,
-        ].includes((orderDetails?.status || '') as any)
+        ].includes((orderDetails?.status || '') as any) ||
+        orderDetails?.status?.toLowerCase()?.includes('submitted')
       ) {
         hideAddToCart = false;
       }
+      let addOrderId = false;
+      if (orderDetails?.status?.toLowerCase()?.includes('submitted')) {
+        addOrderId = true;
+      }
+
       navigate(
-        `${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}${
-          showPrice ? '' : '&hp=true'
-        }${hideAddToCart ? '&hideAddToCart=true' : ''}`
+        `${WEBROUTES.CATALOGUE}?${
+          addOrderId ? 'source=order&orderId=${orderId}' : ''
+        }${showPrice ? '' : '&hp=true'}${
+          hideAddToCart ? '&hideAddToCart=true' : ''
+        }`
       );
     } else {
       navigate(
