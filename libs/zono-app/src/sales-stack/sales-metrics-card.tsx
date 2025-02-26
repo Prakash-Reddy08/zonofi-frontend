@@ -1,5 +1,5 @@
 import {
-  getCurrentTrip,
+  getCurrentTripId,
   getFieldAutomationConfig,
   getUserData,
   useAppSelector,
@@ -43,7 +43,7 @@ export const SalesMetricsCard: React.FC<Props> = ({
     useAppSelector(getUserData);
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
-  const tripId = useAppSelector(getCurrentTrip)?.tripId || '';
+  const tripId = useAppSelector(getCurrentTripId);
   const { enableTripStockEntry } =
     useAppSelector(getFieldAutomationConfig) || {};
   const [tripStockList] = useLazyTripStockListQuery();
