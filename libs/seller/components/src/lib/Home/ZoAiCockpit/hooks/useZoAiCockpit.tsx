@@ -29,6 +29,7 @@ export const useZoAiCockpit = ({
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const [openManageCockpit, setOpenManageCockpit] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const {
     appliedFiltersData,
@@ -40,11 +41,11 @@ export const useZoAiCockpit = ({
     setAppliedFiltersData,
   } = useFilters({ filterType: DashboardFilterTypeEnum.ZOAI_COCKPIT });
 
-  const onToggleFilter = () => {
-    if (appliedFiltersData?.length === 0) {
-      setFiltersEdit(!filtersEdit);
+  useEffect(() => {
+    if (appliedFiltersData?.length > 0) {
+      setFiltersOpen(true);
     }
-  };
+  }, [appliedFiltersData]);
 
   const fetchKpiListApi = () => {
     setTimeout(() => {
@@ -169,14 +170,6 @@ export const useZoAiCockpit = ({
     });
   }, [response]);
 
-  useEffect(() => {
-    if (appliedFiltersData?.length > 0) {
-      setFiltersEdit(true);
-    } else {
-      setFiltersEdit(false);
-    }
-  }, [appliedFiltersData]);
-
   return {
     kpiDetailsList: kpiDetailsData,
     kpiList: kpiListResponse?.data,
@@ -190,7 +183,7 @@ export const useZoAiCockpit = ({
     updateDashboardFiltersApi,
     filtersEdit,
     setFiltersEdit,
+    filtersOpen,
     setAppliedFiltersData,
-    onToggleFilter,
   };
 };
