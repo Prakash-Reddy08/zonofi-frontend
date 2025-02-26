@@ -90,7 +90,7 @@ export const ConversationModalGroup = forwardRef(
       },
     });
     const onCheckInOrOut = React.useCallback(() => {
-      if (isCustomerCheckedIn) {
+      if (!isCustomerCheckedIn) {
         checkLocationPermission();
       } else {
         checkoutModalRef.current?.present();
