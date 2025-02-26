@@ -29,7 +29,6 @@ import {
   EntityType,
   dispatch,
   getCampaigns,
-  getCheckinCustomer,
   getSelectedPrincipalAccount,
   store,
   updateIsDistributorFlow,
@@ -38,7 +37,6 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   useLazySearchCustomerQuery,
-  getTodayVisitCustomerIds,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { getConfigValue } from '@zonofi/common';
@@ -50,15 +48,9 @@ export const PrincipalHomeScreen: React.FC<
 > = ({ navigation }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
   const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-
-  const checkinCustomer = useAppSelector(getCheckinCustomer);
-  const visitedCustomersListObj = useAppSelector(getTodayVisitCustomerIds);
-  const foundCurrentCustomerInVisitedList =
-    visitedCustomersListObj[checkinCustomer?.id || ''];
 
   const allCampaigns = getCampaigns(store.getState());
 
@@ -156,9 +148,7 @@ export const PrincipalHomeScreen: React.FC<
   const [selectedTab, setSelecteTab] = React.useState(0);
 
   const subHeaderText = () => {
-    if (isSales) {
-      return checkinCustomer?.physicalAddress?.address1;
-    } else if (isDistributor) {
+    if (isDistributor) {
       return SubHeader;
     } else {
       return selectedPrincipalAccount.address;

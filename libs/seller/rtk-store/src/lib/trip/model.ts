@@ -120,11 +120,6 @@ export interface StockProductItem {
   promotions?: Promotion[];
 }
 
-export interface Trip {
-  tripId?: string;
-  visitId?: string;
-}
-
 export interface CheckinCustomer {
   id: string;
   name: string;
@@ -209,4 +204,15 @@ export interface TripCheckInHistoryRequest {
   endDate: string; // 2025-02-24
   sellerWorkspaceId: string;
   isActive?: boolean;
+}
+
+interface ActiveCheckinCustomer {
+  id: string;
+  name: string;
+}
+export interface CurrentTrip {
+  tripId: string | null;
+  stock: StockProductItem[];
+  visitId: string | null;
+  activeCustomer?: ActiveCheckinCustomer;
 }

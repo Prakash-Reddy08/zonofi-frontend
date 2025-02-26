@@ -6,8 +6,8 @@ import { useGetChannelDetails } from '@zonofi/chats-common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import {
   useAppSelector,
-  getCheckinCustomer,
   getCurrentChannel,
+  getActiveVisitCustomer,
 } from '@zonofi/seller-rtk-store';
 
 interface ActiveCheckInModalProps {
@@ -17,7 +17,7 @@ interface ActiveCheckInModalProps {
 export const ActiveCheckInModal = forwardRef(
   ({ variant }: ActiveCheckInModalProps, ref: Ref<BottomSheetModal>) => {
     const navigation = useNavigation();
-    const checkinCustomer = useAppSelector(getCheckinCustomer);
+    const checkinCustomer = useAppSelector(getActiveVisitCustomer);
     const currentChannel = useAppSelector(getCurrentChannel);
 
     const { getChannelDetailsByCustomer, channelDetailsIsLoading } =
