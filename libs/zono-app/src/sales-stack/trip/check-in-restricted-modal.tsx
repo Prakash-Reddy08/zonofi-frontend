@@ -56,9 +56,13 @@ export const CheckinRestrictedModal = forwardRef(
         heading={heading}
         prompt={prompt}
         buttonText={buttonText}
-        onButtonPress={onPress}
+        onButtonPress={() => {
+          onPress();
+          ref?.current?.dismiss();
+        }}
         onCloseModal={() => {
           navigation.canGoBack() && navigation.goBack();
+          ref?.current?.dismiss();
         }}
       />
     );

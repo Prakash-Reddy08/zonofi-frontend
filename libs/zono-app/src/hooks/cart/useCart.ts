@@ -76,7 +76,6 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     includeSummary = false,
     importSource,
   }: callCartAPIProps) => {
-    console.log('callCartAPI => ', workspaceId, customerId, sellerWorkspaceId);
 
     if (workspaceId && customerId && sellerWorkspaceId) {
       getCartAPI({
@@ -152,7 +151,7 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
         lines: [
           {
             productVariantId: selectedLine?.productVariantId,
-            quantity: selectedLine.moq,
+            quantity: selectedLine?.moq,
             operator: 'add',
             poFileLineId: selectedLine?.id,
           },

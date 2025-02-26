@@ -16,8 +16,7 @@ import {
   updateCurrentChannel,
   updateUnreadMessageCount,
   getFieldAutomationConfig,
-  updateCheckinCustomer,
-  getCheckinCustomer,
+  getActiveVisitCustomer,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, TouchableOpacity, View } from 'react-native';
 import { Avatar, Tag, Text } from '../../common';
@@ -27,8 +26,8 @@ import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
 import { MessageCounter } from '../show-message-counter';
 import { usePubNub } from 'pubnub-react';
 import { InviteUserType } from '../../types';
-import { isNull } from 'lodash';
 import { useCheckLocation } from '../../hooks';
+import { isUndefined } from 'lodash';
 
 interface ThreadItemProps {
   data: ChannelDetails;
@@ -45,12 +44,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   const isSales = loggedInUser === InviteUserType.SALES_LOWER;
   const { checkLocationPermission } = useCheckLocation({
     onSuccess: () => {
-      dispatch(
-        updateCheckinCustomer({
-          id: customerId,
-          name: channelName,
-        })
-      );
       navigateToScreen(ZONOAPPROUTES.SALES_STACK, ZONOAPPROUTES.CHECKIN_SCREEN);
     },
   });
@@ -79,11 +72,13 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   const channelTitle = channelName || description;
   const unreadCount = useAppSelector(getChannelUnreadMesssageCount(channelId));
   const [isTagsExpanded, setIsTagsExpanded] = React.useState<boolean>(false);
-  const activeCheckinCustomer = useAppSelector(getCheckinCustomer);
+  const activeCheckinCustomer = useAppSelector(getActiveVisitCustomer);
   const isCheckedIn =
-    !isNull(activeCheckinCustomer) && activeCheckinCustomer?.id === customerId;
+    !isUndefined(activeCheckinCustomer) &&
+    activeCheckinCustomer?.id === customerId;
   const showActiveCheckinModal =
-    !isNull(activeCheckinCustomer) && activeCheckinCustomer?.id !== customerId;
+    !isUndefined(activeCheckinCustomer) &&
+    activeCheckinCustomer?.id !== customerId;
 
   const remainingTagsCount = React.useMemo(
     () => threadTags.length - 2,
@@ -102,7 +97,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   const onPress = () => {
     // Update the current channel ID
     dispatch(updateCurrentChannel(channelId));
-    updateLastVisitTimetoken(pubnub, channelId);
 
     if (isCustomerThread) {
       // Update selected principal for customer threads
@@ -130,6 +124,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
     // Update unread count to 0 and navigate to conversation screen
     dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
+    updateLastVisitTimetoken(pubnub, channelId);
     navigateToScreen(
       ZONOAPPROUTES.THREADS_STACK,
       ZONOAPPROUTES.CONVERSATION_SCREEN
