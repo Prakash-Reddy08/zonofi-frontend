@@ -249,7 +249,8 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                   >
                     {activeCell === 2 &&
                     activeRow === rowIndex &&
-                    isUserAllowedToEditPrice ? (
+                    isUserAllowedToEditPrice &&
+                    row?.discountedPrice !== undefined ? (
                       <PriceInputField
                         initialVal={row?.discountedPrice || 0}
                         rowIndex={rowIndex}
@@ -624,6 +625,11 @@ const QtyInputField = ({
           e.currentTarget.blur();
         } else if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
           handleKeyPress(e);
+        }
+        if (e.key === 'ArrowDown') {
+          e.currentTarget.blur();
+        } else if (e.key === 'ArrowUp' && rowIndex !== 0) {
+          e.currentTarget.blur();
         }
       }}
       onChange={(e) => {
