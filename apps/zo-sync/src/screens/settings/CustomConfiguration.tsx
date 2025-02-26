@@ -25,18 +25,18 @@ const CustomConfiguration: React.FC<Props> = ({
   isChanged,
   latestAuditLogDate,
 }) => {
-    const CustomDateInput = React.forwardRef(({ value, onClick }: any, ref) => (
-      <div onClick={onClick} className="custom-date-input">
-        <span className={`date-placeholder ${value ? 'filled' : 'empty'}`}>
-          {value || 'YYYY-MM-DD'}
-        </span>
-        <img
-          src={ZO_SVGS.Calendar}
-           alt="Calendar Icon"
-          className="calendar-icon"
-        />
-      </div>
-    ));
+  const CustomDateInput = React.forwardRef(({ value, onClick }: any, ref) => (
+    <div onClick={onClick} className="custom-date-input">
+      <span className={`date-placeholder ${value ? 'filled' : 'empty'}`}>
+        {value || 'YYYY-MM-DD'}
+      </span>
+      <img
+        src={ZO_SVGS.Calendar}
+        alt="Calendar Icon"
+        className="calendar-icon"
+      />
+    </div>
+  ));
   return (
     <>
       <div className="form-group">
@@ -98,7 +98,7 @@ const CustomConfiguration: React.FC<Props> = ({
           </label>
         </div>
       </div>
-      <div className="form-group arrow" style={{ width: '460px' }}>
+      <div className="form-group arrow" style={{ width: '420px' }}>
         <label htmlFor="syncFrequency">Sync Frequency</label>
         {/* <span className="semiCol">:</span> */}
         <select
@@ -115,27 +115,22 @@ const CustomConfiguration: React.FC<Props> = ({
         </select>
       </div>
 
-      {!latestAuditLogDate && (
-              <div className="form-group">
-                <label htmlFor="salesOrderDate">Sales Order Date</label>
-                {/* <span className="semiCol">:</span> */}
-                <DatePicker
-                  selected={salesOrderDate}
-                  onChange={(date: Date | null) => {
-                    if (date) {
-                      setSalesOrderDate(date);
-                      onChangeVal(
-                        'salesOrderDate',
-                        moment(date).format('YYYY-MM-DD')
-                      );
-                    }
-                  }}
-                  dateFormat="yyyy-MM-dd"
-                  placeholderText="YYYY-MM-DD"
-                  customInput={<CustomDateInput />}
-                />
-              </div>
-            )}
+      <div className="form-group">
+        <label htmlFor="salesOrderDate">Sales Order Date</label>
+        {/* <span className="semiCol">:</span> */}
+        <DatePicker
+          selected={salesOrderDate}
+          onChange={(date: Date | null) => {
+            if (date) {
+              setSalesOrderDate(date);
+              onChangeVal('salesOrderDate', moment(date).format('YYYY-MM-DD'));
+            }
+          }}
+          dateFormat="yyyy-MM-dd"
+          placeholderText="YYYY-MM-DD"
+          customInput={<CustomDateInput />}
+        />
+      </div>
       <div className="form-group">
         <label htmlFor="isSalesOrder">Export Data</label>
         {/* <span className="semiCol">:</span> */}

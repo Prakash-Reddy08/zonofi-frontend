@@ -253,17 +253,27 @@ export const Login: React.FC = () => {
   };
 
   useEffect(() => {
-    if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
+    if (
+      verifyOtpResponse?.isSuccess &&
+      verifyOtpResponse?.data?.token &&
+      workspacesResponse?.data?.length
+    ) {
+      const workspaceCode = workspacesResponse?.data[0]?.code;
+
       fetchWorkspaces();
       // @ts-ignore
       window.electron
         .setPreferences({
           ...userPref,
-          userData: { ...verifyOtpResponse?.data },
+          userData: {
+            ...verifyOtpResponse.data,
+            code: workspaceCode,
+          },
         })
-        .then((res) => console.log(res));
+        .then((res) => console.log(res))
+        .catch((err) => console.error('Error setting preferences:', err));
     }
-  }, [verifyOtpResponse]);
+  }, [verifyOtpResponse, workspacesResponse]);
 
   const handleChange = (e: any) => {
     const text = e.target.value;

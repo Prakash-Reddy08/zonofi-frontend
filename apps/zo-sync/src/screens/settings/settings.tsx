@@ -14,12 +14,9 @@ import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import moment from 'moment';
 import TallyConfiguration from './tallyConfiguration';
 import CustomConfiguration from './CustomConfiguration';
-import { ZO_SVGS } from '../../assets/svg';
 
 export const Settings: React.FC = () => {
   const location = useLocation();
@@ -88,20 +85,20 @@ export const Settings: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (
-      selectedErpType === 'TALLY' &&
-      !config.isSyncMaster &&
-      !config.isSyncVoucher
-    ) {
-      toast.error(
-        'Please select at least one checkbox before saving changes.',
-        {
-          position: 'top-right',
-          autoClose: 3000,
-        }
-      );
-      return;
-    }
+    // if (
+    //   selectedErpType === 'TALLY' &&
+    //   !config.isSyncMaster &&
+    //   !config.isSyncVoucher
+    // ) {
+    //   toast.error(
+    //     'Please select at least one checkbox before saving changes.',
+    //     {
+    //       position: 'top-right',
+    //       autoClose: 3000,
+    //     }
+    //   );
+    //   return;
+    // }
 
     try {
       dispatch(
