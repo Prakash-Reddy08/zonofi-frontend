@@ -514,7 +514,7 @@ export const useCatalogScreen = () => {
         });
         return;
       } else {
-        if (productsToAdd?.length === 0) {
+        if (productsToAdd?.length === 0 && productsList?.length === 0) {
           setIsEmpty(true);
         } else {
           setIsEmpty(false);
@@ -810,7 +810,7 @@ export const useCatalogScreen = () => {
         });
         return;
       } else {
-        if (newData?.length === 0) {
+        if (newData?.length === 0 && productsList?.length === 0) {
           setIsEmpty(true);
         } else {
           setIsEmpty(false);
