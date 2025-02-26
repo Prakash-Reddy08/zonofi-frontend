@@ -9,13 +9,14 @@ import { ZoButton } from '@zonofi/zo-components';
 
 interface DatePickerWithDefinedRangeProps {
   customStaticRanges: any;
+  setIsDateDropdownOpen: React.Dispatch<React.SetStateAction<boolean>>;
   selectedDate: SelectedReportDate;
   setSelectedDate?: React.Dispatch<React.SetStateAction<SelectedReportDate>>;
 }
 
 export const DatePickerWithDefinedRange: React.FC<
   DatePickerWithDefinedRangeProps
-> = ({ customStaticRanges, selectedDate, setSelectedDate }) => {
+> = ({ customStaticRanges, setIsDateDropdownOpen, selectedDate, setSelectedDate }) => {
   const [date, setDate] = React.useState({
     startDate: selectedDate?.dateTime?.startDate ?? new Date(),
     endDate: selectedDate?.dateTime?.endDate ?? new Date(),
@@ -36,6 +37,7 @@ export const DatePickerWithDefinedRange: React.FC<
           endDate: date.endDate,
         },
       })
+      setIsDateDropdownOpen(false);
     }
   }
   return (

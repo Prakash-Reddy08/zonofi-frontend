@@ -1,4 +1,5 @@
 import {
+  customStaticRanges,
   CustomSvg,
   SelectedReportDate,
   SHARED_SVGS,
@@ -10,65 +11,30 @@ import { subDays } from 'date-fns';
 import { createStaticRanges } from 'react-date-range';
 
 interface DateDropdownProps {
+  isDropdownOpen: boolean;
+  popupRef: any;
+  setIsDropdownOpen: React.Dispatch<React.SetStateAction<boolean>>;
   selectedDate: SelectedReportDate;
   setSelectedDate: React.Dispatch<React.SetStateAction<SelectedReportDate>>;
 }
 
-const customStaticRanges = createStaticRanges([
-  {
-    label: 'Today',
-    range: () => ({
-      startDate: new Date(),
-      endDate: new Date(),
-      key: 'selection',
-    }),
-  },
-  {
-    label: 'Yesterday',
-    range: () => ({
-      startDate: subDays(new Date(), 1),
-      endDate: subDays(new Date(), 1),
-      key: 'selection',
-    }),
-  },
-  {
-    label: 'Last 7 Days',
-    range: () => ({
-      startDate: subDays(new Date(), 7),
-      endDate: new Date(),
-      key: 'selection',
-    }),
-  },
-  {
-    label: 'Last 30 Days',
-    range: () => ({
-      startDate: subDays(new Date(), 30),
-      endDate: new Date(),
-      key: 'selection',
-    }),
-  },
-]);
-
 export const DateDropdown: React.FC<DateDropdownProps> = ({
+  isDropdownOpen,
+  setIsDropdownOpen,
+  popupRef,
   selectedDate,
   setSelectedDate,
 }) => {
-  const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
-
-  const dateRef = useRef<HTMLDivElement>(null);
 
   const onDropdownClick = () => {
     setIsDropdownOpen(!isDropdownOpen);
   };
 
-  React.useEffect(() => {
-    console.log('selectedDate: ', selectedDate);
-  }, [selectedDate]);
   return (
     <div
       className="date-dropdown"
       style={{ position: 'relative' }}
-      ref={dateRef}
+      ref={popupRef}
     >
       <div className="date-dropdown-trigger" onClick={() => onDropdownClick()}>
         <div className="date-dropdown-trigger-container">
@@ -91,6 +57,7 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
           <div>
             <DatePickerWithDefinedRange
               customStaticRanges={customStaticRanges}
+              setIsDateDropdownOpen={setIsDropdownOpen}
               selectedDate={selectedDate}
               setSelectedDate={setSelectedDate}
             />
