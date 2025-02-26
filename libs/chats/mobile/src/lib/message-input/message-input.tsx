@@ -5,6 +5,7 @@ import {
 } from '@zonofi/chats-common';
 import { ChatActionType, theme } from '@zonofi/common';
 import {
+  ChannelTypeEnum,
   dispatch,
   getCurrentChannel,
   getFieldAutomationConfig,
@@ -31,16 +32,19 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const channelId = subChannelId || channel?.id || '';
+  const isCustomerThread = channel?.type === ChannelTypeEnum.CUSTOMERTHREAD;
   const loggedInUser = useGetLoggedInUserType();
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
 
   const variant: InputVariant = React.useMemo(
     () =>
-      loggedInUser === 'sales' && disableRetailingWithoutCheckIn
+      loggedInUser === 'sales' &&
+      disableRetailingWithoutCheckIn &&
+      isCustomerThread
         ? 'quick-action'
         : 'default',
-    [loggedInUser, disableRetailingWithoutCheckIn]
+    [loggedInUser, disableRetailingWithoutCheckIn, isCustomerThread]
   );
 
   const {
@@ -143,6 +147,7 @@ const InputContent: React.FC<InputContentProps> = ({
           style={[
             conversationStyles.flexRowAlCenterJcSpaceBetn,
             messageInputStyles.optionsContainer,
+            conversationStyles.gap8,
           ]}
         >
           <ChatActionsButton
@@ -162,7 +167,7 @@ const InputContent: React.FC<InputContentProps> = ({
     );
   }
   return (
-    <View style={[conversationStyles.flexRowAlCenter]}>
+    <View style={[conversationStyles.flexRowAlCenter, conversationStyles.gap8]}>
       <ChatActionsButton
         isRotated={showActionsMenu}
         setIsRotated={setShowActionsMenu}
@@ -174,6 +179,7 @@ const InputContent: React.FC<InputContentProps> = ({
         handleInputChange={handleInputChange}
         text={text}
         loader={loader}
+        style={conversationStyles.flex1}
       />
     </View>
   );

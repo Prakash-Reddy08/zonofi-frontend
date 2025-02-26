@@ -20,6 +20,7 @@ import {
   mapPOLineToProductVariant,
   ProductCardType,
   ProductsInfoCard,
+  RemapProductType,
   Strings,
   Text,
   TopHeader,
@@ -156,7 +157,14 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
                 type={ProductCardType.CART}
                 onAddDiscount={onOpenDiscountModal}
                 onRemoveDiscount={onRemoveDiscount}
-                isUnMappedProduct={!item?.product?.productVariantId}
+                onOpenRemapModal={(lineData: POLineData) => {
+                  cartScreenModalGroupRef?.current?.showRemapModal(lineData);
+                }}
+                remapType={
+                  item.product?.productVariantId
+                    ? RemapProductType.REPLACE
+                    : RemapProductType.REMAP
+                }
               />
             );
           }}

@@ -22,6 +22,8 @@ import {
   showToast,
   ErrorVariants,
   updateSelectedMessage,
+  getUserRoles,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -37,6 +39,8 @@ import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { downloadOrder } from '@zonofi/commerce-orders-stack';
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -131,6 +135,8 @@ export const useChatActionCreateOrder = () => {
     addToCartAPI,
     submittedOrderSummary,
     refOrderNumber,
+    setIsFirstCall,
+    onChangePrice,
   } = useGetOrderOrCartData({ customerId });
   const isOpen = useMemo(
     () =>
@@ -225,6 +231,7 @@ export const useChatActionCreateOrder = () => {
     ) {
       dispatch(toggleCartModal());
     }
+    setIsFirstCall(true);
     setCheckoutScreenData({
       showScreen: false,
       orderId: '',
@@ -262,7 +269,7 @@ export const useChatActionCreateOrder = () => {
             showToast({
               message: `Order ${
                 res?.data?.refOrderNumber || ''
-              } Submitted successfully`,
+              } Approved successfully`,
               type: ErrorVariants.SUCCESS,
               canDisplay: true,
               responseStatus: 'Success',
@@ -370,7 +377,16 @@ export const useChatActionCreateOrder = () => {
       customerId || ''
     );
   };
-
+  const handleDownloadXLSX = () => {
+    downloadOrder({
+      customerId: customerId || '',
+      downloadtype: 'CSV',
+      orderId: productsInCart?.[0]?.orderId?.toString() || '',
+      workspaceId,
+      poFileId: productsInCart?.[0]?.poFileId?.toString() || '',
+      type: 'bill',
+    });
+  };
   const onUploadSelectedFile = () => {
     console.log('==========> uploadedFile: ', uploadedFile);
     if (uploadedFile) {
@@ -614,17 +630,17 @@ export const useChatActionCreateOrder = () => {
           uploadedby: string;
         }[] = [];
         orderOrCartAPIResponse?.data?.files?.forEach((i) => {
-          if (i.presignedUrls) {
-            imgs = imgs.concat(i?.presignedUrls || []);
+          if (i?.orderSourceFiles) {
+            imgs = imgs.concat(i?.orderSourceFiles || []);
           }
         });
         console.log('imgs: ', imgs);
         setReferenceFiles(imgs);
       } else if (
         orderOrCartAPIResponse?.data &&
-        'presignedUrls' in orderOrCartAPIResponse.data &&
-        orderOrCartAPIResponse?.data?.presignedUrls &&
-        orderOrCartAPIResponse?.data?.presignedUrls?.length > 0
+        'orderSourceFiles' in orderOrCartAPIResponse.data &&
+        orderOrCartAPIResponse?.data?.orderSourceFiles &&
+        orderOrCartAPIResponse?.data?.orderSourceFiles?.length > 0
       ) {
         const imgs: {
           url: string;
@@ -632,7 +648,7 @@ export const useChatActionCreateOrder = () => {
           uploadeddate: string;
           uploadedby: string;
         }[] = [];
-        orderOrCartAPIResponse?.data?.presignedUrls?.forEach((i) => {
+        orderOrCartAPIResponse?.data?.orderSourceFiles?.forEach((i) => {
           imgs.push(i);
         });
         setReferenceFiles(imgs);
@@ -714,5 +730,7 @@ export const useChatActionCreateOrder = () => {
     onCancelConfirmation,
     showCancelPopup,
     setShowCancelPopup,
+    onChangePrice,
+    handleDownloadXLSX,
   };
 };

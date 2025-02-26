@@ -25,6 +25,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     []
   );
   const [refOrderNumber, setRefOrderNumber] = useState('');
+  const [isFirstCall, setIsFirstCall] = useState(true);
   const [submittedOrderSummary, setSubmittedOrderSummary] =
     useState<cartSummary>({
       totalFreeQuantity: 0,
@@ -50,6 +51,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     onReplaceUnMappedProduct,
     addToCartAPIResponse,
     addToCartAPI,
+    onChangePrice,
   } = useCart();
 
   const callOrderOrCartAPI = useCallback(() => {
@@ -63,6 +65,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
               pofileId: String(orderId),
               sortBy: 'sequence',
             },
+            isFirstCall,
           })
         : fetchOrder({
             workspaceId,
@@ -75,13 +78,16 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
               includePromotions: true,
               customerId: customerId || '',
             },
+            isFirstCall,
           })
       : callCartAPI({
           workspaceId,
           customerId: customerId || '',
           sellerWorkspaceId: workspaceId,
+          isFirstCall,
         });
-  }, [customerId, isPoFile, orderId, orderStatus, workspaceId]);
+    setIsFirstCall(false);
+  }, [customerId, isPoFile, orderId, orderStatus, workspaceId, isFirstCall]);
 
   useEffect(() => {
     if (fetchPoFileResponse?.isSuccess && fetchPoFileResponse?.data) {
@@ -154,7 +160,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
         totalDiscount: Number(fetchPoFileResponse?.data?.discount) || 0,
         totalTax: Number(fetchPoFileResponse?.data?.tax) || 0,
         totalItemsCount: Number(fetchPoFileResponse?.data?.totalQuantity) || 0,
-        totalOrderValue: Number(fetchPoFileResponse?.data?.total) || 0,
+        totalOrderValue: Number(fetchPoFileResponse?.data?.subTotal) || 0,
         grossOrderNumber: 0,
       });
       setRefOrderNumber(fetchPoFileResponse?.data?.refOrderNumber || '');
@@ -256,5 +262,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
     addToCartAPI,
     submittedOrderSummary,
     refOrderNumber,
+    setIsFirstCall,
+    onChangePrice,
   };
 };

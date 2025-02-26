@@ -6,7 +6,6 @@ import {
   getWorkspace,
   TrackEventType,
   useAppSelector,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { TouchableEvent } from '../../common';
@@ -15,6 +14,7 @@ import { ThreadsScreenTabs } from '../../types';
 interface ThreadsTabNavigatorProps {
   selectedTab: number;
   onTabPress: (val: number) => void;
+  showRoutes?: boolean;
 }
 
 const MIN_TAB_WIDTH = ACTUAL_WIDTH / 3;
@@ -26,10 +26,12 @@ interface ThreadsTabData {
 }
 
 export const ThreadsTabNavigator = forwardRef(
-  (props: ThreadsTabNavigatorProps, ref: Ref<ScrollView>) => {
+  (
+    { showRoutes = false, ...props }: ThreadsTabNavigatorProps,
+    ref: Ref<ScrollView>
+  ) => {
     const workspace = useAppSelector(getWorkspace);
     const isBuyerAndSeller = workspace?.isBuyer && workspace?.isSeller;
-    const loggedInUser = useGetLoggedInUserType();
 
     const {
       customerThreadUnreadCount,
@@ -59,7 +61,7 @@ export const ThreadsTabNavigator = forwardRef(
           },
         };
 
-        if (loggedInUser !== 'sales') {
+        if (!showRoutes) {
           delete data[ThreadsScreenTabs.Routes];
         }
         return data;
@@ -68,7 +70,7 @@ export const ThreadsTabNavigator = forwardRef(
         groupThreadUnreadCount,
         isBuyerAndSeller,
         issueThreadUnreadCount,
-        loggedInUser,
+        showRoutes,
       ]);
 
     return (

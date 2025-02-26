@@ -854,7 +854,7 @@ export default class App {
     });
 
     let currentCronJob: ScheduledTask | null = null;
-    // let currentCronJobSyncNow : ScheduledTask | null = null;
+    let currentCronJobSyncNow : ScheduledTask | null = null;
     // const savedPreferencesconfig = loadPreferences();
     // console.log('Configssss:', savedPreferencesconfig);
     // console.log('freq', savedPreferencesconfig.settings.frequency);
@@ -865,6 +865,7 @@ export default class App {
 
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesconfig.userData.selectedErpType === 'TALLY' &&
         savedPreferencesconfig.settings.frequency > 0
       ) {
         initializeCronJobs(savedPreferencesconfig.settings.frequency);
@@ -915,15 +916,16 @@ export default class App {
 
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesconfig.userData.selectedErpType === 'CUSTOM' &&
         savedPreferencesconfig.settings.frequency > 0 &&
         savedPreferencesconfig.settings.folderPath
       ) {
         initializeCronJobsSyncNow(savedPreferencesconfig.settings.frequency);
       } else {
-        if (currentCronJob) {
+        if (currentCronJobSyncNow) {
           console.log('Clearing existing cron job for Custom');
-          currentCronJob.stop();
-          currentCronJob = null;
+          currentCronJobSyncNow.stop();
+          currentCronJobSyncNow = null;
         }
       }
     }
@@ -931,15 +933,15 @@ export default class App {
     function initializeCronJobsSyncNow(frequencyInMinutes: number) {
       const cronExpression = `*/${frequencyInMinutes} * * * *`;
 
-      if (currentCronJob) {
+      if (currentCronJobSyncNow) {
         console.log(
           'Stopping existing cron job before scheduling a new one for custom'
         );
-        currentCronJob.stop();
-        currentCronJob = null;
+        currentCronJobSyncNow.stop();
+        currentCronJobSyncNow = null;
       }
 
-      currentCronJob = cron.schedule(cronExpression, () => {
+      currentCronJobSyncNow = cron.schedule(cronExpression, () => {
         console.log(
           `Cron job triggered every ${frequencyInMinutes} minutes for Custom`
         );
@@ -961,37 +963,43 @@ export default class App {
         console.error('Main window not found!');
       }
     }
-    
+
     ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
       const selectedFolderPath = savedPreferencesconfig.settings.folderPath;
       console.log('SalesselectedFolderPath', selectedFolderPath);
-    
+
       if (!selectedFolderPath) {
         return { success: false, error: 'No folder selected' };
       }
-    
+
       try {
-        const salesOrderFolderPath = path.join(selectedFolderPath, 'Sales Order');
-    
+        const salesOrderFolderPath = path.join(
+          selectedFolderPath,
+          'Sales Order'
+        );
+
         if (!fs.existsSync(salesOrderFolderPath)) {
           fs.mkdirSync(salesOrderFolderPath, { recursive: true });
         }
-    
+
         const worksheet = XLSX.utils.json_to_sheet(data);
         const csvContent = XLSX.utils.sheet_to_csv(worksheet);
-    
+
         const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
-        const filePath = path.join(salesOrderFolderPath, `SalesOrders_${timestamp}.csv`);
-    
+        const filePath = path.join(
+          salesOrderFolderPath,
+          `SalesOrders_${timestamp}.csv`
+        );
+
         fs.writeFileSync(filePath, csvContent, 'utf8');
-    
+
         return { success: true, filePath };
       } catch (error) {
         console.error('Error saving CSV file:', error);
         return { success: false, error: error.message };
       }
-    });   
+    });
   }
 }

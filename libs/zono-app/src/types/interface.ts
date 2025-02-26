@@ -63,6 +63,7 @@ export interface CartScreenModalGroupRefObject {
   showCheckOutModal: () => void;
   showOrderLineDetailModal: (data: POLines) => void;
   showAddDiscountModal: (data: POLineData) => void;
+  showRemapModal: (data: POLineData) => void;
 }
 
 export interface ScreenHeaderModalGroupRefObject {
@@ -143,6 +144,7 @@ export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
   onOpenAddCustomerModal: () => void;
+  onOpenActiveCheckInModal: () => void;
 }
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
@@ -153,8 +155,9 @@ export interface ThreadDetailsModalRef {
 
 export interface HomeModalGroupRef {
   showTeamInviteModal: () => void;
-  showClockinModal: () => void;
+  showClockinModal: (txt?: string) => void;
   showDatePickerModal: (val: boolean) => void;
+  showActiveCheckinModal: () => void;
 }
 
 export interface RouteDataType {

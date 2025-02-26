@@ -14,47 +14,44 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import moment from 'moment';
 
 export const useSyncHistory = () => {
-
-
   const currentDate = moment();
 
   const addDays = (date: moment.Moment) => {
-    return date.clone().add(1, "day");
+    return date.clone().add(1, 'day');
   };
-  
+
   const defaultInitialDates = {
-    startDate: moment().subtract(7, "days"),
+    startDate: moment().subtract(7, 'days'),
     endDate: addDays(currentDate),
   };
-  
-  // For API: Convert to string format
+
   const formattedDatesForAPI = {
     startDate: defaultInitialDates.startDate.toISOString(true),
     endDate: defaultInitialDates.endDate.toISOString(true),
   };
-  
-   const [state, setState] = useState([
-      {
-        startDate: defaultInitialDates.startDate.toDate(),
-        endDate: defaultInitialDates.endDate.toDate(),
-        key: "selection",
-      },
-    ]);
-    const ErpSystemCode = useAppSelector(getSelectedErpType);
-  
-    const workspaceId = useAppSelector(getWorkspaceId);
-    const [salesOrderApi, resSalesOrder] = useGetSalesOrdersMutation();
-    const userData = useAppSelector(getUserData);
-    const SellerworkspaceId = userData.workspaceId;
-    const config = useAppSelector(getSettingsPreference);
-    const [status, setStatus] = useState('');
-    const [isOnline, setIsOnline] = useState(navigator.onLine);
-    const [isSyncing, setIsSyncing] = useState(false);
-    const selectedErpType = useAppSelector(getSelectedErpType);
-    const companyCode = useAppSelector(getWorkspace)?.code;
-    const calendarRef = useRef<HTMLDivElement>(null);
-    const [erpFileUploadAPI, erpFileUploadAPIResponse] =
-      useErpFileUploadMutation();
+
+  const [state, setState] = useState([
+    {
+      startDate: defaultInitialDates.startDate.toDate(),
+      endDate: defaultInitialDates.endDate.toDate(),
+      key: 'selection',
+    },
+  ]);
+
+  const ErpSystemCode = useAppSelector(getSelectedErpType);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [salesOrderApi, resSalesOrder] = useGetSalesOrdersMutation();
+  const userData = useAppSelector(getUserData);
+  const SellerworkspaceId = userData.workspaceId;
+  const config = useAppSelector(getSettingsPreference);
+  const [status, setStatus] = useState('');
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const selectedErpType = useAppSelector(getSelectedErpType);
+  const companyCode = useAppSelector(getWorkspace)?.code;
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const [erpFileUploadAPI, erpFileUploadAPIResponse] =
+    useErpFileUploadMutation();
   const [refreshing, setRefreshing] = useState(false);
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
@@ -64,6 +61,10 @@ export const useSyncHistory = () => {
     startDate: string;
     endDate: string;
   } | null>(null);
+
+  useEffect(() => {
+    appliedFilter();
+  }, []); 
 
   const isPageLoading = useMemo(() => {
     return listErpHistoryAPIResponse?.isLoading;
@@ -177,7 +178,6 @@ export const useSyncHistory = () => {
 
   const handleClear = () => {
     setAppliedFilters(null);
-    console.log('Clear button clicked. Fetching data without body.');
 
     listErpHistoryAPI({
       workspaceId,
@@ -198,11 +198,12 @@ export const useSyncHistory = () => {
     setIsCalendarOpen(false);
   };
 
-  const handleDone = () => {
+  const appliedFilter = () => {
     const { startDate, endDate } = state[0];
 
-    const formattedStartDate = startDate.toISOString().split('T')[0];
-    const formattedEndDate = endDate.toISOString().split('T')[0];
+    const formattedStartDate = new Date(startDate).toLocaleDateString('en-CA');
+    const formattedEndDate = new Date(endDate).toLocaleDateString('en-CA');
+
     setAppliedFilters({
       startDate: formattedStartDate,
       endDate: formattedEndDate,
@@ -329,11 +330,17 @@ export const useSyncHistory = () => {
     });
   };
 
-
-  const handleSelect = (ranges) => {
-    setState([ranges.selection]);
-    console.log('Start Date:', ranges.selection.startDate);
-    console.log('End Date:', ranges.selection.endDate);
+  const handleSelect = (ranges: any) => {
+    console.log('Raw Selected Dates:', ranges.selection);
+    setState([
+      {
+        startDate: moment(ranges.selection.startDate)
+          .startOf('day')
+          .toDate(),
+        endDate: moment(ranges.selection.endDate).utc().endOf('day').toDate(),
+        key: 'selection',
+      },
+    ]);
   };
 
   useEffect(() => {
@@ -572,7 +579,7 @@ export const useSyncHistory = () => {
     refreshing,
     erpSystemCode,
     handleClear,
-    handleDone,
+    appliedFilter,
     isCalendarOpen,
     handleIconClick,
     appliedFilters,

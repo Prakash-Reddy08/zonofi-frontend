@@ -18,7 +18,7 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   const navigate = useNavigate();
   const userData = useAppSelector(getUserData);
-   const spaceName = useAppSelector(getWorkspace)?.spaceName;
+  const spaceName = useAppSelector(getWorkspace)?.spaceName;
   const location = useLocation();
   const erpSystemCode = useAppSelector(getSelectedErpType);
 
@@ -79,7 +79,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
               </span>
             </li>
             <li>
-            {erpSystemCode === 'TALLY' ? 'Tally Sync Setup' : 'Custom Setup'}
+              {erpSystemCode === 'TALLY' ? 'Tally Sync Setup' : 'Custom Setup'}
             </li>
           </ul>
         </div>
@@ -112,7 +112,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 </a>
               </li>
             )}
-  
+
             <li
               className={`sync ${
                 isActive('/home?screen=syncHistory') ? 'active' : ''
@@ -126,7 +126,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Sync History
               </a>
             </li>
-  
+
             {/* Reordered list items */}
             <li
               className={`customers ${
@@ -141,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Customers
               </a>
             </li>
-  
+
             <li
               className={`products ${
                 isActive('/home?screen=products') ? 'active' : ''
@@ -155,7 +155,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Products
               </a>
             </li>
-  
+
             <li
               className={`invoices ${
                 isActive('/home?screen=invoices') ? 'active' : ''
@@ -169,7 +169,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Invoices
               </a>
             </li>
-  
+
             <li
               className={`ledgers ${
                 isActive('/home?screen=ledgers') ? 'active' : ''
@@ -183,6 +183,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Ledgers
               </a>
             </li>
+            {/* {erpSystemCode === 'CUSTOM' && ( */}
+              <li
+                className={`pricelist ${
+                  isActive('/home?screen=pricelist') ? 'active' : ''
+                }`}
+              >
+                <a
+                  onClick={() =>
+                    handleNavigation('pricelist', '/home?screen=pricelist')
+                  }
+                >
+                  Price List
+                </a>
+              </li>
+            {/* )} */}
           </ul>
         </div>
         <div className="sidebar_last_sec">
@@ -211,5 +226,4 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
       </div>
     </div>
   );
-  
 };

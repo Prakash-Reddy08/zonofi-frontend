@@ -83,6 +83,8 @@ export const ChatActionCreateOrder: React.FC = () => {
     onCancelConfirmation,
     showCancelPopup,
     setShowCancelPopup,
+    onChangePrice,
+    handleDownloadXLSX,
   } = useChatActionCreateOrder();
 
   return (
@@ -121,6 +123,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                   imageUploadOpen={imageUploadOpen}
                   isUploadingFile={isUploadingFile}
                   refOrderNumber={refOrderNumber}
+                  handleDownloadXLSX={handleDownloadXLSX}
                 />
                 <div className="divider" />
                 {tab === 0 ? (
@@ -143,6 +146,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                       setTriggerFooterKeyboardEvents
                     }
                     setFooterFocusedAction={setFooterFocusedAction}
+                    onChangePrice={onChangePrice}
                   />
                 ) : tab === 1 && campaignId ? (
                   <CreateOrderRecommendedProducts

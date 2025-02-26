@@ -5,6 +5,17 @@ interface DropdownInputProps {
   label: string;
 }
 
+export enum LanguageCode {
+  ENGLISH = 'en',
+  HINDI = 'hi'
+}
+
+export enum LanguageLabel {
+  ENGLISH = 'English',
+  HINDI = 'Hindi'
+}
+
+
 export interface CustomerFormDetails {
   name: string;
   code: string;
@@ -25,7 +36,10 @@ export interface CustomerFormDetails {
   id?: string;
   inviteId?: string;
   country?: string;
-
+  languageCode?: {
+    label: string;
+    value: string;
+  };
   firmName: string;
   creditLimit: string;
   creditLimitPeriod: string;
@@ -918,7 +932,6 @@ export interface CreateCustomerRequest {
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
   location?: number[];
-  languageCode?: string;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -948,6 +961,7 @@ export interface CreateCustomerDetails {
   customerCode?: string;
   distributorCode?: string;
   id?: string;
+  languageCode?: string;
 }
 
 export interface CreateCustomerShippingAddress {

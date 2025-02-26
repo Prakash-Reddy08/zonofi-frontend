@@ -19,12 +19,12 @@ import { DateRangeInString, InviteUserType } from '../types';
 import { useCustomerCheckinList } from '../hooks';
 import { getCalculatedAmount } from '@zonofi/common';
 
-interface CheckInsViewProps {
+interface CheckInsListProps {
   paddingTop?: number;
   dateRange?: DateRangeInString;
 }
 
-export const CheckInsView: React.FC<CheckInsViewProps> = ({
+export const CheckInsList: React.FC<CheckInsListProps> = ({
   paddingTop = 4,
   dateRange,
 }) => {
@@ -177,7 +177,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
         <Divider style={[globalStyles.divider, globalStyles.mV10]} />
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
           <HeaderWithSub
-            header="Checkin on"
+            header={Strings.CHECKIN_ON}
             sub={
               item.visitedDateTime ? formatDateTime(item.visitedDateTime) : '-'
             }
@@ -191,7 +191,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
             ]}
           />
           <HeaderWithSub
-            header="Orders"
+            header={Strings.ORDERS}
             sub={ordersCount}
             headerFontStyle={[
               globalStyles.ttHovesMedium12,
@@ -203,7 +203,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
             ]}
           />
           <HeaderWithSub
-            header="Collection"
+            header={Strings.COLLECTION}
             sub={getCalculatedAmount(paymentCollected?.toString() || '0')}
             headerFontStyle={[
               globalStyles.ttHovesMedium12,

@@ -83,6 +83,11 @@ export enum CampaignMessageEnum {
   ORDERED = 'ORDERED',
   engaged = 'engaged',
   ordered = 'ordered',
+  ERROR = 'ERROR',
+  SENT = 'SENT',
+  IMPRESSIONS = 'IMPRESSIONS',
+  error = 'error',
+  ERROR_2 = 'error',
 }
 
 export interface CreateCampaignRequest {
@@ -337,6 +342,8 @@ export interface CampaignFunnelDetails {
   MESSAGE_SENT: FunnelCount;
   MESSAGE_SEEN: FunnelCount;
   MESSAGE_ENGAGED: FunnelCount;
+  engaged: FunnelCount;
+  error: FunnelCount;
 }
 
 export interface ReturnOnInvestmentsDetails {
@@ -347,6 +354,7 @@ export interface ReturnOnInvestmentsDetails {
 interface MetricDataItem {
   dateTime: string;
   description: string;
+  type?: string
 }
 
 export type MetricData = Record<CampaignMessageEnum, MetricDataItem>;
@@ -406,6 +414,7 @@ export interface CampaignCustomersRequest {
   searchKey?: string;
   stats?: string;
   sellerWorkspaceId: string;
+  isActive?: number;
 }
 
 export interface CampaignProduct {
@@ -720,8 +729,8 @@ export interface CampaignCustomerReportDownloadRequest {
   pageSize: number;
   campaignId?: string;
   filters: {
-      campaignStatus?: string[];
-      segments?: string[];
-      routes?: string[];
+    campaignStatus?: string[];
+    segments?: string[];
+    routes?: string[];
   };
 }
