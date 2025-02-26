@@ -76,7 +76,6 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     includeSummary = false,
     importSource,
   }: callCartAPIProps) => {
-    console.log('callCartAPI => ', workspaceId, customerId, sellerWorkspaceId);
 
     if (workspaceId && customerId && sellerWorkspaceId) {
       getCartAPI({
