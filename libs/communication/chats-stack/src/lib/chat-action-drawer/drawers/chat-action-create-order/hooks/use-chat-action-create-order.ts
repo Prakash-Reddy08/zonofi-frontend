@@ -380,11 +380,11 @@ export const useChatActionCreateOrder = () => {
   const handleDownloadXLSX = () => {
     downloadOrder({
       customerId: customerId || '',
-      downloadtype: 'CSV',
+      downloadtype: 'XLSX',
       orderId: productsInCart?.[0]?.orderId?.toString() || '',
       workspaceId,
       poFileId: productsInCart?.[0]?.poFileId?.toString() || '',
-      type: 'bill',
+      type: 'sheet',
     });
   };
   const onUploadSelectedFile = () => {
