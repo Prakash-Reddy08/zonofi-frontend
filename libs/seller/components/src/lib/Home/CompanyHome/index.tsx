@@ -19,6 +19,7 @@ import { DateRangeCalendar } from '@zonofi/seller-design-system';
 import { BusinessMetrics } from '../BusinessMetrics/BusinessMetrics';
 import { ZoAICockpit } from '../ZoAiCockpit/ZoAiCockpit';
 import { SegmentAnalysis } from '../SegmentAnalysis/SegmentAnalysis';
+import { DateDropdown } from '../DateDropdown/date-dropdown';
 
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -27,7 +28,7 @@ export const CompanyHome: React.FC = () => {
   const dateRef = useRef(null);
   const popupRef = useRef(null);
 
-  const [openDateList, setOpenDateList] = useState(false);
+  const [isDateDropdownOpen, setIsDateDropdownOpen] = useState<boolean>(false);
 
   const [selectedDate, setSelectedDate] = useState<SelectedReportDate>({
     label: DateFilter.This_Week,
@@ -63,6 +64,22 @@ export const CompanyHome: React.FC = () => {
       },
     });
   }, [tab]);
+
+  React.useEffect(() => {
+    const handleMouseClickOutside = (event: MouseEvent) => {
+      if (dateRef.current && !dateRef.current.contains(event.target as Node)) {
+        setIsDateDropdownOpen(false);
+      }
+    };
+
+    if (isDateDropdownOpen) {
+      document.addEventListener('mousedown', handleMouseClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleMouseClickOutside);
+    };
+  }, [isDateDropdownOpen]);
 
   return (
     <div
@@ -134,7 +151,7 @@ export const CompanyHome: React.FC = () => {
           />
 
           <div className="company-home-report-header-right-container">
-            <CustomPopUp
+            {/* <CustomPopUp
               popupRef={dateRef}
               icon={
                 selectedDate?.label === DateFilter.CUSTOM_DATE ? (
@@ -245,7 +262,15 @@ export const CompanyHome: React.FC = () => {
                   />
                 )
               }
+            /> */}
+            <DateDropdown
+              popupRef={dateRef}
+              isDropdownOpen={isDateDropdownOpen}
+              setIsDropdownOpen={setIsDateDropdownOpen}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
             />
+
             {tab === 0 && (
               <div className="campare-check-box-container ">
                 <img
