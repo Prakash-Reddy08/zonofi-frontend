@@ -1,7 +1,7 @@
 .settings {
   padding: 24px 0;
   margin: 0;
-  overflow: auto;
+  // overflow: auto;
   .setting_top_sec {
     padding: 0px 24px 24px;
     margin: 0 0 40px !important;
@@ -419,5 +419,60 @@ span.line {
   height: 1px;
   background: #ccc;
   margin: 20px 0px;
+}
 
+.masterDatesection {
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  .react-datepicker-wrapper {
+    margin-left: 15px;
+  }
+  button.custom-date-button {
+    color: #999;
+  }
+}
+
+.custom-date-button {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: white;
+  cursor: pointer;
+}
+
+.custom-date-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #ccc;
+  padding: 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  width: 192px;
+  color: #999;
+  margin-left: 14px;
+}
+
+.date-placeholder {
+  flex: 1;
+}
+
+.date-placeholder.empty {
+  font-size: 12px;
+  color: #999;
+}
+
+.date-placeholder.filled {
+  font-size: 14px;
+  color: #000;
+}
+
+.calendar-icon {
+  width: 20px;
+  height: 20px;
+  margin-left: 10px;
+  pointer-events: none;
 }
