@@ -19,7 +19,6 @@ import { DateRangeCalendar } from '@zonofi/seller-design-system';
 import { BusinessMetrics } from '../BusinessMetrics/BusinessMetrics';
 import { ZoAICockpit } from '../ZoAiCockpit/ZoAiCockpit';
 import { SegmentAnalysis } from '../SegmentAnalysis/SegmentAnalysis';
-import { DateDropdown } from '../DateDropdown/date-dropdown';
 
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -135,7 +134,7 @@ export const CompanyHome: React.FC = () => {
           />
 
           <div className="company-home-report-header-right-container">
-            {/* <CustomPopUp
+            <CustomPopUp
               popupRef={dateRef}
               icon={
                 selectedDate?.label === DateFilter.CUSTOM_DATE ? (
@@ -246,12 +245,7 @@ export const CompanyHome: React.FC = () => {
                   />
                 )
               }
-            /> */}
-            <DateDropdown
-              selectedDate={selectedDate}
-              setSelectedDate={setSelectedDate}
             />
-
             {tab === 0 && (
               <div className="campare-check-box-container ">
                 <img
