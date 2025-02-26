@@ -2,6 +2,7 @@ import React from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
+import { ZO_SVGS } from '../../assets/svg';
 
 interface Props {
   config: any;
@@ -9,7 +10,7 @@ interface Props {
   onChangeVal: (key: string, value: any) => void;
   handleSelectFolder: () => void;
   setSalesOrderDate: (date: Date) => void;
-  
+  latestAuditLogDate: Date | null;
   isSyncing: boolean;
   isChanged: boolean;
 }
@@ -22,12 +23,25 @@ const CustomConfiguration: React.FC<Props> = ({
   salesOrderDate,
   isSyncing,
   isChanged,
+  latestAuditLogDate,
 }) => {
+    const CustomDateInput = React.forwardRef(({ value, onClick }: any, ref) => (
+      <div onClick={onClick} className="custom-date-input">
+        <span className={`date-placeholder ${value ? 'filled' : 'empty'}`}>
+          {value || 'YYYY-MM-DD'}
+        </span>
+        <img
+          src={ZO_SVGS.Calendar}
+           alt="Calendar Icon"
+          className="calendar-icon"
+        />
+      </div>
+    ));
   return (
     <>
       <div className="form-group">
         <label htmlFor="path">Folder Path</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <input
           type="text"
           id="path"
@@ -50,7 +64,7 @@ const CustomConfiguration: React.FC<Props> = ({
       {/* Common Configuration Fields */}
       <div className="form-group">
         <label>Sync Type</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <div className="radio-group">
           <label
             className={`custom-radio ${
@@ -86,7 +100,7 @@ const CustomConfiguration: React.FC<Props> = ({
       </div>
       <div className="form-group arrow" style={{ width: '460px' }}>
         <label htmlFor="syncFrequency">Sync Frequency</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <select
           id="syncFrequency"
           value={config?.frequency}
@@ -101,26 +115,30 @@ const CustomConfiguration: React.FC<Props> = ({
         </select>
       </div>
 
+      {!latestAuditLogDate && (
+              <div className="form-group">
+                <label htmlFor="salesOrderDate">Sales Order Date</label>
+                {/* <span className="semiCol">:</span> */}
+                <DatePicker
+                  selected={salesOrderDate}
+                  onChange={(date: Date | null) => {
+                    if (date) {
+                      setSalesOrderDate(date);
+                      onChangeVal(
+                        'salesOrderDate',
+                        moment(date).format('YYYY-MM-DD')
+                      );
+                    }
+                  }}
+                  dateFormat="yyyy-MM-dd"
+                  placeholderText="YYYY-MM-DD"
+                  customInput={<CustomDateInput />}
+                />
+              </div>
+            )}
       <div className="form-group">
-              <label htmlFor="salesOrderDate">Sales Order Date</label>
-              <span className="semiCol">:</span>
-              <DatePicker
-                showIcon
-                selected={salesOrderDate}
-                onChange={(date: Date | null) => {
-                  if (date) {
-                    setSalesOrderDate(date);
-                    onChangeVal('salesOrderDate', moment(date).format('YYYY-MM-DD'));
-                  }
-                }}
-                dateFormat="yyyy-MM-dd"
-                placeholderText="YYYY-MM-DD"
-              />
-            </div>
-
-      <div className="form-group">
-        <label htmlFor="isSalesOrder">Sync Sales Order</label>
-        <span className="semiCol">:</span>
+        <label htmlFor="isSalesOrder">Export Data</label>
+        {/* <span className="semiCol">:</span> */}
         <input
           style={{ width: '14px' }}
           type="checkbox"
@@ -128,6 +146,7 @@ const CustomConfiguration: React.FC<Props> = ({
           checked={config?.isSalesOrder}
           onChange={(e) => onChangeVal('isSalesOrder', e.target.checked)}
         />
+        <span style={{ fontSize: '14px' }}>Sales Order</span>
       </div>
       <div className="savebutton">
         <button type="submit" className="save-btn" disabled={!isChanged}>

@@ -29,7 +29,9 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
 }) => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const isDataEmpty = data?.every((x) => x?.value === 0);
-  const filteredData = data?.filter((x) => x?.value !== 0);
+  const filteredData = data?.map((x, index) => ({...x, index}))?.filter((x) => x?.value !== 0);
+  const filteredColors = filteredData?.map(x => x?.index)?.map((y) => COLORS[y])
+  
   const renderLegend = (props: any) => {
     const { payload } = props;
     return (
@@ -91,12 +93,12 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
       <text
         x={x}
         y={y}
-        fill={COLORS[index % COLORS.length]}
+        fill={filteredColors[index % filteredColors.length]}
         textAnchor={x > cx ? 'start' : 'end'}
         fontSize={14}
         fontFamily={'Segoe-UI'}
       >
-        {`${data[index].value}`}
+        {`${filteredData[index].value}`}
       </text>
     );
   };
@@ -173,10 +175,8 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
     );
   };
   const handleCellClick = (
-    event: React.MouseEvent,
     entry: { name: string; value: number }
   ) => {
-    console.log('check47', entry);
     navigateToCampaignCustomers(entry?.name);
   };
 
@@ -211,14 +211,15 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
           activeShape={renderActiveShape}
           onMouseEnter={(_, index) => setActiveIndex(index)}
           onMouseLeave={() => setActiveIndex(433)}
+          style={{ cursor: 'pointer' }}
+          pointerEvents="all"
+          onClick={(_, index) => handleCellClick(filteredData[index])}
         >
           {filteredData.map((entry, index) => (
             <Cell
               key={`cell-${index}`}
-              fill={COLORS[index % COLORS.length]}
+              fill={filteredColors[index % filteredColors.length]}
               style={{ cursor: 'pointer' }}
-              pointerEvents="auto"
-              onClick={(event) => handleCellClick(event, entry)}
             />
           ))}
         </Pie>

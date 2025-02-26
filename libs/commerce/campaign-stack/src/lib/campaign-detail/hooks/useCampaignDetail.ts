@@ -39,6 +39,7 @@ export const useCampaignDetail = ({
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [isScheduled, setIsScheduled] = useState(false);
   const [selectedTab, setSelectedTab] = useState('Analytics');
+  const [selectedStatusFilter, setSelectedStatusFilter] =  useState('');
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
   >([]);
@@ -88,6 +89,7 @@ export const useCampaignDetail = ({
       sellerWorkspaceId: workspace.id,
     });
   };
+
 
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
@@ -167,5 +169,7 @@ export const useCampaignDetail = ({
     isDetailsUpdated,
     isScheduled,
     setIsScheduled,
+    selectedStatusFilter, 
+    setSelectedStatusFilter
   };
 };

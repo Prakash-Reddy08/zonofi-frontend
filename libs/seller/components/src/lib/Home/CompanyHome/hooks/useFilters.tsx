@@ -48,8 +48,6 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
         options: appliedDashboardResponse?.data?.data?.filters[x],
       }));
       setAppliedFiltersData(data);
-    } else {
-      setAppliedFiltersData([]);
     }
   }, [appliedDashboardResponse]);
 

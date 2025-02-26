@@ -29,6 +29,7 @@ export const useBusinessMetrics = ({
     useBusinessSummaryReportMutation();
   const [fetchTotalPaymentsReceived, totalPaymentsReceivedResponse] =
     useBusinessSummaryReportMutation();
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -46,9 +47,7 @@ export const useBusinessMetrics = ({
 
   useEffect(() => {
     if (appliedFiltersData?.length > 0) {
-      setFiltersEdit(true);
-    } else {
-      setFiltersEdit(false);
+      setFiltersOpen(true);
     }
   }, [appliedFiltersData]);
 
@@ -120,13 +119,13 @@ export const useBusinessMetrics = ({
       isLoading: noOfInvoicesSentResponse?.isLoading,
       isError: noOfInvoicesSentResponse?.isError,
     },
-    // {
-    //   title: 'No of Orders Confirmed',
-    //   type: BusinessMetricsEnum.NO_OF_ORDERS_CONFIRMED,
-    //   data: noOfOrdersConfirmedResponse?.data,
-    //   isLoading: noOfOrdersConfirmedResponse?.isLoading,
-    //   isError: noOfOrdersConfirmedResponse?.isError,
-    // },
+    {
+      title: 'No of Orders Confirmed',
+      type: BusinessMetricsEnum.NO_OF_ORDERS_CONFIRMED,
+      data: noOfOrdersConfirmedResponse?.data,
+      isLoading: noOfOrdersConfirmedResponse?.isLoading,
+      isError: noOfOrdersConfirmedResponse?.isError,
+    },
     {
       title: 'Total Outstanding',
       type: BusinessMetricsEnum.TOTAL_OUTSTANDING,
@@ -143,17 +142,13 @@ export const useBusinessMetrics = ({
     },
   ];
 
-  console.log('filtersEdit: ', filtersEdit);
-  // console.log('filtersOpen: ', filtersOpen);
-  console.log('appliedFiltersData: ', appliedFiltersData);
-
   return {
     businesMetricsData: businesMetricsData,
     appliedFiltersData: appliedFiltersData,
     fetchDashboardFiltersApi: fetchDashboardFiltersApi,
     dashboardFiltersData: dashboardFiltersData,
     updateDashboardFiltersApi: updateDashboardFiltersApi,
-    // filtersOpen,
+    filtersOpen,
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,

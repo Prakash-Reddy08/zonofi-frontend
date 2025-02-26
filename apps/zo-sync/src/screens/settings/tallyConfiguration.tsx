@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
+import { ZO_SVGS } from '../../assets/svg';
 
 interface Props {
   config: any;
@@ -17,6 +18,7 @@ interface Props {
   productCustomerAlterId: boolean;
   vouchersAlterId: boolean;
   isChanged: boolean;
+  latestAuditLogDate: Date | null;
 }
 
 const TallyConfiguration: React.FC<Props> = ({
@@ -33,13 +35,28 @@ const TallyConfiguration: React.FC<Props> = ({
   productCustomerAlterId,
   vouchersAlterId,
   isChanged,
+  latestAuditLogDate,
 }) => {
   const [batchSizeError, setBatchSizeError] = useState('');
+
+  const CustomDateInput = React.forwardRef(({ value, onClick }: any, ref) => (
+    <div onClick={onClick} className="custom-date-input">
+      <span className={`date-placeholder ${value ? 'filled' : 'empty'}`}>
+        {value || 'YYYY-MM-DD'}
+      </span>
+      <img
+        src={ZO_SVGS.Calendar}
+         alt="Calendar Icon"
+        className="calendar-icon"
+      />
+    </div>
+  ));
+  
   return (
     <>
       <div className="form-group">
         <label htmlFor="ipAddress">IP Address</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <input
           type="text"
           id="ipAddress"
@@ -50,7 +67,7 @@ const TallyConfiguration: React.FC<Props> = ({
       </div>
       <div className="form-group">
         <label htmlFor="port">Port</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <input
           type="text"
           id="port"
@@ -61,7 +78,7 @@ const TallyConfiguration: React.FC<Props> = ({
       </div>
       <div className="form-group">
         <label>Sync Type</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <div className="radio-group">
           <label
             className={`custom-radio ${
@@ -95,9 +112,9 @@ const TallyConfiguration: React.FC<Props> = ({
           </label>
         </div>
       </div>
-      <div className="form-group arrow" style={{ width: '460px' }}>
+      <div className="form-group arrow" style={{ width: '418px' }}>
         <label htmlFor="syncFrequency">Sync Frequency</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <select
           id="syncFrequency"
           value={config?.frequency}
@@ -113,7 +130,7 @@ const TallyConfiguration: React.FC<Props> = ({
       </div>
       <div className="form-group">
         <label htmlFor="batchSize">Batch Size</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <div>
           <input
             type="number"
@@ -146,65 +163,73 @@ const TallyConfiguration: React.FC<Props> = ({
         </div>
       </div>
       <span className="line">line</span>
-      {!productCustomerAlterId && (
-        <div className="form-group">
-          <label htmlFor="startDate">Master Start Date</label>
-          <span className="semiCol">:</span>
-          <DatePicker
-            showIcon
-            selected={masterStartDate}
-            onChange={(date: Date | null) => {
-              if (date) {
-                setMasterStartDate(date);
-                onChangeVal('startDate', moment(date).format('YYYYMMDD'));
-              }
-            }}
-            dateFormat="yyyy-MM-dd"
-            placeholderText="YYYY-MM-DD"
-          />
-        </div>
-      )}
-      {!vouchersAlterId && (
-        <div className="form-group">
-          <label htmlFor="voucherStartDate">Voucher Start Date</label>
-          <span className="semiCol">:</span>
-          <DatePicker
-            showIcon
-            selected={voucherStartDate}
-            onChange={(date: Date | null) => {
-              if (date) {
-                setVoucherStartDate(date);
-                onChangeVal(
-                  'voucherStartDate',
-                  moment(date).format('YYYYMMDD')
-                );
-              }
-            }}
-            dateFormat="yyyyMMdd"
-            placeholderText="YYYY-MM-DD"
-          />
-        </div>
-      )}
-      <div className="form-group">
-        <label htmlFor="salesOrderDate">Sales Order Date</label>
-        <span className="semiCol">:</span>
-        <DatePicker
-          showIcon
-          selected={salesOrderDate}
-          onChange={(date: Date | null) => {
-            if (date) {
-              setSalesOrderDate(date);
-              onChangeVal('salesOrderDate', moment(date).format('YYYY-MM-DD'));
-            }
-          }}
-          dateFormat="yyyy-MM-dd"
-          placeholderText="YYYY-MM-DD"
-        />
+      <div className="masterDatesection">
+        {!productCustomerAlterId && (
+          <div className="form-group">
+            <label htmlFor="startDate">Master Start Date</label>
+            {/* <span className="semiCol">:</span> */}
+            <DatePicker
+              selected={masterStartDate}
+              onChange={(date: Date | null) => {
+                if (date) {
+                  setMasterStartDate(date);
+                  onChangeVal('startDate', moment(date).format('YYYYMMDD'));
+                }
+              }}
+              dateFormat="yyyy-MM-dd"
+              placeholderText="YYYY-MM-DD"
+              customInput={<CustomDateInput />}
+            />
+          </div>
+        )}
+        {!vouchersAlterId && (
+          <div className="form-group">
+            <label htmlFor="voucherStartDate">Voucher Start Date</label>
+            {/* <span className="semiCol">:</span> */}
+            <DatePicker
+              selected={voucherStartDate}
+              onChange={(date: Date | null) => {
+                if (date) {
+                  setVoucherStartDate(date);
+                  onChangeVal(
+                    'voucherStartDate',
+                    moment(date).format('YYYYMMDD')
+                  );
+                }
+              }}
+              dateFormat="yyyy-MM-dd"
+              placeholderText="YYYY-MM-DD"
+              customInput={<CustomDateInput />}
+            />
+          </div>
+        )}
+        {!latestAuditLogDate && (
+          <div className="form-group">
+            <label htmlFor="salesOrderDate">Sales Order Date</label>
+            {/* <span className="semiCol">:</span> */}
+            <DatePicker
+              selected={salesOrderDate}
+              onChange={(date: Date | null) => {
+                if (date) {
+                  setSalesOrderDate(date);
+                  onChangeVal(
+                    'salesOrderDate',
+                    moment(date).format('YYYY-MM-DD')
+                  );
+                }
+              }}
+              dateFormat="yyyy-MM-dd"
+              placeholderText="YYYY-MM-DD"
+              customInput={<CustomDateInput />}
+            />
+          </div>
+        )}
       </div>
-      <span className="line">line</span>
+
+      {/* <span className="line">line</span> */}
       <div className="custom-checkbox-group">
         <label>Import Data</label>
-        <span className="semiCol">:</span>
+        {/* <span className="semiCol">:</span> */}
         <div className="checkbox-container">
           <label>
             <input
@@ -225,8 +250,8 @@ const TallyConfiguration: React.FC<Props> = ({
         </div>
       </div>
       <div className="form-group">
-        <label htmlFor="isSalesOrder">Export Order</label>
-        <span className="semiCol">:</span>
+        <label htmlFor="isSalesOrder">Export Data</label>
+        {/* <span className="semiCol">:</span> */}
         <input
           style={{ width: '14px' }}
           type="checkbox"
@@ -237,7 +262,7 @@ const TallyConfiguration: React.FC<Props> = ({
         <span style={{ fontSize: '14px' }}>Sales Order</span>
       </div>
       <div className="savebutton">
-        <button type="submit" className="save-btn" disabled={!isChanged}>
+        <button className="save-btn" disabled={!isChanged}>
           Save Changes
         </button>
       </div>

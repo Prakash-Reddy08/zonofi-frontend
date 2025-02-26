@@ -66,6 +66,10 @@ export const ThreadsScreen: React.FC<
     ref.current?.onOpenAddCustomerModal();
   };
 
+  const handleActiveCheckinModal = () => {
+    ref.current?.onOpenActiveCheckInModal();
+  };
+
   return (
     <>
       <View
@@ -94,6 +98,7 @@ export const ThreadsScreen: React.FC<
           filterScreen={filterScreen}
           selectedTab={selectedTab}
           setSelectedTab={setSelectedTab}
+          onActiveCheckIn={handleActiveCheckinModal}
         />
       </View>
       <ThreadsModalGroup ref={ref} filterScreen={filterScreen} />

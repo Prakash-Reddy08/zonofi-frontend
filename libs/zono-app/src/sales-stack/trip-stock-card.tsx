@@ -26,7 +26,7 @@ export const TripStockCard: React.FC<Props> = ({ showClockinModal }) => {
       onCardPress={() => {}}
       leftIcon={<SVGS.TripStockIssue />}
       rightIcon={
-        tripStockListCount && (
+        Boolean(tripStockListCount) && (
           <Icon
             name={'right'}
             type="antdesign"
