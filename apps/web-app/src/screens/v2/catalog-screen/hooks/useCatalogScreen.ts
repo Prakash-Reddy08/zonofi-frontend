@@ -514,7 +514,11 @@ export const useCatalogScreen = () => {
         });
         return;
       } else {
-        setIsEmpty(false);
+        if (productsToAdd?.length === 0) {
+          setIsEmpty(true);
+        } else {
+          setIsEmpty(false);
+        }
       }
       if (
         listProductsAPIResponse?.data?.categoryCodes?.length >
@@ -806,7 +810,11 @@ export const useCatalogScreen = () => {
         });
         return;
       } else {
-        setIsEmpty(false);
+        if (newData?.length === 0) {
+          setIsEmpty(true);
+        } else {
+          setIsEmpty(false);
+        }
       }
       if (
         listProductsAPIResponse?.data?.categoryCodes?.length >
