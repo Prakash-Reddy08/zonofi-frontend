@@ -283,6 +283,7 @@ export const useOrderDetailsScreen = () => {
       );
     } else if (orderId) {
       let hideAddToCart = true;
+      let addOrderId = true;
       if (
         [
           OrderStatusEnum.ADDING_ITEMS,
@@ -297,10 +298,23 @@ export const useOrderDetailsScreen = () => {
       ) {
         hideAddToCart = false;
       }
+      if (
+        [
+          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+          OrderStatusEnum.SUBMITTED_BY_CFA,
+          OrderStatusEnum.SUBMITTED_BY_SALES,
+          OrderStatusEnum.SUBMITTED,
+          OrderStatusEnum.SUBMITTED_2,
+        ].includes((orderDetails?.status || '') as any)
+      ) {
+        addOrderId = false;
+      }
       navigate(
-        `${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}${
-          showPrice ? '' : '&hp=true'
-        }${hideAddToCart ? '&hideAddToCart=true' : ''}`
+        `${WEBROUTES.CATALOGUE}?source=order&${
+          addOrderId ? 'orderId=' + orderId : ''
+        }${showPrice ? '' : '&hp=true'}${
+          hideAddToCart ? '&hideAddToCart=true' : ''
+        }`
       );
     } else {
       navigate(
