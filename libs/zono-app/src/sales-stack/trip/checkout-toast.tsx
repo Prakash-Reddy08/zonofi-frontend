@@ -11,6 +11,8 @@ import { GradientButton, Text } from '../../common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 
+const BUTTON_WIDTH = 98;
+
 export const CheckoutToast = () => {
   const navigation = useNavigation();
   const checkinCustomer = useAppSelector(getActiveVisitCustomer);
@@ -32,7 +34,7 @@ export const CheckoutToast = () => {
 
   const topHeaderHeight = useAppSelector(getTopHeaderHeight);
   const topInset = useSafeAreaInsets()?.top;
-  
+
   return (
     <View
       style={[
@@ -69,7 +71,13 @@ export const CheckoutToast = () => {
         isLoading={channelDetailsIsLoading}
         text={Strings.CHECK_OUT}
         gradientColor={Array(2).fill(colors['lightTheme'].black)}
-        containerStyle={[globalStyles.p8, globalStyles.borderRd16]}
+        containerStyle={[
+          globalStyles.p8,
+          globalStyles.borderRd16,
+          {
+            minWidth: BUTTON_WIDTH,
+          },
+        ]}
       />
     </View>
   );
