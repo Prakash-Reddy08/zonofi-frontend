@@ -260,7 +260,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         </div>
       ) : (
         <div className="bussiness-metric-card-chart-container">
-          <ResponsiveContainer width="100%" height="100%">
+          {/* <ResponsiveContainer width="100%" height="100%"> */}
             <BarChart data={data ?? []} barSize={6} height={220}>
               <CartesianGrid
                 stroke="#C9CCD680"
@@ -323,7 +323,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 }}
               />
             </BarChart>
-          </ResponsiveContainer>
+          {/* </ResponsiveContainer> */}
         </div>
       )}
     </div>
