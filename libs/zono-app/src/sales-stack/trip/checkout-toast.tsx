@@ -1,25 +1,38 @@
 import { useNavigation } from '@react-navigation/native';
-import { getTopHeaderHeight, useAppSelector } from '@zonofi/seller-rtk-store';
-import { StyleSheet } from 'react-native';
+import {
+  getActiveVisitCustomer,
+  getTopHeaderHeight,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { GradientButton, Text } from '../../common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export const CheckoutToast = () => {
-    const { name: customerName = '' } =
-      useAppSelector(getActiveVisitCustomer) || {};
-
   const navigation = useNavigation();
-  const onPress = () => {
-    // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-      screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+  const checkinCustomer = useAppSelector(getActiveVisitCustomer);
+
+  const { getChannelDetailsByCustomer, channelDetailsIsLoading } =
+    useGetChannelDetails({
+      onSuccess: (data) => {
+        // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+          screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+        });
+      },
     });
+
+  const onPress = () => {
+    if (checkinCustomer?.id)
+      getChannelDetailsByCustomer(checkinCustomer?.id, 'C');
   };
+
   const topHeaderHeight = useAppSelector(getTopHeaderHeight);
   const topInset = useSafeAreaInsets()?.top;
+  
   return (
     <View
       style={[
@@ -30,7 +43,7 @@ export const CheckoutToast = () => {
         globalStyles.pV8,
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.gap36,
-        globalStyles.shadowGrey90EffectY2,
+        globalStyles.shadowGreylightEffect,
         globalStyles.borderRdBottom12,
         {
           top: topHeaderHeight + topInset,
@@ -48,11 +61,12 @@ export const CheckoutToast = () => {
           },
         ]}
       >
-        {Strings.CHECKOUT_AT_X.replace('X', 'Customers Location do you know')}
+        {Strings.CHECKOUT_AT_X.replace('X', checkinCustomer?.name || 'N/A')}
       </Text>
 
       <GradientButton
         onPress={onPress}
+        isLoading={channelDetailsIsLoading}
         text={Strings.CHECK_OUT}
         gradientColor={Array(2).fill(colors['lightTheme'].black)}
         containerStyle={[globalStyles.p8, globalStyles.borderRd16]}
