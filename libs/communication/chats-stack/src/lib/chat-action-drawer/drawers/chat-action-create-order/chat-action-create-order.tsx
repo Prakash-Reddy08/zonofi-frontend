@@ -24,7 +24,21 @@ const getCategoryStyles = (category: string) => {
       return { backgroundColor: '#D3D3D3', color: '#333333' };
   }
 };
-
+const MemorizedUploadedMediaDrawer = React.memo(
+  UploadedMediaDrawer,
+  (oldProps, newProps) => {
+    const areAllTabsSame =
+      oldProps.tabs.length === newProps?.tabs?.length &&
+      oldProps?.tabs?.every((tab, index) => tab === newProps?.tabs?.[index]);
+    const isCurrentTabSame = oldProps?.tab === newProps?.tab;
+    const areReferenceFilesSame =
+      oldProps.referenceFiles.length === newProps?.referenceFiles?.length &&
+      oldProps?.referenceFiles?.every(
+        (file, index) => file?.url === newProps?.referenceFiles?.[index]?.url
+      );
+    return isCurrentTabSame && areReferenceFilesSame && areAllTabsSame;
+  }
+);
 export const ChatActionCreateOrder: React.FC = () => {
   const {
     isOpen,
@@ -193,7 +207,7 @@ export const ChatActionCreateOrder: React.FC = () => {
           )
         }
         secondaryDrawerComponent={
-          <UploadedMediaDrawer
+          <MemorizedUploadedMediaDrawer
             tabs={referenceTabs}
             setTab={setReferenceTab}
             tab={referenceTab}
