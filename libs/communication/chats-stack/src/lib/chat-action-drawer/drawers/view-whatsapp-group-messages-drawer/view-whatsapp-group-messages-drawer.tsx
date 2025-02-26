@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useRef } from 'react';
 import './view-whatsapp-group-messages-drawer.scss';
 import {
   dispatch,
@@ -10,10 +10,7 @@ import {
   useAppSelector,
   updateWaGroupMessageBoundries,
 } from '@zonofi/seller-rtk-store';
-import {
-  ALL_ROUTES,
-  ThemeContext,
-} from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import { getGroupMessageBoundryTimestamps } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
@@ -105,6 +102,7 @@ const convertWhatsAppDataToEnvelopes = (
   workspaceId: string
 ) => {
   return [...data.messages]
+    .sort((a, b) => (b.timestamp as number) - (a.timestamp as number))
     .reverse()
     .map((message) => convertWhatsAppMessageToEnvelope(message, workspaceId));
 };
@@ -129,7 +127,10 @@ const convertWhatsAppDataToEnvelopes = (
 //   };
 // };
 
-export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
+export const ViewWhatsappGroupMessagesDrawer: React.FC<{
+  listRef: React.MutableRefObject<HTMLDivElement | null>;
+  listRefGroupMessages: React.MutableRefObject<HTMLDivElement | null>;
+}> = ({ listRef, listRefGroupMessages }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
 
@@ -280,6 +281,8 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
             navigateToIssueThread={() => {}}
             showGroupMessages={true}
             channelId={''}
+            listRefGroupMessages={listRefGroupMessages}
+            listRef={listRef}
             messages={convertWhatsAppDataToEnvelopes(
               waGroupMessagesInfo,
               workspaceId

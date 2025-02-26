@@ -34,8 +34,12 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   footerRef,
   getWaGroupMessages,
   getWaGroupMessagesResponse,
+  listRefGroupMessages,
   showGroupMessages,
   key = '',
+  scrollToItemGroupMessage= () => {},
+  focusedMessage = null,
+  setFocusedMessage
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -58,8 +62,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     text = '',
     msgTime,
     timetoken,
-    waConfig,
+    waGroup
   } = useGetMessageData(envelope);
+
+  showGroupMessages && console.log(envelope)
 
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
 
@@ -107,8 +113,9 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
       style={envelope?.actions?.reaction ? { marginBottom: '26px' } : {}}
       data-key={msgId}
       key={timetoken}
+      data-timestamp={!showGroupMessages ? waGroup?.timestamp || 0 : timetoken}
       onMouseLeave={(e) => {
-        // e.stopPropagation();
+        // e.stopPropagation();s
         setEmojiPickerShown(false);
         setLoadMoreActionsClicked(false);
       }}
@@ -171,6 +178,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               scrollToItem={scrollToItem}
               key={key}
               showGroupMessages={showGroupMessages}
+              scrollToItemGroupMessage={scrollToItemGroupMessage}
+              focusedMessage={focusedMessage}
+              setFocusedMessage={setFocusedMessage}
+              timetoken={timetoken}
+              listRefGroupMessages={listRefGroupMessages}
             />
             {!isUndefined(connectedThread) && (
               <div

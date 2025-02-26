@@ -18,6 +18,10 @@
     padding: 8px;
   }
 
+  &-placeholder {
+    flex-grow: 1;
+  }
+
   &__unread {
     border-radius: 20px;
     cursor: pointer;

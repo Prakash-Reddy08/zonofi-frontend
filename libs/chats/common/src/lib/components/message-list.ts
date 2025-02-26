@@ -37,11 +37,13 @@ interface ProperFetchMessagesResponse extends FetchMessagesResponse {
 interface MessageListCoreProps {
   channelId: string;
   isZoey?: boolean;
+  listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 export const useMessageListCore = ({
   channelId,
   isZoey = false,
+  listRefGroupMessages
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
   const { setMessageDelivered } = useSetMessageStatus();
@@ -304,5 +306,6 @@ export const useMessageListCore = ({
     goToBottom,
     toBottom,
     toTop,
+    timestamp
   };
 };

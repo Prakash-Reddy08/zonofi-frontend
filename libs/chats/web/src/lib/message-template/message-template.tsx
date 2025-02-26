@@ -34,7 +34,10 @@ import { Banner } from './banner';
 import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
+  getChatActionDrawer,
   getCurrentChannel,
+  getWaGroupMessagesInfo,
+  getWaGroupMessagesLoading,
   updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -45,12 +48,24 @@ import Popup from 'reactjs-popup';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
-    const { envelope, scrollToItem = () => {}, customStyles, key = '', showGroupMessages=false } = props;
+    const {
+      envelope,
+      scrollToItem = () => {},
+      customStyles,
+      key = '',
+      showGroupMessages = false,
+      focusedMessage = null,
+      setFocusedMessage,
+      scrollToItemGroupMessage = () => {},
+      timetoken = '',
+      listRefGroupMessages,
+    } = props;
     const {
       chat: { message: msgTheme },
     } = theme;
 
-    showGroupMessages && console.log("Envelope inside group Messages : ", envelope)
+    showGroupMessages &&
+      console.log('Envelope inside group Messages : ', envelope);
 
     const {
       variant,
@@ -85,6 +100,16 @@ const MessageTemplateView = forwardRef(
     );
     const currentChannel = useAppSelector(getCurrentChannel);
     const { customerId = '' } = currentChannel || {};
+    const waGroupMessagesInfo = useAppSelector(getWaGroupMessagesInfo);
+    const chatActionDrawer = useAppSelector(getChatActionDrawer);
+    const isWaGroupMessagesLoading = useAppSelector(getWaGroupMessagesLoading);
+
+    const getMessageIdForTimestamp = (timestamp: string | number) => {
+      const msg = waGroupMessagesInfo?.messages?.find(
+        (msg) => msg.timestamp === timestamp
+      );
+      return msg ? msg.id?.split('_')[2] : '';
+    };
 
     const [selectedTag, setSelectedTag] = useState<MessageTagKeyProps | null>(
       () => {
@@ -614,22 +639,38 @@ const MessageTemplateView = forwardRef(
           <span
             className="chat-flexRowAlCenter group-info-container"
             onClick={async () => {
-              (async () => {
-                await handleGetWaGroupMessages();
-              })();
-              await dispatch(
-                updateChatActionDrawer({
-                  open: true,
-                  type: ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES,
-                })
-              );
-              // dispatch(
-              //   updateWaGroupMessageData({
-              //     sessionId: waConfig?.id || '',
-              //     messageId: waGroup?.id || '',
-              //     timestamp: waGroup?.timestamp || 0,
-              //   })
+              const dataKey = `${msgId.split('_')[2]}` || '';
+
+              if (
+                !chatActionDrawer.open ||
+                (chatActionDrawer.open &&
+                  chatActionDrawer.type !==
+                    ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES)
+              ) {
+                dispatch(
+                  updateChatActionDrawer({
+                    open: true,
+                    type: ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES,
+                    msgId: dataKey,
+                  })
+                );
+              }
+
+              if (
+                !chatActionDrawer.msgId || 
+                (chatActionDrawer.msgId &&
+                chatActionDrawer.msgId !== dataKey)
+              ) {
+                const res = await handleGetWaGroupMessages();
+                console.log(res);
+              }
+              // if (listRefGroupMessages?.current) {
+              scrollToItemGroupMessage(dataKey);
+              // } else {
+              // console.log(
+              //   'listRefGroupMessages is still undefined after timeout'
               // );
+              // }
             }}
           >
             <span className="group-info-icon">
