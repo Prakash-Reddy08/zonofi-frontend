@@ -16,7 +16,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
-import './waba-connection-status.scss'
+import './waba-connection-status.scss';
 import { Tooltip } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
@@ -139,7 +139,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     const color = getColor(status);
 
     return (
-      <div className='whatsappManager_statusSec'>
+      <div className="whatsappManager_statusSec">
         <div
           style={{
             backgroundColor,
@@ -153,12 +153,19 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             width: 'fit-content',
           }}
         >
-          <GetString text={getStatus(status)} fontColor={color} fontSize="12px" />
+          <GetString
+            text={getStatus(status)}
+            fontColor={color}
+            fontSize="12px"
+          />
         </div>
-        <div className='statusTooltip'>
+        <div className="statusTooltip">
           {status === ConnectedUsersStatusEnum.FAILED && (
             <Tooltip title="Reason for Failed" arrow>
-              <InfoOutlinedIcon fontSize="small" style={{ color:'#32A7E8', width:'14px' }} />
+              <InfoOutlinedIcon
+                fontSize="small"
+                style={{ color: '#32A7E8', width: '14px' }}
+              />
             </Tooltip>
           )}
         </div>
@@ -173,14 +180,14 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     return [
       ...(isActive
         ? [
-          {
-            text: 'Make As Default',
-            icon: SHARED_SVGS.RightBlack,
-            onClick: (id) => {
-              makeWabaAsDefaultApi(id, true);
+            {
+              text: 'Make As Default',
+              icon: SHARED_SVGS.RightBlack,
+              onClick: (id) => {
+                makeWabaAsDefaultApi(id, true);
+              },
             },
-          },
-        ]
+          ]
         : []),
       {
         text: isActive ? 'Disconnect' : 'Connect',
@@ -336,7 +343,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         wabaId: (
           <div
             onClick={() =>
-              navigate(`${ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path}?id=${item.id}`)
+              navigate(
+                `${ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path}?id=${item.id}`
+              )
             }
             className="whataspp-manager-waba-id"
           >
@@ -378,7 +387,6 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       })) ?? []
     );
   };
-  connectedUserData = [...connectedUserData, ...dummyData];
 
   return (
     <div className="whatsapp-manager">
@@ -474,13 +482,13 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               />
               {connectedUserData?.filter((x) => x?.provider === 'redington')
                 ?.length === 0 && (
-                  <EmptyView
-                    image={null}
-                    header={'No WABA is linked yet'}
-                    subHeader={''}
-                    minHeight="0"
-                  />
-                )}
+                <EmptyView
+                  image={null}
+                  header={'No WABA is linked yet'}
+                  subHeader={''}
+                  minHeight="0"
+                />
+              )}
             </>
           )}
         </div>
@@ -525,7 +533,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                 data={
                   getWahaData(
                     connectedUserData?.filter((x) => x?.provider === 'WAHA') ??
-                    []
+                      []
                   ) || []
                 }
                 // overrideCellWidth={true}
@@ -537,13 +545,13 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
 
               {connectedUserData?.filter((x) => x?.provider === 'WAHA')
                 ?.length === 0 && (
-                  <EmptyView
-                    image={null}
-                    header={'No personal WhatsApp account is linked yet'}
-                    subHeader={''}
-                    minHeight="0"
-                  />
-                )}
+                <EmptyView
+                  image={null}
+                  header={'No personal WhatsApp account is linked yet'}
+                  subHeader={''}
+                  minHeight="0"
+                />
+              )}
             </>
           )}
         </div>
