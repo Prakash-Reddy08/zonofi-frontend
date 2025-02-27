@@ -236,7 +236,7 @@ export const customStaticRanges = createStaticRanges([
     }),
   },
   {
-    label: 'This Month',
+    label: 'This Month Till Date',
     range: () => ({
       startDate: new Date(moment().startOf('month').toDate()),
       endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -257,7 +257,7 @@ export const customStaticRanges = createStaticRanges([
     }),
   },
   {
-    label: 'This QTR',
+    label: 'This QTR Till Date',
     range: () => ({
       startDate: getQuarterDates(new Date()).thisQuarterDate.startDate,
       endDate: getQuarterDates(new Date()).thisQuarterDate.endDate,
@@ -275,7 +275,7 @@ export const customStaticRanges = createStaticRanges([
     }),
   },
   {
-    label: 'This Year',
+    label: 'This Year Till Date',
     range: () => ({
       startDate: new Date(moment().startOf('year').toDate()),
       endDate: new Date(moment().endOf('year').toDate()),
