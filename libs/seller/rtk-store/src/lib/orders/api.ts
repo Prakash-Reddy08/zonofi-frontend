@@ -694,7 +694,7 @@ export const ordersApi = Api.injectEndpoints({
                     { forceRefetch: true }
                   )
                 );
-            } else {
+            } else if (Platform.OS === 'web') {
               dispatch(
                 updatePOFileLine({
                   response: response.data,

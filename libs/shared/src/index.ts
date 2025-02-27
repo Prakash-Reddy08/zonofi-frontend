@@ -14,7 +14,6 @@ export * from './lib/input-field/input-field';
 export * from './lib/types';
 export * from './lib/contexts/ThemeContext';
 export * from './lib/increment-decrement-input/increment-decrement-input';
-export * from './lib/date-time-picker/date-time-picker';
 export * from './lib/select-drop-down/select-drop-down';
 export * from './lib/animated-header/animated-header';
 export * from './lib/search-bar/search-bar';

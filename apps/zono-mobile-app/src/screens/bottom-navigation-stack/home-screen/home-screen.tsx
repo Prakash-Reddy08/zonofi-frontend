@@ -8,7 +8,7 @@ import {
   useGetLoggedInUserType,
   useLazyGetConfigDetailsQuery,
   getNotifyOrderStatus,
-  getCurrentTrip,
+  getActiveVisitId,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -49,7 +49,7 @@ export const HomeScreen: React.FC<
 
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const isBuyer = loggedInUserType === 'distributor';
-  const tripId = useAppSelector(getCurrentTrip)?.tripId;
+  const activeVisitId = useAppSelector(getActiveVisitId);
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
   const [dateRange, setDateRange] =
@@ -128,7 +128,7 @@ export const HomeScreen: React.FC<
         //   isBuyer && isAdmin && <DistributorAction onPress={onBeSellerPress} />
         // }
       />
-      {loggedInUserType === 'sales' && !!tripId && <CheckoutToast />}
+      {loggedInUserType === 'sales' && !!activeVisitId && <CheckoutToast />}
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={[
