@@ -10,21 +10,13 @@ export const HeaderSkeleton = () => {
         justifyContent: 'center',
       }}
     >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginLeft: '10px',
-        }}
-      >
-        <Skeleton
-          animation="wave"
-          variant="text"
-          sx={{ fontSize: 12, borderRadius: '16px' }}
-          width={32}
-        />
-      </div>
+      <Skeleton
+        animation="wave"
+        variant="circular"
+        sx={{ borderRadius: '50%' }}
+        width={32}
+        height={32}
+      />
       <div
         style={{
           display: 'flex',
