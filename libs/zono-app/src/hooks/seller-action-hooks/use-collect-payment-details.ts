@@ -11,6 +11,7 @@ import {
   getPaymentType,
   getUserData,
   getWorkspaceId,
+  hideToast,
   showToast,
   store,
   updateExtraData,
@@ -133,6 +134,9 @@ export const useCollectPaymentDetails = (
         responseStatus: 'error',
       })
     );
+    setTimeout(() => {
+      dispatch(hideToast());
+    }, 2000);
   };
 
   const onBackPress = () => {
@@ -166,14 +170,12 @@ export const useCollectPaymentDetails = (
         ),
         type: selectedPaymentMode,
       });
-    }
-    if (createPaymentTransactionResponse.isError) {
+    } else if (createPaymentTransactionResponse.isError) {
       errorToastMessage(
         //@ts-ignore
-        createPaymentTransactionResponse.data?.message ||
+        createPaymentTransactionResponse.error?.data?.message ||
           Strings.SOMETHING_WENT_WRONG
       );
-      return;
     }
   }, [createPaymentTransactionResponse]);
 
