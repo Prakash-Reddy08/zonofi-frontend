@@ -78,22 +78,33 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     }
     return null;
   };
+  const [parentSegementColor, setParentSegementColor] = useState<string>('');
 
-  const maxVisibleBars = 5;
-  const [showAll, setShowAll] = React.useState(false);
-  const [viewMore, setViewMore] = React.useState(false);
+  const generateShade = (color: string, index: number) => {
+    const shadeFactor = (index + 1) * 0.2; // Adjust brightness
+    return shadeColor(color, shadeFactor);
+  };
 
-  const displayedData = pieChartData
-    ? showAll
-      ? pieChartData
-      : pieChartData.slice(0, maxVisibleBars)
-    : [];
+  const shadeColor = (color: string, percent: number) => {
+    let R = parseInt(color.substring(1, 3), 16);
+    let G = parseInt(color.substring(3, 5), 16);
+    let B = parseInt(color.substring(5, 7), 16);
 
-  const chartHeight = displayedData.length * 55;
+    R = Math.min(255, Math.floor(R * (1 + percent)));
+    G = Math.min(255, Math.floor(G * (1 + percent)));
+    B = Math.min(255, Math.floor(B * (1 + percent)));
 
-  React.useEffect(() => {
-    if (pieChartData) setViewMore(pieChartData.length > maxVisibleBars);
-  }, [pieChartData, maxVisibleBars]);
+    return `rgb(${R}, ${G}, ${B})`;
+  };
+
+  const generateColors = (color: string) => {
+    const colors = [];
+    for (let i = 0; i < 10; i++) {
+      colors.push(generateShade(color, i));
+    }
+
+    return colors;
+  };
 
   const renderLabel = (
     { x, y, name, percent, cx, cy },
@@ -196,6 +207,50 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
       </g>
     );
   };
+
+  // const renderCustomLabel = ({
+  //   cx,
+  //   cy,
+  //   midAngle,
+  //   outerRadius,
+  //   percent,
+  //   name,
+  //   fontSize,
+  //   index,
+  // }) => {
+  //   const RADIAN = Math.PI / 180;
+  //   const sin = Math.sin(RADIAN * midAngle);
+  //   const cos = Math.cos(RADIAN * midAngle);
+  //   const startX = cx + outerRadius * cos;
+  //   const startY = cy + outerRadius * -sin;
+  //   const middleY = cy + (outerRadius + 50 * Math.abs(sin)) * -sin;
+  //   let endX = startX + (cos >= 0 ? 1 : -1) * 90;
+  //   let textAnchor = cos >= 0 ? 'start' : 'end';
+  //   const mirrorNeeded =
+  //     midAngle > -270 && midAngle < -210 && percent < 0.04 && index % 2 === 1;
+  //   if (mirrorNeeded) {
+  //     endX = startX + outerRadius * -cos * 2 + 100;
+  //     textAnchor = 'start';
+  //   }
+
+  //   return (
+  //     <g>
+  //       <path
+  //         d={`M${startX},${startY}L${startX},${middleY}L${endX},${middleY}`}
+  //         fill="none"
+  //         stroke="#000"
+  //         strokeWidth={3}
+  //       />
+  //       <text
+  //         x={endX}
+  //         y={middleY}
+  //         textAnchor={textAnchor}
+  //         fontSize={fontSize}
+  //       >{`${name || ''} ${(percent * 100).toFixed(2)}%`}</text>
+  //     </g>
+  //   );
+  // };
+
   const getPieChartContainerPosition = (index: number) => {
     const container = document.querySelector(
       '.segment-analysis-card-root'
@@ -232,12 +287,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         ];
 
   return (
-    <div
-      className="segment-analysis-card-root"
-      style={{
-        height: `${showAll ? chartHeight + 300 : 650}px`,
-      }}
-    >
+    <div className="segment-analysis-card-root">
       <div
         className="segment-analysis-card-header seller-font-size-sub-heading"
         style={theme.fontConfig.semiBold}
@@ -260,7 +310,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
 
       <PieChart
         width={400}
-        height={400}
+        height={450}
         className={drilldown ? 'custom-recharts-wrapper' : ''}
       >
         {/* <Tooltip content={<CustomTooltip />} /> */}
@@ -285,7 +335,11 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
                 key={`cell-${index}`}
                 stroke="none"
                 cursor={'pointer'}
-                fill={colors[index % colors.length]}
+                fill={
+                  drilldown
+                    ? generateColors(parentSegementColor)[index % colors.length]
+                    : colors[index % colors.length]
+                }
                 onClick={
                   pieChartData?.length > 0
                     ? () => {
@@ -300,6 +354,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
                           );
                           setselectedDrilldownObj(entry);
                           setDrillDown(true);
+
+                          setParentSegementColor(colors[index % colors.length]);
                         }
                       }
                     : undefined // No action if not clickable
@@ -320,11 +376,14 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             startAngle={90}
             endAngle={-270}
             outerRadius={45}
-            fill="#151515"
             label={(props) => null}
           >
             {[selectedDrilldownObj].map((entry, index) => (
-              <Cell key={`cell-${index}`} stroke="none" fill={'#f3af3d'} />
+              <Cell
+                key={`cell-${index}`}
+                stroke="none"
+                fill={generateColors(parentSegementColor)[index]}
+              />
             ))}
           </Pie>
         )}
@@ -370,12 +429,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             {hoveredLabel?.name}
           </div>
         )}
-      <HorizantalBarGraph
-        data={displayedData}
-        showAll={showAll}
-        setShowAll={setShowAll}
-        viewMore={viewMore}
-      />
+      <HorizantalBarGraph data={pieChartData} />
     </div>
   );
 };

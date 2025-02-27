@@ -365,8 +365,8 @@ export const LedgerPaymentDetails: React.FC<props> = (props) => {
               ) : (
                 <EmptyStateView
                   icon={<SVGS.NoProduct />}
-                  headerText="No Cleared Invoice Found"
-                  backGroundColor="white"
+                  headerText={Strings.NO_CLEARED_INVOICE_FOUND}
+                  backGroundColor={colors['lightTheme'].white}
                 />
               )}
             </View>

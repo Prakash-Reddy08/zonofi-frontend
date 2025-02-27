@@ -9,11 +9,11 @@ import {
   useLazyGetChannelByFolderQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { ACTUAL_WIDTH } from '../../constants';
 import { ThreadsTabNavigator } from './thread-tab-navigator';
 import PagerView from 'react-native-pager-view';
-import { globalStyles } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 import { ThreadsList, ThreadsSection } from '../threads-list';
 import { useApplyThreadsFilter } from '../../hooks';
 import { ThreadsScreenTabs } from '../../types';
@@ -25,12 +25,14 @@ interface SellerThreadsViewProps {
   selectedTab: number;
   setSelectedTab: (val: number) => void;
   filterScreen?: MobileSiftScreen;
+  onActiveCheckIn: () => void;
 }
 
 export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
   selectedTab,
   setSelectedTab,
   filterScreen,
+  onActiveCheckIn,
 }) => {
   const pagerViewRef = React.useRef<PagerView>(null);
   const tabViewRef = React.useRef<ScrollView>(null);
@@ -73,6 +75,11 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
     screen: filterScreen || MobileSiftScreen.CUSTOMER_THREADS,
     type: currentTab,
   });
+
+  const showRoutes = useMemo(
+    () => loggedInUser === 'sales' && routes.length !== 0,
+    [loggedInUser, routes.length]
+  );
 
   const threadsData: Partial<
     Record<
@@ -117,7 +124,7 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
       data[ThreadsScreenTabs.Customers] = parties;
     }
 
-    if (loggedInUser !== 'sales') {
+    if (!showRoutes) {
       delete data[ThreadsScreenTabs.Routes];
     }
 
@@ -129,6 +136,7 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
     routes,
     isBuyerAndSeller,
     customerThreads,
+    showRoutes,
     workspaceId,
   ]);
 
@@ -161,12 +169,29 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
     }
   };
 
+  if (
+    loggedInUser === 'sales' &&
+    (routesResponse.isUninitialized ||
+      routesResponse.isFetching ||
+      routesResponse.isLoading)
+  ) {
+    return (
+      <View style={[globalStyles.alCentJcCenter, globalStyles.flex1]}>
+        <ActivityIndicator
+          color={colors['lightTheme'].brandiesBlue}
+          size={'large'}
+        />
+      </View>
+    );
+  }
+
   return (
     <>
       <ThreadsTabNavigator
         ref={tabViewRef}
         selectedTab={selectedTab}
         onTabPress={(tab) => onTabChange(tab, true)}
+        showRoutes={showRoutes}
       />
       <PagerView
         initialPage={0}
@@ -184,6 +209,7 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
             type={type as ThreadsScreenTabs}
             isLoading={isLoading}
             filtersApplied={areFiltersApplied}
+            onActiveCheckIn={onActiveCheckIn}
           />
         ))}
       </PagerView>

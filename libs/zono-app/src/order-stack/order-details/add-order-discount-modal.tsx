@@ -439,7 +439,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                       placeholderTextColor={
                         colors['lightTheme'].primaryTextBlack
                       }
-                      placeholder="Enter value"
+                      placeholder={Strings.ENTER_VALUE}
                       keyboardType="numeric"
                       value={discountValue}
                       onChangeText={(text) => {

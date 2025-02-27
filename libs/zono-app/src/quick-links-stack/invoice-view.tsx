@@ -21,7 +21,7 @@ import { InvoiceInfoCard } from './invoice-info-card';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import { DEFAULT_DATE_RANGE_MAP, ZONOAPPROUTES } from '../constants';
+import { DEFAULT_DATE_RANGE_MAP, Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { getSelectedFilterIds } from '../smart-filter';
 
@@ -240,7 +240,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       ListEmptyComponent={() => (
         <EmptyStateView
           icon={<SVGS.NoProduct />}
-          headerText="No Invoices Found"
+          headerText={Strings.NO_INVOICES_FOUND}
         />
       )}
       refreshControl={

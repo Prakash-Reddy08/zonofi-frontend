@@ -3,7 +3,12 @@ import { ActivityIndicator, RefreshControl, StatusBar } from 'react-native';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
+import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
+  Strings,
+  ZONOAPPROUTES,
+} from '../constants';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { SVGS } from '../assets';
 import { useGetSchemesList } from '../hooks';
@@ -82,7 +87,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
         ListEmptyComponent={() => (
           <EmptyStateView
             icon={<SVGS.NoProduct />}
-            headerText={"Sorry! We coundn't find any schemes"}
+            headerText={Strings.NO_SCHEME_FOUND}
           />
         )}
         refreshControl={

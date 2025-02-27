@@ -6,6 +6,7 @@ import {
   ViewStyle,
   StyleProp,
   ImageURISource,
+  BackHandler,
 } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import BottomSheet, {
@@ -14,24 +15,21 @@ import BottomSheet, {
 } from '@gorhom/bottom-sheet';
 import MapView, { Circle, Marker } from 'react-native-maps';
 import {
-  CustomerVisitStatus,
   dispatch,
   ErrorVariants,
-  getCheckinCustomer,
-  getCurrentChannelId,
   getCurrentLocation,
   getFieldAutomationConfig,
   getUserData,
   getWorkspaceId,
   showToast,
   store,
-  updateTodayVisitedCustomers,
-  updateCurrentTrip,
   updateUnreadMessageCount,
   useAppSelector,
   useLazySearchCustomerQuery,
   useTripCheckinMutation,
-  getCurrentTrip,
+  updateOngoingTrip,
+  getCurrentChannel,
+  getCurrentTripId,
 } from '@zonofi/seller-rtk-store';
 import { PNGS, SVGS } from '../../assets';
 import {
@@ -50,7 +48,9 @@ import { useNavigation } from '@react-navigation/native';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
-interface CheckInViewProps {}
+interface CheckInViewProps {
+  onGoBack: () => void;
+}
 
 interface Info {
   icon: JSX.Element;
@@ -64,7 +64,7 @@ const getLatLngTxt = (lat: number | string, lng: number | string) => {
   return '';
 };
 
-export const CheckInView: React.FC<CheckInViewProps> = () => {
+export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
   const navigation = useNavigation();
   const watchId = React.useRef<number>(null);
   // bottom sheet
@@ -86,10 +86,10 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
 
   const userData = getUserData(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
-  const channelId = useAppSelector(getCurrentChannelId);
-  const checkinCustomer = useAppSelector(getCheckinCustomer);
+  const channel = useAppSelector(getCurrentChannel);
+  const channelId = channel?.id || '';
   const checkinLocation = useAppSelector(getCurrentLocation);
-  const trip = useAppSelector(getCurrentTrip);
+  const tripId = useAppSelector(getCurrentTripId);
   const { geoFencingRadius, enableGeoTagging } = useAppSelector(
     getFieldAutomationConfig
   );
@@ -124,7 +124,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
   const info: Info[] = [
     {
       icon: <SVGS.ZotokLocation />,
-      title: 'Buyer Location',
+      title: Strings.BUYER_LOCATION,
       isLoading:
         customerDetailsResponse.isUninitialized ||
         customerDetailsResponse.isLoading ||
@@ -135,7 +135,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
     },
     {
       icon: <SVGS.CurrentLocationIcon />,
-      title: 'Your Location',
+      title: Strings.YOUR_LOCATION,
       isLoading: salesmanAddress?.isLoading,
       val: `${
         salesmanAddress?.address ? `${salesmanAddress?.address}\n` : ''
@@ -171,14 +171,14 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
       },
       body: {
         teamMemberId: userData.inviteId || '',
-        customer_Id: checkinCustomer?.id || '',
+        customer_Id: channel?.customerId || '',
         checkInLocation: {
           lat: salesmanLocation?.latitude.toString(),
           lng: salesmanLocation?.longitude.toString(),
           address: salesmanAddress.address,
           pincode: salesmanAddress.pincode,
         },
-        tripId: trip.tripId || '',
+        tripId: tripId || '',
       },
     });
   };
@@ -186,7 +186,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
   React.useEffect(() => {
     fetchCustomerDetails({
       workspaceId: workspaceId,
-      inviteId: checkinCustomer?.id || '',
+      inviteId: channel?.customerId || '',
       includeCFA: false,
       includeInactive: false,
       isNoCache: true,
@@ -279,12 +279,14 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
         })
       );
       dispatch(
-        updateTodayVisitedCustomers({
-          customerId: checkinCustomer?.id || '',
-          visitStatus: CustomerVisitStatus.CHECKED_IN,
+        updateOngoingTrip({
+          visitId: checkinResponse.data?.id,
+          activeCustomer: {
+            id: checkinResponse.data?.customerId,
+            name: channel?.channelName || '',
+          },
         })
       );
-      dispatch(updateCurrentTrip({ visitId: checkinResponse.data?.id }));
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
       setTimeout(
         () =>
@@ -307,7 +309,18 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
         })
       );
     }
-  }, [checkinResponse, checkinCustomer?.id]);
+  }, [checkinResponse, channelId]);
+
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        onGoBack();
+        return true;
+      }
+    );
+    return () => backHandler.remove();
+  }, []);
 
   return (
     <>
@@ -328,7 +341,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
                 longitude: salesmanLocation.longitude,
               }}
               icon={PNGS.CurrentLocation as ImageURISource}
-              title="Your location"
+              title={Strings.YOUR_LOCATION}
             />
             <Marker
               coordinate={{
@@ -440,7 +453,7 @@ export const CheckInView: React.FC<CheckInViewProps> = () => {
             gradientColor={Array(2).fill(
               colors['lightTheme'][checkinResponse.isLoading ? 'grey' : 'black']
             )}
-            text="Yes, Check-in"
+            text={Strings.YES_CHECK_IN}
           />
         </BottomSheetView>
       </BottomSheet>

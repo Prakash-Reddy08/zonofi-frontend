@@ -78,6 +78,8 @@ export const CampaignDetail = () => {
     isDetailsUpdated,
     isScheduled,
     setIsScheduled,
+    selectedStatusFilter, 
+    setSelectedStatusFilter
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -85,6 +87,8 @@ export const CampaignDetail = () => {
     setWarningModal,
     campaginDetails: campaginDetails?.data,
     openCampaignDrawer,
+    selectedStatusFilter,
+    setSelectedStatusFilter
   });
   const { productsdata } = useProductsList({
     setWarningModal,
@@ -99,12 +103,6 @@ export const CampaignDetail = () => {
     setSelectedCustomersId(result);
     setSegmentDrawerType('assign');
   };
-
-  console.log(
-    segmentDrawerType,
-    customersData?.segmentType,
-    'returnt the customerDAAsA'
-  );
 
   React.useEffect(() => {
     if (customersData?.isSuccess || productsdata?.isSuccess) {
@@ -221,7 +219,11 @@ export const CampaignDetail = () => {
             </div>
 
             {selectedTab === 'Analytics' && (
-              <Analytics data={campaginDetails} />
+              <Analytics
+                data={campaginDetails}
+                setSelectedTab={setSelectedTab}
+                setSelectedStatusFilter={setSelectedStatusFilter}
+              />
             )}
             {selectedTab === 'Customers' && (
               <CampaignCustomers

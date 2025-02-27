@@ -13,12 +13,15 @@ import dayjs from 'dayjs';
 import { CampaignDataProps } from '../../create-campaigns-drawer/CreateCampaignsDrawer';
 import _ from 'lodash';
 import { globalStyles, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { CampaignFunnel } from './campaign-funnel';
 
 interface AnalyticsProps {
   data: {
     isLoading: boolean;
     data?: CampaignDetails;
   };
+  setSelectedTab?: React.Dispatch<React.SetStateAction<string>>;
+  setSelectedStatusFilter?: React.Dispatch<React.SetStateAction<string>>
 }
 
 const campaignInitialState: CampaignDataProps = {
@@ -52,7 +55,11 @@ const campaignInitialState: CampaignDataProps = {
   productList: [],
   dateError: '',
 };
-export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
+export const Analytics: React.FC<AnalyticsProps> = ({
+  data,
+  setSelectedTab,
+  setSelectedStatusFilter,
+}) => {
   const [campaignData, setCampaignData] =
     useState<CampaignDataProps>(campaignInitialState);
   const ProgressBar: React.FC<{ percentage: string; bgColor: string }> = ({
@@ -194,7 +201,28 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
           <GetString text={'Campaign Funnel'} fontStyle="semibold" />
           <GetString text={`${data?.data?.customerCount} Total Customers`} />
         </div>
-        <div
+        <CampaignFunnel
+          data={[
+            {
+              name: 'Sent',
+              value:
+                funnel?.MESSAGE_SENT?.number ??
+                funnel?.MESSAGE_DELIVERED?.number ??
+                0,
+            },
+            { name: 'Impressions', value: funnel?.engaged?.number ?? 0 },
+            { name: 'Engaged', value: funnel?.engaged?.number ?? 0 },
+            { name: 'Ordered', value: funnel?.orderedCount?.number ?? 0 },
+            { name: 'Error', value: funnel?.error?.number ?? 0 },
+          ]}
+          navigateToCampaignCustomers={(status: string) => {
+            setSelectedTab && setSelectedTab('Customers');
+            setSelectedStatusFilter && setSelectedStatusFilter(status)
+          
+          }}
+          isDataLoading={data?.isLoading}
+        />
+        {/* <div
           className="campaign-analytics-card-content"
           style={{ whiteSpace: 'nowrap' }}
         >
@@ -314,7 +342,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
               }}
             />
           </div>
-        </div>
+        </div> */}
       </div>
       {/* <div className="campaign-analytics-card">
         <div className="campaign-analytics-card-header">

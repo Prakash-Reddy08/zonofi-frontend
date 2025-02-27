@@ -625,6 +625,35 @@ export default class App {
     );
 
     ipcMain.handle(
+      'getTallySalesOrderVoucher',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling sales order');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error(
+            'Error fetching Active Companies data from Tally:',
+            error
+          );
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle(
       'getCustomerGroups',
       async (event, { hostname, xmlReqData }) => {
         if (!xmlReqData) {
@@ -865,7 +894,7 @@ export default class App {
 
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
-        savedPreferencesconfig.settings.selectedErpType === 'TALLY' &&
+        savedPreferencesconfig.userData.selectedErpType === 'TALLY' &&
         savedPreferencesconfig.settings.frequency > 0
       ) {
         initializeCronJobs(savedPreferencesconfig.settings.frequency);
@@ -916,7 +945,7 @@ export default class App {
 
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
-        savedPreferencesconfig.settings.selectedErpType === 'CUSTOM' &&
+        savedPreferencesconfig.userData.selectedErpType === 'CUSTOM' &&
         savedPreferencesconfig.settings.frequency > 0 &&
         savedPreferencesconfig.settings.folderPath
       ) {

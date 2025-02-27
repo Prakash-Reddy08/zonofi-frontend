@@ -4,11 +4,9 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePubNub } from 'pubnub-react';
 import {
   closeChatActionDrawer,
-  CustomerVisitStatus,
   dispatch,
   ErrorVariants,
-  getCustomerVisitStatus,
-  getFieldAutomationConfig,
+  getActiveVisitCustomer,
   PaymentActionMessage,
   showToast,
   updateSelectedMessage,
@@ -45,6 +43,8 @@ import { useCheckLocation } from '../../hooks';
 import { TripCheckoutModal } from '../../sales-stack';
 import { Strings } from '../../locales';
 import { useNavigation } from '@react-navigation/native';
+import { isUndefined } from 'lodash';
+
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
   action: MessageActionType | null | undefined;
@@ -77,11 +77,10 @@ export const ConversationModalGroup = forwardRef(
     const { channelId, sellerWorkspaceId, customerId } =
       useGetCurrentChannelData();
 
-    const { disableRetailingWithoutCheckIn } =
-      useAppSelector(getFieldAutomationConfig) || {};
-    const customerVisitStatus = useAppSelector(
-      getCustomerVisitStatus(customerId || '')
-    );
+    const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
+    const isCustomerCheckedIn =
+      !isUndefined(activeVisitCustomer) &&
+      activeVisitCustomer?.id === customerId;
 
     const { checkLocationPermission } = useCheckLocation({
       onSuccess: () => {
@@ -92,12 +91,12 @@ export const ConversationModalGroup = forwardRef(
       },
     });
     const onCheckInOrOut = React.useCallback(() => {
-      if (customerVisitStatus !== CustomerVisitStatus.CHECKED_IN) {
+      if (!isCustomerCheckedIn) {
         checkLocationPermission();
       } else {
         checkoutModalRef.current?.present();
       }
-    }, [customerVisitStatus]);
+    }, [isCustomerCheckedIn]);
 
     const onUploadNavigate = (file: {
       uri: string;

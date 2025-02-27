@@ -72,7 +72,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
           style={styles.input}
           value={query}
           onChangeText={handleInputChange}
-          placeholder="Search..."
+          placeholder={Strings.SEARCH_PLACEHOLDER}
         />
         {!!query && (
           <TouchableOpacity activeOpacity={0.8} onPress={onClearSearch}>

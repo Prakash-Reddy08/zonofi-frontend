@@ -8,6 +8,7 @@ import {
   useGetLoggedInUserType,
   useLazyGetConfigDetailsQuery,
   getNotifyOrderStatus,
+  getActiveVisitId,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -20,6 +21,7 @@ import {
   HomeModalGroupRef,
   DateRangeInString,
   useBackPressExitApp,
+  CheckoutToast,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { SalesHome } from './sales-home';
@@ -47,6 +49,7 @@ export const HomeScreen: React.FC<
 
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const isBuyer = loggedInUserType === 'distributor';
+  const activeVisitId = useAppSelector(getActiveVisitId);
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
   const [dateRange, setDateRange] =
@@ -75,6 +78,7 @@ export const HomeScreen: React.FC<
   }, []);
 
   const openClockInModal = (txt?: string) => ref.current?.showClockinModal(txt);
+  const showActiveCheckinModal = () => ref.current?.showActiveCheckinModal();
 
   React.useEffect(() => {
     if (orderStatus) {
@@ -124,6 +128,7 @@ export const HomeScreen: React.FC<
         //   isBuyer && isAdmin && <DistributorAction onPress={onBeSellerPress} />
         // }
       />
+      {loggedInUserType === 'sales' && !!activeVisitId && <CheckoutToast />}
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={[
@@ -147,6 +152,7 @@ export const HomeScreen: React.FC<
           }}
           isRefetch={refreshing}
           openClockInModal={openClockInModal}
+          showActiveCheckinModal={showActiveCheckinModal}
         />
         <View
           style={{ marginBottom: bottomInsets === 0 ? 80 : bottomInsets }}
@@ -165,6 +171,7 @@ interface HomeScreenContentsProps {
   dateRange: DateRangeInString;
   isRefetch: boolean;
   openClockInModal: () => void;
+  showActiveCheckinModal: () => void;
 }
 
 const HomeScreenContents: React.FC<HomeScreenContentsProps> = (props) => {

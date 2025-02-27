@@ -146,7 +146,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     () =>
       !isHideAddToCartOrOrder &&
       !item?.isLocked &&
-      type !== ProductCardType.ORDER,
+      (type === ProductCardType.CART || type === ProductCardType.CATALOGUE),
     [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 
@@ -477,6 +477,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   }
                 : (PNGS.DefaultProductImg as ImageSourcePropType)
             }
+            resizeMode="cover"
           />
         )}
       </View>
@@ -508,7 +509,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 }
               }}
               value={quantityValue}
-              placeholder="QTY"
+              placeholder={Strings.QTY}
               placeholderTextColor={colors['lightTheme'].mistGray}
               keyboardType={InputKeyboardType.PHONE}
             />

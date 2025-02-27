@@ -5,7 +5,7 @@ import { SalesClockInNOutModal } from './sales-clock-in-out-modal';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   dispatch,
-  getCurrentTrip,
+  getActiveVisitId,
   getTodayClockInData,
   getUserData,
   getWorkspace,
@@ -35,7 +35,7 @@ export const HomeModalGroup = forwardRef(
     const workspaceName = getFormattedName(workspace?.spaceName || '');
     const userData = getUserData(store.getState());
     const userName = getFormattedName(userData?.firstName || '');
-    const trip = useAppSelector(getCurrentTrip);
+    const visitId = useAppSelector(getActiveVisitId);
     const todayClockinData = useAppSelector(getTodayClockInData);
     const [clockInHeadingTxt, setClockInHeadingTxt] = React.useState(
       Strings.CONFIRM_CLOCK_IN
@@ -68,6 +68,7 @@ export const HomeModalGroup = forwardRef(
         checkLocationPermission();
       },
       showDatePickerModal: setOpenDateRange,
+      showActiveCheckinModal: () => activeCheckinRef.current?.present(),
     }));
 
     const onTeamInviteOkayPress = () => {
@@ -94,10 +95,10 @@ export const HomeModalGroup = forwardRef(
 
     useFocusEffect(
       useCallback(() => {
-        if (trip?.visitId) {
+        if (visitId) {
           activeCheckinRef.current?.present();
         }
-      }, [trip])
+      }, [visitId])
     );
 
     return (
@@ -113,7 +114,7 @@ export const HomeModalGroup = forwardRef(
           clockInHeadingTxt={clockInHeadingTxt}
           isClockOutType={!isClockout}
         />
-        <ActiveCheckInModal ref={activeCheckinRef} />
+        <ActiveCheckInModal ref={activeCheckinRef} variant="home" />
         <DatePickerModal
           locale="en"
           mode="range"

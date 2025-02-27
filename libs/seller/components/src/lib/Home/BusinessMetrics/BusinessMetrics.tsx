@@ -2,17 +2,17 @@ import React, { useContext } from 'react';
 import './BusinessMetrics.scss';
 import {
   ThemeContext,
-  SelectedReportDate,
   SHARED_SVGS,
   CustomSvg,
   DateFilter,
+  SelectedDateRange,
 } from '@zonofi/shared';
 import { useBusinessMetrics } from './hooks/useBusinessMetrics';
 import { BusinessMetricsCard } from '../BusinessMetricCard/BusinessMetricCard';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
 
 interface BusinessMetricsProps {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
 }
 
@@ -27,10 +27,11 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
-    filtersOpen,
+    // filtersOpen,
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
+    onToggleFilter,
   } = useBusinessMetrics({
     selectedDate,
     compare,
@@ -94,9 +95,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
             className={
               filtersEdit ? 'filter-selection-active' : 'filter-selection'
             }
-            onClick={() => {
-              setFiltersEdit(!filtersEdit);
-            }}
+            onClick={onToggleFilter}
           >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}
@@ -115,7 +114,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
           </div>
         </div>
       </div>
-      {(filtersOpen || filtersEdit) && (
+      {filtersEdit && (
         <DashboardAppliedFilters
           appliedFiltersData={appliedFiltersData}
           fetchDashboardFiltersApi={fetchDashboardFiltersApi}
@@ -127,12 +126,17 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
       )}
       <div className="business-metrics-content">
         {businesMetricsData?.map((data, index) => (
-          <BusinessMetricsCard
-            metricsData={data}
-            selectedDate={selectedDate}
-            compare={compare}
-            showHr={index === businesMetricsData?.length - 1 ? false : true}
-          />
+          <>
+            <BusinessMetricsCard
+              metricsData={data}
+              selectedDate={selectedDate}
+              compare={compare}
+              showHr={index === businesMetricsData?.length - 1 ? false : true}
+            />
+            {businesMetricsData?.length !== index + 1 && (
+              <div className="bussiness-metric-card-divider" />
+            )}
+          </>
         ))}
       </div>
     </div>

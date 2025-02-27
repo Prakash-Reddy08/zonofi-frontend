@@ -4,7 +4,7 @@ import { Strings } from '../../locales';
 import {
   dispatch,
   ErrorVariants,
-  getCurrentTrip,
+  getCurrentTripId,
   getWorkspaceId,
   showToast,
   StockProductItem,
@@ -24,7 +24,7 @@ export const StockConfirmModal = React.forwardRef<BottomSheetModal, Props>(
       useTripStockCreateMutation();
     //redux
     const workspaceId = useAppSelector(getWorkspaceId);
-    const tripId = useAppSelector(getCurrentTrip)?.tripId;
+    const tripId = useAppSelector(getCurrentTripId);
 
     const onClose = () => {
       ref?.current?.dismiss();

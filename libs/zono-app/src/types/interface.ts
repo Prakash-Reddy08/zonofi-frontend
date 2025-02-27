@@ -144,6 +144,7 @@ export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
   onOpenAddCustomerModal: () => void;
+  onOpenActiveCheckInModal: () => void;
 }
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
@@ -156,6 +157,7 @@ export interface HomeModalGroupRef {
   showTeamInviteModal: () => void;
   showClockinModal: (txt?: string) => void;
   showDatePickerModal: (val: boolean) => void;
+  showActiveCheckinModal: () => void;
 }
 
 export interface RouteDataType {

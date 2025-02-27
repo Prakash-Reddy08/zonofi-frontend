@@ -1,13 +1,14 @@
 import {
   dispatch,
   ErrorVariants,
+  getCurrentTripId,
   getFieldAutomationConfig,
   getTodayClockInData,
   getUserData,
   getWorkspaceId,
   showToast,
   TripLocation,
-  updateCurrentTrip,
+  updateOngoingTrip,
   useAppSelector,
   useLazyTripClockInHistoryQuery,
   useTripClockinMutation,
@@ -18,6 +19,8 @@ import React from 'react';
 import { ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { Strings } from '../locales';
+import { getModifiedErrorMessage } from '../helpers';
+
 interface Params {
   onSuccess?: () => void;
   onError?: () => void;
@@ -27,6 +30,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
   // redux
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const tripId = useAppSelector(getCurrentTripId);
   const { enableTripStockEntry = false } =
     useAppSelector(getFieldAutomationConfig) || {};
   const todayClockinHistory = useAppSelector(getTodayClockInData);
@@ -64,18 +68,21 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
 
   const onSalesClockOut = React.useCallback(
     (location: TripLocation) => {
-      tripClockOut({
-        params: {
-          sellerWorkspaceId: sellerWorkspaceId,
-        },
-        body: {
-          clockOutTime: moment().format(),
-          teamMemberId: userData?.inviteId || '',
-          clockOutLocation: location,
-        },
-      });
+      if (tripId) {
+        tripClockOut({
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
+          body: {
+            clockOutTime: moment().format(),
+            teamMemberId: userData?.inviteId || '',
+            clockOutLocation: location,
+            tripId: tripId,
+          },
+        });
+      }
     },
-    [tripClockOut, sellerWorkspaceId, userData?.inviteId]
+    [tripClockOut, sellerWorkspaceId, userData?.inviteId, tripId]
   );
 
   const refreshClockInHistory = React.useCallback(() => {
@@ -109,18 +116,9 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
         onSuccess?.();
       }
       if (response.isError) {
-        let resErrorMessage = '';
-        if (typeof response.error?.data?.message === 'string') {
-          resErrorMessage = response.error?.data?.message;
-        } else if (typeof response.error?.data?.message?.message === 'string') {
-          resErrorMessage = response.error?.data?.message.message;
-        } else if (Array.isArray(response.error?.data?.message)) {
-          resErrorMessage = response.error?.data?.message.join('\n');
-        }
-
         showNotification(
           'Error',
-          resErrorMessage || errorMessage,
+          getModifiedErrorMessage(response.error?.data, errorMessage),
           ErrorVariants.DANGER
         );
         onError?.();
@@ -154,7 +152,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
         });
       }
       dispatch(
-        updateCurrentTrip({
+        updateOngoingTrip({
           tripId: tripClockInResponse.data?.id,
         })
       );
@@ -163,11 +161,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
 
   React.useEffect(() => {
     if (tripClockOutResponse.isSuccess)
-      dispatch(
-        updateCurrentTrip({
-          tripId: '',
-        })
-      );
+      dispatch(updateOngoingTrip({ tripId: null }));
   }, [tripClockOutResponse]);
 
   return {

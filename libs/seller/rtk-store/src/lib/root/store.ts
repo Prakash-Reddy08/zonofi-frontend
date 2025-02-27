@@ -15,7 +15,7 @@ import { customersSlice } from '../customers';
 import { divisionSlice } from '../division/slice';
 import { configSlice } from '../config';
 import { tripSlice } from '../trip';
-
+import autoMergeLevel2 from 'redux-persist/lib/stateReconciler/autoMergeLevel2';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const createDebugger = require('redux-flipper').default;
 
@@ -35,6 +35,7 @@ const persistConfig = {
     tripSlice.name,
   ],
   blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
+  stateReconciler: autoMergeLevel2, // Merge new state with persisted state
   timeout: 10000, // for example, 10 seconds
 };
 

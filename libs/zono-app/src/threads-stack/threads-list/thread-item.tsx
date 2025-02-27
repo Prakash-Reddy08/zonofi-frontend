@@ -16,9 +16,7 @@ import {
   updateCurrentChannel,
   updateUnreadMessageCount,
   getFieldAutomationConfig,
-  updateCheckinCustomer,
-  getTodayVisitedCustomers,
-  CustomerVisitStatus,
+  getActiveVisitCustomer,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, TouchableOpacity, View } from 'react-native';
 import { Avatar, Tag, Text } from '../../common';
@@ -29,17 +27,27 @@ import { MessageCounter } from '../show-message-counter';
 import { usePubNub } from 'pubnub-react';
 import { InviteUserType } from '../../types';
 import { Strings } from '../../locales';
+import { useCheckLocation } from '../../hooks';
+import { isUndefined } from 'lodash';
 
 interface ThreadItemProps {
   data: ChannelDetails;
+  onActiveCheckIn: () => void;
 }
 
-const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
+const ThreadItemView: React.FC<ThreadItemProps> = ({
+  data,
+  onActiveCheckIn,
+}) => {
   const pubnub = usePubNub();
   const navigation = useNavigation();
   const loggedInUser = useGetLoggedInUserType();
   const isSales = loggedInUser === InviteUserType.SALES_LOWER;
-
+  const { checkLocationPermission } = useCheckLocation({
+    onSuccess: () => {
+      navigateToScreen(ZONOAPPROUTES.SALES_STACK, ZONOAPPROUTES.CHECKIN_SCREEN);
+    },
+  });
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
@@ -65,9 +73,13 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const channelTitle = channelName || description;
   const unreadCount = useAppSelector(getChannelUnreadMesssageCount(channelId));
   const [isTagsExpanded, setIsTagsExpanded] = React.useState<boolean>(false);
+  const activeCheckinCustomer = useAppSelector(getActiveVisitCustomer);
   const isCheckedIn =
-    useAppSelector(getTodayVisitedCustomers)?.[customerId] ===
-    CustomerVisitStatus.CHECKED_IN;
+    !isUndefined(activeCheckinCustomer) &&
+    activeCheckinCustomer?.id === customerId;
+  const showActiveCheckinModal =
+    !isUndefined(activeCheckinCustomer) &&
+    activeCheckinCustomer?.id !== customerId;
 
   const remainingTagsCount = React.useMemo(
     () => threadTags.length - 2,
@@ -86,7 +98,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
   const onPress = () => {
     // Update the current channel ID
     dispatch(updateCurrentChannel(channelId));
-    updateLastVisitTimetoken(pubnub, channelId);
 
     if (isCustomerThread) {
       // Update selected principal for customer threads
@@ -100,23 +111,21 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({ data }) => {
       );
 
       // If it is a customer thread and sales user and disableRetailingWithoutCheckIn config is true, navigate to check-in screen
-      if (isSales && disableRetailingWithoutCheckIn && !isCheckedIn) {
-        dispatch(
-          updateCheckinCustomer({
-            id: customerId,
-            name: channelName,
-          })
-        );
-        navigateToScreen(
-          ZONOAPPROUTES.SALES_STACK,
-          ZONOAPPROUTES.CHECKIN_SCREEN
-        );
-        return; // Exit early to prevent further navigation
+      if (isSales && disableRetailingWithoutCheckIn) {
+        if (showActiveCheckinModal) {
+          onActiveCheckIn();
+          return;
+        }
+        if (!isCheckedIn) {
+          checkLocationPermission();
+          return; // Exit early to prevent further navigation
+        }
       }
     }
 
     // Update unread count to 0 and navigate to conversation screen
     dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
+    updateLastVisitTimetoken(pubnub, channelId);
     navigateToScreen(
       ZONOAPPROUTES.THREADS_STACK,
       ZONOAPPROUTES.CONVERSATION_SCREEN
