@@ -40,8 +40,7 @@ export const useBusinessMetricCard = ({
         ? Number(item?.prevValue) / 100
         : item?.prevValue;
     const tooltipValue =
-      selectedDate.label === DateFilter.This_Week ||
-      selectedDate.label === DateFilter.Last_Week
+      selectedDate.label === 'This Week' || selectedDate.label === 'Last Week'
         ? weekdayName
         : `${moment(prevDate, 'DD-MM-YYYY').format('DD,MMM')} - ${moment(
             currentDate,
