@@ -63,7 +63,7 @@ export const WabaTemplatesDetailsInformation: React.FC = () => {
           fontColor="#8C8C8C"
         />
 
-        <GetString text={'Active Now'} />
+        <GetString style={{backgroundColor:'#CCEFE0', padding:'4px 8px', fontSize:'12px', color:'#135439', borderRadius:'4px'}} text={'Active Now'} />
       </div>
     </div>
   );

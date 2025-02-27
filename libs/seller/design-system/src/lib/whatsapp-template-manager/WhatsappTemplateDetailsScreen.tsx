@@ -6,11 +6,12 @@ import CustomHeader from '../custom-header/custom-header';
 import { AllInclusiveTable, LinearGradientCard, SHARED_SVGS } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
 import { useWhatsappTemplate } from './components/useWhatsappTemplate';
+import { color, fontSize } from '@mui/system';
 
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(0);
   const tabs = ['Default Templates', 'Custom Templates'];
-  const {getRowData,columns}=useWhatsappTemplate()
+  const { getRowData, columns } = useWhatsappTemplate()
   return (
     <div className="waba-templates-details">
       <WabaTemplatesDetailsHeader />
@@ -39,6 +40,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               setSelectedTab: setSelectedTab,
               selectedTab: selectedTab,
               tabContent: tabs,
+              tabStyles: selectedTab
+                ? { backgroundColor: '#32A7E8', color: 'white' } 
+                : { backgroundColor: 'transparent', color: 'black' },
             }}
             filter={{
               stringInputItemOptions: [],
@@ -48,7 +52,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               endRecord: 0,
               totalRecords: 0,
               pageNo: 1,
-              setPageNo: () => {},
+              setPageNo: () => { },
               lastPage: 1,
             }}
             extraJSXElements={[

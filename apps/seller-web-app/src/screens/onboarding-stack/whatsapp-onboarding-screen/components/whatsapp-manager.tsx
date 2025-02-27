@@ -17,6 +17,8 @@ import {
 } from '@zonofi/shared';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
 import './waba-connection-status.scss'
+import { Tooltip } from '@mui/material';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 export interface UsageData {
   marketingCentralBalance: number;
@@ -137,20 +139,29 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     const color = getColor(status);
 
     return (
-      <div
-        style={{
-          backgroundColor,
-          color,
-          borderRadius: '4px',
-          height: 24,
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexRowAlCenterJcCenter,
-          ...globalStyles.pL8,
-          ...globalStyles.pR8,
-          width: 'fit-content',
-        }}
-      >
-        <GetString text={getStatus(status)} fontColor={color} fontSize="12px" />
+      <div className='whatsappManager_statusSec'>
+        <div
+          style={{
+            backgroundColor,
+            color,
+            borderRadius: '4px',
+            height: 24,
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenterJcCenter,
+            ...globalStyles.pL8,
+            ...globalStyles.pR8,
+            width: 'fit-content',
+          }}
+        >
+          <GetString text={getStatus(status)} fontColor={color} fontSize="12px" />
+        </div>
+        <div className='statusTooltip'>
+          {status === ConnectedUsersStatusEnum.FAILED && (
+            <Tooltip title="Reason for Failed" arrow>
+              <InfoOutlinedIcon fontSize="small" style={{ color:'#32A7E8', width:'14px' }} />
+            </Tooltip>
+          )}
+        </div>
       </div>
     );
   };
@@ -162,14 +173,14 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     return [
       ...(isActive
         ? [
-            {
-              text: 'Make As Default',
-              icon: SHARED_SVGS.RightBlack,
-              onClick: (id) => {
-                makeWabaAsDefaultApi(id, true);
-              },
+          {
+            text: 'Make As Default',
+            icon: SHARED_SVGS.RightBlack,
+            onClick: (id) => {
+              makeWabaAsDefaultApi(id, true);
             },
-          ]
+          },
+        ]
         : []),
       {
         text: isActive ? 'Disconnect' : 'Connect',
@@ -463,13 +474,13 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               />
               {connectedUserData?.filter((x) => x?.provider === 'redington')
                 ?.length === 0 && (
-                <EmptyView
-                  image={null}
-                  header={'No WABA is linked yet'}
-                  subHeader={''}
-                  minHeight="0"
-                />
-              )}
+                  <EmptyView
+                    image={null}
+                    header={'No WABA is linked yet'}
+                    subHeader={''}
+                    minHeight="0"
+                  />
+                )}
             </>
           )}
         </div>
@@ -514,7 +525,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                 data={
                   getWahaData(
                     connectedUserData?.filter((x) => x?.provider === 'WAHA') ??
-                      []
+                    []
                   ) || []
                 }
                 // overrideCellWidth={true}
@@ -526,13 +537,13 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
 
               {connectedUserData?.filter((x) => x?.provider === 'WAHA')
                 ?.length === 0 && (
-                <EmptyView
-                  image={null}
-                  header={'No personal WhatsApp account is linked yet'}
-                  subHeader={''}
-                  minHeight="0"
-                />
-              )}
+                  <EmptyView
+                    image={null}
+                    header={'No personal WhatsApp account is linked yet'}
+                    subHeader={''}
+                    minHeight="0"
+                  />
+                )}
             </>
           )}
         </div>
