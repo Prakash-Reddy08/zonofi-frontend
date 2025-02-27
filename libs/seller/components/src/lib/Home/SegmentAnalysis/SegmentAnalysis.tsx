@@ -1,18 +1,17 @@
 import {
   CustomSvg,
   SHARED_SVGS,
-  SelectedReportDate,
+  SelectedDateRange,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext, useRef } from 'react';
 import { useSegmentAnalysis } from './hooks/useSegmentAnalysis';
-import { Metric } from '@zonofi/seller-rtk-store';
 import { SegmentAnalysisCard } from '../SegmentAnalysisCard/SegmentAnalysisCard';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
 import './SegmentAnalysis.scss';
 
 interface SegmentAnalysisProps {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
 }
 
