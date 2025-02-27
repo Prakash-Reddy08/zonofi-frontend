@@ -64,7 +64,7 @@ export const useSyncHistory = () => {
 
   useEffect(() => {
     appliedFilter();
-  }, []); 
+  }, []);
 
   const isPageLoading = useMemo(() => {
     return listErpHistoryAPIResponse?.isLoading;
@@ -334,9 +334,7 @@ export const useSyncHistory = () => {
     console.log('Raw Selected Dates:', ranges.selection);
     setState([
       {
-        startDate: moment(ranges.selection.startDate)
-          .startOf('day')
-          .toDate(),
+        startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
         endDate: moment(ranges.selection.endDate).utc().endOf('day').toDate(),
         key: 'selection',
       },
@@ -455,12 +453,12 @@ export const useSyncHistory = () => {
               OrderDate: order?.date || 'N/A',
               Status: order?.state || 'N/A',
               SKUCode: line?.sku || 'N/A',
-              InvoicedAmt: line?.proratedLinePriceWithTax || 'N/A',
+              InvoicedAmt: '',
               ProductTitle: line?.name || 'N/A',
               PTS: line?.listPrice || 'N/A',
               OrderedQTY: line?.quantity || 'N/A',
               OrderedAMT: order?.subTotalWithTax || 'N/A',
-              InvoicedItems: order?.totalQuantity || 'N/A',
+              InvoicedItems: '',
               cfaName: order?.cfaCode || 'N/A',
               CustomerName: order?.customerFirmName || 'N/A',
               customerCode: order?.customerCode || 'N/A',
