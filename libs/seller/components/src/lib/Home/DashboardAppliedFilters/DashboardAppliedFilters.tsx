@@ -224,10 +224,7 @@ export const DashboardAppliedFilters: React.FC<
     } else {
       return (
         <div className="dashboard-filters-list">
-          <div
-            className="dashboard-filters-list-header"
-            style={theme.fontConfig.semiBold}
-          >
+          <div className="dashboard-filters-list-header seller-font-size-regular primary-font-semibold">
             Filter by
           </div>
           <div className="dashboard-filters-list-container">
