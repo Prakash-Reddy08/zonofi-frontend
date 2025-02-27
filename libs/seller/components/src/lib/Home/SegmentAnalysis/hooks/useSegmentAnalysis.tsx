@@ -8,12 +8,12 @@ import {
   SegmentDimension,
   DashboardFilterTypeEnum,
 } from '@zonofi/seller-rtk-store';
-import { SelectedReportDate } from '@zonofi/shared';
+import { SelectedDateRange } from '@zonofi/shared';
 import moment from 'moment';
 import { useFilters } from '../../CompanyHome/hooks/useFilters';
 
 interface SegmentAnalysisHookProps {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
 }
 
@@ -39,7 +39,7 @@ export const useSegmentAnalysis = ({
     updateDashboardFiltersApi,
     filtersEdit,
     setFiltersEdit,
-    setAppliedFiltersData
+    setAppliedFiltersData,
   } = useFilters({
     filterType: DashboardFilterTypeEnum.SEGMENET_ANALYSIS,
   });
@@ -52,10 +52,10 @@ export const useSegmentAnalysis = ({
 
   const commonPayload = {
     sellerWorkspaceId: workspaceId,
-    startDate: moment(selectedDate?.dateTime?.startDate)
+    startDate: moment(selectedDate?.range().startDate)
       .format('YYYY-MM-DD')
       .toString(),
-    endDate: moment(selectedDate?.dateTime?.endDate)
+    endDate: moment(selectedDate?.range().endDate)
       .format('YYYY-MM-DD')
       .toString(),
     compare,
