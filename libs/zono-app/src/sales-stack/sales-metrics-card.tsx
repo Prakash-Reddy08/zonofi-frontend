@@ -41,7 +41,7 @@ export const SalesMetricsCard: React.FC<Props> = ({
     useAppSelector(getUserData);
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
-  const { enableTripStockEntry } = useAppSelector(getFieldAutomationConfig);
+  // const { enableTripStockEntry } = useAppSelector(getFieldAutomationConfig);
 
   const isLoading = React.useMemo(
     () =>
