@@ -2,17 +2,17 @@ import React, { useContext } from 'react';
 import './BusinessMetrics.scss';
 import {
   ThemeContext,
-  SelectedReportDate,
   SHARED_SVGS,
   CustomSvg,
   DateFilter,
+  SelectedDateRange,
 } from '@zonofi/shared';
 import { useBusinessMetrics } from './hooks/useBusinessMetrics';
 import { BusinessMetricsCard } from '../BusinessMetricCard/BusinessMetricCard';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
 
 interface BusinessMetricsProps {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
 }
 

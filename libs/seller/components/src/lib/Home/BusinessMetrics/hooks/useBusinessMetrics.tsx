@@ -6,12 +6,12 @@ import {
   useBusinessSummaryReportMutation,
   DashboardFilterTypeEnum,
 } from '@zonofi/seller-rtk-store';
-import { SelectedReportDate } from '@zonofi/shared';
+import { SelectedDateRange } from '@zonofi/shared';
 import moment from 'moment';
 import { useFilters } from '../../CompanyHome/hooks/useFilters';
 
 interface BusinessMetricsHookProps {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
 }
 
@@ -65,10 +65,10 @@ export const useBusinessMetrics = ({
       });
 
     fetchBusinessReport({
-      startDate: moment(selectedDate?.dateTime?.startDate)
+      startDate: moment(selectedDate?.range().startDate)
         .format('YYYY-MM-DD')
         .toString(),
-      endDate: moment(selectedDate?.dateTime?.endDate)
+      endDate: moment(selectedDate?.range().endDate)
         .format('YYYY-MM-DD')
         .toString(),
       sellerWorkspaceId: workspaceId,

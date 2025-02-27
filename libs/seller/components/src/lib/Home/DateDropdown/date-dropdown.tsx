@@ -1,21 +1,19 @@
 import {
   customStaticRanges,
   CustomSvg,
-  SelectedReportDate,
+  SelectedDateRange,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import './date-dropdown.scss';
 import { DatePickerWithDefinedRange } from '../DatePickerWithDefinedRange/date-picker-with-defined-range';
-import { subDays } from 'date-fns';
-import { createStaticRanges } from 'react-date-range';
 
 interface DateDropdownProps {
   isDropdownOpen: boolean;
   popupRef: any;
   setIsDropdownOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  selectedDate: SelectedReportDate;
-  setSelectedDate: React.Dispatch<React.SetStateAction<SelectedReportDate>>;
+  selectedDate: SelectedDateRange;
+  setSelectedDate: React.Dispatch<React.SetStateAction<SelectedDateRange>>;
 }
 
 export const DateDropdown: React.FC<DateDropdownProps> = ({

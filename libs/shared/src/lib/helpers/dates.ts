@@ -212,28 +212,78 @@ export const customStaticRanges = createStaticRanges([
     }),
   },
   {
-    label: 'Last 7 Days',
+    label: 'This Week',
     range: () => ({
-      startDate: subDays(new Date(), 7),
-      endDate: new Date(),
+      startDate: new Date(moment().startOf('week').toDate()),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
       key: 'selection',
     }),
   },
   {
-    label: 'Last 30 Days',
+    label: 'Last Week',
     range: () => ({
-      startDate: subDays(new Date(), 30),
-      endDate: new Date(),
+      startDate: new Date(
+        moment().subtract(1, 'weeks').startOf('week').add(1, 'days').toDate()
+      ),
+      endDate: new Date(
+        moment().subtract(1, 'weeks').endOf('week').add(1, 'days').toDate()
+      ),
+      key: 'selection',
+    }),
+  },
+  {
+    label: 'This Month',
+    range: () => ({
+      startDate: new Date(moment().startOf('month').toDate()),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+      key: 'selection',
+    }),
+  },
+  {
+    label: 'Last Month',
+    range: () => ({
+      startDate: new Date(
+        moment().clone().subtract(1, 'month').startOf('month').toDate()
+      ),
+      endDate: new Date(
+        moment().clone().subtract(1, 'month').endOf('month').toDate()
+      ),
+    }),
+  },
+  {
+    label: 'This QTR',
+    range: () => ({
+      startDate: getQuarterDates(new Date()).thisQuarterDate.startDate,
+      endDate: getQuarterDates(new Date()).thisQuarterDate.endDate,
+      key: 'selection',
+    }),
+  },
+  {
+    label: 'Last QTR',
+    range: () => ({
+      startDate: getQuarterDates(new Date()).lastQuarterDate.startDate,
+      endDate: getQuarterDates(new Date()).lastQuarterDate.endDate,
+      key: 'selection',
+    }),
+  },
+  {
+    label: 'This Year',
+    range: () => ({
+      startDate: new Date(moment().startOf('year').toDate()),
+      endDate: new Date(moment().endOf('year').toDate()),
       key: 'selection',
     }),
   },
   {
     label: 'Last Year',
     range: () => ({
-      startDate: subDays(new Date(), 365),
-      endDate: new Date(),
+      startDate: new Date(
+        moment().clone().subtract(1, 'year').startOf('year').toDate()
+      ),
+      endDate: new Date(
+        moment().clone().subtract(1, 'year').endOf('year').toDate()
+      ),
       key: 'selection',
-    })
+    }),
   },
-
 ]);

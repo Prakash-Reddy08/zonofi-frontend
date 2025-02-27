@@ -8,12 +8,12 @@ import {
   KpiDetailsResponse,
   DashboardFilterTypeEnum,
 } from '@zonofi/seller-rtk-store';
-import { SelectedReportDate } from '@zonofi/shared';
+import { SelectedDateRange } from '@zonofi/shared';
 import moment from 'moment';
 import { useFilters } from '../../CompanyHome/hooks/useFilters';
 
 interface ZoAiCockpitHookProps {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
 }
 
@@ -94,10 +94,10 @@ export const useZoAiCockpit = ({
         sellerWorkspaceId: workspaceId,
         body: {
           kpi_id: kpiId,
-          startDate: moment(selectedDate?.dateTime?.startDate)
+          startDate: moment(selectedDate?.range().startDate)
             .format('YYYY-MM-DD')
             .toString(),
-          endDate: moment(selectedDate?.dateTime?.endDate)
+          endDate: moment(selectedDate?.range().endDate)
             .format('YYYY-MM-DD')
             .toString(),
           isCompare: compare,

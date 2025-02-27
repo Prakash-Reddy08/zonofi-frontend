@@ -3,23 +3,28 @@ import { DateRangePicker } from 'react-date-range';
 import './date-picker-with-defined-range.scss';
 import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
-import { DateFilter, SelectedReportDate } from '@zonofi/shared';
+import { SelectedDateRange } from '@zonofi/shared';
 import { subDays } from 'date-fns';
 import { ZoButton } from '@zonofi/zo-components';
 
 interface DatePickerWithDefinedRangeProps {
   customStaticRanges: any;
   setIsDateDropdownOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  selectedDate: SelectedReportDate;
-  setSelectedDate?: React.Dispatch<React.SetStateAction<SelectedReportDate>>;
+  selectedDate: SelectedDateRange;
+  setSelectedDate?: React.Dispatch<React.SetStateAction<SelectedDateRange>>;
 }
 
 export const DatePickerWithDefinedRange: React.FC<
   DatePickerWithDefinedRangeProps
-> = ({ customStaticRanges, setIsDateDropdownOpen, selectedDate, setSelectedDate }) => {
+> = ({
+  customStaticRanges,
+  setIsDateDropdownOpen,
+  selectedDate,
+  setSelectedDate,
+}) => {
   const [date, setDate] = React.useState({
-    startDate: selectedDate?.dateTime?.startDate ?? new Date(),
-    endDate: selectedDate?.dateTime?.endDate ?? new Date(),
+    startDate: selectedDate?.range().startDate ?? new Date(),
+    endDate: selectedDate?.range().endDate ?? new Date(),
     key: 'selection',
   });
 
@@ -30,16 +35,20 @@ export const DatePickerWithDefinedRange: React.FC<
 
   const applySelection = () => {
     if (setSelectedDate) {
+      const selectedLabel =
+        customStaticRanges.find(
+          (range) =>
+            range.range().startDate.getTime() === date.startDate.getTime() &&
+            range.range().endDate.getTime() === date.endDate.getTime()
+        )?.label || 'Custom Range';
+
       setSelectedDate({
-        label: DateFilter.CUSTOM_DATE,
-        dateTime: {
-          startDate: date.startDate,
-          endDate: date.endDate,
-        },
-      })
+        label: selectedLabel,
+        range: () => date,
+      });
       setIsDateDropdownOpen(false);
     }
-  }
+  };
   return (
     <div
       className="date-picker-with-defined-range"
@@ -48,7 +57,7 @@ export const DatePickerWithDefinedRange: React.FC<
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'flex-end',
-        padding: '8px'
+        padding: '8px',
       }}
     >
       <DateRangePicker
@@ -64,7 +73,7 @@ export const DatePickerWithDefinedRange: React.FC<
       />
       <ZoButton
         label="Apply"
-        size='extraSmall'
+        size="extraSmall"
         onClick={() => applySelection()}
       />
     </div>
