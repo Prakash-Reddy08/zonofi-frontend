@@ -13,7 +13,7 @@
   &-scroller {
     display: flex;
     flex-direction: column-reverse;
-    overflow: scroll;
+    overflow-y: auto;
     height: 100%;
     padding: 8px;
   }

@@ -16,6 +16,7 @@ import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
 import {
   ChatActionType,
+  HeaderSkeleton,
   ImageFileExtentions,
   MediaType,
   MessageType,
@@ -166,13 +167,8 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC<{
       >
         <div className="chat-action-view-group-messages-channel-info">
           <span style={{ ...theme.fontConfig.semiBold }}>
-            {isWaGroupMessagesLoading ? (
-              <Skeleton
-                animation="wave"
-                variant="text"
-                sx={{ fontSize: 12 }}
-                width={150}
-              />
+            {!waGroupMessagesInfo || isWaGroupMessagesLoading ? (
+              <HeaderSkeleton />
             ) : (
               <span style={{ display: 'flex', alignItems: 'center' }}>
                 {' '}
