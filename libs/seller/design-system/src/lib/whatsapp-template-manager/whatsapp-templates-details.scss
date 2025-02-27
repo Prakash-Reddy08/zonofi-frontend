@@ -138,3 +138,22 @@
     }
   }
 }
+
+.template-container-details {
+  display: flex;
+}
+
+.template-left-container-details {
+  width: 65%;
+  display: flex;
+  width: 777px;
+  padding: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  align-self: stretch;
+  border-radius: 0px;
+  border-bottom: 1px solid  #d9d9d9;
+  background: #fcfcfc;
+  
+}
