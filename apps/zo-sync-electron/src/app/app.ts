@@ -625,6 +625,35 @@ export default class App {
     );
 
     ipcMain.handle(
+      'getTallySalesOrderVoucher',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling sales order');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error(
+            'Error fetching Active Companies data from Tally:',
+            error
+          );
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle(
       'getCustomerGroups',
       async (event, { hostname, xmlReqData }) => {
         if (!xmlReqData) {
