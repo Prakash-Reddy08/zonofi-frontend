@@ -67,7 +67,7 @@ export const DatePickerWithDefinedRange: React.FC<
       />
       <ZoButton
         label="Apply"
-        size="extraSmall"
+        size="small"
         onClick={() => applySelection()}
       />
     </div>
