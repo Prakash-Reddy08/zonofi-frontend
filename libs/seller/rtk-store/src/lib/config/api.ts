@@ -84,6 +84,16 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
+    templateCustom: builder.mutation<any, any>({
+      query(arg) {
+        const { sellerWorkspaceId, payload } = arg;
+        return {
+          url: `hub/orgs/api/whatsapp-config/templates/custom/${sellerWorkspaceId}`,
+          body: payload,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
@@ -93,4 +103,5 @@ export const {
   useLazyGetConfigDetailsQuery,
   useLazyGetConfigSchemaQuery,
   useLazyGetTemplatListQuery,
+  useTemplateCustomMutation,
 } = configApi;

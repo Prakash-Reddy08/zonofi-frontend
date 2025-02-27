@@ -344,7 +344,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           <div
             onClick={() =>
               navigate(
-                `${ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path}?id=${item.id}`
+                `${ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path}?id=${item.wabaId}`
               )
             }
             className="whataspp-manager-waba-id"

@@ -13,10 +13,14 @@ import {
 import { useLocation } from 'react-router-dom';
 
 export const useWhatsappTemplate = () => {
-  const [whatsappTemplateDrawer, setWhatsappTemplateDrawer] = useState(false);
+  const [whatsappTemplateDrawer, setWhatsappTemplateDrawer] = useState({
+    open: false,
+    screen: 'add',
+  });
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
+  const [initialJson, setinitialJson] = useState({});
 
   const defaultWabaTemplateResponse: WabaTemplateResponse = {
     id: '',
@@ -191,5 +195,6 @@ export const useWhatsappTemplate = () => {
     setWhatsappTemplateDrawer,
     whatsappTemplateDrawer,
     wabaTemplateList,
+    initialJson,
   };
 };
