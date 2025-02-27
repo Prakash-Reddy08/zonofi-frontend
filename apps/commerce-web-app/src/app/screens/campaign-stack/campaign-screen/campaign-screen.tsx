@@ -16,6 +16,7 @@ import {
   globalStyles,
   SuccessModal,
   CustomSvg,
+  CustomDateDropdown,
 } from '@zonofi/shared';
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
@@ -24,6 +25,10 @@ import moment from 'moment';
 import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { useNavigate } from 'react-router-dom';
+import {
+  CampaignRevenue,
+  RevenueBreakdown,
+} from '@zonofi/commerce-campaign-stack';
 import {
   ListInputItemOptions,
   CampaignActionType,
@@ -58,6 +63,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     campaignId,
     actionType,
     setActionType,
+    revenueReportData,
+    revenueBreakdownData
   } = useCampaingScreen();
 
   const getColumnData = () => {
@@ -225,55 +232,86 @@ export const CampaignScreen: React.FC<{}> = () => {
   return (
     <>
       <div className="campaign-screen">
-        <CustomHeader
-          left={['heading']}
-          right={[
-            'search',
-            'calendar',
-            'columns',
-            'filter',
-            'other',
-            'break',
-            'pagination',
-          ]}
-          heading={{ text: 'Campaigns' }}
-          pagination={{
-            startRecord: campaignListResponse?.data?.startRecord || 0,
-            endRecord: campaignListResponse?.data?.endRecord || 0,
-            totalRecords: campaignListResponse?.data?.totalCount || 0,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(
-              (campaignListResponse?.data?.totalCount || 0) / pageSize
-            ),
-            setPageSize: setPageSize,
-            pageSize: pageSize,
-          }}
-          search={{
-            placeholderText: 'Search by Campaign Name',
-            searchActiveScreen: 'campaignScreen',
-          }}
-          calendar={{
-            dateSelectionRange: dateSelectionRange,
-            setDateSelectionRange: (val) => {
-              dispatch(
-                updateEpochTimeWithScreen({
-                  startDate: val?.startDate,
-                  endDate: val?.endDate,
-                  screen: EpochScreenType.CAMPAIGN_LIST,
-                })
-              );
-            },
-            open: openCalender,
-            setOpen: setOpenCalender,
-          }}
-          // Please Use Sift Filter
-          filter={{}}
-          SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
-          extraJSXElements={
-            isUserPermittedToCreateCampaign ? [<CreateCampaign />] : []
-          }
-        />
+        <div className="campaign-screen-header">
+          <CustomHeader
+            left={['heading']}
+            right={[
+              'search',
+              'calendar',
+              'columns',
+              'filter',
+              'other',
+              'break',
+              'pagination',
+            ]}
+            heading={{ text: 'Campaigns' }}
+            pagination={{
+              startRecord: campaignListResponse?.data?.startRecord || 0,
+              endRecord: campaignListResponse?.data?.endRecord || 0,
+              totalRecords: campaignListResponse?.data?.totalCount || 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                (campaignListResponse?.data?.totalCount || 0) / pageSize
+              ),
+              setPageSize: setPageSize,
+              pageSize: pageSize,
+            }}
+            search={{
+              placeholderText: 'Search by Campaign Name',
+              searchActiveScreen: 'campaignScreen',
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: (val) => {
+                dispatch(
+                  updateEpochTimeWithScreen({
+                    startDate: val?.startDate,
+                    endDate: val?.endDate,
+                    screen: EpochScreenType.CAMPAIGN_LIST,
+                  })
+                );
+              },
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            // Please Use Sift Filter
+            filter={{}}
+            SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
+            extraJSXElements={
+              isUserPermittedToCreateCampaign ? [<CreateCampaign />] : []
+            }
+          />
+        </div>
+        <div style={globalStyles.displayFlex}>
+          <div className="campaign-screen-graph">
+            <div className="campaign-screen-graph-header">
+              <GetString text={'Campaign Revenue'} fontStyle="semibold" />
+              <CustomDateDropdown
+                epochScreenType={EpochScreenType.CAMPAIGN_REVENUE}
+                background={'shaded'}
+              />
+            </div>
+            <CampaignRevenue
+              data={revenueReportData?.data}
+              isDataLoading={revenueReportData?.isLoading}
+            />
+          </div>
+          <div className="campaign-screen-graph">
+            <div className="campaign-screen-graph-header">
+              <GetString text={'Revenue Breakdown'} fontStyle="semibold" />
+              <CustomDateDropdown
+                epochScreenType={EpochScreenType.REVENUE_BREAKDOWN}
+                background={'shaded'}
+              />
+            </div>
+            <RevenueBreakdown
+              data={revenueBreakdownData?.data}
+              isDataLoading={revenueBreakdownData?.isLoading}
+            />
+          </div>
+        </div>
+
         {/* <AppliedSmartFilterView /> */}
         <AppliedSiftFilterView
           epochScreenType={EpochScreenType.CAMPAIGN_LIST}
