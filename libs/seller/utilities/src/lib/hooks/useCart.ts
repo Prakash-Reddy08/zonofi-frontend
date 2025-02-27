@@ -295,21 +295,20 @@ export const useCart = () => {
   useEffect(() => {
     if (cartAPIResponse?.isSuccess) {
       setProductsInCart(() => {
-        let lines: POLineData[] = [];
+        const lines: POLineData[] = [];
         cartAPIResponse?.data?.files?.forEach((file) => {
           if (file?.lines) {
             lines.push(
-              ...file?.lines?.map((line) => {
+              ...(file?.lines?.map((line) => {
                 return {
                   ...line,
                   poFileId: file?.id,
                 };
-              })
+              }) || [])
             );
           }
         });
-        // return lines?.sort((a, b) => a?.sequence - b?.sequence);
-        return lines;
+        return lines?.sort((a, b) => a?.sequence - b?.sequence);
       });
     }
   }, [cartAPIResponse]);
