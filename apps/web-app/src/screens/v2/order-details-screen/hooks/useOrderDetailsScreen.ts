@@ -282,32 +282,10 @@ export const useOrderDetailsScreen = () => {
         }`
       );
     } else if (orderId) {
-      let hideAddToCart = true;
-      if (
-        [
-          OrderStatusEnum.ADDING_ITEMS,
-          OrderStatusEnum.ORDER_CREATED,
-          OrderStatusEnum.DRAFT,
-          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-          OrderStatusEnum.SUBMITTED_BY_CFA,
-          OrderStatusEnum.SUBMITTED_BY_SALES,
-          OrderStatusEnum.SUBMITTED,
-          OrderStatusEnum.SUBMITTED_2,
-        ].includes((orderDetails?.status || '') as any) ||
-        orderDetails?.status?.toLowerCase()?.includes('submitted')
-      ) {
-        hideAddToCart = false;
-      }
-      let addOrderId = false;
-      if (orderDetails?.status?.toLowerCase()?.includes('submitted')) {
-        addOrderId = true;
-      }
 
       navigate(
-        `${WEBROUTES.CATALOGUE}?${
-          addOrderId ? 'source=order&orderId=${orderId}' : ''
-        }${showPrice ? '' : '&hp=true'}${
-          hideAddToCart ? '&hideAddToCart=true' : ''
+        `${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}${
+          showPrice ? '' : '&hp=true'
         }`
       );
     } else {
