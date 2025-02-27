@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
@@ -6,6 +6,8 @@ import { GetStatus, KebabMenu } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 export const useWhatsappTemplate = () => {
+  const [whatsappTemplateDrawer, setWhatsappTemplateDrawer] = useState(false);
+  console.log(whatsappTemplateDrawer, 'return the whatsappAppTemplateStatus');
   const columns = useReactTableCell(
     wabaTemplateConfig,
     () => {},
@@ -13,6 +15,9 @@ export const useWhatsappTemplate = () => {
     () => {},
     ''
   );
+  const toggleWhatsappTemplateDrawer = useCallback(() => {
+    setWhatsappTemplateDrawer((prev) => !prev);
+  }, []);
 
   const wabaTemplatesAction = (status: any) => {
     return [
@@ -65,6 +70,14 @@ export const useWhatsappTemplate = () => {
       lastEdited: '5days ago',
     },
   ];
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setWhatsappTemplateDrawer(true);
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   const getRowData = () => {
     return (
       dummyData?.map((item, key) => ({
@@ -73,7 +86,7 @@ export const useWhatsappTemplate = () => {
           <div className="whatsapp-getRow">
             <div className="whatsapp-getRow-container">
               <span className="whatsapp-getRow-container-text">
-                new_order_created
+                new_order_createds
               </span>
               <div className="whatsapp-getRow-container-recent">
                 <span className="whatsapp-getRow-container-recent-text">
@@ -104,5 +117,10 @@ export const useWhatsappTemplate = () => {
       })) ?? []
     );
   };
-  return { getRowData, columns };
+  return {
+    getRowData,
+    columns,
+    setWhatsappTemplateDrawer,
+    whatsappTemplateDrawer,
+  };
 };

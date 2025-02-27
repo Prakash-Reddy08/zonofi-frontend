@@ -3,15 +3,28 @@ import './whatsapp-templates-details.scss';
 import { WabaTemplatesDetailsHeader } from './components/WabaTemplateDetailsHeader';
 import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetailsInformation';
 import CustomHeader from '../custom-header/custom-header';
-import { AllInclusiveTable, LinearGradientCard, SHARED_SVGS } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  LinearGradientCard,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
 import { useWhatsappTemplate } from './components/useWhatsappTemplate';
 import { color, fontSize } from '@mui/system';
+import { WabaTemplateDetails } from './components/WabaTemplateDetails';
 
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(0);
   const tabs = ['Default Templates', 'Custom Templates'];
-  const { getRowData, columns } = useWhatsappTemplate()
+
+  const {
+    getRowData,
+    columns,
+    whatsappTemplateDrawer,
+    setWhatsappTemplateDrawer,
+  } = useWhatsappTemplate();
+
+  console.log(whatsappTemplateDrawer, 'return the whatsappAppTemplateStatus');
   return (
     <div className="waba-templates-details">
       <WabaTemplatesDetailsHeader />
@@ -82,6 +95,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           </div>
         </div>
       </LinearGradientCard>
+      <WabaTemplateDetails
+        whatsappTemplateDrawer={whatsappTemplateDrawer}
+        setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
+      />
     </div>
   );
 };
