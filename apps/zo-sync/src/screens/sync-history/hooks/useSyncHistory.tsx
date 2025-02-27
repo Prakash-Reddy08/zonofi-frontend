@@ -201,7 +201,7 @@ export const useSyncHistory = () => {
   const appliedFilter = () => {
     const { startDate, endDate } = state[0];
 
-    const formattedStartDate = startDate.toISOString().split('T')[0];
+    const formattedStartDate = new Date(startDate).toLocaleDateString('en-CA');
     const formattedEndDate = new Date(endDate).toLocaleDateString('en-CA');
 
     setAppliedFilters({
@@ -211,7 +211,6 @@ export const useSyncHistory = () => {
 
     console.log('Formatted Dates: ', formattedStartDate, formattedEndDate);
 
-    // Call the API to fetch the ERP history data
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -319,6 +318,7 @@ export const useSyncHistory = () => {
   }, [listErpHistoryAPIResponse]);
 
   const fetchData = () => {
+    setAppliedFilters(null);
     setRefreshing(true);
     listErpHistoryAPI({
       workspaceId,
@@ -335,7 +335,6 @@ export const useSyncHistory = () => {
     setState([
       {
         startDate: moment(ranges.selection.startDate)
-          .utc()
           .startOf('day')
           .toDate(),
         endDate: moment(ranges.selection.endDate).utc().endOf('day').toDate(),

@@ -4,14 +4,21 @@ import { TripConfirmModalWrapper } from './trip-confirm-modal-wrapper';
 import { useNavigation } from '@react-navigation/native';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
-import { useAppSelector, getCheckinCustomer } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getCurrentChannel,
+  getActiveVisitCustomer,
+} from '@zonofi/seller-rtk-store';
 
-interface ActiveCheckInModalProps {}
+interface ActiveCheckInModalProps {
+  variant: 'home' | 'threads';
+}
 
 export const ActiveCheckInModal = forwardRef(
-  (props: ActiveCheckInModalProps, ref: Ref<BottomSheetModal>) => {
+  ({ variant }: ActiveCheckInModalProps, ref: Ref<BottomSheetModal>) => {
     const navigation = useNavigation();
-    const checkinCustomer = useAppSelector(getCheckinCustomer);
+    const checkinCustomer = useAppSelector(getActiveVisitCustomer);
+    const currentChannel = useAppSelector(getCurrentChannel);
 
     const { getChannelDetailsByCustomer, channelDetailsIsLoading } =
       useGetChannelDetails({
@@ -33,11 +40,18 @@ export const ActiveCheckInModal = forwardRef(
       <TripConfirmModalWrapper
         ref={ref}
         onButtonPress={onButtonPress}
-        buttonText={'Continue'}
-        confirmationText={Strings.ACTIVE_CHECKIN_PROMPT_X.replace(
-          'X',
-          checkinCustomer?.name || 'current customer'
-        )}
+        buttonText={Strings.CONTINUE}
+        confirmationText={
+          variant === 'home'
+            ? Strings.CHECKOUT_BEFORE_CLOCKOUT_PROMPT_X.replace(
+                'X',
+                checkinCustomer?.name || 'current customer'
+              )
+            : Strings.CHECKOUT_BEFORE_CHECKIN_PROMPT_X_Y.replace(
+                'Y',
+                `${currentChannel?.channelName || 'this customer'}`
+              ).replace('X', `${checkinCustomer?.name || 'previous customer'}`)
+        }
         isLoading={channelDetailsIsLoading}
       />
     );

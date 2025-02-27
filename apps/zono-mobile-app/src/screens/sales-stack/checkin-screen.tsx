@@ -1,7 +1,10 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useFocusEffect } from '@react-navigation/native';
 import {
-  getCheckinCustomer,
+  dispatch,
+  getCurrentChannel,
   getCurrentTrip,
+  updateCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -14,26 +17,29 @@ import {
   Strings,
   TopHeader,
 } from '@zonofi/zono-app';
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { View } from 'react-native';
 
 export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   navigation,
 }) => {
   const trip = useAppSelector(getCurrentTrip);
-  const checkinCustomer = useAppSelector(getCheckinCustomer);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const restrictCheckinRef = useRef<BottomSheetModal>(null);
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
+    dispatch(updateCurrentChannel(''));
   };
 
-  useEffect(() => {
-    if (!trip.tripId) {
-      restrictCheckinRef.current?.present();
-    }
-  }, [trip]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!trip.tripId || !trip.stock.length) {
+        restrictCheckinRef.current?.present();
+      }
+    }, [trip])
+  );
 
   return (
     <>
@@ -47,13 +53,16 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
           <TopHeader
             headerText={Strings.CHECKIN}
             onCrossPress={handleGoBack}
-            subHeaderText={checkinCustomer?.name || 'N/A'}
+            subHeaderText={currentChannel?.channelName || 'N/A'}
             subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
           />
-          <CheckInView />
+          <CheckInView onGoBack={handleGoBack} />
         </View>
       )}
-      <CheckinRestrictedModal ref={restrictCheckinRef} />
+      <CheckinRestrictedModal
+        ref={restrictCheckinRef}
+        variant={!trip.tripId ? 'missing-clock-in' : 'missing-stock'}
+      />
     </>
   );
 };

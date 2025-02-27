@@ -1,4 +1,6 @@
 import moment from 'moment';
+import { createStaticRanges } from 'react-date-range';
+import { subDays } from 'date-fns';
 
 export enum ReportDateFilter {
   This_Week = 'This Week',
@@ -191,3 +193,47 @@ export const ReportDayBookDefaultOptionsArray = [
     },
   },
 ];
+
+export const customStaticRanges = createStaticRanges([
+  {
+    label: 'Today',
+    range: () => ({
+      startDate: new Date(),
+      endDate: new Date(),
+      key: 'selection',
+    }),
+  },
+  {
+    label: 'Yesterday',
+    range: () => ({
+      startDate: subDays(new Date(), 1),
+      endDate: subDays(new Date(), 1),
+      key: 'selection',
+    }),
+  },
+  {
+    label: 'Last 7 Days',
+    range: () => ({
+      startDate: subDays(new Date(), 7),
+      endDate: new Date(),
+      key: 'selection',
+    }),
+  },
+  {
+    label: 'Last 30 Days',
+    range: () => ({
+      startDate: subDays(new Date(), 30),
+      endDate: new Date(),
+      key: 'selection',
+    }),
+  },
+  {
+    label: 'Last Year',
+    range: () => ({
+      startDate: subDays(new Date(), 365),
+      endDate: new Date(),
+      key: 'selection',
+    })
+  },
+
+]);

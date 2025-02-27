@@ -224,7 +224,7 @@ export const useOrderDetailsSideEffects = ({
           data: isSubmitOrder
             ? {
                 orderNo: checkoutResponse.data?.orders?.[0].refOrderNumber,
-                skuCount: checkoutResponse.data?.orders?.[0].orderLine.length,
+                skuCount: checkoutResponse.data?.orders?.[0].orderLine?.length,
               }
             : isPOFile
             ? {

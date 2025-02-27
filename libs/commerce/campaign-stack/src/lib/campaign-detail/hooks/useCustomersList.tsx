@@ -29,6 +29,8 @@ import {
   useCampaignCustomerReportDownloadMutation,
   CampaignDetails,
   MetricData,
+  updateListInputItem,
+  updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounce, isError } from 'lodash';
@@ -49,6 +51,7 @@ import { on } from 'events';
 import { CustomerKebabMenu } from '@zonofi/seller-components';
 import moment from 'moment';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { CustomListInputItems } from '@zonofi/seller-design-system';
 
 interface CustomersListProps {
   setWarningModal: React.Dispatch<
@@ -61,13 +64,21 @@ interface CustomersListProps {
   >;
   campaginDetails?: CampaignDetails;
   openCampaignDrawer?: boolean;
+  selectedStatusFilter?: string;
+  setSelectedStatusFilter: React.Dispatch<React.SetStateAction<string>>
 }
 
 interface ModifiedCustomers extends Omit<CampaignCustomer, 'metric'> {
   metrics: MetricData[];
 }
 export const useCustomersList = (props: CustomersListProps) => {
-  const { setWarningModal, campaginDetails, openCampaignDrawer } = props;
+  const {
+    setWarningModal,
+    campaginDetails,
+    openCampaignDrawer,
+    selectedStatusFilter,
+    setSelectedStatusFilter
+  } = props;
   const navigate = useNavigate();
   const { getChannelDetailsByCustomer } = useGetChannelDetails({
     onSuccess: (data) => {
@@ -95,6 +106,7 @@ export const useCustomersList = (props: CustomersListProps) => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [segmentType, setSegmentType] = useState(false);
   const [activeItem, setActiveItem] = useState([{ id: '' }]);
+  const [apiCalled, setApiCalled] = useState(false);
 
   const optionsAction = [
     // {
@@ -159,7 +171,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       .join(' ');
   };
 
-  const listInputItems = useMemo(() => {
+  const listInputItems: CustomListInputItems[] = useMemo(() => {
     const statusArray = campaignCustomersResponse?.data?.data?.filter?.find(
       (x) => x?.type === 'status'
     );
@@ -400,6 +412,67 @@ export const useCustomersList = (props: CustomersListProps) => {
 
     return Object.values(result);
   };
+
+  useEffect(() => {
+      if (!_.isEmpty(selectedStatusFilter) && apiCalled) {
+        setTimeout(() => {
+          const values = {
+            Sent: CampaignMessageEnum.MESSAGE_SENT,
+            Impressions: CampaignMessageEnum.MESSAGE_SEEN,
+            Engaged: CampaignMessageEnum.ENGAGED,
+            Ordered: CampaignMessageEnum.ORDERED,
+            Error: CampaignMessageEnum.ERROR,
+          };
+          let listInputItemsData = listInputItems
+            ?.map((x) => ({
+              key: x?.key,
+              value: x?.secondaryOptions
+                ? [...x?.options, ...x?.secondaryOptions]?.map((y) => ({
+                    id: y?.id,
+                    value: y?.text,
+                    selected: false,
+                  }))
+                : x?.options?.map((z) => ({
+                    id: z?.id,
+                    value: z?.text,
+                    selected: false,
+                  })),
+            }))
+            ?.find((x) => x?.key === ListInputItemOptions.messageStatus);
+    
+          const appliedData = listInputItemsData?.value?.map((x) => {
+            //@ts-ignore
+            if (x?.id === values[selectedStatusFilter]) {
+              return {
+                ...x,
+                selected: true,
+              };
+            } else {
+              return x;
+            }
+          });
+          appliedData &&
+            dispatch(
+              updateListInputItem({
+                value: appliedData,
+                key: ListInputItemOptions.messageStatus,
+              })
+            );
+          dispatch(updateAppliedFilters());
+          setApiCalled(false)
+          setSelectedStatusFilter('')
+        }, 300);
+      }
+
+  }, [selectedStatusFilter, apiCalled]);
+
+
+  useEffect(() => {
+      if(campaignCustomersResponse?.isSuccess) {
+        setApiCalled(true)
+      }
+  },[campaignCustomersResponse])
+
   const getTableData = (data: CampaignCustomer[]) => {
     const rowIndexToRowSpanCount = new Map<number, number>();
     const rowToColIndexToRender = new Map<number, number[]>();
@@ -498,21 +571,17 @@ export const useCustomersList = (props: CustomersListProps) => {
                 fontColor="#2ABB7F"
               />
             </div>
-          ) : (
+          ) : item?.metrics?.[0]?.error ? (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {renderErrorIcon()}
-              {item?.metrics?.[0] && (
-                <TexWithTruncate
-                  title={Object.keys(item?.metrics?.[0])
-                    ?.map((key) => normalizeString(key ?? ''))
-                    ?.join(',')}
-                  truncateValue={36}
-                  color="#DD360C"
-                  fontSize={10}
-                />
-              )}
+              <TexWithTruncate
+                title={item?.metrics?.[0]?.error?.type ?? ''}
+                truncateValue={36}
+                color="#DD360C"
+                fontSize={10}
+              />
             </div>
-          ),
+          ) : '-',
         impressions: item?.metrics?.[0]?.MESSAGE_SEEN ? renderTickIcon() : '-',
         engaged: item?.metrics?.[0]?.engaged ? renderTickIcon() : '-',
         ordered: item?.metrics?.[0]?.ordered ? renderTickIcon() : '-',

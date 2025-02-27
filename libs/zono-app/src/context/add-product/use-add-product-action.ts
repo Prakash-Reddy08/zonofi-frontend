@@ -63,17 +63,6 @@ const defaultProductVariant = {
   assets: [],
 };
 
-const assetPayloadSample = [
-  {
-    fileName: 'mix_dal.png',
-    mimeType: 'image/png',
-    sequence: 2,
-    type: 'IMAGE',
-    subType: '',
-    isArchive: 1,
-  },
-];
-
 const defaultProductBody = {
   parentSku: '',
   name: '',
@@ -148,12 +137,11 @@ export const useAddProductAction = () => {
   };
 
   const onParseError = () => {
-    console.log('add Product => ', 'error');
     setIsLoading(false);
     dispatch(
       showToast({
         type: ErrorVariants.DANGER,
-        message: 'Parsing Failed',
+        message: Strings.PARSING_FAILED,
         canDisplay: true,
         responseStatus: 'Error',
       })
@@ -294,7 +282,7 @@ export const useAddProductAction = () => {
           type: ErrorVariants.SUCCESS,
           message: Strings.PRODUCT_X_SUCCESS.replace(
             'X',
-            isProductDetail ? 'updated' : 'created'
+            isProductDetail ? Strings.UPDATE : Strings.CREATE
           ),
           responseStatus: 'Success!',
         })
@@ -345,7 +333,7 @@ export const useAddProductAction = () => {
           type: ErrorVariants.DANGER,
           message: Strings.PRODUCT_X_FAIL.replace(
             'X',
-            isProductDetail ? 'update' : 'create'
+            isProductDetail ? Strings.UPDATE : Strings.CREATE
           ),
           responseStatus: 'Error!',
         })
@@ -356,9 +344,10 @@ export const useAddProductAction = () => {
   const uploadScreenButtonPress = () => {
     if (!images.length) {
       showErrorToast([
-        `Atleast one product image is required to ${
-          isProductDetail ? 'update' : 'create'
-        } the product`,
+        Strings.ATLEAST_ONE_PRODUCT_IMAGE_REQUIRED.replace(
+          'X',
+          isProductDetail ? Strings.UPDATE : Strings.CREATE
+        ),
       ]);
       return;
     }
@@ -524,7 +513,7 @@ export const useAddProductAction = () => {
         }
         return Strings.ADD_PRODUCTS.slice(0, -1);
       default:
-        return 'Invalide Case';
+        return 'Invalid Case';
     }
   };
   return { onButtonPress, getFooterButtonTitle };

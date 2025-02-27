@@ -1,0 +1,16 @@
+.date-picker-with-defined-range {
+  border-radius: 8px;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 8px;
+  
+  .rdrDefinedRangesWrapper {
+    display: block !important;
+  }
+
+  .rdrMonthAndYearPickers select {
+    color: #000000;
+  }
+}

@@ -78,19 +78,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     }
     return null;
   };
-
-  const maxVisibleBars = 5;
-  const [showAll, setShowAll] = useState(false);
-  const [viewMore, setViewMore] = useState(false);
   const [parentSegementColor, setParentSegementColor] = useState<string>('');
-
-  const displayedData = pieChartData
-    ? showAll
-      ? pieChartData
-      : pieChartData.slice(0, maxVisibleBars)
-    : [];
-
-  const chartHeight = displayedData.length * 55;
 
   const generateShade = (color: string, index: number) => {
     const shadeFactor = (index + 1) * 0.2; // Adjust brightness
@@ -117,10 +105,6 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
 
     return colors;
   };
-
-  React.useEffect(() => {
-    if (pieChartData) setViewMore(pieChartData.length > maxVisibleBars);
-  }, [pieChartData, maxVisibleBars]);
 
   const renderLabel = (
     { x, y, name, percent, cx, cy },
@@ -195,7 +179,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     const ey = my - (sin >= 0 ? -1 : 1) * 2;
     const textAnchor = cos >= 0 ? 'start' : 'end';
 
-    const maxTextLength = 10;
+    const maxTextLength = 15;
     const displayText =
       name?.length > maxTextLength
         ? `${name?.substring(0, maxTextLength)}...`
@@ -223,6 +207,50 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
       </g>
     );
   };
+
+  // const renderCustomLabel = ({
+  //   cx,
+  //   cy,
+  //   midAngle,
+  //   outerRadius,
+  //   percent,
+  //   name,
+  //   fontSize,
+  //   index,
+  // }) => {
+  //   const RADIAN = Math.PI / 180;
+  //   const sin = Math.sin(RADIAN * midAngle);
+  //   const cos = Math.cos(RADIAN * midAngle);
+  //   const startX = cx + outerRadius * cos;
+  //   const startY = cy + outerRadius * -sin;
+  //   const middleY = cy + (outerRadius + 50 * Math.abs(sin)) * -sin;
+  //   let endX = startX + (cos >= 0 ? 1 : -1) * 90;
+  //   let textAnchor = cos >= 0 ? 'start' : 'end';
+  //   const mirrorNeeded =
+  //     midAngle > -270 && midAngle < -210 && percent < 0.04 && index % 2 === 1;
+  //   if (mirrorNeeded) {
+  //     endX = startX + outerRadius * -cos * 2 + 100;
+  //     textAnchor = 'start';
+  //   }
+
+  //   return (
+  //     <g>
+  //       <path
+  //         d={`M${startX},${startY}L${startX},${middleY}L${endX},${middleY}`}
+  //         fill="none"
+  //         stroke="#000"
+  //         strokeWidth={3}
+  //       />
+  //       <text
+  //         x={endX}
+  //         y={middleY}
+  //         textAnchor={textAnchor}
+  //         fontSize={fontSize}
+  //       >{`${name || ''} ${(percent * 100).toFixed(2)}%`}</text>
+  //     </g>
+  //   );
+  // };
+
   const getPieChartContainerPosition = (index: number) => {
     const container = document.querySelector(
       '.segment-analysis-card-root'
@@ -259,12 +287,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         ];
 
   return (
-    <div
-      className="segment-analysis-card-root"
-      style={{
-        height: `${showAll ? chartHeight + 350 : 700}px`,
-      }}
-    >
+    <div className="segment-analysis-card-root">
       <div
         className="segment-analysis-card-header seller-font-size-sub-heading"
         style={theme.fontConfig.semiBold}
@@ -406,12 +429,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             {hoveredLabel?.name}
           </div>
         )}
-      <HorizantalBarGraph
-        data={displayedData}
-        showAll={showAll}
-        setShowAll={setShowAll}
-        viewMore={viewMore}
-      />
+      <HorizantalBarGraph data={pieChartData} />
     </div>
   );
 };
