@@ -22,13 +22,14 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     columns,
     whatsappTemplateDrawer,
     setWhatsappTemplateDrawer,
+    wabaTemplateList,
   } = useWhatsappTemplate();
 
   console.log(whatsappTemplateDrawer, 'return the whatsappAppTemplateStatus');
   return (
     <div className="waba-templates-details">
-      <WabaTemplatesDetailsHeader />
-      <WabaTemplatesDetailsInformation />
+      <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
+      <WabaTemplatesDetailsInformation wabaTemplateList={wabaTemplateList} />
 
       <LinearGradientCard
         cardStyle={{
@@ -53,9 +54,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               setSelectedTab: setSelectedTab,
               selectedTab: selectedTab,
               tabContent: tabs,
-              tabStyles: selectedTab
-                ? { backgroundColor: '#32A7E8', color: 'white' } 
-                : { backgroundColor: 'transparent', color: 'black' },
+              // tabStyles: selectedTab
+              //   ? { backgroundColor: '#32A7E8', color: 'white' }
+              //   : { backgroundColor: 'transparent', color: 'black' },
             }}
             filter={{
               stringInputItemOptions: [],
@@ -65,7 +66,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               endRecord: 0,
               totalRecords: 0,
               pageNo: 1,
-              setPageNo: () => { },
+              setPageNo: () => {},
               lastPage: 1,
             }}
             extraJSXElements={[

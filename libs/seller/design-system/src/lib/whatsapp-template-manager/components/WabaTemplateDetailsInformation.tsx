@@ -2,7 +2,9 @@ import { TexWithTruncate } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import React from 'react';
 
-export const WabaTemplatesDetailsInformation: React.FC = () => {
+export const WabaTemplatesDetailsInformation: React.FC<any> = ({
+  wabaTemplateList,
+}) => {
   return (
     <div className="waba-templates-info">
       <div className="waba-templates-info-desc">
@@ -13,7 +15,7 @@ export const WabaTemplatesDetailsInformation: React.FC = () => {
           fontColor="#8C8C8C"
         />
 
-        <TexWithTruncate title={'89892899302392323'} truncateValue={20} />
+        <TexWithTruncate title={wabaTemplateList?.wabaId} truncateValue={20} />
       </div>
       <div className="waba-templates-info-desc">
         <GetString
@@ -23,7 +25,7 @@ export const WabaTemplatesDetailsInformation: React.FC = () => {
           fontColor="#8C8C8C"
         />
 
-        <GetString text={'+91 75683 70625'} />
+        <GetString text={wabaTemplateList?.whatsappPhoneNo} />
       </div>
       <div className="waba-templates-info-desc">
         <GetString
@@ -33,7 +35,7 @@ export const WabaTemplatesDetailsInformation: React.FC = () => {
           fontColor="#8C8C8C"
         />
 
-        <GetString text={'500'} />
+        <GetString text={wabaTemplateList?.messageLimit} />
       </div>
       <div className="waba-templates-info-desc">
         <GetString
@@ -43,7 +45,7 @@ export const WabaTemplatesDetailsInformation: React.FC = () => {
           fontColor="#8C8C8C"
         />
 
-        <GetString text={'Green'} />
+        <GetString text={wabaTemplateList?.qualityRating} />
       </div>
       <div className="waba-templates-info-desc">
         <GetString
@@ -53,7 +55,7 @@ export const WabaTemplatesDetailsInformation: React.FC = () => {
           fontColor="#8C8C8C"
         />
 
-        <GetString text={'Redington Group'} />
+        <GetString text={wabaTemplateList?.provider} />
       </div>
       <div className="waba-templates-info-desc">
         <GetString
@@ -63,7 +65,16 @@ export const WabaTemplatesDetailsInformation: React.FC = () => {
           fontColor="#8C8C8C"
         />
 
-        <GetString style={{backgroundColor:'#CCEFE0', padding:'4px 8px', fontSize:'12px', color:'#135439', borderRadius:'4px'}} text={'Active Now'} />
+        <GetString
+          style={{
+            backgroundColor: '#CCEFE0',
+            padding: '4px 8px',
+            fontSize: '12px',
+            color: '#135439',
+            borderRadius: '4px',
+          }}
+          text={wabaTemplateList?.status}
+        />
       </div>
     </div>
   );

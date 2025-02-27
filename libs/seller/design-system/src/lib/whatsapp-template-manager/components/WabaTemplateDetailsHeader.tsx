@@ -3,7 +3,10 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import { Button } from '@mui/material';
 
-export const WabaTemplatesDetailsHeader: React.FC = () => {
+
+export const WabaTemplatesDetailsHeader: React.FC<any> = ({
+  wabaTemplateList,
+}) => {
   return (
     <div className="waba-templates-details-header">
       <div className="waba-templates-details-header-back-button">
@@ -15,11 +18,13 @@ export const WabaTemplatesDetailsHeader: React.FC = () => {
           className="waba-templates-details-header-back-button-img"
         />
         <span className="waba-templates-details-header-back-button-text">
-          Hero Motors Ltd
+          {wabaTemplateList?.displayName}
         </span>
-        <span className="waba-templates-details-header-back-button-status">
-          Default
-        </span>
+        {wabaTemplateList?.isDefault && (
+          <span className="waba-templates-details-header-back-button-status">
+            Default
+          </span>
+        )}
         {/* <GetStatus
             text={'Default'}
             bgColor={'#D9D9D9'}

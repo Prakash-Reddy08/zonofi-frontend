@@ -3,11 +3,61 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import { GetStatus, KebabMenu } from '@zonofi/zo-components';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
+import {
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useLazyGetTemplatListQuery,
+  WabaTemplateResponse,
+} from '@zonofi/seller-rtk-store';
+import { useLocation } from 'react-router-dom';
 
 export const useWhatsappTemplate = () => {
   const [whatsappTemplateDrawer, setWhatsappTemplateDrawer] = useState(false);
-  console.log(whatsappTemplateDrawer, 'return the whatsappAppTemplateStatus');
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const id = searchParams.get('id');
+
+  const defaultWabaTemplateResponse: WabaTemplateResponse = {
+    id: '',
+    createdDate: '',
+    updatedDate: '',
+    workspaceId: '',
+    wabaId: '',
+    whatsappPhoneNoId: null,
+    whatsappPhoneNo: '',
+    namespaceId: null,
+    userToken: '',
+    provider: '',
+    sid: null,
+    qualityRating: null,
+    messageLimit: null,
+    isDefault: false,
+    active: false,
+    status: '',
+    displayName: '',
+    profilePic: null,
+    projectId: '',
+    branch: '',
+    tag: '',
+    esLinkID: null,
+    info: null,
+    wabaTemplates: [],
+    pagination: {
+      total: 0,
+      page: 0,
+      limit: 0,
+      totalPages: 0,
+    },
+  };
+
+  const [wabaTemplateList, setWabaTemplateList] =
+    useState<WabaTemplateResponse>(defaultWabaTemplateResponse);
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const [getTemplateListData, getTemplateListDataResponse] =
+    useLazyGetTemplatListQuery();
   const columns = useReactTableCell(
     wabaTemplateConfig,
     () => {},
@@ -15,8 +65,23 @@ export const useWhatsappTemplate = () => {
     () => {},
     ''
   );
-  const toggleWhatsappTemplateDrawer = useCallback(() => {
-    setWhatsappTemplateDrawer((prev) => !prev);
+
+  useEffect(() => {
+    if (getTemplateListDataResponse?.isSuccess) {
+      const data = getTemplateListDataResponse?.data?.response;
+      if (data) {
+        setWabaTemplateList(data);
+      }
+    }
+  }, [getTemplateListDataResponse]);
+
+  useEffect(() => {
+    getTemplateListData({
+      templateId: id,
+      payload: {
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+      },
+    });
   }, []);
 
   const wabaTemplatesAction = (status: any) => {
@@ -70,17 +135,10 @@ export const useWhatsappTemplate = () => {
       lastEdited: '5days ago',
     },
   ];
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setWhatsappTemplateDrawer(true);
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, []);
 
   const getRowData = () => {
     return (
-      dummyData?.map((item, key) => ({
+      wabaTemplateList?.wabaTemplates?.map((item, key) => ({
         sNo: key + 1,
         templateName: (
           <div className="whatsapp-getRow">
@@ -97,7 +155,17 @@ export const useWhatsappTemplate = () => {
             <span className="whatsapp-getRow-text">Utility</span>
           </div>
         ),
-        Language: item?.language,
+        Language: (
+          <div className="whatsapp-getRow-language">
+            <span className="whatsapp-getRow-language-text">
+              {item?.language}
+            </span>
+            <TexWithTruncate
+              title={item?.templateDetails?.components[0]?.text}
+              truncateValue={60}
+            />
+          </div>
+        ),
         status: (
           <GetStatus
             text={item?.status}
@@ -105,7 +173,7 @@ export const useWhatsappTemplate = () => {
             fontColor={getColor(item?.status).fontColor}
           />
         ),
-        lastEdited: item?.lastEdited,
+        lastEdited: item?.updatedDate,
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu
@@ -122,5 +190,6 @@ export const useWhatsappTemplate = () => {
     columns,
     setWhatsappTemplateDrawer,
     whatsappTemplateDrawer,
+    wabaTemplateList,
   };
 };

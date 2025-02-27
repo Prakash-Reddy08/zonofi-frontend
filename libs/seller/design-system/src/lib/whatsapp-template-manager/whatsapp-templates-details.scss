@@ -103,6 +103,42 @@
     font-weight: 400;
     line-height: 16px; /* 133.333% */
   }
+  &-language {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    &-text {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+      align-self: stretch;
+      overflow: hidden;
+      color: #262626;
+      font-variant-numeric: lining-nums proportional-nums;
+      text-overflow: ellipsis;
+      font-family: 'Segoe-UI';
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 20px;
+    }
+    &-description {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+      align-self: stretch;
+      overflow: hidden;
+      color: #595959;
+      font-variant-numeric: lining-nums proportional-nums;
+      text-overflow: ellipsis;
+      font-family: 'Segoe-UI';
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 16px;
+    }
+  }
 }
 
 .whatsapp-getRow-container {
@@ -153,7 +189,6 @@
   gap: 12px;
   align-self: stretch;
   border-radius: 0px;
-  border-bottom: 1px solid  #d9d9d9;
+  border-bottom: 1px solid #d9d9d9;
   background: #fcfcfc;
-  
 }
