@@ -5,11 +5,12 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
+import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { GradientButton, Text } from '../../common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { Strings } from '../../locales';
 
 const BUTTON_WIDTH = 98;
 

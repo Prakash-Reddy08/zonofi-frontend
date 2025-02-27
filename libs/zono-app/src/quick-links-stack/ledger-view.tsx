@@ -21,11 +21,12 @@ import {
   LedgerPaymentDetails,
   ListShimmerLoader,
 } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { usePagination } from '../helpers';
 import { getSelectedFilterIds } from '../smart-filter';
 import { DateRangeInString } from '../types';
 import { LedgerInfoCard } from './ledger-info-card';
+import { Strings } from '../locales';
 interface LedgerViewProps {
   paddingTop?: number;
   shimmerWidth?: number;

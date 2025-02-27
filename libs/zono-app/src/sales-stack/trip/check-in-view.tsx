@@ -32,12 +32,7 @@ import {
   getCurrentTripId,
 } from '@zonofi/seller-rtk-store';
 import { PNGS, SVGS } from '../../assets';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import moment from 'moment';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
@@ -45,6 +40,7 @@ import { GradientButton } from '../../common';
 import { formatAddress, getHaversineDistance } from '../../helpers';
 import Geocoder from 'react-native-geocoding';
 import { useNavigation } from '@react-navigation/native';
+import { Strings } from '../../locales';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 

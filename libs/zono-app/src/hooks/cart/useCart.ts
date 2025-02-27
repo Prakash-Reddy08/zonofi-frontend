@@ -14,9 +14,9 @@ import {
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { Strings } from '../../constants';
 import React, { useMemo } from 'react';
 import { ImportSourceEnum } from '../../types';
+import { Strings } from '../../locales';
 
 interface callCartAPIProps {
   workspaceId: string;
@@ -76,7 +76,6 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     includeSummary = false,
     importSource,
   }: callCartAPIProps) => {
-
     if (workspaceId && customerId && sellerWorkspaceId) {
       getCartAPI({
         workspaceId,

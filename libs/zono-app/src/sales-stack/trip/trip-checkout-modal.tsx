@@ -1,7 +1,6 @@
 import React from 'react';
 import { CheckoutModalType } from '../../types';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Strings } from '../../constants';
 import {
   dispatch,
   ErrorVariants,
@@ -15,6 +14,7 @@ import {
   useTripCheckoutMutation,
 } from '@zonofi/seller-rtk-store';
 import { TripWarningModalWrapper } from './trip-warning-modal-wrapper';
+import { Strings } from '../../locales';
 interface Props {
   type: CheckoutModalType;
   onSuccess: () => void;

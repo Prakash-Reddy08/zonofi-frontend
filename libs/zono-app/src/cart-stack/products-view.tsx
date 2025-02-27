@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   CatalogueView,
@@ -20,6 +20,7 @@ import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StatusBar } from 'react-native';
 import { useGetProductsList } from '../hooks';
 import { QuickLinksStackParamList } from '../navigation';
+import { Strings } from '../locales';
 
 interface ProductsViewProps {
   absoluteHeaderHeight?: number;

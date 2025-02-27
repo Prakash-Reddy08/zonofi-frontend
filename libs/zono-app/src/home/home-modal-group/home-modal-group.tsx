@@ -18,7 +18,7 @@ import { DatePickerModal } from '../../common';
 import { useCheckLocation } from '../../hooks';
 import { ActiveCheckInModal } from '../../sales-stack';
 import { useFocusEffect } from '@react-navigation/native';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 
 interface HomeModalGroupProps {
   dateRange: DateRangeInDate;

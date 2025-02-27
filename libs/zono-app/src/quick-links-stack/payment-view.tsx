@@ -6,8 +6,9 @@ import { EmptyStateView, ListShimmerLoader } from '../common';
 import { useGetPayment } from '../hooks';
 import { PaymentCard } from './payment-card';
 import { useNavigation } from '@react-navigation/native';
-import { Strings, ZONOAPPROUTES } from '../constants';
+import { ZONOAPPROUTES } from '../constants';
 import React from 'react';
+import { Strings } from '../locales';
 
 interface Props {}
 
