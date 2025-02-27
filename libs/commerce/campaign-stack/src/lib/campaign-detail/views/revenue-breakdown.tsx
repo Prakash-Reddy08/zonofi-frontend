@@ -9,6 +9,7 @@ import {
 } from 'recharts';
 import '../campaign-detail.scss';
 import { ChartSkeleton, SHARED_PNGS, globalStyles } from '@zonofi/shared';
+import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 
 interface RevenueBreakdownProps {
   data: {
@@ -45,7 +46,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
         fill="#333"
         fontFamily="Segoe-UI-SemiBold"
       >
-        {totalValue}
+        {getCalculatedAmount(totalValue?.toString())}
       </text>
     </>
   );
@@ -58,6 +59,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
       <div
         style={{
           display: 'flex',
+          flexDirection: 'column',
           justifyContent: 'center',
           gap: '20px',
           marginTop: 10,
@@ -78,11 +80,18 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
                 marginRight: 6,
               }}
             />
-            <span
-              style={{ fontSize: 14, color: '#333', fontFamily: 'Segoe-UI' }}
-            >
-              {entry.value} ({data[index].value})
-            </span>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <span
+                style={{ fontSize: 14, color: '#333', fontFamily: 'Segoe-UI' }}
+              >
+                {entry.value}
+              </span>
+              <span
+                style={{ fontSize: 14, color: '#333', fontFamily: 'Segoe-UI' }}
+              >
+                {getFormattedAmount(data[index].value) }
+              </span>
+            </div>
           </div>
         ))}
       </div>
@@ -148,7 +157,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
           fill="#333"
           fontFamily="Segoe-UI-SemiBold"
         >
-          {`${value}`}
+          {getCalculatedAmount(value)}
         </text>
         <text
           x={ex + (cos >= 0 ? 1 : -1) * 12}
@@ -207,7 +216,13 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
               />
             ))}
           </Pie>
-          <Legend content={renderLegend} />
+          <Legend
+            content={renderLegend}
+            layout="vertical"
+            align="right"
+            verticalAlign="middle"
+            wrapperStyle={{ right: 20 }}
+          />
         </PieChart>
       </ResponsiveContainer>
     </div>

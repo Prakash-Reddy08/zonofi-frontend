@@ -36,6 +36,7 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const popupRef = useRef() as any;
+  const [showDropdown, setShowDropdown] = useState(true);
 
   const [popup, setPopup] = useState(false);
   const [openDateSelectedDropdown, setOpenDateSelectedDropdown] =
@@ -104,6 +105,7 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
               backgroundColor: background === 'white' ? '#fff' : '#F5F5F5',
             }}
             onClick={() => {
+              setShowDropdown(true);
               setSelectedDate({
                 label: DateFilter.This_Week,
                 dateTime: {
@@ -141,6 +143,11 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
               cursor: 'pointer',
               backgroundColor: background === 'white' ? '#fff' : '#F5F5F5',
             }}
+            onClick={() => {
+              if (selectedDate?.label === DateFilter.CUSTOM_DATE) {
+                setShowDropdown(false);
+              }
+            }}
           >
             <img
               src={SHARED_SVGS.CalendarFaded}
@@ -172,9 +179,13 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
       iconStyles={{}}
       event="click"
       arrow={false}
-      position={['bottom center', 'bottom center']}
+      position={[
+        selectedDate?.label === DateFilter.CUSTOM_DATE || !showDropdown
+          ? 'right bottom'
+          : 'right bottom',
+      ]}
       content={
-        selectedDate?.label === DateFilter.CUSTOM_DATE ? (
+        selectedDate?.label === DateFilter.CUSTOM_DATE || !showDropdown ? (
           <DateRangeCalendar
             closeDialog={() => {
               popupRef.current?.close();

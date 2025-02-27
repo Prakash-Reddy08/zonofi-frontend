@@ -10,6 +10,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import '../campaign-detail.scss'
+import { getCalculatedAmount } from '@zonofi/common';
 
 interface CampaignRevenueProps {
   data: {
@@ -24,6 +25,10 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
   isDataLoading,
 }) => {
   const isDataEmpty = data?.every((x) => x?.revenue === 0);
+
+  const renderYAxisTick = (value: number) => {
+     return getCalculatedAmount(value?.toString())
+  }
 
   return isDataLoading ? (
     <div className="campaign-list-skeleton-loader">
@@ -45,7 +50,7 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
       width="100%"
       height="90%"
       maxHeight={280}
-      style={{ marginTop: 10 }}
+      style={{ marginTop: 10, marginLeft: 8 }}
     >
       <BarChart
         width={500}
@@ -84,6 +89,7 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
 
         <YAxis
           tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI' }}
+          tickFormatter={renderYAxisTick}
           tickLine={false}
           tickMargin={10}
           label={{
@@ -96,7 +102,7 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
             value: 'Revenue (₹)',
             angle: -90,
             position: 'insideLeft',
-            offset: -10,
+            offset: -20,
           }}
         />
 
