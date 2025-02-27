@@ -299,7 +299,7 @@ export const CampaignScreen: React.FC<{}> = () => {
           </div>
           <div className="campaign-screen-graph">
             <div className="campaign-screen-graph-header">
-              <GetString text={'Revenue Breakdown'} fontStyle="semibold" />
+              <GetString text={'Overall Revenue'} fontStyle="semibold" />
               <CustomDateDropdown
                 epochScreenType={EpochScreenType.REVENUE_BREAKDOWN}
                 background={'shaded'}
