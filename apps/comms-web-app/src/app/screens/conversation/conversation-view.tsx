@@ -430,7 +430,6 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   useEffect(() => {
     if (fetchPOFileAPIResponse?.isSuccess) {
-      console.log('fetchPOFileApI');
       if (
         [
           OrderStatusEnum.ADDING_ITEMS,
@@ -450,7 +449,6 @@ export const ConversationView: React.FC<ConversationProps> = ({
           })
         );
       } else {
-        console.log('fetchPOFileApI1');
         dispatch(
           updateChatActionDrawer({
             open: true,
