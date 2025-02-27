@@ -34,10 +34,6 @@ export const TripWarningModalWrapper = forwardRef(
     }: TripWarningModalWrapperProps,
     ref: Ref<BottomSheetModal>
   ) => {
-    const onClose = () => {
-      onCloseModal();
-      ref?.current?.dismiss();
-    };
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedSnapPoints,
@@ -60,8 +56,8 @@ export const TripWarningModalWrapper = forwardRef(
             width: ACTUAL_WIDTH * 0.28,
           },
         ]}
-        onBackdropPress={onClose}
-        onBackAction={onClose}
+        onBackdropPress={onCloseModal}
+        onBackAction={onCloseModal}
       >
         <BottomSheetView
           onLayout={handleContentLayout}

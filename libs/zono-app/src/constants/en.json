@@ -1248,5 +1248,7 @@
   "UPDATE": "update",
   "CREATE": "create",
   "PARSING_FAILED": "Parsing Failed",
-  "BUYER_LOCATION": "Buyer Location"
+  "BUYER_LOCATION": "Buyer Location",
+  "CHECKOUT_AT_X": "Check Out at X"
+
 }

@@ -3,50 +3,37 @@ import {
   NewSwitchTabs,
   SHARED_SVGS,
   DateFilter,
-  SelectedReportDate,
-  CustomPopUp,
-  CustomSvg,
+  SelectedDateRange,
+  customStaticRanges,
 } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { Animated } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import { TopHeader } from '../DistributorHome/TopHeader';
 import { LatestActivityReport } from '../LatestActivityReport/LatestActivityReport';
-import moment from 'moment';
 import './CompanyHome.scss';
-import DateList from '../DateList/DateList';
-import { DateRangeCalendar } from '@zonofi/seller-design-system';
 import { BusinessMetrics } from '../BusinessMetrics/BusinessMetrics';
 import { ZoAICockpit } from '../ZoAiCockpit/ZoAiCockpit';
 import { SegmentAnalysis } from '../SegmentAnalysis/SegmentAnalysis';
+import { DateDropdown } from '../DateDropdown/date-dropdown';
 
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const scrollPosition = useRef(new Animated.Value(0)).current;
 
   const dateRef = useRef(null);
-  const popupRef = useRef(null);
 
-  const [openDateList, setOpenDateList] = useState(false);
+  const [isDateDropdownOpen, setIsDateDropdownOpen] = useState<boolean>(false);
 
-  const [selectedDate, setSelectedDate] = useState<SelectedReportDate>({
-    label: DateFilter.This_Week,
-    dateTime: {
-      startDate: new Date(moment().startOf('week').toDate()),
-      endDate: new Date(moment().format('YYYY-MM-DD')),
-    },
+  const [selectedDate, setSelectedDate] = useState<SelectedDateRange>({
+    label: customStaticRanges[3].label,
+    range: () => ({
+      startDate: customStaticRanges[2].range().startDate,
+      endDate: customStaticRanges[2].range().endDate,
+      key: 'selection',
+      label: DateFilter.This_Week,
+    }),
   });
   const [compare, setCompare] = useState<boolean>(true);
-
-  const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
-    setSelectedDate({
-      label: DateFilter.CUSTOM_DATE,
-      dateTime: {
-        startDate: val.startDate,
-        endDate: val.endDate,
-      },
-    });
-  };
 
   const [tab, setTab] = React.useState(0);
   const tabs = [
@@ -57,12 +44,30 @@ export const CompanyHome: React.FC = () => {
   React.useEffect(() => {
     setSelectedDate({
       label: DateFilter.This_Week,
-      dateTime: {
-        startDate: new Date(moment().startOf('week').toDate()),
-        endDate: new Date(moment().format('YYYY-MM-DD')),
-      },
+      range: () => ({
+        startDate: customStaticRanges[2].range().startDate,
+        endDate: customStaticRanges[2].range().endDate,
+        key: 'selection',
+        label: DateFilter.This_Week,
+      }),
     });
   }, [tab]);
+
+  React.useEffect(() => {
+    const handleMouseClickOutside = (event: MouseEvent) => {
+      if (dateRef.current && !dateRef.current.contains(event.target as Node)) {
+        setIsDateDropdownOpen(false);
+      }
+    };
+
+    if (isDateDropdownOpen) {
+      document.addEventListener('mousedown', handleMouseClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleMouseClickOutside);
+    };
+  }, [isDateDropdownOpen]);
 
   return (
     <div
@@ -134,118 +139,14 @@ export const CompanyHome: React.FC = () => {
           />
 
           <div className="company-home-report-header-right-container">
-            <CustomPopUp
+            <DateDropdown
               popupRef={dateRef}
-              icon={
-                selectedDate?.label === DateFilter.CUSTOM_DATE ? (
-                  <div
-                    className="report-drop-down"
-                    style={{ width: 226 }}
-                    onClick={() => {
-                      setSelectedDate({
-                        label: DateFilter.This_Week,
-                        dateTime: {
-                          startDate: new Date(
-                            moment().startOf('week').toDate()
-                          ),
-                          endDate: new Date(moment().format('YYYY-MM-DD')),
-                        },
-                      });
-                    }}
-                  >
-                    <CustomSvg
-                      svg={SHARED_SVGS.CalendarRoundCorners}
-                      colors={{
-                        fill: '#8C8C8C',
-                        stroke: '#8C8C8C',
-                      }}
-                      width={16}
-                      height={16}
-                    />
-                    <span
-                      className="company-home-selected-date-label"
-                      style={theme.fontConfig.bold}
-                    >
-                      {`${moment(selectedDate?.dateTime.startDate).format(
-                        'DD-MM-YY'
-                      )} to ${moment(selectedDate?.dateTime.endDate).format(
-                        'DD-MM-YY'
-                      )}`}
-                    </span>
-                    <img
-                      alt=""
-                      width="12px"
-                      height="6px"
-                      // style={{ position: 'absolute', right: '12px' }}
-                      src={
-                        openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
-                      }
-                    />
-                  </div>
-                ) : (
-                  <div className="report-drop-down">
-                    <CustomSvg
-                      svg={SHARED_SVGS.CalendarRoundCorners}
-                      colors={{
-                        fill: '#8C8C8C',
-                        stroke: '#8C8C8C',
-                      }}
-                      width={16}
-                      height={16}
-                    />
-                    <span
-                      className="company-home-selected-date-label"
-                      style={theme.fontConfig.bold}
-                    >
-                      {`${moment(selectedDate?.dateTime.startDate).format(
-                        'DD-MM-YY'
-                      )} to ${moment(selectedDate?.dateTime.endDate).format(
-                        'DD-MM-YY'
-                      )}`}
-                    </span>
-                    <img
-                      alt=""
-                      width="12px"
-                      height="6px"
-                      // style={{ position: 'absolute', right: '12px' }}
-                      src={
-                        openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
-                      }
-                    />
-                  </div>
-                )
-              }
-              open={openDateList}
-              event="click"
-              onOpen={() => setOpenDateList(true)}
-              onClose={() => {
-                setOpenDateList(false);
-              }}
-              arrow={false}
-              color={theme.primary}
-              position={['bottom center']}
-              containerStyles={{ borderRadius: 10 }}
-              content={
-                selectedDate?.label === DateFilter.CUSTOM_DATE ? (
-                  <DateRangeCalendar
-                    closeDialog={() => {
-                      popupRef.current?.close();
-                      setOpenDateList(false);
-                    }}
-                    startDate={selectedDate.dateTime?.startDate}
-                    endDate={selectedDate.dateTime?.endDate}
-                    setDateSelectionRange={setDateSelectionRange}
-                  />
-                ) : (
-                  <DateList
-                    setSelectedDate={setSelectedDate}
-                    setOpenDateList={setOpenDateList}
-                    selectedDate={selectedDate}
-                    tabIndex={tab}
-                  />
-                )
-              }
+              isDropdownOpen={isDateDropdownOpen}
+              setIsDropdownOpen={setIsDateDropdownOpen}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
             />
+
             {tab === 0 && (
               <div className="campare-check-box-container ">
                 <img

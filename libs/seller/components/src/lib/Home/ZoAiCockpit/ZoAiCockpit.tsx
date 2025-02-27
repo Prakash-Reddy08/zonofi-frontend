@@ -1,13 +1,13 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   ThemeContext,
-  SelectedReportDate,
   SHARED_SVGS,
   CustomSvg,
   CustomPopUp,
   SummaryCurrencyValue,
   globalStyles,
   ChartSkeleton,
+  SelectedDateRange,
 } from '@zonofi/shared';
 import './ZoAiCockpit.scss';
 import { useZoAiCockpit } from './hooks/useZoAiCockpit';
@@ -17,7 +17,7 @@ import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardApp
 import { ZoAiAnalysis } from '../ZoAiAnalysis/ZoAiAnalysis';
 
 interface ZoAICockpitProps {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
 }
 

@@ -9,8 +9,7 @@ import { useBusinessMetricCard } from './hooks/useBusinessMetricCard';
 import {
   ChartSkeleton,
   SHARED_SVGS,
-  SelectedReportDate,
-  SummaryCurrencyValue,
+  SelectedDateRange,
   ThemeContext,
   TogglePopUp,
   globalStyles,
@@ -34,7 +33,7 @@ interface BusinessMetricsCardProps {
     isError: boolean;
     type: BusinessMetricsEnum;
   };
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
   showHr?: boolean;
 }

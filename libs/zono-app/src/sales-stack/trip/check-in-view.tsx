@@ -15,24 +15,21 @@ import BottomSheet, {
 } from '@gorhom/bottom-sheet';
 import MapView, { Circle, Marker } from 'react-native-maps';
 import {
-  CustomerVisitStatus,
   dispatch,
   ErrorVariants,
-  getCheckinCustomer,
-  getCurrentChannelId,
   getCurrentLocation,
   getFieldAutomationConfig,
   getUserData,
   getWorkspaceId,
   showToast,
   store,
-  updateTodayVisitedCustomers,
-  updateCurrentTrip,
   updateUnreadMessageCount,
   useAppSelector,
   useLazySearchCustomerQuery,
   useTripCheckinMutation,
-  getCurrentTrip,
+  updateOngoingTrip,
+  getCurrentChannel,
+  getCurrentTripId,
 } from '@zonofi/seller-rtk-store';
 import { PNGS, SVGS } from '../../assets';
 import {
@@ -89,10 +86,10 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
 
   const userData = getUserData(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
-  const channelId = useAppSelector(getCurrentChannelId);
-  const checkinCustomer = useAppSelector(getCheckinCustomer);
+  const channel = useAppSelector(getCurrentChannel);
+  const channelId = channel?.id || '';
   const checkinLocation = useAppSelector(getCurrentLocation);
-  const trip = useAppSelector(getCurrentTrip);
+  const tripId = useAppSelector(getCurrentTripId);
   const { geoFencingRadius, enableGeoTagging } = useAppSelector(
     getFieldAutomationConfig
   );
@@ -174,14 +171,14 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
       },
       body: {
         teamMemberId: userData.inviteId || '',
-        customer_Id: checkinCustomer?.id || '',
+        customer_Id: channel?.customerId || '',
         checkInLocation: {
           lat: salesmanLocation?.latitude.toString(),
           lng: salesmanLocation?.longitude.toString(),
           address: salesmanAddress.address,
           pincode: salesmanAddress.pincode,
         },
-        tripId: trip.tripId || '',
+        tripId: tripId || '',
       },
     });
   };
@@ -189,7 +186,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
   React.useEffect(() => {
     fetchCustomerDetails({
       workspaceId: workspaceId,
-      inviteId: checkinCustomer?.id || '',
+      inviteId: channel?.customerId || '',
       includeCFA: false,
       includeInactive: false,
       isNoCache: true,
@@ -282,12 +279,14 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
         })
       );
       dispatch(
-        updateTodayVisitedCustomers({
-          customerId: checkinCustomer?.id || '',
-          visitStatus: CustomerVisitStatus.CHECKED_IN,
+        updateOngoingTrip({
+          visitId: checkinResponse.data?.id,
+          activeCustomer: {
+            id: checkinResponse.data?.customerId,
+            name: channel?.channelName || '',
+          },
         })
       );
-      dispatch(updateCurrentTrip({ visitId: checkinResponse.data?.id }));
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
       setTimeout(
         () =>
@@ -310,7 +309,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
         })
       );
     }
-  }, [checkinResponse, checkinCustomer?.id]);
+  }, [checkinResponse, channelId]);
 
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(

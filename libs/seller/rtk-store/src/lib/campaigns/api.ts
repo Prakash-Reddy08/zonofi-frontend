@@ -41,6 +41,10 @@ import {
   CampaignCustomerUploadResponse,
   CampaignCustomerUploadRequest,
   CampaignCustomerReportDownloadRequest,
+  CampaignRevenueResponse,
+  CampaignRevenueRequest,
+  RevenueBreakdownResponse,
+  RevenueBreakdownRequest,
 } from './model';
 import { isWeb } from '@zonofi/common';
 
@@ -353,7 +357,7 @@ export const campaginsApi = Api.injectEndpoints({
     }),
 
     CampaignCustomerReportDownload: builder.mutation<
-     string,
+      string,
       CampaignCustomerReportDownloadRequest
     >({
       query(params) {
@@ -362,6 +366,32 @@ export const campaginsApi = Api.injectEndpoints({
           method: 'POST',
           body: params,
           responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    getRevenueReport: builder.mutation<
+      CampaignRevenueResponse,
+      CampaignRevenueRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/reports/api/v2/campaign/revenue-report`,
+          method: 'POST',
+          body: args,
+        };
+      },
+    }),
+
+    getRevenueBreakdown: builder.mutation<
+      RevenueBreakdownResponse,
+      RevenueBreakdownRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/reports/api/v2/revenue-by-source`,
+          method: 'POST',
+          body: args,
         };
       },
     }),
@@ -383,5 +413,7 @@ export const {
   useLazyGetCampaignFiltersQuery,
   usePublishCampaignMutation,
   useCampaignCustomerUploadMutation,
-  useCampaignCustomerReportDownloadMutation
+  useCampaignCustomerReportDownloadMutation,
+  useGetRevenueReportMutation,
+  useGetRevenueBreakdownMutation
 } = campaginsApi;

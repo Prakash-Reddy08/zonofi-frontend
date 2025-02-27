@@ -183,6 +183,10 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
             <COMMS_SVGS.DeleteKey />
             <b>Del</b> to remove
           </div>
+          <div className="create-order-workbook-keys-container">
+            <COMMS_SVGS.EscapeKey />
+            <b>Escape</b> to close
+          </div>
         </div>
         <span
           className="create-order-workbook-keys-hide primary-font-semibold"
@@ -243,13 +247,15 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                         : 'create-order-workbook-table-title'
                     }`}
                     onClick={() => {
+                      if (row?.discountedPrice === undefined) return;
                       setActiveRow(rowIndex);
                       setActiveCell(2);
                     }}
                   >
                     {activeCell === 2 &&
                     activeRow === rowIndex &&
-                    isUserAllowedToEditPrice ? (
+                    isUserAllowedToEditPrice &&
+                    row?.discountedPrice !== undefined ? (
                       <PriceInputField
                         initialVal={row?.discountedPrice || 0}
                         rowIndex={rowIndex}
@@ -624,6 +630,11 @@ const QtyInputField = ({
           e.currentTarget.blur();
         } else if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
           handleKeyPress(e);
+        }
+        if (e.key === 'ArrowDown') {
+          e.currentTarget.blur();
+        } else if (e.key === 'ArrowUp' && rowIndex !== 0) {
+          e.currentTarget.blur();
         }
       }}
       onChange={(e) => {

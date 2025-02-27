@@ -12,6 +12,8 @@ import {
 } from '@zonofi/sync-store';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import moment from 'moment';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 export const useSyncHistory = () => {
   const currentDate = moment();
@@ -211,7 +213,6 @@ export const useSyncHistory = () => {
 
     console.log('Formatted Dates: ', formattedStartDate, formattedEndDate);
 
-    // Call the API to fetch the ERP history data
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -319,6 +320,7 @@ export const useSyncHistory = () => {
   }, [listErpHistoryAPIResponse]);
 
   const fetchData = () => {
+    setAppliedFilters(null);
     setRefreshing(true);
     listErpHistoryAPI({
       workspaceId,
@@ -406,28 +408,35 @@ export const useSyncHistory = () => {
 
   const SyncOrder = async (): Promise<void> => {
     try {
+      if (!config.isSalesOrder) {
+        toast.warning('Please select a sales order to export data on the settings!', { position: 'top-right' });
+        return;
+      }
+  
       console.log('Starting order synchronization...');
-
+      const salesOrderDate = config.salesOrderDate;
+      const epochTime = new Date(salesOrderDate).getTime() / 1000;
+      console.log("epochDate", epochTime);
+  
       const response: any = await salesOrderApi({
         params: {
           sellerWorkspaceId: SellerworkspaceId,
-          timestamp: config.latestAuditLogDate ?? config.salesOrderDate,
+          timestamp: epochTime,
         },
       }).unwrap();
-
+  
       const auditTimestamps = response.map(
         (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
       );
-
+  
       const latestTimestamp = Math.max(...auditTimestamps);
-
       const latestDate =
         latestTimestamp > 0
           ? new Date(latestTimestamp).toISOString().split('T')[0]
           : null;
-
+  
       console.log('Latest Audit Log Date:', latestDate);
-
+  
       // @ts-ignore
       window.electron?.getPreferences()?.then((pref) => {
         // @ts-ignore
@@ -439,9 +448,9 @@ export const useSyncHistory = () => {
           },
         });
       });
-
+  
       console.log('Sales order data received:', response);
-
+  
       if (
         Array.isArray(response) &&
         response.length &&
@@ -455,36 +464,37 @@ export const useSyncHistory = () => {
               OrderDate: order?.date || 'N/A',
               Status: order?.state || 'N/A',
               SKUCode: line?.sku || 'N/A',
-              InvoicedAmt: line?.proratedLinePriceWithTax || 'N/A',
+              InvoicedAmt: '',
               ProductTitle: line?.name || 'N/A',
               PTS: line?.listPrice || 'N/A',
               OrderedQTY: line?.quantity || 'N/A',
               OrderedAMT: order?.subTotalWithTax || 'N/A',
-              InvoicedItems: order?.totalQuantity || 'N/A',
+              InvoicedItems: '',
               cfaName: order?.cfaCode || 'N/A',
               CustomerName: order?.customerFirmName || 'N/A',
               customerCode: order?.customerCode || 'N/A',
               SKUcount: '1',
             })) || []
         );
-
+  
         console.log('Formatted Data for Excel:', formattedData);
-
+  
         // @ts-ignore
         const { success, filePath } = await window.electron.saveSalesOrdersCSV(
           formattedData
         );
-
+  
         if (success) {
-          console.log(`Excel file successfully saved at: ${filePath}`);
+          toast.success(`Excel file successfully saved at: ${filePath}`);
         } else {
-          console.error('Failed to save Excel file');
+          toast.error('Failed to save Excel file');
           return;
         }
       } else {
-        console.error('No valid orders found in the response.');
+        toast.error('No valid orders found in the response.');
       }
     } catch (error) {
+      toast.error('Error in SyncOrder');
       console.error('Error in SyncOrder:', error);
     }
   };
@@ -535,9 +545,9 @@ export const useSyncHistory = () => {
           } else {
             setIsSyncing(false);
           }
-          if (config?.isSalesOrder === true) {
-            SyncOrder();
-          }
+          // if (config?.isSalesOrder === true) {
+          //   SyncOrder();
+          // }
         }
       )
       .catch((error) => {
