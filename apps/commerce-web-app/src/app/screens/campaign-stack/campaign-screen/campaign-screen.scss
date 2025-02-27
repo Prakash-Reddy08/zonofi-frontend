@@ -7,8 +7,29 @@
   flex: 1;
   overflow: hidden;
   border-radius: 8px;
-  background-color: white;
-
+  &-header {
+    height: 60px;
+    padding-left: 15px;
+    padding-right: 15px;
+    border-radius: 8px;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+  }
+  &-graph {
+    background-color: #fff;
+    width: 50%;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 10px;
+    margin-left: 0px;
+    height: 323px;
+    &-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
   &-create {
     position: relative;
     border: 1px solid transparent;
