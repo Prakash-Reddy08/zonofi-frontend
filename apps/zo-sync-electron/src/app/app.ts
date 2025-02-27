@@ -694,6 +694,18 @@ export default class App {
       return { success: true, folderPath: result.filePaths[0] };
     });
 
+    ipcMain.handle('selectSalesFolder', async () => {
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+      });
+      console.log('reached');
+
+      if (result.canceled) {
+        return { success: false, folderPath: null };
+      }
+      return { success: true, salesFolderPath: result.filePaths[0] };
+    });
+
     ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
       console.log('folderPath: ', folderPath);
       try {
@@ -766,6 +778,7 @@ export default class App {
           ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
         );
         console.log('files: ', files);
+
         if (files.length === 0) {
           return {
             success: false,
@@ -774,16 +787,42 @@ export default class App {
           };
         }
 
+        // Create a backup folder if it doesn't exist
+        const backupFolder = path.join(folderPath, 'backup');
+        if (!existsSync(backupFolder)) {
+          mkdirSync(backupFolder);
+        }
+
         // Upload and process files
         for (const file of files) {
           const filePath = path.join(folderPath, file);
-          console.log('filepath', filePath);
-          // Move file to backup folder
-          const backupFolder = path.join(folderPath, 'backup');
-          if (!existsSync(backupFolder)) {
-            mkdirSync(backupFolder);
-          }
-          const newPath = path.join(backupFolder, file);
+          console.log('Original filepath:', filePath);
+
+          // Generate timestamp in YYYYMMDD_HHmmss format
+          const now = new Date();
+          const timestamp =
+            `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+              2,
+              '0'
+            )}-${String(now.getDate()).padStart(2, '0')}` +
+            `_${String(now.getHours()).padStart(2, '0')}-${String(
+              now.getMinutes()
+            ).padStart(2, '0')}-${String(now.getSeconds()).padStart(
+              2,
+              '0'
+            )}-${String(now.getMilliseconds()).padStart(3, '0')}`;
+
+          // Extract filename and extension
+          const ext = path.extname(file);
+          let baseName = path.basename(file, ext);
+
+          // Remove any existing timestamp pattern (YYYYMMDD_HHmmss) before adding a new one
+          baseName = baseName.replace(/_\d{8}_\d{6}$/, '');
+
+          // Append new timestamp
+          const newFileName = `${baseName}_${timestamp}${ext}`;
+          const newPath = path.join(backupFolder, newFileName);
+
           try {
             renameSync(filePath, newPath);
             console.log(`Moved file: ${file} to ${newPath}`);
@@ -883,7 +922,7 @@ export default class App {
     });
 
     let currentCronJob: ScheduledTask | null = null;
-    let currentCronJobSyncNow : ScheduledTask | null = null;
+    let currentCronJobSyncNow: ScheduledTask | null = null;
     // const savedPreferencesconfig = loadPreferences();
     // console.log('Configssss:', savedPreferencesconfig);
     // console.log('freq', savedPreferencesconfig.settings.frequency);
@@ -996,7 +1035,7 @@ export default class App {
     ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
-      const selectedFolderPath = savedPreferencesconfig.settings.folderPath;
+      const selectedFolderPath = savedPreferencesconfig.settings.salesFolderPath;
       console.log('SalesselectedFolderPath', selectedFolderPath);
 
       if (!selectedFolderPath) {

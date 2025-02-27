@@ -12,6 +12,7 @@ declare global {
       gettallySalesOrderInsert:({hostname, xmlReqData}) => Promise<any>;
       getTallySalesOrderVoucher:({hostname, xmlReqData}) => Promise<any>;
       selectFolder: () => Promise<any>;
+      selectSalesFolder: () => Promise<any>;
       getLocalFiles: ({ folderPath }) => Promise<any>;
       moveLocalFiles: ({ folderPath }) => Promise<any>;
       getActiveCompanies: ({ hostname, xmlReqData }) => Promise<any>;

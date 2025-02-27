@@ -76,58 +76,59 @@ const TallyConfiguration: React.FC<Props> = ({
           onChange={(e) => onChangeVal('port', e.target.value)}
         />
       </div>
-      <div className="form-group">
-        <label>Sync Type</label>
-        {/* <span className="semiCol">:</span> */}
-        <div className="radio-group">
-          <label
-            className={`custom-radio ${
-              config?.syncType === 'Automatic Sync' ? 'select' : ''
-            }`}
-          >
-            <input
-              type="radio"
-              name="syncType"
-              value="Automatic Sync"
-              checked={config?.syncType === 'Automatic Sync'}
-              onChange={(e) => onChangeVal('syncType', e.target.value)}
-            />
-            <span className="radio-icon"></span>
-            Automatic Sync
-          </label>
-          <label
-            className={`custom-radio ${
-              config?.syncType === 'Manual Sync' ? 'select' : ''
-            }`}
-          >
-            <input
-              type="radio"
-              name="syncType"
-              value="Manual Sync"
-              checked={config?.syncType === 'Manual Sync'}
-              onChange={(e) => onChangeVal('syncType', e.target.value)}
-            />
-            <span className="radio-icon"></span>
-            Manual Sync
-          </label>
-        </div>
-      </div>
-      <div className="form-group arrow" style={{ width: '418px' }}>
-        <label htmlFor="syncFrequency">Sync Frequency</label>
-        {/* <span className="semiCol">:</span> */}
-        <select
-          id="syncFrequency"
-          value={config?.frequency}
-          onChange={(e) => onChangeVal('frequency', e.target.value)}
-          disabled={config?.syncType === 'Manual Sync'}
-        >
-          <option value="1">Every 1 Minute</option>
-          <option value="5">Every 5 Minutes</option>
-          <option value="30">Every 30 Minutes</option>
-          <option value="45">Every 45 Minutes</option>
-          <option value="60">Every 60 Minutes</option>
-        </select>
-      </div>
+      {/*
+  <div className="form-group">
+    <label>Sync Type</label>
+    <div className="radio-group">
+      <label
+        className={`custom-radio ${
+          config?.syncType === 'Automatic Sync' ? 'select' : ''
+        }`}
+      >
+        <input
+          type="radio"
+          name="syncType"
+          value="Automatic Sync"
+          checked={config?.syncType === 'Automatic Sync'}
+          onChange={(e) => onChangeVal('syncType', e.target.value)}
+        />
+        <span className="radio-icon"></span>
+        Automatic Sync
+      </label>
+      <label
+        className={`custom-radio ${
+          config?.syncType === 'Manual Sync' ? 'select' : ''
+        }`}
+      >
+        <input
+          type="radio"
+          name="syncType"
+          value="Manual Sync"
+          checked={config?.syncType === 'Manual Sync'}
+          onChange={(e) => onChangeVal('syncType', e.target.value)}
+        />
+        <span className="radio-icon"></span>
+        Manual Sync
+      </label>
+    </div>
+  </div>
+  <div className="form-group arrow" style={{ width: '418px' }}>
+    <label htmlFor="syncFrequency">Sync Frequency</label>
+    <select
+      id="syncFrequency"
+      value={config?.frequency}
+      onChange={(e) => onChangeVal('frequency', e.target.value)}
+      disabled={config?.syncType === 'Manual Sync'}
+    >
+      <option value="1">Every 1 Minute</option>
+      <option value="5">Every 5 Minutes</option>
+      <option value="30">Every 30 Minutes</option>
+      <option value="45">Every 45 Minutes</option>
+      <option value="60">Every 60 Minutes</option>
+    </select>
+  </div>
+*/}
+
       <div className="form-group">
         <label htmlFor="batchSize">Batch Size</label>
         {/* <span className="semiCol">:</span> */}
@@ -212,12 +213,15 @@ const TallyConfiguration: React.FC<Props> = ({
                 setSalesOrderDate(date);
                 onChangeVal(
                   'salesOrderDate',
-                  moment(date).format('YYYY-MM-DD')
+                  moment(date).format('YYYY-MM-DD HH:mm:ss')
                 );
               }
             }}
-            dateFormat="yyyy-MM-dd"
-            placeholderText="YYYY-MM-DD"
+            showTimeSelect
+            timeFormat="HH:mm"
+            timeIntervals={15}
+            dateFormat="yyyy-MM-dd HH:mm:ss"
+            placeholderText="YYYY-MM-DD HH:mm:ss"
             customInput={<CustomDateInput />}
           />
         </div>

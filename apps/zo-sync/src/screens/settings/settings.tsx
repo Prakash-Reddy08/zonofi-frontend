@@ -42,6 +42,7 @@ export const Settings: React.FC = () => {
     syncType: '',
     frequency: 1,
     folderPath: '',
+    salesFolderPath: '',
     startDate: '',
     voucherStartDate: '',
     salesOrderDate: '',
@@ -116,6 +117,7 @@ export const Settings: React.FC = () => {
           isSyncVoucher: config?.isSyncVoucher,
           isSalesOrder: config?.isSalesOrder,
           latestAuditLogDate: config?.latestAuditLogDate,
+          salesFolderPath: config?.salesFolderPath,
         })
       );
       //@ts-ignore
@@ -139,6 +141,7 @@ export const Settings: React.FC = () => {
             isSyncVoucher: config.isSyncVoucher,
             isSalesOrder: config.isSalesOrder,
             latestAuditLogDate: config?.latestAuditLogDate,
+            salesFolderPath: config?.salesFolderPath,
           },
         });
       }
@@ -181,6 +184,23 @@ export const Settings: React.FC = () => {
       });
   };
 
+  const handleSalesSelectFolder = async () => {
+    //@ts-ignore
+    window.electron
+      .selectSalesFolder()
+      .then((response) => {
+        console.log('Raw API Response2:', response);
+        if (response?.success) {
+          onChangeVal('salesFolderPath', response?.salesFolderPath);
+        } else {
+          console.log('Folder selection was canceled.');
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+      });
+  };
+
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
       console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
@@ -213,6 +233,7 @@ export const Settings: React.FC = () => {
       isSyncVoucher: getSettingsConfig.isSyncVoucher,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
       latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
+      salesFolderPath: getSettingsConfig?.salesFolderPath
     });
   }, [getSettingsConfig, location?.pathname]);
 
@@ -320,6 +341,7 @@ export const Settings: React.FC = () => {
           isSyncVoucher: pref?.settings?.isSyncVoucher,
           isSalesOrder: pref?.settings?.isSalesOrder,
           latestAuditLogDate: pref?.settings?.latestAuditLogDate,
+          salesFolderPath: pref?.settings?.salesFolderPath
         })
       );
     });
@@ -420,6 +442,7 @@ export const Settings: React.FC = () => {
                     config={config}
                     onChangeVal={onChangeVal}
                     handleSelectFolder={handleSelectFolder}
+                    handleSalesSelectFolder={handleSalesSelectFolder}
                     isSyncing={isSyncing}
                     isChanged={isChanged}
                     salesOrderDate={startDate}
