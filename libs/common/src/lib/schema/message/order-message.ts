@@ -56,3 +56,13 @@ export const orderSchema = z.object({
   whatsappPhoneNumberId: z.string().optional(),
   userType: z.string().optional(),
 });
+
+export const orderReceiptSchema = z.object({
+  orderId: z.number(),
+  discount: z.string(),
+  orderNumber: z.string(),
+  skuCount: z.number(),
+  poFileId: z.string(),
+  total: z.string(),
+  orderDate: z.string(),
+});

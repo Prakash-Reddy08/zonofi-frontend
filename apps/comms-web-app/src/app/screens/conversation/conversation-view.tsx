@@ -69,7 +69,9 @@ import {
   FileUploadOutput,
   InvoiceMessage,
   MessageActionType,
+  MessageType,
   OrderMessage,
+  OrderReceiptMessage,
   PaymentMessage,
 } from '@zonofi/common';
 import { Toast } from '@zonofi/seller-design-system';
@@ -198,35 +200,50 @@ export const ConversationView: React.FC<ConversationProps> = ({
           },
         });
       } else if (action === 'view_order') {
-        if (
-          (envelope?.message?.data as OrderMessage)?.orderType !==
-          OrderImportSourceEnum.MANUAL
-        ) {
+        if (envelope?.message?.type === MessageType.ORDER_RECEIPT) {
+          const data = envelope?.message?.data as OrderReceiptMessage;
+
           fetchPOFileAPI({
             workspaceId: sellerWorkspaceId,
             body: {
               includeInvoice: true,
               includeTax: true,
-              pofileId:
-                (envelope?.message?.data as OrderMessage)?.poFileId ||
-                (envelope?.message?.data as OrderMessage)?.poNumber,
+              pofileId: data[0]?.poFileId,
               sortBy: 'sequence',
               sortDirection: 'ASC',
             },
           });
         } else {
-          fetchOrderAPI({
-            workspaceId: sellerWorkspaceId,
-            orderId: (envelope?.message?.data as OrderMessage)?.orderId,
-            dispatchFilters: false,
-            body: {
-              includeInvoice: true,
-              includeTax: true,
-              includeCustomer: true,
-              includePromotions: true,
-              customerId,
-            },
-          });
+          if (
+            (envelope?.message?.data as OrderMessage)?.orderType !==
+            OrderImportSourceEnum.MANUAL
+          ) {
+            fetchPOFileAPI({
+              workspaceId: sellerWorkspaceId,
+              body: {
+                includeInvoice: true,
+                includeTax: true,
+                pofileId:
+                  (envelope?.message?.data as OrderMessage)?.poFileId ||
+                  (envelope?.message?.data as OrderMessage)?.poNumber,
+                sortBy: 'sequence',
+                sortDirection: 'ASC',
+              },
+            });
+          } else {
+            fetchOrderAPI({
+              workspaceId: sellerWorkspaceId,
+              orderId: (envelope?.message?.data as OrderMessage)?.orderId,
+              dispatchFilters: false,
+              body: {
+                includeInvoice: true,
+                includeTax: true,
+                includeCustomer: true,
+                includePromotions: true,
+                customerId,
+              },
+            });
+          }
         }
       }
     }
@@ -413,6 +430,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
 
   useEffect(() => {
     if (fetchPOFileAPIResponse?.isSuccess) {
+      console.log('fetchPOFileApI');
       if (
         [
           OrderStatusEnum.ADDING_ITEMS,
@@ -432,6 +450,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
           })
         );
       } else {
+        console.log('fetchPOFileApI1');
         dispatch(
           updateChatActionDrawer({
             open: true,
@@ -439,6 +458,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
             customerId,
             entityId:
               (envelope?.message?.data as OrderMessage)?.poFileId ||
+              (envelope?.message?.data as OrderMessage)[0]?.poFileId ||
               (envelope?.message?.data as OrderMessage)?.poNumber,
             orderStatus: fetchPOFileAPIResponse?.data?.orderState,
           })

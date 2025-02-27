@@ -6,6 +6,7 @@ import {
   messageEnvelopeSchema,
   messagePayload,
   orderMessageSchema,
+  orderReceiptMessageSchema,
   paymentMessageSchema,
   userSchema,
 } from './message-schema';
@@ -59,3 +60,5 @@ export type NoIntentTemplate = z.infer<typeof noIntentTemplateSchema>;
 export type CampaignMessage = z.infer<typeof campaignSchema>;
 
 export type WhatsAppInteractive = z.infer<typeof interactiveSchema>;
+
+export type OrderReceiptMessage = z.infer<typeof orderReceiptMessageSchema>;
