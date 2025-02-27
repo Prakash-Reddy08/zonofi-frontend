@@ -3,12 +3,14 @@ import './whatsapp-templates-details.scss';
 import { WabaTemplatesDetailsHeader } from './components/WabaTemplateDetailsHeader';
 import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetailsInformation';
 import CustomHeader from '../custom-header/custom-header';
-import { LinearGradientCard, SHARED_SVGS } from '@zonofi/shared';
+import { AllInclusiveTable, LinearGradientCard, SHARED_SVGS } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
+import { useWhatsappTemplate } from './components/useWhatsappTemplate';
 
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(0);
   const tabs = ['Default Templates', 'Custom Templates'];
+  const {getRowData,columns}=useWhatsappTemplate()
   return (
     <div className="waba-templates-details">
       <WabaTemplatesDetailsHeader />
@@ -62,6 +64,18 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
             ]}
           />
           <AppliedSmartFilterView />
+          <div className="waba-templates-details-table-wrapper">
+            <AllInclusiveTable
+              columns={columns}
+              data={getRowData() || []}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+              }}
+              wrapperClassName={'fixActionColumn'}
+            />
+          </div>
         </div>
       </LinearGradientCard>
     </div>

@@ -5,6 +5,11 @@
   flex: 1;
 
   overflow: hidden;
+  &--table-wrapper {
+    flex: 1;
+    display: flex;
+    overflow: scroll;
+  }
 }
 .waba-templates-details-header {
   display: flex;
@@ -83,5 +88,53 @@
     font-style: normal;
     font-weight: 600;
     line-height: 22px; /* 137.5% */
+  }
+}
+
+.whatsapp-getRow {
+  display: flex;
+  flex-direction: column;
+  &-text {
+    color: #595959;
+    font-variant-numeric: lining-nums proportional-nums;
+    font-family: 'Segoe-UI';
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 16px; /* 133.333% */
+  }
+}
+
+.whatsapp-getRow-container {
+  display: flex;
+  gap: 4px;
+  &-text {
+    color: #262626;
+    font-variant-numeric: lining-nums proportional-nums;
+
+    font-family: 'Segoe-UI';
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+  }
+  &-recent {
+    display: flex;
+    padding: 2px 4px;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    border-radius: 4px;
+    background: #e5f9b3;
+    &-text {
+      color: #000;
+      font-variant-numeric: lining-nums proportional-nums;
+
+      font-family: 'Segoe-UI';
+      font-size: 10px;
+      font-style: normal;
+      font-weight: 400; /* 140% */
+      line-height: 14px;
+    }
   }
 }
