@@ -709,33 +709,46 @@ export default class App {
     ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
       console.log('folderPath: ', folderPath);
       try {
-        const files = readdirSync(folderPath).filter((file) =>
-          ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
-        );
-        console.log('files: ', files);
-        if (files.length === 0) {
+        const allFiles = readdirSync(folderPath);
+        const validFiles = [];
+        
+        const savedPreferences = loadPreferences();
+        const syncMaster = savedPreferences?.settings?.isSyncMaster;
+        const syncVoucher = savedPreferences?.settings?.isSyncVoucher;
+        
+        for (const file of allFiles) {
+          const extension = file.split('.').pop()?.toLowerCase();
+          if (!['csv', 'xls', 'xlsx'].includes(extension)) continue;
+          
+          const isMasterFile = /^(product|customer|pricelist)/i.test(file);
+          const isVoucherFile = /^(invoice|ledger)/i.test(file);
+          
+          if (!(syncMaster && isMasterFile) && !(syncVoucher && isVoucherFile)) continue;
+          
+          validFiles.push(file);
+        }
+    
+        console.log('Filtered files: ', validFiles);
+        
+        if (validFiles.length === 0) {
           return {
             success: false,
-            message:
-              'No supported files (CSV, XLS, XLSX) found in the selected folder.',
+            message: 'No matching files found in the selected folder.',
             files: null,
           };
         }
-
-        // Process files and create blobs
+    
+        // Process valid files and create blobs
         const temp = await Promise.all(
-          files.map(async (file) => {
+          validFiles.map(async (file) => {
             const uploadedFile = path.join(folderPath, file);
-
-            console.log('file: ', file);
-            console.log('uploadedFile: ', uploadedFile);
-
+            console.log('Processing file: ', file);
+    
             try {
               const blob = await convertToBlob(uploadedFile);
-              const base64Content = await blobToBase64(blob); // Convert Blob to Base64
+              const base64Content = await blobToBase64(blob);
               console.log('Blob: ', blob);
-              // console.log('base64Content: ', base64Content);
-
+    
               const extension = file.split('.').pop()?.toLowerCase();
               const fileType =
                 extension === 'csv'
@@ -743,7 +756,7 @@ export default class App {
                   : extension === 'xls' || extension === 'xlsx'
                   ? 'application/vnd.ms-excel'
                   : 'unknown';
-
+    
               return {
                 fileName: file,
                 base64Content,
@@ -755,7 +768,7 @@ export default class App {
             }
           })
         );
-
+    
         return {
           success: true,
           message: 'Files processed and uploaded successfully.',
@@ -770,59 +783,52 @@ export default class App {
         };
       }
     });
-
+    
     ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
+        const savedPreferences = loadPreferences();
+        const syncMaster = savedPreferences?.settings?.isSyncMaster;
+        const syncVoucher = savedPreferences?.settings?.isSyncVoucher;
+    
         // Filter for supported file types: .csv, .xls, .xlsx
-        const files = readdirSync(folderPath).filter((file) =>
-          ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
-        );
-        console.log('files: ', files);
-
+        const files = readdirSync(folderPath).filter((file) => {
+          const extension = path.extname(file).toLowerCase();
+          if (!['.csv', '.xls', '.xlsx'].includes(extension)) return false;
+          
+          const isMasterFile = /^(product|customer|pricelist)/i.test(file);
+          const isVoucherFile = /^(invoice|ledger)/i.test(file);
+          
+          return (syncMaster && isMasterFile) || (syncVoucher && isVoucherFile);
+        });
+        console.log('Filtered files for moving: ', files);
+    
         if (files.length === 0) {
           return {
             success: false,
-            message:
-              'No supported files (CSV, XLS, XLSX) found in the selected folder.',
+            message: 'No matching files found to move.',
           };
         }
-
+    
         // Create a backup folder if it doesn't exist
         const backupFolder = path.join(folderPath, 'backup');
         if (!existsSync(backupFolder)) {
           mkdirSync(backupFolder);
         }
-
-        // Upload and process files
+    
+        // Move files
         for (const file of files) {
           const filePath = path.join(folderPath, file);
-          console.log('Original filepath:', filePath);
-
-          // Generate timestamp in YYYYMMDD_HHmmss format
           const now = new Date();
           const timestamp =
-            `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
-              2,
-              '0'
-            )}-${String(now.getDate()).padStart(2, '0')}` +
-            `_${String(now.getHours()).padStart(2, '0')}-${String(
-              now.getMinutes()
-            ).padStart(2, '0')}-${String(now.getSeconds()).padStart(
-              2,
-              '0'
-            )}-${String(now.getMilliseconds()).padStart(3, '0')}`;
-
-          // Extract filename and extension
+            `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}` +
+            `_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}-${String(now.getSeconds()).padStart(2, '0')}-${String(now.getMilliseconds()).padStart(3, '0')}`;
+    
           const ext = path.extname(file);
           let baseName = path.basename(file, ext);
-
-          // Remove any existing timestamp pattern (YYYYMMDD_HHmmss) before adding a new one
           baseName = baseName.replace(/_\d{8}_\d{6}$/, '');
-
-          // Append new timestamp
           const newFileName = `${baseName}_${timestamp}${ext}`;
           const newPath = path.join(backupFolder, newFileName);
-
+    
           try {
             renameSync(filePath, newPath);
             console.log(`Moved file: ${file} to ${newPath}`);
@@ -830,7 +836,7 @@ export default class App {
             console.error(`Error moving file ${file}:`, error);
           }
         }
-
+    
         return {
           success: true,
           message: 'Files processed and moved successfully.',
@@ -1035,7 +1041,8 @@ export default class App {
     ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
-      const selectedFolderPath = savedPreferencesconfig.settings.salesFolderPath;
+      const selectedFolderPath =
+        savedPreferencesconfig.settings.salesFolderPath;
       console.log('SalesselectedFolderPath', selectedFolderPath);
 
       if (!selectedFolderPath) {
