@@ -63,6 +63,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     campaignId,
     actionType,
     setActionType,
+    revenueReportData,
+    revenueBreakdownData
   } = useCampaingScreen();
 
   const getColumnData = () => {
@@ -291,36 +293,8 @@ export const CampaignScreen: React.FC<{}> = () => {
               />
             </div>
             <CampaignRevenue
-              data={[
-                {
-                  name: '17 Feb',
-                  revenue: 36000,
-                },
-                {
-                  name: '18 Feb',
-                  revenue: 28000,
-                },
-                {
-                  name: '19 Feb',
-                  revenue: 18000,
-                },
-                {
-                  name: '20 Feb',
-                  revenue: 16000,
-                },
-                {
-                  name: '21 Feb',
-                  revenue: 5000,
-                },
-                {
-                  name: '22 Feb',
-                  revenue: 15000,
-                },
-                {
-                  name: '23 Feb',
-                  revenue: 18500,
-                },
-              ]}
+              data={revenueReportData?.data}
+              isDataLoading={revenueReportData?.isLoading}
             />
           </div>
           <div className="campaign-screen-graph">
@@ -332,11 +306,8 @@ export const CampaignScreen: React.FC<{}> = () => {
               />
             </div>
             <RevenueBreakdown
-              data={[
-                { name: 'Self Service', value: 300 },
-                { name: 'Field Force', value: 300 },
-                { name: 'Campaign', value: 200 },
-              ]}
+              data={revenueBreakdownData?.data}
+              isDataLoading={revenueBreakdownData?.isLoading}
             />
           </div>
         </div>

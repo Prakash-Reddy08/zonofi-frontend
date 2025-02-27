@@ -7,17 +7,23 @@ import {
   Sector,
   ResponsiveContainer,
 } from 'recharts';
+import '../campaign-detail.scss';
+import { ChartSkeleton, SHARED_PNGS, globalStyles } from '@zonofi/shared';
 
 interface RevenueBreakdownProps {
   data: {
     name: string;
     value: number;
   }[];
+  isDataLoading: boolean;
 }
 
 const COLORS = ['#89C996', '#be2ed6', '#3B82F6'];
 
-export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({ data }) => {
+export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
+  data,
+  isDataLoading,
+}) => {
   const [activeIndex, setActiveIndex] = useState(-1);
   const renderCustomLabel = ({ cx, cy }: any) => (
     <>
@@ -107,7 +113,6 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({ data }) => {
     const ex = mx + (cos >= 0 ? 1 : -1) * 22;
     const ey = my;
     const textAnchor = cos >= 0 ? 'start' : 'end';
-
     return (
       <g>
         <Sector
@@ -159,7 +164,24 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({ data }) => {
     );
   };
 
-  return (
+  const isDataEmpty = data?.every((x) => x?.value === 0);
+
+  return isDataLoading ? (
+    <div className="campaign-list-skeleton-loader">
+      <ChartSkeleton />
+    </div>
+  ) : isDataEmpty ? (
+    <div
+      style={{
+        height: '100%',
+        width: '100%',
+        ...globalStyles.displayFlex,
+        ...globalStyles.flexColAlCenterJcCenter,
+      }}
+    >
+      <img src={SHARED_PNGS.NoDataGraph} style={{ height: 230 }} />
+    </div>
+  ) : (
     <div style={{ width: '100%', height: 280, marginTop: 10 }}>
       <ResponsiveContainer>
         <PieChart>

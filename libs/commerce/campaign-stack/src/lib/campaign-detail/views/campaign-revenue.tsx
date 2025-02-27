@@ -1,3 +1,4 @@
+import { ChartSkeleton, SHARED_PNGS, globalStyles } from '@zonofi/shared';
 import React from 'react';
 import {
   BarChart,
@@ -8,16 +9,38 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
+import '../campaign-detail.scss'
 
 interface CampaignRevenueProps {
   data: {
     name: string;
     revenue: number;
   }[];
+  isDataLoading: boolean;
 }
 
-export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({ data }) => {
-  return (
+export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
+  data,
+  isDataLoading,
+}) => {
+  const isDataEmpty = data?.every((x) => x?.revenue === 0);
+
+  return isDataLoading ? (
+    <div className="campaign-list-skeleton-loader">
+      <ChartSkeleton />
+    </div>
+  ) : isDataEmpty ? (
+    <div
+      style={{
+        height: '100%',
+        width: '100%',
+        ...globalStyles.displayFlex,
+        ...globalStyles.flexColAlCenterJcCenter,
+      }}
+    >
+      <img src={SHARED_PNGS.NoDataGraph} style={{ height: 230 }} />
+    </div>
+  ) : (
     <ResponsiveContainer
       width="100%"
       height="90%"
@@ -39,10 +62,11 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({ data }) => {
         </defs>
 
         <XAxis
-          tick={{ fill: '#000', fontSize: 14, fontFamily: 'Segoe-UI' }}
+          tick={{ fill: '#000', fontSize: 10, fontFamily: 'Segoe-UI' }}
           tickMargin={10}
           tickLine={false}
           dataKey="name"
+          interval={0}
           scale="point"
           padding={{ left: 10, right: 10 }}
           label={{
@@ -59,7 +83,7 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({ data }) => {
         />
 
         <YAxis
-          tick={{ fill: '#000', fontSize: 14, fontFamily: 'Segoe-UI' }}
+          tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI' }}
           tickLine={false}
           tickMargin={10}
           label={{
