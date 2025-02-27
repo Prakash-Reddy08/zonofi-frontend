@@ -168,7 +168,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({ data }) => {
             cx="50%"
             cy="50%"
             innerRadius={70}
-            outerRadius={110}
+            outerRadius={100}
             paddingAngle={1}
             dataKey="value"
             label={renderCustomLabel}

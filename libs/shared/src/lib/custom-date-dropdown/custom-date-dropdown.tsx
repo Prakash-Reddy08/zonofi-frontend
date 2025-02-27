@@ -99,6 +99,7 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
           <div
             className="report-drop-down"
             style={{
+              cursor: 'pointer',
               width: 'auto',
               backgroundColor: background === 'white' ? '#fff' : '#F5F5F5',
             }}
@@ -134,10 +135,20 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
             />
           </div>
         ) : (
-          <div className="report-drop-down">
+          <div
+            className="report-drop-down"
+            style={{
+              cursor: 'pointer',
+              backgroundColor: background === 'white' ? '#fff' : '#F5F5F5',
+            }}
+          >
             <img
               src={SHARED_SVGS.CalendarFaded}
-              style={{ height: 16, width: 16, marginRight: 10 }}
+              style={{
+                height: 16,
+                width: 16,
+                marginRight: 10,
+              }}
             />
             <GetString
               text={`${selectedDate?.label} (${moment(startDate).format(
