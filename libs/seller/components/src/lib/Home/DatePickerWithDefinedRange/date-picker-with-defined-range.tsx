@@ -3,7 +3,7 @@ import { DateRangePicker } from 'react-date-range';
 import './date-picker-with-defined-range.scss';
 import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
-import { SelectedDateRange } from '@zonofi/shared';
+import { DateFilter, SelectedDateRange } from '@zonofi/shared';
 import { subDays } from 'date-fns';
 import { ZoButton } from '@zonofi/zo-components';
 
@@ -26,24 +26,19 @@ export const DatePickerWithDefinedRange: React.FC<
     startDate: selectedDate?.range().startDate ?? new Date(),
     endDate: selectedDate?.range().endDate ?? new Date(),
     key: 'selection',
+    label: selectedDate?.range().label ?? DateFilter.This_Week,
   });
 
   const handleChange = (ranges) => {
+    console.log('ranges: ', ranges);
     const newRange = ranges['selection'];
     setDate(newRange);
   };
 
   const applySelection = () => {
     if (setSelectedDate) {
-      const selectedLabel =
-        customStaticRanges.find(
-          (range) =>
-            range.range().startDate.getTime() === date.startDate.getTime() &&
-            range.range().endDate.getTime() === date.endDate.getTime()
-        )?.label || 'Custom Range';
-
       setSelectedDate({
-        label: selectedLabel,
+        label: date.label,
         range: () => date,
       });
       setIsDateDropdownOpen(false);

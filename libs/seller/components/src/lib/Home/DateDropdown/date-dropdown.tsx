@@ -23,7 +23,6 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
   selectedDate,
   setSelectedDate,
 }) => {
-
   const onDropdownClick = () => {
     setIsDropdownOpen(!isDropdownOpen);
   };
@@ -41,7 +40,9 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
             colors={{ fill: '#8C8C8C' }}
             height={19}
           />
-          <span className="primary-font-regular">{selectedDate.label}</span>
+          <span className="primary-font-regular">
+            {selectedDate.range().label}
+          </span>
         </div>
         <img
           alt=""

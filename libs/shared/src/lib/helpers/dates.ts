@@ -201,6 +201,7 @@ export const customStaticRanges = createStaticRanges([
       startDate: new Date(),
       endDate: new Date(),
       key: 'selection',
+      label: 'Today',
     }),
   },
   {
@@ -209,6 +210,7 @@ export const customStaticRanges = createStaticRanges([
       startDate: subDays(new Date(), 1),
       endDate: subDays(new Date(), 1),
       key: 'selection',
+      label: 'Yesterday',
     }),
   },
   {
@@ -217,6 +219,7 @@ export const customStaticRanges = createStaticRanges([
       startDate: new Date(moment().startOf('week').toDate()),
       endDate: new Date(moment().format('YYYY-MM-DD')),
       key: 'selection',
+      label: 'This Week',
     }),
   },
   {
@@ -229,6 +232,7 @@ export const customStaticRanges = createStaticRanges([
         moment().subtract(1, 'weeks').endOf('week').add(1, 'days').toDate()
       ),
       key: 'selection',
+      label: 'Last Week',
     }),
   },
   {
@@ -237,6 +241,7 @@ export const customStaticRanges = createStaticRanges([
       startDate: new Date(moment().startOf('month').toDate()),
       endDate: new Date(moment().format('YYYY-MM-DD')),
       key: 'selection',
+      label: 'This Month',
     }),
   },
   {
@@ -248,6 +253,7 @@ export const customStaticRanges = createStaticRanges([
       endDate: new Date(
         moment().clone().subtract(1, 'month').endOf('month').toDate()
       ),
+      label: 'Last Month',
     }),
   },
   {
@@ -256,6 +262,7 @@ export const customStaticRanges = createStaticRanges([
       startDate: getQuarterDates(new Date()).thisQuarterDate.startDate,
       endDate: getQuarterDates(new Date()).thisQuarterDate.endDate,
       key: 'selection',
+      label: 'This QTR',
     }),
   },
   {
@@ -264,6 +271,7 @@ export const customStaticRanges = createStaticRanges([
       startDate: getQuarterDates(new Date()).lastQuarterDate.startDate,
       endDate: getQuarterDates(new Date()).lastQuarterDate.endDate,
       key: 'selection',
+      label: 'Last QTR',
     }),
   },
   {
@@ -272,6 +280,7 @@ export const customStaticRanges = createStaticRanges([
       startDate: new Date(moment().startOf('year').toDate()),
       endDate: new Date(moment().endOf('year').toDate()),
       key: 'selection',
+      label: 'This Year',
     }),
   },
   {
@@ -284,6 +293,7 @@ export const customStaticRanges = createStaticRanges([
         moment().clone().subtract(1, 'year').endOf('year').toDate()
       ),
       key: 'selection',
+      label: 'Last Year',
     }),
   },
 ]);

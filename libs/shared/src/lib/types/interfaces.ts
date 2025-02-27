@@ -77,6 +77,7 @@ interface DateRange {
   startDate: Date;
   endDate: Date;
   key: string;
+  label: DateFilter;
 }
 
 export interface SelectedDateRange {

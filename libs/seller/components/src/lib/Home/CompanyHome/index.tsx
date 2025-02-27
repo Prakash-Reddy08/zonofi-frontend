@@ -27,9 +27,10 @@ export const CompanyHome: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<SelectedDateRange>({
     label: customStaticRanges[3].label,
     range: () => ({
-      startDate: customStaticRanges[3].range().startDate,
-      endDate: customStaticRanges[3].range().endDate,
+      startDate: customStaticRanges[2].range().startDate,
+      endDate: customStaticRanges[2].range().endDate,
       key: 'selection',
+      label: DateFilter.This_Week,
     }),
   });
   const [compare, setCompare] = useState<boolean>(true);
@@ -44,9 +45,10 @@ export const CompanyHome: React.FC = () => {
     setSelectedDate({
       label: DateFilter.This_Week,
       range: () => ({
-        startDate: customStaticRanges[3].range().startDate,
-        endDate: customStaticRanges[3].range().endDate,
+        startDate: customStaticRanges[2].range().startDate,
+        endDate: customStaticRanges[2].range().endDate,
         key: 'selection',
+        label: DateFilter.This_Week,
       }),
     });
   }, [tab]);
