@@ -180,7 +180,7 @@ const TemplateButtonsMap = (
   review_invoice: {
     text: 'Review Invoices',
     onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
-    condition: isWeb(),
+    condition: true,
     permissions: [],
   },
   view_dispatch: {

@@ -66,7 +66,13 @@ export const ConversationScreen: React.FC<
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
-  const { open, type: actionType, entityId, msgEnvolope } = chatActions;
+  const {
+    open,
+    type: actionType,
+    entityId,
+    msgEnvolope,
+    suggestions,
+  } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -275,6 +281,16 @@ export const ConversationScreen: React.FC<
           },
         });
         break;
+      case ChatActionType.REVIEW_PAYMENT_INVOICE:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.REVIEW_INVOICE,
+          params: {
+            customerId: customerId,
+            invoiceIds: suggestions,
+          },
+        });
+        break;
       default:
         break;
     }
@@ -286,6 +302,7 @@ export const ConversationScreen: React.FC<
     navigation,
     onUpdateSelectedPrincipal,
     msgEnvolope,
+    suggestions,
   ]);
 
   const distributorIssueAction = useCallback(() => {
