@@ -77,7 +77,7 @@
   display: flex;
   padding: 6px 12px;
   align-items: center;
-  
+
   gap: 8px;
   &-text {
     color: #32a7e8;
@@ -188,13 +188,13 @@
     gap: 12px;
     align-self: stretch;
     border-radius: 0px;
-    border-bottom: 1px solid  #d9d9d9;
+    border-bottom: 1px solid #d9d9d9;
     background: #fcfcfc;
     label {
       font-size: 14px;
       color: #000;
       span {
-        color: #DD360C;
+        color: #dd360c;
       }
     }
     .templateJson_sec {
@@ -205,18 +205,18 @@
         justify-content: space-between;
         align-items: center;
         .last_info {
-          color: #8C8C8C;
+          color: #8c8c8c;
           font-size: 14px;
         }
       }
       .details_sec {
-        border: 1px solid #D9D9D9;
+        border: 1px solid #d9d9d9;
         border-radius: 6px;
         padding: 8px 0 0;
         margin: 8px 0 0;
         .ft_sec {
           padding: 4px 8px;
-          background-color: #F0F0F0;
+          background-color: #f0f0f0;
           text-align: right;
           color: #454545;
           font-size: 12px;
@@ -240,3 +240,6 @@
   background: #fcfcfc;
 }
 
+.waba-templates-details-table-wrapper .fixActionColumn {
+  height: 80vh !important;
+}
