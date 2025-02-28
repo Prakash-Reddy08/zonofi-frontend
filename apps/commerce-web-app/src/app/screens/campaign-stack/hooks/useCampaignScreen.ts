@@ -29,6 +29,8 @@ import {
   updateEpochTimeWithScreen,
   updateCalendarInputItem,
   CampaignActionType,
+  useGetRevenueReportMutation,
+  useGetRevenueBreakdownMutation,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -52,6 +54,14 @@ export const useCampaingScreen = () => {
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
   );
 
+  const campaignRevenuDateSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_REVENUE)
+  );
+
+  const revenuBreakdownDateSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REVENUE_BREAKDOWN)
+  );
+
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
@@ -62,9 +72,14 @@ export const useCampaingScreen = () => {
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const [successModal, setSuccessModal] = useState(false);
+  const [getRevenueReport, revenueReportResponse] =
+    useGetRevenueReportMutation();
+  const [getRevenueBreakdown, revenueBreakdownResponse] =
+    useGetRevenueBreakdownMutation();
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.TEMPLATE_VIEW
   );
+
   const columns = useReactTableCell(
     campaignConfig,
     () => {},
@@ -244,6 +259,30 @@ export const useCampaingScreen = () => {
   }, []);
 
   useEffect(() => {
+    getRevenueReport({
+      sellerWorkspaceId: workspaceId,
+      startDate: `${moment(campaignRevenuDateSelectionRange?.startDate).format(
+        'YYYY-MM-DD'
+      )} 00:00:00`,
+      endDate: `${moment(campaignRevenuDateSelectionRange?.endDate).format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+    });
+  }, [campaignRevenuDateSelectionRange]);
+
+  useEffect(() => {
+    getRevenueBreakdown({
+      sellerWorkspaceId: workspaceId,
+      startDate: `${moment(revenuBreakdownDateSelectionRange?.startDate).format(
+        'YYYY-MM-DD'
+      )} 00:00:00`,
+      endDate: `${moment(revenuBreakdownDateSelectionRange?.endDate).format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+    });
+  }, [revenuBreakdownDateSelectionRange]);
+
+  useEffect(() => {
     getAllCampaignList();
   }, [
     pageNo,
@@ -278,6 +317,37 @@ export const useCampaingScreen = () => {
     'campaign_write',
   ]);
 
+  const formatDateRange = (dateRange: string) => {
+    const [start, end] = dateRange.split(' - ');
+    return `${moment(start).format('D MMM')} - ${moment(end).format('D MMM')}`;
+  };
+
+  const revenueReportData = {
+    isLoading: revenueReportResponse?.isLoading,
+    data: revenueReportResponse?.data?.data?.map((x) => ({
+      name: x?.dateRange ? formatDateRange(x?.dateRange) : '-',
+      revenue: x?.orderValue ?? 0,
+    })),
+  };
+
+  const revenueBreakdownData = {
+    isLoading: revenueBreakdownResponse?.isLoading,
+    data: [
+      {
+        name: 'Self Service',
+        value: revenueBreakdownResponse?.data?.data?.customer?.orderValue ?? 0,
+      },
+      {
+        name: 'Field Force',
+        value: revenueBreakdownResponse?.data?.data?.sales?.orderValue ?? 0,
+      },
+      {
+        name: 'Campaign',
+        value: revenueBreakdownResponse?.data?.data?.camapign?.orderValue ?? 0,
+      },
+    ],
+  };
+
   return {
     columns,
     openDrawer,
@@ -299,5 +369,7 @@ export const useCampaingScreen = () => {
     campaignId,
     actionType,
     setActionType,
+    revenueReportData,
+    revenueBreakdownData
   };
 };

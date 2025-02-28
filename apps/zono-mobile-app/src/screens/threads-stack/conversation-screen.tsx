@@ -266,6 +266,15 @@ export const ConversationScreen: React.FC<
           },
         });
         break;
+      case ChatActionType.ACCEPT_PAYMENT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+          params: {
+            paymentId: entityId,
+          },
+        });
+        break;
       default:
         break;
     }
