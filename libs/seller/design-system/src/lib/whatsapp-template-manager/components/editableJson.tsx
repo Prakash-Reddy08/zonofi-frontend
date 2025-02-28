@@ -12,7 +12,7 @@ const JsonEditorComponent: React.FC<JsonEditorComponentProps> = ({
 }) => {
   return (
     <div style={{ padding: '20px' }}>
-      <JsonEditor data={updateJson} setData={setUpdateJson} minWidth={890} />
+      <JsonEditor data={updateJson} setData={setUpdateJson} />
     </div>
   );
 };

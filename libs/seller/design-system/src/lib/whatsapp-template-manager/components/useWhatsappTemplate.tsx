@@ -29,7 +29,49 @@ export const useWhatsappTemplate = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
-  const [initialJson, setinitialJson] = useState({});
+  const [initialJson, setinitialJson] = useState({
+    name: 'my_first_template',
+    category: 'MARKETING',
+    language: 'en',
+    components: [
+      {
+        type: 'HEADER',
+        format: 'VIDEO',
+        example: {
+          header_handle: [
+            'https://redington-project-media-library-stg.s3.ap-south-1.amazonaws.com/VIDEO/6245d025fcb7966c46294618/9346765_6467606fileexampleMP448015MG.mp4',
+          ],
+        },
+      },
+      {
+        type: 'BODY',
+        text: 'Hello {{1}}, this is your template tutorial. This part right here is the body of the message that will be sent to the user.',
+        example: {
+          body_text: [['Romit']],
+        },
+      },
+      {
+        type: 'BUTTONS',
+        buttons: [
+          {
+            type: 'PHONE_NUMBER',
+            text: 'Call Us',
+            phone_number: '917089379345',
+          },
+          {
+            type: 'URL',
+            text: 'Visit',
+            url: 'https://redington.com/{{1}}',
+            example: ['https://redington.com/events'],
+          },
+        ],
+      },
+      {
+        type: 'FOOTER',
+        text: 'This portion is the header. Use it as required',
+      },
+    ],
+  });
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
 
@@ -138,32 +180,7 @@ export const useWhatsappTemplate = () => {
         return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
     }
   };
-  const dummyData: any[] = [
-    {
-      id: '1',
-      templateName: 'Welcome Message',
-      language: 'English',
-      status: 'Modified',
-      whatsappPhoneNo: '+1234567890',
-      lastEdited: '5days ago',
-    },
-    {
-      id: '2',
-      templateName: 'Order Confirmation',
-      language: 'Spanish',
-      status: 'Rejected',
-      whatsappPhoneNo: '+1987654321',
-      lastEdited: '5days ago',
-    },
-    {
-      id: '3',
-      templateName: 'Support Reply',
-      language: 'French',
-      status: 'Active',
-      whatsappPhoneNo: '+1122334455',
-      lastEdited: '5days ago',
-    },
-  ];
+
   useEffect(() => {
     handleGetTemplateList();
   }, [pageNo, pageSize, selectedTab]);

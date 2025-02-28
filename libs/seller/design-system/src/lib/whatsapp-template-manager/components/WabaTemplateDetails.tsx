@@ -78,17 +78,35 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                 Template
               </span>
             </div>
-            <img
-              src={SHARED_SVGS?.CloseCrossIcon}
-              alt="closeCross"
-              width={20}
-              height={20}
-              onClick={() =>
-                setWhatsappTemplateDrawer({
-                  open: false,
-                  screen: '',
-                })
+            <Button
+              variant="text"
+              startIcon={
+                <img
+                  src={SHARED_SVGS?.CloseCrossIcon}
+                  alt="closeCross"
+                  width={20}
+                  height={20}
+                  onClick={() =>
+                    setWhatsappTemplateDrawer({
+                      open: false,
+                      screen: '',
+                    })
+                  }
+                />
               }
+              sx={{
+                '& .MuiButton-startIcon': {
+                  marginLeft: '0px !important',
+                  marginRight: '0px !important',
+                }
+              }}
+              className="closeIcon"
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily, width: '40px',
+                height: '40px',
+                borderRadius: '50px',
+                minWidth: 'inherit',
+              }}
             />
           </div>
           <div className="template-container-details">
@@ -106,6 +124,13 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                   height: '42px',
                   fontSize: '16px',
                   color: '#000',
+                  '& .MuiOutlinedInput-input': {
+                    height: '42px',
+                    lineHeight: '42px',
+                    padding: '0px 12px',
+                    fontSize: '14px',
+                    fontFamily: 'Segoe-UI'
+                  },
                 }}
                 style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
                 value={templateName}
@@ -121,15 +146,15 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                   )}
                 </div>
                 <div className="details_sec">
-                  <div className="dataSec">
+                  <div className="dataSec" style={{ fontFamily: theme.fontConfig.regular.fontFamily, fontSize: '14px' }}>
                     <JsonEditorComponent
                       setUpdateJson={setUpdatedJson}
                       updateJson={updatedJson}
                     />
                   </div>
-                  <div className="ft_sec">
+                  {/* <div className="ft_sec">
                     50 Lines • 2 Lines modified • 1 Errors found: Line no. 48
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>
