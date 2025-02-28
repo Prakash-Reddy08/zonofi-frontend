@@ -74,7 +74,6 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
         ]);
       }
     }
-    handleClose();
   };
 
   return (
@@ -103,9 +102,11 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
         className="manage-kpi-dropdown-container"
       >
         <MenuList>
-          <ListSubheader className="manage-kpi-dropdown-container-headings">
-            Pinned Max 8 metrics
-          </ListSubheader>
+          {pinnedList.length > 0 && (
+            <ListSubheader className="manage-kpi-dropdown-container-headings">
+              Pinned Max 8 metrics
+            </ListSubheader>
+          )}
           {pinnedList.map((item) => (
             <MenuItem
               value={item.kpi_id}
@@ -120,9 +121,11 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
               <span>{item.kpi_name}</span>
             </MenuItem>
           ))}
-          <ListSubheader className="manage-kpi-dropdown-container-headings">
-            Others
-          </ListSubheader>
+          {unPinnedList.length > 0 && (
+            <ListSubheader className="manage-kpi-dropdown-container-headings">
+              Others
+            </ListSubheader>
+          )}
           {unPinnedList.map((item) => (
             <MenuItem
               value={item.kpi_id}

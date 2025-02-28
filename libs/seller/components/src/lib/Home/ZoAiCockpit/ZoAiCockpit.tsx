@@ -82,42 +82,6 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             </div>
           </div>
 
-          {/* <CustomPopUp
-            popupRef={ZoAICockpitRef}
-            icon={
-              <div className="report-drop-down select-kpi">
-                <div className="select-kpi-right-container">
-                  <img src={SHARED_SVGS.KPIIcon} alt="" />
-                  <span
-                    className="select-kpi-label seller-font-size-regular"
-                    style={theme.fontConfig.regular}
-                  >
-                    Manage KPIs
-                  </span>
-                </div>
-                <img
-                  alt=""
-                  width="12px"
-                  height="6px"
-                  style={{ position: 'absolute', right: '12px' }}
-                  src={
-                    openManageCockpit
-                      ? SHARED_SVGS.UpIcon
-                      : SHARED_SVGS.DownIcon
-                  }
-                />
-              </div>
-            }
-            open={openManageCockpit}
-            event="click"
-            onOpen={() => setOpenManageCockpit(true)}
-            onClose={() => setOpenManageCockpit(false)}
-            arrow={false}
-            color={theme.primary}
-            position={['bottom left']}
-            containerStyles={{ borderRadius: 10 }}
-            content={<KpiList kpiList={kpiList} setKpis={modifyKpiList} />}
-          /> */}
           <ManageKpiDropdown
             kpiList={kpiList}
             setKpis={modifyKpiList}
