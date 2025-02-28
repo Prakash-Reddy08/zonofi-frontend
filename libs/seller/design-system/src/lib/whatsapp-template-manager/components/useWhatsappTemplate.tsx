@@ -7,16 +7,22 @@ import { SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyGetTemplatListQuery,
+  useTemplatListMutation,
   WabaTemplateResponse,
 } from '@zonofi/seller-rtk-store';
 import { useLocation } from 'react-router-dom';
 
+export type WhatsappTemplateDrawerState = {
+  open: boolean;
+  screen: '' | 'add' | 'edit';
+};
+
 export const useWhatsappTemplate = () => {
-  const [whatsappTemplateDrawer, setWhatsappTemplateDrawer] = useState({
-    open: false,
-    screen: 'add',
-  });
+  const [whatsappTemplateDrawer, setWhatsappTemplateDrawer] =
+    useState<WhatsappTemplateDrawerState>({
+      open: false,
+      screen: 'add',
+    });
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
@@ -61,7 +67,7 @@ export const useWhatsappTemplate = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const [getTemplateListData, getTemplateListDataResponse] =
-    useLazyGetTemplatListQuery();
+    useTemplatListMutation();
   const columns = useReactTableCell(
     wabaTemplateConfig,
     () => {},
@@ -72,21 +78,25 @@ export const useWhatsappTemplate = () => {
 
   useEffect(() => {
     if (getTemplateListDataResponse?.isSuccess) {
-      const data = getTemplateListDataResponse?.data?.response;
+      const data = getTemplateListDataResponse?.data;
       if (data) {
         setWabaTemplateList(data);
       }
     }
   }, [getTemplateListDataResponse]);
 
-  useEffect(() => {
+  const handleGetTemplateList = async () => {
     getTemplateListData({
-      templateId: id,
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
       payload: {
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        wabaId: id,
+        platformFlag: true,
+        sellerWorkSpaceId: selectedPrincipal?.sellerId,
+        pageNo: 1,
+        pageSize: 20,
       },
     });
-  }, []);
+  };
 
   const wabaTemplatesAction = (status: any) => {
     return [
@@ -97,6 +107,13 @@ export const useWhatsappTemplate = () => {
         onClick: (id) => {},
       },
     ];
+  };
+
+  const navgiteToWhatsapp = () => {
+    setWhatsappTemplateDrawer({
+      open: true,
+      screen: 'edit',
+    });
   };
 
   const getColor = (status: string) => {
@@ -146,7 +163,12 @@ export const useWhatsappTemplate = () => {
         sNo: key + 1,
         templateName: (
           <div className="whatsapp-getRow">
-            <div className="whatsapp-getRow-container">
+            <div
+              className="whatsapp-getRow-container"
+              onClick={() => {
+                navgiteToWhatsapp();
+              }}
+            >
               <span className="whatsapp-getRow-container-text">
                 new_order_createds
               </span>
@@ -196,5 +218,6 @@ export const useWhatsappTemplate = () => {
     whatsappTemplateDrawer,
     wabaTemplateList,
     initialJson,
+    handleGetTemplateList,
   };
 };

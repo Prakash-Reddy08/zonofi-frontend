@@ -6,13 +6,14 @@ import { ThemeContext, colors } from '@zonofi/shared';
 // import EditableJson from './editableJson';
 import JsonEditorComponent from './editableJson';
 import { useWabaTemplateDetails } from './useWabaTemplateDetails';
+import { WhatsappTemplateDrawerState } from './useWhatsappTemplate';
 
 interface WabaTemplateDetailsProps {
   whatsappTemplateDrawer: {
     open: boolean;
     screen: string;
   };
-  setWhatsappTemplateDrawer: (value: { open: boolean; screen: string }) => void;
+  setWhatsappTemplateDrawer: (value: WhatsappTemplateDrawerState) => void;
   initialJson: any;
 }
 

@@ -24,8 +24,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     setWhatsappTemplateDrawer,
     wabaTemplateList,
     initialJson,
+    handleGetTemplateList,
   } = useWhatsappTemplate();
-  
+
   // useEffect(() => {
   //   const timer = setTimeout(() => {
   //     setWhatsappTemplateDrawer(true);
@@ -33,6 +34,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
 
   //   return () => clearTimeout(timer); // Cleanup to prevent memory leaks
   // }, []);
+
+  useEffect(() => {
+    handleGetTemplateList();
+  }, []);
 
   const CreateTemplate = () => {
     return (

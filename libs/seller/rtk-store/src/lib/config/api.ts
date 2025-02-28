@@ -68,27 +68,42 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
-    getTemplatList: builder.query<any, any>({
+    // getTemplatList: builder.query<any, any>({
+    //   query(arg) {
+    //     const { templateId, payload } = arg;
+    //     return {
+    //       url: `hub/orgs/api/whatsapp-config/templates/list/${payload?.sellerWorkspaceId}?sellerWorkspaceId=${payload?.sellerWorkspaceId}}`,
+    //       params: {
+    //         wabaId: '518047538061874',
+    //         platformFlag: true,
+    //         sellerWorkSpaceId: '54916f37-b506-4336-9665-881451817527',
+    //         pageNo: 1,
+    //         pageSize: 20,
+    //       },
+    //       method: 'GET',
+    //     };
+    //   },
+    // }),
+
+    TemplatList: builder.mutation<any, any>({
       query(arg) {
-        const { templateId, payload } = arg;
+        const { sellerWorkspaceId, payload } = arg;
         return {
-          url: `hub/orgs/api/whatsapp-config/templates/list/${payload?.sellerWorkspaceId}?sellerWorkspaceId=${payload?.sellerWorkspaceId}}`,
-          params: {
-            wabaId: '518047538061874',
-            platformFlag: true,
-            sellerWorkSpaceId: '54916f37-b506-4336-9665-881451817527',
-            pageNo: 1,
-            pageSize: 20,
-          },
-          method: 'GET',
+          url: `hub/orgs/api/whatsapp-config/templates/list/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          body: payload,
+          method: 'POST',
         };
       },
     }),
+
     templateCustom: builder.mutation<any, any>({
       query(arg) {
         const { sellerWorkspaceId, payload } = arg;
         return {
           url: `hub/orgs/api/whatsapp-config/templates/custom/${sellerWorkspaceId}`,
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
           body: payload,
           method: 'POST',
         };
@@ -102,6 +117,6 @@ export const {
   useCreateConfigSettingsMutation,
   useLazyGetConfigDetailsQuery,
   useLazyGetConfigSchemaQuery,
-  useLazyGetTemplatListQuery,
+  useTemplatListMutation,
   useTemplateCustomMutation,
 } = configApi;

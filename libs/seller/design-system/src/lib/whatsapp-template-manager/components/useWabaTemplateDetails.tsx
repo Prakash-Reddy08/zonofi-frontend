@@ -21,7 +21,6 @@ export const useWabaTemplateDetails = ({
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
-  console.log(id, 'return the id');
 
   const onPublish = () => {
     templateCustom({
