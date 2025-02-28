@@ -5,7 +5,8 @@ import { wabaTemplateConfig } from './wabaTemplateConfig';
 import { GetStatus, KebabMenu } from '@zonofi/zo-components';
 import { SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import {
-  getPrincipalWorkspaceDetails,
+  getPaginationKey,
+  getWorkspaceId,
   useAppSelector,
   useTemplatListMutation,
   WabaTemplateResponse,
@@ -18,15 +19,21 @@ export type WhatsappTemplateDrawerState = {
 };
 
 export const useWhatsappTemplate = () => {
+  const [selectedTab, setSelectedTab] = useState(0);
   const [whatsappTemplateDrawer, setWhatsappTemplateDrawer] =
     useState<WhatsappTemplateDrawerState>({
       open: false,
       screen: 'add',
     });
+  const pagination = useAppSelector(getPaginationKey);
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
   const [initialJson, setinitialJson] = useState({});
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
+
+  console.log(pageNo, setPageNo, 'return the pageNo setPageNo');
 
   const defaultWabaTemplateResponse: WabaTemplateResponse = {
     id: '',
@@ -64,7 +71,7 @@ export const useWhatsappTemplate = () => {
   const [wabaTemplateList, setWabaTemplateList] =
     useState<WabaTemplateResponse>(defaultWabaTemplateResponse);
 
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [getTemplateListData, getTemplateListDataResponse] =
     useTemplatListMutation();
@@ -86,14 +93,15 @@ export const useWhatsappTemplate = () => {
   }, [getTemplateListDataResponse]);
 
   const handleGetTemplateList = async () => {
+    console.log(workspaceId, 'return the selectedPrincpal');
     getTemplateListData({
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      sellerWorkspaceId: workspaceId,
       payload: {
         wabaId: id,
-        platformFlag: true,
-        sellerWorkSpaceId: selectedPrincipal?.sellerId,
-        pageNo: 1,
-        pageSize: 20,
+        platformFlag: selectedTab === 0 ? true : false,
+        sellerWorkSpaceId: workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
       },
     });
   };
@@ -156,6 +164,9 @@ export const useWhatsappTemplate = () => {
       lastEdited: '5days ago',
     },
   ];
+  useEffect(() => {
+    handleGetTemplateList();
+  }, [pageNo, pageSize, selectedTab]);
 
   const getRowData = () => {
     return (
@@ -170,15 +181,17 @@ export const useWhatsappTemplate = () => {
               }}
             >
               <span className="whatsapp-getRow-container-text">
-                new_order_createds
+                {item?.templateDetails?.name}
               </span>
-              <div className="whatsapp-getRow-container-recent">
+              {/* <div className="whatsapp-getRow-container-recent">
                 <span className="whatsapp-getRow-container-recent-text">
                   New
                 </span>
-              </div>
+              </div> */}
             </div>
-            <span className="whatsapp-getRow-text">Utility</span>
+            <span className="whatsapp-getRow-text">
+              {item?.templateDetails?.category}
+            </span>
           </div>
         ),
         Language: (
@@ -218,6 +231,12 @@ export const useWhatsappTemplate = () => {
     whatsappTemplateDrawer,
     wabaTemplateList,
     initialJson,
-    handleGetTemplateList,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    getTemplateListDataResponse,
+    setSelectedTab,
+    selectedTab,
   };
 };
