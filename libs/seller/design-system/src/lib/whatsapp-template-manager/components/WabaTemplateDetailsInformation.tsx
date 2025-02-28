@@ -15,7 +15,10 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
           fontColor="#8C8C8C"
         />
 
-        <TexWithTruncate title={wabaTemplateList?.wabaId} truncateValue={20} />
+        <TexWithTruncate
+          title={wabaTemplateList?.wabaId ?? '-'}
+          truncateValue={20}
+        />
       </div>
       <div className="waba-templates-info-desc">
         <GetString
@@ -24,8 +27,13 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
           fontSize="12px"
           fontColor="#8C8C8C"
         />
-
-        <GetString text={wabaTemplateList?.whatsappPhoneNo} />
+        <GetString
+          text={
+            wabaTemplateList?.whatsappPhoneNo
+              ? `+${wabaTemplateList.whatsappPhoneNo}`
+              : '-'
+          }
+        />
       </div>
       <div className="waba-templates-info-desc">
         <GetString
@@ -35,7 +43,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
           fontColor="#8C8C8C"
         />
 
-        <GetString text={wabaTemplateList?.messageLimit} />
+        <GetString text={wabaTemplateList?.messageLimit ?? '-'} />
       </div>
       <div className="waba-templates-info-desc">
         <GetString
@@ -45,7 +53,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
           fontColor="#8C8C8C"
         />
 
-        <GetString text={wabaTemplateList?.qualityRating} />
+        <GetString text={wabaTemplateList?.qualityRating ?? '-'} />
       </div>
       <div className="waba-templates-info-desc">
         <GetString
@@ -55,7 +63,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
           fontColor="#8C8C8C"
         />
 
-        <GetString text={wabaTemplateList?.provider} />
+        <GetString text={wabaTemplateList?.provider ?? '-'} />
       </div>
       <div className="waba-templates-info-desc">
         <GetString
@@ -73,7 +81,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
             color: '#135439',
             borderRadius: '4px',
           }}
-          text={wabaTemplateList?.status}
+          text={wabaTemplateList?.status ?? '-'}
         />
       </div>
     </div>

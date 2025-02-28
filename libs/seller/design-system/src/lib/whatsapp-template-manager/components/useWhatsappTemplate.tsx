@@ -159,11 +159,12 @@ export const useWhatsappTemplate = () => {
     ];
   };
 
-  const navgiteToWhatsapp = () => {
+  const navgiteToWhatsapp = (templateDetails: any) => {
     setWhatsappTemplateDrawer({
       open: true,
       screen: 'edit',
     });
+    setinitialJson(templateDetails);
   };
 
   const getColor = (status: string) => {
@@ -188,13 +189,13 @@ export const useWhatsappTemplate = () => {
   const getRowData = () => {
     return (
       wabaTemplateList?.wabaTemplates?.map((item, key) => ({
-        sNo: key + 1,
+        sNo: key + 1 + (pageNo - 1) * pageSize,
         templateName: (
           <div className="whatsapp-getRow">
             <div
               className="whatsapp-getRow-container"
               onClick={() => {
-                navgiteToWhatsapp();
+                selectedTab === 1 && navgiteToWhatsapp(item?.templateDetails);
               }}
             >
               <span className="whatsapp-getRow-container-text">
@@ -214,7 +215,7 @@ export const useWhatsappTemplate = () => {
         Language: (
           <div className="whatsapp-getRow-language">
             <span className="whatsapp-getRow-language-text">
-              {item?.language}
+              {item?.language === 'en' ? 'English' : 'Hindi'}
             </span>
             <TexWithTruncate
               title={item?.templateDetails?.components[0]?.text}

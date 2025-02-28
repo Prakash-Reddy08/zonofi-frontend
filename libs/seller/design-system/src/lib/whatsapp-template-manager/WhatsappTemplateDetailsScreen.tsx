@@ -124,17 +124,16 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               </div>
             ) : (
               <AllInclusiveTable
-              columns={columns}
-              data={getRowData() || []}
-              overrideCellWidth={true}
-              customStyles={{
-                borderTop: '1px solid #EEEFF2',
-                borderBottom: '1px solid #EEEFF2',
-              }}
-              wrapperClassName={'fixActionColumn'}
-            />
+                columns={columns}
+                data={getRowData() || []}
+                overrideCellWidth={true}
+                customStyles={{
+                  borderTop: '1px solid #EEEFF2',
+                  borderBottom: '1px solid #EEEFF2',
+                }}
+                wrapperClassName={'fixActionColumn'}
+              />
             )}
-           
           </div>
         </div>
       </LinearGradientCard>
