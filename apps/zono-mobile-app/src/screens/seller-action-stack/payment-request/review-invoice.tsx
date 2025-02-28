@@ -116,7 +116,7 @@ export const ReviewInvoice: React.FC<
             renderItem={renderItem}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
-              ...globalStyles.pB80,
+              ...globalStyles.pB120,
             }}
             ListEmptyComponent={() => (
               <EmptyStateView
