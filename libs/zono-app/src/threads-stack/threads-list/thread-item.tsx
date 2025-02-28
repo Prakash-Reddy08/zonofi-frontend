@@ -32,7 +32,7 @@ import { isUndefined } from 'lodash';
 
 interface ThreadItemProps {
   data: ChannelDetails;
-  onActiveCheckIn: () => void;
+  onActiveCheckIn?: () => void;
 }
 
 const ThreadItemView: React.FC<ThreadItemProps> = ({
@@ -113,7 +113,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
       // If it is a customer thread and sales user and disableRetailingWithoutCheckIn config is true, navigate to check-in screen
       if (isSales && disableRetailingWithoutCheckIn) {
         if (showActiveCheckinModal) {
-          onActiveCheckIn();
+          onActiveCheckIn?.();
           return;
         }
         if (!isCheckedIn) {

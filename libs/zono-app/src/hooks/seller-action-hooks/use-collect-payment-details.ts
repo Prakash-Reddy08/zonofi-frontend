@@ -4,35 +4,42 @@ import {
   ChannelDetails,
   ErrorVariants,
   ParsedPaymentDetails,
+  PaymentActionMessage,
   PaymentEditableData,
   dispatch,
   getCurrentChannel,
   getOriginalMode,
   getPaymentType,
+  getSelectedMessage,
   getUserData,
   getWorkspaceId,
+  hideToast,
   showToast,
   store,
   updateExtraData,
   useAppSelector,
   useCreatePaymentTransactionMutation,
+  useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   UploadFileToBotApi,
   convertToUTC,
   formatTo12Hour,
   formatToIndianCurrency,
+  getValueOrEmptyDate,
+  getValueOrNA,
 } from '../../helpers';
 import { getPresignedUrl, usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import { useNavigation } from '@react-navigation/native';
-import { isEmpty, isNull, isUndefined } from 'lodash';
+import { isEmpty, isNull } from 'lodash';
 import { Media, MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { ZONOAPPROUTES } from '../../constants';
 import { Encoding, InputKeyboardType } from '../../types';
 import { Strings } from '../../locales';
+import { usePubNub } from 'pubnub-react';
 
 const paymentModeList = [
   { id: 1, name: Strings.CASH, type: 'CASH' },
@@ -47,20 +54,6 @@ const paymentModeList = [
   { id: 10, name: Strings.ONLINE, type: 'ONLINE' },
 ];
 
-const getValueOrNA = (value: string | undefined) =>
-  value && value.trim() !== '' && value !== 'undefined' ? value : 'N.A.';
-
-const getValueOrEmptyDate = (dateValue: string | undefined) => {
-  if (
-    isEmpty(dateValue) ||
-    isUndefined(dateValue) ||
-    isNaN(new Date(dateValue).getTime()) ||
-    dateValue === 'undefined'
-  ) {
-    return 'N.A.';
-  }
-  return dateValue;
-};
 const getPaymentModeName = (type: string | undefined): string => {
   const mode = paymentModeList.find((item) => item.type === type);
   return mode ? mode.name : 'N.A.';
@@ -76,8 +69,9 @@ const defaultParsedPaymentDetails: ParsedPaymentDetails = {
 };
 
 export const useCollectPaymentDetails = (
-  fileSource: string | null,
-  contentType: string | null
+  fileSource?: string | null,
+  contentType?: string | null,
+  paymentId?: string
 ) => {
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
   const {
@@ -96,7 +90,8 @@ export const useCollectPaymentDetails = (
   const collectPaymentModalRef = useRef<BottomSheetModal>(null);
 
   // States
-  const [mediafile, setMediafile] = useState({ fileSource, contentType });
+  const [rejectLoader, setRejectLoader] = useState(false);
+  const [mediafile, setMediafile] = useState<any | null>(null);
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<string>('');
   const [uploadedFiles, setUploadedFiles] = useState<any | null>(null);
   const [parsedData, setParsedData] = useState<PaymentEditableData[]>([]);
@@ -105,10 +100,16 @@ export const useCollectPaymentDetails = (
   const [parsedPaymentDetails, setParsedPaymentDetails] =
     useState<ParsedPaymentDetails | null>(null);
   const [creatPaymentLoader, setCreatPaymentLoader] = useState(false);
+  const [fetchPaymentDetails, fetchPaymentDetailsResponse] =
+    useLazyGetIndividualPaymentsQuery();
 
   // Workspace and hooks
   const workspaceId = getWorkspaceId(store.getState());
-  const { publishMessage } = usePublishMessage();
+  const { publishMessage, publishBotMessage } = usePublishMessage();
+  const { envelope } = useAppSelector(getSelectedMessage) || {};
+  const { timetoken, message } = envelope || {};
+  const { _id: messageId } = message || {};
+  const pubnub = usePubNub();
 
   // Original mode from the store
   const originalMode = useAppSelector(getOriginalMode) ?? '';
@@ -125,6 +126,48 @@ export const useCollectPaymentDetails = (
     editPaymentDataModalRef.current?.close();
   };
 
+  useEffect(() => {
+    if (fileSource && contentType) {
+      setMediafile({ fileSource, contentType });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (paymentId) {
+      setIsLoading(true);
+      fetchPaymentDetails({
+        paymentId,
+        includeSettlement: true,
+        workspaceId,
+        sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (
+      fetchPaymentDetailsResponse.isSuccess &&
+      fetchPaymentDetailsResponse.data
+    ) {
+      setParsedPaymentDetails(fetchPaymentDetailsResponse.data);
+      setIsParsedSuccess(true);
+
+      const { paymentMode = '', paymentType = '' } =
+        fetchPaymentDetailsResponse.data;
+      setSelectedPaymentMode(paymentMode);
+      dispatch(
+        updateExtraData({
+          originalMode: paymentMode,
+          paymentType,
+        })
+      );
+      setIsLoading(false);
+    } else if (fetchPaymentDetailsResponse.isError) {
+      setIsLoading(false);
+      errorToastMessage(Strings.SOMETHING_WENT_WRONG);
+    }
+  }, [fetchPaymentDetailsResponse]);
+
   const errorToastMessage = (message: string) => {
     dispatch(
       showToast({
@@ -134,6 +177,9 @@ export const useCollectPaymentDetails = (
         responseStatus: 'error',
       })
     );
+    setTimeout(() => {
+      dispatch(hideToast());
+    }, 2000);
   };
 
   const onBackPress = () => {
@@ -167,14 +213,12 @@ export const useCollectPaymentDetails = (
         ),
         type: selectedPaymentMode,
       });
-    }
-    if (createPaymentTransactionResponse.isError) {
+    } else if (createPaymentTransactionResponse.isError) {
       errorToastMessage(
         //@ts-ignore
-        createPaymentTransactionResponse.data?.message ||
+        createPaymentTransactionResponse.error?.data?.message ||
           Strings.SOMETHING_WENT_WRONG
       );
-      return;
     }
   }, [createPaymentTransactionResponse]);
 
@@ -182,12 +226,12 @@ export const useCollectPaymentDetails = (
     if (mediafile) {
       setIsLoading(true);
       setUploadedFiles({
-        path: mediafile.fileSource,
-        type: mediafile.contentType,
+        path: mediafile?.fileSource,
+        type: mediafile?.contentType,
       });
       const file = {
-        fileSource: String(mediafile.fileSource),
-        contentType: String(mediafile.contentType),
+        fileSource: String(mediafile?.fileSource),
+        contentType: String(mediafile?.contentType),
       };
       const activity = {
         type: 'upload',
@@ -610,6 +654,51 @@ export const useCollectPaymentDetails = (
     collectPaymentModalRef.current?.close();
   };
 
+  const onAcceptPress = () => {
+    const payload = createPaymentPayload();
+    createPaymentTransaction({ ...payload, isConfirmed: true });
+  };
+
+  const onRejectPress = async () => {
+    setRejectLoader(true);
+    const botMsgData: PaymentActionMessage = {
+      type: 'reject',
+      intent: 'payment',
+      conversation: { id: customerId || '' },
+      channelId: channelId || '',
+      inviteId: customerId || '',
+      workspaceId,
+      text: 'Reject Payment',
+      paymentId: String(paymentId),
+    };
+    const onSuccess = () => {
+      pubnub.addMessageAction({
+        channel: channelId,
+        messageTimetoken: timetoken as string,
+        action: {
+          type: 'rejectPayment',
+          value: messageId || '',
+        },
+      });
+      setRejectLoader(false);
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
+    };
+
+    const onError = () => {
+      setRejectLoader(false);
+    };
+
+    await publishBotMessage(
+      sellerWorkspaceId || workspaceId,
+      botMsgData,
+      onSuccess,
+      onError
+    );
+  };
+
   return {
     channelName,
     editPaymentDataModalRef,
@@ -629,5 +718,9 @@ export const useCollectPaymentDetails = (
     collectPaymentModalRef,
     handleUploadPic,
     parsedSuccess,
+    onAcceptPress,
+    acceptLoader: createPaymentTransactionResponse.isLoading,
+    onRejectPress,
+    rejectLoader,
   };
 };
