@@ -7,14 +7,15 @@ import {
   AllInclusiveTable,
   LinearGradientCard,
   SHARED_SVGS,
+  TableSkeleton,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
 import { useWhatsappTemplate } from './components/useWhatsappTemplate';
-import { color, fontSize } from '@mui/system';
+import { color, fontSize, height } from '@mui/system';
 import { WabaTemplateDetails } from './components/WabaTemplateDetails';
+import { EmptyView } from '@zonofi/commerce-design-system';
 
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
-
   const tabs = ['Default Templates', 'Custom Templates'];
 
   const {
@@ -117,7 +118,12 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           />
           <AppliedSmartFilterView />
           <div className="waba-templates-details-table-wrapper">
-            <AllInclusiveTable
+            {getTemplateListDataResponse.isLoading ? (
+              <div style={{ flex: 1, display: 'flex' }}>
+                <TableSkeleton columnCount={5} />
+              </div>
+            ) : (
+              <AllInclusiveTable
               columns={columns}
               data={getRowData() || []}
               overrideCellWidth={true}
@@ -127,6 +133,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               }}
               wrapperClassName={'fixActionColumn'}
             />
+            )}
+           
           </div>
         </div>
       </LinearGradientCard>
