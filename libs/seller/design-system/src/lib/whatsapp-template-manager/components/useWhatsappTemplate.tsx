@@ -5,7 +5,7 @@ import { wabaTemplateConfig } from './wabaTemplateConfig';
 import { GetStatus, KebabMenu } from '@zonofi/zo-components';
 import { SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import {
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useAppSelector,
   useTemplatListMutation,
   WabaTemplateResponse,
@@ -64,7 +64,8 @@ export const useWhatsappTemplate = () => {
   const [wabaTemplateList, setWabaTemplateList] =
     useState<WabaTemplateResponse>(defaultWabaTemplateResponse);
 
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
 
   const [getTemplateListData, getTemplateListDataResponse] =
     useTemplatListMutation();
@@ -86,12 +87,13 @@ export const useWhatsappTemplate = () => {
   }, [getTemplateListDataResponse]);
 
   const handleGetTemplateList = async () => {
+    console.log(workspaceId, 'return the selectedPrincpal');
     getTemplateListData({
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      sellerWorkspaceId: workspaceId,
       payload: {
         wabaId: id,
         platformFlag: true,
-        sellerWorkSpaceId: selectedPrincipal?.sellerId,
+        sellerWorkSpaceId: workspaceId,
         pageNo: 1,
         pageSize: 20,
       },
@@ -156,6 +158,9 @@ export const useWhatsappTemplate = () => {
       lastEdited: '5days ago',
     },
   ];
+  useEffect(() => {
+    handleGetTemplateList();
+  }, []);
 
   const getRowData = () => {
     return (
