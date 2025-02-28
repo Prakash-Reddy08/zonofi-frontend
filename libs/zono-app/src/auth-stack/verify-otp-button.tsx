@@ -210,6 +210,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
           refreshToken: user.refreshToken,
         }).then(() => {
           fetchWorkspaces();
+          getUserPermissions();
         });
       }
     }
