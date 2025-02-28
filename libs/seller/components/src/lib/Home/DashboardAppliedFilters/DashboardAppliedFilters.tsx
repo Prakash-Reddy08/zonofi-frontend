@@ -344,8 +344,7 @@ export const DashboardAppliedFilters: React.FC<
                     fontFamily: 'Segoe-UI-SemiBold',
                   }}
                   onClick={async () => {
-                    await updateDashboardFiltersApi({ clearFilter: true });
-                    setAppliedFiltersData([]);
+                    updateDashboardFiltersApi({ clearFilter: true });
                   }}
                 >
                   Clear Filter
