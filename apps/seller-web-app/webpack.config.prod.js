@@ -2,7 +2,7 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const webpack = require('webpack');
-const withModuleFederation = require('@nx/react/module-federation');
+const withModuleFederation = require('@nx/module-federation/webpack');
 const moduleFederationConfig = require('./module-federation.config');
 const packageJson = require('../../package.json');
 const TerserPlugin = require('terser-webpack-plugin');

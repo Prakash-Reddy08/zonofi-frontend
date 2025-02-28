@@ -1,6 +1,6 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
-const { withModuleFederation } = require('@nx/react/module-federation');
+const { withModuleFederation } = require('@nx/module-federation/webpack');
 const webpack = require('webpack');
 
 const moduleFederationConfig = require('./module-federation.config');
@@ -24,8 +24,6 @@ module.exports = composePlugins(
       'react-native-maps': 'react-native-web-maps',
       'victory-native': 'victory',
     };
-
-    
 
     config.watchOptions = {
       aggregateTimeout: 300,

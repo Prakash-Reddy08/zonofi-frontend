@@ -3,16 +3,10 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/sync/sync-store/src",
   "projectType": "library",
+  "tags": [],
   "targets": {
     "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": [
-          "libs/sync/sync-store/**/*.ts",
-          "libs/sync/sync-store/package.json"
-        ]
-      }
+      "executor": "@nx/eslint:lint"
     },
     "test": {
       "executor": "@nx/jest:jest",
@@ -21,6 +15,5 @@
         "jestConfig": "libs/sync/sync-store/jest.config.ts"
       }
     }
-  },
-  "tags": []
+  }
 }
