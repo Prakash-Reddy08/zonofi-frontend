@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './whatsapp-templates-details.scss';
 import { WabaTemplatesDetailsHeader } from './components/WabaTemplateDetailsHeader';
 import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetailsInformation';
@@ -22,20 +22,55 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     columns,
     whatsappTemplateDrawer,
     setWhatsappTemplateDrawer,
+    wabaTemplateList,
+    initialJson,
+    handleGetTemplateList,
   } = useWhatsappTemplate();
 
-  console.log(whatsappTemplateDrawer, 'return the whatsappAppTemplateStatus');
+  // useEffect(() => {
+  //   const timer = setTimeout(() => {
+  //     setWhatsappTemplateDrawer(true);
+  //   }, 2000);
+
+  //   return () => clearTimeout(timer); // Cleanup to prevent memory leaks
+  // }, []);
+
+  useEffect(() => {
+    handleGetTemplateList();
+  }, []);
+
+  const CreateTemplate = () => {
+    return (
+      <div
+        className="whatsapp-add-template"
+        onClick={() => {
+          setWhatsappTemplateDrawer({
+            open: true,
+            screen: 'add',
+          });
+        }}
+      >
+        <img
+          src={SHARED_SVGS.AddCircle}
+          alt="plus icon"
+          width={20}
+          height={20}
+        />
+        <span className="whatsapp-add-template-text">Add Template</span>
+      </div>
+    );
+  };
   return (
     <div className="waba-templates-details">
-      <WabaTemplatesDetailsHeader />
-      <WabaTemplatesDetailsInformation />
+      <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
+      <WabaTemplatesDetailsInformation wabaTemplateList={wabaTemplateList} />
 
       <LinearGradientCard
         cardStyle={{
           marginTop: 12,
           borderRadius: 4,
           flex: 1,
-          zIndex: -1,
+          zIndex: 1,
         }}
       >
         <div style={{ paddingRight: 16, paddingLeft: 16 }}>
@@ -53,9 +88,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               setSelectedTab: setSelectedTab,
               selectedTab: selectedTab,
               tabContent: tabs,
-              tabStyles: selectedTab
-                ? { backgroundColor: '#32A7E8', color: 'white' } 
-                : { backgroundColor: 'transparent', color: 'black' },
+              // tabStyles: selectedTab
+              //   ? { backgroundColor: '#32A7E8', color: 'white' }
+              //   : { backgroundColor: 'transparent', color: 'black' },
             }}
             filter={{
               stringInputItemOptions: [],
@@ -65,20 +100,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               endRecord: 0,
               totalRecords: 0,
               pageNo: 1,
-              setPageNo: () => { },
+              setPageNo: () => {},
               lastPage: 1,
             }}
-            extraJSXElements={[
-              <div className="whatsapp-add-template">
-                <img
-                  src={SHARED_SVGS.AddCircle}
-                  alt="plus icon"
-                  width={20}
-                  height={20}
-                />
-                <span className="whatsapp-add-template-text">Add Template</span>
-              </div>,
-            ]}
+            extraJSXElements={[<CreateTemplate />]}
           />
           <AppliedSmartFilterView />
           <div className="waba-templates-details-table-wrapper">
@@ -98,6 +123,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       <WabaTemplateDetails
         whatsappTemplateDrawer={whatsappTemplateDrawer}
         setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
+        initialJson={initialJson}
       />
     </div>
   );

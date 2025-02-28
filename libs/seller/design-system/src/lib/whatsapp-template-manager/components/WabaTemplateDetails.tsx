@@ -3,23 +3,50 @@ import React, { useContext } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import './whatsapp-template-list-details.scss';
 import { ThemeContext, colors } from '@zonofi/shared';
-import EditableJson from './editableJson';
+// import EditableJson from './editableJson';
+import JsonEditorComponent from './editableJson';
+import { useWabaTemplateDetails } from './useWabaTemplateDetails';
+import { WhatsappTemplateDrawerState } from './useWhatsappTemplate';
 
 interface WabaTemplateDetailsProps {
-  whatsappTemplateDrawer: boolean;
-  setWhatsappTemplateDrawer: (value: boolean) => void;
+  whatsappTemplateDrawer: {
+    open: boolean;
+    screen: string;
+  };
+  setWhatsappTemplateDrawer: (value: WhatsappTemplateDrawerState) => void;
+  initialJson: any;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   whatsappTemplateDrawer,
   setWhatsappTemplateDrawer,
+  initialJson,
 }) => {
+  const {
+    updatedJson,
+    setUpdatedJson,
+    templateName,
+    setTemplateName,
+    onPublish,
+  } = useWabaTemplateDetails({
+    initialJson,
+  });
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setTemplateName(event.target.value);
+  };
   return (
     <Drawer
-      open={whatsappTemplateDrawer}
-      onClose={() => setWhatsappTemplateDrawer(false)}
+      open={whatsappTemplateDrawer?.open}
+      onClose={() =>
+        setWhatsappTemplateDrawer({
+          open: false,
+          screen: '',
+        })
+      }
       anchor="right"
       PaperProps={{
         sx: {
@@ -31,18 +58,24 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
         },
       }}
     >
-      <div className='templateDetails_drawer' style={{ fontFamily: theme.fontConfig.regular.fontFamily }}>
-        <div className='templatedetailsTopSec'>
+      <div
+        className="templateDetails_drawer"
+        style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+      >
+        <div className="templatedetailsTopSec">
           <div className="template-details-container-head">
             <div className="template-container-headerleft">
-              <img
-                src={SHARED_SVGS?.EditPencilIcon}
-                alt="editPencil"
-                width={20}
-                height={20}
-              />
+              {whatsappTemplateDrawer?.screen === 'edit' && (
+                <img
+                  src={SHARED_SVGS?.EditPencilIcon}
+                  alt="editPencil"
+                  width={20}
+                  height={20}
+                />
+              )}
               <span className='template-container-headerleft-text"'>
-                Modify Template
+                {whatsappTemplateDrawer?.screen === 'add' ? 'Add' : 'Modify'}{' '}
+                Template
               </span>
             </div>
             <img
@@ -50,41 +83,54 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
               alt="closeCross"
               width={20}
               height={20}
-              onClick={() => setWhatsappTemplateDrawer(false)}
+              onClick={() =>
+                setWhatsappTemplateDrawer({
+                  open: false,
+                  screen: '',
+                })
+              }
             />
           </div>
           <div className="template-container-details">
             <div className="template-left-container-details">
-              <label>Template Name<span>*</span></label>
+              <label>
+                Template Name<span>*</span>
+              </label>
               <TextField
                 variant="outlined"
-                placeholder="order_received_new"
+                placeholder="Template Name"
                 sx={{
                   backgroundColor: 'white',
                   borderRadius: 1,
                   width: '354px',
                   height: '42px',
                   fontSize: '16px',
-                  color: '#000'
+                  color: '#000',
                 }}
                 style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+                value={templateName}
+                onChange={handleChange}
               />
               <div className="templateJson_sec">
                 <div className="head_sec">
-                  <label>Template Json<span>*</span></label>
-                  <span className='last_info'>
-                    Last edited 5 days ago
-                  </span>
+                  <label>
+                    Template Json<span>*</span>
+                  </label>
+                  {whatsappTemplateDrawer?.screen === 'edit' && (
+                    <span className="last_info">Last edited 5 days ago</span>
+                  )}
                 </div>
                 <div className="details_sec">
                   <div className="dataSec">
-                    <EditableJson />
+                    <JsonEditorComponent
+                      setUpdateJson={setUpdatedJson}
+                      updateJson={updatedJson}
+                    />
                   </div>
                   <div className="ft_sec">
-                    50 Lines  •  2 Lines modified  •  1 Errors found: Line no. 48
+                    50 Lines • 2 Lines modified • 1 Errors found: Line no. 48
                   </div>
                 </div>
-
               </div>
             </div>
           </div>
@@ -119,6 +165,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
             }
             className="publishicon"
             style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+            onClick={() => onPublish()}
           >
             Publish Template
           </Button>

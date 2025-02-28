@@ -1,9 +1,13 @@
 import React from 'react';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import { Button } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 
-export const WabaTemplatesDetailsHeader: React.FC = () => {
+export const WabaTemplatesDetailsHeader: React.FC<any> = ({
+  wabaTemplateList,
+}) => {
+  const navigate = useNavigate();
   return (
     <div className="waba-templates-details-header">
       <div className="waba-templates-details-header-back-button">
@@ -13,13 +17,18 @@ export const WabaTemplatesDetailsHeader: React.FC = () => {
           height={20}
           alt="back-button"
           className="waba-templates-details-header-back-button-img"
+          onClick={() => {
+            navigate(`${ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path}`);
+          }}
         />
         <span className="waba-templates-details-header-back-button-text">
-          Hero Motors Ltd
+          {wabaTemplateList?.displayName}
         </span>
-        <span className="waba-templates-details-header-back-button-status">
-          Default
-        </span>
+        {wabaTemplateList?.isDefault && (
+          <span className="waba-templates-details-header-back-button-status">
+            Default
+          </span>
+        )}
         {/* <GetStatus
             text={'Default'}
             bgColor={'#D9D9D9'}
