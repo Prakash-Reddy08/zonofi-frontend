@@ -29,7 +29,8 @@ export const useZoAiCockpit = ({
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const [openManageCockpit, setOpenManageCockpit] = useState(false);
-
+  const [anchorEl, setAnchorEl] = useState(null);
+  const open = Boolean(anchorEl);
   const {
     appliedFiltersData,
     fetchDashboardFiltersApi,
@@ -44,6 +45,14 @@ export const useZoAiCockpit = ({
     if (appliedFiltersData?.length === 0) {
       setFiltersEdit(!filtersEdit);
     }
+  };
+
+  const handleKpiClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleKpiClose = () => {
+    setAnchorEl(null);
   };
 
   const fetchKpiListApi = () => {
@@ -178,10 +187,14 @@ export const useZoAiCockpit = ({
   }, [appliedFiltersData]);
 
   return {
+    anchorEl,
+    open,
     kpiDetailsList: kpiDetailsData,
     kpiList: kpiListResponse?.data,
     modifyKpiList,
     isKpiLoading: isLoading,
+    handleKpiClick,
+    handleKpiClose,
     setOpenManageCockpit,
     openManageCockpit,
     appliedFiltersData,

@@ -15,6 +15,7 @@ import { KpiList } from '../KpiList/KpiList';
 import { ZoAiCockpitSkeleton } from './hooks/ZoAiCockpitSkeleton';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
 import { ZoAiAnalysis } from '../ZoAiAnalysis/ZoAiAnalysis';
+import { ManageKpiDropdown } from './components/manage-kpi-dropdown';
 
 interface ZoAICockpitProps {
   selectedDate: SelectedDateRange;
@@ -29,10 +30,14 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
   const ZoAICockpitRef = useRef(null);
 
   const {
+    anchorEl,
+    open,
     kpiDetailsList,
     kpiList,
     modifyKpiList,
     isKpiLoading,
+    handleKpiClick,
+    handleKpiClose,
     setOpenManageCockpit,
     openManageCockpit,
     appliedFiltersData,
@@ -77,7 +82,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             </div>
           </div>
 
-          <CustomPopUp
+          {/* <CustomPopUp
             popupRef={ZoAICockpitRef}
             icon={
               <div className="report-drop-down select-kpi">
@@ -112,6 +117,14 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             position={['bottom left']}
             containerStyles={{ borderRadius: 10 }}
             content={<KpiList kpiList={kpiList} setKpis={modifyKpiList} />}
+          /> */}
+          <ManageKpiDropdown
+            kpiList={kpiList}
+            setKpis={modifyKpiList}
+            anchor={anchorEl}
+            open={open}
+            handleClose={handleKpiClose}
+            handleClick={handleKpiClick}
           />
         </div>
       </div>
@@ -228,9 +241,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
         {!isKpiLoading && kpiDetailsList.length < 8 && (
           <div
             className="kpi-summary-card align-center kpi-summary-card-add"
-            onClick={() => {
-              setOpenManageCockpit(true);
-            }}
+            onClick={handleKpiClick}
           >
             <div className="add-kpi-button">
               <div
