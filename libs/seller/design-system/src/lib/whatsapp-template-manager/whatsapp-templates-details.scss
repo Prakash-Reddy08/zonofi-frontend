@@ -209,7 +209,7 @@
     border-radius: 0px;
     border-bottom: 1px solid #d9d9d9;
     background: #fcfcfc;
-
+    
     label {
       font-size: 14px;
       color: #000;
@@ -251,6 +251,44 @@
           text-align: right;
           color: #454545;
           font-size: 12px;
+        }
+      }
+    }
+  }
+  .template-right-container-details {
+    width: 35%;
+    .waba_tempContent {
+      padding: 0;
+      margin: 0;
+      h3 {
+        font-size: 14px;
+        text-align: center;
+        padding: 8px 16px;
+        margin: 0;
+        background: #fff;
+        font-weight: 600;
+        color: #262626;
+        line-height: 20px;
+        border-bottom: 1px solid #D9D9D9;
+      }
+      .contentsection {
+        padding: 4px;
+        margin: 50px 24px;
+        background: #fff;
+        border-radius: 12px;
+        ul {
+          list-style: none;
+          padding: 8px;
+          margin: 0;
+          color: #1F1F1F;
+          font-size: 14px;
+          li {
+            padding-bottom: 12px;
+          }
+        }
+        .ftSection {
+          display: flex;
+          flex-direction: column;
         }
       }
     }

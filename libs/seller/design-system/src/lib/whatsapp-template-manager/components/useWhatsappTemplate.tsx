@@ -171,7 +171,8 @@ export const useWhatsappTemplate = () => {
   const getRowData = () => {
     return (
       wabaTemplateList?.wabaTemplates?.map((item, key) => ({
-        sNo: key + 1,
+        // sNo: key + 1,
+        sNo: key + 1 + (pageNo - 1) * pageSize,
         templateName: (
           <div className="whatsapp-getRow">
             <div

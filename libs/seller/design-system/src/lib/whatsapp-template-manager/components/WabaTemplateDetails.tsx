@@ -7,6 +7,7 @@ import { ThemeContext, colors } from '@zonofi/shared';
 import JsonEditorComponent from './editableJson';
 import { useWabaTemplateDetails } from './useWabaTemplateDetails';
 import { WhatsappTemplateDrawerState } from './useWhatsappTemplate';
+import { WabaTemplateRightContainer } from './WabaTemplateRightContainer';
 
 interface WabaTemplateDetailsProps {
   whatsappTemplateDrawer: {
@@ -158,8 +159,13 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                 </div>
               </div>
             </div>
+            <div className='template-right-container-details'>
+            <WabaTemplateRightContainer />
+            </div>
           </div>
+          
         </div>
+        
         <div className="template-container-footer">
           <Button
             variant="text"

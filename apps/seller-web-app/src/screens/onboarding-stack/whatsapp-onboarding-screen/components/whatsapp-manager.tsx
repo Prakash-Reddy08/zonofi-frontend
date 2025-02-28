@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Typography } from '@mui/material';
 import { EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
@@ -336,6 +336,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       projectId: 'project_004',
     },
   ];
+
+  useEffect(() => {
+    navigate(`${ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path}?id=518047538061874`);
+  }, []);
 
   const getWabaData = (data: GetConnectedUsersApiResponse[]) => {
     return (

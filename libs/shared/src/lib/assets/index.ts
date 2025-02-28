@@ -315,6 +315,7 @@ import RefreshIconCampaign from './svgs/refresh-icon-campaign.svg';
 import MiscTagForCustomer from './svgs/miscTagForCustomer.svg';
 import NeutralGrey from './svgs/Neutral-grey.svg';
 import Image from './svgs/image.svg';
+import FrameImage from './svgs/FrameImage.svg';
 import Loader from './svgs/loader.svg';
 import CampaignDefaultImg from './svgs/campaign-default.svg';
 import Campaign from './svgs/campaign.svg';
@@ -684,6 +685,7 @@ export const SHARED_SVGS = {
   MiscTagForCustomer,
   NeutralGrey,
   Image,
+  FrameImage,
   Loader,
   CampaignDefaultImg,
   DefaultPicture,
