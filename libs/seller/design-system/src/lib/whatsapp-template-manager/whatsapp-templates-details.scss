@@ -209,7 +209,7 @@
     border-radius: 0px;
     border-bottom: 1px solid #d9d9d9;
     background: #fcfcfc;
-    
+
     label {
       font-size: 14px;
       color: #000;
@@ -255,11 +255,14 @@
       }
     }
   }
+
   .template-right-container-details {
     width: 35%;
+
     .waba_tempContent {
       padding: 0;
       margin: 0;
+
       h3 {
         font-size: 14px;
         text-align: center;
@@ -271,24 +274,50 @@
         line-height: 20px;
         border-bottom: 1px solid #D9D9D9;
       }
+
       .contentsection {
         padding: 4px;
         margin: 50px 24px;
         background: #fff;
         border-radius: 12px;
+
         ul {
           list-style: none;
           padding: 8px;
           margin: 0;
           color: #1F1F1F;
           font-size: 14px;
+
           li {
             padding-bottom: 12px;
           }
+          li.totalV {
+            padding: 0;
+            .totalV span {
+              display: block;
+            }
+          }
+          li.regards {
+            padding: 0;
+            span {
+              display: block;
+            }
+            span.name {
+              font-weight: 600;
+            }
+          }
+
+          li.timing {
+            font-size: 12px;
+            text-align: right;
+            color: #595959;
+          }
         }
+
         .ftSection {
           display: flex;
           flex-direction: column;
+          border-top: 1px solid #d9d9d9;
         }
       }
     }
@@ -308,6 +337,7 @@
   border-bottom: 1px solid #d9d9d9;
   background: #fcfcfc;
 }
+
 .waba-templates-details-table-wrapper .fixActionColumn {
-	height: 80vh !important;
+  height: 80vh !important;
 }

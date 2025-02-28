@@ -24,16 +24,16 @@ export const WabaTemplateRightContainer: React.FC = () => {
                 <ul>
                     <li>You have created a draft order, Here is the estimation for your order</li>
                     <li>Aashirvad Mirchi Powder" with 10 quantities are added to the order.</li>
-                    <li>
+                    <li className='totalV'>
                         <span>📦 Total SKUs: 2</span>
                         <span>💰 Total Order Value: 3</span>
                         <span> 💳 Net Order Value: 4</span>
                     </li>
-                    <li>
+                    <li className='regards'>
                         <span>Team,</span>
-                        <span>Waghmare</span>
+                        <span className='name'>Waghmare</span>
                     </li>
-                    <li>12:34 PM</li>
+                    <li className='timing'>12:34 PM</li>
                 </ul>
                 <div className="ftSection">
                     <Button
