@@ -134,7 +134,7 @@ export const useBusinessMetrics = ({
     },
     {
       title: 'Total Payments Received',
-      type: BusinessMetricsEnum.TOTAL_OUTSTANDING,
+      type: BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED,
       data: totalPaymentsReceivedResponse?.data,
       isLoading: totalPaymentsReceivedResponse?.isLoading,
       isError: totalPaymentsReceivedResponse?.isError,
