@@ -48,4 +48,4 @@ export * from './get-formatted-date-time';
 export * from './get-mime-type-from-ext';
 export * from './get-haversine-distance';
 export * from './get-modified-error-message';
-
+export * from './get-checked-value';

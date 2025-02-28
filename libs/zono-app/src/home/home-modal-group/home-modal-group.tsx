@@ -5,7 +5,7 @@ import { SalesClockInNOutModal } from './sales-clock-in-out-modal';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   dispatch,
-  getCurrentTrip,
+  getActiveVisitId,
   getTodayClockInData,
   getUserData,
   getWorkspace,
@@ -35,7 +35,7 @@ export const HomeModalGroup = forwardRef(
     const workspaceName = getFormattedName(workspace?.spaceName || '');
     const userData = getUserData(store.getState());
     const userName = getFormattedName(userData?.firstName || '');
-    const trip = useAppSelector(getCurrentTrip);
+    const visitId = useAppSelector(getActiveVisitId);
     const todayClockinData = useAppSelector(getTodayClockInData);
     const [clockInHeadingTxt, setClockInHeadingTxt] = React.useState(
       Strings.CONFIRM_CLOCK_IN
@@ -95,10 +95,10 @@ export const HomeModalGroup = forwardRef(
 
     useFocusEffect(
       useCallback(() => {
-        if (trip?.visitId) {
+        if (visitId) {
           activeCheckinRef.current?.present();
         }
-      }, [trip])
+      }, [visitId])
     );
 
     return (

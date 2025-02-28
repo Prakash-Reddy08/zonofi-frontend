@@ -24,7 +24,35 @@ const getCategoryStyles = (category: string) => {
       return { backgroundColor: '#D3D3D3', color: '#333333' };
   }
 };
-
+const MemorizedUploadedMediaDrawer = React.memo(
+  UploadedMediaDrawer,
+  (oldProps, newProps) => {
+    const areAllTabsSame =
+      oldProps.tabs.length === newProps?.tabs?.length &&
+      oldProps?.tabs?.every(
+        (tab, index) => tab.tabName === newProps?.tabs?.[index]?.tabName
+      );
+    const isCurrentTabSame = oldProps?.tab === newProps?.tab;
+    const areReferenceFilesSame =
+      oldProps.referenceFiles.length === newProps?.referenceFiles?.length &&
+      oldProps?.referenceFiles?.every((file, index) => {
+        const urlObj = new URL(file?.url);
+        const pathname = urlObj.pathname;
+        try {
+          const oldFileName = pathname.substring(pathname.lastIndexOf('/') + 1);
+          const newUrlObj = new URL(newProps?.referenceFiles?.[index]?.url);
+          const newPathname = newUrlObj.pathname;
+          const newFileName = newPathname.substring(
+            newPathname.lastIndexOf('/') + 1
+          );
+          return oldFileName === newFileName;
+        } catch (e) {
+          return false;
+        }
+      });
+    return isCurrentTabSame && areReferenceFilesSame && areAllTabsSame;
+  }
+);
 export const ChatActionCreateOrder: React.FC = () => {
   const {
     isOpen,
@@ -193,7 +221,7 @@ export const ChatActionCreateOrder: React.FC = () => {
           )
         }
         secondaryDrawerComponent={
-          <UploadedMediaDrawer
+          <MemorizedUploadedMediaDrawer
             tabs={referenceTabs}
             setTab={setReferenceTab}
             tab={referenceTab}

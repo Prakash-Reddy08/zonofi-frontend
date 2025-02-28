@@ -1,14 +1,14 @@
 import {
   dispatch,
   ErrorVariants,
-  getCurrentTrip,
+  getCurrentTripId,
   getFieldAutomationConfig,
   getTodayClockInData,
   getUserData,
   getWorkspaceId,
   showToast,
   TripLocation,
-  updateCurrentTrip,
+  updateOngoingTrip,
   useAppSelector,
   useLazyTripClockInHistoryQuery,
   useTripClockinMutation,
@@ -28,7 +28,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
   // redux
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
-  const tripId = useAppSelector(getCurrentTrip)?.tripId || '';
+  const tripId = useAppSelector(getCurrentTripId);
   const { enableTripStockEntry = false } =
     useAppSelector(getFieldAutomationConfig) || {};
   const todayClockinHistory = useAppSelector(getTodayClockInData);
@@ -66,17 +66,19 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
 
   const onSalesClockOut = React.useCallback(
     (location: TripLocation) => {
-      tripClockOut({
-        params: {
-          sellerWorkspaceId: sellerWorkspaceId,
-        },
-        body: {
-          clockOutTime: moment().format(),
-          teamMemberId: userData?.inviteId || '',
-          clockOutLocation: location,
-          tripId: tripId,
-        },
-      });
+      if (tripId) {
+        tripClockOut({
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
+          body: {
+            clockOutTime: moment().format(),
+            teamMemberId: userData?.inviteId || '',
+            clockOutLocation: location,
+            tripId: tripId,
+          },
+        });
+      }
     },
     [tripClockOut, sellerWorkspaceId, userData?.inviteId, tripId]
   );
@@ -148,7 +150,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
         });
       }
       dispatch(
-        updateCurrentTrip({
+        updateOngoingTrip({
           tripId: tripClockInResponse.data?.id,
         })
       );
@@ -157,11 +159,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
 
   React.useEffect(() => {
     if (tripClockOutResponse.isSuccess)
-      dispatch(
-        updateCurrentTrip({
-          tripId: '',
-        })
-      );
+      dispatch(updateOngoingTrip({ tripId: null }));
   }, [tripClockOutResponse]);
 
   return {

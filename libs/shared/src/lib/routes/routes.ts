@@ -385,6 +385,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/whatsapp/onboarding',
     permissions: [],
   },
+  WHATSAPP_TEMPLATE_DETAILS: {
+    path: '/admin/whatsapp/template',
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {

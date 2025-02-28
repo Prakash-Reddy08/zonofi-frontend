@@ -1,4 +1,6 @@
 import moment from 'moment';
+import { createStaticRanges } from 'react-date-range';
+import { subDays } from 'date-fns';
 
 export enum ReportDateFilter {
   This_Week = 'This Week',
@@ -191,3 +193,107 @@ export const ReportDayBookDefaultOptionsArray = [
     },
   },
 ];
+
+export const customStaticRanges = createStaticRanges([
+  {
+    label: 'Today',
+    range: () => ({
+      startDate: new Date(),
+      endDate: new Date(),
+      key: 'selection',
+      label: 'Today',
+    }),
+  },
+  {
+    label: 'Yesterday',
+    range: () => ({
+      startDate: subDays(new Date(), 1),
+      endDate: subDays(new Date(), 1),
+      key: 'selection',
+      label: 'Yesterday',
+    }),
+  },
+  {
+    label: 'This Week',
+    range: () => ({
+      startDate: new Date(moment().startOf('week').toDate()),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+      key: 'selection',
+      label: 'This Week',
+    }),
+  },
+  {
+    label: 'Last Week',
+    range: () => ({
+      startDate: new Date(
+        moment().subtract(1, 'weeks').startOf('week').add(1, 'days').toDate()
+      ),
+      endDate: new Date(
+        moment().subtract(1, 'weeks').endOf('week').add(1, 'days').toDate()
+      ),
+      key: 'selection',
+      label: 'Last Week',
+    }),
+  },
+  {
+    label: 'This Month Till Date',
+    range: () => ({
+      startDate: new Date(moment().startOf('month').toDate()),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+      key: 'selection',
+      label: 'This Month',
+    }),
+  },
+  {
+    label: 'Last Month',
+    range: () => ({
+      startDate: new Date(
+        moment().clone().subtract(1, 'month').startOf('month').toDate()
+      ),
+      endDate: new Date(
+        moment().clone().subtract(1, 'month').endOf('month').toDate()
+      ),
+      label: 'Last Month',
+    }),
+  },
+  {
+    label: 'This QTR Till Date',
+    range: () => ({
+      startDate: getQuarterDates(new Date()).thisQuarterDate.startDate,
+      endDate: getQuarterDates(new Date()).thisQuarterDate.endDate,
+      key: 'selection',
+      label: 'This QTR',
+    }),
+  },
+  {
+    label: 'Last QTR',
+    range: () => ({
+      startDate: getQuarterDates(new Date()).lastQuarterDate.startDate,
+      endDate: getQuarterDates(new Date()).lastQuarterDate.endDate,
+      key: 'selection',
+      label: 'Last QTR',
+    }),
+  },
+  {
+    label: 'This Year Till Date',
+    range: () => ({
+      startDate: new Date(moment().startOf('year').toDate()),
+      endDate: new Date(moment().endOf('year').toDate()),
+      key: 'selection',
+      label: 'This Year',
+    }),
+  },
+  {
+    label: 'Last Year',
+    range: () => ({
+      startDate: new Date(
+        moment().clone().subtract(1, 'year').startOf('year').toDate()
+      ),
+      endDate: new Date(
+        moment().clone().subtract(1, 'year').endOf('year').toDate()
+      ),
+      key: 'selection',
+      label: 'Last Year',
+    }),
+  },
+]);

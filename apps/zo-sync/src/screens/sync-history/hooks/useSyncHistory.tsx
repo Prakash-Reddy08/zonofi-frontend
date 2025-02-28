@@ -211,7 +211,6 @@ export const useSyncHistory = () => {
 
     console.log('Formatted Dates: ', formattedStartDate, formattedEndDate);
 
-    // Call the API to fetch the ERP history data
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -319,6 +318,7 @@ export const useSyncHistory = () => {
   }, [listErpHistoryAPIResponse]);
 
   const fetchData = () => {
+    setAppliedFilters(null);
     setRefreshing(true);
     listErpHistoryAPI({
       workspaceId,
