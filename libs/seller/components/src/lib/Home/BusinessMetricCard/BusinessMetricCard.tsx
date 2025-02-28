@@ -111,8 +111,16 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
       return (
         <div className="custom-tooltip" style={customTooltipStyles}>
           <span className="primary-font-regular">
-            {payload?.[0].payload.name}
+            {payload?.[0].payload.tooltipValue}
           </span>
+          <span
+            className="primary-font-regular"
+            style={{ color: payload?.[1].fill }}
+          >{`${payload?.[0].payload.tooltipValueFor}: ${
+            isCurrency
+              ? getCalculatedAmount(payload?.[1]?.value)
+              : payload?.[1]?.value
+          }`}</span>
           <span
             className="primary-font-regular"
             style={{ color: payload?.[0].fill }}
@@ -120,14 +128,6 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             isCurrency
               ? getCalculatedAmount(payload?.[0]?.value)
               : payload?.[0]?.value
-          }`}</span>
-          <span
-            className="primary-font-regular"
-            style={{ color: payload?.[1].fill }}
-          >{`After: ${
-            isCurrency
-              ? getCalculatedAmount(payload?.[1]?.value)
-              : payload?.[1]?.value
           }`}</span>
         </div>
       );
@@ -269,8 +269,13 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
               <XAxis
                 dataKey="name"
                 stroke="#C9CCD680"
-                tick={<CustomTick />}
-                interval={0}
+                tick={{
+                  fill: '#6A6A6A',
+                  fontFamily: 'Segoe-UI',
+                  fontWeight: '400',
+                  fontSize: 14,
+                  dy: 8,
+                }}
               />
 
               <Tooltip
@@ -300,26 +305,6 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 }
                 stroke="#249F6C"
                 strokeDasharray="3 3"
-                label={{
-                  value: `AVG ${
-                    metricsData?.data?.avgTotal
-                      ? metricsData?.type ===
-                          BusinessMetricsEnum.TOTAL_REVENUE ||
-                        metricsData?.type ===
-                          BusinessMetricsEnum.TOTAL_OUTSTANDING
-                        ? getCalculatedAmount(
-                            metricsData?.data?.avgTotal?.toString()
-                          )
-                        : metricsData?.data?.avgTotal?.toFixed(2)
-                      : 0
-                  }`,
-                  position: 'left',
-                  fill: '#249F6C',
-                  fontFamily: 'Segoe-UI',
-                  angle: -90,
-                  fontWeight: 600,
-                  fontSize: 8,
-                }}
               />
             </BarChart>
           </ResponsiveContainer>
