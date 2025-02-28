@@ -110,11 +110,11 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
     if (active && payload && payload?.length) {
       return (
         <div className="custom-tooltip" style={customTooltipStyles}>
-          <span className="primary-font-regular">
+          <span className="primary-font-regular comms-font-size-regular">
             {payload?.[0].payload.tooltipValue}
           </span>
           <span
-            className="primary-font-regular"
+            className="primary-font-regular font comms-font-size-regular"
             style={{ color: payload?.[1].fill }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
@@ -122,7 +122,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
               : payload?.[1]?.value
           }`}</span>
           <span
-            className="primary-font-regular"
+            className="primary-font-regular comms-font-size-regular"
             style={{ color: payload?.[0].fill }}
           >{`Before: ${
             isCurrency
@@ -288,6 +288,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                   dataKey="prevValue"
                   fill="#92BEFF"
                   fontFamily="Segoe-UI"
+                  cursor="pointer"
                 />
               )}
               <Bar
@@ -295,6 +296,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 dataKey="currValue"
                 fill="#0067FF"
                 fontFamily="Segoe-UI"
+                cursor="pointer"
               />
               <ReferenceLine
                 yAxisId="right"
