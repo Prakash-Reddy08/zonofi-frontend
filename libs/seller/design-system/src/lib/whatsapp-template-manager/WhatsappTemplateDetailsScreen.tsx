@@ -14,7 +14,7 @@ import { color, fontSize } from '@mui/system';
 import { WabaTemplateDetails } from './components/WabaTemplateDetails';
 
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
-  const [selectedTab, setSelectedTab] = useState(0);
+
   const tabs = ['Default Templates', 'Custom Templates'];
 
   const {
@@ -24,6 +24,13 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     setWhatsappTemplateDrawer,
     wabaTemplateList,
     initialJson,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    getTemplateListDataResponse,
+    selectedTab,
+    setSelectedTab,
   } = useWhatsappTemplate();
 
   // useEffect(() => {
@@ -91,12 +98,20 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               stringInputItemOptions: [],
             }}
             pagination={{
-              startRecord: 0,
-              endRecord: 0,
-              totalRecords: 0,
-              pageNo: 1,
-              setPageNo: () => {},
-              lastPage: 1,
+              startRecord:
+                getTemplateListDataResponse?.data?.pagination?.page || 0,
+              endRecord:
+                getTemplateListDataResponse?.data?.pagination?.limit || 0,
+              totalRecords:
+                getTemplateListDataResponse?.data?.pagination?.total || 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                (getTemplateListDataResponse?.data?.pagination?.total || 0) /
+                  pageSize
+              ),
+              setPageSize: setPageSize,
+              pageSize: pageSize,
             }}
             extraJSXElements={[<CreateTemplate />]}
           />
