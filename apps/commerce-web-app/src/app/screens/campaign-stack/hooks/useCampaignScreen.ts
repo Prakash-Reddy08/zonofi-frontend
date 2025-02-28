@@ -319,7 +319,7 @@ export const useCampaingScreen = () => {
 
   const formatDateRange = (dateRange: string) => {
     const [start, end] = dateRange.split(' - ');
-    return `${moment(start).format('D MMM')} - ${moment(end).format('D MMM')}`;
+    return `${moment(start).format('D MMM')}`;
   };
 
   const revenueReportData = {
