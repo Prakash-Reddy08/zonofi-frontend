@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -12,17 +12,22 @@ import {
   DashboardAppliedFiltersEnum,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { boolean } from 'zod';
 
 interface filtersHookProps {
   filterType: DashboardFilterTypeEnum;
+  fetchBusinessReports?: (
+    appliedFiltersData?: DashboardAppliedFilter[]
+  ) => void;
 }
 interface dashBoardFilterProps {
   data?: DashboardAppliedFilter;
   clearFilter?: boolean;
 }
 
-export const useFilters = ({ filterType }: filtersHookProps) => {
+export const useFilters = ({
+  filterType,
+  fetchBusinessReports,
+}: filtersHookProps) => {
   const [fetchAppliedDashboardFilters, appliedDashboardResponse] =
     useLazyAppliedDashboardFiltersQuery();
   const [updateDashboardFilters, updateDashboardFiltersResponse] =
@@ -34,12 +39,16 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
   >([]);
   const [filtersEdit, setFiltersEdit] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
-
+  const hasAlreadyFetchedDashboardFilters = useRef<boolean>(false);
   useEffect(() => {
+    if (!appliedDashboardResponse.isFetching) return;
     if (
       appliedDashboardResponse?.isSuccess &&
       appliedDashboardResponse?.data &&
-      !_.isEmpty(appliedDashboardResponse?.data?.data?.filters)
+      !_.isEmpty(
+        Object.values(appliedDashboardResponse?.data?.data?.filters).flat() ||
+          []
+      )
     ) {
       const data = Object.keys(
         appliedDashboardResponse?.data?.data?.filters
@@ -48,11 +57,22 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
         options: appliedDashboardResponse?.data?.data?.filters[x],
       }));
       setAppliedFiltersData(data);
+      fetchBusinessReports?.(data);
+    } else if (
+      appliedDashboardResponse?.isSuccess &&
+      appliedDashboardResponse?.data &&
+      _.isEmpty(
+        Object.values(appliedDashboardResponse?.data?.data?.filters).flat() ||
+          []
+      ) &&
+      hasAlreadyFetchedDashboardFilters.current
+    ) {
+      fetchBusinessReports?.([]);
+      setAppliedFiltersData([]);
     } else {
       setAppliedFiltersData([]);
     }
   }, [appliedDashboardResponse]);
-
   const fetchAppliedFiltersApi = () => {
     fetchAppliedDashboardFilters({
       sellerWorkspaceId: workspaceId,
@@ -125,7 +145,8 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
         filters: {},
       };
     }
-    await updateDashboardFilters(payload);
+    hasAlreadyFetchedDashboardFilters.current = true;
+    updateDashboardFilters(payload);
   };
 
   useEffect(() => {
@@ -142,5 +163,6 @@ export const useFilters = ({ filterType }: filtersHookProps) => {
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
+    updateDashboardFiltersResponse,
   };
 };
