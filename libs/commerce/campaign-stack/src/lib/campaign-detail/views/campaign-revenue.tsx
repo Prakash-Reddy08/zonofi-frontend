@@ -77,8 +77,8 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
           label={{
             style: {
               fill: '#000',
-              fontSize: 16,
-              fontFamily: 'Segoe-UI-SemiBold',
+              fontSize: 14,
+              fontFamily: 'Segoe-UI',
               fontStyle: 'italic',
             },
             value: 'Date',
@@ -95,14 +95,14 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
           label={{
             style: {
               fill: '#000',
-              fontSize: 16,
-              fontFamily: 'Segoe-UI-SemiBold',
+              fontSize: 14,
+              fontFamily: 'Segoe-UI',
               fontStyle: 'italic',
             },
             value: 'Revenue (₹)',
             angle: -90,
             position: 'insideLeft',
-            offset: -20,
+            offset: -15,
           }}
         />
 
