@@ -7,6 +7,7 @@ import { Strings } from '../../locales';
 import { LanguageCode } from '../../types';
 import { SVGS } from '../../assets';
 import { LanguageItem, LanguageItemData } from './language-item';
+import { useLanguage } from '../../context';
 
 interface LanguageSelectionModalProps {}
 
@@ -26,8 +27,10 @@ const languageData: LanguageItemData[] = Object.entries(LanguageCode).map(
 export const LanguageSelectionModal = forwardRef(
   (props: LanguageSelectionModalProps, ref: Ref<BottomSheetModal>) => {
     const snapPoints = React.useMemo(() => ['60%'], []);
+    const { language, switchLanguage } = useLanguage();
+
     const [selectedLanguage, setSelectedLanguage] =
-      React.useState<LanguageCode>(Strings.getLanguage() as LanguageCode);
+      React.useState<LanguageCode>(language);
 
     const handleCloseModalPress = () => {
       ref?.current?.dismiss();
@@ -38,7 +41,7 @@ export const LanguageSelectionModal = forwardRef(
     };
 
     const handleSavePress = () => {
-      Strings.setLanguage(selectedLanguage);
+      switchLanguage(selectedLanguage);
       handleCloseModalPress();
     };
 

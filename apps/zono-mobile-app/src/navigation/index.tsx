@@ -27,6 +27,7 @@ import { NotificationEnableScreen, SplashScreen } from '../screens';
 // Components and Utilities
 import {
   ConnectivityComponent,
+  LanguageProvider,
   RootStackParamList,
   SharedIntentModal,
   Text,
@@ -186,16 +187,18 @@ export const RootNavigator = () => {
     >
       <PubNubProvider client={pubnub}>
         <BottomSheetModalProvider>
-          <RootStack.Navigator>
-            <RootStack.Screen
-              name={ZONOAPPROUTES.SPLASH_SCREEN}
-              component={SplashScreen}
-              options={{ headerShown: false }}
-            />
-            {isAuthenticated ? AppNavigator() : AuthNavigator()}
-          </RootStack.Navigator>
-          <ConnectivityComponent />
-          <SharedIntentModal ref={shareFileRef} />
+          <LanguageProvider>
+            <RootStack.Navigator>
+              <RootStack.Screen
+                name={ZONOAPPROUTES.SPLASH_SCREEN}
+                component={SplashScreen}
+                options={{ headerShown: false }}
+              />
+              {isAuthenticated ? AppNavigator() : AuthNavigator()}
+            </RootStack.Navigator>
+            <ConnectivityComponent />
+            <SharedIntentModal ref={shareFileRef} />
+          </LanguageProvider>
         </BottomSheetModalProvider>
       </PubNubProvider>
     </NavigationContainer>

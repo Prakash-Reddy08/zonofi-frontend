@@ -121,6 +121,7 @@ export enum AsyncStorageKeys {
   GUDIDEDTOURCOMPLETE = 'guidedTourComplete',
   GUIDEDTOURSKIPPED = 'guidedTourSkipped',
   MAYBELATERPRESSED = 'maybelaterpressed',
+  APPLANGUAGE = 'appLanguage',
 }
 
 export enum AddToCartVariant {
