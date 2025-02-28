@@ -164,12 +164,12 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
             />
             <HeaderWithSub
               header={Strings.INVOICE_DATE}
-              sub={moment(item?.invoiceDate).format('MMMM D, YYYY')}
+              sub={moment(item?.invoiceDate).format('MMM D, YYYY')}
               containerStyle={globalStyles.flex1}
             />
             <HeaderWithSub
               header={Strings.DUE_DATE}
-              sub={moment(item?.dueDate).format('MMMM D, YYYY')}
+              sub={moment(item?.dueDate).format('MMM D, YYYY')}
               containerStyle={globalStyles.flex1}
             />
           </View>
