@@ -67,7 +67,7 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
         </defs>
 
         <XAxis
-          tick={{ fill: '#000', fontSize: 10, fontFamily: 'Segoe-UI' }}
+          tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI' }}
           tickMargin={10}
           tickLine={false}
           dataKey="name"
