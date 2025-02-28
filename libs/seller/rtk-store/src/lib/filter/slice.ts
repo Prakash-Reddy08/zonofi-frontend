@@ -91,6 +91,14 @@ const initialState: FiltersState = {
       startDate: new Date(moment().subtract(7, 'days').format()),
       endDate: new Date(moment().format()),
     },
+    [EpochScreenType.REVENUE_BREAKDOWN]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format()),
+    },
+    [EpochScreenType.CAMPAIGN_REVENUE]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format()),
+    },
   },
   sift: {
     [SiftScreenEnum.APPLIED_FILTERS]: {},
