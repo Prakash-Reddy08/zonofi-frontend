@@ -67,7 +67,7 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
         </defs>
 
         <XAxis
-          tick={{ fill: '#000', fontSize: 10, fontFamily: 'Segoe-UI' }}
+          tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI' }}
           tickMargin={10}
           tickLine={false}
           dataKey="name"
@@ -77,8 +77,8 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
           label={{
             style: {
               fill: '#000',
-              fontSize: 16,
-              fontFamily: 'Segoe-UI-SemiBold',
+              fontSize: 14,
+              fontFamily: 'Segoe-UI',
               fontStyle: 'italic',
             },
             value: 'Date',
@@ -95,14 +95,14 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
           label={{
             style: {
               fill: '#000',
-              fontSize: 16,
-              fontFamily: 'Segoe-UI-SemiBold',
+              fontSize: 14,
+              fontFamily: 'Segoe-UI',
               fontStyle: 'italic',
             },
             value: 'Revenue (₹)',
             angle: -90,
             position: 'insideLeft',
-            offset: -20,
+            offset: -15,
           }}
         />
 
