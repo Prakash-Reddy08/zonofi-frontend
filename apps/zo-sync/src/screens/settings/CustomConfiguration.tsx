@@ -27,18 +27,23 @@ const CustomConfiguration: React.FC<Props> = ({
   isChanged,
   latestAuditLogDate,
 }) => {
-  const CustomDateInput = React.forwardRef(({ value, onClick }: any, ref) => (
-    <div onClick={onClick} className="custom-date-input">
-      <span className={`date-placeholder ${value ? 'filled' : 'empty'}`}>
-        {value || 'YYYY-MM-DD'}
-      </span>
-      <img
-        src={ZO_SVGS.Calendar}
-        alt="Calendar Icon"
-        className="calendar-icon"
-      />
-    </div>
-  ));
+  const CustomDateInput = React.forwardRef(
+    ({ value, onClick, displayValue }: any, ref) => (
+      <div onClick={onClick} className="custom-date-input">
+        <span className={`date-placeholder ${value ? 'filled' : 'empty'}`}>
+          {displayValue
+            ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
+            : value || 'YYYY-MM-DD HH:mm:ss'}
+        </span>
+        <img
+          src={ZO_SVGS.Calendar}
+          alt="Calendar Icon"
+          className="calendar-icon"
+        />
+      </div>
+    )
+  );
+
   return (
     <>
       <div className="form-group">
@@ -165,10 +170,12 @@ const CustomConfiguration: React.FC<Props> = ({
           selected={salesOrderDate}
           onChange={(date: Date | null) => {
             if (date) {
+              const selectedDate = moment(date);
+
               setSalesOrderDate(date);
               onChangeVal(
                 'salesOrderDate',
-                moment(date).format('YYYY-MM-DD HH:mm:ss.SSS')
+                selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
               );
             }
           }}
@@ -177,7 +184,15 @@ const CustomConfiguration: React.FC<Props> = ({
           timeIntervals={1}
           dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
           placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
-          customInput={<CustomDateInput />}
+          customInput={
+            <CustomDateInput
+              displayValue={
+                salesOrderDate
+                  ? moment(salesOrderDate).format('YYYY-MM-DD HH:mm:ss.SSS')
+                  : latestAuditLogDate
+              }
+            />
+          }
         />
       </div>
       <div className="info">

@@ -289,11 +289,10 @@ export const Settings: React.FC = () => {
             }).unwrap()
           )
         );
+  
+        const mappedMaster = responses.some((response) => response?.isMapped === true);
+        setIsAllMapped(mappedMaster);
 
-        const allMapped = responses.every(
-          (response) => response?.isMapped === true
-        );
-        setIsAllMapped(allMapped);
       } catch (error) {
         console.error('Error fetching column mappings:', error);
       } finally {
@@ -379,13 +378,15 @@ export const Settings: React.FC = () => {
                   </a>{' '}
                   and configure column mapping settings.
                   <br />
-                  Location: Setting / Import / ERP Data Sync / New Data Sync
+                  Location: Setting → Import → ERP Data Sync → New Data Sync → Other → Upload file → Select master
                 </p>
                 <h5>Step 2: Upload the following Master files</h5>
                 <ul>
                   <li>Customers</li>
                   <li>Products</li>
                   <li>Ledger</li>
+                  <li>Price Lists</li>
+                  <li>Invoices</li>
                 </ul>
                 <h5>Step 3:</h5>
                 <p>

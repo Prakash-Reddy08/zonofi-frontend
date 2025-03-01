@@ -268,6 +268,13 @@ export const useCompanies = () => {
 
   const SyncOrder = async (): Promise<void> => {
     try {
+      if (!config.isSalesOrder) {
+        toast.warning(
+          'Please select a sales order to export data on the settings!',
+          { position: 'top-right' }
+        );
+        return;
+      }
       console.log('Starting order synchronization...');
 
       if (!config?.port) return;
@@ -293,9 +300,9 @@ export const useCompanies = () => {
 
       const latestTimestamp = Math.max(...auditTimestamps);
       const latestDate =
-        latestTimestamp > 0
-          ? new Date(latestTimestamp).toISOString().split('T')[0]
-          : null;
+      latestTimestamp > 0
+      ? new Date(latestTimestamp).toISOString().replace('T', ' ').split('.')[0]
+      : null;    
 
       console.log('Latest Audit Log Date:', latestDate);
 
@@ -446,9 +453,9 @@ export const useCompanies = () => {
       if (!isNull(combinedXmlDataVouchers)) {
         uploadVoucherDataCallback(combinedXmlDataVouchers);
       }
-      if (config?.isSalesOrder === true) {
-        await SyncOrder();
-      }
+      // if (config?.isSalesOrder === true) {
+      //   await SyncOrder();
+      // }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
     } finally {

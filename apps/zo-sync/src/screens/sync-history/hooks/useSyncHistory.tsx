@@ -409,10 +409,13 @@ export const useSyncHistory = () => {
   const SyncOrder = async (): Promise<void> => {
     try {
       if (!config.isSalesOrder) {
-        toast.warning('Please select a sales order to export data on the settings!', { position: 'top-right' });
+        toast.warning(
+          'Please select a sales order to export data on the settings!',
+          { position: 'top-right' }
+        );
         return;
       }
-  
+
       console.log('Starting order synchronization...');
       const salesOrderDate = config.salesOrderDate;
       const epochTime = new Date(salesOrderDate).getTime() / 1000;
@@ -424,19 +427,22 @@ export const useSyncHistory = () => {
           timestamp: epochTime,
         },
       }).unwrap();
-  
+
       const auditTimestamps = response.map(
         (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
       );
-  
+
       const latestTimestamp = Math.max(...auditTimestamps);
       const latestDate =
         latestTimestamp > 0
-          ? new Date(latestTimestamp).toISOString().split('T')[0]
+          ? new Date(latestTimestamp)
+              .toISOString()
+              .replace('T', ' ')
+              .split('.')[0]
           : null;
-  
+
       console.log('Latest Audit Log Date:', latestDate);
-  
+
       // @ts-ignore
       window.electron?.getPreferences()?.then((pref) => {
         // @ts-ignore
@@ -448,9 +454,9 @@ export const useSyncHistory = () => {
           },
         });
       });
-  
+
       console.log('Sales order data received:', response);
-  
+
       if (
         Array.isArray(response) &&
         response.length &&
@@ -476,14 +482,14 @@ export const useSyncHistory = () => {
               SKUcount: '1',
             })) || []
         );
-  
+
         console.log('Formatted Data for Excel:', formattedData);
-  
+
         // @ts-ignore
         const { success, filePath } = await window.electron.saveSalesOrdersCSV(
           formattedData
         );
-  
+
         if (success) {
           toast.success(`Excel file successfully saved at: ${filePath}`);
         } else {
