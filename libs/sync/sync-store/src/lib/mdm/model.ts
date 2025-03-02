@@ -749,7 +749,7 @@ export interface GetErpColumnMappingRequest {
 export interface GetSalesOrderRequest {
   params: {
     sellerWorkspaceId: string;
-    timestamp: string;
+    timestamp: string | number;
   };
 }
 

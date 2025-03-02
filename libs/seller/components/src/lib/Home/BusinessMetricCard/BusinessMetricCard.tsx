@@ -24,7 +24,30 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import './BusinessMetricCard.scss';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
+
+const getCalculatedAmount = (val: string) => {
+  let amount = parseFloat(val);
+  const units = ['', 'K', 'M', 'B', 'T'];
+  let i = 0;
+
+  while (amount >= 1e3 && i < units.length - 1) {
+    amount /= 1e3;
+    i++;
+  }
+
+  return `₹${amount.toFixed(2)}${units[i]}`;
+};
+
+const customTooltipStyles: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+  backgroundColor: '#ffffff',
+  padding: '10px',
+  borderRadius: '5px',
+  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+};
 interface BusinessMetricsCardProps {
   metricsData: {
     title: string;
@@ -135,15 +158,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
     return null;
   };
 
-  const customTooltipStyles: React.CSSProperties = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-    backgroundColor: '#ffffff',
-    padding: '10px',
-    borderRadius: '5px',
-    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
-  };
+  console.log('business metric data: ', data);
+  console.log('metricsData: ', metricsData);
 
   return (
     <div
