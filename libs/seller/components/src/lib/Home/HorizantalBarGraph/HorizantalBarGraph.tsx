@@ -23,7 +23,7 @@ interface HorizantalBarGraphProps {
 export const HorizantalBarGraph: React.FC<HorizantalBarGraphProps> = ({
   data = [],
 }) => {
-  const chartHeight = data.length * 35;
+  const chartHeight = data.length * 25;
   useEffect(() => {
     console.log('data: ', data);
   }, [data]);
@@ -92,7 +92,7 @@ export const HorizantalBarGraph: React.FC<HorizantalBarGraphProps> = ({
       <XAxis type="number" domain={[-100, 100]} hide />
       <YAxis type="category" dataKey="name" hide />
       <ReferenceLine x={0} stroke="#000" />
-      <Tooltip content={<CustomTooltip />} cursor={{ fill: 'transparent' }} />
+      {/* <Tooltip content={<CustomTooltip />} cursor={{ fill: 'transparent' }} /> */}
       <Bar dataKey="valueIncrease" barSize={8} radius={[0, 4, 4, 0]}>
         {data.map((entry, index) => (
           <Cell
