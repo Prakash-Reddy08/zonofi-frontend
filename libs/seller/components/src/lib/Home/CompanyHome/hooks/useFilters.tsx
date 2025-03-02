@@ -11,7 +11,7 @@ import {
   AppliedDashboardFilters,
   DashboardAppliedFiltersEnum,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { isNull } from 'lodash';
 
 interface filtersHookProps {
   filterType: DashboardFilterTypeEnum;
@@ -45,8 +45,9 @@ export const useFilters = ({
     if (
       appliedDashboardResponse?.isSuccess &&
       appliedDashboardResponse?.data &&
+      !isNull(appliedDashboardResponse?.data?.data) &&
       !_.isEmpty(
-        Object.values(appliedDashboardResponse?.data?.data?.filters).flat() ||
+        Object.values(appliedDashboardResponse?.data?.data?.filters)?.flat() ||
           []
       )
     ) {
@@ -61,8 +62,9 @@ export const useFilters = ({
     } else if (
       appliedDashboardResponse?.isSuccess &&
       appliedDashboardResponse?.data &&
+      !isNull(appliedDashboardResponse?.data?.data) &&
       _.isEmpty(
-        Object.values(appliedDashboardResponse?.data?.data?.filters).flat() ||
+        Object.values(appliedDashboardResponse?.data?.data?.filters)?.flat() ||
           []
       ) &&
       hasAlreadyFetchedDashboardFilters.current
