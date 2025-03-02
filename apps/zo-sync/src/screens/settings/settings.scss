@@ -25,13 +25,13 @@
     }
   }
   form {
-    width: 100%;
+    // width: 100%;
     // max-width: 650px;
     padding: 0 24px;
 
     .form-group {
       margin-top: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 20px;
       padding: 0;
       display: flex;
       align-items: center;
@@ -481,4 +481,15 @@ span.line {
   height: 20px;
   margin-left: 10px;
   pointer-events: none;
+}
+
+.info {
+  color: red;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.date-placeholder {
+  color: #111 !important;
+  font-weight: 800 !important;
 }
