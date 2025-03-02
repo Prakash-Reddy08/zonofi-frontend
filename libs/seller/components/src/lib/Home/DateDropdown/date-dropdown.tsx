@@ -32,17 +32,10 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
   };
 
   const applySelection = (date: any) => {
-    const getFormattedDates = () => {
-      const formattedStartDate = format(date.startDate, 'dd-MM-yyyy');
-      const formattedEndDate = format(date.endDate, 'dd-MM-yyyy');
-      setCustomStartDate(formattedStartDate);
-      setCustomEndDate(formattedEndDate);
-
-      return {
-        formattedStartDate,
-        formattedEndDate,
-      };
-    };
+    const formattedStartDate = format(date.startDate, 'dd-MM-yyyy');
+    const formattedEndDate = format(date.endDate, 'dd-MM-yyyy');
+    setCustomStartDate(formattedStartDate);
+    setCustomEndDate(formattedEndDate);
 
     if (setSelectedDate) {
       const isPredefined = customStaticRanges.some((range) => {
@@ -50,14 +43,17 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
         const predefinedEnd = format(range.range().endDate, 'dd-MM-yyyy');
 
         return (
-          predefinedStart === getFormattedDates().formattedStartDate &&
-          predefinedEnd === getFormattedDates().formattedEndDate
+          predefinedStart === formattedStartDate &&
+          predefinedEnd === formattedEndDate
         );
       });
 
       setIsCustomRange(!isPredefined);
+
       setSelectedDate({
-        label: date.label,
+        label: !isPredefined
+          ? `${customStartDate} to ${customEndDate}`
+          : date.label,
         range: () => date,
       });
       setIsDropdownOpen(false);
