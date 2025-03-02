@@ -12,6 +12,7 @@ interface DatePickerWithDefinedRangeProps {
   setIsDateDropdownOpen: React.Dispatch<React.SetStateAction<boolean>>;
   selectedDate: SelectedDateRange;
   setSelectedDate?: React.Dispatch<React.SetStateAction<SelectedDateRange>>;
+  applySelection: (any) => void;
 }
 
 export const DatePickerWithDefinedRange: React.FC<
@@ -21,6 +22,7 @@ export const DatePickerWithDefinedRange: React.FC<
   setIsDateDropdownOpen,
   selectedDate,
   setSelectedDate,
+  applySelection,
 }) => {
   const [date, setDate] = React.useState({
     startDate: selectedDate?.range().startDate ?? new Date(),
@@ -34,15 +36,6 @@ export const DatePickerWithDefinedRange: React.FC<
     setDate(newRange);
   };
 
-  const applySelection = () => {
-    if (setSelectedDate) {
-      setSelectedDate({
-        label: date.label,
-        range: () => date,
-      });
-      setIsDateDropdownOpen(false);
-    }
-  };
   return (
     <div
       className="date-picker-with-defined-range"
@@ -68,7 +61,7 @@ export const DatePickerWithDefinedRange: React.FC<
       <ZoButton
         label="Apply"
         size="small"
-        onClick={() => applySelection()}
+        onClick={() => applySelection(date)}
       />
     </div>
   );

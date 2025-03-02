@@ -7,6 +7,7 @@ import {
 import React from 'react';
 import './date-dropdown.scss';
 import { DatePickerWithDefinedRange } from '../DatePickerWithDefinedRange/date-picker-with-defined-range';
+import { format } from 'date-fns';
 
 interface DateDropdownProps {
   isDropdownOpen: boolean;
@@ -23,8 +24,44 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
   selectedDate,
   setSelectedDate,
 }) => {
+  const [isCustomRange, setIsCustomRange] = React.useState(false);
+  const [customStartDate, setCustomStartDate] = React.useState('');
+  const [customEndDate, setCustomEndDate] = React.useState('');
   const onDropdownClick = () => {
     setIsDropdownOpen(!isDropdownOpen);
+  };
+
+  const applySelection = (date: any) => {
+    const getFormattedDates = () => {
+      const formattedStartDate = format(date.startDate, 'dd-MM-yyyy');
+      const formattedEndDate = format(date.endDate, 'dd-MM-yyyy');
+      setCustomStartDate(formattedStartDate);
+      setCustomEndDate(formattedEndDate);
+
+      return {
+        formattedStartDate,
+        formattedEndDate,
+      };
+    };
+
+    if (setSelectedDate) {
+      const isPredefined = customStaticRanges.some((range) => {
+        const predefinedStart = format(range.range().startDate, 'dd-MM-yyyy');
+        const predefinedEnd = format(range.range().endDate, 'dd-MM-yyyy');
+
+        return (
+          predefinedStart === getFormattedDates().formattedStartDate &&
+          predefinedEnd === getFormattedDates().formattedEndDate
+        );
+      });
+
+      setIsCustomRange(!isPredefined);
+      setSelectedDate({
+        label: date.label,
+        range: () => date,
+      });
+      setIsDropdownOpen(false);
+    }
   };
 
   return (
@@ -41,7 +78,9 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
             height={19}
           />
           <span className="primary-font-regular">
-            {selectedDate.range().label}
+            {isCustomRange
+              ? `${customStartDate} to ${customEndDate}`
+              : selectedDate.range().label}
           </span>
         </div>
         <img
@@ -59,6 +98,7 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
               setIsDateDropdownOpen={setIsDropdownOpen}
               selectedDate={selectedDate}
               setSelectedDate={setSelectedDate}
+              applySelection={applySelection}
             />
           </div>
         </div>
