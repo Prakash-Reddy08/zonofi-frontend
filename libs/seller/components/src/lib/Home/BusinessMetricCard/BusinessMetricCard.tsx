@@ -24,7 +24,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import './BusinessMetricCard.scss';
-import { getFormattedAmount } from '@zonofi/common';
+import { isNull, isUndefined } from 'lodash';
 
 const getCalculatedAmount = (val: string) => {
   let amount = parseFloat(val);
@@ -37,6 +37,13 @@ const getCalculatedAmount = (val: string) => {
   }
 
   return `₹${amount.toFixed(2)}${units[i]}`;
+};
+
+const getFormattedAmount = (amt?: number | null) => {
+  if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
+    return `₹${Number(amt).toLocaleString('en-US')}`;
+  }
+  return '₹0';
 };
 
 const customTooltipStyles: React.CSSProperties = {
@@ -158,9 +165,6 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
     return null;
   };
 
-  console.log('business metric data: ', data);
-  console.log('metricsData: ', metricsData);
-
   return (
     <div
       className={`bussiness-metric-card-root ${
@@ -179,7 +183,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         ) : (
           <div className="bussiness-metric-card-content">
             {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
-            metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ? (
+            metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
+            metricsData?.type ===
+              BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ? (
               <div
                 style={{
                   ...globalStyles.flexRowAlCenter,

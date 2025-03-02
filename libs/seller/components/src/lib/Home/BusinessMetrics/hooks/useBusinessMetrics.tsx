@@ -107,7 +107,6 @@ export const useBusinessMetrics = ({
   };
 
   useEffect(() => {
-    console.log('inside useBusinessMetrics useEffect');
     fetchBusinessReports([]);
   }, [
     dateRange?.startDate?.toString(),
@@ -160,10 +159,6 @@ export const useBusinessMetrics = ({
       setFiltersEdit(false);
     }
   }, [appliedFiltersData]);
-
-  console.log('filtersEdit: ', filtersEdit);
-  // console.log('filtersOpen: ', filtersOpen);
-  console.log('appliedFiltersData: ', appliedFiltersData);
 
   return {
     businesMetricsData: businesMetricsData,
