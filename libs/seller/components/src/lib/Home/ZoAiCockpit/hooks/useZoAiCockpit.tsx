@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -56,22 +56,10 @@ export const useZoAiCockpit = ({
   };
 
   const fetchKpiListApi = () => {
-    setTimeout(() => {
-      fetchKpiList({
-        sellerWorkspaceId: workspaceId,
-      });
-    }, 1000);
+    fetchKpiList({
+      sellerWorkspaceId: workspaceId,
+    });
   };
-
-  useEffect(() => {
-    fetchKpiListApi();
-  }, []);
-
-  useEffect(() => {
-    if (modifyKpiResponse?.isSuccess) {
-      fetchKpiListApi();
-    }
-  }, [modifyKpiResponse]);
 
   const modifyKpiList = (
     kpitList: {
@@ -185,6 +173,16 @@ export const useZoAiCockpit = ({
       setFiltersEdit(false);
     }
   }, [appliedFiltersData]);
+
+  useEffect(() => {
+    fetchKpiListApi();
+  }, []);
+
+  useEffect(() => {
+    if (modifyKpiResponse?.isSuccess) {
+      fetchKpiListApi();
+    }
+  }, [modifyKpiResponse]);
 
   return {
     anchorEl,

@@ -103,7 +103,7 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
       >
         <MenuList>
           {pinnedList.length > 0 && (
-            <ListSubheader className="manage-kpi-dropdown-container-headings">
+            <ListSubheader className="primary-font-semibold seller-font-size-regular">
               Pinned Max 8 metrics
             </ListSubheader>
           )}
@@ -118,11 +118,13 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
                 alt=""
                 className="manage-kpi-dropdown-container-label-icon"
               />
-              <span>{item.kpi_name}</span>
+              <span className="primary-font-regular seller-font-size-regular">
+                {item.kpi_name}
+              </span>
             </MenuItem>
           ))}
           {unPinnedList.length > 0 && (
-            <ListSubheader className="manage-kpi-dropdown-container-headings">
+            <ListSubheader className="primary-font-semibold seller-font-size-regular">
               Others
             </ListSubheader>
           )}
@@ -137,7 +139,9 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
                 alt=""
                 className="manage-kpi-dropdown-container-label-icon"
               />
-              <span>{item.kpi_name}</span>
+              <span className="primary-font-regular seller-font-size-regular">
+                {item.kpi_name}
+              </span>
             </MenuItem>
           ))}
         </MenuList>
