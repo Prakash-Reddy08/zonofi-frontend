@@ -32,6 +32,7 @@ export const AppNavigator = () => {
     <BrowserRouter>
       <Routes>
         <Route path="*" element={<UnauthorizedScreen />} />
+        <Route path={'/test'} element={<Opps />} />
         <Route
           path={WEBROUTES.CUSTOMER_INVITE_LOADING_SCREEN}
           element={<InviteLoadingScreen />}
