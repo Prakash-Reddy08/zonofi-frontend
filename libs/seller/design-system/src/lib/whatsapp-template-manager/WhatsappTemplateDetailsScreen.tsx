@@ -7,14 +7,15 @@ import {
   AllInclusiveTable,
   LinearGradientCard,
   SHARED_SVGS,
+  TableSkeleton,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
 import { useWhatsappTemplate } from './components/useWhatsappTemplate';
-import { color, fontSize } from '@mui/system';
+import { color, fontSize, height } from '@mui/system';
 import { WabaTemplateDetails } from './components/WabaTemplateDetails';
+import { EmptyView } from '@zonofi/commerce-design-system';
 
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
-  const [selectedTab, setSelectedTab] = useState(0);
   const tabs = ['Default Templates', 'Custom Templates'];
 
   const {
@@ -24,6 +25,13 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     setWhatsappTemplateDrawer,
     wabaTemplateList,
     initialJson,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    getTemplateListDataResponse,
+    selectedTab,
+    setSelectedTab,
   } = useWhatsappTemplate();
 
   // useEffect(() => {
@@ -74,6 +82,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
             right={[
               'search',
               'filter',
+              'refresh',
               'columns',
               'calendar',
               'other',
@@ -91,17 +100,30 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               stringInputItemOptions: [],
             }}
             pagination={{
-              startRecord: 0,
-              endRecord: 0,
-              totalRecords: 0,
-              pageNo: 1,
-              setPageNo: () => {},
-              lastPage: 1,
+              startRecord:
+                getTemplateListDataResponse?.data?.pagination?.page || 0,
+              endRecord:
+                getTemplateListDataResponse?.data?.pagination?.limit || 0,
+              totalRecords:
+                getTemplateListDataResponse?.data?.pagination?.total || 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                (getTemplateListDataResponse?.data?.pagination?.total || 0) /
+                  pageSize
+              ),
+              setPageSize: setPageSize,
+              pageSize: pageSize,
             }}
             extraJSXElements={[<CreateTemplate />]}
           />
           <AppliedSmartFilterView />
-          <div className="waba-templates-details-table-wrapper">
+          {/* <div className="waba-templates-details-table-wrapper"> */}
+          {getTemplateListDataResponse.isLoading ? (
+            <div style={{ flex: 1, display: 'flex' }}>
+              <TableSkeleton columnCount={5} />
+            </div>
+          ) : (
             <AllInclusiveTable
               columns={columns}
               data={getRowData() || []}
@@ -112,8 +134,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               }}
               wrapperClassName={'fixActionColumn'}
             />
-          </div>
+          )}
         </div>
+        {/* </div> */}
       </LinearGradientCard>
       <WabaTemplateDetails
         whatsappTemplateDrawer={whatsappTemplateDrawer}

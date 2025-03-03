@@ -150,8 +150,9 @@ export interface DayActivity {
 export interface TripClockInHistoryRequest {
   sellerWorkspaceId: string;
   teamMemberId: string;
-  startDate: string; // format (YYYY-MM-DD)
-  endDate: string;
+  startDate?: string; // format (YYYY-MM-DD)
+  endDate?: string;
+  isActive?: boolean;
 }
 
 export interface ClockInData {

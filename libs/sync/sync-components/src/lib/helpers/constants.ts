@@ -406,7 +406,7 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
             `;
 };
 
-export const getTallySalesOrderVoucher = (fromDate: string, toDate: string) => {
+export const getTallySalesOrderVoucher = (date: string) => {
   return `
           <ENVELOPE>
     <HEADER>
@@ -420,8 +420,8 @@ export const getTallySalesOrderVoucher = (fromDate: string, toDate: string) => {
             <STATICVARIABLES>
                 <VoucherTypeName>Sales Order</VoucherTypeName>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
-                <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
-                <SVTODATE Type="DATE">${toDate}</SVTODATE>
+                <SVFROMDATE Type="DATE">${date}</SVFROMDATE>
+                <SVTODATE Type="DATE">${date}</SVTODATE>
             </STATICVARIABLES>
         </DESC>
     </BODY>
