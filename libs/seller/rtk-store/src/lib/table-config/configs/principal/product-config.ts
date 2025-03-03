@@ -18,7 +18,6 @@ export const principalProductConfig: Record<
       title: 'SKU Code',
     },
   },
-  status: { name: 'Status' },
   productTitle: { name: 'Product Title', field: 'multiLine' },
   categories: { name: 'Categories', field: 'component' },
   scheme: { name: 'Scheme' },
@@ -27,6 +26,7 @@ export const principalProductConfig: Record<
   ptr: { name: 'PTR', alignment: 'flex-end' },
   // margin: { name: 'Margin', alignment: 'flex-end' },
   packSize: { name: 'Pack Size', alignment: 'flex-end' },
+  status: { name: 'Status', alignment:'flex-end' },
   action: {
     name: '',
     field: 'component',

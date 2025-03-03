@@ -808,24 +808,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             </div>
           ) : null,
         ],
-        status: (
-          <Tag
-            style={{
-              backgroundColor: product.enabled
-                ? theme.status.background.success
-                : theme.status.background.danger,
-              text: product.enabled
-                ? theme.status.success
-                : theme.status.danger,
-              borderColor: colors.transparent.color,
-              borderRadius: 4,
-            }}
-            label={product.enabled ? 'ACTIVE' : 'INACTIVE'}
-            borderless={true}
-            letterSpacing={true}
-          />
-        ),
-        scheme: promotion?.promotion ?? '-',
+        
+        scheme: promotion?.promotion ?? 'N.A',
         pts: (
           <View style={styles.ptsWrapper}>
             {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
@@ -930,6 +914,29 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         //     100
         //   ) / 100 + '%' : '-',
         packSize: product.packSize ?? '1',
+        status: (
+          <Tag
+            style={{
+              // backgroundColor: product.enabled
+              //   ? theme.status.background.success
+              //   : theme.status.background.danger,
+              // text: product.enabled
+              //   ? theme.status.success
+              //   : theme.status.danger,
+              backgroundColor: product.enabled
+                ? '#CCEFE0'
+                : '#F7CFC5',
+              text: product.enabled
+                ? '#135439'
+                : '#631805',
+              borderColor: colors.transparent.color,
+              borderRadius: 4,
+            }}
+            label={product.enabled ? 'Active' : 'Inactive'}
+            borderless={true}
+            letterSpacing={true}
+          />
+        ),
         taxCategory: product.taxCategory.name,
         addToCart: {
           ...product,
