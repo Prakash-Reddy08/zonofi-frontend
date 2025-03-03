@@ -19,7 +19,7 @@ export const MappingStatusTag: React.FC<MappingStatusTagProps> = ({
   const getTag = () => {
     let tagStyleText: React.CSSProperties = {
       fontSize: 12,
-      lineHeight: 1,
+      lineHeight: '1px',
       color: '',
       ...theme.fontConfig.semiBold,
     };

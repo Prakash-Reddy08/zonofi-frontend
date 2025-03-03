@@ -7,7 +7,6 @@ import {
   dispatch,
   getWorkspaceId,
   store,
-  updateFilterLoader,
   updateMobileFiltersByScreen,
   useGetThreadFiltersMutation,
   useLazyGetAllLocationsQuery,
@@ -17,34 +16,33 @@ import { FeedsModal } from '../bottom-navigation-stack';
 import { SmartFilter } from '../smart-filter';
 import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { useNavigation } from '@react-navigation/native';
-import { ChannelCustomType } from '@zonofi/chats-common';
-import { AddCustomerModal } from '../sales-stack';
+import { ActiveCheckInModal, AddCustomerModal } from '../sales-stack';
 import { Toast } from '../common';
 
 interface ThreadsModalGroupProps {
-  selectedTab: ChannelCustomType;
-  filterScreen: MobileSiftScreen;
+  filterScreen?: MobileSiftScreen;
 }
 
 export const ThreadsModalGroup = forwardRef(
   (
-    { selectedTab, filterScreen }: ThreadsModalGroupProps,
+    {
+      filterScreen = MobileSiftScreen.CUSTOMER_THREADS,
+    }: ThreadsModalGroupProps,
     ref: Ref<ThreadScreenModalRef>
   ) => {
     const navigation = useNavigation();
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<SmartFilterRef>(null);
     const addCustomerModalRef = React.useRef<BottomSheetModal>(null);
+    const activeCheckInModalRef = React.useRef<BottomSheetModal>(null);
     const [hasDefaultCfas, setHasDefaultCfas] = useState(false);
 
-    const [fetchThreadFilters, threadFiltersResponse] =
-      useGetThreadFiltersMutation();
+    const [fetchThreadFilters] = useGetThreadFiltersMutation();
     const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
       useLazyGetAllLocationsQuery();
     const workspaceId = getWorkspaceId(store.getState());
 
     useEffect(() => {
-      dispatch(updateFilterLoader(true));
       dispatch(
         updateMobileFiltersByScreen({
           screen: filterScreen,
@@ -53,11 +51,9 @@ export const ThreadsModalGroup = forwardRef(
         })
       );
       const channelType =
-        selectedTab === 'customerthread'
-          ? 'C'
-          : selectedTab === 'issuethread'
+        filterScreen === MobileSiftScreen.ISSUE_THREADS
           ? ChannelTypeEnum.ISSUETHREAD
-          : ChannelTypeEnum.GROUPTHREAD;
+          : 'C';
 
       fetchThreadFilters({
         workspaceId,
@@ -68,15 +64,7 @@ export const ThreadsModalGroup = forwardRef(
           sellerWorkspaceId: workspaceId,
         },
       });
-    }, [selectedTab]);
-
-    useEffect(() => {
-      if (threadFiltersResponse.isSuccess && threadFiltersResponse.data) {
-        dispatch(updateFilterLoader(false));
-      } else if (threadFiltersResponse.isError) {
-        dispatch(updateFilterLoader(false));
-      }
-    }, [threadFiltersResponse]);
+    }, [filterScreen]);
 
     useEffect(() => {
       fetchCFAsLoaction({
@@ -101,7 +89,8 @@ export const ThreadsModalGroup = forwardRef(
     React.useImperativeHandle(ref, () => ({
       onShowFeedsModal: () => feedsModalRef?.current?.present(),
       onShowFilterModal: () => filterRef?.current?.openFilterModal(),
-      onOpenAddCustomerModal: () => addCustomerModalRef.current?.present(),
+      onOpenAddCustomerModal: () => addCustomerModalRef?.current?.present(),
+      onOpenActiveCheckInModal: () => activeCheckInModalRef?.current?.present(),
     }));
 
     return (
@@ -121,6 +110,7 @@ export const ThreadsModalGroup = forwardRef(
           onLeftPress={() => addCustomerModalRef.current?.dismiss()}
           hasDefaultCfas={hasDefaultCfas}
         />
+        <ActiveCheckInModal ref={activeCheckInModalRef} variant="threads" />
         <Toast />
       </>
     );

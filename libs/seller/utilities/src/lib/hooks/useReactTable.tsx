@@ -359,6 +359,7 @@ export const useReactTableCell = (
             navigate={value?.navigate}
             alignment={value?.alignment}
             textOverflowLimit={value?.textOverflowLimit}
+            containerStyle={value?.containerStyle}
           />
         );
       case 'checkboxText':
@@ -679,12 +680,18 @@ export const useReactTableCell = (
         return {
           id: columnKey,
           header: () => tableHeader(column),
-          cell: (data: { row: any }) =>
-            renderCell(
-              data,
-              columnKey as ColumnKey,
-              column.color ?? (column.isHyperlink ? linkColor : defaultColor)
-            ),
+          cell: (data: { row: any }) => {
+            try {
+              return renderCell(
+                data,
+                columnKey as ColumnKey,
+                column.color ?? (column.isHyperlink ? linkColor : defaultColor)
+              );
+            } catch (error) {
+              console.error(error);
+              return null;
+            }
+          },
         };
       } else {
         return {

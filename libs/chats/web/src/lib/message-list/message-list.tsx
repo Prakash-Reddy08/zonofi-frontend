@@ -1,22 +1,41 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { EmptyConversationView } from './empty-conversation-view';
 import './message-list.scss';
 import { isEmpty } from 'lodash';
 import {
   MessageListProps,
   chatStyles,
+  groupMessagesByDay,
   useMessageListCore,
 } from '@zonofi/chats-common';
 import { UnreadCountBubble } from './unread-count-bubble';
-import { displayDateTime, colors, elementInViewport } from '@zonofi/common';
+import {
+  displayDateTime,
+  colors,
+  elementInViewport,
+  MessageEnvelope,
+  ChatActionType,
+} from '@zonofi/common';
 import { MessageItem } from '../message-item';
-import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getChatActionDrawer,
+  getCurrentChannelId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const MessageList: React.FC<MessageListProps> = ({
   isAppChannel,
   navigateToIssueThread,
   channelId: subChannelId,
-  footerRef
+  footerRef,
+  messages = [],
+  showGroupMessages,
 }) => {
   const channel = useAppSelector(getCurrentChannelId);
   const channelId = subChannelId || channel;
@@ -25,20 +44,58 @@ export const MessageList: React.FC<MessageListProps> = ({
     prevChannelId,
     scrolledBottom,
     setScrolledBottom,
+    setScrolledBottomGroup,
+    scrolledBottomGroup,
     unreadMessages,
     groupedMessages,
     initMessagesLoaded,
     fetchHistory,
+    fetchGroupMessagesHistory,
+    fetchingGroupMessages,
+    setScrolledTop,
+    scrolledTop,
     fetchingMessages,
     hasNewMessages,
     goToBottom,
+    getWaGroupMessages,
+    getWaGroupMessagesResponse,
     toBottom,
   } = useMessageListCore({ channelId });
 
+  const chatActionDrawer = useAppSelector(getChatActionDrawer);
+  const allMessages: (string | MessageEnvelope)[] = useMemo(() => {
+    if (showGroupMessages) {
+      const gMsgs = groupMessagesByDay(messages);
+      const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
+        .filter(([_, msgList]) =>
+          msgList.some(({ actions }) =>
+            isEmpty(Object.keys(actions?.['deleted'] || {}))
+          )
+        )
+        .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
+          acc.push(...v);
+          acc.push(k);
+          return acc;
+        }, []);
+      return msgs;
+    } else return groupedMessages;
+  }, [messages, showGroupMessages, groupedMessages]);
+
+  channelId === '8958cc11-a8fc-4b5d-8b8a-f5a2cb4a82d4' &&
+    console.log(
+      'channelId i want to know',
+      channelId,
+      groupedMessages,
+      allMessages
+    );
+
   const listRef = useRef<HTMLDivElement>(null);
   const lastItemRef = useRef<HTMLDivElement>(null);
+  const lastGroupMessageItemRef = useRef<HTMLDivElement>(null);
+  const firstGroupMessageItemRef = useRef<HTMLDivElement>(null);
 
   const [loadMore, setLoadMore] = useState(false);
+  const [loadMoreGroupMessages, setLoadMoreGroupMessages] = useState(false);
 
   const scrollToItem = useCallback((key: string) => {
     const item = listRef.current?.querySelector(`[data-key="${key}"]`);
@@ -69,6 +126,34 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
   };
 
+  const handleScrollGroupMessages = () => {
+    setScrolledBottomGroup(false);
+    setScrolledTop(false);
+
+    if (
+      (lastGroupMessageItemRef && lastGroupMessageItemRef?.current) ||
+      (firstGroupMessageItemRef && firstGroupMessageItemRef?.current)
+    ) {
+      const topEndReached = elementInViewport(
+        firstGroupMessageItemRef?.current
+      );
+      const bottomEndReached = elementInViewport(
+        lastGroupMessageItemRef?.current
+      );
+      if (topEndReached) {
+        setScrolledBottomGroup(true);
+        setLoadMoreGroupMessages(true);
+      } else if (bottomEndReached) {
+        setScrolledTop(true);
+        setLoadMoreGroupMessages(true);
+      } else {
+        setLoadMoreGroupMessages(false);
+      }
+    }
+
+    console.log(scrolledTop, scrolledBottomGroup, loadMoreGroupMessages);
+  };
+
   const scrollToBottom = useCallback(() => {
     if (listRef.current) {
       const { scrollHeight } = listRef.current;
@@ -94,6 +179,19 @@ export const MessageList: React.FC<MessageListProps> = ({
     scrolledBottom,
   ]);
 
+  useEffect(() => {
+    console.log('useEffect triggered:', {
+      loadMoreGroupMessages,
+      fetchingGroupMessages,
+    });
+    if (loadMoreGroupMessages && !fetchingGroupMessages) {
+      (async () => {
+        fetchGroupMessagesHistory();
+        setLoadMoreGroupMessages(false);
+      })();
+    }
+  }, [loadMoreGroupMessages, fetchingGroupMessages]);
+
   return (
     <div className="pn-msg-list">
       <UnreadCountBubble
@@ -106,10 +204,21 @@ export const MessageList: React.FC<MessageListProps> = ({
         <div
           ref={listRef}
           className="pn-msg-list-scroller"
-          onScroll={handleScroll}
+          onScroll={
+            showGroupMessages ? handleScrollGroupMessages : handleScroll
+          }
+          style={{
+            overflow:
+              chatActionDrawer?.open &&
+              chatActionDrawer?.type === ChatActionType?.TAG_MANAGEMENT
+                ? 'unset'
+                : 'scroll',
+          }}
         >
-          {groupedMessages.map((item) => {
-            console.log(item)
+          {showGroupMessages && <div ref={firstGroupMessageItemRef} />}
+          {allMessages.map((item) => {
+            channelId === '8958cc11-a8fc-4b5d-8b8a-f5a2cb4a82d4' &&
+              console.log(item, 'item is rendering');
             if (typeof item === 'string') {
               return (
                 <div
@@ -132,10 +241,14 @@ export const MessageList: React.FC<MessageListProps> = ({
                   scrollToItem={scrollToItem}
                   channelId={channelId}
                   footerRef={footerRef}
+                  getWaGroupMessages={getWaGroupMessages}
+                  getWaGroupMessagesResponse={getWaGroupMessagesResponse}
+                  showGroupMessages={showGroupMessages}
                 />
               );
             }
           })}
+          {showGroupMessages && <div ref={lastGroupMessageItemRef} />}
           <div ref={lastItemRef} />
         </div>
       )}

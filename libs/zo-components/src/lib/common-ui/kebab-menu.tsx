@@ -10,6 +10,7 @@ export interface KebabMenuProps {
   options: {
     text: string;
     icon?: string;
+    fontColor?: string;
     onClick: () => void;
   }[];
   CamId?: string;
@@ -20,6 +21,7 @@ export interface KebabMenuCampaignProps {
   options: {
     text: string;
     icon?: string;
+    fontColor?: string;
     onClick: ([campaignId]: string, name: string) => void;
   }[];
   optionsForNotPublished?: {
@@ -56,13 +58,13 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   const handleShare = () => {};
 
   return (
-    <div>
+    <div className='kebab-menu'>
       <img
         alt="kebab"
         src={SHARED_SVGS.KebabMenu}
         onClick={handleClick}
-        width={'20px'}
-        height={'20px'}
+        width={20}
+        height={20}
       />
       <Menu
         id="long-menu"
@@ -74,7 +76,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
             style: {
               width: '200px',
               left: '780px',
-              height: '110px',
+              height: 'auto',
             },
           },
         }}
@@ -107,6 +109,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
             <GetString
               className="kebab-menu-option"
               text={option.text}
+              fontColor={option.fontColor}
               icon={option.icon}
             />
           </MenuItem>

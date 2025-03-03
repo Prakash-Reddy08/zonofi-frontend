@@ -251,6 +251,11 @@ export interface BulkImportDataRecord {
   type: string;
   startDate: any;
   endDate: any;
+
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
 }
 
 export interface ERPMappingSuggested {
@@ -398,13 +403,14 @@ export interface ColumnMappingDetails {
 
 export enum ListErpUploadsStatus {
   PREPARING = 'PREPARING',
+  READY_TO_PROCESS = 'READY_TO_PROCESS',
   CONFIRMED = 'CONFIRMED',
   PROCESSING = 'PROCESSING',
-  READY_TO_PROCESS = 'READY_TO_PROCESS',
   COMPLETED = 'COMPLETED',
   COLUMN_MAPPING_FOUND = 'COLUMN_MAPPING_FOUND',
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
   FAILED = 'FAILED',
+  EMPTY = '',
 }
 
 export interface ErpUploadBatchDetailsRequest {

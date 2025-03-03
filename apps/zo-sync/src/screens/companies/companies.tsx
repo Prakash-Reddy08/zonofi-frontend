@@ -63,13 +63,26 @@ export const Companies: React.FC = () => {
                   title={
                     Syncing
                       ? 'Syncing in progress, please wait...'
-                      : 'Click to sync data from connected company'
+                      : 'Click to import Ledgers,StockItems,PriceLists,Vouchers'
                   }
                 >
-                  {Syncing ? 'Syncing...' : 'Sync Now'}
+                  {Syncing ? 'Syncing...' : 'Import Data'}
                 </button>
               </li>
               <li className="syncnow">
+                <button
+                  onClick={SyncOrder}
+                  disabled={Syncing}
+                  title={
+                    Syncing
+                      ? 'Exporting in progress, please wait...'
+                      : 'Click to Export Sales Orders'
+                  }
+                >
+                  {Syncing ? 'Exporting...' : 'Export Orders'}
+                </button>
+              </li>
+              {/* <li className="syncnow">
                 <button
                   onClick={SyncOrder}
                   disabled={Syncing}
@@ -77,7 +90,7 @@ export const Companies: React.FC = () => {
 
                   {Syncing ? 'Syncing in progress...' : 'Sync Order'}
                 </button>
-              </li>
+              </li> */}
 
               <span className="Refreshpipeline">|</span>
               <li className="refresh">

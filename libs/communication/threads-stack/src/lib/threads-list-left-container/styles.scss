@@ -7,6 +7,68 @@
   background: red;
 }
 
+.thread-left-spotlight {
+  &-tooltip-container {
+    position: relative;
+    display: inline-block;
+  }
+
+  &-tooltip-container {
+    .tooltip-text {
+      visibility: hidden;
+      background-color: #333;
+      color: #fff;
+      text-align: center;
+      border-radius: 4px;
+      padding: 10px;
+      font-size: 12px;
+      position: absolute;
+      top: 120%;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      z-index: 1;
+      box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: opacity 0.2s ease-in-out;
+    }
+  }
+
+  &-tooltip-container:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  &-icon-btn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    padding: 0px 4px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 3px;
+    transition: background-color 0.3s ease;
+
+    &:hover {
+      background-color: #ebf6fd;
+
+      &-svg {
+        color: #32a7e8;
+      }
+    }
+
+    &-svg {
+      width: 20px;
+      height: 20px;
+      transition: color 0.3s ease;
+
+      &:hover {
+        color: #32a7e8;
+      }
+    }
+  }
+}
+
 .thread-left-panel-zoey-btn {
   border-radius: 20px !important;
   background-color: var(--zoey-ai-primary-color) !important;
@@ -22,6 +84,12 @@
 
 .thread-left-panel-zoey-icon path {
   fill: white;
+}
+
+.thread-search-icon {
+  width: 20px;
+  height: 20px;
+  color: #000000;
 }
 
 .thread-left-panel-zoey-btn-container {

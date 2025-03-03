@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -8,12 +8,12 @@ import {
   KpiDetailsResponse,
   DashboardFilterTypeEnum,
 } from '@zonofi/seller-rtk-store';
-import { SelectedReportDate } from '@zonofi/shared';
+import { SelectedDateRange } from '@zonofi/shared';
 import moment from 'moment';
 import { useFilters } from '../../CompanyHome/hooks/useFilters';
 
 interface ZoAiCockpitHookProps {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
 }
 
@@ -29,8 +29,8 @@ export const useZoAiCockpit = ({
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const [openManageCockpit, setOpenManageCockpit] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-
+  const [anchorEl, setAnchorEl] = useState(null);
+  const open = Boolean(anchorEl);
   const {
     appliedFiltersData,
     fetchDashboardFiltersApi,
@@ -41,29 +41,25 @@ export const useZoAiCockpit = ({
     setAppliedFiltersData,
   } = useFilters({ filterType: DashboardFilterTypeEnum.ZOAI_COCKPIT });
 
-  useEffect(() => {
-    if (appliedFiltersData?.length > 0) {
-      setFiltersOpen(true);
+  const onToggleFilter = () => {
+    if (appliedFiltersData?.length === 0) {
+      setFiltersEdit(!filtersEdit);
     }
-  }, [appliedFiltersData]);
-
-  const fetchKpiListApi = () => {
-    setTimeout(() => {
-      fetchKpiList({
-        sellerWorkspaceId: workspaceId,
-      });
-    }, 1000);
   };
 
-  useEffect(() => {
-    fetchKpiListApi();
-  }, []);
+  const handleKpiClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
 
-  useEffect(() => {
-    if (modifyKpiResponse?.isSuccess) {
-      fetchKpiListApi();
-    }
-  }, [modifyKpiResponse]);
+  const handleKpiClose = () => {
+    setAnchorEl(null);
+  };
+
+  const fetchKpiListApi = () => {
+    fetchKpiList({
+      sellerWorkspaceId: workspaceId,
+    });
+  };
 
   const modifyKpiList = (
     kpitList: {
@@ -95,10 +91,10 @@ export const useZoAiCockpit = ({
         sellerWorkspaceId: workspaceId,
         body: {
           kpi_id: kpiId,
-          startDate: moment(selectedDate?.dateTime?.startDate)
+          startDate: moment(selectedDate?.range().startDate)
             .format('YYYY-MM-DD')
             .toString(),
-          endDate: moment(selectedDate?.dateTime?.endDate)
+          endDate: moment(selectedDate?.range().endDate)
             .format('YYYY-MM-DD')
             .toString(),
           isCompare: compare,
@@ -170,11 +166,33 @@ export const useZoAiCockpit = ({
     });
   }, [response]);
 
+  useEffect(() => {
+    if (appliedFiltersData?.length > 0) {
+      setFiltersEdit(true);
+    } else {
+      setFiltersEdit(false);
+    }
+  }, [appliedFiltersData]);
+
+  useEffect(() => {
+    fetchKpiListApi();
+  }, []);
+
+  useEffect(() => {
+    if (modifyKpiResponse?.isSuccess) {
+      fetchKpiListApi();
+    }
+  }, [modifyKpiResponse]);
+
   return {
+    anchorEl,
+    open,
     kpiDetailsList: kpiDetailsData,
     kpiList: kpiListResponse?.data,
     modifyKpiList,
     isKpiLoading: isLoading,
+    handleKpiClick,
+    handleKpiClose,
     setOpenManageCockpit,
     openManageCockpit,
     appliedFiltersData,
@@ -183,7 +201,7 @@ export const useZoAiCockpit = ({
     updateDashboardFiltersApi,
     filtersEdit,
     setFiltersEdit,
-    filtersOpen,
     setAppliedFiltersData,
+    onToggleFilter,
   };
 };

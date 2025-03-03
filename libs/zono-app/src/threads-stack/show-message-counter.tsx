@@ -9,12 +9,12 @@ interface MessageCounterProps {
 }
 
 export const MessageCounter: React.FC<MessageCounterProps> = ({
-  number,
+  number = 0,
   containerStyle,
   textStyle,
 }) => {
   const isGreaterThan99 = number > 99;
-  const displayNumber = isGreaterThan99 ? '99+' : number.toString();
+  const displayNumber = isGreaterThan99 ? '99+' : number?.toString();
 
   return (
     <View

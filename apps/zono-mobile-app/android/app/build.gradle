@@ -99,6 +99,7 @@ android {
     compileSdkVersion rootProject.ext.compileSdkVersion
     
     def appName = project.config.get("APP_NAME")
+    def deepLink = project.config.get("DEEP_LINK")
     def appLink = project.config.get("APP_LINK")
 
     namespace "com.zotok"
@@ -106,25 +107,18 @@ android {
         applicationId project.config.get("BUNDLE_ID")
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0.1"
+        versionCode 3
+        versionName "qa-2.2.6"
         resValue "string", "build_config_package", "com.zotok"
         testBuildType System.getProperty('testBuildType', 'debug')
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         manifestPlaceholders = [
             APP_NAME: appName,
-            APP_LINK: appLink
+            APP_LINK: appLink,
+            DEEP_LINK: deepLink,
         ]
     }
 
-    // splits {
-    //     abi {
-    //         reset()
-    //         enable enableSeparateBuildPerCPUArchitecture
-    //         universalApk true  // If true, also generate a universal APK
-    //         include (*reactNativeArchitectures())
-    //     }
-    // }
 
     signingConfigs {
         debug {

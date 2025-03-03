@@ -93,6 +93,9 @@
       height: 40px;
       padding: 0 10px;
       border-bottom: 2px solid #efefef;
+      &.price-input-field {
+        width: 80px;
+      }
     }
   }
 
@@ -101,6 +104,10 @@
     height: 95%;
     width: 100%;
     font-size: 15px !important;
+    &.unmapped-product {
+      color: #ff0000;
+      caret-color: #000;
+    }
   }
 
   &-title {

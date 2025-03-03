@@ -119,6 +119,10 @@ export const useProductsList = (props: ProductsListProps) => {
     });
   }, []);
 
+   useEffect(() => {
+   setPageNo(1);
+  }, [appliedFilters]);
+
   useEffect(() => {
     if (skuCode && skuCode?.length > 1) {
       getProductList(skuCode);

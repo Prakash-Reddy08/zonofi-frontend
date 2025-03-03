@@ -10,6 +10,7 @@ import {
   ConversationScreen as Conversation,
   ClosedThreadScreen,
   MessageInfoScreen,
+  RouteCustomersScreen,
 } from '../screens';
 
 const Stack = createNativeStackNavigator<ThreadsStackParamList>();
@@ -48,7 +49,6 @@ export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
       />
       <Stack.Screen
         name={ZONOAPPROUTES.MEMBER_INFO_SCREEN}
-        //@ts-ignore
         component={MmemberViewInfoScreen}
         options={{ headerShown: false }}
       />
@@ -65,6 +65,11 @@ export const ThreadsStack: React.FC<ThreadsStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.MESSAGE_INFO_SCREEN}
         component={MessageInfoScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ROUTE_CUSTOMERS_SCREEN}
+        component={RouteCustomersScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

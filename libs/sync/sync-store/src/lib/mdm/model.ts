@@ -373,6 +373,9 @@ export enum ListErpUploadsStatus {
   SUCCESSFUL = 'SUCCESSFUL',
   SENTTOQUEUE = 'SENT_TO_QUEUE',
   SKIPPED = 'SKIPPED',
+  NO_DATA_FOUND = 'NO_DATA_FOUND',
+  EXISTING = 'EXISTING',
+  MAPPING_NOT_FOUND ='MAPPING_NOT_FOUND'
 }
 
 export interface ErpUploadBatchDetailsResponse {
@@ -743,6 +746,52 @@ export interface GetErpColumnMappingRequest {
     master: string;
   };
 }
+export interface GetSalesOrderRequest {
+  params: {
+    sellerWorkspaceId: string;
+    timestamp: string | number;
+  };
+}
+
+export interface  GetSalesOrderResponse{
+  id: number
+  poFileId: string
+  date: string
+  state: string
+  userType: string
+  documentDate: string
+  customerCode: string
+  customerFirmName: string
+  subTotal: number
+  subTotalWithTax: number
+  taxAmount: number
+  total: number
+  totalWithTax: number
+  cfaCode: string
+  refOrderNumber: string
+  totalQuantity: number
+  discount: number
+  customerPhoneNumber: string
+  poNumber: string
+  lines: Line[]
+}
+
+export interface Line {
+  id: number
+  sku: string
+  name: string
+  category: string
+  listPrice: string
+  quantity: string
+  sequence: number
+  proratedUnitPrice: string
+  proratedLinePriceWithTax: string
+  proratedUnitPriceWithTax: string
+  proratedLineTax: string
+  linePrice: string
+  uom: string
+}
+
 
 export interface GetErpColumnMappingResponse {
   id: string;
@@ -765,6 +814,8 @@ export interface GetErpColumnMappingResponse {
   fileColumnNames: string[];
   fileData: any[];
 }
+
+
 
 export interface MappedFields {
   mappedFields: string[];

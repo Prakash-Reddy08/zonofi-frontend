@@ -34,6 +34,7 @@
     &-secondary-drawer {
       height: 100vh;
       transition: right 3s ease-in-out;
+      flex: 1;
     }
 
     &-secondary-drawer-toggle {

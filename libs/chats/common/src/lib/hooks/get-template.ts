@@ -66,6 +66,8 @@ interface ButtonPayload {
   customerId: string;
   entityId?: string;
   suggestions?: string[];
+  status?: string;
+  orderType?: string;
 }
 
 const onButtonPress = (
@@ -74,13 +76,14 @@ const onButtonPress = (
 ) => {
   if ((Object.values(ChatActionType) as string[]).includes(type)) {
     const payload = props as ButtonPayload;
-    const { customerId, entityId, suggestions } = payload;
+    const { customerId, entityId, suggestions, status } = payload;
     dispatch(
       updateChatActionDrawer({
         open: true,
         type: type as ChatActionType,
         customerId,
         entityId,
+        orderStatus: status,
         suggestions,
       })
     );
@@ -105,8 +108,14 @@ const TemplateButtonsMap = (
 ): Record<TemplateButtonKeys, TemplateButtons> => ({
   view_order: {
     text: buttonText || 'View Order',
-    onPress: () => onButtonPress(ChatActionType.VIEW_ORDER, props),
-    condition: Object.values(props as ButtonPayload).every((x) => x),
+    onPress: () => {
+      if (isWeb()) {
+        onButtonPress('view_order', props);
+      } else {
+        onButtonPress(ChatActionType.VIEW_ORDER, props);
+      }
+    },
+    condition: isWeb() || Object.values(props as ButtonPayload).every((x) => x),
     permissions: [],
   },
   upload_invoice: {
@@ -123,12 +132,7 @@ const TemplateButtonsMap = (
   },
   create_order: {
     text: buttonText || 'Create Order',
-    onPress: () =>
-      onButtonPress(
-        ChatActionType.CREATE_ORDER,
-        // isWeb() ? ChatActionType.SEND_ORDERS : ChatActionType.CREATE_ORDER,
-        props
-      ),
+    onPress: () => onButtonPress(ChatActionType.CREATE_ORDER, props),
     condition: !isDistrbutor,
     permissions: [],
   },
@@ -152,7 +156,16 @@ const TemplateButtonsMap = (
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['accpetPayment', 'rejectPayment'].includes(x)
     ),
-    permissions: ['payments_write'],
+    permissions: ['payment_accept'],
+  },
+  confirm_payment: {
+    text: 'Confirm Payment Received',
+    onPress: () => onButtonPress('accept_payment', props),
+    condition: false,
+    disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
+      ['confirmPayment', 'rejectPayment'].includes(x)
+    ),
+    permissions: ['payment_accept'],
   },
   reject_payment: {
     text: 'Payment Not Received',
@@ -162,12 +175,12 @@ const TemplateButtonsMap = (
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['confirmPayment', 'rejectPayment'].includes(x)
     ),
-    permissions: ['payments_write'],
+    permissions: ['payment_accept'],
   },
   review_invoice: {
     text: 'Review Invoices',
     onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
-    condition: isWeb(),
+    condition: true,
     permissions: [],
   },
   view_dispatch: {
@@ -254,10 +267,19 @@ const getMediaTemplateFromObject = (
         }
       : { type: 'HEADER', format: 'DOCUMENT' }
   ) as TemplateComponents;
+
+  const captionValue = (media: Media[]) => {
+    const caption = media.find(({ caption }) => caption)?.caption;
+    return caption;
+  };
+
   return {
     media: {
       params: mediaParams,
-      components: [...mediaComponents, { type: 'BODY', text: text }],
+      components: [
+        ...mediaComponents,
+        { type: 'BODY', text: captionValue(media) || text },
+      ],
     },
   };
 };
@@ -779,14 +801,16 @@ export const useGetTemplateFromData = (
     TemplateButtonKeys,
     MessageEnvelope | ButtonPayload
   > = {
-    view_order: {
-      customerId: msgCustomerId,
-      entityId:
-        actionOrderId ||
-        (msgData?.orderType === OrderImportSourceEnum.MANUAL
-          ? String(msgData?.orderId)
-          : msgData?.poFileId || msgData?.poNumber),
-    },
+    view_order: isWeb()
+      ? envelope
+      : {
+          customerId: msgCustomerId,
+          entityId:
+            actionOrderId ||
+            (msgData?.orderType === OrderImportSourceEnum.MANUAL
+              ? String(msgData?.orderId)
+              : msgData?.poFileId || msgData?.poNumber),
+        },
     upload_invoice: {
       customerId: msgCustomerId,
       entityId: String(msgData?.orderId),
@@ -808,6 +832,7 @@ export const useGetTemplateFromData = (
       customerId: msgCustomerId,
       entityId: msgData?.paymentTransactionId,
     },
+    confirm_payment: envelope,
     reject_payment: envelope,
     review_invoice: {
       customerId: msgCustomerId,

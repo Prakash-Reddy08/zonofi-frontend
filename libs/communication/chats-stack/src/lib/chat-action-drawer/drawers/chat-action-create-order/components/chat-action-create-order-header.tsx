@@ -1,7 +1,9 @@
-import { NewSwitchTabs, Theme, ThemeContext } from '@zonofi/shared';
+import { NewSwitchTabs, Theme, ThemeContext, Tooltip } from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { COMMS_SVGS } from '../../../../assets';
 import {
+  OrderStatusEnum,
+  getChatActionDrawer,
   getCurrentChannel,
   getSelectedCustomerDetails,
   useAppSelector,
@@ -9,6 +11,7 @@ import {
 import { CreateOrderImageUploadHeader } from './create-order-image-upload-header/create-order-image-upload-header';
 import { CurrentPage, FileDetails } from '../hooks/interface';
 import { isEmpty } from 'lodash';
+import { OrderStatusTags } from '@zonofi/commerce-common';
 
 interface ChatActionCreateOrderHeaderProps {
   tabs: any[];
@@ -22,10 +25,13 @@ interface ChatActionCreateOrderHeaderProps {
   onImageUploadClick: () => void;
   onCloseImageUpload: () => void;
   onUploadSelectedFile: () => void;
+  onCancelUpload: () => void;
   fileDetails: FileDetails;
   isFileError: boolean;
   imageUploadOpen: boolean;
   isUploadingFile: boolean;
+  refOrderNumber?: string;
+  handleDownloadXLSX: () => void;
 }
 
 export const ChatActionCreateOrderHeader: React.FC<
@@ -42,14 +48,19 @@ export const ChatActionCreateOrderHeader: React.FC<
   onImageUploadClick,
   onCloseImageUpload,
   onUploadSelectedFile,
+  onCancelUpload,
   fileDetails,
   isFileError,
   imageUploadOpen,
   isUploadingFile,
+  refOrderNumber,
+  handleDownloadXLSX,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { orderStatus } = actionDrawer;
 
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
@@ -60,6 +71,21 @@ export const ChatActionCreateOrderHeader: React.FC<
     }
     return CurrentPage.THREADS;
   }, []);
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+      case 'ORDER_SUBMITTED':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      case 'WaitingForCNF':
+        return 'WAITING FOR CNF';
+      default:
+        return status?.toUpperCase();
+    }
+  };
+
   const channelTitle = useMemo(() => {
     if (
       currentPage === CurrentPage.THREADS &&
@@ -83,6 +109,7 @@ export const ChatActionCreateOrderHeader: React.FC<
           onImageUploadSearch={onImageUploadSearch}
           onCloseImageUpload={onCloseImageUpload}
           onUploadSelectedFile={onUploadSelectedFile}
+          onCancelUpload={onCancelUpload}
           fileDetails={fileDetails}
           isFileError={isFileError}
           isUploadingFile={isUploadingFile}
@@ -92,8 +119,21 @@ export const ChatActionCreateOrderHeader: React.FC<
           <div className="headerleft_section">
             <div className="title">
               <span className="head" style={theme.fontConfig.semiBold}>
-                Create Order for "{channelTitle}"
+                {[
+                  OrderStatusEnum.DRAFT,
+                  OrderStatusEnum.ADDING_ITEMS,
+                  'Submitted',
+                  OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+                  OrderStatusEnum.ORDER_SUBMITTED,
+                ].includes(orderStatus || '')
+                  ? `Edit Order - ${refOrderNumber}`
+                  : `Create Order for "${channelTitle}"`}
               </span>
+              <OrderStatusTags
+                orderStatus={getStatus(orderStatus || '')}
+                inList={false}
+                isBold={true}
+              />
             </div>
             <div className="switch-tab-button-container">
               <NewSwitchTabs
@@ -151,21 +191,35 @@ export const ChatActionCreateOrderHeader: React.FC<
             </span>
           )}
         </div> */}
-            <COMMS_SVGS.AddImage
-              style={{
-                cursor: 'pointer',
-                width: '24px',
-                height: '24px',
-              }}
-              onClick={onImageUploadClick}
-            />
-            <div className="close">
-              <COMMS_SVGS.CloseCross
-                // color={colors.gray.primary}
-                onClick={onCloseDrawer}
-                style={{ cursor: 'pointer' }}
-              />
-            </div>
+            <Tooltip title="Image Upload">
+              <div className="image-upload">
+                <COMMS_SVGS.AddImage
+                  style={
+                    {
+                      // cursor: 'pointer',
+                      // width: '24px',
+                      // height: '24px',
+                    }
+                  }
+                  onClick={onImageUploadClick}
+                />
+              </div>
+            </Tooltip>
+            <div className="separator"></div>
+            <Tooltip title="Download">
+              <div className="download" onClick={handleDownloadXLSX}>
+                <COMMS_SVGS.DownloadBlackComponent />
+              </div>
+            </Tooltip>
+            <Tooltip title="Close">
+              <div className="close">
+                <COMMS_SVGS.CloseCross
+                  // color={colors.gray.primary}
+                  onClick={onCloseDrawer}
+                  // style={{ cursor: 'pointer' }}
+                />
+              </div>
+            </Tooltip>
           </div>
         </>
       )}

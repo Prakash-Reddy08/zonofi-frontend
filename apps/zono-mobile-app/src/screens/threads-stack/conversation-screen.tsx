@@ -16,14 +16,13 @@ import {
   useAppSelector,
   getSelectedMessage,
   useGetLoggedInUserType,
-  updateSelectedMessage,
   updateShowLoader,
   getWorkspaceId,
-  updateCheckinCustomer,
   useLazyGetVisitsQuery,
   getUserData,
   updateIsDistributorFlow,
   useLazyGetCartQuery,
+  getActiveVisitCustomer,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -40,6 +39,7 @@ import { ThreadsStackNavProps } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
 import { BackHandler } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { isUndefined } from 'lodash';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
@@ -66,19 +66,25 @@ export const ConversationScreen: React.FC<
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
-  const { open, type: actionType, entityId, msgEnvolope } = chatActions;
+  const {
+    open,
+    type: actionType,
+    entityId,
+    msgEnvolope,
+    suggestions,
+  } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getUserData)?.inviteId;
+  const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
+  const isCustomerCheckedIn =
+    !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
+
   // Derived State
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const isSales = loggedInUser === 'sales';
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
-  const onCloseModal = () => {
-    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
-    dispatch(updateShowLoader(false));
-  };
 
   const onIssueThreadCreateSuccess = React.useCallback(
     (id: string = '') => {
@@ -93,51 +99,49 @@ export const ConversationScreen: React.FC<
     onIssueThreadCreateSuccess
   );
 
-  const onGoBack = React.useCallback(() => {
-    if (prevChannelIdRef.current) {
-      dispatch(updateCurrentChannel(prevChannelIdRef.current));
-      prevChannelIdRef.current = null;
-
-      return;
-    }
-
-    dispatch(updateIsDistributorFlow(false));
-    if (isDistributor || isCustomerThread) {
-      dispatch(
-        updateSelectedPrincipal({
-          ...selectedPrincipal,
-          inviteId: '',
-          principalWorkspaceId: '',
-          spaceName: '',
-        })
-      );
-    }
-    dispatch(closeChatActionDrawer());
-    updateLastVisitTimetoken(pubnub, channelId);
-    if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
-      dispatch(updateCurrentChannel(''));
-    }
-    navigation.canGoBack() && navigation.goBack();
-    return true;
-  }, [
-    isDistributor,
-    isCustomerThread,
-    selectedPrincipal,
-    pubnub,
-    channelId,
-    route.name,
-  ]);
-
-  const onCheckin = () => {
-    ref.current?.onCheckin();
-    dispatch(
-      updateCheckinCustomer({
-        id: customerId || '',
-        name: String(channelName),
-        physicalAddress: JSON.parse(customerDetails?.physicalAddress || '{}'),
-      })
-    );
+  const onCheckInOrOut = () => {
+    ref.current?.onCheckInOrOut();
   };
+
+  const onGoBack = React.useCallback(() => {
+    if (isSales && isCustomerThread && isCustomerCheckedIn) {
+      onCheckInOrOut();
+      return true;
+    } else {
+      if (prevChannelIdRef.current) {
+        dispatch(updateCurrentChannel(prevChannelIdRef.current));
+        prevChannelIdRef.current = null;
+        return true;
+      }
+
+      dispatch(updateIsDistributorFlow(false));
+      if (isDistributor || isCustomerThread) {
+        dispatch(
+          updateSelectedPrincipal({
+            ...selectedPrincipal,
+            inviteId: '',
+            principalWorkspaceId: '',
+            spaceName: '',
+          })
+        );
+      }
+      dispatch(closeChatActionDrawer());
+      updateLastVisitTimetoken(pubnub, channelId);
+      if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
+        dispatch(updateCurrentChannel(''));
+      }
+      navigation.canGoBack() && navigation.goBack();
+      return true;
+    }
+  }, [
+    channelId,
+    isCustomerCheckedIn,
+    isCustomerThread,
+    isDistributor,
+    isSales,
+    route.name,
+    selectedPrincipal,
+  ]);
 
   const onCartPress = () => {
     onUpdateSelectedPrincipal();
@@ -160,6 +164,7 @@ export const ConversationScreen: React.FC<
     );
   }, [
     customerId,
+    channelName,
     customerName,
     sellerWorkspaceId,
     workspaceId,
@@ -267,6 +272,25 @@ export const ConversationScreen: React.FC<
           },
         });
         break;
+      case ChatActionType.ACCEPT_PAYMENT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+          params: {
+            paymentId: entityId,
+          },
+        });
+        break;
+      case ChatActionType.REVIEW_PAYMENT_INVOICE:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.REVIEW_INVOICE,
+          params: {
+            customerId: customerId,
+            invoiceIds: suggestions,
+          },
+        });
+        break;
       default:
         break;
     }
@@ -278,6 +302,7 @@ export const ConversationScreen: React.FC<
     navigation,
     onUpdateSelectedPrincipal,
     msgEnvolope,
+    suggestions,
   ]);
 
   const distributorIssueAction = useCallback(() => {
@@ -368,7 +393,7 @@ export const ConversationScreen: React.FC<
           dispatch(closeChatActionDrawer());
           navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
         }}
-        onCheckin={isSales && onCheckin}
+        onCheckInOrOut={isSales && onCheckInOrOut}
         navigateToIssueThread={onIssueThreadCreateSuccess}
         issueThreadId={route.params?.id}
         headerRightSection={[
@@ -381,7 +406,6 @@ export const ConversationScreen: React.FC<
         ref={ref}
         action={action}
         envelope={envelope as MessageEnvelope}
-        navigation={navigation}
         onIssueThreadCreateSuccess={onIssueThreadCreateSuccess}
       />
     </>

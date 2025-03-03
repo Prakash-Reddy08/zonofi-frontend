@@ -1,17 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   getWorkspaceId,
   useAppSelector,
   BusinessMetricsEnum,
   useBusinessSummaryReportMutation,
   DashboardFilterTypeEnum,
+  DashboardAppliedFilter,
 } from '@zonofi/seller-rtk-store';
-import { SelectedReportDate } from '@zonofi/shared';
+import { SelectedDateRange } from '@zonofi/shared';
 import moment from 'moment';
 import { useFilters } from '../../CompanyHome/hooks/useFilters';
 
 interface BusinessMetricsHookProps {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
 }
 
@@ -29,31 +30,13 @@ export const useBusinessMetrics = ({
     useBusinessSummaryReportMutation();
   const [fetchTotalPaymentsReceived, totalPaymentsReceivedResponse] =
     useBusinessSummaryReportMutation();
-  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const workspaceId = useAppSelector(getWorkspaceId);
-
-  const {
-    appliedFiltersData,
-    fetchDashboardFiltersApi,
-    dashboardFiltersData,
-    updateDashboardFiltersApi,
-    filtersEdit,
-    setFiltersEdit,
-    setAppliedFiltersData,
-  } = useFilters({
-    filterType: DashboardFilterTypeEnum.BUSINESS_SUMMARY,
-  });
-
-  useEffect(() => {
-    if (appliedFiltersData?.length > 0) {
-      setFiltersOpen(true);
-    }
-  }, [appliedFiltersData]);
-
+  const dateRange = useMemo(() => selectedDate?.range(), [selectedDate]);
   const fetchBusinessReportApi = (
     fetchBusinessReport,
-    reportType: BusinessMetricsEnum
+    reportType: BusinessMetricsEnum,
+    appliedFiltersData: DashboardAppliedFilter[]
   ) => {
     let filteredData = {};
     appliedFiltersData
@@ -66,10 +49,10 @@ export const useBusinessMetrics = ({
       });
 
     fetchBusinessReport({
-      startDate: moment(selectedDate?.dateTime?.startDate)
+      startDate: moment(selectedDate?.range().startDate)
         .format('YYYY-MM-DD')
         .toString(),
-      endDate: moment(selectedDate?.dateTime?.endDate)
+      endDate: moment(selectedDate?.range().endDate)
         .format('YYYY-MM-DD')
         .toString(),
       sellerWorkspaceId: workspaceId,
@@ -80,29 +63,56 @@ export const useBusinessMetrics = ({
       },
     });
   };
-
-  useEffect(() => {
+  const fetchBusinessReports = (
+    appliedFiltersData: DashboardAppliedFilter[]
+  ) => {
     fetchBusinessReportApi(
       fetchTotalRevenue,
-      BusinessMetricsEnum.TOTAL_REVENUE
+      BusinessMetricsEnum.TOTAL_REVENUE,
+      appliedFiltersData
     );
     fetchBusinessReportApi(
       fetchNoOfInvoicesSent,
-      BusinessMetricsEnum.NO_OF_INVOICES_SENT
-    );
-    fetchBusinessReportApi(
-      fetchNoOfOrdersConfirmed,
-      BusinessMetricsEnum.NO_OF_ORDERS_CONFIRMED
+      BusinessMetricsEnum.NO_OF_INVOICES_SENT,
+      appliedFiltersData
     );
     fetchBusinessReportApi(
       fetchTotalOutstanding,
-      BusinessMetricsEnum.TOTAL_OUTSTANDING
+      BusinessMetricsEnum.TOTAL_OUTSTANDING,
+      appliedFiltersData
     );
     fetchBusinessReportApi(
       fetchTotalPaymentsReceived,
-      BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED
+      BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED,
+      appliedFiltersData
     );
-  }, [selectedDate, appliedFiltersData, compare]);
+  };
+  const {
+    appliedFiltersData,
+    fetchDashboardFiltersApi,
+    dashboardFiltersData,
+    updateDashboardFiltersApi,
+    filtersEdit,
+    setFiltersEdit,
+    setAppliedFiltersData,
+  } = useFilters({
+    filterType: DashboardFilterTypeEnum.BUSINESS_SUMMARY,
+    fetchBusinessReports,
+  });
+
+  const onToggleFilter = () => {
+    if (appliedFiltersData?.length === 0) {
+      setFiltersEdit(!filtersEdit);
+    }
+  };
+
+  useEffect(() => {
+    fetchBusinessReports([]);
+  }, [
+    dateRange?.startDate?.toString(),
+    dateRange?.endDate?.toString(),
+    compare,
+  ]);
 
   const businesMetricsData = [
     {
@@ -119,13 +129,13 @@ export const useBusinessMetrics = ({
       isLoading: noOfInvoicesSentResponse?.isLoading,
       isError: noOfInvoicesSentResponse?.isError,
     },
-    {
-      title: 'No of Orders Confirmed',
-      type: BusinessMetricsEnum.NO_OF_ORDERS_CONFIRMED,
-      data: noOfOrdersConfirmedResponse?.data,
-      isLoading: noOfOrdersConfirmedResponse?.isLoading,
-      isError: noOfOrdersConfirmedResponse?.isError,
-    },
+    // {
+    //   title: 'No of Orders Confirmed',
+    //   type: BusinessMetricsEnum.NO_OF_ORDERS_CONFIRMED,
+    //   data: noOfOrdersConfirmedResponse?.data,
+    //   isLoading: noOfOrdersConfirmedResponse?.isLoading,
+    //   isError: noOfOrdersConfirmedResponse?.isError,
+    // },
     {
       title: 'Total Outstanding',
       type: BusinessMetricsEnum.TOTAL_OUTSTANDING,
@@ -135,12 +145,20 @@ export const useBusinessMetrics = ({
     },
     {
       title: 'Total Payments Received',
-      type: BusinessMetricsEnum.TOTAL_OUTSTANDING,
+      type: BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED,
       data: totalPaymentsReceivedResponse?.data,
       isLoading: totalPaymentsReceivedResponse?.isLoading,
       isError: totalPaymentsReceivedResponse?.isError,
     },
   ];
+
+  useEffect(() => {
+    if (appliedFiltersData?.length > 0) {
+      setFiltersEdit(true);
+    } else {
+      setFiltersEdit(false);
+    }
+  }, [appliedFiltersData]);
 
   return {
     businesMetricsData: businesMetricsData,
@@ -148,9 +166,10 @@ export const useBusinessMetrics = ({
     fetchDashboardFiltersApi: fetchDashboardFiltersApi,
     dashboardFiltersData: dashboardFiltersData,
     updateDashboardFiltersApi: updateDashboardFiltersApi,
-    filtersOpen,
+    // filtersOpen,
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
+    onToggleFilter,
   };
 };

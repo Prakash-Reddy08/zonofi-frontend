@@ -68,6 +68,7 @@ export const mediaSchema = z.object({
   path: z.string().optional(),
   cUrl: z.string().optional(),
   text: z.string().optional(),
+  caption: z.string().optional(),
 });
 
 export const textSchema = z.string();
@@ -125,6 +126,19 @@ const messagePayloadSchema = (
         provider: z.string(),
       })
       .optional(),
+    waGroup: z.object({
+      id: z.string(),
+      from: z.string(),
+      name: z.string(),
+      icon: z.string().optional(),
+      timestamp: z.number().optional(),
+    }).optional(),
+    replyData: z.object({
+      id: z.string(),
+      paticipant: z.string(),
+      body: z.string(),
+      name: z.string(),
+    }).optional(),
   });
 
 export const messagePayload = z.union([

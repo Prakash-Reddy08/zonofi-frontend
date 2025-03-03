@@ -47,6 +47,12 @@ import {
   useGetLoggedInUserType,
   useLazyGetPrincipalInviteQuery,
   updateUserInviteId,
+  useLazyGetConfigDetailsQuery,
+  useCreateConfigSettingsMutation,
+  ConfigModule,
+  Hierarchy,
+  CatalogueView,
+  OrderSplitBy,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation } from 'react-router-dom';
@@ -95,6 +101,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
+  const [createConfigSettings] = useCreateConfigSettingsMutation();
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile ?? true;
   const userId = useAppSelector(getUser).id;
@@ -112,7 +119,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     useLazyGetUserPermissionsQuery();
   const [getAllAssignedCustomers, getAllAssignedCustomersResponse] =
     useLazyGetAllAssignedCustomersQuery();
-
+  const [getCatalogueConfigDetails] =
+    useLazyGetConfigDetailsQuery();
+  const [getOrderConfigDetails] =
+    useLazyGetConfigDetailsQuery();
   const loggedInUserType = useGetLoggedInUserType();
 
   const numberRegexCheck = (otpCode: string) => {
@@ -166,17 +176,68 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         setError(alertMessage);
         setOtp('');
       } else {
-
         // Update user invite Id
-        dispatch(
-          updateUserInviteId(verifyUserResponse?.data?.inviteId ?? '')
-        );
+        dispatch(updateUserInviteId(verifyUserResponse?.data?.inviteId ?? ''));
         // Update user roles
         !_.isEmpty(verifyUserResponse?.data?.workspaceRoles) &&
           dispatch(
             updateUserRoles(verifyUserResponse?.data?.workspaceRoles ?? [])
           );
         dispatch(updateLoginTime(moment().valueOf()));
+
+        getOrderConfigDetails({
+          workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
+          module: ConfigModule.ORDER,
+          rollback: false,
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            const isOrderSplitByIncludes = Object.keys(
+              res?.config ?? {}
+            )?.includes('orderSplitBy');
+            const cfaApprovalRequiredIncludes = Object.keys(
+              res?.config ?? {}
+            )?.includes('cfaApprovalRequired');
+
+            if (!isOrderSplitByIncludes || !cfaApprovalRequiredIncludes) {
+              createConfigSettings({
+                //@ts-ignore
+                config: {
+                  ...(!isOrderSplitByIncludes
+                    ? { orderSplitBy: OrderSplitBy.cfa }
+                    : {}),
+                  ...(!cfaApprovalRequiredIncludes
+                    ? { cfaApprovalRequired: 'true' }
+                    : {}),
+                },
+                module: ConfigModule.ORDER,
+                hierarchy: Hierarchy.WORKSPACE,
+                workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
+              });
+            }
+          });
+
+        // getCatalogueConfigDetails({
+        //   workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
+        //   module: ConfigModule.CATALOGUE,
+        //   rollback: false,
+        // })
+        //   ?.unwrap()
+        //   ?.then((res) => {
+        //     const isCatelogueViewIncludes = Object.keys(
+        //       res?.config ?? {}
+        //     )?.includes('catalogueView');
+        //     if (!isCatelogueViewIncludes) {
+        //       createConfigSettings({
+        //         config: {
+        //           catalogueView: CatalogueView.ListView,
+        //         },
+        //         module: ConfigModule.CATALOGUE,
+        //         hierarchy: Hierarchy.WORKSPACE,
+        //         workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
+        //       });
+        //     }
+        //   });
 
         if (mfaStatus) {
           // MFA is enabled, second channel not added, go to add channel

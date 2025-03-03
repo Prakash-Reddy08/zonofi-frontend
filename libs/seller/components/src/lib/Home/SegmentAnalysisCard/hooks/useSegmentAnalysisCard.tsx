@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import {
   SegmentAnalysisResponse,
   SegmentDimension,
@@ -35,6 +35,10 @@ export const useSegmentAnalysisCard = ({
       id: item?.id,
       name: item?.name,
       value: item?.currPercent ? Number(item?.currPercent) : 0,
+      valueIncrease:
+        item?.percentInc && item?.percentInc !== 'NaN'
+          ? Number(item?.percentInc)
+          : 0,
     };
   });
   const mainColors = Object.keys(theme.pieChartColorVarients)?.map(
@@ -85,6 +89,18 @@ export const useSegmentAnalysisCard = ({
     }
   };
 
+  const isPieChart = useMemo(() => {
+    return data?.length > 0
+      ? data
+      : [
+          { id: 1, name: 'Category 1', value: 10 },
+          { id: 2, name: 'Category 2', value: 20 },
+          { id: 3, name: 'Category 3', value: 30 },
+          { id: 4, name: 'Category 4', value: 40 },
+          { id: 5, name: 'Category 5', value: 50 },
+        ];
+  }, [data]);
+
   return {
     pieChartData: data,
     hoveredLabel,
@@ -96,6 +112,7 @@ export const useSegmentAnalysisCard = ({
     subHeaderText: renderSubHeaderText(),
     selectedDrilldownObj,
     setselectedDrilldownObj,
-    getDrillDownProps
+    getDrillDownProps,
+    isPieChart,
   };
 };

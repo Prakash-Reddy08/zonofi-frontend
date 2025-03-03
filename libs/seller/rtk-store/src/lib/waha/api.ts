@@ -13,6 +13,8 @@ import {
   makeWabaAsDefaultRequest,
   DisconnectWahaResponse,
   DisconnectWahaRequest,
+  GetWaGroupMessagesRequest,
+  GetWaGroupMessagesResponse,
 } from './model';
 
 export const getConnectedUsersDataApi = Api.injectEndpoints({
@@ -94,6 +96,24 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
         };
       },
     }),
+    getWaGroupMessages: builder.query<
+      GetWaGroupMessagesResponse,
+      GetWaGroupMessagesRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/waha/session/${arg.sessionId}/chats/${arg.messageId}/messages`,
+          method: 'GET',
+          params: {
+            lte: arg.lte,
+            gte: arg.gte,
+            timestamp: arg.timestamp,
+            limit: arg.limit,
+            sellerWorkspaceId: arg.sellerWorkspaceId,
+          },
+        };
+      },
+    }),
   }),
 });
 
@@ -104,4 +124,5 @@ export const {
   useDeleteUserEntryMutation,
   useDisconnectWahaMutation,
   useMakeWabaAsDefaultMutation,
+  useLazyGetWaGroupMessagesQuery,
 } = getConnectedUsersDataApi;

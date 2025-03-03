@@ -1,4 +1,10 @@
-import { TouchableOpacity, View, Text } from 'react-native';
+import {
+  TouchableOpacity,
+  View,
+  Text,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import Popup from 'reactjs-popup';
@@ -15,6 +21,7 @@ interface CheckboxNavigateProps {
   textOverflowLimit?: number;
   icon?: boolean;
   profilePic?: string;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
 interface NavigateProps {
@@ -33,6 +40,7 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
   textOverflowLimit = 12,
   icon,
   profilePic,
+  containerStyle,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -41,6 +49,7 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
       style={{
         flexDirection: 'row',
         alignItems: alignment ? alignment : 'center',
+        ...((containerStyle || {}) as any),
       }}
     >
       {image}

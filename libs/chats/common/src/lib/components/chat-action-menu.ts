@@ -141,19 +141,19 @@ export const useGetChatActions = (
       hideInMobile: true,
       hideInWeb: false,
     },
-    dispatch: {
-      title: isWeb() ? 'Upload Dispatch Note' : 'Upload Dispatch',
-      icon: 'Dispatch',
-      onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
-      color: colors.veryPaleOrange,
-      disabled: isMember,
-    },
     uploadInvoice: {
       title: 'Upload Invoice',
       icon: 'UploadInvoice',
       onPress: () => actionPress(ChatActionType.CREATE_INVOICE_ACTION),
       color: colors.sereneBlue,
       eventType: TrackEventType.UPLOAD_INVOICE,
+      disabled: isMember,
+    },
+    dispatch: {
+      title: isWeb() ? 'Upload Dispatch Note' : 'Upload Dispatch',
+      icon: 'Dispatch',
+      onPress: () => actionPress(ChatActionType.CREATE_DISPATCH_NOTES),
+      color: colors.veryPaleOrange,
       disabled: isMember,
     },
     sendDispatch: {
@@ -287,9 +287,7 @@ export const useGetChatActions = (
         ].includes(k)
       )
       .map(([, v]) => v);
-    return isWeb()
-      ? [...reqActions, ...MEDIA_ACTIONS]
-      : [...MEDIA_ACTIONS, ...reqActions];
+    return isWeb() ? [...reqActions] : [...MEDIA_ACTIONS, ...reqActions];
   } else if (isIssue) {
     const reqIssueAction = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>

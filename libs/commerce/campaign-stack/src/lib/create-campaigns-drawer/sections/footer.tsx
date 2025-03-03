@@ -123,14 +123,14 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                 currentStep === 'Details'
                   ? 'Select Products'
                   : currentStep === 'Products'
-                  ? 'Proceed to Customers'
-                  : currentStep === 'Customers'
-                  ? 'Go to Preview'
-                  : currentStep === 'Preview'
-                  ? _.isEmpty(campaignData.startDate)
-                    ? 'Publish Now'
-                    : 'Save & Schedule'
-                  : 'Publish Now',
+                    ? 'Proceed to Customers'
+                    : currentStep === 'Customers'
+                      ? 'Go to Preview'
+                      : currentStep === 'Preview'
+                        ? _.isEmpty(campaignData.startDate)
+                          ? 'Publish Now'
+                          : 'Save & Schedule'
+                        : 'Publish Now',
               onClick: () => {
                 if (currentStep === 'Details' || currentStep === 'Products') {
                   onClickPublish(false);
@@ -154,29 +154,30 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
         ) : (
           actionType === CampaignActionType.CUSTOMER_EDIT ? (
             <DualButton
-            primary={{
-              text: 'Done',
-              onClick: () => {
-                onCloseDrawer()
-              },
-              disabled: isSaveDisabled,
-              backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-              borderRadius: '4px',
-            }}
-          />
+              primary={{
+                text: 'Done',
+                onClick: () => {
+                  onCloseDrawer()
+                },
+                disabled: isSaveDisabled,
+                backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                borderRadius: '4px',
+              }}
+            />
           ) : (
             <DualButton
-            primary={{
-              text: `${'Save'}`,
-              onClick: () => {
-                onChange('publishNow', false);
-                onClickPublish(false);
-              },
-              disabled: isSaveDisabled,
-              backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-              borderRadius: '4px',
-            }}
-          />
+              primary={{
+                text: `${'Save'}`,
+                onClick: () => {
+                  onChange('publishNow', false);
+                  onClickPublish(false);
+                  onCloseDrawer()
+                },
+                disabled: isSaveDisabled,
+                backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                borderRadius: '4px',
+              }}
+            />
           )
 
         )}

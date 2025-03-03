@@ -80,7 +80,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
             <span className="add-waba-account-drawer-body-heading font-primary-semibold">
              Connect to existing WABA
             </span>
-            <span className="add-waba-account-drawer-body-subHeading font-primary">
+            <span className="add-waba-account-drawer-body-subHeading font-primary-regular">
              Please provide your existing WABA credentials below
             </span>
             <div className="add-waba-account-drawer-body-input">
@@ -104,7 +104,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 name="projectID"
                 onBlur={() => {}}
                 required={true}
-                placeholder="companyname@email.com"
+                placeholder="Enter Project ID"
                 inputFieldProps={{
                   name: 'projectId',
                   value: wabaAccountDetails?.projectId || '',
@@ -113,7 +113,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 }}
               />
             </div>
-            <span className="add-waba-account-drawer-body-subHeading font-primary">
+            <span className="add-waba-account-drawer-body-subHeading font-primary-regular">
               Provide Your Login Details
             </span>
 
@@ -158,14 +158,14 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 <div className="add-waba-account-drawer-body-loading-container">
                   {/* <LoadingSpinner size="small" color="#32A7E8" /> */}
                   <Spinner color="#32A7E8" size="small" />
-                  <span className="add-waba-account-drawer-body-loading-container-text font-primary">
+                  <span className="add-waba-account-drawer-body-loading-container-text font-primary-regular">
                     Verifying Details
                   </span>
                 </div>
                 <div className="add-waba-account-drawer-body-loading-container">
                   <Spinner color="#32A7E8" size="small" />
                   {/* <LoadingSpinner size="small" color="#32A7E8" /> */}
-                  <span className="add-waba-account-drawer-body-loading-container-text font-primary">
+                  <span className="add-waba-account-drawer-body-loading-container-text font-primary-regular">
                     Genrating Auth Key
                   </span>
                 </div>
@@ -190,7 +190,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                   fontSize: '14px',
                 }}
               />
-              <span className="add-waba-account-drawer-body-button-text1 font-primary">
+              <span className="add-waba-account-drawer-body-button-text1 font-primary-regular">
                 Or
               </span>
               <div

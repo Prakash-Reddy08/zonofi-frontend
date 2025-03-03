@@ -1,7 +1,7 @@
-import { colors, globalStyles, SVGS, Text } from '@zonofi/zono-app';
+import { TextInput, colors, globalStyles, SVGS, Text } from '@zonofi/zono-app';
 import React from 'react';
 import { ColorValue, StyleSheet, TextInputProps } from 'react-native';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 interface TextInputWithIconProps extends TextInputProps {
   icon?: React.ReactNode;

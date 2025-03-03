@@ -50,14 +50,14 @@ export const Login: React.FC = () => {
   const userDetails = useAppSelector(getUserData);
 
   const onSubmit = async () => {
+    setShow(true);
     isMobile
       ? await post({ authChannel: 'mobile', mobile: `091${value}` })
       : await post({ authChannel: 'email', email: value });
-      
+
     setShowResendOtpButton(true);
     setTimer(120);
     setResendEnabled(false);
-    setShow(true);
     setError(response?.data?.mobile?.message);
   };
 
@@ -75,30 +75,33 @@ export const Login: React.FC = () => {
             option: seterpSettings?.data?.erpSystemCode,
           })
         );
-      }
-
-      // @ts-ignore
-      window.electron?.getPreferences()?.then((pref) => {
         // @ts-ignore
-        window.electron.setPreferences({
-          ...pref,
-          settings: {
-            ...pref?.settings,
-            selectedErpType: seterpSettings?.data?.erpSystemCode,
-          },
+        window.electron?.getPreferences()?.then((pref) => {
+          // @ts-ignore
+          window.electron.setPreferences({
+            ...pref,
+            userData: {
+              ...pref?.userData,
+              selectedErpType: seterpSettings?.data?.erpSystemCode,
+            },
+          });
         });
-      });
 
-      if (
-        seterpSettings?.data?.erpSystemCode === 'TALLY' ||
-        seterpSettings?.data?.erpSystemCode === 'CUSTOM'
-      ) {
-        navigate('/home?screen=settings');
+        if (
+          seterpSettings?.data?.erpSystemCode === 'TALLY' ||
+          seterpSettings?.data?.erpSystemCode === 'CUSTOM'
+        ) {
+          navigate('/home?screen=settings');
+        } else if (!seterpSettings?.data?.erpSystemCode) {
+          navigate('/syncfile');
+        }
       } else {
         navigate('/syncfile');
       }
+      console.log('Settings Api Response', seterpSettings);
     } catch (error) {
       console.error('Error fetching batch details:', error);
+      navigate('/syncfile');
     }
   };
 
@@ -107,7 +110,6 @@ export const Login: React.FC = () => {
       setError(response?.data?.mobile?.message);
     }
   }, [response]);
-
 
   useEffect(() => {
     if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
@@ -251,17 +253,27 @@ export const Login: React.FC = () => {
   };
 
   useEffect(() => {
-    if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
+    if (
+      verifyOtpResponse?.isSuccess &&
+      verifyOtpResponse?.data?.token &&
+      workspacesResponse?.data?.length
+    ) {
+      const workspaceCode = workspacesResponse?.data[0]?.code;
+
       fetchWorkspaces();
       // @ts-ignore
       window.electron
         .setPreferences({
           ...userPref,
-          userData: { ...verifyOtpResponse?.data },
+          userData: {
+            ...verifyOtpResponse.data,
+            code: workspaceCode,
+          },
         })
-        .then((res) => console.log(res));
+        .then((res) => console.log(res))
+        .catch((err) => console.error('Error setting preferences:', err));
     }
-  }, [verifyOtpResponse]);
+  }, [verifyOtpResponse, workspacesResponse]);
 
   const handleChange = (e: any) => {
     const text = e.target.value;
@@ -393,14 +405,16 @@ export const Login: React.FC = () => {
           </p>
         </div>
       </div>
-      <span className="icon">
-        <img
-          src={ZO_SVGS.BackBlackArrow}
-          alt="Back to login"
-          onClick={handleImageClick}
-          style={{ cursor: 'pointer' }}
-        />
-      </span>
+      {otpStep && (
+        <span className="icon">
+          <img
+            src={ZO_SVGS.BackBlackArrow}
+            alt="Back to login"
+            onClick={handleImageClick}
+            style={{ cursor: 'pointer' }}
+          />
+        </span>
+      )}
       <div className="login_right">
         <div className="login_control">
           <div className="logo">

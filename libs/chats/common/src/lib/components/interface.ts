@@ -26,6 +26,7 @@ export interface AvatarProps {
   variant?: AvatarVariant;
   emojiId?: string;
   imgUrl?: string;
+  className?: string;
 }
 
 // UNREAD COUNT BUBBLE
@@ -40,6 +41,8 @@ export interface MessageListProps {
   navigateToIssueThread: (threadId: string) => void;
   channelId?: string;
   footerRef?: React.RefObject<HTMLDivElement | null>;
+  messages?: MessageEnvelope[];
+  showGroupMessages?: boolean;
 }
 
 // MESSAGE ITEM
@@ -50,6 +53,9 @@ export interface MessageItemProps {
   scrollToItem: (msgId: string) => void;
   channelId: string;
   footerRef?: React.RefObject<HTMLDivElement | null>;
+  getWaGroupMessages?: any;
+  getWaGroupMessagesResponse?: any;
+  showGroupMessages?: boolean;
 }
 
 // MESSAGE TEMPLATE
@@ -69,11 +75,14 @@ export interface MessageTemplateProps {
   envelope: MessageEnvelope;
   scrollToItem?: (msgId: string) => void;
   customStyles?: any;
+  replyData?: any;
 }
 
 export interface FileParams {
   link?: string;
   filename?: string;
+  fileName?:string;
+  caption?: string;
 }
 
 export interface ImageViewProps extends FileParams {
@@ -89,7 +98,8 @@ export type MessageActionKeys =
   | 'issue'
   | 'delete'
   | 'parse'
-  | 'info';
+  | 'info'
+  | 'updateTag';
 //   | 'edit'
 //   | 'star'
 //   | 'pin'

@@ -6,9 +6,11 @@ import {
   closeChatActionDrawer,
   dispatch,
   ErrorVariants,
+  getActiveVisitCustomer,
   PaymentActionMessage,
   showToast,
   updateSelectedMessage,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   InvoiceMessage,
@@ -23,7 +25,7 @@ import {
 } from '@zonofi/chats-common';
 import { useGetMediaActions } from '@zonofi/chats-native';
 import {
-  CheckinModalType,
+  CheckoutModalType,
   ConversationModalRef,
   UploadActionType,
 } from '../../types';
@@ -37,19 +39,21 @@ import {
   CreateOrderModal,
 } from '../../seller-action-stack';
 import { InvoiceDownloadModal } from '../../quick-links-stack';
-import { CheckInModal } from '../../bottom-navigation-stack';
 import { useCheckLocation } from '../../hooks';
+import { TripCheckoutModal } from '../../sales-stack';
+import { useNavigation } from '@react-navigation/native';
+import { isUndefined } from 'lodash';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
   action: MessageActionType | null | undefined;
-  navigation: any;
   onIssueThreadCreateSuccess: (id: string) => void;
 }
 
 export const ConversationModalGroup = forwardRef(
   (props: ConversationModalGroupProps, ref: Ref<ConversationModalRef>) => {
-    const { envelope, action, navigation, onIssueThreadCreateSuccess } = props;
+    const { envelope, action, onIssueThreadCreateSuccess } = props;
+    const navigation = useNavigation();
     const { timetoken, message } = envelope || {};
     const { _id: messageId, data } = message || {};
     const pubnub = usePubNub();
@@ -60,8 +64,8 @@ export const ConversationModalGroup = forwardRef(
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
     const uploadActionModalRef = React.useRef<BottomSheetModal>(null);
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
-    const checkinModalRef = React.useRef<BottomSheetModal>(null);
     const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
+    const checkoutModalRef = React.useRef<BottomSheetModal>(null);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
     const [uploadActionType, setUploadActionType] =
@@ -71,9 +75,27 @@ export const ConversationModalGroup = forwardRef(
     };
     const { channelId, sellerWorkspaceId, customerId } =
       useGetCurrentChannelData();
+
+    const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
+    const isCustomerCheckedIn =
+      !isUndefined(activeVisitCustomer) &&
+      activeVisitCustomer?.id === customerId;
+
     const { checkLocationPermission } = useCheckLocation({
-      onSuccess: () => checkinModalRef.current?.present(),
+      onSuccess: () => {
+        // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
+          screen: ZONOAPPROUTES.CHECKIN_SCREEN,
+        });
+      },
     });
+    const onCheckInOrOut = React.useCallback(() => {
+      if (!isCustomerCheckedIn) {
+        checkLocationPermission();
+      } else {
+        checkoutModalRef.current?.present();
+      }
+    }, [isCustomerCheckedIn]);
 
     const onUploadNavigate = (file: {
       uri: string;
@@ -82,6 +104,7 @@ export const ConversationModalGroup = forwardRef(
       name: string;
     }) => {
       uploadActionModalRef.current?.dismiss();
+      // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
         screen:
           uploadActionType === UploadActionType.INVOICE
@@ -194,7 +217,7 @@ export const ConversationModalGroup = forwardRef(
         setSelectedImage(url);
         setIsOpenImageModal(true);
       },
-      onCheckin: checkLocationPermission,
+      onCheckInOrOut: onCheckInOrOut,
       onCollectPayment: () => collectPaymentModalRef.current?.present(),
     }));
 
@@ -234,7 +257,7 @@ export const ConversationModalGroup = forwardRef(
     };
 
     const handleUploadPic = (media: { path: string; mime: string }) => {
-      //   //@ts-ignore
+      //  @ts-ignore
       navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
         screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
         params: {
@@ -243,6 +266,14 @@ export const ConversationModalGroup = forwardRef(
         },
       });
       collectPaymentModalRef.current?.close();
+    };
+
+    const onTripCheckoutSuccess = () => {
+      checkoutModalRef.current?.dismiss();
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.THREAD_SCREEN,
+      });
     };
 
     return (
@@ -271,7 +302,6 @@ export const ConversationModalGroup = forwardRef(
         <CreateIssueModal
           ref={createIssueModalRef}
           envelope={envelope}
-          navigation={navigation}
           closeModal={() => {
             createIssueModalRef.current?.close();
             onCloseModal();
@@ -300,7 +330,7 @@ export const ConversationModalGroup = forwardRef(
         <InvoiceDownloadModal
           ref={invoiceDownloadModalRef}
           onClose={() => {
-            invoiceDownloadModalRef?.current.close();
+            invoiceDownloadModalRef?.current?.close();
             onCloseModal();
           }}
           invoices={[
@@ -310,14 +340,15 @@ export const ConversationModalGroup = forwardRef(
             },
           ]}
         />
-        <CheckInModal
-          ref={checkinModalRef}
-          type={CheckinModalType.HOME_SCREEN}
-        />
         <CollectPaymentModal
           ref={collectPaymentModalRef}
           onClose={() => collectPaymentModalRef.current?.close()}
           onUploadPic={handleUploadPic}
+        />
+        <TripCheckoutModal
+          ref={checkoutModalRef}
+          onSuccess={onTripCheckoutSuccess}
+          type={CheckoutModalType.NORMAL}
         />
         <Toast />
       </React.Fragment>

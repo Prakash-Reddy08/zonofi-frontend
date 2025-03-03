@@ -103,3 +103,39 @@ export interface DisconnectWahaRequest {
   id: string;
   sellerWorkspaceId: string;
 }
+
+export interface GetWaGroupMessagesResponse {
+  groupInfo: {
+    id: string;
+    name: string;
+    icon: string;
+    size: number;
+    participants: {
+      id: string;
+      name: string;
+    }[];
+  };
+  messages: {
+    id: string;
+    timestamp: number;
+    from: string;
+    fromMe: boolean;
+    hasMedia: boolean;
+    mediaUrl?: string;
+    mimeType?: string;
+    body: string;
+    fullName?: string;
+    name: string;
+    status: string | null;
+  }[];
+}
+
+export interface GetWaGroupMessagesRequest {
+  sessionId: string;
+  messageId: string;
+  sellerWorkspaceId: string;
+  limit: number;
+  lte?: number;
+  gte?: number;
+  timestamp?: number;
+}

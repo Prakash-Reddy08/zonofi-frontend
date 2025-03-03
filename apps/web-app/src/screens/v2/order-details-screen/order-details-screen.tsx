@@ -36,6 +36,7 @@ export const OrderDetailsScreenV2: React.FC = () => {
     onBackBtnClick,
     moqError,
     hideGoBack,
+    primaryActionBtnText,
   } = useOrderDetailsScreen();
   if (error?.show) {
     return (
@@ -142,7 +143,9 @@ export const OrderDetailsScreenV2: React.FC = () => {
             className="order-details-footer-btn  font-primary-semibold"
             onClick={isSubmitting ? () => {} : onConfirm}
           >
-            <span>{isSubmitting ? 'Please wait...' : 'Checkout'}</span>
+            <span>
+              {isSubmitting ? 'Please wait...' : primaryActionBtnText}
+            </span>
           </div>
         </div>
       )}

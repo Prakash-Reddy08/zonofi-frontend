@@ -4,21 +4,69 @@ import {
   getWorkspaceId,
   useAppSelector,
   useListErpUploadsMutation,
+  getSettingsPreference,
+  getWorkspace,
+  useErpFileUploadMutation,
+  getUserData,
+  useGetSalesOrdersMutation,
 } from '@zonofi/sync-store';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import moment from 'moment';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
-export const useSyncHistory = ({ state, setState }) => {
-  console.log('state', state);
+export const useSyncHistory = () => {
+  const currentDate = moment();
+
+  const addDays = (date: moment.Moment) => {
+    return date.clone().add(1, 'day');
+  };
+
+  const defaultInitialDates = {
+    startDate: moment().subtract(7, 'days'),
+    endDate: addDays(currentDate),
+  };
+
+  const formattedDatesForAPI = {
+    startDate: defaultInitialDates.startDate.toISOString(true),
+    endDate: defaultInitialDates.endDate.toISOString(true),
+  };
+
+  const [state, setState] = useState([
+    {
+      startDate: defaultInitialDates.startDate.toDate(),
+      endDate: defaultInitialDates.endDate.toDate(),
+      key: 'selection',
+    },
+  ]);
+
+  const ErpSystemCode = useAppSelector(getSelectedErpType);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [salesOrderApi, resSalesOrder] = useGetSalesOrdersMutation();
+  const userData = useAppSelector(getUserData);
+  const SellerworkspaceId = userData.workspaceId;
+  const config = useAppSelector(getSettingsPreference);
+  const [status, setStatus] = useState('');
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const selectedErpType = useAppSelector(getSelectedErpType);
+  const companyCode = useAppSelector(getWorkspace)?.code;
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const [erpFileUploadAPI, erpFileUploadAPIResponse] =
+    useErpFileUploadMutation();
   const [refreshing, setRefreshing] = useState(false);
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+
   const [appliedFilters, setAppliedFilters] = useState<{
     startDate: string;
     endDate: string;
   } | null>(null);
+
+  useEffect(() => {
+    appliedFilter();
+  }, []); 
 
   const isPageLoading = useMemo(() => {
     return listErpHistoryAPIResponse?.isLoading;
@@ -75,6 +123,20 @@ export const useSyncHistory = ({ state, setState }) => {
             COMPLETED
           </span>
         );
+      case ListErpUploadsStatus.NO_DATA_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#c936311a',
+              borderRadius: 4,
+              color: '#c93631',
+              fontSize: 10,
+            }}
+          >
+            NO_DATA_FOUND
+          </span>
+        );
       case ListErpUploadsStatus.FAILED:
         return (
           <span
@@ -118,7 +180,6 @@ export const useSyncHistory = ({ state, setState }) => {
 
   const handleClear = () => {
     setAppliedFilters(null);
-    console.log('Clear button clicked. Fetching data without body.');
 
     listErpHistoryAPI({
       workspaceId,
@@ -139,11 +200,12 @@ export const useSyncHistory = ({ state, setState }) => {
     setIsCalendarOpen(false);
   };
 
-  const handleDone = () => {
+  const appliedFilter = () => {
     const { startDate, endDate } = state[0];
 
-    const formattedStartDate = startDate.toISOString().split('T')[0];
-    const formattedEndDate = endDate.toISOString().split('T')[0];
+    const formattedStartDate = new Date(startDate).toLocaleDateString('en-CA');
+    const formattedEndDate = new Date(endDate).toLocaleDateString('en-CA');
+
     setAppliedFilters({
       startDate: formattedStartDate,
       endDate: formattedEndDate,
@@ -151,7 +213,6 @@ export const useSyncHistory = ({ state, setState }) => {
 
     console.log('Formatted Dates: ', formattedStartDate, formattedEndDate);
 
-    // Call the API to fetch the ERP history data
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -238,6 +299,14 @@ export const useSyncHistory = ({ state, setState }) => {
         pageSize: 40,
         ...(erpSystemCode && { erpSystemCode }),
       },
+      body: {
+        date: {
+          createdAt: {
+            startDate: formattedDatesForAPI?.startDate?.toString(),
+            endDate: formattedDatesForAPI?.endDate?.toString(),
+          },
+        },
+      },
     });
   }, [workspaceId]);
 
@@ -251,6 +320,7 @@ export const useSyncHistory = ({ state, setState }) => {
   }, [listErpHistoryAPIResponse]);
 
   const fetchData = () => {
+    setAppliedFilters(null);
     setRefreshing(true);
     listErpHistoryAPI({
       workspaceId,
@@ -262,6 +332,260 @@ export const useSyncHistory = ({ state, setState }) => {
     });
   };
 
+  const handleSelect = (ranges: any) => {
+    console.log('Raw Selected Dates:', ranges.selection);
+    setState([
+      {
+        startDate: moment(ranges.selection.startDate)
+          .startOf('day')
+          .toDate(),
+        endDate: moment(ranges.selection.endDate).utc().endOf('day').toDate(),
+        key: 'selection',
+      },
+    ]);
+  };
+
+  useEffect(() => {
+    // @ts-ignore
+    if (window.electron) {
+      console.log('window.electron is available');
+      console.log('electron called ', Math.random());
+      // @ts-ignore
+      window.electron.onSyncNow(syncNow);
+    } else {
+      console.error('window.electron is not available!');
+    }
+    return () => {
+      // @ts-ignore
+      if (window.electron) {
+        // @ts-ignore
+        window.electron.removeSyncDataListenerSyncNow(syncNow);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        calendarRef.current &&
+        !calendarRef.current.contains(event.target as Node)
+      ) {
+        handleIconClick();
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  useEffect(() => {
+    const updateOnlineStatus = () => {
+      setIsOnline(navigator.onLine);
+    };
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    return () => {
+      window.removeEventListener('online', updateOnlineStatus);
+      window.removeEventListener('offline', updateOnlineStatus);
+    };
+  }, []);
+
+  function base64ToBlob(base64, mimeType = 'application/octet-stream') {
+    const binaryString = atob(base64); // Decode Base64 string
+    const byteArray = new Uint8Array(binaryString.length);
+
+    for (let i = 0; i < binaryString.length; i++) {
+      byteArray[i] = binaryString.charCodeAt(i);
+    }
+
+    return new Blob([byteArray], { type: mimeType });
+  }
+
+  const SyncOrder = async (): Promise<void> => {
+    try {
+      if (!config.isSalesOrder) {
+        toast.warning(
+          'Please select a sales order to export data on the settings!',
+          { position: 'top-right' }
+        );
+        return;
+      }
+
+      console.log('Starting order synchronization...');
+      const salesOrderDate = config.salesOrderDate;
+      const epochTime = new Date(salesOrderDate).getTime() / 1000;
+      console.log("epochDate", epochTime);
+  
+      const response: any = await salesOrderApi({
+        params: {
+          sellerWorkspaceId: SellerworkspaceId,
+          timestamp: epochTime,
+        },
+      }).unwrap();
+
+      const auditTimestamps = response.map(
+        (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
+      );
+
+      const latestTimestamp = Math.max(...auditTimestamps);
+      const latestDate =
+        latestTimestamp > 0
+          ? new Date(latestTimestamp)
+              .toISOString()
+              .replace('T', ' ')
+              .split('.')[0]
+          : null;
+
+      console.log('Latest Audit Log Date:', latestDate);
+
+      // @ts-ignore
+      window.electron?.getPreferences()?.then((pref) => {
+        // @ts-ignore
+        window.electron.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            latestAuditLogDate: latestDate,
+          },
+        });
+      });
+
+      console.log('Sales order data received:', response);
+
+      if (
+        Array.isArray(response) &&
+        response.length &&
+        selectedErpType === 'CUSTOM'
+      ) {
+        const formattedData = response.flatMap(
+          (order: any) =>
+            order.lines?.map((line: any) => ({
+              OrderNumber: order?.refOrderNumber || 'N/A',
+              poNumber: order?.poNumber || 'N/A',
+              OrderDate: order?.date || 'N/A',
+              Status: order?.state || 'N/A',
+              SKUCode: line?.sku || 'N/A',
+              InvoicedAmt: line?.proratedLinePriceWithTax || 'N/A',
+              ProductTitle: line?.name || 'N/A',
+              PTS: line?.listPrice || 'N/A',
+              OrderedQTY: line?.quantity || 'N/A',
+              OrderedAMT: order?.subTotalWithTax || 'N/A',
+              InvoicedItems: order?.totalQuantity || 'N/A',
+              cfaName: order?.cfaCode || 'N/A',
+              CustomerName: order?.customerFirmName || 'N/A',
+              customerCode: order?.customerCode || 'N/A',
+              SKUcount: '1',
+            })) || []
+        );
+
+        console.log('Formatted Data for Excel:', formattedData);
+
+        // @ts-ignore
+        const { success, filePath } = await window.electron.saveSalesOrdersCSV(
+          formattedData
+        );
+
+        if (success) {
+          toast.success(`Excel file successfully saved at: ${filePath}`);
+        } else {
+          toast.error('Failed to save Excel file');
+          return;
+        }
+      } else {
+        toast.error('No valid orders found in the response.');
+      }
+    } catch (error) {
+      toast.error('Error in SyncOrder');
+      console.error('Error in SyncOrder:', error);
+    }
+  };
+
+  const syncNow = () => {
+    setIsSyncing(true);
+    // @ts-ignore
+    window.electron
+      .getLocalFiles({
+        folderPath: config?.folderPath,
+      })
+      .then(
+        (response: {
+          success: boolean;
+          message: string;
+          files: {
+            base64Content: string;
+            fileName: string;
+            fileType: string;
+          }[];
+        }) => {
+          console.log('Raw API Response:', response);
+          setStatus(response?.message);
+
+          if (response?.files?.length !== 0) {
+            const formData = new FormData();
+
+            response?.files?.forEach((file) => {
+              const blobFile = base64ToBlob(
+                file?.base64Content,
+                file?.fileType
+              );
+              console.log('blobFile: ', blobFile);
+              formData.append('files', blobFile, `${file?.fileName}`);
+            });
+
+            console.log('formData: ', formData?.getAll('files'));
+
+            erpFileUploadAPI({
+              params: {
+                syncType: 'Automatic',
+                erpSystemCode: selectedErpType,
+                companyCode,
+              },
+              workspaceId,
+              body: formData,
+            });
+          } else {
+            setIsSyncing(false);
+          }
+          // if (config?.isSalesOrder === true) {
+          //   SyncOrder();
+          // }
+        }
+      )
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+        setIsSyncing(false);
+      });
+  };
+
+  useEffect(() => {
+    if (!erpFileUploadAPIResponse?.isLoading) {
+      setIsSyncing(false);
+    }
+  }, [erpFileUploadAPIResponse?.isLoading]);
+
+  useEffect(() => {
+    if (erpFileUploadAPIResponse?.isSuccess) {
+      console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
+      //@ts-ignore
+      window.electron
+        .moveLocalFiles({
+          folderPath: config?.folderPath,
+        })
+        .then((response: { success: boolean; message: string }) => {
+          setIsSyncing(false);
+        })
+        .catch((err) => {
+          setIsSyncing(false);
+        });
+    }
+    console.log('folderpathss');
+  }, [erpFileUploadAPIResponse]);
+
   return {
     isPageLoading,
     listErpHistoryAPIResponse,
@@ -271,9 +595,21 @@ export const useSyncHistory = ({ state, setState }) => {
     refreshing,
     erpSystemCode,
     handleClear,
-    handleDone,
+    appliedFilter,
     isCalendarOpen,
     handleIconClick,
     appliedFilters,
+    defaultInitialDates,
+    state,
+    setState,
+    ErpSystemCode,
+    isOnline,
+    selectedErpType,
+    calendarRef,
+    handleSelect,
+    config,
+    isSyncing,
+    syncNow,
+    SyncOrder,
   };
 };

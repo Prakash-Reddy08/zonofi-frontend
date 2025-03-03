@@ -13,6 +13,11 @@ interface ImageParameter {
   };
 }
 
+export interface GroupMessageTimestampsProps {
+  topMessageTimestamp: string;
+  bottomMessageTimestamp : string;
+}
+
 interface TextParameter {
   type: 'text';
   text: string;
@@ -258,12 +263,13 @@ export interface ActionDrawer {
   channelId?: string;
   msgEnvolope?: MessageEnvelope;
   campaignId?: string;
+  orderStatus?: string;
 }
 
 export interface BotMessage {
   type: string;
   intent?: string;
-  channelType?:string;
+  channelType?: string;
   conversation: { id: string };
   channelId: string;
   inviteId: string;

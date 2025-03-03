@@ -17,6 +17,7 @@ import Footer from './footer';
 import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { useErpPricelistView } from '../hooks/use-erp-pricelist-view';
+import { PriceListAssignedCustomerList } from '@zonofi/commerce-price-list-stack';
 
 interface PriceListProps {
   onContinue: () => any;
@@ -52,6 +53,8 @@ export const PriceList: React.FC<PriceListProps> = ({
     secondButtonText,
     progressBar,
     onClickFirstButton,
+    customersListDrawer,
+    setCustomersListDrawer,
   } = useErpPricelistView(onContinue, uploadBatchId, isLastPage);
 
   const tableHeaderRightItems = useMemo(() => {
@@ -110,6 +113,8 @@ export const PriceList: React.FC<PriceListProps> = ({
                 columns={columns}
                 data={getColumnData() || []}
                 wrapperClassName={'fixActionColumn'}
+                isLastColumnFixed={true}
+                showFixedColumnShadow={true}
               />
             ) : (
               <div className="erp-error-screen">
@@ -130,6 +135,17 @@ export const PriceList: React.FC<PriceListProps> = ({
           </div>
         ) : null}
       </div>
+      <PriceListAssignedCustomerList
+        open={customersListDrawer?.open}
+        onClose={() =>
+          setCustomersListDrawer({
+            open: false,
+            customerList: [],
+          })
+        }
+        customerList={customersListDrawer?.customerList}
+        headingText="View Customers"
+      />
       <Modal
         open={openConfirmationModal}
         onClickClose={() => setOpenConfirmationModal(false)}

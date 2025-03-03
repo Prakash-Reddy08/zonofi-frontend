@@ -5,10 +5,8 @@ import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
 import { workspaceSlice } from '../workspace';
 import appReducer from './appReducer';
-import { kycSlice } from '../kyc';
 import { inviteSlice } from '../invite';
 import { getAppVersion, updateAppVersion } from '../user-preference';
-import { mediaSlice } from '../media';
 import { TypedUseSelectorHook, useSelector } from 'react-redux';
 import { userPreferenceSlice } from '../user-preference';
 import { resetTableConfig, tableConfigSlice } from '../table-config';
@@ -16,6 +14,8 @@ import { miscellaneousSlice } from '../miscellaneous';
 import { customersSlice } from '../customers';
 import { divisionSlice } from '../division/slice';
 import { configSlice } from '../config';
+import { tripSlice } from '../trip';
+import autoMergeLevel2 from 'redux-persist/lib/stateReconciler/autoMergeLevel2';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const createDebugger = require('redux-flipper').default;
 
@@ -25,8 +25,6 @@ const persistConfig = {
   whitelist: [
     userSlice.name,
     workspaceSlice.name,
-    mediaSlice.name,
-    kycSlice.name,
     inviteSlice.name,
     userPreferenceSlice.name,
     tableConfigSlice.name,
@@ -34,8 +32,10 @@ const persistConfig = {
     customersSlice.name,
     divisionSlice.name,
     configSlice.name,
+    tripSlice.name,
   ],
   blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
+  stateReconciler: autoMergeLevel2, // Merge new state with persisted state
   timeout: 10000, // for example, 10 seconds
 };
 

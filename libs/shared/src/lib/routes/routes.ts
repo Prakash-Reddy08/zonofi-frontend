@@ -13,6 +13,7 @@ export const USERS_LIST: any = {
   MANAGE_ACCESS: '/support/users/access',
   PRINCIPAL_USERS: '/principal/users',
   MAPPING_REPORT: '/mapping/reports',
+  WABA_USERS: '/waba/users',
 };
 
 export type allRoutesType = {
@@ -382,6 +383,10 @@ export const ALL_ROUTES: any = {
   },
   WHATSAPP_ONBOARDING_SCREEN: {
     path: '/admin/whatsapp/onboarding',
+    permissions: [],
+  },
+  WHATSAPP_TEMPLATE_DETAILS: {
+    path: '/admin/whatsapp/template',
     permissions: [],
   },
 };
