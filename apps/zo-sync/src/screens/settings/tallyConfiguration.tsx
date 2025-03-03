@@ -54,7 +54,7 @@ const TallyConfiguration: React.FC<Props> = ({
         <span className={`date-placeholder ${value ? 'filled' : 'empty'}`}>
           {displayValue
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
-            : value || ''}
+            : value || 'YYYY-MM-DD'}
         </span>
         <img
           src={ZO_SVGS.Calendar}
@@ -142,6 +142,7 @@ const TallyConfiguration: React.FC<Props> = ({
                   value="Automatic Sync"
                   checked={config?.syncType === 'Automatic Sync'}
                   onChange={(e) => onChangeVal('syncType', e.target.value)}
+                  disabled
                 />
                 <span className="radio-icon"></span>
                 Automatic Sync

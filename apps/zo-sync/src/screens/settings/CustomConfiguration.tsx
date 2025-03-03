@@ -134,6 +134,7 @@ const CustomConfiguration: React.FC<Props> = ({
                       value="Automatic Sync"
                       checked={config?.syncType === 'Automatic Sync'}
                       onChange={(e) => onChangeVal('syncType', e.target.value)}
+                      disabled
                     />
                     <span className="radio-icon"></span>
                     Automatic Sync
