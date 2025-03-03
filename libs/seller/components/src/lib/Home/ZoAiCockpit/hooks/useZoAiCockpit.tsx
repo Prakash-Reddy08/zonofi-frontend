@@ -83,11 +83,9 @@ export const useZoAiCockpit = ({
   }, [kpiListResponse, kpiDetailsResponse]);
 
   const fetchKpiListApi = useCallback(() => {
-    setTimeout(() => {
-      fetchKpiList({
-        sellerWorkspaceId: workspaceId,
-      });
-    }, 1000);
+    fetchKpiList({
+      sellerWorkspaceId: workspaceId,
+    });
   }, [workspaceId, fetchKpiList]);
 
   useEffect(() => {
