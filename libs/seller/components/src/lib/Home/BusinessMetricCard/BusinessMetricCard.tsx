@@ -131,7 +131,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   }) => {
     const isCurrency =
       metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
-      metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING;
+      metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
+      metricsData?.type === BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED;
 
     useEffect(() => {
       console.log(payload);
@@ -148,7 +149,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: payload?.[1].fill }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[1]?.value)
+              ? getFormattedAmount(payload?.[1]?.value)
               : payload?.[1]?.value
           }`}</span>
           <span
@@ -156,7 +157,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: payload?.[0].fill }}
           >{`Before: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[0]?.value)
+              ? getFormattedAmount(payload?.[0]?.value)
               : payload?.[0]?.value
           }`}</span>
         </div>
