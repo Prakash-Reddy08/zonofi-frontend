@@ -73,7 +73,7 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
             colors={{ fill: '#8C8C8C' }}
             height={19}
           />
-          <span className="primary-font-regular">
+          <span className="primary-font-regular seller-font-size-regular">
             {isCustomRange
               ? `${customStartDate} to ${customEndDate}`
               : selectedDate.range().label}

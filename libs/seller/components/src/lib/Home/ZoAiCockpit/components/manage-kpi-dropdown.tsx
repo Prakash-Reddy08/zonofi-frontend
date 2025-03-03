@@ -13,6 +13,7 @@ interface ManageKpiDropdownProps {
   ) => void;
   kpiList: UserKpis[];
   anchor: any;
+  kpiDropdownRef: any;
   open: boolean;
   handleClose: () => void;
   handleClick: (event: any) => void;
@@ -22,6 +23,7 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
   kpiList,
   setKpis,
   anchor,
+  kpiDropdownRef,
   open,
   handleClick,
   handleClose,
@@ -78,7 +80,11 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
 
   return (
     <div className="manage-kpi-dropdown">
-      <div className="manage-kpi-dropdown-trigger" onClick={handleClick}>
+      <div
+        className="manage-kpi-dropdown-trigger"
+        ref={kpiDropdownRef}
+        onClick={handleClick}
+      >
         <div className="manage-kpi-dropdown-trigger-left">
           <img src={SHARED_SVGS.KPIIcon} alt="" />
           <span
@@ -96,7 +102,11 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
         />
       </div>
       <Menu
-        anchorEl={anchor}
+        anchorEl={
+          // anchor ?
+          // anchor :
+          kpiDropdownRef.current
+        }
         open={open}
         onClose={handleClose}
         className="manage-kpi-dropdown-container"

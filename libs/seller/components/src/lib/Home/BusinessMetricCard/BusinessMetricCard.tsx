@@ -1,5 +1,4 @@
 import React, { useContext, useEffect } from 'react';
-import { PNGS } from '../../Assets';
 import { Skeleton } from '@mui/material';
 import {
   BusinessMetricsEnum,
@@ -25,23 +24,11 @@ import {
 } from 'recharts';
 import './BusinessMetricCard.scss';
 import { isNull, isUndefined } from 'lodash';
+import { currencyFormat, currencyFormatNotation } from '@zonofi/common';
 
-const getCalculatedAmount = (val: string) => {
-  let amount = parseFloat(val);
-  const units = ['', 'K', 'M', 'B', 'T'];
-  let i = 0;
-
-  while (amount >= 1e3 && i < units.length - 1) {
-    amount /= 1e3;
-    i++;
-  }
-
-  return `₹${amount.toFixed(2)}${units[i]}`;
-};
-
-const getFormattedAmount = (amt?: number | null) => {
+const getAmountFormatted = (amt?: number | null) => {
   if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
-    return `₹${Number(amt).toLocaleString('en-US')}`;
+    return currencyFormat.format(amt);
   }
   return '₹0';
 };
@@ -149,7 +136,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: payload?.[1].fill }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
-              ? getFormattedAmount(payload?.[1]?.value)
+              ? getAmountFormatted(payload?.[1]?.value)
               : payload?.[1]?.value
           }`}</span>
           <span
@@ -157,7 +144,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: payload?.[0].fill }}
           >{`Before: ${
             isCurrency
-              ? getFormattedAmount(payload?.[0]?.value)
+              ? getAmountFormatted(payload?.[0]?.value)
               : payload?.[0]?.value
           }`}</span>
         </div>
@@ -198,33 +185,29 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                   className="seller-font-size-heading-large"
                 >
                   {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                    ? getCalculatedAmount(
+                    ? currencyFormatNotation?.format(
                         metricsData?.data?.currTotal
-                          ? (metricsData?.data?.currTotal / 100).toString()
-                          : '0'
+                          ? metricsData?.data?.currTotal / 100
+                          : 0
                       )
-                    : getCalculatedAmount(
+                    : currencyFormatNotation?.format(
                         metricsData?.data?.currTotal
-                          ? metricsData?.data?.currTotal.toString()
-                          : '0'
+                          ? metricsData?.data?.currTotal
+                          : 0
                       )}
                 </div>
                 <TogglePopUp
                   heading={metricsData?.title}
                   value={
                     metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                      ? getFormattedAmount(
+                      ? getAmountFormatted(
                           metricsData?.data?.currTotal / 100
                         ) ?? '0'
-                      : getFormattedAmount(metricsData?.data?.currTotal) ?? '0'
+                      : getAmountFormatted(metricsData?.data?.currTotal) ?? '0'
                   }
                 />
               </div>
             ) : (
-              // <SummaryCurrencyValue
-              //   value={metricsData?.data?.currTotal}
-              //   popupLabel={metricsData?.title}
-              // />
               <div
                 style={{
                   ...theme.fontConfig.semiBold,

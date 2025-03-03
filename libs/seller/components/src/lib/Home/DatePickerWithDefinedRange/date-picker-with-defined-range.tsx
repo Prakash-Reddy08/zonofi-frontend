@@ -6,6 +6,7 @@ import 'react-date-range/dist/theme/default.css';
 import { DateFilter, SelectedDateRange } from '@zonofi/shared';
 import { subDays } from 'date-fns';
 import { ZoButton } from '@zonofi/zo-components';
+import moment from 'moment';
 
 interface DatePickerWithDefinedRangeProps {
   customStaticRanges: any;
@@ -54,7 +55,7 @@ export const DatePickerWithDefinedRange: React.FC<
         // scroll={{ enabled: true }}
         minDate={subDays(new Date(), 900)}
         direction="vertical"
-        maxDate={new Date()}
+        maxDate={new Date(moment().endOf('year').toDate())}
         staticRanges={customStaticRanges}
         inputRanges={[]}
       />
