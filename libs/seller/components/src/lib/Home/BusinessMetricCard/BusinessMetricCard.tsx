@@ -24,7 +24,37 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import './BusinessMetricCard.scss';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { isNull, isUndefined } from 'lodash';
+
+const getCalculatedAmount = (val: string) => {
+  let amount = parseFloat(val);
+  const units = ['', 'K', 'M', 'B', 'T'];
+  let i = 0;
+
+  while (amount >= 1e3 && i < units.length - 1) {
+    amount /= 1e3;
+    i++;
+  }
+
+  return `₹${amount.toFixed(2)}${units[i]}`;
+};
+
+const getFormattedAmount = (amt?: number | null) => {
+  if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
+    return `₹${Number(amt).toLocaleString('en-US')}`;
+  }
+  return '₹0';
+};
+
+const customTooltipStyles: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+  backgroundColor: '#ffffff',
+  padding: '10px',
+  borderRadius: '5px',
+  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+};
 interface BusinessMetricsCardProps {
   metricsData: {
     title: string;
@@ -101,7 +131,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   }) => {
     const isCurrency =
       metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
-      metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING;
+      metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
+      metricsData?.type === BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED;
 
     useEffect(() => {
       console.log(payload);
@@ -118,7 +149,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: payload?.[1].fill }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[1]?.value)
+              ? getFormattedAmount(payload?.[1]?.value)
               : payload?.[1]?.value
           }`}</span>
           <span
@@ -126,23 +157,13 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: payload?.[0].fill }}
           >{`Before: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[0]?.value)
+              ? getFormattedAmount(payload?.[0]?.value)
               : payload?.[0]?.value
           }`}</span>
         </div>
       );
     }
     return null;
-  };
-
-  const customTooltipStyles: React.CSSProperties = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-    backgroundColor: '#ffffff',
-    padding: '10px',
-    borderRadius: '5px',
-    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
   };
 
   return (
@@ -163,7 +184,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         ) : (
           <div className="bussiness-metric-card-content">
             {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
-            metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ? (
+            metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
+            metricsData?.type ===
+              BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ? (
               <div
                 style={{
                   ...globalStyles.flexRowAlCenter,

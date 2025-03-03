@@ -98,11 +98,12 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                 '& .MuiButton-startIcon': {
                   marginLeft: '0px !important',
                   marginRight: '0px !important',
-                }
+                },
               }}
               className="closeIcon"
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily, width: '40px',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                width: '40px',
                 height: '40px',
                 borderRadius: '50px',
                 minWidth: 'inherit',
@@ -129,7 +130,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                     lineHeight: '42px',
                     padding: '0px 12px',
                     fontSize: '14px',
-                    fontFamily: 'Segoe-UI'
+                    fontFamily: 'Segoe-UI',
                   },
                 }}
                 style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
@@ -146,7 +147,13 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                   )}
                 </div>
                 <div className="details_sec">
-                  <div className="dataSec" style={{ fontFamily: theme.fontConfig.regular.fontFamily, fontSize: '14px' }}>
+                  <div
+                    className="dataSec"
+                    style={{
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      fontSize: '14px',
+                    }}
+                  >
                     <JsonEditorComponent
                       setUpdateJson={setUpdatedJson}
                       updateJson={updatedJson}
@@ -174,6 +181,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
             }
             className="resetIcon"
             style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+            onClick={() => setUpdatedJson(initialJson)}
           >
             Reset Changes
           </Button>

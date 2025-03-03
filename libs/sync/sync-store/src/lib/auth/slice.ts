@@ -26,6 +26,7 @@ export interface UserAuthState {
     voucherStartDate: string | undefined;
     salesOrderDate: string | undefined;
     folderPath: string | undefined;
+    salesFolderPath: string | undefined;
     syncType: string | undefined;
     frequency: number | undefined;
     selectedErpType: string | undefined;
@@ -70,6 +71,7 @@ export const initialUserAuthState: UserAuthState = {
     voucherStartDate: undefined,
     salesOrderDate: undefined,
     folderPath: undefined,
+    salesFolderPath: undefined,
     syncType: 'Manual Sync',
     frequency: 1,
     selectedErpType: undefined,
