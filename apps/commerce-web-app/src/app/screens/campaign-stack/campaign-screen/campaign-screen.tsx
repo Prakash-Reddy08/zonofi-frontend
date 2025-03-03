@@ -27,6 +27,7 @@ import { EmptyView } from '@zonofi/commerce-design-system';
 import { useNavigate } from 'react-router-dom';
 import {
   CampaignRevenue,
+  DayWiseReport,
   RevenueBreakdown,
 } from '@zonofi/commerce-campaign-stack';
 import {
@@ -241,10 +242,25 @@ export const CampaignScreen: React.FC<{}> = () => {
                 background={'shaded'}
               />
             </div>
-            <CampaignRevenue
+            {/* <CampaignRevenue
               data={revenueReportData?.data}
               isDataLoading={revenueReportData?.isLoading}
-            />
+            /> */}
+            <DayWiseReport
+            data={[
+              { date: "2025-02-20", fieldTeam: 42000, selfService: 18000, campaign: 12000, totalRevenue: 72000 },
+              { date: "2025-02-21", fieldTeam: 45000, selfService: 22000, campaign: 15000, totalRevenue: 82000 },
+              { date: "2025-02-22", fieldTeam: 8550, selfService: 4244, campaign: 3444, totalRevenue:  16238},
+              { date: "2025-02-23", fieldTeam: 40000, selfService: 20000, campaign: 14000, totalRevenue: 74000 },
+              { date: "2025-02-24", fieldTeam: 47000, selfService: 23000, campaign: 16000, totalRevenue: 86000 },
+              { date: "2025-02-25", fieldTeam: 50000, selfService: 27000, campaign: 19000, totalRevenue: 96000 },
+              { date: "2025-02-26", fieldTeam: 42000, selfService: 21000, campaign: 13000, totalRevenue: 76000 },
+              { date: "2025-02-27", fieldTeam: 46000, selfService: 24000, campaign: 15000, totalRevenue: 85000 },
+              { date: "2025-02-28", fieldTeam: 49000, selfService: 26000, campaign: 18000, totalRevenue: 93000 },
+              { date: "2025-02-29", fieldTeam: 53000, selfService: 28000, campaign: 20000, totalRevenue: 101000 }
+            ]}
+             isDataLoading={false}
+             />
           </div>
           <div className="campaign-screen-graph" style={globalStyles.mR0}>
             <div className="campaign-screen-graph-header">
