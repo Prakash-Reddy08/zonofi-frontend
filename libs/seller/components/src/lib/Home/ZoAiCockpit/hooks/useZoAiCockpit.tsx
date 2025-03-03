@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -29,7 +29,8 @@ export const useZoAiCockpit = ({
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const [openManageCockpit, setOpenManageCockpit] = useState(false);
-
+  const [anchorEl, setAnchorEl] = useState(null);
+  const open = Boolean(anchorEl);
   const {
     appliedFiltersData,
     fetchDashboardFiltersApi,
@@ -46,23 +47,19 @@ export const useZoAiCockpit = ({
     }
   };
 
-  const fetchKpiListApi = () => {
-    setTimeout(() => {
-      fetchKpiList({
-        sellerWorkspaceId: workspaceId,
-      });
-    }, 1000);
+  const handleKpiClick = (event) => {
+    setAnchorEl(event.currentTarget);
   };
 
-  useEffect(() => {
-    fetchKpiListApi();
-  }, []);
+  const handleKpiClose = () => {
+    setAnchorEl(null);
+  };
 
-  useEffect(() => {
-    if (modifyKpiResponse?.isSuccess) {
-      fetchKpiListApi();
-    }
-  }, [modifyKpiResponse]);
+  const fetchKpiListApi = () => {
+    fetchKpiList({
+      sellerWorkspaceId: workspaceId,
+    });
+  };
 
   const modifyKpiList = (
     kpitList: {
@@ -177,11 +174,25 @@ export const useZoAiCockpit = ({
     }
   }, [appliedFiltersData]);
 
+  useEffect(() => {
+    fetchKpiListApi();
+  }, []);
+
+  useEffect(() => {
+    if (modifyKpiResponse?.isSuccess) {
+      fetchKpiListApi();
+    }
+  }, [modifyKpiResponse]);
+
   return {
+    anchorEl,
+    open,
     kpiDetailsList: kpiDetailsData,
     kpiList: kpiListResponse?.data,
     modifyKpiList,
     isKpiLoading: isLoading,
+    handleKpiClick,
+    handleKpiClose,
     setOpenManageCockpit,
     openManageCockpit,
     appliedFiltersData,

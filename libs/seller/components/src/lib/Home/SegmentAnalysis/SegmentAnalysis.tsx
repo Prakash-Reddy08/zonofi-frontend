@@ -15,6 +15,13 @@ interface SegmentAnalysisProps {
   compare: boolean;
 }
 
+const MemoizedSegmentAnalysisCard = React.memo(
+  SegmentAnalysisCard,
+  (oldProps, newProps) => {
+    return JSON.stringify(oldProps) === JSON.stringify(newProps);
+  }
+);
+
 export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
   selectedDate,
   compare,
@@ -38,6 +45,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
     setFiltersEdit,
     setAppliedFiltersData,
   } = useSegmentAnalysis({ selectedDate, compare });
+
   return (
     <div className="segment-analysis-root">
       <div className="segment-analysis-header">
@@ -122,7 +130,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
       )}
       <div className="segment-analysis-content">
         {segmentAnalysisData?.map((data, index) => (
-          <SegmentAnalysisCard
+          <MemoizedSegmentAnalysisCard
             {...data}
             fetchSegmentAnalysis={fetchSegmentAnalysis}
             chartIndex={index}
