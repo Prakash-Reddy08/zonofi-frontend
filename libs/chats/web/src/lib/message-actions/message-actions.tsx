@@ -33,7 +33,7 @@ interface MessageActionsWebProps extends MessageActionProps {
   setLoadMoreActionsClicked: React.Dispatch<React.SetStateAction<boolean>>;
   pickerContainerRef: React.MutableRefObject<HTMLDivElement | null>;
   pickerContainerWidth: number;
-  showGroupMessages: boolean;
+  showGroupMessages?: boolean;
 }
 
 export const MessageActions: React.FC<MessageActionsWebProps> = ({
@@ -54,7 +54,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   setLoadMoreActionsClicked,
   pickerContainerRef,
   pickerContainerWidth,
-  showGroupMessages,
+  showGroupMessages = false,
 }) => {
   const [addMessageReactionApi, addMessageReactionApiResponse] =
     useAddMessageReactionMutation();

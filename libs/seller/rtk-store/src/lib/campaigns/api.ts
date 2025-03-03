@@ -251,7 +251,7 @@ export const campaginsApi = Api.injectEndpoints({
               name: status,
               eitherOr: true,
               selected: false,
-            }));
+            })) ?? [];
             const imagePreviewArray = data?.imagePreview?.map(
               (imagePreview) => ({
                 id: imagePreview,
@@ -272,21 +272,21 @@ export const campaginsApi = Api.injectEndpoints({
               'id',
               'name',
               'false'
-            ).filter((x: any) => x.value);
+            )?.filter((x: any) => x.value);
 
             const imagePreviewList = mapDataToInputItems(
               imagePreviewArray,
               'id',
               'name',
               'false'
-            ).filter((x: any) => x.value);
+            )?.filter((x: any) => x?.value);
 
             const typeList = mapDataToInputItems(
               typeArray,
               'id',
               'name',
               'false'
-            ).filter((x: any) => x.value);
+            )?.filter((x: any) => x?.value);
 
             dispatch(
               updateSiftByScreen({
