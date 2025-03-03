@@ -14,6 +14,7 @@ import Money from './svgs/money.svg';
 import Paper from './svgs/paper.svg';
 import BarChart from './svgs/bar_chart.svg';
 import Search from './svgs/searchIcon.svg';
+import { ReactComponent as SearchIcon } from './svgs/search.svg';
 import Filter from './svgs/filter.svg';
 import RupeeGreen from './svgs/rupeeGreen.svg';
 import Logout from './svgs/log-out.svg';
@@ -62,6 +63,7 @@ import Card from './svgs/card.svg';
 import CardBlue from './svgs/cardBlue.svg';
 import CardGreen from './svgs/cardGreen.svg';
 import Upload from './svgs/upload.svg';
+import { ReactComponent as UploadArrow } from './svgs/upload-arrow.svg';
 import Failed from './svgs/failed.svg';
 import Success from './svgs/success.svg';
 import InProgress from './svgs/inprogress.svg';
@@ -142,6 +144,7 @@ import { ReactComponent as FilterNew } from './svgs/FilterNew.svg';
 import SearchNew from './svgs/SearchNew.svg';
 import DownloadNew from './svgs/DownloadNew.svg';
 import CloseIcon from './svgs/closeIcon.svg';
+import { ReactComponent as CloseCross } from './svgs/close.svg';
 import GSLedger from './svgs/GS_Ledger.svg';
 import GSManagement from './svgs/GS_Management.svg';
 import GSOrders from './svgs/GS_Order.svg';
@@ -175,6 +178,7 @@ import WhatsAppBgWhite from './pngs/whatsapp-bg-white.png';
 import WhatsAppBgWhite2x from './pngs/whatsapp-bg-white2x.png';
 import LeftBackGreyIcon from './pngs/icon-left-back-grey.png';
 import { ReactComponent as PencilLarge } from './svgs/pencilLarge.svg';
+import { ReactComponent as TickCircle } from './svgs/tick-circle.svg';
 
 import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg';
 import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
@@ -208,6 +212,7 @@ import XLSFile from './svgs/xls-file.svg';
 import SearchEnter from './svgs/search-enter.svg';
 import DrawerClose from './svgs/drawerClose.svg';
 import Eye from './svgs/Eye.svg';
+import { ReactComponent as EyeComponent } from './svgs/Eye.svg';
 import Hide from './svgs/Hide.svg';
 import Union from './svgs/union.svg';
 import Resend from './svgs/resend.svg';
@@ -232,6 +237,7 @@ export const Z_SVGS = {
   BhimUpi: BhimUpi,
   GooglePay: GooglePay,
   Eye: Eye,
+  EyeComponent: EyeComponent,
   Hide: Hide,
   SuccessConnect: SuccessConnect,
   ConnectError: ConnectError,
@@ -294,6 +300,7 @@ export const Z_SVGS = {
   CardBlue: CardBlue,
   CardGreen: CardGreen,
   Upload: Upload,
+  UploadArrow: UploadArrow,
   Failed: Failed,
   Success: Success,
   InProgress: InProgress,
@@ -343,6 +350,7 @@ export const Z_SVGS = {
   DeleteIcon: DeleteIcon,
   DeleteIconComponent,
   PencilIcon: PencilIcon,
+  TickCircle: TickCircle,
 
   WalletIcon: WalletIcon,
   CreditCardIcon: CreditCardIcon,
@@ -372,6 +380,7 @@ export const Z_SVGS = {
   DownloadNew: DownloadNew,
   InfoIcon: InfoIcon,
   CloseIcon: CloseIcon,
+  CloseCross: CloseCross,
   GSLedger: GSLedger,
   GSManagement: GSManagement,
   GSOrders: GSOrders,
@@ -417,6 +426,7 @@ export const Z_SVGS = {
   NewProduct,
   XLSFile,
   SearchEnter,
+  SearchIcon: SearchIcon,
 };
 
 export const Z_PNGS = {
