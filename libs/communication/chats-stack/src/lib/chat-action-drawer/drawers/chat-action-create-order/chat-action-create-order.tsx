@@ -29,13 +29,27 @@ const MemorizedUploadedMediaDrawer = React.memo(
   (oldProps, newProps) => {
     const areAllTabsSame =
       oldProps.tabs.length === newProps?.tabs?.length &&
-      oldProps?.tabs?.every((tab, index) => tab === newProps?.tabs?.[index]);
+      oldProps?.tabs?.every(
+        (tab, index) => tab.tabName === newProps?.tabs?.[index]?.tabName
+      );
     const isCurrentTabSame = oldProps?.tab === newProps?.tab;
     const areReferenceFilesSame =
       oldProps.referenceFiles.length === newProps?.referenceFiles?.length &&
-      oldProps?.referenceFiles?.every(
-        (file, index) => file?.url === newProps?.referenceFiles?.[index]?.url
-      );
+      oldProps?.referenceFiles?.every((file, index) => {
+        const urlObj = new URL(file?.url);
+        const pathname = urlObj.pathname;
+        try {
+          const oldFileName = pathname.substring(pathname.lastIndexOf('/') + 1);
+          const newUrlObj = new URL(newProps?.referenceFiles?.[index]?.url);
+          const newPathname = newUrlObj.pathname;
+          const newFileName = newPathname.substring(
+            newPathname.lastIndexOf('/') + 1
+          );
+          return oldFileName === newFileName;
+        } catch (e) {
+          return false;
+        }
+      });
     return isCurrentTabSame && areReferenceFilesSame && areAllTabsSame;
   }
 );

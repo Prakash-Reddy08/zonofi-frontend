@@ -12,6 +12,8 @@ import {
 } from '@zonofi/sync-store';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import moment from 'moment';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 export const useSyncHistory = () => {
   const currentDate = moment();
@@ -211,7 +213,6 @@ export const useSyncHistory = () => {
 
     console.log('Formatted Dates: ', formattedStartDate, formattedEndDate);
 
-    // Call the API to fetch the ERP history data
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -319,6 +320,7 @@ export const useSyncHistory = () => {
   }, [listErpHistoryAPIResponse]);
 
   const fetchData = () => {
+    setAppliedFilters(null);
     setRefreshing(true);
     listErpHistoryAPI({
       workspaceId,
@@ -406,12 +408,23 @@ export const useSyncHistory = () => {
 
   const SyncOrder = async (): Promise<void> => {
     try {
-      console.log('Starting order synchronization...');
+      if (!config.isSalesOrder) {
+        toast.warning(
+          'Please select a sales order to export data on the settings!',
+          { position: 'top-right' }
+        );
+        return;
+      }
 
+      console.log('Starting order synchronization...');
+      const salesOrderDate = config.salesOrderDate;
+      const epochTime = new Date(salesOrderDate).getTime() / 1000;
+      console.log("epochDate", epochTime);
+  
       const response: any = await salesOrderApi({
         params: {
           sellerWorkspaceId: SellerworkspaceId,
-          timestamp: config.latestAuditLogDate ?? config.salesOrderDate,
+          timestamp: epochTime,
         },
       }).unwrap();
 
@@ -420,10 +433,12 @@ export const useSyncHistory = () => {
       );
 
       const latestTimestamp = Math.max(...auditTimestamps);
-
       const latestDate =
         latestTimestamp > 0
-          ? new Date(latestTimestamp).toISOString().split('T')[0]
+          ? new Date(latestTimestamp)
+              .toISOString()
+              .replace('T', ' ')
+              .split('.')[0]
           : null;
 
       console.log('Latest Audit Log Date:', latestDate);
@@ -476,15 +491,16 @@ export const useSyncHistory = () => {
         );
 
         if (success) {
-          console.log(`Excel file successfully saved at: ${filePath}`);
+          toast.success(`Excel file successfully saved at: ${filePath}`);
         } else {
-          console.error('Failed to save Excel file');
+          toast.error('Failed to save Excel file');
           return;
         }
       } else {
-        console.error('No valid orders found in the response.');
+        toast.error('No valid orders found in the response.');
       }
     } catch (error) {
+      toast.error('Error in SyncOrder');
       console.error('Error in SyncOrder:', error);
     }
   };
@@ -535,9 +551,9 @@ export const useSyncHistory = () => {
           } else {
             setIsSyncing(false);
           }
-          if (config?.isSalesOrder === true) {
-            SyncOrder();
-          }
+          // if (config?.isSalesOrder === true) {
+          //   SyncOrder();
+          // }
         }
       )
       .catch((error) => {

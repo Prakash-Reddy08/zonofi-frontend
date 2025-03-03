@@ -1,10 +1,10 @@
 .settings {
   padding: 24px 0;
   margin: 0;
-  // overflow: auto;
+  overflow-y: auto;
   .setting_top_sec {
     padding: 0px 24px 24px;
-    margin: 0 0 40px !important;
+    margin: 0 0 20px !important;
     border-bottom: 1px solid #d9d9d9;
 
     h2 {
@@ -25,13 +25,13 @@
     }
   }
   form {
-    width: 100%;
+    // width: 100%;
     // max-width: 650px;
     padding: 0 24px;
 
     .form-group {
       margin-top: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 20px;
       padding: 0;
       display: flex;
       align-items: center;
@@ -39,12 +39,11 @@
       label {
         font-size: 14px;
         color: #000;
-        font-weight: 400;
         line-height: 22px;
         padding: 0;
         margin: 0;
         min-width: 138px;
-        font-weight: 900s;
+        font-weight: 600;
         min-width: 200px;
       }
       span.semiCol {
@@ -53,16 +52,17 @@
 
       input {
         margin-left: 15px;
-        width: 80%;
+        width: 135%;
         padding: 0px 8px;
-        font-size: 12px;
+        font-size: 14px;
         border: 1px solid #d9d9d9;
         border-radius: 4px;
         box-sizing: border-box;
         line-height: 15px;
         background: #fff;
         height: 36px;
-        max-width: 200px;
+        max-width: 204px;
+        color: #000;
       }
       input#port {
         color: #000;
@@ -117,7 +117,7 @@
         background: #fff;
         position: relative;
         cursor: pointer;
-        margin-left: 40px;
+        margin-left: 16px;
         height: 36px;
       }
       select:disabled {
@@ -341,6 +341,10 @@
       width: 40px;
     }
   }
+
+  .custom-date-input {
+    margin-left: 14px;
+  }
 }
 
 /* Hide arrows for Chrome, Edge, and Safari */
@@ -431,6 +435,9 @@ span.line {
   button.custom-date-button {
     color: #999;
   }
+  .custom-date-input {
+    margin-left: 2px;
+  }
 }
 
 .custom-date-button {
@@ -453,7 +460,6 @@ span.line {
   cursor: pointer;
   width: 192px;
   color: #999;
-  margin-left: 14px;
 }
 
 .date-placeholder {
@@ -475,4 +481,15 @@ span.line {
   height: 20px;
   margin-left: 10px;
   pointer-events: none;
+}
+
+.info {
+  color: red;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.date-placeholder {
+  color: #111 !important;
+  font-weight: 800 !important;
 }

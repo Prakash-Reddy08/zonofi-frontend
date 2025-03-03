@@ -39,19 +39,23 @@ const TallyConfiguration: React.FC<Props> = ({
 }) => {
   const [batchSizeError, setBatchSizeError] = useState('');
 
-  const CustomDateInput = React.forwardRef(({ value, onClick }: any, ref) => (
-    <div onClick={onClick} className="custom-date-input">
-      <span className={`date-placeholder ${value ? 'filled' : 'empty'}`}>
-        {value || 'YYYY-MM-DD'}
-      </span>
-      <img
-        src={ZO_SVGS.Calendar}
-         alt="Calendar Icon"
-        className="calendar-icon"
-      />
-    </div>
-  ));
-  
+  const CustomDateInput = React.forwardRef(
+    ({ value, onClick, displayValue }: any, ref) => (
+      <div onClick={onClick} className="custom-date-input">
+        <span className={`date-placeholder ${value ? 'filled' : 'empty'}`}>
+          {displayValue
+            ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
+            : value || 'YYYY-MM-DD HH:mm:ss'}
+        </span>
+        <img
+          src={ZO_SVGS.Calendar}
+          alt="Calendar Icon"
+          className="calendar-icon"
+        />
+      </div>
+    )
+  );
+
   return (
     <>
       <div className="form-group">
@@ -76,58 +80,59 @@ const TallyConfiguration: React.FC<Props> = ({
           onChange={(e) => onChangeVal('port', e.target.value)}
         />
       </div>
-      <div className="form-group">
-        <label>Sync Type</label>
-        {/* <span className="semiCol">:</span> */}
-        <div className="radio-group">
-          <label
-            className={`custom-radio ${
-              config?.syncType === 'Automatic Sync' ? 'select' : ''
-            }`}
-          >
-            <input
-              type="radio"
-              name="syncType"
-              value="Automatic Sync"
-              checked={config?.syncType === 'Automatic Sync'}
-              onChange={(e) => onChangeVal('syncType', e.target.value)}
-            />
-            <span className="radio-icon"></span>
-            Automatic Sync
-          </label>
-          <label
-            className={`custom-radio ${
-              config?.syncType === 'Manual Sync' ? 'select' : ''
-            }`}
-          >
-            <input
-              type="radio"
-              name="syncType"
-              value="Manual Sync"
-              checked={config?.syncType === 'Manual Sync'}
-              onChange={(e) => onChangeVal('syncType', e.target.value)}
-            />
-            <span className="radio-icon"></span>
-            Manual Sync
-          </label>
-        </div>
-      </div>
-      <div className="form-group arrow" style={{ width: '418px' }}>
-        <label htmlFor="syncFrequency">Sync Frequency</label>
-        {/* <span className="semiCol">:</span> */}
-        <select
-          id="syncFrequency"
-          value={config?.frequency}
-          onChange={(e) => onChangeVal('frequency', e.target.value)}
-          disabled={config?.syncType === 'Manual Sync'}
-        >
-          <option value="1">Every 1 Minute</option>
-          <option value="5">Every 5 Minutes</option>
-          <option value="30">Every 30 Minutes</option>
-          <option value="45">Every 45 Minutes</option>
-          <option value="60">Every 60 Minutes</option>
-        </select>
-      </div>
+      {/*
+  <div className="form-group">
+    <label>Sync Type</label>
+    <div className="radio-group">
+      <label
+        className={`custom-radio ${
+          config?.syncType === 'Automatic Sync' ? 'select' : ''
+        }`}
+      >
+        <input
+          type="radio"
+          name="syncType"
+          value="Automatic Sync"
+          checked={config?.syncType === 'Automatic Sync'}
+          onChange={(e) => onChangeVal('syncType', e.target.value)}
+        />
+        <span className="radio-icon"></span>
+        Automatic Sync
+      </label>
+      <label
+        className={`custom-radio ${
+          config?.syncType === 'Manual Sync' ? 'select' : ''
+        }`}
+      >
+        <input
+          type="radio"
+          name="syncType"
+          value="Manual Sync"
+          checked={config?.syncType === 'Manual Sync'}
+          onChange={(e) => onChangeVal('syncType', e.target.value)}
+        />
+        <span className="radio-icon"></span>
+        Manual Sync
+      </label>
+    </div>
+  </div>
+  <div className="form-group arrow" style={{ width: '418px' }}>
+    <label htmlFor="syncFrequency">Sync Frequency</label>
+    <select
+      id="syncFrequency"
+      value={config?.frequency}
+      onChange={(e) => onChangeVal('frequency', e.target.value)}
+      disabled={config?.syncType === 'Manual Sync'}
+    >
+      <option value="1">Every 1 Minute</option>
+      <option value="5">Every 5 Minutes</option>
+      <option value="30">Every 30 Minutes</option>
+      <option value="45">Every 45 Minutes</option>
+      <option value="60">Every 60 Minutes</option>
+    </select>
+  </div>
+*/}
+
       <div className="form-group">
         <label htmlFor="batchSize">Batch Size</label>
         {/* <span className="semiCol">:</span> */}
@@ -185,7 +190,6 @@ const TallyConfiguration: React.FC<Props> = ({
         {!vouchersAlterId && (
           <div className="form-group">
             <label htmlFor="voucherStartDate">Voucher Start Date</label>
-            {/* <span className="semiCol">:</span> */}
             <DatePicker
               selected={voucherStartDate}
               onChange={(date: Date | null) => {
@@ -203,27 +207,37 @@ const TallyConfiguration: React.FC<Props> = ({
             />
           </div>
         )}
-        {!latestAuditLogDate && (
-          <div className="form-group">
-            <label htmlFor="salesOrderDate">Sales Order Date</label>
-            {/* <span className="semiCol">:</span> */}
-            <DatePicker
-              selected={salesOrderDate}
-              onChange={(date: Date | null) => {
-                if (date) {
-                  setSalesOrderDate(date);
-                  onChangeVal(
-                    'salesOrderDate',
-                    moment(date).format('YYYY-MM-DD')
-                  );
+        <div className="form-group">
+          <label htmlFor="salesOrderDate">Sales Order Date</label>
+          {/* <span className="semiCol">:</span> */}
+          <DatePicker
+            selected={salesOrderDate}
+            onChange={(date: Date | null) => {
+              if (date) {
+                const selectedDate = moment(date);
+                setSalesOrderDate(date);
+                onChangeVal(
+                  'salesOrderDate',
+                  selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
+                );
+              }
+            }}
+            showTimeSelect
+            timeFormat="HH:mm:ss"
+            timeIntervals={1}
+            dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
+            placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
+            customInput={
+              <CustomDateInput
+                displayValue={
+                  salesOrderDate
+                    ? moment(salesOrderDate).format('YYYY-MM-DD HH:mm:ss.SSS')
+                    : latestAuditLogDate
                 }
-              }}
-              dateFormat="yyyy-MM-dd"
-              placeholderText="YYYY-MM-DD"
-              customInput={<CustomDateInput />}
-            />
-          </div>
-        )}
+              />
+            }
+          />
+        </div>
       </div>
 
       {/* <span className="line">line</span> */}

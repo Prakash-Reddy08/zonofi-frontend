@@ -9,8 +9,7 @@ import { useBusinessMetricCard } from './hooks/useBusinessMetricCard';
 import {
   ChartSkeleton,
   SHARED_SVGS,
-  SelectedReportDate,
-  SummaryCurrencyValue,
+  SelectedDateRange,
   ThemeContext,
   TogglePopUp,
   globalStyles,
@@ -25,7 +24,37 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import './BusinessMetricCard.scss';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { isNull, isUndefined } from 'lodash';
+
+const getCalculatedAmount = (val: string) => {
+  let amount = parseFloat(val);
+  const units = ['', 'K', 'M', 'B', 'T'];
+  let i = 0;
+
+  while (amount >= 1e3 && i < units.length - 1) {
+    amount /= 1e3;
+    i++;
+  }
+
+  return `₹${amount.toFixed(2)}${units[i]}`;
+};
+
+const getFormattedAmount = (amt?: number | null) => {
+  if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
+    return `₹${Number(amt).toLocaleString('en-US')}`;
+  }
+  return '₹0';
+};
+
+const customTooltipStyles: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+  backgroundColor: '#ffffff',
+  padding: '10px',
+  borderRadius: '5px',
+  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+};
 interface BusinessMetricsCardProps {
   metricsData: {
     title: string;
@@ -34,7 +63,7 @@ interface BusinessMetricsCardProps {
     isError: boolean;
     type: BusinessMetricsEnum;
   };
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
   showHr?: boolean;
 }
@@ -102,7 +131,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   }) => {
     const isCurrency =
       metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
-      metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING;
+      metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
+      metricsData?.type === BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED;
 
     useEffect(() => {
       console.log(payload);
@@ -111,39 +141,29 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
     if (active && payload && payload?.length) {
       return (
         <div className="custom-tooltip" style={customTooltipStyles}>
-          <span className="primary-font-regular">
-            {payload?.[0].payload.name}
+          <span className="primary-font-regular comms-font-size-regular">
+            {payload?.[0].payload.tooltipValue}
           </span>
           <span
-            className="primary-font-regular"
+            className="primary-font-regular font comms-font-size-regular"
+            style={{ color: payload?.[1].fill }}
+          >{`${payload?.[0].payload.tooltipValueFor}: ${
+            isCurrency
+              ? getFormattedAmount(payload?.[1]?.value)
+              : payload?.[1]?.value
+          }`}</span>
+          <span
+            className="primary-font-regular comms-font-size-regular"
             style={{ color: payload?.[0].fill }}
           >{`Before: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[0]?.value)
+              ? getFormattedAmount(payload?.[0]?.value)
               : payload?.[0]?.value
-          }`}</span>
-          <span
-            className="primary-font-regular"
-            style={{ color: payload?.[1].fill }}
-          >{`After: ${
-            isCurrency
-              ? getCalculatedAmount(payload?.[1]?.value)
-              : payload?.[1]?.value
           }`}</span>
         </div>
       );
     }
     return null;
-  };
-
-  const customTooltipStyles: React.CSSProperties = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-    backgroundColor: '#ffffff',
-    padding: '10px',
-    borderRadius: '5px',
-    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
   };
 
   return (
@@ -164,7 +184,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         ) : (
           <div className="bussiness-metric-card-content">
             {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
-            metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ? (
+            metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
+            metricsData?.type ===
+              BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ? (
               <div
                 style={{
                   ...globalStyles.flexRowAlCenter,
@@ -270,8 +292,13 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
               <XAxis
                 dataKey="name"
                 stroke="#C9CCD680"
-                tick={<CustomTick />}
-                interval={0}
+                tick={{
+                  fill: '#6A6A6A',
+                  fontFamily: 'Segoe-UI',
+                  fontWeight: '400',
+                  fontSize: 14,
+                  dy: 8,
+                }}
               />
 
               <Tooltip
@@ -284,6 +311,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                   dataKey="prevValue"
                   fill="#92BEFF"
                   fontFamily="Segoe-UI"
+                  cursor="pointer"
                 />
               )}
               <Bar
@@ -291,6 +319,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 dataKey="currValue"
                 fill="#0067FF"
                 fontFamily="Segoe-UI"
+                cursor="pointer"
               />
               <ReferenceLine
                 yAxisId="right"
@@ -301,26 +330,6 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 }
                 stroke="#249F6C"
                 strokeDasharray="3 3"
-                label={{
-                  value: `AVG ${
-                    metricsData?.data?.avgTotal
-                      ? metricsData?.type ===
-                          BusinessMetricsEnum.TOTAL_REVENUE ||
-                        metricsData?.type ===
-                          BusinessMetricsEnum.TOTAL_OUTSTANDING
-                        ? getCalculatedAmount(
-                            metricsData?.data?.avgTotal?.toString()
-                          )
-                        : metricsData?.data?.avgTotal?.toFixed(2)
-                      : 0
-                  }`,
-                  position: 'left',
-                  fill: '#249F6C',
-                  fontFamily: 'Segoe-UI',
-                  angle: -90,
-                  fontWeight: 600,
-                  fontSize: 8,
-                }}
               />
             </BarChart>
           </ResponsiveContainer>

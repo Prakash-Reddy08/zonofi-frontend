@@ -14,12 +14,9 @@ import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import moment from 'moment';
 import TallyConfiguration from './tallyConfiguration';
 import CustomConfiguration from './CustomConfiguration';
-import { ZO_SVGS } from '../../assets/svg';
 
 export const Settings: React.FC = () => {
   const location = useLocation();
@@ -45,6 +42,7 @@ export const Settings: React.FC = () => {
     syncType: '',
     frequency: 1,
     folderPath: '',
+    salesFolderPath: '',
     startDate: '',
     voucherStartDate: '',
     salesOrderDate: '',
@@ -88,20 +86,20 @@ export const Settings: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (
-      selectedErpType === 'TALLY' &&
-      !config.isSyncMaster &&
-      !config.isSyncVoucher
-    ) {
-      toast.error(
-        'Please select at least one checkbox before saving changes.',
-        {
-          position: 'top-right',
-          autoClose: 3000,
-        }
-      );
-      return;
-    }
+    // if (
+    //   selectedErpType === 'TALLY' &&
+    //   !config.isSyncMaster &&
+    //   !config.isSyncVoucher
+    // ) {
+    //   toast.error(
+    //     'Please select at least one checkbox before saving changes.',
+    //     {
+    //       position: 'top-right',
+    //       autoClose: 3000,
+    //     }
+    //   );
+    //   return;
+    // }
 
     try {
       dispatch(
@@ -119,6 +117,7 @@ export const Settings: React.FC = () => {
           isSyncVoucher: config?.isSyncVoucher,
           isSalesOrder: config?.isSalesOrder,
           latestAuditLogDate: config?.latestAuditLogDate,
+          salesFolderPath: config?.salesFolderPath,
         })
       );
       //@ts-ignore
@@ -142,6 +141,7 @@ export const Settings: React.FC = () => {
             isSyncVoucher: config.isSyncVoucher,
             isSalesOrder: config.isSalesOrder,
             latestAuditLogDate: config?.latestAuditLogDate,
+            salesFolderPath: config?.salesFolderPath,
           },
         });
       }
@@ -184,6 +184,23 @@ export const Settings: React.FC = () => {
       });
   };
 
+  const handleSalesSelectFolder = async () => {
+    //@ts-ignore
+    window.electron
+      .selectSalesFolder()
+      .then((response) => {
+        console.log('Raw API Response2:', response);
+        if (response?.success) {
+          onChangeVal('salesFolderPath', response?.salesFolderPath);
+        } else {
+          console.log('Folder selection was canceled.');
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+      });
+  };
+
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
       console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
@@ -216,6 +233,7 @@ export const Settings: React.FC = () => {
       isSyncVoucher: getSettingsConfig.isSyncVoucher,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
       latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
+      salesFolderPath: getSettingsConfig?.salesFolderPath
     });
   }, [getSettingsConfig, location?.pathname]);
 
@@ -271,11 +289,10 @@ export const Settings: React.FC = () => {
             }).unwrap()
           )
         );
+  
+        const mappedMaster = responses.some((response) => response?.isMapped === true);
+        setIsAllMapped(mappedMaster);
 
-        const allMapped = responses.every(
-          (response) => response?.isMapped === true
-        );
-        setIsAllMapped(allMapped);
       } catch (error) {
         console.error('Error fetching column mappings:', error);
       } finally {
@@ -323,6 +340,7 @@ export const Settings: React.FC = () => {
           isSyncVoucher: pref?.settings?.isSyncVoucher,
           isSalesOrder: pref?.settings?.isSalesOrder,
           latestAuditLogDate: pref?.settings?.latestAuditLogDate,
+          salesFolderPath: pref?.settings?.salesFolderPath
         })
       );
     });
@@ -360,13 +378,15 @@ export const Settings: React.FC = () => {
                   </a>{' '}
                   and configure column mapping settings.
                   <br />
-                  Location: Setting / Import / ERP Data Sync / New Data Sync
+                  Location: Setting → Import → ERP Data Sync → New Data Sync → Other → Upload file → Select master
                 </p>
                 <h5>Step 2: Upload the following Master files</h5>
                 <ul>
                   <li>Customers</li>
                   <li>Products</li>
                   <li>Ledger</li>
+                  <li>Price Lists</li>
+                  <li>Invoices</li>
                 </ul>
                 <h5>Step 3:</h5>
                 <p>
@@ -423,6 +443,7 @@ export const Settings: React.FC = () => {
                     config={config}
                     onChangeVal={onChangeVal}
                     handleSelectFolder={handleSelectFolder}
+                    handleSalesSelectFolder={handleSalesSelectFolder}
                     isSyncing={isSyncing}
                     isChanged={isChanged}
                     salesOrderDate={startDate}

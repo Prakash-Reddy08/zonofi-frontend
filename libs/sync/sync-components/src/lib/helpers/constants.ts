@@ -405,3 +405,25 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
             </ENVELOPE>
             `;
 };
+
+export const getTallySalesOrderVoucher = (date: string) => {
+  return `
+          <ENVELOPE>
+    <HEADER>
+        <VERSION>1</VERSION>
+        <TALLYREQUEST>EXPORT</TALLYREQUEST>
+        <TYPE>DATA</TYPE>
+        <ID>Voucher Register</ID>
+    </HEADER>
+    <BODY>
+        <DESC>
+            <STATICVARIABLES>
+                <VoucherTypeName>Sales Order</VoucherTypeName>
+                <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                <SVFROMDATE Type="DATE">${date}</SVFROMDATE>
+                <SVTODATE Type="DATE">${date}</SVTODATE>
+            </STATICVARIABLES>
+        </DESC>
+    </BODY>
+</ENVELOPE>`;
+};

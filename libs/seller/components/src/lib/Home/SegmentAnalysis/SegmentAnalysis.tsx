@@ -1,20 +1,26 @@
 import {
   CustomSvg,
   SHARED_SVGS,
-  SelectedReportDate,
+  SelectedDateRange,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext, useRef } from 'react';
 import { useSegmentAnalysis } from './hooks/useSegmentAnalysis';
-import { Metric } from '@zonofi/seller-rtk-store';
 import { SegmentAnalysisCard } from '../SegmentAnalysisCard/SegmentAnalysisCard';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
 import './SegmentAnalysis.scss';
 
 interface SegmentAnalysisProps {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
 }
+
+const MemoizedSegmentAnalysisCard = React.memo(
+  SegmentAnalysisCard,
+  (oldProps, newProps) => {
+    return JSON.stringify(oldProps) === JSON.stringify(newProps);
+  }
+);
 
 export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
   selectedDate,
@@ -39,6 +45,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
     setFiltersEdit,
     setAppliedFiltersData,
   } = useSegmentAnalysis({ selectedDate, compare });
+
   return (
     <div className="segment-analysis-root">
       <div className="segment-analysis-header">
@@ -123,7 +130,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
       )}
       <div className="segment-analysis-content">
         {segmentAnalysisData?.map((data, index) => (
-          <SegmentAnalysisCard
+          <MemoizedSegmentAnalysisCard
             {...data}
             fetchSegmentAnalysis={fetchSegmentAnalysis}
             chartIndex={index}
