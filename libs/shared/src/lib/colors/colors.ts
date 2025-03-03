@@ -435,4 +435,11 @@ export const colors = {
     { background: '#F1EFE6', color: '#A38E4E' },
     { background: '#DFFBEF', color: '#5E9A75' },
   ],
+  productTagColors: [
+    { background: '#CEEAF9', color: '#164B68' },
+    { background: '#E3D0FF', color: '#3F1B73' },
+    { background: '#FFEBC2', color: '#734D00' },
+    { background: '#CCEFE0', color: '#135439' },
+    { background: '#F7CFC5', color: '#631805' },
+  ],
 };

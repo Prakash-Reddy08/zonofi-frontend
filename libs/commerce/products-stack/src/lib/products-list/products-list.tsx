@@ -41,6 +41,7 @@ import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import { ProductTitleWithImage } from '../product-title-with-image/product-title-with-image';
+import './product-list.scss';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -1189,7 +1190,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       containerRef={tableParams.containerRef}
       currentActiveIndex={tableParams.currentActiveIndex}
       listItemRefs={tableParams.listItemRefs}
-      wrapperClassName="fixActionColumn"
+      wrapperClassName="fixActionColumn product-data-table"
       showFixedColumnShadow={onSelect && true}
       headerPaddingLeft={onSelect && 32}
       rowPaddingLeft={onSelect && 32}
