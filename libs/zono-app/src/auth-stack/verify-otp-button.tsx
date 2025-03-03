@@ -85,16 +85,14 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
 
   const updateFCMTokenCall = async (data: User) => {
     const fcmtoken = await messaging().getToken();
-    dispatch(
-      updateFCMToken({
-        appName: AppName.SELLER,
-        devicePlatform: DevicePlatform.ANDROID,
-        token: fcmtoken,
-        userId: data?.id,
-        deviceId: fcmtoken,
-        sellerWorkspaceId: data?.workspaceId,
-      })
-    );
+    updateFCMToken({
+      appName: AppName.SELLER,
+      devicePlatform: DevicePlatform.ANDROID,
+      token: fcmtoken,
+      userId: data?.id,
+      deviceId: fcmtoken,
+      sellerWorkspaceId: data?.workspaceId,
+    });
   };
 
   React.useEffect(() => {
