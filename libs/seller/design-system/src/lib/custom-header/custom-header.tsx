@@ -430,23 +430,33 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'refresh',
       content: (
-        <TouchableOpacity
-          style={[
-            {
-              paddingHorizontal: 5,
-              backgroundColor: iconViewColor,
-              borderColor: iconViewColor,
-            },
-          ]}
-          onPress={() => {
-            dispatch(updateRefreshTemplateList(true));
-          }}
-        >
-          <Image
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              style={[
+                {
+                  paddingHorizontal: 5,
+                  backgroundColor: iconViewColor,
+                  borderColor: iconViewColor,
+                },
+              ]}
+              onPress={() => {
+                dispatch(updateRefreshTemplateList(true));
+              }}
+            >
+              {/* <Image
             source={{ uri: Z_SVGS.Refresh }}
             style={{ width: 20, height: 20 }}
-          />
-        </TouchableOpacity>
+          /> */}
+              <CustomSvg
+                svg={Z_SVGS.Refresh}
+                colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                height={20}
+                width={20}
+              />
+            </TouchableOpacity>
+          )}
+        </Hoverable>
       ),
     },
     {

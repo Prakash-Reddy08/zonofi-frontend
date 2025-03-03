@@ -188,13 +188,15 @@ export const useWhatsappTemplate = () => {
   };
 
   const getStatusLabel = (status: string) => {
-    switch (status) {
-      case 'OK':
+    switch (status.toLowerCase()) {
+      case 'approved':
         return 'Approved';
-      case 'Not OK':
+      case 'rejected':
         return 'Rejected';
-      case 'APPROVED':
+      case 'success':
         return 'Approved'
+      case 'fail':
+        return 'Rejected'
       default:
         return 'Pending';
     }
@@ -249,9 +251,9 @@ export const useWhatsappTemplate = () => {
         ),
         status: (
           <GetStatus
-            text={getStatusLabel(item?.health)}
-            bgColor={getColor(getStatusLabel(item?.health)).bgColor}
-            fontColor={getColor(getStatusLabel(item?.health)).fontColor}
+            text={getStatusLabel(item?.status)}
+            bgColor={getColor(getStatusLabel(item?.status)).bgColor}
+            fontColor={getColor(getStatusLabel(item?.status)).fontColor}
           />
         ),
         lastEdited: item?.updatedDate,
