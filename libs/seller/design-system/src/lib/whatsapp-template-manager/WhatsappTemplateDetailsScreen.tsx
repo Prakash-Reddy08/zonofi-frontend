@@ -34,6 +34,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     setSelectedTab,
   } = useWhatsappTemplate();
 
+  console.log("Pagination Response for templates : ", getTemplateListDataResponse?.data?.pagination);
+
   // useEffect(() => {
   //   const timer = setTimeout(() => {
   //     setWhatsappTemplateDrawer(true);
@@ -101,9 +103,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
             }}
             pagination={{
               startRecord:
-                getTemplateListDataResponse?.data?.pagination?.page || 0,
+                getTemplateListDataResponse?.data?.pagination?.startRecord || 0,
               endRecord:
-                getTemplateListDataResponse?.data?.pagination?.limit || 0,
+                getTemplateListDataResponse?.data?.pagination?.endRecord || 0,
               totalRecords:
                 getTemplateListDataResponse?.data?.pagination?.total || 0,
               setPageNo: setPageNo,
