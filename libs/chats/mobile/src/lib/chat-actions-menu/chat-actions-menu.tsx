@@ -113,10 +113,14 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   );
 
   const segregatedChatActions = useMemo(() => {
-    if (loggedInUser === 'sales' && isCustomerCheckedIn) {
-      const quickActions = chatActions.filter(({ id }) =>
-        quickActionKeys.includes(id)
-      );
+    if (loggedInUser === 'sales') {
+      const quickActions = chatActions
+        .filter(({ id }) => quickActionKeys.includes(id))
+        .map((x) =>
+          !isCustomerCheckedIn && x.id === 'checkout'
+            ? { ...x, title: 'Check In' }
+            : x
+        );
       const rest = chatActions.filter(
         ({ id }) => !quickActionKeys.includes(id)
       );
