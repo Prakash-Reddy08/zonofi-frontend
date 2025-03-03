@@ -88,7 +88,7 @@ export const ThreadsScreen: React.FC<
           headerText={Strings.THREADS}
           subHeaderText={subHeaderText}
           onSearchClick={handleSearchModalPress}
-          onFilterClick={!isDistributor && showFilter}
+          onFilterClick={!isDistributor && filterScreen && showFilter}
           filterScreen={filterScreen}
           onPlusIconPress={
             isUserAllowedToAddCustomer && handleOpenAddCustomerModal
