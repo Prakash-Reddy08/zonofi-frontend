@@ -600,7 +600,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         </View>
       ) : null,
     },
-    { id: 'other', content: extraJSXElements },
+    {
+      id: 'other',
+      content:
+        tabs && tabs.selectedTab === 1
+          ? extraJSXElements
+          : <></>,
+    },
     { id: 'text', content: textJsxElement },
     {
       id: 'share',
