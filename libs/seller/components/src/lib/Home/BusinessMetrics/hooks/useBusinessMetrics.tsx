@@ -33,6 +33,7 @@ export const useBusinessMetrics = ({
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const dateRange = useMemo(() => selectedDate?.range(), [selectedDate]);
+
   const fetchBusinessReportApi = (
     fetchBusinessReport,
     reportType: BusinessMetricsEnum,
@@ -63,6 +64,7 @@ export const useBusinessMetrics = ({
       },
     });
   };
+
   const fetchBusinessReports = (
     appliedFiltersData: DashboardAppliedFilter[]
   ) => {
@@ -87,6 +89,7 @@ export const useBusinessMetrics = ({
       appliedFiltersData
     );
   };
+
   const {
     appliedFiltersData,
     fetchDashboardFiltersApi,
@@ -95,6 +98,7 @@ export const useBusinessMetrics = ({
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
+    isListLoading,
   } = useFilters({
     filterType: DashboardFilterTypeEnum.BUSINESS_SUMMARY,
     fetchBusinessReports,
@@ -106,51 +110,51 @@ export const useBusinessMetrics = ({
     }
   };
 
-  useEffect(() => {
-    fetchBusinessReports([]);
+  const businesMetricsData = useMemo(() => {
+    return [
+      {
+        title: 'Total Revenue',
+        type: BusinessMetricsEnum.TOTAL_REVENUE,
+        data: fetchTotalRevenueResponse?.data,
+        isLoading: fetchTotalRevenueResponse?.isLoading,
+        isError: fetchTotalRevenueResponse?.isError,
+      },
+      {
+        title: 'No of Invoices Sent',
+        type: BusinessMetricsEnum.NO_OF_INVOICES_SENT,
+        data: noOfInvoicesSentResponse?.data,
+        isLoading: noOfInvoicesSentResponse?.isLoading,
+        isError: noOfInvoicesSentResponse?.isError,
+      },
+      // {
+      //   title: 'No of Orders Confirmed',
+      //   type: BusinessMetricsEnum.NO_OF_ORDERS_CONFIRMED,
+      //   data: noOfOrdersConfirmedResponse?.data,
+      //   isLoading: noOfOrdersConfirmedResponse?.isLoading,
+      //   isError: noOfOrdersConfirmedResponse?.isError,
+      // },
+      {
+        title: 'Total Outstanding',
+        type: BusinessMetricsEnum.TOTAL_OUTSTANDING,
+        data: totalOutstandingResponse?.data,
+        isLoading: totalOutstandingResponse?.isLoading,
+        isError: totalOutstandingResponse?.isError,
+      },
+      {
+        title: 'Total Payments Received',
+        type: BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED,
+        data: totalPaymentsReceivedResponse?.data,
+        isLoading: totalPaymentsReceivedResponse?.isLoading,
+        isError: totalPaymentsReceivedResponse?.isError,
+      },
+    ];
   }, [
-    dateRange?.startDate?.toString(),
-    dateRange?.endDate?.toString(),
-    compare,
+    fetchTotalRevenueResponse,
+    noOfInvoicesSentResponse,
+    noOfOrdersConfirmedResponse,
+    totalOutstandingResponse,
+    totalPaymentsReceivedResponse,
   ]);
-
-  const businesMetricsData = [
-    {
-      title: 'Total Revenue',
-      type: BusinessMetricsEnum.TOTAL_REVENUE,
-      data: fetchTotalRevenueResponse?.data,
-      isLoading: fetchTotalRevenueResponse?.isLoading,
-      isError: fetchTotalRevenueResponse?.isError,
-    },
-    {
-      title: 'No of Invoices Sent',
-      type: BusinessMetricsEnum.NO_OF_INVOICES_SENT,
-      data: noOfInvoicesSentResponse?.data,
-      isLoading: noOfInvoicesSentResponse?.isLoading,
-      isError: noOfInvoicesSentResponse?.isError,
-    },
-    // {
-    //   title: 'No of Orders Confirmed',
-    //   type: BusinessMetricsEnum.NO_OF_ORDERS_CONFIRMED,
-    //   data: noOfOrdersConfirmedResponse?.data,
-    //   isLoading: noOfOrdersConfirmedResponse?.isLoading,
-    //   isError: noOfOrdersConfirmedResponse?.isError,
-    // },
-    {
-      title: 'Total Outstanding',
-      type: BusinessMetricsEnum.TOTAL_OUTSTANDING,
-      data: totalOutstandingResponse?.data,
-      isLoading: totalOutstandingResponse?.isLoading,
-      isError: totalOutstandingResponse?.isError,
-    },
-    {
-      title: 'Total Payments Received',
-      type: BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED,
-      data: totalPaymentsReceivedResponse?.data,
-      isLoading: totalPaymentsReceivedResponse?.isLoading,
-      isError: totalPaymentsReceivedResponse?.isError,
-    },
-  ];
 
   useEffect(() => {
     if (appliedFiltersData?.length > 0) {
@@ -159,6 +163,17 @@ export const useBusinessMetrics = ({
       setFiltersEdit(false);
     }
   }, [appliedFiltersData]);
+
+  useEffect(() => {
+    fetchBusinessReports([]);
+  }, [
+    dateRange?.startDate?.toString(),
+    dateRange?.endDate?.toString(),
+    compare,
+  ]);
+
+  // console.log('appliedFiltersData: ', appliedFiltersData);
+  // console.log('dashboardFiltersData: ', dashboardFiltersData);
 
   return {
     businesMetricsData: businesMetricsData,
@@ -171,5 +186,6 @@ export const useBusinessMetrics = ({
     setFiltersEdit,
     setAppliedFiltersData,
     onToggleFilter,
+    isFilterOptionsLoading: isListLoading,
   };
 };

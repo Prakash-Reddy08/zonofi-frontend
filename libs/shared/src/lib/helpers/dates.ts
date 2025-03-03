@@ -217,7 +217,7 @@ export const customStaticRanges = createStaticRanges([
     label: 'This Week',
     range: () => ({
       startDate: new Date(moment().startOf('week').toDate()),
-      endDate: new Date(moment().format('YYYY-MM-DD')),
+      endDate: new Date(moment().endOf('week').toDate()),
       key: 'selection',
       label: 'This Week',
     }),

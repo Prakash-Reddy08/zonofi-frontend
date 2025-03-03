@@ -201,16 +201,14 @@ export const PrincipleInviteScreen: React.FC<
 
   const updateFCMTokenCall = async () => {
     const fcmtoken = await messaging().getToken();
-    dispatch(
-      updateFCMToken({
-        appName: AppName.SELLER,
-        devicePlatform: DevicePlatform.ANDROID,
-        token: fcmtoken,
-        userId: user?.id,
-        deviceId: fcmtoken,
-        sellerWorkspaceId: createWorkspaceResponse?.data?.id,
-      })
-    );
+    updateFCMToken({
+      appName: AppName.SELLER,
+      devicePlatform: DevicePlatform.ANDROID,
+      token: fcmtoken,
+      userId: user?.id,
+      deviceId: fcmtoken,
+      sellerWorkspaceId: createWorkspaceResponse?.data?.id,
+    });
     dispatch(storeFCMToken(fcmtoken));
   };
 
