@@ -74,6 +74,15 @@ export const useZoAiCockpit = ({
       },
     });
   };
+
+  const isLoading = useMemo(() => {
+    return (
+      kpiListResponse?.isLoading ||
+      modifyKpiResponse?.isLoading ||
+      kpiDetailsResponse?.isLoading
+    );
+  }, [kpiListResponse, modifyKpiResponse, kpiDetailsResponse]);
+
   useEffect(() => {
     const fetchData = async () => {
       let filteredData = {};
@@ -149,15 +158,7 @@ export const useZoAiCockpit = ({
     };
 
     fetchData();
-  }, [kpiListResponse, selectedDate, appliedFiltersData, compare]);
-
-  const isLoading = useMemo(() => {
-    return (
-      kpiListResponse?.isLoading ||
-      modifyKpiResponse?.isLoading ||
-      kpiDetailsResponse?.isLoading
-    );
-  }, [kpiListResponse, modifyKpiResponse, kpiDetailsResponse]);
+  }, [kpiListResponse, selectedDate, appliedFiltersData, compare, fetchKpiDetails, workspaceId]);
 
   useEffect(() => {
     if (appliedFiltersData?.length > 0) {
