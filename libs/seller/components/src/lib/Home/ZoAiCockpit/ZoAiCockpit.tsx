@@ -1,4 +1,4 @@
-import React, { useContext, useRef } from 'react';
+import React, { useContext } from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -24,10 +24,10 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
   compare,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const ZoAICockpitRef = useRef(null);
 
   const {
     anchorEl,
+    kpiDropdownRef,
     open,
     kpiDetailsList,
     kpiList,
@@ -45,6 +45,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     setFiltersEdit,
     setAppliedFiltersData,
     onToggleFilter,
+    isFilterOptionsLoading,
   } = useZoAiCockpit({ selectedDate, compare });
 
   return (
@@ -83,6 +84,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             kpiList={kpiList}
             setKpis={modifyKpiList}
             anchor={anchorEl}
+            kpiDropdownRef={kpiDropdownRef}
             open={open}
             handleClose={handleKpiClose}
             handleClick={handleKpiClick}
@@ -97,6 +99,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           updateDashboardFiltersApi={updateDashboardFiltersApi}
           filtersEdit={filtersEdit}
           setAppliedFiltersData={setAppliedFiltersData}
+          isFilterOptionsLoading={isFilterOptionsLoading}
         />
       )}
       <div className="zo-ai-cockpit">
