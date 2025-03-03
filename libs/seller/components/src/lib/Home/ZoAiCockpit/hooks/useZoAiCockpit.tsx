@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -30,7 +36,8 @@ export const useZoAiCockpit = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [openManageCockpit, setOpenManageCockpit] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
-  const open = Boolean(anchorEl);
+  const kpiDropdownRef = useRef<HTMLDivElement | null>(null);
+  const [open, setOpen] = useState<boolean>(false);
   const {
     appliedFiltersData,
     fetchDashboardFiltersApi,
@@ -48,17 +55,13 @@ export const useZoAiCockpit = ({
   };
 
   const handleKpiClick = (event) => {
+    setOpen(true);
     setAnchorEl(event.currentTarget);
   };
 
   const handleKpiClose = () => {
+    setOpen(false);
     setAnchorEl(null);
-  };
-
-  const fetchKpiListApi = () => {
-    fetchKpiList({
-      sellerWorkspaceId: workspaceId,
-    });
   };
 
   const modifyKpiList = (
@@ -76,12 +79,26 @@ export const useZoAiCockpit = ({
   };
 
   const isLoading = useMemo(() => {
-    return (
-      kpiListResponse?.isLoading ||
-      modifyKpiResponse?.isLoading ||
-      kpiDetailsResponse?.isLoading
-    );
-  }, [kpiListResponse, modifyKpiResponse, kpiDetailsResponse]);
+    return kpiListResponse?.isLoading || kpiDetailsResponse?.isLoading;
+  }, [kpiListResponse, kpiDetailsResponse]);
+
+  const fetchKpiListApi = useCallback(() => {
+    setTimeout(() => {
+      fetchKpiList({
+        sellerWorkspaceId: workspaceId,
+      });
+    }, 1000);
+  }, [workspaceId, fetchKpiList]);
+
+  useEffect(() => {
+    fetchKpiListApi();
+  }, [fetchKpiListApi]);
+
+  useEffect(() => {
+    if (modifyKpiResponse?.isSuccess) {
+      fetchKpiListApi();
+    }
+  }, [fetchKpiListApi, modifyKpiResponse]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -158,7 +175,14 @@ export const useZoAiCockpit = ({
     };
 
     fetchData();
-  }, [kpiListResponse, selectedDate, appliedFiltersData, compare, fetchKpiDetails, workspaceId]);
+  }, [
+    kpiListResponse,
+    selectedDate,
+    appliedFiltersData,
+    compare,
+    fetchKpiDetails,
+    workspaceId,
+  ]);
 
   useEffect(() => {
     if (appliedFiltersData?.length > 0) {
@@ -180,6 +204,7 @@ export const useZoAiCockpit = ({
 
   return {
     anchorEl,
+    kpiDropdownRef,
     open,
     kpiDetailsList: kpiDetailsData,
     kpiList: kpiListResponse?.data,

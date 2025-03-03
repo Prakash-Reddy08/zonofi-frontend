@@ -28,6 +28,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
 
   const {
     anchorEl,
+    kpiDropdownRef,
     open,
     kpiDetailsList,
     kpiList,
@@ -83,6 +84,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             kpiList={kpiList}
             setKpis={modifyKpiList}
             anchor={anchorEl}
+            kpiDropdownRef={kpiDropdownRef}
             open={open}
             handleClose={handleKpiClose}
             handleClick={handleKpiClick}
