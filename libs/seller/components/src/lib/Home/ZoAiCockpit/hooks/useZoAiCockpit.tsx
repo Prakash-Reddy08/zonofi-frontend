@@ -75,83 +75,6 @@ export const useZoAiCockpit = ({
     });
   };
 
-  const response = useMemo(async () => {
-    let filteredData = {};
-    appliedFiltersData
-      ?.filter((x) => x?.options?.length > 0)
-      ?.forEach((y) => {
-        filteredData = {
-          ...filteredData,
-          [y?.name]: y?.options?.map((x) => x?.id),
-        };
-      });
-
-    const getKpiDetails = async (kpiId: string) => {
-      return await fetchKpiDetails({
-        sellerWorkspaceId: workspaceId,
-        body: {
-          kpi_id: kpiId,
-          startDate: moment(selectedDate?.range().startDate)
-            .format('YYYY-MM-DD')
-            .toString(),
-          endDate: moment(selectedDate?.range().endDate)
-            .format('YYYY-MM-DD')
-            .toString(),
-          isCompare: compare,
-          filters: {
-            ...filteredData,
-          },
-        },
-      })
-        .unwrap()
-        .then((x) => {
-          return x;
-        })
-        .catch((e) => undefined);
-    };
-
-    const hexToRgba = (hexColor) => {
-      hexColor = hexColor?.replace('#', '');
-
-      const r = parseInt(hexColor?.substring(0, 2), 16);
-      const g = parseInt(hexColor?.substring(2, 4), 16);
-      const b = parseInt(hexColor?.substring(4, 6), 16);
-      const o = 0.5;
-
-      return `rgba(${r}, ${g}, ${b},${o})`;
-    };
-
-    if (kpiListResponse?.isSuccess) {
-      const colorCodes = [
-        '#FDF7BC',
-        '#CDFAE4',
-        '#F9D5FE',
-        '#DCE2E9',
-        '#DBF5F5',
-        '#DEE8CA',
-        '#F1EFE6',
-        '#F5EFCF',
-      ];
-
-      const kpiListData: Promise<any>[] = kpiListResponse?.data
-        ?.filter((y) => y?.pinned)
-        ?.map(async (x) => {
-          const data = await getKpiDetails(x?.kpi_id);
-          return data;
-        });
-      const resolvedData = await Promise.all(kpiListData);
-      return resolvedData?.slice(0, 8)?.map((item, index) => ({
-        ...item,
-        color_code: hexToRgba(colorCodes?.[index]),
-        isAbs: item?.comparision_percent
-          ? item?.comparision_percent < 0
-          : false,
-      }));
-    } else {
-      return [];
-    }
-  }, [kpiListResponse, selectedDate, appliedFiltersData, compare]);
-
   const isLoading = useMemo(() => {
     return (
       kpiListResponse?.isLoading ||
@@ -161,10 +84,81 @@ export const useZoAiCockpit = ({
   }, [kpiListResponse, modifyKpiResponse, kpiDetailsResponse]);
 
   useEffect(() => {
-    response.then((resolvedData) => {
-      setKpiDetailsData(resolvedData);
-    });
-  }, [response]);
+    const fetchData = async () => {
+      let filteredData = {};
+      appliedFiltersData
+        ?.filter((x) => x?.options?.length > 0)
+        ?.forEach((y) => {
+          filteredData = {
+            ...filteredData,
+            [y?.name]: y?.options?.map((x) => x?.id),
+          };
+        });
+
+      if (kpiListResponse?.isSuccess) {
+        const getKpiDetails = async (kpiId: string) => {
+          return await fetchKpiDetails({
+            sellerWorkspaceId: workspaceId,
+            body: {
+              kpi_id: kpiId,
+              startDate: moment(selectedDate?.range().startDate)
+                .format('YYYY-MM-DD')
+                .toString(),
+              endDate: moment(selectedDate?.range().endDate)
+                .format('YYYY-MM-DD')
+                .toString(),
+              isCompare: compare,
+              filters: {
+                ...filteredData,
+              },
+            },
+          })
+            .unwrap()
+            .catch((e) => undefined);
+        };
+
+        const colorCodes = [
+          '#FDF7BC',
+          '#CDFAE4',
+          '#F9D5FE',
+          '#DCE2E9',
+          '#DBF5F5',
+          '#DEE8CA',
+          '#F1EFE6',
+          '#F5EFCF',
+        ];
+
+        const hexToRgba = (hexColor) => {
+          hexColor = hexColor?.replace('#', '');
+
+          const r = parseInt(hexColor?.substring(0, 2), 16);
+          const g = parseInt(hexColor?.substring(2, 4), 16);
+          const b = parseInt(hexColor?.substring(4, 6), 16);
+          const o = 0.5;
+
+          return `rgba(${r}, ${g}, ${b},${o})`;
+        };
+
+        const kpiListData: Promise<any>[] = kpiListResponse?.data
+          ?.filter((y) => y?.pinned)
+          ?.map(async (x, index) => {
+            const data = await getKpiDetails(x?.kpi_id);
+            return {
+              ...data,
+              color_code: hexToRgba(colorCodes?.[index % colorCodes.length]),
+              isAbs: data?.comparision_percent
+                ? data?.comparision_percent < 0
+                : false,
+            };
+          });
+
+        const resolvedData = await Promise.all(kpiListData);
+        setKpiDetailsData(resolvedData.slice(0, 8));
+      }
+    };
+
+    fetchData();
+  }, [kpiListResponse, selectedDate, appliedFiltersData, compare, fetchKpiDetails, workspaceId]);
 
   useEffect(() => {
     if (appliedFiltersData?.length > 0) {
