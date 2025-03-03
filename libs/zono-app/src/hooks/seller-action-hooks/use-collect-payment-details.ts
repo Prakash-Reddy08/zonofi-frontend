@@ -256,22 +256,24 @@ export const useCollectPaymentDetails = (
 
   const onSuccess = (res: any) => {
     setIsLoading(false);
-    const isInvalidResponse = !res || isEmpty(res) || isNull(res);
-    setParsedPaymentDetails(
-      isInvalidResponse ? defaultParsedPaymentDetails : res
-    );
 
-    if (!isInvalidResponse) {
-      setIsParsedSuccess(true);
-      const { paymentMode = '', paymentType = '' } = res;
-      setSelectedPaymentMode(paymentMode);
-      dispatch(
-        updateExtraData({
-          originalMode: paymentMode,
-          paymentType,
-        })
-      );
+    if (!res || isEmpty(res) || isNull(res)) {
+      setParsedPaymentDetails(defaultParsedPaymentDetails);
+      return;
     }
+
+    setParsedPaymentDetails(res);
+    setIsParsedSuccess(true);
+
+    const { paymentMode = '', paymentType = '' } = res;
+    setSelectedPaymentMode(paymentMode);
+
+    dispatch(
+      updateExtraData({
+        originalMode: paymentMode,
+        paymentType,
+      })
+    );
   };
 
   const onError = () => {
