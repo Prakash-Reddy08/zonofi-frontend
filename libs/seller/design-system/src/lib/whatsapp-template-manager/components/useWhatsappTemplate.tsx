@@ -5,8 +5,11 @@ import { wabaTemplateConfig } from './wabaTemplateConfig';
 import { GetStatus, KebabMenu } from '@zonofi/zo-components';
 import { SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import {
+  dispatch,
   getPaginationKey,
+  getRefreshTemplateList,
   getWorkspaceId,
+  updateRefreshTemplateList,
   useAppSelector,
   useTemplatListMutation,
   WabaTemplateResponse,
@@ -26,6 +29,7 @@ export const useWhatsappTemplate = () => {
       screen: 'add',
     });
   const pagination = useAppSelector(getPaginationKey);
+  const refreshTemplateList = useAppSelector(getRefreshTemplateList);
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
@@ -146,6 +150,7 @@ export const useWhatsappTemplate = () => {
         pageSize: pageSize,
       },
     });
+    dispatch(updateRefreshTemplateList(false));
   };
 
   const wabaTemplatesAction = (status: any) => {
@@ -169,22 +174,43 @@ export const useWhatsappTemplate = () => {
 
   const getColor = (status: string) => {
     switch (status) {
-      case 'Modified':
-        return { bgColor: '#FFEBC2', fontColor: '#734D00' };
+      // case 'OK':
+      //   return { bgColor: '#FFEBC2', fontColor: '#734D00' };
+      case 'Approved':
+        return { bgColor: '#CCEFE0', fontColor: '#135439' };
       case 'Rejected':
         return { bgColor: '#F7CFC5', fontColor: '#631805' };
-      case 'Active':
-        return { bgColor: '#CCEFE0', fontColor: '#135439' };
-      case 'In Review':
-        return { bgColor: '#F0F0F0', fontColor: '#1F1F1F' };
+      // case 'In Review':
+      //   return { bgColor: '#F0F0F0', fontColor: '#1F1F1F' };
       default:
         return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'approved':
+        return 'Approved';
+      case 'rejected':
+        return 'Rejected';
+      case 'success':
+        return 'Approved'
+      case 'fail':
+        return 'Rejected'
+      default:
+        return 'Pending';
     }
   };
 
   useEffect(() => {
     handleGetTemplateList();
   }, [pageNo, pageSize, selectedTab]);
+
+  useEffect(() => {
+    if (refreshTemplateList) {
+      handleGetTemplateList();
+    }
+  }, [refreshTemplateList]);
 
   const getRowData = () => {
     return (
@@ -225,9 +251,9 @@ export const useWhatsappTemplate = () => {
         ),
         status: (
           <GetStatus
-            text={item?.status}
-            bgColor={getColor(item?.status).bgColor}
-            fontColor={getColor(item?.status).fontColor}
+            text={getStatusLabel(item?.status)}
+            bgColor={getColor(getStatusLabel(item?.status)).bgColor}
+            fontColor={getColor(getStatusLabel(item?.status)).fontColor}
           />
         ),
         lastEdited: item?.updatedDate,
