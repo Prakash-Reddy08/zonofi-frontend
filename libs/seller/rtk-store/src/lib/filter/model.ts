@@ -43,7 +43,7 @@ export enum ListInputItemOptions {
   collections = 'Category',
   cfaInventory = 'CFA Inventory',
   stockLevel = 'Stock Level',
-  cfa = "CFAs",
+  cfa = 'CFAs',
   salesCfa = 'CFAs ',
   orderStatus = 'Order Status',
   invoice = 'Invoice',
@@ -225,6 +225,7 @@ export enum EpochScreenType {
   CAMPAIGN_REVENUE = 'CAMPAIGN_REVENUE',
   REVENUE_BREAKDOWN = 'REVENUE_BREAKDOWN',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
+  HOME = 'HOME',
 }
 
 export interface Epoch {
