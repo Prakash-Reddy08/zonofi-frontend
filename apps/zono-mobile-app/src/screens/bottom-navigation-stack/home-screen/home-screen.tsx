@@ -9,6 +9,9 @@ import {
   useLazyGetConfigDetailsQuery,
   getNotifyOrderStatus,
   getActiveVisitId,
+  useLazyGetAllLocationsQuery,
+  dispatch,
+  updateHasDefaultCfas,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -47,6 +50,8 @@ export const HomeScreen: React.FC<
   const userData = useAppSelector(getUserData);
   const orderStatus = useAppSelector(getNotifyOrderStatus);
 
+  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+    useLazyGetAllLocationsQuery();
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const isBuyer = loggedInUserType === 'distributor';
   const activeVisitId = useAppSelector(getActiveVisitId);
@@ -109,6 +114,26 @@ export const HomeScreen: React.FC<
       ref.current?.showTeamInviteModal();
     }
   }, [userData]);
+
+  React.useEffect(() => {
+    fetchCFAsLoaction({
+      workspaceId: workspaceId as string,
+      isNoCache: true,
+    });
+  }, [workspaceId]);
+
+  React.useEffect(() => {
+    if (
+      fetchCFAsLoactionResponse.isSuccess &&
+      fetchCFAsLoactionResponse.data?.cfas
+    ) {
+      const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
+      const hasDefaultCfas = cfasDivisionData.some(
+        (item) => item.isDefault === true
+      );
+      dispatch(updateHasDefaultCfas(hasDefaultCfas));
+    }
+  }, [fetchCFAsLoactionResponse]);
 
   return (
     <View
