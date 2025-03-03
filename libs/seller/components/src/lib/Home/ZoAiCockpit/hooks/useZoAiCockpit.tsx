@@ -39,6 +39,7 @@ export const useZoAiCockpit = ({
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
+    isListLoading,
   } = useFilters({ filterType: DashboardFilterTypeEnum.ZOAI_COCKPIT });
 
   const onToggleFilter = () => {
@@ -158,7 +159,14 @@ export const useZoAiCockpit = ({
     };
 
     fetchData();
-  }, [kpiListResponse, selectedDate, appliedFiltersData, compare, fetchKpiDetails, workspaceId]);
+  }, [
+    kpiListResponse,
+    selectedDate,
+    appliedFiltersData,
+    compare,
+    fetchKpiDetails,
+    workspaceId,
+  ]);
 
   useEffect(() => {
     if (appliedFiltersData?.length > 0) {
@@ -197,5 +205,6 @@ export const useZoAiCockpit = ({
     setFiltersEdit,
     setAppliedFiltersData,
     onToggleFilter,
+    isFilterOptionsLoading: isListLoading,
   };
 };
