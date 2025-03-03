@@ -99,6 +99,10 @@ const initialState: FiltersState = {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format()),
     },
+    [EpochScreenType.HOME]: {
+      startDate: new Date(moment().startOf('week').toDate()),
+      endDate: new Date(moment().endOf('week').toDate()),
+    },
   },
   sift: {
     [SiftScreenEnum.APPLIED_FILTERS]: {},
