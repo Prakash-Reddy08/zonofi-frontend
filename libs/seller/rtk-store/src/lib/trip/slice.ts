@@ -102,7 +102,7 @@ export const tripSlice = createSlice({
           const activeTripData = action.payload.records?.[0]?.dayActivity?.[0];
           if (activeTripData) {
             const tripId = activeTripData?.tripId;
-            const clockIn = activeTripData?.clockOut;
+            const clockIn = activeTripData?.clockIn;
             const clockOut = activeTripData?.clockOut;
             const payload: ClockInData = {
               lastClockIn: clockIn,
