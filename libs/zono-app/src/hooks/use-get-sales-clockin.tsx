@@ -153,7 +153,14 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
 
   React.useEffect(() => {
     if (tripClockOutResponse.isSuccess)
-      dispatch(updateOngoingTrip({ tripId: null }));
+      dispatch(
+        updateOngoingTrip({
+          tripId: null,
+          stock: [],
+          visitId: null,
+          activeCustomer: undefined,
+        })
+      );
   }, [tripClockOutResponse]);
 
   return {
