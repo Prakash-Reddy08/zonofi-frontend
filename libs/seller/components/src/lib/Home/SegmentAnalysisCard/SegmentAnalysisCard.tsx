@@ -10,6 +10,7 @@ import { PieChart, Pie, Cell } from 'recharts';
 import './SegmentAnalysisCard.scss';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { HorizantalBarGraph } from '../HorizantalBarGraph/HorizantalBarGraph';
+import ReactECharts from 'echarts-for-react';
 
 interface SegmentAnalysisCardProps {
   appliedFiltersData: DashboardAppliedFilter[];
@@ -28,6 +29,7 @@ interface SegmentAnalysisCardProps {
   chartIndex: number;
   selectedDate?: any;
   metric: any;
+  compare: boolean;
 }
 
 export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
@@ -40,23 +42,27 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   chartIndex,
   selectedDate,
   metric,
+  compare,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
     pieChartData,
     hoveredLabel,
-    setHoveredLabel,
-    colors,
     setDrillDown,
     drilldown,
     headerText,
     subHeaderText,
     selectedDrilldownObj,
-    setselectedDrilldownObj,
-    getDrillDownProps,
+    chartOptions,
+    handlePieChartClick,
+    updateChartToDefaultData,
   } = useSegmentAnalysisCard({
     segmentData: data,
     segmentDimention,
+    selectedDate,
+    appliedFiltersData,
+    compare,
+    metric,
   });
 
   React.useEffect(() => {
@@ -79,32 +85,6 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     return null;
   };
   const [parentSegementColor, setParentSegementColor] = useState<string>('');
-
-  const generateShade = (color: string, index: number) => {
-    const shadeFactor = (index + 1) * 0.2; // Adjust brightness
-    return shadeColor(color, shadeFactor);
-  };
-
-  const shadeColor = (color: string, percent: number) => {
-    let R = parseInt(color.substring(1, 3), 16);
-    let G = parseInt(color.substring(3, 5), 16);
-    let B = parseInt(color.substring(5, 7), 16);
-
-    R = Math.min(255, Math.floor(R * (1 + percent)));
-    G = Math.min(255, Math.floor(G * (1 + percent)));
-    B = Math.min(255, Math.floor(B * (1 + percent)));
-
-    return `rgb(${R}, ${G}, ${B})`;
-  };
-
-  const generateColors = (color: string) => {
-    const colors = [];
-    for (let i = 0; i < 10; i++) {
-      colors.push(generateShade(color, i));
-    }
-
-    return colors;
-  };
 
   const renderLabel = (
     { x, y, name, percent, cx, cy },
@@ -300,7 +280,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           style={theme.fontConfig.semiBold}
           onClick={() => {
             setDrillDown(false);
-            fetchSegmentAnalysis(segmentDimention, getDrillDownProps()[1]);
+            updateChartToDefaultData();
           }}
         >
           <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
@@ -308,86 +288,13 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         </div>
       )}
 
-      <PieChart
-        width={400}
-        height={450}
-        className={drilldown ? 'custom-recharts-wrapper' : ''}
-      >
-        {/* <Tooltip content={<CustomTooltip />} /> */}
-        <Pie
-          data={pieChartData?.length > 0 ? pieChartData : isPieChart ?? []}
-          dataKey="value"
-          minAngle={10}
-          startAngle={90}
-          endAngle={-270}
-          innerRadius={50}
-          outerRadius={100}
-          fill="#151515"
-          label={
-            pieChartData?.length > 0
-              ? (props) => renderCustomLabel(props)
-              : undefined
-          }
-        >
-          {(pieChartData?.length > 0 ? pieChartData : isPieChart)?.map(
-            (entry, index) => (
-              <Cell
-                key={`cell-${index}`}
-                stroke="none"
-                cursor={'pointer'}
-                fill={
-                  drilldown
-                    ? generateColors(parentSegementColor)[index % colors.length]
-                    : colors[index % colors.length]
-                }
-                onClick={
-                  pieChartData?.length > 0
-                    ? () => {
-                        if (!drilldown) {
-                          fetchSegmentAnalysis(
-                            segmentDimention,
-                            getDrillDownProps()[0],
-                            {
-                              type: getDrillDownProps()[1],
-                              id: entry.id,
-                            }
-                          );
-                          setselectedDrilldownObj(entry);
-                          setDrillDown(true);
-
-                          setParentSegementColor(colors[index % colors.length]);
-                        }
-                      }
-                    : undefined // No action if not clickable
-                }
-              />
-            )
-          )}
-        </Pie>
-
-        {drilldown && (
-          <Pie
-            data={[selectedDrilldownObj]}
-            dataKey="value"
-            cx="50%"
-            cy="50%"
-            minAngle={10}
-            innerRadius={28}
-            startAngle={90}
-            endAngle={-270}
-            outerRadius={45}
-            label={(props) => null}
-          >
-            {[selectedDrilldownObj].map((entry, index) => (
-              <Cell
-                key={`cell-${index}`}
-                stroke="none"
-                fill={generateColors(parentSegementColor)[index]}
-              />
-            ))}
-          </Pie>
-        )}
-      </PieChart>
+      <ReactECharts
+        option={chartOptions}
+        className="segment-analysis-card-pie-chart"
+        onEvents={{
+          click: handlePieChartClick,
+        }}
+      />
       {pieChartData?.length <= 0 && (
         <div
           style={{
@@ -411,7 +318,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
               fontWeight: 400,
             }}
           >
-            You don’t have any data at the moment
+            You don't have any data at the moment
           </p>
         </div>
       )}
