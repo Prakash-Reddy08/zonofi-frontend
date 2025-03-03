@@ -15,6 +15,7 @@ import {
 } from 'recharts';
 import '../campaign-detail.scss';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
 
 interface DayWiseReportProps {
   data: {
@@ -67,6 +68,7 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
           tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI' }}
           dataKey="date"
           interval={0}
+          tickFormatter={(val: string) => `${moment(val).format('D MMM')}`}
         />
         <YAxis
           tickLine={false}
