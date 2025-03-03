@@ -31,7 +31,6 @@ export const useSegmentAnalysis = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [metric, setMetric] = useState<Metric>(Metric.VALUE);
   const [comboView, setComboView] = useState<boolean>(true);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const dateRange = useMemo(() => selectedDate.range(), [selectedDate]);
   const fetchSegmentAnalysis = (
     segmentDimention: SegmentDimension,
@@ -111,6 +110,7 @@ export const useSegmentAnalysis = ({
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
+    isListLoading,
   } = useFilters({
     filterType: DashboardFilterTypeEnum.SEGMENET_ANALYSIS,
     fetchBusinessReports: fetchSegmentAnalysisData,
@@ -118,7 +118,9 @@ export const useSegmentAnalysis = ({
 
   useEffect(() => {
     if (appliedFiltersData?.length > 0) {
-      setFiltersOpen(true);
+      setFiltersEdit(true);
+    } else {
+      setFiltersEdit(false);
     }
   }, [appliedFiltersData]);
 
@@ -162,9 +164,9 @@ export const useSegmentAnalysis = ({
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
-    filtersOpen,
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
+    isFilterOptionsLoading: isListLoading,
   };
 };

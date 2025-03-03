@@ -13,6 +13,7 @@ interface ManageKpiDropdownProps {
   ) => void;
   kpiList: UserKpis[];
   anchor: any;
+  kpiDropdownRef: any;
   open: boolean;
   handleClose: () => void;
   handleClick: (event: any) => void;
@@ -22,6 +23,7 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
   kpiList,
   setKpis,
   anchor,
+  kpiDropdownRef,
   open,
   handleClick,
   handleClose,
@@ -78,7 +80,11 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
 
   return (
     <div className="manage-kpi-dropdown">
-      <div className="manage-kpi-dropdown-trigger" onClick={handleClick}>
+      <div
+        className="manage-kpi-dropdown-trigger"
+        ref={kpiDropdownRef}
+        onClick={handleClick}
+      >
         <div className="manage-kpi-dropdown-trigger-left">
           <img src={SHARED_SVGS.KPIIcon} alt="" />
           <span
@@ -96,14 +102,18 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
         />
       </div>
       <Menu
-        anchorEl={anchor}
+        anchorEl={
+          // anchor ?
+          // anchor :
+          kpiDropdownRef.current
+        }
         open={open}
         onClose={handleClose}
         className="manage-kpi-dropdown-container"
       >
         <MenuList>
           {pinnedList.length > 0 && (
-            <ListSubheader className="manage-kpi-dropdown-container-headings">
+            <ListSubheader className="primary-font-semibold seller-font-size-regular">
               Pinned Max 8 metrics
             </ListSubheader>
           )}
@@ -118,11 +128,13 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
                 alt=""
                 className="manage-kpi-dropdown-container-label-icon"
               />
-              <span>{item.kpi_name}</span>
+              <span className="primary-font-regular seller-font-size-regular">
+                {item.kpi_name}
+              </span>
             </MenuItem>
           ))}
           {unPinnedList.length > 0 && (
-            <ListSubheader className="manage-kpi-dropdown-container-headings">
+            <ListSubheader className="primary-font-semibold seller-font-size-regular">
               Others
             </ListSubheader>
           )}
@@ -137,7 +149,9 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
                 alt=""
                 className="manage-kpi-dropdown-container-label-icon"
               />
-              <span>{item.kpi_name}</span>
+              <span className="primary-font-regular seller-font-size-regular">
+                {item.kpi_name}
+              </span>
             </MenuItem>
           ))}
         </MenuList>

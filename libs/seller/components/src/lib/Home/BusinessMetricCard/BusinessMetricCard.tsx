@@ -1,5 +1,4 @@
 import React, { useContext, useEffect } from 'react';
-import { PNGS } from '../../Assets';
 import { Skeleton } from '@mui/material';
 import {
   BusinessMetricsEnum,
@@ -24,7 +23,25 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import './BusinessMetricCard.scss';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { isNull, isUndefined } from 'lodash';
+import { currencyFormat, currencyFormatNotation } from '@zonofi/common';
+
+const getAmountFormatted = (amt?: number | null) => {
+  if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
+    return currencyFormat.format(amt);
+  }
+  return '₹0';
+};
+
+const customTooltipStyles: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+  backgroundColor: '#ffffff',
+  padding: '10px',
+  borderRadius: '5px',
+  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+};
 interface BusinessMetricsCardProps {
   metricsData: {
     title: string;
@@ -101,7 +118,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   }) => {
     const isCurrency =
       metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
-      metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING;
+      metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
+      metricsData?.type === BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED;
 
     useEffect(() => {
       console.log(payload);
@@ -118,7 +136,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: payload?.[1].fill }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[1]?.value)
+              ? getAmountFormatted(payload?.[1]?.value)
               : payload?.[1]?.value
           }`}</span>
           <span
@@ -126,23 +144,13 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             style={{ color: payload?.[0].fill }}
           >{`Before: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[0]?.value)
+              ? getAmountFormatted(payload?.[0]?.value)
               : payload?.[0]?.value
           }`}</span>
         </div>
       );
     }
     return null;
-  };
-
-  const customTooltipStyles: React.CSSProperties = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-    backgroundColor: '#ffffff',
-    padding: '10px',
-    borderRadius: '5px',
-    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
   };
 
   return (
@@ -163,7 +171,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         ) : (
           <div className="bussiness-metric-card-content">
             {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
-            metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ? (
+            metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
+            metricsData?.type ===
+              BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ? (
               <div
                 style={{
                   ...globalStyles.flexRowAlCenter,
@@ -175,33 +185,29 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                   className="seller-font-size-heading-large"
                 >
                   {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                    ? getCalculatedAmount(
+                    ? currencyFormatNotation?.format(
                         metricsData?.data?.currTotal
-                          ? (metricsData?.data?.currTotal / 100).toString()
-                          : '0'
+                          ? metricsData?.data?.currTotal / 100
+                          : 0
                       )
-                    : getCalculatedAmount(
+                    : currencyFormatNotation?.format(
                         metricsData?.data?.currTotal
-                          ? metricsData?.data?.currTotal.toString()
-                          : '0'
+                          ? metricsData?.data?.currTotal
+                          : 0
                       )}
                 </div>
                 <TogglePopUp
                   heading={metricsData?.title}
                   value={
                     metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                      ? getFormattedAmount(
+                      ? getAmountFormatted(
                           metricsData?.data?.currTotal / 100
                         ) ?? '0'
-                      : getFormattedAmount(metricsData?.data?.currTotal) ?? '0'
+                      : getAmountFormatted(metricsData?.data?.currTotal) ?? '0'
                   }
                 />
               </div>
             ) : (
-              // <SummaryCurrencyValue
-              //   value={metricsData?.data?.currTotal}
-              //   popupLabel={metricsData?.title}
-              // />
               <div
                 style={{
                   ...theme.fontConfig.semiBold,
