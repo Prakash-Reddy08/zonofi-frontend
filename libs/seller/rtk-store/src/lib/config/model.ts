@@ -16,7 +16,7 @@ export enum ConfigModule {
   CREDIT_LIMIT = 'Credit Limit',
   WBA = 'WBA',
   PRICING = 'Pricing',
-  FIELD_AUTOMATION = 'FieldAutomation',
+  FIELD_AUTOMATION = 'Field Automation',
 }
 
 export interface ConfigSummaryRequest {
@@ -179,6 +179,7 @@ export interface EachWabaTemplatesRes {
   createdDate: string;
   updatedDate: string;
   wabaId: string;
+  category: string;
   whatsappConfigId: string;
   templateId: string;
   templateName: string;

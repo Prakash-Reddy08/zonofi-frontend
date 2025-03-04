@@ -168,14 +168,14 @@ import UpIcon from './svgs/up-icon.svg';
 import { ReactComponent as UpIconComponent } from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
 import TrendingUp from './svgs/trending-up.svg';
-import { ReactComponent as Download } from './svgs/download.svg';
-import { ReactComponent as DownloadComponent } from './svgs/download.svg';
+import { ReactComponent as Download } from './svgs/Download.svg';
+import { ReactComponent as DownloadComponent } from './svgs/Download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import NoProducts from './svgs/NoProducts.svg';
-import CheckSvg from './svgs/check.svg';
+import CheckSvg from './svgs/Check.svg';
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
 import PlusIcon from './svgs/plusIcon.svg';
@@ -270,8 +270,8 @@ import EditPencilIcon from './svgs/edit.svg';
 import superAdminUpdateIcon from './svgs/adminVector.svg';
 import superAdminRewindIcon from './svgs/Rewind.svg';
 import SampleProductIcon from './svgs/sample-product-icon.svg';
-import ResendIcon from './svgs/resend.svg';
-import ResetIcon from './svgs/Resend.svg';
+import ResendIcon from './svgs/resend-black.svg';
+import ResetIcon from './svgs/resend-black.svg';
 import PublishIcon from './svgs/Publish_Send.svg';
 import ZoCoinIcon from './svgs/zo-coin.svg';
 import ListView from './svgs/list-view.svg';
@@ -357,7 +357,6 @@ import ErrorIconRed from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
 import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
-// import DownloadOutlineIcon from './svgs/Download.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,

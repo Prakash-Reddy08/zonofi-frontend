@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
@@ -76,10 +76,12 @@ export const useWhatsappTemplate = () => {
       },
     ],
   });
+  console.log('InitialJson : ', initialJson);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
 
   console.log(pageNo, setPageNo, 'return the pageNo setPageNo');
+  console.log('selected Tab : ', selectedTab);
 
   const defaultWabaTemplateResponse: WabaTemplateResponse = {
     id: '',
@@ -129,15 +131,6 @@ export const useWhatsappTemplate = () => {
     ''
   );
 
-  useEffect(() => {
-    if (getTemplateListDataResponse?.isSuccess) {
-      const data = getTemplateListDataResponse?.data;
-      if (data) {
-        setWabaTemplateList(data);
-      }
-    }
-  }, [getTemplateListDataResponse]);
-
   const handleGetTemplateList = async () => {
     console.log(workspaceId, 'return the selectedPrincpal');
     getTemplateListData({
@@ -165,11 +158,12 @@ export const useWhatsappTemplate = () => {
   };
 
   const navgiteToWhatsapp = (templateDetails: any) => {
+    console.log('Received Template: ', templateDetails);
+    setinitialJson(templateDetails);
     setWhatsappTemplateDrawer({
       open: true,
       screen: 'edit',
     });
-    setinitialJson(templateDetails);
   };
 
   const getColor = (status: string) => {
@@ -188,19 +182,32 @@ export const useWhatsappTemplate = () => {
   };
 
   const getStatusLabel = (status: string) => {
-    switch (status.toLowerCase()) {
+    switch (status?.toLowerCase()) {
       case 'approved':
         return 'Approved';
       case 'rejected':
         return 'Rejected';
       case 'success':
-        return 'Approved'
+        return 'Approved';
       case 'fail':
-        return 'Rejected'
+        return 'Rejected';
       default:
-        return 'Pending';
+        return 'In Review';
     }
   };
+
+  const memoizedInitialJson = useMemo(() => {
+    return initialJson;
+  }, [initialJson]);
+
+  useEffect(() => {
+    if (getTemplateListDataResponse?.isSuccess) {
+      const data = getTemplateListDataResponse?.data;
+      if (data) {
+        setWabaTemplateList(data);
+      }
+    }
+  }, [getTemplateListDataResponse]);
 
   useEffect(() => {
     handleGetTemplateList();
@@ -211,6 +218,10 @@ export const useWhatsappTemplate = () => {
       handleGetTemplateList();
     }
   }, [refreshTemplateList]);
+
+  console.log(
+    wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
+  );
 
   const getRowData = () => {
     return (
@@ -225,7 +236,7 @@ export const useWhatsappTemplate = () => {
               }}
             >
               <span className="whatsapp-getRow-container-text">
-                {item?.templateDetails?.name}
+                {item?.templateName}
               </span>
               {/* <div className="whatsapp-getRow-container-recent">
                 <span className="whatsapp-getRow-container-recent-text">
@@ -234,7 +245,9 @@ export const useWhatsappTemplate = () => {
               </div> */}
             </div>
             <span className="whatsapp-getRow-text">
-              {item?.templateDetails?.category}
+              {item?.templateDetails
+                ? item?.templateDetails?.category
+                : item?.category}
             </span>
           </div>
         ),
@@ -274,7 +287,7 @@ export const useWhatsappTemplate = () => {
     setWhatsappTemplateDrawer,
     whatsappTemplateDrawer,
     wabaTemplateList,
-    initialJson,
+    initialJson: memoizedInitialJson,
     pageNo,
     setPageNo,
     pageSize,
