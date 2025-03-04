@@ -8,6 +8,7 @@ import {
   channelsSideBarIcon,
   threadsSideBarIcon,
   whatsAppSideBarIcon,
+  bankSideBarIcon,
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
@@ -196,6 +197,8 @@ import Rupee from './svgs/rupee.svg';
 import ColumnIcon from './svgs/column-icon.svg';
 
 import { ReactComponent as CloseCross } from './svgs/close.svg';
+import { ReactComponent as AddIconComponent } from './svgs/addIconComponent.svg';
+import { ReactComponent as CloseGrey } from './svgs/closeGrey.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
 import comicFont from './svgs/thumbnails/thumbnail13133691290834534467.png';
@@ -353,6 +356,14 @@ import connect from './svgs/connect.svg';
 import upgradeIcon from './svgs/upgrade.svg';
 import compairIcon from './svgs/Compair.svg';
 import closeBlackIcon from './svgs/closeBlackIcon.svg';
+import CloseBlack from './svgs/closeBlack.svg';
+import BankIcon from './svgs/bank.svg';
+import DropdownOpen from './svgs/dropdownOpen.svg';
+import DropdownClose from './svgs/dropdownClose.svg';
+import BankAccount from './svgs/bankAccount.svg';
+import Upi from './svgs/upi.svg';
+import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
+import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
 import ErrorIconRed from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
@@ -437,6 +448,7 @@ export const SHARED_SVGS = {
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
   EditIconComponent: EditIconComponent,
+  AddIconComponent: AddIconComponent,
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
   CalendarRoundCorners: CalendarRoundCorners,
@@ -478,6 +490,10 @@ export const SHARED_SVGS = {
   channelsSideBarIcon,
   threadsSideBarIcon: threadsSideBarIcon,
   whatsAppSideBarIcon: whatsAppSideBarIcon,
+  bankSideBarIcon: bankSideBarIcon,
+  CloseGrey: CloseGrey,
+  CloudUpload: CloudUpload,
+  VerificationSuccess: VerificationSuccess,
   PromotionPurple,
   PromotionPurplePath,
   AddButton,
@@ -714,6 +730,12 @@ export const SHARED_SVGS = {
   SendArrowBlack: SendArrowBlack,
   upgradeIcon,
   compairIcon,
+  CloseBlack,
+  BankIcon,
+  DropdownClose,
+  DropdownOpen,
+  BankAccount,
+  Upi,
   zoeyIcon,
   ZoeyIconComponent: ZoeyIconComponent,
 };
