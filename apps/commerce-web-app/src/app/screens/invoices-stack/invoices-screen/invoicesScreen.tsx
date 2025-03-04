@@ -332,9 +332,11 @@ export const InvoicesScreen: React.FC = () => {
       let updatedData= data;
       updatedData = {
         ...data,
-        converstation : { id: customerInviteId},
-        customerInviteId
+        conversation : { id: customerInviteId},
+        inviteId : customerInviteId
       }
+
+      console.log('updatedData', updatedData, customerInviteId);
 
       const message: MessagePayload = {
         inviteId: customerInviteId,
