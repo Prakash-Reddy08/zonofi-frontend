@@ -34,7 +34,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     setSelectedTab,
   } = useWhatsappTemplate();
 
-  console.log("Pagination Response for templates : ", getTemplateListDataResponse?.data?.pagination);
+  console.log(
+    'Pagination Response for templates : ',
+    getTemplateListDataResponse?.data?.pagination
+  );
 
   // useEffect(() => {
   //   const timer = setTimeout(() => {
@@ -78,49 +81,55 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           zIndex: 1,
         }}
       >
-        <div style={{ paddingRight: 16, paddingLeft: 16 }}>
-          <CustomHeader
-            left={['tabs']}
-            right={[
-              'search',
-              'filter',
-              'refresh',
-              'columns',
-              'calendar',
-              'other',
-              'pagination',
-            ]}
-            tabs={{
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-              // tabStyles: selectedTab
-              //   ? { backgroundColor: '#32A7E8', color: 'white' }
-              //   : { backgroundColor: 'transparent', color: 'black' },
-            }}
-            filter={{
-              stringInputItemOptions: [],
-            }}
-            pagination={{
-              startRecord:
-                getTemplateListDataResponse?.data?.pagination?.startRecord || 0,
-              endRecord:
-                getTemplateListDataResponse?.data?.pagination?.endRecord || 0,
-              totalRecords:
-                getTemplateListDataResponse?.data?.pagination?.total || 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(
-                (getTemplateListDataResponse?.data?.pagination?.total || 0) /
-                  pageSize
-              ),
-              setPageSize: setPageSize,
-              pageSize: pageSize,
-            }}
-            extraJSXElements={[<CreateTemplate />]}
-          />
-          <AppliedSmartFilterView />
-          {/* <div className="waba-templates-details-table-wrapper"> */}
+        {/* <div style={{ paddingRight: 16, paddingLeft: 16 }}> */}
+        <CustomHeader
+          left={['tabs']}
+          right={[
+            'search',
+            'filter',
+            'refresh',
+            'columns',
+            'calendar',
+            'other',
+            'pagination',
+          ]}
+          tabs={{
+            setSelectedTab: setSelectedTab,
+            selectedTab: selectedTab,
+            tabContent: tabs,
+            tabStyles: selectedTab
+              ? {
+                  backgroundColor: '#32A7E8 !important',
+                  color: 'white !important',
+                }
+              : {
+                  backgroundColor: 'transparent !important',
+                  color: 'black !important',
+                },
+          }}
+          filter={{
+            stringInputItemOptions: [],
+          }}
+          pagination={{
+            startRecord:
+              getTemplateListDataResponse?.data?.pagination?.startRecord || 0,
+            endRecord:
+              getTemplateListDataResponse?.data?.pagination?.endRecord || 0,
+            totalRecords:
+              getTemplateListDataResponse?.data?.pagination?.total || 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              (getTemplateListDataResponse?.data?.pagination?.total || 0) /
+                pageSize
+            ),
+            setPageSize: setPageSize,
+            pageSize: pageSize,
+          }}
+          extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
+        />
+        <AppliedSmartFilterView />
+        <div className="waba-templates-details-table-wrapper">
           {getTemplateListDataResponse.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>
               <TableSkeleton columnCount={5} />

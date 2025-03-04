@@ -188,17 +188,17 @@ export const useWhatsappTemplate = () => {
   };
 
   const getStatusLabel = (status: string) => {
-    switch (status.toLowerCase()) {
+    switch (status?.toLowerCase()) {
       case 'approved':
         return 'Approved';
       case 'rejected':
         return 'Rejected';
       case 'success':
-        return 'Approved'
+        return 'Approved';
       case 'fail':
-        return 'Rejected'
+        return 'Rejected';
       default:
-        return 'Pending';
+        return 'In Review';
     }
   };
 
@@ -211,6 +211,10 @@ export const useWhatsappTemplate = () => {
       handleGetTemplateList();
     }
   }, [refreshTemplateList]);
+
+  console.log(
+    wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
+  );
 
   const getRowData = () => {
     return (
@@ -225,7 +229,7 @@ export const useWhatsappTemplate = () => {
               }}
             >
               <span className="whatsapp-getRow-container-text">
-                {item?.templateDetails?.name}
+                {item?.templateName}
               </span>
               {/* <div className="whatsapp-getRow-container-recent">
                 <span className="whatsapp-getRow-container-recent-text">
@@ -234,7 +238,9 @@ export const useWhatsappTemplate = () => {
               </div> */}
             </div>
             <span className="whatsapp-getRow-text">
-              {item?.templateDetails?.category}
+              {item?.templateDetails
+                ? item?.templateDetails?.category
+                : item?.category}
             </span>
           </div>
         ),
@@ -252,8 +258,12 @@ export const useWhatsappTemplate = () => {
         status: (
           <GetStatus
             text={getStatusLabel(item?.status)}
-            bgColor={getColor(getStatusLabel(item?.status)).bgColor}
-            fontColor={getColor(getStatusLabel(item?.status)).fontColor}
+            bgColor={
+              getColor(getStatusLabel(item?.status)).bgColor
+            }
+            fontColor={
+              getColor(getStatusLabel(item?.status)).fontColor
+            }
           />
         ),
         lastEdited: item?.updatedDate,
