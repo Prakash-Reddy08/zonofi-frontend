@@ -22,7 +22,7 @@ on:
 jobs:
   build-and-publish:
     name: ${{inputs.pod}}-ZoSync-${{inputs.env}}
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     environment: ${{'zono-digital'}}-${{ github.event.inputs.env}}
 
     steps:
@@ -80,6 +80,12 @@ jobs:
           yarn build-zo-sync-electron:${{ github.event.inputs.env }}
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Install Wine
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt update
+          sudo apt install -y wine64 wine32
 
       - name: Make Executable
         run: |
