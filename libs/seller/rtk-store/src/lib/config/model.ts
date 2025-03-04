@@ -182,6 +182,7 @@ export interface EachWabaTemplatesRes {
   category: string;
   whatsappConfigId: string;
   templateId: string;
+  templateBody: TemplateBodyRes;
   templateName: string;
   status: string;
   health: string;
@@ -201,6 +202,12 @@ export interface TemplateDetailsRes {
   status: string;
   category: string;
   id: string;
+}
+export interface TemplateBodyRes {
+  name: string;
+  category: string;
+  components: TemplateDetailsResComponent[];
+  language: string;
 }
 
 export interface TemplateDetailsResComponent {
