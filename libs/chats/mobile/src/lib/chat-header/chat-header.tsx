@@ -7,14 +7,13 @@ import {
 import { colors, theme, titleTruncate } from '@zonofi/common';
 import {
   ChannelTypeEnum,
-  CustomerVisitStatus,
-  getTodayVisitedCustomers,
+  getActiveVisitCustomer,
   IssueStatus as IssueStatusEnum,
   TrackEventType,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isUndefined, startCase } from 'lodash';
 import React from 'react';
 import { StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
@@ -66,9 +65,9 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   } = useTooltip(isShowCheckinToolTip);
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
 
-  const visitedCustomers = useAppSelector(getTodayVisitedCustomers);
+  const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
   const isAreadyCheckedIn =
-    visitedCustomers[customerId || ''] === CustomerVisitStatus.CHECKED_IN;
+    !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
 
   return (
     <>

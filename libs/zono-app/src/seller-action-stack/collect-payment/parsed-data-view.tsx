@@ -14,6 +14,7 @@ interface ParsedDataViewProps {
   docActions: DocumentAction[];
   loading?: boolean;
   parsedSuccess?: boolean;
+  needTopSpace?: boolean;
 }
 
 export const ParsedDataView: FC<ParsedDataViewProps> = ({
@@ -21,6 +22,7 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
   docActions,
   loading = false,
   parsedSuccess = false,
+  needTopSpace = true,
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -30,7 +32,7 @@ export const ParsedDataView: FC<ParsedDataViewProps> = ({
         style={[
           globalStyles.ttHovesDemiBold10,
           globalStyles.letterSpaceOneAndtwoTenth,
-          globalStyles.mT24,
+          needTopSpace && globalStyles.mT24,
           globalStyles.mB12,
           { color: colors['lightTheme'].secondaryBlack },
         ]}

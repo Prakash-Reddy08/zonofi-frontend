@@ -287,9 +287,7 @@ export const useGetChatActions = (
         ].includes(k)
       )
       .map(([, v]) => v);
-    return isWeb()
-      ? [...reqActions, ...MEDIA_ACTIONS]
-      : [...MEDIA_ACTIONS, ...reqActions];
+    return isWeb() ? [...reqActions] : [...MEDIA_ACTIONS, ...reqActions];
   } else if (isIssue) {
     const reqIssueAction = Object.entries(CHAT_ACTION_BUTTONS)
       .filter(([k]) =>

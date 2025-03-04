@@ -46,12 +46,12 @@ const TallyConfiguration: React.FC<Props> = ({
       </span>
       <img
         src={ZO_SVGS.Calendar}
-         alt="Calendar Icon"
+        alt="Calendar Icon"
         className="calendar-icon"
       />
     </div>
   ));
-  
+
   return (
     <>
       <div className="form-group">
@@ -185,7 +185,6 @@ const TallyConfiguration: React.FC<Props> = ({
         {!vouchersAlterId && (
           <div className="form-group">
             <label htmlFor="voucherStartDate">Voucher Start Date</label>
-            {/* <span className="semiCol">:</span> */}
             <DatePicker
               selected={voucherStartDate}
               onChange={(date: Date | null) => {
@@ -203,27 +202,25 @@ const TallyConfiguration: React.FC<Props> = ({
             />
           </div>
         )}
-        {!latestAuditLogDate && (
-          <div className="form-group">
-            <label htmlFor="salesOrderDate">Sales Order Date</label>
-            {/* <span className="semiCol">:</span> */}
-            <DatePicker
-              selected={salesOrderDate}
-              onChange={(date: Date | null) => {
-                if (date) {
-                  setSalesOrderDate(date);
-                  onChangeVal(
-                    'salesOrderDate',
-                    moment(date).format('YYYY-MM-DD')
-                  );
-                }
-              }}
-              dateFormat="yyyy-MM-dd"
-              placeholderText="YYYY-MM-DD"
-              customInput={<CustomDateInput />}
-            />
-          </div>
-        )}
+        <div className="form-group">
+          <label htmlFor="salesOrderDate">Sales Order Date</label>
+          {/* <span className="semiCol">:</span> */}
+          <DatePicker
+            selected={salesOrderDate}
+            onChange={(date: Date | null) => {
+              if (date) {
+                setSalesOrderDate(date);
+                onChangeVal(
+                  'salesOrderDate',
+                  moment(date).format('YYYY-MM-DD')
+                );
+              }
+            }}
+            dateFormat="yyyy-MM-dd"
+            placeholderText="YYYY-MM-DD"
+            customInput={<CustomDateInput />}
+          />
+        </div>
       </div>
 
       {/* <span className="line">line</span> */}

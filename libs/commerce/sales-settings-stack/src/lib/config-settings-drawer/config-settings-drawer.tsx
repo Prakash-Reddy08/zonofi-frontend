@@ -206,7 +206,17 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       settingsObj.createDate = getSelectedDay(
         configDetailsRes?.data?.updatedDate
       );
-      Object.keys(configDetailsRes?.data?.config)?.forEach((x: string) => {
+      const isCatelogueViewIncludes = Object.keys(
+        configDetailsRes?.data?.config ?? {}
+      )?.includes('catalogueView');
+      let configData = configDetailsRes?.data?.config;
+      if (
+        configDetailsRes?.data?.module === ConfigModule.CATALOGUE &&
+        !isCatelogueViewIncludes
+      ) {
+        configData = { ...configData, catalogueView: CatalogueView.ListView };
+      }
+      Object.keys(configData)?.forEach((x: string) => {
         if (name === x) {
           const id = settingsValues?.find(
             (z) =>
@@ -274,6 +284,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       const hierarchySettingsList = settingsList.filter(
         (x) => x.hierarchy === hierarchy || hierarchy === Hierarchy.WORKSPACE
       );
+
       if (module === ConfigModule.CREDIT_LIMIT && !showCreditLimit) {
         const filteredList = hierarchySettingsList?.filter(
           (x) =>

@@ -632,8 +632,9 @@ export type SellerActionStackParamList = {
   SendCampaignListScreen: undefined;
   CreateNewCampaignScreen: { id?: string };
   CollectPaymentScreen: {
-    fileSource: string;
-    contentType: string;
+    fileSource?: string;
+    contentType?: string;
+    paymentId?: string;
   };
   PaymentConfirmationScreen: {
     amount: string;

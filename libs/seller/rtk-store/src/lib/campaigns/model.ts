@@ -354,7 +354,7 @@ export interface ReturnOnInvestmentsDetails {
 interface MetricDataItem {
   dateTime: string;
   description: string;
-  type?: string
+  type?: string;
 }
 
 export type MetricData = Record<CampaignMessageEnum, MetricDataItem>;
@@ -733,4 +733,45 @@ export interface CampaignCustomerReportDownloadRequest {
     segments?: string[];
     routes?: string[];
   };
+}
+
+export interface CampaignRevenueResponse {
+  data: {
+    dateRange: string;
+    orderValue: number;
+  }[];
+}
+export interface CampaignRevenueRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+}
+
+
+export interface RevenueBreakdownResponse {
+  data: {
+    agent: {
+      orderValue: number;
+      orderPercent: number;
+    };
+    customer: {
+      orderValue: number;
+      orderPercent: number;
+    };
+    sales: {
+      orderValue: number;
+      orderPercent: number;
+    };
+    camapign: {
+      orderValue: number;
+      orderPercent: number;
+    };
+    totalOrderValue: number;
+    updatedAt: string;
+  };
+}
+export interface RevenueBreakdownRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
 }

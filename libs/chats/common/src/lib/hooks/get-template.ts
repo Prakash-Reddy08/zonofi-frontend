@@ -115,13 +115,6 @@ const TemplateButtonsMap = (
         onButtonPress(ChatActionType.VIEW_ORDER, props);
       }
     },
-    // onButtonPress(
-    //   (props as ButtonPayload)?.status === 'SubmittedByCustomer' &&
-    //     (props as ButtonPayload)?.orderType !== OrderImportSourceEnum.MANUAL
-    //     ? ChatActionType.CREATE_ORDER
-    //     : ChatActionType.VIEW_ORDER,
-    //   props
-    // ),
     condition: isWeb() || Object.values(props as ButtonPayload).every((x) => x),
     permissions: [],
   },
@@ -139,12 +132,7 @@ const TemplateButtonsMap = (
   },
   create_order: {
     text: buttonText || 'Create Order',
-    onPress: () =>
-      onButtonPress(
-        ChatActionType.CREATE_ORDER,
-        // isWeb() ? ChatActionType.SEND_ORDERS : ChatActionType.CREATE_ORDER,
-        props
-      ),
+    onPress: () => onButtonPress(ChatActionType.CREATE_ORDER, props),
     condition: !isDistrbutor,
     permissions: [],
   },
@@ -164,7 +152,7 @@ const TemplateButtonsMap = (
   accept_payment: {
     text: 'Review and Accept Payment',
     onPress: () => onButtonPress(ChatActionType.ACCEPT_PAYMENT, props),
-    condition: !isDistrbutor && isWeb(),
+    condition: !isDistrbutor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['accpetPayment', 'rejectPayment'].includes(x)
     ),
@@ -173,7 +161,7 @@ const TemplateButtonsMap = (
   confirm_payment: {
     text: 'Confirm Payment Received',
     onPress: () => onButtonPress('accept_payment', props),
-    condition: !isDistrbutor && !isWeb(),
+    condition: false,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['confirmPayment', 'rejectPayment'].includes(x)
     ),
@@ -822,8 +810,6 @@ export const useGetTemplateFromData = (
             (msgData?.orderType === OrderImportSourceEnum.MANUAL
               ? String(msgData?.orderId)
               : msgData?.poFileId || msgData?.poNumber),
-          status: msgData?.status,
-          orderType: msgData?.orderType,
         },
     upload_invoice: {
       customerId: msgCustomerId,
