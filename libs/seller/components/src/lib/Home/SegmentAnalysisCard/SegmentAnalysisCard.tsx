@@ -18,6 +18,7 @@ interface SegmentAnalysisCardProps {
   data: SegmentAnalysisResponse[];
   isLoading: boolean;
   isError: boolean;
+  defaultDrillDown?: boolean;
   fetchSegmentAnalysis: (
     segmentDimention: SegmentDimension,
     type: SegmentAnalysisEnum,
@@ -30,6 +31,7 @@ interface SegmentAnalysisCardProps {
   selectedDate?: any;
   metric: any;
   compare: boolean;
+  setDefaultDrillDown?: (value: boolean) => void;
 }
 
 export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
@@ -42,7 +44,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   chartIndex,
   selectedDate,
   metric,
+  defaultDrillDown,
   compare,
+  setDefaultDrillDown,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -63,10 +67,12 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     appliedFiltersData,
     compare,
     metric,
+    defaultDrillDown,
   });
 
   React.useEffect(() => {
     setDrillDown(false);
+    setDefaultDrillDown?.(false);
   }, [selectedDate, metric, appliedFiltersData]);
 
   const CustomTooltip = (props) => {
