@@ -111,6 +111,7 @@ export const useSegmentAnalysis = ({
         id: '',
       },
     });
+    setDefaultDrillDown(true);
   };
   const fetchSegmentAnalysisData = (
     appliedFiltersData?: DashboardAppliedFilter[]
@@ -197,7 +198,6 @@ export const useSegmentAnalysis = ({
       productCategoryLinesResponse?.data?.length === 0
     ) {
       fetchProducts();
-      setDefaultDrillDown(true);
     }
   }, [productCategoryLinesResponse]);
   return {
