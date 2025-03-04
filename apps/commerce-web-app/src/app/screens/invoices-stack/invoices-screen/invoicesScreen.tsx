@@ -35,15 +35,26 @@ import {
   getPrincipalWorkspaceDetails,
   useGetLoggedInUserType,
   InvoiceRequest,
+  TrackEventType,
+  useTrackEventMutation,
+  getChatActionDrawer,
+  getWorkspaceId,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSmartFilterView,
+  SendPaymentRequest,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import './invoice.scss';
 import DispatchNoteScreen from '../dispatch-note/dispatch-note-screen';
+import { MessagePayload, MessageType } from '@zonofi/common';
+import uuid from 'react-native-uuid';
+import { usePubNub } from 'pubnub-react';
+import { usePublishMessage } from '@zonofi/chats-common';
+import { custom } from 'zod';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -51,6 +62,8 @@ interface searchInvoice {
 }
 
 export const InvoicesScreen: React.FC = () => {
+  const pubnub = usePubNub();
+  const { publishMessage, publishBotMessage } = usePublishMessage();
   const [getPaymentInvoiceRecords, invoicesResponse] =
     useLazyGetInvoiceListQuery();
   const [getPaymentInvoicesSearchList, searchResponse] =
@@ -62,10 +75,16 @@ export const InvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
   const [fetchInvoiceSummary, invoiceSummary] = useLazyGetDaybookSummaryQuery();
+  const [trackEventAPI] = useTrackEventMutation();
+  const { timetoken } = actionDrawer;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId)
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrinci = useAppSelector(getSelectedPrincipalAccount);
+  const sellerWorkspaceId = selectedPrinci?.principalWorkspaceId || workspaceId;
   const selectedPrincipalName = selectedPrincipal.spaceName;
   const { theme } = currentTheme;
 
@@ -91,6 +110,7 @@ export const InvoicesScreen: React.FC = () => {
   const [endRecord, setEndRecord] = useState(20);
   const [totalCount, setTotalCount] = useState(0);
   const [selectedTab, setSelectedTab] = useState(0);
+  const [customerInviteId, setCustomerInviteId] = useState<string>('');
 
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -298,6 +318,44 @@ export const InvoicesScreen: React.FC = () => {
         );
   };
 
+  const onPublishMessage = async (
+    type: MessageType,
+    data: any,
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
+  ) => {
+    console.log('atleast i am here', type, data, text, isBot, onSuccess);
+
+    try {
+
+      let updatedData= data;
+      updatedData = {
+        ...data,
+        conversation : { id: customerInviteId},
+        inviteId : customerInviteId
+      }
+
+      console.log('updatedData', updatedData, customerInviteId);
+
+      const message: MessagePayload = {
+        inviteId: customerInviteId,
+        type,
+        cAt: moment().valueOf(),
+        _v: 2,
+        data : updatedData,
+        text,
+        source: '',
+      };
+ 
+        
+        await publishBotMessage(sellerWorkspaceId, message, onSuccess);
+      
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
@@ -486,6 +544,7 @@ export const InvoicesScreen: React.FC = () => {
                   setSortBy={setSortBy}
                   handleNavigate={navigateDetailPage}
                   selectedInvoiceIds={selectedInvoiceIds}
+                  setInviteId={setCustomerInviteId}
                 />
               ) : (
                 <EmptyView
@@ -508,6 +567,7 @@ export const InvoicesScreen: React.FC = () => {
       ) : (
         <DispatchNoteScreen />
       )}
+      <SendPaymentRequest onPublishMessage={onPublishMessage}/>
     </div>
   );
 };
