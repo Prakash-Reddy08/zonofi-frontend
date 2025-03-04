@@ -94,7 +94,7 @@ jobs:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
       - name: Rename Executable
-        run: Rename-Item "dist/executables/Zo Sync Setup 0.0.86.exe" "dist/executables/ZoSync-${{ github.event.inputs.env}}.exe"
+        run: mv "dist/executables/Zo Sync Setup 0.0.86.exe" "dist/executables/ZoSync-${{ github.event.inputs.env}}.exe"
 
       - name: Upload to S3
         run: |
