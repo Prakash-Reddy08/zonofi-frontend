@@ -64,8 +64,7 @@ const settingsRoutes = [
     value:ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path,
     element:WhatsappTemplateScreen,
     permissions: ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.permissions,
-  }
-
+  },
   {
     value: ALL_ROUTES.BANK_DETAILS.path,
     element: BankDetailsScreen,
