@@ -40,6 +40,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
       onBackDropClick,
       onAddCustomerModal,
     } = props;
+    
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
