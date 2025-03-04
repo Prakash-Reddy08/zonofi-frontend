@@ -9,6 +9,7 @@ import Share from 'react-native-share';
 const MIMEMAP = {
   csv: 'text/csv',
   pdf: 'application/pdf',
+  xls: 'application/xls',
 };
 
 const REQUEST_PERMISSION_NOTIFICATION = {
@@ -74,7 +75,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
     [downloadFormat]
   );
 
-  const fileExtention = format.split('/').at(-1);
+  const fileExtention = 'xls';
   const checkFileExists = async (fileName: string) => {
     const filePath = `${saveFilePath}/${fileName}.${fileExtention}`;
     const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
@@ -104,6 +105,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
       const requestEndPoint = isUrl
         ? url
         : `${getConfigValue('API_ENDPOINT')}${url}`;
+
       const headers = isUrl
         ? {
             'Content-Type': 'application/json',
@@ -114,16 +116,17 @@ export const useDownloadFile = (props: DownloadFileProps) => {
             Authorization: `Bearer ${token}`,
           };
       const requestBody = !isNull(body) ? JSON.stringify(body) : null;
+
       ReactNativeBlobUtil.config({
         fileCache: true,
         path: filePath,
-        appendExt: format.split('/').at(-1),
+        appendExt: 'xls',
         ...(!requestBody
           ? {
               addAndroidDownloads: {
                 useDownloadManager: true,
                 notification: true,
-                mime: format,
+                mime: 'application/vnd.ms-excel',
                 path: filePath,
               },
             }
@@ -139,18 +142,19 @@ export const useDownloadFile = (props: DownloadFileProps) => {
 
           if (isShare) {
             const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
+
             const options = {
               title: shareTitle,
               url: `file://${filePath}`, // You need to prefix file paths with "file://"
-              type: MIMEMAP[format], // MIME type for PDFs
+              type: 'application/vnd.ms-excel', // MIME type for PDFs
               failOnCancel: false,
             };
 
             try {
               const shareResponse = await Share.open(options);
-              console.log('Share response:', shareResponse);
+              console.log('Share response-', shareResponse);
             } catch (error) {
-              console.log('Error sharing file:', error);
+              console.log('Error sharing file-', error);
             }
           }
         })
