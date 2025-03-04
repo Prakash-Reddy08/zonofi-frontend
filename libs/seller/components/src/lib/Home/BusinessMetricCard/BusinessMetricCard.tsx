@@ -231,23 +231,36 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 />
               )}
 
-              <span>
-                <span
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    color: isAbs ? '#DD360C' : '#2ABB7F',
-                  }}
-                  className="seller-font-size-small"
-                >
-                  {' '}
-                  {Math.abs(
-                    Math.round(
-                      (metricsData?.data?.percentageIncrease
-                        ? metricsData?.data?.percentageIncrease
-                        : 0 + Number.EPSILON) * 100
-                    ) / 100
-                  )}
-                  {'% '}
+              <span className="tooltip-container">
+                <span>
+                  <span
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      color: isAbs ? '#DD360C' : '#2ABB7F',
+                    }}
+                    className="seller-font-size-small"
+                  >
+                    {Math.abs(
+                      Math.round(
+                        (metricsData?.data?.percentageIncrease
+                          ? metricsData?.data?.percentageIncrease
+                          : 0 + Number.EPSILON) * 100
+                      ) / 100
+                    )}
+                    {'% '}
+                  </span>
+                </span>
+                <span className="business-metric-card-tooltip">
+                  <div className="business-metric-card-tooltip-title primary-font-semibold comms-font-size-regular">
+                    Previous {metricsData?.title}
+                  </div>
+                  <div className="business-metric-card-tooltip-value primary-font-regular comms-font-size-regular">
+                    {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
+                      ? getAmountFormatted(
+                          metricsData?.data?.prevTotal / 100
+                        ) ?? '0'
+                      : getAmountFormatted(metricsData?.data?.prevTotal) ?? '0'}
+                  </div>
                 </span>
               </span>
             </div>
