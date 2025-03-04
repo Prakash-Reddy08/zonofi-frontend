@@ -34,6 +34,11 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     setSelectedTab,
   } = useWhatsappTemplate();
 
+  console.log(
+    'Initial Json : ',
+    initialJson
+  );
+
   // useEffect(() => {
   //   const timer = setTimeout(() => {
   //     setWhatsappTemplateDrawer(true);
@@ -92,18 +97,24 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               setSelectedTab: setSelectedTab,
               selectedTab: selectedTab,
               tabContent: tabs,
-              // tabStyles: selectedTab
-              //   ? { backgroundColor: '#32A7E8', color: 'white' }
-              //   : { backgroundColor: 'transparent', color: 'black' },
+              tabStyles: selectedTab
+                ? {
+                    backgroundColor: '#32A7E8 !important',
+                    color: 'white !important',
+                  }
+                : {
+                    backgroundColor: 'transparent !important',
+                    color: 'black !important',
+                  },
             }}
             filter={{
               stringInputItemOptions: [],
             }}
             pagination={{
               startRecord:
-                getTemplateListDataResponse?.data?.pagination?.page || 0,
+                getTemplateListDataResponse?.data?.pagination?.startRecord || 0,
               endRecord:
-                getTemplateListDataResponse?.data?.pagination?.limit || 0,
+                getTemplateListDataResponse?.data?.pagination?.endRecord || 0,
               totalRecords:
                 getTemplateListDataResponse?.data?.pagination?.total || 0,
               setPageNo: setPageNo,
@@ -115,10 +126,11 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               setPageSize: setPageSize,
               pageSize: pageSize,
             }}
-            extraJSXElements={[<CreateTemplate />]}
+            extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
           />
-          <AppliedSmartFilterView />
-          {/* <div className="waba-templates-details-table-wrapper"> */}
+        </div>
+        <AppliedSmartFilterView />
+        <div className="waba-templates-details-table-wrapper">
           {getTemplateListDataResponse.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>
               <TableSkeleton columnCount={5} />
@@ -136,7 +148,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
             />
           )}
         </div>
-        {/* </div> */}
       </LinearGradientCard>
       <WabaTemplateDetails
         whatsappTemplateDrawer={whatsappTemplateDrawer}

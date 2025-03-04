@@ -182,9 +182,10 @@ export const useSegmentAnalysisCard = ({
             itemId: 'itemId',
             itemGroupId: 'groupId',
           },
-          radius: window.innerWidth < 768 ? ['30%', '60%'] : ['40%', '70%'],
+          radius: window.innerWidth < 768 ? ['30%', '40%'] : ['30%', '50%'],
           label: {
             fontSize: window.innerWidth < 768 ? 10 : 14,
+            fontFamily: 'Segoe-UI',
           },
           universalTransition: {
             enabled: true,
@@ -272,7 +273,11 @@ export const useSegmentAnalysisCard = ({
                     itemName: 'name',
                   },
                   radius:
-                    window.innerWidth < 768 ? ['30%', '60%'] : ['40%', '70%'],
+                    window.innerWidth < 768 ? ['30%', '40%'] : ['30%', '50%'],
+                  label: {
+                    fontSize: window.innerWidth < 768 ? 10 : 14,
+                    fontFamily: 'Segoe-UI',
+                  },
                   universalTransition: {
                     enabled: true,
                     divideShape: 'clone',
@@ -322,9 +327,10 @@ export const useSegmentAnalysisCard = ({
             itemId: 'itemId',
             itemGroupId: 'groupId',
           },
-          radius: window.innerWidth < 768 ? ['30%', '60%'] : ['40%', '70%'],
+          radius: window.innerWidth < 768 ? ['30%', '40%'] : ['30%', '50%'],
           label: {
             fontSize: window.innerWidth < 768 ? 10 : 14,
+            fontFamily: 'Segoe-UI',
           },
           universalTransition: {
             enabled: true,
