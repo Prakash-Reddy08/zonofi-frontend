@@ -706,13 +706,12 @@ export default class App {
       return { success: true, salesFolderPath: result.filePaths[0] };
     });
 
-    ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
-      console.log('folderPath: ', folderPath);
+    ipcMain.handle('getLocalFiles', async (event, { folderPath, mappedMasters }) => {
+      console.log('folderPath: ', folderPath, mappedMasters);
       try {
         const allFiles = readdirSync(folderPath);
         const validFiles = [];
-
-        // Load saved preferences
+    
         const savedPreferences = loadPreferences();
         const {
           isSyncCustomer,
@@ -722,35 +721,49 @@ export default class App {
           isSyncLedger,
           isAll,
         } = savedPreferences?.settings || {};
-
+    
+        const masterSyncMap = {
+          CUSTOMER_MASTER: isSyncCustomer,
+          PRODUCT_MASTER: isSyncProducts,
+          PRICE_LIST: isSyncPriceList,
+          INVOICE_INBOUND: isSyncInvoices,
+          LEDGER_DETAILS: isSyncLedger,
+        };
+    
         for (const file of allFiles) {
           const extension = file.split('.').pop()?.toLowerCase();
           if (!['csv', 'xls', 'xlsx'].includes(extension)) continue;
-
+    
           const isCustomerFile = /customer/i.test(file);
           const isProductFile = /product/i.test(file);
           const isPriceListFile = /pricelist/i.test(file);
           const isInvoiceFile = /invoice/i.test(file);
           const isLedgerFile = /ledger/i.test(file);
-
-          if (
-            !isAll &&
-            !(
-              (isSyncCustomer && isCustomerFile) ||
-              (isSyncProducts && isProductFile) ||
-              (isSyncPriceList && isPriceListFile) ||
-              (isSyncInvoices && isInvoiceFile) ||
-              (isSyncLedger && isLedgerFile)
-            )
-          ) {
-            continue;
+    
+          let shouldIncludeFile = isAll;
+    
+          if (!isAll) {
+            shouldIncludeFile = mappedMasters.some((master) => {
+              return (
+                masterSyncMap[master] && 
+                (
+                  (master === 'CUSTOMER_MASTER' && isCustomerFile) ||
+                  (master === 'PRODUCT_MASTER' && isProductFile) ||
+                  (master === 'PRICE_LIST' && isPriceListFile) ||
+                  (master === 'INVOICE_INBOUND' && isInvoiceFile) ||
+                  (master === 'LEDGER_DETAILS' && isLedgerFile)
+                )
+              );
+            });
           }
-
+    
+          if (!shouldIncludeFile) continue;
+    
           validFiles.push(file);
         }
-
+    
         console.log('Filtered files: ', validFiles);
-
+    
         if (validFiles.length === 0) {
           return {
             success: false,
@@ -758,31 +771,31 @@ export default class App {
             files: null,
           };
         }
-
+    
         const backupFolder = path.join(folderPath, 'backup');
         if (!existsSync(backupFolder)) {
           mkdirSync(backupFolder);
         }
-
+    
         const temp = await Promise.all(
           validFiles.map(async (file) => {
             const uploadedFile = path.join(folderPath, file);
             console.log('Processing file: ', file);
-
+    
             const newPath = path.join(backupFolder, file);
-
+    
             try {
               renameSync(uploadedFile, newPath);
               console.log(`Moved file: ${file} → ${newPath}`);
             } catch (error) {
               console.error(`Error moving file ${file}:`, error);
             }
-
+    
             try {
               const blob = await convertToBlob(newPath);
               const base64Content = await blobToBase64(blob);
               console.log('Blob: ', blob);
-
+    
               const ext = path.extname(file);
               const fileType =
                 ext === '.csv'
@@ -790,7 +803,7 @@ export default class App {
                   : ext === '.xls' || ext === '.xlsx'
                   ? 'application/vnd.ms-excel'
                   : 'unknown';
-
+    
               return {
                 fileName: file,
                 base64Content,
@@ -798,11 +811,11 @@ export default class App {
               };
             } catch (error) {
               console.error('Error creating blob:', error);
-              return null; // Handle or ignore individual file errors
+              return null;
             }
           })
         );
-
+    
         return {
           success: true,
           message: 'Files processed and uploaded successfully.',
@@ -817,6 +830,9 @@ export default class App {
         };
       }
     });
+    
+    
+    
 
     ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
