@@ -22,6 +22,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   setWhatsappTemplateDrawer,
   initialJson,
 }) => {
+
+  console.log("Received Initial Json : ", initialJson); 
   const {
     updatedJson,
     setUpdatedJson,
@@ -30,6 +32,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     onPublish,
   } = useWabaTemplateDetails({
     initialJson,
+    setWhatsappTemplateDrawer
   });
 
   const currentTheme = useContext(ThemeContext);

@@ -43,6 +43,7 @@ interface InvoicesListProps {
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
   selectedInvoiceIds: SelectedInvoiceIds[];
+  setInviteId: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export interface ToastObj {
@@ -60,6 +61,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   selectedIds,
   setSelectedIds,
   selectedInvoiceIds,
+  
+  setInviteId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -257,6 +260,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
           <InvoiceDownloadAction
             docNumber={item.docNumber}
             selectedInvoiceIds={selectedInvoiceIds}
+            onOpenSendPRDrawer={() => setInviteId(item.inviteId) }
             downLoadOptions={{
               invoiceIds: [item.id],
               downloadType: 'IL',
@@ -280,6 +284,10 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
     handleNavigate,
     checkboxData
   );
+
+  React.useEffect(() => {
+    console.log("invoicesList: ", invoicesList)
+  }, [invoicesList])
 
   return (
     <AllInclusiveTable

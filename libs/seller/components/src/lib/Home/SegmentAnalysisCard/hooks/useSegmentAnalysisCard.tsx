@@ -24,6 +24,7 @@ interface SegmentAnalysisCardHookProps {
   selectedDate?: any;
   metric: any;
   compare: boolean;
+  defaultDrillDown?: boolean;
 }
 
 export const useSegmentAnalysisCard = ({
@@ -33,6 +34,7 @@ export const useSegmentAnalysisCard = ({
   compare,
   metric,
   selectedDate,
+  defaultDrillDown,
 }: SegmentAnalysisCardHookProps) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -182,9 +184,10 @@ export const useSegmentAnalysisCard = ({
             itemId: 'itemId',
             itemGroupId: 'groupId',
           },
-          radius: window.innerWidth < 768 ? ['30%', '60%'] : ['40%', '70%'],
+          radius: window.innerWidth < 768 ? ['30%', '40%'] : ['30%', '50%'],
           label: {
             fontSize: window.innerWidth < 768 ? 10 : 14,
+            fontFamily: 'Segoe-UI',
           },
           universalTransition: {
             enabled: true,
@@ -272,7 +275,11 @@ export const useSegmentAnalysisCard = ({
                     itemName: 'name',
                   },
                   radius:
-                    window.innerWidth < 768 ? ['30%', '60%'] : ['40%', '70%'],
+                    window.innerWidth < 768 ? ['30%', '40%'] : ['30%', '50%'],
+                  label: {
+                    fontSize: window.innerWidth < 768 ? 10 : 14,
+                    fontFamily: 'Segoe-UI',
+                  },
                   universalTransition: {
                     enabled: true,
                     divideShape: 'clone',
@@ -322,9 +329,10 @@ export const useSegmentAnalysisCard = ({
             itemId: 'itemId',
             itemGroupId: 'groupId',
           },
-          radius: window.innerWidth < 768 ? ['30%', '60%'] : ['40%', '70%'],
+          radius: window.innerWidth < 768 ? ['30%', '40%'] : ['30%', '50%'],
           label: {
             fontSize: window.innerWidth < 768 ? 10 : 14,
+            fontFamily: 'Segoe-UI',
           },
           universalTransition: {
             enabled: true,
@@ -335,6 +343,16 @@ export const useSegmentAnalysisCard = ({
       ],
     });
   }, [mainColors, segmentData]);
+  useEffect(() => {
+    if (defaultDrillDown) {
+      setDrillDown(true);
+      setselectedDrilldownObj({
+        id: 'Category',
+        name: 'Category',
+        value: 0,
+      });
+    }
+  }, [defaultDrillDown]);
   return {
     pieChartData: data,
     hoveredLabel,

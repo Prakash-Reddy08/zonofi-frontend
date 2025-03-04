@@ -352,6 +352,11 @@ export interface WhatsappTemplateData {
   id: string;
 }
 
+export interface GetCampaignCustomTemplatesRequest {
+  sellerWorkspaceId: string;
+  searchName?: string;
+}
+
 export interface LogZoAIActionsRequest {
   body: LogZoAIActionsRequestBody;
   userId: string;

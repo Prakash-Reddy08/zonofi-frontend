@@ -33,6 +33,7 @@ import {
   GenerateShortUrlRequest,
   ChannelByFolder,
   ChannelByFolderRequest,
+  GetCampaignCustomTemplatesRequest,
 } from './model';
 import {
   commsSlice,
@@ -467,6 +468,26 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    getCampaignCustomTemplates: builder.mutation<
+      WhatsappTemplateData[],
+      GetCampaignCustomTemplatesRequest
+    >({
+      query: (arg) => {
+       return { url: `hub/orgs/api/whatsapp-config/templates/custom/${arg.sellerWorkspaceId}`,
+        method: 'GET',
+        params: arg,}
+      },
+      transformResponse: (
+        response: WhatsappTemplateData[] | GetWhatsappTemplateResponse[]
+      ) => {
+        if ('data' in response[0]) {
+          return (response as GetWhatsappTemplateResponse[]).map(
+            (res) => res.data
+          ) as WhatsappTemplateData[];
+        } else return response as WhatsappTemplateData[];
+      },
+
+    }),
     getWhatsappTemplates: builder.mutation<
       WhatsappTemplateData[],
       GetWhatsappTemplateRequest
@@ -658,4 +679,5 @@ export const {
   useGenerateShortUrlMutation,
   useLazyGetUserChannelGroupsQuery,
   useLazyGetChannelByFolderQuery,
+  useGetCampaignCustomTemplatesMutation,
 } = communicationApi;
