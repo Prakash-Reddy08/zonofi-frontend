@@ -1,4 +1,4 @@
-import { Calendar } from '@zonofi/commerce-design-system';
+// import { Calendar } from '@zonofi/commerce-design-system';
 import {
   Customer,
   CustomerRecordsEntity,
@@ -157,12 +157,12 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
               setPageNo={setPageNo}
             />
           </View>
-          <Calendar
+          {/* <Calendar
             startDate={dateSelectionRange?.startDate ?? new Date()}
             endDate={dateSelectionRange?.endDate ?? new Date()}
             setDateSelectionRange={setDateSelectionRange}
             setDateRange={setIsDateRange}
-          />
+          /> */}
         </View>
       </View>
     </View>

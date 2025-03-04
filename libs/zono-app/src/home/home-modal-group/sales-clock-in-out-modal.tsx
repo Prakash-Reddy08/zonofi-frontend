@@ -22,12 +22,14 @@ const ShimmerView = createShimmerPlaceholder(LinearGradient);
 interface Props {
   onSuccess?: () => void;
   isClockOutType?: boolean;
+  clockInHeadingTxt?: string;
 }
 // Initialize with map key API
 Geocoder.init(getConfigValue('GOOGLE_MAP_API_KEY'));
 export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
-    const { onSuccess, isClockOutType } = props;
+    const { isClockOutType, clockInHeadingTxt = Strings.CONFIRM_CLOCK_IN } =
+      props;
     const bottomInsets = useSafeAreaInsets().bottom;
 
     const onClose = React.useCallback(() => ref?.current?.close(), []);
@@ -110,7 +112,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
     React.useEffect(() => {
       setIsAddressLoading(true);
       // Reverse geocode to get the address
-      Geocoder.from(location.latitude, location.longitude)
+      Geocoder.from(location.latitude!, location.longitude!)
         .then((json) => {
           const address = json.results[0].formatted_address;
           setAddress(address);
@@ -153,13 +155,12 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
             style={[
               globalStyles.alignSelfCenter,
               globalStyles.pB16,
+              globalStyles.textAlignCenter,
               globalStyles.ttHovesDemiBold20,
               { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
-            {isClockOutType
-              ? Strings.CONFIRM_CLOCK_OUT
-              : Strings.CONFIRM_CLOCK_IN}
+            {isClockOutType ? Strings.CONFIRM_CLOCK_OUT : clockInHeadingTxt}
           </Text>
           <View
             style={[
@@ -218,7 +219,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
                     />
                   ) : (
                     <Text
-                      numberOfLines={3}
+                      // numberOfLines={3}
                       ellipsizeMode="tail"
                       style={[
                         globalStyles.ttHovesRegular14,
@@ -236,20 +237,41 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
               </View>
             ))}
           </View>
-          <GradientButton
-            onPress={handleSubmit}
-            isLoading={isLoading}
-            text={isClockOutType ? Strings.YES_CLOCK_OUT : Strings.CLOCK_IN_2}
-            disabled={isLoading}
-            gradientColor={Array(2).fill(colors['lightTheme'].black)}
-            containerStyle={[
-              globalStyles.mB16,
-              globalStyles.mT32,
-              globalStyles.alignItemsCenter,
-              globalStyles.borderRd10,
-              globalStyles.pV16,
-            ]}
-          />
+          <View
+            style={[globalStyles.gap4, globalStyles.mT32, globalStyles.mB16]}
+          >
+            <GradientButton
+              onPress={handleSubmit}
+              isLoading={isLoading}
+              text={
+                isClockOutType ? Strings.YES_CLOCK_OUT : Strings.YES_CLOCK_IN
+              }
+              disabled={isLoading}
+              gradientColor={Array(2).fill(colors['lightTheme'].black)}
+              containerStyle={[
+                globalStyles.alignItemsCenter,
+                globalStyles.borderRd10,
+                globalStyles.pV16,
+              ]}
+            />
+            <GradientButton
+              onPress={onClose}
+              text={Strings.CANCEL}
+              textStyle={[
+                globalStyles.ttHovesDemiBold16,
+                {
+                  color: colors['lightTheme'].brandiesBlue,
+                },
+              ]}
+              disabled={isLoading}
+              gradientColor={Array(2).fill(colors['lightTheme'].white)}
+              containerStyle={[
+                globalStyles.alignItemsCenter,
+                globalStyles.borderRd10,
+                globalStyles.pV16,
+              ]}
+            />
+          </View>
         </BottomSheetView>
       </BottomSheetModalWrapper>
     );

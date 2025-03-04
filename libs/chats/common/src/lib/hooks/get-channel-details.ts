@@ -49,6 +49,8 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
         .unwrap()
         .then((data) => {
           if (data?.customerId) {
+            console.log('i am fetching channel details 3', channelId);
+
             fetchCustomer({
               workspaceId,
               inviteId: [data?.customerId],
@@ -99,7 +101,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
       const isLockedCustomer = customer?.isActive === 0;
       const currentChannel = allChannels?.[channelId];
 
-      if (currentChannel?.customerId === customer?.id) {
+      // if (currentChannel?.customerId === customer?.id) {
         dispatch(
           upsertChannel({
             [channelId]: {
@@ -108,7 +110,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
             },
           })
         );
-      }
+      // }
     }
     dispatch(
       upsertChannel({

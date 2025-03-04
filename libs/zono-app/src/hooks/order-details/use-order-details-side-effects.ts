@@ -14,6 +14,7 @@ import { BackHandler } from 'react-native';
 interface OrderDetailsSideEffectsParams {
   data: ComOrderData;
   editOrderResponse: any;
+  remapOrderResponse: any;
   replaceOrderLineResponse: any;
   approveOrderResponse: any;
   approvePoResponse: any;
@@ -32,6 +33,7 @@ interface OrderDetailsSideEffectsParams {
 export const useOrderDetailsSideEffects = ({
   data,
   editOrderResponse,
+  remapOrderResponse,
   replaceOrderLineResponse,
   approveOrderResponse,
   approvePoResponse,
@@ -67,6 +69,11 @@ export const useOrderDetailsSideEffects = ({
   React.useEffect(() => {
     getOrder();
   }, []);
+
+  React.useEffect(() => {
+    if (remapOrderResponse.isSuccess && !remapOrderResponse.isLoading)
+      getOrder();
+  }, [remapOrderResponse]);
 
   React.useEffect(() => {
     if (editOrderResponse.isSuccess && !editOrderResponse.data?.errors.length) {
@@ -217,7 +224,7 @@ export const useOrderDetailsSideEffects = ({
           data: isSubmitOrder
             ? {
                 orderNo: checkoutResponse.data?.orders?.[0].refOrderNumber,
-                skuCount: checkoutResponse.data?.orders?.[0].orderLine.length,
+                skuCount: checkoutResponse.data?.orders?.[0].orderLine?.length,
               }
             : isPOFile
             ? {

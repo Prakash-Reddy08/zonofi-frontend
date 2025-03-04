@@ -337,7 +337,7 @@ export const useProductScreen = ({ extraComponents }) => {
       let selectedSchemes: any[] = [];
 
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findCFA = selectedFilters.find((x) => x[0] === "CFA's");
+      const findCFA = selectedFilters.find((x) => x[0] === "CFAs");
       const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
       const findCollections = selectedFilters.find(
         (x) => x[0] === 'Collections'

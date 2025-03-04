@@ -24,6 +24,7 @@ import {
   ReorderScreen,
   ErrorScreenV2,
   GstScreen,
+  EmbeddedSignupScreen,
 } from '../../screens';
 import { isGuestAuthenticated } from '@zonofi/zono-money-store';
 
@@ -32,6 +33,8 @@ export const AppNavigator = () => {
     <BrowserRouter>
       <Routes>
         <Route path="*" element={<UnauthorizedScreen />} />
+        <Route path={'/test'} element={<Opps />} />
+        <Route path={WEBROUTES.ES_SCREEN} element={<EmbeddedSignupScreen />} />
         <Route
           path={WEBROUTES.CUSTOMER_INVITE_LOADING_SCREEN}
           element={<InviteLoadingScreen />}
@@ -39,6 +42,8 @@ export const AppNavigator = () => {
           <Route path=":inviteId" element={<InviteLoadingScreen />} />
         </Route>
         <Route path={WEBROUTES.GST_SCREEN} element={<GstScreen />} />
+        <Route path={WEBROUTES.KYC_SCREEN} element={<GstScreen />} />
+
         <Route path={WEBROUTES.OPPS} element={<Opps />} />
         <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
           <Route path=":id" element={<FacebookScreen />} />

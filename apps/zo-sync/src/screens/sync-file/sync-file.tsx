@@ -70,14 +70,14 @@ export const Syncfiles: React.FC = () => {
   return (
     <div className="syncfiles">
       <div className="sync_heading_sec">
-        <span className="icon">
+        {/* <span className="icon">
           <img
             src={ZO_SVGS.BackBlackArrow}
             alt="Back"
             onClick={onLogout}
             style={{ cursor: 'pointer' }}
           />
-        </span>
+        </span> */}
         <h2>How do you want to Sync files?</h2>
         <p>
           Choose your preferred method to set up file synchronization for

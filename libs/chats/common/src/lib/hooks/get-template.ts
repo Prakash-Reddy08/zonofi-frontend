@@ -115,13 +115,6 @@ const TemplateButtonsMap = (
         onButtonPress(ChatActionType.VIEW_ORDER, props);
       }
     },
-    // onButtonPress(
-    //   (props as ButtonPayload)?.status === 'SubmittedByCustomer' &&
-    //     (props as ButtonPayload)?.orderType !== OrderImportSourceEnum.MANUAL
-    //     ? ChatActionType.CREATE_ORDER
-    //     : ChatActionType.VIEW_ORDER,
-    //   props
-    // ),
     condition: isWeb() || Object.values(props as ButtonPayload).every((x) => x),
     permissions: [],
   },
@@ -139,12 +132,7 @@ const TemplateButtonsMap = (
   },
   create_order: {
     text: buttonText || 'Create Order',
-    onPress: () =>
-      onButtonPress(
-        ChatActionType.CREATE_ORDER,
-        // isWeb() ? ChatActionType.SEND_ORDERS : ChatActionType.CREATE_ORDER,
-        props
-      ),
+    onPress: () => onButtonPress(ChatActionType.CREATE_ORDER, props),
     condition: !isDistrbutor,
     permissions: [],
   },
@@ -164,7 +152,7 @@ const TemplateButtonsMap = (
   accept_payment: {
     text: 'Review and Accept Payment',
     onPress: () => onButtonPress(ChatActionType.ACCEPT_PAYMENT, props),
-    condition: !isDistrbutor && isWeb(),
+    condition: !isDistrbutor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['accpetPayment', 'rejectPayment'].includes(x)
     ),
@@ -173,7 +161,7 @@ const TemplateButtonsMap = (
   confirm_payment: {
     text: 'Confirm Payment Received',
     onPress: () => onButtonPress('accept_payment', props),
-    condition: !isDistrbutor && !isWeb(),
+    condition: false,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['confirmPayment', 'rejectPayment'].includes(x)
     ),
@@ -192,7 +180,7 @@ const TemplateButtonsMap = (
   review_invoice: {
     text: 'Review Invoices',
     onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
-    condition: isWeb(),
+    condition: true,
     permissions: [],
   },
   view_dispatch: {
@@ -822,8 +810,6 @@ export const useGetTemplateFromData = (
             (msgData?.orderType === OrderImportSourceEnum.MANUAL
               ? String(msgData?.orderId)
               : msgData?.poFileId || msgData?.poNumber),
-          status: msgData?.status,
-          orderType: msgData?.orderType,
         },
     upload_invoice: {
       customerId: msgCustomerId,
@@ -919,7 +905,7 @@ export const useGetTemplateFromData = (
       ? Object.keys(originalTemplate)?.[0]
       : originalTemplate?.name || undefined;
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
-
+  console.log('templateName', templateName, envelope?.timetoken, type, tmpName, originalTemplate);
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
   } else if (type === MessageType.INTERACTIVE) {
@@ -933,6 +919,7 @@ export const useGetTemplateFromData = (
     }
   } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
+      console.log('noIntentTemplateSchema', envelope?.timetoken);
       const currentTemplate = Object.entries(
         originalTemplate as NoIntentTemplate
       )?.[0];
@@ -950,6 +937,8 @@ export const useGetTemplateFromData = (
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = templateName ?? Object.keys(template)?.[0];
       const buttons = getButtons(curr);
+      console.log('messageTemplateSchema', envelope?.timetoken);
+
       return { template, buttons };
     }
     if (
@@ -960,6 +949,7 @@ export const useGetTemplateFromData = (
       const templateParams = currentTemplate[1]?.params || [];
       const templateComponents = TemplateComponentsMap?.[name] || [];
       const buttons = getButtons(name);
+      console.log('templateParams', envelope?.timetoken);
 
       return {
         template: {

@@ -5,7 +5,11 @@ import {
   ProductVariants,
   StockProductItem,
   TreeFilterKeys,
+  clearStockWithQuantity,
+  dispatch,
   getShowStockToolTip,
+  getStockListWithQuantity,
+  updateStockWithQuantity,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -27,6 +31,7 @@ import {
   ProductCardType,
   ProductStockGroupModalRef,
   ProductStockGroupModal,
+  mapStockProductToProductVariant,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 
@@ -45,6 +50,8 @@ export const ProductStockScreen: React.FC<
   const [isEditQnty, setIsEditQnty] = React.useState<boolean>(true);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const showStockToolTip = useAppSelector(getShowStockToolTip);
+  const stockWithQuantity = useAppSelector(getStockListWithQuantity);
+
   const handleGoBack = () => {
     if (isEditQnty) navigation.canGoBack() && navigation.goBack();
     else setIsEditQnty(true);
@@ -55,6 +62,9 @@ export const ProductStockScreen: React.FC<
 
   useEffect(() => {
     resetPageNo();
+    return () => {
+      dispatch(clearStockWithQuantity());
+    };
   }, []);
 
   const { productsResponse } = useGetProductsList({
@@ -103,30 +113,22 @@ export const ProductStockScreen: React.FC<
 
   const onChangeText = useCallback(
     (product: ProductVariants, quantity: string) => {
-      const updatedList = productsList.map((item) =>
-        item.productVariantId === product.productVariantId
-          ? { ...item, stockQuantity: quantity }
-          : item
+      dispatch(
+        updateStockWithQuantity({
+          productVariantId: Number(product.productVariantId),
+          quantity,
+          name:
+            product?.name ||
+            product?.shortName ||
+            product?.shortDescription ||
+            '',
+          assets: product.assets,
+          promotions: product.promotions || [],
+          categories: product.categories || [],
+        })
       );
-      setProductsList(updatedList);
     },
-    [productsList]
-  );
-
-  const filteredProduct = React.useMemo(
-    () => productsList.filter((product) => product.stockQuantity),
-    [productsList]
-  );
-
-  const stockProductList: StockProductItem[] = React.useMemo(
-    () =>
-      filteredProduct.map((item) => ({
-        variantProductId: item?.productVariantId || 0,
-        productName:
-          item?.name || item?.shortName || item?.shortDescription || '',
-        quantity: Number(item.stockQuantity || '0'),
-      })),
-    [filteredProduct]
+    []
   );
 
   const handleSubmit = () => {
@@ -135,6 +137,11 @@ export const ProductStockScreen: React.FC<
       productStockGroupModalRef.current?.onOpenCofirm();
     }
   };
+
+  const filteredProduct = React.useMemo(
+    () => stockWithQuantity.map(mapStockProductToProductVariant),
+    [stockWithQuantity]
+  );
 
   return (
     <View
@@ -196,7 +203,14 @@ export const ProductStockScreen: React.FC<
                 }}
                 needEditCount={isEditQnty}
                 onChangeText={onChangeText}
-                quantityValue={item?.stockQuantity}
+                quantityValue={
+                  stockWithQuantity
+                    ?.find(
+                      (stock) =>
+                        stock.variantProductId === item.productVariantId
+                    )
+                    ?.quantity?.toString() || ''
+                }
               />
             )}
             showsVerticalScrollIndicator={false}
@@ -229,6 +243,7 @@ export const ProductStockScreen: React.FC<
             isEditQnty ? Strings.CONTINUE_TO_PREVIEW : Strings.CONFIRM_STOCK
           }
           onPress={handleSubmit}
+          disabled={!stockWithQuantity?.length}
           containerStyle={[
             globalStyles.alignItemsCenter,
             globalStyles.mB16,
@@ -237,10 +252,7 @@ export const ProductStockScreen: React.FC<
           ]}
         />
       </View>
-      <ProductStockGroupModal
-        ref={productStockGroupModalRef}
-        stockProductList={stockProductList}
-      />
+      <ProductStockGroupModal ref={productStockGroupModalRef} />
     </View>
   );
 };
