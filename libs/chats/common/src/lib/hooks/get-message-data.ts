@@ -295,13 +295,17 @@ export const useGetMessageData = (
 
     try {
       const res = await getWaGroupMessages(params).unwrap();
+
       console.log('getwagroup', res);
 
       if (res && res?.groupInfo && res?.messages) {
         dispatch(updateWaGroupMessagesInfo(res));
       }
+
+      return res;
     } catch (error) {
       console.error('Error fetching WA group messages:', error);
+      return undefined;
     }
   };
 

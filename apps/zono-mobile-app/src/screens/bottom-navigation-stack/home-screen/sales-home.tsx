@@ -1,7 +1,7 @@
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ConfigModule,
-  getCurrentTrip,
+  getActiveVisitId,
   getUserData,
   getWorkspaceId,
   useAppSelector,
@@ -16,6 +16,7 @@ import {
   SalesLeaderBoard,
   SalesMetricsCard,
 } from '@zonofi/zono-app';
+import { isEmpty } from 'lodash';
 import moment from 'moment';
 import React, { useCallback } from 'react';
 
@@ -32,7 +33,7 @@ export const SalesHome: React.FC<SalesHomeProps> = (props) => {
   const [fetchTodayCheckInHistory] = useLazyTripCheckInHistoryQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
-  const currentVisitId = useAppSelector(getCurrentTrip)?.visitId;
+  const currentVisitId = useAppSelector(getActiveVisitId);
 
   const showClockinModal = () => {
     if (currentVisitId) props.showActiveCheckinModal();
@@ -53,9 +54,19 @@ export const SalesHome: React.FC<SalesHomeProps> = (props) => {
     fetchTodayClockInHistory({
       sellerWorkspaceId: workspaceId,
       teamMemberId: userData?.inviteId || '',
-      startDate: moment(props.dateRange?.startDate).format('YYYY-MM-DD'),
-      endDate: moment(props.dateRange?.endDate).format('YYYY-MM-DD'),
-    });
+      isActive: true,
+    })
+      .unwrap()
+      .then((response) => {
+        if (isEmpty(response.records)) {
+          fetchTodayClockInHistory({
+            sellerWorkspaceId: workspaceId,
+            teamMemberId: userData?.inviteId || '',
+            startDate: moment().format('YYYY-MM-DD'),
+            endDate: moment().format('YYYY-MM-DD'),
+          });
+        }
+      });
   }, []);
 
   React.useEffect(() => {

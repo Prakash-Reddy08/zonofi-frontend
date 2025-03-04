@@ -625,6 +625,35 @@ export default class App {
     );
 
     ipcMain.handle(
+      'getTallySalesOrderVoucher',
+      async (event, { hostname, xmlReqData }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling sales order');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error(
+            'Error fetching Active Companies data from Tally:',
+            error
+          );
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle(
       'getCustomerGroups',
       async (event, { hostname, xmlReqData }) => {
         if (!xmlReqData) {
@@ -665,41 +694,100 @@ export default class App {
       return { success: true, folderPath: result.filePaths[0] };
     });
 
+    ipcMain.handle('selectSalesFolder', async () => {
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+      });
+      console.log('reached');
+
+      if (result.canceled) {
+        return { success: false, folderPath: null };
+      }
+      return { success: true, salesFolderPath: result.filePaths[0] };
+    });
+
     ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
       console.log('folderPath: ', folderPath);
       try {
-        const files = readdirSync(folderPath).filter((file) =>
-          ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
-        );
-        console.log('files: ', files);
-        if (files.length === 0) {
+        const allFiles = readdirSync(folderPath);
+        const validFiles = [];
+
+        // Load saved preferences
+        const savedPreferences = loadPreferences();
+        const {
+          isSyncCustomer,
+          isSyncProducts,
+          isSyncPriceList,
+          isSyncInvoices,
+          isSyncLedger,
+          isAll,
+        } = savedPreferences?.settings || {};
+
+        for (const file of allFiles) {
+          const extension = file.split('.').pop()?.toLowerCase();
+          if (!['csv', 'xls', 'xlsx'].includes(extension)) continue;
+
+          const isCustomerFile = /customer/i.test(file);
+          const isProductFile = /product/i.test(file);
+          const isPriceListFile = /pricelist/i.test(file);
+          const isInvoiceFile = /invoice/i.test(file);
+          const isLedgerFile = /ledger/i.test(file);
+
+          if (
+            !isAll &&
+            !(
+              (isSyncCustomer && isCustomerFile) ||
+              (isSyncProducts && isProductFile) ||
+              (isSyncPriceList && isPriceListFile) ||
+              (isSyncInvoices && isInvoiceFile) ||
+              (isSyncLedger && isLedgerFile)
+            )
+          ) {
+            continue;
+          }
+
+          validFiles.push(file);
+        }
+
+        console.log('Filtered files: ', validFiles);
+
+        if (validFiles.length === 0) {
           return {
             success: false,
-            message:
-              'No supported files (CSV, XLS, XLSX) found in the selected folder.',
+            message: 'No matching files found in the selected folder.',
             files: null,
           };
         }
 
-        // Process files and create blobs
-        const temp = await Promise.all(
-          files.map(async (file) => {
-            const uploadedFile = path.join(folderPath, file);
+        const backupFolder = path.join(folderPath, 'backup');
+        if (!existsSync(backupFolder)) {
+          mkdirSync(backupFolder);
+        }
 
-            console.log('file: ', file);
-            console.log('uploadedFile: ', uploadedFile);
+        const temp = await Promise.all(
+          validFiles.map(async (file) => {
+            const uploadedFile = path.join(folderPath, file);
+            console.log('Processing file: ', file);
+
+            const newPath = path.join(backupFolder, file);
 
             try {
-              const blob = await convertToBlob(uploadedFile);
-              const base64Content = await blobToBase64(blob); // Convert Blob to Base64
-              console.log('Blob: ', blob);
-              // console.log('base64Content: ', base64Content);
+              renameSync(uploadedFile, newPath);
+              console.log(`Moved file: ${file} → ${newPath}`);
+            } catch (error) {
+              console.error(`Error moving file ${file}:`, error);
+            }
 
-              const extension = file.split('.').pop()?.toLowerCase();
+            try {
+              const blob = await convertToBlob(newPath);
+              const base64Content = await blobToBase64(blob);
+              console.log('Blob: ', blob);
+
+              const ext = path.extname(file);
               const fileType =
-                extension === 'csv'
+                ext === '.csv'
                   ? 'text/csv'
-                  : extension === 'xls' || extension === 'xlsx'
+                  : ext === '.xls' || ext === '.xlsx'
                   ? 'application/vnd.ms-excel'
                   : 'unknown';
 
@@ -732,11 +820,20 @@ export default class App {
 
     ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
-        // Filter for supported file types: .csv, .xls, .xlsx
-        const files = readdirSync(folderPath).filter((file) =>
+        const savedPreferences = loadPreferences();
+        const filters = {
+          isSyncCustomer: savedPreferences?.settings?.isSyncCustomer,
+          isSyncProducts: savedPreferences?.settings?.isSyncProducts,
+          isSyncPriceList: savedPreferences?.settings?.isSyncPriceList,
+          isSyncInvoices: savedPreferences?.settings?.isSyncInvoices,
+          isSyncLedger: savedPreferences?.settings?.isSyncLedger,
+          isAll: savedPreferences?.settings?.isAll,
+        };
+
+        let files = readdirSync(folderPath).filter((file) =>
           ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
         );
-        console.log('files: ', files);
+
         if (files.length === 0) {
           return {
             success: false,
@@ -745,19 +842,64 @@ export default class App {
           };
         }
 
-        // Upload and process files
+        if (!filters.isAll) {
+          files = files.filter((file) => {
+            return (
+              (filters.isSyncCustomer &&
+                file.toLowerCase().includes('customer')) ||
+              (filters.isSyncProducts &&
+                file.toLowerCase().includes('products')) ||
+              (filters.isSyncPriceList &&
+                file.toLowerCase().includes('pricelist')) ||
+              (filters.isSyncInvoices &&
+                file.toLowerCase().includes('invoice')) ||
+              (filters.isSyncLedger && file.toLowerCase().includes('ledger'))
+            );
+          });
+        }
+
+        if (files.length === 0) {
+          return {
+            success: false,
+            message: 'No files matched the selected filters.',
+          };
+        }
+
+        const backupFolder = path.join(folderPath, 'backup');
+        if (!existsSync(backupFolder)) {
+          mkdirSync(backupFolder);
+        }
+
         for (const file of files) {
           const filePath = path.join(folderPath, file);
-          console.log('filepath', filePath);
-          // Move file to backup folder
-          const backupFolder = path.join(folderPath, 'backup');
-          if (!existsSync(backupFolder)) {
-            mkdirSync(backupFolder);
-          }
-          const newPath = path.join(backupFolder, file);
+
+          const now = new Date();
+          const timestamp =
+            `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+              2,
+              '0'
+            )}-${String(now.getDate()).padStart(2, '0')}` +
+            `_${String(now.getHours()).padStart(2, '0')}-${String(
+              now.getMinutes()
+            ).padStart(2, '0')}-${String(now.getSeconds()).padStart(
+              2,
+              '0'
+            )}-${String(now.getMilliseconds()).padStart(3, '0')}`;
+
+          const ext = path.extname(file);
+          let baseName = path.basename(file, ext);
+
+          baseName = baseName.replace(
+            /_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{3}$/,
+            ''
+          );
+
+          const newFileName = `${baseName}_${timestamp}${ext}`;
+          const newPath = path.join(backupFolder, newFileName);
+
           try {
             renameSync(filePath, newPath);
-            console.log(`Moved file: ${file} to ${newPath}`);
+            console.log(`Moved file: ${file} → ${newFileName}`);
           } catch (error) {
             console.error(`Error moving file ${file}:`, error);
           }
@@ -854,7 +996,7 @@ export default class App {
     });
 
     let currentCronJob: ScheduledTask | null = null;
-    let currentCronJobSyncNow : ScheduledTask | null = null;
+    let currentCronJobSyncNow: ScheduledTask | null = null;
     // const savedPreferencesconfig = loadPreferences();
     // console.log('Configssss:', savedPreferencesconfig);
     // console.log('freq', savedPreferencesconfig.settings.frequency);
@@ -967,7 +1109,8 @@ export default class App {
     ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
-      const selectedFolderPath = savedPreferencesconfig.settings.folderPath;
+      const selectedFolderPath =
+        savedPreferencesconfig.settings.salesFolderPath;
       console.log('SalesselectedFolderPath', selectedFolderPath);
 
       if (!selectedFolderPath) {

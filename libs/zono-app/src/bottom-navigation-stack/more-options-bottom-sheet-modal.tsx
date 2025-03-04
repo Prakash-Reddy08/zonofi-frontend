@@ -15,6 +15,7 @@ import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';
 import { InviteUserType } from '../types';
+import { useGetIsUserPermitted } from '../hooks';
 
 interface MoreOptionBottomSheetModalProps {
   onChange: (index: number) => void;
@@ -22,6 +23,7 @@ interface MoreOptionBottomSheetModalProps {
   navigation: any;
   backdrop?: boolean;
   onBackDropClick?: () => void;
+  onAddCustomerModal?: () => void;
 }
 
 export const MoreOptionBottomSheetModal = forwardRef(
@@ -31,8 +33,14 @@ export const MoreOptionBottomSheetModal = forwardRef(
       () => bottomTabBarHeight,
       [bottomTabBarHeight]
     );
-    const { onChange, activeIndex, navigation, backdrop, onBackDropClick } =
-      props;
+    const {
+      onChange,
+      activeIndex,
+      navigation,
+      backdrop,
+      onBackDropClick,
+      onAddCustomerModal,
+    } = props;
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -47,14 +55,27 @@ export const MoreOptionBottomSheetModal = forwardRef(
 
     const loggedInUserType = useGetLoggedInUserType();
     const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
+    const isUserAllowedToAddCustomer = useGetIsUserPermitted([
+      'customer_write',
+    ]);
 
     const moreOptions = [
+      {
+        key: ['sales'],
+        name: Strings.ADD_CUSTOMER,
+        icon: <SVGS.PlusIconBlack />,
+        onPress: () => {
+          onBackDropClick?.();
+          onAddCustomerModal?.();
+        },
+        permission: isUserAllowedToAddCustomer,
+      },
       {
         key: ['sales'],
         name: Strings.VIEW_PENDING_INVOICES,
         icon: <SVGS.PlaceOrderLight />,
         onPress: () => {
-          onBackDropClick();
+          onBackDropClick?.();
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.INVOICE_SCREEN,
             params: {
@@ -62,6 +83,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
             },
           });
         },
+        permission: true,
       },
       {
         key: ['distributor'],
@@ -76,6 +98,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
             },
           });
         },
+        permission: true,
       },
       {
         key: ['distributor'],
@@ -87,14 +110,18 @@ export const MoreOptionBottomSheetModal = forwardRef(
             screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
           });
         },
+        permission: true,
       },
     ];
 
-    const filteredMoreOptions = moreOptions.filter((item) =>
-      isNotDistributor
-        ? item.key.includes('sales')
-        : item.key.includes('distributor')
-    );
+    const filteredMoreOptions = moreOptions
+      .filter((items) => items?.permission)
+      ?.filter((item) =>
+        isNotDistributor
+          ? item.key.includes('sales')
+          : item.key.includes('distributor')
+      );
+
     return (
       <BottomSheet
         ref={ref}
