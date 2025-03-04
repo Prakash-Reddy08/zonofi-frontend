@@ -16,6 +16,7 @@ export const BankDetailsScreen: React.FC = () => {
     isDropdownOpen,
     showToastMessage,
     toastMessage,
+    isAdditionScuccess,
     addBankAccountDrawerOpen,
     handleBankDetailsChange,
     onCloseAddbankAccount,
@@ -69,7 +70,7 @@ export const BankDetailsScreen: React.FC = () => {
       <ZoToast
         displayToast={showToastMessage}
         toastMessage={toastMessage}
-        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+        startAdornment={isAdditionScuccess ? <SHARED_SVGS.VerificationSuccess /> : <SHARED_SVGS.RejectCross />}
       />
     </div>
   );

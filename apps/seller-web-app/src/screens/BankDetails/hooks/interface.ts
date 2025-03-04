@@ -27,6 +27,7 @@ export interface BankDetailsState {
   addUpiIdsData: UpiIds;
   addUpiIdsErrors: { [key in keyof UpiIds]?: ValidationResult };
   isAddUpiIdAllowed: boolean;
+  isAdditionSuccess: boolean;
 }
 
 export interface AddBankDetailsErrors {
