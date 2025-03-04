@@ -45,6 +45,8 @@ import {
   CampaignRevenueRequest,
   RevenueBreakdownResponse,
   RevenueBreakdownRequest,
+  CampaignReportResponse,
+  CampaignReportRequest
 } from './model';
 import { isWeb } from '@zonofi/common';
 
@@ -383,18 +385,19 @@ export const campaginsApi = Api.injectEndpoints({
       },
     }),
 
-    getRevenueBreakdown: builder.mutation<
-      RevenueBreakdownResponse,
-      RevenueBreakdownRequest
-    >({
-      query: (args) => {
-        return {
-          url: `/hub/reports/api/v2/revenue-by-source`,
-          method: 'POST',
-          body: args,
-        };
-      },
-    }),
+    getCampaignReport: builder.mutation<
+    CampaignReportResponse,
+    CampaignReportRequest
+  >({
+    query: (args) => {
+      return {
+        url: `/hub/reports/api/v2/revenue-by-source`,
+        method: 'POST',
+        body: args,
+      };
+    },
+  }),
+
   }),
 });
 
@@ -415,5 +418,5 @@ export const {
   useCampaignCustomerUploadMutation,
   useCampaignCustomerReportDownloadMutation,
   useGetRevenueReportMutation,
-  useGetRevenueBreakdownMutation
+  useGetCampaignReportMutation,
 } = campaginsApi;
