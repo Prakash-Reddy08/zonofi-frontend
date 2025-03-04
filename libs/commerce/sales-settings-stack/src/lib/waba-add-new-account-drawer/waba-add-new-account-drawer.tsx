@@ -5,6 +5,7 @@ import { DrawerWrapperNew, ZoButton, ZoSelect } from '@zonofi/zo-components';
 import './waba-add-new-account-drawer.scss';
 import {
   getPrincipalWorkspaceDetails,
+  getUserData,
   getWorkspace,
   getWorkspaceId,
   useAppSelector,
@@ -22,7 +23,8 @@ export const WabaAddNewAccountDrawer: React.FC<
   WabaAddNewAccountDrawerProps
 > = ({ isOpen, onClose }) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const workspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const userData = useAppSelector(getUserData);
   const [generateEmbeddedSignupLink, generateEmbeddedSignupLinkResponse] =
     useLazyGenerateEmbeddedSignupLinkQuery();
 
@@ -48,10 +50,10 @@ export const WabaAddNewAccountDrawer: React.FC<
             height={16}
           />
         </div>
-        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '400', color: '#000000' , fontFamily: 'Segoe-UI'}}>
+        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '400',marginRight: '4px', color: '#000000' , fontFamily: 'Segoe-UI'}}>
           {entityLabel}
         </div>
-        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '600', color: '#000000' , fontFamily: 'Segoe-UI'}}>
+        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '600',marginRight: '4px', color: '#000000' , fontFamily: 'Segoe-UI'}}>
           {entityValue}
         </div>
         <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '400', color: '#000000' , fontFamily: 'Segoe-UI'}}>
@@ -146,7 +148,7 @@ export const WabaAddNewAccountDrawer: React.FC<
               padding: '12px 0px',
             }}
           >
-            {renderEntityIsAvailable(workspaceDetails?.spaceName, 'Firm Name')}
+            {renderEntityIsAvailable(workspaceDetails?.businessDetails?.companyName || '', 'Firm Name')}
           </div>
           <div
             style={{
@@ -158,7 +160,7 @@ export const WabaAddNewAccountDrawer: React.FC<
             }}
           >
             {renderEntityIsAvailable(
-              workspaceDetails?.spaceName,
+              userData?.mobile || '',
               'Mobile Number'
             )}
           </div>
@@ -172,7 +174,7 @@ export const WabaAddNewAccountDrawer: React.FC<
               marginBottom: '32px',
             }}
           >
-            {renderEntityIsAvailable(workspaceDetails?.spaceName, 'Email ID')}
+            {renderEntityIsAvailable(workspaceDetails?.businessDetails?.companyEmail || '', 'Email ID')}
           </div>
           <div>
           <div>
