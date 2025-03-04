@@ -722,17 +722,13 @@ export interface CampaignCustomerUploadRequest {
 
 export interface CampaignCustomerReportDownloadRequest {
   sellerWorkspaceId: string;
-  startDate?: string;
-  endDate?: string;
-  searchKey?: string;
-  pageNo: number;
-  pageSize: number;
-  campaignId?: string;
-  filters: {
-    campaignStatus?: string[];
-    segments?: string[];
-    routes?: string[];
-  };
+    pageNo: number;
+    pageSize: number;
+    campaignId: string;
+    filters: {
+        campaignStatus?: string[];
+        segments?: string[];
+      };
 }
 
 export interface CampaignRevenueResponse {
