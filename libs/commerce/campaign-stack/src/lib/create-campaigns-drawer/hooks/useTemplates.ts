@@ -6,12 +6,16 @@ import {
   useGetWhatsappTemplatesMutation,
   SelectedTemplate,
   CampaignMessage,
+  useGetCampaignCustomTemplatesMutation,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
 export const useTemplates = () => {
   const [getTemplatesAPI, getTemplatesResponse] =
     useGetWhatsappTemplatesMutation();
+  const [getCustomTemplatesAPI, getCustomTemplatesResponse] =
+    useGetCampaignCustomTemplatesMutation();
+
   const [selectedTemplate, setSelectedTemplate] =
     React.useState<SelectedTemplate>(SelectedTemplate.ALL);
 
@@ -23,15 +27,18 @@ export const useTemplates = () => {
     selectedPrincipal.principalWorkspaceId || workspaceId;
   React.useEffect(() => {
     getTemplatesAPI({ sellerWorkspaceId, name: 'campaign' });
+    getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
   }, []);
   const templates = [
     SelectedTemplate.ALL,
     SelectedTemplate.ONE_FRAME,
     SelectedTemplate.CAROUSEL,
+    SelectedTemplate.CUSTOM,
   ];
   const getCampaignTemplateResponse = (templateType: SelectedTemplate) => {
+    const dataToUse = templateType === SelectedTemplate.CUSTOM ? getCustomTemplatesResponse : getTemplatesResponse;
     const data =
-      getTemplatesResponse?.data?.map((campaign) => {
+      dataToUse?.data?.map((campaign) => {
         const headerBody = campaign?.components?.find(
           (x) => x?.type === 'HEADER'
         );

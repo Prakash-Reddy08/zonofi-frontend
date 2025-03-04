@@ -3,6 +3,7 @@ import { ThemeContext, Theme, WarningModal, SHARED_PNGS } from '@zonofi/shared';
 import './style.scss';
 import {
   LinkToWhatsAppAccountDrawer,
+  WabaAddNewAccountDrawer,
   WhatsappAddWabaAccountDrawer,
 } from '@zonofi/commerce-sales-settings-stack';
 import { WhatsAppAccountManager } from './whatsapp-account-manager-screen';
@@ -84,6 +85,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [value, setValue] = useState<any>('Redington');
   const [disabled, setDisabled] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isAddNewWabaDrawerOpen, setIsAddNewWabaDrawerOpen] = useState<boolean>(false);
 
   // const handleError = () => {
   //   setIsShowBackGroundBlur(false);
@@ -125,7 +127,10 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     setShowError((prev) => !prev);
   };
 
-  const handleCreateProject = () => {};
+  const handleCreateProject = () => {
+    setIsAddNewWabaDrawerOpen(true);
+    setIsWabaDrawerOpen(false);
+  };
 
   useEffect(() => {
     const baseLayoutComponent = document.getElementById('base-layout');
@@ -174,6 +179,12 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         value={value}
         width="56%"
         wabaResponse={wabaResponse}
+      />
+      <WabaAddNewAccountDrawer
+        isOpen={isAddNewWabaDrawerOpen}
+        onClose={() => {
+          setIsAddNewWabaDrawerOpen(false);
+        }}
       />
       <LinkToWhatsAppAccountDrawer
         isOpen={isLinkWhatsappOpen}

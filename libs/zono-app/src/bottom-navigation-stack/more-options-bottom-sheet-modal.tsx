@@ -1,3 +1,5 @@
+import React, { Ref, forwardRef } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import BottomSheet, {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
@@ -7,13 +9,10 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
 import { SVGS } from '../assets';
 import { BlurBackground, Text } from '../common';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { Divider } from 'react-native-paper';
 import { InviteUserType } from '../types';
 import { useGetIsUserPermitted } from '../hooks';
 
@@ -41,6 +40,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
       onBackDropClick,
       onAddCustomerModal,
     } = props;
+    
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -160,10 +160,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
             {filteredMoreOptions.map((item, index) => (
               <View key={index}>
                 <Pressable
-                  style={[
-                    globalStyles.p18,
-                    globalStyles.flexRowAlCenterJcFlexStart,
-                  ]}
+                  style={[globalStyles.p18, globalStyles.flexRowAlCenter]}
                   onPress={item.onPress}
                 >
                   {item.icon}
@@ -171,7 +168,15 @@ export const MoreOptionBottomSheetModal = forwardRef(
                     {item.name}
                   </Text>
                 </Pressable>
-                <Divider style={globalStyles.divider} />
+                {index < filteredMoreOptions.length - 1 && (
+                  <View
+                    style={{
+                      height: 1.5,
+                      width: ACTUAL_WIDTH * 0.7,
+                      backgroundColor: colors['lightTheme'].snowColor,
+                    }}
+                  />
+                )}
               </View>
             ))}
           </View>
