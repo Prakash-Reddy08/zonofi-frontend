@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
@@ -76,10 +76,12 @@ export const useWhatsappTemplate = () => {
       },
     ],
   });
+  console.log('InitialJson : ', initialJson);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
 
   console.log(pageNo, setPageNo, 'return the pageNo setPageNo');
+  console.log('selected Tab : ', selectedTab);
 
   const defaultWabaTemplateResponse: WabaTemplateResponse = {
     id: '',
@@ -129,15 +131,6 @@ export const useWhatsappTemplate = () => {
     ''
   );
 
-  useEffect(() => {
-    if (getTemplateListDataResponse?.isSuccess) {
-      const data = getTemplateListDataResponse?.data;
-      if (data) {
-        setWabaTemplateList(data);
-      }
-    }
-  }, [getTemplateListDataResponse]);
-
   const handleGetTemplateList = async () => {
     console.log(workspaceId, 'return the selectedPrincpal');
     getTemplateListData({
@@ -165,11 +158,12 @@ export const useWhatsappTemplate = () => {
   };
 
   const navgiteToWhatsapp = (templateDetails: any) => {
+    console.log('Received Template: ', templateDetails);
+    setinitialJson(templateDetails);
     setWhatsappTemplateDrawer({
       open: true,
       screen: 'edit',
     });
-    setinitialJson(templateDetails);
   };
 
   const getColor = (status: string) => {
@@ -201,6 +195,19 @@ export const useWhatsappTemplate = () => {
         return 'In Review';
     }
   };
+
+  const memoizedInitialJson = useMemo(() => {
+    return initialJson;
+  }, [initialJson]);
+
+  useEffect(() => {
+    if (getTemplateListDataResponse?.isSuccess) {
+      const data = getTemplateListDataResponse?.data;
+      if (data) {
+        setWabaTemplateList(data);
+      }
+    }
+  }, [getTemplateListDataResponse]);
 
   useEffect(() => {
     handleGetTemplateList();
@@ -258,12 +265,8 @@ export const useWhatsappTemplate = () => {
         status: (
           <GetStatus
             text={getStatusLabel(item?.status)}
-            bgColor={
-              getColor(getStatusLabel(item?.status)).bgColor
-            }
-            fontColor={
-              getColor(getStatusLabel(item?.status)).fontColor
-            }
+            bgColor={getColor(getStatusLabel(item?.status)).bgColor}
+            fontColor={getColor(getStatusLabel(item?.status)).fontColor}
           />
         ),
         lastEdited: item?.updatedDate,
@@ -284,7 +287,7 @@ export const useWhatsappTemplate = () => {
     setWhatsappTemplateDrawer,
     whatsappTemplateDrawer,
     wabaTemplateList,
-    initialJson,
+    initialJson: memoizedInitialJson,
     pageNo,
     setPageNo,
     pageSize,

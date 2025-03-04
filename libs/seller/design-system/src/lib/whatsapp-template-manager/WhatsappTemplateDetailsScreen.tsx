@@ -35,8 +35,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   } = useWhatsappTemplate();
 
   console.log(
-    'Pagination Response for templates : ',
-    getTemplateListDataResponse?.data?.pagination
+    'Initial Json : ',
+    initialJson
   );
 
   // useEffect(() => {
@@ -81,53 +81,54 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           zIndex: 1,
         }}
       >
-        {/* <div style={{ paddingRight: 16, paddingLeft: 16 }}> */}
-        <CustomHeader
-          left={['tabs']}
-          right={[
-            'search',
-            'filter',
-            'refresh',
-            'columns',
-            'calendar',
-            'other',
-            'pagination',
-          ]}
-          tabs={{
-            setSelectedTab: setSelectedTab,
-            selectedTab: selectedTab,
-            tabContent: tabs,
-            tabStyles: selectedTab
-              ? {
-                  backgroundColor: '#32A7E8 !important',
-                  color: 'white !important',
-                }
-              : {
-                  backgroundColor: 'transparent !important',
-                  color: 'black !important',
-                },
-          }}
-          filter={{
-            stringInputItemOptions: [],
-          }}
-          pagination={{
-            startRecord:
-              getTemplateListDataResponse?.data?.pagination?.startRecord || 0,
-            endRecord:
-              getTemplateListDataResponse?.data?.pagination?.endRecord || 0,
-            totalRecords:
-              getTemplateListDataResponse?.data?.pagination?.total || 0,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(
-              (getTemplateListDataResponse?.data?.pagination?.total || 0) /
-                pageSize
-            ),
-            setPageSize: setPageSize,
-            pageSize: pageSize,
-          }}
-          extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
-        />
+        <div style={{ paddingRight: 16, paddingLeft: 16 }}>
+          <CustomHeader
+            left={['tabs']}
+            right={[
+              'search',
+              'filter',
+              'refresh',
+              'columns',
+              'calendar',
+              'other',
+              'pagination',
+            ]}
+            tabs={{
+              setSelectedTab: setSelectedTab,
+              selectedTab: selectedTab,
+              tabContent: tabs,
+              tabStyles: selectedTab
+                ? {
+                    backgroundColor: '#32A7E8 !important',
+                    color: 'white !important',
+                  }
+                : {
+                    backgroundColor: 'transparent !important',
+                    color: 'black !important',
+                  },
+            }}
+            filter={{
+              stringInputItemOptions: [],
+            }}
+            pagination={{
+              startRecord:
+                getTemplateListDataResponse?.data?.pagination?.startRecord || 0,
+              endRecord:
+                getTemplateListDataResponse?.data?.pagination?.endRecord || 0,
+              totalRecords:
+                getTemplateListDataResponse?.data?.pagination?.total || 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                (getTemplateListDataResponse?.data?.pagination?.total || 0) /
+                  pageSize
+              ),
+              setPageSize: setPageSize,
+              pageSize: pageSize,
+            }}
+            extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
+          />
+        </div>
         <AppliedSmartFilterView />
         <div className="waba-templates-details-table-wrapper">
           {getTemplateListDataResponse.isLoading ? (
@@ -147,7 +148,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
             />
           )}
         </div>
-        {/* </div> */}
       </LinearGradientCard>
       <WabaTemplateDetails
         whatsappTemplateDrawer={whatsappTemplateDrawer}

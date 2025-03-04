@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   colors,
   CustomPopUp,
@@ -684,6 +684,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
 
   const containerHeight =
     subHeading && !subHeaderRight ? customHeight ?? 100 : 50;
+
+  useEffect(() => {
+    pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
+  }, [tabs?.selectedTab]);
 
   return (
     <View
