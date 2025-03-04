@@ -139,3 +139,13 @@ export interface GetWaGroupMessagesRequest {
   gte?: number;
   timestamp?: number;
 }
+
+export interface GenerateEmbeddedSignupLinkResponse {
+  success: boolean;
+  message: string;
+  esLink: string;
+}
+
+export interface GenerateEmbeddedSignupLinkRequest {
+  sellerWorkspaceId: string;
+}

@@ -137,6 +137,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
             selectedDate={selectedDate}
             appliedFiltersData={appliedFiltersData}
             metric={metric}
+            compare={compare}
           />
         ))}
       </div>
