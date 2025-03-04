@@ -602,10 +602,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
     {
       id: 'other',
-      content:
-        tabs && tabs.selectedTab === 1
-          ? extraJSXElements
-          : <></>,
+      content: extraJSXElements,
     },
     { id: 'text', content: textJsxElement },
     {

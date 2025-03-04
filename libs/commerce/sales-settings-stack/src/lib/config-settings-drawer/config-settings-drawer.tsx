@@ -526,7 +526,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                       {x.buttonVarient}
                     </p>
                     <div style={styles['container2']}>
-                      {isSearchInput ? (
+                      {isSearchInput || x.inputType === 'number' ? (
                         <TextField
                           variant="outlined"
                           inputProps={{
@@ -545,7 +545,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           onChange={(e) => {
                             const isNumberInput =
                               x.name === 'Rejected By Policy' ||
-                              x.name === 'Near Expiry Days';
+                              x.name === 'Near Expiry Days' ||
+                              x.inputType === 'number';
 
                             const val = e?.target?.value?.match(/\d+/g) || [];
                             let number = val[0] || '';

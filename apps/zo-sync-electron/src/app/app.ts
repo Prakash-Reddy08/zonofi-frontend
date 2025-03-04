@@ -711,25 +711,46 @@ export default class App {
       try {
         const allFiles = readdirSync(folderPath);
         const validFiles = [];
-        
+
+        // Load saved preferences
         const savedPreferences = loadPreferences();
-        const syncMaster = savedPreferences?.settings?.isSyncMaster;
-        const syncVoucher = savedPreferences?.settings?.isSyncVoucher;
-        
+        const {
+          isSyncCustomer,
+          isSyncProducts,
+          isSyncPriceList,
+          isSyncInvoices,
+          isSyncLedger,
+          isAll,
+        } = savedPreferences?.settings || {};
+
         for (const file of allFiles) {
           const extension = file.split('.').pop()?.toLowerCase();
           if (!['csv', 'xls', 'xlsx'].includes(extension)) continue;
-          
-          const isMasterFile = /^(product|customer|pricelist)/i.test(file);
-          const isVoucherFile = /^(invoice|ledger)/i.test(file);
-          
-          if (!(syncMaster && isMasterFile) && !(syncVoucher && isVoucherFile)) continue;
-          
+
+          const isCustomerFile = /customer/i.test(file);
+          const isProductFile = /product/i.test(file);
+          const isPriceListFile = /pricelist/i.test(file);
+          const isInvoiceFile = /invoice/i.test(file);
+          const isLedgerFile = /ledger/i.test(file);
+
+          if (
+            !isAll &&
+            !(
+              (isSyncCustomer && isCustomerFile) ||
+              (isSyncProducts && isProductFile) ||
+              (isSyncPriceList && isPriceListFile) ||
+              (isSyncInvoices && isInvoiceFile) ||
+              (isSyncLedger && isLedgerFile)
+            )
+          ) {
+            continue;
+          }
+
           validFiles.push(file);
         }
-    
+
         console.log('Filtered files: ', validFiles);
-        
+
         if (validFiles.length === 0) {
           return {
             success: false,
@@ -737,26 +758,39 @@ export default class App {
             files: null,
           };
         }
-    
-        // Process valid files and create blobs
+
+        const backupFolder = path.join(folderPath, 'backup');
+        if (!existsSync(backupFolder)) {
+          mkdirSync(backupFolder);
+        }
+
         const temp = await Promise.all(
           validFiles.map(async (file) => {
             const uploadedFile = path.join(folderPath, file);
             console.log('Processing file: ', file);
-    
+
+            const newPath = path.join(backupFolder, file);
+
             try {
-              const blob = await convertToBlob(uploadedFile);
+              renameSync(uploadedFile, newPath);
+              console.log(`Moved file: ${file} → ${newPath}`);
+            } catch (error) {
+              console.error(`Error moving file ${file}:`, error);
+            }
+
+            try {
+              const blob = await convertToBlob(newPath);
               const base64Content = await blobToBase64(blob);
               console.log('Blob: ', blob);
-    
-              const extension = file.split('.').pop()?.toLowerCase();
+
+              const ext = path.extname(file);
               const fileType =
-                extension === 'csv'
+                ext === '.csv'
                   ? 'text/csv'
-                  : extension === 'xls' || extension === 'xlsx'
+                  : ext === '.xls' || ext === '.xlsx'
                   ? 'application/vnd.ms-excel'
                   : 'unknown';
-    
+
               return {
                 fileName: file,
                 base64Content,
@@ -768,7 +802,7 @@ export default class App {
             }
           })
         );
-    
+
         return {
           success: true,
           message: 'Files processed and uploaded successfully.',
@@ -783,60 +817,94 @@ export default class App {
         };
       }
     });
-    
+
     ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
         const savedPreferences = loadPreferences();
-        const syncMaster = savedPreferences?.settings?.isSyncMaster;
-        const syncVoucher = savedPreferences?.settings?.isSyncVoucher;
-    
-        // Filter for supported file types: .csv, .xls, .xlsx
-        const files = readdirSync(folderPath).filter((file) => {
-          const extension = path.extname(file).toLowerCase();
-          if (!['.csv', '.xls', '.xlsx'].includes(extension)) return false;
-          
-          const isMasterFile = /^(product|customer|pricelist)/i.test(file);
-          const isVoucherFile = /^(invoice|ledger)/i.test(file);
-          
-          return (syncMaster && isMasterFile) || (syncVoucher && isVoucherFile);
-        });
-        console.log('Filtered files for moving: ', files);
-    
+        const filters = {
+          isSyncCustomer: savedPreferences?.settings?.isSyncCustomer,
+          isSyncProducts: savedPreferences?.settings?.isSyncProducts,
+          isSyncPriceList: savedPreferences?.settings?.isSyncPriceList,
+          isSyncInvoices: savedPreferences?.settings?.isSyncInvoices,
+          isSyncLedger: savedPreferences?.settings?.isSyncLedger,
+          isAll: savedPreferences?.settings?.isAll,
+        };
+
+        let files = readdirSync(folderPath).filter((file) =>
+          ['.csv', '.xls', '.xlsx'].some((ext) => file.endsWith(ext))
+        );
+
         if (files.length === 0) {
           return {
             success: false,
-            message: 'No matching files found to move.',
+            message:
+              'No supported files (CSV, XLS, XLSX) found in the selected folder.',
           };
         }
-    
-        // Create a backup folder if it doesn't exist
+
+        if (!filters.isAll) {
+          files = files.filter((file) => {
+            return (
+              (filters.isSyncCustomer &&
+                file.toLowerCase().includes('customer')) ||
+              (filters.isSyncProducts &&
+                file.toLowerCase().includes('products')) ||
+              (filters.isSyncPriceList &&
+                file.toLowerCase().includes('pricelist')) ||
+              (filters.isSyncInvoices &&
+                file.toLowerCase().includes('invoice')) ||
+              (filters.isSyncLedger && file.toLowerCase().includes('ledger'))
+            );
+          });
+        }
+
+        if (files.length === 0) {
+          return {
+            success: false,
+            message: 'No files matched the selected filters.',
+          };
+        }
+
         const backupFolder = path.join(folderPath, 'backup');
         if (!existsSync(backupFolder)) {
           mkdirSync(backupFolder);
         }
-    
-        // Move files
+
         for (const file of files) {
           const filePath = path.join(folderPath, file);
+
           const now = new Date();
           const timestamp =
-            `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}` +
-            `_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}-${String(now.getSeconds()).padStart(2, '0')}-${String(now.getMilliseconds()).padStart(3, '0')}`;
-    
+            `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+              2,
+              '0'
+            )}-${String(now.getDate()).padStart(2, '0')}` +
+            `_${String(now.getHours()).padStart(2, '0')}-${String(
+              now.getMinutes()
+            ).padStart(2, '0')}-${String(now.getSeconds()).padStart(
+              2,
+              '0'
+            )}-${String(now.getMilliseconds()).padStart(3, '0')}`;
+
           const ext = path.extname(file);
           let baseName = path.basename(file, ext);
-          baseName = baseName.replace(/_\d{8}_\d{6}$/, '');
+
+          baseName = baseName.replace(
+            /_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{3}$/,
+            ''
+          );
+
           const newFileName = `${baseName}_${timestamp}${ext}`;
           const newPath = path.join(backupFolder, newFileName);
-    
+
           try {
             renameSync(filePath, newPath);
-            console.log(`Moved file: ${file} to ${newPath}`);
+            console.log(`Moved file: ${file} → ${newFileName}`);
           } catch (error) {
             console.error(`Error moving file ${file}:`, error);
           }
         }
-    
+
         return {
           success: true,
           message: 'Files processed and moved successfully.',
