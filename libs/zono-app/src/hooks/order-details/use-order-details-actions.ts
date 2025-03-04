@@ -10,6 +10,7 @@ import {
   showToast,
   UpdatedLine,
   useCheckoutOrdersMutation,
+  useUpdateActiveOrderItemMutation,
   useUpdateDiscountAndPriceOrderMutation,
   useUpdateOrderMutation,
   useUpdatePOStatusMutation,
@@ -57,6 +58,8 @@ export const useOrderDetailsActions = ({
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
   const [approvePo, approvePoResponse] = useUpdatePOStatusMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+  // mapping of unmapped product
+  const [remapOrder, remapOrderResponse] = useUpdateActiveOrderItemMutation();
 
   const onSaveChanges = (
     updatedLine: ComOrderDataLine,
@@ -108,7 +111,25 @@ export const useOrderDetailsActions = ({
   };
 
   const onRemapProduct = (selectedProduct: ProductVariants) => {
-    replaceOrderLine2({
+    const unMappedPayload = {
+      body: {
+        customerId: customerId || '',
+        sellerWorkspaceId: sellerWorkspaceId,
+        source: 'whatsapp',
+        poFileId: orderId,
+        lines: [
+          {
+            productVariantId: selectedProduct?.productVariantId,
+            quantity: selectedProduct?.minOrderQty,
+            operator: 'add',
+            poFileLineId: selectedLine?.poFileLineId,
+          },
+        ],
+      },
+      sellerWorkspaceId: sellerWorkspaceId,
+    };
+
+    const mappedPayload = {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: customerId,
@@ -122,7 +143,14 @@ export const useOrderDetailsActions = ({
         ],
         orderId: currentOrderId,
       },
-    }).then((editOrderResponse: any) => {
+    };
+
+    if (!currentOrderId) {
+      remapOrder(unMappedPayload);
+      return;
+    }
+
+    replaceOrderLine2(mappedPayload).then((editOrderResponse: any) => {
       // res: { data: UpdateOrderResponse } | { error: any }
       if (editOrderResponse?.error || editOrderResponse?.data?.errors?.length) {
         dispatch(
@@ -341,5 +369,6 @@ export const useOrderDetailsActions = ({
     approveOrderResponse,
     approvePoResponse,
     checkoutResponse,
+    remapOrderResponse,
   };
 };

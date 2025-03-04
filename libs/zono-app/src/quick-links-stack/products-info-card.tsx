@@ -145,7 +145,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     () =>
       !isHideAddToCartOrOrder &&
       !item?.isLocked &&
-      type !== ProductCardType.ORDER,
+      (type === ProductCardType.CART || type === ProductCardType.CATALOGUE),
     [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 
@@ -191,19 +191,38 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
                 <NewTag containerStyle={styles.newTag} />
               )}
-              <Text
+              <View
                 style={[
-                  globalStyles.ttHovesMedium16,
-                  globalStyles.mB4,
-                  {
-                    color: colors['lightTheme'].primaryTextBlack,
-                    maxWidth: ACTUAL_WIDTH * 0.6,
-                  },
+                  globalStyles.flexRowAlCenter,
+                  globalStyles.flexWrap,
+                  globalStyles.gap4,
                 ]}
-                numberOfLines={2}
               >
-                {startCase(camelCase(item.name))}
-              </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    globalStyles.mB4,
+                    {
+                      color: colors['lightTheme'].primaryTextBlack,
+                      maxWidth: ACTUAL_WIDTH * 0.6,
+                    },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {startCase(camelCase(item?.name))}
+                </Text>
+
+                {lineData?.productVariantId && (
+                  <TouchableOpacity
+                    style={globalStyles.mT4}
+                    onPress={() => {
+                      onOpenRemapModal?.(lineData);
+                    }}
+                  >
+                    <SVGS.Replace />
+                  </TouchableOpacity>
+                )}
+              </View>
               {item?.isLocked && (
                 <View style={[globalStyles.mL5]}>
                   <SVGS.LockIcon />
@@ -457,6 +476,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                   }
                 : (PNGS.DefaultProductImg as ImageSourcePropType)
             }
+            resizeMode="cover"
           />
         )}
       </View>
@@ -488,7 +508,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 }
               }}
               value={quantityValue}
-              placeholder="QTY"
+              placeholder={Strings.QTY}
               placeholderTextColor={colors['lightTheme'].mistGray}
               keyboardType={InputKeyboardType.PHONE}
             />

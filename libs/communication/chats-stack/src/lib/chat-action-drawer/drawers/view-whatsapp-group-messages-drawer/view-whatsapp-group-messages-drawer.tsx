@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useMemo, useRef } from 'react';
 import './view-whatsapp-group-messages-drawer.scss';
 import {
   dispatch,
@@ -8,12 +8,15 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
+  updateWaGroupMessageBoundries,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
+import { getGroupMessageBoundryTimestamps } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
 import {
   ChatActionType,
+  HeaderSkeleton,
   ImageFileExtentions,
   MediaType,
   MessageType,
@@ -22,6 +25,7 @@ import {
 import { Skeleton } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { camelCase, startCase } from 'lodash';
+import { GroupMessageTimestampsProps } from '@zonofi/seller-rtk-store';
 
 interface WhatsAppMessage {
   id: string;
@@ -61,7 +65,7 @@ const convertWhatsAppMessageToEnvelope = (
       type: message?.hasMedia ? MessageType.MEDIA : MessageType.TEXT,
       sId: isFromMe ? workspaceId : message?.from,
       replyData: message?.replyTo,
-      _id: message?.body,
+      _id: message?.id.split('_')[2],
       text: message?.body,
       cAt: Number(`${message?.timestamp}0000000`),
       user: {
@@ -99,11 +103,35 @@ const convertWhatsAppDataToEnvelopes = (
   workspaceId: string
 ) => {
   return [...data.messages]
+    .sort((a, b) => (b.timestamp as number) - (a.timestamp as number))
     .reverse()
     .map((message) => convertWhatsAppMessageToEnvelope(message, workspaceId));
 };
 
-export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
+// export const getGroupMessageBoundryTimestamps = (
+//   messages: GetWaGroupMessagesResponse['messages']
+// ): GroupMessageTimestampsProps => {
+//   if (!messages.length) {
+//     return {
+//       topMessageTimestamp: '',
+//       bottomMessageTimestamp: '',
+//     };
+//   }
+
+//   const timestamps = messages.map((message) => message.timestamp);
+//   const highestTimestamp = Math.max(...timestamps).toString();
+//   const lowestTimestamp = Math.min(...timestamps).toString();
+
+//   return {
+//     topMessageTimestamp: highestTimestamp,
+//     bottomMessageTimestamp: lowestTimestamp,
+//   };
+// };
+
+export const ViewWhatsappGroupMessagesDrawer: React.FC<{
+  listRef: React.MutableRefObject<HTMLDivElement | null>;
+  listRefGroupMessages: React.MutableRefObject<HTMLDivElement | null>;
+}> = ({ listRef, listRefGroupMessages }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
 
@@ -116,21 +144,31 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
   const waGroupMessagesInfo = useAppSelector(getWaGroupMessagesInfo);
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  useEffect(() => {
+    if (
+      waGroupMessagesInfo &&
+      waGroupMessagesInfo?.messages &&
+      waGroupMessagesInfo?.messages?.length > 0
+    ) {
+      const data = getGroupMessageBoundryTimestamps(
+        waGroupMessagesInfo.messages
+      );
+      console.log('Updated Timestamps:', data); // Debug log
+      dispatch(updateWaGroupMessageBoundries(data));
+    }
+  }, [waGroupMessagesInfo]);
+
   return (
     <div className="chat-action-view-group-messages-container">
       <div
         className="pn-header chat-action-view-group-messages-header"
         style={{ paddingInline: '16px' }}
+        key={waGroupMessagesInfo?.groupInfo?.name}
       >
         <div className="chat-action-view-group-messages-channel-info">
           <span style={{ ...theme.fontConfig.semiBold }}>
-            {isWaGroupMessagesLoading ? (
-              <Skeleton
-                animation="wave"
-                variant="text"
-                sx={{ fontSize: 12 }}
-                width={150}
-              />
+            {!waGroupMessagesInfo || isWaGroupMessagesLoading ? (
+              <HeaderSkeleton />
             ) : (
               <span style={{ display: 'flex', alignItems: 'center' }}>
                 {' '}
@@ -239,6 +277,8 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC = () => {
             navigateToIssueThread={() => {}}
             showGroupMessages={true}
             channelId={''}
+            listRefGroupMessages={listRefGroupMessages}
+            listRef={listRef}
             messages={convertWhatsAppDataToEnvelopes(
               waGroupMessagesInfo,
               workspaceId

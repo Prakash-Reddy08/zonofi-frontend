@@ -1,3 +1,4 @@
+import { Asset, CategoryFilterItem, Promotion } from '../products';
 import { PhysicalAddress } from '../workspace';
 
 export interface TripCheckinRequest {
@@ -77,6 +78,7 @@ export interface TripClockoutRequest {
     clockOutTime: string;
     teamMemberId: string;
     clockOutLocation: TripLocation;
+    tripId: string;
   };
 }
 export interface TripClockoutResponse {
@@ -111,11 +113,11 @@ export interface StockProductItem {
   // fetch
   id?: string;
   tripId?: string;
-}
 
-export interface Trip {
-  tripId?: string;
-  visitId?: string;
+  //extra
+  assets?: Asset[];
+  categories?: CategoryFilterItem[];
+  promotions?: Promotion[];
 }
 
 export interface CheckinCustomer {
@@ -148,8 +150,9 @@ export interface DayActivity {
 export interface TripClockInHistoryRequest {
   sellerWorkspaceId: string;
   teamMemberId: string;
-  startDate: string; // format (YYYY-MM-DD)
-  endDate: string;
+  startDate?: string; // format (YYYY-MM-DD)
+  endDate?: string;
+  isActive?: boolean;
 }
 
 export interface ClockInData {
@@ -163,4 +166,54 @@ export interface TripLocation {
   lat: string;
   lng: string;
   address: string;
+}
+
+export interface TripCheckInHistoryResponse {
+  visits: TripVisit[];
+}
+
+export interface TripVisit {
+  id: string;
+  tripId: string;
+  checkInLocation: TripCheckInLocation;
+  checkInTime: string;
+  checkOutTime: string | null;
+  status: string;
+  locationStatus: string | null;
+  customerDetails: TripCustomerDetails;
+}
+
+export interface TripCheckInLocation {
+  lat: string;
+  lng: string;
+  address: string;
+  pincode: string;
+}
+
+export interface TripCustomerDetails {
+  id: string;
+  phone: string;
+  name: string;
+  companyName: string;
+  physicalAddress: PhysicalAddress;
+  cityName: string | null;
+  location: number[];
+}
+
+export interface TripCheckInHistoryRequest {
+  startDate: string; //2025-02-24
+  endDate: string; // 2025-02-24
+  sellerWorkspaceId: string;
+  isActive?: boolean;
+}
+
+interface ActiveCheckinCustomer {
+  id: string;
+  name: string;
+}
+export interface CurrentTrip {
+  tripId: string | null;
+  stock: StockProductItem[];
+  visitId: string | null;
+  activeCustomer?: ActiveCheckinCustomer;
 }

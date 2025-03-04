@@ -172,7 +172,16 @@ export const UploadedMediaDrawerBody: React.FC<
               <COMMS_SVGS.FileBlue width={20} height={'auto'} />
               <div className="uploaded-media-drawer-body-file-box-left">
                 <span className="uploaded-media-drawer-body-file-box-left-title  primary-font-semibold">
-                  {obj?.filename}
+                  <span className="uploaded-media-drawer-body-image-date primary-font-regular">
+                    {obj?.uploadeddate && obj?.uploadeddate !== '-'
+                      ? `Uploaded on ${moment(obj?.uploadeddate).format(
+                          'Do MMM YYYY'
+                        )} by `
+                      : null}{' '}
+                    <span className="primary-font-semibold">
+                      {obj?.uploadedby}
+                    </span>
+                  </span>
                   <div className="pdf-container">
                     {error[fileName] ? (
                       <div className="pdf-container-loader">

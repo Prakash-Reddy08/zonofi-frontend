@@ -271,6 +271,8 @@ import superAdminUpdateIcon from './svgs/adminVector.svg';
 import superAdminRewindIcon from './svgs/Rewind.svg';
 import SampleProductIcon from './svgs/sample-product-icon.svg';
 import ResendIcon from './svgs/resend.svg';
+import ResetIcon from './svgs/Resend.svg';
+import PublishIcon from './svgs/Publish_Send.svg';
 import ZoCoinIcon from './svgs/zo-coin.svg';
 import ListView from './svgs/list-view.svg';
 import GalleryView from './svgs/gallery-view.svg';
@@ -353,6 +355,7 @@ import compairIcon from './svgs/Compair.svg';
 import closeBlackIcon from './svgs/closeBlackIcon.svg';
 import ErrorIconRed from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
+import NoDataGraph from './pngs/no-data-graph.png';
 import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 // import DownloadOutlineIcon from './svgs/Download.svg';
 
@@ -365,6 +368,7 @@ export const SHARED_PNGS = {
   CheckoutPng: CheckoutPng,
   Delete: Delete,
   Disconnect: Disconnect,
+  NoDataGraph: NoDataGraph
 };
 
 export const SHARED_SVGS = {
@@ -377,6 +381,8 @@ export const SHARED_SVGS = {
   GalleryView: GalleryView,
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
+  ResetIcon: ResetIcon,
+  PublishIcon: PublishIcon,
   SampleProductIcon: SampleProductIcon,
   ShareIcon: ShareIcon,
   CloneIcon: CloneIcon,

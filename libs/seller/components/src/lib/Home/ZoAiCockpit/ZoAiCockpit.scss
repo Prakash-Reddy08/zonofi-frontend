@@ -1,7 +1,7 @@
 .zo-ai-cockpit-root {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 15px;
   background-color: #fff;
   border: 1px solid #c9ccd680;
   border-radius: 8px;
@@ -65,17 +65,19 @@
       justify-content: center;
     }
     .kpi-summary-card {
-      height: 100px;
-      width: 200px;
+      min-height: 70px;
+      min-width: 160px;
+      gap: 6px;
       display: flex;
       flex-direction: column;
-      padding: 16px;
-      border-radius: 4px;
+      padding: 14px 16px;
+      border-radius: 8px;
       background-color: #dcf0fb;
       justify-content: space-between;
 
       &-add {
         justify-content: center;
+        cursor: pointer;
       }
 
       .kpi-summary-card-header {
@@ -83,7 +85,6 @@
         line-height: 20px;
       }
       .kpi-summary-card-content {
-        margin-top: 8px;
         display: flex;
         align-items: center;
       }

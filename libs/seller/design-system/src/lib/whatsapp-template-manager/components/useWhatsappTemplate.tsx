@@ -1,0 +1,299 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+// eslint-disable-next-line @nx/enforce-module-boundaries
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { wabaTemplateConfig } from './wabaTemplateConfig';
+import { GetStatus, KebabMenu } from '@zonofi/zo-components';
+import { SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
+import {
+  dispatch,
+  getPaginationKey,
+  getRefreshTemplateList,
+  getWorkspaceId,
+  updateRefreshTemplateList,
+  useAppSelector,
+  useTemplatListMutation,
+  WabaTemplateResponse,
+} from '@zonofi/seller-rtk-store';
+import { useLocation } from 'react-router-dom';
+
+export type WhatsappTemplateDrawerState = {
+  open: boolean;
+  screen: '' | 'add' | 'edit';
+};
+
+export const useWhatsappTemplate = () => {
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [whatsappTemplateDrawer, setWhatsappTemplateDrawer] =
+    useState<WhatsappTemplateDrawerState>({
+      open: false,
+      screen: 'add',
+    });
+  const pagination = useAppSelector(getPaginationKey);
+  const refreshTemplateList = useAppSelector(getRefreshTemplateList);
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const id = searchParams.get('id');
+  const [initialJson, setinitialJson] = useState({
+    name: 'my_first_template',
+    category: 'MARKETING',
+    language: 'en',
+    components: [
+      {
+        type: 'HEADER',
+        format: 'VIDEO',
+        example: {
+          header_handle: [
+            'https://redington-project-media-library-stg.s3.ap-south-1.amazonaws.com/VIDEO/6245d025fcb7966c46294618/9346765_6467606fileexampleMP448015MG.mp4',
+          ],
+        },
+      },
+      {
+        type: 'BODY',
+        text: 'Hello {{1}}, this is your template tutorial. This part right here is the body of the message that will be sent to the user.',
+        example: {
+          body_text: [['Romit']],
+        },
+      },
+      {
+        type: 'BUTTONS',
+        buttons: [
+          {
+            type: 'PHONE_NUMBER',
+            text: 'Call Us',
+            phone_number: '917089379345',
+          },
+          {
+            type: 'URL',
+            text: 'Visit',
+            url: 'https://redington.com/{{1}}',
+            example: ['https://redington.com/events'],
+          },
+        ],
+      },
+      {
+        type: 'FOOTER',
+        text: 'This portion is the header. Use it as required',
+      },
+    ],
+  });
+  console.log('InitialJson : ', initialJson);
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
+
+  console.log(pageNo, setPageNo, 'return the pageNo setPageNo');
+  console.log('selected Tab : ', selectedTab);
+
+  const defaultWabaTemplateResponse: WabaTemplateResponse = {
+    id: '',
+    createdDate: '',
+    updatedDate: '',
+    workspaceId: '',
+    wabaId: '',
+    whatsappPhoneNoId: null,
+    whatsappPhoneNo: '',
+    namespaceId: null,
+    userToken: '',
+    provider: '',
+    sid: null,
+    qualityRating: null,
+    messageLimit: null,
+    isDefault: false,
+    active: false,
+    status: '',
+    displayName: '',
+    profilePic: null,
+    projectId: '',
+    branch: '',
+    tag: '',
+    esLinkID: null,
+    info: null,
+    wabaTemplates: [],
+    pagination: {
+      total: 0,
+      page: 0,
+      limit: 0,
+      totalPages: 0,
+    },
+  };
+
+  const [wabaTemplateList, setWabaTemplateList] =
+    useState<WabaTemplateResponse>(defaultWabaTemplateResponse);
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [getTemplateListData, getTemplateListDataResponse] =
+    useTemplatListMutation();
+  const columns = useReactTableCell(
+    wabaTemplateConfig,
+    () => {},
+    '',
+    () => {},
+    ''
+  );
+
+  const handleGetTemplateList = async () => {
+    console.log(workspaceId, 'return the selectedPrincpal');
+    getTemplateListData({
+      sellerWorkspaceId: workspaceId,
+      payload: {
+        wabaId: id,
+        platformFlag: selectedTab === 0 ? true : false,
+        sellerWorkSpaceId: workspaceId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+      },
+    });
+    dispatch(updateRefreshTemplateList(false));
+  };
+
+  const wabaTemplatesAction = (status: any) => {
+    return [
+      {
+        text: 'Duplicate',
+        icon: SHARED_SVGS?.CloneIcon,
+        fontColor: '#262626',
+        onClick: (id) => {},
+      },
+    ];
+  };
+
+  const navgiteToWhatsapp = (templateDetails: any) => {
+    console.log('Received Template: ', templateDetails);
+    setinitialJson(templateDetails);
+    setWhatsappTemplateDrawer({
+      open: true,
+      screen: 'edit',
+    });
+  };
+
+  const getColor = (status: string) => {
+    switch (status) {
+      // case 'OK':
+      //   return { bgColor: '#FFEBC2', fontColor: '#734D00' };
+      case 'Approved':
+        return { bgColor: '#CCEFE0', fontColor: '#135439' };
+      case 'Rejected':
+        return { bgColor: '#F7CFC5', fontColor: '#631805' };
+      // case 'In Review':
+      //   return { bgColor: '#F0F0F0', fontColor: '#1F1F1F' };
+      default:
+        return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case 'approved':
+        return 'Approved';
+      case 'rejected':
+        return 'Rejected';
+      case 'success':
+        return 'Approved';
+      case 'fail':
+        return 'Rejected';
+      default:
+        return 'In Review';
+    }
+  };
+
+  const memoizedInitialJson = useMemo(() => {
+    return initialJson;
+  }, [initialJson]);
+
+  useEffect(() => {
+    if (getTemplateListDataResponse?.isSuccess) {
+      const data = getTemplateListDataResponse?.data;
+      if (data) {
+        setWabaTemplateList(data);
+      }
+    }
+  }, [getTemplateListDataResponse]);
+
+  useEffect(() => {
+    handleGetTemplateList();
+  }, [pageNo, pageSize, selectedTab]);
+
+  useEffect(() => {
+    if (refreshTemplateList) {
+      handleGetTemplateList();
+    }
+  }, [refreshTemplateList]);
+
+  console.log(
+    wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
+  );
+
+  const getRowData = () => {
+    return (
+      wabaTemplateList?.wabaTemplates?.map((item, key) => ({
+        sNo: key + 1 + (pageNo - 1) * pageSize,
+        templateName: (
+          <div className="whatsapp-getRow">
+            <div
+              className="whatsapp-getRow-container"
+              onClick={() => {
+                selectedTab === 1 && navgiteToWhatsapp(item?.templateDetails);
+              }}
+            >
+              <span className="whatsapp-getRow-container-text">
+                {item?.templateName}
+              </span>
+              {/* <div className="whatsapp-getRow-container-recent">
+                <span className="whatsapp-getRow-container-recent-text">
+                  New
+                </span>
+              </div> */}
+            </div>
+            <span className="whatsapp-getRow-text">
+              {item?.templateDetails
+                ? item?.templateDetails?.category
+                : item?.category}
+            </span>
+          </div>
+        ),
+        Language: (
+          <div className="whatsapp-getRow-language">
+            <span className="whatsapp-getRow-language-text">
+              {item?.language === 'en' ? 'English' : 'Hindi'}
+            </span>
+            <TexWithTruncate
+              title={item?.templateDetails?.components[0]?.text}
+              truncateValue={60}
+            />
+          </div>
+        ),
+        status: (
+          <GetStatus
+            text={getStatusLabel(item?.status)}
+            bgColor={getColor(getStatusLabel(item?.status)).bgColor}
+            fontColor={getColor(getStatusLabel(item?.status)).fontColor}
+          />
+        ),
+        lastEdited: item?.updatedDate,
+        action: (
+          <div className="whatsapp-manager-kebab-menu">
+            <KebabMenu
+              options={wabaTemplatesAction(item?.status)}
+              CamId={item?.id}
+            />
+          </div>
+        ),
+      })) ?? []
+    );
+  };
+  return {
+    getRowData,
+    columns,
+    setWhatsappTemplateDrawer,
+    whatsappTemplateDrawer,
+    wabaTemplateList,
+    initialJson: memoizedInitialJson,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    getTemplateListDataResponse,
+    setSelectedTab,
+    selectedTab,
+  };
+};

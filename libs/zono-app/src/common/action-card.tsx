@@ -13,10 +13,11 @@ import { Text } from '../common';
 import { colors, globalStyles } from '../styles';
 import { isString } from 'lodash';
 
-type ActionButtonVariant = 'filled' | 'outlined';
+type ActionButtonVariant = 'filled' | 'outlined' | 'inlined';
 
 interface ActionCardProps {
   leftIcon: React.ReactNode;
+  rightIcon?: boolean | React.ReactNode;
   onCardPress?: () => void;
   onActionPress?: () => void;
   isLoading?: boolean;
@@ -31,6 +32,7 @@ interface ActionCardProps {
 
 export const ActionCard: React.FC<ActionCardProps> = ({
   leftIcon,
+  rightIcon = false,
   onCardPress,
   onActionPress,
   isLoading = false,
@@ -51,6 +53,14 @@ export const ActionCard: React.FC<ActionCardProps> = ({
         backgroundColor: colors['lightTheme'].white,
         color: colors['lightTheme'].black,
         borderColor: colors['lightTheme'].black,
+      };
+    }
+
+    if (actionButtonVariant === 'inlined') {
+      return {
+        backgroundColor: colors['lightTheme'].white,
+        color: colors['lightTheme'].lynxBlue,
+        borderColor: colors['lightTheme'].white,
       };
     }
 
@@ -97,11 +107,14 @@ export const ActionCard: React.FC<ActionCardProps> = ({
             onPress={onActionPress}
             disabled={isLoading}
             style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.gap2,
               globalStyles.alCentJcCenter,
               globalStyles.borderRd24,
               globalStyles.pV8,
+              globalStyles.pH8,
               globalStyles.borderWidth1,
-              { backgroundColor, borderColor, width: 86 },
+              { backgroundColor, borderColor },
             ]}
           >
             {isLoading ? (
@@ -117,6 +130,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
                 {actionButtonText}
               </Text>
             )}
+            {!!rightIcon && rightIcon}
           </TouchableOpacity>
         )}
       </Pressable>

@@ -12,3 +12,4 @@ export * from './onboarding-screen/OnboardingScreen';
 export * from './whatsapp-onboarding-screen/WhatsAppOnboardingScreen';
 export * from './wa-invite-accept-screen/WAInviteAcceptScreen';
 export * from './principal-invite-screen/PrincipalInviteScreen';
+export * from './whatsapp-template-screen/WhatsappTemplateScreen';

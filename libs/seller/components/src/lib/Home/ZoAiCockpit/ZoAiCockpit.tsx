@@ -1,23 +1,21 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext } from 'react';
 import {
   ThemeContext,
-  SelectedReportDate,
   SHARED_SVGS,
   CustomSvg,
-  CustomPopUp,
   SummaryCurrencyValue,
   globalStyles,
-  ChartSkeleton,
+  SelectedDateRange,
 } from '@zonofi/shared';
 import './ZoAiCockpit.scss';
 import { useZoAiCockpit } from './hooks/useZoAiCockpit';
-import { KpiList } from '../KpiList/KpiList';
 import { ZoAiCockpitSkeleton } from './hooks/ZoAiCockpitSkeleton';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
 import { ZoAiAnalysis } from '../ZoAiAnalysis/ZoAiAnalysis';
+import { ManageKpiDropdown } from './components/manage-kpi-dropdown';
 
 interface ZoAICockpitProps {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
 }
 
@@ -26,13 +24,17 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
   compare,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const ZoAICockpitRef = useRef(null);
 
   const {
+    anchorEl,
+    kpiDropdownRef,
+    open,
     kpiDetailsList,
     kpiList,
     modifyKpiList,
     isKpiLoading,
+    handleKpiClick,
+    handleKpiClose,
     setOpenManageCockpit,
     openManageCockpit,
     appliedFiltersData,
@@ -41,8 +43,9 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
     updateDashboardFiltersApi,
     filtersEdit,
     setFiltersEdit,
-    filtersOpen,
     setAppliedFiltersData,
+    onToggleFilter,
+    isFilterOptionsLoading,
   } = useZoAiCockpit({ selectedDate, compare });
 
   return (
@@ -59,9 +62,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             className={
               filtersEdit ? 'filter-selection-active' : 'filter-selection'
             }
-            onClick={() => {
-              setFiltersEdit(!filtersEdit);
-            }}
+            onClick={onToggleFilter}
           >
             <CustomSvg
               svg={SHARED_SVGS.FilterNew}
@@ -79,45 +80,18 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             </div>
           </div>
 
-          <CustomPopUp
-            popupRef={ZoAICockpitRef}
-            icon={
-              <div className="report-drop-down select-kpi">
-                <div className="select-kpi-right-container">
-                  <img src={SHARED_SVGS.KPIIcon} alt="" />
-                  <span
-                    className="select-kpi-label seller-font-size-regular"
-                    style={theme.fontConfig.regular}
-                  >
-                    Manage KPIs
-                  </span>
-                </div>
-                <img
-                  alt=""
-                  width="12px"
-                  height="6px"
-                  style={{ position: 'absolute', right: '12px' }}
-                  src={
-                    openManageCockpit
-                      ? SHARED_SVGS.UpIcon
-                      : SHARED_SVGS.DownIcon
-                  }
-                />
-              </div>
-            }
-            open={openManageCockpit}
-            event="click"
-            onOpen={() => setOpenManageCockpit(true)}
-            onClose={() => setOpenManageCockpit(false)}
-            arrow={false}
-            color={theme.primary}
-            position={['bottom left']}
-            containerStyles={{ borderRadius: 10 }}
-            content={<KpiList kpiList={kpiList} setKpis={modifyKpiList} />}
+          <ManageKpiDropdown
+            kpiList={kpiList}
+            setKpis={modifyKpiList}
+            anchor={anchorEl}
+            kpiDropdownRef={kpiDropdownRef}
+            open={open}
+            handleClose={handleKpiClose}
+            handleClick={handleKpiClick}
           />
         </div>
       </div>
-      {(filtersOpen || filtersEdit) && (
+      {filtersEdit && (
         <DashboardAppliedFilters
           appliedFiltersData={appliedFiltersData}
           fetchDashboardFiltersApi={fetchDashboardFiltersApi}
@@ -125,6 +99,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           updateDashboardFiltersApi={updateDashboardFiltersApi}
           filtersEdit={filtersEdit}
           setAppliedFiltersData={setAppliedFiltersData}
+          isFilterOptionsLoading={isFilterOptionsLoading}
         />
       )}
       <div className="zo-ai-cockpit">
@@ -144,8 +119,11 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
               </div>
 
               <div className="kpi-summary-card-content">
-                {(item && item?.kpi_name?.includes('Order Value')) ||
-                item?.kpi_name?.includes(' Sales per Salesperson') ? (
+                {(item &&
+                  item?.kpi_name?.toLowerCase()?.includes('order value')) ||
+                item?.kpi_name
+                  ?.toLowerCase()
+                  ?.includes(' sales per salesperson') ? (
                   <SummaryCurrencyValue
                     value={item?.kpi_value}
                     popupLabel={item?.kpi_name}
@@ -155,7 +133,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                     style={{
                       ...theme.fontConfig.semiBold,
                     }}
-                    className="seller-font-size-heading"
+                    className="seller-font-size-heading-large"
                   >
                     {Math.abs(
                       Math.round(
@@ -228,13 +206,11 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           ))
         )}
         {!isKpiLoading && kpiDetailsList.length < 8 && (
-          <div className="kpi-summary-card align-center kpi-summary-card-add">
-            <div
-              className="add-kpi-button"
-              onClick={() => {
-                setOpenManageCockpit(true);
-              }}
-            >
+          <div
+            className="kpi-summary-card align-center kpi-summary-card-add"
+            onClick={handleKpiClick}
+          >
+            <div className="add-kpi-button">
               <div
                 className="add-kpi-button-text"
                 style={theme.fontConfig.bold}

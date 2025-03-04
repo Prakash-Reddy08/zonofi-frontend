@@ -12,34 +12,35 @@ import {
 } from '@zonofi/sync-store';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import moment from 'moment';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 export const useSyncHistory = () => {
-
-  const currentDate = moment().utc().startOf("day");
+  const currentDate = moment();
 
   const addDays = (date: moment.Moment) => {
-    return date.clone().add(1, "day").utc().endOf("day");
+    return date.clone().add(1, 'day');
   };
-  
+
   const defaultInitialDates = {
-    startDate: moment().utc().subtract(7, "days").startOf("day"),
-    endDate: moment().utc().endOf("day"),
+    startDate: moment().subtract(7, 'days'),
+    endDate: addDays(currentDate),
   };
-  
+
   const formattedDatesForAPI = {
     startDate: defaultInitialDates.startDate.toISOString(true),
     endDate: defaultInitialDates.endDate.toISOString(true),
   };
-  
+
   const [state, setState] = useState([
     {
       startDate: defaultInitialDates.startDate.toDate(),
       endDate: defaultInitialDates.endDate.toDate(),
-      key: "selection",
+      key: 'selection',
     },
   ]);
-  const ErpSystemCode = useAppSelector(getSelectedErpType);
 
+  const ErpSystemCode = useAppSelector(getSelectedErpType);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [salesOrderApi, resSalesOrder] = useGetSalesOrdersMutation();
   const userData = useAppSelector(getUserData);
@@ -62,6 +63,10 @@ export const useSyncHistory = () => {
     startDate: string;
     endDate: string;
   } | null>(null);
+
+  useEffect(() => {
+    appliedFilter();
+  }, []); 
 
   const isPageLoading = useMemo(() => {
     return listErpHistoryAPIResponse?.isLoading;
@@ -175,7 +180,6 @@ export const useSyncHistory = () => {
 
   const handleClear = () => {
     setAppliedFilters(null);
-    console.log('Clear button clicked. Fetching data without body.');
 
     listErpHistoryAPI({
       workspaceId,
@@ -196,11 +200,12 @@ export const useSyncHistory = () => {
     setIsCalendarOpen(false);
   };
 
-  const handleDone = () => {
+  const appliedFilter = () => {
     const { startDate, endDate } = state[0];
 
-    const formattedStartDate = startDate.toISOString().split('T')[0];
-    const formattedEndDate = endDate.toISOString().split('T')[0];
+    const formattedStartDate = new Date(startDate).toLocaleDateString('en-CA');
+    const formattedEndDate = new Date(endDate).toLocaleDateString('en-CA');
+
     setAppliedFilters({
       startDate: formattedStartDate,
       endDate: formattedEndDate,
@@ -208,7 +213,6 @@ export const useSyncHistory = () => {
 
     console.log('Formatted Dates: ', formattedStartDate, formattedEndDate);
 
-    // Call the API to fetch the ERP history data
     listErpHistoryAPI({
       workspaceId,
       params: {
@@ -316,6 +320,7 @@ export const useSyncHistory = () => {
   }, [listErpHistoryAPIResponse]);
 
   const fetchData = () => {
+    setAppliedFilters(null);
     setRefreshing(true);
     listErpHistoryAPI({
       workspaceId,
@@ -328,12 +333,14 @@ export const useSyncHistory = () => {
   };
 
   const handleSelect = (ranges: any) => {
-    console.log("Raw Selected Dates:", ranges.selection);
+    console.log('Raw Selected Dates:', ranges.selection);
     setState([
       {
-        startDate: moment(ranges.selection.startDate).utc().startOf("day").toDate(),
-        endDate: moment(ranges.selection.endDate).utc().endOf("day").toDate(), // Ensure full-day selection
-        key: "selection",
+        startDate: moment(ranges.selection.startDate)
+          .startOf('day')
+          .toDate(),
+        endDate: moment(ranges.selection.endDate).utc().endOf('day').toDate(),
+        key: 'selection',
       },
     ]);
   };
@@ -401,12 +408,23 @@ export const useSyncHistory = () => {
 
   const SyncOrder = async (): Promise<void> => {
     try {
-      console.log('Starting order synchronization...');
+      if (!config.isSalesOrder) {
+        toast.warning(
+          'Please select a sales order to export data on the settings!',
+          { position: 'top-right' }
+        );
+        return;
+      }
 
+      console.log('Starting order synchronization...');
+      const salesOrderDate = config.salesOrderDate;
+      const epochTime = new Date(salesOrderDate).getTime() / 1000;
+      console.log("epochDate", epochTime);
+  
       const response: any = await salesOrderApi({
         params: {
           sellerWorkspaceId: SellerworkspaceId,
-          timestamp: config.latestAuditLogDate ?? config.salesOrderDate,
+          timestamp: epochTime,
         },
       }).unwrap();
 
@@ -415,10 +433,12 @@ export const useSyncHistory = () => {
       );
 
       const latestTimestamp = Math.max(...auditTimestamps);
-
       const latestDate =
         latestTimestamp > 0
-          ? new Date(latestTimestamp).toISOString().split('T')[0]
+          ? new Date(latestTimestamp)
+              .toISOString()
+              .replace('T', ' ')
+              .split('.')[0]
           : null;
 
       console.log('Latest Audit Log Date:', latestDate);
@@ -471,15 +491,16 @@ export const useSyncHistory = () => {
         );
 
         if (success) {
-          console.log(`Excel file successfully saved at: ${filePath}`);
+          toast.success(`Excel file successfully saved at: ${filePath}`);
         } else {
-          console.error('Failed to save Excel file');
+          toast.error('Failed to save Excel file');
           return;
         }
       } else {
-        console.error('No valid orders found in the response.');
+        toast.error('No valid orders found in the response.');
       }
     } catch (error) {
+      toast.error('Error in SyncOrder');
       console.error('Error in SyncOrder:', error);
     }
   };
@@ -530,9 +551,9 @@ export const useSyncHistory = () => {
           } else {
             setIsSyncing(false);
           }
-          if (config?.isSalesOrder === true) {
-            SyncOrder();
-          }
+          // if (config?.isSalesOrder === true) {
+          //   SyncOrder();
+          // }
         }
       )
       .catch((error) => {
@@ -574,7 +595,7 @@ export const useSyncHistory = () => {
     refreshing,
     erpSystemCode,
     handleClear,
-    handleDone,
+    appliedFilter,
     isCalendarOpen,
     handleIconClick,
     appliedFilters,

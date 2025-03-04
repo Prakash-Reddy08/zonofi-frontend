@@ -17,6 +17,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 export const InviteLoadingScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const inviteId = searchParams.getAll('inviteId')[0];
+  const target = searchParams.getAll('target')[0];
+  console.log('targettttttttttttt', target);
   const navigate = useNavigate();
 
   const [fetch, response] = useLazyGetInviteByIdQuery();

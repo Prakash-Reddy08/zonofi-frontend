@@ -135,6 +135,17 @@ export interface GetWaGroupMessagesRequest {
   messageId: string;
   sellerWorkspaceId: string;
   limit: number;
-  lte?: string;
+  lte?: number;
+  gte?: number;
   timestamp?: number;
+}
+
+export interface GenerateEmbeddedSignupLinkResponse {
+  success: boolean;
+  message: string;
+  esLink: string;
+}
+
+export interface GenerateEmbeddedSignupLinkRequest {
+  sellerWorkspaceId: string;
 }

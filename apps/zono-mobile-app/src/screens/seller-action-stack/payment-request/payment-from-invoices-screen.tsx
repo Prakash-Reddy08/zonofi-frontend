@@ -23,7 +23,7 @@ export const PaymentFromInvoicesScreen: React.FC<
   const channel = getCurrentChannel(store.getState());
   const { channelName } = channel || {};
 
-  const { data } = route?.params;
+  const { data } = route?.params ?? {};
 
   return (
     <View

@@ -4,12 +4,13 @@ import {
   SegmentAnalysisResponse,
   SegmentDimension,
 } from '@zonofi/seller-rtk-store';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { useSegmentAnalysisCard } from './hooks/useSegmentAnalysisCard';
-import { PieChart, Pie, Cell } from 'recharts';
 import './SegmentAnalysisCard.scss';
 import { ChartSkeleton, ThemeContext } from '@zonofi/shared';
 import { HorizantalBarGraph } from '../HorizantalBarGraph/HorizantalBarGraph';
+import ReactECharts from 'echarts-for-react';
+import { HorizontalBarGraph } from '../HorizantalBarGraph/HorizontalBarGraph1';
 
 interface SegmentAnalysisCardProps {
   appliedFiltersData: DashboardAppliedFilter[];
@@ -28,174 +29,40 @@ interface SegmentAnalysisCardProps {
   chartIndex: number;
   selectedDate?: any;
   metric: any;
+  compare: boolean;
 }
 
 export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   appliedFiltersData,
   segmentDimention,
-  fetchSegmentAnalysis,
   data,
   isLoading,
-  isError,
   chartIndex,
   selectedDate,
   metric,
+  compare,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
     pieChartData,
     hoveredLabel,
-    setHoveredLabel,
-    colors,
     setDrillDown,
     drilldown,
     headerText,
     subHeaderText,
     selectedDrilldownObj,
-    setselectedDrilldownObj,
-    getDrillDownProps,
+    chartOptions,
+    handlePieChartClick,
+    updateChartToDefaultData,
   } = useSegmentAnalysisCard({
     segmentData: data,
     segmentDimention,
+    selectedDate,
+    appliedFiltersData,
+    compare,
+    metric,
   });
 
-  React.useEffect(() => {
-    setDrillDown(false);
-  }, [selectedDate, metric, appliedFiltersData]);
-
-  const CustomTooltip = (props) => {
-    const { active, payload } = props;
-    if (active && payload && payload?.length) {
-      const { name } = payload[0].payload;
-      return (
-        <div
-          className="rechart-tool-tip"
-          style={{ ...theme.fontConfig.regular, position: 'static' }}
-        >
-          {name}
-        </div>
-      );
-    }
-    return null;
-  };
-
-  const maxVisibleBars = 5;
-  const [showAll, setShowAll] = React.useState(false);
-  const [viewMore, setViewMore] = React.useState(false);
-
-  const displayedData = pieChartData
-    ? showAll
-      ? pieChartData
-      : pieChartData.slice(0, maxVisibleBars)
-    : [];
-
-  const chartHeight = displayedData.length * 55;
-
-  React.useEffect(() => {
-    if (pieChartData) setViewMore(pieChartData.length > maxVisibleBars);
-  }, [pieChartData, maxVisibleBars]);
-
-  const renderLabel = (
-    { x, y, name, percent, cx, cy },
-    chartOffsetX,
-    chartOffsetY
-  ) => {
-    const percentage = (percent * 100).toFixed(2);
-    const textAnchor = x > cx ? 'start' : 'end';
-    const dx = x > cx ? 10 : -10;
-
-    return (
-      <g
-        transform={`translate(${x + dx}, ${y})`}
-        // onMouseEnter={() =>
-        //   setHoveredLabel({
-        //     show: true,
-        //     name,
-        //     x: x + dx,
-        //     y,
-        //     chartOffsetX,
-        //     chartOffsetY,
-        //   })
-        // }
-        // onMouseLeave={() =>
-        //   setHoveredLabel({
-        //     show: false,
-        //     name: '',
-        //     x: 0,
-        //     y: 0,
-        //     chartOffsetX: 0,
-        //     chartOffsetY: 0,
-        //   })
-        // }
-      >
-        <text
-          fill="#151515"
-          fontFamily="Segoe-UI"
-          textAnchor={textAnchor}
-          cursor={'pointer'}
-          className="seller-font-size-small"
-        >
-          {name?.length > 14
-            ? `${name?.slice(0, 10)}... (${percentage}%)`
-            : `${name} (${percentage}%)`}
-        </text>
-      </g>
-    );
-  };
-
-  const renderCustomLabel = (props) => {
-    const RADIAN = Math.PI / 180;
-    const {
-      cx,
-      cy,
-      midAngle,
-      innerRadius,
-      outerRadius,
-      fill,
-      percent,
-      name,
-      index,
-    } = props;
-    const offsetLabel = 6 * index;
-    const sin = Math.sin(-RADIAN * midAngle);
-    const cos = Math.cos(-RADIAN * midAngle);
-    const radius = innerRadius + (outerRadius - innerRadius);
-    const sx = cx + (radius + 10) * cos;
-    const sy = cy + (radius + 10) * sin;
-    const mx = cx + (radius + 30 + offsetLabel) * cos;
-    const my = cy + (radius + 30 + offsetLabel) * sin;
-    const ex = mx + (cos >= 0 ? 1 : -1) * 12;
-    const ey = my - (sin >= 0 ? -1 : 1) * 2;
-    const textAnchor = cos >= 0 ? 'start' : 'end';
-
-    const maxTextLength = 15;
-    const displayText =
-      name?.length > maxTextLength
-        ? `${name?.substring(0, maxTextLength)}...`
-        : name;
-
-    return (
-      <g>
-        <path
-          d={`M${sx},${sy}L${mx},${my}L${ex},${ey}`}
-          stroke={fill}
-          fill="none"
-        />
-        <circle cx={ex} cy={ey} r={2} fill={fill} stroke="none" />
-        <text
-          x={ex + (cos >= 0 ? 1 : -1) * 5}
-          y={ey + (sin >= 0 ? 1 : -1) * 5}
-          textAnchor={textAnchor}
-          fill={fill}
-          className="primary-font-regular"
-          fontSize={13}
-          width={50}
-        >
-          {`${displayText} ${(percent * 100).toFixed(2)}%`}
-        </text>
-      </g>
-    );
-  };
   const getPieChartContainerPosition = (index: number) => {
     const container = document.querySelector(
       '.segment-analysis-card-root'
@@ -213,6 +80,10 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   const chartOffsetX = getPieChartContainerPosition(chartIndex);
   const chartOffsetY = 0;
 
+  useEffect(() => {
+    setDrillDown(false);
+  }, [selectedDate, metric, appliedFiltersData]);
+
   if (isLoading) {
     return (
       <div className="segment-analysis-skeleton-loading">
@@ -220,24 +91,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
       </div>
     );
   }
-  const isPieChart =
-    pieChartData?.length > 0
-      ? pieChartData
-      : [
-          { id: 1, name: 'Category 1', value: 10 },
-          { id: 2, name: 'Category 2', value: 20 },
-          { id: 3, name: 'Category 3', value: 30 },
-          { id: 4, name: 'Category 4', value: 40 },
-          { id: 5, name: 'Category 5', value: 50 },
-        ];
 
   return (
-    <div
-      className="segment-analysis-card-root"
-      style={{
-        height: `${showAll ? chartHeight + 300 : 650}px`,
-      }}
-    >
+    <div className="segment-analysis-card-root">
       <div
         className="segment-analysis-card-header seller-font-size-sub-heading"
         style={theme.fontConfig.semiBold}
@@ -250,7 +106,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           style={theme.fontConfig.semiBold}
           onClick={() => {
             setDrillDown(false);
-            fetchSegmentAnalysis(segmentDimention, getDrillDownProps()[1]);
+            updateChartToDefaultData();
           }}
         >
           <span className="sub-header-span">{selectedDrilldownObj?.name}</span>
@@ -258,77 +114,13 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         </div>
       )}
 
-      <PieChart
-        width={400}
-        height={400}
-        className={drilldown ? 'custom-recharts-wrapper' : ''}
-      >
-        {/* <Tooltip content={<CustomTooltip />} /> */}
-        <Pie
-          data={pieChartData?.length > 0 ? pieChartData : isPieChart ?? []}
-          dataKey="value"
-          minAngle={10}
-          startAngle={90}
-          endAngle={-270}
-          innerRadius={50}
-          outerRadius={100}
-          fill="#151515"
-          label={
-            pieChartData?.length > 0
-              ? (props) => renderCustomLabel(props)
-              : undefined
-          }
-        >
-          {(pieChartData?.length > 0 ? pieChartData : isPieChart)?.map(
-            (entry, index) => (
-              <Cell
-                key={`cell-${index}`}
-                stroke="none"
-                cursor={'pointer'}
-                fill={colors[index % colors.length]}
-                onClick={
-                  pieChartData?.length > 0
-                    ? () => {
-                        if (!drilldown) {
-                          fetchSegmentAnalysis(
-                            segmentDimention,
-                            getDrillDownProps()[0],
-                            {
-                              type: getDrillDownProps()[1],
-                              id: entry.id,
-                            }
-                          );
-                          setselectedDrilldownObj(entry);
-                          setDrillDown(true);
-                        }
-                      }
-                    : undefined // No action if not clickable
-                }
-              />
-            )
-          )}
-        </Pie>
-
-        {drilldown && (
-          <Pie
-            data={[selectedDrilldownObj]}
-            dataKey="value"
-            cx="50%"
-            cy="50%"
-            minAngle={10}
-            innerRadius={28}
-            startAngle={90}
-            endAngle={-270}
-            outerRadius={45}
-            fill="#151515"
-            label={(props) => null}
-          >
-            {[selectedDrilldownObj].map((entry, index) => (
-              <Cell key={`cell-${index}`} stroke="none" fill={'#f3af3d'} />
-            ))}
-          </Pie>
-        )}
-      </PieChart>
+      <ReactECharts
+        option={chartOptions}
+        className="segment-analysis-card-pie-chart"
+        onEvents={{
+          click: handlePieChartClick,
+        }}
+      />
       {pieChartData?.length <= 0 && (
         <div
           style={{
@@ -352,7 +144,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
               fontWeight: 400,
             }}
           >
-            You don’t have any data at the moment
+            You don't have any data at the moment
           </p>
         </div>
       )}
@@ -370,12 +162,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             {hoveredLabel?.name}
           </div>
         )}
-      <HorizantalBarGraph
-        data={displayedData}
-        showAll={showAll}
-        setShowAll={setShowAll}
-        viewMore={viewMore}
-      />
+      {/* <HorizantalBarGraph data={pieChartData} /> */}
+      <HorizontalBarGraph data={pieChartData} />
     </div>
   );
 };
