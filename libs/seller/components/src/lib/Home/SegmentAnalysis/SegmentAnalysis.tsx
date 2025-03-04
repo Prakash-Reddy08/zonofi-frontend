@@ -4,7 +4,7 @@ import {
   SelectedDateRange,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { useContext, useRef } from 'react';
+import React, { useContext } from 'react';
 import { useSegmentAnalysis } from './hooks/useSegmentAnalysis';
 import { SegmentAnalysisCard } from '../SegmentAnalysisCard/SegmentAnalysisCard';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
@@ -27,7 +27,6 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
   compare,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const segmentAnalysisRef = useRef(null);
 
   const {
     fetchSegmentAnalysis,
@@ -40,10 +39,10 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
-    filtersOpen,
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
+    isFilterOptionsLoading,
   } = useSegmentAnalysis({ selectedDate, compare });
 
   return (
@@ -118,7 +117,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
           </div> */}
         </div>
       </div>
-      {(filtersOpen || filtersEdit) && (
+      {filtersEdit && (
         <DashboardAppliedFilters
           appliedFiltersData={appliedFiltersData}
           fetchDashboardFiltersApi={fetchDashboardFiltersApi}
@@ -126,6 +125,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
           updateDashboardFiltersApi={updateDashboardFiltersApi}
           filtersEdit={filtersEdit}
           setAppliedFiltersData={setAppliedFiltersData}
+          isFilterOptionsLoading={isFilterOptionsLoading}
         />
       )}
       <div className="segment-analysis-content">
@@ -137,6 +137,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
             selectedDate={selectedDate}
             appliedFiltersData={appliedFiltersData}
             metric={metric}
+            compare={compare}
           />
         ))}
       </div>

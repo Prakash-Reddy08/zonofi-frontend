@@ -8,7 +8,7 @@ import {
 
 export const UnreadCountBubble: React.FC<UnreadCountBubbleProps> = ({
   unreadMessages,
-  scrollToBottom,
+  scrollToBottom = () => {},
 }) => {
   const unreadCountTheme = theme.chat.unreadCount;
   if (unreadMessages === 0) return null;

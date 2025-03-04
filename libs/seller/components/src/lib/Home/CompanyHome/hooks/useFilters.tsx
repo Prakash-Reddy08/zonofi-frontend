@@ -3,13 +3,13 @@ import {
   getWorkspaceId,
   useAppSelector,
   useUpdateDashboardFiltersMutation,
-  useGetDashboardFiltersMutation,
-  useLazyAppliedDashboardFiltersQuery,
   DashboardFilterTypeEnum,
   DashboardFilterEnum,
   DashboardAppliedFilter,
   AppliedDashboardFilters,
   DashboardAppliedFiltersEnum,
+  useLazyGetAppliedDashboardFiltersQuery,
+  useListDashboardFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import _, { isNull } from 'lodash';
 
@@ -28,73 +28,39 @@ export const useFilters = ({
   filterType,
   fetchBusinessReports,
 }: filtersHookProps) => {
-  const [fetchAppliedDashboardFilters, appliedDashboardResponse] =
-    useLazyAppliedDashboardFiltersQuery();
+  const hasAlreadyFetchedDashboardFilters = useRef<boolean>(false);
+
+  const [listDashboardFiltersAPI, listDashboardFiltersAPIResponse] =
+    useListDashboardFiltersMutation();
+  const [getAppliedFiltersAPI, getAppliedFiltersAPIResponse] =
+    useLazyGetAppliedDashboardFiltersQuery();
   const [updateDashboardFilters, updateDashboardFiltersResponse] =
     useUpdateDashboardFiltersMutation();
-  const [fetchDashboardFilters, dashboardFiltersResponse] =
-    useGetDashboardFiltersMutation();
+
   const [appliedFiltersData, setAppliedFiltersData] = useState<
     DashboardAppliedFilter[]
   >([]);
   const [filtersEdit, setFiltersEdit] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const hasAlreadyFetchedDashboardFilters = useRef<boolean>(false);
-  useEffect(() => {
-    if (!appliedDashboardResponse.isFetching) return;
-    if (
-      appliedDashboardResponse?.isSuccess &&
-      appliedDashboardResponse?.data &&
-      !isNull(appliedDashboardResponse?.data?.data) &&
-      !_.isEmpty(
-        Object.values(appliedDashboardResponse?.data?.data?.filters)?.flat() ||
-          []
-      )
-    ) {
-      const data = Object.keys(
-        appliedDashboardResponse?.data?.data?.filters
-      )?.map((x) => ({
-        name: x as DashboardAppliedFiltersEnum,
-        options: appliedDashboardResponse?.data?.data?.filters[x],
-      }));
-      setAppliedFiltersData(data);
-      fetchBusinessReports?.(data);
-    } else if (
-      appliedDashboardResponse?.isSuccess &&
-      appliedDashboardResponse?.data &&
-      !isNull(appliedDashboardResponse?.data?.data) &&
-      _.isEmpty(
-        Object.values(appliedDashboardResponse?.data?.data?.filters)?.flat() ||
-          []
-      ) &&
-      hasAlreadyFetchedDashboardFilters.current
-    ) {
-      fetchBusinessReports?.([]);
-      setAppliedFiltersData([]);
-    } else {
-      setAppliedFiltersData([]);
-    }
-  }, [appliedDashboardResponse]);
+
   const fetchAppliedFiltersApi = () => {
-    fetchAppliedDashboardFilters({
+    getAppliedFiltersAPI({
       sellerWorkspaceId: workspaceId,
       type: filterType,
     });
   };
-  useEffect(() => {
-    fetchAppliedFiltersApi();
-  }, []);
+
   const fetchDashboardFiltersApi = (
     dashboardFilterEnum: DashboardFilterEnum
   ) => {
-    const state = appliedDashboardResponse?.data?.data?.filters?.state?.map(
+    const state = getAppliedFiltersAPIResponse?.data?.data?.filters?.state?.map(
       (x) => x?.id
     );
     const district =
-      appliedDashboardResponse?.data?.data?.filters?.district?.map(
+      getAppliedFiltersAPIResponse?.data?.data?.filters?.district?.map(
         (x) => x?.id
       );
-    fetchDashboardFilters({
+    listDashboardFiltersAPI({
       sellerWorkspaceId: workspaceId,
       type: dashboardFilterEnum,
       ...(dashboardFilterEnum === DashboardFilterEnum.PINCODE ||
@@ -157,14 +123,56 @@ export const useFilters = ({
     }
   }, [updateDashboardFiltersResponse]);
 
+  useEffect(() => {
+    fetchAppliedFiltersApi();
+  }, []);
+
+  useEffect(() => {
+    if (
+      getAppliedFiltersAPIResponse?.isSuccess &&
+      getAppliedFiltersAPIResponse?.data &&
+      getAppliedFiltersAPIResponse?.data?.data
+    ) {
+      console.log('appliedfilter success');
+      let appliedFilters = Object.values(
+        getAppliedFiltersAPIResponse?.data?.data?.filters
+      )?.flat();
+      if (appliedFilters?.length !== 0) {
+        console.log('case 1');
+        const data = Object.keys(
+          getAppliedFiltersAPIResponse?.data?.data?.filters
+        )?.map((x) => ({
+          name: x as DashboardAppliedFiltersEnum,
+          options: getAppliedFiltersAPIResponse?.data?.data?.filters[x],
+        }));
+        setAppliedFiltersData(data);
+        fetchBusinessReports?.(data);
+      } else {
+        console.log('case 2');
+        setAppliedFiltersData([]);
+      }
+    }
+  }, [getAppliedFiltersAPIResponse]);
+
+  if (
+    getAppliedFiltersAPIResponse?.originalArgs?.type === 'BS' &&
+    getAppliedFiltersAPIResponse?.isSuccess
+  ) {
+    console.log(
+      'getAppliedFiltersAPIResponse?.data?.data?.filters: ',
+      getAppliedFiltersAPIResponse?.data?.data?.filters
+    );
+  }
+
   return {
     appliedFiltersData: appliedFiltersData,
     fetchDashboardFiltersApi: fetchDashboardFiltersApi,
-    dashboardFiltersData: dashboardFiltersResponse.data?.data,
+    dashboardFiltersData: listDashboardFiltersAPIResponse?.data?.data,
     updateDashboardFiltersApi: updateDashboardFiltersApi,
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
     updateDashboardFiltersResponse,
+    isListLoading: listDashboardFiltersAPIResponse?.isLoading,
   };
 };

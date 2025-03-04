@@ -82,6 +82,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
             right={[
               'search',
               'filter',
+              'refresh',
               'columns',
               'calendar',
               'other',
@@ -117,25 +118,25 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
             extraJSXElements={[<CreateTemplate />]}
           />
           <AppliedSmartFilterView />
-          <div className="waba-templates-details-table-wrapper">
-            {getTemplateListDataResponse.isLoading ? (
-              <div style={{ flex: 1, display: 'flex' }}>
-                <TableSkeleton columnCount={5} />
-              </div>
-            ) : (
-              <AllInclusiveTable
-                columns={columns}
-                data={getRowData() || []}
-                overrideCellWidth={true}
-                customStyles={{
-                  borderTop: '1px solid #EEEFF2',
-                  borderBottom: '1px solid #EEEFF2',
-                }}
-                wrapperClassName={'fixActionColumn'}
-              />
-            )}
-          </div>
+          {/* <div className="waba-templates-details-table-wrapper"> */}
+          {getTemplateListDataResponse.isLoading ? (
+            <div style={{ flex: 1, display: 'flex' }}>
+              <TableSkeleton columnCount={5} />
+            </div>
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={getRowData() || []}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+              }}
+              wrapperClassName={'fixActionColumn'}
+            />
+          )}
         </div>
+        {/* </div> */}
       </LinearGradientCard>
       <WabaTemplateDetails
         whatsappTemplateDrawer={whatsappTemplateDrawer}

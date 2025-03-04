@@ -39,6 +39,8 @@ export const ReviewInvoice: React.FC<
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
 
@@ -61,7 +63,12 @@ export const ReviewInvoice: React.FC<
   }, [fetchAllInvoicesResponse]);
 
   const renderItem = ({ item }: { item: Invoice }) => (
-    <InvoiceInfoCard key={item.id} item={item} />
+    <InvoiceInfoCard
+      key={item.id}
+      item={item}
+      needDownload
+      sellerWorkspaceId={sellerWorkspaceId}
+    />
   );
 
   return (
@@ -116,7 +123,7 @@ export const ReviewInvoice: React.FC<
             renderItem={renderItem}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
-              ...globalStyles.pB120,
+              ...globalStyles.pB160,
             }}
             ListEmptyComponent={() => (
               <EmptyStateView

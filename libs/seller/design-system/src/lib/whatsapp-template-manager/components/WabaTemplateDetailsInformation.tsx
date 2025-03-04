@@ -30,12 +30,13 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
         <GetString
           text={
             wabaTemplateList?.whatsappPhoneNo
-              ? `+${wabaTemplateList.whatsappPhoneNo}`
+              ? `+${wabaTemplateList.whatsappPhoneNo.slice(0,2)} ${wabaTemplateList.whatsappPhoneNo.slice(2)}`
               : '-'
           }
         />
       </div>
       <div className="waba-templates-info-desc">
+
         <GetString
           text="Message Limit"
           fontStyle="semibold"

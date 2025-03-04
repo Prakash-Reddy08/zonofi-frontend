@@ -215,6 +215,7 @@ import QR_Holder from './svgs/frame.svg';
 import Add from './svgs/Add.svg';
 import SuccessConnect from './svgs/SuccessConnect.svg';
 import ConnectError from './svgs/ConnectError.svg';
+import {ReactComponent as Refresh} from './svgs/Refresh.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -232,6 +233,7 @@ export const Z_SVGS = {
   BhimUpi: BhimUpi,
   GooglePay: GooglePay,
   Eye: Eye,
+  Refresh: Refresh,
   Hide: Hide,
   SuccessConnect: SuccessConnect,
   ConnectError: ConnectError,

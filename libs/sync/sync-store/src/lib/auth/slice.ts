@@ -39,6 +39,12 @@ export interface UserAuthState {
     isSyncMaster: boolean;
     isSyncVoucher: boolean;
     isSalesOrder: boolean;
+    isSyncCustomer: boolean;
+    isSyncProducts: boolean;
+    isSyncPriceList: boolean;
+    isSyncInvoices: boolean;
+    isSyncLedger: boolean;
+    isAll: boolean;
     latestAuditLogDate:string | undefined;
   };
 }
@@ -83,6 +89,12 @@ export const initialUserAuthState: UserAuthState = {
     batchSize: 5000,
     isSyncMaster: true,
     isSyncVoucher: true,
+    isSyncCustomer: false,
+    isSyncProducts: false,
+    isSyncPriceList: false,
+    isSyncInvoices: false,
+    isSyncLedger: false,
+    isAll: false,
     isSalesOrder: false,
     latestAuditLogDate: undefined,
   },
