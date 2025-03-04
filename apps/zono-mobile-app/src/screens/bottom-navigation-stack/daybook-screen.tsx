@@ -131,8 +131,8 @@ export const DayBookScreen: React.FC<
   );
 
   const downloadActivity = useCallback(() => {
-    const startDate = `${moment().format('MM-DD-YYYY')}`;
-    const endDate = `${moment().format('MM-DD-YYYY')}`;
+    const startDate = `${moment().format('YYYY-MM-DD')}`;
+    const endDate = `${moment().format('YYYY-MM-DD')}`;
     const fileName = `salesmen_detail_report_${startDate}_to_${endDate}`;
     const sellerWorkspaceId =
       loggedInUserType === InviteUserType.DISTRIBUTOR
