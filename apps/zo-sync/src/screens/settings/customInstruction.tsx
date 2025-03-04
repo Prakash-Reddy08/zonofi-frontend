@@ -143,7 +143,7 @@ const CustomInstruction = () => {
                 className="loading-icon"
               />
               <h3>Success</h3>
-              <h3>Congratulations! You can now proceed with custom setup.</h3>
+              <h3>Configurations are now available! You can now proceed with custom setup.</h3>
               <button
                 type="button"
                 className="letsGoButton"
