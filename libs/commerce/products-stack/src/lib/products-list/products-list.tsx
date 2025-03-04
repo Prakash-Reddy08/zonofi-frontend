@@ -107,7 +107,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
       keyboardAction: KeyboardAction.null,
-      keyboardCallback: () => {},
+      keyboardCallback: () => { },
       keyboardActiveIndex: -1,
       itemIndex: -1,
     });
@@ -471,6 +471,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         const discAmt = (orgPrice / 100) * disc;
         discountedPrice = orgPrice - discAmt;
       }
+      // State to track hover status and popup visibility
+      const [isHovered, setIsHovered] = useState(false);
+      const [isPopupOpen, setIsPopupOpen] = useState(false);
+
       return {
         id: product.id,
         productWithImage:
@@ -516,13 +520,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       enableProducts && product.enabled
                         ? SVGS.CheckboxDisabled
                         : disableProducts && !product.enabled
-                        ? SVGS.CheckboxDisabled
-                        : categoryActionType === 'remove' &&
-                          product?.categories?.length === 0
-                        ? SVGS.CheckBoxGrey
-                        : selectedIds?.includes(product?.productVariantId)
-                        ? SVGS.Checked
-                        : SVGS.DefaultCheck,
+                          ? SVGS.CheckboxDisabled
+                          : categoryActionType === 'remove' &&
+                            product?.categories?.length === 0
+                            ? SVGS.CheckBoxGrey
+                            : selectedIds?.includes(product?.productVariantId)
+                              ? SVGS.Checked
+                              : SVGS.DefaultCheck,
                   }}
                   style={{
                     height: 15,
@@ -543,61 +547,61 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           ),
         skuCode: categoryEdit
           ? {
-              title: product.sku,
-              image: (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (selectedIds?.includes(product?.productVariantId)) {
-                      setSelectedIds(
-                        selectedIds.filter(
-                          (x) => x !== product?.productVariantId
-                        )
-                      );
-                    } else {
-                      setSelectedIds([
-                        ...selectedIds,
-                        product?.productVariantId,
-                      ]);
-                    }
-                  }}
-                  disabled={
-                    categoryActionType &&
+            title: product.sku,
+            image: (
+              <TouchableOpacity
+                onPress={() => {
+                  if (selectedIds?.includes(product?.productVariantId)) {
+                    setSelectedIds(
+                      selectedIds.filter(
+                        (x) => x !== product?.productVariantId
+                      )
+                    );
+                  } else {
+                    setSelectedIds([
+                      ...selectedIds,
+                      product?.productVariantId,
+                    ]);
+                  }
+                }}
+                disabled={
+                  categoryActionType &&
                     categoryActionType === 'remove' &&
                     product?.categories?.length === 0
-                      ? true
-                      : false
-                  }
-                  style={{
-                    paddingRight: 20,
-                    paddingLeft: 5,
-                  }}
-                >
-                  <Image
-                    source={{
-                      uri:
-                        categoryActionType &&
+                    ? true
+                    : false
+                }
+                style={{
+                  paddingRight: 20,
+                  paddingLeft: 5,
+                }}
+              >
+                <Image
+                  source={{
+                    uri:
+                      categoryActionType &&
                         categoryActionType === 'remove' &&
                         product?.categories?.length === 0
-                          ? SVGS.CheckBoxGrey
-                          : selectedIds?.includes(product?.productVariantId)
+                        ? SVGS.CheckBoxGrey
+                        : selectedIds?.includes(product?.productVariantId)
                           ? SVGS.Checked
                           : SVGS.DefaultCheck,
-                    }}
-                    style={[
-                      {
-                        height: 15,
-                        width: 15,
-                      },
-                    ]}
-                  />
-                </TouchableOpacity>
-              ),
-              isHyperLink: true,
-              navigate: () => {
-                onOpenDrawer(Number(product?.id));
-              },
-              textOverflowLimit: 50,
-            }
+                  }}
+                  style={[
+                    {
+                      height: 15,
+                      width: 15,
+                    },
+                  ]}
+                />
+              </TouchableOpacity>
+            ),
+            isHyperLink: true,
+            navigate: () => {
+              onOpenDrawer(Number(product?.id));
+            },
+            textOverflowLimit: 50,
+          }
           : product.sku,
         skuCodeSelection: {
           title: product.sku,
@@ -647,10 +651,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         : SVGS.DefaultCheck
                       : SVGS.DefaultCheck
                     : productInACart === 0
-                    ? selectedIds?.includes(product?.id)
-                      ? SVGS.Checked
-                      : SVGS.DefaultCheck
-                    : SVGS.DefaultCheck,
+                      ? selectedIds?.includes(product?.id)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck
+                      : SVGS.DefaultCheck,
                 }}
                 style={{
                   height: 15,
@@ -733,12 +737,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   return item === 'isSpecial'
                     ? getTag('Special Product', SVGS.Special, index)
                     : item?.toLowerCase() === 'new'
-                    ? getTag(
+                      ? getTag(
                         item,
                         item?.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder,
                         index
                       )
-                    : null;
+                      : null;
                 } else
                   return (
                     <OfferTooltip
@@ -808,7 +812,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             </div>
           ) : null,
         ],
-        
+
         scheme: promotion?.promotion ?? 'N.A',
         pts: (
           <View style={styles.ptsWrapper}>
@@ -932,6 +936,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               borderColor: colors.transparent.color,
               borderRadius: 4,
             }}
+            isBold={false}
             label={product.enabled ? 'Active' : 'Inactive'}
             borderless={true}
             letterSpacing={true}
@@ -979,12 +984,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
             <Popup
               trigger={
-                <span
+                <span className='dots_icon'
                   style={{
-                    color: '#9295a5',
+                    color: isHovered || isPopupOpen ? '#32A7E8' : '#000',
                     fontSize: 24,
                     cursor: 'pointer',
+                    minWidth: '36px',
+                    textAlign: 'center',
+                    backgroundColor: isHovered || isPopupOpen ? '#EBF6FD' : 'transparent',
                   }}
+                // onMouseEnter={() => setIsHovered(true)}  // Set hover to true
+                // onMouseLeave={() => setIsHovered(false)} // Set hover to false
                 >
                   &#8942;
                 </span>
@@ -993,19 +1003,36 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               on={['click']}
               closeOnDocumentClick
               nested
+              // onOpen={() => setIsPopupOpen(true)}  // Set popup open state to true
+              // onClose={() => setIsPopupOpen(false)} // Set popup open state to false
             >
               <View style={styles.popupContainer}>
                 <Hoverable>
                   {({ hovered }) => (
-                    <TouchableOpacity
+                     <TouchableOpacity
                       style={[
                         {
                           backgroundColor: hovered ? '#4481B41F' : 'white',
+                          flexDirection: 'row',
+                          alignItems: 'center',
                         },
                         styles.paddingRow,
                       ]}
-                      onPress={() => onClickEdit && onClickEdit(product?.id)}
+                      // onPress={() => onClickEdit && onClickEdit(product?.id)}
+                      onPress={() => {
+                        onClickEdit && onClickEdit(product?.id);
+                        // setIsPopupOpen(false); // Close popup after clicking
+                      }}
                     >
+                      <Image
+                        resizeMode="contain"
+                        source={{ uri: SHARED_SVGS.EditPencilIcon }}
+                        style={{
+                          height: 20,
+                          width: 20,
+                          marginRight: 16,
+                        }}
+                      />
                       <Text
                         style={[
                           {
@@ -1014,7 +1041,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             ...theme.fontConfig.regular,
                           },
                         ]}
-                        nativeID="generic-table-cell-text"
                       >
                         Edit
                       </Text>
@@ -1027,14 +1053,33 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       style={[
                         {
                           backgroundColor: hovered ? '#4481B41F' : 'white',
+                          flexDirection: 'row',
+                          alignItems: 'center',
                         },
                         styles.paddingRow,
                       ]}
-                      onPress={() =>
-                        onClickDisableEnable &&
-                        onClickDisableEnable(product?.id)
-                      }
+                      // onPress={() =>
+                      //   onClickDisableEnable &&
+                      //   onClickDisableEnable(product?.id)
+                      // }
+                      onPress={() => {
+                        onClickDisableEnable && onClickDisableEnable(product?.id);
+                        // setIsPopupOpen(false); // Close popup after clicking
+                      }}
                     >
+                      <Image
+                        resizeMode="contain"
+                        source={{
+                          uri: product?.enabled
+                            ? SHARED_SVGS.DisableIcon // Show Disable icon when enabled
+                            : SHARED_SVGS.EnableIcon, // Show Enable icon when disabled
+                        }}
+                        style={{
+                          height: 20,
+                          width: 20,
+                          marginRight: 16,
+                        }}
+                      />
                       <Text
                         style={[
                           {
@@ -1043,7 +1088,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             ...theme.fontConfig.regular,
                           },
                         ]}
-                        nativeID="generic-table-cell-text"
+                      // nativeID="generic-table-cell-text"
                       >
                         {`${product?.enabled ? 'Disable' : 'Enable'}`}
                       </Text>
@@ -1230,9 +1275,9 @@ const styles = StyleSheet.create({
     color: '#24118A',
   },
   paddingRow: {
-    paddingLeft: 8,
-    paddingVertical: 6,
-    paddingRight: 12,
+    paddingLeft: 16,
+    paddingVertical: 8,
+    paddingRight: 16,
   },
   popupContainer: {
     shadowColor: colors.black.color,
@@ -1243,8 +1288,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#C9CCD680',
     borderRadius: 4,
-    paddingVertical: 6,
-    minWidth: 100,
+    paddingVertical: 8,
+    marginTop: -4,
   },
 });
 export default ProductsList;
