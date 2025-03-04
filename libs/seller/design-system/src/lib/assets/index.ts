@@ -188,6 +188,12 @@ import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 import AcceptTick from './svgs/accept-tick.svg';
 import UploadBlue from './svgs/upload-blue.svg';
 import SettingsBlue from './svgs/settings-blue.svg';
+import { ReactComponent as CheckboxUncheckedSVG } from './svgs/checkbox-unchecked.svg';
+import { ReactComponent as CheckboxCheckedSVG } from './svgs/checkbox-checked-pharma-blue.svg';
+import { ReactComponent as CheckboxNeutralSVG} from './svgs/checkbox-neutral.svg';
+import { ReactComponent as CheckboxChecked } from './svgs/checkbox-checked.svg';
+import { ReactComponent as CheckboxUnchecked } from './svgs/checkbox-unchecked.svg';
+import { ReactComponent as DownloadIconBlue } from './svgs/download-blue.svg';
 
 import ERP1 from './pngs/erp-1.png';
 import ERP2 from './pngs/erp-2.png';
@@ -351,6 +357,12 @@ export const Z_SVGS = {
   DeleteIconComponent,
   PencilIcon: PencilIcon,
   TickCircle: TickCircle,
+  CheckboxUncheckedSVG: CheckboxUncheckedSVG,
+  CheckboxCheckedSVG: CheckboxCheckedSVG,
+  CheckboxNeutralSVG: CheckboxNeutralSVG,
+  CheckboxChecked: CheckboxChecked,
+  CheckboxUnchecked: CheckboxUnchecked,
+  DownloadIconBlue: DownloadIconBlue,
 
   WalletIcon: WalletIcon,
   CreditCardIcon: CreditCardIcon,

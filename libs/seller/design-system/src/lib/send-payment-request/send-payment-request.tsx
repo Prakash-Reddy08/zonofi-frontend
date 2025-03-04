@@ -1,58 +1,195 @@
-import { ActionDrawer, SignedUrlResponse } from '@zonofi/seller-rtk-store';
-import { ThemeContext, TostMsg } from '@zonofi/shared';
-import React from 'react';
+import {
+  BotMessage,
+  ChannelTypeEnum,
+  closeChatActionDrawer,
+  dispatch,
+  getAllChannelsAndThreads,
+  getChatActionDrawer,
+  getCurrentChannel,
+  getCurrentChannelId,
+  getWorkspaceId,
+  SignedUrlResponse,
+  store,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
+  colors,
+  Theme,
+  ThemeContext,
+  ToastType,
+  TostMsg,
+} from '@zonofi/shared';
+import React, { useState } from 'react';
 import { DrawerWrapper } from '../drawers/drawer-wrapper';
 import { DrawerHeader } from '../drawers/drawer-header';
 import Icon from 'react-native-easy-icon';
 import { Toast } from '../toast/toast';
 import { RequestPayment } from './request-payment-request';
 import { Z_SVGS } from '../assets';
+import { sum } from 'lodash';
+import moment from 'moment';
+import { MessageType } from '@zonofi/common';
+import { PendingInvoiceList } from './pending-invoice-list';
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
+interface SendPaymentRequestMessage extends BotMessage {
+  sendPaymentRequest: any;
+  fileUrl: string;
+}
+
 interface SendPaymentRequestProps {
-  open: boolean;
-  onCloseActionDrawer: () => void;
-  actionDrawer: ActionDrawer;
-  mode: any;
-  accordionData: {
-    title: string;
-    subtitle: string;
-    component: JSX.Element;
-    showSearch: boolean;
-  }[];
-  openCard: number;
-  setOpenCard: (value: React.SetStateAction<number>) => void;
-  styles: Record<styleKeys, React.CSSProperties>;
-  setSearchKey: (value: React.SetStateAction<string>) => void;
-  searchKey: string;
-  onBack: () => void;
-  toastMsg: TostMsg;
-  setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
-  publishMessage: (amount: number, url: string, note?: string) => void;
-  selected: ImageSelection | undefined;
-  setSelected: React.Dispatch<React.SetStateAction<ImageSelection | undefined>>;
+  onPublishMessage  : (
+    type: MessageType,
+    data: any,
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
+  ) => void;
 }
 
 export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
-  open,
-  onCloseActionDrawer,
-  actionDrawer,
-  mode,
-  accordionData,
-  openCard,
-  setOpenCard,
-  styles,
-  searchKey,
-  setSearchKey,
-  onBack,
-  toastMsg,
-  setToastMsg,
-  publishMessage,
-  selected,
-  setSelected,
+  onPublishMessage,
 }) => {
   const { theme } = React.useContext(ThemeContext);
+  const styles = getStyles(theme);
+
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const { open } = actionDrawer;
+  const channelId = useAppSelector(getCurrentChannelId);
+  const currentChannelRes = getAllChannelsAndThreads(store.getState())[
+    channelId
+  ];
+  const { type } = currentChannelRes || {};
+  const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
+
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+  });
+  const [openCard, setOpenCard] = useState(0);
+  const [mode, setMode] = useState<{
+    view: 'select' | 'review';
+    invoices: {
+      id: string;
+      docNumber: string;
+      invoiceDate: string;
+      invoiceAmount: number;
+      inviteId: string;
+    }[];
+    amount: number;
+  }>({ view: 'select', invoices: [], amount: 0 });
+  const [selected, setSelected] = useState<ImageSelection>();
+  const [searchKey, setSearchKey] = useState<string>('');
+
+  const onContinue = (
+    invoices: {
+      id: string;
+      docNumber: string;
+      invoiceAmount: number;
+      invoiceDate: string;
+      inviteId: string;
+    }[]
+  ) => {
+    setMode({
+      view: 'review',
+      invoices,
+      amount: sum(invoices.map((x) => x.invoiceAmount)),
+    });
+  };
+
+  const onBack = () => {
+    setMode({ ...mode, view: 'select' });
+    setOpenCard(1);
+  };
+
+  const onCloseActionDrawer = () => {
+    dispatch(closeChatActionDrawer());
+    setOpenCard(0);
+    setMode({ view: 'select', invoices: [], amount: 0 });
+  };
+
+  const publishMessage = (amount: number, url: string, note?: string) => {
+    const sentPaymentRequestPayload = mode.invoices?.map((item) => ({
+      amount: item.invoiceAmount,
+      inviteId: item.inviteId,
+      invoiceId: item.id,
+      docNumber: item.docNumber,
+      invoiceDate: item.invoiceDate,
+    }));
+
+    let sortedPaymentRequestPayload = sentPaymentRequestPayload
+      .sort((a, b) => {
+        const dateA = moment(a.invoiceDate);
+        const dateB = moment(b.invoiceDate);
+        return dateB.diff(dateA);
+      })
+      .map((item) => ({
+        ...item,
+        invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
+      }));
+
+    if (mode.invoices.length === 0) {
+      sortedPaymentRequestPayload = {
+        //@ts-ignore
+        amount,
+        inviteId: currentChannel?.customerId,
+      };
+    }
+    const data: SendPaymentRequestMessage = {
+      type: 'PaymentRequest',
+      intent: 'PaymentRequest',
+      ...(isIssue && { channelType: 'issue' }),
+      conversation: { id: currentChannel?.customerId || '' },
+      channelId: currentChannel?.id,
+      inviteId: currentChannel?.customerId || '',
+      workspaceId: workspaceId,
+      text: 'Payment Request',
+      sendPaymentRequest: sortedPaymentRequestPayload,
+      fileUrl: url,
+      //@ts-ignore
+      amount,
+      note,
+    };
+    if (mode.view === 'review' && mode.invoices.length !== 0) {
+      //@ts-ignore
+      data.sendPaymentRequest.invoice = mode.invoices;
+    }
+    onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
+  };
+
+  const accordionData = [
+    {
+      title: 'Send payment request',
+      subtitle:
+        'Enter the invoice amount and send the payment request. You can also manage your QR code image from here to receive the payment.',
+      component: (
+        <RequestPayment
+          publishMessage={publishMessage}
+          selected={selected}
+          setSelected={setSelected}
+          setToastMsg={setToastMsg}
+        />
+      ),
+      showSearch: false,
+    },
+    {
+      title: 'Send payment request for the pending invoices',
+      subtitle: 'Select invoices and send the payment request.',
+      component: (
+        <PendingInvoiceList
+          onContinue={onContinue}
+          searchKey={searchKey}
+          setToastMsg={setToastMsg}
+        />
+      ),
+      showSearch: true,
+    },
+  ];
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="send-payment chat-drawer-main">
@@ -171,3 +308,39 @@ type styleKeys =
   | 'border'
   | 'borderOpen'
   | 'reviewHeader';
+
+const getStyles = (theme: Theme): Record<styleKeys, React.CSSProperties> => ({
+  accordionTitle: {
+    ...theme.fontConfig.semiBold,
+    color: theme.text.primary,
+    fontSize: 16,
+  },
+  accordionSubtitle: {
+    ...theme.fontConfig.regular,
+    color: colors.gray.primary,
+    fontSize: 12,
+    letterSpacing: -0.12,
+  },
+  orText: {
+    ...theme.fontConfig.semiBold,
+    color: theme.text.primary,
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  border: {
+    border: '1px solid #dfe0e0',
+  },
+  borderOpen: {
+    border: `1px solid ${theme.secondary}`,
+    boxShadow: '0px 3px 6px #00000029',
+  },
+  reviewHeader: {
+    ...theme.fontConfig.semiBold,
+    fontSize: 16,
+    color: theme.text.primary,
+    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    display: 'flex',
+  },
+});
