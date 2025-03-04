@@ -36,6 +36,11 @@ export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = ({
     <div
       className="threads-spotlight-search-display"
       onClick={() => closeSpotlightSearch()}
+      style={isSpotlightSearchOpen ? {
+        display: 'flex',
+      } : {
+        display: 'none',
+      }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
