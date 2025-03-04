@@ -13,17 +13,25 @@ interface WabaTemplateDetailsProps {
     open: boolean;
     screen: string;
   };
-  setWhatsappTemplateDrawer: (value: WhatsappTemplateDrawerState) => void;
+  setWhatsappTemplateDrawer: ({
+    open,
+    screen,
+  }: WhatsappTemplateDrawerState) => void;
   initialJson: any;
+  templateDetails: any;
+  setTemplateDetails: (templateDetails: any) => void;
+  handleGetTemplateList: () => void;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   whatsappTemplateDrawer,
   setWhatsappTemplateDrawer,
   initialJson,
+  templateDetails,
+  setTemplateDetails,
+  handleGetTemplateList,
 }) => {
-
-  console.log("Received Initial Json : ", initialJson); 
+  console.log('Received Initial Json : ', initialJson);
   const {
     updatedJson,
     setUpdatedJson,
@@ -32,8 +40,55 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     onPublish,
   } = useWabaTemplateDetails({
     initialJson,
-    setWhatsappTemplateDrawer
+    setWhatsappTemplateDrawer,
+    templateDetails,
+    setTemplateDetails,
+    handleGetTemplateList,
   });
+
+  // const initialDefaultTemplate = {
+  //   name: 'my_first_template',
+  //   category: 'MARKETING',
+  //   language: 'en',
+  //   components: [
+  //     {
+  //       type: 'HEADER',
+  //       format: 'IMAGE',
+  //       example: {
+  //         header_handle: [
+  //           'https://sample-videos.com/img/Sample-png-image-500kb.png',
+  //         ],
+  //       },
+  //     },
+  //     {
+  //       type: 'BODY',
+  //       text: 'Hello {{1}}, this is your template tutorial. This part right here is the body of the message that will be sent to the user.',
+  //       example: {
+  //         body_text: [['Romit']],
+  //       },
+  //     },
+  //     {
+  //       type: 'BUTTONS',
+  //       buttons: [
+  //         {
+  //           type: 'PHONE_NUMBER',
+  //           text: 'Call Us',
+  //           phone_number: '917089379345',
+  //         },
+  //         {
+  //           type: 'URL',
+  //           text: 'Visit',
+  //           url: 'https://redington.com/{{1}}',
+  //           example: ['https://redington.com/events'],
+  //         },
+  //       ],
+  //     },
+  //     {
+  //       type: 'FOOTER',
+  //       text: 'This portion is the header. Use it as required',
+  //     },
+  //   ],
+  // };
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
