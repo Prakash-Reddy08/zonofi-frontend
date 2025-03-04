@@ -179,6 +179,7 @@ export interface EachWabaTemplatesRes {
   createdDate: string;
   updatedDate: string;
   wabaId: string;
+  category: string;
   whatsappConfigId: string;
   templateId: string;
   templateName: string;
