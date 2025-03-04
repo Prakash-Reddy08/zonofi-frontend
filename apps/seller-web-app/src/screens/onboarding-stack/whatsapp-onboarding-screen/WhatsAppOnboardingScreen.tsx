@@ -179,7 +179,6 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         value={value}
         width="56%"
         wabaResponse={wabaResponse}
-        setIsAddNewWabaDrawerOpen={setIsAddNewWabaDrawerOpen}
       />
       <WabaAddNewAccountDrawer
         isOpen={isAddNewWabaDrawerOpen}

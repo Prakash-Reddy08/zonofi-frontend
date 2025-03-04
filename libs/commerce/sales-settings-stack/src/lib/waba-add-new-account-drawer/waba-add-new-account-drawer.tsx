@@ -1,69 +1,74 @@
 import React from 'react';
 import { Spinner } from '@zonofi/commerce-common';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import {
-  DrawerWrapperNew,
-  option,
-  ZoButton,
-  ZoInputText,
-  ZoSelect,
-} from '@zonofi/zo-components';
+import { DrawerWrapperNew, ZoButton, ZoSelect } from '@zonofi/zo-components';
 import './waba-add-new-account-drawer.scss';
-export interface WabaAccountDetails {
-  projectId: string;
-  mobileNumber: number;
-  password: string;
-  email: string;
-}
+import {
+  getPrincipalWorkspaceDetails,
+  getWorkspace,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGenerateEmbeddedSignupLinkQuery,
+} from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
+
 
 interface WabaAddNewAccountDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  width: string;
-  options: option[];
-  handleConnect: () => void;
-  handleCreate: () => void;
-  handleShowError: () => void;
-  isSuccess: boolean;
-  value: string;
-  showError: boolean;
-  disabled: boolean;
-  isLoading: boolean;
-  onChange: (key: string, val: any) => void;
-  wabaAccountDetails: WabaAccountDetails;
-  wabaResponse: string;
 }
 
 export const WabaAddNewAccountDrawer: React.FC<
   WabaAddNewAccountDrawerProps
-> = ({
-  isOpen,
-  onClose,
-  options,
-  handleConnect,
-  handleCreate,
-  handleShowError,
-  showError,
-  isSuccess,
-  value,
-  disabled,
-  isLoading,
-  onChange,
-  wabaAccountDetails,
-  wabaResponse
-}) => {
-  const [showPassword, setShowPassword] = React.useState<boolean>(false);
+> = ({ isOpen, onClose }) => {
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+  const workspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const [generateEmbeddedSignupLink, generateEmbeddedSignupLinkResponse] =
+    useLazyGenerateEmbeddedSignupLinkQuery();
 
-  const handlePasswordVisibility = () => {
-    setShowPassword((prev) => !prev);
+  const renderEntityIsAvailable = (
+    entityValue: string,
+    entityLabel: string
+  ) => {
+    return (
+      <>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginRight: 4,
+          }}
+        >
+          <img
+            src={SHARED_SVGS.CheckBoxGreenSVG}
+            alt="check-box-green"
+            width={16}
+            height={16}
+          />
+        </div>
+        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '400', color: '#000000' , fontFamily: 'Segoe-UI'}}>
+          {entityLabel}
+        </div>
+        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '600', color: '#000000' , fontFamily: 'Segoe-UI'}}>
+          {entityValue}
+        </div>
+        <div className="font-primary-regular" style={{ fontSize: '12px', fontWeight: '400', color: '#000000' , fontFamily: 'Segoe-UI'}}>
+          is avaialable
+        </div>
+      </>
+    );
   };
 
+  const embeddedSignupLink = generateEmbeddedSignupLinkResponse?.data?.esLink;
+
   return (
-    <DrawerWrapperNew open={isOpen} onClose={onClose} width={'56%'}>
+    <DrawerWrapperNew open={isOpen} onClose={onClose} width={'30%'}>
       <div className="add-waba-account-drawer">
         <div className="add-waba-account-drawer-header">
           <span className="add-waba-account-drawer-header-name font-primary-semibold">
-            Connect/Add WABA Account
+            Add WABA Account
           </span>
           <img
             src={Z_SVGS.DrawerClose}
@@ -73,128 +78,143 @@ export const WabaAddNewAccountDrawer: React.FC<
             onClick={onClose}
           />
         </div>
-          <div className="add-waba-account-drawer-body">
-            <span className="add-waba-account-drawer-body-heading font-primary-semibold">
-             Connect to existing WABA
-            </span>
-            <span className="add-waba-account-drawer-body-subHeading font-primary-regular">
-             Please provide your existing WABA credentials below
-            </span>
-            <div className="add-waba-account-drawer-body-input">
-              <div className="add-waba-account-drawer-body-select-container">
-                <ZoSelect
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            justifyContent: 'flex-start',
+            padding: '20px',
+            height: '100%',
+            background: 'white',
+          }}
+        >
+          <div
+            style={{
+              fontSize: '14px',
+              fontWeight: '600',
+              color: '#000000',
+              marginBottom: '10px',
+              fontFamily: 'Segoe-UI',
+            }}
+            className="font-primary-regular"
+          >
+            Please provide your business Details
+          </div>
+          <div
+                      className="font-primary-regular"
+
+            style={{ fontSize: '12px', fontWeight: '400', color: '#000000' , fontFamily: 'Segoe-UI'}}
+          >
+            Please provie your business details, we will create your account
+          </div>
+          <div
+            style={{
+              fontSize: '12px',
+              fontWeight: '400',
+              color: '#000000',
+              marginBottom: '8px',
+              fontFamily: 'Segoe-UI',
+            }}
+            className="font-primary-regular"
+
+          >
+            Service provider
+          </div>
+          <div style={{ marginBottom: '32px', width: '100%' }}>
+          <ZoSelect
                   title="Service Provider"
-                  options={options}
+                  options={[]}
                   required={true}
-                  disabled={disabled}
+                  disabled={true}
+                  value={''}
                   placeholder="Redington"
                   onSelectValue={() => {}}
-                  value={value}
+                  // value={value}
                   customInputStyle={{
-                    width: '100%',
-                    backgroundColor: disabled ? '#F0F0F0' : '#FFFFFF',
+                    width: '80%',
+                    backgroundColor: '#F0F0F0' 
                   }}
                 />
-              </div>
-              <ZoInputText
-                title="Project ID"
-                name="projectID"
-                onBlur={() => {}}
-                required={true}
-                placeholder="Enter Project ID"
-                inputFieldProps={{
-                  name: 'projectId',
-                  value: wabaAccountDetails?.projectId || '',
-                  onChange: (e) => onChange('projectId', e.target.value),
-                  type: 'text',
-                }}
-              />
-            </div>
-            <span className="add-waba-account-drawer-body-subHeading font-primary-regular">
-              Provide Your Login Details
-            </span>
-
-            <div className="add-waba-account-drawer-body-input">
-              <ZoInputText
-                title="Email ID"
-                name="emailID"
-                onBlur={() => {}}
-                required={true}
-                inputFieldProps={{
-                  name: 'emailID',
-                  value: wabaAccountDetails?.email || '',
-                  onChange: (e) => onChange('email', e.target.value),
-                  type: 'email',
-                }}
-                placeholder="companyname@email.com"
-              />
-              <ZoInputText
-                title="Password"
-                name="password"
-                onBlur={() => {}}
-                required={true}
-                placeholder="Enter Your Password"
-                inputFieldProps={{
-                  type: showPassword ? 'text' : 'password',
-                  onChange: (e) => onChange('password', e.target.value),
-                  value: wabaAccountDetails?.password || '',
-                }}
-                showIcon={true}
-                endAdornment={
-                  <img
-                    src={showPassword ? Z_SVGS.Eye : Z_SVGS.Hide}
-                    alt="showPassword"
-                    onClick={handlePasswordVisibility}
-                  />
-                }
-              />
-            </div>
-
-              <div className="add-waba-account-drawer-body-loading-container-main">
-                <div className="add-waba-account-drawer-body-loading-container">
-                  {/* <LoadingSpinner size="small" color="#32A7E8" /> */}
-                  <Spinner color="#32A7E8" size="small" />
-                  <span className="add-waba-account-drawer-body-loading-container-text font-primary-regular">
-                    Verifying Details
-                  </span>
-                </div>
-                <div className="add-waba-account-drawer-body-loading-container">
-                  <Spinner color="#32A7E8" size="small" />
-                  {/* <LoadingSpinner size="small" color="#32A7E8" /> */}
-                  <span className="add-waba-account-drawer-body-loading-container-text font-primary-regular">
-                    Genrating Auth Key
-                  </span>
-                </div>
-              </div>
-            
-            <div className="add-waba-account-drawer-body-button-container">
-              <ZoButton
-                className="font-primary-semibold"
-                label="Connect Account"
-                onClick={handleConnect}
-                // isLoading={isLoading}
-                style={{
-                  width: '21%',
-                  alignItems: 'center',
-                  textAlign: 'center',
-                  borderRadius: '4px',
-                  backgroundColor: '#32A7E8',
-                  color: '#FFFFFF',
-                  fontSize: '14px',
-                }}
-              />
-              <span className="add-waba-account-drawer-body-button-text1 font-primary-regular">
-                Or
-              </span>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '12px 0px',
+            }}
+          >
+            {renderEntityIsAvailable(workspaceDetails?.spaceName, 'Firm Name')}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '12px 0px',
+            }}
+          >
+            {renderEntityIsAvailable(
+              workspaceDetails?.spaceName,
+              'Mobile Number'
+            )}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '12px 0px',
+              marginBottom: '32px',
+            }}
+          >
+            {renderEntityIsAvailable(workspaceDetails?.spaceName, 'Email ID')}
+          </div>
+          <div>
+          <div>
+            {embeddedSignupLink && (
               <div
-                className="add-waba-account-drawer-body-button-text2 font-primary-semibold"
-                onClick={handleCreate}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '12px',
+                  backgroundColor: '#F0F0F0',
+                  borderRadius: '4px',
+                  width: 'fit-content'
+                }}
               >
-                Add New Account
+                <div className="font-primary-regular" style={{ fontSize: '14px', color: '#000000' }}>
+                  {embeddedSignupLink}
+                </div>
+                <img
+                  src={Z_SVGS.Copy}
+                  alt="copy-link"
+                  width={16}
+                  height={16}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => navigator.clipboard.writeText(embeddedSignupLink)}
+                />
               </div>
-            </div>
+            )}
+          </div>
+            {!embeddedSignupLink && <ZoButton
+              variant="primary"
+              label="Generate"
+              onClick={() => {
+                generateEmbeddedSignupLink({
+                  sellerWorkspaceId: sellerWorkspaceId,
+                });
+              }}
+              type="button"
+            />}
           </div>
         </div>
+      </div>
     </DrawerWrapperNew>
   );
 };
