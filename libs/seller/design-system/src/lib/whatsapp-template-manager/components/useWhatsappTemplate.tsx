@@ -240,7 +240,11 @@ export const useWhatsappTemplate = () => {
     if (refreshTemplateList || deleteTemplateApiResponse?.isSuccess) {
       handleGetTemplateList();
     }
-  }, [refreshTemplateList, deleteTemplateApiResponse]);
+  }, [
+    refreshTemplateList,
+    deleteTemplateApiResponse,
+    getTemplateListDataResponse,
+  ]);
 
   console.log(
     wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
