@@ -8,10 +8,12 @@ const CONFIQ_FEATURE_KEY = 'ConfigSettings';
 interface ConfigState {
   catologueView: CatalogueView;
   fieldAutomationConfig: FieldAutomationConfig;
+  refreshTemplateList: boolean;
 }
 
 const initialState: ConfigState = {
   catologueView: CatalogueView.ListView,
+  refreshTemplateList: false,
   fieldAutomationConfig: {
     enableGeoTagging: false,
     geoFencingRadius: 100,
@@ -37,6 +39,9 @@ export const configSlice = createSlice({
         ...action.payload,
       };
     },
+    updateRefreshTemplateList(state, action: PayloadAction<boolean>) {
+      state.refreshTemplateList = action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -73,7 +78,7 @@ export const configSlice = createSlice({
   },
 });
 
-export const { updateCatalogConfig } = configSlice.actions;
+export const { updateCatalogConfig, updateRefreshTemplateList } = configSlice.actions;
 
 export const getConfigState = (rootState: RootState): ConfigState =>
   rootState[CONFIQ_FEATURE_KEY];
@@ -86,4 +91,9 @@ export const getCatalogConfig = createSelector(
 export const getFieldAutomationConfig = createSelector(
   getConfigState,
   (state) => state.fieldAutomationConfig
+);
+
+export const getRefreshTemplateList = createSelector(
+  getConfigState,
+  (state) => state.refreshTemplateList
 );

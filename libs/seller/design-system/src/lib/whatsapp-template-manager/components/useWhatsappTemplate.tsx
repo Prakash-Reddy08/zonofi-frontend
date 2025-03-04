@@ -1,12 +1,15 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import { GetStatus, KebabMenu } from '@zonofi/zo-components';
 import { SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import {
+  dispatch,
   getPaginationKey,
+  getRefreshTemplateList,
   getWorkspaceId,
+  updateRefreshTemplateList,
   useAppSelector,
   useTemplatListMutation,
   WabaTemplateResponse,
@@ -26,6 +29,7 @@ export const useWhatsappTemplate = () => {
       screen: 'add',
     });
   const pagination = useAppSelector(getPaginationKey);
+  const refreshTemplateList = useAppSelector(getRefreshTemplateList);
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
@@ -72,10 +76,12 @@ export const useWhatsappTemplate = () => {
       },
     ],
   });
+  console.log('InitialJson : ', initialJson);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
 
   console.log(pageNo, setPageNo, 'return the pageNo setPageNo');
+  console.log('selected Tab : ', selectedTab);
 
   const defaultWabaTemplateResponse: WabaTemplateResponse = {
     id: '',
@@ -125,15 +131,6 @@ export const useWhatsappTemplate = () => {
     ''
   );
 
-  useEffect(() => {
-    if (getTemplateListDataResponse?.isSuccess) {
-      const data = getTemplateListDataResponse?.data;
-      if (data) {
-        setWabaTemplateList(data);
-      }
-    }
-  }, [getTemplateListDataResponse]);
-
   const handleGetTemplateList = async () => {
     console.log(workspaceId, 'return the selectedPrincpal');
     getTemplateListData({
@@ -146,6 +143,7 @@ export const useWhatsappTemplate = () => {
         pageSize: pageSize,
       },
     });
+    dispatch(updateRefreshTemplateList(false));
   };
 
   const wabaTemplatesAction = (status: any) => {
@@ -160,31 +158,70 @@ export const useWhatsappTemplate = () => {
   };
 
   const navgiteToWhatsapp = (templateDetails: any) => {
+    console.log('Received Template: ', templateDetails);
+    setinitialJson(templateDetails);
     setWhatsappTemplateDrawer({
       open: true,
       screen: 'edit',
     });
-    setinitialJson(templateDetails);
   };
 
   const getColor = (status: string) => {
     switch (status) {
-      case 'Modified':
-        return { bgColor: '#FFEBC2', fontColor: '#734D00' };
+      // case 'OK':
+      //   return { bgColor: '#FFEBC2', fontColor: '#734D00' };
+      case 'Approved':
+        return { bgColor: '#CCEFE0', fontColor: '#135439' };
       case 'Rejected':
         return { bgColor: '#F7CFC5', fontColor: '#631805' };
-      case 'Active':
-        return { bgColor: '#CCEFE0', fontColor: '#135439' };
-      case 'In Review':
-        return { bgColor: '#F0F0F0', fontColor: '#1F1F1F' };
+      // case 'In Review':
+      //   return { bgColor: '#F0F0F0', fontColor: '#1F1F1F' };
       default:
         return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
     }
   };
 
+  const getStatusLabel = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case 'approved':
+        return 'Approved';
+      case 'rejected':
+        return 'Rejected';
+      case 'success':
+        return 'Approved';
+      case 'fail':
+        return 'Rejected';
+      default:
+        return 'In Review';
+    }
+  };
+
+  const memoizedInitialJson = useMemo(() => {
+    return initialJson;
+  }, [initialJson]);
+
+  useEffect(() => {
+    if (getTemplateListDataResponse?.isSuccess) {
+      const data = getTemplateListDataResponse?.data;
+      if (data) {
+        setWabaTemplateList(data);
+      }
+    }
+  }, [getTemplateListDataResponse]);
+
   useEffect(() => {
     handleGetTemplateList();
   }, [pageNo, pageSize, selectedTab]);
+
+  useEffect(() => {
+    if (refreshTemplateList) {
+      handleGetTemplateList();
+    }
+  }, [refreshTemplateList]);
+
+  console.log(
+    wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
+  );
 
   const getRowData = () => {
     return (
@@ -199,7 +236,7 @@ export const useWhatsappTemplate = () => {
               }}
             >
               <span className="whatsapp-getRow-container-text">
-                {item?.templateDetails?.name}
+                {item?.templateName}
               </span>
               {/* <div className="whatsapp-getRow-container-recent">
                 <span className="whatsapp-getRow-container-recent-text">
@@ -208,7 +245,9 @@ export const useWhatsappTemplate = () => {
               </div> */}
             </div>
             <span className="whatsapp-getRow-text">
-              {item?.templateDetails?.category}
+              {item?.templateDetails
+                ? item?.templateDetails?.category
+                : item?.category}
             </span>
           </div>
         ),
@@ -225,9 +264,9 @@ export const useWhatsappTemplate = () => {
         ),
         status: (
           <GetStatus
-            text={item?.status}
-            bgColor={getColor(item?.status).bgColor}
-            fontColor={getColor(item?.status).fontColor}
+            text={getStatusLabel(item?.status)}
+            bgColor={getColor(getStatusLabel(item?.status)).bgColor}
+            fontColor={getColor(getStatusLabel(item?.status)).fontColor}
           />
         ),
         lastEdited: item?.updatedDate,
@@ -248,7 +287,7 @@ export const useWhatsappTemplate = () => {
     setWhatsappTemplateDrawer,
     whatsappTemplateDrawer,
     wabaTemplateList,
-    initialJson,
+    initialJson: memoizedInitialJson,
     pageNo,
     setPageNo,
     pageSize,

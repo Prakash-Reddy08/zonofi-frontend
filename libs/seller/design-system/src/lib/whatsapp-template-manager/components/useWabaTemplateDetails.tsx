@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -9,10 +9,18 @@ import { useLocation } from 'react-router-dom';
 
 interface UseWabaTemplateDetails {
   initialJson: any;
+  setWhatsappTemplateDrawer: ({
+    open,
+    screen,
+  }: {
+    open: boolean;
+    screen: string;
+  }) => void;
 }
 
 export const useWabaTemplateDetails = ({
   initialJson,
+  setWhatsappTemplateDrawer,
 }: UseWabaTemplateDetails) => {
   const [updatedJson, setUpdatedJson] = useState(initialJson);
   const [templateName, setTemplateName] = useState('');
@@ -30,7 +38,19 @@ export const useWabaTemplateDetails = ({
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
+    setWhatsappTemplateDrawer({
+      open: false,
+      screen: '',
+    });
   };
+
+  useEffect(() => {
+    setUpdatedJson(initialJson);
+  }, [initialJson]);
+
+  useEffect(() => {
+    setTemplateName(updatedJson.name);
+  }, [updatedJson]);
 
   return {
     updatedJson,

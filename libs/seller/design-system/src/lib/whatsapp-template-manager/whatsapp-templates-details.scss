@@ -270,6 +270,13 @@
   border-bottom: 1px solid #d9d9d9;
   background: #fcfcfc;
 }
-.waba-templates-details-table-wrapper .fixActionColumn {
-	height: 75vh !important;
+
+.waba-templates-details-table-wrapper {
+  display: flex;
+  padding-inline: 16px;
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  z-index: -1;
 }
+

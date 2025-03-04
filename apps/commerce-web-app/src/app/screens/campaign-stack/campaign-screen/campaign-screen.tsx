@@ -27,6 +27,7 @@ import { EmptyView } from '@zonofi/commerce-design-system';
 import { useNavigate } from 'react-router-dom';
 import {
   CampaignRevenue,
+  DayWiseReport,
   RevenueBreakdown,
 } from '@zonofi/commerce-campaign-stack';
 import {
@@ -65,6 +66,7 @@ export const CampaignScreen: React.FC<{}> = () => {
     setActionType,
     revenueReportData,
     revenueBreakdownData,
+    campaignDayWiseReport,
   } = useCampaingScreen();
 
   const getColumnData = () => {
@@ -235,15 +237,15 @@ export const CampaignScreen: React.FC<{}> = () => {
         <div style={globalStyles.displayFlex}>
           <div className="campaign-screen-graph">
             <div className="campaign-screen-graph-header">
-              <GetString text={'Campaign Revenue'} fontStyle="semibold" />
+              <GetString text={'Revenue Trends'} fontStyle="semibold" />
               <CustomDateDropdown
-                epochScreenType={EpochScreenType.CAMPAIGN_REVENUE}
+                epochScreenType={EpochScreenType.CAMPAIGN_DAY_WISE}
                 background={'shaded'}
               />
             </div>
-            <CampaignRevenue
-              data={revenueReportData?.data}
-              isDataLoading={revenueReportData?.isLoading}
+            <DayWiseReport
+              data={campaignDayWiseReport?.data}
+              isDataLoading={campaignDayWiseReport?.isLoading}
             />
           </div>
           <div className="campaign-screen-graph" style={globalStyles.mR0}>

@@ -43,6 +43,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
     setFiltersEdit,
     setAppliedFiltersData,
     isFilterOptionsLoading,
+    setDefaultDrillDown,
   } = useSegmentAnalysis({ selectedDate, compare });
 
   return (
@@ -137,6 +138,8 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
             selectedDate={selectedDate}
             appliedFiltersData={appliedFiltersData}
             metric={metric}
+            compare={compare}
+            setDefaultDrillDown={setDefaultDrillDown}
           />
         ))}
       </div>

@@ -6,16 +6,26 @@
 
 .pn-msg-list {
   height: 100%;
-  overflow: hidden;
+  overflow-y: auto;
   display: flex;
+  justify-content: flex-end;
   flex-direction: column;
+  position: relative;
+  bottom: 0;
 
   &-scroller {
     display: flex;
     flex-direction: column-reverse;
-    overflow: scroll;
+    overflow-y: auto;
+    flex-shrink: 0;
+    transform: 0;
+    transition: transform 0.2s ease-out;
     height: 100%;
     padding: 8px;
+  }
+
+  &-placeholder {
+    flex-grow: 1;
   }
 
   &__unread {

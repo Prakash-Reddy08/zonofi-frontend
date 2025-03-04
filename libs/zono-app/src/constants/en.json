@@ -1253,5 +1253,7 @@
   "INVOICE_SENT_REQUEST": "INVOICES SENT FOR PAYMENT REQUEST",
   "REVIEW_INVOICE": "Review Invoice",
   "REVIEW_PAYMENT": "Review Payment",
-  "REJECT": "Reject"
+  "REJECT": "Reject",
+  "ACTIVITY_DOWNLOAD": "Activity Download",
+  "SHARE_ACTIVITY_SUMMARY": "Share Activity Summary"
 }

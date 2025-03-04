@@ -45,6 +45,8 @@ import {
   CampaignRevenueRequest,
   RevenueBreakdownResponse,
   RevenueBreakdownRequest,
+  CampaignReportResponse,
+  CampaignReportRequest
 } from './model';
 import { isWeb } from '@zonofi/common';
 
@@ -251,7 +253,7 @@ export const campaginsApi = Api.injectEndpoints({
               name: status,
               eitherOr: true,
               selected: false,
-            }));
+            })) ?? [];
             const imagePreviewArray = data?.imagePreview?.map(
               (imagePreview) => ({
                 id: imagePreview,
@@ -272,21 +274,21 @@ export const campaginsApi = Api.injectEndpoints({
               'id',
               'name',
               'false'
-            ).filter((x: any) => x.value);
+            )?.filter((x: any) => x.value);
 
             const imagePreviewList = mapDataToInputItems(
               imagePreviewArray,
               'id',
               'name',
               'false'
-            ).filter((x: any) => x.value);
+            )?.filter((x: any) => x?.value);
 
             const typeList = mapDataToInputItems(
               typeArray,
               'id',
               'name',
               'false'
-            ).filter((x: any) => x.value);
+            )?.filter((x: any) => x?.value);
 
             dispatch(
               updateSiftByScreen({
@@ -383,18 +385,19 @@ export const campaginsApi = Api.injectEndpoints({
       },
     }),
 
-    getRevenueBreakdown: builder.mutation<
-      RevenueBreakdownResponse,
-      RevenueBreakdownRequest
-    >({
-      query: (args) => {
-        return {
-          url: `/hub/reports/api/v2/revenue-by-source`,
-          method: 'POST',
-          body: args,
-        };
-      },
-    }),
+    getCampaignReport: builder.mutation<
+    CampaignReportResponse,
+    CampaignReportRequest
+  >({
+    query: (args) => {
+      return {
+        url: `/hub/reports/api/v2/revenue-by-source`,
+        method: 'POST',
+        body: args,
+      };
+    },
+  }),
+
   }),
 });
 
@@ -415,5 +418,5 @@ export const {
   useCampaignCustomerUploadMutation,
   useCampaignCustomerReportDownloadMutation,
   useGetRevenueReportMutation,
-  useGetRevenueBreakdownMutation
+  useGetCampaignReportMutation,
 } = campaginsApi;
