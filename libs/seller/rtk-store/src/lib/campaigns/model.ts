@@ -23,6 +23,7 @@ export enum SelectedTemplate {
   'ALL' = 'All',
   'ONE_FRAME' = 'One Frame',
   'CAROUSEL' = 'Carousel',
+  'CUSTOM' = 'Custom',
 }
 
 export enum CampaignMessageStatus {
