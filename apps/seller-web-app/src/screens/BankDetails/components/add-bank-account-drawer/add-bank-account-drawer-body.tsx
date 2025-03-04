@@ -64,10 +64,12 @@ export const AddBankAccountDrawerBody: React.FC<
               !addBankDetailsErrors.accountNumber.success &&
               'Invalid Account Number'
             }
+            inputType="number"
             showIcon={!addBankDetailsErrors.accountNumber.success}
             helperTextProps={{
               style: {
                 color: 'red',
+                textTransform: 'uppercase',
               },
             }}
           />
