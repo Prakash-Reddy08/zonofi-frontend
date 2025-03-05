@@ -39,17 +39,19 @@ interface SendPaymentRequestMessage extends BotMessage {
 }
 
 interface SendPaymentRequestProps {
-  onPublishMessage  : (
+  onPublishMessage: (
     type: MessageType,
     data: any,
     text?: string,
     isBot?: boolean,
     onSuccess?: () => void
   ) => void;
+  customerInviteId: string;
 }
 
 export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
   onPublishMessage,
+  customerInviteId,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
@@ -137,16 +139,15 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
       sortedPaymentRequestPayload = {
         //@ts-ignore
         amount,
-        inviteId: currentChannel?.customerId,
+        inviteId: customerInviteId,
       };
     }
     const data: SendPaymentRequestMessage = {
       type: 'PaymentRequest',
       intent: 'PaymentRequest',
       ...(isIssue && { channelType: 'issue' }),
-      conversation: { id: currentChannel?.customerId || '' },
-      channelId: currentChannel?.id,
-      inviteId: currentChannel?.customerId || '',
+      conversation: { id: customerInviteId },
+      inviteId: customerInviteId,
       workspaceId: workspaceId,
       text: 'Payment Request',
       sendPaymentRequest: sortedPaymentRequestPayload,

@@ -23,6 +23,8 @@ export const ActivityView = (props: ActivityViewProps) => {
     incrementDate,
     getVisitData,
     decrementDate,
+    visitDataList,
+    downloadSalesmenDetailsApi,
   } = activityData;
 
   return (
@@ -68,7 +70,12 @@ export const ActivityView = (props: ActivityViewProps) => {
             </>
           }
         </div>
-        {/* <div className="sales-detail-screen-download-activity">
+        <div
+          className="sales-detail-screen-download-activity"
+          onClick={() => {
+            downloadSalesmenDetailsApi();
+          }}
+        >
           <img alt="download" src={SHARED_SVGS.DownloadBlue} />
           <span
             style={{
@@ -79,7 +86,7 @@ export const ActivityView = (props: ActivityViewProps) => {
           >
             Download
           </span>
-        </div> */}
+        </div>
       </div>
       <List
         className="sales-detail-screen-timeline-wrapper"
