@@ -324,7 +324,13 @@ export const ChatActionsLedgersDrawer: React.FC<
                 );
                 !postBotMessageAPIResponse?.isLoading &&
                   postBotMessage({
-                    body: { formData, sellerWorkspaceId: workspaceId },
+                    body: {
+                      formData,
+                      sellerWorkspaceId: workspaceId,
+                      totalCredit: summaryData?.creditAmount,
+                      totalDebit: summaryData?.debitAmount,
+                      outStandingBalance: summaryData?.outStandingBalance,
+                    },
                   });
               } else {
                 setToastMsg({
