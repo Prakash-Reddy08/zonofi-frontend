@@ -52,8 +52,13 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
     },
     yAxis: {
       type: 'category',
-      show: false,
-      axisLine: { show: false },
+      axisLine: {
+        show: true,
+        lineStyle: {
+          color: '#000',
+          width: 2,
+        },
+      },
       axisLabel: { show: false },
       axisTick: { show: false },
       splitLine: { show: false },
@@ -67,7 +72,6 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
         barWidth: 12,
         label: {
           show: !isEmpty,
-          position: 'bottom',
           formatter: ({ name, value }) => {
             return `${name} (${value}%)`;
           },
@@ -83,11 +87,19 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
               },
             ]
           : data?.map((i) => ({
-              value: i.valueIncrease,
+              value: i?.valueIncrease,
+              label: {
+                position: 'insideBottom',
+                distance: -20,
+                align: i?.valueIncrease > 0 ? 'left' : 'right',
+                verticalAlign: 'bottom',
+                color: '#000',
+                padding: [0, 3, 0, 3],
+              },
               itemStyle: {
-                color: i.valueIncrease >= 0 ? '#2ABB7F' : '#DD360C',
+                color: i?.valueIncrease >= 0 ? '#2ABB7F' : '#DD360C',
                 barBorderRadius:
-                  i.valueIncrease >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10], // Round only the ending edges
+                  i?.valueIncrease >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10], // Round only the ending edges
               },
             })),
       },
