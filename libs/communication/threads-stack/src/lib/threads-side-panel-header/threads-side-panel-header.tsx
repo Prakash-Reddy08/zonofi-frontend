@@ -131,15 +131,38 @@ export const ThreadsSidePanelHeader: React.FC = () => {
     });
   }, []);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.key === 'f') {
+        event.preventDefault();
+        setIsSpotlightSearchOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   return (
     <div
       style={{
         ...globalStyles.displayFlex,
         borderBottom: '1px solid #DFE0E0',
         maxHeight: 60,
+        alignItems: 'center',
+        justifyContent: 'space-between',
       }}
     >
-      {<ThreadsSidePanelSearch />}
+      {/* {<ThreadsSidePanelSearch />} */}
+
+      <span
+        className="primary-font-semibold comms-font-size-sub-heading"
+        style={{ padding: '25px' }}
+      >
+        Threads
+      </span>
 
       <div
         style={{
@@ -171,15 +194,13 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             <COMMS_SVGS.Search className="thread-left-spotlight-icon-btn-svg" />
           </button>
           <span className="tooltip-text comms-font-size-medium primary-font-regular">
-            Spotlight search
+            Spotlight search (Ctrl + F)
           </span>
         </div>
-        {isSpotlightSearchOpen && (
           <ThreadsSpotlightSearch
             isSpotlightSearchOpen={isSpotlightSearchOpen}
             closeSpotlightSearch={closeSpotlightSearch}
           />
-        )}
         {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
           <ThreadsFilter />
         )}

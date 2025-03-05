@@ -13,13 +13,11 @@ import {
   SHARED_SVGS,
   ThemeContext,
   colors,
-  InputText,
 } from '@zonofi/shared';
 import {
   Autocomplete,
   InputAdornment,
   Skeleton,
-  Switch,
   TextField,
 } from '@mui/material';
 import { COMMS_SVGS } from '../../../assets';
@@ -38,8 +36,7 @@ import {
   ChatActionType,
 } from '@zonofi/common';
 import GetString from '../create-dispatch-note/components/getString';
-import { center } from '@shopify/react-native-skia';
-import { borderColor, borderRadius, fontFamily } from '@mui/system';
+import { borderColor } from '@mui/system';
 import { dispatchNoteInitialState } from '../create-dispatch-note/create-dispatch-note';
 import { useOuterClick } from '../../../helpers';
 

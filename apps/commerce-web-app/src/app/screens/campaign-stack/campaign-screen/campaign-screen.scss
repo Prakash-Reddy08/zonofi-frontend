@@ -2,13 +2,47 @@
   display: flex;
   flex-direction: column;
   margin: 8px;
-  padding: 12px;
+  margin-top: 0px;
   padding-right: 0px;
   flex: 1;
   overflow: hidden;
   border-radius: 8px;
-  background-color: white;
-
+  &-header {
+    height: 48px;
+    padding-left: 15px;
+    padding-right: 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+  }
+  &-graph {
+    background-color: #fff;
+    width: 50%;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 10px;
+    margin-left: 0px;
+    height: 323px;
+    &-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+  &-view {
+    background-color: #fff;
+    border-radius: 8px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: scroll;
+    &-table-wrapper {
+      display: flex;
+      height: 92%;
+    }
+  }
   &-create {
     position: relative;
     border: 1px solid transparent;
@@ -58,9 +92,5 @@
     margin-right: 3px;
   }
 
-  &-table-wrapper {
-    flex: 1;
-    display: flex;
-    overflow: scroll;
-  }
+
 }

@@ -26,7 +26,6 @@ export const Settings: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const companyCode = useAppSelector(getWorkspace)?.code; // Do not remove this line
   const [loading, setLoading] = useState<boolean>(false);
-  const [status, setStatus] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
@@ -42,6 +41,7 @@ export const Settings: React.FC = () => {
     syncType: '',
     frequency: 1,
     folderPath: '',
+    salesFolderPath: '',
     startDate: '',
     voucherStartDate: '',
     salesOrderDate: '',
@@ -49,6 +49,12 @@ export const Settings: React.FC = () => {
     isSyncMaster: false,
     isSyncVoucher: false,
     isSalesOrder: false,
+    isSyncCustomer: false,
+    isSyncProducts: false,
+    isSyncPriceList: false,
+    isSyncInvoices: false,
+    isSyncLedger: false,
+    isAll: false,
     latestAuditLogDate: null,
   });
   const [isSaved, setIsSaved] = useState(false);
@@ -66,6 +72,79 @@ export const Settings: React.FC = () => {
   const [masterStartDate, setMasterStartDate] = useState<Date | null>(
     config?.startDate ? new Date(config.startDate) : null
   );
+  const [isCustomerMapped, setIsCustomerMapped] = useState(false);
+  const [isProductMapped, setIsProductMapped] = useState(false);
+  const [isLedgerMapped, setIsLedgerMapped] = useState(false);
+  const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
+  const [isPriceListMapped, setIsPriceListMapped] = useState(false);
+  const [masterAlterId, setMasterAlterId] = useState<string>('');
+  const [voucherAlterId, setVoucherAlterId] = useState<string>('');
+
+  useEffect(() => {
+    const fetchPreferences = async () => {
+      // @ts-ignore
+      const preferences = await window.electron.getPreferences();
+
+      const masterAlterIdValue =
+        preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
+      const voucherAlterIdValue = preferences?.VOUCHERS_ALTERID?.[workspaceId];
+
+      if (masterAlterIdValue !== undefined) {
+        setMasterAlterId(masterAlterIdValue);
+      }
+
+      if (voucherAlterIdValue !== undefined) {
+        setVoucherAlterId(voucherAlterIdValue);
+      }
+    };
+
+    fetchPreferences();
+  }, [workspaceId]);
+
+  const savePreferences = async () => {
+    try {
+      // @ts-ignore
+      const pref = await window.electron?.getPreferences();
+      // @ts-ignore
+      window.electron.setPreferences({
+        ...pref,
+        TEMP_PRODUCT_CUSTOMER_ALTERID: {
+          ...pref?.TEMP_PRODUCT_CUSTOMER_ALTERID,
+          [workspaceId]: masterAlterId,
+        },
+        PRODUCT_CUSTOMER_ALTERID: {
+          ...pref?.PRODUCT_CUSTOMER_ALTERID,
+          [workspaceId]: masterAlterId,
+        },
+        TEMP_VOUCHERS_ALTERID: {
+          ...pref?.TEMP_VOUqCHERS_ALTERID,
+          [workspaceId]: voucherAlterId,
+        },
+        VOUCHERS_ALTERID: {
+          ...pref?.VOUCHERS_ALTERID,
+          [workspaceId]: voucherAlterId,
+        },
+      });
+    } catch (error) {
+      console.error('Error saving preferences:', error);
+    }
+  };
+
+  useEffect(() => {
+    if (masterAlterId || voucherAlterId) {
+      savePreferences();
+    }
+  }, [masterAlterId, voucherAlterId]);
+
+  const handleMasterAlterIdChange = (e) => {
+    setMasterAlterId(e.target.value);
+    setChanged(true);
+  };
+
+  const handleVoucherAlterIdChange = (e) => {
+    setVoucherAlterId(e.target.value);
+    setChanged(true);
+  };
 
   useEffect(() => {
     const changesSaved = localStorage.getItem('settingsSaved');
@@ -116,6 +195,13 @@ export const Settings: React.FC = () => {
           isSyncVoucher: config?.isSyncVoucher,
           isSalesOrder: config?.isSalesOrder,
           latestAuditLogDate: config?.latestAuditLogDate,
+          salesFolderPath: config?.salesFolderPath,
+          isSyncCustomer: config?.isSyncCustomer,
+          isSyncProducts: config?.isSyncProducts,
+          isSyncPriceList: config?.isSyncPriceList,
+          isSyncInvoices: config?.isSyncInvoices,
+          isSyncLedger: config?.isSyncLedger,
+          isAll: config?.isAll,
         })
       );
       //@ts-ignore
@@ -125,6 +211,7 @@ export const Settings: React.FC = () => {
         //@ts-ignore
         await window.electron.setPreferences({
           ...pref,
+
           settings: {
             ipAddress: config?.ipAddress,
             port: config?.port,
@@ -139,6 +226,13 @@ export const Settings: React.FC = () => {
             isSyncVoucher: config.isSyncVoucher,
             isSalesOrder: config.isSalesOrder,
             latestAuditLogDate: config?.latestAuditLogDate,
+            salesFolderPath: config?.salesFolderPath,
+            isSyncCustomer: config?.isSyncCustomer,
+            isSyncProducts: config?.isSyncProducts,
+            isSyncPriceList: config?.isSyncPriceList,
+            isSyncInvoices: config?.isSyncInvoices,
+            isSyncLedger: config?.isSyncLedger,
+            isAll: config?.isAll,
           },
         });
       }
@@ -181,6 +275,23 @@ export const Settings: React.FC = () => {
       });
   };
 
+  const handleSalesSelectFolder = async () => {
+    //@ts-ignore
+    window.electron
+      .selectSalesFolder()
+      .then((response) => {
+        console.log('Raw API Response2:', response);
+        if (response?.success) {
+          onChangeVal('salesFolderPath', response?.salesFolderPath);
+        } else {
+          console.log('Folder selection was canceled.');
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+      });
+  };
+
   useEffect(() => {
     if (erpFileUploadAPIResponse?.isSuccess) {
       console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
@@ -213,8 +324,23 @@ export const Settings: React.FC = () => {
       isSyncVoucher: getSettingsConfig.isSyncVoucher,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
       latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
+      salesFolderPath: getSettingsConfig?.salesFolderPath,
+      isSyncCustomer: getSettingsConfig?.isSyncCustomer,
+      isSyncProducts: getSettingsConfig?.isSyncProducts,
+      isSyncPriceList: getSettingsConfig?.isSyncPriceList,
+      isSyncInvoices: getSettingsConfig?.isSyncInvoices,
+      isSyncLedger: getSettingsConfig?.isSyncLedger,
+      isAll: getSettingsConfig?.isAll,
     });
   }, [getSettingsConfig, location?.pathname]);
+
+  const unmappedColumns: string[] = [
+    !isProductMapped && 'Products',
+    !isInvoiceMapped && 'Invoices',
+    !isPriceListMapped && 'Price List',
+    !isCustomerMapped && 'Customers',
+    !isLedgerMapped && 'Ledgers',
+  ].filter(Boolean) as string[];
 
   const handleCheckConfiguration = () => {
     const masters = [
@@ -222,6 +348,7 @@ export const Settings: React.FC = () => {
       'PRODUCT_MASTER',
       'LEDGER_DETAILS',
       'INVOICE_INBOUND',
+      'PRICE_LIST',
     ];
 
     Promise.all(
@@ -235,6 +362,32 @@ export const Settings: React.FC = () => {
       )
     )
       .then((responses) => {
+        responses.forEach((response, index) => {
+          const master = masters[index];
+          const isMapped = response?.isMapped === true;
+
+          switch (master) {
+            case 'CUSTOMER_MASTER':
+              setIsCustomerMapped(isMapped);
+              break;
+            case 'PRODUCT_MASTER':
+              setIsProductMapped(isMapped);
+              break;
+            case 'LEDGER_DETAILS':
+              setIsLedgerMapped(isMapped);
+              break;
+            case 'INVOICE_INBOUND':
+              setIsInvoiceMapped(isMapped);
+              break;
+            case 'PRICE_LIST':
+              setIsPriceListMapped(isMapped);
+              break;
+            default:
+              break;
+          }
+        });
+
+        // Check if all masters are mapped
         const allMapped = responses.every(
           (response) => response?.isMapped === true
         );
@@ -244,6 +397,7 @@ export const Settings: React.FC = () => {
         console.error('Error fetching column mappings:', error);
       });
   };
+
   const handleGoToWebApp = () => {
     window.open('https://app-prod.zono.digital/', '_blank');
   };
@@ -257,7 +411,9 @@ export const Settings: React.FC = () => {
           'PRODUCT_MASTER',
           'LEDGER_DETAILS',
           'INVOICE_INBOUND',
+          'PRICE_LIST',
         ];
+
         const responses = await Promise.all(
           masters.map((master) =>
             erpColumnMapping({
@@ -269,10 +425,36 @@ export const Settings: React.FC = () => {
           )
         );
 
-        const allMapped = responses.every(
+        responses.forEach((response, index) => {
+          const master = masters[index];
+          const isMapped = response?.isMapped === true;
+
+          switch (master) {
+            case 'CUSTOMER_MASTER':
+              setIsCustomerMapped(isMapped);
+              break;
+            case 'PRODUCT_MASTER':
+              setIsProductMapped(isMapped);
+              break;
+            case 'LEDGER_DETAILS':
+              setIsLedgerMapped(isMapped);
+              break;
+            case 'INVOICE_INBOUND':
+              setIsInvoiceMapped(isMapped);
+              break;
+            case 'PRICE_LIST':
+              setIsPriceListMapped(isMapped);
+              break;
+            default:
+              break;
+          }
+        });
+
+        const mappedMaster = responses.some(
           (response) => response?.isMapped === true
         );
-        setIsAllMapped(allMapped);
+        setIsAllMapped(mappedMaster);
+        // handleCheckConfiguration();
       } catch (error) {
         console.error('Error fetching column mappings:', error);
       } finally {
@@ -320,6 +502,13 @@ export const Settings: React.FC = () => {
           isSyncVoucher: pref?.settings?.isSyncVoucher,
           isSalesOrder: pref?.settings?.isSalesOrder,
           latestAuditLogDate: pref?.settings?.latestAuditLogDate,
+          salesFolderPath: pref?.settings?.salesFolderPath,
+          isSyncCustomer: pref?.settings?.isSyncCustomer,
+          isSyncProducts: pref?.settings?.isSyncProducts,
+          isSyncPriceList: pref?.settings?.isSyncPriceList,
+          isSyncInvoices: pref?.settings?.isSyncInvoices,
+          isSyncLedger: pref?.settings?.isSyncLedger,
+          isAll: pref?.settings?.isAll,
         })
       );
     });
@@ -333,105 +522,61 @@ export const Settings: React.FC = () => {
         </div>
       ) : (
         <div>
-          {!Mapped && selectedErpType === 'CUSTOM' ? (
-            <div className="instructions">
-              <div className="setting_top_sec">
-                <h2>Settings</h2>
-                <p>
-                  Choose a folder on your system to sync files, set frequency
-                  and type of sync.
-                </p>
-              </div>
-              <div className="errormsg">
-                Column mapping configuration is not set up for your account! To
-                proceed with file synchronization, complete the required setup
-                in the web app.
-              </div>
-              <div className="inst_steps">
-                <h3>Step-by-Step Instructions:</h3>
-                <h5>Step 1:</h5>
-                <p>
-                  Go to the web app:{' '}
-                  <a href="https://app-prod.zono.digital" target="_blank">
-                    https://app-prod.zono.digital/
-                  </a>{' '}
-                  and configure column mapping settings.
-                  <br />
-                  Location: Setting / Import / ERP Data Sync / New Data Sync
-                </p>
-                <h5>Step 2: Upload the following Master files</h5>
-                <ul>
-                  <li>Customers</li>
-                  <li>Products</li>
-                  <li>Ledger</li>
-                </ul>
-                <h5>Step 3:</h5>
-                <p>
-                  Once configuration is complete, return to this extension to
-                  start syncing files from the selected local folder.
-                </p>
-                <div className="btn_sec">
-                  <button
-                    type="button"
-                    className="goToWebApp"
-                    onClick={handleGoToWebApp}
-                  >
-                    Go to Web App
-                  </button>
-                  <button
-                    type="button"
-                    className="checkConfiguration"
-                    onClick={handleCheckConfiguration}
-                  >
-                    Check Configuration
-                  </button>
-                </div>
-              </div>
+          <div>
+            <div className="setting_top_sec">
+              <h2>Settings</h2>
+              <p>
+                Choose a folder on your system to sync files, set frequency and type and sync
+              </p>
             </div>
-          ) : (
-            <div>
-              <div className="setting_top_sec">
-                <h2>Settings</h2>
-                <p>
-                  Setup host & port, sync frequency, which kind of vouchers to
-                  sync
-                </p>
-              </div>
-              <form onSubmit={handleSubmit}>
-                {selectedErpType === 'TALLY' ? (
-                  <TallyConfiguration
-                    config={config}
-                    masterStartDate={masterStartDate}
-                    voucherStartDate={voucherStartDate}
-                    startDate={startDate}
-                    setMasterStartDate={setMasterStartDate}
-                    setVoucherStartDate={setVoucherStartDate}
-                    setStartDate={setStartDate}
-                    onChangeVal={onChangeVal}
-                    productCustomerAlterId={productCustomerAlterId}
-                    vouchersAlterId={vouchersAlterId}
-                    isChanged={isChanged}
-                    salesOrderDate={startDate}
-                    setSalesOrderDate={setStartDate}
-                    latestAuditLogDate={config.latestAuditLogDate}
-                  />
-                ) : (
-                  <CustomConfiguration
-                    config={config}
-                    onChangeVal={onChangeVal}
-                    handleSelectFolder={handleSelectFolder}
-                    isSyncing={isSyncing}
-                    isChanged={isChanged}
-                    salesOrderDate={startDate}
-                    setSalesOrderDate={setStartDate}
-                    latestAuditLogDate={config.latestAuditLogDate}
-                  />
-                )}
-              </form>
-            </div>
-          )}
+            <form onSubmit={handleSubmit}>
+              {selectedErpType === 'TALLY' ? (
+                <TallyConfiguration
+                  config={config}
+                  masterStartDate={masterStartDate}
+                  voucherStartDate={voucherStartDate}
+                  startDate={startDate}
+                  setMasterStartDate={setMasterStartDate}
+                  setVoucherStartDate={setVoucherStartDate}
+                  setStartDate={setStartDate}
+                  onChangeVal={onChangeVal}
+                  productCustomerAlterId={productCustomerAlterId}
+                  vouchersAlterId={vouchersAlterId}
+                  isChanged={isChanged}
+                  salesOrderDate={startDate}
+                  setSalesOrderDate={setStartDate}
+                  latestAuditLogDate={config.latestAuditLogDate}
+                  masterAlterId={masterAlterId}
+                  voucherAlterId={voucherAlterId}
+                  handleMasterAlterIdChange={handleMasterAlterIdChange}
+                  handleVoucherAlterIdChange={handleVoucherAlterIdChange}
+                />
+              ) : (
+                <CustomConfiguration
+                  config={config}
+                  onChangeVal={onChangeVal}
+                  handleSelectFolder={handleSelectFolder}
+                  handleSalesSelectFolder={handleSalesSelectFolder}
+                  isSyncing={isSyncing}
+                  isChanged={isChanged}
+                  salesOrderDate={startDate}
+                  setSalesOrderDate={setStartDate}
+                  latestAuditLogDate={config.latestAuditLogDate}
+                  handleGoToWebApp={handleGoToWebApp}
+                  handleCheckConfiguration={handleCheckConfiguration}
+                  isCustomerMapped={isCustomerMapped}
+                  isProductMapped={isProductMapped}
+                  isLedgerMapped={isLedgerMapped}
+                  isInvoiceMapped={isInvoiceMapped}
+                  isPriceListMapped={isPriceListMapped}
+                  unmappedColumns={unmappedColumns}
+                />
+              )}
+            </form>
+          </div>
         </div>
       )}
     </div>
   );
+  
 };

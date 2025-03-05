@@ -11,7 +11,7 @@ import {
 import { ChartSkeleton, SHARED_PNGS, globalStyles } from '@zonofi/shared';
 import '../campaign-detail.scss';
 
-const COLORS = ['#0067FF', '#32A7E8', '#8C3CFF', '#2ABB7F', '#DD360C'];
+const COLORS = ['#3B82F6', '#F6B53B', '#983BF6', '#01C664', '#FE6A35'];
 
 interface CampaignFunnelProps {
   data: {

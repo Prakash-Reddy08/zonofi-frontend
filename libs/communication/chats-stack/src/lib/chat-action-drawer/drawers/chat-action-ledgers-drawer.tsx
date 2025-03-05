@@ -318,13 +318,19 @@ export const ChatActionsLedgersDrawer: React.FC<
                       endDate: moment(dateSelectionRange.endDate).format(
                         'DD-MM-YYYY'
                       ),
+                      totalCredit: summaryData?.creditAmount,
+                      totalDebit: summaryData?.debitAmount,
+                      outStandingBalance: summaryData?.outStandingBalance,
                       inviteId: currentChannel?.customerId,
                     },
                   })
                 );
                 !postBotMessageAPIResponse?.isLoading &&
                   postBotMessage({
-                    body: { formData, sellerWorkspaceId: workspaceId },
+                    body: {
+                      formData,
+                      sellerWorkspaceId: workspaceId,
+                    },
                   });
               } else {
                 setToastMsg({

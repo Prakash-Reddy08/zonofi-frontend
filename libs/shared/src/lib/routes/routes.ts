@@ -210,6 +210,11 @@ export const ALL_ROUTES: any = {
     path: '/admin/myAccount/notifications',
     permissions: ['workspace_read'],
   },
+  BANK_DETAILS: {
+    path: '/admin/myaccount/bankDetails',
+    permissions: ['workspace_write'],
+    isSellerPath: true,
+  },
 
   ZONO_MONEY_BASE_ROUTE: {
     path: '/admin/payments',
@@ -383,6 +388,10 @@ export const ALL_ROUTES: any = {
   },
   WHATSAPP_ONBOARDING_SCREEN: {
     path: '/admin/whatsapp/onboarding',
+    permissions: [],
+  },
+  WHATSAPP_TEMPLATE_DETAILS: {
+    path: '/admin/whatsapp/template',
     permissions: [],
   },
 };
