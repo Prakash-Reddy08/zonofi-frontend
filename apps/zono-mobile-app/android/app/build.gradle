@@ -107,7 +107,7 @@ android {
         applicationId project.config.get("BUNDLE_ID")
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 47
+        versionCode 48
         versionName "2.3.0"
         resValue "string", "build_config_package", "com.zotok"
         testBuildType System.getProperty('testBuildType', 'debug')
