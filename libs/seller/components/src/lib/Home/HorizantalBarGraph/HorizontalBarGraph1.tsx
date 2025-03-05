@@ -105,7 +105,9 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
     ],
   };
 
-  return (
+  return isEmpty ? (
+    <></>
+  ) : (
     <div>
       <ReactECharts
         option={chartOptions}
