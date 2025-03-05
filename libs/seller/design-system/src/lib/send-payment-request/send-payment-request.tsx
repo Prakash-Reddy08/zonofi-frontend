@@ -177,18 +177,6 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
       ),
       showSearch: false,
     },
-    {
-      title: 'Send payment request for the pending invoices',
-      subtitle: 'Select invoices and send the payment request.',
-      component: (
-        <PendingInvoiceList
-          onContinue={onContinue}
-          searchKey={searchKey}
-          setToastMsg={setToastMsg}
-        />
-      ),
-      showSearch: true,
-    },
   ];
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>

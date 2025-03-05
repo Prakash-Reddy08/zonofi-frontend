@@ -1,13 +1,6 @@
 import { Menu, MenuItem } from '@mui/material';
-import {
-  BotMessage,
-  SignedUrlResponse,
-} from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  SHARED_SVGS,
-  Theme,
-} from '@zonofi/shared';
+import { BotMessage, SignedUrlResponse } from '@zonofi/seller-rtk-store';
+import { colors, SHARED_SVGS, Theme } from '@zonofi/shared';
 import React from 'react';
 
 interface InvoicesKebabMenuProps {
@@ -42,7 +35,12 @@ export const InvoicesKebabMenu: React.FC<InvoicesKebabMenuProps> = ({
       />
       <Menu anchorEl={anchorEl} open={kebabOpen} onClose={handleClose}>
         {options.map((item) => (
-          <MenuItem onClick={item.onClick}>
+          <MenuItem
+            onClick={() => {
+              item.onClick();
+              handleClose();
+            }}
+          >
             {item.icon && (
               <img src={item.icon} alt="icon" width={20} height={20} />
             )}
