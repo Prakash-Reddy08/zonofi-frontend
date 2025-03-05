@@ -73,13 +73,8 @@ export const useSegmentAnalysisCard = ({
       ),
     [theme.pieChartColorVarients]
   );
-  const drillDownColors = useMemo(
-    () =>
-      Object.keys(theme.pieChartDrillDownColorVarients)?.map(
-        (x) => theme.pieChartDrillDownColorVarients[x]
-      ),
-    [theme.pieChartDrillDownColorVarients]
-  );
+  const pieChartDrillDownColorVariants2 =
+    theme?.pieChartDrillDownColorVariants2;
 
   const renderHeaderText = () => {
     switch (segmentDimention) {
@@ -131,27 +126,11 @@ export const useSegmentAnalysisCard = ({
           { id: 5, name: 'Category 5', value: 50 },
         ];
   }, [data]);
-  const generateShade = (color: string, index: number) => {
-    const shadeFactor = (index + 1) * 0.2; // Adjust brightness
-    return shadeColor(color, shadeFactor);
-  };
-
-  const shadeColor = (color: string, percent: number) => {
-    let R = parseInt(color.substring(1, 3), 16);
-    let G = parseInt(color.substring(3, 5), 16);
-    let B = parseInt(color.substring(5, 7), 16);
-
-    R = Math.min(255, Math.floor(R * (1 + percent)));
-    G = Math.min(255, Math.floor(G * (1 + percent)));
-    B = Math.min(255, Math.floor(B * (1 + percent)));
-
-    return `rgb(${R}, ${G}, ${B})`;
-  };
 
   const generateColors = (color: string) => {
     const colors = [];
     for (let i = 0; i < 10; i++) {
-      colors.push(generateShade(color, i));
+      colors.push(pieChartDrillDownColorVariants2?.[color]?.[i] || '');
     }
 
     return colors;
