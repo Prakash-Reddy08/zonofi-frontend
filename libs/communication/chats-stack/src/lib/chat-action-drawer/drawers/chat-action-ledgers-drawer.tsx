@@ -318,6 +318,9 @@ export const ChatActionsLedgersDrawer: React.FC<
                       endDate: moment(dateSelectionRange.endDate).format(
                         'DD-MM-YYYY'
                       ),
+                      totalCredit: summaryData?.creditAmount,
+                      totalDebit: summaryData?.debitAmount,
+                      outStandingBalance: summaryData?.outStandingBalance,
                       inviteId: currentChannel?.customerId,
                     },
                   })
@@ -327,9 +330,6 @@ export const ChatActionsLedgersDrawer: React.FC<
                     body: {
                       formData,
                       sellerWorkspaceId: workspaceId,
-                      totalCredit: summaryData?.creditAmount,
-                      totalDebit: summaryData?.debitAmount,
-                      outStandingBalance: summaryData?.outStandingBalance,
                     },
                   });
               } else {
