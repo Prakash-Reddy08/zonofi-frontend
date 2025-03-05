@@ -46,12 +46,18 @@ interface SendPaymentRequestProps {
     isBot?: boolean,
     onSuccess?: () => void
   ) => void;
-  customerInviteId: string;
+  paymentReqPayloadDetails: {
+    amount: number;
+    inviteId: string;
+    invoiceId: string;
+    docNumber: string;
+    invoiceDate: string;
+  };
 }
 
 export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
   onPublishMessage,
-  customerInviteId,
+  paymentReqPayloadDetails,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
@@ -138,16 +144,21 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
     if (mode.invoices.length === 0) {
       sortedPaymentRequestPayload = {
         //@ts-ignore
-        amount,
-        inviteId: customerInviteId,
+        amount: paymentReqPayloadDetails.amount,
+        inviteId: paymentReqPayloadDetails.inviteId,
+        invoiceId: paymentReqPayloadDetails.invoiceId,
+        docNumber: paymentReqPayloadDetails.docNumber,
+        invoiceDate: moment(paymentReqPayloadDetails.invoiceDate).format(
+          'Do MMM YYYY'
+        ),
       };
     }
     const data: SendPaymentRequestMessage = {
       type: 'PaymentRequest',
       intent: 'PaymentRequest',
       ...(isIssue && { channelType: 'issue' }),
-      conversation: { id: customerInviteId },
-      inviteId: customerInviteId,
+      conversation: { id: paymentReqPayloadDetails.inviteId },
+      inviteId: paymentReqPayloadDetails.inviteId,
       workspaceId: workspaceId,
       text: 'Payment Request',
       sendPaymentRequest: sortedPaymentRequestPayload,
@@ -170,6 +181,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
         'Enter the invoice amount and send the payment request. You can also manage your QR code image from here to receive the payment.',
       component: (
         <RequestPayment
+          amount={paymentReqPayloadDetails.amount}
           publishMessage={publishMessage}
           selected={selected}
           setSelected={setSelected}
