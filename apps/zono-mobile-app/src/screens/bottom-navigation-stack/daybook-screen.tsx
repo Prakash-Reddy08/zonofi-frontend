@@ -134,24 +134,20 @@ export const DayBookScreen: React.FC<
     const startDate = `${moment().format('YYYY-MM-DD')}`;
     const endDate = `${moment().format('YYYY-MM-DD')}`;
     const fileName = `salesmen_detail_report_${startDate}_to_${endDate}`;
-    const sellerWorkspaceId =
-      loggedInUserType === InviteUserType.DISTRIBUTOR
-        ? selectedPrincipal.principalWorkspaceId
-        : workspaceId;
-
-    const params = {
-      startDate: startDate,
-      endDate: endDate,
-      sellerWorkspaceId: sellerWorkspaceId,
-      ...(isSales ? { teamMemberId: userData?.inviteId } : {}),
-    };
 
     downloadFile({
       filename: fileName,
-      method: 'GET',
-      url: `hub/reports/api/v1/salesmen-detail-report/download/${sellerWorkspaceId}?${getQueryParams(
-        params
-      )}`,
+      method: 'POST',
+      url: `hub/reports/api/v1/salesmen-detail-report/download`,
+      body: {
+        sellerWorkspaceId:
+          loggedInUserType === InviteUserType.DISTRIBUTOR
+            ? selectedPrincipal.principalWorkspaceId
+            : workspaceId,
+        startDate: startDate,
+        endDate: endDate,
+        ...(isSales ? { teamMemberId: userData?.inviteId } : {}),
+      },
       isShare: true,
       shareTitle: Strings.SHARE_ACTIVITY_SUMMARY,
     } as DownloadFileUrlData);
