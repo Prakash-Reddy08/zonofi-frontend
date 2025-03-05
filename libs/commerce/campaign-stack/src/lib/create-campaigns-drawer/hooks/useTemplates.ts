@@ -36,7 +36,10 @@ export const useTemplates = () => {
     SelectedTemplate.CUSTOM,
   ];
   const getCampaignTemplateResponse = (templateType: SelectedTemplate) => {
-    const dataToUse = templateType === SelectedTemplate.CUSTOM ? getCustomTemplatesResponse : getTemplatesResponse;
+    const dataToUse =
+      templateType === SelectedTemplate.CUSTOM
+        ? getCustomTemplatesResponse
+        : getTemplatesResponse;
     const data =
       dataToUse?.data?.map((campaign) => {
         const headerBody = campaign?.components?.find(
@@ -60,6 +63,8 @@ export const useTemplates = () => {
           (x) => x?.type === 'CAROUSEL'
         )
           ? 'GALLERY'
+          : campaign?.isCustomized
+          ? 'CUSTOM'
           : 'LIST';
         const imageUri = headerBody?.example?.header_handle?.[0] ?? '';
         const productList =
@@ -93,7 +98,7 @@ export const useTemplates = () => {
                 : '',
               value: '',
               msgId: `message${index + 1}`,
-              isActive: false
+              isActive: false,
             }))
           : [];
         const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
