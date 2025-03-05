@@ -238,6 +238,7 @@ import CurrentLocationIcon from './current_location.svg';
 import CheckinSuccessBlack from './checkin_success_black.svg';
 import CheckinFailed from './checkin_fail.svg';
 import TripStockIssue from './stock-entry.svg';
+import CustomerGroup from './customer_group.svg';
 
 export const SVGS = {
   AddBlackBackground,
@@ -482,4 +483,5 @@ export const SVGS = {
   CheckinSuccessBlack,
   CheckinFailed,
   TripStockIssue,
+  CustomerGroup,
 };

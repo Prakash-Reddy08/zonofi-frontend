@@ -33,7 +33,6 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
           justifyContent: 'flex-start',
           flexDirection: 'row',
           padding: 4,
-          height:32,
           alignItems:'center',
           gap:6,
           // paddingLeft: eitherOr ? 9 : 7,

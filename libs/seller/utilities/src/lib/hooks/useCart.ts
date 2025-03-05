@@ -18,6 +18,7 @@ interface callCartAPIProps {
   includeActiveOrders?: boolean;
   includeSummary?: boolean;
   importSource?: 'manual' | 'upload' | 'whatsapp';
+  isFirstCall?: boolean;
 }
 
 export const useCart = () => {
@@ -36,6 +37,7 @@ export const useCart = () => {
     includeActiveOrders = true,
     includeSummary = false,
     importSource,
+    isFirstCall,
   }: callCartAPIProps) => {
     if (workspaceId && customerId && sellerWorkspaceId) {
       getCartAPI({
@@ -47,6 +49,7 @@ export const useCart = () => {
           includeSummary: includeSummary,
           ...(importSource ? { importSource: importSource } : {}),
         },
+        isFirstCall,
       });
       getCartSummaryAPI({
         customerId,
@@ -137,6 +140,31 @@ export const useCart = () => {
             quantity: qty,
             productVariantId: selectedLine?.productVariantId,
             ...(qty !== 0 && { operator: operator }),
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
+      ...(actionIntention ? { actionIntention } : {}),
+    });
+  };
+
+  const onChangePrice = (
+    selectedLine: SelectedLine,
+    qty: number,
+    newPrice: number,
+    sellerWorkspaceId: string,
+    customerId: string,
+    actionIntention?: ActionIntention
+  ) => {
+    editOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: qty,
+            productVariantId: selectedLine?.productVariantId,
+            unitPrice: newPrice,
           },
         ],
         orderId: selectedLine?.orderId?.toString(),
@@ -267,16 +295,16 @@ export const useCart = () => {
   useEffect(() => {
     if (cartAPIResponse?.isSuccess) {
       setProductsInCart(() => {
-        let lines: POLineData[] = [];
+        const lines: POLineData[] = [];
         cartAPIResponse?.data?.files?.forEach((file) => {
           if (file?.lines) {
             lines.push(
-              ...file?.lines?.map((line) => {
+              ...(file?.lines?.map((line) => {
                 return {
                   ...line,
                   poFileId: file?.id,
                 };
-              })
+              }) || [])
             );
           }
         });
@@ -302,5 +330,6 @@ export const useCart = () => {
     onReplaceUnMappedProduct,
     addToCartAPI,
     addToCartAPIResponse,
+    onChangePrice,
   };
 };

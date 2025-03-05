@@ -8,6 +8,7 @@ interface CreateOrderImageUploadHeaderProps {
   onImageUploadSearch: () => void;
   onCloseImageUpload: () => void;
   onUploadSelectedFile: () => void;
+  onCancelUpload: () => void;
   fileDetails: FileDetails;
   isFileError: boolean;
   isUploadingFile: boolean;
@@ -18,6 +19,7 @@ export const CreateOrderImageUploadHeader: React.FC<
 > = ({
   onImageUploadSearch,
   onUploadSelectedFile,
+  onCancelUpload,
   onCloseImageUpload,
   fileDetails,
   isFileError,
@@ -65,12 +67,24 @@ export const CreateOrderImageUploadHeader: React.FC<
         )}
 
         {fileDetails && fileDetails?.name.length > 0 && (
-          <div>
+          <div className="create-order-image-upload-header-left-btns">
             <ZoButton
               onClick={onUploadSelectedFile}
               label="Upload"
               size="small"
               isLoading={isUploadingFile}
+              style={{
+                width: '70px',
+              }}
+            />
+            <ZoButton
+              onClick={onCancelUpload}
+              label="Cancel"
+              size="small"
+              variant="primaryDanger"
+              style={{
+                width: '70px',
+              }}
             />
           </div>
         )}

@@ -14,6 +14,7 @@ import {
   useAppSelector,
   getUserData,
   updateSelectedErpType,
+  useGetErpColumnMappingMutation,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
@@ -48,66 +49,105 @@ export const Login: React.FC = () => {
     useState<boolean>(false);
   const [erpSettings] = useLazyGetErpSyncSettingsQuery();
   const userDetails = useAppSelector(getUserData);
+  const [erpColumnMapping] = useGetErpColumnMappingMutation();
+  
 
   const onSubmit = async () => {
+    setShow(true);
     isMobile
       ? await post({ authChannel: 'mobile', mobile: `091${value}` })
       : await post({ authChannel: 'email', email: value });
-      
+
     setShowResendOtpButton(true);
     setTimer(120);
     setResendEnabled(false);
-    setShow(true);
     setError(response?.data?.mobile?.message);
   };
 
-  const fetchBatchDetails = async (sellerWorkspaceId) => {
+  const fetchMasterMappings = async (workspaceId) => {
+    if (!workspaceId) return false;
+  
     try {
-      const seterpSettings = await erpSettings({
-        params: {
-          sellerWorkspaceId,
-        },
-      });
+      const masters = [
+        'CUSTOMER_MASTER',
+        'PRODUCT_MASTER',
+        'LEDGER_DETAILS',
+        'INVOICE_INBOUND',
+        'PRICE_LIST',
+      ];
+  
+      const responses = await Promise.allSettled(
+        masters.map((master) =>
+          erpColumnMapping({
+            params: { master, workspaceId },
+          }).unwrap()
+        )
+      );
+  
+      return responses.some((result) => result.status === 'fulfilled' && result.value?.isMapped);
+    } catch (error) {
+      console.error('Error fetching column mappings:', error);
+      return false;
+    }
+  };
+  
+  
 
-      if (seterpSettings?.isSuccess && seterpSettings?.data) {
-        dispatch(
-          updateSelectedErpType({
-            option: seterpSettings?.data?.erpSystemCode,
-          })
-        );
-      }
+const fetchBatchDetails = async (sellerWorkspaceId) => {
+  try {
+    const seterpSettings = await erpSettings({
+      params: { sellerWorkspaceId },
+    });
+
+    if (seterpSettings?.isSuccess && seterpSettings?.data) {
+      dispatch(
+        updateSelectedErpType({
+          option: seterpSettings?.data?.erpSystemCode,
+        })
+      );
 
       // @ts-ignore
       window.electron?.getPreferences()?.then((pref) => {
         // @ts-ignore
         window.electron.setPreferences({
           ...pref,
-          settings: {
-            ...pref?.settings,
+          userData: {
+            ...pref?.userData,
             selectedErpType: seterpSettings?.data?.erpSystemCode,
           },
         });
       });
 
-      if (
-        seterpSettings?.data?.erpSystemCode === 'TALLY' ||
-        seterpSettings?.data?.erpSystemCode === 'CUSTOM'
-      ) {
+      if (seterpSettings?.data?.erpSystemCode === 'TALLY') {
         navigate('/home?screen=settings');
-      } else {
+      } else if (seterpSettings?.data?.erpSystemCode === 'CUSTOM') {
+        const isAnyMapped = await fetchMasterMappings(sellerWorkspaceId);
+        if (isAnyMapped) {
+          navigate('/home?screen=settings');
+        } else {
+          navigate('/CustomInstruction');
+        }
+      } else if (!seterpSettings?.data?.erpSystemCode) {
         navigate('/syncfile');
       }
-    } catch (error) {
-      console.error('Error fetching batch details:', error);
+    } else {
+      navigate('/syncfile');
     }
-  };
+
+    console.log('Settings Api Response', seterpSettings);
+  } catch (error) {
+    console.error('Error fetching batch details:', error);
+    navigate('/syncfile');
+  }
+};
+
+  
 
   useEffect(() => {
     if (response?.data?.mobile?.message) {
       setError(response?.data?.mobile?.message);
     }
   }, [response]);
-
 
   useEffect(() => {
     if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
@@ -251,17 +291,26 @@ export const Login: React.FC = () => {
   };
 
   useEffect(() => {
-    if (verifyOtpResponse?.isSuccess && verifyOtpResponse?.data?.token) {
-      fetchWorkspaces();
+    if (
+      verifyOtpResponse?.isSuccess &&
+      verifyOtpResponse?.data?.token &&
+      workspacesResponse?.data?.length
+    ) {
+      const workspaceCode = workspacesResponse?.data[0]?.code;
+
       // @ts-ignore
       window.electron
         .setPreferences({
           ...userPref,
-          userData: { ...verifyOtpResponse?.data },
+          userData: {
+            ...verifyOtpResponse.data,
+            code: workspaceCode,
+          },
         })
-        .then((res) => console.log(res));
+        .then((res) => console.log(res))
+        .catch((err) => console.error('Error setting preferences:', err));
     }
-  }, [verifyOtpResponse]);
+  }, [verifyOtpResponse, workspacesResponse]);
 
   const handleChange = (e: any) => {
     const text = e.target.value;
@@ -393,14 +442,16 @@ export const Login: React.FC = () => {
           </p>
         </div>
       </div>
-      <span className="icon">
-        <img
-          src={ZO_SVGS.BackBlackArrow}
-          alt="Back to login"
-          onClick={handleImageClick}
-          style={{ cursor: 'pointer' }}
-        />
-      </span>
+      {otpStep && (
+        <span className="icon">
+          <img
+            src={ZO_SVGS.BackBlackArrow}
+            alt="Back to login"
+            onClick={handleImageClick}
+            style={{ cursor: 'pointer' }}
+          />
+        </span>
+      )}
       <div className="login_right">
         <div className="login_control">
           <div className="logo">

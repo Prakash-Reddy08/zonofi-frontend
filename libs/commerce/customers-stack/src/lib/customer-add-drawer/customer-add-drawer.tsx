@@ -19,6 +19,8 @@ import {
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
   useAddCustomersMutation,
+  LanguageCode,
+  LanguageLabel,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
@@ -40,15 +42,12 @@ interface CustomerAddDrawerProps {
   bulkCustomerEdit?: boolean;
   currentBulkEdit?: CustomerFormDetails;
   handleBulkEdit?: (val: any) => any;
-  formEdited?: any;
-  setFormEdited?: any;
 }
+
 
 export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   isOpenDrawer,
   setIsOpenDrawer,
-  formEdited,
-  setFormEdited,
   getCustomers,
   customerDetailsResponse,
   getCustomerDetailsIsLoading,
@@ -89,6 +88,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       shippingAddress1: '',
       shippingAddress2: '',
       shippingPin: '',
+      languageCode: {
+        label: '',
+        value: '',
+      },
       shippingCity: '',
       shippingState: {
         label: '',
@@ -106,7 +109,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     useState<CustomerFormDetails>(detailsInitialState);
   const [bulkEditRow, setBulkEditRow] =
     useState<CustomerFormDetails>(detailsInitialState);
-
+  const [formEdited, setFormEdited] = useState(false);
   const [errorModal, setErrorModal] = useState({
     show: false,
     message: '',
@@ -123,6 +126,17 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       label: string;
     }[]
   >([]);
+
+  const languageCodeOptions = [
+    {
+      value: LanguageCode.ENGLISH,
+      label: LanguageLabel.ENGLISH,
+    },
+    {
+      value: LanguageCode.HINDI,
+      label: LanguageLabel.HINDI,
+    },
+  ];
 
   const [divisionDropdownOptions, setDivisionDropdownOptions] = useState<
     { value: string; label: string }[]
@@ -237,6 +251,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const dropdownOptions = {
     state: stateOptions,
     shippingState: shippingStateOptions,
+    languageCode: languageCodeOptions,
   };
 
   const onChangeDropdown = (e: SelectChangeEvent<string>, name: string) => {
@@ -348,6 +363,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     dropdownOptions: {
       state: dropdownOptions?.state,
       shippingState: dropdownOptions?.shippingState,
+      languageCode: dropdownOptions?.languageCode,
     },
     onOpenDropdown: {
       state: onOpenStatesDropdown,
@@ -420,6 +436,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const onSave = () => {
     const validation = inputValidator();
     if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
       setErrorModal({
         show: true,
         message: validation?.errorMessage,
@@ -479,13 +496,20 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       phone2: customerDetails?.mobile2
         ? '091' + customerDetails?.mobile2
         : undefined,
+     
+
       customerDetails: {
         name: customerDetails?.name,
         companyName: customerDetails?.firmName,
         telephone: '091' + customerDetails?.mobile,
         email: customerDetails?.email,
         CSTNumber: customerDetails?.cst,
+        languageCode: customerDetails?.languageCode?.value ?? 'en',
         gstin: customerDetails?.gst,
+        physicalAddress: {
+          address1: customerDetails?.address1 || '',
+          address2: customerDetails?.address2 || '',
+        },
         ...(customerDetails?.dlNumber
           ? { dlNumber: customerDetails?.dlNumber }
           : {}),
@@ -678,6 +702,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         cfa: details?.cfa || [],
         division: divisions || [],
         shippingSameAsPhysical: false,
+        languageCode: {
+          label: details?.languageCode === LanguageCode.ENGLISH ? LanguageLabel.ENGLISH : LanguageLabel.HINDI,
+          value: details?.languageCode 
+        },
       });
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
@@ -741,7 +769,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         }
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
-      } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
+      }else if (createCustomersAPIResponse?.data?.errors[0]?.message){
         setErrorModal({
           show: true,
           message: createCustomersAPIResponse?.data?.errors[0]?.message,

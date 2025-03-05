@@ -35,6 +35,7 @@ import {
   CustomerSegmentDrawer,
   MultiToast,
 } from '@zonofi/seller-design-system';
+import { Analytics } from './views/analytics';
 
 interface Customer {
   id: string;
@@ -77,12 +78,17 @@ export const CampaignDetail = () => {
     isDetailsUpdated,
     isScheduled,
     setIsScheduled,
+    selectedStatusFilter, 
+    setSelectedStatusFilter
   } = useCampaignDetail({
     removalSuccess,
   });
   const { customersData } = useCustomersList({
     setWarningModal,
     campaginDetails: campaginDetails?.data,
+    openCampaignDrawer,
+    selectedStatusFilter,
+    setSelectedStatusFilter
   });
   const { productsdata } = useProductsList({
     setWarningModal,
@@ -97,12 +103,6 @@ export const CampaignDetail = () => {
     setSelectedCustomersId(result);
     setSegmentDrawerType('assign');
   };
-
-  console.log(
-    segmentDrawerType,
-    customersData?.segmentType,
-    'returnt the customerDAAsA'
-  );
 
   React.useEffect(() => {
     if (customersData?.isSuccess || productsdata?.isSuccess) {
@@ -189,43 +189,72 @@ export const CampaignDetail = () => {
         isRefreshing={isRefreshing}
       />
       <div className="campaign-detail-content">
-        <CampaignAnalytics
-          datePicker={{
-            popup,
-            startDate,
-            endDate,
-            setPopup,
-            setDateSelectionRange,
-          }}
-          campaginDetails={campaginDetails}
-        />
-        {selectedTab === 'Customers' && (
-          <CampaignCustomers
-            selectedTab={selectedTab}
-            setSelectedTab={setSelectedTab}
-            tabs={tabs}
-            {...customersData}
-            onAddCustomers={() => {
-              setActionType(CampaignActionType.CUSTOMER_EDIT);
-              setOpenCampaignDrawer(true);
-            }}
-            isRefreshing={isRefreshing}
-          />
-        )}
+        <div className="campaign-analytics">
+          <div className="campaign-analytics-header">
+            <div className="campaign-analytics-top">
+              <div className="campaign-analytics-analytics-ab-test">
+                {tabs.map((tab) => (
+                  <div
+                    className={`campaign-analytics-tabs-view ${
+                      tab.tabName === selectedTab ? 'selected' : ''
+                    }`}
+                    onClick={() => setSelectedTab(tab.tabName)}
+                  >
+                    <CustomSvg
+                      svg={tab.tabIcon}
+                      height={16}
+                      width={16}
+                      colors={{
+                        fill:
+                          tab?.tabName === selectedTab ? '#32A7E8' : '#000000',
+                      }}
+                    />
+                    <div className="campaign-tab-name primary-font-regular">
+                      {tab.tabName}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="campaign-analytics-hr-line" />
+            </div>
 
-        {selectedTab === 'Products' && (
-          <CampaignProducts
-            selectedTab={selectedTab}
-            isRefreshing={isRefreshing}
-            setSelectedTab={setSelectedTab}
-            tabs={tabs}
-            onAddProducts={() => {
-              setActionType(CampaignActionType.PRODUCT_EDIT);
-              setOpenCampaignDrawer(true);
-            }}
-            {...productsdata}
-          />
-        )}
+            {selectedTab === 'Analytics' && (
+              <Analytics
+                data={campaginDetails}
+                setSelectedTab={setSelectedTab}
+                setSelectedStatusFilter={setSelectedStatusFilter}
+              />
+            )}
+            {selectedTab === 'Customers' && (
+              <CampaignCustomers
+                selectedTab={selectedTab}
+                setSelectedTab={setSelectedTab}
+                tabs={tabs}
+                {...customersData}
+                onAddCustomers={() => {
+                  setActionType(CampaignActionType.CUSTOMER_EDIT);
+                  setOpenCampaignDrawer(true);
+                }}
+                isRefreshing={isRefreshing}
+                openCampaignDrawer={openCampaignDrawer}
+              />
+            )}
+
+            {selectedTab === 'Products' && (
+              <CampaignProducts
+                selectedTab={selectedTab}
+                isRefreshing={isRefreshing}
+                setSelectedTab={setSelectedTab}
+                tabs={tabs}
+                onAddProducts={() => {
+                  setActionType(CampaignActionType.PRODUCT_EDIT);
+                  setOpenCampaignDrawer(true);
+                }}
+                {...productsdata}
+              />
+            )}
+          </div>
+        </div>
       </div>
       {((selectedTab === 'Customers' &&
         customersData?.selectedIds?.length > 0) ||
@@ -392,6 +421,8 @@ export const CampaignDetail = () => {
           setOpenCampaignDrawer(false);
           getCampaignDetails();
         }}
+        customerRefresh={() => customersData?.getCustomerList()}
+        productRefresh={() => productsdata?.getProductList()}
         actionType={actionType}
         setRecentAddedCustomerIds={setRecentAddedCustomerIds}
         setRecentAddedProductIds={setRecentAddedProductIds}

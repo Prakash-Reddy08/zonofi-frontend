@@ -72,8 +72,9 @@ export const WorkspaceScreen: React.FC = () => {
 
   const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
+    const TIME = date?.split('T')[1]?.split('.')[0];
     if (!_.isUndefined(DATE)) {
-      return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')}`;
+      return `${moment(date, 'YYYY-MM-DD').format('Do MMM, YYYY')} ${moment(TIME, 'HH:mm').format('hh:mm A') || ''}`;
     } else {
       return '';
     }
