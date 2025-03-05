@@ -268,7 +268,7 @@ import KebabMenu from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
 import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
-import CheckIcon from './svgs/check.svg';
+import CheckIcon from './svgs/Check.svg';
 import EditPencilIcon from './svgs/edit.svg';
 import EnableIcon from './svgs/enableIcon.svg';
 import DisableIcon from './svgs/disableIcon.svg';

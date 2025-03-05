@@ -6,21 +6,25 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 import { useLocation } from 'react-router-dom';
+import { WhatsappTemplateDrawerState } from './useWhatsappTemplate';
 
 interface UseWabaTemplateDetails {
   initialJson: any;
   setWhatsappTemplateDrawer: ({
     open,
     screen,
-  }: {
-    open: boolean;
-    screen: string;
-  }) => void;
+  }: WhatsappTemplateDrawerState) => void;
+  templateDetails: any;
+  setTemplateDetails: (templateDetails: any) => void;
+  handleGetTemplateList: () => void;
 }
 
 export const useWabaTemplateDetails = ({
   initialJson,
   setWhatsappTemplateDrawer,
+  templateDetails,
+  setTemplateDetails,
+  handleGetTemplateList,
 }: UseWabaTemplateDetails) => {
   const [updatedJson, setUpdatedJson] = useState(initialJson);
   const [templateName, setTemplateName] = useState('');
@@ -34,7 +38,10 @@ export const useWabaTemplateDetails = ({
     templateCustom({
       payload: {
         wabaId: id,
-        templateContent: JSON.stringify(updatedJson),
+        templateContent: JSON.stringify({
+          ...updatedJson,
+          id: templateDetails?.id || '',
+        }),
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
@@ -42,14 +49,16 @@ export const useWabaTemplateDetails = ({
       open: false,
       screen: '',
     });
+    handleGetTemplateList();
   };
 
   useEffect(() => {
     setUpdatedJson(initialJson);
+    console.log('Updated Jso : ', updatedJson);
   }, [initialJson]);
 
   useEffect(() => {
-    setTemplateName(updatedJson.name);
+    setTemplateName(updatedJson?.name);
   }, [updatedJson]);
 
   return {
