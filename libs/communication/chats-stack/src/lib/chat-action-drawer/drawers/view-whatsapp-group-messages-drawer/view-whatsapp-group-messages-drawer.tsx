@@ -16,12 +16,12 @@ import { COMMS_SVGS } from '../../../assets';
 import { MessageList } from '@zonofi/chats-web';
 import {
   ChatActionType,
-  HeaderSkeleton,
   ImageFileExtentions,
   MediaType,
   MessageType,
   messageEnvelopeSchema,
 } from '@zonofi/common';
+import { HeaderSkeleton } from '@zonofi/shared';
 import { Skeleton } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { camelCase, startCase } from 'lodash';

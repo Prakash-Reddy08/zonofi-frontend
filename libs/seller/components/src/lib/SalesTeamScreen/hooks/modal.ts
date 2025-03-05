@@ -20,6 +20,7 @@ export interface UseActivityTabState {
   isCustomerDetailsDrawerOpen: boolean;
   selectedId: string;
   updateCustomer: string;
+  visitDataList: VisitResponse[]
   updatedLatLng: {
     id: string;
     name: string;
@@ -42,6 +43,7 @@ export interface UseActivityTabState {
   decrementDate: () => void;
   updateLoaction: (visitId: string) => void;
   setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
+  downloadSalesmenDetailsApi: () => void
 }
 interface GeoAddressOption {
   id: string;
