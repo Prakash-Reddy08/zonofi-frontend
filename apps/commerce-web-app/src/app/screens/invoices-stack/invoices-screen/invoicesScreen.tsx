@@ -110,6 +110,7 @@ export const InvoicesScreen: React.FC = () => {
   const [endRecord, setEndRecord] = useState(20);
   const [totalCount, setTotalCount] = useState(0);
   const [selectedTab, setSelectedTab] = useState(0);
+  const [customerName, setCustomerName] = useState<string>('');
   const [paymentReqPayloadDetails, setPaymentReqPayloadDetails] = useState<{
     amount: number;
     inviteId: string;
@@ -540,6 +541,7 @@ export const InvoicesScreen: React.FC = () => {
                   setSortBy={setSortBy}
                   handleNavigate={navigateDetailPage}
                   selectedInvoiceIds={selectedInvoiceIds}
+                  setCustomerName={setCustomerName}
                   setPaymentReqPayloadDetails={setPaymentReqPayloadDetails}
                 />
               ) : (
@@ -564,6 +566,7 @@ export const InvoicesScreen: React.FC = () => {
         <DispatchNoteScreen />
       )}
       <SendPaymentRequest
+        customerName={customerName}
         paymentReqPayloadDetails={paymentReqPayloadDetails}
         onPublishMessage={onPublishMessage}
       />
