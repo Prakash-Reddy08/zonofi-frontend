@@ -65,11 +65,11 @@ const settingsRoutes = [
     element:WhatsappTemplateScreen,
     permissions: ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.permissions,
   },
-  {
-    value: ALL_ROUTES.BANK_DETAILS.path,
-    element: BankDetailsScreen,
-    permissions: ALL_ROUTES.BANK_DETAILS.permissions,
-  },
+  // {
+  //   value: ALL_ROUTES.BANK_DETAILS.path,
+  //   element: BankDetailsScreen,
+  //   permissions: ALL_ROUTES.BANK_DETAILS.permissions,
+  // },
   // {
   //   value: ALL_ROUTES.HIERARCHY_CREATE.path,
   //   element: CreateHierarchyLayout,
