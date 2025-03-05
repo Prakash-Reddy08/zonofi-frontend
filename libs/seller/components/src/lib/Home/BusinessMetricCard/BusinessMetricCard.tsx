@@ -129,11 +129,11 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
       return (
         <div className="custom-tooltip" style={customTooltipStyles}>
           <span className="primary-font-regular comms-font-size-regular">
-            {payload?.[0].payload.tooltipValue}
+            {payload?.[0].payload?.tooltipValue}
           </span>
           <span
             className="primary-font-regular font comms-font-size-regular"
-            style={{ color: payload?.[1].fill }}
+            style={{ color: payload?.[1]?.fill }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
               ? getAmountFormatted(payload?.[1]?.value)
