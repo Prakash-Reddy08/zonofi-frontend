@@ -295,7 +295,7 @@ const CustomConfiguration: React.FC<Props> = ({
                   type="button"
                 >
                   <span>
-                    {config?.salesOrderFolderPath
+                    {config?.salesFolderPath
                       ? 'Change Folder'
                       : 'Select Folder'}
                   </span>

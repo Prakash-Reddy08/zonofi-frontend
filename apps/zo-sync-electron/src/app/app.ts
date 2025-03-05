@@ -1125,8 +1125,8 @@ export default class App {
     ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
-      const selectedFolderPath =
-        savedPreferencesconfig.settings.salesFolderPath;
+      const selectedFolderPath = savedPreferencesconfig?.settings?.salesFolderPath;
+      const latestAuditLogDate = savedPreferencesconfig?.settings?.latestAuditLogDate;
       console.log('SalesselectedFolderPath', selectedFolderPath);
 
       if (!selectedFolderPath) {
@@ -1146,10 +1146,12 @@ export default class App {
         const worksheet = XLSX.utils.json_to_sheet(data);
         const csvContent = XLSX.utils.sheet_to_csv(worksheet);
 
-        const timestamp = new Date().toISOString().replace(/[-:.]/g, '');
+        const timestamp = latestAuditLogDate ? latestAuditLogDate.replace(/[:]/g, '-') : '';
+        console.log('timestamp',timestamp);
+        const temp = timestamp ? `SalesOrders_${timestamp}.csv` : `SalesOrders.csv`;
         const filePath = path.join(
           salesOrderFolderPath,
-          `SalesOrders_${timestamp}.csv`
+          temp
         );
 
         fs.writeFileSync(filePath, csvContent, 'utf8');

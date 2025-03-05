@@ -58,12 +58,12 @@ export const useSyncHistory = () => {
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
   const [refreshing, setRefreshing] = useState(false);
-    const [isCustomerMapped, setIsCustomerMapped] = useState(false);
-    const [isProductMapped, setIsProductMapped] = useState(false);
-    const [isLedgerMapped, setIsLedgerMapped] = useState(false);
-    const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
-    const [isPriceListMapped, setIsPriceListMapped] = useState(false);
-    const [isAllMapped, setIsAllMapped] = useState(false);
+  const [isCustomerMapped, setIsCustomerMapped] = useState(false);
+  const [isProductMapped, setIsProductMapped] = useState(false);
+  const [isLedgerMapped, setIsLedgerMapped] = useState(false);
+  const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
+  const [isPriceListMapped, setIsPriceListMapped] = useState(false);
+  const [isAllMapped, setIsAllMapped] = useState(false);
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -428,8 +428,8 @@ export const useSyncHistory = () => {
       console.log('Starting order synchronization...');
       const salesOrderDate = config.salesOrderDate;
       const epochTime = new Date(salesOrderDate).getTime() / 1000;
-      console.log("epochDate", epochTime);
-  
+      console.log('epochDate', epochTime);
+
       const response: any = await salesOrderApi({
         params: {
           sellerWorkspaceId: SellerworkspaceId,
@@ -474,21 +474,24 @@ export const useSyncHistory = () => {
         const formattedData = response.flatMap(
           (order: any) =>
             order.lines?.map((line: any) => ({
-              OrderNumber: order?.refOrderNumber || 'N/A',
-              poNumber: order?.poNumber || 'N/A',
-              OrderDate: order?.date || 'N/A',
-              Status: order?.state || 'N/A',
-              SKUCode: line?.sku || 'N/A',
+              OrderNumber: order?.refOrderNumber || '',
+              poNumber: order?.poNumber || '',
+              OrderDate: order?.date || '',
+              Status: order?.state || '',
+              SKUCode: line?.sku || '',
+              OrderSavings: line?.discount || '',
+              GSTAmount: line?.proratedLineTax || '',
               InvoicedAmt: '',
-              ProductTitle: line?.name || 'N/A',
-              PTS: line?.listPrice || 'N/A',
-              OrderedQTY: line?.quantity || 'N/A',
-              OrderedAMT: order?.subTotalWithTax || 'N/A',
+              ProductTitle: line?.name || '',
+              Price: line?.listPrice || '',
+              OrderedQTY: line?.quantity || '',
+              OrderedAMT: line?.proratedLinePriceWithTax || '',
               InvoicedItems: '',
-              cfaName: order?.cfaCode || 'N/A',
-              CustomerName: order?.customerFirmName || 'N/A',
-              customerCode: order?.customerCode || 'N/A',
+              cfaName: order?.cfaCode || '',
+              CustomerName: order?.customerFirmName || '',
+              customerCode: order?.customerCode || '',
               SKUcount: '1',
+              NetOrderValue: order?.subTotalWithTax || '',
             })) || []
         );
 
@@ -514,173 +517,196 @@ export const useSyncHistory = () => {
     }
   };
 
-const handleCheckConfiguration = async (): Promise<string[]> => {
-  setIsLoading(true);
-  const masters = [
-    'CUSTOMER_MASTER',
-    'PRODUCT_MASTER',
-    'LEDGER_DETAILS',
-    'INVOICE_INBOUND',
-    'PRICE_LIST',
-  ];
-
-  try {
-    const responses = await Promise.all(
-      masters.map((master) =>
-        erpColumnMapping({
-          params: {
-            master,
-            workspaceId,
-          },
-        }).unwrap()
-      )
-    );
-
-    const notMappedMasters: string[] = [];
-
-    responses.forEach((response, index) => {
-      const master = masters[index];
-      const isMapped = response?.isMapped === true;
-
-      if (!isMapped) {
-        notMappedMasters.push(master);
-      }
-
-      switch (master) {
-        case 'CUSTOMER_MASTER':
-          setIsCustomerMapped(isMapped);
-          break;
-        case 'PRODUCT_MASTER':
-          setIsProductMapped(isMapped);
-          break;
-        case 'LEDGER_DETAILS':
-          setIsLedgerMapped(isMapped);
-          break;
-        case 'INVOICE_INBOUND':
-          setIsInvoiceMapped(isMapped);
-          break;
-        case 'PRICE_LIST':
-          setIsPriceListMapped(isMapped);
-          break;
-        default:
-          break;
-      }
-    });
-
-    const allMapped = responses.every((response) => response?.isMapped === true);
-    setIsAllMapped(allMapped);
-    setIsLoading(false);
-
-    console.log('Masters not mapped:', notMappedMasters);
-    return notMappedMasters;
-  } catch (error) {
-    console.error('Error fetching column mappings:', error);
-    setIsLoading(false);
-    return [];
-  }
-};
-
-
-const syncNow = async () => {
-  setIsSyncing(true);
-
-  try {
-    const notMappedMasters = await handleCheckConfiguration();
-    const allMasters = [
+  const handleCheckConfiguration = async (): Promise<string[]> => {
+    setIsLoading(true);
+    const masters = [
       'CUSTOMER_MASTER',
       'PRODUCT_MASTER',
       'LEDGER_DETAILS',
       'INVOICE_INBOUND',
       'PRICE_LIST',
     ];
-    
-    const mappedMasters = allMasters.filter(
-      (master) => !notMappedMasters.includes(master)
-    );
 
-    console.log('Mapped Masters:', mappedMasters);
-
-    const masterNamesMap: Record<string, string> = {
-      CUSTOMER_MASTER: 'Customer',
-      PRODUCT_MASTER: 'Product',
-      PRICE_LIST: 'Pricelist',
-      INVOICE_INBOUND: 'Invoice',
-      LEDGER_DETAILS: 'Ledger',
-    };
-
-    const missingMasters = [
-      config?.isSyncCustomer && !mappedMasters.includes('CUSTOMER_MASTER') && 'CUSTOMER_MASTER',
-      config?.isSyncProducts && !mappedMasters.includes('PRODUCT_MASTER') && 'PRODUCT_MASTER',
-      config?.isSyncPriceList && !mappedMasters.includes('PRICE_LIST') && 'PRICE_LIST',
-      config?.isSyncInvoices && !mappedMasters.includes('INVOICE_INBOUND') && 'INVOICE_INBOUND',
-      config?.isSyncLedger && !mappedMasters.includes('LEDGER_DETAILS') && 'LEDGER_DETAILS',
-    ].filter(Boolean);
-
-    if (mappedMasters.length === 0) {
-      console.warn('No mapped masters available for sync.');
-      setIsSyncing(false);
-      return;
-    }
-
-    // @ts-ignore
-    window.electron
-      .getLocalFiles({
-        folderPath: config?.folderPath,
-        mappedMasters,
-      })
-      .then((response: {
-        success: boolean;
-        message: string;
-        files: {
-          base64Content: string;
-          fileName: string;
-          fileType: string;
-        }[];
-      }) => {
-        console.log('Raw API Response:', response);
-        setStatus(response?.message);
-
-        if (missingMasters.length > 0) {
-          const formattedMissingMasters = missingMasters
-            .map((master) => masterNamesMap[master])
-            .join(', ');
-
-          toast.warn(`Mapping not found for: ${formattedMissingMasters}. Please map them.`);
-        }
-
-        if (response?.files?.length !== 0) {
-          const formData = new FormData();
-
-          response?.files?.forEach((file) => {
-            const blobFile = base64ToBlob(file?.base64Content, file?.fileType);
-            console.log('blobFile: ', blobFile);
-            formData.append('files', blobFile, `${file?.fileName}`);
-          });
-
-          console.log('formData: ', formData?.getAll('files'));
-
-          erpFileUploadAPI({
+    try {
+      const responses = await Promise.all(
+        masters.map((master) =>
+          erpColumnMapping({
             params: {
-              syncType: 'Automatic',
-              erpSystemCode: selectedErpType,
-              companyCode,
+              master,
+              workspaceId,
             },
-            workspaceId,
-            body: formData,
-          });
-        } else {
-          setIsSyncing(false);
+          }).unwrap()
+        )
+      );
+
+      const notMappedMasters: string[] = [];
+
+      responses.forEach((response, index) => {
+        const master = masters[index];
+        const isMapped = response?.isMapped === true;
+
+        if (!isMapped) {
+          notMappedMasters.push(master);
         }
-      })
-      .catch((error) => {
-        console.error('Error fetching companies:', error);
-        setIsSyncing(false);
+
+        switch (master) {
+          case 'CUSTOMER_MASTER':
+            setIsCustomerMapped(isMapped);
+            break;
+          case 'PRODUCT_MASTER':
+            setIsProductMapped(isMapped);
+            break;
+          case 'LEDGER_DETAILS':
+            setIsLedgerMapped(isMapped);
+            break;
+          case 'INVOICE_INBOUND':
+            setIsInvoiceMapped(isMapped);
+            break;
+          case 'PRICE_LIST':
+            setIsPriceListMapped(isMapped);
+            break;
+          default:
+            break;
+        }
       });
-  } catch (error) {
-    console.error('Error checking configuration:', error);
-    setIsSyncing(false);
-  }
-};
+
+      const allMapped = responses.every(
+        (response) => response?.isMapped === true
+      );
+      setIsAllMapped(allMapped);
+      setIsLoading(false);
+
+      console.log('Masters not mapped:', notMappedMasters);
+      return notMappedMasters;
+    } catch (error) {
+      console.error('Error fetching column mappings:', error);
+      setIsLoading(false);
+      return [];
+    }
+  };
+
+  const syncNow = async () => {
+    setIsSyncing(true);
+
+    try {
+      const notMappedMasters = await handleCheckConfiguration();
+      const allMasters = [
+        'CUSTOMER_MASTER',
+        'PRODUCT_MASTER',
+        'LEDGER_DETAILS',
+        'INVOICE_INBOUND',
+        'PRICE_LIST',
+      ];
+
+      const mappedMasters = allMasters.filter(
+        (master) => !notMappedMasters.includes(master)
+      );
+
+      console.log('Mapped Masters:', mappedMasters);
+
+      const masterNamesMap: Record<string, string> = {
+        CUSTOMER_MASTER: 'Customer',
+        PRODUCT_MASTER: 'Product',
+        PRICE_LIST: 'Pricelist',
+        INVOICE_INBOUND: 'Invoice',
+        LEDGER_DETAILS: 'Ledger',
+      };
+
+      const missingMasters = [
+        config?.isSyncCustomer &&
+          !mappedMasters.includes('CUSTOMER_MASTER') &&
+          'CUSTOMER_MASTER',
+        config?.isSyncProducts &&
+          !mappedMasters.includes('PRODUCT_MASTER') &&
+          'PRODUCT_MASTER',
+        config?.isSyncPriceList &&
+          !mappedMasters.includes('PRICE_LIST') &&
+          'PRICE_LIST',
+        config?.isSyncInvoices &&
+          !mappedMasters.includes('INVOICE_INBOUND') &&
+          'INVOICE_INBOUND',
+        config?.isSyncLedger &&
+          !mappedMasters.includes('LEDGER_DETAILS') &&
+          'LEDGER_DETAILS',
+      ].filter(Boolean);
+
+      if (mappedMasters.length === 0) {
+        console.warn('No mapped masters available for sync.');
+        setIsSyncing(false);
+        return;
+      }
+
+      // @ts-ignore
+      window.electron
+        .getLocalFiles({
+          folderPath: config?.folderPath,
+          mappedMasters,
+        })
+        .then(
+          (response: {
+            success: boolean;
+            message: string;
+            files: {
+              base64Content: string;
+              fileName: string;
+              fileType: string;
+            }[];
+          }) => {
+            console.log('Raw API Response:', response);
+            setStatus(response?.message);
+
+            if (missingMasters.length > 0) {
+              const formattedMissingMasters = missingMasters
+                .map((master) => masterNamesMap[master])
+                .join(', ');
+
+              toast.warn(
+                `Mapping not found for: ${formattedMissingMasters}. Please map them.`
+              );
+            }
+
+            if (response?.success !== false && response?.files?.length !== 0 || response?.files !== null) {
+              const formData = new FormData();
+
+              response?.files?.forEach((file) => {
+                const blobFile = base64ToBlob(
+                  file?.base64Content,
+                  file?.fileType
+                );
+                console.log('blobFile: ', blobFile);
+                formData.append('files', blobFile, `${file?.fileName}`);
+              });
+
+              console.log('formData: ', formData?.getAll('files'));
+ 
+              erpFileUploadAPI({
+                params: {
+                  syncType: 'Automatic',
+                  erpSystemCode: selectedErpType,
+                  companyCode,
+                },
+                workspaceId,
+                body: formData,
+              });
+            } else if (
+              (response.success === false && response?.files === null) ||
+              response?.files === undefined
+            ) {
+              toast.warn(`Sync failed! No files found in the selected folder`);
+            } else {
+              setIsSyncing(false);
+            }
+          }
+        )
+        .catch((error) => {
+          console.error('Error fetching companies:', error);
+          setIsSyncing(false);
+        });
+    } catch (error) {
+      console.error('Error checking configuration:', error);
+      setIsSyncing(false);
+    }
+  };
 
   useEffect(() => {
     if (!erpFileUploadAPIResponse?.isLoading) {
