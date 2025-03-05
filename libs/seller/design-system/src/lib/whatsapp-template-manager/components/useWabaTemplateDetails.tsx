@@ -39,16 +39,57 @@ export const useWabaTemplateDetails = ({
   const id = searchParams.get('id');
 
   const onPublish = (createNew: boolean = false) => {
-    templateCustom({
-      payload: {
-        wabaId: id,
-        templateContent: JSON.stringify({
-          ...updatedJson,
-          id: !createNew ? templateDetails?.id : '',
-        }),
-      },
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
-    });
+    let templateContent;
+    console.log(
+      'updated Json : ',
+      updatedJson,
+      ' tyof UpdatedJson : ',
+      typeof updatedJson
+    );
+    if (typeof updatedJson?.templateContent === 'object') {
+      templateContent = JSON.stringify({
+        ...updatedJson,
+        id: !createNew ? templateDetails?.id : '',
+      });
+      templateCustom({
+        payload: {
+          wabaId: id,
+          templateContent,
+        },
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+      });
+    } else if (!updatedJson?.templateContent) {
+      templateContent = JSON.stringify({
+        ...updatedJson,
+        id: !createNew ? templateDetails?.id : '',
+      });
+      templateCustom({
+        payload: {
+          wabaId: id,
+          templateContent,
+        },
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+      });
+    } else {
+      const parsedTemplateContent = JSON.parse(
+        updatedJson?.templateContent
+          ? updatedJson?.templateContent
+          : updatedJson
+          ? updatedJson
+          : '{}'
+      );
+      templateContent = JSON.stringify({
+        ...parsedTemplateContent,
+        id: !createNew ? templateDetails?.id : '',
+      });
+      templateCustom({
+        payload: {
+          wabaId: id,
+          templateContent: templateContent,
+        },
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+      });
+    }
     setWhatsappTemplateDrawer({
       open: false,
       screen: '',
