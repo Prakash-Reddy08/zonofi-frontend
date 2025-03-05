@@ -81,7 +81,7 @@ export const InvoicesScreen: React.FC = () => {
   const { timetoken } = actionDrawer;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
-  const workspaceId = useAppSelector(getWorkspaceId)
+  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedPrinci = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrinci?.principalWorkspaceId || workspaceId;
@@ -328,29 +328,22 @@ export const InvoicesScreen: React.FC = () => {
     console.log('atleast i am here', type, data, text, isBot, onSuccess);
 
     try {
+      // let updatedData= data;
+      // updatedData = {
+      //   ...data,
+      //   conversation : { id: customerInviteId},
+      //   inviteId : customerInviteId
+      // }
 
-      let updatedData= data;
-      updatedData = {
+      // console.log('updatedData', updatedData, customerInviteId);
+
+      const message: any = {
         ...data,
-        conversation : { id: customerInviteId},
-        inviteId : customerInviteId
-      }
-
-      console.log('updatedData', updatedData, customerInviteId);
-
-      const message: MessagePayload = {
-        inviteId: customerInviteId,
-        type,
-        cAt: moment().valueOf(),
-        _v: 2,
-        data : updatedData,
         text,
         source: '',
       };
- 
-        
-        await publishBotMessage(sellerWorkspaceId, message, onSuccess);
-      
+
+      await publishBotMessage(sellerWorkspaceId, message, onSuccess);
     } catch (e) {
       console.error(e);
     }
@@ -567,7 +560,10 @@ export const InvoicesScreen: React.FC = () => {
       ) : (
         <DispatchNoteScreen />
       )}
-      <SendPaymentRequest onPublishMessage={onPublishMessage}/>
+      <SendPaymentRequest
+        customerInviteId={customerInviteId}
+        onPublishMessage={onPublishMessage}
+      />
     </div>
   );
 };
