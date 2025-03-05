@@ -201,6 +201,7 @@ export const userSlice = createSlice({
     },
     updateUserRoles(state, action: PayloadAction<string[]>) {
       state.userRoles = action.payload;
+      state.userData.workspaceRoles = action.payload;
     },
     updateOtp(state, action: PayloadAction<string>) {
       state.otp = action.payload;
