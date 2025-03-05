@@ -13,6 +13,9 @@ import {
   getCurrentChannel,
   ChannelTypeEnum,
   getCurrentChannelId,
+  updateNotFoundChannelId,
+  getNotFoundChannelId,
+  getCustomerThreads,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import {
@@ -33,6 +36,7 @@ import {
 } from '@zonofi/comms-channels-stack';
 import _ from 'lodash';
 import { SelectedTabEnum } from '@zonofi/shared';
+import { useGetPaginatedThreadsList, ChannelCustomType } from '@zonofi/chats-common';
 
 export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
@@ -67,6 +71,33 @@ export const ThreadsListScreen: React.FC = () => {
       dispatch(updateCurrentChannel(paramChannelId));
     }
   }, [paramChannelId]);
+
+   const { fetchChannelMetadataByIds, fetchChannelMetadataByUpdatedTimeGreaterThan, fetchChannelMetadataByUpdatedTimeLessThan } = useGetPaginatedThreadsList(
+    ChannelCustomType.CustomerThread
+  );
+
+  const notFoundChannelId = useAppSelector(getNotFoundChannelId);
+  const customerThreads = useAppSelector(getCustomerThreads);
+
+  useEffect(() => {
+    if (notFoundChannelId) {
+      console.log('fetching not found channel 788888889', notFoundChannelId);
+        fetchChannelMetadataByIds([notFoundChannelId]);
+      
+    }
+  }, [notFoundChannelId]);
+
+  useEffect(() => {
+    const foundChannel = customerThreads?.find(
+      (thread) => thread.id === notFoundChannelId
+    );
+
+    if (foundChannel) {
+
+      fetchChannelMetadataByUpdatedTimeGreaterThan(foundChannel.updatedAt);
+      fetchChannelMetadataByUpdatedTimeLessThan(foundChannel.updatedAt);
+    }
+  }, [customerThreads]);
 
   useEffect(() => {
     const handleResize = () => {
