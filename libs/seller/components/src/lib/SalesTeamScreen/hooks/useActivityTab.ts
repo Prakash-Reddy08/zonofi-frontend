@@ -8,8 +8,10 @@ import {
   useAppSelector,
   useCustomerLocationUpdateMutation,
   useLazyClockInHistoryQuery,
+  useDownloadSalesmenReportMutation,
   useLazyGetVisitsQuery,
   VisitResponse,
+  DocumentMimeTypes,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
@@ -29,6 +31,8 @@ export const useActivityTab = (): UseActivityTabState => {
   const [selectedId, setSelectedId] = useState('');
   const [modifyLocation, setModifyLocation] = useState('');
   const [location, setLocation] = useState<string | null>(null);
+  const [downloadSalesmenDetails, downloadSalesmenDetailsResponse] =
+    useDownloadSalesmenReportMutation();
   const [updateCustomerLatLng, setUpdateCustomerLatLng] = useState<{
     lat: number;
     lng: number;
@@ -203,7 +207,38 @@ export const useActivityTab = (): UseActivityTabState => {
     }
   }, [useActivityRes]);
 
-  // console.log('scrollViewDate',scrollViewDate)
+  const downloadSalesmenDetailsApi = () => {
+    downloadSalesmenDetails({
+      teamMemberId: params?.get('id'),
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+      sellerWorkspaceId: workSpace.id,
+    });
+  };
+
+  const downloadXLSX = (data: any, name: string) => {
+    const url = window.URL.createObjectURL(new Blob([data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute(
+      'download',
+      `${name}_from_${moment(startDate).format('DD-MM-YYYY')}_to_${moment(
+        endDate
+      ).format('DD-MM-YYYY')}.xlsx`
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  useEffect(() => {
+    if (downloadSalesmenDetailsResponse?.isSuccess) {
+      downloadXLSX(
+        downloadSalesmenDetailsResponse.data,
+        `salesmen+_details_report`
+      );
+    }
+  }, [downloadSalesmenDetailsResponse]);
 
   useEffect(() => {
     const data = useActivityRes?.data?.visits
@@ -219,7 +254,7 @@ export const useActivityTab = (): UseActivityTabState => {
 
     fetchLocation();
   }, [updateCustomer]);
-
+  const visitDataList = useActivityRes?.data?.visits;
   return {
     latLngData,
     modifyLocation,
@@ -236,11 +271,13 @@ export const useActivityTab = (): UseActivityTabState => {
     setSelectedId,
     setIsCustomerDetailsDrawerOpen,
     getVisitData,
+    visitDataList,
     setModifyLocation,
     setPopup,
     incrementDate,
     decrementDate,
     setDateSelectionRange,
     updateLoaction,
+    downloadSalesmenDetailsApi,
   };
 };

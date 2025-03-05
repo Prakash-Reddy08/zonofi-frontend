@@ -89,6 +89,7 @@ import {
   cfaCustomerWiseProductReportFilterRequest,
   CampaignCustomersReportResponse,
   CampaignCustomersReportRequest,
+  salesmenReportDownloadRequest
 } from './model';
 import {
   mapDataToInputItems,
@@ -333,6 +334,18 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    downloadSalesmenReport:builder.mutation<string, salesmenReportDownloadRequest>({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v1/salesmen-detail-report/download`,
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }), 
+
     cfaCustomerWiseProductReport: builder.mutation<
       cfaCustomerWiseProductReportResponse,
       cfaCustomerWiseProductReportRequest
@@ -1210,4 +1223,5 @@ export const {
   useCfaCustomerWiseProductReportMutation,
   useCfaCustomerWiseProductReportFilterMutation,
   useCampaignCustomersReportMutation,
+  useDownloadSalesmenReportMutation
 } = reportsApi;
