@@ -223,7 +223,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
               item.id
             );
           } else {
-            updatedData = handleSelectTreeInput(treeFilter, item.id, false);
+            updatedData = handleSelectTreeInput(treeFilter, item.id);
           }
         }
       }
