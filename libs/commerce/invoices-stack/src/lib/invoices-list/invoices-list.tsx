@@ -269,8 +269,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
             onOpenSendPRDrawer={() =>
               setPaymentReqPayloadDetails({
                 amount: item.invoiceAmount,
-                inviteId: item.id,
-                invoiceId: item.inviteId,
+                inviteId: item.inviteId,
+                invoiceId: item.id,
                 docNumber: item.docNumber,
                 invoiceDate: item.createdDate,
               })
