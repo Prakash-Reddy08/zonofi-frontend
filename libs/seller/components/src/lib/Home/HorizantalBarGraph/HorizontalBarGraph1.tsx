@@ -87,19 +87,19 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
               },
             ]
           : data?.map((i) => ({
-              value: i.valueIncrease,
+              value: i?.valueIncrease,
               label: {
                 position: 'insideBottom',
                 distance: -20,
-                align: i.valueIncrease > 0 ? 'left' : 'right',
+                align: i?.valueIncrease > 0 ? 'left' : 'right',
                 verticalAlign: 'bottom',
                 color: '#000',
                 padding: [0, 3, 0, 3],
               },
               itemStyle: {
-                color: i.valueIncrease >= 0 ? '#2ABB7F' : '#DD360C',
+                color: i?.valueIncrease >= 0 ? '#2ABB7F' : '#DD360C',
                 barBorderRadius:
-                  i.valueIncrease >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10], // Round only the ending edges
+                  i?.valueIncrease >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10], // Round only the ending edges
               },
             })),
       },
