@@ -17,6 +17,8 @@ interface UseWabaTemplateDetails {
   templateDetails: any;
   setTemplateDetails: (templateDetails: any) => void;
   handleGetTemplateList: () => void;
+  templateCustom: any;
+  templateCustomResponse: any;
 }
 
 export const useWabaTemplateDetails = ({
@@ -25,22 +27,24 @@ export const useWabaTemplateDetails = ({
   templateDetails,
   setTemplateDetails,
   handleGetTemplateList,
+  templateCustom,
+  templateCustomResponse,
 }: UseWabaTemplateDetails) => {
   const [updatedJson, setUpdatedJson] = useState(initialJson);
   const [templateName, setTemplateName] = useState('');
-  const [templateCustom, templateCustomResponse] = useTemplateCustomMutation();
+  // const [templateCustom, templateCustomResponse] = useTemplateCustomMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
 
-  const onPublish = () => {
+  const onPublish = (createNew: boolean = false) => {
     templateCustom({
       payload: {
         wabaId: id,
         templateContent: JSON.stringify({
           ...updatedJson,
-          id: templateDetails?.id || '',
+          id: !createNew ? templateDetails?.id : '',
         }),
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -49,7 +53,6 @@ export const useWabaTemplateDetails = ({
       open: false,
       screen: '',
     });
-    handleGetTemplateList();
   };
 
   useEffect(() => {
@@ -60,6 +63,12 @@ export const useWabaTemplateDetails = ({
   useEffect(() => {
     setTemplateName(updatedJson?.name);
   }, [updatedJson]);
+
+  useEffect(() => {
+    if (templateCustomResponse && templateCustomResponse.isSuccess) {
+      handleGetTemplateList();
+    }
+  }, [templateCustomResponse]);
 
   return {
     updatedJson,

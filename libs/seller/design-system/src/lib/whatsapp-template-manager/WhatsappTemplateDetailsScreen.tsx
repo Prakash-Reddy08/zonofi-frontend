@@ -14,6 +14,16 @@ import { useWhatsappTemplate } from './components/useWhatsappTemplate';
 import { color, fontSize, height } from '@mui/system';
 import { WabaTemplateDetails } from './components/WabaTemplateDetails';
 import { EmptyView } from '@zonofi/commerce-design-system';
+import { ToastType } from '../toast/toast';
+import { useTemplateCustomMutation } from '@zonofi/seller-rtk-store';
+
+export interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
+  extraComponents?: JSX.Element | null;
+}
 
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const tabs = ['Default Templates', 'Custom Templates'];
@@ -31,11 +41,15 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     pageSize,
     setPageSize,
     getTemplateListDataResponse,
+    deleteTemplateApiResponse,
+    searchTemplateApiResponse,
     selectedTab,
     setSelectedTab,
     templateDetails,
     setTemplateDetails,
     handleGetTemplateList,
+    templateCustom,
+    templateCustomResponse,
   } = useWhatsappTemplate();
 
   console.log('Initial Json : ', initialJson);
@@ -47,6 +61,13 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
 
   //   return () => clearTimeout(timer); // Cleanup to prevent memory leaks
   // }, []);
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+    extraComponents: null,
+  });
 
   const CreateTemplate = () => {
     return (
@@ -70,6 +91,50 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       </div>
     );
   };
+
+  useEffect(() => {
+    console.log('Template Custom Response : ', templateCustomResponse);
+  }, [templateCustomResponse]);
+
+  // useEffect(() => {
+  //   if (
+  //     templateCustomResponse &&
+  //     templateCustomResponse?.error &&
+  //     templateCustomResponse?.error?.status === 400
+  //   ) {
+  //     setToastMsg({
+  //       toast: true,
+  //       toastType: ToastType.ERROR,
+  //       msg: templateCustomResponse?.data?.message,
+  //       title: 'Customer download has been initiated!',
+  //     });
+  //     setTimeout(() => {
+  //       setToastMsg({
+  //         toast: false,
+  //         toastType: ToastType.WARNING,
+  //         title: '',
+  //         msg: '',
+  //       });
+  //     }, 3000);
+  //   } else if (
+  //     downloadCustomerListAPIResponse?.isError &&
+  //     downloadCustomerListAPIResponse?.error
+  //   ) {
+  //     dispatch(
+  //       showToast({
+  //         canDisplay: true,
+  //         message: (downloadCustomerListAPIResponse?.error as any)?.error,
+  //         responseStatus: 'Error',
+  //         type: ErrorVariants.DANGER,
+  //       })
+  //     );
+  //   }
+  // }, [
+  //   templateCustomResponse,
+  //   deleteTemplateApiResponse,
+  //   searchTemplateApiResponse,
+  // ]);
+
   return (
     <div className="waba-templates-details">
       <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
@@ -158,6 +223,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
         templateDetails={templateDetails}
         setTemplateDetails={setTemplateDetails}
         handleGetTemplateList={handleGetTemplateList}
+        templateCustom={templateCustom}
+        templateCustomResponse={templateCustomResponse}
       />
     </div>
   );
