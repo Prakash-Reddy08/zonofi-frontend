@@ -39,6 +39,58 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
     return getCalculatedAmount(value?.toString());
   };
 
+  const CustomLegend = (props: any) => {
+    const { payload } = props;
+    return (
+      <div
+        style={{
+          fontFamily: 'Segoe-UI',
+          fontSize: '14px',
+          display: 'flex',
+          gap: '15px',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        {payload.map((entry: any, index: number) => (
+          <div
+            key={`item-${index}`}
+            style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
+          >
+            {entry.type === 'line' ? (
+              <svg width="20" height="10">
+                <line
+                  x1="0"
+                  y1="5"
+                  x2="16"
+                  y2="5"
+                  stroke={entry.color}
+                  strokeWidth="2"
+                />
+                <circle
+                  cx="8.5"
+                  cy="5"
+                  r="4"
+                  fill="white"
+                  stroke="black"
+                  strokeWidth={2}
+                ></circle>
+              </svg>
+            ) : (
+              <div
+                style={{
+                  width: '12px',
+                  height: '12px',
+                  backgroundColor: entry.color,
+                }}
+              />
+            )}
+            <span>{entry.value}</span>
+          </div>
+        ))}
+      </div>
+    );
+  };
 
   return isDataLoading ? (
     <div className="campaign-list-skeleton-loader">
@@ -78,7 +130,13 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
         <Tooltip
           formatter={(value: number) => getFormattedAmount(Number(value))}
         />
-        <Legend  verticalAlign="bottom" align="center" fontSize={14}      fontFamily="Segoe-UI" />
+        <Legend
+          content={<CustomLegend />}
+          verticalAlign="bottom"
+          align="center"
+          fontSize={14}
+          fontFamily="Segoe-UI"
+        />
         <Bar dataKey="fieldTeam" stackId="a" fill="#1E90FF" name="Field Team" />
         <Bar
           dataKey="selfService"
@@ -96,9 +154,9 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
           dot={{ r: 4 }}
         >
           <LabelList
+            offset={18}
             dataKey="totalRevenue"
             position="top"
-            fill="#000"
             fontSize={12}
             fontFamily="Segoe-UI"
             formatter={(value: number) =>

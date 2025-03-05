@@ -14,6 +14,7 @@ import {
   useAppSelector,
   getUserData,
   updateSelectedErpType,
+  useGetErpColumnMappingMutation,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
@@ -48,6 +49,8 @@ export const Login: React.FC = () => {
     useState<boolean>(false);
   const [erpSettings] = useLazyGetErpSyncSettingsQuery();
   const userDetails = useAppSelector(getUserData);
+  const [erpColumnMapping] = useGetErpColumnMappingMutation();
+  
 
   const onSubmit = async () => {
     setShow(true);
@@ -61,49 +64,84 @@ export const Login: React.FC = () => {
     setError(response?.data?.mobile?.message);
   };
 
-  const fetchBatchDetails = async (sellerWorkspaceId) => {
+  const fetchMasterMappings = async (workspaceId) => {
+    if (!workspaceId) return false;
+  
     try {
-      const seterpSettings = await erpSettings({
-        params: {
-          sellerWorkspaceId,
-        },
-      });
-
-      if (seterpSettings?.isSuccess && seterpSettings?.data) {
-        dispatch(
-          updateSelectedErpType({
-            option: seterpSettings?.data?.erpSystemCode,
-          })
-        );
-        // @ts-ignore
-        window.electron?.getPreferences()?.then((pref) => {
-          // @ts-ignore
-          window.electron.setPreferences({
-            ...pref,
-            userData: {
-              ...pref?.userData,
-              selectedErpType: seterpSettings?.data?.erpSystemCode,
-            },
-          });
-        });
-
-        if (
-          seterpSettings?.data?.erpSystemCode === 'TALLY' ||
-          seterpSettings?.data?.erpSystemCode === 'CUSTOM'
-        ) {
-          navigate('/home?screen=settings');
-        } else if (!seterpSettings?.data?.erpSystemCode) {
-          navigate('/syncfile');
-        }
-      } else {
-        navigate('/syncfile');
-      }
-      console.log('Settings Api Response', seterpSettings);
+      const masters = [
+        'CUSTOMER_MASTER',
+        'PRODUCT_MASTER',
+        'LEDGER_DETAILS',
+        'INVOICE_INBOUND',
+        'PRICE_LIST',
+      ];
+  
+      const responses = await Promise.allSettled(
+        masters.map((master) =>
+          erpColumnMapping({
+            params: { master, workspaceId },
+          }).unwrap()
+        )
+      );
+  
+      return responses.some((result) => result.status === 'fulfilled' && result.value?.isMapped);
     } catch (error) {
-      console.error('Error fetching batch details:', error);
-      navigate('/syncfile');
+      console.error('Error fetching column mappings:', error);
+      return false;
     }
   };
+  
+  
+
+const fetchBatchDetails = async (sellerWorkspaceId) => {
+  try {
+    const seterpSettings = await erpSettings({
+      params: { sellerWorkspaceId },
+    });
+
+    if (seterpSettings?.isSuccess && seterpSettings?.data) {
+      dispatch(
+        updateSelectedErpType({
+          option: seterpSettings?.data?.erpSystemCode,
+        })
+      );
+
+      // @ts-ignore
+      window.electron?.getPreferences()?.then((pref) => {
+        // @ts-ignore
+        window.electron.setPreferences({
+          ...pref,
+          userData: {
+            ...pref?.userData,
+            selectedErpType: seterpSettings?.data?.erpSystemCode,
+          },
+        });
+      });
+
+      if (seterpSettings?.data?.erpSystemCode === 'TALLY') {
+        navigate('/home?screen=settings');
+      } else if (seterpSettings?.data?.erpSystemCode === 'CUSTOM') {
+        const isAnyMapped = await fetchMasterMappings(sellerWorkspaceId);
+        if (isAnyMapped) {
+          navigate('/home?screen=settings');
+        } else {
+          navigate('/CustomInstruction');
+        }
+      } else if (!seterpSettings?.data?.erpSystemCode) {
+        navigate('/syncfile');
+      }
+    } else {
+      navigate('/syncfile');
+    }
+
+    console.log('Settings Api Response', seterpSettings);
+  } catch (error) {
+    console.error('Error fetching batch details:', error);
+    navigate('/syncfile');
+  }
+};
+
+  
 
   useEffect(() => {
     if (response?.data?.mobile?.message) {
@@ -260,7 +298,6 @@ export const Login: React.FC = () => {
     ) {
       const workspaceCode = workspacesResponse?.data[0]?.code;
 
-      fetchWorkspaces();
       // @ts-ignore
       window.electron
         .setPreferences({

@@ -1,13 +1,13 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  ListFilterKeys,
   MobileSiftScreen,
   TrackEventType,
   dispatch,
-  getMobileAppliedFilterByScreen,
+  getQueryParams,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
+  getUserData,
   getWorkspaceId,
   updateSearchKey,
   updateSelectedPrincipal,
@@ -21,6 +21,7 @@ import {
   DaybookModalGroup,
   DaybookRoutes,
   DaybookScreenModalRef,
+  DownloadFileUrlData,
   FilterSelectionItemOptions,
   InviteUserType,
   InvoiceView,
@@ -35,8 +36,6 @@ import {
   TabView,
   ZONOAPPROUTES,
   colors,
-  getSelectedFilterIds,
-  globalStyles,
   useDownloadFile,
   useGetHeaderText,
 } from '@zonofi/zono-app';
@@ -49,7 +48,7 @@ import Icon from 'react-native-easy-icon';
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
-const DOWNLOAD_FORMAT = 'pdf';
+const DOWNLOAD_FORMAT = 'xls';
 const SALES_ROUTES: DaybookRoutes[] = ['orders', 'checkins'];
 const NON_SALES_ROUTES: DaybookRoutes[] = [
   'orders',
@@ -113,6 +112,7 @@ export const DayBookScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+  const userData = useAppSelector(getUserData);
 
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.DAYBOOK_SCREEN];
@@ -130,54 +130,41 @@ export const DayBookScreen: React.FC<
     [daybookRoute]
   );
 
-  const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(currentFilterScreen as MobileSiftScreen)
-  );
-  const orderCfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa);
-  const orderStatus = getSelectedFilterIds(
-    appliedFilters,
-    ListFilterKeys.OrderStatus
-  );
+  const downloadActivity = useCallback(() => {
+    const startDate = `${moment().format('YYYY-MM-DD')}`;
+    const endDate = `${moment().format('YYYY-MM-DD')}`;
+    const fileName = `salesmen_detail_report_${startDate}_to_${endDate}`;
 
-  const downloadOrderSummary = useCallback(() => {
-    const fileName = `order-summary-${moment().toISOString()}`;
     downloadFile({
       filename: fileName,
       method: 'POST',
-      url: 'hub/reports/api/v2/order-details-report/download',
+      url: `hub/reports/api/v1/salesmen-detail-report/download`,
       body: {
         sellerWorkspaceId:
-          loggedInUserType === 'distributor'
+          loggedInUserType === InviteUserType.DISTRIBUTOR
             ? selectedPrincipal.principalWorkspaceId
             : workspaceId,
-        startDate: `${moment(dateRange?.startDate).format(
-          'YYYY-MM-DD'
-        )}T00:00:00.000Z`,
-        endDate: moment(dateRange.endDate).format().toString(),
-        cfaIds: orderCfaIds,
-        status: orderStatus,
+        startDate: startDate,
+        endDate: endDate,
+        ...(isSales ? { teamMemberId: userData?.inviteId } : {}),
       },
       isShare: true,
-      shareTitle: Strings.SHARE_ORDER_SUMMARY,
-    });
-  }, [dateRange, orderCfaIds, orderStatus]);
+      shareTitle: Strings.SHARE_ACTIVITY_SUMMARY,
+    } as DownloadFileUrlData);
+  }, []);
 
   const moreOptionActionItems: MoreOptionToolTipItem[] = React.useMemo(
     () => [
       {
-        text: Strings.SHARE_ORDER_SUMMARY,
-        extraText: `Date: ${moment(dateRange.startDate).format(
-          'Do MMM'
-        )} - ${moment(dateRange.endDate).format('Do MMM')}`,
-        extraTextStyle: [globalStyles.mL38],
-        onPress: downloadOrderSummary,
+        text: Strings.ACTIVITY_DOWNLOAD,
+        onPress: downloadActivity,
         icon: isLoading ? (
           <ActivityIndicator color={colors['lightTheme'].primaryTextBlack} />
         ) : (
           <Icon
-            type="entypo"
-            name={'share'}
-            size={22}
+            type="feather"
+            name={'download'}
+            size={20}
             color={colors['lightTheme'].primaryTextBlack}
           />
         ),
@@ -195,7 +182,7 @@ export const DayBookScreen: React.FC<
         },
       },
     ],
-    [dateRange, downloadOrderSummary, isLoading, navigation]
+    [dateRange, downloadActivity, isLoading, navigation]
   );
 
   const handlePresentModalPress = useCallback(() => {

@@ -16,7 +16,7 @@ export enum ConfigModule {
   CREDIT_LIMIT = 'Credit Limit',
   WBA = 'WBA',
   PRICING = 'Pricing',
-  FIELD_AUTOMATION = 'FieldAutomation',
+  FIELD_AUTOMATION = 'Field Automation',
 }
 
 export interface ConfigSummaryRequest {

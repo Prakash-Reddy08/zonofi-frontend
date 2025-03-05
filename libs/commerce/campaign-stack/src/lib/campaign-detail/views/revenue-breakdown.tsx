@@ -19,7 +19,7 @@ interface RevenueBreakdownProps {
   isDataLoading: boolean;
 }
 
-const COLORS = ['#89C996', '#be2ed6', '#3B82F6'];
+const COLORS = ["#4682B4","#1E90FF", "#5F9EA0"];
 
 export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
   data,
