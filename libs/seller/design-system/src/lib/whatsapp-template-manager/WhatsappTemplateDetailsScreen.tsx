@@ -25,6 +25,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     setWhatsappTemplateDrawer,
     wabaTemplateList,
     initialJson,
+    setInitialJson,
     pageNo,
     setPageNo,
     pageSize,
@@ -32,12 +33,12 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     getTemplateListDataResponse,
     selectedTab,
     setSelectedTab,
+    templateDetails,
+    setTemplateDetails,
+    handleGetTemplateList,
   } = useWhatsappTemplate();
 
-  console.log(
-    'Initial Json : ',
-    initialJson
-  );
+  console.log('Initial Json : ', initialJson);
 
   // useEffect(() => {
   //   const timer = setTimeout(() => {
@@ -52,6 +53,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       <div
         className="whatsapp-add-template"
         onClick={() => {
+          setInitialJson({});
           setWhatsappTemplateDrawer({
             open: true,
             screen: 'add',
@@ -144,7 +146,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                 borderTop: '1px solid #EEEFF2',
                 borderBottom: '1px solid #EEEFF2',
               }}
-              wrapperClassName={'fixActionColumn'}
+              wrapperClassName={'fixTemplateActionColumn'}
             />
           )}
         </div>
@@ -153,6 +155,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
         whatsappTemplateDrawer={whatsappTemplateDrawer}
         setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
         initialJson={initialJson}
+        templateDetails={templateDetails}
+        setTemplateDetails={setTemplateDetails}
+        handleGetTemplateList={handleGetTemplateList}
       />
     </div>
   );

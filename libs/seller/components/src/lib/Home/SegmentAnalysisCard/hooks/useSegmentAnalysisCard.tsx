@@ -24,6 +24,7 @@ interface SegmentAnalysisCardHookProps {
   selectedDate?: any;
   metric: any;
   compare: boolean;
+  defaultDrillDown?: boolean;
 }
 
 export const useSegmentAnalysisCard = ({
@@ -33,6 +34,7 @@ export const useSegmentAnalysisCard = ({
   compare,
   metric,
   selectedDate,
+  defaultDrillDown,
 }: SegmentAnalysisCardHookProps) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -341,6 +343,16 @@ export const useSegmentAnalysisCard = ({
       ],
     });
   }, [mainColors, segmentData]);
+  useEffect(() => {
+    if (defaultDrillDown) {
+      setDrillDown(true);
+      setselectedDrilldownObj({
+        id: 'Category',
+        name: 'Category',
+        value: 0,
+      });
+    }
+  }, [defaultDrillDown]);
   return {
     pieChartData: data,
     hoveredLabel,

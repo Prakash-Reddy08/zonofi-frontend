@@ -142,8 +142,9 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
 
   const threadCustomerId = channel?.customerId;
 
-  const isAllowAddTeamMember =
-    isTeamMemberThread || customer?.inviteId === channel?.customerId;
+  const isAllowAddTeamMember = true;
+    // (isTeamMemberThread && threadCustomerId === teamMember?.inviteId) ||
+    // customer?.inviteId === channel?.customerId;
 
   const onAddMember = (teamMemberIds: string[]) => {
     addChannelMembers({

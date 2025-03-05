@@ -18,6 +18,7 @@ interface SegmentAnalysisCardProps {
   data: SegmentAnalysisResponse[];
   isLoading: boolean;
   isError: boolean;
+  defaultDrillDown?: boolean;
   fetchSegmentAnalysis: (
     segmentDimention: SegmentDimension,
     type: SegmentAnalysisEnum,
@@ -30,6 +31,7 @@ interface SegmentAnalysisCardProps {
   selectedDate?: any;
   metric: any;
   compare: boolean;
+  setDefaultDrillDown?: (value: boolean) => void;
 }
 
 export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
@@ -40,7 +42,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   chartIndex,
   selectedDate,
   metric,
+  defaultDrillDown,
   compare,
+  setDefaultDrillDown,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -61,8 +65,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     appliedFiltersData,
     compare,
     metric,
+    defaultDrillDown,
   });
-
   const getPieChartContainerPosition = (index: number) => {
     const container = document.querySelector(
       '.segment-analysis-card-root'
@@ -82,6 +86,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
 
   useEffect(() => {
     setDrillDown(false);
+    setDefaultDrillDown?.(false);
   }, [selectedDate, metric, appliedFiltersData]);
 
   if (isLoading) {
