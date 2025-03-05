@@ -481,12 +481,10 @@ export const useSyncHistory = () => {
               SKUCode: line?.sku || '',
               OrderSavings: line?.discount || '',
               GSTAmount: line?.proratedLineTax || '',
-              InvoicedAmt: '',
               ProductTitle: line?.name || '',
               Price: line?.listPrice || '',
               OrderedQTY: line?.quantity || '',
               OrderedAMT: line?.proratedLinePriceWithTax || '',
-              InvoicedItems: '',
               cfaName: order?.cfaCode || '',
               CustomerName: order?.customerFirmName || '',
               customerCode: order?.customerCode || '',
@@ -688,12 +686,8 @@ export const useSyncHistory = () => {
                 workspaceId,
                 body: formData,
               });
-            } else if (
-              (response.success === false && response?.files === null) ||
-              response?.files === undefined
-            ) {
-              toast.warn(`Sync failed! No files found in the selected folder`);
             } else {
+              toast.warn(`Sync failed! No files found in the selected folder`);
               setIsSyncing(false);
             }
           }

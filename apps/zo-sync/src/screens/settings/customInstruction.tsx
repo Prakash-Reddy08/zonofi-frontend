@@ -20,27 +20,28 @@ const CustomInstruction = () => {
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  
-    const onLogout = () => {
-      dispatch(logOut());
+  const [showError, setShowError] = useState(false);
+
+  const onLogout = () => {
+    dispatch(logOut());
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
       // @ts-ignore
-      window.electron?.getPreferences()?.then((pref) => {
-        console.log('Preferences Response:', pref);
-        // @ts-ignore
-        window.electron
-          .setPreferences({
-            ...pref,
-            userData: undefined,
-          })
-          .then((res) => {
-            console.log('Preferences updated on logout:', res);
-            navigate('/');
-          })
-          .catch((err) => {
-            console.error('Error updating preferences on logout:', err);
-          });
-      });
-    };
+      window.electron
+        .setPreferences({
+          ...pref,
+          userData: undefined,
+        })
+        .then((res) => {
+          console.log('Preferences updated on logout:', res);
+          navigate('/');
+        })
+        .catch((err) => {
+          console.error('Error updating preferences on logout:', err);
+        });
+    });
+  };
 
   const navigate = useNavigate();
 
@@ -53,6 +54,7 @@ const CustomInstruction = () => {
   };
 
   const handleCheckConfiguration = () => {
+    setShowError(false);
     setIsLoading(true);
     const masters = [
       'CUSTOMER_MASTER',
@@ -102,11 +104,13 @@ const CustomInstruction = () => {
           (response) => response?.isMapped === true
         );
         setIsAllMapped(allMapped);
+        setShowError(!allMapped);
         setIsLoading(false);
       })
       .catch((error) => {
         console.error('Error fetching column mappings:', error);
         setIsLoading(false);
+        setShowError(true);
       });
   };
 
@@ -143,7 +147,10 @@ const CustomInstruction = () => {
                 className="loading-icon"
               />
               <h3>Success</h3>
-              <h3>Configurations are now available! You can now proceed with custom setup.</h3>
+              <h3>
+                Configurations are now available! You can now proceed with
+                custom setup.
+              </h3>
               <button
                 type="button"
                 className="letsGoButton"
@@ -208,6 +215,11 @@ const CustomInstruction = () => {
             >
               Refresh Configuration
             </button>
+            {showError && !isLoading && (
+              <span className="error-message">
+                No column mapping found.
+              </span>
+            )}
           </div>
         </div>
       </div>
