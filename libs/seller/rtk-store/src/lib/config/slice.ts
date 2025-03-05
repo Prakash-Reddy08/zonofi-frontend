@@ -33,7 +33,7 @@ export const configSlice = createSlice({
       state,
       action: PayloadAction<Partial<FieldAutomationConfig>>
     ) {
-      const oldConfig = state.fieldAutomationConfig;
+      const oldConfig = state.fieldAutomationConfig || {};
       state.fieldAutomationConfig = {
         ...oldConfig,
         ...action.payload,

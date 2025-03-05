@@ -56,6 +56,7 @@ export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
             globalStyles.borderRd2,
             globalStyles.mH2,
             globalStyles.pH2,
+            globalStyles.mT6,
             globalStyles.borderWidth1,
             {
               borderColor: colors['lightTheme'].textSecondaryGRey,
