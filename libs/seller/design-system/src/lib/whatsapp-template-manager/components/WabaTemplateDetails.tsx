@@ -1,5 +1,5 @@
 import { Drawer, Button, TextField } from '@mui/material';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import './whatsapp-template-list-details.scss';
 import { ThemeContext, colors } from '@zonofi/shared';
@@ -102,6 +102,13 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setTemplateName(event.target.value);
   };
+
+  useEffect(() => {
+    if (whatsappTemplateDrawer?.screen === 'add') {
+      setTemplateName('');
+    }
+  }, [whatsappTemplateDrawer]);
+
   return (
     <Drawer
       open={whatsappTemplateDrawer?.open}
