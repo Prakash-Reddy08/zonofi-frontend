@@ -13,6 +13,7 @@ import {
   useAppSelector,
   useDeleteTemplateMutation,
   useSearchTemplateMutation,
+  useTemplateCustomMutation,
   useTemplatListMutation,
   WabaTemplateResponse,
 } from '@zonofi/seller-rtk-store';
@@ -130,6 +131,7 @@ export const useWhatsappTemplate = () => {
     useDeleteTemplateMutation();
   const [searchTemplateApi, searchTemplateApiResponse] =
     useSearchTemplateMutation();
+  const [templateCustom, templateCustomResponse] = useTemplateCustomMutation();
   const columns = useReactTableCell(
     wabaTemplateConfig,
     () => {},
@@ -237,14 +239,22 @@ export const useWhatsappTemplate = () => {
   }, [pageNo, pageSize, selectedTab]);
 
   useEffect(() => {
-    if (refreshTemplateList || deleteTemplateApiResponse?.isSuccess) {
+    if (refreshTemplateList) {
       handleGetTemplateList();
     }
-  }, [
-    refreshTemplateList,
-    deleteTemplateApiResponse,
-    getTemplateListDataResponse,
-  ]);
+  }, [refreshTemplateList]);
+
+  useEffect(() => {
+    if (deleteTemplateApiResponse && deleteTemplateApiResponse?.isSuccess) {
+      dispatch(updateRefreshTemplateList(true));
+    }
+  }, [deleteTemplateApiResponse]);
+
+  useEffect(() => {
+    if (templateCustomResponse) {
+      console.log('templateCustomResponse : ', templateCustomResponse);
+    }
+  }, [templateCustomResponse]);
 
   console.log(
     wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
@@ -289,7 +299,14 @@ export const useWhatsappTemplate = () => {
               {item?.language === 'en' ? 'English' : 'Hindi'}
             </span>
             <TexWithTruncate
-              title={item?.templateDetails?.components[0]?.text}
+              title={
+                item?.templateDetails?.components?.find(
+                  (obj) => obj.type === 'BODY'
+                )?.text ||
+                item?.templateBody?.components?.find(
+                  (obj) => obj.type === 'BODY'
+                )?.text
+              }
               truncateValue={60}
             />
           </div>
@@ -327,10 +344,14 @@ export const useWhatsappTemplate = () => {
     pageSize,
     setPageSize,
     getTemplateListDataResponse,
+    deleteTemplateApiResponse,
+    searchTemplateApiResponse,
     setSelectedTab,
     selectedTab,
     templateDetails,
     setTemplateDetails,
     handleGetTemplateList,
+    templateCustom,
+    templateCustomResponse,
   };
 };
