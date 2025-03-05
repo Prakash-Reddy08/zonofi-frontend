@@ -3,17 +3,17 @@ import './whatsapp-templates-details.scss';
 import { WabaTemplatesDetailsHeader } from './components/WabaTemplateDetailsHeader';
 import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetailsInformation';
 import CustomHeader from '../custom-header/custom-header';
-import {
-  AllInclusiveTable,
-  LinearGradientCard,
-  SHARED_SVGS,
-  TableSkeleton,
-} from '@zonofi/shared';
+// import {
+//   AllInclusiveTable,
+//   LinearGradientCard,
+//   SHARED_SVGS,
+//   TableSkeleton,
+// } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
 import { useWhatsappTemplate } from './components/useWhatsappTemplate';
 import { color, fontSize, height } from '@mui/system';
 import { WabaTemplateDetails } from './components/WabaTemplateDetails';
-import { EmptyView } from '@zonofi/commerce-design-system';
+// import { EmptyView } from '@zonofi/commerce-design-system';
 import { ToastType } from '../toast/toast';
 import { useTemplateCustomMutation } from '@zonofi/seller-rtk-store';
 
@@ -81,12 +81,12 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           });
         }}
       >
-        <img
+        {/* <img
           src={SHARED_SVGS.AddCircle}
           alt="plus icon"
           width={20}
           height={20}
-        />
+        /> */}
         <span className="whatsapp-add-template-text">Add Template</span>
       </div>
     );
@@ -140,64 +140,64 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
       <WabaTemplatesDetailsInformation wabaTemplateList={wabaTemplateList} />
 
-      <LinearGradientCard
+      {/* <LinearGradientCard
         cardStyle={{
           marginTop: 12,
           borderRadius: 4,
           flex: 1,
           zIndex: 1,
         }}
-      >
-        <div style={{ paddingRight: 16, paddingLeft: 16 }}>
-          <CustomHeader
-            left={['tabs']}
-            right={[
-              'search',
-              'filter',
-              'refresh',
-              'columns',
-              'calendar',
-              'other',
-              'pagination',
-            ]}
-            tabs={{
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-              tabStyles: selectedTab
-                ? {
-                    backgroundColor: '#32A7E8 !important',
-                    color: 'white !important',
-                  }
-                : {
-                    backgroundColor: 'transparent !important',
-                    color: 'black !important',
-                  },
-            }}
-            filter={{
-              stringInputItemOptions: [],
-            }}
-            pagination={{
-              startRecord:
-                getTemplateListDataResponse?.data?.pagination?.startRecord || 0,
-              endRecord:
-                getTemplateListDataResponse?.data?.pagination?.endRecord || 0,
-              totalRecords:
-                getTemplateListDataResponse?.data?.pagination?.total || 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(
-                (getTemplateListDataResponse?.data?.pagination?.total || 0) /
-                  pageSize
-              ),
-              setPageSize: setPageSize,
-              pageSize: pageSize,
-            }}
-            extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
-          />
-        </div>
-        <AppliedSmartFilterView />
-        <div className="waba-templates-details-table-wrapper">
+      > */}
+      <div style={{ paddingRight: 16, paddingLeft: 16 }}>
+        <CustomHeader
+          left={['tabs']}
+          right={[
+            'search',
+            'filter',
+            'refresh',
+            'columns',
+            'calendar',
+            'other',
+            'pagination',
+          ]}
+          tabs={{
+            setSelectedTab: setSelectedTab,
+            selectedTab: selectedTab,
+            tabContent: tabs,
+            tabStyles: selectedTab
+              ? {
+                  backgroundColor: '#32A7E8 !important',
+                  color: 'white !important',
+                }
+              : {
+                  backgroundColor: 'transparent !important',
+                  color: 'black !important',
+                },
+          }}
+          filter={{
+            stringInputItemOptions: [],
+          }}
+          pagination={{
+            startRecord:
+              getTemplateListDataResponse?.data?.pagination?.startRecord || 0,
+            endRecord:
+              getTemplateListDataResponse?.data?.pagination?.endRecord || 0,
+            totalRecords:
+              getTemplateListDataResponse?.data?.pagination?.total || 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              (getTemplateListDataResponse?.data?.pagination?.total || 0) /
+                pageSize
+            ),
+            setPageSize: setPageSize,
+            pageSize: pageSize,
+          }}
+          extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
+        />
+      </div>
+      <AppliedSmartFilterView />
+      {/* <div className="waba-templates-details-table-wrapper">
           {getTemplateListDataResponse.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>
               <TableSkeleton columnCount={5} />
@@ -215,7 +215,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
             />
           )}
         </div>
-      </LinearGradientCard>
+      </LinearGradientCard> */}
       <WabaTemplateDetails
         whatsappTemplateDrawer={whatsappTemplateDrawer}
         setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}

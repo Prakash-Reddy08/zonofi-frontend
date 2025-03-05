@@ -20,7 +20,7 @@ import {
   getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { ChannelNameInput } from '../channel-name-input/channel-name-input';
-import './styles.css';
+// import './styles.css';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { SelectedChannelType } from '../channel-side-panel-list/channels-side-panel-list';
