@@ -43,7 +43,7 @@ import { ReactComponent as RightArrow } from './right-arrow.svg';
 import { ReactComponent as Rightarrow } from './right_arrow.svg';
 import { ReactComponent as RightArrowBlack } from './right_arrow_black.svg';
 import { ReactComponent as RightArrowCart } from './right_arrow_cart.svg';
-import { ReactComponent as Menu} from './arrow_right.svg';
+import { ReactComponent as Menu } from './arrow_right.svg';
 import { ReactComponent as Order } from './order.svg';
 import { ReactComponent as OrderDetail } from './order-detail.svg';
 import { ReactComponent as Search } from './search.svg';
@@ -137,6 +137,8 @@ import { ReactComponent as MinusIconBlue } from './minus-icon-blue.svg';
 import { ReactComponent as PlusIconBlue } from './add-icon-blue.svg';
 import { ReactComponent as DeleteIconRed } from './delete-icon-red.svg';
 import { ReactComponent as DiscountTag } from './discount-tag.svg';
+import GroupIconFallback from './GroupIconFallback.svg';
+import { ReactComponent as EscapeKey } from './escape-key.svg';
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
 export const COMMS_SVGS = {
@@ -150,6 +152,7 @@ export const COMMS_SVGS = {
   LinkIcon,
   PlusIcon,
   Eye,
+  GroupIconFallback,
   CopyIcon,
   DeleteIcon,
   EditIcon,
@@ -279,4 +282,5 @@ export const COMMS_SVGS = {
   DeleteIconRed,
   RightArrowBlack,
   DiscountTag,
+  EscapeKey,
 };

@@ -1,27 +1,32 @@
 import {
   CustomSvg,
   SHARED_SVGS,
-  SelectedReportDate,
+  SelectedDateRange,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { useContext, useRef } from 'react';
+import React, { useContext } from 'react';
 import { useSegmentAnalysis } from './hooks/useSegmentAnalysis';
-import { Metric } from '@zonofi/seller-rtk-store';
 import { SegmentAnalysisCard } from '../SegmentAnalysisCard/SegmentAnalysisCard';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
 import './SegmentAnalysis.scss';
 
 interface SegmentAnalysisProps {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   compare: boolean;
 }
+
+const MemoizedSegmentAnalysisCard = React.memo(
+  SegmentAnalysisCard,
+  (oldProps, newProps) => {
+    return JSON.stringify(oldProps) === JSON.stringify(newProps);
+  }
+);
 
 export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
   selectedDate,
   compare,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const segmentAnalysisRef = useRef(null);
 
   const {
     fetchSegmentAnalysis,
@@ -34,16 +39,18 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
-    filtersOpen,
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
+    isFilterOptionsLoading,
+    setDefaultDrillDown,
   } = useSegmentAnalysis({ selectedDate, compare });
+
   return (
     <div className="segment-analysis-root">
       <div className="segment-analysis-header">
         <div
-          className="segment-analysis-heading"
+          className="segment-analysis-heading seller-font-size-heading"
           style={theme.fontConfig.semiBold}
         >
           Segment Analysis
@@ -66,14 +73,14 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
               width={20}
             />
             <div
-              className="filter-selection-heading"
+              className="filter-selection-heading seller-font-size-regular"
               style={theme.fontConfig.regular}
             >
               Filter
             </div>
           </div>
 
-          <div className="segment-analysis-metric-container">
+          {/* <div className="segment-analysis-metric-container">
             <div
               className={`${
                 metric === Metric.VALUE
@@ -108,10 +115,10 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
                 Volume
               </div>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
-      {(filtersOpen || filtersEdit) && (
+      {filtersEdit && (
         <DashboardAppliedFilters
           appliedFiltersData={appliedFiltersData}
           fetchDashboardFiltersApi={fetchDashboardFiltersApi}
@@ -119,17 +126,20 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
           updateDashboardFiltersApi={updateDashboardFiltersApi}
           filtersEdit={filtersEdit}
           setAppliedFiltersData={setAppliedFiltersData}
+          isFilterOptionsLoading={isFilterOptionsLoading}
         />
       )}
       <div className="segment-analysis-content">
         {segmentAnalysisData?.map((data, index) => (
-          <SegmentAnalysisCard
+          <MemoizedSegmentAnalysisCard
             {...data}
             fetchSegmentAnalysis={fetchSegmentAnalysis}
             chartIndex={index}
             selectedDate={selectedDate}
             appliedFiltersData={appliedFiltersData}
             metric={metric}
+            compare={compare}
+            setDefaultDrillDown={setDefaultDrillDown}
           />
         ))}
       </div>

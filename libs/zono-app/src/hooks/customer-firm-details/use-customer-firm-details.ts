@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useRef } from 'react';
+import { useEffect, useCallback } from 'react';
 import {
   CreateCustomerRequest,
   getSellerCustomerDetail,
@@ -16,12 +16,13 @@ import {
   updateShowLoaderState,
   getCurrentChannel,
   store,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty, isNull, isUndefined } from 'lodash';
 import { Strings } from '../../constants';
 import { useGetIsUserPermitted } from '../get-is-user-permitted';
-import { ErrorVariants, FirmDetailsFieldErrors } from '../../types';
+import { FirmDetailsFieldErrors, FirmDetailsErrorKeys } from '../../types';
 
 const isValidPhone = (str: string) => {
   return /^\d{13}$/.test(str);
@@ -247,27 +248,27 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
   const isValidate = (newCustomer: CreateCustomerRequest) => {
     if (isEmpty(newCustomer.customerDetails.companyName)) {
       return setErrorMessage(
-        Strings.COMPANY_NAME,
+        FirmDetailsErrorKeys.COMPANY_NAME,
         FirmDetailsFieldErrors.NAME_EMPTY
       );
     } else if (isEmpty(newCustomer.customerDetails.name)) {
       return setErrorMessage(
-        Strings.CUSTOMER_NAME_LABEL,
+        FirmDetailsErrorKeys.SPACE_NAME,
         FirmDetailsFieldErrors.CUSTOMER_NAME
       );
     } else if (isEmpty(newCustomer.customerDetails.distributorCode)) {
       return setErrorMessage(
-        Strings.CUSTOMER_DETAILCODE,
+        FirmDetailsErrorKeys.CUSTOMER_DETAILCODE,
         FirmDetailsFieldErrors.CUSTOMER_CODE
       );
     } else if (isEmpty(newCustomer.phone)) {
       return setErrorMessage(
-        Strings.COMPANY_PHONE1,
+        FirmDetailsErrorKeys.COMPANY_PHONE1,
         FirmDetailsFieldErrors.PHONE_EMPTY
       );
     } else if (!isValidPhone(newCustomer.phone)) {
       return setErrorMessage(
-        Strings.COMPANY_PHONE1,
+        FirmDetailsErrorKeys.COMPANY_PHONE1,
         FirmDetailsFieldErrors.PHONE_INVALID
       );
     } else if (
@@ -275,7 +276,7 @@ export const useCustomerFirmDetails = (inviteId?: string) => {
       !isValidData(newCustomer?.customerDetails?.dlExpiry as string)
     ) {
       return setErrorMessage(
-        Strings.DLEXPIRY,
+        FirmDetailsErrorKeys.DLEXPIRY,
         FirmDetailsFieldErrors.DATE_INVALID
       );
     } else {

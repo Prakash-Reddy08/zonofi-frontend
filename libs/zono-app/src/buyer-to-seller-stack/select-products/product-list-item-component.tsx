@@ -1,7 +1,7 @@
-import { TextInput, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import { InputKeyboardType } from '../../types';
 import { colors, globalStyles } from '../../styles';
-import { ProductImageCard, Text } from '../../common';
+import { ProductImageCard, TextInput, Text } from '../../common';
 import { formatToIndianCurrency } from '../../helpers';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { ProductVariantStateData } from '@zonofi/seller-rtk-store';

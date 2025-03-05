@@ -236,9 +236,12 @@ export const GstKyc = ({
                   }}
                   value={gstFormData?.GstInNo}
                   onChange={(e) => {
-                    const input = e.target.value;
-                    if (input.length <= 15) {
-                      handleInputFiled('GstInNo', e.target.value);
+                    let inputValue = e.target.value.toUpperCase();
+
+                    inputValue = inputValue.replace(/[^A-Z0-9]/g, '');
+
+                    if (inputValue.length <= 15) {
+                      handleInputFiled('GstInNo', inputValue);
                     }
                   }}
                   style={{
@@ -403,7 +406,7 @@ export const GstKyc = ({
                 }
               />
             </div>
-            {noGst && (
+            {/* {noGst && ( */}
               <div className="each-form">
                 <label>Phone Number</label>
                 <Input
@@ -455,7 +458,7 @@ export const GstKyc = ({
                   }
                 />
               </div>
-            )}
+            {/* )} */}
             {noGst && (
               <div className="each-form">
                 <label>Email</label>
@@ -591,7 +594,10 @@ export const GstKyc = ({
                 }}
                 value={gstFormData?.PanCard}
                 onChange={(e) => {
-                  const input = e.target.value.toUpperCase();
+                  let input = e.target.value.toUpperCase();
+                  input = e.target.value
+                    .toUpperCase()
+                    .replace(/[^A-Z0-9]/g, '');
                   if (input.length <= 10) {
                     handleInputFiled('PanCard', input);
                   }
@@ -646,7 +652,7 @@ export const GstKyc = ({
                 </div>
               )}
             </div>
-            {noGst && (
+            {!noGst && (
               <div className="each-form">
                 <label>GST</label>
                 <Input

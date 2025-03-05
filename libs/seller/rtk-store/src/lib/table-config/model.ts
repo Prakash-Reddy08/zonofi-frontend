@@ -353,6 +353,16 @@ export type MappingReportColumnKey =
   | 'mappingendtime'
   | 'mappingstarttime';
 
+export type WabaUserReportColumnKey =
+  | 'sNo'
+  | 'principal'
+  | 'wabaphonenumber'
+  | 'wabaId'
+  | 'projectName'
+  | 'currentVersion'
+  | 'newVersion'
+  | 'action';
+
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
 export type PrincipalOrdersColumnKey =
@@ -492,8 +502,8 @@ export type WorkspaceColumnKey =
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
-| 'checkBox'  
-| 'slNumber'
+  | 'checkBox'
+  | 'slNumber'
   | 'customerSelection'
   | 'customerName'
   // | 'status'
@@ -632,6 +642,15 @@ export type BulkHeadDivisionColumnKey =
   | 'headDivisionName'
   | 'headDivisionCode'
   | 'actions';
+
+export type BulkPriceListUploadColumnKey =
+  | 'priceListName'
+  | 'code'
+  | 'sku'
+  | 'productName'
+  | 'price'
+  | 'priceWithMargin'
+  | 'customers';
 
 export type CfaSelectCustomerColumnKey =
   | 'customerName'
@@ -1225,6 +1244,7 @@ export type TableKey =
   | 'bulkUploadImportsConfig'
   | 'bulkDivisionUpload'
   | 'bulkHeadDivisionUpload'
+  | 'bulkPriceListUpload'
   | 'paymentTransaction'
   | 'bulkProductUpload'
   | 'principalUser'
@@ -1270,7 +1290,8 @@ export type TableKey =
   | 'invoiceReport'
   | 'salesTeamCheckInReport'
   | 'paymentReport'
-  | 'principalSellerPayments'
+  | 'wabaUser'
+  | 'principalSellerPayments';
 
 export type BankAccountColumnKey =
   | 'bankName'

@@ -352,6 +352,11 @@ export interface WhatsappTemplateData {
   id: string;
 }
 
+export interface GetCampaignCustomTemplatesRequest {
+  sellerWorkspaceId: string;
+  searchName?: string;
+}
+
 export interface LogZoAIActionsRequest {
   body: LogZoAIActionsRequestBody;
   userId: string;
@@ -368,7 +373,6 @@ export interface PublishMessagePayload {
   channelId?: string;
   inviteIds?: string[];
   message: MessagePayload;
- 
 }
 
 export interface PreviewWhatsAppSyncRequest {
@@ -515,4 +519,15 @@ export interface OrderIntentResponse {
   totalWithTax: any;
   total: any;
   notifyToBuyer: boolean;
+}
+
+export interface ChannelByFolderRequest {
+  sellerWorkspaceId: string;
+  folderType: string;
+}
+
+export interface ChannelByFolder {
+  channelId: string;
+  channelName: string;
+  customers: number;
 }

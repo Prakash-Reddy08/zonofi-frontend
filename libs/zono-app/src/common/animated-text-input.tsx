@@ -2,7 +2,7 @@ import React, { Ref, forwardRef } from 'react';
 import {
   Pressable,
   StyleProp,
-  TextInput,
+  TextInput as RNTextInput,
   View,
   ViewStyle,
   Platform,
@@ -23,6 +23,7 @@ import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import { isUndefined } from 'lodash';
 import { Text } from './text';
 import { ValidationRule, useInput } from '@zonofi/common';
+import { TextInput } from './text-input';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -111,7 +112,7 @@ export const AnimatedTextInput = forwardRef(
       }
     };
 
-    const textRef = React.useRef<TextInput>(null);
+    const textRef = React.useRef<RNTextInput>(null);
 
     React.useEffect(() => {
       if (autofocus) {
@@ -140,7 +141,7 @@ export const AnimatedTextInput = forwardRef(
         duration: 250,
         easing: Easing.linear,
       });
-      textRef.current.focus();
+      textRef.current?.focus();
     };
 
     const onBlur = () => {
@@ -149,7 +150,7 @@ export const AnimatedTextInput = forwardRef(
           duration: 250,
           easing: Easing.linear,
         });
-        textRef.current.blur();
+        textRef.current?.blur();
       }
     };
 
@@ -173,7 +174,7 @@ export const AnimatedTextInput = forwardRef(
     };
 
     const onClear = () => {
-      textRef.current.clear();
+      textRef.current?.clear();
     };
 
     const checkTheValue = (text: string) => {

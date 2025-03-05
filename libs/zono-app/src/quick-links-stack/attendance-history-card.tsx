@@ -146,7 +146,7 @@ const SubText: React.FC<SubTextProps> = ({
           },
         ]}
       >
-        {time} {` ${isclockIn ? Strings.DOT_SEPERATOR_M : ''} `}
+        {moment(time).format('HH:mm:ss')} {` ${isclockIn ? Strings.DOT_SEPERATOR_M : ''} `}
       </Text>
     </View>
   ) : (

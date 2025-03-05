@@ -21,7 +21,6 @@ import {
   LedgerInfoScroll,
   ACTUAL_WIDTH,
   EmptyCard,
-  CheckInModal,
   InviteUserType,
   Text,
   QuickLinksStackNavProps,
@@ -30,7 +29,6 @@ import {
   EntityType,
   dispatch,
   getCampaigns,
-  getCheckinCustomer,
   getSelectedPrincipalAccount,
   store,
   updateIsDistributorFlow,
@@ -50,13 +48,10 @@ export const PrincipalHomeScreen: React.FC<
 > = ({ navigation }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
   const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
-  const checkinCustomer = useAppSelector(getCheckinCustomer);
   const allCampaigns = getCampaigns(store.getState());
 
   const filteredCampaigns = React.useMemo(
@@ -153,9 +148,7 @@ export const PrincipalHomeScreen: React.FC<
   const [selectedTab, setSelecteTab] = React.useState(0);
 
   const subHeaderText = () => {
-    if (isSales) {
-      return checkinCustomer?.physicalAddress?.address1;
-    } else if (isDistributor) {
+    if (isDistributor) {
       return SubHeader;
     } else {
       return selectedPrincipalAccount.address;
@@ -218,6 +211,7 @@ export const PrincipalHomeScreen: React.FC<
       <ScrollView>
         <View style={[{ backgroundColor: colors['lightTheme'].blueGray }]}>
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />
+
           <View style={[globalStyles.mT8]}>
             <LedgerInfoScroll />
           </View>
@@ -355,7 +349,6 @@ export const PrincipalHomeScreen: React.FC<
             entityTypes={[EntityType.Order, EntityType.Claim]}
             navigation={navigation}
           />
-          <CheckInModal ref={checkinBottomSheetModalRef} />
         </View>
       </ScrollView>
     </View>

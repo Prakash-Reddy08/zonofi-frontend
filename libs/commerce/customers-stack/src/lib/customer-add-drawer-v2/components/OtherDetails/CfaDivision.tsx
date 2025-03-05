@@ -150,7 +150,13 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
             };
           }
         );
-        const avatarColors = ['#F9D5FE', '#FDF7BC', '#FFE1D9', '#E5EFFF', '#FEE2BE'];
+        const avatarColors = [
+          '#F9D5FE',
+          '#FDF7BC',
+          '#FFE1D9',
+          '#E5EFFF',
+          '#FEE2BE',
+        ];
 
         const cfaRes = cfaSearchAPIResponse?.data?.cfas.map(
           (eachCfaRes, index) => {
@@ -386,12 +392,12 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
 
         return supplier
           ? {
-            divisionCodes: divisions
-              .filter((division) => allDivisionCodes.has(division.code)) // filter valid divisions
-              .map((division) => ({ code: division.code })),
-            cfaCode: supplier?.cfaCode,
-            salesOrg: '',
-          }
+              divisionCodes: divisions
+                .filter((division) => allDivisionCodes.has(division.code)) // filter valid divisions
+                .map((division) => ({ code: division.code })),
+              cfaCode: supplier?.cfaCode,
+              salesOrg: '',
+            }
           : null;
       })
       .filter((item) => item !== null);
@@ -479,8 +485,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
             onClick={() => setActiveFilter('all')}
             sx={{
               bgcolor: activeFilter === 'all' ? '#CEEAF9' : '#FFFFFF',
-              border: `1px solid ${activeFilter === 'all' ? '#32A7E8' : '#D9D9D9'
-                }`,
+              border: `1px solid ${
+                activeFilter === 'all' ? '#32A7E8' : '#D9D9D9'
+              }`,
               fontSize: '12px',
               color: activeFilter === 'all' ? '#000000' : '#454545',
               textTransform: 'capitalize',
@@ -499,8 +506,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
             onClick={() => setActiveFilter('unlocked')}
             sx={{
               bgcolor: activeFilter === 'unlocked' ? '#CEEAF9' : '#FFFFFF',
-              border: `1px solid ${activeFilter === 'unlocked' ? '#32A7E8' : '#D9D9D9'
-                }`,
+              border: `1px solid ${
+                activeFilter === 'unlocked' ? '#32A7E8' : '#D9D9D9'
+              }`,
               fontSize: '12px',
               color: activeFilter === 'unlocked' ? '#000000' : '#454545',
               textTransform: 'capitalize',
@@ -519,8 +527,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
             onClick={() => setActiveFilter('locked')}
             sx={{
               bgcolor: activeFilter === 'locked' ? '#CEEAF9' : '#FFFFFF',
-              border: `1px solid ${activeFilter === 'locked' ? '#32A7E8' : '#D9D9D9'
-                }`,
+              border: `1px solid ${
+                activeFilter === 'locked' ? '#32A7E8' : '#D9D9D9'
+              }`,
               fontSize: '12px',
               color: activeFilter === 'locked' ? '#000000' : '#454545',
               textTransform: 'capitalize',
@@ -626,6 +635,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                   }}
                 >
                   <div className="listitems_data">
+                  
                     <Checkbox
                       edge="start"
                       checked={
@@ -635,7 +645,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                       indeterminate={
                         selectedDivisions[supplier.id]?.length > 0 &&
                         selectedDivisions[supplier.id]?.length <
-                        supplier.divisions.length
+                          supplier.divisions.length
                       }
                       onChange={() =>
                         handleCheckboxClick(supplier.id, supplier?.divisions)
@@ -767,11 +777,12 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                       style={{ paddingLeft: 0 }}
                     >
                       <div
-                        className={`division_items ${selectedDivisions[supplier.id]?.length ===
-                            supplier.divisions.length
+                        className={`division_items ${
+                          selectedDivisions[supplier.id]?.length ===
+                          supplier.divisions.length
                             ? 'selected'
                             : ''
-                          }`}
+                        }`}
                         onClick={() =>
                           handleSelectAllClick(supplier.id, supplier.divisions)
                         }
@@ -791,8 +802,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                         return (
                           <div
                             key={index}
-                            className={`division_items ${isSelected ? 'selected' : ''
-                              }`}
+                            className={`division_items ${
+                              isSelected ? 'selected' : ''
+                            }`}
                             onClick={() =>
                               handleDivisionClick(supplier.id, division)
                             }
@@ -869,7 +881,7 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                           indeterminate={
                             selectedDivisions[supplier.id]?.length > 0 &&
                             selectedDivisions[supplier.id]?.length <
-                            supplier.divisions.length
+                              supplier.divisions.length
                           }
                           onChange={() =>
                             handleCheckboxClick(supplier.id, supplier.divisions)
@@ -928,7 +940,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                           }
                           secondary={
                             <Typography variant="body2" color="text.secondary">
-                              <span className="mobile">+91 {supplier.mobile}</span>
+                              <span className="mobile">
+                                +91 {supplier.mobile}
+                              </span>
                               <span className="pointer">•</span>
                               <span className="divisionnumber">
                                 {supplier.divisions.length} Divisions
@@ -1003,11 +1017,12 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                           style={{ paddingLeft: 0 }}
                         >
                           <div
-                            className={`division_items ${selectedDivisions[supplier.id]?.length ===
-                                supplier.divisions.length
+                            className={`division_items ${
+                              selectedDivisions[supplier.id]?.length ===
+                              supplier.divisions.length
                                 ? 'selected'
                                 : ''
-                              }`}
+                            }`}
                             onClick={() =>
                               handleSelectAllClick(
                                 supplier.id,
@@ -1029,8 +1044,9 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                             return (
                               <div
                                 key={index}
-                                className={`division_items ${isSelected ? 'selected' : ''
-                                  }`}
+                                className={`division_items ${
+                                  isSelected ? 'selected' : ''
+                                }`}
                                 onClick={() =>
                                   handleDivisionClick(supplier.id, division)
                                 }

@@ -1,4 +1,4 @@
-import { ChannelDetails } from '@zonofi/seller-rtk-store';
+import { ChannelByFolder, ChannelDetails } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { Divider, EmptyStateView, SectionList, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
@@ -13,21 +13,41 @@ import {
 import { FlashList } from '@shopify/flash-list/src';
 import { ThreadsListLoader } from './threads-list-loader';
 import { RefreshControl } from 'react-native';
+import { ThreadsScreenTabs } from '../../types';
+import { isNull } from 'lodash';
+import { RouteItem } from './route-item';
 
-interface ThreadsSection {
+export interface ThreadsSection {
   title: string;
   data: ChannelDetails[];
 }
 
+const THREADS_SCREEN_TABS_MAP = {
+  [ThreadsScreenTabs.Routes]: ChannelCustomType.CustomerThread,
+  [ThreadsScreenTabs.Customers]: ChannelCustomType.CustomerThread,
+  [ThreadsScreenTabs.Issues]: ChannelCustomType.IssueThread,
+  [ThreadsScreenTabs.Groups]: ChannelCustomType.GroupThread,
+};
+
 interface ThreadsListProps {
-  data: ChannelDetails[] | ThreadsSection[];
-  type: ChannelCustomType;
+  data: ChannelDetails[] | ThreadsSection[] | ChannelByFolder[];
+  type: ThreadsScreenTabs | null;
   isLoading: boolean;
   filtersApplied: boolean;
+  onActiveCheckIn: () => void;
+}
+
+function isChannelByFolderArray(
+  data: ChannelDetails[] | ThreadsSection[] | ChannelByFolder[]
+): data is ChannelByFolder[] {
+  return (
+    Array.isArray(data) &&
+    data.every((item) => 'customers' in item && !isNaN(Number(item.customers)))
+  );
 }
 
 function isThreadsSectionArray(
-  data: ChannelDetails[] | ThreadsSection[]
+  data: ChannelDetails[] | ThreadsSection[] | ChannelByFolder[]
 ): data is ThreadsSection[] {
   return (
     Array.isArray(data) &&
@@ -55,19 +75,25 @@ const RenderTitle: React.FC<{ title: string }> = ({ title }) => {
   );
 };
 
-const ListEmptyComponent: React.FC = () => {
+const ListEmptyComponent: React.FC<{ type: ThreadsScreenTabs | null }> = ({
+  type,
+}) => {
   return (
     <EmptyStateView
       icon={<SVGS.Threads />}
-      headerText={Strings.NO_THREADS_FOUND}
+      headerText={
+        type === ThreadsScreenTabs.Routes
+          ? Strings.NO_ROUTES_FOUND
+          : Strings.NO_THREADS_FOUND
+      }
     />
   );
 };
 
-const ListHeaderComponent: React.FC<{ type: ChannelCustomType }> = ({
+const ListHeaderComponent: React.FC<{ type: ThreadsScreenTabs | null }> = ({
   type,
 }) => {
-  if (['issuethread', 'all'].includes(type))
+  if (isNull(type) || type === ThreadsScreenTabs.Issues)
     return <ClosedThreadActionHeader />;
   return null;
 };
@@ -81,9 +107,11 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   type,
   isLoading,
   filtersApplied,
+  onActiveCheckIn,
 }) => {
-  const { fetchChannelMetadata, hasNextPage } =
-    useGetPaginatedThreadsList(type);
+  const { fetchChannelMetadata, hasNextPage } = useGetPaginatedThreadsList(
+    type ? THREADS_SCREEN_TABS_MAP[type] : ChannelCustomType.All
+  );
   const [refreshing, setRefreshing] = React.useState<boolean>(false);
 
   const onRefresh = React.useCallback(() => {
@@ -92,7 +120,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   }, []);
 
   const onEndReached = () => {
-    if (hasNextPage && !filtersApplied) {
+    if (type !== ThreadsScreenTabs.Routes && hasNextPage && !filtersApplied) {
       fetchChannelMetadata();
     }
   };
@@ -111,10 +139,29 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         sections={data}
         renderListItem={(item) => <ThreadItem key={item.id} data={item} />}
         renderTitle={(title) => <RenderTitle title={title} />}
-        keyExtractor={(_, index) => `${index}`}
         ItemSeparatorComponent={ItemSeparatorComponent}
-        ListEmptyComponent={<ListEmptyComponent />}
+        ListEmptyComponent={<ListEmptyComponent type={type} />}
         ListHeaderComponent={<ListHeaderComponent type={type} />}
+        onEndReachedThreshold={0.5}
+        onEndReached={onEndReached}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      />
+    );
+
+  if (isChannelByFolderArray(data))
+    return (
+      <FlashList
+        data={data}
+        estimatedItemSize={180}
+        contentContainerStyle={{ backgroundColor: colors['lightTheme'].white }}
+        showsVerticalScrollIndicator={false}
+        renderItem={({ item }) => (
+          <RouteItem key={item.channelId} data={item} />
+        )}
+        ItemSeparatorComponent={ItemSeparatorComponent}
+        ListEmptyComponent={<ListEmptyComponent type={type} />}
         onEndReachedThreshold={0.5}
         onEndReached={onEndReached}
         refreshControl={
@@ -129,10 +176,15 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       estimatedItemSize={180}
       contentContainerStyle={{ backgroundColor: colors['lightTheme'].white }}
       showsVerticalScrollIndicator={false}
-      renderItem={({ item }) => <ThreadItem key={item.id} data={item} />}
-      keyExtractor={({ id }) => id}
+      renderItem={({ item }) => (
+        <ThreadItem
+          key={item.id}
+          data={item}
+          onActiveCheckIn={onActiveCheckIn}
+        />
+      )}
       ItemSeparatorComponent={ItemSeparatorComponent}
-      ListEmptyComponent={<ListEmptyComponent />}
+      ListEmptyComponent={<ListEmptyComponent type={type} />}
       ListHeaderComponent={<ListHeaderComponent type={type} />}
       onEndReachedThreshold={0.5}
       onEndReached={onEndReached}

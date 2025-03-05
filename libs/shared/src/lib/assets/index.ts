@@ -8,6 +8,7 @@ import {
   channelsSideBarIcon,
   threadsSideBarIcon,
   whatsAppSideBarIcon,
+  bankSideBarIcon,
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
@@ -156,6 +157,7 @@ import AddCircleBlueIcon from './svgs/add_circel_blue.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CheckedBox from './svgs/Checked_Checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
+import { ReactComponent as CalendarRoundCorners } from './svgs/calendar.svg';
 import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
 import { ReactComponent as EditIconComponent } from './svgs/edit-icon.svg';
@@ -167,14 +169,14 @@ import UpIcon from './svgs/up-icon.svg';
 import { ReactComponent as UpIconComponent } from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
 import TrendingUp from './svgs/trending-up.svg';
-import DownLoad from './svgs/download.svg';
-import { ReactComponent as DownloadComponent } from './svgs/download.svg';
+import { ReactComponent as Download } from './svgs/Download.svg';
+import { ReactComponent as DownloadComponent } from './svgs/Download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import NoProducts from './svgs/NoProducts.svg';
-import CheckSvg from './svgs/check.svg';
+import CheckSvg from './svgs/Check.svg';
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
 import PlusIcon from './svgs/plusIcon.svg';
@@ -195,6 +197,8 @@ import Rupee from './svgs/rupee.svg';
 import ColumnIcon from './svgs/column-icon.svg';
 
 import { ReactComponent as CloseCross } from './svgs/close.svg';
+import { ReactComponent as AddIconComponent } from './svgs/addIconComponent.svg';
+import { ReactComponent as CloseGrey } from './svgs/closeGrey.svg';
 import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
 import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
 import comicFont from './svgs/thumbnails/thumbnail13133691290834534467.png';
@@ -264,10 +268,14 @@ import KebabMenu from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
 import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
-import CheckIcon from './svgs/check.svg';
+import CheckIcon from './svgs/Check.svg';
 import EditPencilIcon from './svgs/edit.svg';
+import superAdminUpdateIcon from './svgs/adminVector.svg';
+import superAdminRewindIcon from './svgs/Rewind.svg';
 import SampleProductIcon from './svgs/sample-product-icon.svg';
-import ResendIcon from './svgs/resend.svg';
+import ResendIcon from './svgs/resend-black.svg';
+import ResetIcon from './svgs/resend-black.svg';
+import PublishIcon from './svgs/Publish_Send.svg';
 import ZoCoinIcon from './svgs/zo-coin.svg';
 import ListView from './svgs/list-view.svg';
 import GalleryView from './svgs/gallery-view.svg';
@@ -330,21 +338,36 @@ import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
+import FileUploadBlue from './svgs/file-upload-blue.svg';
 import ToggleOpen from './svgs/toggle_open.svg';
 import ToggleClose from './svgs/toggle_close.svg';
 import InvalidFile from './pngs/invalid-file.png';
 import ImageUpload from './pngs/image-upload.png';
-
+import { ReactComponent as WabaUserIcon } from './svgs/wabaUserIcon.svg';
 import tagBlackIcon from './svgs/tagBlack.svg';
 import wabaIcon from './svgs/waba.svg';
 import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
 import SendArrowBlack from './svgs/sendArrowBlack.svg';
-import Delete from './pngs/delete.png'
-import Disconnect from './pngs/disconnect.png'
+import Delete from './pngs/delete.png';
+import Disconnect from './pngs/disconnect.png';
 import connect from './svgs/connect.svg';
-// import DownloadOutlineIcon from './svgs/Download.svg';
+import upgradeIcon from './svgs/upgrade.svg';
+import compairIcon from './svgs/Compair.svg';
+import closeBlackIcon from './svgs/closeBlackIcon.svg';
+import CloseBlack from './svgs/closeBlack.svg';
+import BankIcon from './svgs/bank.svg';
+import DropdownOpen from './svgs/dropdownOpen.svg';
+import DropdownClose from './svgs/dropdownClose.svg';
+import BankAccount from './svgs/bankAccount.svg';
+import Upi from './svgs/upi.svg';
+import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
+import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
+import ErrorIconRed from './svgs/error-icon-red.svg';
+import zoeyIcon from './svgs/zoey-icon.svg';
+import NoDataGraph from './pngs/no-data-graph.png';
+import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -355,20 +378,25 @@ export const SHARED_PNGS = {
   CheckoutPng: CheckoutPng,
   Delete: Delete,
   Disconnect: Disconnect,
+  NoDataGraph: NoDataGraph
 };
 
 export const SHARED_SVGS = {
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
+
   RoiIcon: RoiIcon,
   DownArrowBlue: DownArrowBlue,
   ListView: ListView,
   GalleryView: GalleryView,
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
+  ResetIcon: ResetIcon,
+  PublishIcon: PublishIcon,
   SampleProductIcon: SampleProductIcon,
   ShareIcon: ShareIcon,
   CloneIcon: CloneIcon,
+  ErrorIconRed: ErrorIconRed,
   Copy: Copy,
   CheckIcon: CheckIcon,
   EditPencilIcon: EditPencilIcon,
@@ -409,7 +437,7 @@ export const SHARED_SVGS = {
   Assets: Assets,
   orderTagIcon: orderTagIcon,
   TagIcon: TagIcon,
-  Download: DownLoad,
+  Download: Download,
   TrendingUp: TrendingUp,
   TrendingDown: TrendingDown,
   Plus: Plus,
@@ -420,8 +448,10 @@ export const SHARED_SVGS = {
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
   EditIconComponent: EditIconComponent,
+  AddIconComponent: AddIconComponent,
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
+  CalendarRoundCorners: CalendarRoundCorners,
   UncheckedBox: UncheckedBox,
   CheckedBox: CheckedBox,
   AddCircle: AddCircle,
@@ -446,7 +476,11 @@ export const SHARED_SVGS = {
   sidebarAppsAndConcentIcon,
   sidebarReturnsIcon,
   sidebarConfigSettingsIcon,
+  superAdminUpdateIcon,
+  superAdminRewindIcon,
   Sms,
+  WabaUserIcon,
+  closeBlackIcon,
   connectIcon: connect,
   CustomersSideBarIcon: customersSideBarIcon,
   opsMetricsSideBarIcon: opsMetricsSideBarIcon,
@@ -456,6 +490,10 @@ export const SHARED_SVGS = {
   channelsSideBarIcon,
   threadsSideBarIcon: threadsSideBarIcon,
   whatsAppSideBarIcon: whatsAppSideBarIcon,
+  bankSideBarIcon: bankSideBarIcon,
+  CloseGrey: CloseGrey,
+  CloudUpload: CloudUpload,
+  VerificationSuccess: VerificationSuccess,
   PromotionPurple,
   PromotionPurplePath,
   AddButton,
@@ -680,6 +718,7 @@ export const SHARED_SVGS = {
   Rupee,
   FileNew,
   FileUpload,
+  FileUploadBlue,
   Right,
   VectorIcon,
   ToggleOpen,
@@ -689,4 +728,14 @@ export const SHARED_SVGS = {
   LeftDown: leftDown,
   TagWhiteIcon: tagWhiteIcon,
   SendArrowBlack: SendArrowBlack,
+  upgradeIcon,
+  compairIcon,
+  CloseBlack,
+  BankIcon,
+  DropdownClose,
+  DropdownOpen,
+  BankAccount,
+  Upi,
+  zoeyIcon,
+  ZoeyIconComponent: ZoeyIconComponent,
 };

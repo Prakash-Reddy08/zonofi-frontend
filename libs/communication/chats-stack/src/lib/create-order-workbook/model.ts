@@ -14,5 +14,6 @@ export interface RowItem {
   poFileId?: string;
   discountType?: 'percent' | 'direct';
   oldQty: number;
+  newPrice: number;
   isUnmappedProduct: boolean;
 }

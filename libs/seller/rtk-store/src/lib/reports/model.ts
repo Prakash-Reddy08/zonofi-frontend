@@ -1441,3 +1441,11 @@ export interface CampaignCustomersReportRequest {
       routes?: string[];
   };
 }
+
+export interface salesmenReportDownloadRequest {
+  teamMemberId?: string;
+  customerId?: string;
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+}

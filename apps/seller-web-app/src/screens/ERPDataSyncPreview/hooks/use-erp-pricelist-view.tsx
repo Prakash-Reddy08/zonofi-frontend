@@ -1,6 +1,8 @@
 import {
+  BulkImportDataMdmerror,
   BulkImportDataRecord,
   BulkImportStatus,
+  BulkRecordMappingStatus,
   ErrorVariants,
   dispatch,
   getAppliedFilters,
@@ -15,8 +17,34 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ERPDataSyncPricelistConfig } from '../configs/pricelist';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  MappingStatusTag,
+  TextPair,
+  confirmModalDataCustomer,
+} from '@zonofi/seller-components';
 import { getFormattedAmount } from '@zonofi/common';
-import { TextPair, confirmModalDataCustomer } from '@zonofi/seller-components';
+import { getTaskTag } from './getTaskStatus';
+
+interface tableListType {
+  id: string;
+  rowType: 'parent' | 'child';
+  code: string;
+  name: string;
+  productSku: string;
+  productTitle: string;
+  productPts: string;
+  productPtr: string;
+  priceListItems: string;
+  toBeProcessed: boolean;
+  sNo: string;
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
+  mapping_status: BulkRecordMappingStatus;
+  upload_status: string;
+  mdmerror: BulkImportDataMdmerror;
+}
 
 export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
   const { theme } = useContext(ThemeContext);
@@ -55,7 +83,9 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
   const tempConfig = useMemo(() => {
     if (
       erpBatchStatus !== BulkImportStatus.COMPLETED &&
-      erpBatchStatus !== BulkImportStatus.FAILED
+      erpBatchStatus !== BulkImportStatus.FAILED &&
+      erpBatchStatus !== BulkImportStatus.CONFIRMED &&
+      erpBatchStatus !== BulkImportStatus.PROCESSING
     ) {
       const { taskStatus, reason, ...rest } = ERPDataSyncPricelistConfig;
       return rest;
@@ -143,22 +173,6 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
   };
 
   const getColumnData = () => {
-    interface tableListType {
-      id: string;
-      rowType: 'parent' | 'child';
-      code: string;
-      name: string;
-      productSku: string;
-      productPts: string;
-      priceListItems: string;
-      toBeProcessed: boolean;
-      sNo: string;
-      customers: {
-        customerId: string;
-        customerName: string;
-      }[];
-    }
-
     let tableList: tableListType[] = [];
 
     getPriceListsPreviewAPIResponse?.data?.records?.forEach((item, index) => {
@@ -174,11 +188,16 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
         code: item?.code,
         name: item?.name,
         productSku: '-',
+        productTitle: '-',
         productPts: '-',
+        productPtr: '-',
         priceListItems: item?.priceListItems,
         toBeProcessed: item?.toBeProcessed,
         sNo: (index + 1)?.toString(),
         customers: item?.customers,
+        mapping_status: item?.mapping_status,
+        upload_status: item?.upload_status,
+        mdmerror: item?.mdmerror,
       });
 
       JSON.parse(item?.priceListItems)?.forEach((product) => {
@@ -188,11 +207,16 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           code: '',
           name: '',
           productSku: product?.skuCode || '-',
-          productPts: product?.pts || '-',
+          productTitle: product?.productName || '-',
+          productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
+          productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
           priceListItems: '',
           toBeProcessed: false,
           sNo: '',
           customers: item?.customers,
+          mapping_status: null,
+          upload_status: item?.upload_status,
+          mdmerror: item?.mdmerror,
         });
       });
     });
@@ -206,7 +230,9 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
         priceListName: item?.name,
         priceListCode: item?.code,
         productSku: item?.productSku,
+        productTitle: item?.productTitle,
         productPts: item?.productPts,
+        productPtr: item?.productPtr,
         rowType: item?.rowType,
         customers:
           item?.rowType === 'parent' ? (
@@ -224,6 +250,28 @@ export const useErpPricelistView = (onContinue, uploadBatchId, isLastPage) => {
           ) : (
             <></>
           ),
+        mappingStatus:
+          item?.rowType === 'parent' ? (
+            <MappingStatusTag
+              status={
+                item?.mapping_status === 'MAPPING_NOT_FOUND'
+                  ? 'NEW'
+                  : item?.mapping_status
+              }
+              entity="PRICE LIST"
+              subText={''} // getMappingBasedOnText(item?.mapping_criteria?.criteria)
+            />
+          ) : (
+            <></>
+          ),
+        reason: (
+          <div
+            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
+          >
+            {item?.mdmerror?.message ?? '-'}
+          </div>
+        ),
+        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });
   };

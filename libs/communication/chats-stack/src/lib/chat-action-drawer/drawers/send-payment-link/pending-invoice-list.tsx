@@ -106,7 +106,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         : COMMS_SVGS.CheckboxNeutralSVG,
     handleCheckboxClick: () => {
       if (selectedInvoices.length === 0) {
-        setSelectedInvoices(response.data?.invoices);
+        setSelectedInvoices(response.data?.invoices || []);
       } else {
         setSelectedInvoices([]);
       }

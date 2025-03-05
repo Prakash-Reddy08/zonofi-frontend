@@ -5,16 +5,19 @@ import {
   tallyActiveCompanyRequestPayload,
   TallyAPIProductsCustomers,
   TallyAPIVouchers,
+  getTallySalesOrderVoucher,
 } from '@zonofi/sync-components';
 import { getTallySalesOrderInsert } from '@zonofi/sync-components';
 import {
   getSelectedErpType,
   getSettingsPreference,
   getUserData,
+  getWorkspace,
   getWorkspaceId,
   getWorkspaces,
   useAppSelector,
   useErpFileUploadMutation,
+  useGetSalesOrdersMutation,
 } from '@zonofi/sync-store';
 import { useNavigate } from 'react-router-dom';
 import { isNull } from 'lodash';
@@ -23,6 +26,7 @@ import { toast } from 'react-toastify';
 export const useCompanies = () => {
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
+  const [salesOrderApi, resSalesOrder] = useGetSalesOrdersMutation();
   const [isSelectAll, setIsSelectAll] = useState(false);
   const [companiesList, setCompaniesList] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -33,7 +37,9 @@ export const useCompanies = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const config = useAppSelector(getSettingsPreference);
-  const companyCode = workspace[0]?.code;
+  const companyCode = useAppSelector(getWorkspace)?.code;
+  console.log('companyCodeusecompanies', companyCode);
+  console.log('usecompaniesworkspace', workspace);
   const [Syncing, setIsSyncing] = useState(false);
   const [Refreshing, setRefreshing] = useState(false);
   const navigate = useNavigate();
@@ -260,37 +266,116 @@ export const useCompanies = () => {
     }
   };
 
-  const handleSelectAll = () => {
-    if (isSelectAll) {
-      setSelectedCompanies([]);
-    } else {
-      setSelectedCompanies(companiesList.map((company) => company.id));
-    }
-    setIsSelectAll(!isSelectAll);
-  };
-
-  const SyncOrder = async () => {
-    const hostname = config?.ipAddress
-      ? `http://${config.ipAddress}:${config.port}`
-      : `http://localhost:${config?.port}`;
-  
-    const xmlRequestData = getTallySalesOrderInsert('transactionFields');
-  
-    if (typeof xmlRequestData !== 'string') {
-      console.error('XML Request Data is not a string');
-      return;
-    }
-  
+  const SyncOrder = async (): Promise<void> => {
     try {
-       // @ts-ignore
-      const orderResponse = await window.electron.gettallySalesOrderInsert({
-        hostname: hostname,
-        xmlReqData: xmlRequestData,
+      if (!config.isSalesOrder) {
+        toast.warning(
+          'Please select a sales order to export data on the settings!',
+          { position: 'top-right' }
+        );
+        return;
+      }
+      console.log('Starting order synchronization...');
+
+      if (!config?.port) return;
+
+      setLoading(true);
+      const hostname = config?.ipAddress
+        ? `http://${config.ipAddress}:${config.port}`
+        : `http://localhost:${config?.port}`;
+
+      const salesOrderDate = config.salesOrderDate;
+      const epochTime = new Date(salesOrderDate).getTime() / 1000;
+      console.log('epouchDate', epochTime);
+      const response: any = await salesOrderApi({
+        params: {
+          sellerWorkspaceId: SellerworkspaceId,
+          timestamp: epochTime,
+        },
+      }).unwrap();
+
+      const auditTimestamps = response.map(
+        (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
+      );
+
+      const latestTimestamp = Math.max(...auditTimestamps);
+      const latestDate =
+      latestTimestamp > 0
+      ? new Date(latestTimestamp).toISOString().replace('T', ' ').split('.')[0]
+      : null;    
+
+      console.log('Latest Audit Log Date:', latestDate);
+
+      // @ts-ignore
+      window.electron?.getPreferences()?.then((pref) => {
+        // @ts-ignore
+        window.electron.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            latestAuditLogDate: latestDate,
+          },
+        });
       });
-      console.log('tallySalesOrderInsert', xmlRequestData);
-      console.log('orderResponse', orderResponse);
+
+      let updatedJson = [...response];
+
+      for (const order of response) {
+        if (order.state === 'Cancelled') {
+          console.log(
+            'Checking cancelled order fromDate:',
+            order?.date,
+            'toDate:',
+            order?.date
+          );
+
+          const xmlRequestData = getTallySalesOrderVoucher(order?.date);
+          // if (!xmlRequestData) continue;
+
+          console.log('Fetching Tally Sales Order Voucher...');
+          // @ts-ignore
+          const tallyResponse = await window.electron.getTallySalesOrderVoucher(
+            {
+              hostname,
+              xmlReqData: xmlRequestData,
+            }
+          );
+
+          console.log('Tally Response:', tallyResponse);
+
+          const referenceValues: string[] =
+            tallyResponse
+              ?.match(/<REFERENCE>(.*?)<\/REFERENCE>/g)
+              ?.map((match) => match.replace(/<\/?REFERENCE>/g, '')) || [];
+
+          console.log('Extracted References:', referenceValues);
+
+          if (!referenceValues.includes(order.refOrderNumber)) {
+            updatedJson = updatedJson.filter(
+              (o) => o.refOrderNumber !== order.refOrderNumber
+            );
+          }
+        }
+      }
+
+      console.log('Final Updated JSON:', updatedJson);
+
+      const finalXmlRequest = getTallySalesOrderInsert(updatedJson);
+      if (!finalXmlRequest) {
+        console.error('Invalid XML request data');
+        return;
+      }
+
+      console.log('Sending final XML request...', finalXmlRequest);
+      // @ts-ignore
+      const orderResponse = await window.electron.gettallySalesOrderInsert({
+        hostname,
+        xmlReqData: finalXmlRequest,
+      });
+
+      console.log('Tally Sales Order Insert Response:', orderResponse);
     } catch (error) {
-      console.error('Error invoking remote method', error);
+      console.error('Error in SyncOrder:', error);
     }
   };
 
@@ -313,7 +398,7 @@ export const useCompanies = () => {
           params: {
             syncType: 'Automatic',
             erpSystemCode,
-            companyCode,
+            companyCode: companyCode,
           },
           workspaceId: SellerworkspaceId,
           body: formData1,
@@ -342,7 +427,7 @@ export const useCompanies = () => {
           params: {
             syncType: 'Automatic',
             erpSystemCode,
-            companyCode,
+            companyCode: companyCode,
           },
           workspaceId: SellerworkspaceId,
           body: formData2,
@@ -368,6 +453,9 @@ export const useCompanies = () => {
       if (!isNull(combinedXmlDataVouchers)) {
         uploadVoucherDataCallback(combinedXmlDataVouchers);
       }
+      // if (config?.isSalesOrder === true) {
+      //   await SyncOrder();
+      // }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
     } finally {

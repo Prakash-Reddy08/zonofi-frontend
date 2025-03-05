@@ -18,7 +18,6 @@ import {
   FieldErrorStates,
   FieldErrorStateKeys,
   CfaData,
-  CheckinCustomer,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
@@ -64,11 +63,11 @@ export interface CustomersState {
   filterSearchedCustomer: Customers;
   divsionSortDirection: string;
   allAssignedCustomers: CustomerAssignedDetail[];
-  checkinCustomer: CheckinCustomer | null;
   sellerCustomerDetail: CustomerSearchResponse | null;
   fieldError: FieldErrorStates;
   selectedCfasDivision: CfaData[];
   showLoaderState: LoaderStates;
+  hasDefaultCfas: boolean;
 }
 
 export const initialCustomerState: CustomersState = {
@@ -104,7 +103,6 @@ export const initialCustomerState: CustomersState = {
   paymentFilterInputs: defaultFilterInfo,
   divsionSortDirection: 'DESC',
   allAssignedCustomers: [],
-  checkinCustomer: null,
   sellerCustomerDetail: null,
   fieldError: {},
   selectedCfasDivision: [],
@@ -116,6 +114,7 @@ export const initialCustomerState: CustomersState = {
     physicalLoader: false,
     shippingLoader: false,
   },
+  hasDefaultCfas: false,
 };
 
 export const customersSlice = createSlice({
@@ -372,12 +371,6 @@ export const customersSlice = createSlice({
     ) {
       state.allAssignedCustomers = action.payload;
     },
-    updateCheckinCustomer(
-      state,
-      action: PayloadAction<CheckinCustomer>
-    ) {
-      state.checkinCustomer = action.payload;
-    },
     updateSellerCustomerDetails(
       state,
       action: PayloadAction<CustomerSearchResponse>
@@ -420,6 +413,9 @@ export const customersSlice = createSlice({
         state.showLoaderState[action.payload.key] = action.payload.value;
       }
     },
+    updateHasDefaultCfas(state, action: PayloadAction<boolean>) {
+      state.hasDefaultCfas = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -461,12 +457,12 @@ export const {
   clearSession,
   setDivisionSortDirection,
   updateAllAssignedCustomers,
-  updateCheckinCustomer,
   updateSellerCustomerDetails,
   updateErrorMessage,
   clearErrorMessage,
   updateSelectedCfaDivisionDetails,
   updateShowLoaderState,
+  updateHasDefaultCfas,
 } = customersSlice.actions;
 
 export const getCustomersSliceState = (rootState: RootState): CustomersState =>
@@ -507,11 +503,6 @@ export const getAllAssignedCustomers = createSelector(
   (state) => state.allAssignedCustomers
 );
 
-export const getCheckinCustomer = createSelector(
-  getCustomersSliceState,
-  (state) => state.checkinCustomer
-);
-
 export const getSellerCustomerDetail = createSelector(
   getCustomersSliceState,
   (state) => state.sellerCustomerDetail
@@ -530,4 +521,9 @@ export const getSelectedCfaDivision = createSelector(
 export const getCustomerLoaderState = createSelector(
   getCustomersSliceState,
   (state) => state.showLoaderState
+);
+
+export const getCustomerHasDefaultCfas = createSelector(
+  getCustomersSliceState,
+  (state) => state.hasDefaultCfas
 );

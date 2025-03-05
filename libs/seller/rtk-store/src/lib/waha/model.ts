@@ -121,7 +121,10 @@ export interface GetWaGroupMessagesResponse {
     from: string;
     fromMe: boolean;
     hasMedia: boolean;
+    mediaUrl?: string;
+    mimeType?: string;
     body: string;
+    fullName?: string;
     name: string;
     status: string | null;
   }[];
@@ -132,6 +135,17 @@ export interface GetWaGroupMessagesRequest {
   messageId: string;
   sellerWorkspaceId: string;
   limit: number;
-  lte?: string;
+  lte?: number;
+  gte?: number;
   timestamp?: number;
+}
+
+export interface GenerateEmbeddedSignupLinkResponse {
+  success: boolean;
+  message: string;
+  esLink: string;
+}
+
+export interface GenerateEmbeddedSignupLinkRequest {
+  sellerWorkspaceId: string;
 }

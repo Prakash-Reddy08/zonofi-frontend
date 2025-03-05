@@ -1,5 +1,5 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import {
   Invoice,
   getAllSelectedItems,
@@ -19,6 +19,8 @@ import { Divider } from 'react-native-paper';
 import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
+import { useDownloadFile } from '../hooks';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 interface InvoiceInfoCardProps {
   item: Invoice;
@@ -27,6 +29,8 @@ interface InvoiceInfoCardProps {
   onPaymentInvoicePress?: (item: Invoice) => void;
   requiredThirdSection?: React.ReactNode;
   onInfoCardPress?: () => void;
+  needDownload?: boolean;
+  sellerWorkspaceId?: string;
 }
 
 export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
@@ -36,6 +40,8 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   onPaymentInvoicePress,
   requiredThirdSection,
   onInfoCardPress,
+  needDownload = false,
+  sellerWorkspaceId = '',
 }) => {
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const isSelected = allSelectedItems.some(
@@ -89,6 +95,35 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
     return <SVGS.LatestInvoice />;
   };
 
+  const { checkFileExists, downloadFile, isFileExists, isLoading } =
+    useDownloadFile({
+      downloadFormat: 'csv',
+      saveFilePath: ReactNativeBlobUtil.fs.dirs.DownloadDir,
+      onClose: () => {},
+      onSuccess: () => {},
+    });
+
+  useEffect(() => {
+    checkFileExists(item.docNumber);
+  }, [item.docNumber]);
+
+  const onDownloadPress = () => {
+    downloadFile({
+      url: `invoiceservice/invoices/download/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+      filename: item.docNumber,
+      method: 'POST',
+      body: {
+        invoiceIds: [item.id],
+        downloadType: 'AIOCD',
+        downloadFormat: 'text/csv',
+        includeHeaders: true,
+        includePayment: true,
+        startDate: '',
+        endDate: '',
+      },
+    });
+  };
+
   const InvoiceInfoCardData = () => {
     return (
       <ThreeVerticalSectionsCard
@@ -136,13 +171,39 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                 </View>
               </View>
 
-              <Tag
-                text={invoiceStatus[item?.invoiceStatus]?.text}
-                backgroundColor={invoiceStatus[item?.invoiceStatus]?.background}
-                textColor={invoiceStatus[item?.invoiceStatus]?.color}
-                containerStyle={[globalStyles.pH8, globalStyles.borderRd4]}
-                font={[globalStyles.ttHovesMedium12]}
-              />
+              <View style={[globalStyles.flexRowAlCenter]}>
+                <Tag
+                  text={invoiceStatus[item?.invoiceStatus]?.text}
+                  backgroundColor={
+                    invoiceStatus[item?.invoiceStatus]?.background
+                  }
+                  textColor={invoiceStatus[item?.invoiceStatus]?.color}
+                  containerStyle={[globalStyles.pH8, globalStyles.borderRd4]}
+                  font={[globalStyles.ttHovesMedium12]}
+                />
+                {needDownload &&
+                  (isLoading ? (
+                    <ActivityIndicator
+                      size={'small'}
+                      color={colors['lightTheme'].black}
+                      style={{ marginLeft: 12 }}
+                    />
+                  ) : (
+                    <TouchableOpacity
+                      onPress={() => onDownloadPress?.()}
+                      hitSlop={globalStyles.hitSlopStyle}
+                      activeOpacity={0.7}
+                    >
+                      <Icon
+                        type="feather"
+                        name={isFileExists ? 'eye' : 'download'}
+                        size={20}
+                        color={colors['lightTheme'].black}
+                        style={{ marginStart: 10 }}
+                      />
+                    </TouchableOpacity>
+                  ))}
+              </View>
             </View>
             <Divider
               style={{
@@ -164,12 +225,12 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
             />
             <HeaderWithSub
               header={Strings.INVOICE_DATE}
-              sub={moment(item?.invoiceDate).format('MMMM D, YYYY')}
+              sub={moment(item?.invoiceDate).format('MMM D, YYYY')}
               containerStyle={globalStyles.flex1}
             />
             <HeaderWithSub
               header={Strings.DUE_DATE}
-              sub={moment(item?.dueDate).format('MMMM D, YYYY')}
+              sub={moment(item?.dueDate).format('MMM D, YYYY')}
               containerStyle={globalStyles.flex1}
             />
           </View>
@@ -191,7 +252,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                 containerStyle={globalStyles.flex1}
               />
               <HeaderWithSub
-                header={Strings.BAlANCE_AMOUNT}
+                header={Strings.BALANCE_AMOUNT}
                 sub={getFormattedAmount(
                   (item?.invoiceAmount || 0) - (item?.paidAmount || 0)
                 )}
@@ -212,7 +273,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
 
   return screen === 'payment' ? (
     <TouchableOpacity
-      onPress={() => onPaymentInvoicePress(item)}
+      onPress={() => onPaymentInvoicePress?.(item)}
       activeOpacity={0.7}
       style={[
         globalStyles.borderRd8,

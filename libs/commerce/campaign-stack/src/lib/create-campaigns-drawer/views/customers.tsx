@@ -85,59 +85,25 @@ export const CustomersList: React.FC<CustomersListProps> = ({
 
   const getCustomerData = (customerList: CampaignCustomer[]) => {
     return customerList?.map((item) => ({
-      firmName: {
-        title: (
-          <div className="campaign-customer-list-avatar-name">
-            <Avatar size={32} title={item.firmName} cfa={true} />
-            <div
-              style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
-            >
-              <GetString
-                text={item.firmName || 'NA'}
-                fontColor="#32A7E8"
-                style={{ cursor: 'pointer' }}
-              />
-              <GetString
-                text={`${item.firstName} | ${
-                  item.phoneNumber ? item.phoneNumber.slice(3) : ''
-                }`}
-                fontColor="#595959"
-                fontSize="12px"
-              />
-            </div>
+      firmName: (
+        <div className="campaign-customer-list-avatar-name">
+          <Avatar size={32} title={item.firmName} cfa={true} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <GetString
+              text={item.firmName || 'NA'}
+              fontColor="#32A7E8"
+              style={{ cursor: 'pointer' }}
+            />
+            <GetString
+              text={`${item.firstName} | ${
+                item.phoneNumber ? item.phoneNumber.slice(3) : ''
+              }`}
+              fontColor="#595959"
+              fontSize="12px"
+            />
           </div>
-        ),
-        image: (
-          <img
-            src={
-              assignedCustomerIds?.includes(item.inviteId)
-                ? SHARED_SVGS.ChechBoxGreySVG
-                : customersIds?.includes(item.inviteId)
-                ? SHARED_SVGS.CheckBoxBlueSVG
-                : SHARED_SVGS.UncheckedBox
-            }
-            width={'15px'}
-            height={'15px'}
-            style={{
-              paddingLeft: '4px',
-              paddingRight: '12px',
-              cursor: assignedCustomerIds?.includes(item.inviteId)
-                ? 'default'
-                : 'pointer',
-            }}
-            onClick={() => {
-              if (!assignedCustomerIds?.includes(item?.inviteId)) {
-                customersIds?.some((id) => item?.inviteId === id)
-                  ? onChange(
-                      'customersIds',
-                      customersIds?.filter((x) => x !== item?.inviteId)
-                    )
-                  : onChange('customersIds', [...customersIds, item?.inviteId]);
-              }
-            }}
-          />
-        ),
-      },
+        </div>
+      ),
       segment: (
         <TexWithTruncate
           title={
@@ -200,7 +166,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         search={{
           handleKeyEnter: handleKeyEnter,
           searchData: campaignCustomersResponse?.data?.data?.customers ?? [],
-          searchActiveScreen: 'campaignCustomers',
+          searchActiveScreen: 'addCampaignCustomers',
           placeholderText: 'Search by Firm Name',
           showEnterIcon: true,
         }}
@@ -227,7 +193,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           />,
         ]}
       />
-      <AppliedSmartFilterView />
       {campaignCustomersResponse?.isLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
           <TableSkeleton columnCount={3} />
