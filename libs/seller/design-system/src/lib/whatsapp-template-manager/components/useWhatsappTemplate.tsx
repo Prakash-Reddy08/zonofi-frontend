@@ -21,7 +21,7 @@ import { useLocation } from 'react-router-dom';
 
 export type WhatsappTemplateDrawerState = {
   open: boolean;
-  screen: '' | 'add' | 'edit';
+  screen: 'view' | 'add' | 'edit' | '';
 };
 
 export const useWhatsappTemplate = () => {
@@ -181,14 +181,23 @@ export const useWhatsappTemplate = () => {
     ];
   };
 
-  const navgiteToWhatsapp = (templateDetails: any) => {
+  const navgiteToWhatsapp = (
+    templateDetails: any,
+    selectedTab: boolean = true
+  ) => {
     console.log('Received Template: ', templateDetails);
     setinitialJson(templateDetails);
     setTemplateDetails(templateDetails);
     setWhatsappTemplateDrawer({
       open: true,
-      screen: 'edit',
+      screen: selectedTab === true ? 'edit' : 'view',
     });
+    console.log(
+      'InitialJson : ',
+      initialJson,
+      ' templateDetails : ',
+      templateDetails
+    );
   };
 
   const getColor = (status: string) => {
@@ -216,8 +225,10 @@ export const useWhatsappTemplate = () => {
         return 'Approved';
       case 'fail':
         return 'Rejected';
-      default:
+      case 'pending':
         return 'In Review';
+      default:
+        return status;
     }
   };
 
@@ -269,16 +280,27 @@ export const useWhatsappTemplate = () => {
             <div
               className="whatsapp-getRow-container"
               onClick={() => {
-                selectedTab === 1 &&
-                  navgiteToWhatsapp(
-                    getStatusLabel(item?.status) === 'Rejected'
-                      ? item?.templateBody
-                      : item?.templateDetails
-                  );
+                selectedTab === 1
+                  ? navgiteToWhatsapp(
+                      item?.templateDetails || item?.templateBody,
+                      true
+                    )
+                  : navgiteToWhatsapp(
+                      item?.templateDetails || item?.templateBody,
+                      false
+                    );
               }}
             >
               <span className="whatsapp-getRow-container-text">
-                {item?.templateName}
+                {(item?.templateName &&
+                  item?.templateName?.length > 0 &&
+                  item?.templateName) ||
+                  (item?.templateDetails?.name &&
+                    item?.templateDetails?.name?.length > 0 &&
+                    item?.templateDetails?.name) ||
+                  (item?.templateBody?.name &&
+                    item?.templateBody?.name?.length > 0 &&
+                    item?.templateBody?.name)}
               </span>
               {/* <div className="whatsapp-getRow-container-recent">
                 <span className="whatsapp-getRow-container-recent-text">
@@ -289,7 +311,9 @@ export const useWhatsappTemplate = () => {
             <span className="whatsapp-getRow-text">
               {item?.templateDetails
                 ? item?.templateDetails?.category
-                : item?.category}
+                : item?.category
+                ? item?.category
+                : item?.templateBody?.category}
             </span>
           </div>
         ),
@@ -313,12 +337,16 @@ export const useWhatsappTemplate = () => {
         ),
         status: (
           <GetStatus
-            text={getStatusLabel(item?.templateDetails?.status)}
+            text={getStatusLabel(item?.templateDetails?.status || item?.status)}
             bgColor={
-              getColor(getStatusLabel(item?.templateDetails?.status)).bgColor
+              getColor(
+                getStatusLabel(item?.templateDetails?.status || item?.status)
+              ).bgColor
             }
             fontColor={
-              getColor(getStatusLabel(item?.templateDetails?.status)).fontColor
+              getColor(
+                getStatusLabel(item?.templateDetails?.status || item?.status)
+              ).fontColor
             }
           />
         ),
