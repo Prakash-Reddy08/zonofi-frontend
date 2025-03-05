@@ -111,8 +111,6 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           autoPlay
           loop
           style={[globalStyles.WH26]}
-          useNativeLooping
-          renderMode="HARDWARE"
         />
       ),
     },

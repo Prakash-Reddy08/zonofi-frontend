@@ -121,8 +121,6 @@ export const CartSuccessScreen: React.FC<
             width: ACTUAL_WIDTH,
           }}
           onAnimationFinish={handleAnimationFinish}
-          useNativeLooping
-          renderMode="HARDWARE"
         />
       )}
       {showMessage && (
@@ -148,8 +146,6 @@ export const CartSuccessScreen: React.FC<
               loop={false}
               style={{ height: 120, width: 120 }}
               onAnimationFinish={handleAnimationFinish}
-              useNativeLooping
-              renderMode="HARDWARE"
             />
 
             <Text

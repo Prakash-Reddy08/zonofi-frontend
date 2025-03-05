@@ -100,8 +100,6 @@ export const OrderProcessScreen: React.FC<
           autoPlay
           loop
           style={{ height: LOTIE_HEIGHT, width: ACTUAL_WIDTH }}
-          useNativeLooping
-          renderMode="HARDWARE"
         />
 
         <Text
