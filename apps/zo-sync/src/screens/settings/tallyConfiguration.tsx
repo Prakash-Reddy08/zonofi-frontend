@@ -71,7 +71,7 @@ const TallyConfiguration: React.FC<Props> = ({
         <h3 className="head">Automation</h3>
         <div className="tallyDetails">
           <div className="form-group">
-            <label htmlFor="ipAddress">IP Address</label>
+            <label htmlFor="ipAddress">IP Address:</label>
             {/* <span className="semiCol">:</span> */}
             <input
               type="text"
@@ -82,7 +82,7 @@ const TallyConfiguration: React.FC<Props> = ({
             />
           </div>
           <div className="form-group">
-            <label htmlFor="port">Port</label>
+            <label htmlFor="port">Port:</label>
             {/* <span className="semiCol">:</span> */}
             <input
               type="text"
@@ -94,47 +94,12 @@ const TallyConfiguration: React.FC<Props> = ({
           </div>
 
           <div className="form-group">
-            <label htmlFor="batchSize">Batch Size</label>
-            {/* <span className="semiCol">:</span> */}
-            <div>
-              <input
-                type="number"
-                id="batchSize"
-                placeholder="Enter batch size"
-                value={config?.batchSize || ''}
-                onChange={(e) => {
-                  const value = e.target.value;
-
-                  if (value.length <= 4) {
-                    const numericValue = parseInt(value) || 0;
-                    if (numericValue > 5000) {
-                      setBatchSizeError('Batch size cannot exceed 5000.');
-                    } else {
-                      setBatchSizeError('');
-                    }
-                    onChangeVal('batchSize', numericValue);
-                  }
-                }}
-              />
-
-              {batchSizeError && (
-                <div
-                  className="batchError"
-                  style={{ color: 'red', marginLeft: '15px', fontSize: '12px' }}
-                >
-                  {batchSizeError}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label>Sync Type</label>
+            <label>Sync Type:</label>
             <div className="radio-group">
               <label
                 className={`custom-radio ${
                   config?.syncType === 'Automatic Sync' ? 'select' : ''
-                }`}
+                } disabled-radio`}
               >
                 <input
                   type="radio"
@@ -164,8 +129,9 @@ const TallyConfiguration: React.FC<Props> = ({
               </label>
             </div>
           </div>
+
           <div className="form-group arrow" style={{ width: '418px' }}>
-            <label htmlFor="syncFrequency">Sync Frequency</label>
+            <label htmlFor="syncFrequency">Sync Frequency:</label>
             <select
               id="syncFrequency"
               value={config?.frequency}
@@ -187,7 +153,7 @@ const TallyConfiguration: React.FC<Props> = ({
           <div className="masterDatesection">
             {!productCustomerAlterId && (
               <div className="form-group">
-                <label htmlFor="startDate">Master Start Date</label>
+                <label htmlFor="startDate">Master Start Date:</label>
                 {/* <span className="semiCol">:</span> */}
                 <DatePicker
                   selected={masterStartDate}
@@ -205,7 +171,7 @@ const TallyConfiguration: React.FC<Props> = ({
             )}
             {/* {!vouchersAlterId && ( */}
             <div className="form-group">
-              <label htmlFor="voucherStartDate">Voucher Start Date</label>
+              <label htmlFor="voucherStartDate">Voucher Start Date:</label>
               <DatePicker
                 selected={voucherStartDate}
                 onChange={(date: Date | null) => {
@@ -223,7 +189,7 @@ const TallyConfiguration: React.FC<Props> = ({
               />
             </div>
             <div className="custom-checkbox-group">
-              <label>Data</label>
+              <label>Data:</label>
               {/* <span className="semiCol">:</span> */}
               <div className="checkbox-container">
                 <label>
@@ -251,25 +217,65 @@ const TallyConfiguration: React.FC<Props> = ({
             {/* )} */}
             <div>
               <div className="form-group">
-                <label htmlFor="masterAlterId">Master Alter ID</label>
+                <label htmlFor="masterAlterId">Master Alter ID:</label>
                 <input
                   type="text"
                   id="masterAlterId"
                   placeholder="Enter"
                   value={masterAlterId}
-                  onChange={handleMasterAlterIdChange} 
+                  onChange={handleMasterAlterIdChange}
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="voucherAlterId">Voucher Alter ID</label>
+                <label htmlFor="voucherAlterId">Voucher Alter ID:</label>
                 <input
                   type="text"
                   id="voucherAlterId"
                   placeholder="Enter"
                   value={voucherAlterId}
-                  onChange={handleVoucherAlterIdChange} 
+                  onChange={handleVoucherAlterIdChange}
                 />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="batchSize">Batch Size:</label>
+                {/* <span className="semiCol">:</span> */}
+                <div>
+                  <div className="input-container">
+                    <input
+                      type="number"
+                      id="batchSize"
+                      placeholder="Enter batch size"
+                      value={config?.batchSize || ''}
+                      onChange={(e) => {
+                        const numericValue = Math.min(
+                          parseInt(e.target.value) || 0,
+                          5000
+                        );
+                        setBatchSizeError(
+                          numericValue > 5000
+                            ? 'Batch size cannot exceed 5000.'
+                            : ''
+                        );
+                        onChangeVal('batchSize', numericValue);
+                      }}
+                    />
+                  </div>
+
+                  {batchSizeError && (
+                    <div
+                      className="batchError"
+                      style={{
+                        color: 'red',
+                        marginLeft: '15px',
+                        fontSize: '12px',
+                      }}
+                    >
+                      {batchSizeError}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -277,10 +283,10 @@ const TallyConfiguration: React.FC<Props> = ({
       </div>
 
       <div className="tallySettingTopSectioon">
-        <h3 className="head">Import</h3>
+        <h3 className="head">Export</h3>
         <div className="tallyDetails">
           <div className="form-group">
-            <label htmlFor="salesOrderDate">Sales Order Date</label>
+            <label htmlFor="salesOrderDate">Sales Order Date:</label>
             {/* <span className="semiCol">:</span> */}
             <DatePicker
               selected={salesOrderDate}
@@ -311,7 +317,7 @@ const TallyConfiguration: React.FC<Props> = ({
             />
           </div>
           <div className="form-group">
-            <label htmlFor="isSalesOrder">Data</label>
+            <label htmlFor="isSalesOrder">Data:</label>
             {/* <span className="semiCol">:</span> */}
             <input
               style={{ width: '14px' }}

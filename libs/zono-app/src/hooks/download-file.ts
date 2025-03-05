@@ -1,10 +1,17 @@
-import { getConfigValue } from '@zonofi/common';
-import { store, getToken } from '@zonofi/seller-rtk-store';
-import { isNull } from 'lodash';
 import { useMemo, useState } from 'react';
 import { Alert, PermissionsAndroid, Platform } from 'react-native';
+import { getConfigValue } from '@zonofi/common';
+import {
+  store,
+  getToken,
+  dispatch,
+  showToast,
+  ErrorVariants,
+} from '@zonofi/seller-rtk-store';
+import { isNull } from 'lodash';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Share from 'react-native-share';
+import { Strings } from '../constants';
 
 const MIMEMAP: Record<string, string> = {
   csv: 'text/csv',
@@ -164,9 +171,15 @@ export const useDownloadFile = (props: DownloadFileProps) => {
           setLoading(false);
           setIsSuccess(false);
           setIsError(true);
-          console.error(e);
           onClose();
-          Alert.alert('Something went wrong, please try again');
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: Strings.SOMETHING_WENT_WRONG,
+              responseStatus: 'Error',
+              type: ErrorVariants.DANGER,
+            })
+          );
         });
     }
   };

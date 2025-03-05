@@ -48,6 +48,9 @@ import invoiceSettings from './invoiceSettings.svg';
 import ledgerSettings from './ledgersSettings.svg';
 import priceList from './priceListSettings.svg';
 import Loading from './loading.gif';
+import info from './info.svg';
+import success_Tick from './Success_Tick.svg'
+import backArrow from './backArrow.svg'
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
@@ -100,4 +103,7 @@ export const ZO_SVGS = {
   LedgerSettings : ledgerSettings,
   PriceList : priceList,
   Loading : Loading,
+  info : info,
+  success_Tick : success_Tick,
+  backArrow : backArrow,
 };
