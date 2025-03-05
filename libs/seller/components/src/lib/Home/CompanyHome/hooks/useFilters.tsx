@@ -147,6 +147,8 @@ export const useFilters = ({
           options: getAppliedFiltersAPIResponse?.data?.data?.filters[x],
         }));
         setAppliedFiltersData(data);
+        const order = ['state', 'district', 'pincode'];
+        data.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
         fetchBusinessReports?.(data);
       } else {
         console.log('case 2');
