@@ -36,6 +36,7 @@ export interface MsgState {
   sessionId?: string;
   messageId?: string;
   timestamp?: number;
+  msgId?:string;
   selectedMessage?: SelectedMessageAction;
   showLoader: boolean;
   isWaGroupMessagesLoading: boolean;

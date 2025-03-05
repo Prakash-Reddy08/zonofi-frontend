@@ -279,6 +279,8 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
     [filter, handleFetchChannelMetadataApi]
   );
 
+  
+
   return {
     fetchChannelMetadata,
     hasNextPage: hasNextPageRef.current[type],

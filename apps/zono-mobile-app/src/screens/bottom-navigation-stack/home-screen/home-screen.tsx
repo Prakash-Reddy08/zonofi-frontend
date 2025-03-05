@@ -8,6 +8,10 @@ import {
   useGetLoggedInUserType,
   useLazyGetConfigDetailsQuery,
   getNotifyOrderStatus,
+  getActiveVisitId,
+  useLazyGetAllLocationsQuery,
+  dispatch,
+  updateHasDefaultCfas,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -20,6 +24,7 @@ import {
   HomeModalGroupRef,
   DateRangeInString,
   useBackPressExitApp,
+  CheckoutToast,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { SalesHome } from './sales-home';
@@ -45,8 +50,11 @@ export const HomeScreen: React.FC<
   const userData = useAppSelector(getUserData);
   const orderStatus = useAppSelector(getNotifyOrderStatus);
 
+  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+    useLazyGetAllLocationsQuery();
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const isBuyer = loggedInUserType === 'distributor';
+  const activeVisitId = useAppSelector(getActiveVisitId);
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
   const [dateRange, setDateRange] =
@@ -107,6 +115,26 @@ export const HomeScreen: React.FC<
     }
   }, [userData]);
 
+  React.useEffect(() => {
+    fetchCFAsLoaction({
+      workspaceId: workspaceId as string,
+      isNoCache: true,
+    });
+  }, [workspaceId]);
+
+  React.useEffect(() => {
+    if (
+      fetchCFAsLoactionResponse.isSuccess &&
+      fetchCFAsLoactionResponse.data?.cfas
+    ) {
+      const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
+      const hasDefaultCfas = cfasDivisionData.some(
+        (item) => item.isDefault === true
+      );
+      dispatch(updateHasDefaultCfas(hasDefaultCfas));
+    }
+  }, [fetchCFAsLoactionResponse]);
+
   return (
     <View
       style={[
@@ -125,6 +153,7 @@ export const HomeScreen: React.FC<
         //   isBuyer && isAdmin && <DistributorAction onPress={onBeSellerPress} />
         // }
       />
+      {loggedInUserType === 'sales' && !!activeVisitId && <CheckoutToast />}
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={[

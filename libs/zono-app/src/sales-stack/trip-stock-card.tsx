@@ -4,11 +4,7 @@ import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
 import { useNavigation } from '@react-navigation/native';
 import { Strings, ZONOAPPROUTES } from '../constants';
-import {
-  getCurrentTrip,
-  getTripStockList,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getCurrentTrip, useAppSelector } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 
 interface Props {
@@ -17,8 +13,9 @@ interface Props {
 
 export const TripStockCard: React.FC<Props> = ({ showClockinModal }) => {
   const navigation = useNavigation();
-  const isCurrentTripPresent = !!useAppSelector(getCurrentTrip)?.tripId || '';
-  const tripStockListCount = useAppSelector(getTripStockList)?.length || 0;
+  const trip = useAppSelector(getCurrentTrip);
+  const isCurrentTripPresent = !!trip.tripId;
+  const tripStockListCount = trip.stock.length;
 
   return (
     <ActionCard
@@ -26,7 +23,7 @@ export const TripStockCard: React.FC<Props> = ({ showClockinModal }) => {
       onCardPress={() => {}}
       leftIcon={<SVGS.TripStockIssue />}
       rightIcon={
-        tripStockListCount && (
+        Boolean(tripStockListCount) && (
           <Icon
             name={'right'}
             type="antdesign"

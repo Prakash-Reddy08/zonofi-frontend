@@ -18,13 +18,11 @@ import {
   useGetLoggedInUserType,
   updateShowLoader,
   getWorkspaceId,
-  updateCheckinCustomer,
   useLazyGetVisitsQuery,
   getUserData,
   updateIsDistributorFlow,
   useLazyGetCartQuery,
-  getCustomerVisitStatus,
-  CustomerVisitStatus,
+  getActiveVisitCustomer,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -41,6 +39,7 @@ import { ThreadsStackNavProps } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
 import { BackHandler } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { isUndefined } from 'lodash';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
@@ -67,14 +66,21 @@ export const ConversationScreen: React.FC<
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
-  const { open, type: actionType, entityId, msgEnvolope } = chatActions;
+  const {
+    open,
+    type: actionType,
+    entityId,
+    msgEnvolope,
+    suggestions,
+  } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getUserData)?.inviteId;
-  const customerVisitStatus = useAppSelector(
-    getCustomerVisitStatus(customerId || '')
-  );
+  const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
+  const isCustomerCheckedIn =
+    !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
+
   // Derived State
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const isSales = loggedInUser === 'sales';
@@ -95,21 +101,10 @@ export const ConversationScreen: React.FC<
 
   const onCheckInOrOut = () => {
     ref.current?.onCheckInOrOut();
-    dispatch(
-      updateCheckinCustomer({
-        id: customerId || '',
-        name: String(channelName),
-        physicalAddress: JSON.parse(customerDetails?.physicalAddress || '{}'),
-      })
-    );
   };
 
   const onGoBack = React.useCallback(() => {
-    if (
-      isSales &&
-      isCustomerThread &&
-      customerVisitStatus === CustomerVisitStatus.CHECKED_IN
-    ) {
+    if (isSales && isCustomerThread && isCustomerCheckedIn) {
       onCheckInOrOut();
       return true;
     } else {
@@ -140,7 +135,7 @@ export const ConversationScreen: React.FC<
     }
   }, [
     channelId,
-    customerVisitStatus,
+    isCustomerCheckedIn,
     isCustomerThread,
     isDistributor,
     isSales,
@@ -277,6 +272,25 @@ export const ConversationScreen: React.FC<
           },
         });
         break;
+      case ChatActionType.ACCEPT_PAYMENT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+          params: {
+            paymentId: entityId,
+          },
+        });
+        break;
+      case ChatActionType.REVIEW_PAYMENT_INVOICE:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.REVIEW_INVOICE,
+          params: {
+            customerId: customerId,
+            invoiceIds: suggestions,
+          },
+        });
+        break;
       default:
         break;
     }
@@ -288,6 +302,7 @@ export const ConversationScreen: React.FC<
     navigation,
     onUpdateSelectedPrincipal,
     msgEnvolope,
+    suggestions,
   ]);
 
   const distributorIssueAction = useCallback(() => {

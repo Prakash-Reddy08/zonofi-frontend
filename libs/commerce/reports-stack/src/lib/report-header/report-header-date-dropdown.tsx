@@ -16,6 +16,7 @@ import {
 } from '@zonofi/shared';
 import WeekList from '../week-list/week-list';
 import moment from 'moment';
+import { GetString } from '@zonofi/zo-components';
 
 interface SelectedDate {
   label: DateFilter;
@@ -90,7 +91,7 @@ export const ReportHeaderDateDropdown: React.FC = () => {
         selectedDate?.label === DateFilter.CUSTOM_DATE ? (
           <div
             className="report-drop-down"
-            style={{ width: 226 }}
+            style={{ width: 'auto' }}
             onClick={() => {
               setSelectedDate({
                 label: DateFilter.This_Week,
@@ -101,19 +102,20 @@ export const ReportHeaderDateDropdown: React.FC = () => {
               });
             }}
           >
-            <span
-              className="company-home-selected-date-label"
-              style={theme.fontConfig.bold}
-            >
-              {`${moment(startDate).format('DD-MM-YY')} to ${moment(
+            <img
+              src={SHARED_SVGS.CalendarFaded}
+              style={{ height: 16, width: 16, marginRight: 10 }}
+            />
+            <GetString
+              text={`${moment(startDate).format('DD MMM')} - ${moment(
                 endDate
-              ).format('DD-MM-YY')}`}
-            </span>
+              ).format('DD MMM YYYY')}`}
+            />
             <img
               alt=""
               width="12px"
               height="6px"
-              style={{ position: 'absolute', right: '12px' }}
+              style={{ marginLeft: 8 }}
               src={
                 openDateSelectedDropdown
                   ? SHARED_SVGS.UpIcon
@@ -123,19 +125,20 @@ export const ReportHeaderDateDropdown: React.FC = () => {
           </div>
         ) : (
           <div className="report-drop-down">
-            <span
-              className="company-home-selected-date-label"
-              style={theme.fontConfig.bold}
-            >
-              {`${moment(startDate).format('DD-MM-YY')} to ${moment(
-                endDate
-              ).format('DD-MM-YY')}`}
-            </span>
+            <img
+              src={SHARED_SVGS.CalendarFaded}
+              style={{ height: 16, width: 16, marginRight: 10 }}
+            />
+            <GetString
+              text={`${selectedDate?.label} (${moment(startDate).format(
+                'DD MMM'
+              )} - ${moment(endDate).format('DD MMM YYYY')})`}
+            />
             <img
               alt=""
               width="12px"
               height="6px"
-              style={{ position: 'absolute', right: '12px' }}
+              style={{ marginLeft: 8 }}
               src={
                 openDateSelectedDropdown
                   ? SHARED_SVGS.UpIcon
