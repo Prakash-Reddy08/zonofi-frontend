@@ -75,7 +75,7 @@ export const useSyncHistory = () => {
 
   useEffect(() => {
     appliedFilter();
-  }, []); 
+  }, []);
 
   const isPageLoading = useMemo(() => {
     return listErpHistoryAPIResponse?.isLoading;
@@ -345,9 +345,7 @@ export const useSyncHistory = () => {
     console.log('Raw Selected Dates:', ranges.selection);
     setState([
       {
-        startDate: moment(ranges.selection.startDate)
-          .startOf('day')
-          .toDate(),
+        startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
         endDate: moment(ranges.selection.endDate).utc().endOf('day').toDate(),
         key: 'selection',
       },
