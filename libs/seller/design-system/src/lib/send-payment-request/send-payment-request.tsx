@@ -53,9 +53,11 @@ interface SendPaymentRequestProps {
     docNumber: string;
     invoiceDate: string;
   };
+  customerName: string;
 }
 
 export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
+  customerName,
   onPublishMessage,
   paymentReqPayloadDetails,
 }) => {
@@ -162,7 +164,13 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
       //@ts-ignore
       data.sendPaymentRequest.invoice = mode.invoices;
     }
-    onPublishMessage(MessageType.PAYMENT, data, 'Payment Request', true, onCloseActionDrawer);
+    onPublishMessage(
+      MessageType.PAYMENT,
+      data,
+      'Payment Request',
+      true,
+      onCloseActionDrawer
+    );
   };
 
   const accordionData = [
@@ -186,6 +194,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="send-payment chat-drawer-main">
         <DrawerHeader
+          customerName={customerName}
           onCloseActionDrawer={onCloseActionDrawer}
           action={actionDrawer?.type || ''}
         />
