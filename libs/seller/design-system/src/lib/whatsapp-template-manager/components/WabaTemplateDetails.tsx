@@ -21,6 +21,8 @@ interface WabaTemplateDetailsProps {
   templateDetails: any;
   setTemplateDetails: (templateDetails: any) => void;
   handleGetTemplateList: () => void;
+  templateCustom: any;
+  templateCustomResponse: any;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
@@ -30,6 +32,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   templateDetails,
   setTemplateDetails,
   handleGetTemplateList,
+  templateCustom,
+  templateCustomResponse,
 }) => {
   console.log('Received Initial Json : ', initialJson);
   const {
@@ -44,6 +48,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     templateDetails,
     setTemplateDetails,
     handleGetTemplateList,
+    templateCustom,
+    templateCustomResponse,
   });
 
   // const initialDefaultTemplate = {
@@ -256,7 +262,9 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
             }
             className="publishicon"
             style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
-            onClick={() => onPublish()}
+            onClick={() =>
+              onPublish(whatsappTemplateDrawer?.screen === 'add' ? true : false)
+            }
           >
             Publish Template
           </Button>
