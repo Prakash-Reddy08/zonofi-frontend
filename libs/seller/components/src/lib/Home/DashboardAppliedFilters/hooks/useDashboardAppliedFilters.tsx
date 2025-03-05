@@ -26,9 +26,6 @@ export const useDashboardAppliedFilters = ({
     AppliedFilterItem[]
   >([]);
 
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
   const isAppliedFilters = appliedFiltersData?.some(
     (x) => x?.options?.length > 0
   );
@@ -46,21 +43,6 @@ export const useDashboardAppliedFilters = ({
   const getAppliedSegmentData = (name: DashboardAppliedFiltersEnum) => {
     return appliedFiltersList?.find?.((item) => item?.name === name);
   };
-
-  useEffect(() => {
-    if (segmentInput?.length > 1) {
-      setDashboardFiltersSearchList(
-        dashboardFiltersData?.filter((item) =>
-          item?.name
-            ?.toLowerCase()
-            ?.replace(' ', '')
-            ?.includes(segmentInput?.toLowerCase()?.replace(' ', ''))
-        )
-      );
-    } else {
-      setDashboardFiltersSearchList([]);
-    }
-  }, [segmentInput]);
 
   const getFilterHeaderText = (name: DashboardAppliedFiltersEnum) => {
     switch (selectedFilter) {
@@ -84,6 +66,28 @@ export const useDashboardAppliedFilters = ({
     dashboardFiltersSearchList?.length > 0
       ? dashboardFiltersSearchList
       : dashboardFiltersData;
+
+  console.log('appliedFiltersList: ', appliedFiltersList);
+  console.log('appliedFiltersData: ', appliedFiltersData);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (segmentInput?.length > 1) {
+      setDashboardFiltersSearchList(
+        dashboardFiltersData?.filter((item) =>
+          item?.name
+            ?.toLowerCase()
+            ?.replace(' ', '')
+            ?.includes(segmentInput?.toLowerCase()?.replace(' ', ''))
+        )
+      );
+    } else {
+      setDashboardFiltersSearchList([]);
+    }
+  }, [segmentInput]);
 
   return {
     textInput,

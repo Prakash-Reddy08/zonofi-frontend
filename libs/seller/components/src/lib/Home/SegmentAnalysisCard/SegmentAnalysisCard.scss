@@ -6,17 +6,15 @@
   border: 1px solid #c9ccd680;
   border-radius: 8px;
   width: 32.3%;
-  height: 464px;
-  padding-top: 24px;
+  overflow: hidden;
+  padding: 24px 0px;
   .segment-analysis-card-header {
     color: #151515;
-    font-size: 14px;
     line-height: 20px;
     text-align: center;
   }
   .segment-analysis-card-sub-header {
     color: #151515;
-    font-size: 14px;
     z-index: 900000;
     .sub-header-span {
       color: #32a7e8;
@@ -30,9 +28,9 @@
   border-right-width: 0px;
 }
 
-.recharts-wrapper {
-  width: 100% !important;
-}
+// .recharts-wrapper {
+//   width: 100% !important;
+// }
 .recharts-surface {
   overflow: visible !important;
 }
@@ -57,4 +55,11 @@
   flex: 1;
   min-height: 400px;
   max-width: 430px;
+}
+.segment-analysis-card-pie-chart {
+  height: 100%;
+  width: 100%;
+  min-width: 450px;
+  min-height: 450px;
+  flex: 0.6;
 }

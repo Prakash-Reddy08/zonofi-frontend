@@ -133,7 +133,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     [item?.assets]
   );
   const [removeProductId, setRemoveProductsId] = useState<number>();
-
   const isSelected = selectedIds?.some(
     (selectedItem) => selectedItem === item.productVariantId
   );

@@ -471,6 +471,7 @@ export const useCreateCustomerModal = ({
   };
 
   const onAssignMemberLeftPress = () => {
+    //@ts-ignore
     ref?.current?.close();
     setTimeout(() => {
       SetSelectedTeamMemberData([]);

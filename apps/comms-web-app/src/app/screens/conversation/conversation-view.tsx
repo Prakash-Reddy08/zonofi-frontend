@@ -79,11 +79,15 @@ interface ConversationProps {
   setDetailsDrawer: (val: boolean) => void;
   addCustomerModal?: () => void;
   isBackShow?: boolean;
+  listRef?: React.MutableRefObject<HTMLDivElement | null>;
+  listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 export const ConversationView: React.FC<ConversationProps> = ({
   setDetailsDrawer,
   isBackShow,
+  listRef,
+  listRefGroupMessages,
 }) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
@@ -487,6 +491,8 @@ export const ConversationView: React.FC<ConversationProps> = ({
         onOpenDetails={onOpenDetails}
         navigateToIssueThread={navigateToIssueThread}
         isBackShow={isBackShow}
+        listRef={listRef}
+        listRefGroupMessages={listRefGroupMessages}
         headerRightSection={
           type === ChannelTypeEnum.ISSUETHREAD ? (
             <div style={{ display: 'flex' }}>

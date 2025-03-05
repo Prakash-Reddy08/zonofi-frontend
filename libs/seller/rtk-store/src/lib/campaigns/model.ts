@@ -23,6 +23,7 @@ export enum SelectedTemplate {
   'ALL' = 'All',
   'ONE_FRAME' = 'One Frame',
   'CAROUSEL' = 'Carousel',
+  'CUSTOM' = 'Custom',
 }
 
 export enum CampaignMessageStatus {
@@ -354,7 +355,7 @@ export interface ReturnOnInvestmentsDetails {
 interface MetricDataItem {
   dateTime: string;
   description: string;
-  type?: string
+  type?: string;
 }
 
 export type MetricData = Record<CampaignMessageEnum, MetricDataItem>;
@@ -722,15 +723,84 @@ export interface CampaignCustomerUploadRequest {
 
 export interface CampaignCustomerReportDownloadRequest {
   sellerWorkspaceId: string;
-  startDate?: string;
-  endDate?: string;
-  searchKey?: string;
-  pageNo: number;
-  pageSize: number;
-  campaignId?: string;
-  filters: {
-    campaignStatus?: string[];
-    segments?: string[];
-    routes?: string[];
+    pageNo: number;
+    pageSize: number;
+    campaignId: string;
+    filters: {
+        campaignStatus?: string[];
+        segments?: string[];
+      };
+}
+
+export interface CampaignRevenueResponse {
+  data: {
+    dateRange: string;
+    orderValue: number;
+  }[];
+}
+export interface CampaignRevenueRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+}
+
+export interface RevenueBreakdownResponse {
+  data: {
+    agent: {
+      orderValue: number;
+      orderPercent: number;
+    };
+    customer: {
+      orderValue: number;
+      orderPercent: number;
+    };
+    sales: {
+      orderValue: number;
+      orderPercent: number;
+    };
+    camapign: {
+      orderValue: number;
+      orderPercent: number;
+    };
+    totalOrderValue: number;
+    updatedAt: string;
   };
+}
+export interface RevenueBreakdownRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+}
+
+interface CampaignReport {
+  dateRange: string;
+  orderSources: {
+    agent: {
+      value: number;
+      percent: number;
+    };
+    customer: {
+      value: number;
+      percent: number;
+    };
+    sales: {
+      value: number;
+      percent: number;
+    };
+    campaign: {
+      value: number;
+      percent: number;
+    };
+  };
+  totalOrderValue: number;
+  updatedAt?: string;
+}
+export interface CampaignReportResponse {
+  data: CampaignReport[];
+}
+export interface CampaignReportRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+  groupBy: 'dateRange' | 'overall';
 }
