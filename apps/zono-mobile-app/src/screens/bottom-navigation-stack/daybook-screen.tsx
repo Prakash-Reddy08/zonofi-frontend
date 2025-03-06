@@ -145,12 +145,14 @@ export const DayBookScreen: React.FC<
             : workspaceId,
         startDate: startDate,
         endDate: endDate,
-        ...(isSales ? { teamMemberId: userData?.inviteId } : {}),
+        ...(loggedInUserType === InviteUserType.SALES_LOWER
+          ? { teamMemberId: userData?.inviteId }
+          : {}),
       },
       isShare: true,
       shareTitle: Strings.SHARE_ACTIVITY_SUMMARY,
     } as DownloadFileUrlData);
-  }, [isSales, loggedInUserType]);
+  }, [loggedInUserType]);
 
   const moreOptionActionItems: MoreOptionToolTipItem[] = React.useMemo(
     () => [
