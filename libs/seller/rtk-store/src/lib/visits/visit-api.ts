@@ -97,47 +97,6 @@ export const visitApi = Api.injectEndpoints({
           .catch((error) => console.log('visit error', error));
       },
     }),
-    getWebVisits: builder.query<VisitsV2Res[], VisitsRequest>({
-      query: (args) => {
-        const newArgs = { ...args, random: Math.random() };
-        return {
-          url: `hub/reports/api/v2/salesmen-detail-report/${args.sellerWorkspaceId}`,
-          method: 'GET',
-          params: newArgs,
-        };
-      },
-      onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled
-          .then((response) => {
-            if (
-              !request.customerId &&
-              moment(moment().format('YYYY-MM-DD')).isBetween(
-                moment(request.startDate),
-                moment(request.endDate),
-                undefined,
-                '[]'
-              )
-            ) {
-              const visitedCustomerIds = response.data.map((x) => x?.visits)?.flat()
-                ?.filter(
-                  (visit) =>
-                    moment(visit.visitedDateTime).format('YYYY-MM-DD') ===
-                    moment().format('YYYY-MM-DD')
-                )
-                .map(
-                  (visit) => visit?.customerId || visit?.customerDetails?.id
-                );
-              dispatch(
-                updateTodayVisitedCustomerIds({
-                  append: false,
-                  payload: visitedCustomerIds,
-                })
-              );
-            }
-          })
-          .catch((error) => console.log('visit error', error));
-      },
-    }),
     recordVisit: builder.mutation<RecordCheckInResponse, RecordCheckInRequest>({
       query: (args) => {
         return {
