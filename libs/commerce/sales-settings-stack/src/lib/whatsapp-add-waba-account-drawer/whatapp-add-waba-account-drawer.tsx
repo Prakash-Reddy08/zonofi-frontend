@@ -64,7 +64,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'56%'}>
       <div className="add-waba-account-drawer">
         <div className="add-waba-account-drawer-header">
-          <span className="add-waba-account-drawer-header-name font-primary-semibold">
+          <span className="add-waba-account-drawer-header-name primary-font-semibold">
             Connect/Add WABA Account
           </span>
           <img
@@ -78,10 +78,10 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
         {!isSuccess ? (
           <div className="add-waba-account-drawer-body">
             <div className="add-waba-account-drawer-heading-container">
-              <span className="add-waba-account-drawer-body-heading font-primary-semibold">
+              <span className="add-waba-account-drawer-body-heading primary-font-semibold">
                 Connect to existing WABA
               </span>
-              <span className="add-waba-account-drawer-body-subHeading font-primary-regular">
+              <span className="add-waba-account-drawer-body-subHeading primary-font-regular">
                 Please provide your existing WABA credentials below
               </span>
             </div>
@@ -123,7 +123,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 }}
               />
             </div>
-            <span className="add-waba-account-drawer-body-subHeading font-primary-regular">
+            <span className="add-waba-account-drawer-body-subHeading primary-font-regular">
               Provide Your Login Details
             </span>
 
@@ -176,14 +176,14 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 <div className="add-waba-account-drawer-body-loading-container">
                   {/* <LoadingSpinner size="small" color="#32A7E8" /> */}
                   <Spinner color="#32A7E8" size="small" />
-                  <span className="add-waba-account-drawer-body-loading-container-text font-primary-regular">
+                  <span className="add-waba-account-drawer-body-loading-container-text primary-font-regular">
                     Verifying Details
                   </span>
                 </div>
                 <div className="add-waba-account-drawer-body-loading-container">
                   <Spinner color="#32A7E8" size="small" />
                   {/* <LoadingSpinner size="small" color="#32A7E8" /> */}
-                  <span className="add-waba-account-drawer-body-loading-container-text font-primary-regular">
+                  <span className="add-waba-account-drawer-body-loading-container-text primary-font-regular">
                     Genrating Auth Key
                   </span>
                 </div>
@@ -194,7 +194,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
             )}
             <div className="add-waba-account-drawer-body-button-container">
               <ZoButton
-                className="font-primary-semibold"
+                className="primary-font-semibold"
                 label="Connect Account"
                 onClick={handleConnect}
                 // isLoading={isLoading}
@@ -208,11 +208,11 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                   fontSize: '14px',
                 }}
               />
-              <span className="add-waba-account-drawer-body-button-text1 font-primary-regular">
+              <span className="add-waba-account-drawer-body-button-text1 primary-font-regular">
                 Or
               </span>
               <div
-                className="add-waba-account-drawer-body-button-text2 font-primary-semibold"
+                className="add-waba-account-drawer-body-button-text2 primary-font-semibold"
                 onClick={handleCreate}
               >
                 Add New Account

@@ -8,6 +8,7 @@ import {
   ConnectedUsersStatusEnum,
   GetConnectedUsersApiResponse,
 } from '@zonofi/seller-rtk-store';
+
 import {
   ALL_ROUTES,
   AllInclusiveTable,
@@ -397,7 +398,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     <div className="whatsapp-manager">
       <Typography
         variant="h5"
-        className="whatsapp-manager__title font-primary-semibold"
+        className="whatsapp-manager__title primary-font-semibold"
         sx={{
           fontFamily: 'Segoe-UI',
         }}
@@ -406,7 +407,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       </Typography>
 
       {/* <section className="whatsapp-manager__usage font-primary">
-        <span className="font-primary-semibold">Usage</span>
+        <span className="primary-font-semibold">Usage</span>
         <div className="whatsapp-manager__usage-grid">
           <UsageCard
             title="Marketing Central Balance"
@@ -443,11 +444,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         </div>
       </section> */}
 
-      <section className="whatsapp-manager__accounts font-primary-regular">
+      <section className="whatsapp-manager__accounts primary-font-regular">
         <div className="whatsapp-manager__accounts-header">
-          <span className="font-primary-semibold">WABA Accounts</span>
+          <span className="primary-font-semibold">WABA Accounts</span>
           <div
-            className="whatsapp-manager__accounts-connect-waba-button font-primary-regular"
+            className="whatsapp-manager__accounts-connect-waba-button primary-font-regular"
             onClick={() => {
               setIsWabaOpen(true);
             }}
@@ -509,9 +510,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         </div>
       </section>
 
-      <section className="whatsapp-manager__personal font-primary-regular">
+      <section className="whatsapp-manager__personal primary-font-regular">
         <div className="whatsapp-manager__personal-header">
-          <span className="font-primary-semibold">
+          <span className="primary-font-semibold">
             Personal WhatsApp Accounts
           </span>
           <div
