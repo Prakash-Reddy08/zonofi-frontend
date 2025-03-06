@@ -3,6 +3,7 @@ import './threads-spotlight-search-style.scss';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ThreadsSpotlightSearchDropdown } from './components/threads-spotlight-search-dropdown';
 import { useThreadsSpotlightSearch } from './hooks/useThreadsSpotlightSearch';
+import { ThreadsSpotlightSearchDropdownHeader } from './components/threads-spotlight-search-dropdown-header';
 
 interface ThreadsSpotlightSearchProps {
   closeSpotlightSearch: () => void;
@@ -84,34 +85,46 @@ export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = ({
             }
             handleKeyDown(e);
           }}
+          style={{
+            fontSize: '20px',
+          }}
           autoFocus
-          className="primary-font-semibold comms-font-size-sub-heading"
+          className="primary-font-semibold"
         />
         <div className="threads-spotlight-search-keyboard-shortcut">
-          <span className="comms-font-size-small primary-font-regular">
+          <span className="comms-font-size-small secondary-font-regular">
             <strong>Esc</strong> to Close
           </span>
         </div>
       </div>
       {dropdownVisible && (
-        <ThreadsSpotlightSearchDropdown
-          customerData={searchThreadsAPIResponse?.data?.customerThreads || []}
-          activeData={[]}
-          focusedIndex={focusedIndex}
-          isKeyboardFocus={isKeyboardFocus}
-          handleMouseEnter={handleMouseEnter}
-          handleMouseHoverBtn={handleMouseHoverBtn}
-          focusedBtnIndex={focusedBtnIndex}
-          searchText={query}
-          isSearching={isSearching}
-          handleCustomerClick={handleCustomerClick}
-          handleCreateOrderClick={handleCreateOrderClick}
-          handleSendPaymentRequest={handleSendPaymentRequest}
-          handleSendInvoice={handleSendInvoice}
-          createCustomerDrawerOpen={createCustomerDrawerOpen}
-          onAddNewCustomerClick={onAddNewCustomerClick}
-          closeCreateCustomerDrawer={closeCreateCustomerDrawer}
-        />
+        <div>
+          <ThreadsSpotlightSearchDropdownHeader
+            noOfThreads={
+              searchThreadsAPIResponse?.data?.customerThreads?.length ?? 0
+            }
+            query={query}
+          />
+          <ThreadsSpotlightSearchDropdown
+            customerData={searchThreadsAPIResponse?.data?.customerThreads || []}
+            activeData={[]}
+            focusedIndex={focusedIndex}
+            isKeyboardFocus={isKeyboardFocus}
+            handleMouseEnter={handleMouseEnter}
+            handleMouseHoverBtn={handleMouseHoverBtn}
+            focusedBtnIndex={focusedBtnIndex}
+            searchText={query}
+            isSearching={isSearching}
+            handleCustomerClick={handleCustomerClick}
+            handleCreateOrderClick={handleCreateOrderClick}
+            handleSendPaymentRequest={handleSendPaymentRequest}
+            handleSendInvoice={handleSendInvoice}
+            createCustomerDrawerOpen={createCustomerDrawerOpen}
+            onAddNewCustomerClick={onAddNewCustomerClick}
+            closeCreateCustomerDrawer={closeCreateCustomerDrawer}
+            query={query}
+          />
+        </div>
       )}
     </div>
   );
