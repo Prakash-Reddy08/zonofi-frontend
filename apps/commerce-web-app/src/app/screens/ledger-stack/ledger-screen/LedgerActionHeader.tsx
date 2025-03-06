@@ -1,4 +1,4 @@
-import { DateRangeCalendar } from '@zonofi/seller-design-system';
+import { DateRangeCalendar } from '@zonofi/shared';
 import {
   getSelectedCustomerDetails,
   useAppSelector,
@@ -12,6 +12,7 @@ import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { LedgerDownloadAction } from './LedgerDownloadAction';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface Props {
   dateSelectionRange: {
@@ -177,8 +178,6 @@ export const LedgerActionHeader: React.FC<Props> = ({
     </View>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   backIconStyle: {

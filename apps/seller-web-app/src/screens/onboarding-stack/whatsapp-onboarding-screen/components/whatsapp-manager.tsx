@@ -1,6 +1,6 @@
 import React from 'react';
 import { Typography } from '@mui/material';
-import { EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
 import { Spinner } from '@zonofi/commerce-common';
 import { useNavigate } from 'react-router-dom';
@@ -11,6 +11,7 @@ import {
 import {
   ALL_ROUTES,
   AllInclusiveTable,
+  EmptyView,
   SHARED_SVGS,
   TableSkeleton,
   globalStyles,

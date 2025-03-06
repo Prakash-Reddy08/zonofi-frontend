@@ -1,4 +1,4 @@
-import { DateRangeCalendar } from '@zonofi/seller-design-system';
+import { DateRangeCalendar } from '@zonofi/shared';
 import { DetailsItem, CustomPopUp, ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useState, useRef, useMemo } from 'react';

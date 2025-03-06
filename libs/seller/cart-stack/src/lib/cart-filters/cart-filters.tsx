@@ -11,7 +11,8 @@ import {
 import Icon from 'react-native-easy-icon';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView } from '@zonofi/shared';
+import { CART_SVGS } from '../assets';
 // import './cart-filters.css';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { textInputValidate } from '@zonofi/common';
@@ -164,7 +165,7 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
               }}
             >
               <EmptyView
-                image={SVGS.NoSearchResults}
+                image={CART_SVGS.NoSearchResults}
                 header={'No Search Results Found.'}
                 subHeader={' '}
               />

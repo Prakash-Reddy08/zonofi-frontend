@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
 import OrderCartTable from '../order-cart-table/order-cart-table';
 import _ from 'lodash';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   OrderImportSourceEnum,
   POLineData,
@@ -17,7 +16,8 @@ import {
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { ActivityIndicator } from 'react-native-paper';
-
+import { EmptyView } from '@zonofi/shared';
+import { CART_SVGS } from '../assets';
 /* eslint-disable-next-line */
 export interface CartAccordianProps {
   orderData: PoFile[];
@@ -140,7 +140,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
     <View style={{ height: 400 }}>
       {selectedTab === OrderImportSourceEnum.MANUAL ? (
         <EmptyView
-          image={SVGS.EmptyCart}
+          image={CART_SVGS.EmptyCart}
           header="Your cart is empty"
           subHeader="Search products from the above search bar and add items to the cart"
           action={{
@@ -150,7 +150,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         />
       ) : (
         <EmptyView
-          image={SVGS.EmptyCart}
+          image={CART_SVGS.EmptyCart}
           header="Your cart is empty"
           subHeader={`You don't have any ${
             selectedTab === OrderImportSourceEnum.UPLOAD

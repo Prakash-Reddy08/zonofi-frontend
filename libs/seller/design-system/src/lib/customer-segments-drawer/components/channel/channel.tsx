@@ -1,5 +1,4 @@
-// import { SVGS } from '@zonofi/commerce-design-system';
-// import { Avatar, CustomSvg } from '@zonofi/shared';
+import { Avatar, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './channel.scss';
 
@@ -17,13 +16,17 @@ export const Channel: React.FC<ChannelProps> = ({
 }) => {
   return (
     <div className="channel primary-font-regular" onClick={onClick}>
-      {/* <CustomSvg
-        svg={isSelected ? SVGS.CheckedComponent : SVGS.DefaultCheckComponent}
+      <CustomSvg
+        svg={
+          isSelected
+            ? SHARED_SVGS.CheckedComponent
+            : SHARED_SVGS.DefaultCheckComponent
+        }
         colors={{}}
         height={15}
         width={15}
-      /> */}
-      {/* <Avatar title={name} cfa={true} profileUrl={''} size={24} /> */}
+      />
+      <Avatar title={name} cfa={true} profileUrl={''} size={24} />
       <span className="label">{name}</span>
     </div>
   );

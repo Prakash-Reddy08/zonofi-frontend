@@ -16,7 +16,7 @@ import {
 import { CreateOrderImageUploadHeader } from './create-order-image-upload-header/create-order-image-upload-header';
 import { CurrentPage, FileDetails } from '../hooks/interface';
 import { isEmpty } from 'lodash';
-import { OrderStatusTags } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 
 interface ChatActionCreateOrderHeaderProps {
   tabs: any[];

@@ -5,7 +5,7 @@ import { getFormattedAmount, VisitLocationStatus } from '@zonofi/common';
 import { DualButton, GetString, MultiSelect } from '@zonofi/zo-components';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+// import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import moment from 'moment';
 import { SVGS } from '../../Assets';
@@ -116,7 +116,11 @@ const VisitedCard = (props: VisitedCarsProps) => {
         // }}
       >
         <div className="visited-card-user-avatar">
-          <Avatar size={32} cfa={true} title={visits?.customerDetails?.name || 'NA'} />
+          <Avatar
+            size={32}
+            cfa={true}
+            title={visits?.customerDetails?.name || 'NA'}
+          />
           <div className="visited-card-user-info">
             <GetString
               text={visits?.customerDetails?.name}
@@ -420,7 +424,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   secondary={{
                     text: 'Cancel',
                     width: '130px',
-                    fontColor:'#44546F',
+                    fontColor: '#44546F',
                     onClick: () => {
                       setModifyLocation('');
                       setUpdatedLatLng({
@@ -437,11 +441,11 @@ const VisitedCard = (props: VisitedCarsProps) => {
           {/* here */}
         </div>
       </div>
-      <CustomerDetailsDrawer
+      {/* <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
-      />
+      /> */}
     </>
   );
 };

@@ -8,7 +8,7 @@ import {
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { CART_SVGS } from '../assets';
 import _ from 'lodash';
 import { Divider } from 'react-native-paper';
 import {
@@ -199,7 +199,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
                 <CustomPopUp
                   icon={
                     <CustomSvg
-                      svg={SVGS.InfoComponent}
+                      svg={CART_SVGS.InfoComponent}
                       colors={{ fill: colors.steelBlue.color }}
                     />
                   }

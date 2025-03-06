@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { DateRangeCalendar } from '@zonofi/seller-design-system';
+import { DateRangeCalendar } from '@zonofi/shared';
 import { CustomPopUp, SHARED_SVGS } from '@zonofi/shared';
 
 export interface CampaignDatePicker {

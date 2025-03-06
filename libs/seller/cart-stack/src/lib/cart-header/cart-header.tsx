@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { CART_SVGS } from '../assets';
 import {
   closeCartModal,
   closeExtendedCartModal,
@@ -12,7 +12,8 @@ import _ from 'lodash';
 import React, { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 // import './cart-header.css';
-
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { titleTruncate } from '@zonofi/common';
 /* eslint-disable-next-line */
 export interface CartHeaderProps {
   cartType: 'unified' | 'mini';
@@ -67,7 +68,7 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
           onPress={closeCart}
         >
           <CustomSvg
-            svg={SVGS.CloseIconComponent}
+            svg={CART_SVGS.CloseIconComponent}
             colors={{ fill: theme.closeIcon }}
           />
         </TouchableOpacity>
@@ -75,9 +76,6 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
     </View>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { titleTruncate } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   header: {

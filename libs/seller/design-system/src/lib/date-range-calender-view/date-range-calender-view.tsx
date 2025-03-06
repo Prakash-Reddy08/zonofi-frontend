@@ -1,8 +1,7 @@
 import React, { useContext, useRef, useState } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, DateRangeCalendar } from '@zonofi/shared';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Z_SVGS } from '../assets';
-import DateRangeCalendar from '../data-range-calendar/data-range-calendar';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import Popup from 'reactjs-popup';
 
@@ -37,12 +36,11 @@ export const CalendarComponent: React.FC<Props> = ({
               {
                 backgroundColor: iconViewColor,
                 borderColor: iconViewColor,
-                paddingHorizontal:5,
+                paddingHorizontal: 5,
               },
               highlight
                 ? theme.filterButton.selected
                 : theme.filterButton.unselected,
-              
             ]}
           >
             <Image
@@ -63,7 +61,6 @@ export const CalendarComponent: React.FC<Props> = ({
           calendar?.setOpen(false);
         }}
       >
-        
         {calendar ? (
           <DateRangeCalendar
             closeDialog={() => {

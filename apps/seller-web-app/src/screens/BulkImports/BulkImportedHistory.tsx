@@ -6,6 +6,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CustomPopUp,
   CustomSvg,
+  EmptyView,
   LinearGradientCard,
   SHARED_SVGS,
   Strings,
@@ -18,7 +19,6 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AppliedSmartFilterView,
   CustomHeader,
-  EmptyView,
 } from '@zonofi/seller-design-system';
 import {
   ListInputItemOptions,
