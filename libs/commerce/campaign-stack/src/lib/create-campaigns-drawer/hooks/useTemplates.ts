@@ -46,6 +46,8 @@ export const useTemplates = () => {
         return getTemplatesResponse?.data;
       } else if (getCustomTemplatesResponse?.data) {
         return getCustomTemplatesResponse?.data;
+      } else {
+        return [];
       }
     };
     const dataToUse =
@@ -139,8 +141,12 @@ export const useTemplates = () => {
         };
       }) ?? [];
     const filteredData = isProdEnv
-      ? data?.filter((x) => x?.environment === 'prod' || x?.environment === 'all')
-      : data?.filter((x) => x?.environment === 'qa' || x?.environment === 'all');
+      ? data?.filter(
+          (x) => x?.environment === 'prod' || x?.environment === 'all'
+        )
+      : data?.filter(
+          (x) => x?.environment === 'qa' || x?.environment === 'all'
+        );
     if (templateType === SelectedTemplate.CAROUSEL) {
       return filteredData?.filter((x) => x?.productView === 'GALLERY');
     } else if (templateType === SelectedTemplate.ONE_FRAME) {
