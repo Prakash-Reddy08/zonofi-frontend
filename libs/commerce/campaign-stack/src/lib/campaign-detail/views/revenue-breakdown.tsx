@@ -10,6 +10,7 @@ import {
 import '../campaign-detail.scss';
 import { ChartSkeleton, SHARED_PNGS, globalStyles } from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { GetString } from '@zonofi/zo-components';
 
 interface RevenueBreakdownProps {
   data: {
@@ -19,7 +20,7 @@ interface RevenueBreakdownProps {
   isDataLoading: boolean;
 }
 
-const COLORS = ["#4682B4","#1E90FF", "#5F9EA0"];
+const COLORS = ['#4682B4', '#1E90FF', '#5F9EA0'];
 
 export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
   data,
@@ -89,7 +90,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
               <span
                 style={{ fontSize: 14, color: '#333', fontFamily: 'Segoe-UI' }}
               >
-                {getFormattedAmount(data[index].value) }
+                {getFormattedAmount(data[index].value)}
               </span>
             </div>
           </div>
@@ -188,7 +189,11 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
         ...globalStyles.flexColAlCenterJcCenter,
       }}
     >
-      <img src={SHARED_PNGS.NoDataGraph} style={{ height: 230 }} />
+      <img
+        src={SHARED_PNGS.NoDataGraph}
+        style={{ height: 100, ...globalStyles.mB10 }}
+      />
+      <GetString text="No data to show" />
     </div>
   ) : (
     <div style={{ width: '100%', height: 280, marginTop: 10 }}>
