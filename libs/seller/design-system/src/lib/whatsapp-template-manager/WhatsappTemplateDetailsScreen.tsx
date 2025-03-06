@@ -5,6 +5,7 @@ import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetail
 import CustomHeader from '../custom-header/custom-header';
 import {
   AllInclusiveTable,
+  isFetchBaseQueryError,
   LinearGradientCard,
   SHARED_SVGS,
   TableSkeleton,
@@ -14,7 +15,7 @@ import { useWhatsappTemplate } from './components/useWhatsappTemplate';
 import { color, fontSize, height } from '@mui/system';
 import { WabaTemplateDetails } from './components/WabaTemplateDetails';
 import { EmptyView } from '@zonofi/commerce-design-system';
-import { ToastType } from '../toast/toast';
+import { Toast, ToastType } from '../toast/toast';
 import { useTemplateCustomMutation } from '@zonofi/seller-rtk-store';
 
 export interface TostMsg {
@@ -96,44 +97,44 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     console.log('Template Custom Response : ', templateCustomResponse);
   }, [templateCustomResponse]);
 
-  // useEffect(() => {
-  //   if (
-  //     templateCustomResponse &&
-  //     templateCustomResponse?.error &&
-  //     templateCustomResponse?.error?.status === 400
-  //   ) {
-  //     setToastMsg({
-  //       toast: true,
-  //       toastType: ToastType.ERROR,
-  //       msg: templateCustomResponse?.data?.message,
-  //       title: 'Customer download has been initiated!',
-  //     });
-  //     setTimeout(() => {
-  //       setToastMsg({
-  //         toast: false,
-  //         toastType: ToastType.WARNING,
-  //         title: '',
-  //         msg: '',
-  //       });
-  //     }, 3000);
-  //   } else if (
-  //     downloadCustomerListAPIResponse?.isError &&
-  //     downloadCustomerListAPIResponse?.error
-  //   ) {
-  //     dispatch(
-  //       showToast({
-  //         canDisplay: true,
-  //         message: (downloadCustomerListAPIResponse?.error as any)?.error,
-  //         responseStatus: 'Error',
-  //         type: ErrorVariants.DANGER,
-  //       })
-  //     );
-  //   }
-  // }, [
-  //   templateCustomResponse,
-  //   deleteTemplateApiResponse,
-  //   searchTemplateApiResponse,
-  // ]);
+  useEffect(() => {
+    if (
+      templateCustomResponse &&
+      templateCustomResponse?.error &&
+      isFetchBaseQueryError(templateCustomResponse?.error) &&
+      (templateCustomResponse?.error.data as any)?.statusCode
+    ) {
+      if ((templateCustomResponse?.error.data as any)?.statusCode === 400) {
+        setToastMsg({
+          toast: true,
+          toastType: ToastType.ERROR,
+          msg: templateCustomResponse?.data?.message || '',
+          title: 'Update Error!',
+        });
+      }
+      if ((templateCustomResponse?.error.data as any)?.statusCode === 500) {
+        setToastMsg({
+          toast: true,
+          toastType: ToastType.ERROR,
+          msg:
+            templateCustomResponse?.data?.message || 'Internal Server Error !',
+          title: 'Update Error!',
+        });
+      }
+      setTimeout(() => {
+        setToastMsg({
+          toast: false,
+          toastType: ToastType.ERROR,
+          title: '',
+          msg: '',
+        });
+      }, 3000);
+    }
+  }, [
+    templateCustomResponse,
+    deleteTemplateApiResponse,
+    searchTemplateApiResponse,
+  ]);
 
   return (
     <div className="waba-templates-details">
@@ -216,6 +217,16 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           )}
         </div>
       </LinearGradientCard>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+        extraComponents={toastMsg.extraComponents}
+      />
       <WabaTemplateDetails
         whatsappTemplateDrawer={whatsappTemplateDrawer}
         setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}

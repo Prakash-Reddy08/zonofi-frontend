@@ -79,7 +79,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   }, [animationFinished, showIntroScreens]);
 
   const onAnimationFinish = () => {
-    setAnimationFinished(true);
+    setAnimationFinished(!animationFinished);
   };
 
   const getData = async () => {
@@ -132,14 +132,17 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           speed={0.6}
           duration={1000}
           onAnimationFinish={onAnimationFinish}
-          style={{
-            height: ACTUAL_HEIGHT * 0.2,
-            width: ACTUAL_WIDTH * 0.6,
-          }}
+          key={`${Math.random() * 123}`}
+          style={[
+            {
+              height: ACTUAL_HEIGHT * 0.2,
+              width: ACTUAL_WIDTH * 0.6,
+            },
+            globalStyles.alignSelfCenter,
+          ]}
           useNativeLooping
           renderMode="HARDWARE"
         />
-
         <View style={[globalStyles.mH24, globalStyles.mT40]}>
           <ProgressBar
             progress={0.5}

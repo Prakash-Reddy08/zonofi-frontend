@@ -9,9 +9,9 @@ import {
   useCustomerLocationUpdateMutation,
   useLazyClockInHistoryQuery,
   useDownloadSalesmenReportMutation,
+  useLazyGetVisitsQuery,
   VisitResponse,
   DocumentMimeTypes,
-  useLazyGetWebVisitsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
@@ -70,7 +70,7 @@ export const useActivityTab = (): UseActivityTabState => {
   );
   const workSpace = useAppSelector(getWorkspace);
   const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
-  const [getUserActivityReq, useActivityRes] = useLazyGetWebVisitsQuery();
+  const [getUserActivityReq, useActivityRes] = useLazyGetVisitsQuery();
   const [updateLatLng] = useCustomerLocationUpdateMutation();
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
@@ -185,7 +185,7 @@ export const useActivityTab = (): UseActivityTabState => {
     if (!useActivityRes.isFetching && useActivityRes.isSuccess) {
       const data = useActivityRes?.data
         ?.map((x) => x?.visits)
-        ?.flat()
+        .flat()
         ?.reduce((acc, data) => {
           const date = moment(data?.visitedDateTime).format('YYYY-MM-DD');
           if (acc[date]) {
@@ -200,7 +200,7 @@ export const useActivityTab = (): UseActivityTabState => {
 
       const latlong = useActivityRes?.data
         ?.map((x) => x?.visits)
-        ?.flat()
+        .flat()
         ?.map((visit) => ({
           id: visit.id,
           pinIcon: getLocationStatus(visit.locationStatus),
@@ -247,7 +247,9 @@ export const useActivityTab = (): UseActivityTabState => {
   }, [downloadSalesmenDetailsResponse]);
 
   useEffect(() => {
-    const data = useActivityRes?.data?.map((x) => x?.visits)?.flat()
+    const data = useActivityRes?.data
+      ?.map((x) => x?.visits)
+      .flat()
       ?.filter((visit) => visit.id === updateCustomer)
       .map((item) => ({ lat: Number(item?.lat), lng: Number(item?.lng) }))[0];
     setUpdateCustomerLatLng(data);
