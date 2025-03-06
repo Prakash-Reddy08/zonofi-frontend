@@ -26,7 +26,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 }) => {
   const trip = useAppSelector(getCurrentTrip);
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { enableTripStockEntry } =
+  const { enableTripStockEntry, disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
 
   const restrictCheckinRef = useRef<BottomSheetModal>(null);
@@ -38,7 +38,9 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
-    dispatch(updateCurrentChannel(''));
+    if (disableRetailingWithoutCheckIn) {
+      dispatch(updateCurrentChannel(''));
+    }
   };
 
   useFocusEffect(
