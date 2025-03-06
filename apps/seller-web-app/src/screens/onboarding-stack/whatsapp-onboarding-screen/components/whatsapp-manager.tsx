@@ -93,10 +93,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       case ConnectedUsersStatusEnum.STARTING:
         return 'Starting';
       case ConnectedUsersStatusEnum.STOPPED:
-        return 'Disconnected';
+        return 'Failed';
       case ConnectedUsersStatusEnum.active:
       case ConnectedUsersStatusEnum.WORKING:
-        return 'Connected';
+        return 'Active Now';
       default:
         return status;
     }
@@ -355,6 +355,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         displayName: item?.displayName ?? '-',
         whatsAppNumber: item?.whatsappPhoneNo ?? '-',
         messageLimit: item?.messageLimit ?? '-',
+        qualityRating: item?.qualityRating
+          ? item.qualityRating.charAt(0).toUpperCase() +
+            item.qualityRating.slice(1).toLowerCase()
+          : '-',
+
         serviceProvider: 'Redington Group',
         status: getStatusTag(item?.status),
         action: (
@@ -393,6 +398,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       <Typography
         variant="h5"
         className="whatsapp-manager__title font-primary-semibold"
+        sx={{
+          fontFamily: 'Segoe-UI',
+        }}
       >
         WhatsApp Account Manager
       </Typography>
@@ -446,7 +454,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           >
             <img src={Z_SVGS.Add} alt="add" />
             <GetString
-              text={'Connect/Add WABA'}
+              text={'Connect/Create WABA'}
               fontSize="14px"
               fontColor="#32A7E8"
               fontStyle="semibold"
@@ -480,13 +488,20 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   borderBottom: '1px solid #EEEFF2',
                 }}
               />
-              {connectedUserData?.filter((x) => x?.provider === 'redington')
-                ?.length === 0 && (
+              {(!connectedUserData ||
+                connectedUserData?.filter((x) => x?.provider === 'redington')
+                  ?.length === 0) && (
                 <EmptyView
                   image={null}
                   header={'No WABA is linked yet'}
                   subHeader={''}
-                  minHeight="0"
+                  minHeight="150px"
+                  EmptyViewHeaderStyle={{
+                    fontSize: 14,
+                    fontWeight: '400',
+                    lineHeight: 20,
+                    color: '#595959',
+                  }}
                 />
               )}
             </>
@@ -543,13 +558,20 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                 }}
               />
 
-              {connectedUserData?.filter((x) => x?.provider === 'WAHA')
-                ?.length === 0 && (
+              {(!connectedUserData ||
+                connectedUserData?.filter((x) => x?.provider === 'WAHA')
+                  ?.length === 0) && (
                 <EmptyView
                   image={null}
                   header={'No personal WhatsApp account is linked yet'}
                   subHeader={''}
-                  minHeight="0"
+                  minHeight="150px"
+                  EmptyViewHeaderStyle={{
+                    fontSize: 14,
+                    fontWeight: '400',
+                    lineHeight: 20,
+                    color: '#595959',
+                  }}
                 />
               )}
             </>

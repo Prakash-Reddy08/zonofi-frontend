@@ -3,6 +3,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { Image, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { TextStyle } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface EmptyViewProps {
@@ -11,6 +12,7 @@ export interface EmptyViewProps {
   subHeader?: string | JSX.Element;
   action?: { text: string; function: () => void };
   minHeight?: string;
+  EmptyViewHeaderStyle?: TextStyle;
 }
 
 export const EmptyView: React.FC<EmptyViewProps> = ({
@@ -19,13 +21,14 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
   subHeader,
   action,
   minHeight,
+  EmptyViewHeaderStyle,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   return (
     <View
-     // @ts-ignore
+      // @ts-ignore
       style={{
         flex: 1,
         justifyContent: 'center',
@@ -39,9 +42,11 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
           alignItems: 'center',
         }}
       >
-        <View>
-          <Image source={{ uri: image }} style={{ width: 56, height: 56 }} />
-        </View>
+        {image && (
+          <View>
+            <Image source={{ uri: image }} style={{ width: 56, height: 56 }} />
+          </View>
+        )}
         <View
           style={{
             justifyContent: 'space-between',
@@ -53,6 +58,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
               ...theme.fontConfig.semiBold,
               color: theme.text.primary,
               fontSize: 16,
+              ...EmptyViewHeaderStyle,
             }}
           >
             {header}
