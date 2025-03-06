@@ -1,12 +1,21 @@
 import {
   customStaticRanges,
   CustomSvg,
+  DateFilter,
+  getDateFilter,
   SelectedDateRange,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import React from 'react';
 import './date-dropdown.scss';
 import { DatePickerWithDefinedRange } from '../DatePickerWithDefinedRange/date-picker-with-defined-range';
+import { format } from 'date-fns';
+import {
+  dispatch,
+  EpochScreenType,
+  updateEpochTimeWithScreen,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 interface DateDropdownProps {
   isDropdownOpen: boolean;
@@ -27,6 +36,22 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
     setIsDropdownOpen(!isDropdownOpen);
   };
 
+  const applySelection = (date: any) => {
+    const label = getDateFilter(date.startDate, date.endDate);
+    setSelectedDate({
+      label,
+      range: () => date,
+    });
+    dispatch(
+      updateEpochTimeWithScreen({
+        screen: EpochScreenType.HOME,
+        startDate: date.startDate,
+        endDate: date.endDate,
+      })
+    );
+    setIsDropdownOpen(false);
+  };
+
   return (
     <div
       className="date-dropdown"
@@ -40,8 +65,14 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
             colors={{ fill: '#8C8C8C' }}
             height={19}
           />
-          <span className="primary-font-regular">
-            {selectedDate.range().label}
+          <span className="primary-font-regular seller-font-size-regular">
+            {selectedDate?.label === DateFilter.CUSTOM_DATE
+              ? `${moment(selectedDate?.range().startDate).format(
+                  'DD-MM-YYYY'
+                )} To ${moment(selectedDate?.range().endDate).format(
+                  'DD-MM-YYYY'
+                )}`
+              : selectedDate?.label}
           </span>
         </div>
         <img
@@ -59,6 +90,7 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
               setIsDateDropdownOpen={setIsDropdownOpen}
               selectedDate={selectedDate}
               setSelectedDate={setSelectedDate}
+              applySelection={applySelection}
             />
           </div>
         </div>

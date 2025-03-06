@@ -25,13 +25,29 @@
     }
   }
   form {
-    width: 100%;
+    // width: 100%;
     // max-width: 650px;
     padding: 0 24px;
 
+    .customTopSection {
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+      padding: 0px;
+      h3.head {
+        background-color: #f5f5f5;
+        padding: 8px 16px 8px 16px;
+        margin: 0px;
+        font-size: 16px;
+        border-bottom: 1px solid #d9d9d9;
+      }
+      .form-groupTop {
+        padding: 0 16px;
+      }
+    }
+
     .form-group {
       margin-top: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 20px;
       padding: 0;
       display: flex;
       align-items: center;
@@ -223,6 +239,7 @@
         display: flex;
         gap: 8px;
         box-sizing: border-box;
+        margin-top: -33px;
 
         &:hover {
           background-color: #32a7e8;
@@ -362,6 +379,7 @@ input[type='number'] {
 .custom-checkbox-group {
   display: flex;
   align-items: center;
+  margin-bottom: 20px;
   label {
     min-width: 200px;
     font-size: 14px;
@@ -416,14 +434,14 @@ input[type='number'] {
   cursor: pointer;
 }
 
-span.line {
-  font-size: 0;
-  display: block;
-  width: 100%;
-  height: 1px;
-  background: #ccc;
-  margin: 20px 0px;
-}
+// span.line {
+//   font-size: 0;
+//   display: block;
+//   width: 100%;
+//   height: 1px;
+//   background: #ccc;
+//   margin: 20px 0px;
+// }
 
 .masterDatesection {
   border-bottom: 1px solid #ccc;
@@ -482,3 +500,159 @@ span.line {
   margin-left: 10px;
   pointer-events: none;
 }
+
+.info {
+  color: red;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.date-placeholder {
+  color: #111 !important;
+  font-weight: 800 !important;
+}
+
+.tab-navigation {
+  display: flex;
+  gap: 16px; /* Adjust spacing between tabs */
+  align-items: center;
+  justify-content: flex-start; /* Aligns items in a row */
+}
+
+.tab-item {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Space between icon and text */
+  padding: 10px 16px;
+  cursor: pointer;
+  background-color: #f0f0f0;
+  border-radius: 6px;
+  transition: background 0.3s ease;
+}
+
+.tab-item:hover {
+  background-color: #e0e0e0;
+}
+
+.tab-item.active {
+  background-color: #4481b4;
+  color: white;
+}
+
+.settings-icon {
+  width: 20px;
+  height: 20px;
+}
+.general-configuration {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.warning {
+  background-color: #e6f0ff;
+  padding: 8px 16px;
+}
+.column-Mapping {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  .column-StepsMapping {
+    font-size: 14px;
+    background-color: #e6f0ff;
+    padding: 2px 10px;
+  }
+  .step {
+    display: block;
+  }
+  .customer {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 8px;
+    background-color: #f5f5f5;
+    padding: 16px;
+    margin: 0px;
+    border-radius: 8px;
+    height: 72px;
+    box-sizing: border-box;
+    font-size: 14px;
+    .masterContent {
+      font-size: 14px;
+    }
+    .mapped {
+      background-color: #eaf8f2;
+      padding: 2px 4px 2px 4px;
+      border: 1px solid #2abb7f;
+      border-radius: 4px;
+      font-size: 10px;
+      color: #135439;
+    }
+    .notMapped {
+      background-color: #fcebe7;
+      padding: 2px 4px 2px 4px;
+      border: 1px solid #dd360c;
+      border-radius: 4px;
+      font-size: 10px;
+      color: #631805;
+    }
+  }
+  .goToWebApp {
+    background-color: #32a7e8;
+    color: #ffffff;
+    font-size: 14px;
+    padding: 12px 16px 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    border-radius: 4px;
+  }
+  .refresh {
+    border: 1px solid #32a7e8;
+    color: #32a7e8;
+    font-size: 14px;
+    padding: 12px 16px 12px 16px;
+    background-color: #ffffff;
+    border-radius: 4px;
+  }
+  .lowerSection {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+}
+.click-here {
+  color: #32A7E8;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.tallySettingTopSectioon {
+  border: 1px solid #d9d9d9;
+  padding: 0px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+
+  h3.head {
+    font-size: 16px;
+    color: #000;
+    padding: 8px 16px;
+    margin: 0px;
+    background-color: #f5f5f5;
+    border-bottom: 1px solid #d9d9d9;
+  }
+.tallyDetails {
+  padding: 0px 16px;
+  box-sizing: border-box;
+}
+}
+.disabled-radio {
+  color: grey !important;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.disabled-radio input {
+  filter: grayscale(100%);
+}
+

@@ -47,3 +47,8 @@ export * from './lib/custom-filters/custom-filters';
 export * from './lib/customer-segments-drawer';
 export * from './lib/order-status-tags/order-status-tags';
 export * from './lib/payment-status-tags/payment-status-tags';
+export * from './lib/whatsapp-template-manager/WhatsappTemplateDetailsScreen';
+export * from './lib/send-payment-request/send-payment-request';
+export * from './lib/send-payment-request/qr-code-card';
+export * from './lib/send-payment-request/qr-image-list';
+export * from './lib/send-payment-request/request-payment-request';

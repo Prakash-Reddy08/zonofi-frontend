@@ -1,5 +1,6 @@
 import {
   ChannelCustomType,
+  useGetChannelDetails,
   useGetPaginatedThreadsList,
 } from '@zonofi/chats-common';
 import { ChatActionType } from '@zonofi/common';
@@ -40,6 +41,13 @@ export const useThreadsSpotlightSearch = (
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
   const [focusedBtnIndex, setFocusedBtnIndex] = useState<number>(1);
+
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: (data) => {
+      console.log('data', data);
+    },
+  });
+
 
   useEffect(() => {
     setDropdownVisible(query.trim().length > 0);
@@ -98,6 +106,7 @@ export const useThreadsSpotlightSearch = (
     setFocusedBtnIndex(index);
   }, []);
 
+
   const handleCustomerClick = useCallback(
     async (channelId: string) => {
       const foundChannel = customerThreads?.find(
@@ -108,6 +117,7 @@ export const useThreadsSpotlightSearch = (
       }
       dispatch(updateCurrentChannel(channelId));
       closeSpotlightSearch();
+      getChannelDetails(channelId);
     },
     [customerThreads]
   );

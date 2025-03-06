@@ -30,7 +30,7 @@ import {
   updateCalendarInputItem,
   CampaignActionType,
   useGetRevenueReportMutation,
-  useGetRevenueBreakdownMutation,
+  useGetCampaignReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -43,6 +43,10 @@ export const useCampaingScreen = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
   );
+  const [overAllCampaignReport, overAllCampaignReportResponse] =
+    useGetCampaignReportMutation();
+  const [campaignReportDayWise, campaignReportDayWiseResponse] =
+    useGetCampaignReportMutation();
   const { calendarInputItem } = appliedFilters;
   const selectedDateFilters = calendarInputItem
     ? Object.values(calendarInputItem).reduce(
@@ -62,6 +66,10 @@ export const useCampaingScreen = () => {
     getEpochRangeWithScreen(EpochScreenType.REVENUE_BREAKDOWN)
   );
 
+  const campaignDayWiseReportSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DAY_WISE)
+  );
+
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
@@ -74,8 +82,6 @@ export const useCampaingScreen = () => {
   const [successModal, setSuccessModal] = useState(false);
   const [getRevenueReport, revenueReportResponse] =
     useGetRevenueReportMutation();
-  const [getRevenueBreakdown, revenueBreakdownResponse] =
-    useGetRevenueBreakdownMutation();
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.TEMPLATE_VIEW
   );
@@ -271,7 +277,7 @@ export const useCampaingScreen = () => {
   }, [campaignRevenuDateSelectionRange]);
 
   useEffect(() => {
-    getRevenueBreakdown({
+    overAllCampaignReport({
       sellerWorkspaceId: workspaceId,
       startDate: `${moment(revenuBreakdownDateSelectionRange?.startDate).format(
         'YYYY-MM-DD'
@@ -279,8 +285,22 @@ export const useCampaingScreen = () => {
       endDate: `${moment(revenuBreakdownDateSelectionRange?.endDate).format(
         'YYYY-MM-DD'
       )} 23:59:59`,
+      groupBy: 'overall',
     });
   }, [revenuBreakdownDateSelectionRange]);
+
+  useEffect(() => {
+    campaignReportDayWise({
+      sellerWorkspaceId: workspaceId,
+      startDate: `${moment(
+        campaignDayWiseReportSelectionRange?.startDate
+      ).format('YYYY-MM-DD')} 00:00:00`,
+      endDate: `${moment(campaignDayWiseReportSelectionRange?.endDate).format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+      groupBy: 'dateRange',
+    });
+  }, [campaignDayWiseReportSelectionRange]);
 
   useEffect(() => {
     getAllCampaignList();
@@ -319,7 +339,7 @@ export const useCampaingScreen = () => {
 
   const formatDateRange = (dateRange: string) => {
     const [start, end] = dateRange.split(' - ');
-    return `${moment(start).format('D MMM')} - ${moment(end).format('D MMM')}`;
+    return `${moment(start).format('D MMM')}`;
   };
 
   const revenueReportData = {
@@ -331,21 +351,41 @@ export const useCampaingScreen = () => {
   };
 
   const revenueBreakdownData = {
-    isLoading: revenueBreakdownResponse?.isLoading,
+    isLoading: overAllCampaignReportResponse?.isLoading,
     data: [
       {
         name: 'Self Service',
-        value: revenueBreakdownResponse?.data?.data?.customer?.orderValue ?? 0,
+        value:
+          overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.customer
+            ?.value ?? 0,
       },
       {
         name: 'Field Force',
-        value: revenueBreakdownResponse?.data?.data?.sales?.orderValue ?? 0,
+        value:
+          overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.sales
+            ?.value ?? 0,
       },
       {
         name: 'Campaign',
-        value: revenueBreakdownResponse?.data?.data?.camapign?.orderValue ?? 0,
+        value:
+          overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.campaign
+            ?.value ?? 0,
       },
     ],
+  };
+
+  const campaignDayWiseReport = {
+    isLoading: campaignReportDayWiseResponse?.isLoading,
+    data: campaignReportDayWiseResponse?.data?.data?.map((x) => ({
+      date: x?.dateRange ? formatDateRange(x?.dateRange) : '-',
+      fieldTeam: x?.orderSources?.sales?.value ?? 0,
+      selfService: x?.orderSources?.agent?.value ?? 0,
+      campaign: x?.orderSources?.campaign?.value ?? 0,
+      totalRevenue:
+        x?.orderSources?.sales?.value +
+        x?.orderSources?.agent?.value +
+        x?.orderSources?.campaign?.value,
+    })),
   };
 
   return {
@@ -370,6 +410,7 @@ export const useCampaingScreen = () => {
     actionType,
     setActionType,
     revenueReportData,
-    revenueBreakdownData
+    revenueBreakdownData,
+    campaignDayWiseReport,
   };
 };

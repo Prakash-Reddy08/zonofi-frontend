@@ -43,6 +43,15 @@ interface InvoicesListProps {
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
   selectedInvoiceIds: SelectedInvoiceIds[];
+  setPaymentReqPayloadDetails: React.Dispatch<
+    React.SetStateAction<{
+      amount: number;
+      inviteId: string;
+      invoiceId: string;
+      docNumber: string;
+      invoiceDate: string;
+    }>
+  >;
 }
 
 export interface ToastObj {
@@ -60,6 +69,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   selectedIds,
   setSelectedIds,
   selectedInvoiceIds,
+
+  setPaymentReqPayloadDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -182,9 +193,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       return {
         invoiceNumber: (
           <CheckboxNavigate
-            title={
-              item?.docNumber ?? '-'
-            }
+            title={item?.docNumber ?? '-'}
             textOverflowLimit={25}
             image={
               <TouchableOpacity
@@ -257,6 +266,15 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
           <InvoiceDownloadAction
             docNumber={item.docNumber}
             selectedInvoiceIds={selectedInvoiceIds}
+            onOpenSendPRDrawer={() =>
+              setPaymentReqPayloadDetails({
+                amount: item.invoiceAmount,
+                inviteId: item.id,
+                invoiceId: item.inviteId,
+                docNumber: item.docNumber,
+                invoiceDate: item.createdDate,
+              })
+            }
             downLoadOptions={{
               invoiceIds: [item.id],
               downloadType: 'IL',
@@ -280,6 +298,10 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
     handleNavigate,
     checkboxData
   );
+
+  React.useEffect(() => {
+    console.log('invoicesList: ', invoicesList);
+  }, [invoicesList]);
 
   return (
     <AllInclusiveTable

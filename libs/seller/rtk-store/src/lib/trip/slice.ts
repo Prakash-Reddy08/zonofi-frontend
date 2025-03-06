@@ -97,6 +97,31 @@ export const tripSlice = createSlice({
     builder.addMatcher(
       tripApi.endpoints.tripClockInHistory.matchFulfilled,
       (state, action) => {
+        const isActive = action.meta.arg.originalArgs.isActive;
+        if (isActive) {
+          const activeTripData = action.payload.records?.[0]?.dayActivity?.[0];
+          if (activeTripData) {
+            const tripId = activeTripData?.tripId;
+            const clockIn = activeTripData?.clockIn;
+            const clockOut = activeTripData?.clockOut;
+            const payload: ClockInData = {
+              lastClockIn: clockIn,
+              clockIn,
+              clockOut,
+              totalWorkingHours: { hours: 0, minutes: 0 },
+            };
+
+            tripSlice.caseReducers.updateOngoingTrip(state, {
+              ...action,
+              payload: { tripId },
+            });
+            tripSlice.caseReducers.updateTodayClockInData(state, {
+              ...action,
+              payload: payload,
+            });
+          }
+          return;
+        }
         const foundTodayHistory = action.payload.records.find(
           (history) => history?.date === moment().format('YYYY-MM-DD')
         );

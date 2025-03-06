@@ -134,16 +134,17 @@ export const ThreadListItem: React.FC<threadListItemProps> = ({
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
   const isTeamMemberThread =
-    _.isEmpty(channel?.customers) ||
-    !channel?.customers?.some((item) => item?.inviteId === channel?.customerId);
+    channel?.customers?.some(
+      (item) => item?.inviteId === channel?.customerId
+    ) || filteredTeamMembers?.some((item) => item?.id === channel?.customerId);
   const [createThread, createThreadResponse] = useCreateThreadMutation();
   const actionToastData = useAppSelector(getActionToastData);
 
   const threadCustomerId = channel?.customerId;
 
-  const isAllowAddTeamMember =
-    (isTeamMemberThread && threadCustomerId === teamMember?.inviteId) ||
-    customer?.inviteId === channel?.customerId;
+  const isAllowAddTeamMember = true;
+    // (isTeamMemberThread && threadCustomerId === teamMember?.inviteId) ||
+    // customer?.inviteId === channel?.customerId;
 
   const onAddMember = (teamMemberIds: string[]) => {
     addChannelMembers({

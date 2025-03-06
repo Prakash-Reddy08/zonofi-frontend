@@ -16,7 +16,7 @@ export enum ConfigModule {
   CREDIT_LIMIT = 'Credit Limit',
   WBA = 'WBA',
   PRICING = 'Pricing',
-  FIELD_AUTOMATION = 'FieldAutomation',
+  FIELD_AUTOMATION = 'Field Automation',
 }
 
 export interface ConfigSummaryRequest {
@@ -144,4 +144,110 @@ export interface FieldAutomationConfig {
   geoFencingRadius: number;
   enableTripStockEntry: boolean;
   disableRetailingWithoutCheckIn: boolean;
+}
+
+export interface WabaTemplateResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  wabaId: string;
+  whatsappPhoneNoId: any;
+  whatsappPhoneNo: string;
+  namespaceId: any;
+  userToken: string;
+  provider: string;
+  sid: any;
+  qualityRating: any;
+  messageLimit: any;
+  isDefault: boolean;
+  active: boolean;
+  status: string;
+  displayName: string;
+  profilePic: any;
+  projectId: string;
+  branch: string;
+  tag: string;
+  esLinkID: any;
+  info: any;
+  wabaTemplates: EachWabaTemplatesRes[];
+  pagination: TemplateDetailsPagination;
+}
+
+export interface EachWabaTemplatesRes {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  wabaId: string;
+  category: string;
+  whatsappConfigId: string;
+  templateId: string;
+  templateBody: TemplateBodyRes;
+  templateName: string;
+  status: string;
+  health: string;
+  branch: string;
+  tag: string;
+  language: string;
+  action: string;
+  isCustomized: boolean;
+  templateDetails: TemplateDetailsRes;
+}
+
+export interface TemplateDetailsRes {
+  name: string;
+  parameter_format: string;
+  components: TemplateDetailsResComponent[];
+  language: string;
+  status: string;
+  category: string;
+  id: string;
+}
+export interface TemplateBodyRes {
+  name: string;
+  category: string;
+  components: TemplateDetailsResComponent[];
+  language: string;
+}
+
+export interface TemplateDetailsResComponent {
+  type: string;
+  text?: string;
+  example?: TemplateDetailsExample;
+  cards?: TemplateDetailsCard[];
+}
+
+export interface TemplateDetailsExample {
+  body_text: string[][];
+}
+
+export interface TemplateDetailsCard {
+  components: Component2[];
+}
+
+export interface Component2 {
+  type: string;
+  format?: string;
+  example?: Example2;
+  text?: string;
+  buttons?: ComponentButton[];
+}
+
+export interface Example2 {
+  header_handle?: string[];
+  body_text?: string[][];
+}
+
+export interface ComponentButton {
+  type: string;
+  text: string;
+  url?: string;
+  example?: string[];
+}
+
+export interface TemplateDetailsPagination {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }

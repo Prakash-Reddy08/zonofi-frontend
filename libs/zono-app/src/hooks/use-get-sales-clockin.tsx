@@ -19,6 +19,8 @@ import React from 'react';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { getModifiedErrorMessage } from '../helpers';
+import { isNull } from 'lodash';
+
 interface Params {
   onSuccess?: () => void;
   onError?: () => void;
@@ -37,17 +39,9 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
   const [tripClockOut, tripClockOutResponse] = useTripClockoutMutation();
   const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
   const navigation = useNavigation();
-  const isClockin = React.useMemo(
-    () => !!todayClockinHistory?.clockIn,
-    [todayClockinHistory?.clockIn]
-  );
+  const isClockin = React.useMemo(() => !isNull(tripId), [tripId]);
 
-  const isClockOut = React.useMemo(() => {
-    if (todayClockinHistory.clockIn) {
-      return !!todayClockinHistory?.clockOut;
-    }
-    return true;
-  }, [todayClockinHistory]);
+  const isClockOut = React.useMemo(() => !isClockin, [isClockin]);
 
   const onSalesClockIn = React.useCallback(
     (location: TripLocation) => {
