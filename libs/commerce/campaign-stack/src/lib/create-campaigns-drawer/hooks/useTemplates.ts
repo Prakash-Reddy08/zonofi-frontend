@@ -125,9 +125,9 @@ export const useTemplates = () => {
               ?.replace('zono_digital_prod', '')
           ),
           environment: campaign?.name?.includes('prod')
-            ? 'prod'
+            ? 'qa'
             : campaign?.name?.includes('qa')
-            ? campaign?.name?.includes('qa')
+            ? campaign?.name?.includes('prod')
             : 'all',
 
           campaignName: '',
@@ -164,3 +164,4 @@ export const useTemplates = () => {
     templates,
   };
 };
+
