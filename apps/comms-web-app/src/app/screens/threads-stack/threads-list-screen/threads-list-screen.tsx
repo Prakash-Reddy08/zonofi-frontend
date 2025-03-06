@@ -13,7 +13,6 @@ import {
   getCurrentChannel,
   ChannelTypeEnum,
   getCurrentChannelId,
-  updateNotFoundChannelId,
   getNotFoundChannelId,
   getCustomerThreads,
 } from '@zonofi/seller-rtk-store';
@@ -31,12 +30,13 @@ import { MultiToast } from '@zonofi/seller-design-system';
 import { ChatActionType } from '@zonofi/common';
 import {
   AddChannelMembers,
-  ChannelDetailsDrawer,
   ChannelDetailsDrawerV2,
 } from '@zonofi/comms-channels-stack';
 import _ from 'lodash';
-import { SelectedTabEnum } from '@zonofi/shared';
-import { useGetPaginatedThreadsList, ChannelCustomType } from '@zonofi/chats-common';
+import {
+  useGetPaginatedThreadsList,
+  ChannelCustomType,
+} from '@zonofi/chats-common';
 
 export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
@@ -72,30 +72,27 @@ export const ThreadsListScreen: React.FC = () => {
     }
   }, [paramChannelId]);
 
-   const { fetchChannelMetadataByIds, fetchChannelMetadataByUpdatedTimeGreaterThan, fetchChannelMetadataByUpdatedTimeLessThan } = useGetPaginatedThreadsList(
-    ChannelCustomType.CustomerThread
-  );
+  const {
+    fetchChannelMetadataByIds,
+    fetchChannelMetadataByUpdatedTimeGreaterThan,
+    fetchChannelMetadataByUpdatedTimeLessThan,
+  } = useGetPaginatedThreadsList(ChannelCustomType.CustomerThread);
 
   const notFoundChannelId = useAppSelector(getNotFoundChannelId);
   const customerThreads = useAppSelector(getCustomerThreads);
-
+  const isChannelFound = customerThreads?.find(
+    (thread) => thread.id === notFoundChannelId
+  );
   useEffect(() => {
-    if (notFoundChannelId) {
-      console.log('fetching not found channel 788888889', notFoundChannelId);
-        fetchChannelMetadataByIds([notFoundChannelId]);
-      
+    if (!isChannelFound) {
+      fetchChannelMetadataByIds([notFoundChannelId]);
     }
   }, [notFoundChannelId]);
 
   useEffect(() => {
-    const foundChannel = customerThreads?.find(
-      (thread) => thread.id === notFoundChannelId
-    );
-
-    if (foundChannel) {
-
-      fetchChannelMetadataByUpdatedTimeGreaterThan(foundChannel.updatedAt);
-      fetchChannelMetadataByUpdatedTimeLessThan(foundChannel.updatedAt);
+    if (isChannelFound && notFoundChannelId) {
+      fetchChannelMetadataByUpdatedTimeGreaterThan(isChannelFound.updatedAt);
+      fetchChannelMetadataByUpdatedTimeLessThan(isChannelFound.updatedAt);
     }
   }, [customerThreads]);
 

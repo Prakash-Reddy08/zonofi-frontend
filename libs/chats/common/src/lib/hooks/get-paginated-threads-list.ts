@@ -1,8 +1,6 @@
 import {
   ChannelDetails,
   dispatch,
-  getCustomerThreads,
-  getNotFoundChannelId,
   getUserId,
   getWorkspace,
   store,
@@ -64,8 +62,6 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   });
   const nextPageTokenAllRef = useRef<string | undefined>(undefined);
   const hasNextPageAllRef = useRef<boolean>(true);
-  const customerThreads = useAppSelector(getCustomerThreads);
-  const notFoundChannelId = useAppSelector(getNotFoundChannelId);
 
   const filter = useMemo(() => {
     const constantFilter = `channel.custom.title != ""`;
