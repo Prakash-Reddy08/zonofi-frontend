@@ -19,6 +19,8 @@ import {
   useAppSelector,
   getWorkspaceId,
   getWorkspace,
+  getAllConnectedWabaAccounts,
+  GetConnectedUsersApiResponse,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -99,9 +101,14 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const workspaceData = useAppSelector(getWorkspace);
   const firmName = workspaceData?.businessDetails?.legalName;
-  const invite_url = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
-    wapp_platform_number || ''
-  )}&text=hi ${firmName}`;
+  const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
+  const defaultWabaAccountNumber = connectedWabaAccounts.find(
+    (account: GetConnectedUsersApiResponse) => account.isDefault
+  )?.whatsappPhoneNo;
+  console.log(defaultWabaAccountNumber, 'defaultWabaAccountNumber', connectedWabaAccounts);
+  const invite_url = `https://api.whatsapp.com/send/?phone=${
+    defaultWabaAccountNumber ?? connectedWabaAccounts?.[0]?.whatsappPhoneNo ?? ''
+  }&text=hi`;
 
   const onClick = () => {
     fetchChannelMetadata();
@@ -129,7 +136,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
       body: { type: 'CUSTOMER_INVITE', url: invite_url },
       sellerWorkspaceId: workspaceId,
     });
-  }, []);
+  }, [invite_url]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -306,7 +313,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                       />{' '}
                       Assign Team Members
                     </MenuItem>
-                    {/* <MenuItem
+                    <MenuItem
                       onClick={(e) => {
                         handleClose(e);
                         setOpenModal(true);
@@ -327,7 +334,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                         alt="inviteCustomer"
                       />{' '}
                       Invite Customers
-                    </MenuItem> */}
+                    </MenuItem>
                   </MenuList>
                 </ClickAwayListener>
               </Paper>
