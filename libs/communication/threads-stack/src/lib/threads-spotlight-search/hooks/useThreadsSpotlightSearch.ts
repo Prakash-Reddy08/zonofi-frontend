@@ -169,7 +169,7 @@ export const useThreadsSpotlightSearch = (
       await dispatch(
         updateChatActionDrawer({
           open: true,
-          type: ChatActionType.SEND_PAYMENT_RECEIPT,
+          type: ChatActionType.SEND_PAYMENT_REQUEST,
           customerId,
         })
       );

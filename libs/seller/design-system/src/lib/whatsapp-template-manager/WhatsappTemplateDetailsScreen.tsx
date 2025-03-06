@@ -5,6 +5,7 @@ import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetail
 import CustomHeader from '../custom-header/custom-header';
 import {
   AllInclusiveTable,
+  isFetchBaseQueryError,
   LinearGradientCard,
   SHARED_SVGS,
   TableSkeleton,
