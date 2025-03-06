@@ -4,6 +4,7 @@ import {
   AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
+  CustomDateDropdown
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -16,8 +17,8 @@ import {
   globalStyles,
   SuccessModal,
   CustomSvg,
-  CustomDateDropdown,
 } from '@zonofi/shared';
+
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
 import { CustomEllipsis } from '@zonofi/seller-design-system';
