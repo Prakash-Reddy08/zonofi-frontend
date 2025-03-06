@@ -128,11 +128,11 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   }, [scrollToTop, type]);
 
   const currentChannel = useAppSelector(getCurrentChannel);
-  const scrollToItem = useCallback(() => {
-    if (!listRef.current) return;
-    // listRef.current.scrollTop = 0;
-    rowVirtualizer.scrollToIndex(10001, { align: 'start' });
-  }, [rowVirtualizer]);
+
+  // const scrollToItem = useCallback(() => {
+  //   if (!listRef.current) return;
+  //   rowVirtualizer.scrollToIndex(10001, { align: 'start' });
+  // }, [rowVirtualizer]);
 
   useEffect(() => {
     const foundCurrentChannel = customerThreads?.find(
@@ -140,8 +140,6 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     );
     if (foundCurrentChannel) {
       setStopLoadingChannelsOnDefaultScrollToBottom(true);
-      scrollToItem()
-      // fetchChannelMetadataByUpdatedTime(foundCurrentChannel.updatedAt);
     }
   }, [customerThreads, currentChannel]);
 
