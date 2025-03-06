@@ -61,6 +61,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     workspaceId,
     searchTemplateApi,
     id,
+    updatedDate,
+    navgiteToWhatsapp,
   } = useWhatsappTemplate();
 
   console.log('Initial Json : ', initialJson);
@@ -82,16 +84,11 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
 
   const [showSearchCard, setShowSearchCard] = useState<boolean>(false);
   const [isSearchShow, setIsSearchShow] = useState(false);
+  // const [templateListData, setTemplateListData] = useState([]);
 
-  const templateListData = useMemo(() => {
-    return isSearchShow && searchTemplateApiResponse?.isSuccess
-      ? searchTemplateApiResponse?.data?.wabaTemplates
-      : getTemplateListDataResponse?.data?.wabaTemplates;
-  }, [isSearchShow, searchTemplateApiResponse, getTemplateListDataResponse]);
-
-  const getTemplatesSearchList = (eventType) => {
+  const getTemplatesSearchList = async (eventType) => {
     if (eventType === 'searchTerm') {
-      searchTemplateApi({
+      await searchTemplateApi({
         sellerWorkspaceId: workspaceId,
         payload: {
           wabaId: id,
@@ -103,7 +100,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
         },
       });
     } else {
-      handleGetTemplateList();
       setIsSearchShow(false);
     }
   };
@@ -111,6 +107,13 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const renderSearchCard = (item: any) => {
     return (
       <TemplateSearchCard
+        selectedTab={selectedTab}
+        updatedDate={updatedDate}
+        navigateToWhatsapp={navgiteToWhatsapp}
+        whatsappTemplateDrawer={whatsappTemplateDrawer}
+        setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
+        templateDetails={item?.templateDetails || item?.templateBody}
+        setInitialJson={setInitialJson}
         templateName={
           item?.templateName ||
           item?.templateDetails?.name ||
@@ -175,7 +178,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       setToastMsg({
         toast: true,
         toastType: ToastType.ERROR,
-        msg: (error.data as any)?.message?.message || '',
+        msg:
+          (error.data as any)?.message?.message ||
+          (error.data as any)?.message ||
+          '',
         title,
       });
     } else if (error.status === 500) {
@@ -193,7 +199,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
         title: '',
         msg: '',
       });
-    }, 3000);
+    }, 6000);
   };
 
   useEffect(() => {
@@ -233,11 +239,11 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   }, [deleteTemplateApiResponse]);
 
   useEffect(() => {
-    if (searchText?.length > 2) {
+    if (searchText && searchText?.length > 2) {
       console.log('Search Text : ', searchText);
-      console.log('templateData = ', templateListData);
       setShowSearchCard(true);
       getTemplatesSearchList('searchTerm');
+      // console.log('templateData = ', templateListData);
     }
     if (searchText?.length === 0) {
       setIsSearchShow(false);
@@ -308,7 +314,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                 renderSearchCard: renderSearchCard,
                 handleKeyEnter: handleKeyEnter,
                 showSearchCard: showSearchCard,
-                searchData: templateListData ?? [],
+                searchData: searchTemplateApiResponse?.data?.wabaTemplates
+                  ? searchTemplateApiResponse?.data?.wabaTemplates
+                  : [],
                 isLoading: searchTemplateApiResponse?.isLoading,
                 onCancelSearch: () => dispatch(updateSearchKey('')),
                 placeholderText:
@@ -346,6 +354,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           handleGetTemplateList={handleGetTemplateList}
           templateCustom={templateCustom}
           templateCustomResponse={templateCustomResponse}
+          updatedDate={updatedDate}
         />
       </div>
       <Toast
