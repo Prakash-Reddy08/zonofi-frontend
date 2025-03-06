@@ -79,6 +79,8 @@ export const useTemplates = () => {
           (x) => x?.type === 'CAROUSEL'
         )
           ? 'GALLERY'
+          : campaign?.isCustomized
+          ? 'CUSTOM'
           : 'LIST';
         const imageUri = headerBody?.example?.header_handle?.[0] ?? '';
         const productList =
