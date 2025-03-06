@@ -1,9 +1,8 @@
 /* eslint-disable-next-line */
 import React from 'react';
-import { SearchCard } from '@zonofi/seller-design-system';
+import { SearchCard } from '../search-card/search-card';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text } from 'react-native';
 import { GetStatus } from '@zonofi/zo-components';
 
 export interface TemplateSearchCardProps {
@@ -28,7 +27,7 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
   return (
     <SearchCard
       left={
-        <View
+        <div
           style={{
             display: 'flex',
             flexDirection: 'row',
@@ -37,8 +36,8 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
             flex: 1,
           }}
         >
-          <View style={{ display: 'flex', flexDirection: 'column' }}>
-            <Text
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div
               style={{
                 fontSize: 16,
                 paddingBottom: 8,
@@ -49,8 +48,8 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
               }}
             >
               {templateName}
-            </Text>
-            <Text
+            </div>
+            <div
               style={{
                 fontSize: 12,
                 lineHeight: 16,
@@ -59,12 +58,12 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
               }}
             >
               {templateCategory}
-            </Text>
-          </View>
-        </View>
+            </div>
+          </div>
+        </div>
       }
       right={
-        <View
+        <div
           style={{
             display: 'flex',
             justifyContent: 'center',
@@ -76,7 +75,7 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
             bgColor={bgColor}
             fontColor={fontColor}
           />
-        </View>
+        </div>
       }
       enableDivider={enableDivider}
     />

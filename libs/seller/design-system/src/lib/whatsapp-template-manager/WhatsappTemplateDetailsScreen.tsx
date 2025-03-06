@@ -5,7 +5,6 @@ import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetail
 import CustomHeader from '../custom-header/custom-header';
 import {
   AllInclusiveTable,
-  isFetchBaseQueryError,
   LinearGradientCard,
   SHARED_SVGS,
   TableSkeleton,
@@ -19,9 +18,9 @@ import {
   getSearchKey,
   updateSearchKey,
   useAppSelector,
-  useSearchTemplateMutation,
 } from '@zonofi/seller-rtk-store';
 import { TemplateSearchCard } from '../template-search-card/template-search-card';
+import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
 
 export interface TostMsg {
   toast: boolean;
@@ -60,13 +59,11 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     getStatusLabel,
     getColor,
     workspaceId,
+    searchTemplateApi,
     id,
   } = useWhatsappTemplate();
 
   console.log('Initial Json : ', initialJson);
-
-  const [searchTemplateListApi, searchTemplateListResponse] =
-    useSearchTemplateMutation();
 
   // useEffect(() => {
   //   const timer = setTimeout(() => {
@@ -94,7 +91,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
 
   const getTemplatesSearchList = (eventType) => {
     if (eventType === 'searchTerm') {
-      searchTemplateListApi({
+      searchTemplateApi({
         sellerWorkspaceId: workspaceId,
         payload: {
           wabaId: id,
@@ -173,44 +170,67 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     console.log('Template Custom Response : ', templateCustomResponse);
   }, [templateCustomResponse]);
 
-  useEffect(() => {
-    if (
-      templateCustomResponse &&
-      templateCustomResponse?.error &&
-      isFetchBaseQueryError(templateCustomResponse?.error) &&
-      (templateCustomResponse?.error.data as any)?.statusCode
-    ) {
-      if ((templateCustomResponse?.error.data as any)?.statusCode === 400) {
-        setToastMsg({
-          toast: true,
-          toastType: ToastType.ERROR,
-          msg: templateCustomResponse?.data?.message || '',
-          title: 'Update Error!',
-        });
-      }
-      if ((templateCustomResponse?.error.data as any)?.statusCode === 500) {
-        setToastMsg({
-          toast: true,
-          toastType: ToastType.ERROR,
-          msg:
-            templateCustomResponse?.data?.message || 'Internal Server Error !',
-          title: 'Update Error!',
-        });
-      }
-      setTimeout(() => {
-        setToastMsg({
-          toast: false,
-          toastType: ToastType.ERROR,
-          title: '',
-          msg: '',
-        });
-      }, 3000);
+  const handleError = (error: FetchBaseQueryError, title: string) => {
+    if (error.status === 400) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: (error.data as any)?.message?.message || '',
+        title,
+      });
+    } else if (error.status === 500) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: (error.data as any)?.message?.message || 'Internal Server Error !',
+        title,
+      });
     }
-  }, [
-    templateCustomResponse,
-    deleteTemplateApiResponse,
-    searchTemplateApiResponse,
-  ]);
+    setTimeout(() => {
+      setToastMsg({
+        toast: false,
+        toastType: ToastType.ERROR,
+        title: '',
+        msg: '',
+      });
+    }, 3000);
+  };
+
+  useEffect(() => {
+    if (getTemplateListDataResponse?.error as FetchBaseQueryError) {
+      handleError(
+        getTemplateListDataResponse.error as FetchBaseQueryError,
+        'GET Request Error!'
+      );
+    }
+  }, [getTemplateListDataResponse]);
+
+  useEffect(() => {
+    if (templateCustomResponse?.error as FetchBaseQueryError) {
+      handleError(
+        templateCustomResponse.error as FetchBaseQueryError,
+        'Update Error!'
+      );
+    }
+  }, [templateCustomResponse]);
+
+  useEffect(() => {
+    if (searchTemplateApiResponse?.error as FetchBaseQueryError) {
+      handleError(
+        searchTemplateApiResponse.error as FetchBaseQueryError,
+        'Invalid SearchKey'
+      );
+    }
+  }, [searchTemplateApiResponse]);
+
+  useEffect(() => {
+    if (deleteTemplateApiResponse?.error as FetchBaseQueryError) {
+      handleError(
+        deleteTemplateApiResponse.error as FetchBaseQueryError,
+        'Failed To Delete'
+      );
+    }
+  }, [deleteTemplateApiResponse]);
 
   useEffect(() => {
     if (searchText?.length > 2) {
@@ -225,96 +245,109 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   }, [searchText]);
 
   return (
-    <div className="waba-templates-details">
-      <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
-      <WabaTemplatesDetailsInformation wabaTemplateList={wabaTemplateList} />
+    <>
+      <div className="waba-templates-details">
+        <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
+        <WabaTemplatesDetailsInformation wabaTemplateList={wabaTemplateList} />
 
-      <LinearGradientCard
-        cardStyle={{
-          marginTop: 12,
-          borderRadius: 4,
-          flex: 1,
-          zIndex: 1,
-        }}
-      >
-        <div style={{ paddingRight: 16, paddingLeft: 16 }}>
-          <CustomHeader
-            left={['tabs']}
-            right={[
-              'search',
-              'filter',
-              'refresh',
-              'columns',
-              'calendar',
-              'other',
-              'pagination',
-            ]}
-            tabs={{
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-              tabStyles: selectedTab
-                ? {
-                    backgroundColor: '#32A7E8 !important',
-                    color: 'white !important',
-                  }
-                : {
-                    backgroundColor: 'transparent !important',
-                    color: 'black !important',
-                  },
-            }}
-            filter={{
-              stringInputItemOptions: [],
-            }}
-            pagination={{
-              startRecord:
-                getTemplateListDataResponse?.data?.pagination?.startRecord || 0,
-              endRecord:
-                getTemplateListDataResponse?.data?.pagination?.endRecord || 0,
-              totalRecords:
-                getTemplateListDataResponse?.data?.pagination?.total || 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(
-                (getTemplateListDataResponse?.data?.pagination?.total || 0) /
-                  pageSize
-              ),
-              setPageSize: setPageSize,
-              pageSize: pageSize,
-            }}
-            search={{
-              renderSearchCard: renderSearchCard,
-              handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
-              searchData: templateListData ?? [],
-              isLoading: searchTemplateListResponse?.isLoading,
-              onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText:
-                'Search by Template name, Template Category, Template Status',
-            }}
-            extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
-          />
-        </div>
-        <AppliedSmartFilterView />
-        <div className="waba-templates-details-table-wrapper">
-          {getTemplateListDataResponse.isLoading ? (
-            <div style={{ flex: 1, display: 'flex' }}>
-              <TableSkeleton columnCount={5} />
-            </div>
-          ) : (
-            <AllInclusiveTable
-              columns={columns}
-              data={getRowData() || []}
-              overrideCellWidth={true}
-              customStyles={{
-                borderTop: '1px solid #EEEFF2',
-                borderBottom: '1px solid #EEEFF2',
+        <LinearGradientCard
+          cardStyle={{
+            marginTop: 12,
+            borderRadius: 4,
+            flex: 1,
+            zIndex: 1,
+          }}
+        >
+          <div style={{ paddingRight: 16, paddingLeft: 16 }}>
+            <CustomHeader
+              left={['tabs']}
+              right={[
+                'search',
+                'filter',
+                'refresh',
+                'columns',
+                'calendar',
+                'other',
+                'pagination',
+              ]}
+              tabs={{
+                setSelectedTab: setSelectedTab,
+                selectedTab: selectedTab,
+                tabContent: tabs,
+                tabStyles: selectedTab
+                  ? {
+                      backgroundColor: '#32A7E8 !important',
+                      color: 'white !important',
+                    }
+                  : {
+                      backgroundColor: 'transparent !important',
+                      color: 'black !important',
+                    },
               }}
-              wrapperClassName={'fixTemplateActionColumn'}
+              filter={{
+                stringInputItemOptions: [],
+              }}
+              pagination={{
+                startRecord:
+                  getTemplateListDataResponse?.data?.pagination?.startRecord ||
+                  0,
+                endRecord:
+                  getTemplateListDataResponse?.data?.pagination?.endRecord || 0,
+                totalRecords:
+                  getTemplateListDataResponse?.data?.pagination?.total || 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(
+                  (getTemplateListDataResponse?.data?.pagination?.total || 0) /
+                    pageSize
+                ),
+                setPageSize: setPageSize,
+                pageSize: pageSize,
+              }}
+              search={{
+                renderSearchCard: renderSearchCard,
+                handleKeyEnter: handleKeyEnter,
+                showSearchCard: showSearchCard,
+                searchData: templateListData ?? [],
+                isLoading: searchTemplateApiResponse?.isLoading,
+                onCancelSearch: () => dispatch(updateSearchKey('')),
+                placeholderText:
+                  'Search by Template name, Template Category, Template Status',
+              }}
+              extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
             />
-          )}
-        </div>
-      </LinearGradientCard>
+          </div>
+          <AppliedSmartFilterView />
+          <div className="waba-templates-details-table-wrapper">
+            {getTemplateListDataResponse.isLoading ? (
+              <div style={{ flex: 1, display: 'flex' }}>
+                <TableSkeleton columnCount={5} />
+              </div>
+            ) : (
+              <AllInclusiveTable
+                columns={columns}
+                data={getRowData() || []}
+                overrideCellWidth={true}
+                customStyles={{
+                  borderTop: '1px solid #EEEFF2',
+                  borderBottom: '1px solid #EEEFF2',
+                }}
+                wrapperClassName={'fixTemplateActionColumn'}
+              />
+            )}
+          </div>
+        </LinearGradientCard>
+        <WabaTemplateDetails
+          whatsappTemplateDrawer={whatsappTemplateDrawer}
+          setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
+          initialJson={initialJson}
+          templateDetails={templateDetails}
+          setTemplateDetails={setTemplateDetails}
+          handleGetTemplateList={handleGetTemplateList}
+          templateCustom={templateCustom}
+          templateCustomResponse={templateCustomResponse}
+        />
+      </div>
       <Toast
         open={toastMsg.toast}
         setToast={() =>
@@ -325,16 +358,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
         toastType={toastMsg.toastType}
         extraComponents={toastMsg.extraComponents}
       />
-      <WabaTemplateDetails
-        whatsappTemplateDrawer={whatsappTemplateDrawer}
-        setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
-        initialJson={initialJson}
-        templateDetails={templateDetails}
-        setTemplateDetails={setTemplateDetails}
-        handleGetTemplateList={handleGetTemplateList}
-        templateCustom={templateCustom}
-        templateCustomResponse={templateCustomResponse}
-      />
-    </div>
+    </>
   );
 };

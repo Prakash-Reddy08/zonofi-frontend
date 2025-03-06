@@ -9,6 +9,7 @@ interface ConfigState {
   catologueView: CatalogueView;
   fieldAutomationConfig: FieldAutomationConfig;
   refreshTemplateList: boolean;
+  lastUpdated?: string;
 }
 
 const initialState: ConfigState = {
@@ -46,6 +47,9 @@ export const configSlice = createSlice({
     },
     updateRefreshTemplateList(state, action: PayloadAction<boolean>) {
       state.refreshTemplateList = action.payload;
+    },
+    updateLastUpdated(state, action: PayloadAction<string>) {
+      state.lastUpdated = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -102,4 +106,9 @@ export const getFieldAutomationConfig = createSelector(
 export const getRefreshTemplateList = createSelector(
   getConfigState,
   (state) => state.refreshTemplateList
+);
+
+export const getLastUpdated = createSelector(
+  getConfigState,
+  (state) => state.lastUpdated
 );
