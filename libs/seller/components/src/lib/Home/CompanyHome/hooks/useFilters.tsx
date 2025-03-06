@@ -80,45 +80,45 @@ export const useFilters = ({
     data,
     clearFilter,
   }: dashBoardFilterProps) => {
-    const isIncluded = appliedFiltersData?.some((x) => x?.name === data?.name);
-    let allData: DashboardAppliedFilter[] = [];
-    if (isIncluded) {
-      allData = appliedFiltersData?.map((item) => {
-        if (item.name === data?.name) {
-          return {
-            ...item,
-            options: data.options,
-          };
-        } else {
-          return item;
-        }
-      });
-    } else {
-      allData = [...appliedFiltersData, data];
-    }
-    let filters: AppliedDashboardFilters;
-    allData?.forEach((item) => {
-      filters = { ...filters, [item?.name]: item?.options };
-    });
-
-    let payload = {
+    const payload = {
       sellerWorkspaceId: workspaceId,
       type: filterType,
-      filters: filters,
+      filters: {},
     };
-    if (clearFilter) {
-      payload = {
-        sellerWorkspaceId: workspaceId,
-        type: filterType,
-        filters: {},
-      };
+    if (!clearFilter) {
+      const isIncluded = appliedFiltersData?.some(
+        (x) => x?.name === data?.name
+      );
+      let allData: DashboardAppliedFilter[] = [];
+      if (isIncluded) {
+        allData = appliedFiltersData?.map((item) => {
+          if (item.name === data?.name) {
+            return {
+              ...item,
+              options: data.options,
+            };
+          } else {
+            return item;
+          }
+        });
+      } else {
+        allData = [...appliedFiltersData, data];
+      }
+      let filters: AppliedDashboardFilters;
+      allData?.forEach((item) => {
+        filters = { ...filters, [item?.name]: item?.options };
+      });
+      payload.filters = filters;
     }
     hasAlreadyFetchedDashboardFilters.current = true;
     updateDashboardFilters(payload);
   };
 
   useEffect(() => {
-    if (updateDashboardFiltersResponse?.isSuccess) {
+    if (
+      !updateDashboardFiltersResponse?.isLoading &&
+      updateDashboardFiltersResponse?.isSuccess
+    ) {
       fetchAppliedFiltersApi();
     }
   }, [updateDashboardFiltersResponse]);
@@ -128,13 +128,14 @@ export const useFilters = ({
   }, []);
 
   useEffect(() => {
+    if (getAppliedFiltersAPIResponse?.isFetching) return;
     if (
       getAppliedFiltersAPIResponse?.isSuccess &&
       getAppliedFiltersAPIResponse?.data &&
       getAppliedFiltersAPIResponse?.data?.data
     ) {
       console.log('appliedfilter success');
-      let appliedFilters = Object.values(
+      const appliedFilters = Object.values(
         getAppliedFiltersAPIResponse?.data?.data?.filters
       )?.flat();
       if (appliedFilters?.length !== 0) {
@@ -146,9 +147,14 @@ export const useFilters = ({
           options: getAppliedFiltersAPIResponse?.data?.data?.filters[x],
         }));
         setAppliedFiltersData(data);
+        const order = ['state', 'district', 'pincode'];
+        data.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
         fetchBusinessReports?.(data);
       } else {
         console.log('case 2');
+        if (hasAlreadyFetchedDashboardFilters.current) {
+          fetchBusinessReports?.([]);
+        }
         setAppliedFiltersData([]);
       }
     }

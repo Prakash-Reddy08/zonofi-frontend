@@ -5,6 +5,7 @@ export * from './auth';
 export * from './payment';
 export * from './daybook';
 export * from './bank-account';
+export * from './bank-details';
 export * from './invoice';
 export * from './home';
 export * from './workspace';

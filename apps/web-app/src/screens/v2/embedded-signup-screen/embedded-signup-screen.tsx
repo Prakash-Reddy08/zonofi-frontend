@@ -2,9 +2,11 @@
 import React, {  useEffect } from 'react';
 import './embedded-signup-screen.scss';
 import { MessageCircle } from 'lucide-react';
+import { useEmbeddedSignupCallbackMutation } from '@zonofi/zono-money-store';
 
 export const EmbeddedSignupScreen: React.FC = () => {
   let facebookSDKLoaded = false;
+  const [embeddedSignupCallback, embeddedSignupCallbackResponse] = useEmbeddedSignupCallbackMutation();
   useEffect(() => {
     // Facebook Pixel initialization
     /* eslint-disable */
@@ -64,9 +66,16 @@ export const EmbeddedSignupScreen: React.FC = () => {
       });
       window.FB.login(
         function (response) {
+          embeddedSignupCallback({
+            event: 'START',
+            esLinkID: '893559ed-ba53-4d58-b5ae-b3ab56b096a8',
+            data: {
+              phone_number_id: '',
+              waba_id: '',
+            },
+            sellerWorkspaceId: '1234567890',
+          });
           if (response.authResponse) {
-            const code = response.authResponse.code;
-            console.log(code, 'code');
 
             console.log(response, 'response');
           } else {

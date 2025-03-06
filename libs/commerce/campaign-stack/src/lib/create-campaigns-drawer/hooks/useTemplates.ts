@@ -6,12 +6,16 @@ import {
   useGetWhatsappTemplatesMutation,
   SelectedTemplate,
   CampaignMessage,
+  useGetCampaignCustomTemplatesMutation,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
 export const useTemplates = () => {
   const [getTemplatesAPI, getTemplatesResponse] =
     useGetWhatsappTemplatesMutation();
+  const [getCustomTemplatesAPI, getCustomTemplatesResponse] =
+    useGetCampaignCustomTemplatesMutation();
+
   const [selectedTemplate, setSelectedTemplate] =
     React.useState<SelectedTemplate>(SelectedTemplate.ALL);
 
@@ -23,15 +27,37 @@ export const useTemplates = () => {
     selectedPrincipal.principalWorkspaceId || workspaceId;
   React.useEffect(() => {
     getTemplatesAPI({ sellerWorkspaceId, name: 'campaign' });
+    getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
   }, []);
   const templates = [
     SelectedTemplate.ALL,
     SelectedTemplate.ONE_FRAME,
     SelectedTemplate.CAROUSEL,
+    SelectedTemplate.CUSTOM,
   ];
   const getCampaignTemplateResponse = (templateType: SelectedTemplate) => {
+    const getAllTemplates = () => {
+      if (getTemplatesResponse?.data && getCustomTemplatesResponse?.data) {
+        return [
+          ...getTemplatesResponse?.data,
+          ...getCustomTemplatesResponse?.data,
+        ];
+      } else if (getTemplatesResponse?.data) {
+        return getTemplatesResponse?.data;
+      } else if (getCustomTemplatesResponse?.data) {
+        return getCustomTemplatesResponse?.data;
+      } else {
+        return [];
+      }
+    };
+    const dataToUse =
+      templateType === SelectedTemplate.CUSTOM
+        ? getCustomTemplatesResponse?.data
+        : templateType === SelectedTemplate.ALL
+        ? getAllTemplates()
+        : getTemplatesResponse?.data;
     const data =
-      getTemplatesResponse?.data?.map((campaign) => {
+      dataToUse?.map((campaign) => {
         const headerBody = campaign?.components?.find(
           (x) => x?.type === 'HEADER'
         );
@@ -53,6 +79,8 @@ export const useTemplates = () => {
           (x) => x?.type === 'CAROUSEL'
         )
           ? 'GALLERY'
+          : campaign?.isCustomized
+          ? 'CUSTOM'
           : 'LIST';
         const imageUri = headerBody?.example?.header_handle?.[0] ?? '';
         const productList =
@@ -86,7 +114,7 @@ export const useTemplates = () => {
                 : '',
               value: '',
               msgId: `message${index + 1}`,
-              isActive: false
+              isActive: false,
             }))
           : [];
         const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
@@ -98,7 +126,12 @@ export const useTemplates = () => {
               ?.replace('zono_digital_qa', '')
               ?.replace('zono_digital_prod', '')
           ),
-          environment: campaign?.name?.includes('prod') ? 'prod' : 'qa',
+          environment: campaign?.name?.includes('prod')
+            ? 'prod'
+            : campaign?.name?.includes('qa')
+            ? campaign?.name?.includes('qa')
+            : 'all',
+
           campaignName: '',
           campaignDescription,
           templateDescription: campaignBody?.text ?? '',
@@ -110,8 +143,12 @@ export const useTemplates = () => {
         };
       }) ?? [];
     const filteredData = isProdEnv
-      ? data?.filter((x) => x?.environment === 'prod')
-      : data?.filter((x) => x?.environment === 'qa');
+      ? data?.filter(
+          (x) => x?.environment === 'prod' || x?.environment === 'all'
+        )
+      : data?.filter(
+          (x) => x?.environment === 'qa' || x?.environment === 'all'
+        );
     if (templateType === SelectedTemplate.CAROUSEL) {
       return filteredData?.filter((x) => x?.productView === 'GALLERY');
     } else if (templateType === SelectedTemplate.ONE_FRAME) {

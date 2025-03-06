@@ -350,6 +350,12 @@ export interface WhatsappTemplateData {
   status: string;
   category: string;
   id: string;
+  isCustomized?: boolean;
+}
+
+export interface GetCampaignCustomTemplatesRequest {
+  sellerWorkspaceId: string;
+  searchName?: string;
 }
 
 export interface LogZoAIActionsRequest {

@@ -37,6 +37,7 @@ import {
   ChannelCustomType,
   useGetPaginatedThreadsList,
 } from '@zonofi/chats-common';
+import { ThreadNewCustomerDrawer } from '../thread-search-view/thread-new-customer';
 
 export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -46,6 +47,8 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [open, setOpen] = useState(false);
   const [isSpotlightSearchOpen, setIsSpotlightSearchOpen] =
+    useState<boolean>(false);
+  const [createCustomerDrawerOpen, setCreateCustomerDrawerOpen] =
     useState<boolean>(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
   const [generateShortUrlAPI, generateShortUrlAPIResponse] =
@@ -197,12 +200,12 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             Spotlight search (Ctrl + F)
           </span>
         </div>
-        {isSpotlightSearchOpen && (
-          <ThreadsSpotlightSearch
-            isSpotlightSearchOpen={isSpotlightSearchOpen}
-            closeSpotlightSearch={closeSpotlightSearch}
-          />
-        )}
+        <ThreadsSpotlightSearch
+          isSpotlightSearchOpen={isSpotlightSearchOpen}
+          closeSpotlightSearch={closeSpotlightSearch}
+          createCustomerDrawerOpen={createCustomerDrawerOpen}
+          setCreateCustomerDrawerOpen={setCreateCustomerDrawerOpen}
+        />
         {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
           <ThreadsFilter />
         )}
@@ -442,6 +445,12 @@ export const ThreadsSidePanelHeader: React.FC = () => {
           </div>
         }
       />
+      {createCustomerDrawerOpen && (
+        <ThreadNewCustomerDrawer
+          isOpen={createCustomerDrawerOpen}
+          onClose={() => setCreateCustomerDrawerOpen(false)}
+        />
+      )}
     </div>
   );
 };

@@ -197,7 +197,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 className="add-waba-account-drawer-body-button-text2 font-primary-semibold"
                 onClick={handleCreate}
               >
-                Create Project
+                Add New Account
               </div>
             </div>
           </div>

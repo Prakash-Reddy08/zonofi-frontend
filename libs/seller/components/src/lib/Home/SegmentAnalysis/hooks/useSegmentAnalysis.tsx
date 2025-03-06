@@ -28,10 +28,13 @@ export const useSegmentAnalysis = ({
     useGetSegmentAnalysisMutation();
   const [fetchCustomerCategoryLines, customerCategoryResponse] =
     useGetSegmentAnalysisMutation();
+  const [fetchProductLines, productLinesResponse] =
+    useGetSegmentAnalysisMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [metric, setMetric] = useState<Metric>(Metric.VALUE);
   const [comboView, setComboView] = useState<boolean>(true);
   const dateRange = useMemo(() => selectedDate.range(), [selectedDate]);
+  const [defaultDrillDown, setDefaultDrillDown] = useState(false);
   const fetchSegmentAnalysis = (
     segmentDimention: SegmentDimension,
     type: SegmentAnalysisEnum,
@@ -79,7 +82,37 @@ export const useSegmentAnalysis = ({
         break;
     }
   };
-
+  const fetchProducts = () => {
+    let filteredData = {};
+    appliedFiltersData
+      ?.filter((x) => x?.options?.length > 0)
+      ?.forEach((y) => {
+        filteredData = {
+          ...filteredData,
+          [y?.name]: y?.options?.map((x) => x?.id),
+        };
+      });
+    fetchProductLines({
+      sellerWorkspaceId: workspaceId,
+      startDate: moment(selectedDate?.range().startDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      endDate: moment(selectedDate?.range().endDate)
+        .format('YYYY-MM-DD')
+        .toString(),
+      compare,
+      metric,
+      type: SegmentAnalysisEnum.PRODUCT,
+      filters: {
+        ...filteredData,
+      },
+      drilldownBy: {
+        type: 'category',
+        id: '',
+      },
+    });
+    setDefaultDrillDown(true);
+  };
   const fetchSegmentAnalysisData = (
     appliedFiltersData?: DashboardAppliedFilter[]
   ) => {
@@ -135,9 +168,15 @@ export const useSegmentAnalysis = ({
   const segmentAnalysisData = [
     {
       segmentDimention: SegmentDimension.CATEGORY,
-      data: productCategoryLinesResponse?.data,
-      isLoading: productCategoryLinesResponse?.isLoading,
+      data:
+        productCategoryLinesResponse?.data?.length > 0
+          ? productCategoryLinesResponse?.data
+          : productLinesResponse?.data,
+      isLoading:
+        productCategoryLinesResponse?.isLoading ||
+        productLinesResponse?.isLoading,
       isError: productCategoryLinesResponse?.isError,
+      defaultDrillDown,
     },
     {
       segmentDimention: SegmentDimension.STATE,
@@ -152,7 +191,15 @@ export const useSegmentAnalysis = ({
       isError: customerCategoryResponse?.isError,
     },
   ];
-
+  useEffect(() => {
+    if (
+      !productCategoryLinesResponse?.isLoading &&
+      productCategoryLinesResponse?.isSuccess &&
+      productCategoryLinesResponse?.data?.length === 0
+    ) {
+      fetchProducts();
+    }
+  }, [productCategoryLinesResponse]);
   return {
     fetchSegmentAnalysis,
     segmentAnalysisData,
@@ -168,5 +215,6 @@ export const useSegmentAnalysis = ({
     setFiltersEdit,
     setAppliedFiltersData,
     isFilterOptionsLoading: isListLoading,
+    setDefaultDrillDown,
   };
 };

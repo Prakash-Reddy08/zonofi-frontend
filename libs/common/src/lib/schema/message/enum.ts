@@ -93,6 +93,10 @@ export enum ChatActionType {
   TAG_MANAGEMENT = 'Modify Tags',
 }
 
+export enum CommerceActionType {
+  SEND_PAYMENT_REQUEST = 'Send Payment Request'
+}
+
 export type MessageActionType =
   | 'reply'
   | 'delete'

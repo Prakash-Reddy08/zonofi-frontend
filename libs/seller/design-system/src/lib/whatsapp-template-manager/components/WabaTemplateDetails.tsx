@@ -1,5 +1,5 @@
 import { Drawer, Button, TextField } from '@mui/material';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import './whatsapp-template-list-details.scss';
 import { ThemeContext, colors } from '@zonofi/shared';
@@ -13,15 +13,29 @@ interface WabaTemplateDetailsProps {
     open: boolean;
     screen: string;
   };
-  setWhatsappTemplateDrawer: (value: WhatsappTemplateDrawerState) => void;
+  setWhatsappTemplateDrawer: ({
+    open,
+    screen,
+  }: WhatsappTemplateDrawerState) => void;
   initialJson: any;
+  templateDetails: any;
+  setTemplateDetails: (templateDetails: any) => void;
+  handleGetTemplateList: () => void;
+  templateCustom: any;
+  templateCustomResponse: any;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   whatsappTemplateDrawer,
   setWhatsappTemplateDrawer,
   initialJson,
+  templateDetails,
+  setTemplateDetails,
+  handleGetTemplateList,
+  templateCustom,
+  templateCustomResponse,
 }) => {
+  console.log('Received Initial Json : ', initialJson);
   const {
     updatedJson,
     setUpdatedJson,
@@ -30,7 +44,57 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     onPublish,
   } = useWabaTemplateDetails({
     initialJson,
+    setWhatsappTemplateDrawer,
+    templateDetails,
+    setTemplateDetails,
+    handleGetTemplateList,
+    templateCustom,
+    templateCustomResponse,
   });
+
+  // const initialDefaultTemplate = {
+  //   name: 'my_first_template',
+  //   category: 'MARKETING',
+  //   language: 'en',
+  //   components: [
+  //     {
+  //       type: 'HEADER',
+  //       format: 'IMAGE',
+  //       example: {
+  //         header_handle: [
+  //           'https://sample-videos.com/img/Sample-png-image-500kb.png',
+  //         ],
+  //       },
+  //     },
+  //     {
+  //       type: 'BODY',
+  //       text: 'Hello {{1}}, this is your template tutorial. This part right here is the body of the message that will be sent to the user.',
+  //       example: {
+  //         body_text: [['Romit']],
+  //       },
+  //     },
+  //     {
+  //       type: 'BUTTONS',
+  //       buttons: [
+  //         {
+  //           type: 'PHONE_NUMBER',
+  //           text: 'Call Us',
+  //           phone_number: '917089379345',
+  //         },
+  //         {
+  //           type: 'URL',
+  //           text: 'Visit',
+  //           url: 'https://redington.com/{{1}}',
+  //           example: ['https://redington.com/events'],
+  //         },
+  //       ],
+  //     },
+  //     {
+  //       type: 'FOOTER',
+  //       text: 'This portion is the header. Use it as required',
+  //     },
+  //   ],
+  // };
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -38,6 +102,13 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setTemplateName(event.target.value);
   };
+
+  useEffect(() => {
+    if (whatsappTemplateDrawer?.screen === 'add') {
+      setTemplateName('');
+    }
+  }, [whatsappTemplateDrawer]);
+
   return (
     <Drawer
       open={whatsappTemplateDrawer?.open}
@@ -74,8 +145,13 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                 />
               )}
               <span className='template-container-headerleft-text"'>
-                {whatsappTemplateDrawer?.screen === 'add' ? 'Add' : 'Modify'}{' '}
-                Template
+                {whatsappTemplateDrawer?.screen === 'add'
+                  ? 'Add'
+                  : whatsappTemplateDrawer?.screen === 'edit'
+                  ? 'Modify'
+                  : ''}{' '}
+                Template{' '}
+                {`${whatsappTemplateDrawer?.screen === 'view' && 'Details'}`}
               </span>
             </div>
             <Button
@@ -136,6 +212,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                 style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
                 value={templateName}
                 onChange={handleChange}
+                disabled={whatsappTemplateDrawer?.screen !== 'add'}
               />
               <div className="templateJson_sec">
                 <div className="head_sec">
@@ -157,6 +234,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                     <JsonEditorComponent
                       setUpdateJson={setUpdatedJson}
                       updateJson={updatedJson}
+                      disableEdit={whatsappTemplateDrawer?.screen === 'view'}
                     />
                   </div>
                   {/* <div className="ft_sec">
@@ -167,42 +245,48 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
             </div>
           </div>
         </div>
-        <div className="template-container-footer">
-          <Button
-            variant="text"
-            startIcon={
-              <img
-                src={SHARED_SVGS?.ResetIcon}
-                alt="ResetIcon"
-                width={20}
-                height={20}
-                style={{ marginRight: 0 }}
-              />
-            }
-            className="resetIcon"
-            style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
-            onClick={() => setUpdatedJson(initialJson)}
-          >
-            Reset Changes
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={
-              <img
-                src={SHARED_SVGS?.PublishIcon}
-                alt="PublishIcon"
-                width={20}
-                height={20}
-                style={{ marginRight: 0 }}
-              />
-            }
-            className="publishicon"
-            style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
-            onClick={() => onPublish()}
-          >
-            Publish Template
-          </Button>
-        </div>
+        {whatsappTemplateDrawer?.screen !== 'view' && (
+          <div className="template-container-footer">
+            <Button
+              variant="text"
+              startIcon={
+                <img
+                  src={SHARED_SVGS?.ResetIcon}
+                  alt="ResetIcon"
+                  width={20}
+                  height={20}
+                  style={{ marginRight: 0 }}
+                />
+              }
+              className="resetIcon"
+              style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+              onClick={() => setUpdatedJson(initialJson)}
+            >
+              Reset Changes
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={
+                <img
+                  src={SHARED_SVGS?.PublishIcon}
+                  alt="PublishIcon"
+                  width={20}
+                  height={20}
+                  style={{ marginRight: 0 }}
+                />
+              }
+              className="publishicon"
+              style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+              onClick={() =>
+                onPublish(
+                  whatsappTemplateDrawer?.screen === 'add' ? true : false
+                )
+              }
+            >
+              Publish Template
+            </Button>
+          </div>
+        )}
       </div>
     </Drawer>
   );
