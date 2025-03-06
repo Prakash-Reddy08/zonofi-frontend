@@ -361,10 +361,10 @@ export const useCampaingScreen = () => {
           overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
             ?.customer ||
           overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.agent
-            ? overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+            ? (overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
                 ?.customer?.value +
               overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
-                ?.agent?.value /
+                ?.agent?.value) /
                 100
             : 0,
       },
