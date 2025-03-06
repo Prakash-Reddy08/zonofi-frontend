@@ -243,6 +243,12 @@
         .jer-editor-container {
           font-size: 14px;
           font-family: Segoe-UI !important;
+
+          textarea {
+            width: 500px;
+            max-width: 500px;
+            min-width: 500px;
+          }
         }
 
         .ft_sec {
@@ -279,4 +285,3 @@
   position: relative;
   z-index: -1;
 }
-
