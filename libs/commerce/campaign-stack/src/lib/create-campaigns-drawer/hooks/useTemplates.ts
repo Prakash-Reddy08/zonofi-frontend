@@ -77,11 +77,10 @@ export const useTemplates = () => {
           ) ?? '';
         const productView = campaign?.components?.some(
           (x) => x?.type === 'CAROUSEL'
-        )
-          ? 'GALLERY'
-          : campaign?.isCustomized
-          ? 'CUSTOM'
-          : 'LIST';
+        ) ? 'GALLERY'
+        : campaign?.isCustomized
+        ? 'CUSTOM'
+        : 'LIST';
         const imageUri = headerBody?.example?.header_handle?.[0] ?? '';
         const productList =
           carouselBody?.cards?.map((x) => {

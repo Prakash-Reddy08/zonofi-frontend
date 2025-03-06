@@ -597,6 +597,10 @@ export const useUploadedBulkFileView = () => {
       } else {
         cfaCodes = '-';
       }
+      console.log('cfaCodes: ', cfaCodes);
+      console.log('divisionCode: ', divisionCode);
+      console.log('item?.divisionCFACodes: ', item?.divisionCFACodes);
+      console.log('item?.cfa: ', item?.cfa);
       return {
         rowNo: fetchRecordsAPIResponse?.data?.startRecord + index,
         cfaName: {
@@ -699,12 +703,24 @@ export const useUploadedBulkFileView = () => {
         cstNumber: item?.CSTNumber,
         licenseNumber: item?.dlNumber,
         licenseExpiryDate: item?.dlExpiry,
-        division: item?.cfa?.[0]?.divisionCodes?.map((i) => i?.code)?.join(','),
+        division: item?.cfa
+          ? isString(item?.cfa)
+            ? JSON.parse(item?.cfa)?.[0]
+                ?.divisionCodes?.map((i) => i?.code)
+                ?.join(',')
+            : item?.cfa?.[0]?.divisionCodes?.map((i) => i?.code)?.join(',')
+          : '',
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,
         cfa: isArray(cfaCodes)
           ? cfaCodes?.join(',')
-          : item?.cfa?.map((i) => i?.cfaCode)?.join(','),
+          : item?.cfa
+          ? isString(item?.cfa)
+            ? JSON.parse(item?.cfa)
+                ?.map((i) => i?.cfaCode)
+                ?.join(',')
+            : item?.cfa?.map((i) => i?.cfaCode)?.join(',')
+          : '',
         addressLine1: item?.physicalAddress?.address1,
         addressLine2: item?.physicalAddress?.address2,
         shippingAddressIsSameAsPhysicalAddress:
