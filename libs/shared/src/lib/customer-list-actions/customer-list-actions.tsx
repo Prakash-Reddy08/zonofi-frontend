@@ -429,7 +429,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
               )
             }
           </Hoverable>
-          <Hoverable>
+          {/* <Hoverable>
             {({ hovered }) =>
               item?.isActive && item?.status !== 'N' ? (
                 <TouchableOpacity
@@ -467,7 +467,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 </TouchableOpacity>
               ) : null
             }
-          </Hoverable>
+          </Hoverable> */}
         </View>
       </Popup>
     );
