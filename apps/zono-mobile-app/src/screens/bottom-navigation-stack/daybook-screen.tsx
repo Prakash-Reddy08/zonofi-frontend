@@ -150,7 +150,7 @@ export const DayBookScreen: React.FC<
       isShare: true,
       shareTitle: Strings.SHARE_ACTIVITY_SUMMARY,
     } as DownloadFileUrlData);
-  }, []);
+  }, [isSales, loggedInUserType]);
 
   const moreOptionActionItems: MoreOptionToolTipItem[] = React.useMemo(
     () => [
