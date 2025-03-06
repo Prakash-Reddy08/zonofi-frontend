@@ -1,13 +1,14 @@
 import {
   dispatch,
   ErrorVariants,
+  getCurrentTripId,
   getFieldAutomationConfig,
   getTodayClockInData,
   getUserData,
   getWorkspaceId,
   showToast,
   TripLocation,
-  updateCurrentTrip,
+  updateOngoingTrip,
   useAppSelector,
   useLazyTripClockInHistoryQuery,
   useTripClockinMutation,
@@ -17,6 +18,9 @@ import moment from 'moment';
 import React from 'react';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
+import { getModifiedErrorMessage } from '../helpers';
+import { isNull } from 'lodash';
+
 interface Params {
   onSuccess?: () => void;
   onError?: () => void;
@@ -26,6 +30,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
   // redux
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const tripId = useAppSelector(getCurrentTripId);
   const { enableTripStockEntry = false } =
     useAppSelector(getFieldAutomationConfig) || {};
   const todayClockinHistory = useAppSelector(getTodayClockInData);
@@ -34,17 +39,9 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
   const [tripClockOut, tripClockOutResponse] = useTripClockoutMutation();
   const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
   const navigation = useNavigation();
-  const isClockin = React.useMemo(
-    () => !!todayClockinHistory?.clockIn,
-    [todayClockinHistory?.clockIn]
-  );
+  const isClockin = React.useMemo(() => !isNull(tripId), [tripId]);
 
-  const isClockOut = React.useMemo(() => {
-    if (todayClockinHistory.clockIn) {
-      return !!todayClockinHistory?.clockOut;
-    }
-    return true;
-  }, [todayClockinHistory]);
+  const isClockOut = React.useMemo(() => !isClockin, [isClockin]);
 
   const onSalesClockIn = React.useCallback(
     (location: TripLocation) => {
@@ -63,18 +60,21 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
 
   const onSalesClockOut = React.useCallback(
     (location: TripLocation) => {
-      tripClockOut({
-        params: {
-          sellerWorkspaceId: sellerWorkspaceId,
-        },
-        body: {
-          clockOutTime: moment().format(),
-          teamMemberId: userData?.inviteId || '',
-          clockOutLocation: location,
-        },
-      });
+      if (tripId) {
+        tripClockOut({
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
+          body: {
+            clockOutTime: moment().format(),
+            teamMemberId: userData?.inviteId || '',
+            clockOutLocation: location,
+            tripId: tripId,
+          },
+        });
+      }
     },
-    [tripClockOut, sellerWorkspaceId, userData?.inviteId]
+    [tripClockOut, sellerWorkspaceId, userData?.inviteId, tripId]
   );
 
   const refreshClockInHistory = React.useCallback(() => {
@@ -104,17 +104,13 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
     (response: any, successMessage: string, errorMessage: string) => {
       if (response.isSuccess) {
         refreshClockInHistory();
-        showNotification(
-          'Success',
-          response.data?.message || successMessage,
-          ErrorVariants.SUCCESS
-        );
+        showNotification('Success', successMessage, ErrorVariants.SUCCESS);
         onSuccess?.();
       }
       if (response.isError) {
         showNotification(
           'Error',
-          response.error?.data?.message || errorMessage,
+          getModifiedErrorMessage(response.error?.data, errorMessage),
           ErrorVariants.DANGER
         );
         onError?.();
@@ -148,7 +144,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
         });
       }
       dispatch(
-        updateCurrentTrip({
+        updateOngoingTrip({
           tripId: tripClockInResponse.data?.id,
         })
       );
@@ -157,11 +153,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
 
   React.useEffect(() => {
     if (tripClockOutResponse.isSuccess)
-      dispatch(
-        updateCurrentTrip({
-          tripId: '',
-        })
-      );
+      dispatch(updateOngoingTrip({ tripId: null }));
   }, [tripClockOutResponse]);
 
   return {

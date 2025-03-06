@@ -152,6 +152,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [isOpenDrawer]);
 
+ 
+
   const transformData = (cfaList) => {
     const hashCode = (str: string) => {
       let hash = 0;
@@ -240,11 +242,9 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       }, {} as Record<string, any>);
     }
 
-    const filterCFAData = Array.isArray(formData?.allCfa)
-      ? formData.allCfa.filter(
-          (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
-        )
-      : [];
+    const filterCFAData = formData?.allCfa?.filter(
+      (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
+    );
 
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
@@ -454,6 +454,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   };
   useEffect(() => {
     if (createCustomersAPIResponse?.isSuccess) {
+     
       if (
         createCustomersAPIResponse?.data?.message ===
         'All operations successful'
@@ -486,6 +487,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         });
       }
     } else if (createCustomersAPIResponse?.isError) {
+  
       setErrorModal({
         show: true,
         message: createCustomersAPIResponse?.data?.message,
@@ -531,6 +533,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   // Add useEffect to set form data when customerDetails is available
   React.useEffect(() => {
+  
     if (customerDetails && isOpenDrawer?.type === 'edit') {
       setFormData({
         // Basic details

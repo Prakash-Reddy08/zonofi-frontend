@@ -7,11 +7,15 @@ import { useThreadsSpotlightSearch } from './hooks/useThreadsSpotlightSearch';
 interface ThreadsSpotlightSearchProps {
   closeSpotlightSearch: () => void;
   isSpotlightSearchOpen: boolean;
+  createCustomerDrawerOpen: boolean;
+  setCreateCustomerDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = ({
   closeSpotlightSearch,
   isSpotlightSearchOpen,
+  createCustomerDrawerOpen,
+  setCreateCustomerDrawerOpen,
 }) => {
   const {
     isKeyboardFocus,
@@ -30,12 +34,30 @@ export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = ({
     handleCreateOrderClick,
     handleSendPaymentRequest,
     handleSendInvoice,
-  } = useThreadsSpotlightSearch(isSpotlightSearchOpen, closeSpotlightSearch);
+    onAddNewCustomerClick,
+    closeCreateCustomerDrawer,
+    closeSearch,
+    inputRef,
+  } = useThreadsSpotlightSearch(
+    isSpotlightSearchOpen,
+    closeSpotlightSearch,
+    createCustomerDrawerOpen,
+    setCreateCustomerDrawerOpen
+  );
 
   return (
     <div
       className="threads-spotlight-search-display"
-      onClick={() => closeSpotlightSearch()}
+      onClick={() => closeSearch()}
+      style={
+        isSpotlightSearchOpen
+          ? {
+              display: 'flex',
+            }
+          : {
+              display: 'none',
+            }
+      }
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -45,6 +67,7 @@ export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = ({
       >
         <COMMS_SVGS.Search className="thread-search-icon" />
         <input
+          ref={inputRef}
           type="text"
           placeholder="Search Customer"
           value={query}
@@ -85,6 +108,9 @@ export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = ({
           handleCreateOrderClick={handleCreateOrderClick}
           handleSendPaymentRequest={handleSendPaymentRequest}
           handleSendInvoice={handleSendInvoice}
+          createCustomerDrawerOpen={createCustomerDrawerOpen}
+          onAddNewCustomerClick={onAddNewCustomerClick}
+          closeCreateCustomerDrawer={closeCreateCustomerDrawer}
         />
       )}
     </div>

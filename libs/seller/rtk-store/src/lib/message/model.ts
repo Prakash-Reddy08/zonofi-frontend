@@ -13,6 +13,11 @@ interface ImageParameter {
   };
 }
 
+export interface GroupMessageTimestampsProps {
+  topMessageTimestamp: string;
+  bottomMessageTimestamp : string;
+}
+
 interface TextParameter {
   type: 'text';
   text: string;
@@ -259,6 +264,8 @@ export interface ActionDrawer {
   msgEnvolope?: MessageEnvelope;
   campaignId?: string;
   orderStatus?: string;
+  timestamp?: string | number;
+  msgId?: string;
 }
 
 export interface BotMessage {

@@ -1734,6 +1734,7 @@ export interface UpdateOrderRequest {
 
 export enum ActionIntention {
   DELETE = 'DELETE',
+  CREATE = 'CREATE',
 }
 export interface UpdatedLine {
   productVariantId?: number;
@@ -2355,3 +2356,24 @@ export interface GetCartRequest {
 }
 
 export interface SelectedLine extends OrderDataLine, LineInOrder {}
+
+export interface CreateTagRequest {
+  name?: string;
+  workspaceId: string;
+  isStatic?: boolean;
+  sellerWorkspaceId: string;
+  id?: number;
+  isArchived?: boolean;
+}
+
+export interface CreateTagResponse {
+  name: string;
+  isStatic: boolean;
+  channelId: number;
+  criteria: null;
+  condition: null;
+  createdAt: string;
+  updatedAt: string;
+  isArchived: boolean;
+  id: number;
+}

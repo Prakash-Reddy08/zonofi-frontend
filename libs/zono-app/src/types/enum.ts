@@ -279,6 +279,8 @@ export const CampaignStatusDataMap = {
   MESSAGE_SENT: 'Sent',
   MESSAGE_SEEN: 'Impression',
   MESSAGE_DELIVERED: 'Impression',
+  ENGAGED: 'Engaged',
+  ORDERED: 'Ordered',
   engagedCount: 'Engaged',
   orderedCount: 'Ordered',
 };
@@ -304,6 +306,17 @@ export enum ThreadsScreenTabs {
   Customers = 'Customers',
   Issues = 'Issues',
   Groups = 'Groups',
+}
+
+export enum CartSearchModalType {
+  SEARCH = 'search',
+  REMAP = 'remap',
+  REPLACE = 'replace',
+}
+
+export enum RemapProductType {
+  REMAP = 'remap',
+  REPLACE = 'replace',
 }
 
 export enum FirmDetailsErrorKeys {

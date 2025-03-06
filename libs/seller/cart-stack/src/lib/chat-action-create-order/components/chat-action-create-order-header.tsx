@@ -36,6 +36,7 @@ interface ChatActionCreateOrderHeaderProps {
   imageUploadOpen: boolean;
   isUploadingFile: boolean;
   refOrderNumber?: string;
+  handleDownloadXLSX: () => void;
 }
 
 export const ChatActionCreateOrderHeader: React.FC<
@@ -58,6 +59,7 @@ export const ChatActionCreateOrderHeader: React.FC<
   imageUploadOpen,
   isUploadingFile,
   refOrderNumber,
+  handleDownloadXLSX,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -208,12 +210,12 @@ export const ChatActionCreateOrderHeader: React.FC<
                 />
               </div>
             </Tooltip>
-            {/* <div className="separator"></div>
+            <div className="separator"></div>
             <Tooltip title="Download">
-              <div className="download">
-                <SHARED_SVGS.DownloadBlackComponent />
+              <div className="download" onClick={handleDownloadXLSX}>
+                {/* <COMMS_SVGS.DownloadBlackComponent /> */}
               </div>
-            </Tooltip> */}
+            </Tooltip>
             <Tooltip title="Close">
               <div className="close">
                 <SHARED_SVGS.CloseCross

@@ -52,10 +52,13 @@ import {
   CancelOrderResponse,
   CancelOrderRequest,
   GetCartRequest,
+  CreateTagRequest,
+  CreateTagResponse,
 } from './model';
 import {
   addListInputItems,
   createListFiltersData,
+  getMobileAppliedFilterByScreen,
   getStatusFilters,
   ListFilterKeys,
   ListInputItemOptions,
@@ -266,6 +269,9 @@ export const ordersApi = Api.injectEndpoints({
                 },
               ];
               const listFilter = createListFiltersData(data, mapping) || {};
+              const appliedList = getMobileAppliedFilterByScreen(
+                MobileSiftScreen.ORDERS
+              )(store.getState())?.listFilter;
 
               const orderStatuses = data.status
                 .filter(({ status }) => status)
@@ -283,6 +289,24 @@ export const ordersApi = Api.injectEndpoints({
                 multiSelect: false,
                 value: updatedStatus,
               };
+
+              Object.entries(appliedList || {}).forEach(([key, value]) => {
+                const filterKey = key as ListFilterKeys;
+                if (listFilter[filterKey]) {
+                  const data = listFilter[filterKey].value;
+                  value.forEach(({ id }) => {
+                    const index = data.findIndex((x) => x.id === id);
+                    if (index !== -1) {
+                      data[index].selected = true;
+                      const defaultIndex = data.findIndex((x) => x.isDefault);
+                      if (defaultIndex !== -1 && defaultIndex !== index) {
+                        data[defaultIndex].selected = false;
+                      }
+                    }
+                  });
+                  listFilter[filterKey].value = data;
+                }
+              });
 
               dispatch(
                 updateMobileFiltersByScreen({
@@ -670,7 +694,7 @@ export const ordersApi = Api.injectEndpoints({
                     { forceRefetch: true }
                   )
                 );
-            } else {
+            } else if (Platform.OS === 'web') {
               dispatch(
                 updatePOFileLine({
                   response: response.data,
@@ -1248,7 +1272,7 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
-    createTag: builder.mutation<any, any>({
+    createTag: builder.mutation<CreateTagResponse, CreateTagRequest>({
       query(body) {
         return {
           url: `/hub/commerce-v2/tags`,

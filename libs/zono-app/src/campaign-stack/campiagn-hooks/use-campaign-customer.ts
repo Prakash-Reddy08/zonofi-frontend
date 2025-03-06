@@ -83,9 +83,15 @@ export const useCampaignCustomer = ({
     if (campaignId && selectedHeaderOptionId === 0) {
       let statsToSend = selectedStatsIds;
 
-      if (selectedStatsIds === 'engagedCount') {
+      if (
+        selectedStatsIds === 'engaged' ||
+        selectedStatsIds === 'engagedCount'
+      ) {
         statsToSend = 'ENGAGED';
-      } else if (selectedStatsIds === 'orderedCount') {
+      } else if (
+        selectedStatsIds === 'ordered' ||
+        selectedStatsIds === 'orderedCount'
+      ) {
         statsToSend = 'ORDERED';
       } else if (selectedStatsIds === 'SENT') {
         statsToSend = 'MESSAGE_SENT';
@@ -98,7 +104,7 @@ export const useCampaignCustomer = ({
       fetchCampaignCustomerApiCall(campaignId, statsToSend);
     }
   }, [campaignId, selectedStatsIds, pageNo, searchKey, selectedHeaderOptionId]);
-
+  
   useEffect(() => {
     if (
       !config.loading &&

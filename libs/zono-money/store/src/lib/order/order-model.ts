@@ -841,3 +841,18 @@ export interface DeletedLine {
   orderId: number;
   orderLineId?: number;
 }
+
+export interface EmbeddedSignupCallbackRequest {
+  event: string;
+  esLinkID: string;
+  data: {
+    phone_number_id: string;
+    waba_id: string;
+  };
+  sellerWorkspaceId: string;
+}
+
+export interface EmbeddedSignupCallbackResponse {
+  message: string;
+  requestId: number;
+}

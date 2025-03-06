@@ -14,6 +14,7 @@ import {
   PreviewScreen,
   PriceListScreen,
   PriceListSearchScreen,
+  ReviewInvoice,
   SendCampaignListScreen,
   SendLedgerScreen,
   UploadDispatchScreen,
@@ -97,6 +98,10 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.UPLOAD_DISPATCH_SCREEN}
         component={UploadDispatchScreen}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.REVIEW_INVOICE}
+        component={ReviewInvoice}
       />
     </Stack.Navigator>
   );

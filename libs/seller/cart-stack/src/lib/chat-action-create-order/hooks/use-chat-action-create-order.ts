@@ -39,6 +39,7 @@ import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { downloadOrder } from '@zonofi/commerce-orders-stack';
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -375,7 +376,16 @@ export const useChatActionCreateOrder = () => {
       customerId || ''
     );
   };
-
+  const handleDownloadXLSX = () => {
+    downloadOrder({
+      customerId: customerId || '',
+      downloadtype: 'XLSX',
+      orderId: productsInCart?.[0]?.orderId?.toString() || '',
+      workspaceId,
+      poFileId: productsInCart?.[0]?.poFileId?.toString() || '',
+      type: 'sheet',
+    });
+  };
   const onUploadSelectedFile = () => {
     console.log('==========> uploadedFile: ', uploadedFile);
     if (uploadedFile) {
@@ -720,5 +730,6 @@ export const useChatActionCreateOrder = () => {
     showCancelPopup,
     setShowCancelPopup,
     onChangePrice,
+    handleDownloadXLSX,
   };
 };

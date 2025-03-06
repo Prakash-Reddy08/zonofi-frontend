@@ -43,6 +43,7 @@ export const InviteLoadingScreen: React.FC = () => {
     details: null,
   });
 
+
   useEffect(() => {
     console.log('1st console log');
     if (token) {
@@ -148,61 +149,62 @@ export const InviteLoadingScreen: React.FC = () => {
     }
   }, [inviteId]);
 
-  const getRedirectUrl = () => {
-    const allParams = decodeURIComponent(location.search);
-    console.log('orderId: ', orderId);
-    console.log('redirectUrl: ', redirectUrl);
-
-    console.log('allParams: ', allParams);
-    const index = allParams.indexOf(redirectUrl);
-    console.log('index: ', index);
-    let url = allParams.slice(index);
-    console.log('url: ', url);
-    if (orderId) {
-      if (!url?.includes('orderId')) {
-        console.log('no order id in redirect url');
-        url = url + '&orderId=' + orderId;
-        console.log('url: ', url);
-      }
+  React.useEffect(() => {
+    console.log('targettttttttttttt', target);
+    if(target === 'es'){
+      navigate(`${WEBROUTES.ES_SCREEN}`);
     }
-    // let reqParam = {};
+  }, [target]);
 
-    // if (orderId) {
-    //   reqParam = isNaN(Number(orderId))
-    //     ? { orderId: orderId }
-    //     : { poFileId: orderId };
-    // } else if (invoiceId) {
-    //   reqParam = { invoiceId };
-    // } else if (docNumbers.length > 0) {
-    //   reqParam = { docNumbers };
-    // }
+  const getRedirectUrl = () => {
+    const allParams = new URLSearchParams(window.location.search);
+    console.log('allParams: ', allParams);
 
-    // if (url.indexOf(Object.keys(reqParam)[0]) === -1) {
-    //   const urlParams = getQueryParams(reqParam);
-    //   url = `${url}&${urlParams}`;
-    // }
-    console.log('1', url);
-    window.location.assign(url);
-    console.log('2');
+    // Get and remove redirectUrl from parameters
+    const redirectUrl = allParams.get('redirectUrl');
+    if (!redirectUrl) {
+      console.error('No redirectUrl found in query parameters');
+      return;
+    }
+    allParams.delete('redirectUrl');
+    // Extract the domain from redirectUrl
+    let redirectBaseUrl;
+    try {
+      const parsedUrl = new URL(redirectUrl);
+      redirectBaseUrl = `${parsedUrl.origin}${parsedUrl.pathname}`; // Keep domain + path only
+    } catch (error) {
+      console.error('Invalid redirectUrl:', redirectUrl);
+      return;
+    }
+
+    // Construct the final URL without redirectUrl but keeping other params
+    const newUrl = `${redirectBaseUrl}?${allParams.toString()}`;
+
+    console.log('Redirecting to:', newUrl);
+    window.location.assign(newUrl);
   };
 
-  // useEffect(() => {
-  //   console.log('before get redirecut url', redirectUrl);
-  //   if (redirectUrl) {
-  //     getRedirectUrl();
-  //   } else if (inviteDetailsResponse?.isSuccess) {
-  //     if (invoiceId) navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
-  //     else if (orderId) navigate(`${WEBROUTES.ORDER}/${orderId}`);
-  //     else if (docNumbers.length > 0)
-  //       navigate(
-  //         `${WEBROUTES.REVIEW_INVOICES}?${docNumbers
-  //           .map((docNumber) => `docNumbers=${docNumber}`)
-  //           .join('&')}`
-  //       );
-  //     else navigate(WEBROUTES.ERROR_SCREEN);
+  // const getRedirectUrl = () => {
+  //   const allParams = decodeURIComponent(location.search);
+  //   console.log('orderId: ', orderId);
+  //   console.log('redirectUrl: ', redirectUrl);
+
+  //   console.log('allParams: ', allParams);
+  //   const index = allParams.indexOf(redirectUrl);
+  //   console.log('index: ', index);
+  //   let url = allParams.slice(index);
+  //   console.log('url: ', url);
+  //   if (orderId) {
+  //     if (!url?.includes('orderId')) {
+  //       console.log('no order id in redirect url');
+  //       url = url + '&orderId=' + orderId;
+  //       console.log('url: ', url);
+  //     }
   //   }
-  // }, [inviteDetailsResponse, invoiceId, orderId, redirectUrl]);
-  // console.log('loader rendering');
+  //   console.log('1', url);
+  //   window.location.assign(url);
+  //   console.log('2');
+  // };
 
   return (
     <div

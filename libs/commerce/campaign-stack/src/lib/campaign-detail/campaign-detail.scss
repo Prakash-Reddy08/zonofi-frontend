@@ -112,7 +112,7 @@
     gap: 24px;
     border: 1px solid #c9ccd680;
     flex-direction: column;
-    background-color: #ffffff;
+    background-color: #ECF0F5;
     height: fit-content;
     flex: 0.8;
     &-header {
@@ -293,7 +293,6 @@
   &-text {
     color: #000;
     font-variant-numeric: lining-nums proportional-nums;
-
     font-family: 'Segoe UI';
     font-size: 14px;
     font-style: normal;
@@ -342,6 +341,7 @@
     margin-left: 10px;
     overflow-wrap: anywhere;
     height: max-content;
+    max-width: 360px;
     background-color: #ffffff;
     box-shadow: 0px 1px 0.5px #0b141a21;
     border-radius: 8px 8px 8px 0px;
@@ -358,4 +358,42 @@
       justify-content: center;
     }
   }
+  .campaign-mobile-preview-msg-carousel-template {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 360px;
+    overflow-wrap: anywhere;
+    height: max-content;
+    background-color: transparent;
+    box-shadow: 0px 1px 0.5px #0b141a21;
+    border-radius: 8px 8px 8px 0px;
+  }
+}
+
+.campaign-funnel-skeleton-loader {
+  display: flex;
+  flex: 1;
+  min-width: 70%;
+  min-height: 450px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.campaign-list-skeleton-loader {
+  display: flex;
+  flex: 1;
+  width: 65%;
+  min-height: 320px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+
+.recharts-pie-sector {
+  cursor: pointer !important;
+}
+
+.recharts-pie .recharts-sector {
+  cursor: pointer !important;
 }

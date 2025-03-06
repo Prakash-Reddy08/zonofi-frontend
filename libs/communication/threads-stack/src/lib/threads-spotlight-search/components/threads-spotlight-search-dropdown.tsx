@@ -5,6 +5,7 @@ import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { SearchThreadsResponse } from '@zonofi/seller-rtk-store';
 import { NoProductsFound } from './no-products-found';
 import { Spinner } from '@zonofi/commerce-common';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface SpotlightSearchDropdownProps {
   customerData: SearchThreadsResponse['customerThreads'];
@@ -26,6 +27,9 @@ interface SpotlightSearchDropdownProps {
   handleCreateOrderClick: (customerId: string, channelId: string) => void;
   handleSendPaymentRequest: (customerId: string, channelId: string) => void;
   handleSendInvoice: (customerId: string, channelId: string) => void;
+  createCustomerDrawerOpen: boolean;
+  onAddNewCustomerClick: () => void;
+  closeCreateCustomerDrawer: () => void;
 }
 
 export const ThreadsSpotlightSearchDropdown: React.FC<
@@ -44,6 +48,7 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
   handleCreateOrderClick,
   handleSendInvoice,
   handleSendPaymentRequest,
+  onAddNewCustomerClick,
 }) => {
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -64,58 +69,60 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
       }}
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="threads-spotlight-search-dropdown-header">
-        <span className="comms-font-size-regular primary-font-semibold">
-          Threads
-        </span>
-        <div className="threads-spotlight-search-dropdown-header-keyboard">
-          <div className="threads-spotlight-search-dropdown-header-keyboard-shortcut">
-            <COMMS_SVGS.EnterKey />
-            <span className="comms-font-size-regular primary-font-regular">
-              Enter to select
-            </span>
-          </div>
-          <div className="threads-spotlight-search-dropdown-header-keyboard-shortcut">
-            <COMMS_SVGS.DownKey />
-            <COMMS_SVGS.UpKey />
-            <span className="comms-font-size-regular primary-font-regular">
-              Arrows to move
-            </span>
-          </div>
-          <div className="threads-spotlight-search-dropdown-header-keyboard-shortcut">
-            <COMMS_SVGS.TabKey />
-            <span className="comms-font-size-regular primary-font-regular">
-              Tab to choose
-            </span>
+      <div className="threads-spotlight-search-dropdown-container">
+        <div className="threads-spotlight-search-dropdown-header">
+          <span className="comms-font-size-regular primary-font-semibold">
+            Threads
+          </span>
+          <div className="threads-spotlight-search-dropdown-header-keyboard">
+            <div className="threads-spotlight-search-dropdown-header-keyboard-shortcut">
+              <COMMS_SVGS.EnterKey />
+              <span className="comms-font-size-regular primary-font-regular">
+                Enter to select
+              </span>
+            </div>
+            <div className="threads-spotlight-search-dropdown-header-keyboard-shortcut">
+              <COMMS_SVGS.DownKey />
+              <COMMS_SVGS.UpKey />
+              <span className="comms-font-size-regular primary-font-regular">
+                Arrows to move
+              </span>
+            </div>
+            <div className="threads-spotlight-search-dropdown-header-keyboard-shortcut">
+              <COMMS_SVGS.TabKey />
+              <span className="comms-font-size-regular primary-font-regular">
+                Tab to choose
+              </span>
+            </div>
           </div>
         </div>
-      </div>
-      <div className="threads-spotlight-search-dropdown-item-container">
-        {isSearching ? (
-          <div className="spotlight-search-dropdown-loading">
-            <Spinner color="#454545" size={'small'} />
-          </div>
-        ) : customerData.length > 0 ? (
-          customerData.map((item, index) => (
-            <ThreadsSpotlightSearchDropdownItem
-              key={index}
-              index={index}
-              ref={(el) => (itemRefs.current[index] = el)}
-              isFocusedItem={focusedIndex === index}
-              item={item}
-              handleMouseEnter={() => handleMouseEnter(index)}
-              handleMouseHoverBtn={handleMouseHoverBtn}
-              focusedBtnIndex={focusedBtnIndex}
-              isKeyboardFocus={isKeyboardFocus}
-              handleCustomerClick={handleCustomerClick}
-              handleCreateOrderClick={handleCreateOrderClick}
-              handleSendPaymentRequest={handleSendPaymentRequest}
-              handleSendInvoice={handleSendInvoice}
-            />
-          ))
-        ) : (
-          <NoProductsFound searchText={searchText} />
-        )}
+        <div className="threads-spotlight-search-dropdown-item-container">
+          {isSearching ? (
+            <div className="spotlight-search-dropdown-loading">
+              <Spinner color="#454545" size={'small'} />
+            </div>
+          ) : customerData.length > 0 ? (
+            customerData.map((item, index) => (
+              <ThreadsSpotlightSearchDropdownItem
+                key={index}
+                index={index}
+                ref={(el) => (itemRefs.current[index] = el)}
+                isFocusedItem={focusedIndex === index}
+                item={item}
+                handleMouseEnter={() => handleMouseEnter(index)}
+                handleMouseHoverBtn={handleMouseHoverBtn}
+                focusedBtnIndex={focusedBtnIndex}
+                isKeyboardFocus={isKeyboardFocus}
+                handleCustomerClick={handleCustomerClick}
+                handleCreateOrderClick={handleCreateOrderClick}
+                handleSendPaymentRequest={handleSendPaymentRequest}
+                handleSendInvoice={handleSendInvoice}
+              />
+            ))
+          ) : (
+            <NoProductsFound searchText={searchText} />
+          )}
+        </div>
       </div>
       {/* <div className="threads-spotlight-search-dropdown-header">
         <span className="comms-font-size-regular primary-font-semibold">
@@ -138,6 +145,20 @@ export const ThreadsSpotlightSearchDropdown: React.FC<
           />
         ))}
       </div> */}
+      <div className="threads-spotlight-search-dropdown-container">
+        <div className="threads-spotlight-search-dropdown-header">
+          <span className="comms-font-size-regular primary-font-semibold">
+            Add a New Customer
+          </span>
+        </div>
+        <div
+          className="threads-spotlight-search-dropdown-container-button"
+          onClick={onAddNewCustomerClick}
+        >
+          <img src={SHARED_SVGS.AddCircleBlueIcon} alt="Add" />
+          <span className="primary-font-regular">Add Customer</span>
+        </div>
+      </div>
     </div>
   );
 };

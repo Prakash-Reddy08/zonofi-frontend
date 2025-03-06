@@ -32,6 +32,14 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   scrollToItem,
   channelId,
   footerRef,
+  getWaGroupMessages,
+  getWaGroupMessagesResponse,
+  listRefGroupMessages,
+  showGroupMessages,
+  key = '',
+  scrollToItemGroupMessage= () => {},
+  focusedMessage = null,
+  setFocusedMessage
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -54,7 +62,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     text = '',
     msgTime,
     timetoken,
+    waGroup
   } = useGetMessageData(envelope);
+
+  showGroupMessages && console.log(envelope)
 
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
 
@@ -101,8 +112,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
       }`}
       style={envelope?.actions?.reaction ? { marginBottom: '26px' } : {}}
       data-key={msgId}
+      key={timetoken}
+      data-timestamp={!showGroupMessages ? waGroup?.timestamp || 0 : timetoken}
       onMouseLeave={(e) => {
-        // e.stopPropagation();
+        // e.stopPropagation();s
         setEmojiPickerShown(false);
         setLoadMoreActionsClicked(false);
       }}
@@ -155,6 +168,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               pickerContainerWidth={
                 pickerContainerRef?.current?.clientWidth || 253
               }
+              showGroupMessages={showGroupMessages}
             />
           )}
           <div>
@@ -162,6 +176,13 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               ref={ref}
               envelope={envelope}
               scrollToItem={scrollToItem}
+              key={key}
+              showGroupMessages={showGroupMessages}
+              scrollToItemGroupMessage={scrollToItemGroupMessage}
+              focusedMessage={focusedMessage}
+              setFocusedMessage={setFocusedMessage}
+              timetoken={timetoken}
+              listRefGroupMessages={listRefGroupMessages}
             />
             {!isUndefined(connectedThread) && (
               <div
@@ -189,13 +210,16 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                 )}
                 <span
                   className="lastReply"
-                  style={{ ...chatStyles.fontRegular12Secondary, color: '#555555' }}
+                  style={{
+                    ...chatStyles.fontRegular12Secondary,
+                    color: '#555555',
+                  }}
                 >
                   {`Last reply ${displayDateTime(
                     connectedThread?.latestMessageTimeToken || '0'
                   )}`}
                 </span>
-                <ChatSVGS.Redirect className="redirect"/>
+                <ChatSVGS.Redirect className="redirect" />
               </div>
             )}
           </div>
