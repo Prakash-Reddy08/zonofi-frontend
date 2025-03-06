@@ -122,6 +122,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   }, [updatePriceOrDiscountRes]);
 
   React.useEffect(() => {
+    getCart();
+  }, [getCart]);
+
+  React.useEffect(() => {
     if (totalSkuCounts) {
       setCheckouSkuCount(totalSkuCounts);
     }
