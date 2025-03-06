@@ -64,6 +64,7 @@ export const CheckinRestrictedModal = forwardRef(
           navigation.canGoBack() && navigation.goBack();
           ref?.current?.dismiss();
         }}
+        enablePanDownToClose={false}
       />
     );
   }
