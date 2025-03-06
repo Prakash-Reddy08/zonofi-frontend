@@ -3,13 +3,13 @@ import {
   LinearGradientCard,
   TableSkeleton,
   colors,
+  EmptyView,
 } from '@zonofi/shared';
 import { getSelectedFilterIds } from '@zonofi/seller-rtk-store';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
 import {
   AppliedSmartFilterView,
   CustomHeader,
-  EmptyView,
   Z_SVGS,
 } from '@zonofi/seller-design-system';
 import React, { useContext, useState, useEffect, useMemo } from 'react';
