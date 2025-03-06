@@ -66,8 +66,8 @@ export interface VisitsV2Res {
 
 export interface VisitsRes {
   visits: VisitResponse[];
-  tripData: TripData
 }
+
 export interface VisitsRequest {
   customerId?: string;
   teamMemberId?: string;

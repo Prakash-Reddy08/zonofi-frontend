@@ -1,3 +1,4 @@
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import {
   BottomNavigationStackNavProps,
@@ -17,9 +18,10 @@ import {
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
-import React, { useMemo } from 'react';
 import {
   MobileSiftScreen,
+  getShowRoutesState,
+  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 
@@ -42,18 +44,19 @@ export const ThreadsScreen: React.FC<
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const [selectedTab, setSelectedTab] = React.useState(0);
   const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
+  const showRoutes = useAppSelector(getShowRoutesState);
 
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
   }, []);
 
   const filterScreen: MobileSiftScreen | undefined = useMemo(() => {
-    const tab = Object.values(ThreadsScreenTabs).slice(
-      loggedInUser !== 'sales' ? 1 : 0
-    )[selectedTab];
+    const tab = Object.values(ThreadsScreenTabs).slice(showRoutes ? 0 : 1)[
+      selectedTab
+    ];
     const screen = THREADS_FILTER_SCREEN?.[tab];
     return screen;
-  }, [selectedTab, loggedInUser]);
+  }, [selectedTab, showRoutes]);
 
   const handleSearchModalPress = () => {
     //@ts-ignore

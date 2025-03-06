@@ -218,7 +218,7 @@ export const useCampaingScreen = () => {
         ...(status ? { status } : {}),
         ...(imagePreview
           ? { imagePreview }
-          : { imagePreview: ['LIST', 'GALLERY'] }),
+          : { imagePreview: ['LIST', 'GALLERY', 'CUSTOM'] }),
         ...(type ? { type } : {}),
       },
       params: {

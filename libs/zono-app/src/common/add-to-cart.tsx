@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { useCart } from '../hooks';
 import { colors, globalStyles } from '../styles';
 import {
@@ -422,7 +422,8 @@ const styles = (variant: AddToCartVariant) =>
     addToCartButton:
       variant === AddToCartVariant.DETAILS
         ? {
-            ...globalStyles.pV12,
+            ...globalStyles.pV8,
+            width: ACTUAL_WIDTH * 0.9,
             ...globalStyles.borderRd50,
           }
         : {

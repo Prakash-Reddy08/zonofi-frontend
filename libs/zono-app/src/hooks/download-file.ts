@@ -16,7 +16,7 @@ import { Strings } from '../constants';
 const MIMEMAP: Record<string, string> = {
   csv: 'text/csv',
   pdf: 'application/pdf',
-  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
 
 const REQUEST_PERMISSION_NOTIFICATION = {

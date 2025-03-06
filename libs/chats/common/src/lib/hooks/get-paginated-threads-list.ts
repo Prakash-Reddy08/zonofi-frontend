@@ -4,6 +4,8 @@ import {
   getUserId,
   getWorkspace,
   store,
+  updateGreaterThanChannelsFetchedForNotFoundChannel,
+  updateLessThanChannelsFetchedForNotFoundChannel,
   updateUnreadMessageCount,
   upsertChannel,
   useAppSelector,
@@ -14,7 +16,7 @@ import { formatChannelMetaData } from '../functions';
 import { usePubNub } from 'pubnub-react';
 import Pubnub from 'pubnub';
 
-const BATCH_SIZE = 100;
+const BATCH_SIZE = 15;
 type ChannelDataEntry = Record<string, Partial<ChannelDetails>>;
 interface ChannelLastTimeMetadata {
   type: string;
@@ -81,6 +83,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
         ...channel?.['custom'],
         id: channel.id,
         sellerWorkspaceId: sellerId,
+        updatedAt: channel?.updated,
         latestMessageTimeToken:
           channel?.['custom']?.latestMessageTimeToken ||
           new Date(channel?.updated).getTime().toString() + '0000',
@@ -244,6 +247,32 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
       await fetchDataWithoutPagination(`(${filter}) && (${customerIdFilter})`);
     },
     [fetchDataWithoutPagination, filter]
+  ); 
+
+
+
+  const fetchChannelMetadataByUpdatedTimeGreaterThan = useCallback(
+    async (updatedTime: string) => {
+      const updatedTimeFilter = `channel.updated >= "${updatedTime}"`;
+      await handleFetchChannelMetadataApi(`${filter} && ${updatedTimeFilter}`, undefined).then((res) => {
+        if (res) {
+          dispatch(updateGreaterThanChannelsFetchedForNotFoundChannel(true));
+        }
+      });
+    },
+    [filter, handleFetchChannelMetadataApi]
+  );
+
+  const fetchChannelMetadataByUpdatedTimeLessThan = useCallback(
+    async (updatedTime: string) => {
+      const updatedTimeFilter = `channel.updated <= "${updatedTime}"`;
+      await handleFetchChannelMetadataApi(`${filter} && ${updatedTimeFilter}`, undefined).then((res) => {
+        if (res) {
+          dispatch(updateLessThanChannelsFetchedForNotFoundChannel(true));
+        }
+      });
+    },
+    [filter, handleFetchChannelMetadataApi]
   );
 
   
@@ -253,5 +282,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
     hasNextPage: hasNextPageRef.current[type],
     fetchChannelMetadataByIds,
     fetchChannelMetadataByCustomerIds,
+    fetchChannelMetadataByUpdatedTimeGreaterThan,
+    fetchChannelMetadataByUpdatedTimeLessThan,
   };
 };

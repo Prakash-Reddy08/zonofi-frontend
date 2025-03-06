@@ -190,22 +190,31 @@ export const tripSlice = createSlice({
         if (
           isActive &&
           startDate === endDate &&
-          startDate === moment().format('YYYY-MM-DD') &&
-          visits.length
+          startDate === moment().format('YYYY-MM-DD')
         ) {
-          const activeVisit = visits[0];
-          const customerDetails = activeVisit?.customerDetails;
-          tripSlice.caseReducers.updateOngoingTrip(state, {
-            ...action,
-            payload: {
-              visitId: activeVisit?.id || null,
-              tripId: activeVisit?.tripId || null,
-              activeCustomer: {
-                id: customerDetails.id,
-                name: customerDetails?.companyName,
+          if (visits?.length) {
+            const activeVisit = visits[0];
+            const customerDetails = activeVisit?.customerDetails;
+            tripSlice.caseReducers.updateOngoingTrip(state, {
+              ...action,
+              payload: {
+                visitId: activeVisit?.id || null,
+                tripId: activeVisit?.tripId || null,
+                activeCustomer: {
+                  id: customerDetails.id,
+                  name: customerDetails?.companyName,
+                },
               },
-            },
-          });
+            });
+          } else {
+            tripSlice.caseReducers.updateOngoingTrip(state, {
+              ...action,
+              payload: {
+                visitId: null,
+                activeCustomer: undefined,
+              },
+            });
+          }
         }
       }
     );

@@ -7,11 +7,17 @@ import {
 import {
   ChannelDetails,
   ChannelTypeEnum,
+  dispatch,
   getAppliedThreadsFilter,
   getClosedIssueThreads,
+  getCurrentChannel,
   getCustomerThreads,
+  getGreaterThanChannelsFetchedForNotFoundChannel,
   getGroupThreads,
   getIssueThreads,
+  getLessThanChannelsFetchedForNotFoundChannel,
+  updateNotFoundChannelId,
+  getNotFoundChannelId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
@@ -22,6 +28,7 @@ import React, {
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 import { ThreadsTab } from './threads-tab';
 
@@ -41,6 +48,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   isArchived = false,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const [stopLoadingChannelsOnDefaultScrollToBottom, setStopLoadingChannelsOnDefaultScrollToBottom] = useState(false);
 
   const listRef = useRef<HTMLDivElement>(null);
   const { filteredChannels = [] } =
@@ -103,7 +111,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     const lastItem = rowVirtualizer.getVirtualItems().at(-1);
     const isCloseToBottom = lastItem ? lastItem.index >= data.length - 5 : true;
 
-    if (isCloseToBottom && hasNextPage) {
+    if (isCloseToBottom && hasNextPage && !stopLoadingChannelsOnDefaultScrollToBottom) {
+      console.log('fetching more channels');
       fetchChannelMetadata();
     }
   }, [data.length, hasNextPage, rowVirtualizer.getVirtualItems()]);
@@ -117,6 +126,60 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   useEffect(() => {
     scrollToTop();
   }, [scrollToTop, type]);
+
+  const currentChannel = useAppSelector(getCurrentChannel);
+
+  // const scrollToItem = useCallback(() => {
+  //   if (!listRef.current) return;
+  //   rowVirtualizer.scrollToIndex(10001, { align: 'start' });
+  // }, [rowVirtualizer]);
+
+  useEffect(() => {
+    const foundCurrentChannel = customerThreads?.find(
+      (thread) => thread.id === currentChannel?.id
+    );
+    if (foundCurrentChannel) {
+      setStopLoadingChannelsOnDefaultScrollToBottom(true);
+    }
+  }, [customerThreads, currentChannel]);
+
+  const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(getGreaterThanChannelsFetchedForNotFoundChannel);
+  const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(getLessThanChannelsFetchedForNotFoundChannel);
+  const notFoundChannelId = useAppSelector(getNotFoundChannelId);
+
+  const findChannelByScrolling = useCallback(async (channelId: string, attempts = 0) => {
+    if (attempts > 20) return; // Safety limit to prevent infinite loops
+
+    const element = document.querySelector(`[data-channel-id="${channelId}"]`);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      dispatch(updateNotFoundChannelId(''));
+      return;
+    }
+
+    // If element not found, scroll down more and try again
+    const virtualItems = rowVirtualizer.getVirtualItems();
+    const lastItem = virtualItems[virtualItems.length - 1];
+    
+    if (lastItem && hasNextPage) {
+      rowVirtualizer.scrollToIndex(lastItem.index + 10);
+      await new Promise(resolve => setTimeout(resolve, 500)); // Wait for new items to load
+      findChannelByScrolling(channelId, attempts + 1);
+    }
+  }, [rowVirtualizer, hasNextPage]);
+
+  React.useEffect(() => {
+    if (greaterThanChannelsFetchedForNotFoundChannel && 
+        lessThanChannelsFetchedForNotFoundChannel && 
+        notFoundChannelId) {
+      findChannelByScrolling(notFoundChannelId);
+    }
+  }, [
+    greaterThanChannelsFetchedForNotFoundChannel, 
+    lessThanChannelsFetchedForNotFoundChannel, 
+    notFoundChannelId,
+    findChannelByScrolling
+  ]);
 
   return isEmpty(data) || isUndefined(data) ? (
     <div className="threads-side-panel-list-empty-screen">
@@ -149,6 +212,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
                 tab={data[virtualItem.index]}
                 size={virtualItem.size}
                 start={virtualItem.start}
+                dataChannelId={data[virtualItem.index].id}
               />
             ) : null
           )}

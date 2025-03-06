@@ -7,6 +7,7 @@ import { SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import {
   dispatch,
   getPaginationKey,
+  getPrincipalWorkspaceDetails,
   getRefreshTemplateList,
   getWorkspaceId,
   updateRefreshTemplateList,
@@ -124,6 +125,7 @@ export const useWhatsappTemplate = () => {
     useState<WabaTemplateResponse>(defaultWabaTemplateResponse);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const [getTemplateListData, getTemplateListDataResponse] =
     useTemplatListMutation();
@@ -161,23 +163,43 @@ export const useWhatsappTemplate = () => {
         text: 'Duplicate',
         icon: SHARED_SVGS?.CloneIcon,
         fontColor: '#262626',
-        onClick: (id) => {},
-      },
-      {
-        text: 'Delete',
-        icon: SHARED_SVGS?.DeleteIcon,
-        fontColor: '#262626',
-        onClick: () => {
-          deleteTemplateApi({
-            sellerWorkspaceId: workspaceId,
+
+        onClick: async () => {
+          console.log('Item receied in Kebab Menu : ', item);
+          await templateCustom({
             payload: {
-              templateName: item?.templateName,
-              wabaId: item?.wabaId,
-              language: item?.language,
+              wabaId: id,
+              templateContent: JSON.stringify({
+                ...((item?.templateDetails && item?.templateDetails) ||
+                  (item?.templateBody && item?.templateBody)),
+                id: '',
+                name: `${item?.templateName}_copy`,
+              }),
             },
+            sellerWorkspaceId: selectedPrincipal?.sellerId,
           });
+          handleGetTemplateList();
         },
       },
+      ...(selectedTab === 1
+        ? [
+            {
+              text: 'Delete',
+              icon: SHARED_SVGS?.DeleteIcon,
+              fontColor: '#262626',
+              onClick: async () => {
+                await deleteTemplateApi({
+                  sellerWorkspaceId: workspaceId,
+                  payload: {
+                    templateName: item?.templateName,
+                    wabaId: item?.wabaId,
+                    language: item?.language,
+                  },
+                });
+              },
+            },
+          ]
+        : []),
     ];
   };
 
@@ -368,6 +390,8 @@ export const useWhatsappTemplate = () => {
     initialJson: memoizedInitialJson,
     setInitialJson: setinitialJson,
     pageNo,
+    getStatusLabel,
+    getColor,
     setPageNo,
     pageSize,
     setPageSize,
@@ -375,11 +399,14 @@ export const useWhatsappTemplate = () => {
     deleteTemplateApiResponse,
     searchTemplateApiResponse,
     setSelectedTab,
+    searchTemplateApi,
     selectedTab,
     templateDetails,
     setTemplateDetails,
     handleGetTemplateList,
     templateCustom,
     templateCustomResponse,
+    workspaceId,
+    id,
   };
 };
